@@ -122,7 +122,7 @@
                                 </div>
                                 <div class="col-md-2 pb-1" v-if="inputField.challan_type && parseInt(inputField.challan_type) === 2">
                                     <div class="form-group mb-0 has-required has-float-label">
-                                        <v-select id="wash_type" class="select-data" v-model="inputField.wash_type"
+                                        <v-select id="wash_type" class="select-data" v-model="inputField.wash_type" @input="inputField.order = []"
                                             :options="![8,17].includes(inputField.unit) ?  wash_types.filter(wt => parseInt(wt.value) !== 5) : wash_types.filter(wt => parseInt(wt.value) !== 4)" label="label" :reduce="(wash) => wash.value"
                                             placeholder="Select Wash Type..."></v-select>
                                         <label for="wash_type">Wash Type</label>
@@ -2539,21 +2539,23 @@ export default {
         {
             if(Number(this.inputField.challan_type) === 2 && [1,3].includes(Number(this.inputField.wash_type)))
             {
-                if([8,17].includes(this.inputField.unit))
-                {
-                    const available_qty = parseFloat(po.wash_receive_qty || 0) - parseFloat(po.wash_delivery_qty || 0);
-                    if(parseFloat(po.transfer_qty || 0) > parseFloat(available_qty))
+                if(this.inputField.unit != 1 && this.inputField.to_unit != 1) {
+                    if([8,17].includes(this.inputField.unit))
                     {
-                        $.notify("Transfer quantity cannot be greater than receive quantity.","error");
-                        po.transfer_qty = 0;
-                    }
-                }else{
-                    const available_qty = parseFloat(po.cutting_qty || 0) - parseFloat(po.wash_receive_qty || 0);
+                        const available_qty = parseFloat(po.wash_receive_qty || 0) - parseFloat(po.wash_delivery_qty || 0);
+                        if(parseFloat(po.transfer_qty || 0) > parseFloat(available_qty))
+                        {
+                            $.notify("Transfer quantity cannot be greater than receive quantity.","error");
+                            po.transfer_qty = 0;
+                        }
+                    }else{
+                        const available_qty = parseFloat(po.cutting_qty || 0) - parseFloat(po.wash_receive_qty || 0);
 
-                    if(parseFloat(po.transfer_qty || 0) > parseFloat(available_qty))
-                    {
-                        $.notify("Transfer quantity cannot be greater than cutting quantity.","error");
-                        po.transfer_qty = 0;
+                        if(parseFloat(po.transfer_qty || 0) > parseFloat(available_qty))
+                        {
+                            $.notify("Transfer quantity cannot be greater than cutting quantity.","error");
+                            po.transfer_qty = 0;
+                        }
                     }
                 }
             }

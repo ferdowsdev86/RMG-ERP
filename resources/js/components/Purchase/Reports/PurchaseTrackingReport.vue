@@ -2,10 +2,10 @@
     <div class="container-fluid">
         <div class="panel">
             <div class="panel-body">
-                <!-- Report Header -->
+                <!-- Report Header (Omee) -->
                 <div class="row">
                     <div class="col-sm-12">
-                        <h4 class="text-center">Purchase Tracking Report</h4>
+                        <h4 class="text-center" ref="reportHeader">Purchase Tracking Report</h4>
                         <div class="text-right">
                             <button
                                 class="btn btn-primary btn-sm"
@@ -39,20 +39,27 @@
                                     <tr class="text-white bg-primary">
                                         <th nowrap rowspan="2">SL</th>
                                         <th nowrap rowspan="2" class="text-center">Unit</th>
+                                        <th nowrap colspan="2" class="text-center">M.Requisition</th>
+                                        <th nowrap colspan="2" class="text-center">Requisition</th>
                                         <th nowrap colspan="2" class="text-center">Purchase Order</th>
                                         <th nowrap colspan="3" class="text-center">Gate In</th>
                                         <th nowrap colspan="2" class="text-center">Bill</th>
                                         <th nowrap rowspan="2" class="text-center">Product</th>
                                         <th nowrap rowspan="2" class="text-center">Supplier</th>
+                                        <th nowrap rowspan="2" class="text-center">Local Supplier</th>
                                         <th nowrap rowspan="2" class="text-center">UOM</th>
                                         <th nowrap rowspan="2" class="text-center">Unit Amount</th>
                                         <th nowrap rowspan="2" class="text-center">Received Qty</th>
                                         <th nowrap rowspan="2" class="text-center">Sub Total</th>
                                         <th nowrap rowspan="2" class="text-center">Total Amount</th>
                                         <th nowrap rowspan="2" class="text-center">GRN Complete</th>
-                                        <th nowrap colspan="3" class="text-center">Created By</th>
+                                        <th nowrap colspan="5" class="text-center">Created By</th>
                                     </tr>
                                     <tr class="text-white bg-primary">
+                                        <th nowrap class="text-center">No</th>
+                                        <th nowrap class="text-center">Date</th>
+                                        <th nowrap class="text-center">No</th>
+                                        <th nowrap class="text-center">Date</th>
                                         <th nowrap class="text-center">No</th>
                                         <th nowrap class="text-center">Date</th>
                                         <th nowrap class="text-center">No</th>
@@ -60,6 +67,8 @@
                                         <th nowrap class="text-center">Challan</th>
                                         <th nowrap class="text-center">No</th>
                                         <th nowrap class="text-center">Date</th>
+                                        <th nowrap class="text-center">M.Requisition</th>
+                                        <th nowrap class="text-center">Requisition</th>
                                         <th nowrap class="text-center">Po/IJO</th>
                                         <th nowrap class="text-center">Gate In</th>
                                         <th nowrap class="text-center">Bill</th>
@@ -85,6 +94,12 @@
                                     <tr v-for="(item, index) in reportData" :key="index">
                                         <td nowrap>{{ (pagination.current_page - 1) * pagination.per_page + index + 1 }}</td>
                                         <td nowrap>{{ item.unit || '-' }}</td>
+                                        <!--M.Requisition -->
+                                        <td nowrap>{{ item.mre_reference_no || '-' }}</td>
+                                        <td nowrap>{{ formatDate(item.mre_created_at) }}</td>
+                                        <!-- Requisition -->
+                                        <td nowrap>{{ item.requisition || '-' }}</td>
+                                        <td nowrap>{{ formatDate(item.requisition_created_at) }}</td>
                                         <!-- Purchase Order -->
                                         <td nowrap>{{ item.po || '-' }}</td>
                                         <td nowrap>{{ formatDate(item.po_created_at) }}</td>
@@ -98,6 +113,7 @@
                                         <!-- Product & Supplier -->
                                         <td nowrap>{{ item.product_name || '-' }}</td>
                                         <td nowrap>{{ item.sup_name || '-' }}</td>
+                                        <td nowrap>{{ item.local_supplier_name || '-' }}</td>
                                         <!-- Quantity & Amount -->
                                         <td nowrap>{{ item.uom || '-' }}</td>
                                         <td class="text-right" nowrap>{{ formatCurrency(item.unit_amount) }}</td>
@@ -111,6 +127,8 @@
                                             </span>
                                         </td>
                                         <!-- Created By Users -->
+                                        <td nowrap>{{ item.mre_created_user || '-' }}</td>
+                                        <td nowrap>{{ item.requisition_created_user || '-' }}</td>
                                         <td nowrap>{{ item.po_created_user || '-' }}</td>
                                         <td nowrap>{{ item.grn_created_user || '-' }}</td>
                                         <td nowrap>{{ item.bill_created_user || '-' }}</td>
@@ -235,7 +253,9 @@ export default {
                 from_date: q.from_date || null,
                 to_date: q.to_date || null,
                 bill_id: q.bill_id || null,
-                user_id: q.user_id || null
+                user_id: q.user_id || null,
+                supplier_id: q.supplier_id || null,
+                local_supplier_id: q.local_supplier_id || null
             };
         },
         
@@ -251,8 +271,29 @@ export default {
                 this.reportData = res.data.data;
                 this.pagination = res.data.meta;
                 this.totals = res.data.totals;
+
+                this.$nextTick(() => {
+                    setTimeout(() => {
+                        this.scrollToReport();
+                    }, 150);
+                });
             })
             .finally(() => this.loading = false);
+        },
+
+        scrollToReport() {
+            const el = this.$refs.reportHeader;
+            if (!el) return;
+
+            const y =
+                el.getBoundingClientRect().top +
+                window.pageYOffset -
+                80; // navbar offset
+
+            window.scrollTo({
+                top: y,
+                behavior: 'smooth'
+            });
         },
 
         
@@ -402,23 +443,9 @@ export default {
     font-size: 12px;
 }
 
-.card {
-    background-color: #f8f9fa;
-    border: 1px solid #dee2e6;
-}
-
-.card-body {
-    padding: 10px;
-}
-
-.card-title {
-    font-size: 14px;
-    font-weight: 600;
-    margin-bottom: 5px;
-}
-
 /* For table header with rowspan/colspan */
 .table thead tr:first-child th {
     border-bottom: 2px solid #dee2e6;
 }
+
 </style>

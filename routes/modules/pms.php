@@ -78,6 +78,8 @@ Route::group(['prefix' => 'pms','namespace' => 'Pms','as'=>'pms.', 'middleware' 
     Route::get('reports-user', 'Report\ReportBuilderController@report_user');
     Route::get('reports-product', 'Report\ReportBuilderController@report_product');
     Route::get('reports-gate-in', 'Report\ReportBuilderController@report_gate_in');
+    Route::get('reports-supplier', 'Report\ReportBuilderController@report_supplier');
+    Route::get('reports-local-supplier', 'Report\ReportBuilderController@report_local_supplier');
     Route::post('reports/purchase-tracking', 'Report\ReportBuilderController@purchase_tracking');
     Route::post('reports/purchase-tracking/export', 'Report\ReportBuilderController@exportPurchaseTracking');
 

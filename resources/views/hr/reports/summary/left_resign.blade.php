@@ -110,7 +110,7 @@
 					
 					<table class="table table-bordered table-hover table-head table-responsive" border="1">
 						<thead>
-							@if(count($employees) > 0)
+							@if(!empty($employees) && is_array($employees))
 			                <tr>
 			                	@php
 									if($format == 'as_line_id'){

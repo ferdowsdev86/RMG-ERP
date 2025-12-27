@@ -480,7 +480,9 @@ class AttModifyProcessController extends Controller
                             $weeklyAtt     = $attCollection->whereBetween('in_date', [$week['week_start'], $week['week_end']])->toArray();
                             $weekActiveAtt = array_filter($weeklyAtt, fn($d) => (float)$d->ot_hour > 0);
                             $weekTotalDays = count($weekActiveAtt);
-                            $remainingOt   = $weekTotalDays * $request->ot_hour;
+                            // $remainingOt   = $weekTotalDays * $request->ot_hour;
+                            $remainingOt   = min($weekTotalDays * $otHour, 24); // max ot hour in week 24 
+                            
                             $weekTotalOt   = collect($weeklyAtt)->sum('ot_hour');
                             $perDayOt      = ($remainingOt > 0 && $weekTotalDays > 0) ? $remainingOt / $weekTotalDays : 0;
                             

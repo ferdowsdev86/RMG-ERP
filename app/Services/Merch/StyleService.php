@@ -1458,7 +1458,7 @@ class StyleService
             $update = [];
             $insert = [];
             foreach ($getOrder as $key => $order) {
-                $order->MBM_ORDER = preg_replace('/[^A-Za-z0-9&.\/()-]+/', '', $order->MBM_ORDER);
+                // $order->MBM_ORDER = preg_replace('/[^A-Za-z0-9&.\/()-]+/', '', $order->MBM_ORDER);
                 $stlId = $order->stl_id;
                 $getOrcSty = $getSty[$stlId]??null;
                 $getErpSty = $getStl[$stlId]??null;

@@ -198,7 +198,12 @@
             @endphp
             @foreach($data['details'] as $key => $value)
             @php
-            $value->country_fob = $value->country_fob - ($value->country_fob * 3 / 100);
+            if($value->po_no == null) {
+                $value->country_fob = $value->order_fob - ($value->order_fob * 3 / 100);
+                $value->po_qty = $value->order_qty;
+            }else{
+                $value->country_fob = $value->country_fob - ($value->country_fob * 3 / 100);
+            }
             $totalQty += $value->po_qty;
             $totalValue += $value->country_fob * $value->po_qty;
             @endphp

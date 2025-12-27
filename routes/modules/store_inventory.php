@@ -6,6 +6,8 @@ use Illuminate\Support\Facades\Route;
 Route::get('store_inventory/pi/view/{pi_id}', 'Merch\ProformaInvoice\ProformaInvoiceController@pIReport');
 Route::get('store_inventory/checking-info', 'Merch\ProformaInvoice\ProformaInvoiceController@showList');
 Route::group(['prefix' => 'store_inventory', 'namespace' => 'StoreInventory'], function () {
+    Route::post('dispatch-email-roll-info', 'RollUpdateController@dispatchEmailRollInfo');
+
     Route::post('set-warehouse-to-gate-in/{gateIn}', 'FabricInitialInventoryController@setWarehosueToGateIn');
 
     Route::get('get-headcut-roll-details', 'Reports\ReportBuilderController@getHeadcutRollDetails');

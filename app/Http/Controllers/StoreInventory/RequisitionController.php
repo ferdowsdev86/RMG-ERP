@@ -1690,7 +1690,8 @@ class RequisitionController extends Controller
                     DB::raw("CONCAT_WS('-', srd.shrinkage, srd.width, IFNULL(srd.shade, '')) as shrinkage_width"),
                     DB::raw('GROUP_CONCAT(srd.qty_seg) as qty_seg_array'),
                     DB::raw('GROUP_CONCAT(srd.id) as req_details_ids_array'),
-                    DB::raw('GROUP_CONCAT(srd.art_id) as art_ids_array')
+                    DB::raw('GROUP_CONCAT(srd.art_id) as art_ids_array'),
+                    'unit_id'
                 )
                 ->leftJoin('mbm_store_inventory.st_requisition_details as srd', 'sr.id', '=', 'srd.requisition_id')
                 ->where('sr.requisition_type', $ordClrExp[5])
@@ -1713,6 +1714,8 @@ class RequisitionController extends Controller
             }
 
             $requisitions = $reqQuery->groupBy('shrinkage_width')->get();
+
+            $unitId = $requisitions->first()->unit_id;
 
             $reqRolls = [];
             foreach ($requisitions as $key => $req) {
@@ -1878,12 +1881,16 @@ class RequisitionController extends Controller
             $result['rolls'] = collect($rollDetails)->values();
             $result['requisition_summary'] = $requisitionsGroup;
             $result['issue_rolls'] = $getIssueRoll;
+            $result['unit_id'] = $unitId;
             $data['type'] = 'success';
             $data['values'] = $result;
+
+            return response()->json($data, 200);
         } catch (\Exception $e) {
             $data['message'] = $e->getMessage();
+
+            return response()->json($data, 500);
         }
-        return response()->json($data);
     }
 
     public function issuePendingFilter(Request $request)

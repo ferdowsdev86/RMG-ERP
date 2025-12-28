@@ -736,7 +736,7 @@ class ExportEntryController extends Controller
             $po->old_price = $po->selling_fob;
             $po->price_status = $po->upx == $po->selling_fob ? false : true;
             // $po->value = $po->upx == $po->selling_fob ? $po->value : number_format($po->selling_fob * $po->invoice_qty,2,'.','');
-            // $po->upx = number_format($po->upx - ($po->upx*0.03),2,'.','');
+            // $po->upx = number_format($po->upx - ($po->upx*0.01),2,'.','');
             $po->rand_code = date('YmdHis').$key.rand(111,999);
             $po->upx_uom = 'Pcs';
             $po->order_uom = 'Pcs';
@@ -2845,6 +2845,7 @@ class ExportEntryController extends Controller
                 ->leftJoin('mr_style as st', 'o.mr_style_stl_id', '=', 'st.stl_id')
                 ->leftJoin('mr_material_color as m','po.clr_id','=','m.clr_id')
                 ->leftjoin('mr_country as c', 'po.po_delivery_country', '=', 'c.cnt_id')
+                ->leftjoin('mr_buyer as byr', 'o.mr_buyer_b_id', '=', 'byr.b_id')
                 ->where([['e.id', $contract_id],['po.sent_commercial',1]])
                 // ->where([['e.id', $contract_id], ['po.export_status','<>', 1],['po.sent_commercial',1]])
                 ->select(
@@ -2853,7 +2854,7 @@ class ExportEntryController extends Controller
                      'po.po_ex_fty as fob_date', 'po.selling_fob as upx', 'po.po_qty','po.export_qty','po.export_status',
                     'o.order_id', 'o.order_code', 'po.carton_qty', 'po.carton_size', 'po.cbm', 'po.gross_weight',
                     'po.net_weight', 'po.net_net_weight', 'c.cnt_name','st.stl_id','st.stl_no','m.clr_name',
-                    'e.buyer_id as mr_buyer_b_id','po.material_group','po.po_type',
+                    'e.buyer_id as mr_buyer_b_id','po.material_group','po.po_type','byr.apparel_pct',
                     DB::raw("(CASE WHEN po.po_type= 'regular' THEN m.clr_code ELSE po.remarks END) as clr_code"),
                     'po.re_cycle_flag','po.lot_no','o.prod_unit as unit_id'
                 )
@@ -2872,13 +2873,14 @@ class ExportEntryController extends Controller
             ->leftJoin('mr_material_color as m','po.clr_id','=','m.clr_id')
             ->join('cm_sales_contract as sc', 'o.cm_sales_contract_id', '=', 'sc.id')
             ->leftjoin('mr_country as c', 'po.po_delivery_country', '=', 'c.cnt_id')
+            ->leftjoin('mr_buyer as byr', 'ord.mr_buyer_b_id', '=', 'byr.b_id')
             ->where([['sc.id', $contract_id], ['po.sent_commercial',1]])
             // ->where([['sc.id', $contract_id], ['po.export_status', '<>',1],['po.sent_commercial',1]])
             ->orderBy('o.mr_order_entry_order_id', 'asc')
             ->select(
                 'po.po_id', DB::raw("CASE WHEN ord.mr_buyer_b_id IN (68,197) THEN CONCAT(po.po_no,IFNULL(CONCAT(' (', po.others, ')'), '')) ELSE po.po_no END as po_no"), 'po.po_ex_fty as fob_date', 'po.selling_fob as upx', 'po.po_qty','po.export_qty','po.export_status',
                 'sc.mr_buyer_b_id', 'ord.order_id', 'ord.order_code','po.carton_qty', 'po.carton_size', 'po.cbm', 'po.gross_weight',
-                'po.net_weight', 'po.net_net_weight', 'c.cnt_name','o.additional_cost','o.stl_id','st.stl_no','m.clr_name',
+                'po.net_weight', 'po.net_net_weight', 'c.cnt_name','o.additional_cost','o.stl_id','st.stl_no','m.clr_name','byr.apparel_pct',
                 'o.cm_sales_contract_amend_id','po.material_group','po.po_type', DB::raw("(CASE WHEN po.po_type= 'regular' THEN m.clr_code ELSE po.remarks END) as clr_code"),
                 'po.re_cycle_flag','po.lot_no','ord.prod_unit as unit_id'
             )
@@ -3033,7 +3035,7 @@ class ExportEntryController extends Controller
                 $po->ffc_code = '';
                 $po->fob_date = $p->fob_date;
                 $po->custom_price = $p->upx;
-                $po->upx = $po->lsa_status == 'LSA' ? number_format($p->upx - ($p->upx * 0.03),2,'.','') : $p->upx;
+                $po->upx = $po->lsa_status == 'LSA' ? number_format($p->upx - ($p->upx * ($p->apparel_pct ?? 0)),2,'.','') : $p->upx;
                 $po->actual_upx =  $p->upx;
                 $po->upx_uom = 'Pcs';
                 $po->actual_qty = $p->actual_qty;

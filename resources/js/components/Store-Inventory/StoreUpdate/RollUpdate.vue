@@ -69,6 +69,12 @@
                                 </ul>
                             </div>
                             <div class="col-3 text-right pa-7">
+                                <template v-if="canAny(['Shade Shrinkage Email Dispatchability'])">
+                                    <button @click="dispatchEmail" type="button" class="btn btn-sm btn-info">
+                                        <i v-if="sending" class="las la-spinner"></i>
+                                        <i v-else class="las la-envelope"></i> Dispatch Email
+                                    </button>
+                                </template>
                                 <a target="_blank" @click="excelDownloadUrl" v-if="result.rolls.length > 0" type="button" class="btn btn-sm btn-outline-primary"> <i class="fa fa-file-excel-o"></i>Generate Excel</a>
                             </div>
                         </div>
@@ -399,6 +405,11 @@
                                                     <i @click="toggleFilterModal('files', result.filesList, $event)" class="las la-filter f-16"></i>
                                                 </b>
                                             </th>
+                                            <template v-if="canAny(['Shade Shrinkage Email Dispatchability'])">
+                                                <th class="capitalize cursor-pointer text-center" width="50">
+                                                    <input type="checkbox" id="check_all_mail" v-model="isCheckAllMail" style="width:20px; height: 20px;" @click="checkAllMail($event)">
+                                                </th>
+                                            </template>
                                         </tr>
                                         
                                     </thead>
@@ -430,7 +441,11 @@
                                                 <td class="text-center">{{ roll.avg_shrinkage_width }}</td>
                                                 <td class="text-center">{{ roll.remarks }}</td>
                                                 <td nowrap class="text-left">{{ roll.file_name }}</td>
-                                                
+                                                <template v-if="canAny(['Shade Shrinkage Email Dispatchability'])">
+                                                    <td class="text-center">
+                                                        <input type="checkbox" v-model="roll.mail_checked" :id="'checkbox_mail_'+roll.roll_no" @change="onChangeRollForMail($event, roll)" style="width:20px; height: 20px;">
+                                                    </td>
+                                                </template>
                                             </tr>
                                         </template>
                                         <template v-else>
@@ -598,6 +613,7 @@
         },
         data() {
             return {
+                sending: false,
                 pageLoader: false,
                 attributes: [],
                 filter_modal:{
@@ -621,6 +637,7 @@
                 summary_expand: false,
                 filter_expand: false,
                 isCheckAll: false,
+                isCheckAllMail: false,
                 resultFlag: false,
                 set_bucket:{
                     master_order_id: '',
@@ -661,6 +678,7 @@
                 pi_order_clr_info:[],
                 rolls: [],
                 roll_ids: [],
+                roll_mail_checked: [],
                 styleFromPi: [],
                 orderFromPi: [],
                 poFromPi: [],
@@ -720,6 +738,32 @@
             },
         },
         methods: {
+            dispatchEmail() {
+                if (this.roll_mail_checked.length == 0) {
+                    $.notify('Please select at least one roll to dispatch email.', 'error');
+                    return;
+                } else if (confirm("Are you sure, you want to dispatch the email?")) {
+                    let data = {
+                        selected_roll_ids: this.roll_mail_checked,
+                    };
+                    console.log(data);
+                    // this.sending = true;
+                    axios.post(`/store_inventory/dispatch-email-roll-info`, data)
+                        .then(res => {
+                            this.sending = false;
+                            if (res.status == 200) {
+                                // this.dispatchCount = parseInt(this.dispatchCount) + 1;
+                                $.notify(res.data.message, res.data.status);
+                            }
+                        })
+                        .catch(err => {
+                            this.sending = false;
+                            if (err.response.status == 400) {
+                                $.notify(err.response.data.message, err.response.data.status);
+                            }
+                        });
+                }
+            },
             loadAttributes() {
                 this.pageLoader = true;
                 axios.get(`/store_inventory/roll-update-attributes`)
@@ -1043,6 +1087,18 @@
                 }
                 this.checkStatus()
             },
+            
+            onChangeRollForMail(event, roll) {
+                if (event.target.checked) {
+                    this.roll_mail_checked.push(roll.roll_no);
+                } else {
+                    const index = this.roll_mail_checked.indexOf(roll.roll_no);
+                    if (index !== -1) {
+                        this.roll_mail_checked.splice(index, 1); // Remove unchecked item from this.rolls
+                    }
+                }
+                // this.checkStatus()
+            },
             checkAll(event) {
                 if (event.target.checked) {
                     // User is checking all items
@@ -1064,6 +1120,32 @@
                             const index = this.roll_ids.indexOf(item.roll_no);
                             if (index !== -1) {
                                 this.roll_ids.splice(index, 1); // Remove unchecked item from this.rolls
+                            }
+                        }
+                    });
+                }
+            },
+            checkAllMail(event) {
+                if (event.target.checked) {
+                    // User is checking all items
+                    this.isCheckAllMail = true;
+                    this.result.rolls.forEach((item) => {
+                        // if ((item.is_bin === 'No' || item.is_shade_approve != '1') && !item.checked) {
+                            item.mail_checked = true;
+                            if (!this.roll_mail_checked.includes(item.roll_no)) {
+                                this.roll_mail_checked.push(item.roll_no);
+                            }
+                        // }
+                    });
+                } else {
+                    // User is unchecking all items
+                    this.isCheckAllMail = false;
+                    this.result.rolls.forEach((item) => {
+                        if (item.mail_checked) {
+                            item.mail_checked = false;
+                            const index = this.roll_mail_checked.indexOf(item.roll_no);
+                            if (index !== -1) {
+                                this.roll_mail_checked.splice(index, 1); // Remove unchecked item from this.rolls
                             }
                         }
                     });

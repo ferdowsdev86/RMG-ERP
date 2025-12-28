@@ -145,7 +145,21 @@ class FabricInitialInventoryController extends Controller
                 'b.b_shortname',
                 'gi.receiver_unit_id',
                 'gi.warehouse_id',
-                'w.name as warehouse'
+                'w.name as warehouse',
+                // === NEW: Aggregated warehouse from rolls, fallback to gate_in warehouse ===
+                DB::raw("
+                    COALESCE(
+                        (
+                            SELECT GROUP_CONCAT(DISTINCT COALESCE(w2.name, 'Unknown') ORDER BY w2.name SEPARATOR ', ')
+                            FROM mbm_store_inventory.fabric_color_rolls AS fcr
+                            LEFT JOIN mbm_store_inventory.st_warehouse AS w2 ON w2.id = fcr.warehouse_id
+                            WHERE fcr.gi_id = gi.id
+                            AND fcr.warehouse_id IS NOT NULL
+                            GROUP BY fcr.gi_id
+                        ),
+                        w.name
+                    ) AS warehouse
+                ")
             )
             ->leftJoin('mbmcomm.import_master AS im', 'im.id', 'gi.import_master_id')
             ->leftJoin('mr_buyer as b', 'gi.mr_buyer_b_id', 'b.b_id')
@@ -264,9 +278,9 @@ class FabricInitialInventoryController extends Controller
     public function package_roll_list(int $id)
     {
         $rolls = DB::table('mbm_store_inventory.fabric_color_rolls as f')
-            ->selectRaw("f.id, f.gi_id, f.fc_id, f.roll_no, f.sup_roll_no, f.cutable_width, f.inv_width, f.act_width, f.inv_yds, f.inv_mtr, f.lot_no, f.art_id, f.order_id, f.shrinkage_group, f.shade, CASE WHEN f.roll_type = 1 THEN 'Regular' WHEN f.roll_type = 2 THEN 'Claimed' WHEN f.roll_type = 3 THEN 'Replace' WHEN f.roll_type = 4 THEN 'Delete' END as roll_type_name, CASE WHEN roll_type = 1 THEN 'badge-success' WHEN roll_type = 2 THEN 'badge border border-danger text-danger' WHEN roll_type = 3 THEN 'badge-info' WHEN f.roll_type = 4 THEN 'badge-danger' END as roll_type_badge_color, f.roll_type, f.bin_id, b.name as bin_name, b.warehouse_id, w.name as warehouse_name")
+            ->selectRaw("f.id, f.gi_id, f.fc_id, f.roll_no, f.sup_roll_no, f.cutable_width, f.inv_width, f.act_width, f.inv_yds, f.inv_mtr, f.lot_no, f.art_id, f.order_id, f.shrinkage_group, f.shade, CASE WHEN f.roll_type = 1 THEN 'Regular' WHEN f.roll_type = 2 THEN 'Claimed' WHEN f.roll_type = 3 THEN 'Replace' WHEN f.roll_type = 4 THEN 'Delete' END as roll_type_name, CASE WHEN roll_type = 1 THEN 'badge-success' WHEN roll_type = 2 THEN 'badge border border-danger text-danger' WHEN roll_type = 3 THEN 'badge-info' WHEN f.roll_type = 4 THEN 'badge-danger' END as roll_type_badge_color, f.roll_type, f.bin_id, b.name as bin_name, f.warehouse_id, w.name as warehouse_name")
             ->leftJoin("mbm_store_inventory.st_bin as b", "b.id", "f.bin_id")
-            ->leftJoin("mbm_store_inventory.st_warehouse as w", "w.id", "b.warehouse_id")
+            ->leftJoin("mbm_store_inventory.st_warehouse as w", "w.id", "f.warehouse_id")
             ->where('f.gi_id', $id)
             ->whereIn('f.unit_id', auth()->user()->unit_permissions())
             // ->whereIn('roll_type', [FabricColorRoll::FABRIC_REGULAR, FabricColorRoll::FABRIC_REPLACE])
@@ -1143,7 +1157,7 @@ class FabricInitialInventoryController extends Controller
                                                 'gi_order_id' => $gi_order_id,
                                                 'gi_clr_id' => $gi_clr_id,
                                                 'bom_id' => $bom_id,
-                                                'item_id' => $item_name??$fallBackItemId
+                                                'item_id' => $item_name??$fallBackItemId,
                                             ];
 
                                             if ($request->has('bin_id') && (int)$request->bin_id > 0) {
@@ -1170,6 +1184,12 @@ class FabricInitialInventoryController extends Controller
                                                 'item_id' => $item_name??$fallBackItemId
                                             ];
                                             $roll->update(collect($_data)->all());
+                                        }
+
+                                        if (is_null($roll->warehouse_id)) { // saving warehouse id as gate in if warehouse id is null on roll
+                                            $roll->warehouse_id = $gateIn->warehouse_id;
+
+                                            $roll->save();
                                         }
                                     } else {
                                         // dd('else');
@@ -1198,7 +1218,8 @@ class FabricInitialInventoryController extends Controller
                                             'gi_clr_id' => $gi_clr_id,
                                             'bom_id' => $bom_id,
                                             'item_id' => $item_name??$fallBackItemId,
-                                            'created_at' => Carbon::now()
+                                            'created_at' => Carbon::now(),
+                                            'warehouse_id' => $gateIn->warehouse_id,
                                         ];
 
                                         if ($request->has('bin_id') && (int)$request->bin_id > 0) {
@@ -2158,15 +2179,18 @@ class FabricInitialInventoryController extends Controller
             if (
                 !$request->fields ||
                 !is_array($request->fields) ||
-                !isset($request->fields['bin_id']) ||
-                (int)$request->fields['bin_id'] === 0
+                !isset($request->fields['warehouse_id']) ||
+                (int)$request->fields['warehouse_id'] === 0
             ) {
-                throw new UserDisplayableException("Please select a Bin.");
+                throw new UserDisplayableException("Please select a Warehouse and/or bin.");
             }
 
             DB::table("mbm_store_inventory.fabric_color_rolls")
                 ->whereIn('roll_no', $request->rolls)
-                ->update(['bin_id' => $request->fields['bin_id']]);
+                ->update([
+                    'bin_id' => $request->fields['bin_id'],
+                    'warehouse_id' => $request->fields['warehouse_id']
+                ]);
 
             DB::commit();
 

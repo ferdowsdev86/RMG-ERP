@@ -132,8 +132,7 @@ class ProcessOraSynStlOrd implements ShouldQueue
             $update = [];
             $insert = [];
             foreach ($getOrder as $key => $order) {
-                // $order->MBM_ORDER = preg_replace('/[^A-Za-z0-9&\.\/-]/', '', $order->MBM_ORDER);
-                $order->MBM_ORDER = preg_replace('/[^A-Za-z0-9&.\/()-]+/', '', $order->MBM_ORDER);
+                // $order->MBM_ORDER = preg_replace('/[^A-Za-z0-9&.\/()-]+/', '', $order->MBM_ORDER);
                 $stlId = $order->stl_id;
                 $getOrcSty = $getSty[$stlId]??null;
                 $getErpSty = $getStl[$stlId]??null;
@@ -167,7 +166,7 @@ class ProcessOraSynStlOrd implements ShouldQueue
                     $oracleDB->table('mbm_order')->insert(collect($n)->toArray());
                 }
             }
-            $getUpdate = collect($update)->take(20);
+            $getUpdate = collect($update)->take(30);
             // dd($getUpdate);
             foreach ($getUpdate as $key => $value) {
                 $value = (array) $value;

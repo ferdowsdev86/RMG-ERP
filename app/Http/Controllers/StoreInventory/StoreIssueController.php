@@ -1512,7 +1512,8 @@ class StoreIssueController extends Controller
                 DB::raw('GROUP_CONCAT(DISTINCT r.id ORDER BY r.id) as reqs_id'),
                 DB::raw('GROUP_CONCAT(DISTINCT r.requisition_date ORDER BY r.requisition_date) as reqs_requisition_date'),
                 DB::raw('GROUP_CONCAT(DISTINCT r.requisition_no ORDER BY r.requisition_no) as reqs_requisition_no'),
-                DB::raw('GROUP_CONCAT(DISTINCT r.remarks ORDER BY r.remarks) as reqs_remarks')
+                DB::raw('GROUP_CONCAT(DISTINCT r.remarks ORDER BY r.remarks) as reqs_remarks'),
+                DB::raw('CASE WHEN r.sewing_floor_id IS NOT NULL THEN f.hr_floor_name ELSE "-" END as floor_name')
             )
             ->leftJoin('mbm_store_inventory.st_requisition_details as rd', 'r.id', 'rd.requisition_id')
             ->leftJoin('mr_style as s', 'r.style_id', 's.stl_id')
@@ -1521,6 +1522,7 @@ class StoreIssueController extends Controller
                 $join->on(DB::raw('COALESCE(r.ref_order_id, r.order_id)'), '=', 'o.order_id');
             })
             ->leftJoin('mbm_os.os_orders as os', 'r.os_order_id', 'os.id')
+            ->leftJoin('hr_floor as f', 'r.sewing_floor_id', 'f.hr_floor_id')
             ->whereIn('r.unit_id', auth()->user()->unit_permissions())
             ->where('r.delivery_status', '!=', 1)
             ->when($request->filled('search'), function ($q) use ($searchStyleId, $searchOrderId, $searchOsOrderId, $request) {
@@ -1584,6 +1586,10 @@ class StoreIssueController extends Controller
                                 $sub->where('o.order_qty', $value)
                                     ->orWhere('os.order_qty', $value);
                             });
+                            break;
+
+                        case 'floor_name':
+                            $q->where('f.hr_floor_name', 'like', "%{$value}%");
                             break;
 
                         default:
@@ -2157,6 +2163,36 @@ class StoreIssueController extends Controller
             $data['message'] = $e->getMessage();
         }
         return response()->json($data);
+    }
+
+    public function getCuttingNSewingFloors()
+    {
+        return ['floors' => DB::table('hr_floor as f')
+                            ->select(
+                                'f.hr_floor_id as value',
+                                'f.hr_floor_name as label',
+                                'f.hr_floor_unit_id as unit_id',
+                                DB::raw("
+                                    CASE 
+                                        WHEN l.opr_id = 1 THEN 'Cutting'
+                                        WHEN l.opr_id = 2 THEN 'Sewing'
+                                        ELSE NULL
+                                    END as operation
+                                ")
+                            )
+                            ->leftJoin('hr_line as l', function ($join) {
+                                $join->on('l.hr_line_floor_id', '=', 'f.hr_floor_id')
+                                    ->whereIn('l.opr_id', [1, 2]);
+                            })
+                            ->whereExists(function ($query) {
+                                $query->select(DB::raw(1))
+                                    ->from('hr_line as l2')
+                                    ->whereColumn('l2.hr_line_floor_id', 'f.hr_floor_id')
+                                    ->whereIn('l2.opr_id', [1, 2]);
+                            })
+                            ->distinct()
+                            ->get()
+                            ->groupBy(['unit_id', 'operation'])->toArray()];
     }
 
     public function ordShrinkageItems(Request $request)
@@ -3156,7 +3192,9 @@ class StoreIssueController extends Controller
                     'department_id' => $departmentId,
                     'ref_order_id' => $requisition['order_id'],
                     'os_order_id' => $requisition['os_order_id'],
-                    'created_by' => auth()->user()->id
+                    'created_by' => auth()->user()->id,
+                    'cutting_floor_id' => $request->cutting_floor ?? null,
+                    'sewing_floor_id' => $request->sewing_floor ?? null,
                 ])->all();
                 // get issue id
                 $issueId = DB::table('mbm_store_inventory.st_issue')->insertGetId($issue);

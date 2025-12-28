@@ -352,6 +352,15 @@
                         width: '120px',
                     },
                     {
+                        title: "Floor",
+                        type: "text",
+                        key: "floor_name",
+                        isVisible: true,
+                        isFilter: true,
+                        orderable: true,
+                        textAlign: 'center',
+                    },
+                    {
                         title: "Issue Date",
                         type: "text",
                         key: "issue_date",

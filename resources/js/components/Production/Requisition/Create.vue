@@ -209,7 +209,7 @@
                             <div class='col-sm-8'>
                                 <div class='row'>
 
-                                    <div class="col-sm-3 pr-0">
+                                    <div class="col-sm-2 pr-0">
                                         <div class="form-group has-float-label has-required">
                                             <v-select v-model="fields.ref_order_id" :options="order_list" label="order_code" :reduce="(order) =>order.order_id" id="ref_order_id" @search="onOrderSearch" placeholder="Search order No. ...">
                                                 <template slot="no-options">
@@ -219,10 +219,36 @@
                                             <label for="ref_order_id">Ref Order No.</label>
                                         </div>
                                     </div>
-                                    <div class="col-sm-4">
+                                    <div class="col-sm-2">
                                         <div class="form-group has-float-label has-required mb-0">
                                             <input type="date" class="form-control" id="issueDate" placeholder="Issue Date" v-model="fields.requisition_date" required>
                                             <label for="issueDate"> Requisition Date</label>
+                                        </div>
+                                    </div>
+                                    <!-- <div class="col-sm-3 pr-0">
+                                        <div class="form-group has-float-label has-required">
+                                            <v-select 
+                                                v-model="fields.cutting_floor" 
+                                                :options="cutting_floors" 
+                                                label="label" 
+                                                :reduce="(item) => item.value" 
+                                                id="cutting_floor" 
+                                                placeholder="cutting floor">
+                                            </v-select>
+                                            <label for="cutting_floor">Cutting Floor</label>
+                                        </div>
+                                    </div> -->
+                                    <div class="col-sm-3 pr-0">
+                                        <div class="form-group has-float-label has-required">
+                                            <v-select 
+                                                v-model="fields.sewing_floor" 
+                                                :options="sewing_floors" 
+                                                label="label" 
+                                                :reduce="(item) => item.value" 
+                                                id="sewing_floor" 
+                                                placeholder="select a floor">
+                                            </v-select>
+                                            <label for="sewing_floor">Floor</label>
                                         </div>
                                     </div>
                                     <div class="col-sm-2 pb-0">
@@ -555,7 +581,9 @@
                     stl_no:"",
                     requisition_date: '',
                     type: "",
-                    requisition_type: 2
+                    requisition_type: 2,
+                    cutting_floor: '',
+                    sewing_floor: ''
                 },
                 shade_flag: false,
                 shade_roll: [],
@@ -595,6 +623,8 @@
             this.fields.msr_req_id = this.attributes.req_rq;
             console.log(this.fields.msr_req_id);
             this.fields.type = this.rq_order ? '' : 1;
+            this.fields.cutting_floor = '';
+            this.fields.sewing_floor = '';
         },
         mounted() {
             if (window.location.href.split('/')[5] == 'foc-requisitions') {
@@ -614,6 +644,22 @@
             // if(this.fields.order){
             //     this.onClickFilter('manual');
             // }
+        },
+        watch: {
+            'fields.unit_id': function(newVal, oldVal) {
+                this.fields.cutting_floor = this.cutting_floors[0].value || '';
+            },
+        },
+        computed: {
+            floors() {
+                return this.attributes.floors[this.fields.unit_id] || [];
+            },
+            cutting_floors() {
+                return this.floors['Cutting'] || [];
+            },
+            sewing_floors() {
+                return this.floors['Sewing'] || [];
+            },
         },
         methods: {
             dataChange(type){

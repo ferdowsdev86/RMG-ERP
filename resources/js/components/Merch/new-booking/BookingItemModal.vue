@@ -237,8 +237,9 @@ export default {
             	'4': 'Country',
             	'5': 'PO & Color & Size',
             	'6': 'Waist Wise',
-                '7': 'PO',
-                '8': 'Custom',
+                '7': 'PO No',
+                '8': 'PO',
+                '9': 'Custom',
             	'0': 'None',
             },
             

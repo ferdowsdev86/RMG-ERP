@@ -2,14 +2,15 @@
 
 namespace App\Http\Controllers\Production;
 
-use App\Http\Controllers\Controller;
-use Illuminate\Http\Request;
-use App\Models\StoreInventory\StoreInventoryRequisition;
-use App\Models\StoreInventory\StoreInventoryRequisitionDetails;
-use App\Http\Resources\QueryBuilderBaseDataTableCollection;
-use App\Models\Merch\SampleRequisition;
 use App\User;
-use DB, Validator;
+use Validator;
+use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
+use App\Http\Controllers\Controller;
+use App\Models\Merch\SampleRequisition;
+use App\Models\StoreInventory\StoreInventoryRequisition;
+use App\Http\Resources\QueryBuilderBaseDataTableCollection;
+use App\Models\StoreInventory\StoreInventoryRequisitionDetails;
 
 class RequisitionsController extends Controller
 {
@@ -75,6 +76,34 @@ class RequisitionsController extends Controller
             $data['unit_id'] = '8';
         }
         $data['current_date'] = date('Y-m-d');
+
+        $data['floors'] = DB::table('hr_floor as f')
+                            ->select(
+                                'f.hr_floor_id as value',
+                                'f.hr_floor_name as label',
+                                'f.hr_floor_unit_id as unit_id',
+                                DB::raw("
+                                    CASE 
+                                        WHEN l.opr_id = 1 THEN 'Cutting'
+                                        WHEN l.opr_id = 2 THEN 'Sewing'
+                                        ELSE NULL
+                                    END as operation
+                                ")
+                            )
+                            ->leftJoin('hr_line as l', function ($join) {
+                                $join->on('l.hr_line_floor_id', '=', 'f.hr_floor_id')
+                                    ->whereIn('l.opr_id', [1, 2]);
+                            })
+                            ->whereExists(function ($query) {
+                                $query->select(DB::raw(1))
+                                    ->from('hr_line as l2')
+                                    ->whereColumn('l2.hr_line_floor_id', 'f.hr_floor_id')
+                                    ->whereIn('l2.opr_id', [1, 2]);
+                            })
+                            ->distinct()
+                            ->get()
+                            ->groupBy(['unit_id', 'operation']);
+
         return view('production.requisition.create', compact("data"));
     }
 
@@ -127,6 +156,32 @@ class RequisitionsController extends Controller
                 $data['unit_id'] = $rq_order->msr_unit_id;
             }
         }
+        $data['floors'] = DB::table('hr_floor as f')
+                            ->select(
+                                'f.hr_floor_id as value',
+                                'f.hr_floor_name as label',
+                                'f.hr_floor_unit_id as unit_id',
+                                DB::raw("
+                                    CASE 
+                                        WHEN l.opr_id = 1 THEN 'Cutting'
+                                        WHEN l.opr_id = 2 THEN 'Sewing'
+                                        ELSE NULL
+                                    END as operation
+                                ")
+                            )
+                            ->leftJoin('hr_line as l', function ($join) {
+                                $join->on('l.hr_line_floor_id', '=', 'f.hr_floor_id')
+                                    ->whereIn('l.opr_id', [1, 2]);
+                            })
+                            ->whereExists(function ($query) {
+                                $query->select(DB::raw(1))
+                                    ->from('hr_line as l2')
+                                    ->whereColumn('l2.hr_line_floor_id', 'f.hr_floor_id')
+                                    ->whereIn('l2.opr_id', [1, 2]);
+                            })
+                            ->distinct()
+                            ->get()
+                            ->groupBy(['unit_id', 'operation']);
         return view('production.foc-requisition.create', compact("data"));
     }
 
@@ -155,7 +210,7 @@ class RequisitionsController extends Controller
         // dd($request->all());
         DB::beginTransaction();
         try {
-
+            
             $requisition_no = StoreInventoryRequisition::generateRequisitionNo(10);
 
             // $requisition_no = StoreInventoryRequisition::generateRequisitionNo(10);
@@ -166,7 +221,9 @@ class RequisitionsController extends Controller
                 'requisition_type' => $request->requisition_type,
                 'created_by' => auth()->user()->id,
                 'req_type' => $request->req_type ?? 0,
-                'delivery_status' => 0
+                'delivery_status' => 0,
+                'cutting_floor_id' => $request->cutting_floor,
+                'sewing_floor_id' => $request->sewing_floor
             ])->all());
             // dd($requisition);
 

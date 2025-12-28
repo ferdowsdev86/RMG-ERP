@@ -2,7 +2,7 @@
 
 # Dear all,
 
-Please see the Manual shade and shrinkage report for below:
+Please see the ERP Shade and Shrinkage report below:
 
 @component('mail::panel')
 **Buyer :** {{ $data['gate']->buyer_name ?? 'N/A' }}  
@@ -24,7 +24,7 @@ Thanks & Regards,
 
 <br><br>
 
-**MBM GROUP ERP SYSTEM**
+**Cuttingedge Industries Limited**
 
 <br><br>
 

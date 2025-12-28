@@ -766,6 +766,7 @@
                                                                                                     </th>
                                                                                                     <th scope="col" class="text-center vam">Lot No.</th>
                                                                                                     <th scope="col" class="text-center vam">Role Type</th>
+                                                                                                    <th scope="col" class="text-center vam"  v-if="canAny(['Warehouse Shown on Headcut'])">Warehouse</th>
                                                                                                     <th scope="col" class="text-center vam">Bin</th>
                                                                                                 </tr>
                                                                                             </thead>
@@ -881,6 +882,9 @@
 
                                                                                                     <td style="text-align: center;">
                                                                                                         <span class="badge badge-sm" :class="roll.roll_type_badge_color">{{ roll.roll_type_name }}</span>
+                                                                                                    </td>
+                                                                                                    <td v-if="canAny(['Warehouse Shown on Headcut'])" style="text-align: center;">
+                                                                                                        <span>{{ roll.warehouse_name }}</span>
                                                                                                     </td>
                                                                                                     <td style="text-align: center;">
                                                                                                         <span>{{ roll.bin_name }}</span>

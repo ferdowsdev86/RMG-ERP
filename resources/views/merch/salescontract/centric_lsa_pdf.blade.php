@@ -199,10 +199,10 @@
             @foreach($data['details'] as $key => $value)
             @php
             if($value->po_no == null) {
-                $value->country_fob = $value->order_fob - ($value->order_fob * 3 / 100);
+                $value->country_fob = $value->order_fob - ($value->order_fob * $data['aral_reduce_percentage'] / 100);
                 $value->po_qty = $value->order_qty;
             }else{
-                $value->country_fob = $value->country_fob - ($value->country_fob * 3 / 100);
+                $value->country_fob = $value->country_fob - ($value->country_fob * $data['aral_reduce_percentage'] / 100);
             }
             $totalQty += $value->po_qty;
             $totalValue += $value->country_fob * $value->po_qty;

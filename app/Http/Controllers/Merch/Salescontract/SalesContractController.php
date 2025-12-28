@@ -6519,13 +6519,18 @@ class SalesContractController extends Controller
             })
             ->leftJoin("hr_unit as u", "u.hr_unit_id", "s.hr_unit_id")
             ->leftJoin('cm_sales_contract_order as o', 'o.cm_sales_contract_amend_id', '=', 'a.id')
+            ->leftJoin('mr_order_entry as oe', 'oe.order_id', 'o.mr_order_entry_order_id')
             ->leftJoin('mr_purchase_order as p', 'p.mr_order_entry_order_id', 'o.mr_order_entry_order_id')
             ->leftJoin('mr_material_color as c', 'c.clr_id', 'p.clr_id')
             ->leftJoin('mr_style as st', 'st.stl_id', 'o.stl_id')
             ->leftJoin('mr_garment_type as g', 'g.gmt_id', 'st.gmt_id')
             ->where('s.id', $contract)
-            ->select('s.lc_contract_no', 's.ref_contract_no', DB::raw("DATE_FORMAT(s.contract_issue_date, '%d/%m/%Y') AS contract_issue_date"), 's.lsd', 's.close_date', DB::raw("DATE_FORMAT(s.apparel_issue_date, '%d/%m/%Y') AS apparel_issue_date"), 's.lsa_status', 'a.*', 'o.*', 'u.hr_unit_name', 'u.hr_unit_address', 'st.stl_product_name', 'g.gmt_name', 'p.po_no', 'p.po_qty', 'p.po_ex_fty', 'p.country_fob', 'c.clr_name', 'c.clr_addt_name')
+            ->select('s.lc_contract_no', 's.ref_contract_no', DB::raw("DATE_FORMAT(s.contract_issue_date, '%d/%m/%Y') AS contract_issue_date"), 's.lsd', 's.close_date', DB::raw("DATE_FORMAT(s.apparel_issue_date, '%d/%m/%Y') AS apparel_issue_date"), 's.lsa_status', 'a.*', 'o.*', 'u.hr_unit_name', 'u.hr_unit_address', 'st.stl_product_name', 'g.gmt_name', 'p.po_no', 'p.po_qty', 'p.po_ex_fty', 'p.country_fob', 'c.clr_name', 'c.clr_addt_name', 'oe.mr_season_se_id')
             ->get();
+
+        $max_season = $salesContract->pluck('mr_season_se_id')->unique()->max();
+
+        $aralReducePercentage = $max_season < 285 ? 3 : 10;
 
         $garments = implode(', ', null_clean_array($salesContract->pluck('gmt_name')->unique()->toArray()));
 
@@ -6543,6 +6548,7 @@ class SalesContractController extends Controller
                 'address' => $salesContract->first()->hr_unit_address
             ],
             'details' => $salesContract->groupBy('lc_contract_no')->first(),
+            'aral_reduce_percentage' => $aralReducePercentage,
         ];
 
         // return view('merch.salescontract.centric_pdf', compact('data'));

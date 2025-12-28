@@ -2371,7 +2371,7 @@
                         <!--  End :: Inditex Group Buyer -->
 
                         <!-- Start :: Levis Apparel -->
-                        <div style="width:100%;"  id="printArea" v-else-if="[68,197].includes(parseInt(item.mr_buyer_b_id)) && parseInt(item.lsa_status) === 1">
+                        <div style="width:100%;"  id="printArea" v-else-if="[68,197,203].includes(parseInt(item.mr_buyer_b_id)) && parseInt(item.lsa_status) === 1">
                             <table class="table table-bordered table-sm custom-table" width="100%" v-if="apparel_invoice">
                                 <tbody>
                                     <tr>
@@ -3535,7 +3535,7 @@
                                 </tbody>
                             </table>
                             <table class="table table-bordered custom-table" width="100%">
-                                <template v-if="apparel_invoice === false && [68,197].includes(parseInt(item.mr_buyer_b_id)) && parseInt(item.lsa_status) === 2">
+                                <template v-if="apparel_invoice === false && [68,197,203].includes(parseInt(item.mr_buyer_b_id)) && parseInt(item.lsa_status) === 2">
                                     <tbody>
                                         <tr>
                                             <td width="10%" style="text-align:center;border-top:0px;text-transform:uppercase;"><b>PO No.</b></td>
@@ -3737,7 +3737,7 @@
                                         <tr>
                                             <td width="10%" style="text-align:center;border-top:0px;text-transform:uppercase;" v-if="parseInt(item.mr_buyer_b_id) !== 159 "><b>PO No.</b></td>
                                             <td width="10%" style="text-align:center;border-top:0px;text-transform:uppercase;" v-if="parseInt(item.mr_buyer_b_id) === 159 "><b>JOB No.</b></td>
-                                            <td width="10%" style="text-align:center;border-top:0px;text-transform:uppercase;" v-if="parseInt(item.mr_buyer_b_id) !== 47 "><b>{{ parseInt(item.mr_buyer_b_id) === 68 || parseInt(item.mr_buyer_b_id) === 197 ? 'Material' : 'Style No.' }}</b></td>
+                                            <td width="10%" style="text-align:center;border-top:0px;text-transform:uppercase;" v-if="parseInt(item.mr_buyer_b_id) !== 47 "><b>{{ [68,197,203].includes(parseInt(item.mr_buyer_b_id)) ? 'Material' : 'Style No.' }}</b></td>
                                             <td width="10%" style="text-align:center;border-top:0px;text-transform:uppercase;width:80px !important;" v-if="parseInt(item.mr_buyer_b_id) === 68 "><b>Hanger</b></td>
                                             <td width="10%" style="text-align:center;border-top:0px;text-transform:uppercase;" v-if="parseInt(item.mr_buyer_b_id) === 44 "><b>Lot No.</b></td>
                                             <td width="10%" style="text-align:center;border-top:0px;text-transform:uppercase;" v-if="parseInt(item.mr_buyer_b_id) === 44 "><b>Delivery ID</b></td>
@@ -3753,7 +3753,7 @@
 
                                         <tr v-for="(po,i) in item.po_info" :key="i">
                                             <td style="text-align:center;" class="pt-6">{{ po.po_no }}{{ po.sl_no ? ('-'+po.sl_no) : '' }}</td>
-                                            <td style="text-align:center;" class="pt-6" v-if="parseInt(item.mr_buyer_b_id) !== 47 ">{{ parseInt(item.mr_buyer_b_id) === 68 || parseInt(item.mr_buyer_b_id) === 197 ? po.pc9 : po.stl_no }}</td>
+                                            <td style="text-align:center;" class="pt-6" v-if="parseInt(item.mr_buyer_b_id) !== 47 ">{{ [68,197,203].includes(parseInt(item.mr_buyer_b_id)) ? po.pc9 : po.stl_no }}</td>
                                             <td style="text-align:center;" class="pt-6" v-if="parseInt(item.mr_buyer_b_id) === 68 ">{{ po.hanger_status }}</td>
                                             <td style="text-align:center;" class="pt-6" v-if="parseInt(item.mr_buyer_b_id) === 44 ">{{ po.lot_no }}</td>
                                             <td style="text-align:center;" class="pt-6" v-if="parseInt(item.mr_buyer_b_id) === 44 ">{{ po.delivery_id }}</td>

@@ -6602,8 +6602,25 @@ class SalesContractController extends Controller
                 'p.country_fob', 
                 DB::raw("CASE WHEN p.po_no IS NOT NULL THEN p.country_fob ELSE o.order_fob END as fob"),
                 'c.clr_name', 
-                'c.clr_addt_name', DB::raw("CASE WHEN cn.cnt_name IS NOT NULL THEN cn.cnt_name ELSE 'TBA' END as cnt_name"), DB::raw("CASE WHEN cn.cnt_code IS NOT NULL THEN cn.cnt_code ELSE 'TBA' END as cnt_code"))
+                'c.clr_addt_name', DB::raw("CASE WHEN cn.cnt_name IS NOT NULL THEN cn.cnt_name ELSE 'TBA' END as cnt_name"), DB::raw("CASE WHEN cn.cnt_code IS NOT NULL THEN cn.cnt_code ELSE 'TBA' END as cnt_code"),
+                's.hs_code'
+            )
             ->get();
+
+        $hsCodeString = $salesContract->first()->hs_code;  // Your value from database or variable
+
+        $hsCodeId = is_array($decoded = json_decode($hsCodeString)) 
+            ? array_map('intval', $decoded)
+            : array_map('intval', array_filter(explode(',', str_replace(['[', ']', '"', "'", ' '], '', $hsCodeString))));
+
+        $hsCode = implode(', ', DB::table("mbmcomm.garment_hs_code")->select('hs_code')->whereIn('id', $hsCodeId)->pluck('hs_code')->toArray());
+        
+        $salesContract = $salesContract->map(function ($item) use ($hsCode) {
+            $item->hs_code = $hsCode;
+
+            return $item;
+        });
+        // return $salesContract;
 
         $garments = implode(', ', null_clean_array($salesContract->pluck('gmt_name')->unique()->toArray()));
 

@@ -286,7 +286,7 @@ class HeadCut
                     });
 
                     $buyerName = $buyers[$buyer]->b_shortname ?? '';
-                    $mtdSummary[$date][$table]['datails'][$buyerName] = [
+                    $mtdSummary[$date][$table]['details'][$buyerName] = [
                         'achieve_roll' => $recordCurrent->sum('achieve_roll'),
                         'achieve_yards' => number_format($recordCurrent->sum('achieve_yards'), 2, '.', ''),
                         'mtd_roll' => $recordMtd->sum('mtd_roll'),

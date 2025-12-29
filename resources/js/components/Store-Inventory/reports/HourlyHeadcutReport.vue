@@ -146,10 +146,10 @@
                                 <th class="text-center">Day MTD Achieve Yds</th>
                               </tr>
 
-                              <tr v-for="(value, b) in currentMtdDateTables[tableId]['datails']"
+                              <tr v-for="(value, b) in currentMtdDateTables[tableId]['details']"
                                   :key="`mtd_${tableId}_${b}`"
                                   class="excel-row"
-                                  :class="{ 'odd-row': Object.keys(currentMtdDateTables[tableId]['datails']).indexOf(b) % 2 === 0 }">
+                                  :class="{ 'odd-row': Object.keys(currentMtdDateTables[tableId]['details']).indexOf(b) % 2 === 0 }">
                                 <template>
                                   <td class="text-center" style="padding: 10px; border: 1px solid #d0d0d0; font-size: 13px;">{{ b }}</td>
                                   <td class="text-center" style="padding: 10px; border: 1px solid #d0d0d0; font-size: 13px;">{{ value.achieve_roll }}</td>
@@ -167,7 +167,7 @@
                                 <td class="text-center" style="padding: 10px; border: 1px solid #d0d0d0; font-size: 13px;">
                                   <strong>
                                     {{ 
-                                      Object.values(currentMtdDateTables[tableId]['datails'] || {})
+                                      Object.values(currentMtdDateTables[tableId]['details'] || {})
                                         .reduce((sum, item) => sum + (parseInt(item.achieve_roll) || 0), 0)
                                     }}
                                   </strong>
@@ -177,7 +177,7 @@
                                 <td class="text-center" style="padding: 10px; border: 1px solid #d0d0d0; font-size: 13px;">
                                   <strong>
                                     {{ 
-                                      Object.values(currentMtdDateTables[tableId]['datails'] || {})
+                                      Object.values(currentMtdDateTables[tableId]['details'] || {})
                                         .reduce((sum, item) => sum + (parseFloat(item.achieve_yards) || 0), 0)
                                         .toFixed(2)
                                     }}
@@ -188,7 +188,7 @@
                                 <td class="text-center" style="padding: 10px; border: 1px solid #d0d0d0; font-size: 13px;">
                                   <strong>
                                     {{ 
-                                      Object.values(currentMtdDateTables[tableId]['datails'] || {})
+                                      Object.values(currentMtdDateTables[tableId]['details'] || {})
                                         .reduce((sum, item) => sum + (parseInt(item.mtd_roll) || 0), 0)
                                     }}
                                   </strong>
@@ -198,7 +198,7 @@
                                 <td class="text-center" style="padding: 10px; border: 1px solid #d0d0d0; font-size: 13px;">
                                   <strong>
                                     {{ 
-                                      Object.values(currentMtdDateTables[tableId]['datails'] || {})
+                                      Object.values(currentMtdDateTables[tableId]['details'] || {})
                                         .reduce((sum, item) => sum + (parseFloat(item.mtd_yds) || 0), 0)
                                         .toFixed(2)
                                     }}
@@ -1022,6 +1022,7 @@ export default {
       // ─────── DATE SHEETS (8 AM – 12 AM, 16 Hours) ───────
       this.sortedDates.forEach(date => {
         const tables = this.summary[date] || {};
+        const mtdSummary = this.mtdSummary[date] || {};
         const aoa = [];
 
         ['1', '2'].forEach(tableId => {
@@ -1031,6 +1032,67 @@ export default {
           // Title
           aoa.push([`Headcut Production Report ${tableId === '1' ? 'Table-1' : 'Table-2'} – ${tableName}`]);
           aoa.push([]);
+
+          // Header
+          aoa.push(['Buyer', 'Daily Achieve Roll', 'Daily Achieve Yds', 'MTD Achieve Roll', 'MTD Achieve Yds']);
+
+          // Get the details object safely
+          const mtdTable = mtdSummary[tableId] || {};
+          const details = mtdTable.details || {};  // <-- this is your {ITX: {...}, JCP: {...}, ...}
+
+          // Check if there is any buyer data
+          if (Object.keys(details).length > 0) {
+            // Loop over each buyer (key = buyer name, value = data)
+            Object.entries(details).forEach(([buyer, value]) => {
+              aoa.push([
+                buyer || '-',                              // Buyer name
+                value.achieve_roll || 0,                   // Daily Achieve Roll
+                this.formatYards(value.achieve_yards),     // Daily Achieve Yds
+                value.mtd_roll || 0,                       // MTD Roll
+                this.formatYards(value.mtd_yds)            // MTD Yds
+              ]);
+            });
+
+            // Calculate Totals
+            const totalDailyRoll = Object.values(details).reduce((sum, v) => sum + (Number(v.achieve_roll) || 0), 0);
+            const totalDailyYds = Object.values(details).reduce((sum, v) => sum + (parseFloat(v.achieve_yards) || 0), 0);
+            const totalMtdRoll = Object.values(details).reduce((sum, v) => sum + (Number(v.mtd_roll) || 0), 0);
+            const totalMtdYds = Object.values(details).reduce((sum, v) => sum + (parseFloat(v.mtd_yds) || 0), 0);
+
+            // Total Row
+            aoa.push([
+              'Total',
+              totalDailyRoll,
+              this.formatYards(totalDailyYds),
+              totalMtdRoll,
+              this.formatYards(totalMtdYds)
+            ]);
+          }
+
+          aoa.push([]); // spacer row
+
+          // aoa.push(['Buyer, Target Achieve Roll', 'Achieve Yds', 'Day Mtd Target Achieve Roll', 'Day Mtd Achieve Yds']);
+
+          // const mtdTable = mtdSummary[tableId] || {};
+
+          // const actualMtd = Object.assign({}, mtdTable.details);
+
+          // // console.table(Object.assign({}, mtdTable.details))
+
+          // console.log(actualMtd)
+          // if (actualMtd.length > 0) {
+          //   // console.log ('MTD Table:', Object.assign({}, mtdTable.details));
+          //   actualMtd.map((v, i) => {
+          //     console.log(i, v)
+          //     aoa.push([i || '-', this.formatYards(v.achieve_yards), v.mtd_target_roll || 0, this.formatYards(v.mtd_achieve_yards)]);
+          //   });
+
+          //   const totalMtdTarget = mtdTable.details.reduce((s, i) => s + (Number(i.mtd_target_roll) || 0), 0);
+          //   const totalMtdAchieveYards = mtdTable.details.reduce((s, i) => s + (Number(i.mtd_achieve_yards) || 0), 0);
+          //   aoa.push(['Total', this.formatYards(mtdTable.total_achieve_yards), totalMtdTarget, this.formatYards(totalMtdAchieveYards)]);
+          // }
+
+          // aoa.push([]);
 
           // Header
           aoa.push([

@@ -32,11 +32,18 @@
                 </div>
             </div>
 
-            <!-- Delete Icon -->
-            <button type="button" class="btn btn-xs btn-outline-danger ml-auto" style="padding: 3px 5px !important;"
-                @click="$emit('delete', bookingItem)">
-                <i class="fa fa-trash"></i>
-            </button>
+            <div>
+              <b>Global Fields</b>
+              <div class="pill-toggle mr-3" @click="global_fields = !global_fields">
+                <span :class="{ active: !global_fields }">OFF</span>
+                <span :class="{ active: global_fields }">ON</span>
+              </div>
+              <!-- Delete Icon -->
+              <button type="button" class="btn btn-xs btn-outline-danger ml-auto" style="padding: 3px 5px !important;"
+                  @click="$emit('delete', bookingItem)">
+                  <i class="fa fa-trash"></i>
+              </button>
+            </div>
         </div>
         <transition name="fade">
             <div v-show="bookingItem.expand" class="card-body pt-3 pb-2">
@@ -72,8 +79,12 @@
                     </div>
 
                 </div>
-
-                <div class="col-md-12 table-responsive px-0">
+                <div class="col-md-12" v-if="error_msg.length">
+                  <ol class="pl-4">
+                    <li v-for="(msg,i) in error_msg" class="text-danger font-weight-bold"> {{ msg }}</li>
+                  </ol>
+                </div>
+                <div class="col-md-12 my-scroll px-0 pb-2">
                   <table class="table table-sm table-bordered w-100">
                     <thead class="text-center">
                         <tr class="bg-primary">
@@ -83,22 +94,46 @@
                             <th class="text-capitalize">Unit Price ({{ bookingItem.uom ? $parent.uoms[bookingItem.uom].short_name : 'Pc' }})</th>
                             <th class="text-capitalize">Total Price ({{ bookingItem.uom ? $parent.uoms[bookingItem.uom].short_name : 'Pc' }})</th>
                             <th>Price Variation</th>
+                            <th>Extra (%)</th>
                             <th class="text-capitalize">Required Qty ({{ bookingItem.uom ? $parent.uoms[bookingItem.uom].short_name : 'Pc' }})</th>
                             <th class="text-capitalize">Booked Qty ({{ bookingItem.uom ? $parent.uoms[bookingItem.uom].short_name : 'Pc' }})</th>
                             <th class="text-capitalize">Booking Qty ({{ bookingItem.uom ? $parent.uoms[bookingItem.uom].short_name : 'Pc' }})</th>
                             <th>Booking Value ({{ $parent.fields.currency_id ? $parent.currencies[$parent.fields.currency_id].currency_symbol : '$' }})</th>
                         </tr>
-                        <tr class="table-success text-center">
+                        <tr class="text-primary font-weight-bold">
                             <th  :colspan="Object.values(bookingItem.columns).length"></th>
                             <th>{{ bookingItem.garments_qty }}</th>
                             <th>{{ bookingItem.unit_consumption }}</th>
                             <th>{{ bookingItem.unit_price }}</th>
                             <th>{{ bookingItem.total_price }}</th>
-                            <th></th>
+                            <th colspan="2"></th>
                             <th>{{ bookingItem.required_qty }}</th>
                             <th>{{ bookingItem.booked_qty }}</th>
                             <th></th>
                             <th>{{ bookingItem.total_value }}</th>
+                        </tr>
+                        <tr v-show="global_fields" class="table-success">
+                            <th :colspan="Object.values(bookingItem.columns).length"></th>
+                            <th></th>
+                            <th>
+                              <input type="number" class="form-control form-control-sm text-center font-weight-bold bg-white"
+                                v-model.number="global_unit_consumption">
+                            </th>
+                            <th>
+                              <input type="number" class="form-control form-control-sm text-center font-weight-bold bg-white"
+                                v-model.number="global_unit_price">
+                            </th>
+                            <th colspan="2"></th>
+                            <th>
+                              <input type="number" class="form-control form-control-sm text-center font-weight-bold bg-white"
+                                v-model.number="global_percentage">
+                            </th>
+                            <th colspan="2"></th>
+                             <th>
+                              <input type="number" class="form-control form-control-sm text-center font-weight-bold bg-white"
+                                v-model.number="global_booking_qty">
+                            </th>
+                            <th></th>
                         </tr>
                     </thead>
                     <tbody>
@@ -116,16 +151,20 @@
                                     {{ bk_item.garments_qty }}
                                 </template>
                                 <template v-else>
-                                    <input type="text" v-model="bk_item.garments_qty" class="form-control form-control-sm text-center">
+                                    <input type="text" v-model="bk_item.garments_qty" @input="calculateRow(bk_item)" class="form-control form-control-sm text-center">
                                 </template>
                             </td>
-                            <td><input type="text" v-model="bk_item.unit_consumption" class="form-control form-control-sm text-center"></td>
-                            <td><input type="text" v-model="bk_item.unit_price" class="form-control form-control-sm text-center"></td>
+                            <td><input type="text" v-model="bk_item.unit_consumption" @input="calculateRow(bk_item)" class="form-control form-control-sm text-center"></td>
+                            <td><input type="text" v-model="bk_item.unit_price"  @input="calculateRowTotal(bk_item)" class="form-control form-control-sm text-center"></td>
                             <td>{{ bk_item.total_price }}</td>
                             <td>{{ bk_item.price_variation }}</td>
+                            <td>
+                                  <input type="number" class="form-control form-control-sm text-center"
+                                    v-model.number="bk_item.percentage"  @input="calculateRow(bk_item)">
+                                </td>
                             <td class="table-primary">{{ bk_item.required_qty }}</td>
                             <td class="table-danger">{{ bk_item.booked_qty }}</td>
-                            <td class="table-warning"><input type="text" v-model="bk_item.booking_qty" class="form-control form-control-sm bg-white text-center"></td>
+                            <td class="table-warning"><input type="text" v-model="bk_item.booking_qty" @input="calculateRowTotal(bk_item)" class="form-control form-control-sm bg-white text-center"></td>
                             <td class="table-info">{{ bk_item.booking_value }}</td>
                         </tr>
                     </tbody>
@@ -137,6 +176,7 @@
                             <th>{{ bookingItem.total_unit_price }}</th>
                             <th>{{ bookingItem.total_booking_price }}</th>
                             <th>{{ bookingItem.total_booking_price_variation }}</th>
+                            <th></th>
                             <th>{{ bookingItem.total_booking_required_qty }}</th>
                             <th>{{ bookingItem.total_booked_qty }}</th>
                             <th>{{ bookingItem.total_booking_qty }}</th>
@@ -166,7 +206,12 @@ export default {
         return {
             bookingItem: this.item,
             showUploadModal: false,
-            global_booking_qty: null
+            global_fields: false,
+            global_percentage: null,
+            global_unit_consumption: null,
+            global_unit_price: null,
+            global_booking_qty: null,
+            error_msg:[]
         }
     },
     watch: {
@@ -175,13 +220,101 @@ export default {
             handler(newVal) {
                 this.$emit('update:item', newVal); // updates parent instantly
             }
+        },
+         global_percentage(val) {
+
+            this.bookingItem.booking_data.forEach(item => {
+                item.percentage = val;
+                this.calculateRow(item);
+            });
+        },
+
+        global_unit_consumption(val) {
+
+            this.bookingItem.booking_data.forEach(item => {
+                item.unit_consumption = val;
+                this.calculateRow(item);
+            });
+        },
+
+        global_unit_price(val) {
+
+            this.bookingItem.booking_data.forEach(item => {
+                item.unit_price = val;
+                this.calculateRowTotal(item);
+            });
+        },
+
+        global_booking_qty(val) {
+
+            this.bookingItem.booking_data.forEach(item => {
+                item.booking_qty = val;
+                this.calculateRowTotal(item);
+            });
         }
     },
     created() {
 
     },
     methods: {
+        calculateRow(bk_item) {
+            // Calculate Required Qty
+            const garmentsQty = parseFloat(bk_item.garments_qty) || 0;
+            const unitConsumption = parseFloat(bk_item.unit_consumption) || 0;
+            bk_item.required_qty = parseInt(garmentsQty * unitConsumption);
 
+            if(Number(bk_item.percentage) > 0)
+            {
+                let extra_qty = parseFloat(bk_item.required_qty) * (parseFloat(bk_item.percentage)/100);
+                extra_qty =  extra_qty < 1 && extra_qty > 0 ? 1 : Math.round(extra_qty);
+                bk_item.required_qty = parseFloat(bk_item.required_qty) + parseFloat(extra_qty);
+                bk_item.extra_qty = extra_qty;
+            }
+            // Calculate Booking Value
+            bk_item.booking_qty = parseFloat(bk_item.required_qty || 0);
+            const unitPrice = parseFloat(bk_item.unit_price) || 0;
+            bk_item.price_variation = (parseFloat(bk_item.unit_price||0) - parseFloat(this.bookingItem.total_price||0)).toFixed(4);
+            bk_item.required_value = parseFloat(bk_item.required_qty * unitPrice).toFixed(2);
+            bk_item.booking_value = parseFloat(bk_item.booking_qty * unitPrice).toFixed(2);
+            this.calculateAll();
+        },
+        calculateRowTotal(bk_item) {
+            // Calculate Booking Value
+            const bookingQty = parseFloat(bk_item.booking_qty||0);
+            const unitPrice = parseFloat(bk_item.unit_price||0);
+            bk_item.price_variation = (parseFloat(bk_item.unit_price||0) - parseFloat(this.bookingItem.total_price||0)).toFixed(4);
+            bk_item.booking_value = parseFloat(bookingQty * unitPrice).toFixed(2);
+            this.calculateAll();
+        },
+        calculateAll(){
+            let [total_garments_qty,total_booking_required_qty,total_booking_qty,total_booking_value,total_booking_consumption] = [0,0,0,0,0];
+
+            this.bookingItem.booking_data.forEach((bk_item) => {
+                total_garments_qty += parseFloat(bk_item.garments_qty||0); 
+                total_booking_required_qty += parseFloat(bk_item.required_qty||0);
+                total_booking_qty  += parseFloat(bk_item.booking_qty||0);
+                total_booking_value += parseFloat(bk_item.booking_value||0);
+                total_booking_consumption += parseFloat(bk_item.unit_consumption||0);
+            });
+
+            this.bookingItem.total_garments_qty = parseInt(total_garments_qty);
+            this.bookingItem.total_booking_required_qty = parseInt(total_booking_required_qty);
+            this.bookingItem.total_booking_qty  = parseInt(total_booking_qty);
+            this.bookingItem.total_booking_value        = parseFloat(total_booking_value).toFixed(2);
+            this.bookingItem.total_unit_price        = parseInt(total_booking_qty) > 0 ? parseFloat(total_booking_value/total_booking_qty).toFixed(2) : 0;
+            this.bookingItem.total_booking_price_variation = (parseFloat(this.bookingItem.total_unit_price ||0) -  parseFloat(this.bookingItem.total_booking_price ||0)).toFixed(4);
+            this.bookingItem.total_booking_consumption = this.bookingItem.booking_data.length > 0 ? parseFloat(total_booking_consumption/this.bookingItem.booking_data.length).toFixed(4) : 0;
+            this.error_msg = [];
+            if (parseFloat(this.bookingItem.total_booking_consumption) > parseFloat(this.bookingItem.unit_consumption)) {
+                this.error_msg.push("Booking unit consumption must less than or equal to order unit consumption!");
+            } 
+            if (parseFloat(this.bookingItem.total_garments_qty) > parseFloat(this.bookingItem.garments_qty)) {
+                this.error_msg.push("Booking garments quantity must less than or equal to order garments quantity!");
+            } 
+            if (parseFloat(this.bookingItem.total_booking_value) > parseFloat(this.bookingItem.remaining_value)) {
+                this.error_msg.push("Booking value must less than or equal to remaining value!");
+            }
+        }
     }
 }
 </script>
@@ -249,5 +382,33 @@ export default {
 }
 .table-primary{
   background: #E0F7FA !important;
+}
+.pill-toggle {
+  display: inline-flex;
+  border-radius: 4px;
+  background: #e7e7e7;
+  cursor: pointer;
+  overflow: hidden;
+  font-size: 10px;
+  color: #000;
+}
+
+.pill-toggle span {
+  padding: 2px 7px;
+  transition: 0.3s;
+}
+
+.pill-toggle span.active {
+  background: #38c172;
+  color: #fff;
+}
+.my-scroll {
+  overflow: auto;
+  scrollbar-width: thin; /* Firefox */
+  scrollbar-color: #eeeeee transparent;
+}
+
+.my-scroll::-webkit-scrollbar {
+  width: 5px;
 }
 </style>

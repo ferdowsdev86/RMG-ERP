@@ -253,7 +253,7 @@ class UDController extends Controller
             $table->addCell(10700, ['gridSpan' => 5])->addText(htmlspecialchars("No btb Found"), ['size' => $fontSize, 'lineHeight' => 1, 'align' => 'center']);
         } else {
             foreach ($udMaster->btbMasters as $index => $btb_item) {
-;
+
                 // dd($btb_item)
                 $table->addRow();
                 $table->addCell(900)->addText(htmlspecialchars($index + 1), ['size' => $tableFontSize, 'lineHeight' => 1]);
@@ -483,7 +483,7 @@ class UDController extends Controller
         ->leftJoin('uom AS um', 'uap.imp_uom_id', 'um.id')
         ->leftJoin('cm_sales_contract AS sc', 'uap.sales_contract_id', 'sc.id')
         ->leftJoin('cm_sales_contract_amend AS sca', 'uap.sc_amend_id', 'sca.id')
-        ->select('uap.*','btb.lc_number','sup.sup_name','btb.total_amend_amount','o.order_code',
+        ->select('uap.*',DB::raw("CASE WHEN btb.bbk_reference_no IS NOT NULL THEN CONCAT(btb.bbk_reference_no,' (',btb.lc_number,')') ELSE btb.lc_number END as lc_number"),'sup.sup_name','btb.total_amend_amount','o.order_code',
         'sc.lc_contract_no','sca.amend_no as sc_amend_no',DB::raw("COALESCE(stl.stl_no,ostl.stl_no) stl_no"),
         'um.measurement_short_name as uom_name','pi.pi_no','i.item_name',DB::raw("CASE WHEN uap.mr_cat_item_mcat_id = '1' THEN 'Fabric'
          ELSE 'Accessories' END AS category"))
@@ -561,9 +561,17 @@ class UDController extends Controller
             ];
         });
         $ud_master->btb_lc_value = collect($ud_master->btb_lcs)->sum('lc_value');
-        $ud_amend_btb = collect($ud_amend_pi)->groupBy('ud_amend_id')->map(function($q){{
-            return collect($q)->pluck('btb_master_id')->unique()->values()->all();
-        }});
+       $ud_amend_btb = collect($ud_amend_pi)
+            ->groupBy('ud_amend_id')
+            ->map(function ($q) {
+                return collect($q)
+                    ->pluck('btb_master_id')
+                    ->map(fn ($id) => (int) $id)   // 👈 cast to integer
+                    ->unique()
+                    ->values()
+                    ->toArray();
+            });
+
 
         $ud_amend_pi = collect($ud_amend_pi)->groupBy('ud_amend_id')->map(function($q){
             return (Object)[
@@ -818,7 +826,7 @@ class UDController extends Controller
             $data['btbMaster'] = DB::table('mbmcomm.btb_master as btb')
             ->join('mr_supplier as s','btb.mr_supplier_id','s.sup_id')
             ->where('btb.file_id', $file_id)
-            ->select('btb.id','btb.lc_number','s.sup_name')
+            ->select('btb.id',DB::raw("CASE WHEN btb.bbk_reference_no IS NOT NULL THEN CONCAT(btb.bbk_reference_no,' (',btb.lc_number,')') ELSE btb.lc_number END as lc_number"),'s.sup_name')
             ->get()->toArray();
 
             $data['invoiceNo'] = DB::table('mbmcomm.import_foc as ifc')
@@ -837,10 +845,10 @@ class UDController extends Controller
                         'unit' => $q->mr_unit->hr_unit_short_name,
                         'buyer' => $q->mr_buyer->b_shortname,
                         'sc_id' => $q->id,
-                        'sc_no' => $q->lc_contract_no,
+                        'sc_no' => $q->ref_contract_no ? $q->ref_contract_no : $q->lc_contract_no,
                         'close_date' => $q->close_date ? date('d-M-Y',strtotime($q->close_date)) : '',
                         'lsd' => $q->lsd ? date('d-M-Y',strtotime($q->lsd)) : '',
-                        'sc_value' => number_format($q->last_locked_amend->contract_value,2,'.',''),
+                        'sc_value' => number_format($q->last_locked_amend->lsa_value > 0 ? $q->last_locked_amend->lsa_value : $q->last_locked_amend->contract_value,2,'.',''),
                     ];
                 });
             }
@@ -879,14 +887,14 @@ class UDController extends Controller
             ->where('mpi.ud_status','0')
             ->where('cpi.status','<>',1)
             ->whereIn('cpi.btb_master_id',$btb_master_ids)
-            ->select('cpi.btb_master_id','btb.lc_number','cpi.cm_pi_master_id',
+            ->select('cpi.btb_master_id',DB::raw("CASE WHEN btb.bbk_reference_no IS NOT NULL THEN CONCAT(btb.bbk_reference_no,' (',btb.lc_number,')') ELSE btb.lc_number END as lc_number"),'cpi.cm_pi_master_id',
             'mpi.id as cm_pi_details_id','bc.amend_no',
             'mpi.mr_cat_item_id','mpi.pi_qty as imp_qty',
             'mpi.uom as imp_uom_id','sup.sup_name','mpi.mr_supplier_sup_id',
             'mpi.order_id','o.order_code','stl.stl_id','stl.stl_no',
             DB::raw("COALESCE(mpi.contract_id,pi.contract_id) sales_contract_id"),
             DB::raw("COALESCE(sc.lc_contract_no,scp.lc_contract_no) lc_contract_no"),
-           'mpi.sc_amend_id','sca.amend_no as sc_amend_no',
+           'mpi.sc_amend_id','sca.amend_no as lc_amend_no',
             DB::raw("CASE WHEN i.item_name = 'Pocketing' OR i.item_name = 'POCKETING' OR i.item_name = 'Pocketing 2' OR i.item_name = 'Pocketing 3' THEN 1
             WHEN i.item_name = 'Interlining' OR 'Interlining-1' OR 'Interlining -2' OR 'Interlining 3' THEN '2'
             ELSE mpi.mr_cat_item_mcat_id END as mr_cat_item_mcat_id"),
@@ -928,7 +936,7 @@ class UDController extends Controller
                     ->leftJoin('uom AS um', 'uap.imp_uom_id', 'um.id')
                     ->leftJoin('cm_sales_contract AS sc', 'uap.sales_contract_id', 'sc.id')
                     ->leftJoin('cm_sales_contract_amend AS sca', 'uap.sc_amend_id', 'sca.id')
-                    ->select('uap.*','btb.lc_number','sup.sup_name',
+                    ->select('uap.*',DB::raw("CASE WHEN btb.bbk_reference_no IS NOT NULL THEN CONCAT(btb.bbk_reference_no,' (',btb.lc_number,')') ELSE btb.lc_number END as lc_number"),'sup.sup_name',
                     'um.measurement_short_name as uom_name','pi.pi_no','i.item_name','bc.amend_no','o.order_code',
                     'sc.lc_contract_no','sca.amend_no as sc_amend_no',
                     DB::raw("COALESCE(uap.stl_id,ostl.stl_id) as stl_id"),

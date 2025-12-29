@@ -32,18 +32,22 @@
                 </div>
             </div>
             <div>
-                
+                <b>Global Fields</b>
+                <div class="pill-toggle mr-3" @click="global_fields = !global_fields">
+                    <span :class="{ active: !global_fields }">OFF</span>
+                    <span :class="{ active: global_fields }">ON</span>
+                </div>
                 <div class="btn-group column-hide-show bg-white mr-3" role="group">
                     <button id="per-page-dropdown" type="button"
-                        class="btn btn-outline-warning btn-sm rounded-pill dropdown-toggle"
+                        class="btn btn-outline-warning btn-sm rounded-pill dropdown-toggle active"
                         data-toggle="dropdown" aria-haspopup="true" aria-expanded="false" style="border-radius:5px !important;">
-                        <i class="lar la-eye-slash"></i> Column
+                        <i class="lar la-eye-slash"></i>
                     </button>
                     <div class="dropdown-menu hide-show-column" aria-labelledby="btnGroupDrop1"
-                        style="padding: 25px">
+                        style="padding: 25px" @click.stop>
                         <div class="dropdown-item">
                             <h6 class="bold">
-                                You can show or hide your specific column
+                                Choose Required Columns
                             </h6>
                         </div>
                         <hr>
@@ -60,7 +64,7 @@
                                         <input type="checkbox"
                                             class="custom-control-input bg-primary float-right"
                                             :id="`${column.key+'_'+column_index}`"
-                                            v-model="column.visible">
+                                            v-model="column.visible" @click.stop>
                                         <label class="custom-control-label" style="min-width: 0px;" :for="`${column.key+'_'+column_index}`"></label>
                                     </div>
                                 </div>
@@ -68,8 +72,8 @@
                         </div>
                         <hr>
                         <div class="dropdown-item">
-                            <button class="btn btn-sm btn-default float-right" type="button"
-                                @click="resetColumnHide()"> Clear
+                            <button class="btn btn-sm btn-outline-danger float-right" type="button"
+                                @click="resetColumnHide()"> Reset
                             </button>
                         </div>
                     </div>
@@ -132,18 +136,42 @@
                                 <th>Garments Qty</th>
                                 <th>Unit Consumption</th>
                                 <th class="text-capitalize">Unit Price ({{ bookingItem.uom ? $parent.uoms[bookingItem.uom].short_name : 'Pc' }})</th>
+                                <th>Extra (%)</th>
                                 <th class="text-capitalize">Required Qty ({{ bookingItem.uom ? $parent.uoms[bookingItem.uom].short_name : 'Pc' }})</th>
                                 <th class="text-capitalize">Booking Qty ({{ bookingItem.uom ? $parent.uoms[bookingItem.uom].short_name : 'Pc' }})</th>
                                 <th>Booking Value ({{ $parent.fields.currency_id ? $parent.currencies[$parent.fields.currency_id].currency_symbol : '$' }})</th>
                             </tr>
-                            <tr class="table-success text-center">
+                            <tr class="text-primary font-weight-bold">
                                 <th colspan="2"></th>  
                                 <th v-for="(column,l) in columns" :key="l" v-show="column.visible"></th> 
                                 <th>{{ bookingItem.garments_qty }}</th>
                                 <th>{{ bookingItem.unit_consumption }}</th>
                                 <th>{{ bookingItem.unit_price }}</th>
-                                <th colspan="2"></th>
+                                <th colspan="3"></th>
                                 <th class="text-right">{{ bookingItem.total_value }}</th>
+                            </tr>
+                            <tr v-show="global_fields" class="table-success">
+                                <th colspan="2"></th>  
+                                <th v-for="(column,l) in columns" :key="l" v-show="column.visible"></th>
+                                <th></th>
+                                <th>
+                                <input type="number" class="form-control form-control-sm text-center font-weight-bold bg-white"
+                                    v-model.number="global_unit_consumption">
+                                </th>
+                                <th>
+                                <input type="number" class="form-control form-control-sm text-center font-weight-bold bg-white"
+                                    v-model.number="global_unit_price">
+                                </th>
+                                <th>
+                                <input type="number" class="form-control form-control-sm text-center font-weight-bold bg-white"
+                                    v-model.number="global_percentage">
+                                </th>
+                                <th></th>
+                                <th>
+                                <input type="number" class="form-control form-control-sm text-center font-weight-bold bg-white"
+                                    v-model.number="global_booking_qty">
+                                </th>
+                                <th></th>
                             </tr>
                         </thead>
                         <tbody>
@@ -181,9 +209,13 @@
                                 </template>
                                 <td><input type="text" v-model="bk_item.garments_qty" @input="calculateRow(bk_item)" class="form-control form-control-sm text-center"></td>
                                 <td><input type="text" v-model="bk_item.unit_consumption" @input="calculateRow(bk_item)" class="form-control form-control-sm text-center"></td>
-                                <td><input type="text" v-model="bk_item.unit_price" @input="calculateRow(bk_item)" class="form-control form-control-sm text-center"></td>
+                                <td><input type="text" v-model="bk_item.unit_price" @input="calculateRowTotal(bk_item)" class="form-control form-control-sm text-center"></td>
+                                <td>
+                                  <input type="number" class="form-control form-control-sm text-center"
+                                    v-model.number="bk_item.percentage">
+                                </td>
                                 <td class="table-primary text-center">{{ bk_item.required_qty }}</td>
-                                <td class="table-warning"><input type="text" v-model="bk_item.booking_qty"  @input="calculateRow(bk_item)" class="form-control form-control-sm bg-white text-center"></td>
+                                <td class="table-warning"><input type="text" v-model="bk_item.booking_qty"  @input="calculateRowTotal(bk_item)" class="form-control form-control-sm bg-white text-center"></td>
                                 <td class="table-info text-right">{{ bk_item.booking_value }}</td>
                             </tr>
                         </tbody>
@@ -193,7 +225,8 @@
                                 <th v-for="(column,l) in columns" :key="l" v-show="column.visible"></th> 
                                 <th>{{ bookingItem.total_garments_qty }}</th>
                                 <th>{{ bookingItem.total_booking_consumption }}</th>
-                                <th>{{ bookingItem.total_booking_price }}</th>
+                                <th>{{ bookingItem.total_unit_price }}</th>
+                                <th></th>
                                 <th>{{ bookingItem.total_booking_required_qty }}</th>
                                 <th>{{ bookingItem.total_booking_qty }}</th>
                                 <th class="text-right">{{ bookingItem.total_booking_value }}</th>
@@ -226,6 +259,11 @@ export default {
         return {
             bookingItem: this.item,
             showUploadModal: false,
+            global_fields: false,
+            global_percentage: null,
+            global_unit_consumption: null,
+            global_unit_price: null,
+            global_booking_qty: null,
             error_msg: [],
             columns: [
                 { key: 'po_id', value: 'PO No', visible: false },
@@ -242,6 +280,37 @@ export default {
             handler(newVal) {
                 this.$emit('update:item', newVal); // updates parent instantly
             }
+        },
+        global_percentage(val) {
+
+            this.bookingItem.booking_data.forEach(item => {
+                item.percentage = val;
+                this.calculateRow(item);
+            });
+        },
+
+        global_unit_consumption(val) {
+
+            this.bookingItem.booking_data.forEach(item => {
+                item.unit_consumption = val;
+                this.calculateRow(item);
+            });
+        },
+
+        global_unit_price(val) {
+
+            this.bookingItem.booking_data.forEach(item => {
+                item.unit_price = val;
+                this.calculateRowTotal(item);
+            });
+        },
+
+        global_booking_qty(val) {
+
+            this.bookingItem.booking_data.forEach(item => {
+                item.booking_qty = val;
+                this.calculateRowTotal(item);
+            });
         }
     },
     computed:{
@@ -288,12 +357,14 @@ export default {
                 size_id: null,
                 size_length: '',
                 garments_qty:null,
-                unit_consumption: null,
-                unit_price: null,
+                unit_consumption: this.global_unit_consumption || null,
+                unit_price: this.global_unit_price || null,
                 total_price: null,
                 price_variation: null,
+                percentage: this.global_percentage || null,
+                extra_qty: null,
                 required_qty: null,
-                booked_qty: null,
+                booked_qty: this.bookingItem.booked_qty || null,
                 booking_qty: null,
                 booking_value: null,
                 required_value: null,
@@ -310,10 +381,25 @@ export default {
             const garmentsQty = parseFloat(bk_item.garments_qty) || 0;
             const unitConsumption = parseFloat(bk_item.unit_consumption) || 0;
             bk_item.required_qty = parseInt(garmentsQty * unitConsumption);
+
+            if(Number(bk_item.percentage) > 0)
+            {
+                let extra_qty = parseFloat(bk_item.required_qty) * (parseFloat(bk_item.percentage)/100);
+                extra_qty =  extra_qty < 1 && extra_qty > 0 ? 1 : Math.round(extra_qty);
+                bk_item.required_qty = parseFloat(bk_item.required_qty) + parseFloat(extra_qty);
+                bk_item.extra_qty = extra_qty;
+            }
             // Calculate Booking Value
+            bk_item.booking_qty = parseFloat(bk_item.required_qty || 0);
             const unitPrice = parseFloat(bk_item.unit_price) || 0;
-            const bookingQty = parseFloat(bk_item.booking_qty) || 0;
             bk_item.required_value = parseFloat(bk_item.required_qty * unitPrice).toFixed(2);
+            bk_item.booking_value = parseFloat(bk_item.booking_qty * unitPrice).toFixed(2);
+            this.calculateAll();
+        },
+        calculateRowTotal(bk_item) {
+            // Calculate Booking Value
+            const bookingQty = parseFloat(bk_item.booking_qty||0);
+            const unitPrice = parseFloat(bk_item.unit_price||0);
             bk_item.booking_value = parseFloat(bookingQty * unitPrice).toFixed(2);
             this.calculateAll();
         },
@@ -332,7 +418,7 @@ export default {
             this.bookingItem.total_booking_required_qty = parseInt(total_booking_required_qty);
             this.bookingItem.total_booking_qty  = parseInt(total_booking_qty);
             this.bookingItem.total_booking_value        = parseFloat(total_booking_value).toFixed(2);
-            this.bookingItem.total_booking_price        = parseInt(total_booking_qty) > 0 ? parseFloat(total_booking_value/total_booking_qty).toFixed(2) : 0;
+            this.bookingItem.total_unit_price        = parseInt(total_booking_qty) > 0 ? parseFloat(total_booking_value/total_booking_qty).toFixed(2) : 0;
             this.bookingItem.total_booking_consumption = this.bookingItem.booking_data.length > 0 ? parseFloat(total_booking_consumption/this.bookingItem.booking_data.length).toFixed(4) : 0;
             this.error_msg = [];
             if (parseFloat(this.bookingItem.total_booking_consumption) > parseFloat(this.bookingItem.unit_consumption)) {
@@ -432,7 +518,7 @@ export default {
 ::v-deep(.vs--disabled .vs__selected) {
   background-color: transparent !important;
 }
-.table-bordered input {font-size: 10.5px !important;min-width: 60px !important;height: 25px !important;}
+.table-bordered input {font-size: 10.5px !important;min-width: 60px !important;height: 28px !important;}
 .my-scroll {
   overflow: auto;
   scrollbar-width: thin; /* Firefox */
@@ -453,5 +539,25 @@ export default {
 /* dropdown toggle container */
 ::v-deep .vs__dropdown-toggle {
     overflow: hidden;
+}
+
+.pill-toggle {
+  display: inline-flex;
+  border-radius: 4px;
+  background: #e7e7e7;
+  cursor: pointer;
+  overflow: hidden;
+  font-size: 10px;
+  color: #000;
+}
+
+.pill-toggle span {
+  padding: 2px 7px;
+  transition: 0.3s;
+}
+
+.pill-toggle span.active {
+  background: #38c172;
+  color: #fff;
 }
 </style>

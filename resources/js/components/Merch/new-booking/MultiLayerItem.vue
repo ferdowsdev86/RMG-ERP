@@ -31,12 +31,20 @@
                     <span>{{ bookingItem.remaining_value || '0.00' }}</span>
                 </div>
             </div>
-
-            <!-- Delete Icon -->
-            <button type="button" class="btn btn-xs btn-outline-danger ml-auto" style="padding: 3px 5px !important;"
-                @click="$emit('delete', bookingItem)">
-                <i class="fa fa-trash"></i>
-            </button>
+            <div>
+              <b>Global Fields</b>
+              <div class="pill-toggle mr-3" @click="global_fields = !global_fields">
+                <span :class="{ active: !global_fields }">OFF</span>
+                <span :class="{ active: global_fields }">ON</span>
+              </div>
+              <!-- Delete Icon -->
+              <button type="button" class="btn btn-xs btn-outline-danger ml-auto" style="padding: 3px 5px !important;"
+                  @click="$emit('delete', bookingItem)">
+                  <i class="fa fa-trash"></i>
+              </button>
+            </div>
+            
+            
         </div>
         <transition name="fade">
             <div v-show="bookingItem.expand" class="card-body pt-3 pb-2">
@@ -84,22 +92,45 @@
                             <th class="text-capitalize">Unit Price ({{ bookingItem.uom ? $parent.uoms[bookingItem.uom].short_name : 'Pc' }})</th>
                             <th class="text-capitalize">Total Price ({{ bookingItem.uom ? $parent.uoms[bookingItem.uom].short_name : 'Pc' }})</th>
                             <th>Price Variation</th>
+                            <th>Extra (%)</th>
                             <th class="text-capitalize">Required Qty ({{ bookingItem.uom ? $parent.uoms[bookingItem.uom].short_name : 'Pc' }})</th>
                             <th class="text-capitalize">Booked Qty ({{ bookingItem.uom ? $parent.uoms[bookingItem.uom].short_name : 'Pc' }})</th>
                             <th class="text-capitalize">Booking Qty ({{ bookingItem.uom ? $parent.uoms[bookingItem.uom].short_name : 'Pc' }})</th>
                             <th>Booking Value ({{ $parent.fields.currency_id ? $parent.currencies[$parent.fields.currency_id].currency_symbol : '$' }})</th>
                         </tr>
-                        <tr class="table-success">
+                        <tr class="text-primary font-weight-bold">
                           <th colspan="2"></th>
                           <th>{{ bookingItem.garments_qty }}</th>
                           <th>{{ bookingItem.unit_consumption }}</th>
                           <th>{{ bookingItem.unit_price }}</th>
                           <th>{{ bookingItem.total_price }}</th>
-                          <th></th>
+                          <th colspan="2"></th>
                           <th>{{ bookingItem.required_qty }}</th>
                           <th>{{ bookingItem.booked_qty }}</th>
                           <th></th>
                           <th>{{ bookingItem.total_value }}</th>
+                        </tr>
+                        <tr v-show="global_fields" class="table-success">
+                            <th colspan="3"></th>
+                            <th>
+                              <input type="number" class="form-control form-control-sm text-center font-weight-bold bg-white"
+                                v-model.number="global_unit_consumption">
+                            </th>
+                            <th>
+                              <input type="number" class="form-control form-control-sm text-center font-weight-bold bg-white"
+                                v-model.number="global_unit_price">
+                            </th>
+                            <th colspan="2"></th>
+                            <th>
+                              <input type="number" class="form-control form-control-sm text-center font-weight-bold bg-white"
+                                v-model.number="global_percentage">
+                            </th>
+                            <th colspan="2"></th>
+                             <th>
+                              <input type="number" class="form-control form-control-sm text-center font-weight-bold bg-white"
+                                v-model.number="global_booking_qty">
+                            </th>
+                            <th></th>
                         </tr>
                     </thead>
                     <tbody>
@@ -120,7 +151,17 @@
                                 <td><input type="text" v-model="bk_item.global_consumption" class="form-control form-control-sm text-center font-weight-bold text-primary"></td>
                                 <td><input type="text" v-model="bk_item.global_price" class="form-control form-control-sm text-center font-weight-bold text-primary"></td>
                                 <td class="font-weight-bold text-primary">{{ bk_item.total_price }}</td>
-                                <td colspan="5"></td>
+                                <td></td>
+                                <td>
+                                  <input type="number" class="form-control form-control-sm text-center font-weight-bold text-primary"
+                                    v-model.number="bk_item.percentage">
+                                </td>
+                                <td colspan="2"></td>
+                                <td>
+                                  <input type="number" class="form-control form-control-sm text-center font-weight-bold text-primary"
+                                    v-model.number="bk_item.global_booking_qty">
+                                </td>
+                                <td></td>
                             </tr>
                             <tr v-for="(size,j) in bk_item.sizes" :key="`${i}_${j}`" class="text-center" v-show="bk_item.expand">
                                 <td>{{ j+1 }}</td>
@@ -137,6 +178,10 @@
                                 <td><input type="text" v-model="size.unit_price" class="form-control form-control-sm text-center"></td>
                                 <td>{{ size.total_price }}</td>
                                 <td>{{ size.price_variation }}</td>
+                                 <td>
+                                  <input type="number" class="form-control form-control-sm text-center"
+                                    v-model.number="size.percentage">
+                                </td>
                                 <td class="table-primary">{{ size.required_qty }}</td>
                                 <td class="table-danger">{{ size.booked_qty }}</td>
                                 <td class="table-warning"><input type="text" v-model="size.booking_qty" class="form-control form-control-sm bg-white text-center"></td>
@@ -149,13 +194,13 @@
                                 <td>{{ bk_item.unit_price }}</td>
                                 <td>{{ bk_item.total_price }}</td>
                                 <td>{{ bk_item.price_variation }}</td>
+                                <td></td>
                                 <td class="table-primary">{{ bk_item.required_qty }}</td>
                                 <td class="table-danger"></td>
                                 <td class="table-warning">{{ bk_item.booking_qty }}</td>
                                 <td class="table-info text-right">{{ bk_item.booking_value }}</td>
                             </tr>
                         </template>
-                        
                     </tbody>
                     <tfoot>
                         <tr class="text-center">
@@ -165,6 +210,7 @@
                             <th>{{ bookingItem.total_unit_price }}</th>
                             <th>{{ bookingItem.total_booking_price }}</th>
                             <th>{{ bookingItem.total_booking_price_variation }}</th>
+                            <th></th>
                             <th>{{ bookingItem.total_booking_required_qty }}</th>
                             <th>{{ bookingItem.total_booked_qty }}</th>
                             <th>{{ bookingItem.total_booking_qty }}</th>
@@ -194,7 +240,13 @@ export default {
         return {
             bookingItem: this.item,
             showUploadModal: false,
+            global_booking_qty: null,
+            global_fields: false,
+            global_percentage: null,
+            global_unit_consumption: null,
+            global_unit_price: null,
             global_booking_qty: null
+
         }
     },
     watch: {
@@ -298,4 +350,25 @@ export default {
 .table-primary{
   background: #E0F7FA !important;
 }
+
+.pill-toggle {
+  display: inline-flex;
+  border-radius: 4px;
+  background: #e7e7e7;
+  cursor: pointer;
+  overflow: hidden;
+  font-size: 10px;
+  color: #000;
+}
+
+.pill-toggle span {
+  padding: 2px 7px;
+  transition: 0.3s;
+}
+
+.pill-toggle span.active {
+  background: #38c172;
+  color: #fff;
+}
+
 </style>

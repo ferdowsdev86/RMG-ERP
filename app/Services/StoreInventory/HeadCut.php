@@ -95,7 +95,7 @@ class HeadCut
         $pocketings   = $this->pocketings;
         $interlinings = $this->interlinings;
 
-        $summaries = DB::table('mbm_store_inventory.fabric_color_rolls as f')
+        $baseQuery = DB::table('mbm_store_inventory.fabric_color_rolls as f')
             ->select([
                 DB::raw("GROUP_CONCAT(DISTINCT f.id SEPARATOR ', ') as fcr_ids"),
                 DB::raw('DATE(f.headcut_date) as headcutdate'), // Only date part: YYYY-MM-DD
@@ -132,8 +132,9 @@ class HeadCut
             ->when(request()->has('challans'), function ($q) {
                 $q->where('gi.id', request()->challans);
             })
-            ->whereNotNull('f.headcut_by')
-            ->groupBy(
+            ->whereNotNull('f.headcut_by');
+
+            $summaries = (clone $baseQuery)->groupBy(
                 DB::raw('DATE(f.headcut_date)'), 
                 'f.time_slot', 
                 // 'gi.mr_buyer_b_id', 
@@ -248,6 +249,54 @@ class HeadCut
             ]);
         });
 
+        $summariesForMtd = (clone $baseQuery)->groupBy(
+                DB::raw('DATE(f.headcut_date)'), 
+                'f.time_slot', 
+                'gi.mr_buyer_b_id', 
+                // 'gi.mr_supplier_id', 
+                // 'f.art_id', 
+                // 'f.item_id'
+            )
+            ->orderBy('headcut_date')->get();
+
+        // dd($summariesForMtd);
+
+        $uniqueDates = $summariesForMtd->pluck('headcutdate')->unique()->sort()->values();
+
+        $_buyers = $summariesForMtd->pluck('mr_buyer_b_id')->unique()->values()->map(function ($item) {
+            return explode(', ',$item);
+        })->flatten(1)->unique()->values();
+
+        $mtdSummary = [];
+        foreach($uniqueDates as $date) {
+            $mtdSummary[$date] = [];
+            for ($table = 1; $table <= 2; $table++) {
+                foreach ($_buyers as $buyer) {
+                    $recordCurrent = $summariesForMtd->where('headcutdate', $date)->where('headcut_table', $table)->where('mr_buyer_b_id', $buyer)->values()->map(function ($item) {
+                        return [
+                            'achieve_roll' => (int) $item->achieve_roll, 
+                            'achieve_yards' => (float) $item->achieve_yards,
+                        ];
+                    });
+                    $recordMtd = $summariesForMtd->where('headcutdate', '<=', $date)->where('headcut_table', $table)->where('mr_buyer_b_id', $buyer)->values()->map(function ($item) {
+                        return [
+                            'mtd_roll' => (int) $item->achieve_roll,
+                            'mtd_yds' => (int) $item->achieve_yards,
+                        ];
+                    });
+
+                    $buyerName = $buyers[$buyer]->b_shortname ?? '';
+                    $mtdSummary[$date][$table]['datails'][$buyerName] = [
+                        'achieve_roll' => $recordCurrent->sum('achieve_roll'),
+                        'achieve_yards' => number_format($recordCurrent->sum('achieve_yards'), 2, '.', ''),
+                        'mtd_roll' => $recordMtd->sum('mtd_roll'),
+                        'mtd_yds' => number_format($recordMtd->sum('mtd_yds'), 2, '.', ''),
+                    ];
+                    $mtdSummary[$date][$table]['collapse'] = true;
+                }
+            }
+        }
+
         $summaries = $summaries->groupBy(['headcutdate', 'headcut_table']);
 
         $packageDetails = DB::table('mbm_store_inventory.fabric_color_rolls as f')
@@ -326,7 +375,7 @@ class HeadCut
                 return $item;
             });
         
-        return ['summary' => $summaries, 'package_details' => $packageDetails];
+        return ['summary' => $summaries, 'package_details' => $packageDetails, 'mtd_summary' => $mtdSummary];
     }
 
     /**

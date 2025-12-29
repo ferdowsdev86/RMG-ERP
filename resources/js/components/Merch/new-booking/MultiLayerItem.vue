@@ -44,14 +44,14 @@
                     <!-- Booking UOM -->
                     <div class="form-group col-md-2 col-12 has-float-label mb-3">
                         <v-select v-model="bookingItem.uom" :options="Object.values($parent.uoms)" label="name"
-                            :reduce="uom => uom.id" placeholder="Choose UOM..." id="uom"></v-select>
+                            :reduce="uom => Number(uom.id)" placeholder="Choose UOM..." id="uom"></v-select>
                         <label for="uom">Booking UOM</label>
                     </div>
 
                     <!-- Article -->
                     <div class="form-group col-md-4 col-12 has-float-label mb-3" :class="['fabric','pocketing','interlining'].includes(bookingItem.ref_item) ? 'has-required' : ''">
                         <v-select v-model="bookingItem.mr_article_id" :options="Object.values($parent.articles)"
-                            label="name" :reduce="art => art.id" placeholder="Choose Article..." id="mr_article_id">
+                            label="name" :reduce="art => Number(art.id)" placeholder="Choose Article..." id="mr_article_id">
                         </v-select>
                         <label for="mr_article_id">Article</label>
                     </div>
@@ -77,66 +77,61 @@
                   <table class="table table-sm table-bordered w-100">
                     <thead class="text-center">
                         <tr class="bg-primary">
-                            <th>Color Size</th>
+                            <th>SL</th>
+                            <th>{{ lastColumnName }}</th>
                             <th>Garments Qty</th>
                             <th>Unit Consumption</th>
-                            <th>Unit Price (Pc)</th>
-                            <th>Total Price (Pc)</th>
+                            <th class="text-capitalize">Unit Price ({{ bookingItem.uom ? $parent.uoms[bookingItem.uom].short_name : 'Pc' }})</th>
+                            <th class="text-capitalize">Total Price ({{ bookingItem.uom ? $parent.uoms[bookingItem.uom].short_name : 'Pc' }})</th>
                             <th>Price Variation</th>
-                            <th>Required Qty (Pc)</th>
-                            <th>Booked Qty (Pc)</th>
-                            <th>Booking Qty (Pc)</th>
-                            <th>Booking Value (Pc)</th>
+                            <th class="text-capitalize">Required Qty ({{ bookingItem.uom ? $parent.uoms[bookingItem.uom].short_name : 'Pc' }})</th>
+                            <th class="text-capitalize">Booked Qty ({{ bookingItem.uom ? $parent.uoms[bookingItem.uom].short_name : 'Pc' }})</th>
+                            <th class="text-capitalize">Booking Qty ({{ bookingItem.uom ? $parent.uoms[bookingItem.uom].short_name : 'Pc' }})</th>
+                            <th>Booking Value ({{ $parent.fields.currency_id ? $parent.currencies[$parent.fields.currency_id].currency_symbol : '$' }})</th>
                         </tr>
                         <tr class="table-success">
-                          <th></th>
+                          <th colspan="2"></th>
                           <th>{{ bookingItem.garments_qty }}</th>
-                          <th>
-                                <input type="text" v-model="bookingItem.unit_consumption" class="form-control text-center text-black font-weight-bold bg-white">
-                            </th>
-                           <th>
-                                <input type="text" v-model="bookingItem.unit_price" class="form-control text-center text-black font-weight-bold bg-white">
-                            </th>
+                          <th>{{ bookingItem.unit_consumption }}</th>
+                          <th>{{ bookingItem.unit_price }}</th>
                           <th>{{ bookingItem.total_price }}</th>
                           <th></th>
                           <th>{{ bookingItem.required_qty }}</th>
                           <th>{{ bookingItem.booked_qty }}</th>
-                           <th>
-                                <input type="text" v-model="global_booking_qty" class="form-control text-center text-black font-weight-bold bg-white">
-                            </th>
+                          <th></th>
                           <th>{{ bookingItem.total_value }}</th>
                         </tr>
                     </thead>
                     <tbody>
-                        <template v-for="(color,i) in bookingItem.booking_data">
+                        <template v-for="(bk_item,i) in bookingItem.booking_data">
                             <tr class="text-center" :key="i">
-                                <td class="text-left" style="white-space: nowrap;">
-                                    <button type="button" class="btn btn-xs mr-2" style="padding: 3px 5px !important;"
-                                        @click="color.expand = !color.expand"
-                                        :class="color.expand ? 'btn-outline-danger' : 'btn-outline-success'">
-                                        <i :class="color.expand ? 'fa fa-minus-square' : 'fa fa-plus-square'"></i>
+                                <td class="text-left" style="white-space: nowrap;" colspan="3">
+                                  <button type="button" class="btn btn-xs mr-2" style="padding: 3px 5px !important;"
+                                        @click="bk_item.expand = !bk_item.expand"
+                                        :class="bk_item.expand ? 'btn-outline-danger' : 'btn-outline-success'">
+                                        <i :class="bk_item.expand ? 'fa fa-angle-up' : 'fa fa-angle-down'"></i>
                                     </button>
-                                    <strong class="text-primary">{{ color.color_text }}</strong>
+                                  <template v-for="(column_name,column_key) in exceptLastColumns">
+                                    <span class="text-primary font-weight-bold" v-if="column_name === 'PO NO.'" :key="`${i}_${column_key}`"> PO NO.: {{ bk_item.po_no }}</span>
+                                    <span class="text-primary font-weight-bold" v-else-if="column_name === 'Country'" :key="`${i}_${column_key}`"> Country: {{ bk_item.cnt_name }}</span>
+                                    <span class="text-primary font-weight-bold" v-else-if="column_name === 'Color'" :key="`${i}_${column_key}`"> Color: {{ bk_item.color_text }}</span>
+                                  </template>
                                 </td>
-                                <td class=" font-weight-bold text-primary">{{ color.garments_qty }}</td>
-                                <td><input type="text" v-model="color.unit_consumption" class="form-control form-control-sm text-center font-weight-bold text-primary"></td>
-                                <td><input type="text" v-model="color.unit_price" class="form-control form-control-sm text-center font-weight-bold text-primary"></td>
-                                <td><input type="text" v-model="color.total_price" class="form-control form-control-sm text-center font-weight-bold text-primary"></td>
-                                <td></td>
-                                <td class="table-primary font-weight-bold text-primary">{{ color.required_qty }}</td>
-                                <td class="table-danger font-weight-bold text-primary"></td>
-                                <td class="table-warning font-weight-bold text-primary">{{ color.booking_qty }}</td>
-                                <td class="table-info font-weight-bold text-primary">{{ color.booking_value }}</td>
+                                <td><input type="text" v-model="bk_item.global_consumption" class="form-control form-control-sm text-center font-weight-bold text-primary"></td>
+                                <td><input type="text" v-model="bk_item.global_price" class="form-control form-control-sm text-center font-weight-bold text-primary"></td>
+                                <td class="font-weight-bold text-primary">{{ bk_item.total_price }}</td>
+                                <td colspan="5"></td>
                             </tr>
-                            <tr v-for="(size,j) in color.sizes" :key="`${i}_${j}`" class="text-center" v-show="color.expand">
+                            <tr v-for="(size,j) in bk_item.sizes" :key="`${i}_${j}`" class="text-center" v-show="bk_item.expand">
+                                <td>{{ j+1 }}</td>
                                 <td><strong>{{ size.size_name }}</strong></td>
                                 <td>
-                                  <template v-if="Number(size.garments_qty) > 0">
-                                    {{ size.garments_qty }}
-                                </template>
-                                <template v-else>
+                                  <template v-if="bk_item.po_no">
+                                      {{ size.garments_qty }}
+                                  </template>
+                                  <template v-else>
                                     <input type="text" v-model="size.garments_qty" class="form-control form-control-sm text-center">
-                                </template>
+                                  </template>
                                 </td>
                                 <td><input type="text" v-model="size.unit_consumption" class="form-control form-control-sm text-center"></td>
                                 <td><input type="text" v-model="size.unit_price" class="form-control form-control-sm text-center"></td>
@@ -145,23 +140,35 @@
                                 <td class="table-primary">{{ size.required_qty }}</td>
                                 <td class="table-danger">{{ size.booked_qty }}</td>
                                 <td class="table-warning"><input type="text" v-model="size.booking_qty" class="form-control form-control-sm bg-white text-center"></td>
-                                <td class="table-info">{{ size.booking_value }}</td>
+                                <td class="table-info text-right">{{ size.booking_value }}</td>
+                            </tr>
+                            <tr class="text-center font-weight-bold" :key="i">
+                                <td class="text-left" style="white-space: nowrap;" colspan="2">Sub Total</td>
+                                <td>{{ bk_item.garments_qty }}</td>
+                                <td>{{ bk_item.unit_consumption }}</td>
+                                <td>{{ bk_item.unit_price }}</td>
+                                <td>{{ bk_item.total_price }}</td>
+                                <td>{{ bk_item.price_variation }}</td>
+                                <td class="table-primary">{{ bk_item.required_qty }}</td>
+                                <td class="table-danger"></td>
+                                <td class="table-warning">{{ bk_item.booking_qty }}</td>
+                                <td class="table-info text-right">{{ bk_item.booking_value }}</td>
                             </tr>
                         </template>
                         
                     </tbody>
                     <tfoot>
-                        <tr class="text-center table-success">
-                            <th>Total</th>
+                        <tr class="text-center">
+                            <th colspan="2" class="text-left pl-3">Total</th>
                             <th>{{ bookingItem.total_garments_qty }}</th>
-                            <th>{{ bookingItem.total_unit_consumption }}</th>
+                            <th>{{ bookingItem.total_booking_consumption }}</th>
                             <th>{{ bookingItem.total_unit_price }}</th>
                             <th>{{ bookingItem.total_booking_price }}</th>
                             <th>{{ bookingItem.total_booking_price_variation }}</th>
                             <th>{{ bookingItem.total_booking_required_qty }}</th>
                             <th>{{ bookingItem.total_booked_qty }}</th>
                             <th>{{ bookingItem.total_booking_qty }}</th>
-                            <th>{{ bookingItem.total_booking_value }}</th>
+                            <th class="text-right">{{ bookingItem.total_booking_value }}</th>
                         </tr>
                     </tfoot>
                 </table>
@@ -200,6 +207,16 @@ export default {
     },
     created() {
       
+    },
+    computed:{
+      lastColumnName() {
+          const cols = Object.values(this.bookingItem.columns || {});
+          return cols.length ? cols[cols.length - 1] : '';
+      },
+      exceptLastColumns() {
+          const cols = Object.values(this.bookingItem.columns || {});
+          return cols.length ? cols.slice(0, -1) : [];
+      }
     },
     methods: {
 

@@ -281,7 +281,7 @@ class HeadCut
                     $recordMtd = $summariesForMtd->where('headcutdate', '<=', $date)->where('headcut_table', $table)->where('mr_buyer_b_id', $buyer)->values()->map(function ($item) {
                         return [
                             'mtd_roll' => (int) $item->achieve_roll,
-                            'mtd_yds' => (int) $item->achieve_yards,
+                            'mtd_yds' => (float) $item->achieve_yards,
                         ];
                     });
 

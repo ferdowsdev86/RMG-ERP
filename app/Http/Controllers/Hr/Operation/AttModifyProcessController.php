@@ -804,6 +804,50 @@ class AttModifyProcessController extends Controller
         if (!$firstDay) throw new InvalidArgumentException("Invalid month format. Use YYYY-MM.");
 
         $lastDay = (clone $firstDay)->modify('last day of this month');
+
+        $weeks = [];
+
+        // ---- Find first Saturday of the month ----
+        $firstSaturday = clone $firstDay;
+
+        if ($firstSaturday->format('N') != 6) {   // N: 1=Mon ... 6=Sat ... 7=Sun
+            $firstSaturday->modify('next saturday');
+        }
+
+        // ---- If month does NOT start on Saturday, add partial first week ----
+        if ($firstDay < $firstSaturday) {
+            $partialEnd = (clone $firstSaturday)->modify('-1 day');
+
+            $weeks[] = [
+                'week_start' => $firstDay->format('Y-m-d'),
+                'week_end'   => $partialEnd->format('Y-m-d'),
+            ];
+        }
+
+        // ---- Add full Saturday-based weeks ----
+        $currentStart = clone $firstSaturday;
+
+        while ($currentStart <= $lastDay) {
+            $currentEnd = (clone $currentStart)->modify('+6 days');
+
+            if ($currentEnd > $lastDay) {
+                $currentEnd = clone $lastDay;
+            }
+
+            $weeks[] = [
+                'week_start' => $currentStart->format('Y-m-d'),
+                'week_end'   => $currentEnd->format('Y-m-d'),
+            ];
+
+            $currentStart = (clone $currentStart)->modify('+7 days');
+        }
+
+        return $weeks;
+
+        /*$firstDay = DateTime::createFromFormat('Y-m-d', $monthYear . '-01');
+        if (!$firstDay) throw new InvalidArgumentException("Invalid month format. Use YYYY-MM.");
+
+        $lastDay = (clone $firstDay)->modify('last day of this month');
         $lastDayNum = (int)$lastDay->format('d');
 
         $weeks = [];
@@ -820,7 +864,7 @@ class AttModifyProcessController extends Controller
             $startDay = $endDay + 1;
         }
 
-        return $weeks;
+        return $weeks;*/
     }
 
     public function processOld(Request $request)

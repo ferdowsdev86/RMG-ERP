@@ -888,7 +888,7 @@ export default {
         },
         {
             title: "SRF Date",
-            type: "text",
+            type: "column-daterange",
             key: "requisition_date",
             isVisible: true,
             isFilter: true,
@@ -898,7 +898,7 @@ export default {
         },
         {
             title: "PCD",
-            type: "text",
+            type: "column-daterange",
             key: "pcd",
             isVisible: true,
             isFilter: true,
@@ -908,8 +908,8 @@ export default {
         },
         
         {
-            title: "Req. Date",
-            type: "text",
+            title: "Submission Date",
+            type: "column-daterange",
             key: "required_date",
             isVisible: true,
             isFilter: true,
@@ -947,16 +947,16 @@ export default {
             textAlign: 'center',
             width: '90px',
         },
-        {
-            title: "Delivery Date",
-            type: "text",
-            key: "sample_delevary_date",
-            isVisible: true,
-            isFilter: true,
-            orderable: true,
-            textAlign: 'center',
-            width: '90px',
-        },
+        // {
+        //     title: "Delivery Date",
+        //     type: "text",
+        //     key: "sample_delevary_date",
+        //     isVisible: true,
+        //     isFilter: true,
+        //     orderable: true,
+        //     textAlign: 'center',
+        //     width: '90px',
+        // },
         {
             title: "Status",
             type: "custom-html",

@@ -207,8 +207,8 @@
                             </v-select>
                         </div>
                         <!--  -->
-                        <span v-else>
-                          <!-- {{ dt.order_code }} -->
+                        <span v-else-if="attributes.form === 'edit'">
+                          
                           <v-select
                               :options="dt.orders"
                               v-model="dt.order"
@@ -226,6 +226,9 @@
                                 <div class="no-options">Type to search Order No. ...</div>
                               </template>
                             </v-select>
+                        </span>
+                        <span v-else>
+                          {{ dt.order_code }}
                         </span>
                       </td>
                       <td>

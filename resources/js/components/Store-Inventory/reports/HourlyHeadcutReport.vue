@@ -285,7 +285,7 @@
 
                             <!-- Total Row -->
                             <tr class="bg-light font-weight-bold">
-                              <td colspan="7" class="text-right pr-3">Total</td>
+                              <td colspan="9" class="text-right pr-3">Total</td>
                               <td class="text-center">
                                 {{ getTableRows(tableId).reduce((s, i) => s + (Number(i.target_roll) || 0), 0) }}
                               </td>

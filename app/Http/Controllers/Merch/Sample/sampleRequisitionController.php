@@ -2787,6 +2787,42 @@ class sampleRequisitionController extends Controller
                     }
                 }
             });
+            // SRF Date Range
+            if ($request->requisition_date_from || $request->requisition_date_to) {
+                $from = $request->requisition_date_from;
+                $to   = $request->requisition_date_to;
+
+                $baseQry->when($from && $to, fn($q) =>
+                    $q->whereBetween('a.requisition_date', [$from, $to])
+                );
+
+                $baseQry->when($from && !$to, fn($q) =>
+                    $q->whereDate('a.requisition_date', '>=', $from)
+                );
+
+                $baseQry->when(!$from && $to, fn($q) =>
+                    $q->whereDate('a.requisition_date', '<=', $to)
+                );
+            }
+            // PCD
+            if ($request->pcd_from || $request->pcd_to) {
+                $from = $request->pcd_from;
+                $to   = $request->pcd_to;
+
+                $baseQry->when($from && $to, fn($x)=>$x->whereBetween('a.pcd', [$from,$to]));
+                $baseQry->when($from && !$to, fn($x)=>$x->whereDate('a.pcd','>=',$from));
+                $baseQry->when(!$from && $to, fn($x)=>$x->whereDate('a.pcd','<=',$to));
+            }
+
+            // Submission Date
+            if ($request->required_date_from || $request->required_date_to) {
+                $from = $request->required_date_from;
+                $to   = $request->required_date_to;
+
+                $baseQry->when($from && $to, fn($x)=>$x->whereBetween('a.required_date',[$from,$to]));
+                $baseQry->when($from && !$to, fn($x)=>$x->whereDate('a.required_date','>=',$from));
+                $baseQry->when(!$from && $to, fn($x)=>$x->whereDate('a.required_date','<=',$to));
+            }
 
         $colors = collect(material_color_by_id())
             ->mapWithKeys(function ($item) {
@@ -4474,7 +4510,7 @@ class sampleRequisitionController extends Controller
 
 
         // ---- FINAL SORTED HISTORY ----
-        $logsHistory = $logs->sortByDesc('created_at');
+        $logsHistory = $logs->sortByDesc('created_at')->values();
         // dd($logsHistory);
         $sampleReq->history =  (Object) $log_history;
         $sampleReq->logs = $logsHistory;

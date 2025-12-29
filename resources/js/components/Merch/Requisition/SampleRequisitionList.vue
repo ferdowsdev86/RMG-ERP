@@ -959,13 +959,23 @@ export default {
         // },
         {
             title: "Status",
-            type: "custom-html",
+            type: "custom-clickable",
             key: "tracking_status",
             isVisible: true,
             isFilter: false,
             orderable: false,
             textAlign: 'center',
-            render: this.renderSampleStatus
+            // render: this.renderSampleStatus
+            render: row => ({
+              icon: '',
+              tooltip: row.req_no+' Status',
+              title_class: row.last_status_class,
+              title: row.last_stage,
+              action: () => this.tnaData(row),
+              disabled: row => {
+                return false;
+              }
+            })
         },
         {
             title: "Action",
@@ -1109,13 +1119,18 @@ export default {
       }
     },
     renderSampleStatus(row) {
-      if (parseInt(row.tracking_status) == 1) {
+      if (row.last_stage == 'Pending') {
+        return `<span class="badge badge-warning">Pending</span>`;
+      } else {
+        return `<span class="badge badge-success">`+row.last_stage+`</span>`;
+      }
+      /*if (parseInt(row.tracking_status) == 1) {
         return `<span class="badge badge-success">Completed</span>`;
       }  else if (parseInt(row.tracking_status) == 2) {
         return `<span class="badge badge-danger">Not Completed</span>`;
       } else {
         return `<span class="badge badge-warning">Pending</span>`;
-      }
+      }*/
     },
     viewData(row, viewType = null) {
       if (!row?.req_no) return;

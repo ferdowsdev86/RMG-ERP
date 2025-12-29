@@ -102,6 +102,7 @@
                                             <!-- <th>Requisition Date</th> -->
                                             <th>SRF Date</th>
                                             <th>PCD</th>
+                                            <th>Required Date</th>
                                             <!-- <th>Production Start Date</th> -->
                                             <th>Start Date</th>
                                             <th>Quantity</th>
@@ -121,7 +122,7 @@
                                     <tbody v-if="totalSummary.totalQuantity > 0"
                                         class="text-center bg-light summary-row">
                                         <tr>
-                                            <td colspan="8" class="text-right font-weight-bold">Total:</td>
+                                            <td colspan="9" class="text-right font-weight-bold">Total:</td>
                                             <!-- <td class="font-weight-bold">{{ totalSummary.totalQuantity }}</td>
                                             <td class="font-weight-bold">{{ totalSummary.totalProductionQty }}</td>
                                             <td class="font-weight-bold">{{ totalSummary.totalSubmission }}</td>
@@ -129,12 +130,12 @@
                                                 class="font-weight-bold">
                                                 {{ totalSummary.totalBalance }}
                                             </td> -->
+                                            <td class="font-weight-bold">{{ totalSummary.totalQuantity }}</td>
                                             <td class="font-weight-bold">{{ totalSummary.totalCuttingQty }}</td>
                                             <td class="font-weight-bold">{{ totalSummary.totalProductionQty }}</td>
                                             <td class="font-weight-bold">{{ totalSummary.totalWashSendQty }}</td>
                                             <td class="font-weight-bold">{{ totalSummary.totalWashReceivedQty }}</td>
                                             <td class="font-weight-bold">{{ totalSummary.totalFinishingQty }}</td>
-                                            <td class="font-weight-bold">{{ totalSummary.totalQuantity }}</td>
                                             <td class="font-weight-bold">{{ totalSummary.totalSubmission }}</td>
                                             <td :class="totalSummary.totalBalance < 0 ? 'negative-balance' : ''"
                                                 class="font-weight-bold">
@@ -151,6 +152,7 @@
                                             <td>{{ data.req_no ? data.req_no : '-' }}</td>
                                             <td>{{ data.requisition_date ? data.requisition_date : '-' }}</td>
                                             <td>{{ data.pcd ? data.pcd : '-' }}</td>
+                                            <td>{{ data.required_date ? data.required_date : '-' }}</td>
                                             <td>{{ data.sample_start_date ? data.sample_start_date : '-' }}</td>
                                             <td>{{ data.quantity ? data.quantity : '-' }}</td>
                                             <td>{{ data.cutting_qty ? data.cutting_qty : '-' }}</td>
@@ -330,13 +332,23 @@ export default {
                 'Style',
                 'Requisition Category',
                 'Requisition No',
-                'Requisition Date',
+                // 'Requisition Date',
+                'SRF Date',
+                'PCD',
                 'Required Date',
-                'Production Start Date',
-                'Sample Submission Date',
+                // 'Production Start Date',
+                'Start Date',
                 'Quantity',
-                'Production Qty',
-                'Total Submission',
+                'Cutting',
+                'Sewing',
+                'Wash Send',
+                'Wash Receive',
+                'Finishing',
+                'Buyer Submission',
+                // 'Sample Submission Date',
+                
+                // 'Production Qty',
+                // 'Total Submission',
                 'Balance'
             ]);
 
@@ -357,12 +369,21 @@ export default {
                     row.req_no || '',
                     row.requisition_date || '',
                     row.required_date || '',
-                    row.production_start_date || '',
-                    row.sample_submission_date || '',
+                    row.pcd || '',
+                    row.sample_start_date || '',
+                    row.quantity || '',
+                    row.cutting_qty || '',
+                    row.totalProductionQty || '',
+                    row.wash_send_qty || '',
+                    row.wash_receive_qty || '',
+                    row.finishing_qty || '',
+                    row.delivery_qty || '',
+                    // row.production_start_date || '',
+                    // row.sample_submission_date || '',
 
-                    { v: Number(row.quantity || 0), t: "n" },
-                    { v: Number(row.production_qty || 0), t: "n" },
-                    { v: Number(row.delivery_qty || 0), t: "n" },
+                    // { v: Number(row.quantity || 0), t: "n" },
+                    // { v: Number(row.production_qty || 0), t: "n" },
+                    // { v: Number(row.delivery_qty || 0), t: "n" },
                     { v: Number(balance), t: "n" }
                 ]);
             });
@@ -376,7 +397,13 @@ export default {
                 '', '', '', '', '',
                 '', '', '', 'Total:',
                 this.totalSummary.totalQuantity,
+                // this.totalSummary.totalProductionQty,
+                // this.totalSummary.totalSubmission,
+                this.totalSummary.totalCuttingQty,
                 this.totalSummary.totalProductionQty,
+                this.totalSummary.totalWashSendQty,
+                this.totalSummary.totalWashReceivedQty,
+                this.totalSummary.totalFinishingQty,
                 this.totalSummary.totalSubmission,
                 this.totalSummary.totalBalance
             ]);

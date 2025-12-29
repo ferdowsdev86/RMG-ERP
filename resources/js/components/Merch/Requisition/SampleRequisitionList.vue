@@ -514,52 +514,138 @@
                         </div>
                     </div>
                     <template v-else>
-                        <div class="row">
+                      <div class="row">
+                        <div class="col-2"></div>
+                        <div class="col-8">
+                          <div class="row">
                             <div class="col-lg-12 text-center" v-if="stagesArray.length">
-                              
-                                <h3  class="font-weight-bold text-center">{{ req_no }} - TNA</h3>
-                               
-                                <table class="table table-bordered table-sm w-100">
-                                  <thead>
-                                    <tr class="text-center">
-                                      <!-- <th>SL</th> -->
-                                      <th>Stage</th>
-                                      <th>Status</th>
-                                      <th>Last Updated</th>
-                                      <th>Qty</th>
-                                      <th>Action By</th>
-                                      <th>Details</th>
-                                    </tr>
-                                  </thead>
-                                  <tbody>
-                                    <template  v-for="(stage, idx) in stagesArray">
-                                    <tr :key="stage.key"  class="text-center">
-                                      <!-- <td class="font-weight-bold text-center">{{ idx+1 }}</td> -->
-                                      <td class="font-weight-bold text-center">{{ stage.name === 'Goods Collection' ? 'Material Collection' : stage.name }}</td>
-                                      <td class="font-weight-bold text-center"><div class="badge" :class="stage.date ? 'badge-success' : 'badge-danger'">{{ statusShort(stage) }}</div></td>
-                                      <td class="font-weight-bold text-center">{{ stage.date || '-' }}</td>
-                                      <td class="font-weight-bold text-center">
-                                        <template v-if="['Sewing Completed','Buyer Submission'].includes(stage.name)">
-                                          {{ stage.qty || 0 }}
-                                        </template>
-                                        <template v-else> - </template>
-                                      </td>
-                                      <td class="font-weight-bold text-center">{{ stage.created_by ? stage.created_by : (stage?.created_by || '-') }}</td>
-                                      <td class="font-weight-bold text-center">
-                                        <template v-if="stage.value !== null && stage.value !== undefined" class="row">
-                                          {{stage.name === 'Invoice' ? 'Invoice No.'+':'+stage.value : (stage.qty > 0 ? 'Quantity:'+stage.qty : '-')}}
-                                        </template>
-                                      </td>
-                                    </tr>
-                                    </template>
-                                  </tbody>
-                                </table>
+                                
+                              <h3  class="font-weight-bold text-center">{{ req_no }} - TNA</h3>
+                              <h4 class="font-weight-bold text-center">Quantity - {{ tna_data?.quantity }}</h4>
+                              <table class="table table-bordered table-sm w-100">
+                                <thead class="bg-primary">
+                                  <tr class="text-center">
+                                    <!-- <th>SL</th> -->
+                                    <th>Stage</th>
+                                    <th>Last Updated</th>
+                                    <th>Qty</th>
+                                    <th>Action By</th>
+                                    <th>Details</th>
+                                  </tr>
+                                </thead>
+                                <tbody>
+                                  <template  v-for="(stage, idx) in stagesArray">
+                                  <tr :key="stage.key"  class="text-center">
+                                    <!-- <td class="font-weight-bold text-center">{{ idx+1 }}</td> -->
+                                    <td class="font-weight-bold text-left">{{ stage.name === 'Goods Collection' ? 'Material Collection' : stage.name }}</td>
+                                    <td class="font-weight-bold text-center">{{ stage.date || '-' }}</td>
+                                    <td class="font-weight-bold text-center">
+                                      <a class="text-primary" v-if="parseInt(stage.qty) > 0 && stage.name != 'Invoice'" @click="showHistory(stage)">{{ stage.qty || 0 }}</a>
+                                      <span v-else>{{ stage.qty || 0 }}</span>
+                                    </td>
+                                    <td class="font-weight-bold text-center">{{ stage.created_by ? stage.created_by : (stage?.created_by || '-') }}</td>
+                                    <td class="font-weight-bold text-center">
+                                      <template v-if="stage.value !== null && stage.value !== undefined" class="row">
+                                        {{stage.name === 'Invoice' ? 'Invoice No.'+':'+stage.value : (stage.qty > 0 ? 'Quantity:'+stage.qty : '-')}}
+                                      </template>
+                                    </td>
+                                  </tr>
+                                  </template>
+                                </tbody>
+                              </table>
+                            </div>
+                            
+                            <div class="timeline">
+                              <div
+                                v-for="(row,i) in tna_data.logs"
+                                :key="i"
+                                class="timeline-item"
+                                :class="i % 2 === 0 ? 'left' : 'right'"
+                              >
+
+                                <div class="card-box">
+
+                                  <div class="top">
+                                    <h4>{{ row.name }}</h4>
+
+                                    <span
+                                      class="badge"
+                                      :class="getStatusClass(row)"
+                                    >
+                                      {{ (row.created_at) }}
+                                    </span>
+                                  </div>
+
+                                  <p><b>Date:</b> {{ formatDate(row.date) }}</p>
+
+                                  <p v-if="row.name !== 'Sample Start'">
+                                    <b>Qty:</b> {{ row.qty || 0 }}
+                                  </p>
+
+                                  <p><b>By:</b> {{ row.created_by || '-' }}</p>
+
+                                  <p v-if="row.value">
+                                    <b>Invoice:</b> {{ row.value }}
+                                  </p>
+
+                                </div>
+
+                              </div>
+                            </div>
+
                           </div>
                         </div>
+                        <div class="col-2"></div>
+                      </div>
                     </template>
                 </div>
             </div>
         </div>
+    </div>
+    <!-- tna history -->
+    <div
+      v-if="logModalView"
+      class="modal fade show d-block"
+      tabindex="-1"
+      aria-labelledby="right_modal_item"
+      aria-modal="true"
+    >
+      <div class="modal-dialog">
+        <div class="modal-content">
+          <div class="modal-header">
+            <h3 class="font-weight-bold"><strong> {{ log_history.label }} Logs</strong></h3>
+            <i
+              class="fa fa-times-circle text-danger fa-2x"
+              @click="logModalView = false"
+            ></i>
+          </div>
+          <div class="modal-body">
+            <table class="table table-bordered table-sm w-100">
+              <thead class="bg-success">
+                <tr class="text-center">
+                  <th>Stage</th>
+                  <th>Date</th>
+                  <th>Qty</th>
+                  <th>Action By</th>
+                </tr>
+              </thead>
+              <tbody>
+                <template  v-for="(stage, idx) in log_history.data">
+                <tr :key="stage.key"  class="text-center">
+                  <!-- <td class="font-weight-bold text-center">{{ idx+1 }}</td> -->
+                  <td class="font-weight-bold text-left">{{ stage.name }}</td>
+                  <td class="font-weight-bold text-center">{{ stage.date || '-' }}</td>
+                  <td class="font-weight-bold text-center">
+                    <span >{{ stage.qty || 0 }}</span>
+                  </td>
+                  <td class="font-weight-bold text-center">{{ stage.created_by ? stage.created_by : (stage?.created_by || '-') }}</td>
+                </tr>
+                </template>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
     </div>
     <!-- bom modal -->
     <div class="modal fade apps-modal" id="bomListModal" tabindex="-1" role="dialog" aria-labelledby="appsModalLabel" aria-hidden="true"  data-backdrop="static" data-keyboard="false" >
@@ -629,6 +715,7 @@ export default {
       modalView: false,
       viewModal: false,
       viewModalLoader: false,
+      logModalView: false,
       viewModalData: [],
       orderDataLoader: false,
       createNewOrderBtnLoader: false,
@@ -645,6 +732,10 @@ export default {
       isSmall: false,
       input: {
         req_no: null,
+      },
+      log_history:{
+        label: null,
+        data: []
       },
       stages: [
         // "Goods Collection",
@@ -800,10 +891,20 @@ export default {
             type: "text",
             key: "requisition_date",
             isVisible: true,
-            isFilter: false,
+            isFilter: true,
             orderable: true,
             textAlign: 'center',
-            width: '60px',
+            width: '90px',
+        },
+        {
+            title: "PCD",
+            type: "text",
+            key: "pcd",
+            isVisible: true,
+            isFilter: true,
+            orderable: true,
+            textAlign: 'center',
+            width: '90px',
         },
         
         {
@@ -955,7 +1056,7 @@ export default {
     // this.getListData();
   },
   computed: {
-    // convert log_history object to ordered array with key preserved
+    // convert  object to ordered array with key preserved
    stagesArray() {
       let obj = this.tna_data.history;
       if (typeof obj === 'string') {
@@ -971,6 +1072,30 @@ export default {
   },
 
   methods: {
+    requiredQty() {
+      return Number(this.tna_data?.quantity || 0);
+    },
+
+    getStatusClass(row){
+      if(row.name === 'Sample Start') return 'success';
+
+      return Number(row.qty) >= this.requiredQty()
+        ? 'success'
+        : 'pending';
+    },
+
+    getStatusLabel(row){
+      if(row.name === 'Sample Start') return 'Completed';
+
+      return Number(row.qty) >= this.requiredQty()
+        ? 'Completed'
+        : 'Pending';
+    },
+
+    formatDate(date){
+      if(!date) return '-';
+      return new Date(date).toLocaleDateString();
+    },
     loadHeaderItem(){
       const unitOptions = Object.keys(this.attributes.units).map(key => ({ value: key, label: this.attributes.units[key] }));
       const unitColumn = this.columns.find(column => column.key === 'hr_unit_id');
@@ -1187,6 +1312,11 @@ export default {
           $('.app-loader').hide();
         });
     },
+    showHistory(stage) {
+      this.log_history.label = stage.name;
+      this.log_history.data = stage.history;
+      this.logModalView = true;
+    }
     /*onChangeDateQty(updateField) {
       if(['Sewing Completed', 'Buyer Submission'].includes(updateField.stage)) {
         $('.app-loader').show();
@@ -1213,158 +1343,7 @@ export default {
 .modal-header {
   align-items: center;
 }
-.timeline-wrap {
-  position: relative;
-  padding: 2rem 1rem;
-  max-width: 1000px;
-  margin: 0 auto;
-}
 
-/* vertical center line */
-.timeline-line {
-  position: absolute;
-  left: 50%;
-  transform: translateX(-50%);
-  width: 6px;
-  height: 100%;
-  background: linear-gradient(180deg, rgba(59,130,246,0.18), rgba(16,185,129,0.08));
-  border-radius: 4px;
-  box-shadow: 0 6px 18px rgba(59,130,246,0.05) inset;
-  z-index: 1;
-}
-
-/* each timeline item */
-.timeline-item {
-  position: relative;
-  width: calc(50% - 40px);
-  padding: 0px 18px;
-  z-index: 2;
-  display: flex;
-  align-items: flex-start;
-  gap: 12px;
-  transition: transform .18s ease, box-shadow .18s ease;
-}
-
-/* alternate left/right */
-.timeline-item.left {
-  left: 0;
-  margin-left: 0;
-  transform-origin: right center;
-  margin-right: calc(50% + 20px);
-}
-.timeline-item.right {
-  margin-left: calc(50% + 20px);
-  transform-origin: left center;
-}
-
-/* marker (dot + pulse) */
-.timeline-wrap .marker {
-  width: 56px;
-  display:flex;
-  align-items:center;
-  justify-content:center;
-  flex-direction:column;
-  position: relative;
-}
-
-.timeline-wrap .dot {
-  height: 32px;
-  width: 32px;
-  border-radius: 50%;
-  background: orange;
-  display:flex;
-  align-items:center;
-  justify-content:center;
-  box-shadow: 0 6px 18px rgba(8,145,178,0.12);
-  color: white;
-  font-weight:700;
-  position: relative;
-  transition: transform .18s ease;
-}
-
-.timeline-wrap .num { font-size: 16px; }
-
-.timeline-wrap .pulse {
-  position: absolute;
-  height: 52px;
-  width: 52px;
-  border-radius: 50%;
-  top: 0;
-  left: 0;
-  animation: pulse 1.8s infinite;
-  filter: blur(6px);
-  z-index: 0;
-  background: radial-gradient(circle at center, rgba(16,185,129,0.35), rgba(16,185,129,0));
-  pointer-events: none;
-}
-
-@keyframes pulse {
-  0% { transform: scale(1); opacity: 0.9; }
-  60% { transform: scale(1.8); opacity: 0.18; }
-  100% { transform: scale(2.4); opacity: 0; }
-}
-
-/* card */
-.timeline-wrap .card {
-  background: linear-gradient(180deg, #ffffff, #fbfdff);
-  border-radius: 10px;
-  padding: 12px 14px;
-  box-shadow: 0 8px 18px rgba(15,23,42,0.06);
-  border: 1px solid rgba(15,23,42,0.04);
-  width: 100%;
-  transform-origin: center;
-}
-
-.timeline-item:hover .card { transform: translateY(-6px); box-shadow: 0 12px 30px rgba(15,23,42,0.08); }
-
-.timeline-wrap .card-head { display:flex; justify-content:space-between; align-items:center; gap:8px; margin-bottom:8px; }
-.timeline-wrap .title { font-size: 13px; font-weight: 700; color: #0f172a; text-transform: capitalize; margin:0; }
-.timeline-wrap .badge {
-    background: red;
-    color: white;
-    font-weight: 700;
-    padding: 4px 8px;
-    border-radius: 999px;
-    font-size: 10px;
-    border: 1px solid rgba(6, 78, 59, 0.06);
-}
-
-/* body rows */
-.timeline-wrap .card-body { display:flex; flex-direction:column; gap:6px; padding: 0 15px; }
-.timeline-wrap .row { display:flex; gap:8px; align-items:center; }
-.timeline-wrap .muted { color: #6b7280; font-size: 12px; min-width:48px; }
-.timeline-wrap .value { font-weight:600; color:#111827; }
-
-/* footer */
-.timeline-wrap .card-foot { display:flex; gap:8px; justify-content:flex-end; align-items:center; }
-.timeline-wrap .btn-link { background:none; border:none; color:#3b82f6; cursor:pointer; font-weight:600; padding:6px 8px; border-radius:6px; }
-.timeline-wrap .btn-primary { background: linear-gradient(90deg,#10b981,#06b6d4); color: #fff; border:none; padding:6px 10px; border-radius:6px; cursor:pointer; font-weight:700; }
-
-/* completed state - card accent and dot color */
-.timeline-item.completed .card {
-  border: 1px solid rgba(16,185,129,0.12);
-  box-shadow: 0 12px 30px rgba(6,95,70,0.06);
-  background: linear-gradient(180deg,#f8fffb,#ffffff);
-}
-.timeline-item.completed .dot {
-  background: #31c02c;
-}
-.timeline-item.completed .badge { background: #31c02c; color:white; }
-
-/* responsive: collapse to single column under 820px */
-@media (max-width: 820px) {
-  .timeline-line { left: 20px; transform: none; width:4px; height: calc(100% - 40px); top: 20px; }
-  .timeline-item { width: 100%; margin-left: 56px !important; margin-bottom: 18px; }
-  .timeline-item.right { margin-left: 56px !important; }
-  .timeline-wrap .marker { position: absolute; left: 0; top: 6px; }
-}
-
-/* small tweaks */
-.timeline-wrap .empty-state { padding: 22px; text-align: center; color: #6b7280; }
-.timeline-wrap .check { width: 22px; height: 22px; }
-.border-dashed {
-  border: 1px dashed #d8d8d8 !important;
-}
 .table-info-head th {
     background-color: rgba(0, 0, 0, 0.075);
     padding-top: 2px;
@@ -1380,4 +1359,85 @@ export default {
     right: 35%;
     z-index: 1;
 }
+.timeline{
+  position:relative;
+  width:900px;
+  margin:40px auto;
+}
+
+/* Center Line */
+.timeline::before{
+  content:"";
+  position:absolute;
+  left:50%;
+  top:0;
+  bottom:0;
+  width:3px;
+  background:#ddd;
+  transform:translateX(-50%);
+}
+
+/* Item Block */
+.timeline-item{
+  position:relative;
+  width:50%;
+  padding:5px 0;
+}
+
+/* Left Side */
+.timeline-item.left{
+  left:0;
+  text-align:right;
+}
+
+/* Right Side */
+.timeline-item.right{
+  left:50%;
+}
+
+/* Dot */
+.timeline-item::before{
+  content:"";
+  position:absolute;
+  top:38px;
+  width:14px;
+  height:14px;
+  border-radius:50%;
+  background:#28a745;
+  border:3px solid white;
+  box-shadow:0 0 0 3px #28a745;
+}
+
+.timeline-item.left::before{ right:-9px; }
+.timeline-item.right::before{ left:-9px; }
+
+/* Card */
+.card-box{
+  width:340px;
+  background:white;
+  border:1px solid #ddd;
+  border-radius:10px;
+  padding:12px 16px;
+  box-shadow:0 5px 18px rgba(0,0,0,0.12);
+}
+
+.timeline-item.left .card-box{
+  margin-left:auto;
+}
+
+/* Header row */
+.top{
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+}
+
+.badge{
+  padding:4px 10px;
+  border-radius:20px;
+  font-size:11px;
+}
+
+.success{background:#28a745;color:#fff;}
+.pending{background:#ffc107;color:#000;}
 </style>

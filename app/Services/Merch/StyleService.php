@@ -788,10 +788,10 @@ class StyleService
         if(count($orderIds) == 0){
             return 'no order';
         }
-        $poOrdIds = $this->poRepository->orderIdWisePoExists($orderIds);
-        if(count($poOrdIds) > 0){
-            $orderIds = array_diff($orderIds, $poOrdIds);
-        }
+        // $poOrdIds = $this->poRepository->orderIdWisePoExists($orderIds);
+        // if(count($poOrdIds) > 0){
+        //     $orderIds = array_diff($orderIds, $poOrdIds);
+        // }
         if(count($orderIds) == 0){
             return 'no order';
         }

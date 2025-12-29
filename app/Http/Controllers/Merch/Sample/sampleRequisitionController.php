@@ -718,8 +718,68 @@ class sampleRequisitionController extends Controller
         $requisition_type = $request->requisition_type;
         // dd($request->all(), $requisition_type);
         // =============================
+        // SUBQUERY: Sample Start
+        // =============================
+        $sampleStartSub = DB::table('mr_sample_requisition_stage')
+            ->select(
+                'requisition_id',
+                DB::raw('SUM(qty) AS total_sample_start_qty'),
+                DB::raw('MAX(action_date) AS sample_start_date')
+            )
+            ->where('stage', 'Sample Start')
+            ->groupBy('requisition_id');
+        
+        // =============================
+        // SUBQUERY: Cutting
+        // =============================
+
+        $cuttingSub = DB::table('mr_sample_requisition_stage')
+            ->select(
+                'requisition_id',
+                DB::raw('SUM(qty) AS total_cutting_qty'),
+            )
+            ->where('stage', 'Cutting')
+            ->groupBy('requisition_id');
+
+        // =============================
+        // SUBQUERY: Wash Send
+        // =============================
+
+        $washSendSub = DB::table('mr_sample_requisition_stage')
+            ->select(
+                'requisition_id',
+                DB::raw('SUM(qty) AS total_wash_qty'),
+            )
+            ->where('stage', 'Wash Send')
+            ->groupBy('requisition_id');
+        
+        // =============================
+        // SUBQUERY: Finishing
+        // =============================
+
+        $finishingSub = DB::table('mr_sample_requisition_stage')
+            ->select(
+                'requisition_id',
+                DB::raw('SUM(qty) AS total_finishing_qty'),
+            )
+            ->where('stage', 'Finishing')
+            ->groupBy('requisition_id');
+        // =============================
+        // SUBQUERY: Wash Receive
+        // =============================
+
+        $washReceiveSub = DB::table('mr_sample_requisition_stage')
+            ->select(
+                'requisition_id',
+                DB::raw('SUM(qty) AS total_wash_receive_qty'),
+            )
+            ->where('stage', 'Wash Receive')
+            ->groupBy('requisition_id');
+        
+        // =============================
         // SUBQUERY: Sewing Start
         // =============================
+
         $sewStartSub = DB::table('mr_sample_requisition_stage')
             ->select(
                 'requisition_id',
@@ -761,6 +821,21 @@ class sampleRequisitionController extends Controller
             ->leftJoin('mr_style as ms', 'ms.stl_id', '=', 'msr.style')
 
             // SAFE LEFT JOIN SUBQUERIES
+            ->leftJoinSub($sampleStartSub, 'sample_start', function ($join) {
+                $join->on('sample_start.requisition_id', '=', 'msr.req_id');
+            })
+            ->leftJoinSub($cuttingSub, 'cutting', function ($join) {
+                $join->on('cutting.requisition_id', '=', 'msr.req_id');
+            })
+            ->leftJoinSub($washSendSub, 'wash_send', function ($join) {
+                $join->on('wash_send.requisition_id', '=', 'msr.req_id');
+            })
+            ->leftJoinSub($washReceiveSub, 'wash_receive', function ($join) {
+                $join->on('wash_receive.requisition_id', '=', 'msr.req_id');
+            })
+            ->leftJoinSub($finishingSub, 'finishing', function ($join) {
+                $join->on('finishing.requisition_id', '=', 'msr.req_id');
+            })
             ->leftJoinSub($sewStartSub, 'sew_start', function ($join) {
                 $join->on('sew_start.requisition_id', '=', 'msr.req_id');
             })
@@ -770,7 +845,7 @@ class sampleRequisitionController extends Controller
             ->leftJoinSub($buyerSubmitSub, 'buyer_submit', function ($join) {
                 $join->on('buyer_submit.requisition_id', '=', 'msr.req_id');
             });
-
+        
         // FILTERS
         $query->when($unitId, function ($q) use ($unitId) {
             $q->where('msr.hr_unit_id', $unitId);
@@ -796,9 +871,11 @@ class sampleRequisitionController extends Controller
             'hu.hr_unit_short_name as unit',
             'mb.b_shortname as buyer',
             'ms.stl_no as style_no',
+            'msr.req_id',  
             'msr.req_no',
             'msr.requisition_type',
             'msr.quantity',
+            'msr.pcd',
 
             // Delivery updated from buyer submission stage
             DB::raw("COALESCE(buyer_submit.total_delivery_qty, 0) AS delivery_qty"),
@@ -819,6 +896,24 @@ class sampleRequisitionController extends Controller
 
             // Total sewing completed qty
             DB::raw("COALESCE(sew_complete.total_production_qty, 0) AS production_qty"),
+
+            // Total sample start qty
+            DB::raw("COALESCE(sample_start.total_sample_start_qty, 0) AS sample_start_qty"),
+
+            // Sample start date
+            DB::raw("COALESCE(sample_start.sample_start_date, '') as sample_start_date"),
+
+            // Total cutting qty
+            DB::raw("COALESCE(cutting.total_cutting_qty, 0) AS cutting_qty"),
+
+            // Total wash send qty
+            DB::raw("COALESCE(wash_send.total_wash_qty, 0) AS wash_send_qty"),
+
+            // Total wash receive qty
+            DB::raw("COALESCE(wash_receive.total_wash_receive_qty, 0) AS wash_receive_qty"),
+
+            // Total finishing qty
+            DB::raw("COALESCE(finishing.total_finishing_qty, 0) AS finishing_qty"),
         ]);
 
         // ORDERING (NO DUPLICATES ANYMORE)
@@ -830,6 +925,8 @@ class sampleRequisitionController extends Controller
         }
 
         $query->orderBy('msr.requisition_date', 'asc');
+
+        // dd($query->where('msr.req_id', 195)->get());
 
         $data = $query->get();
         // dd($data);

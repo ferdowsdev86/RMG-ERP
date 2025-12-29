@@ -88,7 +88,8 @@
                       <th>Goods Issue Order</th>
                       <!-- <th>Description</th> -->
                       <th>SMV</th>
-                      <th>Materials</th>
+                      <!-- <th>Materials</th> -->
+                      <th>PCD</th>
                       <th v-if="inputField.buyer_id == 68">Good/Better</th>
                       <th>Color</th>
                       <th>Size Qty</th>
@@ -102,7 +103,7 @@
                       <th v-if="inputField.buyer_id == 68">Gender</th>
                       
                       <!-- <th>Qty</th> -->
-                      <th>Required Date</th>
+                      <th>Submission Date</th>
                       <th>Wash</th>
                       <th>Remark</th>
                     </tr>
@@ -206,14 +207,44 @@
                             </v-select>
                         </div>
                         <!--  -->
-                        <span v-else>{{ dt.order_code }}</span>
+                        <span v-else-if="attributes.form === 'edit'">
+                          
+                          <v-select
+                              :options="dt.orders"
+                              v-model="dt.order"
+                              label="order_code"
+                              :reduce="order => order"
+                              :filterable="true"
+                              :loading="dt.loading"
+                              :clearable="true"
+                              placeholder="Choose Order..."
+                              @search="(search, loading) => onSearchOrder(search, loading, dt)"
+                              style="width: 160px;"
+                              @input="onSelectedOrder(dt)"
+                            >
+                              <template #no-options>
+                                <div class="no-options">Type to search Order No. ...</div>
+                              </template>
+                            </v-select>
+                        </span>
+                        <span v-else>
+                          {{ dt.order_code }}
+                        </span>
                       </td>
                       <td>
                         <input type="text" class="form-control" v-model="dt.smv" style="width: 50px;">
                       </td>
                       <template v-if="dt.order_code != null">
-                        <td>
+                        <!-- <td>
                           <a @click="itemBomModal(dt, i)" class="btn btn-sm btn-outline-primary" :class="dt.bom_status?'text-success':'text-yellow'"><i class="fa fa-file-text-o f-25"></i></a>
+                        </td> -->
+                        <td>
+                          <input
+                            type="date"
+                            class="form-control"
+                            v-model="dt.pcd"
+                            style="width: 100px"
+                          />
                         </td>
                         <td v-if="inputField.buyer_id == 68">
                           <input
@@ -359,7 +390,13 @@
                         </a> -->
                         <b>Total Qty: {{ total_qty }}</b>
                       </td>
-                      <td colspan="6">
+                      <td colspan="2" style="padding-top: 10px;">
+                        <div class="form-group mb-0 has-required has-float-label">
+                          <input type="date" class="form-control" v-model="inputField.requisition_date">
+                          <label for="buyer_id">SRF Date</label>
+                        </div>
+                      </td>
+                      <td colspan="2">
                         <button
                           type="button"
                           class="btn btn-primary btn-sm"
@@ -371,6 +408,18 @@
                           <span v-html="saveBtnHtml"></span>
                         </button>
                       </td>
+                      <!-- <td></td> -->
+                      <td>
+                        <!-- pcd date -->
+                        <input
+                          type="date"
+                          class="form-control"
+                          v-model="global_field.pcd"
+                          style="width: 100px"
+                          @input="onChangeGlobal('pcd', inputField.sample_data, 'yes')"
+                        />
+                      </td>
+                      <td></td>
                       <td v-if="inputField.buyer_id == 68"></td>
                       <td colspan="5"></td>
                       <td>
@@ -733,6 +782,7 @@ export default {
       global_field: {
         sample_type_id: null,
         required_date: null,
+        pcd: null,
         in_house_status: null,
         hand_over_date: null
 
@@ -750,6 +800,7 @@ export default {
         requisition_type: 'Development Sample',
         unit_id: null,
         buyer_id: null,
+        requisition_date: null,
       },
       size_modal:{
         key: null,
@@ -791,12 +842,16 @@ export default {
     if(this.attributes.unit_id != '') {
       this.inputField.unit_id = parseInt(this.attributes.unit_id);
     }
+    if(this.attributes.requisition_date != '') {
+      this.inputField.requisition_date = this.attributes.requisition_date;
+    }
     if(this.attributes.buyer_id != '') {
       this.inputField.buyer_id = this.attributes.buyer_id;
       this.onClickBuyer();
     }
     if(this.attributes.form === 'edit') {
       this.inputField.sample_data = JSON.parse(JSON.stringify(this.attributes.data));
+      this.inputField.requisition_date = this.attributes.info.requisition_date;
       this.saveBtnHtml = 'Update';
       this.total_qty = this.attributes.total_qty;
     }
@@ -916,6 +971,7 @@ export default {
             new_sample_name: null,
             sample_type_id: null,
             required_date: null,
+            pcd: null,
             ex_order_id: "",
             new_order_code: rsp.data + this.newOrdIndx,
             style: "",
@@ -968,7 +1024,113 @@ export default {
     },
     async save(val) {
       try {
+        let reqDate = this.inputField.requisition_date
+            ? new Date(this.inputField.requisition_date)
+            : null;
+
+        if (!reqDate) {
+            $.notify('SRF Date is required', 'error');
+            return;
+        }
+
+        const hasError = this.inputField.sample_data.some(item => {
+
+            /*if (!item.bom_status) {
+                $.notify(`${item.order_code} order BOM not set`, 'error');
+                return true;
+            }*/
+
+            if (parseInt(item.qty) === 0) {
+                $.notify(`${item.order_code} order qty can not be 0`, 'error');
+                return true;
+            }
+
+            if (!item.required_date) {
+                $.notify(`${item.order_code} required date is required`, 'error');
+                return true;
+            }
+            if (!item.pcd) {
+                $.notify(`${item.order_code} PCD date is required`, 'error');
+                return true;
+            }
+
+            const requiredDate = new Date(item.required_date);
+
+            if (requiredDate < reqDate) {
+                $.notify(`${item.order_code} required date can not be less than SRF date`, 'error');
+                return true;
+            }
+
+            if (item.new_stl === true && !item.new_style_no) {
+                $.notify(`${item.new_order_code} style is required`, 'error');
+                return true;
+            }
+
+            if (item.new_stl === false && !item.style) {
+                $.notify(`${item.new_order_code} style is required`, 'error');
+                return true;
+            }
+
+            return false;
+        });
+
+        if (hasError) return;
+
+        // ========================
+        //  Submit Section
+        // ========================
+        this.btnLoader = true;
+
+        let saveData = this.inputField.sample_data.map(row => {
+            const copy = { ...row };
+            delete copy.style_colors_json;
+            delete copy.articles;
+            delete copy.orders;
+            delete copy.bom_info;
+            return copy;
+        });
+
+        const dataFrom = {
+            requisition_type: this.inputField.requisition_type,
+            unit_id: this.inputField.unit_id,
+            buyer_id: this.inputField.buyer_id,
+            requisition_date: this.inputField.requisition_date,
+            form: this.attributes.form,
+            sample_data: saveData,
+        };
+
+        if (this.attributes.form === 'edit') {
+            dataFrom.req_no = this.attributes.info.req_no;
+        }
+
+        await axios.post(this.url + '/merch/sample/requisition/sample-save', dataFrom)
+        .then(rsp => {
+            this.btnLoader = false;
+            $.notify(rsp.data.message, rsp.data.status);
+
+            if (rsp.data.status === 'success') {
+                window.location = "/merch/sample/sample_requisition_list";
+                this.inputField = { sample_data: [] };
+            } else {
+                this.errorMsg = rsp.data.message;
+            }
+        });
+        
+      } catch (e) {
+        console.log(e);
+        this.btnLoader = false;
+        this.errorMsg = e.message;
+      }
+    },
+
+    async saveOld(val) {
+      try {
         let flag = 0;
+        if(this.inputField.requisition_date == null) {
+            flag = 1;
+            $.notify('Requisition Date is required', 'error');
+            return;
+        }
         $.each(this.inputField.sample_data, function(index, val) {
           if(val.bom_status === false) {
             flag = 1;
@@ -983,6 +1145,11 @@ export default {
           if(val.required_date == null) {
             flag = 1;
             $.notify(val.order_code+' required date is required', 'error');
+            return;
+          }
+          if(val.required_date < this.inputField.requisition_date) {
+            flag = 1;
+            $.notify(val.order_code+' required date can not be less then requisition date', 'error');
             return;
           }
           if(val.new_stl === true && val.new_style_no == null) {
@@ -1004,6 +1171,7 @@ export default {
             delete copy.articles;
             delete copy.articles;
             delete copy.orders;
+            delete copy.bom_info;
             return copy;
           });
           const dataFrom = {
@@ -1114,6 +1282,7 @@ export default {
             remark: null,
             fa_code: '',
             required_date: '',
+            pcd: '',
             qty: 0,
             style: order.mr_style_stl_id,
             season: order.se_id,
@@ -1300,6 +1469,7 @@ export default {
                   remark: null,
                   fa_code: '',
                   required_date: '',
+                  pcd: '',
                   qty: 0,
                   style: order.mr_style_stl_id,
                   season: order.se_id,
@@ -1754,54 +1924,56 @@ export default {
             let styleColors = details?.stl_info?.style_colors_json ? JSON.parse(details?.stl_info?.style_colors_json) : null;
             this.$set(dt, "order_id", dt.order.order_id);
             this.$set(dt, "order_code", dt.order.order_code);
-            this.$set(dt, 'qty', 0);
-            this.$set(dt, 'style_colors_json', this.colors ?? null);
-            this.$set(dt, 'buyer_id', details?.stl_info?.buyer_id ?? null);
-            this.$set(dt, 'smv', null);
-            this.$set(dt, 'remark', null);
-            this.$set(dt, 'season', details?.stl_info?.se_id);
-            this.$set(dt, 'stl_description', details?.stl_info?.stl_description);
-            this.$set(dt, 'item', details?.stl_info?.item);
-            this.$set(dt, 'gender', details?.stl_info?.gender);
-            this.$set(dt, 'sizes', details?.sizes ?? []);
-            this.$set(dt, 'wash_info', details?.wash_info ?? []);
-            this.$set(dt, 'wash', details?.wash_info ?? []);
-            this.$set(dt, 'bom_info', details?.bom_info ?? []);
-            this.$set(dt, 'bom_status', false);
-            this.$set(dt, 'sup_info', details?.sup_info ?? {});
-            this.$set(dt, 'supplier', details?.sup_info?.sup_id ?? null);
-            this.$set(dt, 'article', details?.sup_info?.art_id ?? null);
-            this.$set(dt, 'articles', details?.sup_info?.sup_id
-                ? this.articles.filter(a => Number(a.supplier_id) === Number(details.sup_info.sup_id))
-                : []);
-            const contents = Array.isArray(this.articles)
-              ? this.articles.filter(a => Number(a.id) === Number(dt.article))
-              : [];
+            if(this.attributes.form !== 'edit') {
+              this.$set(dt, 'qty', 0);
+              this.$set(dt, 'style_colors_json', this.colors ?? null);
+              this.$set(dt, 'buyer_id', details?.stl_info?.buyer_id ?? null);
+              this.$set(dt, 'smv', null);
+              this.$set(dt, 'remark', null);
+              this.$set(dt, 'season', details?.stl_info?.se_id);
+              this.$set(dt, 'stl_description', details?.stl_info?.stl_description);
+              this.$set(dt, 'item', details?.stl_info?.item);
+              this.$set(dt, 'gender', details?.stl_info?.gender);
+              this.$set(dt, 'sizes', details?.sizes ?? []);
+              this.$set(dt, 'wash_info', details?.wash_info ?? []);
+              this.$set(dt, 'wash', details?.wash_info ?? []);
+              this.$set(dt, 'bom_info', details?.bom_info ?? []);
+              this.$set(dt, 'bom_status', false);
+              this.$set(dt, 'sup_info', details?.sup_info ?? {});
+              this.$set(dt, 'supplier', details?.sup_info?.sup_id ?? null);
+              this.$set(dt, 'article', details?.sup_info?.art_id ?? null);
+              this.$set(dt, 'articles', details?.sup_info?.sup_id
+                  ? this.articles.filter(a => Number(a.supplier_id) === Number(details.sup_info.sup_id))
+                  : []);
+              const contents = Array.isArray(this.articles)
+                ? this.articles.filter(a => Number(a.id) === Number(dt.article))
+                : [];
 
-            // reactive update
-            this.$set(dt, 'fabric_contents', contents);
-            // this.buyerSeasons = this.seasons.filter(
-            //   (item) => parseInt(dt.buyer_id) === parseInt(this.inputField.buyer_id)
-            // );
-            // this.buyerSampleTypes = this.sample_types.filter(
-            //   (item) => parseInt(dt.buyer_id) === parseInt(this.inputField.buyer_id)
-            // );
-            const firstArticle = dt.fabric_contents && dt.fabric_contents.length
-              ? dt.fabric_contents[0]
-              : null;
+              // reactive update
+              this.$set(dt, 'fabric_contents', contents);
+              // this.buyerSeasons = this.seasons.filter(
+              //   (item) => parseInt(dt.buyer_id) === parseInt(this.inputField.buyer_id)
+              // );
+              // this.buyerSampleTypes = this.sample_types.filter(
+              //   (item) => parseInt(dt.buyer_id) === parseInt(this.inputField.buyer_id)
+              // );
+              const firstArticle = dt.fabric_contents && dt.fabric_contents.length
+                ? dt.fabric_contents[0]
+                : null;
 
-            this.$set(dt, 'fabric_content', firstArticle ? firstArticle.fabric_content : null);
+              this.$set(dt, 'fabric_content', firstArticle ? firstArticle.fabric_content : null);
 
-            const limited =
-              firstArticle.fabric_content && firstArticle.fabric_content.length > 20
-                ? firstArticle.fabric_content.substring(0, 20) + '...'
-                : firstArticle.fabric_content;
+              const limited =
+                firstArticle.fabric_content && firstArticle.fabric_content.length > 20
+                  ? firstArticle.fabric_content.substring(0, 20) + '...'
+                  : firstArticle.fabric_content;
 
-            this.$set(dt, 'fabric_content_limit', limited);
+              this.$set(dt, 'fabric_content_limit', limited);
 
-            // Set color if only one color exists
-            if (styleColors && styleColors.length === 1) {
-              this.$set(dt, 'color', String(styleColors[0].id));
+              // Set color if only one color exists
+              if (styleColors && styleColors.length === 1) {
+                this.$set(dt, 'color', String(styleColors[0].id));
+              }
             }
 
           }else{

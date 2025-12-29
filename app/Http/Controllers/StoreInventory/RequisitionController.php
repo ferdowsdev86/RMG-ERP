@@ -87,9 +87,11 @@ class RequisitionController extends Controller
         // Initial query to fetch the requisitions
         $query = DB::table('mbm_store_inventory.st_requisition as sr')
             ->select('sr.*', 
-                DB::raw('MIN(s.created_at) as issue_date')
+                DB::raw('MIN(s.created_at) as issue_date'),
+                DB::raw('CASE WHEN sr.sewing_floor_id IS NOT NULL THEN f.hr_floor_name ELSE "-" END as floor_name')
             )
             ->leftJoin('mbm_store_inventory.st_issue as s', 'sr.id', '=', 's.requisition_id')
+            ->leftJoin('hr_floor as f', 'sr.sewing_floor_id', 'f.hr_floor_id')
             ->groupBy('sr.id')
             ->orderBy('sr.id', 'desc')
             ->when((!empty($req_type) && empty($request->is_foc)), function ($q) use ($req_type) {
@@ -181,6 +183,9 @@ class RequisitionController extends Controller
                                     })->keys()->toArray();
                                     $q->whereIn('sr.created_by', $filteredBuyerIds);
                                         break;
+                                case 'floor_name':
+                                    $q->where('f.hr_floor_name', 'like', "%{$value}%");
+                                    break;
                                 default:
                                     $q->where($name, 'like', "%{$value}%");
                                     break;

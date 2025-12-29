@@ -1273,6 +1273,7 @@ Route::group(['prefix' => 'merch/sample', 'namespace' => 'Merch\Sample'], functi
     Route::get('/requisition/get-buyer-styles/{buyer_id}', 'sampleRequisitionController@getBuyerStyles');
     Route::get('/requisition/get-buyer-wise-size/{buyer_id}', 'sampleRequisitionController@getBuyerSize');
     Route::get('/sample-requisition-date-history', 'sampleRequisitionController@getReqHistory');
+    Route::get('/sample-date-wise-status-history', 'sampleRequisitionController@getReqStatus');
     Route::post('/requisition/update-status', 'sampleRequisitionController@updateStatus');
     Route::post('/sample_req_store', 'sampleRequisitionController@savetData');
     Route::post('/requisition/save', 'sampleRequisitionController@requisitionSave');
@@ -1281,6 +1282,7 @@ Route::group(['prefix' => 'merch/sample', 'namespace' => 'Merch\Sample'], functi
     Route::post('/requisition/update', 'sampleRequisitionController@requisitionUpdate');
     Route::post('/washgroup', 'sampleRequisitionController@washGroup');
     Route::get('/get-requisition-details/{req_no}', 'sampleRequisitionController@getRequisitionDetails');
+    Route::get('/requisition-id-wise-details/{req_id}', 'sampleRequisitionController@reqViewDetails');
     Route::get('/sample_requisition_list', 'sampleRequisitionController@list');
     Route::get('/sample_requisition_listcollect', 'sampleRequisitionController@listSelect');
     Route::get('/sample_requisition_edit/{id?}', 'sampleRequisitionController@splreqedit');

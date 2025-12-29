@@ -116,7 +116,7 @@
                 <p class="sm-line-sp">APPAREL RESOURCE ASIA PTE LTD</p>
                 <p class="sm-line-sp">168 ROBINSON ROAD # 18-02.</p>
                 <p class="sm-line-sp">CAPITAL TOWER</p>
-                <p class="sm-line-sp">SINGAPORE, Singapore, 068912</p>
+                <p class="sm-line-sp">SINGAPORE, 068912</p>
                 <p class="sm-line-sp">SINGAPORE</p>
             </td>
             <td style="width:20%; text-align:center; vertical-align:top; border:none; padding: 5px 0px;">
@@ -145,11 +145,14 @@
             </td>
             <td style="width: 1%; border:none;padding: 5px 0px;vertical-align:top;" class="prepend-colon"></td>
             <td style="width:64%; border:none; padding: 5px 0px;">
-                <p class="sm-line-sp">Centric Fashion LLC.</p>
-                <p class="sm-line-sp">350 5th Avenue</p>
-                <p class="sm-line-sp">New York, NY, 10118</p>
-                <p class="sm-line-sp">UNITED STATES.</p>
-                <p class="sm-line-sp">Phone: (646) 839-7471 Fax: (646) 839-7471</p>
+                <p class="sm-line-sp">International Apparel Corp.</p>
+                <p class="sm-line-sp">Edificios Time Square Plaza 2nd Floor</p>
+                <p class="sm-line-sp">Calle 58, Obarrio</p>
+                <p class="sm-line-sp">Panama Rep of Panama</p>
+                <p class="sm-line-sp">DK INTERNATIONAL</p>
+                <p class="sm-line-sp">Urbanización Obarrio, Calle 57 y 58 Abel</p>
+                <p class="sm-line-sp">Bravo, Edificio Time Square Plaza</p>
+                <p class="sm-line-sp">Ciudad de Panamá, Panamá</p>
             </td>
         </tr>
         <tr style="border:none;">
@@ -169,6 +172,18 @@
                 3.
             </td>
             <td style="width:30%; text-align:left; vertical-align:top; border:none; padding: 5px 0px;">
+                HS Code
+            </td>
+            <td style="width: 1%; border:none;padding: 5px 0px;vertical-align:top;" class="prepend-colon"></td>
+            <td style="width:64%; border:none; padding: 5px 0px;">
+                <p class="sm-line-sp">{{ $data['details'][0]->hs_code }}</p>
+            </td>
+        </tr>
+        <tr style="border:none;">
+            <td style="width:5%; text-align:left; vertical-align:top; border:none; padding: 5px 0px;">
+                4.
+            </td>
+            <td style="width:30%; text-align:left; vertical-align:top; border:none; padding: 5px 0px;">
                 Order Details
             </td>
             <td style="width: 1%; border:none;padding: 5px 0px;vertical-align:top;" class="prepend-colon"></td>
@@ -181,14 +196,15 @@
     <table>
         <thead>
             <tr>
-                <th class="nowrap" style="background: #b3cde4; padding: 5px 0px; text-align: center;">STYLE NAME</th>
-                <th class="nowrap" style="background: #b3cde4; padding: 5px 0px; text-align: center;">ORDER</th>
-                <th class="nowrap" style="background: #b3cde4; padding: 5px 0px; text-align: center;">MATERIAL NO.</th>
-                <th class="nowrap" style="background: #b3cde4; padding: 5px 0px; text-align: center;">PO NO.</th>
-                <th class="nowrap" style="background: #b3cde4; padding: 5px 0px; text-align: center;">FOB PRICE</th>
-                <th class="nowrap" style="background: #b3cde4; padding: 5px 0px; text-align: center;">QUANTITY</th>
-                <th class="nowrap" style="background: #b3cde4; padding: 5px 0px; text-align: center;">PO VALUE</th>
-                <th class="nowrap" style="background: #b3cde4; padding: 5px 0px; text-align: center;">EX-FACTORY (CRD)</th>
+                <th class="nowrap" style="background: #b3cde4; padding: 5px 0px; text-align: center;">Product Code</th>
+                <th class="nowrap" style="background: #b3cde4; padding: 5px 0px; text-align: center;">Plant Code</th>
+                <th class="nowrap" style="background: #b3cde4; padding: 5px 0px; text-align: center;">PO Issued Qty</th>
+                <th class="nowrap" style="background: #b3cde4; padding: 5px 0px; text-align: center;">Original Ex-fty</th>
+                <th class="nowrap" style="background: #b3cde4; padding: 5px 0px; text-align: center;">PO Issued</th>
+                <th class="nowrap" style="background: #b3cde4; padding: 5px 0px; text-align: center;">IAC Buyer</th>
+                <th class="nowrap" style="background: #b3cde4; padding: 5px 0px; text-align: center;">Ex-Fty as per centric</th>
+                <th class="nowrap" style="background: #b3cde4; padding: 5px 0px; text-align: center;">FOB Price</th>
+                <th class="nowrap" style="background: #b3cde4; padding: 5px 0px; text-align: center;">PO Value</th>
             </tr>
         </thead>
         <tbody>
@@ -199,32 +215,32 @@
             @foreach($data['details'] as $key => $value)
             @php
             if($value->po_no == null) {
-                $value->country_fob = $value->order_fob - ($value->order_fob * 1 / 100);
-                $value->po_qty = $value->order_qty;
+                $value->fob = $value->fob - ($value->fob * 1 / 100);
+                $value->qty = $value->qty;
             }else{
-                $value->country_fob = $value->country_fob - ($value->country_fob * 1 / 100);
+                $value->fob = $value->fob - ($value->fob * 1 / 100);
             }
-            $totalQty += $value->po_qty;
-            $totalValue += $value->country_fob * $value->po_qty;
+            $totalQty += $value->qty;
+            $totalValue += $value->fob * $value->qty;
             @endphp
-            <tr>
+             <tr>
                 <td style="padding: 5px 0px; text-align: center;">{{ $value->stl_product_name }}</td>
-                <td style="padding: 5px 0px; text-align: center;">{{ $value->order_no }}</td>
-                <td style="padding: 5px 0px; text-align: center;">{{ $value->clr_name }}</td>
+                <td style="padding: 5px 0px; text-align: center;">{{ $value->cnt_code }}</td>
+                <td style="padding: 5px 0px; text-align: center;">{{ number_format($value->qty, 0, '.', ',') }}</td>
+                <td style="padding: 5px 0px; text-align: center;">{{ $value->ex_factory_date }}</td>
                 <td style="padding: 5px 0px; text-align: center;">{{ $value->po_no }}</td>
-                <td style="padding: 5px 5px; text-align: right;">${{ number_format($value->country_fob, 2, '.', ',') }}</td>
-                <td style="padding: 5px 0px; text-align: center;">{{ number_format($value->po_qty, 0, '.', ',') }}</td>
-                <td style="padding: 5px 5px; text-align: right;">${{ number_format($value->country_fob * $value->po_qty, 2, '.', ',') }}</td>
-                <td style="padding: 5px 0px; text-align: center;">{{ $value->po_ex_fty }}</td>
+                <td style="padding: 5px 0px; text-align: center;">DK</td>
+                <td style="padding: 5px 0px; text-align: center;">{{ $value->ex_factory_date }}</td>
+                <td style="padding: 5px 5px; text-align: right;">${{ number_format($value->fob, 2, '.', ',') }}</td>
+                <td style="padding: 5px 0px; text-align: center;">${{ number_format($value->fob * $value->qty, 2, '.', ',') }}</td>
             </tr>
             @endforeach
             <tr>
                 <td style="padding: 5px 0px; text-align: center;">&nbsp;</td>
                 <td style="padding: 5px 0px; text-align: center;">TOTAL:</td>
-                <td style="padding: 5px 0px; text-align: center;" colspan="3">&nbsp;</td>
                 <td style="padding: 5px 0px; text-align: center;">{{ number_format($totalQty, 0, '.', ',') }}</td>
+                <td style="padding: 5px 0px; text-align: center;" colspan="5">&nbsp;</td>
                 <td style="padding: 5px 5px 5px 0px; text-align: right;">${{ number_format($totalValue, 2, '.', ',') }}</td>
-                <td style="padding: 5px 0px; text-align: center;">&nbsp;</td>
             </tr>
         </tbody>
     </table>
@@ -233,7 +249,7 @@
     <table style="width:100%; border-collapse:collapse; border:none; margin-left: 30px;">
         <tr style="border:none;">
             <td style="width:5%; text-align:left; vertical-align:top; border:none; padding: 5px 0px;">
-                4.
+                5.
             </td>
             <td style="width:30%; text-align:left; vertical-align:top; border:none; padding: 5px 0px;">
                 Port of Shipment
@@ -245,44 +261,69 @@
         </tr>
         <tr style="border:none;">
             <td style="width:5%; text-align:left; vertical-align:top; border:none; padding: 5px 0px;">
-                5.
+                6.
             </td>
             <td style="width:30%; text-align:left; vertical-align:top; border:none; padding: 5px 0px;">
                 Shipment To
             </td>
             <td style="width: 1%; border:none;padding: 5px 0px;vertical-align:top;" class="prepend-colon"></td>
             <td style="width:64%; border:none; padding: 5px 0px;">
-                {{-- <p class="sm-line-sp">CANADA , PORT  - MONTREAL, TORONTO, VANCOUVER.</p> --}}
-                <p class="sm-line-sp">USA – LOS ANGELES, SEATTLE, NEW JERSEY</p>
-            </td>
-        </tr>
-        <tr style="border:none;">
-            <td style="width:5%; text-align:left; vertical-align:top; border:none; padding: 5px 0px;">
-                6.
-            </td>
-            <td colspan="3" style="width: 95%; text-align:left; vertical-align:top; border:none; padding: 5px 0px;">
-                <p class="sm-line-sp">Payment terms: BY (TT) 25 DAYS FROM THE BL DATE, BUYER WILL MAKE THE PAYMENT TO SHIPPER /BENEFICIARY BY WIRE TRANSFER AFTER SHIPMENT OF GOODS IMMEDIATELY AND SHIPPER WILL SEND THE BANK ENDORSED OBL'S TO CUSTOMER UPON RECEIVED OF THE PAYMENT.</p>
+                <p class="sm-line-sp">International Apparel Corp.</p>
+                <p class="sm-line-sp">LOCAL 5 Manzana 50 Avenida</p>
+                <p class="sm-line-sp">6 Con Calle 5, Zona Libre De </p>
+                <p class="sm-line-sp">Colon,PTY-0301,Panama</p>
+                <p class="sm-line-sp">&nbsp;</p>
+                <p class="sm-line-sp">EIT LOGISTICA </p>
+                <p class="sm-line-sp">Los maitenes 11600, Región Metropolitana, Pudahuel,</p>
+                <p class="sm-line-sp">Chile</p>
+                <p class="sm-line-sp">&nbsp;</p>
+                <p class="sm-line-sp">TSANET PERÚ S.A.C.</p>
+                <p class="sm-line-sp">Carretera. Panamericana Sur KM 38 Punta</p>
+                <p class="sm-line-sp">Hermosa, BSF Almacenes del Perú, Lima 24, Perú</p>
             </td>
         </tr>
         <tr style="border:none;">
             <td style="width:5%; text-align:left; vertical-align:top; border:none; padding: 5px 0px;">
                 7.
             </td>
-            <td style="width:30%; text-align:left; vertical-align:top; border:none; padding: 5px 0px;">
-                Name of & Address of consignee
-            </td>
-            <td style="width: 1%; border:none;padding: 5px 0px;vertical-align:top;" class="prepend-colon"></td>
-            <td style="width:64%; border:none; padding: 5px 0px;">
-                <p class="sm-line-sp">1. Centric Fashion LLC</p>
-                <p class="sm-line-sp">350 5th Avenue</p>
-                <p class="sm-line-sp">New York, NY, 10118</p>
-                <p class="sm-line-sp">UNITED STATES</p>
-                <p class="sm-line-sp">Phone: (646) 839-7471. Fax (646) 839-7471</p>
+            <td colspan="3" style="width: 95%; text-align:left; vertical-align:top; border:none; padding: 5px 0px;">
+                <p class="sm-line-sp">Payment terms: BY (TT) 7 DAYS FROM THE BL DATE, BUYER WILL MAKE THE PAYMENT TO SHIPPER /BENEFICIARY BY WIRE TRANSFER AFTER SHIPMENT OF GOODS IMMEDIATELY AND SHIPPER WILL SEND THE BANK ENDORSED OBL'S TO CUSTOMER UPON RECEIVED OF THE PAYMENT.</p>
             </td>
         </tr>
         <tr style="border:none;">
             <td style="width:5%; text-align:left; vertical-align:top; border:none; padding: 5px 0px;">
                 8.
+            </td>
+            <td style="width:30%; text-align:left; vertical-align:top; border:none; padding: 5px 0px;">
+                Name of & Address of consignee
+            </td>
+            <td style="width: 1%; border:none;padding: 5px 0px;vertical-align:top;" class="prepend-colon"></td>
+            <td style="width:64%; border:none; padding: 5px 0px;">
+                <p class="sm-line-sp">International Apparel Corp.</p>
+                <p class="sm-line-sp">Edificios Time Square Plaza 2nd Floor</p>
+                <p class="sm-line-sp">Calle 58, Obarrio</p>
+                <p class="sm-line-sp">Panama Rep of Panama</p>
+                <p class="sm-line-sp">DK INTERNATIONAL</p>
+                <p class="sm-line-sp">Urbanización Obarrio, Calle 57 y 58 Abel</p>
+                <p class="sm-line-sp">Bravo, Edificio Time Square Plaza</p>
+                <p class="sm-line-sp">Ciudad de Panamá, Panamá</p>
+            </td>
+        </tr>
+        <tr style="border:none;">
+            <td style="width:5%; text-align:left; vertical-align:top; border:none; padding: 5px 0px;">
+                9.
+            </td>
+            <td style="width:30%; text-align:left; vertical-align:top; border:none; padding: 5px 0px;">
+                Inco Term
+            </td>
+            <td style="width: 1%; border:none;padding: 5px 0px;vertical-align:top;" class="prepend-colon"></td>
+            <td style="width:64%; border:none; padding: 5px 0px;">
+                <p class="sm-line-sp">FOB/CFR/CIF/FCA/CPT/EXW</p>
+            </td>
+        </tr>
+        <tr style="border:none;">
+            <td style="width:5%; text-align:left; vertical-align:top; border:none; padding: 5px 0px;">
+                10.
             </td>
             <td style="width:30%; text-align:left; vertical-align:top; border:none; padding: 5px 0px;">
                 Documents Require
@@ -294,24 +335,31 @@
         </tr>
         <tr style="border:none;">
             <td style="width:5%; text-align:left; vertical-align:top; border:none; padding: 5px 0px;">
-                9.
+                11.
             </td>
             <td style="width:30%; text-align:left; vertical-align:top; border:none; padding: 5px 0px;">
                 Ultimate Buyer Bank
             </td>
             <td style="width: 1%; border:none;padding: 5px 0px;vertical-align:top;" class="prepend-colon"></td>
             <td style="width:64%; border:none; padding: 5px 0px;">
-                <p class="sm-line-sp">HSBC BANK USA, N.A.</p>
-                <p class="sm-line-sp">Account Name - CENTRIC BRANDS HOLDING LLC</p>
-                <p class="sm-line-sp">Account Number: 087000083</p>
-                <p class="sm-line-sp">SWIFT Code: MRMDUS33</p>
-                <p class="sm-line-sp">452 Fifth Avenue</p>
-                <p class="sm-line-sp">New York, New York 10018</p>
+                <p class="sm-line-sp">International Apparel Corp</p>
+                <p class="sm-line-sp"><b>Account Number:</b> 109877580</p>
+                <p class="sm-line-sp">Banistmo, S.A</p>
+                <p class="sm-line-sp"><b>SWIFT Code:</b> MIDLPAPA</p>
+                <p class="sm-line-sp"><b>Address:</b> Torre Banistmo, Calle 50</p>
+                <p class="sm-line-sp">Panama City, Republic of Panama</p>
+                <p class="sm-line-sp">&nbsp;</p>
+                <p class="sm-line-sp">DK International Corporation, S.A.</p>
+                <p class="sm-line-sp"><b>Account Number:</b> 3380003932</p>
+                <p class="sm-line-sp">Banistmo, S.A</p>
+                <p class="sm-line-sp"><b>SWIFT Code:</b> MIDLPAPA</p>
+                <p class="sm-line-sp"><b>Address:</b> Torre Banistmo, Calle 50</p>
+                <p class="sm-line-sp">Panama City, Republic of Panama</p>
             </td>
         </tr>
         <tr style="border:none;">
             <td style="width:5%; text-align:left; vertical-align:top; border:none; padding: 5px 0px;">
-                10.
+                12.
             </td>
             <td style="width:30%; text-align:left; vertical-align:top; border:none; padding: 5px 0px;">
                 Buyer Bank
@@ -323,12 +371,12 @@
                 <p class="sm-line-sp">50 RAFFLES PLACE, SINGAPORE LAND TOWER, #01-03</p>
                 <p class="sm-line-sp">SINGAPORE 048623, SINGAPORE, SG</p>
                 <p class="sm-line-sp">SWIFT Code: HSBCSGSG</p>
-                <p class="sm-line-sp">Account No:  260-648449-178</p>
+                <p class="sm-line-sp">Account No: 260-648449-178</p>
             </td>
         </tr>
         <tr style="border:none;">
             <td style="width:5%; text-align:left; vertical-align:top; border:none; padding: 5px 0px;">
-                11.
+                13.
             </td>
             <td style="width:30%; text-align:left; vertical-align:top; border:none; padding: 5px 0px;">
                 Expire Date
@@ -340,21 +388,26 @@
         </tr>
         <tr style="border:none;">
             <td style="width:5%; text-align:left; vertical-align:top; border:none; padding: 5px 0px;">
-                12.
+                14.
             </td>
             <td style="width:30%; text-align:left; vertical-align:top; border:none; padding: 5px 0px;">
                 Notify Party
             </td>
             <td style="width: 1%; border:none;padding: 5px 0px;vertical-align:top;" class="prepend-colon"></td>
             <td style="width:64%; border:none; padding: 5px 0px;">
-                <p class="sm-line-sp">Centric CAN Apparel & Acc ULC</p>
-                <p class="sm-line-sp">400 Sauve West MONTREAL, QC, H3L 1Z8 CANADA</p>
-                <p class="sm-line-sp">Phone: (514) 388-1972 Fax: (514) 388-1972</p>
+                <p class="sm-line-sp">International Apparel Corp.</p>
+                <p class="sm-line-sp">Edificios Time Square Plaza 2nd Floor</p>
+                <p class="sm-line-sp">Calle 58, Obarrio</p>
+                <p class="sm-line-sp">Panama Rep of Panama</p>
+                <p class="sm-line-sp">DK INTERNATIONAL</p>
+                <p class="sm-line-sp">Urbanización Obarrio, Calle 57 y 58 Abel</p>
+                <p class="sm-line-sp">Bravo, Edificio Time Square Plaza</p>
+                <p class="sm-line-sp">Ciudad de Panamá, Panamá</p>
             </td>
         </tr>
         <tr style="border:none;">
             <td style="width:5%; text-align:left; vertical-align:top; border:none; padding: 5px 0px;">
-                13.
+                15.
             </td>
             <td colspan="3" style="width:95%; text-align:left; vertical-align:top; border:none; padding: 5px 0px;">
                 Tolerance: Quantity & Value 5% more or less is acceptable.
@@ -362,7 +415,7 @@
         </tr>
         <tr style="border:none;">
             <td style="width:5%; text-align:left; vertical-align:top; border:none; padding: 5px 0px;">
-                14.
+                16.
             </td>
             <td colspan="3" style="width: 95%; text-align:left; vertical-align:top; border:none; padding: 5px 0px;">
                 <p class="sm-line-sp">Terms and Conditions: The Purchase Order Terms and Conditions previously acknowledged by your company shall govern this order. In the event of any conflict or inconsistency between the terms and conditions of this letter and any terms or conditions set forth in the Terms and Conditions, the terms and conditions set forth in the Terms and Conditions shall prevail.</p>
@@ -376,7 +429,7 @@
             <td style="width:40%; text-align:left; vertical-align:top; border:none; padding: 5px 0px;">
                 <p class="sm-line-sp" style="width: 250px; text-align: left; text-decoration: underline;">Manufacturer/Exporter:</p>
                 <p class="sm-line-sp" style="width: 250px; text-align: left; padding: 0;">For and and on behalf of</p>
-                <p class="sm-line-sp" style="width: 250px; text-align: left; padding: 0;">MBM GARMENTS LIMITED.</p>
+                <p class="sm-line-sp" style="width: 250px; text-align: left; padding: 0;">{{ $data['unit']['name'] }}</p>
             </td>
             <td style="width:20%; text-align:center; vertical-align:top; border:none; padding: 5px 0px;">
                 

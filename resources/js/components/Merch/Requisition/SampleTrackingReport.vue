@@ -90,23 +90,32 @@
                     </div>
                     <div v-else class="panel-body pt-0">
                         <div v-if="prodData.length > 0" class="text-center my-2">
-                            <div class="cost_making">
+                            <div class="cost_making table-scroll">
                                 <table class="table table-bordered table-sm">
                                     <thead>
                                         <tr class="text-center sticky-head bg-primary">
-                                            <th>Unit</th>
-                                            <th>Buyer</th>
-                                            <th>Style</th>
-                                            <th>Requisition Category</th>
-                                            <th>Requisition no</th>
-                                            <th>Requisition Date</th>
-                                            <th>Required Date</th>
-                                            <th>Production Start Date</th>
-                                            <th>Submission Date</th>
-                                            <th>Quantity</th>
-                                            <th>Production Qty</th>
-                                            <th>Total Submission</th>
-                                            <th>Balance</th>
+                                            <th class="nowrap">Unit</th>
+                                            <th class="nowrap">Buyer</th>
+                                            <th class="nowrap">Style</th>
+                                            <th class="nowrap">Requisition Category</th>
+                                            <th class="nowrap">Requisition no</th>
+                                            <!-- <th>Requisition Date</th> -->
+                                            <th class="nowrap">SRF Date</th>
+                                            <th class="nowrap">PCD</th>
+                                            <th class="nowrap">Required Date</th>
+                                            <!-- <th>Production Start Date</th> -->
+                                            <th class="nowrap">Start Date</th>
+                                            <th class="nowrap">Quantity</th>
+                                            <th class="nowrap">Cutting</th>
+                                            <th class="nowrap">Sewing</th>
+                                            <th class="nowrap">Wash Send</th>
+                                            <th class="nowrap">Wash Receive</th>
+                                            <th class="nowrap">Finishing</th>
+                                            <th class="nowrap">Buyer Submission</th>
+                                            <!-- <th>Submission Date</th> -->
+                                            <!-- <th>Production Qty</th> -->
+                                            <!-- <th>Total Submission</th> -->
+                                            <th class="nowrap">Balance</th>
                                         </tr>
                                     </thead>
                                     <!-- Total Summary Row -->
@@ -114,8 +123,19 @@
                                         class="text-center bg-light summary-row">
                                         <tr>
                                             <td colspan="9" class="text-right font-weight-bold">Total:</td>
-                                            <td class="font-weight-bold">{{ totalSummary.totalQuantity }}</td>
+                                            <!-- <td class="font-weight-bold">{{ totalSummary.totalQuantity }}</td>
                                             <td class="font-weight-bold">{{ totalSummary.totalProductionQty }}</td>
+                                            <td class="font-weight-bold">{{ totalSummary.totalSubmission }}</td>
+                                            <td :class="totalSummary.totalBalance < 0 ? 'negative-balance' : ''"
+                                                class="font-weight-bold">
+                                                {{ totalSummary.totalBalance }}
+                                            </td> -->
+                                            <td class="font-weight-bold">{{ totalSummary.totalQuantity }}</td>
+                                            <td class="font-weight-bold">{{ totalSummary.totalCuttingQty }}</td>
+                                            <td class="font-weight-bold">{{ totalSummary.totalProductionQty }}</td>
+                                            <td class="font-weight-bold">{{ totalSummary.totalWashSendQty }}</td>
+                                            <td class="font-weight-bold">{{ totalSummary.totalWashReceivedQty }}</td>
+                                            <td class="font-weight-bold">{{ totalSummary.totalFinishingQty }}</td>
                                             <td class="font-weight-bold">{{ totalSummary.totalSubmission }}</td>
                                             <td :class="totalSummary.totalBalance < 0 ? 'negative-balance' : ''"
                                                 class="font-weight-bold">
@@ -125,24 +145,34 @@
                                     </tbody>
                                     <tbody class="text-center">
                                         <tr v-for="(data, i) in prodData" :key="i">
-                                            <td>{{ data.unit }}</td>
-                                            <td>{{ data.buyer }}</td>
-                                            <td>{{ data.style_no ? data.style_no : '-' }}</td>
-                                            <td>{{ data.requisition_type ? data.requisition_type : '-' }}</td>
-                                            <td>{{ data.req_no ? data.req_no : '-' }}</td>
-                                            <td>{{ data.requisition_date ? data.requisition_date : '-' }}</td>
-                                            <td>{{ data.required_date ? data.required_date : '-' }}</td>
-                                            <td>{{ data.production_start_date ? data.production_start_date : '-' }}</td>
-                                            <td>{{ data.sample_submission_date ? data.sample_submission_date : '-' }}
-                                            </td>
-                                            <td>{{ data.quantity ? data.quantity : '-' }}</td>
-                                            <td>{{ data.production_qty ? data.production_qty : '-' }}</td>
-                                            <td>{{ data.delivery_qty ? data.delivery_qty : '-' }}</td>
+                                            <td class="nowrap">{{ data.unit }}</td>
+                                            <td class="nowrap">{{ data.buyer }}</td>
+                                            <td class="nowrap">{{ data.style_no ? data.style_no : '-' }}</td>
+                                            <td class="nowrap">{{ data.requisition_type ? data.requisition_type : '-' }}</td>
+                                            <td class="nowrap">{{ data.req_no ? data.req_no : '-' }}</td>
+                                            <td class="nowrap">{{ data.requisition_date ? data.requisition_date : '-' }}</td>
+                                            <td class="nowrap">{{ data.pcd ? data.pcd : '-' }}</td>
+                                            <td class="nowrap">{{ data.required_date ? data.required_date : '-' }}</td>
+                                            <td class="nowrap">{{ data.sample_start_date ? data.sample_start_date : '-' }}</td>
+                                            <td class="nowrap">{{ data.quantity ? data.quantity : '-' }}</td>
+                                            <td class="nowrap">{{ data.cutting_qty ? data.cutting_qty : '-' }}</td>
+                                            <td class="nowrap">{{ data.production_qty ? data.production_qty : '-' }}</td>
+                                            <td class="nowrap">{{ data.wash_send_qty ? data.wash_send_qty : '-' }}</td>
+                                            <td class="nowrap">{{ data.wash_receive_qty ? data.wash_receive_qty : '-' }}</td>
+                                            <td class="nowrap">{{ data.finishing_qty ? data.finishing_qty : '-' }}</td>
+                                            <td class="nowrap">{{ data.delivery_qty ? data.delivery_qty : '-' }}</td>
+                                            <!-- <td>{{ data.required_date ? data.required_date : '-' }}</td> -->
+                                            <!-- <td>{{ data.production_start_date ? data.production_start_date : '-' }}</td> -->
+                                            <!-- <td>{{ data.sample_submission_date ? data.sample_submission_date : '-' }}
+                                            </td> -->
+                                            <!-- <td>{{ data.quantity ? data.quantity : '-' }}</td> -->
+                                            <!-- <td>{{ data.production_qty ? data.production_qty : '-' }}</td> -->
+                                            
                                             <td :class="balanceClass(data)">
                                                 {{ data.quantity && data.delivery_qty
                                                     ? (data.quantity - data.delivery_qty)
                                                     : '-' }}
-                                            </td>
+                                            </td> 
                                         </tr>
                                     </tbody>
                                 </table>
@@ -176,7 +206,11 @@ export default {
                 totalQuantity: 0,
                 totalProductionQty: 0,
                 totalSubmission: 0,
-                totalBalance: 0
+                totalBalance: 0,
+                totalCuttingQty: 0,
+                totalWashSendQty: 0,
+                totalWashReceivedQty: 0,
+                totalFinishingQty: 0
             },
             requistionType: [
                 { key: "Development Sample", value: "Development Sample" },
@@ -206,7 +240,11 @@ export default {
                 totalQuantity: 0,
                 totalProductionQty: 0,
                 totalSubmission: 0,
-                totalBalance: 0
+                totalBalance: 0,
+                totalCuttingQty: 0,
+                totalWashSendQty: 0,
+                totalWashReceivedQty: 0,
+                totalFinishingQty: 0
             };
 
             axios.post(`${this.url}/merch/sample/sample_tracking_report_data`, {
@@ -232,24 +270,42 @@ export default {
             let totalProductionQty = 0;
             let totalSubmission = 0;
             let totalBalance = 0;
+            let totalCuttingQty = 0;
+            let totalWashSendQty = 0;
+            let totalWashReceivedQty = 0;
+            let totalFinishingQty = 0;
 
             this.prodData.forEach(row => {
                 const quantity = parseFloat(row.quantity) || 0;
                 const deliveryQty = parseFloat(row.delivery_qty) || 0;
                 const prodQty = parseFloat(row.production_qty) || 0;
+                const cuttingQty = parseFloat(row.cutting_qty) || 0;
+                const washSendQty = parseFloat(row.wash_send_qty) || 0;
+                const washReceivedQty = parseFloat(row.wash_receive_qty) || 0;
+                const finishingQty = parseFloat(row.finishing_qty) || 0;
                 const balance = quantity - deliveryQty;
+
+
 
                 totalQuantity += quantity;
                 totalProductionQty += prodQty;
                 totalSubmission += deliveryQty;
                 totalBalance += balance;
+                totalCuttingQty += cuttingQty;
+                totalWashSendQty += washSendQty;
+                totalWashReceivedQty += washReceivedQty;
+                totalFinishingQty += finishingQty;
             });
 
             this.totalSummary = {
                 totalQuantity: totalQuantity,
                 totalProductionQty: totalProductionQty,
                 totalSubmission: totalSubmission,
-                totalBalance: totalBalance
+                totalBalance: totalBalance,
+                totalCuttingQty: totalCuttingQty,
+                totalWashSendQty: totalWashSendQty,
+                totalWashReceivedQty: totalWashReceivedQty,
+                totalFinishingQty: totalFinishingQty
             };
         },
 
@@ -259,113 +315,6 @@ export default {
             const balance = row.quantity - row.delivery_qty;
             return balance < 0 ? 'negative-balance' : '';
         },
-
-        /*exportExcel() {
-            if (!this.prodData.length) {
-                $.notify("No data to export", "error");
-                return;
-            }
-
-            const excelData = [];
-
-            // Header
-            excelData.push([
-                'Unit',
-                'Buyer',
-                'Style',
-                'Requisition Category',
-                'Requisition No',
-                'Requisition Date',
-                'Required Date',
-                'Production Start Date',
-                'Sample Submission Date',
-                'Quantity',
-                'Production Qty',
-                'Total Submission',
-                'Balance'
-            ]);
-
-            // Data
-            this.prodData.forEach(row => {
-                const balance = row.quantity && row.delivery_qty
-                    ? row.quantity - row.delivery_qty
-                    : '';
-
-                excelData.push([
-                    row.unit || '',
-                    row.buyer || '',
-                    row.style_no || '',
-                    row.requisition_type || '',
-                    row.req_no || '',
-                    row.requisition_date || '',
-                    row.required_date || '',
-                    row.production_start_date || '',
-                    row.sample_submission_date || '',
-                    row.quantity || '',
-                    row.production_qty || '',
-                    row.delivery_qty || '',
-                    balance
-                ]);
-            });
-
-            // Total row in Excel
-            excelData.push([]); // Empty row for spacing
-            excelData.push([
-                '', '', '', '', '',
-                '', '', '', 'Total:', // Skipping 3 columns (Requisition Date, Required Date, Production Start Date)
-                this.totalSummary.totalQuantity,
-                this.totalSummary.totalProductionQty,
-                this.totalSummary.totalSubmission,
-                this.totalSummary.totalBalance
-            ]);
-
-            const ws = XLSX.utils.aoa_to_sheet(excelData);
-
-            // Style negative balance in Excel for individual rows
-            excelData.forEach((row, index) => {
-                if (index === 0) return; // skip header
-                if (index === excelData.length - 1) return; // skip total row for now
-
-                const balance = row[10];
-                if (balance < 0) {
-                    const cellRef = XLSX.utils.encode_cell({ r: index, c: 10 });
-                    if (!ws[cellRef]) return;
-
-                    ws[cellRef].s = {
-                        font: {
-                            bold: true,
-                            color: { rgb: "FF0000" }
-                        }
-                    };
-                }
-            });
-
-            // Style total row
-            const totalRowIndex = excelData.length - 1;
-            const totalRowStartCol = 3; // Column D (Requisition No)
-            const totalRowEndCol = 10; // Column K (Balance)
-
-            for (let col = totalRowStartCol; col <= totalRowEndCol; col++) {
-                const cellRef = XLSX.utils.encode_cell({ r: totalRowIndex, c: col });
-                if (ws[cellRef]) {
-                    ws[cellRef].s = {
-                        font: {
-                            bold: true
-                        }
-                    };
-
-                    // Style total balance if negative
-                    if (col === totalRowEndCol && this.totalSummary.totalBalance < 0) {
-                        ws[cellRef].s.font.color = { rgb: "FF0000" };
-                    }
-                }
-            }
-
-            const wb = XLSX.utils.book_new();
-            XLSX.utils.book_append_sheet(wb, ws, "Sample Tracking Report");
-
-            XLSX.writeFile(wb, "sample_tracking_report.xlsx");
-        }*/
         exportExcel() {
             if (!this.prodData.length) {
                 $.notify("No data to export", "error");
@@ -383,13 +332,23 @@ export default {
                 'Style',
                 'Requisition Category',
                 'Requisition No',
-                'Requisition Date',
+                // 'Requisition Date',
+                'SRF Date',
+                'PCD',
                 'Required Date',
-                'Production Start Date',
-                'Sample Submission Date',
+                // 'Production Start Date',
+                'Start Date',
                 'Quantity',
-                'Production Qty',
-                'Total Submission',
+                'Cutting',
+                'Sewing',
+                'Wash Send',
+                'Wash Receive',
+                'Finishing',
+                'Buyer Submission',
+                // 'Sample Submission Date',
+                
+                // 'Production Qty',
+                // 'Total Submission',
                 'Balance'
             ]);
 
@@ -410,12 +369,21 @@ export default {
                     row.req_no || '',
                     row.requisition_date || '',
                     row.required_date || '',
-                    row.production_start_date || '',
-                    row.sample_submission_date || '',
+                    row.pcd || '',
+                    row.sample_start_date || '',
+                    row.quantity || '',
+                    row.cutting_qty || '',
+                    row.totalProductionQty || '',
+                    row.wash_send_qty || '',
+                    row.wash_receive_qty || '',
+                    row.finishing_qty || '',
+                    row.delivery_qty || '',
+                    // row.production_start_date || '',
+                    // row.sample_submission_date || '',
 
-                    { v: Number(row.quantity || 0), t: "n" },
-                    { v: Number(row.production_qty || 0), t: "n" },
-                    { v: Number(row.delivery_qty || 0), t: "n" },
+                    // { v: Number(row.quantity || 0), t: "n" },
+                    // { v: Number(row.production_qty || 0), t: "n" },
+                    // { v: Number(row.delivery_qty || 0), t: "n" },
                     { v: Number(balance), t: "n" }
                 ]);
             });
@@ -429,7 +397,13 @@ export default {
                 '', '', '', '', '',
                 '', '', '', 'Total:',
                 this.totalSummary.totalQuantity,
+                // this.totalSummary.totalProductionQty,
+                // this.totalSummary.totalSubmission,
+                this.totalSummary.totalCuttingQty,
                 this.totalSummary.totalProductionQty,
+                this.totalSummary.totalWashSendQty,
+                this.totalSummary.totalWashReceivedQty,
+                this.totalSummary.totalFinishingQty,
                 this.totalSummary.totalSubmission,
                 this.totalSummary.totalBalance
             ]);
@@ -538,13 +512,13 @@ export default {
 .sticky-head {
     position: sticky;
     top: 0;
+    left: 0;
     color: #fff;
     z-index: 10;
 }
 
 .summary-row {
     position: sticky;
-    top: 38px;
     /* Adjust based on your header height */
     background-color: #f8f9fa !important;
     z-index: 5;
@@ -553,5 +527,10 @@ export default {
 .summary-row td {
     font-weight: bold;
     border-bottom: 2px solid #dee2e6 !important;
+}
+
+.table-scroll {
+    /* height: calc(100vh - 260px);  */
+    overflow-y: auto;
 }
 </style>

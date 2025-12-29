@@ -33,7 +33,7 @@ class TrackingController extends Controller
             throw new UserDisplayableException('PO doesn\'t exists in the system');
         }
 
-        $po = DB::table('mr_purchase_order as po')
+        $nativeProduction = DB::table('mr_purchase_order as po')
                             ->select('hu.hr_unit_short_name', 'hl.hr_line_name', 'po.po_no', 'moe.order_code', 'ms.stl_no', 'mmc.clr_name', 'mmc.clr_code', 'po.po_qty', 'mo.opr_name', 'dp.prod_qty', 'dp.status', 'dp.prod_date')
                             ->join('daily_productions as dp', 'dp.po_id', 'po.po_id')
                             ->join('hr_unit as hu', 'hu.hr_unit_id', 'dp.prod_unit_id')
@@ -46,8 +46,81 @@ class TrackingController extends Controller
                             ->where('po_no', $request->po_no)
                             ->orderBy('prod_date', 'desc')
                             ->get();
-                            
 
+        if (auth()->user()->hasAnyRole(['Super Admin']) && auth()->user()->can('PO Wise Production Tracking - GSL')) {
+            $gslRaw = DB::table('mbm_os.os_daily_productions as odp')
+                        ->select(
+                            'odp.prod_date',
+                            'po.po_no',
+                            'o.order_code',
+                            'ms.stl_no',
+                            'mmc.clr_name',
+                            'mmc.clr_code',
+                            'po.po_qty',
+                            'odp.cutting_qty',
+                            'odp.sewing_qty',
+                            'odp.wash_qty',
+                            'odp.finish_qty'
+                        )
+                        ->leftJoin('mr_purchase_order as po', 'po.po_id', 'odp.po_id')
+                        ->leftJoin('mr_order_entry as o', 'o.order_id', 'po.mr_order_entry_order_id')
+                        ->join('mr_style as ms', 'ms.stl_id', 'o.mr_style_stl_id')
+                        ->join('mr_material_color as mmc', 'mmc.clr_id', 'po.clr_id')
+                        ->where('po.po_no', $request->po_no)
+                        ->orderBy('odp.prod_date', 'desc')
+                        ->get();
+
+            $gslUnpivoted = collect();
+
+            foreach ($gslRaw as $row) {
+                $base = [
+                    'hr_unit_short_name' => 'GSL',
+                    'hr_line_name'       => 'GSL - Line',
+                    'po_no'              => $row->po_no,
+                    'order_code'         => $row->order_code,
+                    'stl_no'             => $row->stl_no,
+                    'clr_name'           => $row->clr_name,
+                    'clr_code'           => $row->clr_code,
+                    'po_qty'             => $row->po_qty,
+                    'status'             => 'Out',
+                    'prod_date'          => $row->prod_date,
+                ];
+
+                // Only add row if quantity > 0 (optional: remove condition to include zeros)
+                if ($row->finish_qty > 0) {
+                    $gslUnpivoted->push((object) array_merge($base, [
+                        'opr_name'  => 'Finishing',
+                        'prod_qty'  => $row->finish_qty,
+                    ]));
+                }
+
+                if ($row->wash_qty > 0) {
+                    $gslUnpivoted->push((object) array_merge($base, [
+                        'opr_name'  => 'Wash',
+                        'prod_qty'  => $row->wash_qty,
+                    ]));
+                }
+
+                if ($row->sewing_qty > 0) {
+                    $gslUnpivoted->push((object) array_merge($base, [
+                        'opr_name'  => 'Sewing',
+                        'prod_qty'  => $row->sewing_qty,
+                    ]));
+                }
+
+                if ($row->cutting_qty > 0) {
+                    $gslUnpivoted->push((object) array_merge($base, [
+                        'opr_name'  => 'Cutting',
+                        'prod_qty'  => $row->cutting_qty,
+                    ]));
+                }
+            }
+
+            $nativeProduction = $nativeProduction->merge($gslUnpivoted)
+                ->sortByDesc('prod_date')
+                ->values();
+        }
+    
         $type = 'web';
         if ($request->has('type')) {
             $type = request()->type;
@@ -56,9 +129,9 @@ class TrackingController extends Controller
         switch($type) {
             case 'excel':
             case 'csv':
-                return $this->_downloadResponse($po, $type);
+                return $this->_downloadResponse($nativeProduction, $type);
             default:
-                return $this->_webResponse($po);
+                return $this->_webResponse($nativeProduction);
         }
     }
 

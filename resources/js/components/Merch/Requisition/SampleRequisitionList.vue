@@ -6,7 +6,7 @@
           <div class="input-group mb-3">
             <input type="text" v-model="input.req_no" class="form-control" placeholder="Search Sample invoice" aria-label="Search Sample no" aria-describedby="basic-addon2">
             <div class="input-group-append">
-              <a class="btn btn-sm btn-outline-primary pt-2" @click="viewData(input)"><i class="fa fa-file-text-o"></i> View</a>
+              <a class="btn btn-sm btn-outline-primary pt-2" @click="viewData(input, 'all')"><i class="fa fa-file-text-o"></i> View</a>
             </div>
           </div>
         </div>
@@ -37,6 +37,72 @@
           </div>
           <div class="modal-body">
             <div class="row mb-2">
+              <div class="col-6">
+                <div class="form-group has-float-label">
+                  <input
+                    type="date"
+                    class="form-control"
+                    v-model="updateField.delivery_date"
+                    @input="onChangeDateGetData(updateField)"
+                  />
+                  <label for="delivery_date"> Date</label>
+                </div>
+              </div>
+              <div v-if="updateField.delivery_date != null" class="col-6">
+                <div v-if="updateField.sample_start_date != null">
+                  Sample Date: {{ updateField.sample_start_date }}
+                </div>
+                <div v-else class="custom-control custom-checkbox custom-checkbox-color-check custom-control-inline">
+                  <input type="checkbox" class="custom-control-input bg-success me-1" id="sample-start"
+                    v-model="updateField.sample_start" />
+                  <label class="custom-control-label" for="sample-start">Sample Start</label>
+                </div>
+              </div>
+            </div>
+            <template v-if="updateField.sample_start == 1 || updateField.sample_start_date != null">
+              <div class="item_section quick-bom-table">
+                <table class="table table-bordered table-hover table-fixed table-head table-quick" id="itemList">
+                  <thead>
+                    <tr class="text-center active">
+                      <th class="vertical-align">Stage </th>
+                      <th class="vertical-align">Qty </th>
+                      <th class="vertical-align">Remarks </th>
+                      <th class="vertical-align" nowrap>Total Qty</th>
+                    </tr>
+                  </thead>
+                  <tbody class="xyz-body">
+                    <tr v-for="(item, k) in updateField.stages" class="text-center active">
+                      <td>
+                        {{ item.stage }}
+                      </td>
+                      <td>
+                        <input type="qty" v-model="item.qty" class="form-control">
+                      </td>
+                      <td class="capitalize">
+                        <input type="text" v-model="item.remarks" class="form-control">
+                      </td>
+                      <td nowrap>
+                        {{ item.total_qty }}
+                      </td>
+                    </tr>
+                  </tbody>
+                </table>
+              </div>
+              <div class="row mb-2">
+                <div class="col-lg-12">
+                  <button
+                    class="btn btn-primary"
+                    @click="updateStatus"
+                    :disabled="btnLoader"
+                  >
+                    <i class="fa fa-spin fa-spinner" v-if="btnLoader"></i>
+                    Update
+                  </button>
+                </div>
+              </div>
+            </template>
+
+            <!-- <div class="row mb-2">
               <div class="col-lg-12">
                 <div class="form-group has-float-label">
                   <v-select
@@ -115,7 +181,7 @@
                   Update
                 </button>
               </div>
-            </div>
+            </div> -->
           </div>
         </div>
       </div>
@@ -173,29 +239,30 @@
                                 <div class="col-8">
                                   <table class="table table-bordered table-info-head">
                                       <tr>
-                                          <th>ATTN</th>
-                                          <td></td>
-                                          <th>Requisition Date#</th>
-                                          <td>{{ item.requisition_date }}</td>
-                                      </tr>
-                                      <tr>
+                                          <!-- <th>ATTN</th>
+                                          <td></td> -->
                                           <th>FROM</th>
                                           <td>{{ item.prepared_by }}</td>
-                                          <th>GMT Delivery Date#</th>
-                                          <td>{{ item.required_date }}</td>
+                                          <th>SRF Date#</th>
+                                          <td>{{ item.requisition_date }}</td>
                                       </tr>
                                       <tr>
                                           <th>Buyer Name</th>
                                           <td>{{ item.buyer }}, {{ item.br_name }}</td>
-                                          <th>SMV</th>
-                                          <td>{{ item.stl_smv }}</td>
+                                          <th>PCD</th>
+                                          <td>{{ item.pcd }}</td>
                                       </tr>
-                                      
                                       <tr>
                                           <th>Style No</th>
                                           <td>{{ item.stl_no }}</td>
+                                          <th>Submission Date#</th>
+                                          <td>{{ item.required_date }}</td>
+                                      </tr>
+                                      <tr>
                                           <th>Season</th>
                                           <td>{{ item.se_name }}</td>
+                                          <th>SMV</th>
+                                          <td>{{ item.stl_smv }}</td>
                                       </tr>
                                       
                                       <tr>
@@ -304,8 +371,8 @@
                                       <td class="capitalize">{{ bom.in_house_status }}</td>
                                       <td>{{ bom.hand_over_date }}</td>
                                     </tr>
-                                    <tr v-else>
-                                      <td class="text-center">No record found!</td>
+                                    <tr v-if="item.bom_info.length === 0">
+                                      <td colspan="5" class="text-center">No record found!</td>
                                     </tr>
                                   </tbody>
                                 </table>
@@ -506,11 +573,11 @@
                     <table class="table table-bordered table-hover table-fixed table-head table-quick" id="itemList">
                       <thead>
                         <tr class="text-center active">
-                          <th rowspan="2" width="50" class="vertical-align">SL </th>
-                          <th rowspan="2" width="50" class="vertical-align">Item </th>
-                          <th rowspan="2" width="150" class="vertical-align">Description </th>
-                          <th rowspan="2" width="120" class="vertical-align" nowrap>In House Status</th>
-                          <th rowspan="2" width="80" class="vertical-align" nowrap>Hand Over Date</th>
+                          <th width="50" class="vertical-align">SL </th>
+                          <th width="50" class="vertical-align">Item </th>
+                          <th width="150" class="vertical-align">Description </th>
+                          <th width="120" class="vertical-align" nowrap>In House Status</th>
+                          <th width="80" class="vertical-align" nowrap>Hand Over Date</th>
                         </tr>
                       </thead>
                       <tbody class="xyz-body">
@@ -531,18 +598,18 @@
                         </tr>
                       </tbody>
                     </table>
-                </div>
-                <div class="row">
-                  <div class="col-sm-8">
-                    
                   </div>
-                    
-                  <div class="col-sm-4">
-                    <div class="submit-invoice invoice-save-btn pull-right">
-                        <button type="button" class="btn btn-outline-success" @click="closeModal()"> <i class="fa fa-check"></i> OK &nbsp; </button> 
+                  <div class="row">
+                    <div class="col-sm-8">
+                      
+                    </div>
+                      
+                    <div class="col-sm-4">
+                      <div class="submit-invoice invoice-save-btn pull-right">
+                          <button type="button" class="btn btn-outline-success" @click="closeModal()"> <i class="fa fa-check"></i> OK &nbsp; </button> 
+                      </div>
                     </div>
                   </div>
-                </div>
               </div>
           </div>
       </div>
@@ -604,11 +671,15 @@ export default {
         data: [],
       },
       updateField: {
-        stage: null,
-        delivery_qty: 0,
+        // stage: null,
+        // delivery_qty: 0,
+        // delivery_date: null,
+        // delivery_status: null,
+        // remarks: null,
+        sample_start: 0,
+        sample_start_date: null,
         delivery_date: null,
-        delivery_status: null,
-        remarks: null,
+        stages: [],
         req_id: null,
       },
       checkAll: false,
@@ -725,7 +796,7 @@ export default {
             textAlign: 'center',
         },
         {
-            title: "Requisition",
+            title: "SRF Date",
             type: "text",
             key: "requisition_date",
             isVisible: true,
@@ -921,19 +992,33 @@ export default {
         return `<span class="badge badge-warning">Pending</span>`;
       }
     },
-    viewData(row) {
-      if(row.req_no == null || row.req_no == '') {
-        return ;
-      }
+    viewData(row, viewType = null) {
+      if (!row?.req_no) return;
+
       this.viewModal = this.viewModalLoader = true;
       this.viewModalData = [];
-      this.req_no = "#" + row.req_no;
-      axios.get(`/merch/sample/get-requisition-details/` + row.req_no).then((rsp) => {
-        // console.log(rsp);
-        this.viewModalData = rsp.data;
-        this.viewModalLoader = false;
-      });
+      this.req_no = `#${row.req_no}`;
+
+      let request;
+
+      if (viewType === 'all') {
+        request = axios.get(`/merch/sample/get-requisition-details/${row.req_no}`);
+      } else {
+        request = axios.get(`/merch/sample/requisition-id-wise-details/${row.req_id}`);
+      }
+
+      request
+        .then(rsp => {
+          this.viewModalData = rsp.data;
+        })
+        .catch(() => {
+          $.notify('Failed to load requisition data', 'error');
+        })
+        .finally(() => {
+          this.viewModalLoader = false;
+        });
     },
+
     deleteData(row) {
       if (confirm(`Are you sure you want to delete '${row.req_no}'?`)) {
         $('.app-loader').show();
@@ -994,11 +1079,11 @@ export default {
             this.btnLoader = false;
             this.$refs.inside.updateInside(this.updateField.req_id, response.data.value);
             this.updateField = {
-              stage: "",
-              delivery_qty: 0,
-              delivery_date: "",
-              delivery_status: "",
-              req_id: "",
+              sample_start: 0,
+              sample_start_date: null,
+              delivery_date: null,
+              stages: [],
+              req_id: null,
             };
           }
           
@@ -1084,7 +1169,25 @@ export default {
     closeModal(bom){
       $("#bomListModal").modal('hide')
     },
-    onChangeDateQty(updateField) {
+    onChangeDateGetData(updateField) {
+      $('.app-loader').show();
+        axios
+        .get(`/merch/sample/sample-date-wise-status-history`, {
+          params: updateField,
+        })
+        .then((rsp) => {
+          // console.log(rsp);
+          if(rsp.data.type == 'success') {
+            updateField.stages = rsp.data.stages
+            // updateField.sample_start = rsp.data.sample_start
+            updateField.sample_start_date = rsp.data.sample_start_date
+          }else {
+            $.notify(rsp.data.message, rsp.data.type);
+          }
+          $('.app-loader').hide();
+        });
+    },
+    /*onChangeDateQty(updateField) {
       if(['Sewing Completed', 'Buyer Submission'].includes(updateField.stage)) {
         $('.app-loader').show();
         axios
@@ -1101,7 +1204,7 @@ export default {
           $('.app-loader').hide();
         });
       }
-    }
+    }*/
   },
 };
 </script>

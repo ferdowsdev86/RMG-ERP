@@ -775,6 +775,7 @@
                         <span class="tooltip-text">
                           {{ column.render(row).tooltip }}
                         </span>
+                        <span :class="column.render(row).title_class">{{ column.render(row)?.title || null }}</span>
                       </a>
                     </template>
                   </td>
@@ -1135,7 +1136,7 @@ export default {
         console.log(e);
       }
     },
-    
+
     clearColumnHide() {
       this.columns.map((item) => {
         item.isVisible = false;

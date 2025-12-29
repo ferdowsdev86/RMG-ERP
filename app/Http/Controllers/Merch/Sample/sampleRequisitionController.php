@@ -2698,6 +2698,25 @@ class sampleRequisitionController extends Controller
             ->where('stage', 'Sewing Completed')
             ->groupBy('requisition_id');
 
+        $lastStageSub = DB::table('mr_sample_requisition_stage as ms')
+            ->select(
+                'ms.requisition_id',
+                'ms.stage'
+            )
+            // ->where('ms.qty', '>', 0)
+            ->where(function($q){
+                $q->where('ms.qty', '>', 0)
+                  ->orWhere('ms.stage', 'Sample Start');
+            })
+            ->whereRaw("
+                ms.action_date = (
+                    SELECT MAX(action_date)
+                    FROM mr_sample_requisition_stage
+                    WHERE requisition_id = ms.requisition_id
+                      AND (qty > 0 OR stage = 'Sample Start')
+                )
+            ");
+
         $baseQry = DB::table("mr_sample_requisition as a")
             // ->leftJoin("hr_unit as u", "u.hr_unit_id", "a.hr_unit_id")
             // ->leftJoin("mr_buyer as b", "a.buyer", "b.b_id")
@@ -2708,6 +2727,9 @@ class sampleRequisitionController extends Controller
             ->leftJoin("mr_product_type as mpt", "mpt.prd_type_id", "a.product_type")
             // SAFE LEFT JOIN SUBQUERIES 
             ->leftJoinSub($sewCompleteSub, 'sew_complete', function ($join) { $join->on('sew_complete.requisition_id', '=', 'a.req_id'); })
+            ->leftJoinSub($lastStageSub, 'last_stage', function ($join) {
+                $join->on('last_stage.requisition_id', '=', 'a.req_id');
+            })
             ->select(
                 "a.*",
                 'a.req_id as id',
@@ -2718,7 +2740,8 @@ class sampleRequisitionController extends Controller
                 // "art.art_name",
                 "smp.sample_name",
                 "mpt.prd_type_name as item_name",
-                DB::raw("COALESCE(sew_complete.total_production_qty, 0) AS production_qty")
+                DB::raw("COALESCE(sew_complete.total_production_qty, 0) AS production_qty"),
+                DB::raw("COALESCE(last_stage.stage, 'Pending') AS last_stage")
             )
             ->whereIn('a.buyer', auth()->user()->buyer_permissions())
             ->orderBy('req_id', 'desc')
@@ -2907,6 +2930,12 @@ class sampleRequisitionController extends Controller
                     ->map(fn($v) => $colorsMap[$v] ?? null)
                     ->filter()
                     ->implode(', ');
+            }
+            // dd($q);
+            if(isset($q->last_stage) && $q->last_stage != 'Pending') {
+                $q->last_status_class = 'badge badge-success text-white';
+            }else{
+                $q->last_status_class = 'badge badge-warning text-white';
             }
             return $q;
         });

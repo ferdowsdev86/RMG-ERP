@@ -2013,6 +2013,7 @@ class sampleRequisitionController extends Controller
                     "remark"            => $row['remark']??null,
                     "pcd"               => $row['pcd']??null,
                     "requisition_type"  => $req['requisition_type']??null,
+                    "requisition_date"  => $requisition_date,
                 ];
                 // dd($orderData);
                 if(isset($row['req_id']) && $row['req_id'] != null) {
@@ -2025,7 +2026,7 @@ class sampleRequisitionController extends Controller
                 } else {
                     $orderData['tracking_status'] = 0;
                     $orderData["entry_user"] = auth()->user()->associate_id;
-                    $orderData["requisition_date"] = $requisition_date;
+                    // $orderData["requisition_date"] = $requisition_date;
                     $orderData["buyer"] = isset($row['mr_buyer_b_id']) ? $row['mr_buyer_b_id'] : ($req['buyer_id']??'');
                     $orderData["log_history"] = SampleRequisition::LOG_HISTORY;
                     $reqData = SampleRequisition::create($orderData);

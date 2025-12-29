@@ -181,6 +181,13 @@ class StyleCostingController extends Controller
                     $q->unit_consumption = number_format((float)$q->extra_qty + $q->consumption, 4, '.', '');
                     // $extraConsum = 
                     $q->total = number_format((float)($q->unit_consumption * $q->precost_unit_price), 4, '.', '');
+                    if($q->item_name == 'Thread'){
+                        $size = $q->size??0;
+                        
+                        if($size > 0){
+                            $q->total = number_format((float)(($q->unit_consumption * $q->precost_unit_price) / (float)$size), 4, '.', '');
+                        }
+                    }
                     return $q;
                 });
                 

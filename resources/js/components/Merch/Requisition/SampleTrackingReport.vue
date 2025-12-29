@@ -90,32 +90,32 @@
                     </div>
                     <div v-else class="panel-body pt-0">
                         <div v-if="prodData.length > 0" class="text-center my-2">
-                            <div class="cost_making">
+                            <div class="cost_making table-scroll">
                                 <table class="table table-bordered table-sm">
                                     <thead>
                                         <tr class="text-center sticky-head bg-primary">
-                                            <th>Unit</th>
-                                            <th>Buyer</th>
-                                            <th>Style</th>
-                                            <th>Requisition Category</th>
-                                            <th>Requisition no</th>
+                                            <th class="nowrap">Unit</th>
+                                            <th class="nowrap">Buyer</th>
+                                            <th class="nowrap">Style</th>
+                                            <th class="nowrap">Requisition Category</th>
+                                            <th class="nowrap">Requisition no</th>
                                             <!-- <th>Requisition Date</th> -->
-                                            <th>SRF Date</th>
-                                            <th>PCD</th>
-                                            <th>Required Date</th>
+                                            <th class="nowrap">SRF Date</th>
+                                            <th class="nowrap">PCD</th>
+                                            <th class="nowrap">Required Date</th>
                                             <!-- <th>Production Start Date</th> -->
-                                            <th>Start Date</th>
-                                            <th>Quantity</th>
-                                            <th>Cutting</th>
-                                            <th>Sewing</th>
-                                            <th>Wash Send</th>
-                                            <th>Wash Receive</th>
-                                            <th>Finishing</th>
-                                            <th>Buyer Submission</th>
+                                            <th class="nowrap">Start Date</th>
+                                            <th class="nowrap">Quantity</th>
+                                            <th class="nowrap">Cutting</th>
+                                            <th class="nowrap">Sewing</th>
+                                            <th class="nowrap">Wash Send</th>
+                                            <th class="nowrap">Wash Receive</th>
+                                            <th class="nowrap">Finishing</th>
+                                            <th class="nowrap">Buyer Submission</th>
                                             <!-- <th>Submission Date</th> -->
                                             <!-- <th>Production Qty</th> -->
                                             <!-- <th>Total Submission</th> -->
-                                            <th>Balance</th>
+                                            <th class="nowrap">Balance</th>
                                         </tr>
                                     </thead>
                                     <!-- Total Summary Row -->
@@ -145,22 +145,22 @@
                                     </tbody>
                                     <tbody class="text-center">
                                         <tr v-for="(data, i) in prodData" :key="i">
-                                            <td>{{ data.unit }}</td>
-                                            <td>{{ data.buyer }}</td>
-                                            <td>{{ data.style_no ? data.style_no : '-' }}</td>
-                                            <td>{{ data.requisition_type ? data.requisition_type : '-' }}</td>
-                                            <td>{{ data.req_no ? data.req_no : '-' }}</td>
-                                            <td>{{ data.requisition_date ? data.requisition_date : '-' }}</td>
-                                            <td>{{ data.pcd ? data.pcd : '-' }}</td>
-                                            <td>{{ data.required_date ? data.required_date : '-' }}</td>
-                                            <td>{{ data.sample_start_date ? data.sample_start_date : '-' }}</td>
-                                            <td>{{ data.quantity ? data.quantity : '-' }}</td>
-                                            <td>{{ data.cutting_qty ? data.cutting_qty : '-' }}</td>
-                                            <td>{{ data.production_qty ? data.production_qty : '-' }}</td>
-                                            <td>{{ data.wash_send_qty ? data.wash_send_qty : '-' }}</td>
-                                            <td>{{ data.wash_receive_qty ? data.wash_receive_qty : '-' }}</td>
-                                            <td>{{ data.finishing_qty ? data.finishing_qty : '-' }}</td>
-                                            <td>{{ data.delivery_qty ? data.delivery_qty : '-' }}</td>
+                                            <td class="nowrap">{{ data.unit }}</td>
+                                            <td class="nowrap">{{ data.buyer }}</td>
+                                            <td class="nowrap">{{ data.style_no ? data.style_no : '-' }}</td>
+                                            <td class="nowrap">{{ data.requisition_type ? data.requisition_type : '-' }}</td>
+                                            <td class="nowrap">{{ data.req_no ? data.req_no : '-' }}</td>
+                                            <td class="nowrap">{{ data.requisition_date ? data.requisition_date : '-' }}</td>
+                                            <td class="nowrap">{{ data.pcd ? data.pcd : '-' }}</td>
+                                            <td class="nowrap">{{ data.required_date ? data.required_date : '-' }}</td>
+                                            <td class="nowrap">{{ data.sample_start_date ? data.sample_start_date : '-' }}</td>
+                                            <td class="nowrap">{{ data.quantity ? data.quantity : '-' }}</td>
+                                            <td class="nowrap">{{ data.cutting_qty ? data.cutting_qty : '-' }}</td>
+                                            <td class="nowrap">{{ data.production_qty ? data.production_qty : '-' }}</td>
+                                            <td class="nowrap">{{ data.wash_send_qty ? data.wash_send_qty : '-' }}</td>
+                                            <td class="nowrap">{{ data.wash_receive_qty ? data.wash_receive_qty : '-' }}</td>
+                                            <td class="nowrap">{{ data.finishing_qty ? data.finishing_qty : '-' }}</td>
+                                            <td class="nowrap">{{ data.delivery_qty ? data.delivery_qty : '-' }}</td>
                                             <!-- <td>{{ data.required_date ? data.required_date : '-' }}</td> -->
                                             <!-- <td>{{ data.production_start_date ? data.production_start_date : '-' }}</td> -->
                                             <!-- <td>{{ data.sample_submission_date ? data.sample_submission_date : '-' }}
@@ -512,13 +512,13 @@ export default {
 .sticky-head {
     position: sticky;
     top: 0;
+    left: 0;
     color: #fff;
     z-index: 10;
 }
 
 .summary-row {
     position: sticky;
-    top: 38px;
     /* Adjust based on your header height */
     background-color: #f8f9fa !important;
     z-index: 5;
@@ -527,5 +527,10 @@ export default {
 .summary-row td {
     font-weight: bold;
     border-bottom: 2px solid #dee2e6 !important;
+}
+
+.table-scroll {
+    /* height: calc(100vh - 260px);  */
+    overflow-y: auto;
 }
 </style>

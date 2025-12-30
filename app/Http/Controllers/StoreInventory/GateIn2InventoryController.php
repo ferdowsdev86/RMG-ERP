@@ -5491,17 +5491,17 @@ class GateIn2InventoryController extends Controller
     public function getNonQcRolls()
     {
         $rolls = DB::table("mbm_store_inventory.fabric_color_rolls as f")
-                    ->leftJoin('mr_order_entry as o', function ($join) {
-                        $join->on(function ($query) {
-                            $query->whereRaw('f.order_id IS NOT NULL AND f.order_id = o.order_id')
-                                ->orWhereRaw('f.order_id IS NULL AND f.gi_order_id = o.order_id');
-                        });
-                    })
-                    ->where('o.order_id', request()->order_id)
+                    ->leftJoin('mbm_store_inventory.gate_in as g', 'g.id', 'f.gi_id')
+                    ->leftJoin('mbm_store_inventory.st_inventory as i', 'i.roll', 'f.roll_no')
+                    ->whereNull('i.id')
+                    ->where(DB::raw('COALESCE(f.order_id, f.gi_order_id)'), request()->order_id)
                     ->where('f.aw_clr_id', request()->clr_id)
                     ->where('f.art_id', request()->art_id)
                     ->where('f.item_id', request()->item_id)
                     ->where('f.unit_id', request()->unit_id)
+                    ->whereIn('g.id', request()->gi_ids)
+                    ->whereIn('f.roll_type', [1, 2, 3])
+                    ->where('g.packing_status', 2)
                     ->where('f.is_headcut', true)
                     ->select("f.roll_no", "f.sup_roll_no", "f.inv_yds", "f.shade", "f.shrinkage_group", DB::raw("false as selected"))
                     ->get()->toArray();

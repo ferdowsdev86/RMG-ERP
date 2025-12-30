@@ -10,7 +10,7 @@
                         </div> -->
 
                         <!-- Unit -->
-                        <div class="col-2 pb-0 pr-0">
+                        <div class="col-3 pb-0 pr-0">
                             <div class="form-group has-float-label select-search-group">
                                 <v-select v-model="fields.unit_id" :options="attributes.unit" label="hr_unit_short_name"
                                     :reduce="(unit) => unit.hr_unit_id" id="hr_unit_id" placeholder="Select Please">
@@ -20,7 +20,7 @@
                         </div>
 
                         <!-- Buyer -->
-                        <div class="col-2 pb-0">
+                        <div class="col-3 pb-0">
                             <div class="form-group has-float-label select-search-group">
                                 <v-select v-model="fields.b_id" :options="attributes.buyer" label="b_shortname"
                                     :reduce="(buyer) => buyer.b_id" id="buyer_id" placeholder="Select Please">
@@ -29,15 +29,28 @@
                             </div>
                         </div>
                         <!-- Buyer -->
-                        <div class="col-2 pb-0 pr-0 pl-0">
+                        <div class="col-3 pb-0 pr-0 pl-0">
                             <div class="form-group mb-0 has-float-label">
                               <v-select v-model="fields.requisition_type" :options="requistionType" placeholder="Choose..." label="key" :reduce="(type) => type.value" required id="requisition_type">
                               </v-select>
                               <label for="requisition_type">Sample Category</label>
                             </div>
                         </div>
+                        <!-- Requisition -->
+                        <div class="col-3 pb-0">
+                            <div class="form-group mb-0 has-float-label">
+                                <v-select 
+                                    @search="searchSampleReq"
+                                    v-model="fields.selectedReq" 
+                                    :options="reqList" 
+                                    label="req_no" 
+                                    placeholder="Choose Requisition..." 
+                                ></v-select>
+                                <label for="req_id">Requisition No.</label>
+                            </div>
+                        </div>
                         <!-- From Date -->
-                        <div class="col-2 pb-0 pr-0">
+                        <div class="col-3 pb-0 pr-0">
                             <div class="form-group has-float-label">
                                 <input type="date" v-model="fields.from_date" class="form-control" id="from_date">
                                 <label for="from_date">From Required Date</label>
@@ -45,7 +58,7 @@
                         </div>
 
                         <!-- To Date -->
-                        <div class="col-2 pb-0">
+                        <div class="col-3 pb-0">
                             <div class="form-group has-float-label">
                                 <input type="date" v-model="fields.to_date" class="form-control" id="to_date">
                                 <label for="to_date">To Required Date</label>
@@ -102,7 +115,7 @@
                                             <!-- <th>Requisition Date</th> -->
                                             <th class="nowrap">SRF Date</th>
                                             <th class="nowrap">PCD</th>
-                                            <th class="nowrap">Required Date</th>
+                                            <th class="nowrap">Buyer Submission Date</th>
                                             <!-- <th>Production Start Date</th> -->
                                             <th class="nowrap">Start Date</th>
                                             <th class="nowrap">Quantity</th>
@@ -145,8 +158,8 @@
                                     </tbody>
                                     <tbody class="text-center">
                                         <tr v-for="(data, i) in prodData" :key="i">
-                                            <td class="nowrap">{{ data.unit }}</td>
-                                            <td class="nowrap">{{ data.buyer }}</td>
+                                            <td class="nowrap">{{ data.unit ? data.unit : '-' }}</td>
+                                            <td class="nowrap">{{ data.buyer ? data.buyer : '-' }}</td>
                                             <td class="nowrap">{{ data.style_no ? data.style_no : '-' }}</td>
                                             <td class="nowrap">{{ data.requisition_type ? data.requisition_type : '-' }}</td>
                                             <td class="nowrap">{{ data.req_no ? data.req_no : '-' }}</td>
@@ -199,9 +212,11 @@ export default {
                 unit_id: null,
                 b_id: null,
                 from_date: null,
-                to_date: null
+                to_date: null,
+                selectedReq: null
             },
             prodData: [],
+            reqList: [],
             totalSummary: {
                 totalQuantity: 0,
                 totalProductionQty: 0,
@@ -236,6 +251,7 @@ export default {
 
             this.loading = true;
             this.prodData = [];
+            this.reqList = [];
             this.totalSummary = {
                 totalQuantity: 0,
                 totalProductionQty: 0,
@@ -252,7 +268,8 @@ export default {
                 b_id: this.fields.b_id,
                 requisition_type: this.fields.requisition_type,
                 from_date: this.fields.from_date,
-                to_date: this.fields.to_date
+                to_date: this.fields.to_date,
+                selectedReq: this.fields.selectedReq
             })
                 .then(res => {
                     this.loading = false;
@@ -264,6 +281,19 @@ export default {
                     console.error(err);
                     $.notify("Failed to fetch data", "error");
                 });
+        },
+        searchSampleReq(search) {
+            if (search.length > 2) {
+                this.reqList = [];
+                axios
+                    .get(`${this.url}/merch/sample/sample-requisition`, { params: { query: search } })
+                    .then(response => {
+                        this.reqList = response.data;
+                    })
+                    .catch(error => {
+                        console.error('Error fetching Req numbers:', error);
+                    });
+            }
         },
         calculateTotals() {
             let totalQuantity = 0;
@@ -335,7 +365,7 @@ export default {
                 // 'Requisition Date',
                 'SRF Date',
                 'PCD',
-                'Required Date',
+                'Buyer Submission Date',
                 // 'Production Start Date',
                 'Start Date',
                 'Quantity',

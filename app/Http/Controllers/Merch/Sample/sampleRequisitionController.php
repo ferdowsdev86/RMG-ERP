@@ -15,7 +15,7 @@ use App\Models\Merch\WashCategory;
 use App\Notifications\Merch\SampleNotification;
 use App\User;
 use Rap2hpoutre\FastExcel\FastExcel;
-use DB;
+use DB, Str;
 use DataTables;
 use Illuminate\Http\Request;
 use Maatwebsite\Excel\Facades\Excel;
@@ -2002,6 +2002,10 @@ class sampleRequisitionController extends Controller
                 if($fabricContent != null) {
                     $fabricContent = str_replace(["'", '"', ","], "", $fabricContent);
                 }
+                $stl_no = $stl_no??null;
+                if($stl_no != null) {
+                    $stl_no = str_replace(["'", '"', ","], "", $stl_no);
+                }
                 // create sample
                 $orderData = [
                     "order_id"          => $orderId??null,
@@ -2840,6 +2844,15 @@ class sampleRequisitionController extends Controller
                                 case 'item_name':
                                     $q->where('mpt.item_name', 'like', "%{$value}%");
                                     break;
+                                case 'users':
+                                    $userInfo = DB::table('users')
+                                        ->where('name', 'like', "%{$value}%")
+                                        ->pluck('associate_id')
+                                        ->unique();
+                                    if(!empty($userInfo)){
+                                        $q->whereIn('a.entry_user', $userInfo);
+                                    }
+                                    break;
                                 default:
                                     $q->where($name, 'like', "%{$value}%");
                                     break;
@@ -2953,8 +2966,10 @@ class sampleRequisitionController extends Controller
         }
 
         $qry = $baseQry->paginate($per_page);
-        
-        $qry->getCollection()->transform(function ($q) use ($colors) {
+        $users = DB::table('users')
+            ->pluck('name','associate_id')
+            ->toArray();
+        $qry->getCollection()->transform(function ($q) use ($colors, $users) {
             // dd($q);
             if (!empty($q->color)) {
                 $colorsMap = $colors ?? [];
@@ -2968,6 +2983,10 @@ class sampleRequisitionController extends Controller
                     ->map(fn($v) => $colorsMap[$v] ?? null)
                     ->filter()
                     ->implode(', ');
+
+            }
+            if($q->color != null) {
+                $q->color = Str::limit($q->color, 20); 
             }
             // dd($q);
             if(isset($q->last_stage) && $q->last_stage != 'Pending') {
@@ -2975,6 +2994,8 @@ class sampleRequisitionController extends Controller
             }else{
                 $q->last_status_class = 'badge badge-warning text-white';
             }
+            $q->stl_no = Str::limit($q->stl_no, 15);
+            $q->users = $users[$q->entry_user]??null;
             return $q;
         });
         

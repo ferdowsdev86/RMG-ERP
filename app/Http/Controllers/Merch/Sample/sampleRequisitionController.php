@@ -2911,7 +2911,9 @@ class sampleRequisitionController extends Controller
         } else {
             $per_page = $request->per_page ?? 100;
         }
-
+        $users = DB::table('users')
+            ->pluck('name','associate_id')
+            ->toArray();
         if($request->export == 'excel'){
             $unitList = collect(unit_by_id())->pluck('hr_unit_short_name', 'hr_unit_id');
             $buyerList = collect(buyer_by_id())->pluck('b_shortname', 'b_id');
@@ -2919,7 +2921,7 @@ class sampleRequisitionController extends Controller
             $articals = collect(article_by_id())->pluck('art_name', 'id');
             // $colors = 
             $filename = 'Sample-List.xlsx';
-            $exportedFilePath = (new FastExcel($baseQry->get()))->export($filename, function($row) use ($unitList, $buyerList, $colors, $supplier, $articals) {
+            $exportedFilePath = (new FastExcel($baseQry->get()))->export($filename, function($row) use ($unitList, $buyerList, $colors, $supplier, $articals, $users) {
                 $created_date = date('Y-m-d', strtotime($row->created_at));
                 $color = $row->color;
                 if (!empty($row->color)) {
@@ -2936,7 +2938,7 @@ class sampleRequisitionController extends Controller
                         ->implode(', ');
                     // dd($color);
                 }
-
+                
                 return [
                     'Unit' => $unitList[$row->hr_unit_id]??null,
                     'Buyer' => $buyerList[$row->buyer]??null,
@@ -2951,12 +2953,15 @@ class sampleRequisitionController extends Controller
                     'Style' => $row->stl_no,
                     'Color' => $color,
                     'item' => $row->item_name,
-                    'Requisition Date' => $row->requisition_date,
-                    'Required Date' => $row->required_date,
+                    'SRF Date' => $row->requisition_date,
+                    'PCD' => $row->pcd,
+                    'Submission Date' => $row->required_date,
                     'Required Qty' => $row->quantity,
                     'Production Qty' => $row->production_qty,
                     'Delivery Qty' => $row->delivery_qty,
                     'Delivery Date' => $row->sample_delevary_date,
+                    'Creator' => $users[$row->entry_user]??null,
+                    'Status' => $row->last_stage
                 ];
             });
             // return response()->json(['download' => $filename]);
@@ -2966,9 +2971,7 @@ class sampleRequisitionController extends Controller
         }
 
         $qry = $baseQry->paginate($per_page);
-        $users = DB::table('users')
-            ->pluck('name','associate_id')
-            ->toArray();
+        
         $qry->getCollection()->transform(function ($q) use ($colors, $users) {
             // dd($q);
             if (!empty($q->color)) {

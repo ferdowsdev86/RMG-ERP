@@ -81,7 +81,7 @@
                     <!-- Article -->
                     <div class="form-group col-md-4 col-12 has-float-label mb-3 has-required">
                         <v-select v-model="bookingItem.mr_article_id" :options="Object.values($parent.articles)"
-                            label="name" :reduce="art => art.id" placeholder="Choose Article..." id="mr_article_id">
+                            label="name" :reduce="art => Number(art.id)" placeholder="Choose Article..." id="mr_article_id">
                         </v-select>
                         <label for="mr_article_id">Article</label>
                     </div>

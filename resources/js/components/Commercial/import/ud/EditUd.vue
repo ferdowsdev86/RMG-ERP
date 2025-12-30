@@ -914,19 +914,19 @@
 
         <!-- Start :: BTB LC Select Modal For PI Search -->
         <div id="splTrack-modal" v-if="pi_dialog" role="dialog" aria-labelledby="sizeLabel" class="modal fade show" style="display: block; padding-left: 0px;background: rgba(0,0,0,0.5);overflow: scroll;" aria-modal="true">
-            <div role="document" class="modal-dialog modal-lg" style="width: 500px;margin: 50px auto;left: 0;">
+            <div role="document" class="modal-dialog modal-lg" style="width: 900px !important;margin: 50px auto;left: 0;">
                 <div class="modal-content" style="height: auto !important;">
                     <div class="modal-header bg-primary">
                         <h4 class="modal-title text-white">PI Search</h4>
                     </div>
                     <form id="sampleModal">
-                        <div class="modal-body" style="padding: 0px 15px;min-height: 40vh;overflow-y: scroll;">
+                        <div class="modal-body" style="padding: 0px 15px;min-height: 60vh;overflow-y: scroll;">
                             <div class="container">
                                 <div class="row">
                                     <div class="col">
                                         <div class="form-group has-float-label">
                                             <v-select v-model="lc_id" :options="btbMaster" label="lc_number"
-                                            :reduce="(lc_number) => JSON.stringify(lc_number.id)" placeholder="Select L/C No" multiple>
+                                            :reduce="(lc_number) => Number(lc_number.id)" placeholder="Select L/C No" multiple>
 
                                             </v-select>
                                             <label for="lc">BTB L/C No.</label>
@@ -947,13 +947,13 @@
 
         <!-- Start :: Invoice Select Modal For FOC Search -->
         <div id="splTrack-modal" v-if="foc_dialog" role="dialog" aria-labelledby="sizeLabel" class="modal fade show" style="display: block; padding-left: 0px;background: rgba(0,0,0,0.5);overflow: scroll;" aria-modal="true">
-            <div role="document" class="modal-dialog modal-lg" style="width: 500px;margin: 50px auto;left: 0;">
+            <div role="document" class="modal-dialog modal-lg" style="width: 900px;margin: 50px auto;left: 0;">
                 <div class="modal-content" style="height: auto !important;">
                     <div class="modal-header bg-primary">
                         <h4 class="modal-title text-white">FOC Search</h4>
                     </div>
                     <form id="sampleModal">
-                        <div class="modal-body" style="padding: 0px 15px;min-height: 40vh;overflow-y: scroll;">
+                        <div class="modal-body" style="padding: 0px 15px;min-height: 60vh;overflow-y: scroll;">
                             <div class="container">
                                 <div class="row">
                                     <div class="col">
@@ -982,8 +982,9 @@
             class="modal right fade show" aria-modal="true" style="display: block; background: rgba(0, 0, 0, 0.5)">
             <div class="modal-dialog modal-lg right-modal-width" role="document" style="width:100% !important;">
                 <div class="modal-content">
-                    <div class="modal-header">
-                        <a class="view prev_btn-job" @click="pi_select_dialog = false" data-toggle="tooltip"
+                    <div class="modal-header d-flex py-0">
+                        <div class="col-md-6 d-flex">
+                            <a class="view prev_btn-job" @click="pi_select_dialog = false" data-toggle="tooltip"
                             data-dismiss="modal" data-placement="top" title="" data-original-title="Payment Planning">
                             <i class="las la-chevron-left"></i>
                         </a>
@@ -992,13 +993,24 @@
                             aria-label="Close">
                             <span aria-hidden="true">&times;</span>
                         </button>
+                        </div>
+                        <div class="col-md-6 text-right">
+                                        <button type="button" data-dismiss="modal" class="btn btn-danger btn-sm text-white mr-2"
+                                            @click="pi_select_dialog = false">
+                                            <i class="las la-times"></i> Close
+                                        </button>
+                                        <button type="button" id="splTrackDone" class="btn btn-primary btn-sm text-white"
+                                            @click="selectItem()">
+                                            <i v-if="pi_search_loading" class="fa fa-spinner fa-spin"></i> <i v-else class="las la-check"></i> Done
+                                        </button>
+                                    </div>
                     </div>
-                    <div class="modal-body py-2" style="padding-top: 20px">
+                    <div class="modal-body py-0">
                         <div class="row mt-2">
-                            <div class="col-md-12 table-responsive" style="margin-bottom:100px;height:80vh;">
+                            <div class="col-md-12 my-scroll" style="height:90vh;">
                                 <table class="table table-bordered c-table table-sm pi_child" cellpadding="0" cellspacing="0" border="0">
                                     <thead>
-                                        <tr>
+                                        <tr style="white-space: nowrap;text-align: center;">
                                             <th style="vertical-align: middle" class="sticky-head3 bg-primary text-white" width="1%"></th>
                                             <th style="vertical-align: middle" class="sticky-head3 bg-primary text-white">SC No.</th>
                                             <th style="vertical-align: middle" class="sticky-head3 bg-primary text-white">SC Amend No.</th>
@@ -1020,83 +1032,83 @@
                                     <tbody>
 
                                         <!-- Start :: Fabric PI List-->
-                                        <tr>
-                                            <td style="vertical-align: middle;z-index: 99999999 !important;" class="text-center sticky-head4">
+                                        <tr class="sticky-head4">
+                                            <td style="vertical-align: middle;" class="text-center">
                                                 <div class="custom-control custom-checkbox custom-control-inline move-checkbox">
                                                     <input :disabled="piData.Fabric.length != 0 ? false : true" type="checkbox" class="custom-control-input" :id="'item-check-fabric'"
                                                         v-model="pi_all_check.Fabric" @click="checkPIAll('Fabric')" />
                                                     <label class="custom-control-label" :for="'item-check-fabric'"></label>
                                                 </div>
                                             </td>
-                                            <td colspan="15" style="vertical-align: middle;" class="sticky-head4"><b>Fabric</b></td>
+                                            <td colspan="15" style="vertical-align: middle;"><b>Fabric</b></td>
                                         </tr>
-                                        <tr>
-                                            <td class="sticky-head5" style="z-index: 99999 !important;"></td>
-                                            <td class="sticky-head5">
-                                                <input class="form-control" type="text"  v-model="fabric_search_conditions.lc_contract_no" />
+                                        <tr class="sticky-head5 table-success">
+                                            <td></td>
+                                            <td>
+                                                <input class="form-control-sm bg-white" type="text" style="width: 100px;" v-model="fabric_search_conditions.lc_contract_no" />
                                             </td>
-                                            <td class="sticky-head5">
-                                                <input class="form-control" type="text"  v-model="fabric_search_conditions.lc_amend_no" />
+                                            <td>
+                                                <input class="form-control-sm bg-white" type="text" style="width: 80px;"  v-model="fabric_search_conditions.lc_amend_no" />
                                             </td>
-                                            <td class="sticky-head5">
-                                                <input class="form-control" type="text"  v-model="fabric_search_conditions.lc_number" />
+                                            <td>
+                                                <input class="form-control-sm bg-white" type="text" style="width: 100px;" v-model="fabric_search_conditions.lc_number" />
                                             </td>
-                                            <td class="sticky-head5">
-                                                <input class="form-control" type="text"  v-model="fabric_search_conditions.amend_no" />
+                                            <td>
+                                                <input class="form-control-sm bg-white" type="text" style="width: 60px;" v-model="fabric_search_conditions.amend_no" />
                                             </td>
-                                            <td class="sticky-head5">
-                                                <input class="form-control" type="text"  v-model="fabric_search_conditions.sup_name" />
+                                            <td>
+                                                <input class="form-control-sm bg-white" type="text" style="width: 150px;" v-model="fabric_search_conditions.sup_name" />
                                             </td>
-                                            <td class="sticky-head5">
-                                                <input class="form-control" type="text"  v-model="fabric_search_conditions.pi_no" />
+                                            <td>
+                                                <input class="form-control-sm bg-white" type="text"  style="width: 150px;" v-model="fabric_search_conditions.pi_no" />
                                             </td>
-                                            <td class="sticky-head5">
-                                                <input class="form-control" type="text"  v-model="fabric_search_conditions.stl_no" />
+                                            <td>
+                                                <input class="form-control-sm bg-white" type="text"  style="width: 150px;" v-model="fabric_search_conditions.stl_no" />
                                             </td>
-                                            <td class="sticky-head5">
-                                                <input class="form-control" type="text"  v-model="fabric_search_conditions.order_code" />
+                                            <td>
+                                                <input class="form-control-sm bg-white" type="text"  style="width: 100px;" v-model="fabric_search_conditions.order_code" />
                                             </td>
-                                            <td class="sticky-head5">
-                                                <input class="form-control" type="text"  v-model="fabric_search_conditions.category" />
+                                            <td>
+                                                <input class="form-control-sm bg-white" type="text"  style="width: 100px;" v-model="fabric_search_conditions.category" />
                                             </td>
-                                            <td class="sticky-head5">
-                                                <input class="form-control" type="text"  v-model="fabric_search_conditions.item_name" />
+                                            <td>
+                                                <input class="form-control-sm bg-white" type="text"  style="width: 100px;" v-model="fabric_search_conditions.item_name" />
                                             </td>
-                                            <td class="sticky-head5"></td>
-                                            <td class="sticky-head5">
-                                                <input class="form-control" type="text"  v-model="fabric_search_conditions.garments_qty" />
+                                            <td></td>
+                                            <td>
+                                                <input class="form-control-sm bg-white" type="text"  style="width: 100px;" v-model="fabric_search_conditions.garments_qty" />
                                             </td>
-                                            <td class="sticky-head5"></td>
-                                            <td class="sticky-head5">
-                                                <input class="form-control" type="text"  v-model="fabric_search_conditions.imp_qty" />
+                                            <td></td>
+                                            <td>
+                                                <input class="form-control-sm bg-white" type="text"  style="width: 100px;" v-model="fabric_search_conditions.imp_qty" />
                                             </td>
-                                            <td class="sticky-head5"></td>
+                                            <td></td>
                                         </tr>
                                         <template v-if="Object.values(piList.Fabric).length > 0">
-                                            <tr v-for="(item, k) in piList.Fabric" :key="k+'_F'" :style="item.disabled ? 'background:#ffaba9;' : ''">
+                                            <tr v-for="(item, k) in piList.Fabric" :key="k+'_F'" :style="item.disabled ? 'background:#ffaba9;' : ''" style="white-space: nowrap;" >
                                                 <td class="text-center">
                                                     <div class="custom-control custom-checkbox custom-control-inline move-checkbox">
                                                         <input :disabled="item.disabled" type="checkbox" class="custom-control-input" :id="'fabric-item-check-' + (k+1)" v-model="item.checked" @change="selectedPIItem('Fabric')" />
                                                         <label class="custom-control-label" :for="'fabric-item-check-' + (k+1)"></label>
                                                     </div>
                                                 </td>
-                                                <td class="text-center">{{ item.lc_contract_no }}</td>
-                                                <td class="text-center">{{ item.lc_amend_no }}</td>
-                                                <td class="text-center">{{ item.lc_number }}</td>
-                                                <td class="text-center">{{ item.amend_no }}</td>
-                                                <td class="text-center">{{ item.sup_name }}</td>
-                                                <td class="text-center">{{ item.pi_no }}</td>
-                                                <td class="text-center">{{ item.stl_no }}</td>
-                                                <td class="text-center">{{ item.order_code }}</td>
+                                                <td class="nowrap">{{ item.lc_contract_no }}</td>
+                                                <td class="text-center nowrap"  style="width: 80px;">{{ item.lc_amend_no }}</td>
+                                                <td class="text-center nowrap"  style="word-break: break-word;white-space: normal;">{{ item.lc_number }}</td>
+                                                <td class="text-center nowrap"  style="width: 60px;">{{ item.amend_no }}</td>
+                                                <td class="text-center nowrap"  style="width: 150px;">{{ item.sup_name }}</td>
+                                                <td class="text-center nowrap">{{ item.pi_no }}</td>
+                                                <td class="text-center nowrap">{{ item.stl_no }}</td>
+                                                <td class="text-center nowrap">{{ item.order_code }}</td>
                                                 <!-- <td class="text-center">{{ item.category }}</td> -->
                                                 <td>
-                                                    <v-select :disabled="item.disabled" v-model="item.category" :options="categories" style="width:150px;"
+                                                    <v-select :disabled="item.disabled" v-model="item.category" :options="categories" style="width:100px;"
                                                     @input="setItemCategory(item)" placeholder="Select Category">
 
                                                     </v-select>
                                                 </td>
                                                 <td>
-                                                    <v-select :disabled="item.disabled" v-model="item.mr_cat_item_id" :options="cat_items" label="item_name" style="width:250px;"
+                                                    <v-select :disabled="item.disabled" v-model="item.mr_cat_item_id" :options="cat_items" label="item_name" style="width:100px;"
                                                     :reduce="(cat_item) => cat_item.id" @input="setItemName(item)" placeholder="Select Item">
 
                                                     </v-select>
@@ -1127,58 +1139,58 @@
                                         <!-- End :: Fabric PI List-->
 
                                         <!-- Start :: Accessories PI List-->
-                                        <tr>
-                                            <td style="vertical-align: middle;z-index: 99999999 !important;" class="text-center sticky-head4">
+                                        <tr class="sticky-head4">
+                                            <td style="vertical-align: middle;" class="text-center">
                                                 <div class="custom-control custom-checkbox custom-control-inline move-checkbox">
                                                     <input :disabled="piData.Accessories.length != 0 ? false : true" type="checkbox" class="custom-control-input" :id="'item-check-accessories'"
                                                         v-model="pi_all_check.Accessories" @click="checkPIAll('Accessories')" />
                                                     <label class="custom-control-label" :for="'item-check-accessories'"></label>
                                                 </div>
                                             </td>
-                                            <td colspan="15" style="vertical-align: middle" class="sticky-head4"><b>Accessories</b></td>
+                                            <td colspan="15" style="vertical-align: middle"><b>Accessories</b></td>
                                         </tr>
-                                        <tr>
-                                            <td class="sticky-head5" style="z-index: 99999 !important;"></td>
-                                            <td class="sticky-head5">
-                                                <input class="form-control" type="text"  v-model="accessories_search_conditions.lc_contract_no" />
+                                        <tr class="sticky-head5 table-success">
+                                            <td></td>
+                                            <td>
+                                                <input class="form-control-sm bg-white" type="text" style="width: 100px;" v-model="accessories_search_conditions.lc_contract_no" />
                                             </td>
-                                            <td class="sticky-head5">
-                                                <input class="form-control" type="text"  v-model="accessories_search_conditions.lc_amend_no" />
+                                            <td>
+                                                <input class="form-control-sm bg-white" type="text"  style="width: 80px;" v-model="accessories_search_conditions.lc_amend_no" />
                                             </td>
-                                            <td class="sticky-head5">
-                                                <input class="form-control" type="text"  v-model="accessories_search_conditions.lc_number" />
+                                            <td>
+                                                <input class="form-control-sm bg-white" type="text"  style="width: 100px;" v-model="accessories_search_conditions.lc_number" />
                                             </td>
-                                            <td class="sticky-head5">
-                                                <input class="form-control" type="text"  v-model="accessories_search_conditions.amend_no" />
+                                            <td>
+                                                <input class="form-control-sm bg-white" type="text"  style="width: 60px;" v-model="accessories_search_conditions.amend_no" />
                                             </td>
-                                            <td class="sticky-head5">
-                                                <input class="form-control" type="text"  v-model="accessories_search_conditions.sup_name" />
+                                            <td>
+                                                <input class="form-control-sm bg-white" type="text"  style="width: 150px;" v-model="accessories_search_conditions.sup_name" />
                                             </td>
-                                            <td class="sticky-head5">
-                                                <input class="form-control" type="text"  v-model="accessories_search_conditions.pi_no" />
+                                            <td>
+                                                <input class="form-control-sm bg-white" type="text"  style="width: 150px;" v-model="accessories_search_conditions.pi_no" />
                                             </td>
-                                            <td class="sticky-head5">
-                                                <input class="form-control" type="text"  v-model="accessories_search_conditions.stl_no" />
+                                            <td>
+                                                <input class="form-control-sm bg-white" type="text"  style="width: 150px;" v-model="accessories_search_conditions.stl_no" />
                                             </td>
-                                            <td class="sticky-head5">
-                                                <input class="form-control" type="text"  v-model="accessories_search_conditions.order_code" />
+                                            <td>
+                                                <input class="form-control-sm bg-white" type="text"  style="width: 100px;" v-model="accessories_search_conditions.order_code" />
                                             </td>
-                                            <td class="sticky-head5">
-                                                <input class="form-control" type="text"  v-model="accessories_search_conditions.category" />
+                                            <td>
+                                                <input class="form-control-sm bg-white" type="text"  style="width: 100px;" v-model="accessories_search_conditions.category" />
                                             </td>
-                                            <td class="sticky-head5">
-                                                <input class="form-control" type="text"  v-model="accessories_search_conditions.item_name" />
+                                            <td>
+                                                <input class="form-control-sm bg-white" type="text"  style="width: 100px;" v-model="accessories_search_conditions.item_name" />
                                             </td>
-                                            <td class="sticky-head5"></td>
-                                            <td class="sticky-head5"></td>
-                                            <td class="sticky-head5">
-                                                <input class="form-control" type="text"  v-model="accessories_search_conditions.garments_qty" />
+                                            <td></td>
+                                            <td></td>
+                                            <td>
+                                                <input class="form-control-sm bg-white" type="text"  style="width: 100px;" v-model="accessories_search_conditions.garments_qty" />
                                             </td>
-                                            <td class="sticky-head5"></td>
-                                           <td class="sticky-head5">
-                                            <input class="form-control" type="text"  v-model="accessories_search_conditions.imp_qty" />
+                                            <td></td>
+                                           <td>
+                                            <input class="form-control-sm bg-white" type="text"  style="width: 100px;" v-model="accessories_search_conditions.imp_qty" />
                                            </td>
-                                            <td class="sticky-head5"></td>
+                                            <td></td>
                                         </tr>
                                         <template v-if="Object.values(piList.Accessories).length > 0">
                                             <tr v-for="(item, k) in piList.Accessories" :key="k+'_A'" :style="item.disabled ? 'background:#ffaba9;' : ''">
@@ -1188,23 +1200,23 @@
                                                         <label class="custom-control-label" :for="'accessories-item-check-' + (k+1)"></label>
                                                     </div>
                                                 </td>
-                                                <td>{{ item.lc_contract_no }}</td>
-                                                <td>{{ item.lc_amend_no }}</td>
-                                                <td>{{ item.lc_number }}</td>
-                                                <td class="text-center">{{ item.amend_no }}</td>
-                                                <td>{{ item.sup_name }}</td>
-                                                <td>{{ item.pi_no }}</td>
-                                                <td>{{ item.stl_no }}</td>
-                                                <td>{{ item.order_code }}</td>
+                                                <td class="nowrap">{{ item.lc_contract_no }}</td>
+                                                <td class="nowrap">{{ item.lc_amend_no }}</td>
+                                                <td class="nowrap" style="word-break: break-word;white-space: normal;">{{ item.lc_number }}</td>
+                                                <td class="text-center nowrap">{{ item.amend_no }}</td>
+                                                <td class="nowrap">{{ item.sup_name }}</td>
+                                                <td class="nowrap">{{ item.pi_no }}</td>
+                                                <td class="nowrap">{{ item.stl_no }}</td>
+                                                <td class="nowrap">{{ item.order_code }}</td>
                                                 <!-- <td class="text-center">{{ item.category }}</td> -->
                                                 <td>
-                                                    <v-select :disabled="item.disabled" v-model="item.category" :options="categories" style="width:150px;"
+                                                    <v-select :disabled="item.disabled" v-model="item.category" :options="categories" style="width:100px;"
                                                     @input="setItemCategory(item)" placeholder="Select Category">
 
                                                     </v-select>
                                                 </td>
                                                 <td>
-                                                    <v-select :disabled="item.disabled" v-model="item.mr_cat_item_id" :options="cat_items" label="item_name" style="width:250px;"
+                                                    <v-select :disabled="item.disabled" v-model="item.mr_cat_item_id" :options="cat_items" label="item_name" style="width:100px;"
                                                     :reduce="(cat_item) => cat_item.id" @input="setItemName(item)" placeholder="Select Item">
 
                                                     </v-select>
@@ -1238,22 +1250,6 @@
                             </div>
                         </div>
 
-                        <div class="modal-footer">
-                            <div class="col-md-12">
-                                <div class="row">
-                                    <div class="col-md-12 text-right">
-                                        <button type="button" data-dismiss="modal" class="btn btn-danger btn-sm text-white mr-2"
-                                            @click="pi_select_dialog = false">
-                                            <i class="las la-times"></i> Close
-                                        </button>
-                                        <button type="button" id="splTrackDone" class="btn btn-primary btn-sm text-white"
-                                            @click="selectItem()">
-                                            <i v-if="pi_search_loading" class="fa fa-spinner fa-spin"></i> <i v-else class="las la-check"></i> Done
-                                        </button>
-                                    </div>
-                                </div>
-                            </div>
-                        </div>
                     </div>
                 </div>
             </div>
@@ -2785,7 +2781,7 @@ methods: {
 .custom-control-label {
     min-width: 10px !important;
 }
-.pi_child tr>th:first-child,.pi_child tr>td:first-child {
+/* .pi_child tr>th:first-child,.pi_child tr>td:first-child {
   position: sticky;
   left: -15px;
   z-index: 999;
@@ -2798,7 +2794,7 @@ methods: {
   left: -15px;
   z-index: 999;
   background: white;
-}
+} */
 .sticky-head3{
     position: sticky;
     top: -15px;
@@ -2818,14 +2814,14 @@ methods: {
     background: #fff;
     z-index: 999 !important;
 }
-.pi_child tr>th:first-child,.pi_child tr>td:first-child,
+/* .pi_child tr>th:first-child,.pi_child tr>td:first-child,
 .foc_child tr>th:first-child,.foc_child tr>td:first-child
  {
   position: sticky;
   left: -15px;
   z-index: 9999;
   background: white;
-}
+} */
 .custom-input-div{
     border: 1px solid #d7dbda;
     height: 35px;
@@ -2834,5 +2830,52 @@ methods: {
     justify-content: flex-start;
     align-items: center;
     padding-left: 10px;
+}
+.nowrap{
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    max-width: 180px !important;
+    font-size: 10.5px !important;
+}
+
+::v-deep(.pi_child .vs__dropdown-toggle) {
+  height: 30px !important;
+  padding: 1px 0 4px !important;
+}
+::v-deep(.pi_child .vs__dropdown-toggle) {
+  height: 30px !important;
+  padding: 1px 0 4px !important;
+}
+
+::v-deep(.pi_child .vs__selected) {
+  font-size: 10px !important;
+}
+
+::v-deep(.pi_child .vs__selected) {
+    max-width: 150px !important;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    display: block;
+}
+
+/* dropdown toggle container */
+::v-deep(.pi_child .vs__dropdown-toggle) {
+    overflow: hidden;
+}
+.pi_child input{
+    font-size: 10.5px !important;
+    height: 25px !important;
+    padding: 2px !important;
+}
+.my-scroll {
+  overflow: auto;
+  scrollbar-width: thin; /* Firefox */
+  scrollbar-color: #eeeeee transparent;
+}
+
+.my-scroll::-webkit-scrollbar {
+  width: 5px;
 }
 </style>

@@ -3753,17 +3753,19 @@
                 data.roll_stage = type;
                 data.unit_id = this.fields.unit;
                 this.setEmptyRoll(data);
-                await http.get("/store_inventory/order-wise-roll-info", { params: data }).then(res => {
-                    if(res.data.type === 'success'){
-                        // console.log(this.roll_info);
-                        this.roll_info.data = res.data.values;
-                        this.roll_info.summary = res.data.summary;
-                        this.roll_info.loading = false;
-                        this.roll_info.packages = res.data.packages;
-                    }else{
-                        $.notify(res.data.message, res.data.type)
-                    }
-                });
+                // await http.get("/store_inventory/order-wise-roll-info", { params: data })
+                await http.post("/store_inventory/order-wise-roll-info", data )
+                    .then(res => {
+                        if(res.data.type === 'success'){
+                            // console.log(this.roll_info);
+                            this.roll_info.data = res.data.values;
+                            this.roll_info.summary = res.data.summary;
+                            this.roll_info.loading = false;
+                            this.roll_info.packages = res.data.packages;
+                        }else{
+                            $.notify(res.data.message, res.data.type)
+                        }
+                    });
             },
             
             onChangeOrd(){

@@ -580,7 +580,13 @@ class BudgetController extends Controller{
                     'created_by',
                     'budget_approved_by'
                 ])
-                ->whereIn('cost_center_id', $cc_qry3)
+                ->where(function($q)use($cc_qry3){
+                    $q->whereIn('cost_center_id', $cc_qry3);
+                    if(auth()->user()->canany(['Budget Approve'])) {
+                        $q->orWhereIn('status', [1,4]);
+                    }
+                })
+                
                 ->whereIn('unit_id', $unit_permissions)
                 ->when($req->unit_id, function($q) use($req){
                     $q->where('unit_id', $req->unit_id);

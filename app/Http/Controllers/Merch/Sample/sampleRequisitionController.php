@@ -15,7 +15,7 @@ use App\Models\Merch\WashCategory;
 use App\Notifications\Merch\SampleNotification;
 use App\User;
 use Rap2hpoutre\FastExcel\FastExcel;
-use DB;
+use DB, Str;
 use DataTables;
 use Illuminate\Http\Request;
 use Maatwebsite\Excel\Facades\Excel;
@@ -1998,7 +1998,14 @@ class sampleRequisitionController extends Controller
                 if ($sizeJson && $sizeJson->count() > 0) {
                     $sizeForDb = json_encode($sizeJson->toArray());
                 }
-
+                $fabricContent = $row['fabric_content']??null;
+                if($fabricContent != null) {
+                    $fabricContent = str_replace(["'", '"', ","], "", $fabricContent);
+                }
+                $stl_no = $stl_no??null;
+                if($stl_no != null) {
+                    $stl_no = str_replace(["'", '"', ","], "", $stl_no);
+                }
                 // create sample
                 $orderData = [
                     "order_id"          => $orderId??null,
@@ -2019,7 +2026,7 @@ class sampleRequisitionController extends Controller
                     "color"             => $color,
                     "supplier"          => $row['supplier']??null,
                     "artical"           => $row['article']??null,
-                    "fabric_content"    => $row['fabric_content']??null,
+                    "fabric_content"    => $fabricContent,
                     "fa_code"           => $row['fa_code']??null,
                     "required_date"     => $row['required_date']??null,
                     "wash"              => isset($row['wash']) ? json_encode($row['wash']) : null,
@@ -2704,16 +2711,9 @@ class sampleRequisitionController extends Controller
         // =============================
         // SUBQUERY: Sewing Completed (sum qty, latest date)
         // =============================
-        $sewCompleteSub = DB::table('mr_sample_requisition_stage')
-            ->select(
-                'requisition_id',
-                DB::raw('SUM(qty) AS total_production_qty'),
-                DB::raw('MAX(action_date) AS last_production_date')
-            )
-            ->where('stage', 'Sewing Completed')
-            ->groupBy('requisition_id');
+        
 
-        $lastStageSub = DB::table('mr_sample_requisition_stage as ms')
+        /*$lastStageSub = DB::table('mr_sample_requisition_stage as ms')
             ->select(
                 'ms.requisition_id',
                 'ms.stage'
@@ -2730,14 +2730,45 @@ class sampleRequisitionController extends Controller
                     WHERE requisition_id = ms.requisition_id
                       AND (qty > 0 OR stage = 'Sample Start')
                 )
-            ");
+            ");*/
+        $sewCompleteSub = DB::table('mr_sample_requisition_stage')
+            ->select(
+                'requisition_id',
+                DB::raw('SUM(qty) AS total_production_qty'),
+                DB::raw('MAX(action_date) AS last_production_date')
+            )
+            ->where('stage', 'Sewing Completed')
+            ->groupBy('requisition_id');
+
+        $lastStageSub = DB::table(DB::raw("
+            (
+                SELECT 
+                    requisition_id,
+                    stage,
+                    ROW_NUMBER() OVER (
+                        PARTITION BY requisition_id
+                        ORDER BY action_date DESC,
+                        CASE stage
+                            WHEN 'Sample Start' THEN 1
+                            WHEN 'Cutting' THEN 2
+                            WHEN 'Sewing Completed' THEN 3
+                            WHEN 'Wash Send' THEN 4
+                            WHEN 'Wash Receive' THEN 5
+                            WHEN 'Finishing' THEN 6
+                            WHEN 'Buyer Submission' THEN 7
+                            ELSE 0
+                        END DESC
+                    ) AS rn
+                FROM mr_sample_requisition_stage
+                WHERE (qty > 0 OR stage = 'Sample Start')
+            ) AS t
+        "))
+        ->select('requisition_id','stage')
+        ->where('rn', 1);
+
 
         $baseQry = DB::table("mr_sample_requisition as a")
-            // ->leftJoin("hr_unit as u", "u.hr_unit_id", "a.hr_unit_id")
-            // ->leftJoin("mr_buyer as b", "a.buyer", "b.b_id")
             ->leftJoin("mr_style as c", "a.style", "c.stl_id")
-            // ->leftJoin("mr_supplier as sp", "sp.sup_id", "a.supplier")
-            // ->leftJoin("mr_article as art", "art.id", "a.artical")
             ->leftJoin("mr_sample_type as smp", "smp.sample_id", "a.sample_type_id")
             ->leftJoin("mr_product_type as mpt", "mpt.prd_type_id", "a.product_type")
             // SAFE LEFT JOIN SUBQUERIES 
@@ -2748,11 +2779,7 @@ class sampleRequisitionController extends Controller
             ->select(
                 "a.*",
                 'a.req_id as id',
-                // "u.hr_unit_short_name as unit",
-                // "b.b_shortname as buyer",
                 "c.stl_no",
-                // "sp.sup_name",
-                // "art.art_name",
                 "smp.sample_name",
                 "mpt.prd_type_name as item_name",
                 DB::raw("COALESCE(sew_complete.total_production_qty, 0) AS production_qty"),
@@ -2816,6 +2843,15 @@ class sampleRequisitionController extends Controller
                                     break;
                                 case 'item_name':
                                     $q->where('mpt.item_name', 'like', "%{$value}%");
+                                    break;
+                                case 'users':
+                                    $userInfo = DB::table('users')
+                                        ->where('name', 'like', "%{$value}%")
+                                        ->pluck('associate_id')
+                                        ->unique();
+                                    if(!empty($userInfo)){
+                                        $q->whereIn('a.entry_user', $userInfo);
+                                    }
                                     break;
                                 default:
                                     $q->where($name, 'like', "%{$value}%");
@@ -2930,8 +2966,10 @@ class sampleRequisitionController extends Controller
         }
 
         $qry = $baseQry->paginate($per_page);
-        
-        $qry->getCollection()->transform(function ($q) use ($colors) {
+        $users = DB::table('users')
+            ->pluck('name','associate_id')
+            ->toArray();
+        $qry->getCollection()->transform(function ($q) use ($colors, $users) {
             // dd($q);
             if (!empty($q->color)) {
                 $colorsMap = $colors ?? [];
@@ -2945,6 +2983,10 @@ class sampleRequisitionController extends Controller
                     ->map(fn($v) => $colorsMap[$v] ?? null)
                     ->filter()
                     ->implode(', ');
+
+            }
+            if($q->color != null) {
+                $q->color = Str::limit($q->color, 20); 
             }
             // dd($q);
             if(isset($q->last_stage) && $q->last_stage != 'Pending') {
@@ -2952,6 +2994,8 @@ class sampleRequisitionController extends Controller
             }else{
                 $q->last_status_class = 'badge badge-warning text-white';
             }
+            $q->stl_no = Str::limit($q->stl_no, 15);
+            $q->users = $users[$q->entry_user]??null;
             return $q;
         });
         
@@ -2982,14 +3026,7 @@ class sampleRequisitionController extends Controller
                     "a.buyer",
                     auth()->user()->buyer_permissions()
                 );
-            // if (!login_user_team()->isEmpty()) {
-            //     $data->where(function ($q) {
-            //         $q->whereIn("d.mr_team_id", login_user_team())->orWhere(
-            //             "d.mr_team_id",
-            //             null
-            //         );
-            //     });
-            // }
+            
 
             $data = $data
                 ->orderBy("a.req_id", "desc")

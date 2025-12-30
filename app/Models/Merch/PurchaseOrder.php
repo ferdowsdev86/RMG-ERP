@@ -13,13 +13,13 @@ class PurchaseOrder extends Model
     protected $primaryKey = 'po_id';
     protected $fillable = ['mr_order_entry_order_id', 'po_no', 'ref_po_id', 'ref_po_no', 'po_qty', 'ref_po_qty', 'po_ex_fty', 'po_delivery_country', 'country_fob', 'remarks', 'port_id', 'clr_id', 'status', 'country_address', 'others', 'created_by','sent_commercial','sent_date','sent_by','carton_qty',
      'carton_size','export_qty','export_status', 'season_code', 'selling_fob', 'vendor_code', 'ship_mode', 'inco_term','comments', 'request_status', 'po_status', 'rfid_requirement', 'hanger_status', 'buyer_contract', 'po_type', 'priority_flag','elc_id','elc_status', 'item_description','wash_report_status', 'ship_priority_flag', 'seller', 'diff_comment', 'cutting_close_status', 'carton_status', 'cutting_status', 'label_printing_flag', 'vendor_booking_flag',
-     'wash_recieve_qty','wash_delivery_qty','wash_reject_qty','reinstone_receive_qty', 'reinstone_delivery_qty', 'reinstone_reject_qty', 'rewash_receive_qty', 'rewash_delivery_qty', 'rewash_reject_qty', 'entry_status'];
+     'wash_receive_qty','wash_delivery_qty','wash_reject_qty','reinstone_receive_qty', 'reinstone_delivery_qty', 'reinstone_reject_qty', 'rewash_receive_qty', 'rewash_delivery_qty', 'rewash_reject_qty', 'entry_status'];
     public $timestamps= false;
 
     protected static $logAttributes = ['mr_order_entry_order_id', 'po_no', 'ref_po_id', 'ref_po_no', 'po_qty', 'ref_po_qty', 'po_ex_fty', 'po_delivery_country', 'country_fob', 'country_address',
      'clr_id', 'others', 'remarks', 'season_code', 'selling_fob', 'vendor_code', 'ship_mode', 'inco_term', 'comments', 'request_status', 'po_status', 'rfid_requirement', 'hanger_status', 
      'buyer_contract', 'po_type', 'export_qty', 'export_status','wash_report_status', 'ship_priority_flag', 'seller', 'diff_comment', 'carton_status', 'cutting_status', 'sent_commercial',
-      'label_printing_flag', 'vendor_booking_flag','carton_qty', 'carton_size','wash_recieve_qty','wash_delivery_qty','wash_reject_qty','reinstone_receive_qty', 'reinstone_delivery_qty', 
+      'label_printing_flag', 'vendor_booking_flag','carton_qty', 'carton_size','wash_receive_qty','wash_delivery_qty','wash_reject_qty','reinstone_receive_qty', 'reinstone_delivery_qty', 
       'reinstone_reject_qty', 'rewash_receive_qty', 'rewash_delivery_qty', 'rewash_reject_qty'];
 
     protected static $logName = 'po';

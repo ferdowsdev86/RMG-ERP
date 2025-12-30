@@ -1857,9 +1857,14 @@ class OrderBookingController extends Controller
                 } else {
 
 
-                    $style_reference = DB::table('mr_style')->where('stl_id', $bd->mr_style_stl_id)->value('stl_product_name');
+                    $style = DB::table('mr_style')->where('stl_id', $bd->mr_style_stl_id)->first();
+                    $style_reference = $style ? $style->stl_product_name : null;
+                    $style_no = $style ? $style->stl_no : null;
                     if ($style_reference) {
                         $measurement = $k ? collect($size_measurements)->where('style_reference', $style_reference)->where('size', preg_split("/(\/| \?|=|X|x|-)/", $k)[0])->first() : '';
+                        if (!$measurement) {
+                            $measurement = $k ? collect($size_measurements)->where('style_reference', $style_no)->where('size', preg_split("/(\/| \?|=|X|x|-)/", $k)[0])->first() : '';
+                        }
                         if (!$measurement) {
                             $measurement = $k ? collect($size_measurements)->where('style_id', $bd->mr_style_stl_id)->where('size', preg_split("/(\/| \?|=|X|x|-)/", $k)[0])->first() : '';
                         }
@@ -3713,7 +3718,10 @@ class OrderBookingController extends Controller
                 $ps->size_name = $k;
 
                 if (!$size_measurements->isEmpty()) {
-                    $style_reference = DB::table('mr_style')->where('stl_id', $bd->mr_style_stl_id)->value('stl_product_name');
+                    $style = DB::table('mr_style')->where('stl_id', $bd->mr_style_stl_id)->first();
+
+                    $style_reference = $style ? $style->stl_product_name : null;
+                    $style_no = $style ? $style->stl_no : null;
 
                     if($bd->zipper_type == 0)
                     {
@@ -3737,6 +3745,9 @@ class OrderBookingController extends Controller
                         // dd($style_reference,$size,$measurement,collect($size_measurements)->where('style_reference',$style_reference),$size_measurements);
                         // // dd(collect($size_measurements)->where('style_reference',$style_reference)->where('size',$size)->first());
                         // }
+                        if (!$measurement) {
+                            $measurement = $k || $k == '0' ? collect($size_measurements)->where('style_reference', $style_no)->where('size', $size)->first() : '';
+                        }
                         if (!$measurement) {
                             $measurement = $k || $k == '0' ? collect($size_measurements)->where('style_id', $bd->mr_style_stl_id)->where('size', $size)->first() : '';
                         }

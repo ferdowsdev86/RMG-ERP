@@ -91,7 +91,7 @@
                           <template v-for="tableId in ['1', '2']">
                             <!-- Title -->
                             <tr class="merged-title-row" :key="`header_${tableId}`">
-                              <td :colspan="9" class="merged-title-cell">
+                              <td :colspan="10" class="merged-title-cell">
                                 <strong>
                                   Headcut Production Report {{ tableId === '1' ? 'Table-1' : 'Table-2' }}
                                   <span class="table-name" v-if="currentDateTables?.[tableId]?.[0]?.name">
@@ -146,16 +146,16 @@
                                 <th class="text-center">Day MTD Achieve Yds</th>
                               </tr>
 
-                              <tr v-for="(value, b) in currentMtdDateTables[tableId]['datails']"
+                              <tr v-for="(value, b) in currentMtdDateTables[tableId]['details']"
                                   :key="`mtd_${tableId}_${b}`"
                                   class="excel-row"
-                                  :class="{ 'odd-row': Object.keys(currentMtdDateTables[tableId]['datails']).indexOf(b) % 2 === 0 }">
+                                  :class="{ 'odd-row': Object.keys(currentMtdDateTables[tableId]['details']).indexOf(b) % 2 === 0 }">
                                 <template>
                                   <td class="text-center" style="padding: 10px; border: 1px solid #d0d0d0; font-size: 13px;">{{ b }}</td>
                                   <td class="text-center" style="padding: 10px; border: 1px solid #d0d0d0; font-size: 13px;">{{ value.achieve_roll }}</td>
-                                  <td class="text-center" style="padding: 10px; border: 1px solid #d0d0d0; font-size: 13px;">{{ value.achieve_yards }}</td>
+                                  <td class="text-center" style="padding: 10px; border: 1px solid #d0d0d0; font-size: 13px;">{{ numberFormat(value.achieve_yards, 2, '.', ',') }}</td>
                                   <td class="text-center" style="padding: 10px; border: 1px solid #d0d0d0; font-size: 13px;">{{ value.mtd_roll }}</td>
-                                  <td class="text-center" style="padding: 10px; border: 1px solid #d0d0d0; font-size: 13px;">{{ value.mtd_yds }}</td>
+                                  <td class="text-center" style="padding: 10px; border: 1px solid #d0d0d0; font-size: 13px;">{{ numberFormat(value.mtd_yds, 2, '.', ',') }}</td>
                                 </template>
                               </tr>
                               <tr class="font-weight-bold bg-light">
@@ -167,7 +167,7 @@
                                 <td class="text-center" style="padding: 10px; border: 1px solid #d0d0d0; font-size: 13px;">
                                   <strong>
                                     {{ 
-                                      Object.values(currentMtdDateTables[tableId]['datails'] || {})
+                                      Object.values(currentMtdDateTables[tableId]['details'] || {})
                                         .reduce((sum, item) => sum + (parseInt(item.achieve_roll) || 0), 0)
                                     }}
                                   </strong>
@@ -177,9 +177,9 @@
                                 <td class="text-center" style="padding: 10px; border: 1px solid #d0d0d0; font-size: 13px;">
                                   <strong>
                                     {{ 
-                                      Object.values(currentMtdDateTables[tableId]['datails'] || {})
+                                      numberFormat(Object.values(currentMtdDateTables[tableId]['details'] || {})
                                         .reduce((sum, item) => sum + (parseFloat(item.achieve_yards) || 0), 0)
-                                        .toFixed(2)
+                                        .toFixed(2), '2', '.', ',')
                                     }}
                                   </strong>
                                 </td>
@@ -188,7 +188,7 @@
                                 <td class="text-center" style="padding: 10px; border: 1px solid #d0d0d0; font-size: 13px;">
                                   <strong>
                                     {{ 
-                                      Object.values(currentMtdDateTables[tableId]['datails'] || {})
+                                      Object.values(currentMtdDateTables[tableId]['details'] || {})
                                         .reduce((sum, item) => sum + (parseInt(item.mtd_roll) || 0), 0)
                                     }}
                                   </strong>
@@ -198,9 +198,9 @@
                                 <td class="text-center" style="padding: 10px; border: 1px solid #d0d0d0; font-size: 13px;">
                                   <strong>
                                     {{ 
-                                      Object.values(currentMtdDateTables[tableId]['datails'] || {})
+                                      numberFormat(Object.values(currentMtdDateTables[tableId]['details'] || {})
                                         .reduce((sum, item) => sum + (parseFloat(item.mtd_yds) || 0), 0)
-                                        .toFixed(2)
+                                        .toFixed(2), 2, '.', ',')
                                     }}
                                   </strong>
                                 </td>
@@ -224,6 +224,7 @@
                                 <input type="text" v-model="all_target[tableId]" class="form-control" style="width: 80px; top: 10px; right: 10px; position: absolute;">
                               </th>
                               <th>Target Achieve</th>
+                              <th>Achieve Yds.</th>
                               <th>Short/ Excess</th>
                               <th>Remarks</th>
                             </tr>
@@ -247,6 +248,7 @@
                                   </td>
                                   <td class="text-center">{{ getHourDataForTable(tableId, hourIndex).target_roll }}</td>
                                   <td class="text-center achieve" style="cursor: pointer;" @click="getRollDetails(getHourDataForTable(tableId, hourIndex).fcr_ids)">{{ getHourDataForTable(tableId, hourIndex).achieve_roll }}</td>
+                                  <td class="text-center achieve" style="cursor: pointer;" @click="getRollDetails(getHourDataForTable(tableId, hourIndex).fcr_ids)">{{ numberFormat(getHourDataForTable(tableId, hourIndex).achieve_yards, 2, '.', ',') }}</td>
                                   <td class="text-center" 
                                       :class="getExcess(getHourDataForTable(tableId, hourIndex)) > 0 ? 'excess' : 'short'">
                                     {{ getExcess(getHourDataForTable(tableId, hourIndex)) > 0 
@@ -275,6 +277,7 @@
                                   </td>
                                   <td class="text-center">0</td>
                                   <td class="text-center achieve">0</td>
+                                  <td class="text-center achieve">0</td>
                                   <td class="text-center short">0</td>
                                   <td class="remarks hover-bg"
                                       style="cursor: pointer"
@@ -291,6 +294,9 @@
                               </td>
                               <td class="text-center achieve">
                                 {{ getTableRows(tableId).reduce((s, i) => s + (Number(i.achieve_roll) || 0), 0) }}
+                              </td>
+                              <td class="text-center achieve">
+                                {{ numberFormat(getTableRows(tableId).reduce((s, i) => s + (Number(i.achieve_yards) || 0), 0), 2, '.', ',') }}
                               </td>
                               <!-- <td class="text-center" :class="(getTableRows(tableId).reduce((s, i) => s + (Number(i.achieve_roll) || 0), 0) - getTableRows(tableId).reduce((s, i) => s + (Number(i.target_roll) || 0), 0)) > 0 ? 'excess' : 'short'">
                                 {{ getTableRows(tableId).reduce((s, i) => s + (Number(i.achieve_roll) || 0), 0) - getTableRows(tableId).reduce((s, i) => s + (Number(i.target_roll) || 0), 0) }}
@@ -1022,6 +1028,7 @@ export default {
       // ─────── DATE SHEETS (8 AM – 12 AM, 16 Hours) ───────
       this.sortedDates.forEach(date => {
         const tables = this.summary[date] || {};
+        const mtdSummary = this.mtdSummary[date] || {};
         const aoa = [];
 
         ['1', '2'].forEach(tableId => {
@@ -1033,9 +1040,70 @@ export default {
           aoa.push([]);
 
           // Header
+          aoa.push(['Buyer', 'Daily Achieve Roll', 'Daily Achieve Yds', 'MTD Achieve Roll', 'MTD Achieve Yds']);
+
+          // Get the details object safely
+          const mtdTable = mtdSummary[tableId] || {};
+          const details = mtdTable.details || {};  // <-- this is your {ITX: {...}, JCP: {...}, ...}
+
+          // Check if there is any buyer data
+          if (Object.keys(details).length > 0) {
+            // Loop over each buyer (key = buyer name, value = data)
+            Object.entries(details).forEach(([buyer, value]) => {
+              aoa.push([
+                buyer || '-',                              // Buyer name
+                value.achieve_roll || 0,                   // Daily Achieve Roll
+                this.formatYards(value.achieve_yards),     // Daily Achieve Yds
+                value.mtd_roll || 0,                       // MTD Roll
+                this.formatYards(value.mtd_yds)            // MTD Yds
+              ]);
+            });
+
+            // Calculate Totals
+            const totalDailyRoll = Object.values(details).reduce((sum, v) => sum + (Number(v.achieve_roll) || 0), 0);
+            const totalDailyYds = Object.values(details).reduce((sum, v) => sum + (parseFloat(v.achieve_yards) || 0), 0);
+            const totalMtdRoll = Object.values(details).reduce((sum, v) => sum + (Number(v.mtd_roll) || 0), 0);
+            const totalMtdYds = Object.values(details).reduce((sum, v) => sum + (parseFloat(v.mtd_yds) || 0), 0);
+
+            // Total Row
+            aoa.push([
+              'Total',
+              totalDailyRoll,
+              this.formatYards(totalDailyYds),
+              totalMtdRoll,
+              this.formatYards(totalMtdYds)
+            ]);
+          }
+
+          aoa.push([]); // spacer row
+
+          // aoa.push(['Buyer, Target Achieve Roll', 'Achieve Yds', 'Day Mtd Target Achieve Roll', 'Day Mtd Achieve Yds']);
+
+          // const mtdTable = mtdSummary[tableId] || {};
+
+          // const actualMtd = Object.assign({}, mtdTable.details);
+
+          // // console.table(Object.assign({}, mtdTable.details))
+
+          // console.log(actualMtd)
+          // if (actualMtd.length > 0) {
+          //   // console.log ('MTD Table:', Object.assign({}, mtdTable.details));
+          //   actualMtd.map((v, i) => {
+          //     console.log(i, v)
+          //     aoa.push([i || '-', this.formatYards(v.achieve_yards), v.mtd_target_roll || 0, this.formatYards(v.mtd_achieve_yards)]);
+          //   });
+
+          //   const totalMtdTarget = mtdTable.details.reduce((s, i) => s + (Number(i.mtd_target_roll) || 0), 0);
+          //   const totalMtdAchieveYards = mtdTable.details.reduce((s, i) => s + (Number(i.mtd_achieve_yards) || 0), 0);
+          //   aoa.push(['Total', this.formatYards(mtdTable.total_achieve_yards), totalMtdTarget, this.formatYards(totalMtdAchieveYards)]);
+          // }
+
+          // aoa.push([]);
+
+          // Header
           aoa.push([
             'SL', 'Fabric Item', 'Buyer', 'Style', 'Fabric Article', 'PKG',
-            'Hour', 'Total Target', 'Target Achieve', 'Short/ Excess', 'Remarks'
+            'Hour', 'Total Target', 'Target Achieve', 'Achieve Yds', 'Short/ Excess', 'Remarks'
           ]);
 
           // 16 HOUR SLOTS: 8 AM → 12 AM
@@ -1058,13 +1126,14 @@ export default {
                 expectedSlot,
                 item.target_roll || 0,
                 item.achieve_roll || 0,
+                item.achieve_yards || 0,
                 excess > 0 ? `-${excess}` : Math.abs(excess),
                 item.remarks || '-'
               ]);
             } else {
               aoa.push([
                 serial,
-                '-', '-', '-', '-', '-',
+                '-', '-', '-', '-', '-','-',
                 expectedSlot,
                 0, 0, 0, '-'
               ]);
@@ -1074,7 +1143,8 @@ export default {
           // Total Row
           const totalTarget = rows.reduce((s, i) => s + (Number(i.target_roll) || 0), 0);
           const totalAchieve = rows.reduce((s, i) => s + (Number(i.achieve_roll) || 0), 0);
-          aoa.push(['', '', '', '', '', '', 'Total', totalTarget, totalAchieve, totalTarget - totalAchieve, '']);
+          const totalAchieveYds = rows.reduce((s, i) => s + (Number(i.achieve_yards) || 0), 0);
+          aoa.push(['', '', '', '', '', '', 'Total', totalTarget, totalAchieve, totalAchieveYds, totalTarget - totalAchieve, '']);
           aoa.push([]); // spacer
           aoa.push([]); // extra spacer
         });

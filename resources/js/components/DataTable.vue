@@ -309,6 +309,66 @@
                           </div>
                         </div>
                       </div>
+                      <div
+                        class="btn-group column-hide-show"
+                        role="group"
+                        v-else-if="column.type === 'column-daterange'"
+                      >
+                        <a
+                          type="button"
+                          id="per-page-dropdown"
+                          class="dropdown-toggle text-custom"
+                          :class="hasActiveRange(column.key) ? 'bg-success text-white' : 'bg-white'"
+                          data-toggle="dropdown"
+                        >
+                          {{ column.title }} <i class="fa fa-calendar"></i>
+                        </a>
+
+                        <div class="dropdown-menu hide-show-column" style="padding:25px">
+
+                          <div class="dropdown-item">
+
+                            <div class="row">
+                              <div class="col-md-3">
+                                <label class="text-dark font-weight-bold">From:</label>
+                              </div>
+
+                              <div class="col-md-9 text-right">
+                                <input
+                                  type="date"
+                                  v-model="(col_daterange[column.key] || {}).from"
+                                  @change="columnDateRangeFrom(column, $event)"
+                                />
+                              </div>
+                            </div>
+
+                            <div class="row my-2">
+                              <div class="col-md-3">
+                                <label class="text-dark font-weight-bold">To:</label>
+                              </div>
+
+                              <div class="col-md-9 text-right">
+                                <input
+                                  type="date"
+                                  v-model="(col_daterange[column.key] || {}).to"
+                                />
+                              </div>
+                            </div>
+
+                            <button class="btn btn-sm btn-success float-left"
+                              @click="refreshTable()">
+                              Clear
+                            </button>
+
+                            <button class="btn btn-sm btn-primary float-right"
+                              @click="columnFilterRange(column)">
+                              Submit
+                            </button>
+
+                          </div>
+                        </div>
+                      </div>
+
                     </template>
                     <template v-else>
                       {{ column.title }}
@@ -519,6 +579,7 @@
                         column.type === 'text' ||
                         column.type === 'select' ||
                         column.type === 'daterange' ||
+                        column.type === 'column-daterange' ||
                         column.type === 'date'
                       "
                     >
@@ -714,6 +775,7 @@
                         <span class="tooltip-text">
                           {{ column.render(row).tooltip }}
                         </span>
+                        <span :class="column.render(row).title_class">{{ column.render(row)?.title || null }}</span>
                       </a>
                     </template>
                   </td>
@@ -827,6 +889,7 @@ export default {
       baseUrl: window.location.origin,
       defaultOrder: "",
       total_qty: 0,
+      col_daterange: {},
       daterange: {
         from: "",
         to: "",
@@ -913,6 +976,26 @@ export default {
         if (!this.daterange.to) {
           this.daterange.to = value;
         }
+      }
+    },
+    hasActiveRange(key) {
+      const r = this.col_daterange[key];
+      return r && r.from && r.to;
+    },
+    columnDateRangeFrom(column, event){
+      event.stopPropagation();
+      const value = event.target.value;
+
+      // ensure initialization
+      if(!this.col_daterange[column.key]){
+        this.$set(this.col_daterange, column.key, { from:null, to:null });
+      }
+
+      this.col_daterange[column.key].from = value;
+
+      // auto-fill "to" if empty (your old behavior)
+      if(value && !this.col_daterange[column.key].to){
+        this.col_daterange[column.key].to = value;
       }
     },
     openDropDown(event, row_index) {
@@ -1012,6 +1095,48 @@ export default {
           });
       }
     },
+    async columnFilterRange(column) {
+      const range = this.col_daterange[column.key] || {};
+
+      // must have at least FROM or TO
+      if(!range.from && !range.to){
+        return;
+      }
+
+      // send params like backend expects
+      this.options.filter[column.key + '_from'] = range.from || null;
+      this.options.filter[column.key + '_to']   = range.to   || null;
+
+      const dataUrl = window.location.origin + this.dataUrl;
+
+      this.options.loader = true;
+      this.options.responseData = [];
+      this.options.meta = {};
+      this.options.links = {};
+
+      try{
+        const res = await axios.get(dataUrl,{
+          params: Object.assign(
+            this.options.request,
+            this.options.filter,
+            { export: "" }
+          )
+        });
+
+        this.options.loader = false;
+        this.options.responseData = res.data.data;
+        this.options.links = res.data.links;
+        this.options.meta = res.data.meta;
+
+        this.daterange_filtered.value = true;
+        this.daterange_filtered.label = column.title;
+
+      } catch(e){
+        this.options.loader = false;
+        console.log(e);
+      }
+    },
+
     clearColumnHide() {
       this.columns.map((item) => {
         item.isVisible = false;
@@ -1183,6 +1308,19 @@ export default {
         from: "",
         to: "",
       };
+      const clearKeys = obj => {
+        Object.keys(obj).forEach(k => {
+          if (k.endsWith('_from') || k.endsWith('_to')) {
+            delete obj[k];
+          }
+          if (k === 'range') {
+            delete obj[k];
+          }
+        });
+      };
+      clearKeys(this.options.filter);
+      clearKeys(this.options.request);
+      this.col_daterange = {};
       this.getListData();
     },
     orderable(column) {

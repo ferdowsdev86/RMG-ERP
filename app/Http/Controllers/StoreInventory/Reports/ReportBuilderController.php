@@ -1442,6 +1442,8 @@ class ReportBuilderController extends Controller
                         } else {
                             return false;
                         }
+                    } else {
+                        return $issRoll;
                     }
                 })->filter();
             } else {

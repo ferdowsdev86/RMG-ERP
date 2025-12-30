@@ -968,6 +968,12 @@
 	           		totalPrice = price;
 	           	}
 	            this[type].total = parseFloat((parseFloat(extraConsum) + parseFloat(consumption)) * totalPrice).toFixed(4);
+	            if(this[type].item_name === 'Thread'){
+	            	let size = this[type].size??0;
+	            	if(size > 0){
+	            		this[type].total = parseFloat((this[type].unit_consumption * totalPrice) / size).toFixed(4);
+	            	}
+	            }
 	            if(type == 'upItem'){
 	            	this.calculateCatTotal(this.categtoryType.bom);
 	            }

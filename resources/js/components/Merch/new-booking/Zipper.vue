@@ -44,14 +44,14 @@
                     <!-- Booking UOM -->
                     <div class="form-group col-md-2 col-12 has-float-label mb-3">
                         <v-select v-model="bookingItem.uom" :options="Object.values($parent.uoms)" label="name"
-                            :reduce="uom => uom.id" placeholder="Choose UOM..." id="uom"></v-select>
+                            :reduce="uom => Number(uom.id)" placeholder="Choose UOM..." id="uom"></v-select>
                         <label for="uom">Booking UOM</label>
                     </div>
 
                     <!-- Article -->
                     <div class="form-group col-md-4 col-12 has-float-label mb-3">
                         <v-select v-model="bookingItem.mr_article_id" :options="Object.values($parent.articles)" @input="Number($parent.fields.mr_buyer_b_id) === 68 ? autoStandardSizeIncrement() : null"
-                            label="name" :reduce="art => art.id" placeholder="Choose Article..." id="mr_article_id">
+                            label="name" :reduce="art => Number(art.id)" placeholder="Choose Article..." id="mr_article_id">
                         </v-select>
                         <label for="mr_article_id">Article</label>
                     </div>
@@ -144,13 +144,13 @@
                             <th>{{ Number($parent.fields.mr_buyer_b_id) === 49 ? 'Puller Color Reference' : 'Puller Color' }}</th>
                             <th>Garments Qty</th>
                             <th>Unit Consumption</th>
-                            <th>Unit Price (Pc)</th>
-                            <th>Total Price (Pc)</th>
+                            <th class="text-capitalize">Unit Price ({{ bookingItem.uom ? $parent.uoms[bookingItem.uom].short_name : 'Pc' }})</th>
+                            <th class="text-capitalize">Total Price ({{ bookingItem.uom ? $parent.uoms[bookingItem.uom].short_name : 'Pc' }})</th>
                             <th>Price Variation</th>
-                            <th>Required Qty (Pc)</th>
-                            <th>Booked Qty (Pc)</th>
-                            <th>Booking Qty (Pc)</th>
-                            <th>Booking Value (Pc)</th>
+                            <th class="text-capitalize">Required Qty ({{ bookingItem.uom ? $parent.uoms[bookingItem.uom].short_name : 'Pc' }})</th>
+                            <th class="text-capitalize">Booked Qty ({{ bookingItem.uom ? $parent.uoms[bookingItem.uom].short_name : 'Pc' }})</th>
+                            <th class="text-capitalize">Booking Qty ({{ bookingItem.uom ? $parent.uoms[bookingItem.uom].short_name : 'Pc' }})</th>
+                            <th>Booking Value ({{ $parent.fields.currency_id ? $parent.currencies[$parent.fields.currency_id].currency_symbol : '$' }})</th>
                         </tr>
                         <tr class="table-success">
                           <th colspan="3"></th>
@@ -242,7 +242,7 @@
                         <tr class="text-center">
                             <th colspan="5">Total</th>
                             <th>{{ bookingItem.total_garments_qty }}</th>
-                            <th>{{ bookingItem.total_unit_consumption }}</th>
+                            <th>{{ bookingItem.total_booking_consumption }}</th>
                             <th>{{ bookingItem.total_unit_price }}</th>
                             <th>{{ bookingItem.total_booking_price }}</th>
                             <th>{{ bookingItem.total_booking_price_variation }}</th>
@@ -424,7 +424,7 @@ export default {
         calculateAllData() {
             
                 // const order_consumption = parseFloat(singleBom.consumption) + parseFloat(singleBom.extra_qty);
-                let total_unit_consumption = 0;
+                let total_booking_consumption = 0;
                 let total_unit_price = 0;
                 let total_item = 0;
                 let total_consumption_item = 0;
@@ -437,7 +437,7 @@ export default {
                         if (size.size_length && parseFloat(size.unit_consumption) > 0) {
 
                             if (parseFloat(size.unit_price) > 0 && parseInt(size.booking_qty) > 0) {
-                                total_unit_consumption += parseFloat(size.unit_consumption);
+                                total_booking_consumption += parseFloat(size.unit_consumption);
                                 total_consumption_item++;
                                 total_unit_price += parseFloat(size.unit_price);
                                 total_booking_value += parseFloat(size.booking_value);
@@ -451,7 +451,7 @@ export default {
 
                 const total_booking_price = total_item > 0 ? total_unit_price / total_item : 0;
                 const total_u_price = total_item > 0 ? total_unit_price / total_item : 0;
-                const total_bk_consumption = total_consumption_item > 0 ? total_unit_consumption / total_consumption_item : 0;
+                const total_bk_consumption = total_consumption_item > 0 ? total_booking_consumption / total_consumption_item : 0;
 
                 this.bookingItem.total_booking_price = parseFloat(total_booking_price).toFixed(2);
                 this.bookingItem.total_unit_price = total_booking_qty > 0 ? parseFloat((total_booking_value > 0 ? parseFloat(total_booking_value) : 0) / parseInt(Math.round(total_booking_qty))).toFixed(2) : 0;
@@ -459,7 +459,7 @@ export default {
                 this.bookingItem.total_booking_required_qty = parseInt(Math.round(total_required_qty));
                 this.bookingItem.total_booking_qty = parseInt(Math.round(total_booking_qty));
                 this.bookingItem.total_booking_value = parseFloat(total_booking_value).toFixed(2);
-                this.bookingItem.total_unit_consumption = parseFloat(total_bk_consumption).toFixed(4);
+                this.bookingItem.total_booking_consumption = parseFloat(total_bk_consumption).toFixed(4);
 
                 // if (parseFloat(total_bk_price).toFixed(4) > parseFloat(total_order_price).toFixed(4)) {
                 //     this.priceFlag = true;

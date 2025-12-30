@@ -92,7 +92,7 @@
                                     </div>
                                     <table class="table table-bordered table-sm mt-2">
                                         <thead>
-                                            <th class="bg-primary font-weight-bold text-center">ILC NO.</th>
+                                            <th class="bg-primary font-weight-bold text-center">BBK Ref. NO.</th>
                                             <th class="bg-primary font-weight-bold text-center">Value</th>
                                         </thead>
                                         <tbody>
@@ -373,7 +373,7 @@
                                                                                                     <thead>
                                                                                                         <th style="vertical-align: middle" class="sticky-head text-center bg-primary">SC/LC No.</th>
                                                                                                         <th style="vertical-align: middle" class="sticky-head text-center bg-primary">Amend No.</th>
-                                                                                                        <th style="vertical-align: middle" class="sticky-head text-center bg-primary">BTB ILC No.</th>
+                                                                                                        <th style="vertical-align: middle" class="sticky-head text-center bg-primary">BBK Ref. No.</th>
                                                                                                         <th style="vertical-align: middle" class="sticky-head text-center bg-primary">Amend No.</th>
                                                                                                         <th style="vertical-align: middle" class="sticky-head text-center bg-primary">Supplier</th>
                                                                                                         <th style="vertical-align: middle" class="sticky-head text-center bg-primary">PI No</th>
@@ -418,7 +418,7 @@
                                                                                                     cellspacing="0" border="0">
                                                                                                     <thead>
                                                                                                         <th style="vertical-align: middle" class="sticky-head text-center bg-primary">SC/LC No.</th>
-                                                                                                        <th style="vertical-align: middle" class="sticky-head text-center bg-primary">BTB ILC No.</th>
+                                                                                                        <th style="vertical-align: middle" class="sticky-head text-center bg-primary">BBK Ref. No.</th>
                                                                                                         <th style="vertical-align: middle" class="sticky-head text-center bg-primary">Item</th>
                                                                                                         <th style="vertical-align: middle" class="sticky-head text-center bg-primary">UOM</th>
                                                                                                         <th style="vertical-align: middle" class="sticky-head text-center bg-primary">Garment Qty</th>
@@ -645,7 +645,7 @@
                                                                                                 <thead>
                                                                                                     <th style="vertical-align: middle" class="sticky-head text-center bg-primary">SC/LC No.</th>
                                                                                                     <th style="vertical-align: middle" class="sticky-head text-center bg-primary">Amend No.</th>
-                                                                                                    <th style="vertical-align: middle" class="sticky-head text-center bg-primary">BTB ILC No.</th>
+                                                                                                    <th style="vertical-align: middle" class="sticky-head text-center bg-primary">BBK Ref. No.</th>
                                                                                                     <th style="vertical-align: middle" class="sticky-head text-center bg-primary">Amend No.</th>
                                                                                                     <th style="vertical-align: middle" class="sticky-head text-center bg-primary">Supplier</th>
                                                                                                     <th style="vertical-align: middle" class="sticky-head text-center bg-primary">PI No</th>
@@ -689,7 +689,7 @@
                                                                                                     cellspacing="0" border="0">
                                                                                                 <thead>
                                                                                                     <th style="vertical-align: middle" class="sticky-head text-center bg-primary">SC/LC No.</th>
-                                                                                                    <th style="vertical-align: middle" class="sticky-head text-center bg-primary">BTB ILC No.</th>
+                                                                                                    <th style="vertical-align: middle" class="sticky-head text-center bg-primary">BBK Ref. No.</th>
                                                                                                     <th style="vertical-align: middle" class="sticky-head text-center bg-primary">Item</th>
                                                                                                     <th style="vertical-align: middle" class="sticky-head text-center bg-primary">UOM</th>
                                                                                                     <th style="vertical-align: middle" class="sticky-head text-center bg-primary">Garment Qty</th>

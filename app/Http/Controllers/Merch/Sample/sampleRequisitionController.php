@@ -30,6 +30,15 @@ class sampleRequisitionController extends Controller
         return view('merch.sample.sample_dashboard');
     }
 
+    public function report_sample_req(Request $request){
+        $request->validate([
+            'query' => 'required|string|min:3',
+        ]);
+        $query = $request->input('query');
+        $sampleReq = SampleRequisition::select('req_id','req_no')->where('req_no', 'like', '%' . $query . '%')->take(20)->get();
+        return response()->json($sampleReq);
+    }
+
     public function dailyTarget()
     {
         $data['unit'] = Unit::all();
@@ -716,6 +725,9 @@ class sampleRequisitionController extends Controller
         $fromDate = $request->from_date;
         $toDate   = $request->to_date;
         $requisition_type = $request->requisition_type;
+        $reqId = data_get($request->selectedReq, 'req_id');
+
+        // dd($reqId);
         // dd($request->all(), $requisition_type);
         // =============================
         // SUBQUERY: Sample Start
@@ -864,6 +876,9 @@ class sampleRequisitionController extends Controller
         });
         $query->when($requisition_type, function ($q) use ($requisition_type) {
             $q->where('msr.requisition_type', $requisition_type);
+        });
+        $query->when($reqId, function ($q) use ($reqId) {
+            $q->where('msr.req_id', $reqId);
         });
 
         // SELECT FINAL DATA (NO DUPLICATES)

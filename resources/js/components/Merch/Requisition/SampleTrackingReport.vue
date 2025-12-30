@@ -158,8 +158,8 @@
                                     </tbody>
                                     <tbody class="text-center">
                                         <tr v-for="(data, i) in prodData" :key="i">
-                                            <td class="nowrap">{{ data.unit }}</td>
-                                            <td class="nowrap">{{ data.buyer }}</td>
+                                            <td class="nowrap">{{ data.unit ? data.unit : '-' }}</td>
+                                            <td class="nowrap">{{ data.buyer ? data.buyer : '-' }}</td>
                                             <td class="nowrap">{{ data.style_no ? data.style_no : '-' }}</td>
                                             <td class="nowrap">{{ data.requisition_type ? data.requisition_type : '-' }}</td>
                                             <td class="nowrap">{{ data.req_no ? data.req_no : '-' }}</td>

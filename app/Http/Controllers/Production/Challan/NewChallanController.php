@@ -807,6 +807,27 @@ class NewChallanController extends Controller
                         return $data;
                     }
                     foreach ($request->order as $order) {
+                        $po = PurchaseOrder::findOrFail($order['po_id']);
+                        if(in_array($request->unit,[8,17])){
+                            if($request->wash_type == 1 && (($po->wash_delivery_qty + $order['transfer_qty']) > $po->wash_receive_qty))
+                            {
+                                DB::rollBack();
+                                $data['message'] = "PO No ".$order['po_no'].": Total wash delivery quantity can not exceed the received quantity.";
+                                return $data;
+                            }
+                            if(($request->wash_type == 3 && ($po->reinstone_delivery_qty + $order['transfer_qty']) > $po->reinstone_receive_qty))
+                            {
+                                DB::rollBack();
+                                $data['message'] = "PO No ".$order['po_no'].": Total reinstone delivery quantity can not exceed the received quantity.";
+                                return $data;
+                            }
+                            if($request->wash_type == 5 && ($po->wash_delivery_qty > ($po->wash_receive_qty - $order['transfer_qty'])))
+                            {
+                                DB::rollBack();
+                                $data['message'] = "PO No ".$order['po_no'].":  wash delivery quantity must be less than received qty.";
+                                return $data;
+                            }
+                        }
                         $groupKey = $order['order_id'].'-'.$order['clr_id'];
                         $pr_challan_child_po[] = [
                             'pr_challan_master_id' => $pr_challan_master_id,

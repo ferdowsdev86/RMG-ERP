@@ -246,7 +246,7 @@ class BillApprovalController extends Controller
             if($approval->status == 0)
             {
                 $billReceive = BillReceive::with('bill','subject','tr_bill_type','vehicle_no','invoice')->findOrFail($approval->subject_id);
-                // dd($billReceive->bill->approval_process_id);
+                // dd($billReceive);
                 if($billReceive->bill->approval_process_id == 11)
                 {
                     $getProcess = BillReceive::getCFBillProcess();
@@ -405,7 +405,7 @@ class BillApprovalController extends Controller
                     'updated_by' => auth()->user()->id
                 ]);
 
-                // dd($request->status, $approval->status);
+                // dd($request->status, $approval->status, $approvalProcessKeys, $billReceive);
 
                 if(in_array($request->status,[1,5,7,51,52]))//1=Sent to HOD,5=Sent to Audit
                 {
@@ -417,13 +417,17 @@ class BillApprovalController extends Controller
                         } else {
                             $processKey = 5;
                         }
-
                         if($billReceive->bill_receive_type == 1 && $billReceive->transport_bill_type == 1)
                         {
                             if($billReceive->status == 1 && $billReceive->amount > 5000){
                                 $bill_status = 5;
                             } else {
                                 $bill_status = 7;
+                            }
+                            // transport car fuel bill direct sent to finance other wise as
+                            if($billReceive->supplier_type == 'App\Models\Transport\TrVehicle' && $billReceive->transport_bill_type == 1) {
+                                $bill_status = 7;
+                                $processKey = 5;
                             }
                             $billReceive->status =  $bill_status;
                             if($approval['process_details']['stage'] == 1)
@@ -535,6 +539,7 @@ class BillApprovalController extends Controller
                                     'created_by' => auth()->user()->id,
                                     'created_at' => date('Y-m-d H:i:s')
                                 );
+
                                 $notified_users = [];
 
                                 foreach ($users as $user) {
@@ -796,6 +801,10 @@ class BillApprovalController extends Controller
                             $notification_data = [];
                             if($billReceive->bill_receive_type == 1 && $billReceive->transport_bill_type == 1) {
                                 $nextPermission = $approvalProcessKeys[array_search($approval['process_details']['permission'],$approvalProcessKeys) + 3];
+                                // transport car fuel bill direct sent to finance other wise as
+                                if($billReceive->supplier_type == 'App\Models\Transport\TrVehicle' && $billReceive->transport_bill_type == 1) {
+                                    $nextPermission = $approvalProcessKeys[array_search($approval['process_details']['permission'],$approvalProcessKeys) + 5];
+                                }
                                 $nextProcess = $approvalProcess[$nextPermission];
                                 $users =  User::permission($nextProcess['permission'])->get();
                                 $notification_data['url'] = url('/bill-finance');
@@ -880,6 +889,7 @@ class BillApprovalController extends Controller
                                     $user->notify(new BillSubmissionNotification($notification_data));
                                 }
                                 $approval['notified_id'] = implode(",",$notified_users);
+
                                 MrCommonApproval::insertOrIgnore($approval);
                                 BillReceiveHistory::create([
                                     'bill_recieve_id' =>  $billReceive->id,
@@ -945,7 +955,7 @@ class BillApprovalController extends Controller
                 $causer = User::find($approval->causer_id);
                 $data['message'] = 'Bill already '.($approval->status == 1 ? 'approved by' : 'rejected by').' '.$causer->name.'. Please click refresh button.';
             }
-
+            
             DB::commit();
         } catch (\Throwable $th) {
             DB::rollback();

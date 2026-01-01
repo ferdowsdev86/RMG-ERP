@@ -314,9 +314,65 @@ export default {
                     $.notify(`Total booking value is required for item ${item.item || ''} of order no ${item.order_code || '-'}`,"error");
                     error++;
                 }
-                // item.uploadedFiles.filter(f => f.file instanceof File).forEach((f, j) => {
-                //     formData.append(`files[${i}][${j}]`, f.file);
-                // });
+                if (parseFloat(item.total_booking_consumption) > parseFloat(item.unit_consumption)) {
+                    $.notify("Booking unit consumption must less than or equal to order unit consumption!","error");
+                    error++;
+                } 
+                if (parseFloat(item.total_garments_qty) > parseFloat(item.garments_qty)) {
+                    $.notify("Booking garments quantity must less than or equal to order garments quantity!","error");
+                    error++;
+                } 
+                if (parseFloat(item.total_booking_value) > parseFloat(item.remaining_value)) {
+                    $.notify("Booking value must less than or equal to remaining value!","error");
+                    error++;
+                }
+                if(this.zipperItemIds.includes(Number(item.mr_cat_item_id)))
+                {
+                    item.booking_data.forEach(bk_item => {
+                        if(!bk_item.tape_id)
+                        {
+                            $.notify(`Order No. ${item.order_code} color ${bk_item.color_text} tape color is required!`,"error");
+                            error++;
+                        }
+                    });
+                }
+                if(this.threadItemIds.includes(Number(item.mr_cat_item_id)))
+                {
+                    item.booking_data.forEach(color => {
+                        if(color.checked)
+                        {
+                           color.shades.forEach(shade => {
+                                if(!shade.shade_id)
+                                {
+                                    $.notify(`Order No. ${item.order_code} color ${bk_item.color_text} shade is required!`,"error");
+                                    error++;
+                                }
+                                shade.texes.forEach(tex => {
+                                    if(!tex.brand)
+                                    {
+                                        $.notify(`Order No. ${item.order_code} color ${bk_item.color_text} brand is required!`,"error");
+                                        error++;
+                                    }
+                                    if(!tex.tex_id)
+                                    {
+                                        $.notify(`Order No. ${item.order_code} color ${bk_item.color_text} tex is required!`,"error");
+                                        error++;
+                                    }
+                                    if(parseFloat(tex.unit_consumption) <= 0)
+                                    {
+                                        $.notify(`Order No. ${item.order_code} color ${bk_item.color_text} unit consumption is required!`,"error");
+                                        error++;
+                                    }
+                                    if(parseFloat(tex.booking_qty) <= 0)
+                                    {
+                                        $.notify(`Order No. ${item.order_code} color ${bk_item.color_text} booking quantity is required!`,"error");
+                                        error++;
+                                    }
+                                });
+                            });
+                        }
+                    });
+                }
                 (item.uploadedFiles || [])
                     .filter(f => f.file instanceof File)
                     .forEach((f, j) => {
@@ -331,9 +387,9 @@ export default {
                 .then(res => {
                     this.btnLoader = false;
                     $.notify(res.data.message,res.data.status);
-                    if(res.data.status === true)
+                    if(res.data.status === 'success')
                     {
-                        
+                        window.location.href = res.data.url;
                     }
                 })
                 .catch(err=>{

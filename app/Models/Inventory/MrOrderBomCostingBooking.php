@@ -25,7 +25,9 @@ class MrOrderBomCostingBooking extends Model
         'mr_cat_item_id',
         'mr_style_stl_id',
         'mr_supplier_sup_id',
-        'order_id'
+        'order_id',
+        'booking_qty',
+        'booking_status'
     ];
 
     public function MrOrderBooking()

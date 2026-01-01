@@ -80,8 +80,12 @@
                     </div>
 
                 </div>
-
-                <div class="col-md-12 table-responsive px-0">
+                <div class="col-md-12" v-if="error_msg.length">
+                  <ol class="pl-4">
+                    <li v-for="(msg,i) in error_msg" class="text-danger font-weight-bold"> {{ msg }}</li>
+                  </ol>
+                </div>
+                <div class="col-md-12 my-scroll px-0 pb-2">
                   <table class="table table-sm table-bordered w-100">
                     <thead class="text-center">
                         <tr class="bg-primary">
@@ -148,18 +152,18 @@
                                     <span class="text-primary font-weight-bold" v-else-if="column_name === 'Color'" :key="`${i}_${column_key}`"> Color: {{ bk_item.color_text }}</span>
                                   </template>
                                 </td>
-                                <td><input type="text" v-model="bk_item.global_consumption" class="form-control form-control-sm text-center font-weight-bold text-primary"></td>
-                                <td><input type="text" v-model="bk_item.global_price" class="form-control form-control-sm text-center font-weight-bold text-primary"></td>
+                                <td><input type="text" v-model="bk_item.global_consumption" @input="first_layer_global_unit_consumption(bk_item)" class="form-control form-control-sm text-center font-weight-bold text-primary"></td>
+                                <td><input type="text" v-model="bk_item.global_price" @input="first_layer_global_unit_price(bk_item)" class="form-control form-control-sm text-center font-weight-bold text-primary"></td>
                                 <td class="font-weight-bold text-primary">{{ bk_item.total_price }}</td>
                                 <td></td>
                                 <td>
                                   <input type="number" class="form-control form-control-sm text-center font-weight-bold text-primary"
-                                    v-model.number="bk_item.percentage">
+                                    v-model.number="bk_item.percentage" @input="first_layer_global_percentage(bk_item)">
                                 </td>
                                 <td colspan="2"></td>
                                 <td>
                                   <input type="number" class="form-control form-control-sm text-center font-weight-bold text-primary"
-                                    v-model.number="bk_item.global_booking_qty">
+                                    v-model.number="bk_item.global_booking_qty" @input="first_layer_global_booking_qty(bk_item)">
                                 </td>
                                 <td></td>
                             </tr>
@@ -171,20 +175,20 @@
                                       {{ size.garments_qty }}
                                   </template>
                                   <template v-else>
-                                    <input type="text" v-model="size.garments_qty" class="form-control form-control-sm text-center">
+                                    <input type="text" v-model="size.garments_qty" @input="calculateRow(size)" class="form-control form-control-sm text-center">
                                   </template>
                                 </td>
-                                <td><input type="text" v-model="size.unit_consumption" class="form-control form-control-sm text-center"></td>
-                                <td><input type="text" v-model="size.unit_price" class="form-control form-control-sm text-center"></td>
+                                <td><input type="text" v-model="size.unit_consumption" @input="calculateRow(size)" class="form-control form-control-sm text-center"></td>
+                                <td><input type="text" v-model="size.unit_price" @input="calculateRowTotal(size)" class="form-control form-control-sm text-center"></td>
                                 <td>{{ size.total_price }}</td>
                                 <td>{{ size.price_variation }}</td>
                                  <td>
-                                  <input type="number" class="form-control form-control-sm text-center"
+                                  <input type="number" class="form-control form-control-sm text-center"  @input="calculateRow(size)"
                                     v-model.number="size.percentage">
                                 </td>
                                 <td class="table-primary">{{ size.required_qty }}</td>
                                 <td class="table-danger">{{ size.booked_qty }}</td>
-                                <td class="table-warning"><input type="text" v-model="size.booking_qty" class="form-control form-control-sm bg-white text-center"></td>
+                                <td class="table-warning"><input type="text" v-model="size.booking_qty" @input="calculateRowTotal(size)" class="form-control form-control-sm bg-white text-center"></td>
                                 <td class="table-info text-right">{{ size.booking_value }}</td>
                             </tr>
                             <tr class="text-center font-weight-bold" :key="i">
@@ -240,13 +244,12 @@ export default {
         return {
             bookingItem: this.item,
             showUploadModal: false,
-            global_booking_qty: null,
             global_fields: false,
             global_percentage: null,
             global_unit_consumption: null,
             global_unit_price: null,
-            global_booking_qty: null
-
+            global_booking_qty: null,
+            error_msg:[]
         }
     },
     watch: {
@@ -255,6 +258,37 @@ export default {
             handler(newVal) {
                 this.$emit('update:item', newVal); // updates parent instantly
             }
+        },
+         global_percentage(val) {
+
+            this.bookingItem.booking_data.forEach(item => {
+                item.percentage = val;
+                this.calculateRow(item);
+            });
+        },
+
+         global_unit_consumption(val) {
+
+            this.bookingItem.booking_data.forEach(bk_item => {
+                bk_item.global_consumption = val;
+                this.first_layer_global_unit_consumption(bk_item);
+            });
+        },
+
+        global_unit_price(val) {
+
+            this.bookingItem.booking_data.forEach(bk_item => {
+                bk_item.global_unit_price = val;
+                this.first_layer_global_unit_consumption(bk_item);
+            });
+        },
+
+        global_booking_qty(val) {
+
+            this.bookingItem.booking_data.forEach(bk_item => {
+                bk_item.global_booking_qty = val;
+                this.first_layer_global_booking_qty(bk_item);
+            });
         }
     },
     created() {
@@ -271,7 +305,100 @@ export default {
       }
     },
     methods: {
+      first_layer_global_percentage(bk_item) {
+        bk_item.sizes.forEach(size => {
+          size.percentage = bk_item.percentage;
+          this.calculateRow(size);
+        });
+      },
 
+      first_layer_global_unit_consumption(bk_item) {
+        bk_item.sizes.forEach(size => {
+          size.unit_consumption = bk_item.global_consumption;
+          this.calculateRow(size);
+        });
+      },
+
+      first_layer_global_unit_price(bk_item) {
+        bk_item.sizes.forEach(size => {
+          size.unit_price = bk_item.global_unit_price;
+          this.calculateRowTotal(size);
+        });
+      },
+
+      first_layer_global_booking_qty(bk_item) {
+        bk_item.sizes.forEach(size => {
+          size.booking_qty = bk_item.global_booking_qty;
+          this.calculateRowTotal(size);
+        });
+      },
+      calculateRow(size) {
+        // Calculate Required Qty
+        const garmentsQty = parseFloat(size.garments_qty) || 0;
+        const unitConsumption = parseFloat(size.unit_consumption) || 0;
+        size.required_qty = parseInt(garmentsQty * unitConsumption);
+
+        if(Number(size.percentage) > 0)
+        {
+            let extra_qty = parseFloat(size.required_qty) * (parseFloat(size.percentage)/100);
+            extra_qty =  extra_qty < 1 && extra_qty > 0 ? 1 : Math.round(extra_qty);
+            size.required_qty = parseFloat(size.required_qty) + parseFloat(extra_qty);
+            size.extra_qty = extra_qty;
+        }
+        // Calculate Booking Value
+        size.booking_qty = parseFloat(size.required_qty || 0);
+        const unitPrice = parseFloat(size.unit_price) || 0;
+        size.price_variation = (parseFloat(size.unit_price||0) - parseFloat(this.bookingItem.total_price||0)).toFixed(4);
+        size.required_value = parseFloat(size.required_qty * unitPrice).toFixed(2);
+        size.booking_value = parseFloat(size.booking_qty * unitPrice).toFixed(2);
+        this.calculateAll();
+      },
+      calculateRowTotal(size) {
+          // Calculate Booking Value
+          const bookingQty = parseFloat(size.booking_qty||0);
+          const unitPrice = parseFloat(size.unit_price||0);
+          size.price_variation = (parseFloat(size.unit_price||0) - parseFloat(this.bookingItem.total_price||0)).toFixed(4);
+          size.booking_value = parseFloat(bookingQty * unitPrice).toFixed(2);
+          this.calculateAll();
+      },
+      calculateAll(){
+        let [total_garments_qty,total_booking_required_qty,total_booking_qty,total_booking_value,total_booking_consumption] = [0,0,0,0,0];
+
+        this.bookingItem.booking_data.forEach((bk_item) => {
+          bk_item.sizes.forEach((size) => {
+            total_garments_qty += parseFloat(size.garments_qty||0); 
+            total_booking_required_qty += parseFloat(size.required_qty||0);
+            total_booking_qty  += parseFloat(size.booking_qty||0);
+            total_booking_value += parseFloat(size.booking_value||0);
+            total_booking_consumption += parseFloat(size.unit_consumption||0);
+          });
+          bk_item.garments_qty = parseInt(bk_item.sizes.reduce((sum, size) => sum + (parseFloat(size.garments_qty) || 0), 0));
+          bk_item.required_qty = parseInt(bk_item.sizes.reduce((sum, size) => sum + (parseFloat(size.required_qty) || 0), 0));
+          bk_item.booking_qty = parseInt(bk_item.sizes.reduce((sum, size) => sum + (parseFloat(size.booking_qty) || 0), 0));
+          bk_item.booking_value = parseInt(bk_item.sizes.reduce((sum, size) => sum + (parseFloat(size.booking_value) || 0), 0));
+          bk_item.unit_consumption = bk_item.sizes.length > 0 ? parseInt(bk_item.sizes.reduce((sum, size) => sum + (parseFloat(size.unit_consumption) || 0), 0))/bk_item.sizes.length : 0;
+          bk_item.unit_price = parseFloat(bk_item.booking_qty) > 0 ? parseFloat(bk_item.booking_value/bk_item.booking_qty).toFixed(4) : 0;
+          bk_item.price_variation = (parseFloat(bk_item.unit_price ||0) -  parseFloat(this.bookingItem.total_price ||0)).toFixed(4);
+        });
+
+        this.bookingItem.total_garments_qty = parseInt(total_garments_qty);
+        this.bookingItem.total_booking_required_qty = parseInt(total_booking_required_qty);
+        this.bookingItem.total_booking_qty  = parseInt(total_booking_qty);
+        this.bookingItem.total_booking_value        = parseFloat(total_booking_value).toFixed(2);
+        this.bookingItem.total_unit_price        = parseInt(total_booking_qty) > 0 ? parseFloat(total_booking_value/total_booking_qty).toFixed(2) : 0;
+        this.bookingItem.total_booking_price_variation = (parseFloat(this.bookingItem.total_unit_price ||0) -  parseFloat(this.bookingItem.total_booking_price ||0)).toFixed(4);
+        this.bookingItem.total_booking_consumption = this.bookingItem.booking_data.flatMap(item => item.sizes).length > 0 ? parseFloat(total_booking_consumption/this.bookingItem.booking_data.flatMap(item => item.sizes).length).toFixed(4) : 0;
+        this.error_msg = [];
+        if (parseFloat(this.bookingItem.total_booking_consumption) > parseFloat(this.bookingItem.unit_consumption)) {
+            this.error_msg.push("Booking unit consumption must less than or equal to order unit consumption!");
+        } 
+        if (parseFloat(this.bookingItem.total_garments_qty) > parseFloat(this.bookingItem.garments_qty)) {
+            this.error_msg.push("Booking garments quantity must less than or equal to order garments quantity!");
+        } 
+        if (parseFloat(this.bookingItem.total_booking_value) > parseFloat(this.bookingItem.remaining_value)) {
+            this.error_msg.push("Booking value must less than or equal to remaining value!");
+        }
+      }
     }
 }
 </script>
@@ -370,5 +497,13 @@ export default {
   background: #38c172;
   color: #fff;
 }
+.my-scroll {
+  overflow: auto;
+  scrollbar-width: thin; /* Firefox */
+  scrollbar-color: #eeeeee transparent;
+}
 
+.my-scroll::-webkit-scrollbar {
+  width: 5px;
+}
 </style>

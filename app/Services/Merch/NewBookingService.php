@@ -1,6 +1,7 @@
 <?php
 namespace App\Services\Merch;
 
+use App\Models\Inventory\MrOrderBomCostingBooking;
 use App\Models\Merch\MrBooking;
 use App\Models\Merch\MrBookingDetail;
 use App\Models\Merch\MrBookingFile;
@@ -130,7 +131,7 @@ class NewBookingService
             ->leftJoin('mr_material_color as cc', 'c.clr_id', 'cc.clr_id')
             ->where('o.mr_buyer_b_id', $request->mr_buyer_b_id)
             ->whereDate('o.order_delivery_date', '>', date('Y-m-d', strtotime('-7 month')))
-            ->where('c.booking_status', '<>', 1)
+            ->where('c.booking_status', '<>', 1)//IS NOT FULL
             ->where('c.booking_status', '<>', 4)
             ->where("o.order_qty",">",0)
             ->whereIn('o.order_type',[1,2,3,5])
@@ -239,271 +240,6 @@ class NewBookingService
         }
         return $data;
     }
-
-    //Start :: Store Booking Data
-    private function generateBookingNo(){
-        $prefix = $this->unit_id.$this->buyer_id.date('ym');
-        $lastInvoice = MrBookingMaster::where('mr_booking_id', 'like', $prefix . '%')
-                        ->orderBy('mr_booking_id', 'desc')
-                        ->first();
-        if (! $lastInvoice) {
-            $nextSeq = 1;
-        } else {
-            $suffix = substr($lastInvoice->mr_booking_id, strlen($prefix));
-            $lastSeq = intval($suffix);
-            $nextSeq = $lastSeq + 1;
-        }
-        $seqStr = str_pad((string)$nextSeq, 3, '0', STR_PAD_LEFT);
-        $code = $prefix . $seqStr;
-        $attempts = 0;
-        while (MrBookingMaster::where('mr_booking_id', $code)->exists()) {
-            $attempts++;
-            if ($attempts > 1000) {
-                throw new \RuntimeException('Unable to generate unique booking number after 1000 attempts.');
-            }
-            $nextSeq++;
-            $seqStr = str_pad((string)$nextSeq, 3, '0', STR_PAD_LEFT);
-            $code = $prefix . $seqStr;
-        }
-        return $code;
-    }
-    
-    public function storeData($request){
-        $data['status'] = 'error';
-        DB::beginTransaction();
-        try {
-            $random_code  = $request->random_code;
-            if (session()->has('booking_random_code') && session('booking_random_code') === $random_code) {
-                $data['message'] = 'Duplicate server request detected.';
-                return $data;
-            }
-            session(['booking_random_code' => $random_code]);
-            $booking_form_data = json_decode($request->data);
-
-            $this->unit_id = $booking_form_data->unit_id;
-            $this->buyer_id = $booking_form_data->mr_buyer_b_id;
-            $this->zipper_library_type = $booking_form_data->zipper_library_type;
-            $this->thread_library_type = $booking_form_data->thread_library_type;
-            $userId = auth()->id();
-            $folder_name  = 'booking-files/'.date('Y').'/'.date('m').'/';
-            $file_names   = [];
-            $booking_master_data = MrBookingMaster::create(collect($booking_form_data)->only([
-                "category","unit_id","notify_unit_id","mr_buyer_b_id","booking_supplier_id","total_booking_qty",
-                "total_booking_value","delivery_date","currency_id",
-            ])->merge([
-                'mr_booking_id'      => $this->generateBookingNo(),
-                'mr_supplier_sup_id' => implode(',',$booking_form_data->mr_supplier_sup_id),
-                'created_by'         => $userId,
-                'new_booking'        => 1,
-            ])->toArray());
-            if(!$booking_master_data){
-                DB::rollBack();
-                return $data['message'] = 'Booking creation failed!';
-            }
-
-            foreach ($booking_form_data->items as $i => $item) {
-                //Booking Info
-                $booking_info = ['mr_booking_id' => $booking_master_data->mr_booking_id] + $this->booking_data($item);
-                $booking_data = MrBooking::create($booking_info);
-                if(!$booking_data){
-                    DB::rollBack();
-                    return $data['message'] ='Order No. '.$item->order_code.' item '.$item->item.' booking creation failed!';
-                }
-                //Booking Details Info
-                $details_info = [];
-                if(in_array($item->mr_cat_item_id,[38,167,632]))//38=Sewing Thread,167=Thread,632=D-CORE
-                {
-                    $details_info = $this->storeThreadBookingDetails($item,$booking_master_data,$booking_data,$userId);
-                }elseif(in_array($item->mr_cat_item_id,[26,189,586,636]))//26=Zipper,189=Drawcord,586=Hidden Zipper,636=Draw Cord
-                {
-                    $details_info = $this->storeZipperBookingDetails($item,$booking_master_data,$booking_data,$userId);
-                }else{
-                    if($item->group_key == 'custom')
-                    {
-                        $details_info = $this->storeSingleLayerBookingDetails($item,$booking_master_data,$booking_data,$userId);
-                    }
-                    
-                }
-
-                if(count($details_info) > 0){
-                    $details_data = MrBookingDetail::insert($details_info);
-                    if(!$details_data){
-                        DB::rollBack();
-                        return $data['message'] ='Order No. '.$item->order_code.' item '.$item->item.' booking details creation failed!';
-                    }
-                }
-                
-                //Booking Files Upload
-                if ($request->hasFile("files.$i")) {
-                    foreach ($request->file("files.$i") as $uploadedFile) {
-                        $file_names[] = [
-                            'file'       => $this->upload_file($uploadedFile,$folder_name),
-                            'bm_id'      => $booking_master_data->id,
-                            'b_id'       => $booking_data->id,
-                            'created_by' => $userId,
-                        ];
-                    }
-                }
-            }
-            if(count($file_names) > 0){
-               $booking_file = MrBookingFile::insert($file_names);
-                if(!$booking_file){
-                     DB::rollBack();
-                     return $data['message'] = 'Booking files upload failed!';
-                }
-            }
-            dd('ok');
-            DB::commit();
-            session()->forget('booking_random_code');
-            $data['status'] = 'success';
-            $data['message'] = 'New Booking '.$booking_master_data->mr_booking_id.' created successfully!';
-        } catch (\Exception $e) {
-            DB::rollBack();
-            session()->forget('booking_random_code');
-            $data['message'] = $e->getMessage();
-        }
-        return $data; 
-    }
-
-    private function booking_data($item){
-        if(in_array($item->item,['Zipper','Hidden Zipper','Drawcord','Draw Cord']) && $this->zipper_library_type == 2)
-        {
-            $this->color_wise_po = $item->booking_data->map(function($q){
-                return $q->po_info;
-            })->keyBy('clr_id')->toArray();
-        }
-
-        return [
-            'mr_order_bom_costing_booking_id' => $item->bom_id,
-            'mr_cat_item_id' => $item->mr_cat_item_id,
-            'mr_cat_item_mcat_id' => $item->mr_cat_item_mcat_id,
-            'mr_material_color_id' => $item->clr_id,
-            'size' => $item->size,
-            'qty' => $item->garments_qty,
-            'req_qty' => $item->total_booking_required_qty,
-            'booking_qty' => $item->total_booking_qty,
-            'booking_value' => $item->total_booking_value,
-            'booking_consumption' => $item->total_booking_consumption,
-            'booking_unit_price' => $item->total_booking_price,
-            'order_id' => $item->order_id,
-            'art_id' => $item->mr_article_id,
-            'booking_type' => $item->booking_type,
-            'depends_on' => $item->depends_on,
-            'uom' => $item->uom,
-            'description' => $item->remarks,
-            'standard_size' => isset($item->standard_size) ? $item->standard_size : null,
-            'standard_price' => isset($item->standard_price) ? $item->standard_price : null,
-            'increase_price' => isset($item->increase_price) ? $item->increase_price : null,
-            'po_details' => json_encode($this->color_wise_po),
-            'group_key' => $item->group_key,
-            'created_by' => auth()->id(),
-        ];
-
-    }
-
-    private function storeThreadBookingDetails($item,$booking_master_data,$booking_data,$userId){
-        $details_data = [];
-        foreach ($item->booking_data as $key => $color) {
-            if(count($color->shades) == 0){
-                continue;
-            }
-            foreach ($color->shades as $shade) {
-                if($shade->shade_id && count($shade->texes) > 0){
-                    foreach ($shade->texes as $tex) {
-                        if($tex->tex_id && ($tex->booking_qty > 0 ||  $tex->stock_booking_qty > 0))
-                        {
-                            $details_data[] = [
-                                'booking_master_id' => $booking_master_data->id,
-                                'booking_id' => $booking_data->id,
-                                'po_id' => $color->po_id,
-                                'clr_id' => $color->clr_id,
-                                'shade_id' => $shade->shade_id,
-                                'unit_consumption' => $tex->unit_consumption,
-                                'tex_id' => $tex->tex_id,
-                                'brand' => $tex->brand,
-                                'size_length' => $tex->length,
-                                'garment_qty' => $color->garments_qty,
-                                'req_qty' => $tex->required_qty,
-                                'qty' => $tex->booking_qty,
-                                'price' => $tex->price,
-                                'value' => $tex->total_value,
-                                'remarks' => $shade->remarks,
-                                // 'stock_data' => json_encode($stockData),
-                                'stock_booking_qty' => $tex->stock_booking_qty ?? 0,                          
-                            ];
-                        }
-                    }
-                }
-            }
-        }
-        return $details_data;
-    }
-
-    private function storeZipperBookingDetails($item,$booking_master_data,$booking_data,$userId){
-        $details_data = [];
-        foreach ($item->booking_data as $color) {
-            if(count($color->sizes) == 0){
-                continue;
-            }
-            foreach ($color->sizes as $size) {
-                $details_data[] = [
-                    'booking_master_id' => $booking_master_data->id,
-                    'booking_id' => $booking_data->id,
-                    'po_id' => $color->po_id,
-                    'clr_id' => $color->clr_id,
-                    'tape_id' => $size->tape_id,
-                    'size_name' => $size->size_name,
-                    'garment_qty' => $size->garments_qty,
-                    'mr_product_size_name' => $size->mr_product_size_name,
-                    'mr_product_size_id' => $size->mr_product_size_id,
-                    'mr_product_size_qty' => $size->mr_product_size_qty,
-                    'unit_consumption' => $size->unit_consumption,
-                    'extra_qty' => $size->extra_qty,
-                    'price' => $size->unit_price,
-                    'price_variation' => $size->price_variation,
-                    'qty' => $size->booking_qty,
-                    'req_qty' => $size->booking_max_qty,
-                    'remaining_qty' => $size->booking_max_qty - $size->booking_qty,
-                    'booking_status' => $size->booking_max_qty <= $size->booking_qty ? 1 : 2,
-                    'req_value' => $size->required_value,
-                    'value' => $size->booking_value,
-                    'teeth_color' => $size->teeth_color,
-                    'puller_color' => $size->puller_color,
-                    'teeth_color_reference' => $size->teeth_color_reference,
-                    'puller_color_reference' => $size->puller_color_reference,
-                    'size_length' => $size->size_length,
-                    'po_details' => json_encode([]),
-                ];
-            }  
-        }
-        return $details_data;
-    }
-
-    private function storeSingleLayerBookingDetails($item,$booking_master_data,$booking_data,$userId){
-        $details_data = [];
-        foreach ($item->booking_data as $data) {
-            $details_data[] = [
-                'booking_master_id' => $booking_master_data->id,
-                'booking_id' => $booking_data->id,
-                'po_id' => $data->po_id,
-                'country_id' => $data->cnt_id,
-                'clr_id' => $data->clr_id,
-                'size_id' => $data->size_id,
-                'size_length' => $data->size_length,
-                'garment_qty' => $data->garments_qty,
-                'unit_consumption' => $data->unit_consumption,
-                'price' => $data->unit_price,
-                'price_variation' => $data->price_variation,
-                'req_qty' => $data->required_qty,
-                'qty' => $data->booking_qty,
-                'value' => $data->booking_value,
-                'req_value' => $data->required_value,
-                'po_details' => json_encode([]),
-            ];
-        }
-        return $details_data;
-    }
-     //End :: Store Booking Data
 
     private function bookingPreviousData(){
         $bookingBomIds = collect($this->booking_items)->pluck('bom_id')->unique()->toArray();
@@ -961,7 +697,8 @@ class NewBookingService
 
     private function sizeGroupingData($item, $data){
         $style_reference = $item['stl_product_name'];
-        $size_list = $data->groupBy('size_name', true)->map(function($q,$k) use ($item, $style_reference) {
+        $style_no = $item['stl_no'];
+        $size_list = $data->groupBy('size_name', true)->map(function($q,$k) use ($item, $style_reference,$style_no) {
             $size_data = (object)[];
             $size_info = $q->first();
             $size_data->size_name = $k;
@@ -984,6 +721,9 @@ class NewBookingService
             if($style_reference)
             {
                 $measurement = $k || $k == '0' ? collect($this->size_measurements)->where('style_reference', $style_reference)->where('size', $size)->first() : '';
+                if (!$measurement) {
+                    $measurement = $k || $k == '0' ? collect($this->size_measurements)->where('style_reference', $style_no)->where('size', $size)->first() : '';
+                }
                 if (!$measurement) {
                     $measurement = $k || $k == '0' ? collect($this->size_measurements)->where('style_id', $item['stl_id'])->where('size', $size)->first() : '';
                 }
@@ -1397,5 +1137,325 @@ class NewBookingService
             return $group_data;
         })->values()->toArray();
     }
+
+    //Start :: Store Booking Data
+    private function generateBookingNo(){
+        $prefix = $this->unit_id.$this->buyer_id.date('ym');
+        $lastInvoice = MrBookingMaster::where('mr_booking_id', 'like', $prefix . '%')
+                        ->orderBy('mr_booking_id', 'desc')
+                        ->first();
+        if (! $lastInvoice) {
+            $nextSeq = 1;
+        } else {
+            $suffix = substr($lastInvoice->mr_booking_id, strlen($prefix));
+            $lastSeq = intval($suffix);
+            $nextSeq = $lastSeq + 1;
+        }
+        $seqStr = str_pad((string)$nextSeq, 3, '0', STR_PAD_LEFT);
+        $code = $prefix . $seqStr;
+        $attempts = 0;
+        while (MrBookingMaster::where('mr_booking_id', $code)->exists()) {
+            $attempts++;
+            if ($attempts > 1000) {
+                throw new \RuntimeException('Unable to generate unique booking number after 1000 attempts.');
+            }
+            $nextSeq++;
+            $seqStr = str_pad((string)$nextSeq, 3, '0', STR_PAD_LEFT);
+            $code = $prefix . $seqStr;
+        }
+        return $code;
+    }
+    
+    public function storeData($request){
+        $data['status'] = 'error';
+        DB::beginTransaction();
+        try {
+            $random_code  = $request->random_code;
+            // if (session()->has('booking_random_code') && session('booking_random_code') === $random_code) {
+            //     $data['message'] = 'Duplicate server request detected.';
+            //     return $data;
+            // }
+            session(['booking_random_code' => $random_code]);
+            $booking_form_data = json_decode($request->data);
+            // dd($booking_form_data);
+            $this->unit_id = $booking_form_data->unit_id;
+            $this->buyer_id = $booking_form_data->mr_buyer_b_id;
+            $this->zipper_library_type = $booking_form_data->zipper_library_type;
+            $this->thread_library_type = $booking_form_data->thread_library_type;
+            $userId = auth()->id();
+            $folder_name  = 'booking-files/'.date('Y').'/'.date('m').'/';
+            $file_names   = [];
+            $booking_master_data = MrBookingMaster::create(collect($booking_form_data)->only([
+                "category","unit_id","notify_unit_id","mr_buyer_b_id","booking_supplier_id","total_booking_qty",
+                "total_booking_value","delivery_date","currency_id",
+            ])->merge([
+                'mr_booking_id'      => $this->generateBookingNo(),
+                'mr_supplier_sup_id' => implode(',',$booking_form_data->mr_supplier_sup_id),
+                'created_by'         => $userId,
+                'new_booking'        => 1,
+            ])->toArray());
+            if(!$booking_master_data){
+                DB::rollBack();
+                return $data['message'] = 'Booking creation failed!';
+            }
+
+            $bom_ids = collect($booking_form_data->items)->pluck('bom_id')->unique()->toArray();
+            $previousBookings = MrBooking::whereIn('mr_order_bom_costing_booking_id',$bom_ids)
+            ->selectRaw('mr_order_bom_costing_booking_id, SUM(booking_qty) as booked_qty')
+            ->groupBy('mr_order_bom_costing_booking_id')        
+            ->pluck('booked_qty','mr_order_bom_costing_booking_id');
+
+            foreach ($booking_form_data->items as $i => $item) {
+                //Booking Info
+                $booking_info = ['booking_master_id' => $booking_master_data->id, 'mr_booking_id' => $booking_master_data->mr_booking_id] + $this->booking_data($item);
+                $booking_data = MrBooking::create($booking_info);
+                if(!$booking_data){
+                    DB::rollBack();
+                    return $data['message'] ='Order No. '.$item->order_code.' item '.$item->item.' booking creation failed!';
+                }
+
+                $total_booked_qty = ($previousBookings[$item->bom_id] ?? 0) + $item->total_booking_qty;
+                MrOrderBomCostingBooking::where('id',$item->bom_id)->update([
+                    'booking_qty' => $total_booked_qty,
+                    'booking_status' => $total_booked_qty >= $item->required_qty ? 1 : 2,
+                ]);
+                //Booking Details Info
+                $details_info = [];
+                if(in_array($item->mr_cat_item_id,[38,167,632]))//38=Sewing Thread,167=Thread,632=D-CORE
+                {
+                    $details_info = $this->storeThreadBookingDetails($item,$booking_master_data,$booking_data,$userId);
+                }elseif(in_array($item->mr_cat_item_id,[26,189,586,636]))//26=Zipper,189=Drawcord,586=Hidden Zipper,636=Draw Cord
+                {
+                    $details_info = $this->storeZipperBookingDetails($item,$booking_master_data,$booking_data,$userId);
+                }else{
+                    $multi_layer_booking = false;
+                    $columns = (array) $item->columns;
+                    if(count($columns) > 1 && in_array(array_key_last($columns),['size_id','size_name','size_length']))
+                    {
+                        $multi_layer_booking = true;
+                    }
+
+                    if($multi_layer_booking)
+                    {
+                        $details_info = $this->storeDoubleLayerBookingDetails($item,$booking_master_data,$booking_data);
+                    }else{
+                        $details_info = $this->storeSingleLayerBookingDetails($item,$booking_master_data,$booking_data);
+                    }
+                    
+                }
+
+                if(count($details_info) > 0){
+                    $details_data = MrBookingDetail::insert($details_info);
+                    if(!$details_data){
+                        DB::rollBack();
+                        return $data['message'] ='Order No. '.$item->order_code.' item '.$item->item.' booking details creation failed!';
+                    }
+                }
+                
+                //Booking Files Upload
+                if ($request->hasFile("files.$i")) {
+                    foreach ($request->file("files.$i") as $uploadedFile) {
+                        $file_names[] = [
+                            'file'       => $this->upload_file($uploadedFile,$folder_name),
+                            'bm_id'      => $booking_master_data->id,
+                            'b_id'       => $booking_data->id,
+                            'created_by' => $userId,
+                        ];
+                    }
+                }
+            }
+            if(count($file_names) > 0){
+               $booking_file = MrBookingFile::insert($file_names);
+                if(!$booking_file){
+                     DB::rollBack();
+                     return $data['message'] = 'Booking files upload failed!';
+                }
+            }
+            DB::commit();
+            session()->forget('booking_random_code');
+            $data['status'] = 'success';
+            $data['message'] = 'New Booking '.$booking_master_data->mr_booking_id.' created successfully!';
+            $data['booking_id'] = $booking_master_data->id;
+            $data['url'] = url('merch/order_po_booking');
+        } catch (\Exception $e) {
+            DB::rollBack();
+            session()->forget('booking_random_code');
+            $data['message'] = $e->getMessage();
+        }
+        return $data; 
+    }
+
+    private function booking_data($item){
+        if(in_array($item->item,['Zipper','Hidden Zipper','Drawcord','Draw Cord']) && $this->zipper_library_type == 2)
+        {
+           
+            $this->color_wise_po = collect($item->booking_data)->groupBy('clr_id')->map(function($q){
+                return  collect($q)->first()->po_info;
+            })->toArray();
+        }
+
+        return [
+            'mr_order_bom_costing_booking_id' => $item->bom_id,
+            'mr_cat_item_id' => $item->mr_cat_item_id,
+            'mr_cat_item_mcat_id' => $item->mr_cat_item_mcat_id,
+            'mr_material_color_id' => $item->clr_id,
+            'size' => $item->size,
+            'qty' => $item->total_garments_qty,
+            'req_qty' => $item->total_booking_required_qty,
+            'booking_qty' => $item->total_booking_qty,
+            'booking_value' => $item->total_booking_value,
+            'booking_consumption' => $item->total_booking_consumption,
+            'booking_unit_price' => $item->total_booking_price,
+            'order_id' => $item->order_id,
+            'art_id' => $item->mr_article_id,
+            'booking_type' => $item->booking_type,
+            'depends_on' => $item->depends_on,
+            'uom' => $item->uom,
+            'description' => $item->remarks,
+            'standard_size' => isset($item->standard_size) ? $item->standard_size : null,
+            'standard_price' => isset($item->standard_price) ? $item->standard_price : null,
+            'increase_price' => isset($item->increase_price) ? $item->increase_price : null,
+            'po_details' => json_encode($this->color_wise_po),
+            'group_key' => $item->group_key,
+            'created_by' => auth()->id(),
+        ];
+
+    }
+
+    private function storeThreadBookingDetails($item,$booking_master_data,$booking_data,$userId){
+        $details_data = [];
+        foreach ($item->booking_data as $key => $color) {
+            if(count($color->shades) == 0){
+                continue;
+            }
+            foreach ($color->shades as $shade) {
+                if($shade->shade_id && count($shade->texes) > 0){
+                    foreach ($shade->texes as $tex) {
+                        if($tex->tex_id && ($tex->booking_qty > 0 ||  $tex->stock_booking_qty > 0))
+                        {
+                            $details_data[] = [
+                                'booking_master_id' => $booking_master_data->id,
+                                'booking_id' => $booking_data->id,
+                                'po_id' => $color->po_id,
+                                'clr_id' => $color->clr_id,
+                                'shade_id' => $shade->shade_id,
+                                'unit_consumption' => $tex->unit_consumption,
+                                'tex_id' => $tex->tex_id,
+                                'brand' => $tex->brand,
+                                'size_length' => $tex->length,
+                                'garment_qty' => $color->garments_qty,
+                                'req_qty' => $tex->required_qty,
+                                'qty' => $tex->booking_qty,
+                                'price' => $tex->price,
+                                'value' => $tex->total_value,
+                                'remarks' => $shade->remarks,
+                                // 'stock_data' => json_encode($stockData),
+                                'stock_booking_qty' => $tex->stock_booking_qty ?? 0,                          
+                            ];
+                        }
+                    }
+                }
+            }
+        }
+        return $details_data;
+    }
+
+    private function storeZipperBookingDetails($item,$booking_master_data,$booking_data,$userId){
+        $details_data = [];
+        foreach ($item->booking_data as $color) {
+            if(count($color->sizes) == 0){
+                continue;
+            }
+            foreach ($color->sizes as $size) {
+                $details_data[] = [
+                    'booking_master_id' => $booking_master_data->id,
+                    'booking_id' => $booking_data->id,
+                    'po_id' => $color->po_id,
+                    'clr_id' => $color->clr_id,
+                    'tape_id' => $color->tape_id,
+                    'size_name' => $size->size_name,
+                    'garment_qty' => $size->garments_qty,
+                    'mr_product_size_name' => $size->mr_product_size_name,
+                    'mr_product_size_id' => $size->mr_product_size_id,
+                    'mr_product_size_qty' => $size->mr_product_size_qty,
+                    'unit_consumption' => $size->unit_consumption,
+                    'extra_qty' => $size->extra_qty,
+                    'price' => $size->unit_price,
+                    'price_variation' => $size->price_variation,
+                    'qty' => $size->booking_qty,
+                    'req_qty' => $size->required_qty,
+                    'remaining_qty' => $size->required_qty - $size->booking_qty,
+                    'booking_status' => $size->required_qty <= $size->booking_qty ? 1 : 2,
+                    'req_value' => $size->required_value,
+                    'value' => $size->booking_value,
+                    'teeth_color' => $size->teeth_color,
+                    'puller_color' => $size->puller_color,
+                    'teeth_color_reference' => $size->teeth_color_reference,
+                    'puller_color_reference' => $size->puller_color_reference,
+                    'size_length' => $size->size_length,
+                    'po_details' => json_encode([]),
+                ];
+            }  
+        }
+        return $details_data;
+    }
+
+    private function storeSingleLayerBookingDetails($item,$booking_master_data,$booking_data){
+        $details_data = [];
+        foreach ($item->booking_data as $data) {
+            $details_data[] = [
+                'booking_master_id' => $booking_master_data->id,
+                'booking_id' => $booking_data->id,
+                'po_id' => $data->po_id ?? null,
+                'country_id' => $data->cnt_id ?? null,
+                'clr_id' => $data->clr_id ?? null,
+                'size_id' => $data->size_id ?? null,
+                'size_length' => $data->size_length ?? null,
+                'garment_qty' => $data->garments_qty,
+                'unit_consumption' => $data->unit_consumption,
+                'price' => $data->unit_price,
+                'price_variation' => $data->price_variation,
+                'req_qty' => $data->required_qty,
+                'qty' => $data->booking_qty,
+                'value' => $data->booking_value,
+                'req_value' => $data->required_value,
+                'percentage' => $data->percentage ?? null,
+                'extra_qty' => $data->extra_qty ?? null,
+                'po_details' => json_encode([]),
+            ];
+        }
+        return $details_data;
+    }
+
+    private function storeDoubleLayerBookingDetails($item,$booking_master_data,$booking_data){
+        $details_data = [];
+        foreach ($item->booking_data as $data) {
+            foreach ($data->sizes as $size) {
+                $details_data[] = [
+                    'booking_master_id' => $booking_master_data->id,
+                    'booking_id' => $booking_data->id,
+                    'po_id' => $data->po_id ?? null,
+                    'country_id' => $data->cnt_id ?? null,
+                    'clr_id' => $data->clr_id ?? null,
+                    'size_id' => $size->size_id ?? null,
+                    'size_length' => $size->size_length ?? null,
+                    'garment_qty' => $size->garments_qty,
+                    'unit_consumption' => $size->unit_consumption,
+                    'price' => $size->unit_price,
+                    'price_variation' => $size->price_variation,
+                    'req_qty' => $size->required_qty,
+                    'qty' => $size->booking_qty,
+                    'value' => $size->booking_value,
+                    'req_value' => $size->required_value,
+                    'percentage' => $size->percentage ?? null,
+                    'extra_qty' => $size->extra_qty ?? null,
+                    'po_details' => json_encode([]),
+                ];
+            }
+           
+        }
+        return $details_data;
+    }
+     //End :: Store Booking Data
 
 }

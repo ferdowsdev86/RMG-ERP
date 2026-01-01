@@ -47,7 +47,7 @@ class TrackingController extends Controller
                             ->orderBy('prod_date', 'desc')
                             ->get();
 
-        if (auth()->user()->hasAnyRole(['Super Admin']) && auth()->user()->can('PO Wise Production Tracking - GSL')) {
+        if (auth()->user()->hasAnyRole(['Super Admin']) || auth()->user()->can('PO Wise Production Tracking - GSL')) {
             $gslRaw = DB::table('mbm_os.os_daily_productions as odp')
                         ->select(
                             'odp.prod_date',

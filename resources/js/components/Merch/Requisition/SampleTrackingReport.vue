@@ -245,7 +245,7 @@
                                     <th class="text-center">Stage</th>
                                     <th class="text-center">Date</th>
                                     <th class="text-center">Quantity</th>
-                                    <th class="text-center">Created By</th>
+                                    <th class="text-center">Action By</th>
                                 </tr>
                             </thead>
                             <tbody>

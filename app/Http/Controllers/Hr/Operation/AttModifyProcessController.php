@@ -346,31 +346,18 @@ class AttModifyProcessController extends Controller
             // dd($userIds);
             $userKeyWise = collect($usersQuery)->keyBy('as_id');
             // get general holiday
-            /*$otEmpDays = [];
-            if(!empty($request->general_days)) {
-                $otEmpDays = DB::table('holiday_roaster')
-                    ->select('as_id as associate_id', 'date')
-                    ->whereIn('date', array_values($request->general_days))
-                    ->where('remarks', 'OT')
-                    ->get()
-                    ->groupBy('associate_id')
-                    ->map(function ($dates) {
-                        return $dates->pluck('date', 'date')->toArray();
-                    });
-            }*/
-            $generalEmpDays = [];
-            if(in_array($unitId, [1,8])) {
-                $generalEmpDays = DB::table('holiday_roaster')
-                    ->select('as_id as associate_id', 'date')
-                    ->whereIn('as_id', $associateIds)
-                    ->whereBetween('date', [$date, $endDate])
-                    ->where('remarks', 'General')
-                    ->get()
-                    ->groupBy('associate_id')
-                    ->map(function ($dates) {
-                        return $dates->pluck('date', 'date')->toArray();
-                    });
-            }
+            
+            $generalEmpDays = DB::table('holiday_roaster')
+                ->select('as_id as associate_id', 'date')
+                ->whereIn('as_id', $associateIds)
+                ->whereBetween('date', [$date, $endDate])
+                ->where('remarks', 'General')
+                ->get()
+                ->groupBy('associate_id')
+                ->map(function ($dates) {
+                    return $dates->pluck('date', 'date')->toArray();
+                });
+
             $otEmpDays = DB::table('holiday_roaster')
                 ->select('as_id as associate_id', 'date')
                 ->whereIn('as_id', $associateIds)

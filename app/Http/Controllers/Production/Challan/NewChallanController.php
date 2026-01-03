@@ -2855,7 +2855,7 @@ class NewChallanController extends Controller
                      $join->on('dp.po_id','po.po_id')
                     ->where('dp.mr_operation_type_id',1);
                 })
-                ->leftJoin("mbm_os.os_daily_productions as gdp",'gdp.po_id','po.po_id')
+                // ->leftJoin("mbm_os.os_daily_productions as gdp",'gdp.po_id','po.po_id')
                 ->when(!in_array($unit_id,[8,17]),function($q) use ($unit_id){
                     $q->where('o.prod_unit',$unit_id);
                 })
@@ -2882,12 +2882,24 @@ class NewChallanController extends Controller
                     po.po_ex_fty,o.order_id,s.stl_id,po.clr_id,c.cnt_name,c.cnt_id,
                     o.prod_unit as hr_unit_id,(CASE WHEN mmc.clr_addt_name IS NOT NULL THEN CONCAT(mmc.clr_name,' (',mmc.clr_addt_name,')') ELSE mmc.clr_name END) as color,mmc.clr_name,
                     po.wash_receive_qty,po.wash_delivery_qty,po.rewash_receive_qty,po.rewash_delivery_qty,po.reinstone_receive_qty,po.reinstone_delivery_qty,
-                    SUM(COALESCE(dp.prod_qty,0) + COALESCE(gdp.cutting_qty,0)) as cutting_qty")
+                    
+                    SUM(COALESCE(dp.prod_qty,0)) as cutting_qty
+                    ")
                 ->groupBy('po.po_id')
                 ->orderBy('po.po_ex_fty','asc')
                 ->orderBy('po.po_id','asc')
                 ->get();
-                // dd($purchase_orders);
+                $os_daily_productions = DB::table('mbm_os.os_daily_productions')
+                ->whereIn('po_id',collect($purchase_orders)->pluck('po_id')->toArray())
+                ->selectRaw("po_id,SUM(cutting_qty) as cutting_qty")
+                ->where('cutting_qty','>',0)
+                ->groupBy('po_id')
+                ->pluck('cutting_qty','po_id')
+                ->toArray();
+                $purchase_orders = $purchase_orders->map(function($q) use ($os_daily_productions){
+                    $q->cutting_qty = $q->cutting_qty + ($os_daily_productions[$q->po_id] ?? 0);
+                    return $q;
+                });
             }
             
         }

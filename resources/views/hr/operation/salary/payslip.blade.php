@@ -55,246 +55,253 @@
                     $ot = ((float)($emp->ot_rate) * $emp->ot_hour);
                     $ot = number_format((float)$ot, 2, '.', '');
                 @endphp
-                <table style="width:100%;margin-bottom: 15px; ">
-                    <tr>
-                        <td colspan="2" style="">
-                            <br>
-                            <p style="">নামঃ <strong style="color:hotpink;">{{ $empBanglaName }}</strong></p>
-                            <p style="">পদবীঃ <span style="color:hotpink;">{{ $designation[$emp->as_designation_id]['hr_designation_name_bn']}}</span></p>
-                            <p style="">সেকশন: <span style="color:hotpink;">{{ $section[$emp->as_section_id]['hr_section_name_bn']}}</span></p>
-                            
-                            <p >যোগদানের তারিখঃ <span style="color:hotpink;">{{ eng_to_bn($emp->as_doj) }}</span></p>
-                        </td>
-                        <td colspan="3" style="padding:5px;color:hotpink;text-align:center">
-                            <h2 style="margin:0;text-align:center;font-weight:600;font-size:16px;">{{ $unit[$emp->as_unit_id]['hr_unit_name_bn']}}</h2>
-                            <h3 style="font-size: 14px;margin: 0">পে-স্লিপঃ <strong>{{ $salmonth }}</strong> </h3>
-                           <p style="color:black;">
-                                <font style="font-size: 12px;">আইডি  <strong>{{ $emp->as_id }}</strong>  
-                                </font> (পূর্বের আইডি: {{ $emp->as_oracle_code }} )
-                           </p>
-                           @if(in_array($emp->as_unit_id, [2,3,8]) && $emp->ot_status == 1 && $emp->bank_payable > 0)
-                           <p style="color:black;">
-                                <font style="font-size: 12px;">অ্যাকাউন্ট নাম্বার  <strong>{{ $emp->bank_no }}</strong>  
-                                </font> 
-                           </p>
-                            @endif
-                        </td>
-                        <td colspan="2" style="padding:5px;">
-
-                            <p style="text-align: right;">
+                <div class="single-info-box" style="">
+                    <table style="width:100%;margin-bottom: 15px;">
+                        <tr>
+                            <td colspan="2" style="">
+                                <br>
+                                <p style="">নামঃ <strong style="color:hotpink;">{{ $empBanglaName }}</strong></p>
+                                <p style="">পদবীঃ <span style="color:hotpink;">{{ $designation[$emp->as_designation_id]['hr_designation_name_bn']}}</span></p>
+                                <p style="">সেকশন: <span style="color:hotpink;">{{ $section[$emp->as_section_id]['hr_section_name_bn']}}</span></p>
                                 
-                                <span style="border-radius:50%;width: 40px;height: 40px;border:1px solid #999;color:#999;line-height: 40px;text-align:center;display: inline-block;">{{eng_to_bn($sl)}}</span>
-                            </p>
-                                @if(isset($designation[$emp->as_designation_id]))
-                                    @if($designation[$emp->as_designation_id]['hr_designation_grade'] > 0 || $designation[$emp->as_designation_id]['hr_designation_grade'] != null)
-                                    <p>গ্রেডঃ <span style="color:hotpink;">{{ eng_to_bn($designation[$emp->as_designation_id]['hr_designation_grade'])}}</span></p>
-                                    @endif
+                                <p >যোগদানের তারিখঃ <span style="color:hotpink;">{{ eng_to_bn($emp->as_doj) }}</span></p>
+                            </td>
+                            <td colspan="3" style="padding:5px;color:hotpink;text-align:center">
+                                <h2 style="margin:0;text-align:center;font-weight:600;font-size:16px;">{{ $unit[$emp->as_unit_id]['hr_unit_name_bn']}}</h2>
+                                <h3 style="font-size: 14px;margin: 0">পে-স্লিপঃ <strong>{{ $salmonth }}</strong> </h3>
+                               <p style="color:black;">
+                                    <font style="font-size: 12px;">আইডি  <strong>{{ $emp->as_id }}</strong>  
+                                    </font> (পূর্বের আইডি: {{ $emp->as_oracle_code }} )
+                               </p>
+                               @if(in_array($emp->as_unit_id, [2,3,8]) && $emp->ot_status == 1 && $emp->bank_payable > 0)
+                               <p style="color:black;">
+                                    <font style="font-size: 12px;">অ্যাকাউন্ট নাম্বার  <strong>{{ $emp->bank_no }}</strong>  
+                                    </font> 
+                               </p>
                                 @endif
-                        </td>
-                    </tr>
-                    <tr>
-                        <!-- first -->
-                        <td  style="width: 13%;">
-                            <p><br></p>
-                            <p>উপস্থিত দিবস</p>
-                            <p>ছুটি দিবস</p>
-                            <p style="margin:0;padding:0k">অনুপস্থিত দিবস</p>
-                            <p>ছুটি মঞ্জুর</p>
-                            <p style="border-top:1px solid #999">মোট দেয়</p>
-                            <p style="">বিলম্ব উপস্থিতি</p>
-                            @if($emp->ot_status>0)
-                            <p>মোট অতিরিক্ত দেয় </p>
-                            @endif
-                        </td>
-                        <td style="width: 10%; text-align: right;color:hotpink;">
-                            <p><br></p>
-                            <p>&nbsp;&nbsp;&nbsp;{{ eng_to_bn($emp->present) }} দিন</p>
-                            <p>&nbsp;&nbsp;&nbsp;{{ eng_to_bn($emp->holiday) }} দিন</p>
-                            @if(($input['year_month'] < '2021-04'))
-                            <p style="margin:0;padding:0k">&nbsp;&nbsp;&nbsp;
-                                {{ eng_to_bn($emp->absent + $emp->leave) }} দিন
-                            </p>
-                            @else
-                            <p style="margin:0;padding:0k">&nbsp;&nbsp;&nbsp;
-                                {{ eng_to_bn($emp->absent) }} দিন
-                            </p>
-                            @endif
-                            <p>&nbsp;&nbsp;&nbsp;{{ eng_to_bn($emp->leave) }} দিন</p>
-                            <p style="border-top:1px solid #999">&nbsp;&nbsp;&nbsp;{{ eng_to_bn($emp->present + $emp->holiday + $emp->leave)}} দিন</p>
-                            <p style="">&nbsp;&nbsp;&nbsp;{{ eng_to_bn($emp->late_count) }} দিন</p>
-                            @if($emp->ot_status>0)
-                            <p>{{ $emp->ot_status==1?eng_to_bn($otHour):eng_to_bn('00') }} ঘন্টা </p>
-                            @endif
+                            </td>
+                            <td colspan="2" style="padding:5px;">
 
-                        </td>
-                        <!-- second -->
-                        <td style="width: 20%;padding-left: 15px; ">
-                            <p></p>
-                            <p>মূল বেতন</p>
-                            <p>বাড়ী বাড়া (৫০%)</p>
-                            <p>চিকিৎসা ভাতা</p>
-                            <p>যাতায়াত</p>
-                            <p>খাদ্য</p>
-                            <p style="border-top:1px solid #999">মোট মজুরি</p>
-                            @if($emp->ot_status>0)
-                            <p>অতিরিক্ত কাজের মজুরী হার </p>
-                            @endif
-                            @if(isset($salaryIncrement[$emp->as_id]) && $salaryIncrement[$emp->as_id] != null)
-                            @if($salaryIncrement[$emp->as_id]->increment_type == 2 && $emp->ot_status == 1 && $input['year_month'] >= date('Y-m', strtotime('2024-12-01')))
-                                @php
-                                    $inc = $salaryIncrement[$emp->as_id]->increment_amount??0;
-                                    $fivePercentAmount = 0;
-                                    $fourPercentAmount = 0;
-                                    if($inc > 0){
-                                        $preInc = ($emp->gross - $inc)-2450;
-                                        $fivePercentAmount = round($preInc*.05);
-                                        $fourPercentAmount = round($inc - $fivePercentAmount); 
-                                    }
-                                @endphp
-                               <p><b style="font-size:10px;">গ্যাজেট বিধান মোতাবেক  মূল মজুরির ৫%(৳&nbsp;{{ Custom::engToBnConvert($fivePercentAmount) }}) এবং ত্রিপক্ষীয় সিদ্ধান্ত মোতাবেক ৪%(৳&nbsp;{{ Custom::engToBnConvert($fourPercentAmount) }}) অর্থাৎ সর্বমোট ৯% হিসেবে বর্ধিত বেতন </b></p>
-                            @else
-                                <p><b>বর্ধিত বেতন </b></p>
-                                <!-- <p><b>&nbsp;</b></p>
-                                <p><b>&nbsp;</b></p>
-                                <p><b>&nbsp;</b></p>
-                                <p><b>&nbsp;</b></p>
-                                <p><b>&nbsp;</b></p>
-                                <p><b>&nbsp;</b></p> -->
-                            @endif
-                            @else
-                            
-                            @endif
-                            @if(isset($salaryGazette[$emp->as_id]) && $salaryGazette[$emp->as_id] > 0)
-                               <p><b>সমন্বয় </b></p>
-                            @endif
-                        </td>
-                        <td style="width: 9%;text-align: right;color:hotpink;">
-                            <p></p>
-                            <p>
-                               {{ eng_to_bn($emp->basic) }}
-                           </p>
-                            <p>
-                                {{ eng_to_bn($emp->house) }}
-                            </p>
-                            <p>
-                            {{ eng_to_bn($emp->medical) }}
-                            </p>
-                            <p> {{ eng_to_bn($emp->transport) }}
-                            </p>
-                            <p> {{ eng_to_bn($emp->food) }}
-                            </p>
-                            <p style="border-top:1px solid #999"> {{ eng_to_bn($emp->basic+$emp->house+$emp->medical+$emp->transport+$emp->food) }}
-                            </p>
-                            @if($emp->ot_status>0)
-                            <p > {{ eng_to_bn($emp->ot_rate) }} </p>
-                            @endif
-                            @if(isset($salaryIncrement[$emp->as_id]) && $salaryIncrement[$emp->as_id] != null)
-                                <p>
-                                    <b>{{ eng_to_bn($salaryIncrement[$emp->as_id]->increment_amount??'0.00') }}</b>
-                                </p>
-                            @if($salaryIncrement[$emp->as_id]->increment_type == 2 && $emp->ot_status == 1 && $input['year_month'] >= date('Y-m', strtotime('2024-12-01')))
-                                <p><b>&nbsp;</b></p>
-                                <p><b>&nbsp;</b></p>
-                                <p><b>&nbsp;</b></p>
-                                <p><b>&nbsp;</b></p>
-                            @endif
-                            @endif
-                            @if(isset($salaryGazette[$emp->as_id]) && $salaryGazette[$emp->as_id] > 0)
-                               <p>
-                                    <b>{{ eng_to_bn((int)$salaryGazette[$emp->as_id]??'0.00') }}</b>
-                                </p>
-                            @endif
-                        </td>
-                        <td style="width: 32%;padding-left: 15px; ">
-                            <p>ভোগ্যপণ্য ক্রয় / অন্যান্য কর্তন</p>
-                            <p>অগ্রিম গ্রহণ</p>
-                            <p>প্রদেয় মজুরি&nbsp;&nbsp;&nbsp;</p>
-                            <p>অতিরিক্ত কাজের মজুরি &nbsp;&nbsp;&nbsp;</p>
-                            <p>হাজিরা বোনাস&nbsp;&nbsp;&nbsp;</p>
-                            <p>প্রোডাকশন বোনাস&nbsp;&nbsp;&nbsp;</p>
-                            @if(in_array($emp->as_unit_id, [1,4,5]) || $emp->iftar_adjust>0)
-                            <p>টিফিন / নাইট @if($emp->dinner_adjust>0) / ডিনার @endif @if($emp->iftar_adjust>0) / ইফতার @endif</p>
-                            @endif
-                            @if(in_array($emp->as_unit_id, [2,3]))
-                            <p>টিফিন / নাইট / নৈশ</p>
-                            @endif
-                            <p>মজুরি সমন্বয়&nbsp;&nbsp;&nbsp;
-                                @if(isset($salaryAdjust[$emp->as_id][2]))
-                                    ( {!! eng_to_bn($salaryAdjust[$emp->as_id][2]->days??'') !!})
-                                @endif
-                            </p>
-                            @if(isset($salaryAdjust[$emp->as_id][3]))
-                            <p>বর্ধিত বেতন সমন্বয়&nbsp;&nbsp;&nbsp;</p>
-                            @endif
-                            @if(isset($salaryAdjust[$emp->as_id][4]))
-                            <p>বর্ধিত বোনাস সমন্বয়&nbsp;&nbsp;&nbsp;</p>
-                            @endif
-                            <p>ছুটি সমন্বয়&nbsp;&nbsp;&nbsp;</p>
-                            <p style="border-top:1px solid #999">মোট প্রদেয়&nbsp;&nbsp;&nbsp;</p>
-                        </td>
-                        <!-- third -->
-                        
-                        <td  style="width: 12%;text-align: right; color:hotpink;" >
-
-                            <p>
-                                &nbsp;&nbsp;&nbsp; {{eng_to_bn($deduct)}} =/টঃ
-                            </p>
-                            <p>
-                                @php
-                                    $advanceDeductAmount = 0;
-                                    if(isset($emp->partial_amount) && $emp->partial_amount > 0){
-                                        $advanceDeductAmount += $emp->partial_amount??0;
-                                    }
-                                @endphp
-                                &nbsp;&nbsp;&nbsp; {{eng_to_bn($advanceDeductAmount)}} =/টঃ
-                            </p>
-                            <p>&nbsp;&nbsp;&nbsp;{{ eng_to_bn($emp->salary_payable) }} =/টঃ</p>
-                            <p>&nbsp;&nbsp;&nbsp;{{ eng_to_bn($ot) }} =/টঃ</p>
-                            <p>&nbsp;&nbsp;&nbsp;{{ eng_to_bn($emp->attendance_bonus) }} =/টঃ</p>
-                            <p>
-                                @php
-                                    if(in_array($emp->as_unit_id, [1,4,5])){
-                                        $prodBonus = $emp->production_bonus + $emp->incentive_adjust;
-                                    }else{
-                                        $prodBonus = $emp->production_bonus;
-                                    }
-                                @endphp
-                                &nbsp;&nbsp;&nbsp;{{ eng_to_bn($prodBonus) }} =/টঃ
-                            </p>
-                            @if(in_array($emp->as_unit_id, [1,2,3,4,5]) || $emp->iftar_adjust>0)
-                            <p>&nbsp;&nbsp;&nbsp;{{ eng_to_bn($emp->tiffin_adjust + $emp->night_adjust + $emp->dinner_adjust+$emp->iftar_adjust) }} =/টঃ</p>
-                            @endif
-                            <p>&nbsp;&nbsp;&nbsp;
-                                @php 
-                                    $salaryExtraAdd = 0;
-                                    if(array_key_exists($emp->as_id, $salaryAddDeduct)){
+                                <p style="text-align: right;">
                                     
-                                        $salaryExtraAdd = $salaryAddDeduct[$emp->as_id]->salary_add??0;
-                                    }
-                                    if(isset($salaryAdjust[$emp->as_id][2])){
-                                        $salaryExtraAdd += $salaryAdjust[$emp->as_id][2]->sum??0;
-                                    }
+                                    <span style="border-radius:50%;width: 40px;height: 40px;border:1px solid #999;color:#999;line-height: 40px;text-align:center;display: inline-block;">{{eng_to_bn($sl)}}</span>
+                                </p>
+                                    @if(isset($designation[$emp->as_designation_id]))
+                                        @if($designation[$emp->as_designation_id]['hr_designation_grade'] > 0 || $designation[$emp->as_designation_id]['hr_designation_grade'] != null)
+                                        <p>গ্রেডঃ <span style="color:hotpink;">{{ eng_to_bn($designation[$emp->as_designation_id]['hr_designation_grade'])}}</span></p>
+                                        @endif
+                                    @endif
+                            </td>
+                        </tr>
+                        <tr>
+                            <!-- first -->
+                            <td  style="width: 13%;">
+                                <p><br></p>
+                                <p>উপস্থিত দিবস</p>
+                                <p>ছুটি দিবস</p>
+                                <p style="margin:0;padding:0k">অনুপস্থিত দিবস</p>
+                                <p>ছুটি মঞ্জুর</p>
+                                <p style="border-top:1px solid #999">মোট দেয়</p>
+                                <p style="">বিলম্ব উপস্থিতি</p>
+                                @if($emp->ot_status>0)
+                                <p>মোট অতিরিক্ত দেয় </p>
+                                @endif
+                            </td>
+                            <td style="width: 10%; text-align: right;color:hotpink;">
+                                <p><br></p>
+                                <p>&nbsp;&nbsp;&nbsp;{{ eng_to_bn($emp->present) }} দিন</p>
+                                <p>&nbsp;&nbsp;&nbsp;{{ eng_to_bn($emp->holiday) }} দিন</p>
+                                @if(($input['year_month'] < '2021-04'))
+                                <p style="margin:0;padding:0k">&nbsp;&nbsp;&nbsp;
+                                    {{ eng_to_bn($emp->absent + $emp->leave) }} দিন
+                                </p>
+                                @else
+                                <p style="margin:0;padding:0k">&nbsp;&nbsp;&nbsp;
+                                    {{ eng_to_bn($emp->absent) }} দিন
+                                </p>
+                                @endif
+                                <p>&nbsp;&nbsp;&nbsp;{{ eng_to_bn($emp->leave) }} দিন</p>
+                                <p style="border-top:1px solid #999">&nbsp;&nbsp;&nbsp;{{ eng_to_bn($emp->present + $emp->holiday + $emp->leave)}} দিন</p>
+                                <p style="">&nbsp;&nbsp;&nbsp;{{ eng_to_bn($emp->late_count) }} দিন</p>
+                                @if($emp->ot_status>0)
+                                <p>{{ $emp->ot_status==1?eng_to_bn($otHour):eng_to_bn('00') }} ঘন্টা </p>
+                                @endif
 
-                                @endphp
+                            </td>
+                            <!-- second -->
+                            <td style="width: 20%;padding-left: 15px; ">
+                                <p></p>
+                                <p>মূল বেতন</p>
+                                <p>বাড়ী বাড়া (৫০%)</p>
+                                <p>চিকিৎসা ভাতা</p>
+                                <p>যাতায়াত</p>
+                                <p>খাদ্য</p>
+                                <p style="border-top:1px solid #999">মোট মজুরি</p>
+                                @if($emp->ot_status>0)
+                                <p>অতিরিক্ত কাজের মজুরী হার </p>
+                                @endif
+                                @if(isset($salaryIncrement[$emp->as_id]) && $salaryIncrement[$emp->as_id] != null)
+                                @if($salaryIncrement[$emp->as_id]->increment_type == 2 && $emp->ot_status == 1 && $input['year_month'] >= date('Y-m', strtotime('2024-12-01')))
+                                    @php
+                                        $inc = $salaryIncrement[$emp->as_id]->increment_amount??0;
+                                        $fivePercentAmount = 0;
+                                        $fourPercentAmount = 0;
+                                        if($inc > 0){
+                                            $preInc = ($emp->gross - $inc)-2450;
+                                            $fivePercentAmount = round($preInc*.05);
+                                            $fourPercentAmount = round($inc - $fivePercentAmount); 
+                                        }
+                                    @endphp
+                                   <p><b style="font-size:10px;">গ্যাজেট বিধান মোতাবেক  মূল মজুরির ৫%(৳&nbsp;{{ Custom::engToBnConvert($fivePercentAmount) }}) এবং ত্রিপক্ষীয় সিদ্ধান্ত মোতাবেক ৪%(৳&nbsp;{{ Custom::engToBnConvert($fourPercentAmount) }}) অর্থাৎ সর্বমোট ৯% হিসেবে বর্ধিত বেতন </b></p>
+                                @else
+                                    <p><b>বর্ধিত বেতন </b></p>
+                                    <!-- <p><b>&nbsp;</b></p>
+                                    <p><b>&nbsp;</b></p>
+                                    <p><b>&nbsp;</b></p>
+                                    <p><b>&nbsp;</b></p>
+                                    <p><b>&nbsp;</b></p>
+                                    <p><b>&nbsp;</b></p> -->
+                                @endif
+                                @else
+                                <p><b>&nbsp;</b></p>
+                                    <p><b>&nbsp;</b></p>
+                                    <p><b>&nbsp;</b></p>
+                                    <p><b>&nbsp;</b></p>
+                                    <p><b>&nbsp;</b></p>
+                                    <p><b>&nbsp;</b></p>
+                                @endif
+                                @if(isset($salaryGazette[$emp->as_id]) && $salaryGazette[$emp->as_id] > 0)
+                                   <p><b>সমন্বয় </b></p>
+                                @endif
+                            </td>
+                            <td style="width: 9%;text-align: right;color:hotpink;">
+                                <p></p>
+                                <p>
+                                   {{ eng_to_bn($emp->basic) }}
+                               </p>
+                                <p>
+                                    {{ eng_to_bn($emp->house) }}
+                                </p>
+                                <p>
+                                {{ eng_to_bn($emp->medical) }}
+                                </p>
+                                <p> {{ eng_to_bn($emp->transport) }}
+                                </p>
+                                <p> {{ eng_to_bn($emp->food) }}
+                                </p>
+                                <p style="border-top:1px solid #999"> {{ eng_to_bn($emp->basic+$emp->house+$emp->medical+$emp->transport+$emp->food) }}
+                                </p>
+                                @if($emp->ot_status>0)
+                                <p > {{ eng_to_bn($emp->ot_rate) }} </p>
+                                @endif
+                                @if(isset($salaryIncrement[$emp->as_id]) && $salaryIncrement[$emp->as_id] != null)
+                                    <p>
+                                        <b>{{ eng_to_bn($salaryIncrement[$emp->as_id]->increment_amount??'0.00') }}</b>
+                                    </p>
+                                @if($salaryIncrement[$emp->as_id]->increment_type == 2 && $emp->ot_status == 1 && $input['year_month'] >= date('Y-m', strtotime('2024-12-01')))
+                                    <p><b>&nbsp;</b></p>
+                                    <p><b>&nbsp;</b></p>
+                                    <p><b>&nbsp;</b></p>
+                                    <p><b>&nbsp;</b></p>
+                                @endif
+                                @endif
+                                @if(isset($salaryGazette[$emp->as_id]) && $salaryGazette[$emp->as_id] > 0)
+                                   <p>
+                                        <b>{{ eng_to_bn((int)$salaryGazette[$emp->as_id]??'0.00') }}</b>
+                                    </p>
+                                @endif
+                            </td>
+                            <td style="width: 32%;padding-left: 15px; ">
+                                <p>ভোগ্যপণ্য ক্রয় / অন্যান্য কর্তন</p>
+                                <p>অগ্রিম গ্রহণ</p>
+                                <p>প্রদেয় মজুরি&nbsp;&nbsp;&nbsp;</p>
+                                <p>অতিরিক্ত কাজের মজুরি &nbsp;&nbsp;&nbsp;</p>
+                                <p>হাজিরা বোনাস&nbsp;&nbsp;&nbsp;</p>
+                                <p>প্রোডাকশন বোনাস&nbsp;&nbsp;&nbsp;</p>
+                                @if(in_array($emp->as_unit_id, [1,4,5]) || $emp->iftar_adjust>0)
+                                <p>টিফিন / নাইট @if($emp->dinner_adjust>0) / ডিনার @endif @if($emp->iftar_adjust>0) / ইফতার @endif</p>
+                                @endif
+                                @if(in_array($emp->as_unit_id, [2,3]))
+                                <p>টিফিন / নাইট / নৈশ</p>
+                                @endif
+                                <p>মজুরি সমন্বয়&nbsp;&nbsp;&nbsp;
+                                    @if(isset($salaryAdjust[$emp->as_id][2]))
+                                        ( {!! eng_to_bn($salaryAdjust[$emp->as_id][2]->days??'') !!})
+                                    @endif
+                                </p>
+                                @if(isset($salaryAdjust[$emp->as_id][3]))
+                                <p>বর্ধিত বেতন সমন্বয়&nbsp;&nbsp;&nbsp;</p>
+                                @endif
+                                @if(isset($salaryAdjust[$emp->as_id][4]))
+                                <p>বর্ধিত বোনাস সমন্বয়&nbsp;&nbsp;&nbsp;</p>
+                                @endif
+                                <p>ছুটি সমন্বয়&nbsp;&nbsp;&nbsp;</p>
+                                <p style="border-top:1px solid #999">মোট প্রদেয়&nbsp;&nbsp;&nbsp;</p>
+                            </td>
+                            <!-- third -->
+                            
+                            <td  style="width: 12%;text-align: right; color:hotpink;" >
 
-                                {{ eng_to_bn(number_format($salaryExtraAdd,2)??'0.0') }}
+                                <p>
+                                    &nbsp;&nbsp;&nbsp; {{eng_to_bn($deduct)}} =/টঃ
+                                </p>
+                                <p>
+                                    @php
+                                        $advanceDeductAmount = 0;
+                                        if(isset($emp->partial_amount) && $emp->partial_amount > 0){
+                                            $advanceDeductAmount += $emp->partial_amount??0;
+                                        }
+                                    @endphp
+                                    &nbsp;&nbsp;&nbsp; {{eng_to_bn($advanceDeductAmount)}} =/টঃ
+                                </p>
+                                <p>&nbsp;&nbsp;&nbsp;{{ eng_to_bn($emp->salary_payable) }} =/টঃ</p>
+                                <p>&nbsp;&nbsp;&nbsp;{{ eng_to_bn($ot) }} =/টঃ</p>
+                                <p>&nbsp;&nbsp;&nbsp;{{ eng_to_bn($emp->attendance_bonus) }} =/টঃ</p>
+                                <p>
+                                    @php
+                                        if(in_array($emp->as_unit_id, [1,4,5])){
+                                            $prodBonus = $emp->production_bonus + $emp->incentive_adjust;
+                                        }else{
+                                            $prodBonus = $emp->production_bonus;
+                                        }
+                                    @endphp
+                                    &nbsp;&nbsp;&nbsp;{{ eng_to_bn($prodBonus) }} =/টঃ
+                                </p>
+                                @if(in_array($emp->as_unit_id, [1,2,3,4,5]) || $emp->iftar_adjust>0)
+                                <p>&nbsp;&nbsp;&nbsp;{{ eng_to_bn($emp->tiffin_adjust + $emp->night_adjust + $emp->dinner_adjust+$emp->iftar_adjust) }} =/টঃ</p>
+                                @endif
+                                <p>&nbsp;&nbsp;&nbsp;
+                                    @php 
+                                        $salaryExtraAdd = 0;
+                                        if(array_key_exists($emp->as_id, $salaryAddDeduct)){
+                                        
+                                            $salaryExtraAdd = $salaryAddDeduct[$emp->as_id]->salary_add??0;
+                                        }
+                                        if(isset($salaryAdjust[$emp->as_id][2])){
+                                            $salaryExtraAdd += $salaryAdjust[$emp->as_id][2]->sum??0;
+                                        }
 
-                             =/টঃ</p>
-                            @if(isset($salaryAdjust[$emp->as_id][3]))
-                            <p>&nbsp;&nbsp;&nbsp;
-                                {{ eng_to_bn(number_format($salaryAdjust[$emp->as_id][3]->sum, 2) ??'0.00') }}
-                            =/টঃ</p>
-                            @endif
-                            @if(isset($salaryAdjust[$emp->as_id][4]))
-                            <p>&nbsp;&nbsp;&nbsp;
-                                {{ eng_to_bn(number_format($salaryAdjust[$emp->as_id][4]->sum, 2) ??'0.00') }}
-                            =/টঃ</p>
-                            @endif
-                            <p>&nbsp;&nbsp;&nbsp;{{ eng_to_bn($emp->leave_adjust) }} =/টঃ</p>
-                            <p style="border-top:1px solid #999">&nbsp;&nbsp;&nbsp; {{ eng_to_bn(bn_money($emp->total_payable)) }}=/টঃ</p>
-                        </td>
-                    </tr>
-                </table>
+                                    @endphp
+
+                                    {{ eng_to_bn(number_format($salaryExtraAdd,2)??'0.0') }}
+
+                                 =/টঃ</p>
+                                @if(isset($salaryAdjust[$emp->as_id][3]))
+                                <p>&nbsp;&nbsp;&nbsp;
+                                    {{ eng_to_bn(number_format($salaryAdjust[$emp->as_id][3]->sum, 2) ??'0.00') }}
+                                =/টঃ</p>
+                                @endif
+                                @if(isset($salaryAdjust[$emp->as_id][4]))
+                                <p>&nbsp;&nbsp;&nbsp;
+                                    {{ eng_to_bn(number_format($salaryAdjust[$emp->as_id][4]->sum, 2) ??'0.00') }}
+                                =/টঃ</p>
+                                @endif
+                                <p>&nbsp;&nbsp;&nbsp;{{ eng_to_bn($emp->leave_adjust) }} =/টঃ</p>
+                                <p style="border-top:1px solid #999">&nbsp;&nbsp;&nbsp; {{ eng_to_bn(bn_money($emp->total_payable)) }}=/টঃ</p>
+                            </td>
+                        </tr>
+                    </table>
+                </div>
                 @endforeach
                 
                 <div class="page-break page-break-{{$pageno}}">

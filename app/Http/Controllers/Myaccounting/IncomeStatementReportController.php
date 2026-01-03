@@ -1590,14 +1590,14 @@ class IncomeStatementReportController extends Controller
                     'months' => $incomeGroups['bank_charge_and_fees']['months'],
                     'total_amount' => $incomeGroups['bank_charge_and_fees']['total_expense']
                 ],
-                'advance_income_tax' => [
-                    'name' => $incomeGroups['advance_income_tax']['name'],
-                    'months' => $incomeGroups['advance_income_tax']['months'],
-                    'total_amount' => $incomeGroups['advance_income_tax']['total_expense']
+                'advance_income_tax_&_cf' => [
+                    'name' => $incomeGroups['advance_income_tax_&_cf']['name'],
+                    'months' => $incomeGroups['advance_income_tax_&_cf']['months'],
+                    'total_amount' => $incomeGroups['advance_income_tax_&_cf']['total_expense']
                 ],
             ],
             'months' => [],
-            'total_amount' => $incomeGroups['interest_expenses']['total_expense'] + $incomeGroups['bank_charge_and_fees']['total_expense'] + $incomeGroups['advance_income_tax']['total_expense']
+            'total_amount' => $incomeGroups['interest_expenses']['total_expense'] + $incomeGroups['bank_charge_and_fees']['total_expense'] + $incomeGroups['advance_income_tax_&_cf']['total_expense']
         ];
 
         $other_expense_data['months'] = array_reduce(

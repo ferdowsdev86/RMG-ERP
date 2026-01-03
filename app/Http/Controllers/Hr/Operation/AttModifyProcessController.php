@@ -231,7 +231,8 @@ class AttModifyProcessController extends Controller
         // dd($request->all());
         $unitId = $request->unit_id;
         $month = $request->month_year;
-        $monthlyWeek = $this->getMonthWeeksDayBased($month);
+        $baseWeek = $this->getMonthWeeksDayWise($month);
+        $monthlyWeek = $baseWeek;
         // dd($monthlyWeek, $request->all());
         $offset = $request->offset ?? 0;
         $limit = 50; // chunk size
@@ -259,9 +260,9 @@ class AttModifyProcessController extends Controller
         $date = date('Y-m-01', strtotime($month.'-01'));
         $endDate = date('Y-m-t', strtotime($date));
         // Get users for this chunk
-        $usersQuery = Employee::select('as_id', 'as_subsection_id', 'as_ot', 'as_unit_id', 'associate_id', 'as_section_id', 'as_designation_id')
+        $usersQuery = Employee::select('as_id', 'as_subsection_id', 'as_ot', 'as_unit_id', 'associate_id', 'as_section_id', 'as_designation_id', 'shift_roaster_status')
             ->where('as_unit_id', $unitId)
-            // ->where('as_id', 27135)
+            // ->where('as_id', 41966)
             ->where(function($q) use ($date) {
                 $q->where('as_status', 1)
                   ->orWhere(function($q2) use ($date) {
@@ -272,10 +273,10 @@ class AttModifyProcessController extends Controller
             ->skip($offset)
             ->take($limit)
             ->get();
-        
+
         // Total users count
         $totalUsers = Employee::where('as_unit_id', $unitId)
-            // ->where('as_id', 27135)
+            // ->where('as_id', 41966)
             ->where(function($q) use ($date) {
                 $q->where('as_status', 1)
                   ->orWhere(function($q2) use ($date) {
@@ -345,8 +346,13 @@ class AttModifyProcessController extends Controller
             $associateIds = $usersQuery->pluck('associate_id');
             // dd($userIds);
             $userKeyWise = collect($usersQuery)->keyBy('as_id');
+            // get roaster employee get holiday day
+            $userHolidayDay = DB::table('hr_roaster_holiday')
+                ->select('day', 'as_id')
+                ->whereIn('as_id', $userIds)
+                ->pluck('day', 'as_id');
+            // dd($userHolidayDay);
             // get general holiday
-            
             $generalEmpDays = DB::table('holiday_roaster')
                 ->select('as_id as associate_id', 'date')
                 ->whereIn('as_id', $associateIds)
@@ -377,7 +383,7 @@ class AttModifyProcessController extends Controller
                 ->addSelect(DB::raw("'0' as tiffin_bill, '0' as dinner_bill, '0' as night_bill, '0' as lunch_bill, '0' as ifter_bill, '0' as modify_flag"))
                 ->whereIn('as_id', $userIds)
                 ->whereBetween('in_date', [$date, $endDate])
-                // ->where('as_id', 27135)
+                // ->where('as_id', 41966)
                 ->orderBy('in_date', 'asc')
                 ->get()
                 ->groupBy('as_id');
@@ -461,8 +467,13 @@ class AttModifyProcessController extends Controller
 
                         $allowMonthlyDays = $maxMonthlyDays;
                         $allowWeeklyDays = $maxWeeklyDays;
-                        // $monthlyWeek = [$monthlyWeek[2]];
-                        // dd($monthlyWeek);
+                        if($userInfo['shift_roaster_status'] == 1) {
+                            $weekDay = $userHolidayDay[$userInfo['as_id']]??'Fri';
+                            $monthlyWeek = $this->getMonthWeeksDayWise($month, $weekDay);
+                        } else {
+                            $monthlyWeek = $baseWeek;
+                        }
+                        
                         foreach ($monthlyWeek as $wKey => $week) {
                             // dd($week);
                             $weeklyAtt     = $attCollection->whereBetween('in_date', [$week['week_start'], $week['week_end']])->toArray();
@@ -797,7 +808,68 @@ class AttModifyProcessController extends Controller
         }
     }
 
-    function getMonthWeeksDayBased(string $monthYear): array {
+    public function getMonthWeeksDayWise(string $monthYear, string $endDay='Fri'): array {
+        $firstDay = DateTime::createFromFormat('Y-m-d', $monthYear . '-01');
+        if (!$firstDay) {
+            throw new InvalidArgumentException("Invalid month format. Use YYYY-MM");
+        }
+
+        $lastDay = (clone $firstDay)->modify('last day of this month');
+
+        // Day map (ISO-8601)
+        $dayMap = [
+            'Mon' => 1, 'Monday' => 1,
+            'Tue' => 2, 'Tuesday' => 2,
+            'Wed' => 3, 'Wednesday' => 3,
+            'Thu' => 4, 'Thursday' => 4,
+            'Fri' => 5, 'Friday' => 5,
+            'Sat' => 6, 'Saturday' => 6,
+            'Sun' => 7, 'Sunday' => 7,
+        ];
+
+        if (!isset($dayMap[$endDay])) {
+            throw new InvalidArgumentException("Invalid day name");
+        }
+
+        $endDayNum   = $dayMap[$endDay];
+        $startDayNum = ($endDayNum % 7) + 1; // next day
+
+        $weeks = [];
+
+        // ---- Find first start day in month ----
+        $currentStart = clone $firstDay;
+        while ((int)$currentStart->format('N') !== $startDayNum) {
+            $currentStart->modify('+1 day');
+        }
+
+        // ---- Partial first week ----
+        if ($firstDay < $currentStart) {
+            $weeks[] = [
+                'week_start' => $firstDay->format('Y-m-d'),
+                'week_end'   => (clone $currentStart)->modify('-1 day')->format('Y-m-d'),
+            ];
+        }
+
+        // ---- Full weeks ----
+        while ($currentStart <= $lastDay) {
+            $currentEnd = (clone $currentStart)->modify('+6 days');
+
+            if ($currentEnd > $lastDay) {
+                $currentEnd = clone $lastDay;
+            }
+
+            $weeks[] = [
+                'week_start' => $currentStart->format('Y-m-d'),
+                'week_end'   => $currentEnd->format('Y-m-d'),
+            ];
+
+            $currentStart->modify('+7 days');
+        }
+
+        return $weeks;
+    }
+
+    public function getMonthWeeksDayBased(string $monthYear): array {
         $firstDay = DateTime::createFromFormat('Y-m-d', $monthYear . '-01');
         if (!$firstDay) throw new InvalidArgumentException("Invalid month format. Use YYYY-MM.");
 

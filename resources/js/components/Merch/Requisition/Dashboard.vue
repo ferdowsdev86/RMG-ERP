@@ -662,6 +662,23 @@ export default {
                     data.reduce((acc, row) => acc + (parseFloat(row[field]) || 0), 0)
                         .toFixed(2)
                 );
+            
+            const avg = (field) => {
+                const validData = data.filter(row => {
+                    const val = parseFloat(row[field]);
+                    return !isNaN(val) && val !== 0;
+                });
+
+                if (validData.length === 0) return 0;
+
+                return parseFloat(
+                    (
+                        validData.reduce((acc, row) => acc + parseFloat(row[field]), 0) /
+                        validData.length
+                    ).toFixed(2)
+                );
+            };
+
 
             return {
                 sum_required_qty: sum("required_qty"),
@@ -688,7 +705,7 @@ export default {
                 ),
 
                 // optional: if you want sum_smv instead of avg
-                avg_smv: sum("avg_smv")
+                avg_smv: avg("avg_smv")
             };
         }
 

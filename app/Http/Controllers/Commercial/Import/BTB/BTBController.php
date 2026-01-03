@@ -208,69 +208,79 @@ class BTBController extends Controller
 
 
                              //L/C Charge Journal Create
-                            if($lc_charge > 0 && $bank_coa->lc_charge_acc_id && !empty($default_coa['lc_com_cha_acc_id']))
+                             $today = date('Y-m-d');
+                            $start = date('Y-m-01');
+                            $end   = date('Y-m-03');
+                            $lastMonthStart = date('Y-m-01', strtotime('first day of last month'));
+                            if($value['lc_charge_date'] >= $lastMonthStart)
                             {
-                                $json_data = (object)[
-                                    'source_point' => 'GIT L/C Charge',
-                                    'show_json_data' => 1,
-                                    'details' => [
-                                        ['key'=> 'L/C NO.','value'=> $btb_master->lc_number],
-                                        ['key'=> 'L/C DATE','value'=> date('d-M-Y',strtotime($btb_master->lc_date))],
-                                        ['key'=> 'FOREIGN/LOCAL','value'=> strtoupper($btb_master->lc_status)],
-                                        ['key'=> 'L/C TYPE','value'=> $lc_type],
-                                        ['key'=> 'BANK','value'=> $request->bank],
-                                        ['key'=> 'SUPPLIER','value'=> $request->mr_supplier],
-                                        ['key'=> 'FILE NO.','value'=> $fileInfo->file_no],
-                                        ['key'=> 'AMEND NO.','value'=> $value['amend_no']],
-                                        ['key'=> 'AMEND DATE','value'=> date('d-M-Y',strtotime($value['amend_date']))],
-                                        ['key'=> 'LC AMEND AMOUNT','value'=> $currency_code.' '.$value['amount']],
-                                        ['key'=> 'LC CHARGE AMOUNT','value'=> 'BDT '.$lc_charge],
-                                        ['key'=> 'LC CHARGE DATE','value'=> date('d-M-Y',strtotime($value['lc_charge_date']))],
-                                    ],
-                                    'subject_id' => $btb_master->id,
-                                    'subject_type' => 'lc_charge',
-                                    'unit_id' => $fileInfo->hr_unit,
-                                ];
-
-                                $item_data = [];
-                                array_push($item_data, [
-                                    'cost_centre_id' => $cost_center ? $cost_center->id : null,
-                                    'chart_of_account_id' => $default_coa['lc_com_cha_acc_id'],
-                                    'debit' => $lc_charge,
-                                    'credit' => 0,
-                                    'narration' => "GIT :: [L/C NO.: $btb_master->lc_number @ $lc_type] L/C Charge",
-                                    'type' => 'git_lc_charge',
-                                    'source' => $btb_child->id,
-                                ]);
-                                array_push($item_data, [
-                                    'cost_centre_id' => $cost_center ? $cost_center->id : null,
-                                    'chart_of_account_id' => $bank_coa->lc_charge_acc_id,
-                                    'debit' => 0,
-                                    'credit' => $lc_charge,
-                                    'narration' => "GIT :: $request->bank [L/C NO.: $btb_master->lc_number @ $lc_type] L/C Charge",
-                                    'type' => 'git_lc_charge',
-                                    'source' => $btb_child->id
-                                ]);
-                                $this->financeService->saveLedgerEntries(5,date('Y-m-d H:i:s',strtotime($value['lc_charge_date'])), 1, '', 'GIT', $item_data, $exchange_rate->id, 0, 0, 0, ($cost_center ? $cost_center->company_id : 0), $json_data);
-                            }else{
-                                if($btb_master->is_dummy == 2)
+                                if(date('Y-m',strtotime($value['lc_charge_date'])) == date('Y-m',strtotime($today)) || ($today >= $start && $today <= $end))
                                 {
-                                    if($lc_charge <= 0)
+                                    if($lc_charge > 0 && $bank_coa->lc_charge_acc_id && !empty($default_coa['lc_com_cha_acc_id']))
                                     {
-                                        $data['message'] = 'L/C Charge Amount Should Be Greater Than 0!';
-                                    }
+                                        $json_data = (object)[
+                                            'source_point' => 'GIT L/C Charge',
+                                            'show_json_data' => 1,
+                                            'details' => [
+                                                ['key'=> 'L/C NO.','value'=> $btb_master->lc_number],
+                                                ['key'=> 'L/C DATE','value'=> date('d-M-Y',strtotime($btb_master->lc_date))],
+                                                ['key'=> 'FOREIGN/LOCAL','value'=> strtoupper($btb_master->lc_status)],
+                                                ['key'=> 'L/C TYPE','value'=> $lc_type],
+                                                ['key'=> 'BANK','value'=> $request->bank],
+                                                ['key'=> 'SUPPLIER','value'=> $request->mr_supplier],
+                                                ['key'=> 'FILE NO.','value'=> $fileInfo->file_no],
+                                                ['key'=> 'AMEND NO.','value'=> $value['amend_no']],
+                                                ['key'=> 'AMEND DATE','value'=> date('d-M-Y',strtotime($value['amend_date']))],
+                                                ['key'=> 'LC AMEND AMOUNT','value'=> $currency_code.' '.$value['amount']],
+                                                ['key'=> 'LC CHARGE AMOUNT','value'=> 'BDT '.$lc_charge],
+                                                ['key'=> 'LC CHARGE DATE','value'=> date('d-M-Y',strtotime($value['lc_charge_date']))],
+                                            ],
+                                            'subject_id' => $btb_master->id,
+                                            'subject_type' => 'lc_charge',
+                                            'unit_id' => $fileInfo->hr_unit,
+                                        ];
 
-                                    if(empty($bank_coa->lc_charge_acc_id))
-                                    {
-                                        $data['message'] = 'Bank L/C Charge Account Not Found!';
-                                    }
+                                        $item_data = [];
+                                        array_push($item_data, [
+                                            'cost_centre_id' => $cost_center ? $cost_center->id : null,
+                                            'chart_of_account_id' => $default_coa['lc_com_cha_acc_id'],
+                                            'debit' => $lc_charge,
+                                            'credit' => 0,
+                                            'narration' => "GIT :: [L/C NO.: $btb_master->lc_number @ $lc_type] L/C Charge",
+                                            'type' => 'git_lc_charge',
+                                            'source' => $btb_child->id,
+                                        ]);
+                                        array_push($item_data, [
+                                            'cost_centre_id' => $cost_center ? $cost_center->id : null,
+                                            'chart_of_account_id' => $bank_coa->lc_charge_acc_id,
+                                            'debit' => 0,
+                                            'credit' => $lc_charge,
+                                            'narration' => "GIT :: $request->bank [L/C NO.: $btb_master->lc_number @ $lc_type] L/C Charge",
+                                            'type' => 'git_lc_charge',
+                                            'source' => $btb_child->id
+                                        ]);
+                                        $this->financeService->saveLedgerEntries(5,date('Y-m-d H:i:s',strtotime($value['lc_charge_date'])), 1, '', 'GIT', $item_data, $exchange_rate->id, 0, 0, 0, ($cost_center ? $cost_center->company_id : 0), $json_data);
+                                    }else{
+                                        if($btb_master->is_dummy == 2)
+                                        {
+                                            if($lc_charge <= 0)
+                                            {
+                                                $data['message'] = 'L/C Charge Amount Should Be Greater Than 0!';
+                                            }
 
-                                    if(empty($default_coa['lc_com_cha_acc_id']))
-                                    {
-                                        $data['message'] = 'L/C Commission Charge Account Not Found!';
+                                            if(empty($bank_coa->lc_charge_acc_id))
+                                            {
+                                                $data['message'] = 'Bank L/C Charge Account Not Found!';
+                                            }
+
+                                            if(empty($default_coa['lc_com_cha_acc_id']))
+                                            {
+                                                $data['message'] = 'L/C Commission Charge Account Not Found!';
+                                            }
+                                            DB::rollback();
+                                            return response()->json($data);
+                                        }
                                     }
-                                    DB::rollback();
-                                    return response()->json($data);
                                 }
                             }
 
@@ -628,117 +638,128 @@ class BTBController extends Controller
                                 }
 
                                  //L/C Charge Journal Update If Previous Value Mismatched
-                                if( $old_lc_charge != $value['lc_charge'])
+                                $today = date('Y-m-d');
+                                $start = date('Y-m-01');
+                                $end   = date('Y-m-03');
+                                $lastMonthStart = date('Y-m-01', strtotime('first day of last month'));
+                                if($value['lc_charge_date'] >= $lastMonthStart)
                                 {
-                                    $entry_items = EntryItem::with('entry')->where(['type' => 'git_lc_charge','source' => $value['id']])->orderBy('id','asc')->get();
-                                    if(!$entry_items->isEmpty())
+                                    if(date('Y-m',strtotime($value['lc_charge_date'])) == date('Y-m',strtotime($today)) || ($today >= $start && $today <= $end))
                                     {
-                                        $entry = collect($entry_items)->first()->entry;
-                                        $entry_items = $entry_items->groupBy('chart_of_account_id')->map(function($q,$coa_id){
-                                            $entry_item_data = $q->first();
-                                            return (Object)[
-                                                'cost_centre_id' => $entry_item_data->cost_centre_id,
-                                                'chart_of_account_id' => $entry_item_data->chart_of_account_id,
-                                                'narration' => $entry_item_data->narration,
-                                                'amount' => abs($q->where('debit_credit','D')->sum('amount') - $q->where('debit_credit','C')->sum('amount')),
-                                                'debit_credit' => $entry_item_data->debit_credit
-                                            ];
-                                        })->where('amount','>',0)->all();
-                                        $reverse_items  = [];
-
-                                        $reverse_json_data = (object)[
-                                            'source_point' => $entry->source_point,
-                                            'show_json_data' => 1,
-                                            'details' => $entry->json_details,
-                                            'subject_id' => $btb_master->id,
-                                            'subject_type' => 'lc_charge_reverse',
-                                            'is_reversed' => 1
-                                        ];
-
-                                        foreach ($entry_items as $entry_item) {
-                                            array_push($reverse_items, [
-                                                'cost_centre_id' => $entry_item->cost_centre_id,
-                                                'chart_of_account_id' => $entry_item->chart_of_account_id,
-                                                'debit' => $entry_item->debit_credit == 'C' ? $entry_item->amount : 0,
-                                                'credit' => $entry_item->debit_credit == 'D' ? $entry_item->amount : 0,
-                                                'narration' => $entry_item->narration.". Revered For Amend value changed",
-                                                'type' => 'git_lc_charge',
-                                                'source' => $value['id'],
-                                            ]);
-                                        }
-                                        $this->financeService->saveLedgerEntries(5,date('Y-m-d H:i:s',strtotime($entry->date)), 1, '', 'GIT', $reverse_items, $entry->exchange_rate_id, 0, 0, 0, ($cost_center ? $cost_center->company_id : 0), $reverse_json_data);
-                                    }
-
-                                    if($lc_charge > 0  && $bank_coa->lc_charge_acc_id && !empty($default_coa['lc_com_cha_acc_id']))
-                                    {
-                                        $json_data = (object)[
-                                            'source_point' => 'GIT L/C Charge',
-                                            'show_json_data' => 1,
-                                            'details' => [
-                                                ['key'=> 'L/C NO.','value'=> $btb_master->lc_number],
-                                                ['key'=> 'L/C DATE','value'=> date('d-M-Y',strtotime($btb_master->lc_date))],
-                                                ['key'=> 'FOREIGN/LOCAL','value'=> strtoupper($btb_master->lc_status)],
-                                                ['key'=> 'L/C TYPE','value'=> $lc_type],
-                                                ['key'=> 'BANK','value'=> $request->bank],
-                                                ['key'=> 'SUPPLIER','value'=> $request->mr_supplier],
-                                                ['key'=> 'FILE NO.','value'=> $file_info->file_no],
-                                                ['key'=> 'AMEND NO.','value'=> $value['amend_no']],
-                                                ['key'=> 'AMEND DATE','value'=> date('d-M-Y',strtotime($value['amend_date']))],
-                                                ['key'=> 'LC AMEND AMOUNT','value'=> $currency_code.' '.$value['amount']],
-                                                ['key'=> 'LC CHARGE AMOUNT','value'=> 'BDT '.$lc_charge],
-                                                ['key'=> 'LC CHARGE DATE','value'=> date('d-M-Y',strtotime($value['lc_charge_date']))],
-                                            ],
-                                            'subject_id' => $btb_master->id,
-                                            'subject_type' => 'lc_charge',
-                                            'unit_id' => optional($btb_master->file)->hr_unit,
-                                        ];
-
-                                        $item_data = [];
-
-                                        array_push($item_data, [
-                                            'cost_centre_id' => $cost_center ? $cost_center->id : null,
-                                            'chart_of_account_id' => $default_coa['lc_com_cha_acc_id'],
-                                            'debit' => $lc_charge,
-                                            'credit' => 0,
-                                            'narration' => "GIT :: [L/C NO.: $btb_master->lc_number @ $lc_type] L/C Charge",
-                                            'type' => 'git_lc_charge',
-                                            'source' => $value['id'],
-                                        ]);
-                                        array_push($item_data, [
-                                            'cost_centre_id' => $cost_center ? $cost_center->id : null,
-                                            'chart_of_account_id' => $bank_coa->lc_charge_acc_id,
-                                            'debit' => 0,
-                                            'credit' => $lc_charge,
-                                            'narration' => "GIT :: $request->bank [L/C NO.: $btb_master->lc_number @ $lc_type] L/C Charge",
-                                            'type' => 'git_lc_charge',
-                                            'source' => $value['id']
-                                        ]);
-                                        $this->financeService->saveLedgerEntries(5,date('Y-m-d H:i:s',strtotime($value['lc_charge_date'])), 1, '', 'GIT', $item_data, $exchange_rate->id, 0, 0, 0, ($cost_center ? $cost_center->company_id : 0), $json_data);
-                                    }else{
-                                        if($value['amend_date'] >= '2025-05-01')
+                                        if( $old_lc_charge != $value['lc_charge'])
                                         {
-                                            if($lc_charge <= 0)
+                                            $entry_items = EntryItem::with('entry')->where(['type' => 'git_lc_charge','source' => $value['id']])->orderBy('id','asc')->get();
+                                            if(!$entry_items->isEmpty())
                                             {
-                                                $data['message'] = 'L/C Charge Amount Should Be Greater Than 0!';
+                                                $entry = collect($entry_items)->first()->entry;
+                                                $entry_items = $entry_items->groupBy('chart_of_account_id')->map(function($q,$coa_id){
+                                                    $entry_item_data = $q->first();
+                                                    return (Object)[
+                                                        'cost_centre_id' => $entry_item_data->cost_centre_id,
+                                                        'chart_of_account_id' => $entry_item_data->chart_of_account_id,
+                                                        'narration' => $entry_item_data->narration,
+                                                        'amount' => abs($q->where('debit_credit','D')->sum('amount') - $q->where('debit_credit','C')->sum('amount')),
+                                                        'debit_credit' => $entry_item_data->debit_credit
+                                                    ];
+                                                })->where('amount','>',0)->all();
+                                                $reverse_items  = [];
+
+                                                $reverse_json_data = (object)[
+                                                    'source_point' => $entry->source_point,
+                                                    'show_json_data' => 1,
+                                                    'details' => $entry->json_details,
+                                                    'subject_id' => $btb_master->id,
+                                                    'subject_type' => 'lc_charge_reverse',
+                                                    'is_reversed' => 1
+                                                ];
+
+                                                foreach ($entry_items as $entry_item) {
+                                                    array_push($reverse_items, [
+                                                        'cost_centre_id' => $entry_item->cost_centre_id,
+                                                        'chart_of_account_id' => $entry_item->chart_of_account_id,
+                                                        'debit' => $entry_item->debit_credit == 'C' ? $entry_item->amount : 0,
+                                                        'credit' => $entry_item->debit_credit == 'D' ? $entry_item->amount : 0,
+                                                        'narration' => $entry_item->narration.". Revered For Amend value changed",
+                                                        'type' => 'git_lc_charge',
+                                                        'source' => $value['id'],
+                                                    ]);
+                                                }
+                                                $this->financeService->saveLedgerEntries(5,date('Y-m-d H:i:s',strtotime($entry->date)), 1, '', 'GIT', $reverse_items, $entry->exchange_rate_id, 0, 0, 0, ($cost_center ? $cost_center->company_id : 0), $reverse_json_data);
                                             }
 
-                                            if(empty($bank_coa->lc_charge_acc_id))
+                                            if($lc_charge > 0  && $bank_coa->lc_charge_acc_id && !empty($default_coa['lc_com_cha_acc_id']))
                                             {
-                                                $data['message'] = 'Bank L/C Charge Account Not Found!';
-                                            }
+                                                $json_data = (object)[
+                                                    'source_point' => 'GIT L/C Charge',
+                                                    'show_json_data' => 1,
+                                                    'details' => [
+                                                        ['key'=> 'L/C NO.','value'=> $btb_master->lc_number],
+                                                        ['key'=> 'L/C DATE','value'=> date('d-M-Y',strtotime($btb_master->lc_date))],
+                                                        ['key'=> 'FOREIGN/LOCAL','value'=> strtoupper($btb_master->lc_status)],
+                                                        ['key'=> 'L/C TYPE','value'=> $lc_type],
+                                                        ['key'=> 'BANK','value'=> $request->bank],
+                                                        ['key'=> 'SUPPLIER','value'=> $request->mr_supplier],
+                                                        ['key'=> 'FILE NO.','value'=> $file_info->file_no],
+                                                        ['key'=> 'AMEND NO.','value'=> $value['amend_no']],
+                                                        ['key'=> 'AMEND DATE','value'=> date('d-M-Y',strtotime($value['amend_date']))],
+                                                        ['key'=> 'LC AMEND AMOUNT','value'=> $currency_code.' '.$value['amount']],
+                                                        ['key'=> 'LC CHARGE AMOUNT','value'=> 'BDT '.$lc_charge],
+                                                        ['key'=> 'LC CHARGE DATE','value'=> date('d-M-Y',strtotime($value['lc_charge_date']))],
+                                                    ],
+                                                    'subject_id' => $btb_master->id,
+                                                    'subject_type' => 'lc_charge',
+                                                    'unit_id' => optional($btb_master->file)->hr_unit,
+                                                ];
 
-                                            if(empty($default_coa['lc_com_cha_acc_id']))
-                                            {
-                                                $data['message'] = 'L/C Commission Charge Account Not Found!';
+                                                $item_data = [];
+
+                                                array_push($item_data, [
+                                                    'cost_centre_id' => $cost_center ? $cost_center->id : null,
+                                                    'chart_of_account_id' => $default_coa['lc_com_cha_acc_id'],
+                                                    'debit' => $lc_charge,
+                                                    'credit' => 0,
+                                                    'narration' => "GIT :: [L/C NO.: $btb_master->lc_number @ $lc_type] L/C Charge",
+                                                    'type' => 'git_lc_charge',
+                                                    'source' => $value['id'],
+                                                ]);
+                                                array_push($item_data, [
+                                                    'cost_centre_id' => $cost_center ? $cost_center->id : null,
+                                                    'chart_of_account_id' => $bank_coa->lc_charge_acc_id,
+                                                    'debit' => 0,
+                                                    'credit' => $lc_charge,
+                                                    'narration' => "GIT :: $request->bank [L/C NO.: $btb_master->lc_number @ $lc_type] L/C Charge",
+                                                    'type' => 'git_lc_charge',
+                                                    'source' => $value['id']
+                                                ]);
+                                                $this->financeService->saveLedgerEntries(5,date('Y-m-d H:i:s',strtotime($value['lc_charge_date'])), 1, '', 'GIT', $item_data, $exchange_rate->id, 0, 0, 0, ($cost_center ? $cost_center->company_id : 0), $json_data);
+                                            }else{
+                                                if($value['amend_date'] >= '2025-05-01')
+                                                {
+                                                    if($lc_charge <= 0)
+                                                    {
+                                                        $data['message'] = 'L/C Charge Amount Should Be Greater Than 0!';
+                                                    }
+
+                                                    if(empty($bank_coa->lc_charge_acc_id))
+                                                    {
+                                                        $data['message'] = 'Bank L/C Charge Account Not Found!';
+                                                    }
+
+                                                    if(empty($default_coa['lc_com_cha_acc_id']))
+                                                    {
+                                                        $data['message'] = 'L/C Commission Charge Account Not Found!';
+                                                    }
+                                                    DB::rollback();
+                                                    return response()->json($data);
+                                                }
                                             }
-                                            DB::rollback();
-                                            return response()->json($data);
                                         }
                                     }
                                 }
 
 
                             }else{
+                               
                                 // $amend_amount = number_format($value['amount'] * $exchange_rate->rate,2,'.','');
                                 // $lc_charge = number_format($amend_amount * ($bank_coa->lc_commission/100),2,'.','');
                                 // $lc_charge = $lc_charge >= $bank_coa->min_charge ? $lc_charge : $bank_coa->min_charge;
@@ -889,72 +910,84 @@ class BTBController extends Controller
                                     }
                                 }
                                 //  L/C Charge Journal Create
-                                if($lc_charge > 0 && $bank_coa->lc_charge_acc_id && $default_coa['lc_com_cha_acc_id'])
+                                $today = date('Y-m-d');
+                                $start = date('Y-m-01');
+                                $end   = date('Y-m-03');
+                                $lastMonthStart = date('Y-m-01', strtotime('first day of last month'));
+                                if($value['lc_charge_date'] >= $lastMonthStart)
                                 {
-                                    $json_data = (object)[
-                                        'source_point' => 'GIT L/C Charge',
-                                        'show_json_data' => 1,
-                                        'details' => [
-                                            ['key'=> 'L/C NO.','value'=> $btb_master->lc_number],
-                                            ['key'=> 'L/C DATE','value'=> date('d-M-Y',strtotime($btb_master->lc_date))],
-                                            ['key'=> 'FOREIGN/LOCAL','value'=> strtoupper($btb_master->lc_status)],
-                                            ['key'=> 'L/C TYPE','value'=> $lc_type],
-                                            ['key'=> 'BANK','value'=> $request->bank],
-                                            ['key'=> 'SUPPLIER','value'=> $request->mr_supplier],
-                                            ['key'=> 'FILE NO.','value'=> $file_info->file_no],
-                                            ['key'=> 'AMEND NO.','value'=> $value['amend_no']],
-                                            ['key'=> 'AMEND DATE','value'=> date('d-M-Y',strtotime($value['amend_date']))],
-                                            ['key'=> 'LC AMEND AMOUNT','value'=> $currency_code.' '.$value['amount']],
-                                            ['key'=> 'LC CHARGE AMOUNT','value'=> 'BDT '.$lc_charge],
-                                            ['key'=> 'LC CHARGE DATE','value'=> date('d-M-Y',strtotime($value['lc_charge_date']))],
-                                        ],
-                                        'subject_id' => $btb_master->id,
-                                        'subject_type' => 'lc_charge',
-                                        'unit_id' => optional($btb_master->file)->hr_unit,
-                                    ];
-
-                                    $item_data = [];
-                                    array_push($item_data, [
-                                        'cost_centre_id' => $cost_center ? $cost_center->id : null,
-                                        'chart_of_account_id' => $default_coa['lc_com_cha_acc_id'],
-                                        'debit' => $lc_charge,
-                                        'credit' => 0,
-                                        'narration' => "GIT :: [L/C NO.: $btb_master->lc_number @ $lc_type] L/C Charge",
-                                        'type' => 'git_lc_charge',
-                                        'source' => $btb_child->id,
-
-                                    ]);
-                                    array_push($item_data, [
-                                        'cost_centre_id' => $cost_center ? $cost_center->id : null,
-                                        'chart_of_account_id' => $bank_coa->lc_charge_acc_id,
-                                        'debit' => 0,
-                                        'credit' => $lc_charge,
-                                        'narration' => "GIT :: $request->bank [L/C NO.: $btb_master->lc_number @ $lc_type] L/C Charge",
-                                        'type' => 'git_lc_charge',
-                                        'source' => $btb_child->id
-                                    ]);
-                                    $this->financeService->saveLedgerEntries(5, date('Y-m-d H:i:s',strtotime($value['lc_charge_date'])), 1, '', 'GIT', $item_data, $exchange_rate->id, 0, 0, 0, 0, $json_data);
-                                }else{
-                                    if($value['amend_date'] >= '2025-05-01')
+                                    if(date('Y-m',strtotime($value['lc_charge_date'])) == date('Y-m',strtotime($today)) || ($today >= $start && $today <= $end))
                                     {
-                                        if($lc_charge <= 0)
+                                        if($lc_charge > 0 && $bank_coa->lc_charge_acc_id && $default_coa['lc_com_cha_acc_id'])
                                         {
-                                            $data['message'] = 'L/C Charge Amount Should Be Greater Than 0!';
-                                        }
+                                            $json_data = (object)[
+                                                'source_point' => 'GIT L/C Charge',
+                                                'show_json_data' => 1,
+                                                'details' => [
+                                                    ['key'=> 'L/C NO.','value'=> $btb_master->lc_number],
+                                                    ['key'=> 'L/C DATE','value'=> date('d-M-Y',strtotime($btb_master->lc_date))],
+                                                    ['key'=> 'FOREIGN/LOCAL','value'=> strtoupper($btb_master->lc_status)],
+                                                    ['key'=> 'L/C TYPE','value'=> $lc_type],
+                                                    ['key'=> 'BANK','value'=> $request->bank],
+                                                    ['key'=> 'SUPPLIER','value'=> $request->mr_supplier],
+                                                    ['key'=> 'FILE NO.','value'=> $file_info->file_no],
+                                                    ['key'=> 'AMEND NO.','value'=> $value['amend_no']],
+                                                    ['key'=> 'AMEND DATE','value'=> date('d-M-Y',strtotime($value['amend_date']))],
+                                                    ['key'=> 'LC AMEND AMOUNT','value'=> $currency_code.' '.$value['amount']],
+                                                    ['key'=> 'LC CHARGE AMOUNT','value'=> 'BDT '.$lc_charge],
+                                                    ['key'=> 'LC CHARGE DATE','value'=> date('d-M-Y',strtotime($value['lc_charge_date']))],
+                                                ],
+                                                'subject_id' => $btb_master->id,
+                                                'subject_type' => 'lc_charge',
+                                                'unit_id' => optional($btb_master->file)->hr_unit,
+                                            ];
 
-                                        if(empty($bank_coa->lc_charge_acc_id))
-                                        {
-                                            $data['message'] = 'Bank L/C Charge Account Not Found!';
-                                        }
+                                            $item_data = [];
+                                            array_push($item_data, [
+                                                'cost_centre_id' => $cost_center ? $cost_center->id : null,
+                                                'chart_of_account_id' => $default_coa['lc_com_cha_acc_id'],
+                                                'debit' => $lc_charge,
+                                                'credit' => 0,
+                                                'narration' => "GIT :: [L/C NO.: $btb_master->lc_number @ $lc_type] L/C Charge",
+                                                'type' => 'git_lc_charge',
+                                                'source' => $btb_child->id,
 
-                                        if(empty($default_coa['lc_com_cha_acc_id']))
-                                        {
-                                            $data['message'] = 'L/C Commission Charge Account Not Found!';
+                                            ]);
+                                            array_push($item_data, [
+                                                'cost_centre_id' => $cost_center ? $cost_center->id : null,
+                                                'chart_of_account_id' => $bank_coa->lc_charge_acc_id,
+                                                'debit' => 0,
+                                                'credit' => $lc_charge,
+                                                'narration' => "GIT :: $request->bank [L/C NO.: $btb_master->lc_number @ $lc_type] L/C Charge",
+                                                'type' => 'git_lc_charge',
+                                                'source' => $btb_child->id
+                                            ]);
+                                            $this->financeService->saveLedgerEntries(5, date('Y-m-d H:i:s',strtotime($value['lc_charge_date'])), 1, '', 'GIT', $item_data, $exchange_rate->id, 0, 0, 0, 0, $json_data);
+                                        }else{
+                                            if($value['amend_date'] >= '2025-05-01')
+                                            {
+                                                if($lc_charge <= 0)
+                                                {
+                                                    $data['message'] = 'L/C Charge Amount Should Be Greater Than 0!';
+                                                }
+
+                                                if(empty($bank_coa->lc_charge_acc_id))
+                                                {
+                                                    $data['message'] = 'Bank L/C Charge Account Not Found!';
+                                                }
+
+                                                if(empty($default_coa['lc_com_cha_acc_id']))
+                                                {
+                                                    $data['message'] = 'L/C Commission Charge Account Not Found!';
+                                                }
+                                                DB::rollback();
+                                                return response()->json($data);
+                                            }
                                         }
-                                        DB::rollback();
-                                        return response()->json($data);
                                     }
                                 }
+                                
+
                                 //Insurance Charge Journal Create
 
                             }

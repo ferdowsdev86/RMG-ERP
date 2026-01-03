@@ -231,7 +231,13 @@
                             </div>
                             <table class="table table-bordered" border=1>
                               <tr>
-                                <td><h4 class="text-center">SAMPLE REQUISITION - {{ item.req_no }}</h4></td>
+                                <td>
+                                  <h4 class="text-center">
+                                    SAMPLE REQUISITION - {{ item.req_no }}
+                                    <a target="_blank" :href="url+'/'+item.techpack" v-if="item.techpack" class="text-success d-block">
+                                      <i class="fa fa-file-pdf-o"></i> Techpack File
+                                    </a>
+                                  </h4></td>
                               </tr>
                             </table>
                             <div class="top-content">
@@ -431,6 +437,7 @@
                                   <th>QTYS</th>
                                   <th>Wash</th>
                                   <th>Remark</th>
+                                  <th>Techpack</th>
                                 </tr>
                               </thead>
                               <tbody>
@@ -458,6 +465,11 @@
                                   </td>
                                   
                                   <td nowrap="">{{ item.remark }}</td>
+                                  <td nowrap="">
+                                    <a target="_blank" :href="url+'/'+item.techpack" v-if="item.techpack" class="text-success d-block">
+                                      <i class="fa fa-file-pdf-o"></i> Techpack File
+                                    </a>
+                                  </td>
                                 </tr>
                               </tbody>
                             </table>
@@ -711,6 +723,7 @@ export default {
   props: ["attributes"],
   data() {
     return {
+      url: window.location.origin,
       orderListLoading: false,
       modalView: false,
       viewModal: false,

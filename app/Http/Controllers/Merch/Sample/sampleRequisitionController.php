@@ -1785,10 +1785,13 @@ class sampleRequisitionController extends Controller
         // dd($req->all());
         DB::beginTransaction();
         try {
+            $sampleData = json_decode($req->sample_data, true);
+            $techpacks  = $req->file('techpacks', []);
             $requisition_date = $req->requisition_date??date('Y-m-d');
             if($requisition_date == null) {
                 $requisition_date = date('Y-m-d');
             }
+
             if(isset($req->form) && $req->form == 'edit') {
                 $newReqNo = $req->req_no;
             } else {
@@ -1821,17 +1824,8 @@ class sampleRequisitionController extends Controller
                 }
             }
 
-            // dd($newReqNo);
-            /*$stlIds = collect($req['sample_data'])->pluck('style')->unique()->filter();
-            $stlIdWiseNo = [];
-            if(count($stlIds) > 0) {
-                $stlIdWiseNo = DB::table('mr_style')
-                    ->select('stl_id', 'stl_no')
-                    ->whereIn('stl_id', $stlIds)
-                    ->pluck('stl_no', 'stl_id');
-            }*/
             // order create info
-            $checkNewOrder = collect($req['sample_data'])->where('order_category', 'new')->count();
+            $checkNewOrder = collect($sampleData)->where('order_category', 'new')->count();
             // dd($checkNewOrder);
             $ex_ord_info = [];
             if($checkNewOrder > 0) {
@@ -1857,7 +1851,7 @@ class sampleRequisitionController extends Controller
                     $od_code = $od_code.'0'.$buyer_order_count;
                 }
 
-                $newOrderCode = collect($req['sample_data'])->where('order_category', 'new')->pluck('order_code')->unique()->filter()->values();
+                $newOrderCode = collect($sampleData)->where('order_category', 'new')->pluck('order_code')->unique()->filter()->values();
                 if(count($newOrderCode) > 0) {
                     $ex_ord_info = DB::table('mr_order_entry as moe')
                         ->join('mr_style as stl', 'stl.stl_id', 'moe.mr_style_stl_id')
@@ -1890,7 +1884,7 @@ class sampleRequisitionController extends Controller
                         return collect($q)->pluck('id')->values();
                     });
 
-                $getExisReqId = collect($req['sample_data'])->pluck('req_id')->unique()->filter()->values();
+                $getExisReqId = collect($sampleData)->pluck('req_id')->unique()->filter()->values();
                 $deleteReqIds = array_diff($getDBreq->toArray(), $getExisReqId->toArray());
                 if(count($deleteReqIds) > 0) {
                     // delete stage
@@ -1908,10 +1902,12 @@ class sampleRequisitionController extends Controller
                 }
             }
             // dd("HI");
+            $year  = date('Y');
+            $month = date('m');
             $insertBom = [];
             $updateBom = [];
             $updateReq = [];
-            foreach ($req['sample_data'] as $key => $row) {
+            foreach ($sampleData as $key => $row) {
                 // check new style
                 if(isset($row['new_stl']) && $row['new_stl']) {
                     $gender = $row['gender']??null;
@@ -2118,7 +2114,60 @@ class sampleRequisitionController extends Controller
                         }
                         
                     }
-                } 
+                }
+                // ===============================
+                // TECHPACK FILE SAVE (CORE FIX)
+                // ===============================
+                $techpackFile = null;
+
+                // Existing row
+                if (!empty($row['req_id']) && isset($techpacks[$row['req_id']])) {
+                    $techpackFile = $techpacks[$row['req_id']];
+                }
+
+                // New row
+                elseif (isset($techpacks["new_{$key}"])) {
+                    $techpackFile = $techpacks["new_{$key}"];
+                }
+
+                if ($techpackFile) {
+
+                    // delete old file if exists
+                    $old = DB::table('mr_sample_requisition')
+                        ->where('req_id', $reqId)
+                        ->value('techpack');
+
+                    $relativeDir = "assets/files/sample/techpack/{$year}/{$month}";
+                    $absoluteDir = public_path($relativeDir);
+
+                    // create directory if not exists
+                    if (!is_dir($absoluteDir)) {
+                        mkdir($absoluteDir, 0755, true);
+                    }
+
+                    // delete old file if exists
+                    if (!empty($old)) {
+                        $oldPath = public_path($old);
+                        if (file_exists($oldPath)) {
+                            unlink($oldPath);
+                        }
+                    }
+
+                    // generate filename
+                    $filename = uniqid('techpack_') . '.' . $techpackFile->getClientOriginalExtension();
+
+                    // move file
+                    $techpackFile->move($absoluteDir, $filename);
+
+                    // final path to save in DB
+                    $path = $relativeDir . '/' . $filename;
+
+                    DB::table('mr_sample_requisition')
+                        ->where('req_id', $reqId)
+                        ->update([
+                            'techpack' => $path
+                        ]);
+                }
             }
 
             // dd($updateReq, $insertBom, $updateBom);

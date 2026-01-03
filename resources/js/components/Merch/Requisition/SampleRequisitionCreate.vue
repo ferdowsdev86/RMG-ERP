@@ -106,7 +106,7 @@
                       <th>Submission Date</th>
                       <th>Wash</th>
                       <th>Remark</th>
-                      <!-- <th>Techpack</th> -->
+                      <th>Techpack</th>
                     </tr>
                   </thead>
                   <tbody>
@@ -397,13 +397,18 @@
                             style="width: 200px"
                           />
                         </td>
-                        <!-- <td width="125">
+                        <td style="min-width: 200px;">
+                          <a target="_blank" :href="url+'/'+dt.techpack" v-if="dt.techpack && !dt.techpack?.name" class="text-success d-block">
+                            <i class="fa fa-file-pdf-o"></i> Techpack File
+                          </a>
+
                           <input
                             type="file"
-                            class="form-control text-center"
-                            style="width: 200px"
+                            class="form-control1"
+                            @change="attachTechpack($event, dt)"
+                            accept=".pdf,.jpg,.jpeg,.png,.doc,.docx"
                           />
-                        </td> -->
+                        </td>
                       </template>
                       <template v-else>
                         <td colspan="12"> <b class="text-red">Please choose/create style</b> </td>
@@ -475,7 +480,7 @@
                           @input="onChangeGlobal('required_date', inputField.sample_data, 'yes')"
                         />
                       </td>
-                      <td colspan="2"></td>
+                      <td colspan="3"></td>
                     </tr>
                   </tbody>
                 </table>
@@ -915,6 +920,12 @@ export default {
     }
   },
   methods: {
+    attachTechpack(e, row) {
+      const file = e.target.files[0];
+      if (!file) return;
+
+      row.techpack = file; // save only in memory
+    },
     deleteRow(index, field) {
       const conf = confirm('Are you sure to remove selected row?');
       if (!conf) return;
@@ -1095,7 +1106,7 @@ export default {
             const requiredDate = new Date(item.required_date);
 
             if (requiredDate < reqDate) {
-                $.notify(`${item.order_code} required date can not be less than SRF date`, 'error');
+                $.notify(`${item.order_code} / ${item.stl_no} required date can not be less than SRF date`, 'error');
                 return true;
             }
 
@@ -1128,7 +1139,7 @@ export default {
             return copy;
         });
 
-        const dataFrom = {
+        /*const dataFrom = {
             requisition_type: this.inputField.requisition_type,
             unit_id: this.inputField.unit_id,
             buyer_id: this.inputField.buyer_id,
@@ -1141,17 +1152,55 @@ export default {
             dataFrom.req_no = this.attributes.info.req_no;
         }
 
-        await axios.post(this.url + '/merch/sample/requisition/sample-save', dataFrom)
-        .then(rsp => {
-            this.btnLoader = false;
-            $.notify(rsp.data.message, rsp.data.status);
+        await axios.post(this.url + '/merch/sample/requisition/sample-save', dataFrom)*/
+        // Convert to FormData
+        let form = new FormData();
 
-            if (rsp.data.status === 'success') {
-                window.location = "/merch/sample/sample_requisition_list";
-                this.inputField = { sample_data: [] };
-            } else {
-                this.errorMsg = rsp.data.message;
+        form.append("requisition_type", this.inputField.requisition_type);
+        form.append("unit_id", this.inputField.unit_id);
+        form.append("buyer_id", this.inputField.buyer_id);
+        form.append("requisition_date", this.inputField.requisition_date);
+        form.append("form", this.attributes.form);
+        form.append("sample_data", JSON.stringify(saveData));
+
+        // ===============================
+        // Row-wise techpack attach
+        // ===============================
+        this.inputField.sample_data.forEach((row, index) => {
+          if (row.techpack) {
+
+            // existing row → use req_id
+            if (row.req_id) {
+              form.append(`techpacks[${row.req_id}]`, row.techpack);
             }
+
+            // new row → stable key
+            else {
+              form.append(`techpacks[new_${index}]`, row.techpack);
+            }
+          }
+        });
+
+        // Edit Mode support
+        if (this.attributes.form === "edit") {
+          form.append("req_no", this.attributes.info.req_no);
+        }
+
+        await axios.post(
+          this.url + "/merch/sample/requisition/sample-save",
+          form,
+          { headers: { "Content-Type": "multipart/form-data" } }
+        )
+        .then(rsp => {
+          this.btnLoader = false;
+          $.notify(rsp.data.message, rsp.data.status);
+
+          if (rsp.data.status === 'success') {
+            window.location = "/merch/sample/sample_requisition_list";
+            this.inputField = { sample_data: [] };
+          } else {
+            this.errorMsg = rsp.data.message;
+          }
         });
         
       } catch (e) {

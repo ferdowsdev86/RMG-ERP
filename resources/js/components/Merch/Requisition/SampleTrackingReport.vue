@@ -168,11 +168,41 @@
                                             <td class="nowrap">{{ data.required_date ? data.required_date : '-' }}</td>
                                             <td class="nowrap">{{ data.sample_start_date ? data.sample_start_date : '-' }}</td>
                                             <td class="nowrap">{{ data.quantity ? data.quantity : '-' }}</td>
-                                            <td class="nowrap">{{ data.cutting_qty ? data.cutting_qty : '-' }}</td>
+                                            <!-- <td class="nowrap">{{ data.cutting_qty ? data.cutting_qty : '-' }}</td>
                                             <td class="nowrap">{{ data.production_qty ? data.production_qty : '-' }}</td>
                                             <td class="nowrap">{{ data.wash_send_qty ? data.wash_send_qty : '-' }}</td>
                                             <td class="nowrap">{{ data.wash_receive_qty ? data.wash_receive_qty : '-' }}</td>
-                                            <td class="nowrap">{{ data.finishing_qty ? data.finishing_qty : '-' }}</td>
+                                            <td class="nowrap">{{ data.finishing_qty ? data.finishing_qty : '-' }}</td> -->
+                                            <!-- Cutting -->
+                                            <td class="nowrap clickable"
+                                                @click="openStageModal('Cutting', data.cutting_stage_details)">
+                                                {{ data.cutting_qty || '-' }}
+                                            </td>
+
+                                            <!-- Sewing -->
+                                            <td class="nowrap clickable"
+                                                @click="openStageModal('Sewing', data.sew_complete_stage_details)">
+                                                {{ data.production_qty || '-' }}
+                                            </td>
+
+                                            <!-- Wash Send -->
+                                            <td class="nowrap clickable"
+                                                @click="openStageModal('Wash Send', data.wash_send_stage_details)">
+                                                {{ data.wash_send_qty || '-' }}
+                                            </td>
+
+                                            <!-- Wash Receive -->
+                                            <td class="nowrap clickable"
+                                                @click="openStageModal('Wash Receive', data.wash_receive_stage_details)">
+                                                {{ data.wash_receive_qty || '-' }}
+                                            </td>
+
+                                            <!-- Finishing -->
+                                            <td class="nowrap clickable"
+                                                @click="openStageModal('Finishing', data.finishing_stage_details)">
+                                                {{ data.finishing_qty || '-' }}
+                                            </td>
+
                                             <td class="nowrap">{{ data.delivery_qty ? data.delivery_qty : '-' }}</td>
                                             <!-- <td>{{ data.required_date ? data.required_date : '-' }}</td> -->
                                             <!-- <td>{{ data.production_start_date ? data.production_start_date : '-' }}</td> -->
@@ -196,6 +226,42 @@
             </div>
         </div>
 
+        <!-- Stage Details Modal -->
+        <div class="modal fade" id="stageModal" tabindex="-1">
+            <div class="modal-dialog modal-lg">
+                <div class="modal-content">
+
+                    <div class="modal-header bg-primary text-white">
+                        <h5 class="modal-title">{{ stageModal.title }} Details</h5>
+                        <button type="button" class="close text-white" data-dismiss="modal">
+                            ×
+                        </button>
+                    </div>
+
+                    <div class="modal-body">
+                        <table class="table table-bordered table-sm">
+                            <thead>
+                                <tr>
+                                    <th class="text-center">Stage</th>
+                                    <th class="text-center">Date</th>
+                                    <th class="text-center">Quantity</th>
+                                    <th class="text-center">Created By</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr v-for="(row, i) in stageModal.data" :key="i">
+                                    <td class="text-center">{{ row.stage }}</td>
+                                    <td class="text-center">{{ row.action_date }}</td>
+                                    <td class="text-center">{{ row.qty }}</td>
+                                    <td class="text-center">{{ row.user }}</td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+
+                </div>
+            </div>
+        </div>
     </div>
 </template>
 
@@ -217,6 +283,10 @@ export default {
             },
             prodData: [],
             reqList: [],
+            stageModal: {
+                title: '',
+                data: []
+            },
             totalSummary: {
                 totalQuantity: 0,
                 totalProductionQty: 0,
@@ -513,9 +583,31 @@ export default {
             const wb = XLSX.utils.book_new();
             XLSX.utils.book_append_sheet(wb, ws, "Sample Tracking Report");
             XLSX.writeFile(wb, "sample_tracking_report.xlsx");
+        },
+
+        openStageModal(title, stageDetails) {
+            // If empty or "[]" → do nothing
+            if (!stageDetails || stageDetails === '[]') {
+                return;
+            }
+
+            let parsedData = [];
+
+            try {
+                parsedData = typeof stageDetails === 'string'
+                    ? JSON.parse(stageDetails)
+                    : stageDetails;
+            } catch (e) {
+                return;
+            }
+
+            if (!parsedData.length) return;
+
+            this.stageModal.title = title;
+            this.stageModal.data = parsedData;
+
+            $('#stageModal').modal('show');
         }
-
-
     },
 
     watch: {
@@ -562,5 +654,15 @@ export default {
 .table-scroll {
     /* height: calc(100vh - 260px);  */
     overflow-y: auto;
+}
+
+.clickable {
+    cursor: pointer;
+    font-weight: 600;
+}
+
+.clickable:hover {
+    text-decoration: underline;
+    color: #007bff;
 }
 </style>

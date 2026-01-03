@@ -736,7 +736,7 @@ class sampleRequisitionController extends Controller
             ->select(
                 'requisition_id',
                 DB::raw('SUM(qty) AS total_sample_start_qty'),
-                DB::raw('MAX(action_date) AS sample_start_date')
+                DB::raw('MAX(action_date) AS sample_start_date'),
             )
             ->where('stage', 'Sample Start')
             ->groupBy('requisition_id');
@@ -745,84 +745,163 @@ class sampleRequisitionController extends Controller
         // SUBQUERY: Cutting
         // =============================
 
-        $cuttingSub = DB::table('mr_sample_requisition_stage')
-            ->select(
-                'requisition_id',
-                DB::raw('SUM(qty) AS total_cutting_qty'),
-            )
-            ->where('stage', 'Cutting')
-            ->groupBy('requisition_id');
+        $cuttingSub = DB::table('mr_sample_requisition_stage as s')
+        ->leftJoin('users as u', 'u.id', '=', 's.created_by')
+        ->select(
+            's.requisition_id',
+            DB::raw('SUM(s.qty) AS total_cutting_qty'),
+            DB::raw("
+                JSON_ARRAYAGG(
+                    JSON_OBJECT(
+                        'stage', s.stage,
+                        'qty', s.qty,
+                        'action_date', s.action_date,
+                        'user', u.name
+                    )
+                ) AS stage_details
+            ")
+        )
+        ->where('s.stage', 'Cutting')
+        ->groupBy('s.requisition_id');
 
         // =============================
         // SUBQUERY: Wash Send
         // =============================
 
-        $washSendSub = DB::table('mr_sample_requisition_stage')
+        $washSendSub = DB::table('mr_sample_requisition_stage as s')
+            ->leftJoin('users as u', 'u.id', '=', 's.created_by')
             ->select(
-                'requisition_id',
-                DB::raw('SUM(qty) AS total_wash_qty'),
+                's.requisition_id',
+                DB::raw('SUM(s.qty) AS total_wash_qty'),
+                DB::raw("
+                    JSON_ARRAYAGG(
+                        JSON_OBJECT(
+                            'stage', stage,
+                            'qty', qty,
+                            'action_date', action_date,
+                            'user', u.name
+                        )
+                    ) AS stage_details
+                ")
             )
-            ->where('stage', 'Wash Send')
-            ->groupBy('requisition_id');
+            ->where('s.stage', 'Wash Send')
+            ->groupBy('s.requisition_id');
         
         // =============================
         // SUBQUERY: Finishing
         // =============================
 
-        $finishingSub = DB::table('mr_sample_requisition_stage')
+        $finishingSub = DB::table('mr_sample_requisition_stage as s')
+            ->leftJoin('users as u', 'u.id', '=', 's.created_by')
             ->select(
-                'requisition_id',
-                DB::raw('SUM(qty) AS total_finishing_qty'),
+                's.requisition_id',
+                DB::raw('SUM(s.qty) AS total_finishing_qty'),
+                DB::raw("
+                    JSON_ARRAYAGG(
+                        JSON_OBJECT(
+                            'stage', stage,
+                            'qty', qty,
+                            'action_date', action_date,
+                            'user', u.name
+                        )
+                    ) AS stage_details
+                ")
             )
-            ->where('stage', 'Finishing')
-            ->groupBy('requisition_id');
+            ->where('s.stage', 'Finishing')
+            ->groupBy('s.requisition_id');
+        
         // =============================
         // SUBQUERY: Wash Receive
         // =============================
 
-        $washReceiveSub = DB::table('mr_sample_requisition_stage')
+        $washReceiveSub = DB::table('mr_sample_requisition_stage as s')
+            ->leftJoin('users as u', 'u.id', '=', 's.created_by')
             ->select(
-                'requisition_id',
-                DB::raw('SUM(qty) AS total_wash_receive_qty'),
+                's.requisition_id',
+                DB::raw('SUM(s.qty) AS total_wash_receive_qty'),
+                DB::raw("
+                    JSON_ARRAYAGG(
+                        JSON_OBJECT(
+                            'stage', stage,
+                            'qty', qty,
+                            'action_date', action_date,
+                            'user', u.name
+                        )
+                    ) AS stage_details
+                ")
             )
-            ->where('stage', 'Wash Receive')
-            ->groupBy('requisition_id');
+            ->where('s.stage', 'Wash Receive')
+            ->groupBy('s.requisition_id');
         
         // =============================
         // SUBQUERY: Sewing Start
         // =============================
 
-        $sewStartSub = DB::table('mr_sample_requisition_stage')
+        $sewStartSub = DB::table('mr_sample_requisition_stage as s')
+            ->leftJoin('users as u', 'u.id', '=', 's.created_by')
             ->select(
-                'requisition_id',
-                DB::raw('MIN(action_date) AS start_date')
+                's.requisition_id',
+                DB::raw('MIN(s.action_date) AS start_date'),
+                DB::raw("
+                    JSON_ARRAYAGG(
+                        JSON_OBJECT(
+                            'stage', stage,
+                            'qty', qty,
+                            'action_date', action_date,
+                            'user', u.name
+                        )
+                    ) AS stage_details
+                ")
             )
-            ->where('stage', 'Sewing Start')
-            ->groupBy('requisition_id');
+            ->where('s.stage', 'Sewing Start')
+            ->groupBy('s.requisition_id');
 
         // =============================
         // SUBQUERY: Sewing Completed (sum qty, latest date)
         // =============================
-        $sewCompleteSub = DB::table('mr_sample_requisition_stage')
+        $sewCompleteSub = DB::table('mr_sample_requisition_stage as s')
+            ->leftJoin('users as u', 'u.id', '=', 's.created_by')
             ->select(
-                'requisition_id',
-                DB::raw('SUM(qty) AS total_production_qty'),
-                DB::raw('MAX(action_date) AS last_production_date')
+                's.requisition_id',
+                DB::raw('SUM(s.qty) AS total_production_qty'),
+                DB::raw('MAX(s.action_date) AS last_production_date'),
+                DB::raw("
+                    JSON_ARRAYAGG(
+                        JSON_OBJECT(
+                            'stage', stage,
+                            'qty', qty,
+                            'action_date', action_date,
+                            'user', u.name
+                        )
+                    ) AS stage_details
+                ")
             )
-            ->where('stage', 'Sewing Completed')
-            ->groupBy('requisition_id');
-
+            ->where('s.stage', 'Sewing Completed')
+            ->groupBy('s.requisition_id'); 
+        
         // =============================
         // SUBQUERY: Buyer Submission (latest date + total delivery)
         // =============================
-        $buyerSubmitSub = DB::table('mr_sample_requisition_stage')
+        $buyerSubmitSub = DB::table('mr_sample_requisition_stage as s')
+            ->leftJoin('users as u', 'u.id', '=', 's.created_by')
             ->select(
-                'requisition_id',
-                DB::raw('SUM(qty) AS total_delivery_qty'),
-                DB::raw('MAX(action_date) AS submission_date')
+                's.requisition_id',
+                DB::raw('SUM(s.qty) AS total_delivery_qty'),
+                DB::raw('MAX(s.action_date) AS submission_date'),
+                DB::raw("
+                    JSON_ARRAYAGG(
+                        JSON_OBJECT(
+                            'stage', stage,
+                            'qty', qty,
+                            'action_date', action_date,
+                            'user', u.name
+                        )
+                    ) AS stage_details
+                ")
             )
-            ->where('stage', 'Buyer Submission')
-            ->groupBy('requisition_id');
+            ->where('s.stage', 'Buyer Submission')
+            ->groupBy('s.requisition_id');
+        
 
         // =============================
         // MAIN QUERY (Now Zero Duplicates)
@@ -929,6 +1008,13 @@ class sampleRequisitionController extends Controller
 
             // Total finishing qty
             DB::raw("COALESCE(finishing.total_finishing_qty, 0) AS finishing_qty"),
+
+            // stage details
+            DB::raw("COALESCE(cutting.stage_details, JSON_ARRAY()) AS cutting_stage_details"),
+            DB::raw("COALESCE(sew_complete.stage_details, JSON_ARRAY()) AS sew_complete_stage_details"),
+            DB::raw("COALESCE(wash_send.stage_details, JSON_ARRAY()) AS wash_send_stage_details"),
+            DB::raw("COALESCE(wash_receive.stage_details, JSON_ARRAY()) AS wash_receive_stage_details"),
+            DB::raw("COALESCE(finishing.stage_details, JSON_ARRAY()) AS finishing_stage_details"),
         ]);
 
         // ORDERING (NO DUPLICATES ANYMORE)
@@ -939,7 +1025,7 @@ class sampleRequisitionController extends Controller
                   ->orderBy('mb.b_shortname', 'asc');
         }
 
-        $query->orderBy('msr.requisition_date', 'asc');
+        $query->orderBy('msr.requisition_date', 'desc');
 
         // dd($query->where('msr.req_id', 195)->get());
 

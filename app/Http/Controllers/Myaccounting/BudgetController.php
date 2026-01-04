@@ -557,6 +557,8 @@ class BudgetController extends Controller{
     }
 
     public function budgetInputData(Request $req){
+
+        // dd($req->all());
         $info = auth()->user()->employee;
         $user_unit_id = $info->as_unit_id;
         $user_dept_id = $info->as_department_id;
@@ -590,7 +592,10 @@ class BudgetController extends Controller{
                 ->whereIn('unit_id', $unit_permissions)
                 ->when($req->unit_id, function($q) use($req){
                     $q->where('unit_id', $req->unit_id);
-                })                
+                })   
+                ->when($req->cost_center_id, function($q) use($req){
+                    $q->where('cost_center_id', $req->cost_center_id);
+                })             
                 ->when($req->budget_month, function($q) use($req){
                     $q->where('month', $req->budget_month);
                 })
@@ -627,6 +632,8 @@ class BudgetController extends Controller{
         $data = [
             'budget_data' => $budgetData
         ];
+
+        // dd($data);
         return $data;
     }
 

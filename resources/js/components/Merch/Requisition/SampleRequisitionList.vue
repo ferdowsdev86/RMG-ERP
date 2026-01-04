@@ -587,21 +587,31 @@
                                       {{ (row.created_at) }}
                                     </span>
                                   </div>
+                                  <div class="row">
+                                    <div v-if="row.remarks" class="col mt-1 br-1">
+                                      <p v-if="row.name !== 'Sample Start' && row.remarks != null">
+                                        <!-- <b>Remark:</b> {{ row.remarks || null }} -->
+                                        <q class="remark text-red fwb"
+                                          :class="i % 2 === 0 ? 'remark-left' : 'remark-right'"
+                                        >
+                                          {{ row.remarks }}
+                                        </q>
+                                      </p>
+                                    </div>
+                                    <div class="col">
+                                      <p><b>Date:</b> {{ formatDate(row.date) }}</p>
 
-                                  <p><b>Date:</b> {{ formatDate(row.date) }}</p>
+                                      <p v-if="row.name !== 'Sample Start'">
+                                        <b>Qty:</b> {{ row.qty || 0 }}
+                                      </p>
+                                      
+                                      <p><b>By:</b> {{ row.created_by || '-' }}</p>
 
-                                  <p v-if="row.name !== 'Sample Start'">
-                                    <b>Qty:</b> {{ row.qty || 0 }}
-                                  </p>
-                                  <p v-if="row.name !== 'Sample Start' && row.remarks != null">
-                                    <b>Remark:</b> {{ row.remarks || null }}
-                                  </p>
-
-                                  <p><b>By:</b> {{ row.created_by || '-' }}</p>
-
-                                  <p v-if="row.value">
-                                    <b>Invoice:</b> {{ row.value }}
-                                  </p>
+                                      <p v-if="row.value">
+                                        <b>Invoice:</b> {{ row.value }}
+                                      </p>
+                                    </div>
+                                  </div>
 
                                 </div>
 

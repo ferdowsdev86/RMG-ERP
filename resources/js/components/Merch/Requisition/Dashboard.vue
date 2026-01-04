@@ -344,7 +344,7 @@
                         </thead>
 
                         <tbody>
-                            <tr v-for="m in modalSampleProduction" :key="m.date">
+                            <tr v-for="m in modalSampleProduction" :key="m.date" :class="m.bg_color">
                                 <td class="text-center nowrap">{{ m.date ?? '-' }}</td>
                                 <td class="text-center nowrap">{{ m.required_qty ?? '-' }}</td>
                                 <td class="text-center nowrap">{{ m.target ?? '-' }}</td>

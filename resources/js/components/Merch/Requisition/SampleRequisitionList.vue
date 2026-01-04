@@ -593,6 +593,9 @@
                                   <p v-if="row.name !== 'Sample Start'">
                                     <b>Qty:</b> {{ row.qty || 0 }}
                                   </p>
+                                  <p v-if="row.name !== 'Sample Start' && row.remarks != null">
+                                    <b>Remark:</b> {{ row.remarks || null }}
+                                  </p>
 
                                   <p><b>By:</b> {{ row.created_by || '-' }}</p>
 
@@ -622,7 +625,7 @@
       aria-labelledby="right_modal_item"
       aria-modal="true"
     >
-      <div class="modal-dialog">
+      <div class="modal-dialog" style="max-width: 550px;">
         <div class="modal-content">
           <div class="modal-header">
             <h3 class="font-weight-bold"><strong> {{ log_history.label }} Logs</strong></h3>
@@ -638,6 +641,7 @@
                   <th>Stage</th>
                   <th>Date</th>
                   <th>Qty</th>
+                  <th>Remark</th>
                   <th>Action By</th>
                 </tr>
               </thead>
@@ -646,11 +650,12 @@
                 <tr :key="stage.key"  class="text-center">
                   <!-- <td class="font-weight-bold text-center">{{ idx+1 }}</td> -->
                   <td class="font-weight-bold text-left">{{ stage.name }}</td>
-                  <td class="font-weight-bold text-center">{{ stage.date || '-' }}</td>
+                  <td class="font-weight-bold text-center" nowrap>{{ stage.date || '-' }}</td>
                   <td class="font-weight-bold text-center">
                     <span >{{ stage.qty || 0 }}</span>
                   </td>
-                  <td class="font-weight-bold text-center">{{ stage.created_by ? stage.created_by : (stage?.created_by || '-') }}</td>
+                  <td class="font-weight-bold text-left">{{ stage.remarks }}</td>
+                  <td class="font-weight-bold text-center" nowrap>{{ stage.created_by ? stage.created_by : (stage?.created_by || '-') }}</td>
                 </tr>
                 </template>
               </tbody>

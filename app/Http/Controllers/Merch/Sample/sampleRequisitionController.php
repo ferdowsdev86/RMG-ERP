@@ -4713,6 +4713,7 @@ class sampleRequisitionController extends Controller
                 's.stage as name',
                 's.action_date as date',
                 's.qty',
+                's.remarks',
                 's.delivery_status',
                 'u.name as created_by',
                 's.created_at',

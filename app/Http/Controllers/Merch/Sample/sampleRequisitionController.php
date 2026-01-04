@@ -2986,7 +2986,7 @@ class sampleRequisitionController extends Controller
                 ->orWhere('a.requisition_date', 'like', "%{$request->search}%")
                 ->orWhere('a.sample_delevary_date', 'like', "%{$request->search}%")
                 ->orWhere('a.quantity', "{$request->search}")
-                ->orWhere('mpt.item_name', 'like', "%{$request->search}%");
+                ->orWhere('mpt.prd_type_name', 'like', "%{$request->search}%");
             })
             ->when($request->filled('filter'), function ($q) use ($request) {
                 $filter = json_decode($request->filter, true);
@@ -3149,7 +3149,7 @@ class sampleRequisitionController extends Controller
                     'Article' => $articals[$row->artical]??null,
                     'Style' => $row->stl_no,
                     'Color' => $color,
-                    'item' => $row->item_name,
+                    'item' => $row->item_name??null,
                     'SRF Date' => $row->requisition_date,
                     'PCD' => $row->pcd,
                     'Submission Date' => $row->required_date,

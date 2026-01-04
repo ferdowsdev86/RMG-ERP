@@ -225,7 +225,7 @@
                         ref="inputRef"
                       />
                       <v-select
-                        v-else-if="column.type === 'select'"
+                        v-else-if="column.type === 'select' || column.type === 'custom-clickable-select'"
                         :options="column.options"
                         label="label"
                         :placeholder="column.title"
@@ -763,7 +763,7 @@
                     <template v-else-if="column.type === 'custom-btn'">
                       <div v-html="column.render(row)"></div>
                     </template>
-                    <template v-else-if="column.type === 'custom-clickable'">
+                    <template v-else-if="column.type === 'custom-clickable' || column.type === 'custom-clickable-select'">
                       <a
                         class="tooltip-container"
                         :class="column.render(row).class"

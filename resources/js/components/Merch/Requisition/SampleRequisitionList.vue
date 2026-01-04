@@ -373,9 +373,9 @@
                                     <tr v-if="item.bom_info.length > 0" v-for="(bom, k) in item.bom_info">
                                       <td>{{ k+1 }}</td>
                                       <td>{{ bom.item_name }}</td>
-                                      <td>{{ bom.item_descrption }}</td>
+                                      <td>{{ bom.item_description }}</td>
                                       <td class="capitalize">{{ bom.in_house_status }}</td>
-                                      <td>{{ bom.hand_over_date }}</td>
+                                      <td>{{ bom.hand_over_date != '0000-00-00'?bom.hand_over_date:null }}</td>
                                     </tr>
                                     <tr v-if="item.bom_info.length === 0">
                                       <td colspan="5" class="text-center">No record found!</td>
@@ -593,6 +593,9 @@
                                   <p v-if="row.name !== 'Sample Start'">
                                     <b>Qty:</b> {{ row.qty || 0 }}
                                   </p>
+                                  <p v-if="row.name !== 'Sample Start' && row.remarks != null">
+                                    <b>Remark:</b> {{ row.remarks || null }}
+                                  </p>
 
                                   <p><b>By:</b> {{ row.created_by || '-' }}</p>
 
@@ -622,7 +625,7 @@
       aria-labelledby="right_modal_item"
       aria-modal="true"
     >
-      <div class="modal-dialog">
+      <div class="modal-dialog" style="max-width: 550px;">
         <div class="modal-content">
           <div class="modal-header">
             <h3 class="font-weight-bold"><strong> {{ log_history.label }} Logs</strong></h3>
@@ -638,6 +641,7 @@
                   <th>Stage</th>
                   <th>Date</th>
                   <th>Qty</th>
+                  <th>Remark</th>
                   <th>Action By</th>
                 </tr>
               </thead>
@@ -646,11 +650,12 @@
                 <tr :key="stage.key"  class="text-center">
                   <!-- <td class="font-weight-bold text-center">{{ idx+1 }}</td> -->
                   <td class="font-weight-bold text-left">{{ stage.name }}</td>
-                  <td class="font-weight-bold text-center">{{ stage.date || '-' }}</td>
+                  <td class="font-weight-bold text-center" nowrap>{{ stage.date || '-' }}</td>
                   <td class="font-weight-bold text-center">
                     <span >{{ stage.qty || 0 }}</span>
                   </td>
-                  <td class="font-weight-bold text-center">{{ stage.created_by ? stage.created_by : (stage?.created_by || '-') }}</td>
+                  <td class="font-weight-bold text-left">{{ stage.remarks }}</td>
+                  <td class="font-weight-bold text-center" nowrap>{{ stage.created_by ? stage.created_by : (stage?.created_by || '-') }}</td>
                 </tr>
                 </template>
               </tbody>
@@ -760,6 +765,16 @@ export default {
         // "Finishing",
         "Buyer Submission",
       ],
+      stage_status: {
+        "Pending" : 'Pending',
+        "Sample Start" : 'Sample Start',
+        "Cutting" : 'Cutting',
+        "Sewing Completed" : 'Sewing Completed',
+        "Wash Send" : 'Wash Send',
+        "Wash Receive" : 'Wash Receive',
+        "Finishing" : 'Finishing',
+        "Buyer Submission" : 'Buyer Submission',
+      },
       delivery_status: [
         { label: "Pending", value: 0 },
         { label: "Completed", value: 1 },
@@ -972,12 +987,13 @@ export default {
         },
         {
             title: "Status",
-            type: "custom-clickable",
+            type: "custom-clickable-select",
             key: "tracking_status",
             isVisible: true,
-            isFilter: false,
+            isFilter: true,
             orderable: false,
             textAlign: 'center',
+            width: '100px',
             // render: this.renderSampleStatus
             render: row => ({
               icon: '',
@@ -1125,10 +1141,17 @@ export default {
       if (unitColumn) {
           unitColumn.options = unitOptions;
       }
+
       const buyerOptions = Object.keys(this.attributes.buyers).map(key => ({ value: key, label: this.attributes.buyers[key] }));
       const buyerColumn = this.columns.find(column => column.key === 'buyer');
       if (buyerColumn) {
           buyerColumn.options = buyerOptions;
+      }
+
+      const statusOptions = Object.keys(this.stage_status).map(key => ({ value: key, label: this.stage_status[key] }));
+      const statusColumn = this.columns.find(column => column.key === 'tracking_status');
+      if (statusColumn) {
+          statusColumn.options = statusOptions;
       }
     },
     renderSampleStatus(row) {

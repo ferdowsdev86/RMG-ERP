@@ -106,12 +106,23 @@ $no_of_wash = $export['inspection_data'][0]->wash_data->count();
             <td style="border: solid;">
                 <b>
                 @php
-                $avg_of_avg_shrinkage_length = 0;
-                foreach ($export['inspection_data'] as $ins_data) {
-                $avg_of_avg_shrinkage_length += (float)$ins_data->avg_shrinkage_length;
-                }
+                    $sum = 0.0;
+                    $count = $export['inspection_data']->count();
+
+                    foreach ($export['inspection_data'] as $ins_data) {
+                        $value = (float) str_replace('%', '', $ins_data->avg_shrinkage_length);
+                        $sum += $value;
+                    }
+
+                    $sum = round($sum, 10);
+
+                    if (abs($sum) < 1e-12) {
+                        $sum = 0.0;
+                    }
+                    // Calculate average
+                    $avg = $count > 0 ? $sum / $count : 0.0;
                 @endphp
-                {{$avg_of_avg_shrinkage_length/$export['inspection_data']->count() }} %
+                {{ $avg }} %
                 </b>
             </td>
         </tr>

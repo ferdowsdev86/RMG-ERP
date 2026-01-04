@@ -576,7 +576,7 @@ class sampleRequisitionController extends Controller
             ->get();
 
         // ---- Fetch sample requisition records for SMV data ----
-        $msrRecords = DB::table('mr_sample_requisition as msr')
+        /*$msrRecords = DB::table('mr_sample_requisition as msr')
             ->select(
                 'msr.req_id',
                 'msr.required_date',
@@ -589,7 +589,8 @@ class sampleRequisitionController extends Controller
             ->whereNotNull('ms.stl_smv')
             ->where('ms.stl_smv', '>', 0)
             ->orderBy('msr.required_date', 'asc')
-            ->get();
+            ->get();*/
+        $msrRecords = [];
         
         // dd($msrRecords);
 
@@ -598,7 +599,8 @@ class sampleRequisitionController extends Controller
             ->select(
                 'msrs.requisition_id',
                 'msrs.action_date',
-                'msrs.qty'
+                'msrs.qty',
+                'msr.stl_smv'
             )
             ->leftJoin('mr_sample_requisition as msr', 'msr.req_id', '=', 'msrs.requisition_id')
             ->whereBetween('msrs.action_date', [$startDate, $endDate])
@@ -632,9 +634,10 @@ class sampleRequisitionController extends Controller
         }
 
         // ---- Group SMV records by required_date ----
-        $smvByDate = $msrRecords->groupBy(function ($item) {
+        /*$smvByDate = $msrRecords->groupBy(function ($item) {
             return date('Y-m-d', strtotime($item->required_date));
-        });
+        });*/
+        $smvByDate = [];
 
         // ---- Group achievement records by action_date ----
         $achievementByDate = $msrsRecords->groupBy(function ($item) {
@@ -649,20 +652,22 @@ class sampleRequisitionController extends Controller
             return date('Y-m-d', strtotime($item->required_date));
         });
 
-        // dd($requiredQtyByDate);
+        // dd($achievementByDate, $allDates);
 
         // ---- Build final dataset ----
         $grouped = collect($allDates)->map(function ($date) use ($smvByDate, $achievementByDate, $targetByDate, $requiredQtyByDate) {
             // Get SMV data for this date
-            $smvItems = $smvByDate->get($date, collect());
+            // $smvItems = $smvByDate->get($date, collect());
             
             // Get achievement data for this date
             $achievementItems = $achievementByDate->get($date, collect());
 
             // Calculate average SMV
-            $filteredSmv = $smvItems->pluck('stl_smv')->filter(fn($v) => $v > 0);
+            // $filteredSmv = $smvItems->pluck('stl_smv')->filter(fn($v) => $v > 0);
+            // $avgSmv = $filteredSmv->count() > 0 ? round($filteredSmv->avg(), 2) : 0;
+            $filteredSmv = $achievementItems->where('stl_smv', '>', 0)->pluck('stl_smv');
             $avgSmv = $filteredSmv->count() > 0 ? round($filteredSmv->avg(), 2) : 0;
-
+            // dd($filteredSmv);
             // Calculate average achievement (qty)
             $filteredQty = $achievementItems->pluck('qty')->filter(fn($v) => $v > 0);
             $achievement = $filteredQty->count() > 0 ? round($filteredQty->sum(), 2) : 0;
@@ -682,7 +687,12 @@ class sampleRequisitionController extends Controller
             // Calculate average required qty 
             $filteredRequiredQty = $requiredQtyByDate->get($date, collect())->pluck('quantity')->filter(fn($v) => $v > 0);
             $requiredQty = $filteredRequiredQty->count() > 0 ? round($filteredRequiredQty->sum(), 2) : 0;
-
+            $statusBg = '';
+            if($achievement > 0) {
+                if($target == 0 || $mp == 0 || $wh == 0 || $avgSmv == 0) {
+                    $statusBg = 'table-warning';
+                }
+            }
             return [
                 'date'          => date('d-M', strtotime($date)),
                 'required_qty'  => $requiredQty,
@@ -691,6 +701,7 @@ class sampleRequisitionController extends Controller
                 'avg_smv'       => $avgSmv,
                 'mp'            => $mp,
                 'wh'            => $wh,
+                'bg_color'      => $statusBg,
                 'remarks'       => null
             ];
         })->values();
@@ -4718,6 +4729,18 @@ class sampleRequisitionController extends Controller
                 'u.name as created_by',
                 's.created_at',
                 DB::raw("LOWER(REPLACE(s.stage, ' ', '_')) as stage_key"),
+                DB::raw("
+                    CASE s.stage
+                        WHEN 'Sample Start' THEN 1
+                        WHEN 'Cutting' THEN 2
+                        WHEN 'Sewing Completed' THEN 3
+                        WHEN 'Wash Send' THEN 4
+                        WHEN 'Wash Receive' THEN 5
+                        WHEN 'Finishing' THEN 6
+                        WHEN 'Buyer Submission' THEN 7
+                        ELSE 0
+                    END as status_position
+                "),
             ])
             ->get();
 
@@ -4781,7 +4804,7 @@ class sampleRequisitionController extends Controller
 
 
         // ---- FINAL SORTED HISTORY ----
-        $logsHistory = $logs->sortByDesc('created_at')->values();
+        $logsHistory = $logs->sortByDesc('created_at')->sortByDesc('status_position')->values();
         // dd($logsHistory);
         $sampleReq->history =  (Object) $log_history;
         $sampleReq->logs = $logsHistory;

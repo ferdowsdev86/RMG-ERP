@@ -964,7 +964,6 @@ class ProfitLossReportController extends Controller
         ];
         $month_wise_total_earning = [];
         $month_wise_total_profit_loss = [];
-
         $data['discount_transaction'] = DB::table('pms.entry_items as ei')
             ->join('pms.entries as e', 'ei.entry_id', '=', 'e.id')
             ->selectRaw("
@@ -987,8 +986,10 @@ class ProfitLossReportController extends Controller
             })
             ->groupByRaw("DATE_FORMAT(e.date, '%b-%y')")
             ->get()
-            ->keyBy(fn ($transaction) => "{$transaction->month}")->map(function($q,$month) use ($month_year_rates,$request){
-                $dollar_rate = $request->currency == 'BDT' ? 1 : ($month_year_rates[date('M-Y',strtotime($month))] ?? 0);
+            ->keyBy(fn ($transaction) => "{$transaction->month}")
+            ->map(function($q,$month) use ($month_year_rates,$request){
+                $month_key = date('M-Y', strtotime('01-' . $month));
+                $dollar_rate = $request->currency == 'BDT' ? 1 : ($month_year_rates[$month_key] ?? 0);
                 $q->amount = $request->currency == 'BDT' ? round($q->amount * $dollar_rate) : ($dollar_rate > 0 ? round($q->amount / $dollar_rate) : 0);
                 return $q;
             });
@@ -1148,16 +1149,16 @@ class ProfitLossReportController extends Controller
             $pdf = PDF::loadView('accounting.backend.pages.reports.monthly-budget.pdf', compact('data'));
             return $pdf->download($filename);
         }
-        if(!MonthlyLockedReport::where('report_key',$report_key)->exists())
-        {
-            MonthlyLockedReport::create([
-                'report_key' => $report_key, 
-                'currency' => $data['currency'] ,
-                'month_year' => $data['month'], 
-                'report_data' => $data, 
-                'created_by'  => auth()->user()->id, 
-            ]);
-        }
+        // if(!MonthlyLockedReport::where('report_key',$report_key)->exists())
+        // {
+        //     MonthlyLockedReport::create([
+        //         'report_key' => $report_key, 
+        //         'currency' => $data['currency'] ,
+        //         'month_year' => $data['month'], 
+        //         'report_data' => $data, 
+        //         'created_by'  => auth()->user()->id, 
+        //     ]);
+        // }
         return response()->json($data);
     }
 

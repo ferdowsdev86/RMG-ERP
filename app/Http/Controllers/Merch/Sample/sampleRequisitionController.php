@@ -2987,6 +2987,13 @@ class sampleRequisitionController extends Controller
                                 case 'hr_unit_id':
                                     $q->where('a.hr_unit_id', $value);
                                     break;
+                                case 'tracking_status':
+                                    if ($value === 'Pending') {
+                                        $q->whereNull('last_stage.stage');
+                                    } else {
+                                        $q->where('last_stage.stage', $value);
+                                    }
+                                    break;
                                 case 'order_code':
                                     $q->where('a.order_code', 'like', "%{$value}%");
                                     break;

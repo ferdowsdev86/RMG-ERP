@@ -373,9 +373,9 @@
                                     <tr v-if="item.bom_info.length > 0" v-for="(bom, k) in item.bom_info">
                                       <td>{{ k+1 }}</td>
                                       <td>{{ bom.item_name }}</td>
-                                      <td>{{ bom.item_descrption }}</td>
+                                      <td>{{ bom.item_description }}</td>
                                       <td class="capitalize">{{ bom.in_house_status }}</td>
-                                      <td>{{ bom.hand_over_date }}</td>
+                                      <td>{{ bom.hand_over_date != '0000-00-00'?bom.hand_over_date:null }}</td>
                                     </tr>
                                     <tr v-if="item.bom_info.length === 0">
                                       <td colspan="5" class="text-center">No record found!</td>
@@ -760,6 +760,16 @@ export default {
         // "Finishing",
         "Buyer Submission",
       ],
+      stage_status: {
+        "Pending" : 'Pending',
+        "Sample Start" : 'Sample Start',
+        "Cutting" : 'Cutting',
+        "Sewing Completed" : 'Sewing Completed',
+        "Wash Send" : 'Wash Send',
+        "Wash Receive" : 'Wash Receive',
+        "Finishing" : 'Finishing',
+        "Buyer Submission" : 'Buyer Submission',
+      },
       delivery_status: [
         { label: "Pending", value: 0 },
         { label: "Completed", value: 1 },
@@ -972,12 +982,13 @@ export default {
         },
         {
             title: "Status",
-            type: "custom-clickable",
+            type: "custom-clickable-select",
             key: "tracking_status",
             isVisible: true,
-            isFilter: false,
+            isFilter: true,
             orderable: false,
             textAlign: 'center',
+            width: '100px',
             // render: this.renderSampleStatus
             render: row => ({
               icon: '',
@@ -1125,10 +1136,17 @@ export default {
       if (unitColumn) {
           unitColumn.options = unitOptions;
       }
+
       const buyerOptions = Object.keys(this.attributes.buyers).map(key => ({ value: key, label: this.attributes.buyers[key] }));
       const buyerColumn = this.columns.find(column => column.key === 'buyer');
       if (buyerColumn) {
           buyerColumn.options = buyerOptions;
+      }
+
+      const statusOptions = Object.keys(this.stage_status).map(key => ({ value: key, label: this.stage_status[key] }));
+      const statusColumn = this.columns.find(column => column.key === 'tracking_status');
+      if (statusColumn) {
+          statusColumn.options = statusOptions;
       }
     },
     renderSampleStatus(row) {

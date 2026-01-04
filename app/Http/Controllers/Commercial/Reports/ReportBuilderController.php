@@ -848,6 +848,8 @@ class ReportBuilderController extends Controller
                 return response()->json($result);
             }elseif ($input['report_type'] == 'consignment_import_monitoring'){
                 $data = [];
+
+                // dd($data);
                 if (!isset($input['foc']) || (isset($input['foc']) && $input['foc'] != "1")) {
                     $data = $this->consignmentMonitoringReport($input);
                     $result['data'] = $data;
@@ -868,6 +870,7 @@ class ReportBuilderController extends Controller
                         ->setPaper('a4', 'landscape');
 
                     return $pdf->download($filename.'.pdf');
+                dd($data);
 
                 } elseif (isset($input['print']) && $input['print'] == 'true' && !isset($input['foc'])){
                     $template = 'commercial.reports.consignment_monitoring_report_print';
@@ -1776,7 +1779,9 @@ class ReportBuilderController extends Controller
                             ->leftJoin('mbmcomm.setup_vessel_name as mvn','imfc.mother_vessel','mvn.id')
                             ->leftJoin('mr_port as port','imfc.loading_port','port.id')
                             ->leftJoin('mbmcomm.setup_shipping_company_name as ssc','imfc.ship_co_id','ssc.id')
+                            ->where('imfc.fire_incident', '<>',1)
                             ->select('imfc.id',
+                            'imfc.fire_incident',
                             'f.file_no',
                             'b.b_shortname as buyer',
                             'imfc.package',
@@ -1934,10 +1939,11 @@ class ReportBuilderController extends Controller
                     'import_container',
                     'import_child.cm_pi_master_for_buyer',
                     'import_child_manual_pi.cm_pi_master_for_buyer',
-                    'shipping_company'
+                    'shipping_company',
                 ])
                 ->whereHas('btb_master')
                 ->where('ship_mode_id', '=', 4)
+                ->where('fire_incident', '<>',1)
                 // ->where(function (Builder $builder) {
                 //     $builder->where('vsl_berth', '!=', null)
                 //     ->orWhere('document_dsp', '!=', null);
@@ -1999,6 +2005,7 @@ class ReportBuilderController extends Controller
                 ])
                 ->whereHas('btb_master')
                 ->where('ship_mode_id', '=', 2)
+                ->where('fire_incident', '<>',1)
                 // ->where(function (Builder $builder) {
                 //     $builder->where('vsl_berth', '!=', null)
                 //     ->orWhere('document_dsp', '!=', null);
@@ -2061,6 +2068,7 @@ class ReportBuilderController extends Controller
                 ])
                 ->whereHas('btb_master')
                 ->where('ship_mode_id', 1)
+                ->where('fire_incident', '<>',1)
                 // ->where(function (Builder $builder) {
                 //     $builder->where('vsl_berth', '!=', null)
                 //     ->orWhere('document_dsp', '!=', null);
@@ -2124,6 +2132,7 @@ class ReportBuilderController extends Controller
                 ])
                 ->whereHas('btb_master')
                 ->where('ship_mode_id', '=', 5)
+                ->where('fire_incident', '<>',1)
                 // ->where(function (Builder $builder) {
                 //     $builder->where('vsl_berth', '!=', null)
                 //     ->orWhere('document_dsp', '!=', null);
@@ -2187,6 +2196,7 @@ class ReportBuilderController extends Controller
                     'shipping_company'
                 ])
                 ->whereHas('btb_master')
+                ->where('fire_incident', '<>',1)
                 ->when($input['delivery_date'] != '', function (Builder $builder) use ($input) {
                     if ($input['delivery_date'] == 'already_delivered') {
                         $builder->where('delivery', '<', date('Y-m-d'));

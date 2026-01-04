@@ -477,10 +477,11 @@ class AttModifyProcessController extends Controller
                         foreach ($monthlyWeek as $wKey => $week) {
                             // dd($week);
                             $weeklyAtt     = $attCollection->whereBetween('in_date', [$week['week_start'], $week['week_end']])->toArray();
+                            $weekTotalPresent = count($weeklyAtt);
                             $weekActiveAtt = array_filter($weeklyAtt, fn($d) => (float)$d->ot_hour > 0);
                             $weekTotalDays = count($weekActiveAtt);
                             // $remainingOt   = $weekTotalDays * $request->ot_hour;
-                            $remainingOt   = min($weekTotalDays * $otHour, 24); // max ot hour in week 24
+                            $remainingOt   = min($weekTotalPresent * $otHour, 24); // max ot hour in week 24
                             if($userInfo['as_unit_id'] == 8) {
                                 // check special ot hour
                                 $specialOt = DB::table('hr_att_special')

@@ -962,6 +962,7 @@ class sampleRequisitionController extends Controller
             ->leftJoin('hr_unit as hu', 'hu.hr_unit_id', '=', 'msr.hr_unit_id')
             ->leftJoin('mr_buyer as mb', 'mb.b_id', '=', 'msr.buyer')
             ->leftJoin('mr_style as ms', 'ms.stl_id', '=', 'msr.style')
+            ->leftJoin('users as u', 'msr.entry_user', 'u.associate_id')
 
             // SAFE LEFT JOIN SUBQUERIES
             ->leftJoinSub($sampleStartSub, 'sample_start', function ($join) {
@@ -1025,7 +1026,7 @@ class sampleRequisitionController extends Controller
             'msr.requisition_type',
             'msr.quantity',
             'msr.pcd',
-
+            'u.name as employee',
             // Delivery updated from buyer submission stage
             DB::raw("COALESCE(buyer_submit.total_delivery_qty, 0) AS delivery_qty"),
 
@@ -1074,6 +1075,16 @@ class sampleRequisitionController extends Controller
             DB::raw("COALESCE(wash_send.stage_details, JSON_ARRAY()) AS wash_send_stage_details"),
             DB::raw("COALESCE(wash_receive.stage_details, JSON_ARRAY()) AS wash_receive_stage_details"),
             DB::raw("COALESCE(finishing.stage_details, JSON_ARRAY()) AS finishing_stage_details"),
+            DB::raw("
+                CASE
+                    WHEN 
+                        msr.pcd < CURDATE()
+                        AND COALESCE(cutting.total_cutting_qty, 0) = 0
+                        AND COALESCE(sew_complete.total_production_qty, 0) = 0
+                    THEN 'PCD Failed'
+                    ELSE NULL
+                END AS message
+            "),
         ]);
 
         // ORDERING (NO DUPLICATES ANYMORE)

@@ -2,10 +2,11 @@
 
 namespace App\Models\PmsModels\Accounts;
 
-use App\Models\Hr\Unit;
 use App\User;
+use App\Models\Hr\Unit;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\SoftDeletes;
+use App\Models\PmsModels\Accounts\CashBudgetTransferChild;
 
 class CashBudgetTransfer extends Model{
     use SoftDeletes;
@@ -31,6 +32,10 @@ class CashBudgetTransfer extends Model{
 
     public function created_by(){
         return $this->belongsTo(User::class, 'created_by', 'id');
+    }
+
+    public function budget_input_by(){
+        return $this->belongsTo(User::class, 'budget_input_by', 'id');
     }
 
     public function budget_approved_by(){

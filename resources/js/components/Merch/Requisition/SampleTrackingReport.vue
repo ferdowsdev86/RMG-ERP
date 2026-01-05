@@ -458,7 +458,8 @@ export default {
                 
                 // 'Production Qty',
                 // 'Total Submission',
-                'Balance'
+                'Balance',
+                'Remarks',
             ]);
 
             // ========================================
@@ -493,7 +494,8 @@ export default {
                     // { v: Number(row.quantity || 0), t: "n" },
                     // { v: Number(row.production_qty || 0), t: "n" },
                     // { v: Number(row.delivery_qty || 0), t: "n" },
-                    { v: Number(balance), t: "n" }
+                    { v: Number(balance), t: "n" },
+                    row.latest_remark || ''
                 ]);
             });
 
@@ -514,7 +516,7 @@ export default {
                 this.totalSummary.totalWashReceivedQty,
                 this.totalSummary.totalFinishingQty,
                 this.totalSummary.totalSubmission,
-                this.totalSummary.totalBalance
+                this.totalSummary.totalBalance,''
             ]);
 
             // ========================================

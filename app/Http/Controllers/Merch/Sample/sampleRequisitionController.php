@@ -729,12 +729,16 @@ class sampleRequisitionController extends Controller
             'requisition_type' => 'nullable|string',
             'from_date' => 'nullable|date',
             'to_date'   => 'nullable|date',
+            'from_pcd' => 'nullable|date',
+            'to_pcd'   => 'nullable|date',
         ]);
 
         $unitId   = $request->unit_id;
         $buyerId  = $request->b_id;
         $fromDate = $request->from_date;
         $toDate   = $request->to_date;
+        $fromPcd = $request->from_pcd;
+        $toPcd   = $request->to_pcd;
         $requisition_type = $request->requisition_type;
         $reqId = data_get($request->selectedReq, 'req_id');
 
@@ -750,6 +754,17 @@ class sampleRequisitionController extends Controller
                 DB::raw('MAX(action_date) AS sample_start_date'),
             )
             ->where('stage', 'Sample Start')
+            ->groupBy('requisition_id');
+
+        // SUBQUERY: PCD Failed
+        // =============================
+        $samplePcdSub = DB::table('mr_sample_requisition_stage')
+            ->select(
+                'requisition_id',
+                'stage',
+                DB::raw('MIN(action_date) AS sample_start_date'),
+            )
+            ->where('stage', 'PCD Failed')
             ->groupBy('requisition_id');
         
         // =============================
@@ -968,6 +983,9 @@ class sampleRequisitionController extends Controller
             ->leftJoinSub($sampleStartSub, 'sample_start', function ($join) {
                 $join->on('sample_start.requisition_id', '=', 'msr.req_id');
             })
+            ->leftJoinSub($samplePcdSub, 'sample_pcd', function ($join) {
+                $join->on('sample_pcd.requisition_id', '=', 'msr.req_id');
+            })
             ->leftJoinSub($cuttingSub, 'cutting', function ($join) {
                 $join->on('cutting.requisition_id', '=', 'msr.req_id');
             })
@@ -997,6 +1015,17 @@ class sampleRequisitionController extends Controller
         $query->when($unitId, function ($q) use ($unitId) {
             $q->where('msr.hr_unit_id', $unitId);
         });
+        // PCD
+        $query->when($fromPcd && $toPcd, function ($q) use ($fromPcd, $toPcd) {
+            $q->whereBetween('msr.pcd', [$fromPcd, $toPcd]);
+        });
+        $query->when($fromPcd && !$toPcd, function ($q) use ($fromPcd) {
+            $q->whereDate('msr.pcd', '>=', $fromPcd);
+        });
+        $query->when(!$fromPcd && $toPcd, function ($q) use ($toPcd) {
+            $q->whereDate('msr.pcd', '<=', $toPcd);
+        });
+        // submission date 
         $query->when($fromDate && $toDate, function ($q) use ($fromDate, $toDate) {
             $q->whereBetween('msr.required_date', [$fromDate, $toDate]);
         });
@@ -1075,16 +1104,18 @@ class sampleRequisitionController extends Controller
             DB::raw("COALESCE(wash_send.stage_details, JSON_ARRAY()) AS wash_send_stage_details"),
             DB::raw("COALESCE(wash_receive.stage_details, JSON_ARRAY()) AS wash_receive_stage_details"),
             DB::raw("COALESCE(finishing.stage_details, JSON_ARRAY()) AS finishing_stage_details"),
-            DB::raw("
-                CASE
-                    WHEN 
-                        msr.pcd < CURDATE()
-                        AND COALESCE(cutting.total_cutting_qty, 0) = 0
-                        AND COALESCE(sew_complete.total_production_qty, 0) = 0
-                    THEN 'PCD Failed'
-                    ELSE NULL
-                END AS message
-            "),
+            // Sample pcd failed
+            DB::raw("COALESCE(sample_pcd.stage, '') as pcd_failed"),
+            // DB::raw("
+            //     CASE
+            //         WHEN 
+            //             msr.pcd < CURDATE()
+            //             AND COALESCE(cutting.total_cutting_qty, 0) = 0
+            //             AND COALESCE(sew_complete.total_production_qty, 0) = 0
+            //         THEN 'PCD Failed'
+            //         ELSE NULL
+            //     END AS message
+            // "),
         ]);
 
         // ORDERING (NO DUPLICATES ANYMORE)
@@ -1134,7 +1165,7 @@ class sampleRequisitionController extends Controller
     }
 
     public function updateStatus(Request $req){
-        // dd($req->all());
+        // dd(!empty($req->pcd_failed), $req->all());
         $data['type'] = 'error';
         DB::beginTransaction();
         try {
@@ -1146,6 +1177,23 @@ class sampleRequisitionController extends Controller
                 ->groupBy('stage')
                 ->pluck('total_qty', 'stage');
             // dd($getStage);
+            
+            if (!empty($req->pcd_failed) && !isset($getStage['PCD Failed'])) {
+                DB::table('mr_sample_requisition_stage')->insert([
+                    'requisition_id' => $req->req_id,
+                    'stage'          => 'PCD Failed',
+                    'action_date'    => $req->delivery_date,
+                    'qty'            => 0,
+                    'remarks'        => null,
+                    'delivery_status'=> 1,
+                    'created_by'     => auth()->id(),
+                    'created_at'     => now(),
+                    'updated_at'     => now()
+                ]);
+
+                // update local cache
+                $getStage['PCD Failed'] = 0;
+            }
             // Insert or update stage sample start row
             if (!empty($req->sample_start) && !isset($getStage['Sample Start'])) {
                 DB::table('mr_sample_requisition_stage')->insert([

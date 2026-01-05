@@ -764,7 +764,7 @@
                       <div v-html="column.render(row)"></div>
                     </template>
                     <template v-else-if="column.type === 'custom-clickable' || column.type === 'custom-clickable-select'">
-                      <a
+                      <a v-if="!column.render(row).disabled?.()"
                         class="tooltip-container"
                         :class="column.render(row).class"
                         style="cursor:pointer"
@@ -777,6 +777,7 @@
                         </span>
                         <span :class="column.render(row).title_class">{{ column.render(row)?.title || null }}</span>
                       </a>
+                      <span v-else>-</span>
                     </template>
                   </td>
                 </tr>

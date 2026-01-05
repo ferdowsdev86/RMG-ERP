@@ -767,6 +767,7 @@ class sampleRequisitionController extends Controller
                         'stage', s.stage,
                         'qty', s.qty,
                         'action_date', s.action_date,
+                        'remarks', remarks,
                         'user', u.name
                     )
                 ) AS stage_details
@@ -790,6 +791,7 @@ class sampleRequisitionController extends Controller
                             'stage', stage,
                             'qty', qty,
                             'action_date', action_date,
+                            'remarks', remarks,
                             'user', u.name
                         )
                     ) AS stage_details
@@ -813,6 +815,7 @@ class sampleRequisitionController extends Controller
                             'stage', stage,
                             'qty', qty,
                             'action_date', action_date,
+                            'remarks', remarks,
                             'user', u.name
                         )
                     ) AS stage_details
@@ -836,6 +839,7 @@ class sampleRequisitionController extends Controller
                             'stage', stage,
                             'qty', qty,
                             'action_date', action_date,
+                            'remarks', remarks,
                             'user', u.name
                         )
                     ) AS stage_details
@@ -859,6 +863,7 @@ class sampleRequisitionController extends Controller
                             'stage', stage,
                             'qty', qty,
                             'action_date', action_date,
+                            'remarks', remarks,
                             'user', u.name
                         )
                     ) AS stage_details
@@ -882,6 +887,7 @@ class sampleRequisitionController extends Controller
                             'stage', stage,
                             'qty', qty,
                             'action_date', action_date,
+                            'remarks', remarks,
                             'user', u.name
                         )
                     ) AS stage_details
@@ -905,6 +911,7 @@ class sampleRequisitionController extends Controller
                             'stage', stage,
                             'qty', qty,
                             'action_date', action_date,
+                            'remarks', remarks,
                             'user', u.name
                         )
                     ) AS stage_details
@@ -913,6 +920,40 @@ class sampleRequisitionController extends Controller
             ->where('s.stage', 'Buyer Submission')
             ->groupBy('s.requisition_id');
         
+        $latestRemarkSub = DB::table(DB::raw("
+            (
+                SELECT
+                    s.requisition_id,
+                    s.remarks,
+                    s.stage,
+                    s.action_date,
+                    ROW_NUMBER() OVER (
+                        PARTITION BY s.requisition_id
+                        ORDER BY 
+                            s.action_date DESC,
+                            CASE s.stage
+                                WHEN 'Sample Start' THEN 1
+                                WHEN 'Cutting' THEN 2
+                                WHEN 'Sewing Start' THEN 3
+                                WHEN 'Sewing Completed' THEN 4
+                                WHEN 'Wash Send' THEN 5
+                                WHEN 'Wash Receive' THEN 6
+                                WHEN 'Finishing' THEN 7
+                                WHEN 'Buyer Submission' THEN 8
+                                ELSE 0
+                            END DESC
+                    ) AS rn
+                FROM mr_sample_requisition_stage s
+                WHERE s.remarks IS NOT NULL
+            ) t
+        "))
+        ->select(
+            'requisition_id',
+            'remarks as latest_remark',
+            'stage as latest_stage',
+            'action_date as latest_remark_date'
+        )
+        ->where('rn', 1);
 
         // =============================
         // MAIN QUERY (Now Zero Duplicates)
@@ -946,6 +987,9 @@ class sampleRequisitionController extends Controller
             })
             ->leftJoinSub($buyerSubmitSub, 'buyer_submit', function ($join) {
                 $join->on('buyer_submit.requisition_id', '=', 'msr.req_id');
+            })
+            ->leftJoinSub($latestRemarkSub, 'latest_remark', function ($join) {
+                $join->on('latest_remark.requisition_id', '=', 'msr.req_id');
             });
         
         // FILTERS
@@ -1019,6 +1063,10 @@ class sampleRequisitionController extends Controller
 
             // Total finishing qty
             DB::raw("COALESCE(finishing.total_finishing_qty, 0) AS finishing_qty"),
+            // latest remarks
+            DB::raw("COALESCE(latest_remark.latest_remark, '') AS latest_remark"),
+            DB::raw("COALESCE(latest_remark.latest_stage, '') AS latest_remark_stage"),
+            DB::raw("latest_remark.latest_remark_date"),
 
             // stage details
             DB::raw("COALESCE(cutting.stage_details, JSON_ARRAY()) AS cutting_stage_details"),

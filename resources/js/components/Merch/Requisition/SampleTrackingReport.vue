@@ -129,6 +129,7 @@
                                             <!-- <th>Production Qty</th> -->
                                             <!-- <th>Total Submission</th> -->
                                             <th class="nowrap">Balance</th>
+                                            <th class="nowrap">Remarks</th>
                                         </tr>
                                     </thead>
                                     <!-- Total Summary Row -->
@@ -154,6 +155,7 @@
                                                 class="font-weight-bold">
                                                 {{ totalSummary.totalBalance }}
                                             </td>
+                                            <td></td>
                                         </tr>
                                     </tbody>
                                     <tbody class="text-center">
@@ -216,6 +218,11 @@
                                                     ? (data.quantity - data.delivery_qty)
                                                     : '-' }}
                                             </td> 
+                                            <td nowrap>
+                                                <span v-if="data.latest_remark">
+                                                    {{ data.latest_remark }} ({{ data.latest_remark_stage }} Stage)
+                                                </span>
+                                            </td>
                                         </tr>
                                     </tbody>
                                 </table>
@@ -245,6 +252,7 @@
                                     <th class="text-center">Stage</th>
                                     <th class="text-center">Date</th>
                                     <th class="text-center">Quantity</th>
+                                    <th class="text-center">Remarks</th>
                                     <th class="text-center">Action By</th>
                                 </tr>
                             </thead>
@@ -300,6 +308,7 @@ export default {
             requistionType: [
                 { key: "Development Sample", value: "Development Sample" },
                 { key: "Bulk Sample", value: "Bulk Sample" },
+                { key: "Studio Sample", value: "Studio Sample" },
             ],
         }
     },
@@ -449,7 +458,8 @@ export default {
                 
                 // 'Production Qty',
                 // 'Total Submission',
-                'Balance'
+                'Balance',
+                'Remarks',
             ]);
 
             // ========================================
@@ -484,7 +494,8 @@ export default {
                     // { v: Number(row.quantity || 0), t: "n" },
                     // { v: Number(row.production_qty || 0), t: "n" },
                     // { v: Number(row.delivery_qty || 0), t: "n" },
-                    { v: Number(balance), t: "n" }
+                    { v: Number(balance), t: "n" },
+                    row.latest_remark || ''
                 ]);
             });
 
@@ -505,7 +516,7 @@ export default {
                 this.totalSummary.totalWashReceivedQty,
                 this.totalSummary.totalFinishingQty,
                 this.totalSummary.totalSubmission,
-                this.totalSummary.totalBalance
+                this.totalSummary.totalBalance,''
             ]);
 
             // ========================================

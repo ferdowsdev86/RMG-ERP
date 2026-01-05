@@ -790,6 +790,34 @@ class MonthlyUpdateProfitLossReportLedgerHeadController extends Controller
         ];
         $month_wise_total_earning = [];
         $month_wise_total_profit_loss = [];
+        $discount_transaction = DB::table('pms.entry_items as ei')
+            ->join('pms.entries as e', 'ei.entry_id', '=', 'e.id')
+            ->selectRaw("
+                ei.chart_of_account_id as id,
+                DATE_FORMAT(e.date, '%b-%y') as month,
+                COALESCE(ROUND(SUM(IF(ei.debit_credit = 'D', ei.amount, -ei.amount)), 0), 0) as amount
+            ")
+            ->where('ei.chart_of_account_id', 1120)
+            ->whereBetween('e.date', [$startDate, $endDate])
+            ->when(!empty($unit_id), function ($query) use ($unit_id) {
+                $query->where('e.unit_id', $unit_id);
+            })
+            ->groupByRaw("DATE_FORMAT(e.date, '%b-%y')")
+            ->first();
+        $data['discount_transaction'] = [
+            'name' => 'Discount/Penalty',
+            'code' => '5010108',
+            'total_amount' => 0,
+            'adjust_amount' => 0,
+            'remaining_amount' => 0,
+            'previous_amount' => isset($prev_data->ledger_data['discount_ledger_data']) && $prev_data->ledger_data['discount_ledger_data']['remaining_amount'] > 0 ? $prev_data->ledger_data['discount_ledger_data']['remaining_amount'] : 0,
+            'final_amount' => 0,
+            'calculation' => '1'
+        ];
+        if($discount_transaction)
+        {
+             $data['discount_transaction']['total_amount'] = $discount_transaction->amount;
+        }
         foreach ($months as $month) {
             $dollar_rate = $month_year_rates[date('M-Y',strtotime($month['start']))] ?? 0;
             foreach ($revenue_cost_ledgers as $ledger) {

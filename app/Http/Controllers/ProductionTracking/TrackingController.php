@@ -74,8 +74,8 @@ class TrackingController extends Controller
 
             foreach ($gslRaw as $row) {
                 $base = [
-                    'hr_unit_short_name' => 'GSL',
-                    'hr_line_name'       => 'GSL - Line',
+                    'hr_unit_short_name' => 'CEG',
+                    'hr_line_name'       => 'CEG - Line',
                     'po_no'              => $row->po_no,
                     'order_code'         => $row->order_code,
                     'stl_no'             => $row->stl_no,

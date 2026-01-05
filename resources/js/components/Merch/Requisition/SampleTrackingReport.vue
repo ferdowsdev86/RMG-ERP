@@ -50,18 +50,33 @@
                             </div>
                         </div>
                         <!-- From Date -->
-                        <div class="col-3 pb-0 pr-0">
+                        <div class="col-2 pb-0 pr-0">
                             <div class="form-group has-float-label">
                                 <input type="date" v-model="fields.from_date" class="form-control" id="from_date">
-                                <label for="from_date">From Required Date</label>
+                                <label for="from_date">From Submission Dt</label>
                             </div>
                         </div>
 
                         <!-- To Date -->
-                        <div class="col-3 pb-0">
+                        <div class="col-2 pb-0">
                             <div class="form-group has-float-label">
                                 <input type="date" v-model="fields.to_date" class="form-control" id="to_date">
-                                <label for="to_date">To Required Date</label>
+                                <label for="to_date">To Submission Dt</label>
+                            </div>
+                        </div>
+                        <!-- From Date -->
+                        <div class="col-2 pb-0 pr-0">
+                            <div class="form-group has-float-label">
+                                <input type="date" v-model="fields.from_pcd" class="form-control" id="from_pcd">
+                                <label for="from_pcd">From PCD</label>
+                            </div>
+                        </div>
+
+                        <!-- To Date -->
+                        <div class="col-2 pb-0">
+                            <div class="form-group has-float-label">
+                                <input type="date" v-model="fields.to_pcd" class="form-control" id="to_pcd">
+                                <label for="to_pcd">To PCD</label>
                             </div>
                         </div>
 
@@ -225,7 +240,7 @@
                                             </td>
                                             <td class="nowrap">{{ data.employee }}</td>
                                             <td nowrap>
-                                                <span :class="data.message?'text-red':''">{{ data.message }}</span>
+                                                <span :class="data.pcd_failed?'text-red':''">{{ data.pcd_failed }}</span>
                                             </td>
                                             <td nowrap>
                                                 <span v-if="data.latest_remark">
@@ -297,6 +312,8 @@ export default {
                 b_id: null,
                 from_date: null,
                 to_date: null,
+                from_pcd: null,
+                to_pcd: null,
                 selectedReq: null
             },
             prodData: [],
@@ -358,6 +375,8 @@ export default {
                 requisition_type: this.fields.requisition_type,
                 from_date: this.fields.from_date,
                 to_date: this.fields.to_date,
+                from_pcd: this.fields.from_pcd,
+                to_pcd: this.fields.to_pcd,
                 selectedReq: this.fields.selectedReq
             })
                 .then(res => {
@@ -508,7 +527,7 @@ export default {
                     // { v: Number(row.delivery_qty || 0), t: "n" },
                     { v: Number(balance), t: "n" },
                     row.employee || '',
-                    row.message || '',
+                    row.pcd_failed || '',
                     row.latest_remark || ''
                 ]);
             });

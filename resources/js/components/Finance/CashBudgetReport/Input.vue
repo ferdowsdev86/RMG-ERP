@@ -93,8 +93,9 @@
                         <th>Created By</th>
                         <th>Created At</th>
                         <th>Status</th>
+                        <th>HOD Approved By </th>
                         <th>Approved By</th>
-                        <th>Approved At</th>
+                        <!-- <th>Approved At</th> -->
                         <th></th>
                       </tr>
                     </thead>
@@ -130,16 +131,38 @@
                           >
                         </td>
                         <td>
+                          <span>
+  {{
+    (() => {
+      const employees =
+        dt.childs?.flatMap(c => c.childs || []) || [];
+
+      const hod = employees.find(
+        e => e.status == 1 && e.hod
+      );
+
+      return hod
+        ? `${hod.hod.name} (${hod.hod.associate_id})`
+        : '-';
+    })()
+  }}
+</span>
+
+                        </td>
+                        <td>
                           <span v-if="dt.budget_approved_by">
                             {{ dt.budget_approved_by?.name }}
                             ({{ dt.budget_approved_by?.associate_id }})
                           </span>
+                          <span v-else>
+                            -
+                          </span>
                         </td>
-                        <td nowrap class="text-center">
+                        <!-- <td nowrap class="text-center">
                           {{
                             dt.budget_approved_at ? formatDate(dt.budget_approved_at) : ""
                           }}
-                        </td>
+                        </td> -->
                         <td nowrap class="text-center">
                           <template
                             v-if="attrs.action === 'approve' && parseInt(dt.status) === 1"
@@ -310,6 +333,7 @@
                           </template>
                           <template v-else> Approve Amount </template>
                         </td>
+                        <td>Budget Submitted By</td>
                       </tr>
                     </thead>
                     <tbody>
@@ -385,6 +409,12 @@
                                 v-model="dt.approved_amount"
                                 class="form-control text-right"
                               />
+                            </td>
+                            <td class="text-center">
+                              <span v-if="masterData.budget_input_by">
+                                {{ masterData.budget_input_by.name }} ({{ masterData.budget_input_by.associate_id }})
+                              </span>
+                              <span v-else>-</span>
                             </td>
                           </tr>
                         </template>
@@ -514,6 +544,7 @@
                         <td>COA</td>
                         <td>Budget Amount</td>
                         <td>HOD Approve Amount</td>
+                        <td>Budget Submitted By</td>
                       </tr>
                     </thead>
                     <tbody>
@@ -555,6 +586,9 @@
                               class="form-control text-right"
                               @input="onChangeDeptAmount"
                             />
+                          </td>
+                          <td class="text-center">
+                            {{ dt.employee_name }} ({{ dt.associate_id }})
                           </td>
                         </tr>
                       </template>
@@ -778,6 +812,7 @@ export default {
       this.budgetUnit = row.unit?.hr_unit_short_name;
       this.budgetCostCenter = row.cost_center?.name;
       if (type == "approve" || type == "view") {
+        console.log("row",row);
         this.child_data = row.childs.map((child) => ({
           ...child,
           budget_input_by: parseInt(child.budget_input_by),
@@ -790,7 +825,7 @@ export default {
             params: { id: row.id, month: row.month, user_id: this.user_id },
           })
           .then((res) => {
-            // console.log(res.data)
+            console.log(res.data)
             if (this.attrs.action === "input") {
               if (parseFloat(res.data.length) > 0) {
                 this.employee_budget_data = res.data;

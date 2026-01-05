@@ -276,6 +276,8 @@ class BudgetController extends Controller{
                     ];
                 });
         }
+
+        // dd($data);
         return $data;
     }
 
@@ -577,9 +579,12 @@ class BudgetController extends Controller{
                 $budgetData = CashBudgetTransfer::with([
                     'childs.coa',
                     'childs.childs',
+                    'childs.childs.user',
+                    'childs.childs.hod',
                     'unit',
                     'cost_center',
                     'created_by',
+                    'budget_input_by',
                     'budget_approved_by'
                 ])
                 ->where(function($q)use($cc_qry3){
@@ -605,9 +610,12 @@ class BudgetController extends Controller{
                 $budgetData = CashBudgetTransfer::with([
                     'childs.coa',
                     'childs.childs',
+                    'childs.childs.user',
+                    'childs.childs.hod',
                     'unit',
                     'cost_center',
                     'created_by',
+                    'budget_input_by',
                     'budget_approved_by'
                 ])
                 ->when(!$auth_check, function($q) use($user_unit_id){

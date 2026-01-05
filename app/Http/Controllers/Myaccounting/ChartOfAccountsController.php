@@ -171,13 +171,18 @@ class ChartOfAccountsController extends Controller
                 $request['unit_id'] = NULL;
             }
             $account = ChartOfAccount::find($id);
-            $account->fill($request->all());
+            $data = $request->except('unit_id');
+            $data['unit_id'] = $request->ledger_unit_id ?: null;
+            $account->fill($data);
+            // $account->fill(collect($request->all())->except(['unit_id'])->merge(['unit_id' => $request->ledger_unit_id ?  $request->ledger_unit_id : null])->all());
+            
             $account->bank_or_cash = isset($request->bank_or_cash) ? 1 : 0;
             $account->reconciliation = isset($request->reconciliation) ? 1 : 0;
             $account->exchange_rate_id = getExchangeRates($request->currency_id, $request->date, $request->time)['rate']->id;
+           
             $account->opening_balance = count($coaob) > 0 ? array_sum($coaob) : 0;
             $account->save();
-            
+
             if(count($unit_id) > 0){
                 $ob_ck = CoaOb::where('coa_id', $id);
                 if($ob_ck->exists()){
@@ -203,7 +208,6 @@ class ChartOfAccountsController extends Controller
                 'message' => "Ledger Account has been updated successfully",
                 'alert-type' => 'success'
             ];
-
             DB::commit();
             return redirect('accounting/chart-of-accounts?company_id='.$account->accountGroup->company_id)->with($notification);
         }catch (\Throwable $th){

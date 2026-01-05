@@ -129,6 +129,8 @@
                                             <!-- <th>Production Qty</th> -->
                                             <!-- <th>Total Submission</th> -->
                                             <th class="nowrap">Balance</th>
+                                            <th class="nowrap">Creator</th>
+                                            <th>Status</th>
                                             <th class="nowrap">Remarks</th>
                                         </tr>
                                     </thead>
@@ -156,11 +158,14 @@
                                                 {{ totalSummary.totalBalance }}
                                             </td>
                                             <td></td>
+                                            <td></td>
+                                            <td></td>
                                         </tr>
                                     </tbody>
                                     <tbody class="text-center">
                                         <tr v-for="(data, i) in prodData" :key="i">
                                             <td class="nowrap">{{ data.unit ? data.unit : '-' }}</td>
+                                            
                                             <td class="nowrap">{{ data.buyer ? data.buyer : '-' }}</td>
                                             <td class="nowrap">{{ data.style_no ? data.style_no : '-' }}</td>
                                             <td class="nowrap">{{ data.requisition_type ? data.requisition_type : '-' }}</td>
@@ -217,7 +222,11 @@
                                                 {{ data.quantity && data.delivery_qty
                                                     ? (data.quantity - data.delivery_qty)
                                                     : '-' }}
-                                            </td> 
+                                            </td>
+                                            <td class="nowrap">{{ data.employee }}</td>
+                                            <td nowrap>
+                                                <span :class="data.message?'text-red':''">{{ data.message }}</span>
+                                            </td>
                                             <td nowrap>
                                                 <span v-if="data.latest_remark">
                                                     {{ data.latest_remark }} ({{ data.latest_remark_stage }} Stage)
@@ -261,6 +270,7 @@
                                     <td class="text-center">{{ row.stage }}</td>
                                     <td class="text-center">{{ row.action_date }}</td>
                                     <td class="text-center">{{ row.qty }}</td>
+                                    <td class="text-center">{{ row.remarks }}</td>
                                     <td class="text-center">{{ row.user }}</td>
                                 </tr>
                             </tbody>
@@ -459,6 +469,8 @@ export default {
                 // 'Production Qty',
                 // 'Total Submission',
                 'Balance',
+                'Creator',
+                'Status',
                 'Remarks',
             ]);
 
@@ -495,6 +507,8 @@ export default {
                     // { v: Number(row.production_qty || 0), t: "n" },
                     // { v: Number(row.delivery_qty || 0), t: "n" },
                     { v: Number(balance), t: "n" },
+                    row.employee || '',
+                    row.message || '',
                     row.latest_remark || ''
                 ]);
             });
@@ -516,7 +530,7 @@ export default {
                 this.totalSummary.totalWashReceivedQty,
                 this.totalSummary.totalFinishingQty,
                 this.totalSummary.totalSubmission,
-                this.totalSummary.totalBalance,''
+                this.totalSummary.totalBalance, '','', ''
             ]);
 
             // ========================================

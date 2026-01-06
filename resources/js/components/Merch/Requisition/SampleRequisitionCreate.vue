@@ -1094,6 +1094,11 @@ export default {
                 return true;
             }
 
+            if (parseInt(item.prd_type_id) === 0) {
+                $.notify(`${item.order_code} / ${item.stl_no} product type can not be null`, 'error');
+                return true;
+            }
+
             if (!item.required_date) {
                 $.notify(`${item.order_code} required date is required`, 'error');
                 return true;

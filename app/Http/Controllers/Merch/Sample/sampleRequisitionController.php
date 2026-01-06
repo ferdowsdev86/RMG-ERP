@@ -2127,6 +2127,7 @@ class sampleRequisitionController extends Controller
                             'prd_type_id'   => $row['prd_type_id']??null,
                             'gender'        => $gender,
                             'stl_addedby'   => auth()->id(),
+                            'ie_unit_id'    => $req['unit_id']
                         ]
                     );
 

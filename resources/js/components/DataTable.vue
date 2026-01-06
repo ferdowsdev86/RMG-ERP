@@ -182,7 +182,7 @@
     <template>
       <div class="row mt-2">
         <div class="col-sm-12 col-md-12">
-          <div class="table-container" ref="scrollableElement">
+          <div class="table-container scrollable-wrapper" ref="scrollableElement">
             <table
               class="table table-striped table-bordered table-sm datatable-custom-grid"
               id="app-table"
@@ -1000,7 +1000,7 @@ export default {
         this.col_daterange[column.key].to = value;
       }
     },
-    openDropDown(event, row_index) {
+    /*openDropDown(event, row_index) {
       if (
         !event.target.classList.contains("dropdown-item") &&
         !event.target.classList.contains("text-black")
@@ -1035,6 +1035,41 @@ export default {
           dropdown.classList.add("show");
         }
       }
+    },*/
+    openDropDown(event, row_index) {
+      event.preventDefault();
+      this.closeOption();
+
+      const dropdown = document.getElementById("open-dropdown-" + row_index);
+      if (!dropdown) return;
+
+      // Close others
+      document
+        .querySelectorAll(".dropdown-menu")
+        .forEach(m => m.classList.remove("show"));
+
+      const menuWidth = 220;
+      const menuHeight = 260;
+
+      let left = event.clientX;
+      let top = event.clientY;
+
+      // Prevent overflow right
+      if (left + menuWidth > window.innerWidth) {
+        left = window.innerWidth - menuWidth - 10;
+      }
+
+      // Prevent overflow bottom
+      if (top + menuHeight > window.innerHeight) {
+        top = top - menuHeight;
+      }
+
+      dropdown.style.position = "fixed";
+      dropdown.style.left = left + "px";
+      dropdown.style.top = top + "px";
+      dropdown.style.zIndex = 99999;
+
+      dropdown.classList.add("show");
     },
     closeOption() {
       var menus = document.querySelectorAll(".dropdown-menu");
@@ -1579,5 +1614,13 @@ table#app-table tr th.sticky-left-col {
   margin-top: 5px;
   font-size: 15px;
   font-weight: bold;
+}
+.scrollable-wrapper {
+  position: relative;
+}
+
+.dropdown-menu {
+  position: absolute;
+  z-index: 9999;
 }
 </style>

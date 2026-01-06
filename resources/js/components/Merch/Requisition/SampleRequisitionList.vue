@@ -907,6 +907,17 @@ export default {
             render: row => this.attributes.buyers[row.buyer]
         },
         {
+            title: "Brand",
+            type: "text",
+            key: "brand",
+            isVisible: true,
+            isFilter: false,
+            orderable: false,
+            textAlign: 'center',
+            width: '80px',
+            render: row => this.attributes.brands[row.brand_id]
+        },
+        {
             title: "Style",
             type: "text",
             key: "stl_no",
@@ -914,6 +925,7 @@ export default {
             isFilter: true,
             orderable: true,
             textAlign: 'center',
+            limit: 20
         },
         {
             title: "Color",
@@ -923,6 +935,7 @@ export default {
             isFilter: false,
             orderable: true,
             textAlign: 'center',
+            limit: 20
         },
         {
             title: "Item",

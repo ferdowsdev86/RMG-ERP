@@ -1095,7 +1095,7 @@ export default {
             }
 
             if (parseInt(item.prd_type_id) === 0) {
-                $.notify(`${item.order_code} / ${item.stl_no} product type can not be null`, 'error');
+                $.notify(`${item.order_code} / ${item.stl_no} item can not be null`, 'error');
                 return true;
             }
 

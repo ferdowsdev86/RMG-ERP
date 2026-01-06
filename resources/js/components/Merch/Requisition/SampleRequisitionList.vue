@@ -935,6 +935,7 @@ export default {
             isFilter: false,
             orderable: true,
             textAlign: 'center',
+            limit: 20
         },
         {
             title: "Item",

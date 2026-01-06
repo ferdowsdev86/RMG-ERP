@@ -46,7 +46,7 @@
                                     <td>
                                         <p style="font-weight: bold;" v-if="parseInt(item.buyer_id) === 44">
                                            
-                                            {{ item.fabric_description }}<br>
+                                            <!-- {{ item.fabric_description }}<br> -->
                                             {{ item.garment_description }}<br>
                                             CATEGORY-{{ item.cat_no }}<br>
                                             <template v-if="Object.keys(item.hs_code).length">

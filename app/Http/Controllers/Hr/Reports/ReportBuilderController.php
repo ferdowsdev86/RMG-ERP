@@ -359,7 +359,7 @@ class ReportBuilderController extends Controller
                         if(in_array(auth()->user()->id, $accessIds) && $q->id == '96F010023B'){
                             $q->salary = 850000;
                         }elseif(in_array(auth()->user()->id, $secondAccessIds) && $q->id == '15G999901Q'){
-                            $q->salary = 750000;
+                            $q->salary = 900000;
                         }else{
                             $q->salary = 0;
                         }

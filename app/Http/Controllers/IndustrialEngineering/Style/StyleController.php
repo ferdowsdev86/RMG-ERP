@@ -115,7 +115,10 @@ class StyleController extends Controller
             ->whereIn('a.mr_buyer_b_id', $buyer_permission)
             ->whereNotNull('a.prd_type_id')
             ->where('a.prd_type_id', '!=', 0)
+            ->whereIn('a.ie_status', [1,2])
             ->groupBy('a.stl_id')
+            // ->orderBy('a.stl_id', 'desc')
+            ->orderBy('a.ie_status', 'asc')
             ->select(
                 "a.stl_id",
                 "a.stl_type",
@@ -247,13 +250,13 @@ class StyleController extends Controller
             $query->Where('u.name', 'like', "%{$request->created_by}%");
         }
 
-        if ($request->filled('orderBy') && $request->filled('orderDir')) {
+        /*if ($request->filled('orderBy') && $request->filled('orderDir')) {
             $orderBy = $request->get('orderBy');
             $orderDir = $request->get('orderDir');
             $query->orderBy($orderBy, $orderDir);
         } else {
             $query->orderBy('a.stl_smv', 'asc');
-        }
+        }*/
 
         if ($request->per_page == 'All') {
             $per_page = $query->count() ? $query->count() : 1;
@@ -270,6 +273,9 @@ class StyleController extends Controller
             $q->prd_type_name = $getProductType[$q->prd_type_id]->prd_type_name ?? null;
             $q->se_name = $getSeason[$q->mr_season_se_id]->se_name??null . '-' . $q->stl_year ?? null;
             $q->order_exist = isset($order[$q->stl_id]) ? true : false;
+            if($q->unit_wise_stl_smv == "[]") {
+                $q->order_exist = false;
+            }
 
             if (substr($q->stl_img_link, 0, 1) != '/') {
                 $q->stl_img_link = '/' . $q->stl_img_link;
@@ -517,7 +523,12 @@ class StyleController extends Controller
             3 => 'aql',
         ];
         $unit = $unitMap[$stl->ie_unit_id] ?? '';     
-        $unitB = $unitMap[$request->total_style_smv_unit] ?? '';        
+        $unitB = $unitMap[$request->total_style_smv_unit] ?? '';
+        if($unit == '') {
+            $reversedUnitMap = array_flip($unitMap);
+            $unit = $reversedUnitMap[$unitB]??1;
+        }
+
         $total_smv = 0;
         try {
             $operations = [];
@@ -531,7 +542,9 @@ class StyleController extends Controller
             $operations = collect($operations)->map(function($opr) {
                 return collect($opr)->toArray();
             })->toArray();
+            
             foreach ($operations as $opr) {
+
                 $total_smv += $opr['opr_smv'] ?? 0;
                 // dump($opr['opr_smv']);
                 // if ($stl->ie_unit_id == $request->total_style_smv_unit){
@@ -549,7 +562,9 @@ class StyleController extends Controller
                         'unit_wise_operation_smv' => json_encode($opr['unit_wise_operation_smv'])
                     ]
                 );
+
             }
+
             // dd($request->has('bulletin_file'));
 
             $filePath = NULL;
@@ -575,9 +590,12 @@ class StyleController extends Controller
                 $updateData['stl_smv'] = $request->total_style_smv;
             } else if ($stl->ie_unit_id == $request->total_style_smv_unit){
                 $updateData['stl_smv'] = $request->total_style_smv;
-            } else if ($request->unit_wise_stl_smv[$unit] && $request->unit_wise_stl_smv[$unit] > 0){
-                $updateData['stl_smv'] = $request->unit_wise_stl_smv[$unit];
-            }   
+            } else if ($request->unit_wise_stl_smv[$unitB] && $request->unit_wise_stl_smv[$unitB] > 0){
+                $updateData['stl_smv'] = $request->unit_wise_stl_smv[$unitB];
+            }
+            if($updateData['stl_smv'] > 0) {
+                $updateData['ie_status'] = 2;
+            }
             
             $stl->update($updateData);
             
@@ -622,6 +640,28 @@ class StyleController extends Controller
                     );
                 }
             }
+            // update sample style smv
+            if(!empty($request->unit_wise_stl_smv)) {
+                foreach($request->unit_wise_stl_smv as $uKey => $stlsmv) {
+                    if($stlsmv > 0) {
+                        if ($uKey === 'mbm') {
+                            $unitId = [1, 10];
+                        } elseif ($uKey === 'ceil') {
+                            $unitId = [2];
+                        } else {
+                            $unitId = [3];
+                        }
+
+                        // update sample smv
+                        DB::table('mr_sample_requisition')
+                            ->where('style', $request->style_id)
+                            ->whereIn('hr_unit_id', $unitId)
+                            ->update([
+                                'stl_smv' => $stlsmv
+                            ]);
+                    }
+                }
+            }
 
             DB::commit();
 
@@ -633,9 +673,8 @@ class StyleController extends Controller
             return $data;
         } catch (\Exception $e) {
             DB::rollback();
-
             $data['value'] = [];
-            $data['message'] = $e;
+            $data['message'] = $e->getMessage();
             $data['type'] = 'error';
             return $data;
         }

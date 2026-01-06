@@ -2124,9 +2124,10 @@ class sampleRequisitionController extends Controller
                             'mr_buyer_b_id' => $req['buyer_id'],
                         ],
                         [
-                            'prd_type_id'   => $row['prd_type_id']??null,
+                            'prd_type_id'   => $row['prd_type_id']??10, // 10 = overall
                             'gender'        => $gender,
                             'stl_addedby'   => auth()->id(),
+                            'ie_unit_id'    => $req['unit_id'] == 10?1:$req['unit_id']
                         ]
                     );
 
@@ -2304,7 +2305,7 @@ class sampleRequisitionController extends Controller
                                 'data' => [
                                     'in_house_status' => $bom['in_house_status'],
                                     'hand_over_date' => $bom['hand_over_date'],
-                                    'item_description' => $bom['item_description'],
+                                    'item_description' => str_replace(["'", '"', ","], "", $bom['item_description']),
                                 ],
                                 'keyval' => $bom['id']
                             ];

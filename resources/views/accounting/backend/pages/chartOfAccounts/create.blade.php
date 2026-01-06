@@ -77,7 +77,7 @@
                             <div class="col-md-7">
                                 <div class="row">
                                     <div class="col-md-3">
-                                        <label for="currency_id"><strong>{{ __('Opening Balance Currency') }}:<span class="text-danger">&nbsp;*</span></strong></label>
+                                        <label for="currency_id"><strong>{{ __('Currency') }}:<span class="text-danger">&nbsp;*</span></strong></label>
                                         <div class="input-group input-group-md mb-3 d-">
                                             <select name="currency_id" id="currency_id" class="form-control rounded">
                                                 @if(isset($currencyTypes[0]))

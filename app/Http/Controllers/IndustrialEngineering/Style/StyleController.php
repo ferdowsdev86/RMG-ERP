@@ -115,7 +115,10 @@ class StyleController extends Controller
             ->whereIn('a.mr_buyer_b_id', $buyer_permission)
             ->whereNotNull('a.prd_type_id')
             ->where('a.prd_type_id', '!=', 0)
+            ->whereIn('a.ie_status', [1,2])
             ->groupBy('a.stl_id')
+            // ->orderBy('a.stl_id', 'desc')
+            ->orderBy('a.ie_status', 'asc')
             ->select(
                 "a.stl_id",
                 "a.stl_type",
@@ -247,13 +250,13 @@ class StyleController extends Controller
             $query->Where('u.name', 'like', "%{$request->created_by}%");
         }
 
-        if ($request->filled('orderBy') && $request->filled('orderDir')) {
+        /*if ($request->filled('orderBy') && $request->filled('orderDir')) {
             $orderBy = $request->get('orderBy');
             $orderDir = $request->get('orderDir');
             $query->orderBy($orderBy, $orderDir);
         } else {
             $query->orderBy('a.stl_smv', 'asc');
-        }
+        }*/
 
         if ($request->per_page == 'All') {
             $per_page = $query->count() ? $query->count() : 1;
@@ -589,7 +592,10 @@ class StyleController extends Controller
                 $updateData['stl_smv'] = $request->total_style_smv;
             } else if ($request->unit_wise_stl_smv[$unitB] && $request->unit_wise_stl_smv[$unitB] > 0){
                 $updateData['stl_smv'] = $request->unit_wise_stl_smv[$unitB];
-            }   
+            }
+            if($updateData['stl_smv'] > 0) {
+                $updateData['ie_status'] = 2;
+            }
             
             $stl->update($updateData);
             
@@ -645,7 +651,7 @@ class StyleController extends Controller
                         } else {
                             $unitId = [3];
                         }
-                        
+
                         // update sample smv
                         DB::table('mr_sample_requisition')
                             ->where('style', $request->style_id)

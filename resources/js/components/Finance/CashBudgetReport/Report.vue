@@ -218,9 +218,16 @@ export default {
     const today = new Date();
     const year = today.getFullYear();
     const month = String(today.getMonth() + 1).padStart(2, "0");
-    this.selectedMonth = `${year}-${month}`;
+
+    // 🔥 set default month (important)
+    this.filter.budget_month = `${year}-${month}`;
+
+    // update display text
     this.getMonthYear();
+
+    this.getData();
   },
+
   methods: {
     async getData() {
       this.dept_budget_loader = true;
@@ -241,6 +248,7 @@ export default {
         const [year, month] = this.filter.budget_month.split("-");
         const date = new Date(year, month - 1);
         const monthName = date.toLocaleString("en-US", { month: "long" });
+
         this.selectedMonth = `${monthName} ${year}`;
       }
     },

@@ -3297,9 +3297,9 @@ class sampleRequisitionController extends Controller
                     ->implode(', ');
 
             }
-            if($q->color != null) {
-                $q->color = Str::limit($q->color, 20); 
-            }
+            // if($q->color != null) {
+            //     $q->color = Str::limit($q->color, 20); 
+            // }
             // dd($q);
             if(isset($q->last_stage) && $q->last_stage != 'Pending') {
                 $q->last_status_class = 'badge badge-success text-white';

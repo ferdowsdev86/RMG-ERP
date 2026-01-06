@@ -57,6 +57,12 @@
                     v-model="updateField.sample_start" />
                   <label class="custom-control-label" for="sample-start">Sample Start</label>
                 </div>
+                <div v-if="updateField.sample_start_date == null" class="custom-control custom-checkbox custom-checkbox-color-check custom-control-inline">
+                  <input type="checkbox" class="custom-control-input bg-success me-1" id="pcd-failed"
+                    v-model="updateField.pcd_failed" />
+                  <label class="custom-control-label" for="pcd-failed">PCD Failed</label>
+                </div>
+
               </div>
             </div>
             <template v-if="updateField.sample_start == 1 || updateField.sample_start_date != null">
@@ -88,6 +94,8 @@
                   </tbody>
                 </table>
               </div>
+            </template>
+            <template v-if="updateField.sample_start == 1 || updateField.sample_start_date != null || updateField.pcd_failed == 1">
               <div class="row mb-2">
                 <div class="col-lg-12">
                   <button
@@ -601,7 +609,7 @@
                                     <div class="col">
                                       <p><b>Date:</b> {{ formatDate(row.date) }}</p>
 
-                                      <p v-if="row.name !== 'Sample Start'">
+                                      <p v-if="row.name !== 'Sample Start' && row.name !== 'PCD Failed'">
                                         <b>Qty:</b> {{ row.qty || 0 }}
                                       </p>
                                       
@@ -806,6 +814,7 @@ export default {
         // delivery_status: null,
         // remarks: null,
         sample_start: 0,
+        pcd_failed: 0,
         sample_start_date: null,
         delivery_date: null,
         stages: [],
@@ -898,6 +907,17 @@ export default {
             render: row => this.attributes.buyers[row.buyer]
         },
         {
+            title: "Brand",
+            type: "text",
+            key: "brand",
+            isVisible: true,
+            isFilter: false,
+            orderable: false,
+            textAlign: 'center',
+            width: '80px',
+            render: row => this.attributes.brands[row.brand_id]
+        },
+        {
             title: "Style",
             type: "text",
             key: "stl_no",
@@ -905,6 +925,7 @@ export default {
             isFilter: true,
             orderable: true,
             textAlign: 'center',
+            limit: 20
         },
         {
             title: "Color",
@@ -914,6 +935,7 @@ export default {
             isFilter: false,
             orderable: true,
             textAlign: 'center',
+            limit: 20
         },
         {
             title: "Item",
@@ -994,6 +1016,19 @@ export default {
             orderable: true,
             textAlign: 'center',
             width: '90px',
+        },
+        {
+          title: "Update",
+          type: "custom-clickable",
+          isVisible: this.attributes.sample_update_flag,
+          orderable: false,
+          render: row => ({
+            icon: 'fa-pencil-square-o',
+            tooltip: 'Update Status',
+            class: 'text-success',
+            action: () => this.statusUpdate(row),
+            disabled: () => !this.attributes.sample_update_flag
+          })
         },
         {
             title: "Status",
@@ -1251,7 +1286,15 @@ export default {
         delivery_status: parseInt(dt.tracking_status),
         req_id: dt.req_id,
       };*/
-      this.updateField.req_id = dt.req_id;
+      this.updateField = {
+        sample_start: 0,
+        pcd_failed: 0,
+        sample_start_date: null,
+        delivery_date: null,
+        stages: [],
+        req_id: dt.req_id,
+      };
+      // this.updateField.req_id = dt.req_id;
     },
     updateStatus() {
       this.btnLoader = true;
@@ -1265,6 +1308,7 @@ export default {
             this.btnLoader = false;
             this.$refs.inside.updateInside(this.updateField.req_id, response.data.value);
             this.updateField = {
+              pcd_failed: 0,
               sample_start: 0,
               sample_start_date: null,
               delivery_date: null,

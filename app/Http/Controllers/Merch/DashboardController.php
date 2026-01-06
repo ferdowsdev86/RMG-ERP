@@ -1094,9 +1094,9 @@ class DashboardController extends Controller
         o.order_delivery_date as ex_fty_dt,
         DATE_FORMAT(o.order_delivery_date, '%b-%Y') as month_year,
         b.ageing as buyer_ageing,null as cnt_name,null as clr_name")
-        ->whereRaw("(DATE_ADD(o.order_delivery_date, INTERVAL 7 DAY)) BETWEEN ? AND ?",[$fromDate,$toDate])
+        ->whereRaw("(DATE_ADD(o.order_delivery_date, INTERVAL 1 DAY)) BETWEEN ? AND ?",[$fromDate,$toDate])
         ->where([['o.order_qty', '>', 0],['o.sample_courier_document','<>',1],['o.is_closed','<>',1]])
-        ->whereIn('o.order_type', [1,3])
+        ->whereIn('o.order_type', [1,2,3,5,7])
         ->whereNull('x.po_id')
         ->get();
 
@@ -1126,8 +1126,8 @@ class DashboardController extends Controller
             (CASE WHEN cl.clr_addt_name IS NOT NULL THEN CONCAT(CONCAT(cl.clr_name, ' (',cl.clr_addt_name),')') ELSE cl.clr_name END) as clr_name"
         )
         ->where([['po.po_qty','>',0],['po.sample_courier_document','<>',1],['po.is_closed','<>',1]])
-        ->whereIn('o.order_type',[1,3,5])
-        ->whereRaw("DATE_ADD(po.po_ex_fty,INTERVAL 7 DAY) BETWEEN ? AND ?", [$fromDate, $toDate])
+        ->whereIn('o.order_type',[1,2,3,5,7])
+        ->whereRaw("DATE_ADD(po.po_ex_fty,INTERVAL 1 DAY) BETWEEN ? AND ?", [$fromDate, $toDate])
         ->whereNotExists(function($query) {
             $query->select(DB::raw(1))
                 ->from('mbmcomm.export_child_po_info as ecpi')

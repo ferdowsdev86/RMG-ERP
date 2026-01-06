@@ -952,7 +952,7 @@ table th {
 																	850000
 																	@endif
 																	@if($info->associate_id == '15G999901Q')
-																	750000
+																	900000
 																	@endif
 
 																@else
@@ -973,7 +973,7 @@ table th {
 																	565043
 																	@endif
 																	@if($info->associate_id == '15G999901Q')
-																	498367
+																	598367
 																	@endif
 
 																@else
@@ -995,7 +995,7 @@ table th {
 																	282516
 																	@endif
 																	@if($info->associate_id == '15G999901Q')
-																	249183
+																	299183
 																	@endif
 
 																@else

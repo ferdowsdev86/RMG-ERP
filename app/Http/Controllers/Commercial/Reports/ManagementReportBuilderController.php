@@ -3,11 +3,13 @@ namespace App\Http\Controllers\Commercial\Reports;
 
 use Illuminate\Http\Request;
 use App\Http\Controllers\Controller;
-use App\Models\Commercial\SalesContract;
-use App\Exports\Commercial\CommercialManagementReportExport;
 use Rap2hpoutre\FastExcel\FastExcel;
 use Illuminate\Support\LazyCollection;
+use App\Models\Commercial\SalesContract;
+use App\Models\History\MonthlyReceivableHistory;
+use App\Exports\Commercial\CommercialManagementReportExport;
 use DB, Excel, DateTime, DatePeriod, DateInterval, stdClass;
+
 class ManagementReportBuilderController extends Controller
 {
     protected $unit_id = null;
@@ -3500,7 +3502,7 @@ class ManagementReportBuilderController extends Controller
                 ->when(count($buyer_ids) > 0,function($q) use ($buyer_ids){
                     $q->whereIn('o.mr_buyer_b_id',$buyer_ids);
                 })
-                ->whereIn('o.order_type', [1,2,3,5,6,7,9])
+                ->whereIn('o.order_type', [1,2,3,5,6,7])
                 ->when($unit_id != '',function($q) use ($unit_id){
                     $q->where('o.unit_id',$unit_id);
                 })
@@ -3563,7 +3565,7 @@ class ManagementReportBuilderController extends Controller
                 ->when(count($buyer_ids) > 0,function($q) use ($buyer_ids){
                     $q->whereIn('o.mr_buyer_b_id',$buyer_ids);
                 })
-                ->whereIn('o.order_type', [1,2,3,5,6,7,9])
+                ->whereIn('o.order_type', [1,2,3,5,6,7])
                 ->whereRaw("COALESCE(x.ref_ex_fty,x.po_ex_fty) BETWEEN ? AND ?",[$from_date,$to_date])
                 ->where([['x.is_closed','<>',1],['x.close_type','<>',1]])
                 ->orderBy('x.po_ex_fty','asc')
@@ -3619,7 +3621,7 @@ class ManagementReportBuilderController extends Controller
                     ->when(count($buyer_ids) > 0,function($q) use ($buyer_ids){
                         $q->whereIn('o.mr_buyer_b_id',$buyer_ids);
                     })
-                    ->whereIn('o.order_type', [1,2,3,5,6,7,9])
+                    ->whereIn('o.order_type', [1,2,3,5,6,7])
                     ->where([['x.is_closed','<>',1],['x.close_type','<>',1]])
                     ->whereNull('e.bl_date')
                     // ->where('e.dad_status',2)
@@ -3630,7 +3632,7 @@ class ManagementReportBuilderController extends Controller
                     ELSE NULL END),ba.ageing,mb.ageing,0)) DAY) BETWEEN ? AND ?",[$startDate,$endDate])
                 ->orderBy('x.po_ex_fty','asc')
                 ->get())->where("is_hub",'<>',1);
-
+                    // dd($po_receivable->where('po_no','101181'));
             $invoice_bl_data = collect(DB::table('mr_purchase_order as x')
                 ->join('mr_order_entry as o','x.mr_order_entry_order_id','o.order_id')
                 ->join('mr_buyer as mb', 'o.mr_buyer_b_id','mb.b_id')
@@ -3684,7 +3686,7 @@ class ManagementReportBuilderController extends Controller
                     ->when(count($buyer_ids) > 0,function($q) use ($buyer_ids){
                         $q->whereIn('o.mr_buyer_b_id',$buyer_ids);
                     })
-                    ->whereIn('o.order_type', [1,2,3,5,6,7,9])
+                    ->whereIn('o.order_type', [1,2,3,5,6,7])
                     ->whereNotNull('e.bl_date')
                     ->whereIn('e.lc_type',[1,2])
                     ->where('e.dad_status',2)
@@ -3699,7 +3701,7 @@ class ManagementReportBuilderController extends Controller
 
                     // ->where("is_hub",'<>',1)->whereNull('hub_export_master_id');
 
-                $hub_invoice_bl_data = collect(DB::table('mr_purchase_order as x')
+            $hub_invoice_bl_data = collect(DB::table('mr_purchase_order as x')
                     ->leftJoin('mr_order_entry as o','x.mr_order_entry_order_id','o.order_id')
                     ->leftJoin('mr_buyer as mb', 'o.mr_buyer_b_id','mb.b_id')
                     ->leftJoin('mr_country as des', 'x.po_delivery_country','des.cnt_id')
@@ -3752,7 +3754,7 @@ class ManagementReportBuilderController extends Controller
                     ->when(count($buyer_ids) > 0,function($q) use ($buyer_ids){
                         $q->whereIn('o.mr_buyer_b_id',$buyer_ids);
                     })
-                    ->whereIn('o.order_type', [1,2,3,5,6,7,9])
+                    ->whereIn('o.order_type', [1,2,3,5,6,7])
                     ->whereIn('e.lc_type',[1,2])
                     ->whereNotNull('e.hub_ex_factory_date')
                     ->where('e.is_hub',1)
@@ -3783,7 +3785,7 @@ class ManagementReportBuilderController extends Controller
                         $invoice_bl_data = collect($invoice_bl_data)->merge($hub_invoice_bl_data);
                     }
 
-                $po_shipment_failed = collect(DB::table('mr_purchase_order as x')
+            $po_shipment_failed = collect(DB::table('mr_purchase_order as x')
                     ->leftJoin('mr_order_entry as o','x.mr_order_entry_order_id','o.order_id')
                     ->leftJoin('mr_buyer as mb', 'o.mr_buyer_b_id','mb.b_id')
                     ->leftJoin('mr_country as des', 'x.po_delivery_country','des.cnt_id')
@@ -3819,12 +3821,14 @@ class ManagementReportBuilderController extends Controller
                         WHEN e.ship_mode_id = '2' THEN ba.shipmode_sea
                         WHEN e.ship_mode_id = '11' THEN ba.shipmode_sea_air
                         ELSE NULL END),ba.ageing,mb.ageing,0)) DAY) as expected_dt,
+
                             DATE_ADD(e.ex_factory_date,INTERVAL (DATEDIFF(CURDATE(),e.ex_factory_date) + COALESCE((CASE 
                         WHEN e.ship_mode_id = '1' THEN ba.shipmode_air
                         WHEN e.ship_mode_id = '2' THEN ba.shipmode_sea
                         WHEN e.ship_mode_id = '11' THEN ba.shipmode_sea_air
                         ELSE NULL END),ba.ageing,mb.ageing,0)) DAY) as invoice_expected_dt,
-                            DATE_ADD(COALESCE(x.ref_ex_fty,x.po_ex_fty), INTERVAL (10 + COALESCE((CASE 
+
+                        DATE_ADD(COALESCE(x.ref_ex_fty,x.po_ex_fty), INTERVAL (10 + COALESCE((CASE 
                         WHEN e.ship_mode_id = '1' THEN ba.shipmode_air
                         WHEN e.ship_mode_id = '2' THEN ba.shipmode_sea
                         WHEN e.ship_mode_id = '11' THEN ba.shipmode_sea_air
@@ -3842,26 +3846,22 @@ class ManagementReportBuilderController extends Controller
                         ->when(count($buyer_ids) > 0,function($q) use ($buyer_ids){
                             $q->whereIn('o.mr_buyer_b_id',$buyer_ids);
                         })
-                        ->whereIn('o.order_type', [1,2,3,5,6,7,9])
+                        ->whereIn('o.order_type', [1,2,3,5,6,7])
                         ->where([['x.is_closed','<>',1],['x.close_type','<>',1]])
                         ->whereNull('e.bl_date')
                         ->where('x.po_qty', '>', 0)
-                        // ->where(function($q){
-                        //     $q->where('e.is_hub','<>',1)->orWhereNull('epo.hub_export_master_id');
-                        // })
-                        ->whereRaw("DATE_ADD(COALESCE(e.ex_factory_date,x.ref_ex_fty,x.po_ex_fty), INTERVAL (10 +COALESCE((CASE 
-                        WHEN e.ship_mode_id = '1' THEN ba.shipmode_air
-                        WHEN e.ship_mode_id = '2' THEN ba.shipmode_sea
-                        WHEN e.ship_mode_id = '11' THEN ba.shipmode_sea_air
-                        ELSE NULL END),ba.ageing,mb.ageing,0)) DAY) BETWEEN ? AND ?",[$sixMonthAgoStartDate,$current_date])
+                        ->whereRaw("COALESCE(x.ref_ex_fty,x.po_ex_fty) >= ? AND COALESCE(x.ref_ex_fty,x.po_ex_fty) < ?",[$sixMonthAgoStartDate,$current_date])
                         ->orderBy('x.po_ex_fty','asc')
-                        ->get())->map(function($q){
-                            if($q->epo_id && empty($q->export_id))
+                        ->get())
+                        ->map(function($q){
+                            if($q->epo_id && !empty($q->ex_factory_date))
                             {
                                 return null;
                             }
                             return $q;
-                        })->where('is_hub','<>',1)->filter()->values();
+                        })
+                        ->where('is_hub','<>',1)->filter()->values();
+                        // dd($po_shipment_failed->where('po_no','101181'),$sixMonthAgoStartDate,$current_date);
                 $order_shipment_failed = DB::table('mr_order_entry as o')
                     ->join('mr_order_bom_other_costing as boc','o.order_id','boc.mr_order_entry_order_id')
                     ->leftJoin('hr_unit as u','o.unit_id','u.hr_unit_id')
@@ -3882,7 +3882,7 @@ class ManagementReportBuilderController extends Controller
                         REPLACE(FORMAT(o.order_qty * boc.agent_fob,2),',','') as value, REPLACE(FORMAT(o.order_qty * boc.agent_fob,2),',','') as po_value,o.order_delivery_date as po_ex_fty,mb.ageing as buyer_ageing,
                         (DATE_ADD(o.order_delivery_date, INTERVAL (10 + mb.ageing) DAY)) as actual_expected_dt,
                     DATE_ADD(o.order_delivery_date,INTERVAL (DATEDIFF(CURDATE(),o.order_delivery_date) + mb.ageing) DAY) as expected_dt")
-                    ->whereRaw("(DATE_ADD(o.order_delivery_date, INTERVAL (10 + mb.ageing) DAY)) BETWEEN ? AND ?",[$sixMonthAgoStartDate,$current_date])
+                    ->whereRaw("o.order_delivery_date >= ? AND o.order_delivery_date < ?",[$sixMonthAgoStartDate,$current_date])
                     ->where([['o.order_qty', '>', 0],['o.sample_courier_document','<>',1]])
                     ->when($unit_id != '',function($q) use ($unit_id){
                         $q->where('o.unit_id',$unit_id);
@@ -3890,7 +3890,7 @@ class ManagementReportBuilderController extends Controller
                     ->when(count($buyer_ids) > 0,function($q) use ($buyer_ids){
                         $q->whereIn('o.mr_buyer_b_id',$buyer_ids);
                     })
-                ->whereIn('o.order_type', [1,2,3,5,6,7,9])
+                ->whereIn('o.order_type', [1,2,3,5,6,7])
                     ->whereNull('x.po_id')
                     ->where('o.is_closed','<>',1)
                     ->get();
@@ -3924,7 +3924,7 @@ class ManagementReportBuilderController extends Controller
                 ->when(count($buyer_ids) > 0,function($q) use ($buyer_ids){
                     $q->whereIn('o.mr_buyer_b_id',$buyer_ids);
                 })
-                ->whereIn('o.order_type', [1,2,3,5,6,7,9])
+                ->whereIn('o.order_type', [1,2,3,5,6,7])
                 ->whereNull('x.po_id')
                 ->where('o.is_closed','<>',1)
                 ->get();
@@ -4076,10 +4076,17 @@ class ManagementReportBuilderController extends Controller
             $getShipMode = DB::table('mbmcomm.setup_shipping_mode')
                 ->pluck('shipping_mode_name', 'id');
 
-            //    dd(collect($master_data)->where('po_id',44443));
+            //    dd(collect($master_data)->where('po_no','039365'));
             $data['master_data'] = collect($master_data)->groupBy('po_id')->map(function($q) use ($banks,$files,$order_sales_contracts,$units,
             $from_date, $to_date,$poHistory, $getShipMode){
-                $po = $q->first();
+                if($q->where('failed_status','yes')->count() > 0)
+                {
+                    $po = $q->where('failed_status','yes')->first();
+                }else{
+                    $po = $q->first();
+                }
+                
+                // dd($po);
                 $contract_no = isset($order_sales_contracts[$po->order_id]) ? $order_sales_contracts[$po->order_id][0]->lc_contract_no : null;
                 $file_id = isset($order_sales_contracts[$po->order_id]) ? $order_sales_contracts[$po->order_id][0]->file_id : null;
                 $file_unit_id = $file_id && isset($files[$file_id]) ? $files[$file_id]->hr_unit : null;

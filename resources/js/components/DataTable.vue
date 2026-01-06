@@ -607,6 +607,7 @@
                         ></span>
                         <span
                           :class="[column.className, column.key]"
+                          :title="row[column.key]"
                           v-else-if="column.limit"
                         >
                           {{

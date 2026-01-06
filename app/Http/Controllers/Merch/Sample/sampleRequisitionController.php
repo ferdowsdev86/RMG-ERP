@@ -2722,6 +2722,7 @@ class sampleRequisitionController extends Controller
 
     public function list(){
         $data["units"] = collect(unit_by_id())->pluck('hr_unit_short_name', 'hr_unit_id');
+        $data["brands"] = collect(brand_by_id())->pluck('br_name', 'br_id');
         $data["buyers"] = collect(buyer_by_id())->pluck('b_shortname', 'b_id');
         $data['sample_update_flag'] = auth()->user()->can("Update Sample");
         $data['sample_edit_flag'] = auth()->user()->can("Sample Edit");
@@ -3078,6 +3079,7 @@ class sampleRequisitionController extends Controller
                 "a.*",
                 'a.req_id as id',
                 "c.stl_no",
+                "c.mr_brand_br_id as brand_id",
                 "smp.sample_name",
                 "mpt.prd_type_name as item_name",
                 DB::raw("COALESCE(sew_complete.total_production_qty, 0) AS production_qty"),
@@ -3221,12 +3223,13 @@ class sampleRequisitionController extends Controller
             ->toArray();
         if($request->export == 'excel'){
             $unitList = collect(unit_by_id())->pluck('hr_unit_short_name', 'hr_unit_id');
+            $brandList = collect(buyer_by_id())->pluck('br_name', 'br_id');
             $buyerList = collect(buyer_by_id())->pluck('b_shortname', 'b_id');
             $supplier = collect(supplier_by_id())->pluck('sup_name', 'sup_id');
             $articals = collect(article_by_id())->pluck('art_name', 'id');
             // $colors = 
             $filename = 'Sample-List.xlsx';
-            $exportedFilePath = (new FastExcel($baseQry->get()))->export($filename, function($row) use ($unitList, $buyerList, $colors, $supplier, $articals, $users) {
+            $exportedFilePath = (new FastExcel($baseQry->get()))->export($filename, function($row) use ($unitList, $buyerList, $colors, $supplier, $articals, $users, $brandList) {
                 $created_date = date('Y-m-d', strtotime($row->created_at));
                 $color = $row->color;
                 if (!empty($row->color)) {
@@ -3247,6 +3250,7 @@ class sampleRequisitionController extends Controller
                 return [
                     'Unit' => $unitList[$row->hr_unit_id]??null,
                     'Buyer' => $buyerList[$row->buyer]??null,
+                    'Brand' => $brandList[$row->brand_id]??null,
                     'Sample No' => $row->req_no,
                     'Sample Category' => $row->requisition_type,
                     'Sample Type' => $row->sample_name,
@@ -3302,7 +3306,7 @@ class sampleRequisitionController extends Controller
             }else{
                 $q->last_status_class = 'badge badge-warning text-white';
             }
-            $q->stl_no = Str::limit($q->stl_no, 15);
+            // $q->stl_no = Str::limit($q->stl_no, 25);
             $q->users = $users[$q->entry_user]??null;
             return $q;
         });

@@ -166,7 +166,7 @@
                                 </td>
                                 <td>
                                         <template v-if="resultData.master_data.wash_type && parseInt(resultData.master_data.wash_type) > 0">
-                                        Type: {{ wash_types[parseInt(resultData.master_data.wash_type)] }}
+                                        Type: <span v-if="[1,2].includes(Number(resultData.master_data.wash_return_type))" >{{ Number(resultData.master_data.wash_return_type) === 1 ? 'Wash ' : 'Rhinestone ' }}</span>  {{ wash_types[parseInt(resultData.master_data.wash_type)] }}
                                         </template> 
                                     </td>
                                 <td>

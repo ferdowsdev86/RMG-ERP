@@ -219,7 +219,7 @@
                                             {{ resultData.master_data.driver_name }}
                                         </td>
                                         <td>
-                                            <template v-if="parseInt(resultData.master_data.challan_type) !== 2">
+                                            <template v-if="![8,17].includes(Number(resultData.master_data.unit_id))">
                                             Shipping Mode :
                                             {{
                                                     resultData.master_data
@@ -258,8 +258,8 @@
                                             </template> 
                                             <template v-else>
                                             <template v-if="resultData.master_data.wash_type && parseInt(resultData.master_data.wash_type) > 0">
-                                                Type: {{ wash_types[parseInt(resultData.master_data.wash_type)] }}
-                                                </template> 
+                                                Type: <span v-if="[1,2].includes(Number(resultData.master_data.wash_return_type))" >{{ Number(resultData.master_data.wash_return_type) === 1 ? 'Wash ' : 'Rhinestone ' }}</span> {{ wash_types[parseInt(resultData.master_data.wash_type)] }}
+                                            </template> 
                                             </template>
                                         </td>
 

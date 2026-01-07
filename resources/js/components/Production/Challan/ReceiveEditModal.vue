@@ -155,11 +155,12 @@
                                 </td>
                                 <td>
                                         <template v-if="resultData.master_data.wash_type && parseInt(resultData.master_data.wash_type) > 0">
-                                        Type: {{ parseInt(resultData.master_data.wash_type) === 1 ? 'Wash' : parseInt(resultData.master_data.wash_type) === 2 ? 'Rewash' : 'Rhinestone' }}
+                                        Type:   {{ parseInt(resultData.master_data.wash_type) === 1 ? 'Wash' : parseInt(resultData.master_data.wash_type) === 2 ? 'Rewash' : 'Rhinestone' }}
+                                         <span v-if="[1,2].includes(Number(resultData.master_data.wash_return_type))" >Return</span>
                                         </template> 
                                     </td>
                                 <td>
-                                    Vechicle No :
+                                    Vechicle No  :
                                     {{ resultData.master_data.vehicle_no }}
                                 </td>
                             </tr>

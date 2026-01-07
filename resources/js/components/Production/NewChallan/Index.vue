@@ -266,7 +266,10 @@
                                                                     {{ row.dispatch_datetime ? dateTime(row.dispatch_datetime) : null }}
                                                                 </template>
                                                                  <template v-else-if="column.key === 'wash_type'">
-                                                                {{ wash_challan_types.find(item => parseInt(item.value) === parseInt(row.wash_type))?.key }} <span v-if="parseInt(row.challan_type) === 2" :class="parseInt(row.receive_status) === 1 ? 'text-success' : 'text-danger'">({{ parseInt(row.receive_status) === 1 ? 'Received' : 'Pending' }})</span>
+                                                                     <span v-if="[1,2].includes(parseInt(row.wash_return_type))">{{ parseInt(row.wash_return_type) === 1 ? 'Wash ' : 'Rhinestone ' }}</span>
+                                                                {{ wash_challan_types.find(item => parseInt(item.value) === parseInt(row.wash_type))?.key }} 
+                                                               
+                                                                <span v-if="parseInt(row.challan_type) === 2" :class="parseInt(row.receive_status) === 1 ? 'text-success' : 'text-danger'">({{ parseInt(row.receive_status) === 1 ? 'Received' : 'Pending' }})</span>
                                                             </template>
                                                                 <template v-else-if="column.key === 'po_numbers'">
                                                                     <span v-for="(val, i) in getVisibleValues(row, row_index)" :key="i">

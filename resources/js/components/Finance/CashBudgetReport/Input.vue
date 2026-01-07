@@ -43,6 +43,7 @@
                     type="month"
                     class="form-control"
                     v-model="filter.budget_month"
+                    @change="getMonthYear"
                   />
                   <label>For Month</label>
                 </div>
@@ -94,7 +95,7 @@
                         <th>Created At</th>
                         <th>Status</th>
                         <th>HOD Approved By </th>
-                        <th>Approved By</th>
+                        <th>Finance Approved By</th>
                         <!-- <th>Approved At</th> -->
                         <th></th>
                       </tr>
@@ -132,22 +133,21 @@
                         </td>
                         <td>
                           <span>
-  {{
-    (() => {
-      const employees =
-        dt.childs?.flatMap(c => c.childs || []) || [];
+                            {{
+                              (() => {
+                                const employees =
+                                  dt.childs?.flatMap(c => c.childs || []) || [];
 
-      const hod = employees.find(
-        e => e.status == 1 && e.hod
-      );
+                                const hod = employees.find(
+                                  e => e.status == 1 && e.hod
+                                );
 
-      return hod
-        ? `${hod.hod.name} (${hod.hod.associate_id})`
-        : '-';
-    })()
-  }}
-</span>
-
+                                return hod
+                                  ? `${hod.hod.name} (${hod.hod.associate_id})`
+                                  : '-';
+                              })()
+                            }}
+                          </span>
                         </td>
                         <td>
                           <span v-if="dt.budget_approved_by">
@@ -744,7 +744,29 @@ export default {
       }
     },
   },
+  mounted() {
+    const today = new Date();
+    const year = today.getFullYear();
+    const month = String(today.getMonth() + 1).padStart(2, "0");
+
+    // 🔥 set default month (important)
+    this.filter.budget_month = `${year}-${month}`;
+
+    // update display text
+    this.getMonthYear();
+
+    this.getData();
+  },
   methods: {
+    getMonthYear() {
+      if (this.filter.budget_month) {
+        const [year, month] = this.filter.budget_month.split("-");
+        const date = new Date(year, month - 1);
+        const monthName = date.toLocaleString("en-US", { month: "long" });
+
+        this.selectedMonth = `${monthName} ${year}`;
+      }
+    },
     canEditBudget(dt) {
       if (this.attrs.superadmin) {
         return true;

@@ -389,7 +389,12 @@ class ChallanReceiveController extends Controller
                         ->get();
                         $orderData = OrderEntry::find($order['order_id']);
                         $transferQty = (float) ($order['received_qty'] ?? 0);
-                        $orderData->wash_delivery_qty = ($orderData->wash_delivery_qty ?? 0) -  $transferQty;
+                        if($challanMaster->wash_return_type == 1)
+                        {
+                            $orderData->wash_delivery_qty = ($orderData->wash_delivery_qty ?? 0) -  $transferQty;
+                        }else{
+                            $orderData->reinstone_delivery_qty = ($orderData->reinstone_delivery_qty ?? 0) -  $transferQty;
+                        }
                         $orderData->update();
 
                         foreach ($po_data as $po) {
@@ -399,7 +404,12 @@ class ChallanReceiveController extends Controller
                             $deductQty = $availableQty >= $transferQty ? $transferQty : $availableQty;
                             
                             $po = PurchaseOrder::findOrFail($po->po_id);
-                            $po->wash_delivery_qty = ($po->wash_delivery_qty ?? 0) -  $deductQty;
+                            if($challanMaster->wash_return_type == 1)
+                            {
+                                $po->wash_delivery_qty = ($po->wash_delivery_qty ?? 0) -  $deductQty;
+                            }else{
+                                $po->reinstone_delivery_qty = ($po->reinstone_delivery_qty ?? 0) -  $deductQty;
+                            }
                             $po->update();
                             $pr_challan_child_po[] = [
                                 'pr_challan_master_id' => $challanMaster->id,
@@ -418,8 +428,8 @@ class ChallanReceiveController extends Controller
                             
                             $transferQty -= $deductQty;
 
-                            $this->adjustProduction($challanMaster->unit_id, $po->po_id, $deductQty, 'Out');
-                            $this->adjustProduction($challanMaster->to_unit_id, $po->po_id, $deductQty, 'Out');
+                            $this->adjustProduction($challanMaster->unit_id, $po->po_id, $deductQty, 'Out',$challanMaster->wash_return_type == 2 ? 17 : 9);
+                            $this->adjustProduction($challanMaster->to_unit_id, $po->po_id, $deductQty, 'Out',$challanMaster->wash_return_type == 2 ? 17 : 9);
                         }
                         
                     }
@@ -429,7 +439,7 @@ class ChallanReceiveController extends Controller
                     }
 
                 }
-                if(count($request->child_general_data) > 0 && $challanMaster->wash_type == 4 && in_array($challanMaster->unit_id,[8,17]))
+                if(count($request->child_general_data) > 0 && $challanMaster->wash_type == 5 && in_array($challanMaster->unit_id,[8,17]))
                 {
                      foreach ($colors as $order) {
                        $groupPos = DB::table('mr_purchase_order')
@@ -442,7 +452,12 @@ class ChallanReceiveController extends Controller
                         ->get();
                         $orderData = OrderEntry::find($order['order_id']);
                         $transferQty = (float) ($order['received_qty'] ?? 0);
-                        $orderData->wash_receive_qty = ($orderData->wash_receive_qty ?? 0) -  $transferQty;
+                        if($challanMaster->wash_return_type == 1)
+                        {
+                            $orderData->wash_receive_qty = ($orderData->wash_receive_qty ?? 0) -  $transferQty;
+                        }else{
+                            $orderData->reinstone_receive_qty = ($orderData->reinstone_receive_qty ?? 0) -  $transferQty;
+                        }
                         $orderData->update();
 
                         foreach ($po_data as $po) {
@@ -452,7 +467,12 @@ class ChallanReceiveController extends Controller
                             $deductQty = $availableQty >= $transferQty ? $transferQty : $availableQty;
                             
                             $po = PurchaseOrder::findOrFail($po->po_id);
-                            $po->wash_receive_qty = ($po->wash_receive_qty ?? 0) -  $deductQty;
+                            if($challanMaster->wash_return_type == 1)
+                            {
+                                $po->wash_receive_qty = ($po->wash_receive_qty ?? 0) -  $deductQty;
+                            }else{
+                                $po->reinstone_receive_qty = ($po->reinstone_receive_qty ?? 0) -  $deductQty;
+                            }
                             $po->update();
                             $pr_challan_child_po[] = [
                                 'pr_challan_master_id' => $challanMaster->id,
@@ -471,8 +491,8 @@ class ChallanReceiveController extends Controller
                             
                             $transferQty -= $deductQty;
 
-                            $this->adjustProduction($challanMaster->unit_id, $po->po_id, $deductQty, 'In');
-                            $this->adjustProduction($challanMaster->to_unit_id, $po->po_id, $deductQty, 'In');
+                            $this->adjustProduction($challanMaster->unit_id, $po->po_id, $deductQty, 'In',$challanMaster->wash_return_type == 2 ? 17 : 9);
+                            $this->adjustProduction($challanMaster->to_unit_id, $po->po_id, $deductQty, 'In',$challanMaster->wash_return_type == 2 ? 17 : 9);
                         }
                         
                     }
@@ -655,15 +675,21 @@ class ChallanReceiveController extends Controller
                             ]);
 
                             $po = PurchaseOrder::findOrFail($value['po_id']);
-                            $po->wash_delivery_qty = ($po->wash_delivery_qty ?? 0) - $value['received_qty'];
-                            $po->update();
-
                             $orderData = OrderEntry::find($value['order_id']);
-                            $orderData->wash_delivery_qty = ($orderData->wash_delivery_qty ?? 0) - $value['received_qty'];
+                            if($challanMaster->wash_return_type == 1)
+                            {
+                                $po->wash_delivery_qty = ($po->wash_delivery_qty ?? 0) - $value['received_qty'];
+                                $orderData->wash_delivery_qty = ($orderData->wash_delivery_qty ?? 0) - $value['received_qty'];
+                            }else{
+                                $po->reinstone_delivery_qty = ($po->reinstone_delivery_qty ?? 0) - $value['received_qty'];
+                                $orderData->reinstone_delivery_qty = ($orderData->reinstone_delivery_qty ?? 0) - $value['received_qty'];
+                            }
+                           
+                            $po->update();
                             $orderData->update();
 
-                            $this->adjustProduction($challanMaster->unit_id, $po->po_id, $value['received_qty'], 'Out');
-                            $this->adjustProduction($challanMaster->to_unit_id, $po->po_id, $value['received_qty'], 'Out');
+                            $this->adjustProduction($challanMaster->unit_id, $po->po_id, $value['received_qty'], 'Out',$challanMaster->wash_return_type == 2 ? 17 : 9);
+                            $this->adjustProduction($challanMaster->to_unit_id, $po->po_id, $value['received_qty'], 'Out',$challanMaster->wash_return_type == 2 ? 17 : 9);
 
                             if(!isset($wash_colors[$groupKey]))
                             {
@@ -694,16 +720,21 @@ class ChallanReceiveController extends Controller
                                 'received_qty' => $value['received_qty']
                             ]);
 
-                            $po = PurchaseOrder::findOrFail($value['po_id']);
-                            $po->wash_receive_qty = ($po->wash_receive_qty ?? 0) - $value['received_qty'];
-                            $po->update();
-
+                            $po        = PurchaseOrder::findOrFail($value['po_id']);
                             $orderData = OrderEntry::find($value['order_id']);
-                            $orderData->wash_receive_qty = ($orderData->wash_receive_qty ?? 0) - $value['received_qty'];
+                            if($challanMaster->wash_return_type == 1)
+                            {
+                                $po->wash_receive_qty = ($po->wash_receive_qty ?? 0) - $value['received_qty'];
+                                $orderData->wash_receive_qty = ($orderData->wash_receive_qty ?? 0) - $value['received_qty'];
+                            }else{
+                                $po->reinstone_receive_qty = ($po->reinstone_receive_qty ?? 0) - $value['received_qty'];
+                                $orderData->reinstone_receive_qty = ($orderData->reinstone_receive_qty ?? 0) - $value['received_qty'];
+                            }
+                            $po->update();
                             $orderData->update();
 
-                            $this->adjustProduction($challanMaster->unit_id, $po->po_id, $value['received_qty'], 'In');
-                            $this->adjustProduction($challanMaster->to_unit_id, $po->po_id, $value['received_qty'], 'In');
+                            $this->adjustProduction($challanMaster->unit_id, $po->po_id, $value['received_qty'], 'In',$challanMaster->wash_return_type == 2 ? 17 : 9);
+                            $this->adjustProduction($challanMaster->to_unit_id, $po->po_id, $value['received_qty'], 'In',$challanMaster->wash_return_type == 2 ? 17 : 9);
 
                             if(!isset($wash_colors[$groupKey]))
                             {
@@ -737,12 +768,12 @@ class ChallanReceiveController extends Controller
         return response()->json($data);
     }
 
-    private function adjustProduction($unitId, $poId, $qty, $type)
+    private function adjustProduction($unitId, $poId, $qty, $type,$operation_type)
     {
         $productions = DailyProduction::where([
             'prod_unit_id' => $unitId,
             'po_id' => $poId,
-            'mr_operation_type_id' => 9,
+            'mr_operation_type_id' => $operation_type,
             'status' => $type,
         ])->where('prod_qty', '>', 0)->orderByDesc('id')->get();
 

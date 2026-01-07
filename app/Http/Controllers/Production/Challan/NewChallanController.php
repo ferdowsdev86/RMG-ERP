@@ -2872,7 +2872,7 @@ class NewChallanController extends Controller
 
         if($unit_id == 1)
         {
-             $data = collect($purchase_orders)->where('cutting_qty','>',0)->map(function($q) use ($from_unit,$wash_type){
+             $data = collect($purchase_orders)->where('cutting_qty','>',0)->map(function($q) use ($from_unit,$wash_type,$wash_return_type){
                 $flag = true;
                 if(in_array($from_unit,[8,17]))
                 {
@@ -2890,7 +2890,7 @@ class NewChallanController extends Controller
                     $q->wash_receive_qty = $q->reinstone_receive_qty;
                     $q->wash_delivery_qty = $q->reinstone_delivery_qty;
                 }
-                if($wash_return_type = 2)
+                if($wash_return_type == 2)
                 {
                     $q->wash_receive_qty = $q->reinstone_receive_qty;
                     $q->wash_delivery_qty = $q->reinstone_delivery_qty;
@@ -2902,7 +2902,8 @@ class NewChallanController extends Controller
                 return $flag == true ? $q : null;
             })->filter()->values()->toArray();
         }else{
-             $data = collect($purchase_orders)->map(function($q) use ($from_unit,$wash_type){
+             $data = collect($purchase_orders)->map(function($q) use ($from_unit,$wash_type,$wash_return_type){
+               
                 $flag = true;
                 if(in_array($from_unit,[8,17]))
                 {
@@ -2929,7 +2930,7 @@ class NewChallanController extends Controller
                     $q->wash_receive_qty = $q->reinstone_receive_qty;
                     $q->wash_delivery_qty = $q->reinstone_delivery_qty;
                 }
-                if($wash_return_type = 2)
+                if($wash_return_type == 2)
                 {
                     $q->wash_receive_qty = $q->reinstone_receive_qty;
                     $q->wash_delivery_qty = $q->reinstone_delivery_qty;

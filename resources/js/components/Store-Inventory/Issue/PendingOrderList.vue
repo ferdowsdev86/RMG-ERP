@@ -110,13 +110,18 @@
                                                     </div>
                                                     <div class="col" v-if="issueInfo.view_mode === 'barcode'">
                                                         <div class="form-group">
+                                                            
+                                                        </div>
+                                                        <div class="input-group">
                                                             <input
                                                                 type="text"
                                                                 v-model.trim="lastCode"
                                                                 class="form-control"
                                                                 placeholder="Type barcode"
-                                                                @keyup.enter="fetchRollData(lastCode, 'manual')"
                                                             >
+                                                            <div class="input-group-append">
+                                                                <button class="btn btn-outline-secondary" type="button" @click="fetchRollData(lastCode, 'manual')"><i class="fa fa-search"></i></button>
+                                                            </div>
                                                         </div>
                                                         <p v-if="lastCode">Scanned: {{ lastCode }}</p>
                                                     </div>
@@ -1317,7 +1322,7 @@ input.height-30 {
   display: none !important;
 }
 
-@media (min-width: 768px) and (max-width: 1024px) {
+@media (min-width: 768px) and (max-width: 1200px) {
   .tablet-only {
     display: inline-flex !important;
     align-items: center;
@@ -1327,7 +1332,7 @@ input.height-30 {
   position: absolute;
   top: 50%;
   left: 10%;
-  width: 100%;
+  width: 195px;
   height: 110px;   /* IMPORTANT for 1D barcode */
   border: 2px dashed #aeaeae;
   transform: translateY(-50%);

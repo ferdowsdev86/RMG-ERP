@@ -1380,7 +1380,7 @@ export default {
       }
     },
     handleClickRow(event, row) {
-      this.$emit("clicked", row);
+      this.$emit("clicked", row, event);
       // const target = event.target;
       // if (target.matches('.your-clickable-class')) {
       //     // Your click handler logic here
@@ -1596,13 +1596,22 @@ a.dropdown-item.btn:hover {
   left: 0;
   z-index: 2;
 }
-.sticky-right-col {
+th.sticky-right-col {
   position: sticky;
   background-color: #fff;
   right: 0;
-  z-index: 10;
+  z-index: 2;
+}
+td.sticky-right-col {
+  position: sticky;
+  background-color: #fff !important;
+  right: 0;
+  z-index: 2;
 }
 table#app-table tr th.sticky-left-col {
+  z-index: 12;
+}
+table#app-table tr th.sticky-right-col {
   z-index: 12;
 }
 .total-qty {

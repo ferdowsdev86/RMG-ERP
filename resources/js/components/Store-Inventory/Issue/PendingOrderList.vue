@@ -90,7 +90,7 @@
                                                             <p><b>T.ISSUE#QTY :</b> &nbsp;{{ issueInfo.data.top_summary.total_issue}}</p>
                                                         </template>
                                                         <template v-if="issueInfo.view_mode === 'barcode'">
-                                                            <div class="scan-frame">
+                                                            <!-- <div class="scan-frame">
                                                                 <video
                                                                     id="barcode-video"
                                                                     autoplay
@@ -99,7 +99,28 @@
                                                                     style="width:100%; height:100%; background:#eeeeee"
                                                                   ></video>
                                                                 
+                                                            </div> -->
+                                                            <div class="scanner-box">
+                                                              <video
+                                                                id="barcode-video"
+                                                                autoplay
+                                                                muted
+                                                                playsinline
+                                                                style="width:100%; height:300px; background:#000"
+                                                              ></video>
+
+                                                              <!-- Scan frame -->
+                                                              <div class="scan-frame"></div>
                                                             </div>
+
+                                                            <!-- TAP TO SCAN -->
+                                                            <button
+                                                              class="btn btn-success btn-block mt-2"
+                                                              @click="scanOnce"
+                                                              :disabled="scanning"
+                                                            >
+                                                              Tap to Scan
+                                                            </button>
                                                             
                                                         </template>
                                                     </div>
@@ -123,7 +144,7 @@
                                                                 <button class="btn btn-outline-secondary" type="button" @click="fetchRollData(lastCode, 'manual')"><i class="fa fa-search"></i></button>
                                                             </div>
                                                         </div>
-                                                        <p v-if="lastCode">Scanned: {{ lastCode }}</p>
+                                                        <!-- <p v-if="lastCode">Scanned: {{ lastCode }}</p> -->
                                                     </div>
                                                 </div>
                                             </div>
@@ -424,6 +445,7 @@ export default {
             loading: true,
             codeReader: null,
             lastCode: null,
+            scanning: false,
             filter_modal:{
                 loader: false,
                 column: '',
@@ -707,6 +729,7 @@ export default {
         this.codeReader && this.codeReader.reset()
     },
     mounted() {
+        this.stopCamera();
         this.stopScanner()
     },
     watch: {
@@ -817,12 +840,14 @@ export default {
         async onClickRequisitionInfo(row, event){
             const target = event.target.closest("a");
             if (!target) return;
-
+            this.scanning = false;
+            this.stopCamera();
             // barcode button
             if (target.classList.contains("action-scan")) {
                 this.issueInfo.view_mode = 'barcode'
                 setTimeout(() => {
-                  this.initScanner()
+                  // this.initScanner()
+                    this.startCamera()
                 }, 1000)
             }
 
@@ -839,6 +864,7 @@ export default {
             }else{
                 this.summary_expand = false;
             }
+            
             this.lastCode = null;
             this.base_result = [];
             this.roll_ids = [];
@@ -1235,19 +1261,98 @@ export default {
                 this.scanning = false
             }
         },
+        // stopScanner() {
+        //     if (this.codeReader && typeof this.codeReader.reset === 'function') {
+        //         this.codeReader.reset()
+        //     }
+        //     this.codeReader = null
+        //     this.scanning = false
+        // },
+        // onScanSuccess(code) {
+        //     if (code === this.lastCode) return
+
+        //     this.lastCode = code
+        //     this.stopScanner()
+        //     this.fetchRollData(code)
+        // },
+        async startCamera() {
+            if (this.cameraStarted) return
+            this.cameraStarted = true
+
+            const hints = new Map()
+            hints.set(DecodeHintType.POSSIBLE_FORMATS, [
+                BarcodeFormat.CODE_128,
+                BarcodeFormat.CODE_39,
+                BarcodeFormat.ITF
+            ])
+            hints.set(DecodeHintType.TRY_HARDER, true)
+
+            this.codeReader = new BrowserMultiFormatReader(hints)
+
+            const video = document.getElementById('barcode-video')
+            if (!video) return
+
+            await this.codeReader.decodeFromConstraints(
+                {
+                    video: {
+                        facingMode: { ideal: 'environment' }
+                    }
+                },
+                video,
+                () => {} // DO NOT decode continuously
+            )
+        },
+
+        /* ---------------- TAP TO SCAN ---------------- */
+        async scanOnce() {
+          if (this.scanning || !this.codeReader) return
+          this.scanning = true
+
+          const video = document.getElementById('barcode-video')
+
+          try {
+            const result = await this.codeReader.decodeOnceFromVideoElement(video)
+            if (result) {
+              this.onScanSuccess(result.getText())
+            }
+          } catch {
+            this.notify('No barcode detected', 'warn')
+          } finally {
+            this.scanning = false
+          }
+        },
+
+        /* ---------------- PROCESS RESULT ---------------- */
+        onScanSuccess(code) {
+          if (code === this.lastCode) return
+          this.lastCode = code
+            this.scanning = false;
+          this.fetchRollData(code)
+        },
+
+        /* ---------------- STOP ---------------- */
         stopScanner() {
+          if (this.codeReader && typeof this.codeReader.reset === 'function') {
+            this.codeReader.reset()
+          }
+          this.codeReader = null
+        },
+        stopCamera() {
+            const video = document.getElementById('barcode-video')
+
+            if (video && video.srcObject) {
+                const tracks = video.srcObject.getTracks()
+                tracks.forEach(track => track.stop())
+                video.srcObject = null
+            }
+
             if (this.codeReader && typeof this.codeReader.reset === 'function') {
                 this.codeReader.reset()
             }
-            this.codeReader = null
-            this.scanning = false
-        },
-        onScanSuccess(code) {
-            if (code === this.lastCode) return
 
-            this.lastCode = code
-            this.stopScanner()
-            this.fetchRollData(code)
+            this.codeReader = null
+            this.cameraStarted = false
+            this.scanning = false
         },
         async fetchRollData(code, type=null) {
             console.log('Scanned:', code)
@@ -1328,12 +1433,12 @@ input.height-30 {
     align-items: center;
   }
 }
-.scan-frame {
+.scan-frame1 {
   position: absolute;
   top: 50%;
   left: 10%;
-  width: 195px;
-  height: 110px;   /* IMPORTANT for 1D barcode */
+  width: 100%;
+  height: 110px;
   border: 2px dashed #aeaeae;
   transform: translateY(-50%);
   pointer-events: none;

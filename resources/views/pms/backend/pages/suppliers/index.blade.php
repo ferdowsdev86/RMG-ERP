@@ -129,7 +129,7 @@
                 buttonValue = 'decline';
                 reverseButtonVisible = false;
             }else if(status == "Inactive"){
-                text = "{{__('Once you Active a Supplier, It will be accesible by the system.')}}";
+                text = "{{__('Once you Active a Supplier, It will be accessible by the system.')}}";
                 buttonText = "Active";
                 reverseButtonText = "Inactive";
                 buttonClass = "bg-success";

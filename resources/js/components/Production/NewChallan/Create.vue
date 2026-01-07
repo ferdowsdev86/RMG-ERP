@@ -3378,166 +3378,168 @@ export default {
 
         },
         async save(type) {
-            this.btnType = type;
-            
-            if(type === 2)
+            if(confirm("Are you sure to save this data?"))
             {
-                if(this.btnDisableTransfer)  return;
-            }else{
-                if(this.btnDisable)  return;
-            }
-
-            if(parseInt(this.inputField.challan_type) === 3 && parseInt(this.inputField.material_type) === 1 && parseInt(this.inputField.to_unit) !== 16 && !this.inputField.os_unit_id)
-            {
-                const hasSearch = this.search_params.roll_no || this.search_params.sup_roll_no || this.search_params.order_code || this.search_params.stl_no || this.search_params.clr_name || this.search_params.after_clr_group_name
-                if(hasSearch)
+                this.btnType = type;
+                
+                if(type === 2)
                 {
-                    $.notify("Please clear search fields first!",'error');
-                    return;
+                    if(this.btnDisableTransfer)  return;
+                }else{
+                    if(this.btnDisable)  return;
                 }
-                this.inputField.rolls = this.checkedRolls;
-            }
 
-            if(this.$parent.attributes.req_type == 'os' && this.inputField.os_unit_id == null){
-                $.notify("Provide Unit First!", "error");
-                return;
-            }
-            if (parseInt(this.inputField.challan_type) != 3 && this.inputField.unit == null) {
-                $.notify("Provide Unit First!", "error");
-                return;
-            }
-            if (!this.inputField.to_unit && [1,2,3].includes(parseInt(this.inputField.challan_type))) {
-                $.notify("To unit is required!", "error");
-                return;
-            }
-            if (parseInt(this.inputField.challan_type) === 3 && parseInt(this.inputField.to_unit) === 16 && !this.inputField.os_unit_id) {
-                $.notify("GSL unit is required!", "error");
-                return;
-            }
-            if (parseInt(this.inputField.challan_type) === 3 && parseInt(this.inputField.material_type) === 1) {
-               if (!this.inputField.rolls) {
-                    $.notify("Select at least one roll to transfer!", "error");
-                    return;
-                }
-            }
-            if (parseInt(this.inputField.challan_type) === 3 && parseInt(this.inputField.material_type) === 2) {
-                if (this.inputField.accessories.length === 0) {
-                    $.notify("Select at least one accessories to transfer!", "error");
-                    return;
-                }
-                let uom_missing = 0,
-                transfer_qty_missing = 0,
-                os_order_code_missing = 0;
-
-                this.inputField.accessories.forEach(acc => {
-                    if(!acc.uom_id)
+                if(parseInt(this.inputField.challan_type) === 3 && parseInt(this.inputField.material_type) === 1 && parseInt(this.inputField.to_unit) !== 16 && !this.inputField.os_unit_id)
+                {
+                    const hasSearch = this.search_params.roll_no || this.search_params.sup_roll_no || this.search_params.order_code || this.search_params.stl_no || this.search_params.clr_name || this.search_params.after_clr_group_name
+                    if(hasSearch)
                     {
-                        uom_missing++;
-                        $.notify(`${acc.item_name} uom is required`, "error");
+                        $.notify("Please clear search fields first!",'error');
                         return;
                     }
-                    if(!acc.transfer_qty || parseFloat(acc.transfer_qty) <= 0)
-                    {
-                        transfer_qty_missing++;
-                        $.notify(`${acc.item_name} ${this.req_type === 'os' ? 'receive' : 'transfer'} qty is required`, "error");
+                    this.inputField.rolls = this.checkedRolls;
+                }
+
+                if(this.$parent.attributes.req_type == 'os' && this.inputField.os_unit_id == null){
+                    $.notify("Provide Unit First!", "error");
+                    return;
+                }
+                if (parseInt(this.inputField.challan_type) != 3 && this.inputField.unit == null) {
+                    $.notify("Provide Unit First!", "error");
+                    return;
+                }
+                if (!this.inputField.to_unit && [1,2,3].includes(parseInt(this.inputField.challan_type))) {
+                    $.notify("To unit is required!", "error");
+                    return;
+                }
+                if (parseInt(this.inputField.challan_type) === 3 && parseInt(this.inputField.to_unit) === 16 && !this.inputField.os_unit_id) {
+                    $.notify("GSL unit is required!", "error");
+                    return;
+                }
+                if (parseInt(this.inputField.challan_type) === 3 && parseInt(this.inputField.material_type) === 1) {
+                if (!this.inputField.rolls) {
+                        $.notify("Select at least one roll to transfer!", "error");
                         return;
                     }
-                    if(parseInt(this.inputField.to_unit) === 16)
-                    {
-                        if(!acc.os_order_code)
+                }
+                if (parseInt(this.inputField.challan_type) === 3 && parseInt(this.inputField.material_type) === 2) {
+                    if (this.inputField.accessories.length === 0) {
+                        $.notify("Select at least one accessories to transfer!", "error");
+                        return;
+                    }
+                    let uom_missing = 0,
+                    transfer_qty_missing = 0,
+                    os_order_code_missing = 0;
+
+                    this.inputField.accessories.forEach(acc => {
+                        if(!acc.uom_id)
                         {
-                            os_order_code_missing++;
-                            $.notify(`${acc.item_name} os order code is required`, "error");
+                            uom_missing++;
+                            $.notify(`${acc.item_name} uom is required`, "error");
                             return;
                         }
-                    }
-                });
-                if(uom_missing > 0 || transfer_qty_missing > 0 || os_order_code_missing)
-                {
-                    return;
-                }
-            }
-            if (parseInt(this.inputField.challan_type) === -1 && !this.inputField.to_address) {
-                $.notify("To address is required!", "error");
-                return;
-            }
-            if (parseInt(this.inputField.challan_type) === 2 && !this.inputField.wash_type) {
-                $.notify("Wash type is required!", "error");
-                return;
-            }
-            if (parseInt(this.inputField.challan_type) === 3 && !this.inputField.rm_garment) {
-                $.notify("RM garment is required!", "error");
-                return;
-            }
-            if (parseInt(this.inputField.challan_type) === 3 && parseInt(this.inputField.rm_garment) === 1 && !this.inputField.material_type) {
-                $.notify("Material type is required!", "error");
-                return;
-            }
-            if (this.inputField.buyer == null && ![1,2,3].includes(parseInt(this.inputField.challan_type))) {
-                $.notify("Provide Buyer First!", "error");
-                return;
-            }
-            if (this.inputField.challan_type == null) {
-                $.notify("Provide Challan Type First!", "error");
-                return;
-            }
-            if(parseInt(this.inputField.challan_type) === 2 && this.inputField.order.length == 0)
-            {
-                $.notify("Please select at least one PO!", "error");
-                return;
-            }
-            if (parseInt(this.inputField.challan_type) === 1 && this.inputField.order.length > 0 && this.inputField.order.reduce((total,item) => parseInt(total) + parseInt(item.shift_qty||0),0) <= 0) {
-                $.notify("Transfer Qty must be greater than 0!", "error");
-                return;
-            }
-            if (parseInt(this.inputField.challan_type) === 2 && this.inputField.order.length > 0 && this.inputField.order.reduce((total,item) => parseInt(total) + parseInt(item.transfer_qty||0),0) <= 0) {
-                $.notify("Transfer Qty must be greater than 0!", "error");
-                return;
-            }
-            if (this.inputField.challan_type == 1 && this.inputField.order.length == 0) {
-                $.notify("Please insert table data!", "error");
-                return;
-            }
-            if (this.inputField.challan_type == 1) {
-                this.inputField.tracking_id = null;
-            }
-            this.inputField.total_rolls = this.totalRoll;
-            this.inputField.total_roll_qty = this.totalRollQuantity;
-            this.inputField.draft_status = this.btnType === 3 ? 1  : 2;
-            if(type === 2)
-            {
-                this.inputField.clear_inspection_data = false;
-                this.btnDisableTransfer = this.btnLoaderTransfer = true;
-                
-            }else{
-                this.inputField.clear_inspection_data = true;
-                this.btnDisable = this.btnLoader = true;
-            }
-
-            try {
-                await axios
-                    .post("/production/newchallan/list", this.inputField)
-                    .then((response) => {
-                        if(type === 1)
+                        if(!acc.transfer_qty || parseFloat(acc.transfer_qty) <= 0)
                         {
-                            this.btnDisable = this.btnLoader = false;
-                        }else{
-                            this.btnDisableTransfer = this.btnLoaderTransfer = false;
+                            transfer_qty_missing++;
+                            $.notify(`${acc.item_name} ${this.req_type === 'os' ? 'receive' : 'transfer'} qty is required`, "error");
+                            return;
                         }
-                        $.notify(response.data.message, response.data.type);
-                        if (response.data.type === "success") {
-                            this.inputField.rolls = [];
-                            this.inputField.order = [];
-                            this.$parent.getListData();
-                            this.$emit('hideModal');
-                            this.$parent.viewChallanModal(response.data.challan_id);
+                        if(parseInt(this.inputField.to_unit) === 16)
+                        {
+                            if(!acc.os_order_code)
+                            {
+                                os_order_code_missing++;
+                                $.notify(`${acc.item_name} os order code is required`, "error");
+                                return;
+                            }
                         }
                     });
-            } catch (e) {
-                this.btnDisable = this.btnLoader = this.btnDisableTransfer = this.btnLoaderTransfer = false;
-                console.log(e);
-            }
+                    if(uom_missing > 0 || transfer_qty_missing > 0 || os_order_code_missing)
+                    {
+                        return;
+                    }
+                }
+                if (parseInt(this.inputField.challan_type) === -1 && !this.inputField.to_address) {
+                    $.notify("To address is required!", "error");
+                    return;
+                }
+                if (parseInt(this.inputField.challan_type) === 2 && !this.inputField.wash_type) {
+                    $.notify("Wash type is required!", "error");
+                    return;
+                }
+                if (parseInt(this.inputField.challan_type) === 3 && !this.inputField.rm_garment) {
+                    $.notify("RM garment is required!", "error");
+                    return;
+                }
+                if (parseInt(this.inputField.challan_type) === 3 && parseInt(this.inputField.rm_garment) === 1 && !this.inputField.material_type) {
+                    $.notify("Material type is required!", "error");
+                    return;
+                }
+                if (this.inputField.buyer == null && ![1,2,3].includes(parseInt(this.inputField.challan_type))) {
+                    $.notify("Provide Buyer First!", "error");
+                    return;
+                }
+                if (this.inputField.challan_type == null) {
+                    $.notify("Provide Challan Type First!", "error");
+                    return;
+                }
+                if(parseInt(this.inputField.challan_type) === 2 && this.inputField.order.length == 0)
+                {
+                    $.notify("Please select at least one PO!", "error");
+                    return;
+                }
+                if (parseInt(this.inputField.challan_type) === 1 && this.inputField.order.length > 0 && this.inputField.order.reduce((total,item) => parseInt(total) + parseInt(item.shift_qty||0),0) <= 0) {
+                    $.notify("Transfer Qty must be greater than 0!", "error");
+                    return;
+                }
+                if (parseInt(this.inputField.challan_type) === 2 && this.inputField.order.length > 0 && this.inputField.order.reduce((total,item) => parseInt(total) + parseInt(item.transfer_qty||0),0) <= 0) {
+                    $.notify("Transfer Qty must be greater than 0!", "error");
+                    return;
+                }
+                if (this.inputField.challan_type == 1 && this.inputField.order.length == 0) {
+                    $.notify("Please insert table data!", "error");
+                    return;
+                }
+                if (this.inputField.challan_type == 1) {
+                    this.inputField.tracking_id = null;
+                }
+                this.inputField.total_rolls = this.totalRoll;
+                this.inputField.total_roll_qty = this.totalRollQuantity;
+                this.inputField.draft_status = this.btnType === 3 ? 1  : 2;
+                if(type === 2)
+                {
+                    this.inputField.clear_inspection_data = false;
+                    this.btnDisableTransfer = this.btnLoaderTransfer = true;
+                    
+                }else{
+                    this.inputField.clear_inspection_data = true;
+                    this.btnDisable = this.btnLoader = true;
+                }
 
+                try {
+                    await axios
+                        .post("/production/newchallan/list", this.inputField)
+                        .then((response) => {
+                            if(type === 1)
+                            {
+                                this.btnDisable = this.btnLoader = false;
+                            }else{
+                                this.btnDisableTransfer = this.btnLoaderTransfer = false;
+                            }
+                            $.notify(response.data.message, response.data.type);
+                            if (response.data.type === "success") {
+                                this.inputField.rolls = [];
+                                this.inputField.order = [];
+                                this.$parent.getListData();
+                                this.$emit('hideModal');
+                                this.$parent.viewChallanModal(response.data.challan_id);
+                            }
+                        });
+                } catch (e) {
+                    this.btnDisable = this.btnLoader = this.btnDisableTransfer = this.btnLoaderTransfer = false;
+                    console.log(e);
+                }
+            }
 
         },
         changeChalanType() {

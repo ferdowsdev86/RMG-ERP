@@ -18,23 +18,28 @@
                 <div class="modal-content">
                     <div class="modal-header">
                         <div class="row w-100">
-                            <div class="col-md-6 d-flex pt-1 pb-0">
+                            <div class="col-md-9 d-flex pt-1 pb-0">
                                 <a class="view prev_btn-job" data-toggle="tooltip" data-dismiss="modal" data-placement="top" title="" data-original-title="Back to Report" >
                                 <i class="las la-chevron-left"></i>
                                 </a>
                                 <h5 class="modal-title right-modal-title text-center capitalize" id="modal-title-common">
                                     <span>
-                                        Unit: {{ issueInfo.info.unit_name }}, Style: {{ issueInfo.info.os_stl_no ? issueInfo.info.os_stl_no : issueInfo.info.stl_full_name }}, Order: {{ issueInfo.info.os_order_code ? issueInfo.info.os_order_code : issueInfo.info.order_code }}, Color: {{ issueInfo.info.full_clr_name }}
+                                        Unit: {{ issueInfo.info.unit_name }},
+                                        <template v-if="issueInfo.view_mode == 'select'">
+                                            Style: {{ issueInfo.info.os_stl_no ? issueInfo.info.os_stl_no : issueInfo.info.stl_full_name }}, Order: {{ issueInfo.info.os_order_code ? issueInfo.info.os_order_code : issueInfo.info.order_code }}, Color: {{ issueInfo.info.full_clr_name }}
+                                        </template>
+                                        <template v-else>
+                                            REQ#NO : &nbsp;{{ issueInfo.info.reqs_requisition_no}}
+                                        </template>
+                                        
                                     </span>
 
                                 </h5>
                             </div>
-                            <div class="col-2 p-0 text-center">
-                                <button type="button" class="btn btn-sm btn-primary hidden-print" @click="printReport()" data-toggle="tooltip" data-placement="top" title="" data-original-title="Print Report" >
+                            <div class="col-md-3 d-flex justify-content-end pt-0 pb-0">
+                                <button type="button" class="btn btn-xs btn-primary hidden-print" @click="printReport()" data-toggle="tooltip" data-placement="top" title="" data-original-title="Print Report" >
                                     <i class="las la-print"></i>
                                 </button>
-                            </div>
-                            <div class="col-md-4 d-flex justify-content-end">
                                 <div>
                                     <button type="button" class="close" data-dismiss="modal" aria-label="Close" >
                                     <span aria-hidden="true">&times;</span>
@@ -66,20 +71,56 @@
                                                         <p><b>CHALLAN : </b> &nbsp;{{  issueInfo.data.top_summary.challan_no }}, <b>PKG : </b> &nbsp;{{ issueInfo.data.top_summary.package}}</p>
                                                         <!-- <p><b>RECEIVE DATE : </b> &nbsp;{{  issueInfo.info.group_qty }}</p> -->
                                                         <!-- <p><b>PKG : </b> &nbsp;{{ issueInfo.data.top_summary.package}}</p> -->
-                                                        <p><b>SUPPLIER : </b> &nbsp;{{ issueInfo.data.top_summary.sup_name }}</p>
+                                                        <p><b>SUPPLIER : </b> &nbsp;
+                                                            {{ 
+                                                                issueInfo.data.top_summary.sup_name.length > 20
+                                                                ? issueInfo.data.top_summary.sup_name.substring(0, 20) + "..."
+                                                                : issueInfo.data.top_summary.sup_name
+                                                            }}</p>
                                                         <p><b>PC9/COLOR :</b>&nbsp;{{ issueInfo.info.full_clr_name }}</p>
                                                         <p><b>COLOR QTY : </b> &nbsp;{{ issueInfo.data.top_summary.clr_qty }}</p>
                                                         <p><b>APP. CONS. : </b> &nbsp;{{ issueInfo.data.top_summary.avg_consumption }}</p>
                                                     </div>
-                                                    <div class="col-4 text-left pt-0 pb-0" style="width:33.33%; float:left;background-color: #eeeeee; font-size: 11px;">
-                                                        <p><b>REQ#NO :</b> &nbsp;{{ issueInfo.info.reqs_requisition_no}}</p>
-                                                        <p><b>REVIEW#BY :</b> &nbsp;{{ issueInfo.info.approval_name}}</p>
-                                                        <p><b>REQ#DATE :</b> &nbsp;{{ issueInfo.info.reqs_requisition_date}}</p>
-                                                        <p><b>T.REQ#QTY :</b> &nbsp;{{ issueInfo.data.top_summary.total_req }}</p>
-                                                        <p><b>T.ISSUE#QTY :</b> &nbsp;{{ issueInfo.data.top_summary.total_issue}}</p>
+                                                    <div class="col-4 text-left pt-0 pb-0 p-0" style="width:34.34%; float:left;background-color: #eeeeee; font-size: 11px;">
+                                                        <template v-if="issueInfo.view_mode== 'select'">
+                                                            <p><b>REQ#NO :</b> &nbsp;{{ issueInfo.info.reqs_requisition_no}}</p>
+                                                            <p><b>REVIEW#BY :</b> &nbsp;{{ issueInfo.info.approval_name}}</p>
+                                                            <p><b>REQ#DATE :</b> &nbsp;{{ issueInfo.info.reqs_requisition_date}}</p>
+                                                            <p><b>T.REQ#QTY :</b> &nbsp;{{ issueInfo.data.top_summary.total_req }}</p>
+                                                            <p><b>T.ISSUE#QTY :</b> &nbsp;{{ issueInfo.data.top_summary.total_issue}}</p>
+                                                        </template>
+                                                        <template v-if="issueInfo.view_mode === 'barcode'">
+                                                            <div class="scan-frame">
+                                                                <video
+                                                                    id="barcode-video"
+                                                                    autoplay
+                                                                    muted
+                                                                    playsinline
+                                                                    style="width:100%; height:100%; background:#eeeeee"
+                                                                  ></video>
+                                                                
+                                                            </div>
+                                                            
+                                                        </template>
                                                     </div>
                                                 </div>
-                                                <h4 v-if="issueInfo.info.reqs_remarks != null">Remarks: {{ issueInfo.info.reqs_remarks }}</h4>
+                                                <div class="row mt-0">
+                                                    <div class="col">
+                                                        <h4 v-if="issueInfo.info.reqs_remarks != null">Remarks: {{ issueInfo.info.reqs_remarks }}</h4>
+                                                    </div>
+                                                    <div class="col" v-if="issueInfo.view_mode === 'barcode'">
+                                                        <div class="form-group">
+                                                            <input
+                                                                type="text"
+                                                                v-model.trim="lastCode"
+                                                                class="form-control"
+                                                                placeholder="Type barcode"
+                                                                @keyup.enter="fetchRollData(lastCode, 'manual')"
+                                                            >
+                                                        </div>
+                                                        <p v-if="lastCode">Scanned: {{ lastCode }}</p>
+                                                    </div>
+                                                </div>
                                             </div>
                                         </div>
                                         <div class="panel panel-info border-panel mb-0">
@@ -133,8 +174,9 @@
                                                     <div class="col-1 hidden-print">
                                                         Roll Details
                                                     </div>
-                                                    <div class="col-4 pl-0 pr-0 text-center hidden-print">
+                                                    <div class="col-3 pl-0 pr-0 text-center hidden-print">
                                                         <b class="text-success" style="font-size:10.5px;">Total Rolls: {{ issueInfo.data.rolls.length }}, Total yds: {{ total_filter_yds }}, </b>
+                                                        <br>
                                                         <b class="text-red" style="font-size:10.5px;">Selected Rolls: {{ roll_ids.length }}, Total selected yds: {{ total_selected_yds }}</b>
                                                     </div>
 
@@ -155,7 +197,7 @@
                                                         </div>
                                                     </div>
 
-                                                    <div class="col-sm-1 pr-0 pb-0 hidden-print">
+                                                    <div class="col-sm-2 pr-0 pb-0 hidden-print">
                                                         <div v-if="roll_ids.length > 0" class="form-group has-float-label has-required">
                                                             <input type="date" class="form-control" id="issueDate" placeholder="Issue Date" v-model="fields.issue_date" required>
                                                             <label for="issueDate"> Issue Date</label>
@@ -265,7 +307,7 @@
                                                             </thead>
                                                             <tbody class="xyz-body">
                                                                 <template v-if="issueInfo.data.rolls && issueInfo.data.rolls.length > 0" v-for="(roll, r) in issueInfo.data.rolls">
-                                                                    <tr :class="roll.issue_status == 'Yes'?'table-success':roll.relaxation_status == 2?'table-warning':''">
+                                                                    <tr :class="roll.issue_status == 'Yes'?'table-success':roll.relaxation_status == 2?'table-warning':''"  v-if="(issueInfo.view_mode === 'barcode' && roll.checked) || issueInfo.view_mode === 'select'">
                                                                         <td class="text-center">
                                                                             <input v-if="roll.issue_status != 'Yes'" type="checkbox" v-model="roll.checked" :id="'checkbox_'+roll.roll_no" @change="onChangeRoll($event, roll)" style="width:20px; height: 20px;">
                                                                         </td>
@@ -362,7 +404,9 @@
 </template>
 
 <script>
-import moment from 'moment'
+import moment from 'moment';
+import { BrowserMultiFormatReader } from '@zxing/browser'
+import { BarcodeFormat, DecodeHintType } from '@zxing/library'
 import DataTable from '../../DataTable.vue';
 export default {
     name: "StoreIssueOrdPendingList",
@@ -373,6 +417,8 @@ export default {
         return {
             url: window.location.origin,
             loading: true,
+            codeReader: null,
+            lastCode: null,
             filter_modal:{
                 loader: false,
                 column: '',
@@ -397,6 +443,7 @@ export default {
             slipdata: {},
             itemLoading: false,
             issueInfo:{
+                view_mode: 'select',
                 info: {},
                 data: null
             },
@@ -606,7 +653,26 @@ export default {
                     isFilter: false,
                     orderable: false,
                     textAlign: 'center',
-                    render: this.renderStatus
+                    // render: this.renderStatus,
+                    render: (row, index) => {
+                        let html = '';
+
+                        if (row.status == 1) {
+                            html += `
+                              <a data-toggle="tooltip" title="Issue for Scan" class="btn btn-sm btn-primary action-scan mr-2 tablet-only" 
+                                data-index="${row.ord_clr}">
+                                <i class="fa fa-barcode"></i>
+                              </a>`;
+                        }
+                        if(row.status == 1) {
+                            html += `<a data-toggle="tooltip" title="Issue for Action" data-index="${row.ord_clr}" class="btn btn-sm btn-success action-select">
+                                    🧾
+                                </a>`;
+                        }
+
+                        return html;
+                    },
+                    stickyRight: true,
                 },
             ],
             exports: {
@@ -632,8 +698,11 @@ export default {
                 
             })
     },
+    beforeDestroy() {
+        this.codeReader && this.codeReader.reset()
+    },
     mounted() {
-        //
+        this.stopScanner()
     },
     watch: {
         //
@@ -740,7 +809,24 @@ export default {
             // Join the grouped dates with commas and return the final formatted string
             return groupedDates.join(',');
         },
-        async onClickRequisitionInfo(row){
+        async onClickRequisitionInfo(row, event){
+            const target = event.target.closest("a");
+            if (!target) return;
+
+            // barcode button
+            if (target.classList.contains("action-scan")) {
+                this.issueInfo.view_mode = 'barcode'
+                setTimeout(() => {
+                  this.initScanner()
+                }, 1000)
+            }
+
+            // SELECT BUTTON
+            if (target.classList.contains("action-select")) {
+                this.issueInfo.view_mode = 'select'
+                this.stopScanner()
+            }
+
             this.resetFilterModal();
             this.issueInfo.info = row;
             if(this.issueInfo.info.requisition_type != 2){
@@ -748,6 +834,7 @@ export default {
             }else{
                 this.summary_expand = false;
             }
+            this.lastCode = null;
             this.base_result = [];
             this.roll_ids = [];
             this.itemLoading = true;
@@ -1100,6 +1187,90 @@ export default {
             //     status: null,
             // };
         },
+        async initScanner() {
+            if (this.scanning) return
+            this.scanning = true
+
+            const hints = new Map()
+            hints.set(DecodeHintType.POSSIBLE_FORMATS, [
+                BarcodeFormat.CODE_128,   // most textile labels
+                BarcodeFormat.CODE_39,
+                BarcodeFormat.ITF
+            ])
+            hints.set(DecodeHintType.TRY_HARDER, true)
+
+            this.codeReader = new BrowserMultiFormatReader(hints)
+
+            const video = document.getElementById('barcode-video')
+            if (!video) {
+                console.error('Video not found')
+                this.scanning = false
+                return
+            }
+
+            try {
+                await this.codeReader.decodeFromConstraints(
+                    {
+                        video: {
+                            facingMode: { ideal: 'environment' }, // back camera
+                            width: { ideal: 1280 },
+                            height: { ideal: 720 },
+                            focusMode: 'continuous'
+                        }
+                    },
+                    video,
+                    (result) => {
+                        if (result) {
+                            this.onScanSuccess(result.getText())
+                        }
+                    }
+                )
+            } catch (err) {
+                console.error('Camera error:', err)
+                this.scanning = false
+            }
+        },
+        stopScanner() {
+            if (this.codeReader && typeof this.codeReader.reset === 'function') {
+                this.codeReader.reset()
+            }
+            this.codeReader = null
+            this.scanning = false
+        },
+        onScanSuccess(code) {
+            if (code === this.lastCode) return
+
+            this.lastCode = code
+            this.stopScanner()
+            this.fetchRollData(code)
+        },
+        async fetchRollData(code, type=null) {
+            console.log('Scanned:', code)
+
+            const roll = this.issueInfo.data.rolls.find(
+                r => String(r.roll_no) === String(code)
+            )
+
+            if (!roll) {
+                $.notify("Roll not found!", "error");
+                return
+            }
+
+            if (roll.checked) {
+                $.notify("Roll already scanned", "error");
+                return
+            }
+
+            this.$set(roll, 'checked', true)
+            if(type == null) {
+                $.notify("Successfully roll scan", "success");
+            }
+            if (!this.roll_ids.includes(roll.roll_no)) {
+                this.roll_ids.push(roll.roll_no)
+            }
+            this.lastCode = null;
+            this.checkStatus()
+        }
     },
 };
 </script>
@@ -1142,5 +1313,24 @@ input.highlight-bg {
 input.height-30 {
     height: 30px;
 }
+.tablet-only {
+  display: none !important;
+}
 
+@media (min-width: 768px) and (max-width: 1024px) {
+  .tablet-only {
+    display: inline-flex !important;
+    align-items: center;
+  }
+}
+.scan-frame {
+  position: absolute;
+  top: 50%;
+  left: 10%;
+  width: 100%;
+  height: 110px;   /* IMPORTANT for 1D barcode */
+  border: 2px dashed #aeaeae;
+  transform: translateY(-50%);
+  pointer-events: none;
+}
 </style>

@@ -90,58 +90,45 @@
                                                             <p><b>T.ISSUE#QTY :</b> &nbsp;{{ issueInfo.data.top_summary.total_issue}}</p>
                                                         </template>
                                                         <template v-if="issueInfo.view_mode === 'barcode'">
-                                                            <!-- <div class="scan-frame">
-                                                                <video
-                                                                    id="barcode-video"
-                                                                    autoplay
-                                                                    muted
-                                                                    playsinline
-                                                                    style="width:100%; height:100%; background:#eeeeee"
-                                                                  ></video>
-                                                                
-                                                            </div> -->
-                                                            <div class="scanner-box">
-                                                              <video
-                                                                id="barcode-video"
+                                                            <video
+                                                                ref="qrVideo"
                                                                 autoplay
                                                                 muted
                                                                 playsinline
-                                                                style="width:100%; height:300px; background:#000"
+                                                                style="width:100%; height:160px; background:#000"
                                                               ></video>
-
-                                                              <!-- Scan frame -->
-                                                              <div class="scan-frame"></div>
-                                                            </div>
-
-                                                            <!-- TAP TO SCAN -->
-                                                            <button
-                                                              class="btn btn-success btn-block mt-2"
-                                                              @click="scanOnce"
-                                                              :disabled="scanning"
-                                                            >
-                                                              Tap to Scan
-                                                            </button>
-                                                            
+                                                              <div class="row">
+                                                                  <div class="col-5 pr-0">
+                                                                      <button
+                                                                          class="btn btn-xs btn-success btn-block mt-0"
+                                                                          :disabled="scanning"
+                                                                          @click="startQrScan"
+                                                                        >
+                                                                          {{ scanning ? 'SCANNING...' : ' >> START QR SCAN' }}
+                                                                        </button>
+                                                                  </div>
+                                                                  <div class="col-7">
+                                                                      <p v-if="lastCode">Scanned: {{ lastCode }}</p>
+                                                                  </div>
+                                                              </div>
                                                         </template>
                                                     </div>
                                                 </div>
                                                 <div class="row mt-0">
-                                                    <div class="col">
+                                                    <div class="col mt-0">
                                                         <h4 v-if="issueInfo.info.reqs_remarks != null">Remarks: {{ issueInfo.info.reqs_remarks }}</h4>
                                                     </div>
-                                                    <div class="col" v-if="issueInfo.view_mode === 'barcode'">
-                                                        <div class="form-group">
-                                                            
-                                                        </div>
+                                                    <div class="col mt-0" v-if="issueInfo.view_mode === 'barcode'">
                                                         <div class="input-group">
                                                             <input
                                                                 type="text"
-                                                                v-model.trim="lastCode"
+                                                                v-model.trim="barcode"
                                                                 class="form-control"
-                                                                placeholder="Type barcode"
+                                                                placeholder="Type/scan barcode"
+                                                                @keyup.enter="fetchRollData(barcode, 'barcode')"
                                                             >
                                                             <div class="input-group-append">
-                                                                <button class="btn btn-outline-secondary" type="button" @click="fetchRollData(lastCode, 'manual')"><i class="fa fa-search"></i></button>
+                                                                <button class="btn btn-outline-secondary" type="button" @click="fetchRollData(barcode, 'manual')"><i class="fa fa-search"></i></button>
                                                             </div>
                                                         </div>
                                                         <!-- <p v-if="lastCode">Scanned: {{ lastCode }}</p> -->
@@ -431,8 +418,7 @@
 
 <script>
 import moment from 'moment';
-import { BrowserMultiFormatReader } from '@zxing/browser'
-import { BarcodeFormat, DecodeHintType } from '@zxing/library'
+import { BrowserQRCodeReader } from '@zxing/browser'
 import DataTable from '../../DataTable.vue';
 export default {
     name: "StoreIssueOrdPendingList",
@@ -443,9 +429,12 @@ export default {
         return {
             url: window.location.origin,
             loading: true,
-            codeReader: null,
-            lastCode: null,
+            qrReader: null,
+            qrStream: null,
             scanning: false,
+            scanLocked: false,
+            lastCode: null,
+            barcode: null,
             filter_modal:{
                 loader: false,
                 column: '',
@@ -688,7 +677,7 @@ export default {
                             html += `
                               <a data-toggle="tooltip" title="Issue for Scan" class="btn btn-sm btn-primary action-scan mr-2 tablet-only" 
                                 data-index="${row.ord_clr}">
-                                <i class="fa fa-barcode"></i>
+                                <i class="fa fa-qrcode"></i>
                               </a>`;
                         }
                         if(row.status == 1) {
@@ -725,12 +714,8 @@ export default {
                 
             })
     },
-    beforeDestroy() {
-        this.codeReader && this.codeReader.reset()
-    },
     mounted() {
-        this.stopCamera();
-        this.stopScanner()
+        
     },
     watch: {
         //
@@ -836,68 +821,6 @@ export default {
 
             // Join the grouped dates with commas and return the final formatted string
             return groupedDates.join(',');
-        },
-        async onClickRequisitionInfo(row, event){
-            const target = event.target.closest("a");
-            if (!target) return;
-            this.scanning = false;
-            this.stopCamera();
-            // barcode button
-            if (target.classList.contains("action-scan")) {
-                this.issueInfo.view_mode = 'barcode'
-                setTimeout(() => {
-                  // this.initScanner()
-                    this.startCamera()
-                }, 1000)
-            }
-
-            // SELECT BUTTON
-            if (target.classList.contains("action-select")) {
-                this.issueInfo.view_mode = 'select'
-                this.stopScanner()
-            }
-
-            this.resetFilterModal();
-            this.issueInfo.info = row;
-            if(this.issueInfo.info.requisition_type != 2){
-                this.summary_expand = true;
-            }else{
-                this.summary_expand = false;
-            }
-            
-            this.lastCode = null;
-            this.base_result = [];
-            this.roll_ids = [];
-            this.itemLoading = true;
-            this.isCheckAll = false;
-            this.fields.issue_date = moment(new Date()).format('YYYY-MM-DD')
-            $("#right_modal_common").modal('show');
-            let data = {
-                ord_clr: row.ord_clr,
-                reqs_id: row.reqs_id,
-                os_order_id: row.os_order_id,
-                // req_rolls: row.rolls_no,
-            };
-            await axios.post(this.url+'/store_inventory/raw-material/issue-pending-group-data',data)
-            .then(response => {
-                // console.log(response.data)
-                if(response.data.type === 'success'){
-                    this.issueInfo.data = response.data.values;
-                    this.base_result = JSON.parse(JSON.stringify(response.data.values));
-                    this.itemLoading = false;
-                    let floors = this.floors[response.data.values.unit_id] || [];
-                    // console.log(response.data.values.unit_id, this.floors, floors)
-                    this.cutting_floors = floors['Cutting'] || [];
-                    this.fields.cutting_floor = this.cutting_floors[0].value || '';
-                    this.sewing_floors = floors['Sewing'] || [];
-                    // console.log(this.cutting_floors, this.sewing_floors)
-                }else{
-                    $.notify(response.data.message, response.data.type);
-                }
-            })
-            .finally(error => {
-                //
-            })
         },
         generateUniqueToken() {
           const timeBase36 = Date.now().toString(36);
@@ -1050,6 +973,7 @@ export default {
                 }
             }
         },
+        
         onChangeRoll(event, roll){
             if (event.target.checked) {
                 this.roll_ids.push(roll.roll_no);
@@ -1218,141 +1142,146 @@ export default {
             //     status: null,
             // };
         },
-        async initScanner() {
-            if (this.scanning) return
-            this.scanning = true
-
-            const hints = new Map()
-            hints.set(DecodeHintType.POSSIBLE_FORMATS, [
-                BarcodeFormat.CODE_128,   // most textile labels
-                BarcodeFormat.CODE_39,
-                BarcodeFormat.ITF
-            ])
-            hints.set(DecodeHintType.TRY_HARDER, true)
-
-            this.codeReader = new BrowserMultiFormatReader(hints)
-
-            const video = document.getElementById('barcode-video')
-            if (!video) {
-                console.error('Video not found')
-                this.scanning = false
-                return
-            }
-
-            try {
-                await this.codeReader.decodeFromConstraints(
-                    {
-                        video: {
-                            facingMode: { ideal: 'environment' }, // back camera
-                            width: { ideal: 1280 },
-                            height: { ideal: 720 },
-                            focusMode: 'continuous'
-                        }
-                    },
-                    video,
-                    (result) => {
-                        if (result) {
-                            this.onScanSuccess(result.getText())
-                        }
-                    }
-                )
-            } catch (err) {
-                console.error('Camera error:', err)
-                this.scanning = false
-            }
-        },
-        // stopScanner() {
-        //     if (this.codeReader && typeof this.codeReader.reset === 'function') {
-        //         this.codeReader.reset()
-        //     }
-        //     this.codeReader = null
-        //     this.scanning = false
-        // },
-        // onScanSuccess(code) {
-        //     if (code === this.lastCode) return
-
-        //     this.lastCode = code
-        //     this.stopScanner()
-        //     this.fetchRollData(code)
-        // },
-        async startCamera() {
-            if (this.cameraStarted) return
-            this.cameraStarted = true
-
-            const hints = new Map()
-            hints.set(DecodeHintType.POSSIBLE_FORMATS, [
-                BarcodeFormat.CODE_128,
-                BarcodeFormat.CODE_39,
-                BarcodeFormat.ITF
-            ])
-            hints.set(DecodeHintType.TRY_HARDER, true)
-
-            this.codeReader = new BrowserMultiFormatReader(hints)
-
-            const video = document.getElementById('barcode-video')
-            if (!video) return
-
-            await this.codeReader.decodeFromConstraints(
-                {
-                    video: {
-                        facingMode: { ideal: 'environment' }
-                    }
-                },
-                video,
-                () => {} // DO NOT decode continuously
-            )
-        },
-
-        /* ---------------- TAP TO SCAN ---------------- */
-        async scanOnce() {
-          if (this.scanning || !this.codeReader) return
-          this.scanning = true
-
-          const video = document.getElementById('barcode-video')
-
-          try {
-            const result = await this.codeReader.decodeOnceFromVideoElement(video)
-            if (result) {
-              this.onScanSuccess(result.getText())
-            }
-          } catch {
-            this.notify('No barcode detected', 'warn')
-          } finally {
-            this.scanning = false
-          }
-        },
-
-        /* ---------------- PROCESS RESULT ---------------- */
-        onScanSuccess(code) {
-          if (code === this.lastCode) return
-          this.lastCode = code
+        async onClickRequisitionInfo(row, event){
+            const target = event.target.closest("a");
+            if (!target) return;
             this.scanning = false;
-          this.fetchRollData(code)
-        },
-
-        /* ---------------- STOP ---------------- */
-        stopScanner() {
-          if (this.codeReader && typeof this.codeReader.reset === 'function') {
-            this.codeReader.reset()
-          }
-          this.codeReader = null
-        },
-        stopCamera() {
-            const video = document.getElementById('barcode-video')
-
-            if (video && video.srcObject) {
-                const tracks = video.srcObject.getTracks()
-                tracks.forEach(track => track.stop())
-                video.srcObject = null
+            // barcode button
+            if (target.classList.contains("action-scan")) {
+                this.issueInfo.view_mode = 'barcode'
+                setTimeout(() => {
+                    // 
+                }, 1000)
             }
 
-            if (this.codeReader && typeof this.codeReader.reset === 'function') {
-                this.codeReader.reset()
+            // SELECT BUTTON
+            if (target.classList.contains("action-select")) {
+                this.issueInfo.view_mode = 'select'
             }
 
-            this.codeReader = null
-            this.cameraStarted = false
+            this.resetFilterModal();
+            this.issueInfo.info = row;
+            /*if(this.issueInfo.info.requisition_type != 2){
+                this.summary_expand = true;
+            }else{
+                this.summary_expand = false;
+            }*/
+            
+            this.lastCode = null;
+            this.base_result = [];
+            this.roll_ids = [];
+            this.itemLoading = true;
+            this.isCheckAll = false;
+            this.fields.issue_date = moment(new Date()).format('YYYY-MM-DD')
+            $("#right_modal_common").modal('show');
+            let data = {
+                ord_clr: row.ord_clr,
+                reqs_id: row.reqs_id,
+                os_order_id: row.os_order_id,
+                // req_rolls: row.rolls_no,
+            };
+            await axios.post(this.url+'/store_inventory/raw-material/issue-pending-group-data',data)
+            .then(response => {
+                // console.log(response.data)
+                if(response.data.type === 'success'){
+                    this.issueInfo.data = response.data.values;
+                    this.base_result = JSON.parse(JSON.stringify(response.data.values));
+                    this.itemLoading = false;
+                    let floors = this.floors[response.data.values.unit_id] || [];
+                    // console.log(response.data.values.unit_id, this.floors, floors)
+                    this.cutting_floors = floors['Cutting'] || [];
+                    this.fields.cutting_floor = this.cutting_floors[0].value || '';
+                    this.sewing_floors = floors['Sewing'] || [];
+                    // console.log(this.cutting_floors, this.sewing_floors)
+                }else{
+                    $.notify(response.data.message, response.data.type);
+                }
+            })
+            .finally(error => {
+                //
+            })
+        },
+        async startQrScan() {
+          if (this.scanning) return
+          this.scanning = true;
+          this.lastCode = null;
+          await this.$nextTick()
+
+          const video = this.$refs.qrVideo
+          if (!video) {
             this.scanning = false
+            return
+          }
+
+          //  HARD RESET VIDEO ELEMENT
+          video.pause()
+          video.srcObject = null
+          video.load()
+
+          // small delay allows browser to reset video pipeline
+          await new Promise(r => setTimeout(r, 300))
+
+          // request fresh camera stream
+          this.qrStream = await navigator.mediaDevices.getUserMedia({
+            video: {
+              facingMode: { ideal: 'environment' },
+              width: { ideal: 640 },
+              height: { ideal: 480 }
+            }
+          })
+
+          video.srcObject = this.qrStream
+          await video.play()
+
+          this.qrReader = new BrowserQRCodeReader()
+
+          this.qrReader.decodeFromVideoDevice(
+            null,
+            video,
+            (result) => {
+              if (result) {
+                this.onQrSuccess(result.getText())
+              }
+            }
+          )
+        },
+
+        onQrSuccess(code) {
+          if (this.scanLocked) return
+
+          const cleanCode = String(code).trim()
+
+          // ignore same code again
+          if (cleanCode === this.lastCode) return
+
+          this.scanLocked = true 
+          this.lastCode = cleanCode
+
+          this.stopQrScan()
+          this.fetchRollData(cleanCode, 'qrcode')
+
+          // unlock after short delay (optional re-scan)
+          setTimeout(() => {
+            this.scanLocked = false
+          }, 800)
+        },
+
+        stopQrScan() {
+          const video = this.$refs.qrVideo
+          if (this.qrReader) {
+            this.qrReader = null
+          }
+          if (this.qrStream) {
+            this.qrStream.getTracks().forEach(track => track.stop())
+            this.qrStream = null
+          }
+          if (video) {
+            video.pause()
+            video.srcObject = null
+            video.load()
+          }
+
+          this.scanning = false
         },
         async fetchRollData(code, type=null) {
             console.log('Scanned:', code)
@@ -1360,25 +1289,28 @@ export default {
             const roll = this.issueInfo.data.rolls.find(
                 r => String(r.roll_no) === String(code)
             )
-
+            if(type !== 'qrcode') {
+                this.lastCode = this.barcode;
+            }
+            this.barcode = null;
             if (!roll) {
-                $.notify("Roll not found!", "error");
-                return
+                $.notify(code+" Roll not found!", "error");
+                return ;
             }
 
             if (roll.checked) {
-                $.notify("Roll already scanned", "error");
-                return
+                $.notify(code+" Roll already scanned", "error");
+                return ;
             }
 
             this.$set(roll, 'checked', true)
-            if(type == null) {
-                $.notify("Successfully roll scan", "success");
+            if(type == 'qrcode' || type == 'barcode') {
+                $.notify(code+" Successfully roll scan", "success");
             }
             if (!this.roll_ids.includes(roll.roll_no)) {
                 this.roll_ids.push(roll.roll_no)
             }
-            this.lastCode = null;
+            // this.lastCode = null;
             this.checkStatus()
         }
     },
@@ -1423,7 +1355,7 @@ input.highlight-bg {
 input.height-30 {
     height: 30px;
 }
-.tablet-only {
+/*.tablet-only {
   display: none !important;
 }
 
@@ -1432,7 +1364,7 @@ input.height-30 {
     display: inline-flex !important;
     align-items: center;
   }
-}
+}*/
 .scan-frame1 {
   position: absolute;
   top: 50%;

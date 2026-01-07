@@ -120,14 +120,7 @@
                                         <label for="challan_type">Challan Type</label>
                                     </div>
                                 </div>
-                                <div class="col-md-2 pb-1" v-if="inputField.challan_type && parseInt(inputField.challan_type) === 2">
-                                    <div class="form-group mb-0 has-required has-float-label">
-                                        <v-select id="wash_type" class="select-data" v-model="inputField.wash_type" @input="inputField.order = []"
-                                            :options="![8,17].includes(inputField.unit) ?  wash_types.filter(wt => parseInt(wt.value) !== 5) : wash_types.filter(wt => parseInt(wt.value) !== 4)" label="label" :reduce="(wash) => wash.value"
-                                            placeholder="Select Wash Type..."></v-select>
-                                        <label for="wash_type">Wash Type</label>
-                                    </div>
-                                </div>
+                               
                                 <div class="col-md-2 pb-1" v-if="inputField.challan_type && parseInt(inputField.challan_type) === 3">
                                     <div class="form-group mb-0 has-required has-float-label">
                                         <v-select id="category" class="select-data" v-model="inputField.rm_garment"
@@ -167,6 +160,22 @@
                                              :reduce="(unit) => unit.hr_unit_id"
                                             placeholder="Select Unit..."></v-select>
                                         <label for="to_unit">To Unit</label>
+                                    </div>
+                                </div>
+                                 <div class="col-md-2 pb-1" v-if="inputField.challan_type && parseInt(inputField.challan_type) === 2">
+                                    <div class="form-group mb-0 has-required has-float-label">
+                                        <v-select id="wash_type" class="select-data" v-model="inputField.wash_type" @input="inputField.order = []"
+                                            :options="![8,17].includes(inputField.unit) ?  wash_types.filter(wt => parseInt(wt.value) !== 5) : wash_types.filter(wt => parseInt(wt.value) !== 4)" label="label" :reduce="(wash) => wash.value"
+                                            placeholder="Select Wash Type..."></v-select>
+                                        <label for="wash_type">Wash Type</label>
+                                    </div>
+                                </div>
+                                 <div class="col-md-2 pb-1" v-if="inputField.challan_type && parseInt(inputField.challan_type) === 2 && [4,5].includes(Number(inputField.wash_type))">
+                                    <div class="form-group mb-0 has-required has-float-label">
+                                        <v-select id="wash_type" class="select-data" v-model="inputField.wash_return_type"
+                                            :options="wash_return_types" label="label" :reduce="(wash) => wash.value"
+                                            placeholder="Select Return Type..."></v-select>
+                                        <label for="return_type">Return Type</label>
                                     </div>
                                 </div>
                                 <div class="col-md-2 col-sm-4 px-1" v-if="inputField.challan_type && parseInt(inputField.challan_type) === 3 && inputField.to_unit && parseInt(inputField.to_unit) !== 16 && parseInt(inputField.rm_garment) === 1 && parseInt(inputField.material_type) === 1 && !inputField.os_unit_id">
@@ -263,7 +272,7 @@
                                         </div>
                                     </div>
 
-                                    <div class="col-md-2 pb-1" v-if="inputField.challan_type !== 2">
+                                    <div class="col-md-2 pb-1" v-if="![8,17].includes(Number(inputField.unit))">
                                         <div class="form-group mb-0 has-float-label">
                                             <v-select id="ship_mode" class="select-data" v-model="inputField.ship_mode"
                                                 :options="Object.values($parent.attributes.ship_mode)" label="label"
@@ -2102,6 +2111,7 @@ export default {
                 ship_mode: "",
                 challan_type: 0,
                 wash_type: null,
+                wash_return_type: null,
                 rm_garment: null,
                 material_type: null,
                 os_unit_id:null,
@@ -2116,6 +2126,7 @@ export default {
                 outside_receive_type:1
             },
             wash_types:[{label:'Wash',value:1},{label:'Rewash',value:2},{label:'Rhinestone',value:3},{label:'Return Production',value:4},{label:'Return Sewing',value:5}],
+            wash_return_types:[{label:'Wash',value:1},{label:'Rhinestone',value:2}],
             rm_garments:[{label:'Raw Material',value:1},{label:'Garments',value:2}],
             material_types:[{label:'Fabric',value:1},{label:'Accessories',value:2}],
             remarks_types: [
@@ -3123,6 +3134,11 @@ export default {
         addOrder() {
             if(this.inputField.challan_type && parseInt(this.inputField.challan_type)===2)
             {
+                 if(Number(this.inputField.challan_type) === 2 && [4,5].includes(Number(this.inputField.wash_type)) && !this.inputField.wash_return_type)
+                {
+                    $.notify("Please return type!", "error");
+                    return;
+                } 
                 if (this.inputField.unit == null) {
                     $.notify("Provide From Unit First!", "error");
                 } else {
@@ -3131,7 +3147,8 @@ export default {
                     if (this.search_po_no.length > 0 || this.search_clr.length > 0 || this.search_style_no.length > 0 || this.search_order_no.length > 0) {
                         this.orderLoader = true;
                         data = { params: { 'po_no': this.search_po_no,'order_code' : this.search_order_no,'stl_no' : this.search_style_no,'clr_name':this.search_clr,
-                        'challan_type':this.inputField.challan_type, 'wash_type':this.inputField.wash_type, 'challan_date': this.inputField.challan_date ,'from_unit' : this.inputField.unit} }
+                        'challan_type':this.inputField.challan_type, 'wash_type':this.inputField.wash_type, 'challan_date': this.inputField.challan_date ,
+                        'from_unit' : this.inputField.unit,'wash_return_type':this.inputField.wash_return_type} }
                         const unit_id = [8,17].includes(this.inputField.unit) ? this.inputField.to_unit : this.inputField.unit;
                         axios.get(`/production/newchallan/wash-transfer-po-list/${unit_id}`, data)
                         .then((response) => {
@@ -3465,6 +3482,10 @@ export default {
                 }
                 if (parseInt(this.inputField.challan_type) === 2 && !this.inputField.wash_type) {
                     $.notify("Wash type is required!", "error");
+                    return;
+                }
+                if (parseInt(this.inputField.challan_type) === 2 && [4,5].includes(Number(this.inputField.wash_type)) && !this.inputField.wash_return_type) {
+                    $.notify("Return type is required!", "error");
                     return;
                 }
                 if (parseInt(this.inputField.challan_type) === 3 && !this.inputField.rm_garment) {

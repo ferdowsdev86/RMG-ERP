@@ -45,7 +45,7 @@ class PoShipmentMonitoringEmail implements ShouldQueue
             DB::raw("(CASE WHEN cl.clr_addt_name IS NOT NULL THEN CONCAT(CONCAT(cl.clr_name, ' (',cl.clr_addt_name),')') ELSE cl.clr_name END) as clr_name")
         )
         ->where([['po.po_qty','>',0],['po.sample_courier_document','<>',1],['po.is_closed','<>',1]])
-        ->whereIn('o.order_type',[1,2,3,5,7])
+        ->whereIn('o.order_type',[1,5,7,9,10])
         ->whereRaw('DATE_ADD(po.po_ex_fty,INTERVAL 1 DAY) BETWEEN ? AND ?', [$threeMonthsAgoStartFormatted, $currentMonthStartFormatted])
         ->whereNotExists(function($query) {
             $query->select(DB::raw(1))

@@ -83,10 +83,7 @@ class BudgetController extends Controller{
                 DB::raw("sum(ei.amount) as actual_amount")
             )
             ->groupBy(['e.unit_id', 'ei.cost_centre_id', 'ei.chart_of_account_id'])
-            ->get()
-            ->keyBy(function ($item) {
-                return $item->unit_id . '-' . $item->cost_centre_id.'-'.$item->chart_of_account_id;
-            });
+            ->get();
         
         $arr = [];
         foreach($qry as $k => $ftc){

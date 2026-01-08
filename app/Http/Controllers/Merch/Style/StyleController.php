@@ -4833,7 +4833,7 @@ class StyleController extends Controller
                         }
                     }
                 }
-
+                $old_operation = [];
                 foreach ($Operationcostlist as $opcost) {
                     $old_operation[] = $opcost->mr_operation_opr_id;
                 }

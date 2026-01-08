@@ -307,10 +307,8 @@
                             @endif
                             
                             <p><u>
-                                @if(in_array($inc->employee->as_unit_id, [2]) && $inc->employee->as_emp_type_id == 3)
+                                @if(in_array($inc->employee->as_unit_id, [2,8]) && $inc->employee->as_emp_type_id == 3)
                                 উপ-মহাব্যবস্থাপক
-                                @elseif(($inc->employee->as_unit_id == 8) && $inc->employee->as_emp_type_id == 3)
-                                উপ-সহকারী মহাব্যবস্থাপক
                                 @else
                                     @if($inc->employee->as_unit_id == 1)
                                     সিনিয়র ব্যবস্থাপক

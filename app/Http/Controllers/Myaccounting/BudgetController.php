@@ -13,6 +13,7 @@ use App\Models\PmsModels\Accounts\AccountGroup;
 use App\Models\PmsModels\Accounts\CashBudgetTransfer;
 use App\Models\PmsModels\Accounts\CashBudgetTransferChild;
 use App\Models\PmsModels\Accounts\CashBudgetEmployee;
+use App\Models\PmsModels\Accounts\ChartOfAccount;
 
 class BudgetController extends Controller{
     public function __construct(){
@@ -35,6 +36,8 @@ class BudgetController extends Controller{
         $data['title'] = 'Cash Budget Report';
         $data['units'] = Unit::where('hr_unit_id','<>',5)->select('hr_unit_id','hr_unit_short_name')->get();
         $data['cost_centers'] = CostCentre::get();
+        $data['coa'] = ChartOfAccount::get();
+
         return view('accounting.backend.pages.reports.cash-budget.report', compact('data'));
     }
 

@@ -90,34 +90,37 @@
                             <table class="table table-sm table-bordered table-hover">
                                 <thead>
                                     <tr class="sticky-top">
-                                    <th class="bg-primary">Serial</th>
-                                    <th class="bg-primary">Style</th>
-                                    <th class="bg-primary">Order</th>
-                                    <th class="bg-primary" style="width: 95px">PO</th>
-                                    <th class="bg-primary">Color</th>
-                                    <th class="bg-primary">Po Qty</th>
-                                    <th class="bg-primary" style="width: 82px">Size</th>
-                                    <th class="bg-primary">Size Qty.</th>
-                                    <th class="bg-primary">Action</th>
-                                    <th class="bg-primary">Production Qty</th>
+                                        <th class="bg-primary">Serial</th>
+                                        <!-- <th class="bg-primary">Style</th> -->
+                                        <!-- <th class="bg-primary">Order</th> -->
+                                        <th class="bg-primary" style="width: 95px">PO</th>
+                                        <th class="bg-primary">Color</th>
+                                        <th class="bg-primary">Po Qty</th>
+                                        <th class="bg-primary" style="width: 82px">Size</th>
+                                        <th class="bg-primary">Size Qty.</th>
+                                        <th class="bg-primary">Prod Qty</th>
+                                        <th class="bg-primary">Action</th>
                                     </tr>
                                 </thead>
                                 <tbody>
                                     <!-- Loop through only CHECKED POs -->
                                     <template v-for="(po, groupIndex) in checkedPOs">
+                                        <tr class="sticky-sec bg-active">
+                                            <td colspan="8" nowrap><h4>Style: {{ po.stl_no }}, Order: {{ po.order_code }}</h4></td>
+                                        </tr>
                                         <tr v-for="(sizeData, sizeName) in po.sizes" :key="`${groupIndex}_${sizeName}`">
 
                                             <td class="text-center align-middle">
                                                 {{ groupIndex + 1 }}
                                             </td>
 
-                                            <td class="align-middle text-center font-weight-bold bg-light">
+                                            <!-- <td class="align-middle text-center font-weight-bold bg-light">
                                                 {{ po.stl_no }}
                                             </td>
 
                                             <td>
                                                 {{ po.order_code }}
-                                            </td>
+                                            </td> -->
 
                                             <td class="text-center">
                                                 {{ po.po_no }}
@@ -134,6 +137,9 @@
 
                                             <td class="text-center font-weight-bold">{{ sizeData.mr_product_pallete_name }}</td>
                                             <td class="text-center">{{ sizeData.qty }}</td>
+                                            <td>
+                                                {{ sizeData.prod_qty }}
+                                            </td>
                                             <td nowrap>
                                                 <button
                                                     @click="onClickBtn(sizeData, 'decrement')"
@@ -157,9 +163,7 @@
                                                     ➕
                                                   </button>
                                             </td>
-                                            <td>
-                                                {{ sizeData.prod_qty }}
-                                            </td>
+                                            
                                         </tr>
                                     </template>
 
@@ -549,5 +553,11 @@ export default {
 .input-size{
     font-size: 22px;
     padding: 10px 17px;
+}
+.sticky-sec{
+    position: sticky;
+    top: 30px;
+    z-index: 1020;
+    background: #d0d0d0;
 }
 </style>

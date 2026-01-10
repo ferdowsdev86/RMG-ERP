@@ -2513,7 +2513,7 @@ export default {
                     reactiveSizes[sizeName] = {
                     ...sizeObj,
                     line_id: null,      // for v-select
-                    prod_qty: ''        // for input
+                    // prod_qty: ''        // for input
                     };
                     // Make it reactive
                     this.$set(po.sizes, sizeName, reactiveSizes[sizeName]);

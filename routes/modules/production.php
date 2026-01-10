@@ -111,6 +111,8 @@ Route::group(['prefix' => 'production'], function () {
         Route::get('/gate-in-out', 'ChallanController@washGateInOut');
         Route::get('/gate-in-out-list', 'ChallanController@gateInOutList');
         Route::post('/gate-in-out-challan', 'ChallanController@gateInOutChallan');
+        // po processed
+        Route::post('/po-size-qty-update', 'ChallanController@sizeQtyUpdate');
     });
     Route::group(['prefix' => 'newchallan', 'namespace' => 'Production\Challan'], function () {
         Route::get('get-finishing-lines', 'ChallanController@getFinishingLines');

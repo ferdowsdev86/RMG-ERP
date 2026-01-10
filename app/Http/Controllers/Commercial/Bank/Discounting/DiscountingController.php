@@ -163,7 +163,7 @@ class DiscountingController extends Controller
         $data['type'] = 'success';
         try {
 
-            if($export_bill['discount_value'] > 0)
+            if($export_bill['discount_value'] > 0 && !DB::table('pms.entry_items')->where(['source' => $export_bill['export_master_id'],'type' => 'export_dicount_loan'])->exists())
             {
                 $fileName = $value['file_no'];
                 $unit_id = $this->financeService->file_info($value['file_no_id'])->hr_unit;

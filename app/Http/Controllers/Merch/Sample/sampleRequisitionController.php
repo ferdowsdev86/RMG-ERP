@@ -688,8 +688,8 @@ class sampleRequisitionController extends Controller
             $filteredRequiredQty = $requiredQtyByDate->get($date, collect())->pluck('quantity')->filter(fn($v) => $v > 0);
             $requiredQty = $filteredRequiredQty->count() > 0 ? round($filteredRequiredQty->sum(), 2) : 0;
             $statusBg = '';
-            if($achievement > 0) {
-                if($target == 0 || $mp == 0 || $wh == 0 || $avgSmv == 0) {
+            if($achievement > 0 || ($achievement == 0 && date('Y-m-d') >= $date)) {
+                if($achievement == 0 || $target == 0 || $mp == 0 || $wh == 0 || $avgSmv == 0) {
                     $statusBg = 'table-warning';
                 }
             }

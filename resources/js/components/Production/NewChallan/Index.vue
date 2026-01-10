@@ -7,7 +7,7 @@
                     <div class="panel-body">
                         <div class="row">
 
-                            <div class="col-sm-12 col-md-7">
+                            <div class="col-sm-6">
                                 <div class="btn-group" role="group">
                                     <button id="per-page-dropdown" type="button" class="btn btn-outline-primary btn-sm dropdown-toggle" data-toggle="dropdown" aria-haspopup="true" aria-expanded="false">
                                         {{ checkPerPage !== '' ? checkPerPage : options.request.per_page }}
@@ -67,7 +67,8 @@
                                 <a class="btn btn-primary btn-sm" @click="create"> <i class="las la-plus-circle"></i> Add New </a>
                             </div> -->
 
-                            <div class="col-sm-12 col-md-5 d-flex justify-content-end">
+                            <div class="col-sm-6 d-flex justify-content-end">
+                                <a class="btn btn-primary btn-sm mr-3" @click="poProcess"> <i class="las la-plus-circle"></i> Size Segregate </a>
                                 <a class="btn btn-success btn-sm mr-3" @click="create"> <i class="las la-plus-circle"></i> Add New </a>
                                 <a v-if="attributes.wash_production" class="btn btn-success btn-sm mr-3" @click="washProduction=true"> <i class="las la-plus-circle"></i> Wash Production </a>
                                 <div class="form-group has-search">
@@ -396,6 +397,7 @@
                 </div>
                 <ViweModal v-if="viewModal" :data="viewData" :challan_id="viewChallanId" @hideModal="viewModal = false" />
                 <CreateModal v-if="createModal" :data="createData" @hideModal="createModal = false" />
+                <PoProcessModal v-if="poProcessModal" :data="createData" @hideModal="poProcessModal = false" />
                 <EditModal v-if="editModal" :data="editData" :challan_id="editChallanId" @hideModal="editModal = false" />
                 <CloneModal v-if="cloneModal" :data="editData" :challan_id="cloneChallanId" @hideModal="cloneModal = false" />
                 <WashProduction v-if="washProduction" @hideModal="washProduction = false" />
@@ -443,6 +445,7 @@
 <script>
 import ViweModal from "./View";
 import CreateModal from "./Create";
+import PoProcessModal from "./PoProcessed";
 import EditModal from "./Edit";
 import CloneModal from "./Clone";
 import moment from "moment-timezone";
@@ -453,6 +456,7 @@ import WashProduction from "./WashProduction.vue";
         components: {
             ViweModal,
             CreateModal,
+            PoProcessModal,
             EditModal,
             CloneModal,
             WashProduction
@@ -471,6 +475,7 @@ import WashProduction from "./WashProduction.vue";
                 poInfo: {},
                 viewData: {},
                 createModal: false,
+                poProcessModal: false,
                 createData: {},
                 editModal: false,
                 cloneModal: false,
@@ -915,6 +920,9 @@ import WashProduction from "./WashProduction.vue";
                 //     }
                 // });
                 this.createModal = true;
+            },
+            poProcess() {
+                this.poProcessModal = true;
             },
             edit(challan_id) {
                 this.editChallanId = challan_id;

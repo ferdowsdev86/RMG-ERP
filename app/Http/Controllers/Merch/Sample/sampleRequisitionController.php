@@ -688,8 +688,8 @@ class sampleRequisitionController extends Controller
             $filteredRequiredQty = $requiredQtyByDate->get($date, collect())->pluck('quantity')->filter(fn($v) => $v > 0);
             $requiredQty = $filteredRequiredQty->count() > 0 ? round($filteredRequiredQty->sum(), 2) : 0;
             $statusBg = '';
-            if($achievement > 0) {
-                if($target == 0 || $mp == 0 || $wh == 0 || $avgSmv == 0) {
+            if($achievement > 0 || ($achievement == 0 && date('Y-m-d') >= $date)) {
+                if($achievement == 0 || $target == 0 || $mp == 0 || $wh == 0 || $avgSmv == 0) {
                     $statusBg = 'table-warning';
                 }
             }
@@ -2227,6 +2227,31 @@ class sampleRequisitionController extends Controller
                 if($stl_no != null) {
                     $stl_no = str_replace(["'", '"', ","], "", $stl_no);
                 }
+                // wash info
+                $washInfo = null;
+
+                if (!empty($row['wash']) && is_array($row['wash'])) {
+
+                    $cleanWash = array_map(function ($item) {
+
+                        // Format 1: object/array with wash_name
+                        if (is_array($item) && isset($item['wash_name'])) {
+                            $item['wash_name'] = str_replace(["'", '"', ","], "", $item['wash_name']);
+                            return $item;
+                        }
+
+                        // Format 2: simple string
+                        if (is_string($item)) {
+                            return str_replace(["'", '"', ","], "", $item);
+                        }
+
+                        return $item;
+
+                    }, $row['wash']);
+
+                    $washInfo = json_encode($cleanWash);
+                }
+
                 // create sample
                 $orderData = [
                     "order_id"          => $orderId??null,
@@ -2250,7 +2275,7 @@ class sampleRequisitionController extends Controller
                     "fabric_content"    => $fabricContent,
                     "fa_code"           => $row['fa_code']??null,
                     "required_date"     => $row['required_date']??null,
-                    "wash"              => isset($row['wash']) ? json_encode($row['wash']) : null,
+                    "wash"              => $washInfo,
                     "size"              => $sizeForDb,
                     "req_no"            => $newReqNo,
                     "remark"            => $row['remark']??null,

@@ -887,6 +887,8 @@ export default {
     if(this.attributes.form === 'edit') {
       this.inputField.sample_data = JSON.parse(JSON.stringify(this.attributes.data));
       this.inputField.requisition_date = this.attributes.info.requisition_date;
+      this.inputField.unit_id = parseInt(this.attributes.info.hr_unit_id);
+      this.inputField.requisition_type = this.attributes.info.requisition_type;
       this.saveBtnHtml = 'Update';
       this.total_qty = this.attributes.total_qty;
     }

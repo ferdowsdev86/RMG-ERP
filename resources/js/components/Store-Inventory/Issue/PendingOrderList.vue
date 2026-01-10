@@ -433,6 +433,7 @@ export default {
             qrStream: null,
             scanning: false,
             scanLocked: false,
+            lastScanTime: 0,
             lastCode: null,
             barcode: null,
             filter_modal:{
@@ -1201,7 +1202,7 @@ export default {
                 //
             })
         },
-        async startQrScan() {
+        /*async startQrScan() {
           if (this.scanning) return
           this.scanning = true;
           this.lastCode = null;
@@ -1275,6 +1276,81 @@ export default {
             this.qrStream.getTracks().forEach(track => track.stop())
             this.qrStream = null
           }
+          if (video) {
+            video.pause()
+            video.srcObject = null
+            video.load()
+          }
+
+          this.scanning = false
+        },*/
+        async startQrScan() {
+          if (this.scanning) return
+          this.scanning = true
+          this.lastCode = null
+
+          await this.$nextTick()
+
+          const video = this.$refs.qrVideo
+          if (!video) {
+            this.scanning = false
+            return
+          }
+
+          // HARD RESET VIDEO
+          video.pause()
+          video.srcObject = null
+          video.load()
+
+          await new Promise(r => setTimeout(r, 300))
+
+          this.qrStream = await navigator.mediaDevices.getUserMedia({
+            video: {
+              facingMode: { ideal: 'environment' },
+              width: { ideal: 640 },
+              height: { ideal: 480 }
+            }
+          })
+
+          video.srcObject = this.qrStream
+          await video.play()
+
+          // camera warm-up
+          await new Promise(r => setTimeout(r, 500))
+
+          this.qrReader = new BrowserQRCodeReader()
+
+          this.qrReader
+            .decodeOnceFromVideoDevice(null, video)
+            .then(result => {
+              this.onQrSuccess(result.getText())
+            })
+            .catch(() => {
+              this.scanning = false
+            })
+        },
+        onQrSuccess(code) {
+          const cleanCode = String(code).trim()
+
+          if (cleanCode === this.lastCode) return
+
+          this.lastCode = cleanCode
+
+          this.stopQrScan()
+          this.fetchRollData(cleanCode, 'qrcode')
+        },
+        stopQrScan() {
+          const video = this.$refs.qrVideo
+
+          if (this.qrReader) {
+            this.qrReader = null
+          }
+
+          if (this.qrStream) {
+            this.qrStream.getTracks().forEach(t => t.stop())
+            this.qrStream = null
+          }
+
           if (video) {
             video.pause()
             video.srcObject = null

@@ -32,11 +32,7 @@
                 </div>
             </div>
             <div>
-                <b>Global Fields</b>
-                <div class="pill-toggle mr-3" @click="global_fields = !global_fields">
-                    <span :class="{ active: !global_fields }">OFF</span>
-                    <span :class="{ active: global_fields }">ON</span>
-                </div>
+                
                 <div class="btn-group column-hide-show bg-white mr-3" role="group">
                     <button id="per-page-dropdown" type="button"
                         class="btn btn-outline-warning btn-sm rounded-pill dropdown-toggle active"
@@ -77,6 +73,11 @@
                             </button>
                         </div>
                     </div>
+                </div>
+                <b>Global Fields</b>
+                <div class="pill-toggle mr-3" @click="global_fields = !global_fields">
+                    <span :class="{ active: !global_fields }">OFF</span>
+                    <span :class="{ active: global_fields }">ON</span>
                 </div>
                 <!-- Delete Icon -->
                 <button type="button" class="btn btn-xs btn-outline-danger ml-auto" style="padding: 3px 5px !important;"

@@ -35,19 +35,6 @@
             </div>
             <div class="col-md-2">
               <div class="form-group has-float-label select-search-group">
-                <v-select
-                  v-model="filter.coa_id"
-                  placeholder="Choose Ledger..."
-                  :options="coaOptions"
-                  label="display_name"
-                  :reduce="coa => coa.id"
-                  searchable
-                ></v-select>
-                <label> Ledger Head </label>
-              </div>
-            </div>
-            <div class="col-md-2">
-              <div class="form-group has-float-label select-search-group">
                 <input
                   type="month"
                   class="form-control"
@@ -57,7 +44,7 @@
                 <label>For Month</label>
               </div>
             </div>
-            <div class="col-md-4">
+            <div class="col-md-6">
               <button class="btn btn-primary btn-sm" @click="getData">
                 <i class="fa fa-search"></i>
               </button>
@@ -159,7 +146,6 @@ export default {
       unit_cost_centers: [],
       employee_budget_data: [],
       units: [],
-      coa: [],
       ledgers: [],
       selectAll: false,
       budget_data: [],
@@ -182,7 +168,6 @@ export default {
         unit_id: [],
         cost_center_id: "",
         budget_month: "",
-        coa_id: "",
       },
     };
   },
@@ -195,7 +180,6 @@ export default {
       },
       ...this.attrs.units
     ];
-    this.coa = this.attrs.coa;
     this.action = this.attrs.action;
     this.user_id = this.attrs.user_id;
     this.dept_head = this.attrs.dept_head;
@@ -216,12 +200,6 @@ export default {
   //     },
   // },
   computed: {
-    coaOptions() {
-    return this.coa.map(item => ({
-        ...item,
-        display_name: `[${item.code}] ${item.name}`
-      }));
-    },
     total_actual_amount() {
       return this.budget_data
         .reduce((sum, row) => {
@@ -452,7 +430,6 @@ export default {
       this.filter = {
         unit_id: [],
         cost_center_id: "",
-        coa_id: "",
         budget_month: "",
       };
       this.getData();

@@ -943,13 +943,13 @@
                                                         PO Information
                                                     </h5>
                                                     <div class="row py-3 px-2" style="
-                                                            overflow-x: scroll;
+                                                            overflow-x: scroll;margin-bottom: 50px;
                                                         ">
                                                         <table class="table table-sm table-bordered c-table"
                                                             id="amendment_section">
                                                             <thead class="bg-primary">
                                                                 <tr>
-                                                                    <th class="text-center">PO No.</th>
+                                                                    <th class="text-center">PO No. / Style No.</th>
                                                                     <th class="text-center">Order No.</th>
                                                                     <th class="text-center">Fob Date</th>
                                                                     <th class="text-center">Country</th>
@@ -980,8 +980,7 @@
                                                                                 <input v-if="!ex_fty" type="checkbox" v-model="transferPo" :id="`po_no_${po_list.id}`" :value="po_list" />
                                                                             </template>
 
-                                                                            {{ po_list.po_no }} <span v-if="parseInt(fields.buyer_id) === 49">/{{
-                                                                                po_list.stl_no}}</span>
+                                                                            {{ po_list.po_no }} / {{ po_list.stl_no}}
                                                                         </td>
                                                                         <td class="text-center">
                                                                             {{

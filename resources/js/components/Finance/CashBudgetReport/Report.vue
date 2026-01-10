@@ -173,8 +173,13 @@ export default {
   },
   props: ["attrs"],
   created() {
-    this.units = this.attrs.units;
-    this.units.push({ hr_unit_id: -1, hr_unit_name: "All Unit" });
+    this.units = [
+    {
+        hr_unit_id: -1,
+        hr_unit_short_name: "All Unit"
+      },
+      ...this.attrs.units
+    ];
     this.action = this.attrs.action;
     this.user_id = this.attrs.user_id;
     this.dept_head = this.attrs.dept_head;

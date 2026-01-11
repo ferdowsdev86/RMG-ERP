@@ -773,12 +773,18 @@ class NewChallanController extends Controller
                                 DB::rollBack();
                                 $data['message'] = "PO No ".$order['po_no'].": Total wash delivery quantity can not exceed the received quantity.";
                                 return $data;
+                            }else{
+                                $po->wash_delivery_qty = (($po->wash_delivery_qty ?? 0) + $order['transfer_qty']);
+                                $po->save();
                             }
                             if(($request->wash_type == 3 && ($po->reinstone_delivery_qty + $order['transfer_qty']) > $po->reinstone_receive_qty))
                             {
                                 DB::rollBack();
                                 $data['message'] = "PO No ".$order['po_no'].": Total reinstone delivery quantity can not exceed the received quantity.";
                                 return $data;
+                            }else{
+                                $po->reinstone_delivery_qty = (($po->reinstone_delivery_qty ?? 0) + $order['transfer_qty']);
+                                $po->save();
                             }
                             if($request->wash_type == 5 && $request->wash_return_type == 1 && ($po->wash_delivery_qty > ($po->wash_receive_qty - $order['transfer_qty'])))
                             {
@@ -792,7 +798,20 @@ class NewChallanController extends Controller
                                 $data['message'] = "PO No ".$order['po_no'].": rhinestone delivery quantity must be less than received qty.";
                                 return $data;
                             }
+                        }else{
+                            if($request->wash_type == 1)
+                            {
+                                $po->wash_receive_qty = (($po->wash_receive_qty ?? 0) + $order['transfer_qty']);
+                                $po->save();
+                            }
+                            if($request->wash_type == 3)
+                            {
+                                $po->reinstone_receive_qty = (($po->reinstone_receive_qty ?? 0) + $order['transfer_qty']);
+                                $po->save();
+                            }
+                            
                         }
+                        
                         $groupKey = $order['order_id'].'-'.$order['clr_id'];
                         $pr_challan_child_po[] = [
                             'pr_challan_master_id' => $pr_challan_master_id,

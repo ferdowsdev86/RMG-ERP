@@ -2223,7 +2223,7 @@ class StoreIssueController extends Controller
     public function ordShrinkageItems(Request $request)
     {
         $data['type'] = 'error';
-        dd($request->all());
+        // dd($request->all());
         try {
             $queryStock = DB::table('mbm_store_inventory.st_stocks')
                 ->select('id', 'item_id', 'stock', 'qty', 'clr_id', 'pi_consumption', 'uom_id', 'size_length', 'art_id', 'shade_id', 'thread_brand', 'tex_id', 'depends_on', 'tape_id', 'size_id', 'receive_qty', 'order_qty', 'issued_qty', 'issued_stock', 'approved_consumption', DB::raw("CONCAT(CONCAT(CONCAT(order_id, '-', item_id), '-', clr_id), '-', IFNULL (art_id, '')) as item_clr"))

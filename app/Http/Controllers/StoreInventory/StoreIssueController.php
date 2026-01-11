@@ -2199,23 +2199,145 @@ class StoreIssueController extends Controller
     {
         $data['type'] = 'error';
         try {
+            // requisition
+
+            $requisitions = DB::table('mbm_store_inventory.st_requisition as sr')
+                ->select('sr.requisition_no', 'srd.qty_seg')
+                ->leftJoin('mbm_store_inventory.st_requisition_details as srd', 'sr.id', '=', 'srd.requisition_id')
+                ->where('sr.order_id', $request->order_id)
+                 ->where('sr.unit_id', $request->unit_id)
+                ->get();
+     
+            $reqRolls = [];
+            foreach ($requisitions as $key => $req) {
+                $seg = json_decode('[' . $req->qty_seg . ']', true);
+                foreach ($seg as $key => $segItem) {
+                    foreach ($segItem as $key => $value) {
+                        $reqRolls[$value['roll']] = [
+                            'roll' => $value['roll'],
+                            'requisition_no' => $req->requisition_no,
+                        ];
+                    }
+                }
+            }
             $fabricRolls = DB::table('mbm_store_inventory.fabric_color_rolls as fcr')
             ->leftJoin('mbm_store_inventory.st_inventory as inv','inv.roll', 'fcr.roll_no')
             ->leftJoin('mbm_store_inventory.gate_in as gi', 'fcr.gi_id', 'gi.id')
             ->leftJoin('mbm_store_inventory.gate_in_details as gid', 'fcr.gi_details_id', 'gid.id')
-            ->leftJoin('mr_cat_item as i','gid.mr_cat_item_id','i.id')
+            ->leftJoin('mr_cat_item as i','fcr.item_id','i.id')
             ->leftJoin('mr_article as a','fcr.art_id','a.id')
             ->leftJoin('mr_material_color as ac','fcr.aw_clr_id','ac.clr_id')
             ->leftJoin('mr_material_color as gc','fcr.gi_clr_id','gc.clr_id')
+            ->leftJoin('mr_order_entry as o1','fcr.order_id','o1.order_id')
+            ->leftJoin('mr_order_entry as o2','fcr.gi_order_id','o2.order_id')
             ->whereRaw("COALESCE(fcr.order_id,fcr.gi_order_id) = ?",[$request->order_id])
             ->where('fcr.unit_id', $request->unit_id)
-            ->selectRaw("gi.package,fcr.shrinkage_group,CASE WHEN fcr.act_width > 0 THEN fcr.act_width ELSE fcr.inv_width END as fab_width,
-            CASE WHEN fcr.act_yds > 0 THEN fcr.act_yds ELSE fcr.inv_yds END as fab_yds,inv.remaining_qty,inv.qty,
-            CONCAT(CONCAT(CONCAT(inv.order_id, '-', inv.item_id), '-', inv.clr_id), '-', IFNULL (sif.art_id, '')) as item_clr,
-            CONCAT(IFNULL (sif.shrinkage_group, ''), '-', (CASE WHEN sif.act_width > 0 THEN sif.act_width ELSE sif.inv_width END)) as shrinkage_width, inv.roll, sif.shade, FALSE as checked")
-            ->get();
-        } catch (\Throwable $th) {
-            //throw $th;
+            ->selectRaw("fcr.id,gi.package,fcr.shrinkage_group,CASE WHEN fcr.act_width > 0 THEN fcr.act_width ELSE fcr.inv_width END as fab_width,fcr.item_id,
+            CASE WHEN fcr.act_yds > 0 THEN fcr.act_yds ELSE fcr.inv_yds END as fab_yds,inv.remaining_qty,inv.qty,inv.id as inv_id,i.item_name,a.art_name,fcr.art_id,
+            CONCAT_WS('-',COALESCE(fcr.order_id,fcr.gi_order_id),fcr.item_id,COALESCE(fcr.aw_clr_id,fcr.gi_clr_id),IFNULL(fcr.art_id,0)) as item_clr,COALESCE(fcr.aw_clr_id,fcr.gi_clr_id) as clr_id,
+            CONCAT(IFNULL(fcr.shrinkage_group, 0), '-', (CASE WHEN fcr.act_width > 0 THEN fcr.act_width ELSE fcr.inv_width END)) as shrinkage_width,inv.is_shade_approve,
+            inv.roll, fcr.shade, FALSE as checked,COALESCE(fcr.order_id,fcr.gi_order_id) as order_id,COALESCE(o1.order_qty,o2.order_qty) as order_qty,inv.issued_qty,inv.stock_qty,inv.roll_stage,
+            COALESCE(ac.clr_name,gc.clr_name) as clr_name, COALESCE(ac.clr_addt_name,gc.clr_addt_name,'') as clr_addt_name,gid.cm_pi_details_id,gid.garment_qty,gid.consumption")
+            ->get()
+            ->groupBy('item_clr')->map(function($q,$key) use ($reqRolls){
+                $data = $q->first();
+                $fabric_data = (Object)[];
+                $fabric_data->group_key = $key;
+                $fabric_data->item_id = $data->item_id;
+                $fabric_data->item_name = $data->item_name;
+                $fabric_data->art_id = $data->art_id;
+                $fabric_data->art_name = $data->art_name;
+                $fabric_data->order_qty = $data->order_qty;
+                $fabric_data->garment_qty = $q->where('garment_qty','>',0)->count() > 0 ? $q->where('garment_qty','>',0)->first()->garment_qty : 0;
+                $fabric_data->consumption = $q->where('consumption','>',0)->count() > 0 ? $q->where('consumption','>',0)->first()->consumption : 0;
+                $fabric_data->uom_id = 6;
+                $fabric_data->uom_name = 'Yds';
+                $fabric_data->clr_id = $data->clr_id;
+                $fabric_data->clr_name = $data->clr_name.($data->clr_addt_name ? ' | '.$data->clr_addt_name : '');
+                $fabric_data->description = 'Color-'.$data->clr_name.($data->clr_addt_name ? ' | '.$data->clr_addt_name : '');
+                $fabric_data->required_qty = number_format(($data->garment_qty * $data->consumption) - $q->sum('issued_qty'),2,'.','');;
+                $fabric_data->total_require_qty = number_format($data->garment_qty * $data->consumption,2,'.','');
+                $fabric_data->receive_qty = number_format($q->sum('fab_yds'),2,'.','');
+                $fabric_data->issue_qty = number_format($q->sum('issued_qty'),2,'.','');
+                $fabric_data->stock_qty = number_format($q->where('roll_stage',2)->sum('remaining_qty'),2,'.','');
+                $fabric_data->qc_bin_qty = number_format($q->where('roll_stage',1)->where('is_shade_approve',1)->sum('remaining_qty'),2,'.','');
+                $fabric_data->qc_non_bin_qty = number_format($q->where('roll_stage',1)->where('is_shade_approve','<>',1)->sum('remaining_qty'),2,'.','');
+                $fabric_data->non_qc_qty = number_format($q->whereNull('inv_id')->sum('fab_yds'),2,'.','');
+                $shrinkage_data = $q->where('roll_stage',1)->where('is_shade_approve',1)->where('remaining_qty','>',0)->values() ?? [];
+                if(count($shrinkage_data) > 0){
+                    $shrinkage_width = collect($shrinkage_data)->sortBy('shrinkage_group')->groupBy('shrinkage_width', true)->map(function($s)use($reqRolls){
+                        $shadeData = collect($s)->sortBy('shade')->groupBy('shade', true)
+                            ->map(function($q, $sk)use($reqRolls){
+                                $shadeCount = $q->count()??0;
+                                $s = (object)[];
+                                $s->total_roll = $shadeCount;
+                                $s->shade_name = $sk;
+                                $s->shade_count = $sk.'('.$shadeCount.') ';
+                                $s->data = collect($q)->map(function($ro)use($reqRolls){
+                                    $ro->requisition_no = $reqRolls[$ro->roll]['requisition_no']??null;
+                                    return $ro;
+                                })->all()??[];
+
+                                $s->pcs = 0;
+                                return $s;
+                            })->values()->toArray();
+                        $shads = null;
+                        if(count($shadeData) > 0){
+                            $shadeName = array_column($shadeData, 'shade_count');
+                            $shads = implode(',', $shadeName);
+                        }
+                        $package = null;
+                        $packageList = array_unique(array_column($s->toArray(), 'package'));
+                        if(count($packageList) > 0){
+                            $package = implode(',', $packageList);
+                        }
+
+                        return [
+                            'shrinkage' => $s->first()->shrinkage_group??null,
+                            'width' => $s->first()->fab_width??null,
+                            'available_qty' => round($s->sum('remaining_qty'), 2)??0,
+                            'no_of_roll' => $s->count()??0,
+                            'require_garment' => null,
+                            'qty' => 0,
+                            'pcs' => 0,
+                            'shade_info' => $shads,
+                            'package' => $package,
+                            'data' => collect($s)->sortBy('shade')->map(function ($item)use($reqRolls){
+                                $item->checked = $item->checked ? true : false;
+                                $item->requisition_no = $reqRolls[$item->roll]['requisition_no']??null;
+                                return $item;
+                            })->all()??[],
+                            'shade_data' => $shadeData,
+                            'check' => false
+                        ];
+                    });
+                }else{
+                    $shrinkage_width[] = [
+                        'shrinkage' => null,
+                        'package' => null,
+                        'width' => null,
+                        'available_qty' => 0,
+                        'qty' => 0,
+                        'pcs' => 0,
+                        'no_of_roll' => 0,
+                        'shade_info' => null,
+                        'data' => [],
+                        'shade_data' => [],
+                        'require_garment' => null
+                    ];
+                }
+                $fabric_data->shrinkage_row = count($shrinkage_width) == 0 ? 1 : count($shrinkage_width)+1;
+                $fabric_data->shrinkage_width = $shrinkage_width;
+                $fabric_data->cutting_percentage = 0;
+                return $fabric_data;
+            })->values();
+            // dd($fabricRolls);
+            $data['value'] = $fabricRolls;
+            $data['type'] = 'success';
+            $statusCode = 200;
+        } catch (\Exception $e) {
+            $statusCode = 400;
+            $data['message'] = $e->getMessage();
         }
         return response()->json($data, $statusCode);
     }
@@ -2223,7 +2345,7 @@ class StoreIssueController extends Controller
     public function ordShrinkageItems(Request $request)
     {
         $data['type'] = 'error';
-        dd($request->all());
+        // dd($request->all());
         try {
             $queryStock = DB::table('mbm_store_inventory.st_stocks')
                 ->select('id', 'item_id', 'stock', 'qty', 'clr_id', 'pi_consumption', 'uom_id', 'size_length', 'art_id', 'shade_id', 'thread_brand', 'tex_id', 'depends_on', 'tape_id', 'size_id', 'receive_qty', 'order_qty', 'issued_qty', 'issued_stock', 'approved_consumption', DB::raw("CONCAT(CONCAT(CONCAT(order_id, '-', item_id), '-', clr_id), '-', IFNULL (art_id, '')) as item_clr"))
@@ -2400,8 +2522,9 @@ class StoreIssueController extends Controller
                 $item->total_stock = $q->sum('stock')??0;
                 return $item;
             });
-            // dd($getItems);
+           
             $data['value'] = collect($getItems)->toArray();
+            // dd($data['value']);
             $data['type'] = 'success';
             $statusCode = 200;
         } catch (\Exception $e) {

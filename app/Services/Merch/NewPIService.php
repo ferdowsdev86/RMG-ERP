@@ -1,0 +1,689 @@
+<?php
+namespace App\Services\Merch;
+
+use App\Traits\FileUpload;
+use App\Models\Merch\MrFile;
+use App\Models\Merch\MrBooking;
+use App\Models\Merch\CmPiDetail;
+use Illuminate\Support\Facades\DB;
+use App\Models\Commercial\CmPiMaster;
+use App\Models\Merch\MrBookingMaster;
+use App\Models\Inventory\MrOrderBomCostingBooking;
+use App\Models\Merch\CmPiSizeDetail;
+
+class NewPIService
+{
+    use FileUpload;
+    private CONST DEPENDS_ON = [
+        '1' => ['clr_name'],
+        '2' => ['size_name'],
+        '3' => ['clr_name','size_name'],
+        '4' => ['cnt_name'],
+        '5' => ['po_id','clr_name','size_name'],
+        '6' => ['size_length'],
+        '7' => ['po_no'],
+        '8' => ['po_id'],
+        '9' => ['custom'],
+        '0' => ['none'],
+    ];
+
+    private CONST COLUMN_NAME = [
+        'po_id'        => 'PO NO.',
+        'po_no'        => 'PO NO.',
+        'cnt_id'       => 'Country',
+        'cnt_name'     => 'Country',
+        'clr_id'       => 'Color',
+        'clr_name'     => 'Color',
+        'size_id'      => 'Size',
+        'size_name'    => 'Size',
+        'size_length'  => 'Size Length',
+    ];
+
+    private $bookingMasterIDs = [];
+    private $orderWisePOData = [];
+    private $poWiseSizeData = [];
+    private $styleWiseColorData = [];
+    private $styleWiseSizeData = [];
+    private $previousBookingBreakDownData = [];
+    private $previousZipperBookingBreakDownData = [];
+    private $previousBookingValue = [];
+    private $orderLiabilityQty = [];
+    private $unit_id = null;
+    private $notify_unit_id = null;
+    private $buyer_id = null;
+    private $supplier_id = null;
+    private $currency_id = null;
+    private $zipper_library_type = null;
+    private $thread_library_type = null;
+    private $booking_items = [];
+    private $size_measurements = [];
+    private $articles = [];
+    private $clrIds = [];
+    private $texes = [];
+    private $brands = [];
+    private $shades = [];
+    private $color_shades_library = [];
+    private $style_thread_library = [];
+    private $tape_colors = [];
+    private $article_measurements = [];
+    private $uoms = [];
+    private $error_msg = [];
+    private $color_wise_po = [];
+
+    public function attributes(){
+        $units        = DB::table('hr_unit')->whereIn('hr_unit_id',[1,2,3])->selectRaw("hr_unit_id as id,hr_unit_short_name as name")->orderBy("hr_unit_id","asc")->get()->keyBy('id')->toArray();
+        $buyers       = DB::table('mr_buyer')->selectRaw("b_id as id,b_name as name")->orderBy("b_name","asc")->get()->keyBy('id')->toArray();
+        $suppliers    = DB::table('mr_supplier')->selectRaw("sup_id as id,sup_name as name,sup_type")->orderBy("sup_name","asc")->get()->keyBy('id')->toArray();
+        $uoms         = DB::table('uom')->selectRaw("id,measurement_name as name,measurement_short_name as short_name")->get()->keyBy('id')->toArray();
+        $currencies   = DB::table('currencies')->selectRaw("id,CONCAT(currency_name,' (',currency_symbol,')') as name,currency_symbol")->get()->keyBy('id')->toArray();
+        $shipping_modes = DB::table('mbmcomm.setup_shipping_mode')->select('id','shipping_mode_name as name')->get()->keyBy('id');
+        return compact('units','buyers','suppliers','uoms','currencies','shipping_modes');
+    }
+
+    private function bookingData(array $mr_booking_id)
+    {
+        $data['status'] = 'success';
+        $bookingMaster = DB::table('mr_booking_masters as bm')
+            ->join('mr_booking as b','b.booking_master_id','bm.id')
+            // ->join('mr_order_bom_costing_booking AS bom', 'b.mr_order_bom_costing_booking_id', 'bon.id')
+            ->join('mr_order_entry as o', 'b.order_id', 'o.order_id')
+            ->join('mr_style as s', 'o.mr_style_stl_id', 's.stl_id')
+            ->leftJoin('cm_sales_contract as sc', 'o.sales_contract_id', 'sc.id')
+            ->join('mr_cat_item as i', 'b.mr_cat_item_id', 'i.id')
+            ->leftJoin('mr_material_sub_cat as scat', 'i.mr_material_sub_cat_id', 'scat.msubcat_id')
+            ->leftJoin('mr_article as a', 'b.art_id', 'a.id')
+            ->leftJoin('mr_season as se', 'o.mr_season_se_id', 'se.se_id')
+            ->whereIn('bm.mr_booking_id',$mr_booking_id)
+            ->where('bm.new_booking',1)
+            ->selectRaw("bm.id as booking_master_id,bm.mr_booking_id,bm.unit_id,bm.mr_buyer_b_id,bm.booking_supplier_id,bm.notify_unit_id,b.id as booking_id,
+            bm.thread_library_type,bm.zipper_library_type,bm.currency_id,b.mr_order_bom_costing_booking_id as bom_id,b.mr_cat_item_id,i.ref_item,
+            b.mr_cat_item_mcat_id,i.item_name as item,b.art_id as mr_article_id,a.art_name,o.order_id,o.order_code, o.order_qty,
+             o.costing_status, o.mr_season_se_id, o.order_delivery_date, o.order_type, o.sales_contract_id,b.booking_type,
+             b.mr_material_color_id as clr_id,s.stl_id, s.stl_no,s.stl_product_name,sc.lc_contract_no,b.qty as booking_garments_qty,b.qty as pi_garments_qty,
+             (b.booking_qty-IFNULL(b.pi_qty,0)) as booking_qty,(b.booking_qty-IFNULL(b.pi_qty,0)) as pi_qty,
+             (b.booking_value-IFNULL(b.pi_value,0)) as booking_value,(b.booking_value-IFNULL(b.pi_value,0)) as pi_value,
+             b.booking_unit_price as total_price,b.booking_unit_price as unit_price,b.uom,
+             b.booking_consumption as booking_unit_consumption,b.booking_consumption as pi_unit_consumption,b.depends_on,se.se_name,b.group_key,b.standard_size,b.standard_price,
+             b.increase_price,b.thread_brand,b.po_exists,CONCAT_WS('_',b.mr_order_bom_costing_booking_id,b.group_key) as bom_group_key")
+            ->get();
+        if($bookingMaster->isEmpty())
+        {
+            $this->error_msg  = array_merge($this->error_msg,['No booking data found.']);
+            $data['status'] = 'error';
+            return $data;
+        }
+        $this->unit_id        = $bookingMaster->pluck('unit_id')->unique()->filter()->toArray();
+        $this->notify_unit_id = $bookingMaster->pluck('notify_unit_id')->unique()->filter()->toArray();
+        $this->buyer_id       = $bookingMaster->pluck('mr_buyer_b_id')->unique()->filter()->toArray();
+        $this->supplier_id    = $bookingMaster->pluck('booking_supplier_id')->unique()->filter()->toArray();
+        $this->currency_id    = $bookingMaster->pluck('currency_id')->unique()->filter()->toArray();
+        $data['booking_data'] = $bookingMaster;
+        return $data;
+    }
+
+    private function bookingChildData()
+    {
+        $booking_child  = DB::table('mr_booking_details as bd')
+                        ->whereIn('bd.booking_master_id',$this->bookingMasterIDs)
+                        ->leftJoin('mr_purchase_order as po','bd.po_id','po.po_id')
+                        ->leftJoin('mr_material_color as clr','bd.clr_id','clr.clr_id')
+                        ->leftJoin('mr_country as cnt','bd.country_id','cnt.cnt_id')
+                        ->leftJoin('mr_tape_color as tc','bd.tape_id','tc.id')
+                        ->leftJoin('mr_supplier_shades as s','bd.shade_id','s.id')
+                        ->leftJoin('mr_thread_brand as b','bd.brand','b.id')
+                        ->leftJoin('mr_tex_count as t','bd.tex_id','t.id')
+                        ->selectRaw("bd.id,bd.booking_master_id,bd.booking_id,bd.clr_id,bd.size_id,clr.clr_name,clr.clr_addt_name,
+                        CONCAT(clr.clr_name,IFNULL(CONCAT(' | ', clr.clr_addt_name), '')) as color_text,tc.tape_color,s.shade_name,b.name as brand,CONCAT(t.tex_name,' (',t.length,'M)') as tex_name,
+                        bd.size_length,bd.shade_id,bd.brand,bd.tex_id,bd.tape_id,bd.po_id,bd.country_id as cnt_id,bd.po_no as zipper_po_no,po.po_no,
+                        bd.unit_consumption,bd.size_name,cnt.cnt_name,bd.garment_qty as booking_garments_qty,bd.garment_qty as pi_garments_qty,
+                        bd.teeth_color_reference,bd.puller_color_reference,bd.teeth_color,bd.puller_color,
+                        (bd.qty-IFNULL(bd.pi_qty,0)) as booking_qty,(bd.qty-IFNULL(bd.pi_qty,0)) as pi_qty,
+                        (bd.value-IFNULL(bd.pi_value,0)) as booking_value,(bd.value-IFNULL(bd.pi_value,0)) as pi_value,
+                        bd.price as total_price,bd.price as unit_price,bd.remarks,
+                        CONCAT_WS('_',po.po_no,clr.clr_name)  as po_no_clr_name,
+                        CONCAT_WS('_',po.po_id,clr.clr_name)  as po_id_clr_name,
+                        CONCAT_WS('_',clr.clr_name,po.po_no)  as clr_name_po_no,
+                        CONCAT_WS('_',clr.clr_name,po.po_id)  as clr_name_po_id,
+                        CONCAT_WS('_',po.po_id,clr.clr_id)  as po_id_clr_id,
+                        CONCAT_WS('_',po.po_no,clr.clr_id)  as po_no_clr_id,
+                        CONCAT_WS('_',clr.clr_id,po.po_id)  as clr_id_po_id,
+                        CONCAT_WS('_',clr.clr_id,po.po_no)  as clr_id_po_no,
+                        CONCAT_WS('_',po.po_id,cnt.cnt_id)  as po_id_cnt_id,
+                        CONCAT_WS('_',po.po_no,cnt.cnt_id)  as po_no_cnt_id,
+                        CONCAT_WS('_',cnt.cnt_name,clr.clr_name)  as cnt_name_clr_name,
+                        CONCAT_WS('_',clr.clr_name,cnt.cnt_name)  as clr_name_cnt_name,
+
+                        CONCAT_WS('_',cnt.cnt_name,po.po_no)  as cnt_name_po_no,
+                        CONCAT_WS('_',po.po_no,cnt.cnt_name)  as po_no_cnt_name,
+
+                        CONCAT_WS('_',cnt.cnt_name,po.po_id)  as cnt_name_po_id,
+                        CONCAT_WS('_',po.po_id,cnt.cnt_name)  as po_id_cnt_name,
+
+                        CONCAT_WS('_',clr.clr_name,bd.tape_id)  as clr_name_tape_id,
+                        CONCAT_WS('_',po.po_id,clr.clr_id,bd.tape_id)  as po_id_clr_id_tape_id,
+                        
+                        CONCAT_WS('_', po.po_no, cnt.cnt_name, clr.clr_name)  AS po_no_cnt_name_clr_name,
+                        CONCAT_WS('_', po.po_no, clr.clr_name, cnt.cnt_name)  AS po_no_clr_name_cnt_name,
+
+                        CONCAT_WS('_', cnt.cnt_name, po.po_no, clr.clr_name)  AS cnt_name_po_no_clr_name,
+                        CONCAT_WS('_', cnt.cnt_name, clr.clr_name, po.po_no)  AS cnt_name_clr_name_po_no,
+
+                        CONCAT_WS('_', clr.clr_name, po.po_no, cnt.cnt_name)  AS clr_name_po_no_cnt_name,
+                        CONCAT_WS('_', clr.clr_name, cnt.cnt_name, po.po_no)  AS clr_name_cnt_name_po_no,
+
+                        CONCAT_WS('_', po.po_id, cnt.cnt_name, clr.clr_name)  AS po_id_cnt_name_clr_name,
+                        CONCAT_WS('_', po.po_id, clr.clr_name, cnt.cnt_name)  AS po_id_clr_name_cnt_name,
+
+                        CONCAT_WS('_', cnt.cnt_name, po.po_id, clr.clr_name)  AS cnt_name_po_id_clr_name,
+                        CONCAT_WS('_', cnt.cnt_name, clr.clr_name, po.po_id)  AS cnt_name_clr_name_po_id,
+
+                        CONCAT_WS('_', clr.clr_name, po.po_id, cnt.cnt_name)  AS clr_name_po_id_cnt_name,
+                        CONCAT_WS('_', clr.clr_name, cnt.cnt_name, po.po_id)  AS clr_name_cnt_name_po_id,
+
+                        CONCAT_WS('_',IFNULL(po.po_id,0),IFNULL(cnt.cnt_id,0),IFNULL(clr.clr_id,0),IFNULL(bd.size_id,0),IFNULL(bd.size_length,0)) as po_id_cnt_id_clr_id_size_id_size_length
+                        ")
+                        ->get();
+        return $booking_child;
+    }
+
+    public function generateItemPIData($request)
+    {
+        $data['status'] = 'error';
+        try {
+
+            $mr_booking_id = $request->mr_booking_id ?? [];
+            if(count($mr_booking_id) === 0)
+            {
+                $this->error_msg  = array_merge($this->error_msg,['Please enter booking no to generate PI.']);
+                $data['message']  = $this->error_msg;
+                return $data;
+            }
+
+            $booking_data = $this->bookingData($mr_booking_id);
+            if($booking_data == 'error')
+            {
+                $data['message']  = $this->error_msg;
+                return $data;
+            }
+            $bookingData = $booking_data['booking_data'];
+            $this->bookingMasterIDs = $bookingData->pluck('booking_master_id')->toArray();
+            $orderIDs = $bookingData->pluck('order_id')->unique()->filter()->toArray();
+            $data['sales_contracts'] = DB::table('cm_sales_contract_amend as a')
+                    ->join('cm_sales_contract as s','a.cm_sales_contract_id','s.id')
+                    ->select(DB::raw('max(a.id) as sc_amend_id'), 's.id',DB::raw("COALESCE(s.ref_contract_no,s.lc_contract_no) as lc_contract_no"))
+                    ->where('a.lock_status', 1)
+                    ->where('s.mr_buyer_b_id',$this->buyer_id)
+                    ->whereNull('s.close_date')
+                    ->groupBy('a.cm_sales_contract_id')
+                    ->orderBy('a.id', 'desc')
+                    ->get()
+                    ->keyBy('id');
+
+            $bookingData = collect($bookingData)->groupBy('bom_group_key')->map(function($q){
+                $booking_info                         = $q->first();
+                $booking_info->booking_master_id      = $q->pluck('booking_master_id')->toArray();
+                $booking_info->mr_booking_id          = $q->pluck('mr_booking_id')->toArray();
+                $booking_info->booking_id             = $q->pluck('booking_id')->toArray();
+                $booking_info->booking_garments_qty   = 0;
+                $booking_info->pi_garments_qty        = 0;
+                $booking_info->booking_qty            = $q->sum('booking_qty');
+                $booking_info->pi_qty                 = $booking_info->booking_qty;
+                $booking_info->booking_value          = number_format($q->sum('booking_value'),2,'.','');
+                $booking_info->pi_value               = $booking_info->booking_value;
+                $booking_info->total_price            = $booking_info->booking_qty > 0 ? number_format($booking_info->booking_value/$booking_info->booking_qty,4,'.','') : 0;
+                $booking_info->unit_price             = $booking_info->total_price;
+                $booking_info->booking_consumption    = 0;
+                $booking_info->pi_consumption         = 0;
+                $booking_info->uom         = $booking_info->uom ? (int) $booking_info->uom : null;
+                $booking_info->expand      = true;
+                return $booking_info;
+            })->values();
+            $data['default_contract_id'] = $bookingData->sortByDesc('booking_value')->first()->sales_contract_id ?? null;
+            if(count($this->unit_id) == 1 && count($this->buyer_id) == 1 && count($this->supplier_id) == 1)
+            {
+                $bookingChildData = $this->bookingChildData();
+                foreach ($bookingData as $key => &$item) {
+                    $item->expand  = true;
+                    $item->hs_code = null;
+                    $item->pi_data = [];
+                    $item->columns = [];
+                    $item_id = $item->mr_cat_item_id;
+                    $booking_child = $bookingChildData->whereIn('booking_id',$item->booking_id)->values() ?? [];
+                    if(in_array($item_id,[38,167,632]))//38=Sewing Thread,167=Thread,632=D-CORE
+                    {
+                        $pi_data = $this->threadPICreateData($item,$booking_child);//Get Thread Booking Data
+                    }elseif (in_array($item_id,[26,189,586,636])) //26=Zipper,189=Drawcord,586=Hidden Zipper,636=Draw Cord
+                    {
+                        $firstGroupKey  = $item->zipper_library_type == 2 ? 'clr_name_tape_id' : 'po_id_clr_id_tape_id';
+                        $secondGroupKey = 'size_length';
+                        $pi_data = $this->doubleLayerPiCreateData($firstGroupKey,$secondGroupKey,$booking_child,$item);
+                        $item->layers = 2;
+                    }else{
+                        $pi_data = $this->otherItemsPICreateData($item,$booking_child);
+                        $item->pi_data                      = $pi_data['values'];
+                        $item->layers                       = $pi_data['layers'] ?? 1;
+                        $item->columns                      = $pi_data['columns'] ?? [];
+                    }
+
+                    $item->booking_garments_qty       = collect($item->pi_data)->sum('booking_garments_qty') ?? 0;
+                    $item->pi_garments_qty            = $item->booking_garments_qty;
+                    $item->booking_unit_consumption   = number_format(collect($item->pi_data)->avg('booking_unit_consumption') ?? 0,4, '.', '');
+                    $item->pi_unit_consumption        = $item->booking_unit_consumption;
+                    $item->booking_qty                = collect($item->pi_data)->sum('booking_qty') ?? 0;
+                    $item->pi_qty                     = $item->booking_qty;
+                    $item->booking_value              = number_format(collect($item->pi_data)->sum('booking_value') ?? 0, 2, '.', '');
+                    $item->pi_value                   = $item->booking_value;
+                    $item->unit_price                 = $item->pi_qty > 0 ? number_format($item->pi_value/$item->pi_qty,4,'.','') : 0;
+                    $item->total_price                = $item->unit_price;
+                    $item->price_variation            = number_format($item->unit_price - $item->total_price,4,'.','');
+                    $item->hs_code                    = null;
+                }
+                $data['items']            = $bookingData;
+                $data['unit_id']          = $this->unit_id[0] ?? null;
+                $data['notify_unit_id']   = $this->notify_unit_id[0] ?? null;
+                $data['buyer_id']         = $this->buyer_id[0] ?? null;
+                $data['supplier_id']      = $this->supplier_id[0] ?? null;
+                $data['currency_id']      = $this->currency_id[0] ?? null;
+                $data['status']           = 'success';
+            }else{
+                $this->error_msg  = array_merge($this->error_msg,['Unit, Buyer and Supplier must be same.']);
+                $data['message']  = $this->error_msg;
+                return $data;
+            }
+                
+        } catch (\Exception $th) {
+            $this->error_msg  = array_merge($this->error_msg,[$th->getMessage()]);
+            $data['message']  = $this->error_msg;
+        }
+        return $data;
+    }
+
+    private function threadPICreateData($item,$booking_child)
+    {
+        
+    }
+
+    private function otherItemsPICreateData($item,$booking_child)
+    {
+        $data = ['values' => [],'layers' => 1,'columns' => []];
+        $dependsOn = explode(',',$item->depends_on);
+        if($item->group_key == 'none')
+        {
+            $data['columns'] = ['clr_name' => 'Color'];
+            $data['values'] = $this->singleLayerPICreateData('clr_name',$booking_child);
+        }elseif ($item->group_key == 'custom') {
+            $data['columns'] = [
+                [ 'key'=> 'po_id', 'value'=> 'PO No', 'visible'=> $booking_child->where('po_id','>',0)->count() > 0 ? true : false ],
+                [ 'key'=> 'cnt_id', 'value'=> 'Country', 'visible'=> $booking_child->where('cnt_id','>',0)->count() > 0 ? true : false ],
+                [ 'key'=> 'clr_id', 'value'=> 'Color', 'visible'=> $booking_child->where('clr_id','>',0)->count() > 0 ? true : false ],
+                [ 'key'=> 'size_id', 'value'=> 'Size', 'visible'=> $booking_child->where('size_id','>',0)->count() > 0 ? true : false ],
+                [ 'key'=> 'size_length', 'value'=> 'Size Length', 'visible'=> $booking_child->filter(fn ($row) => !empty($row->size_length))->count() > 0 ? true : false ]
+            ];
+            $data['values'] = $this->singleLayerPICreateData('po_id_cnt_id_clr_id_size_id_size_length',$booking_child);
+        }else{
+            $group =  [];
+            foreach ($dependsOn as $value) {
+                if (isset(self::DEPENDS_ON[$value])) {
+                    $group = array_merge($group, self::DEPENDS_ON[$value]);
+                }
+            }
+            $data['group_key'] = implode('_',$group);
+            if(count($group) > 1 && in_array(end($group),['size_name','size_length']))
+            {
+                $firstGroupKey = implode('_',array_slice($group,0,-1));
+                $secondGroupKey = end($group);
+                $data['layers'] = 2;
+                $data['columns'] = array_intersect_key(
+                    self::COLUMN_NAME,
+                    array_flip($group)
+                );
+                
+                $data['values'] = $this->doubleLayerPiCreateData($firstGroupKey,$secondGroupKey,$booking_child,$item);
+            }else{
+                $data['columns'] = array_intersect_key(
+                    self::COLUMN_NAME,
+                    array_flip($group)
+                );
+
+                $data['values'] = $this->singleLayerPICreateData(implode('_',array_keys($data['columns'])),$booking_child);
+            }
+        }
+        return $data;
+    }
+
+    private function singleLayerPICreateData($group_key,$booking_child)
+    {
+        return $booking_child->groupBy($group_key)->map(function($q){
+            $booking_info                             = $q->first();
+            $booking_data                             = (Object)[];
+            $booking_data->booking_master_id          = $q->pluck('booking_master_id')->unique()->toArray();
+            $booking_data->booking_id                 = $q->pluck('booking_id')->unique()->toArray();
+            $booking_data->booking_details_id         = $q->pluck('id')->unique()->toArray();
+            $booking_data->clr_id                     = $booking_info->clr_id > 0 ? $booking_info->clr_id : null;
+            $booking_data->size_id                    = $booking_info->size_id;
+            $booking_data->clr_name                   = $booking_info->clr_name;
+            $booking_data->clr_addt_name              = $booking_info->clr_addt_name;
+            $booking_data->color_text                 = $booking_info->color_text;
+            $booking_data->size_name                  = $booking_info->size_name;
+            $booking_data->size_length                = $booking_info->size_length;
+            $booking_data->shade_id                   = $booking_info->shade_id;
+            $booking_data->brand                      = $booking_info->brand;
+            $booking_data->tex_id                     = $booking_info->tex_id;
+            $booking_data->tape_id                    = $booking_info->tape_id;
+            $booking_data->po_id                      = $booking_info->po_id;
+            $booking_data->cnt_id                     = $booking_info->cnt_id;
+            $booking_data->po_no                      = $booking_info->po_no;
+            $booking_data->booking_unit_consumption   = number_format($q->avg('unit_consumption'),4,'.','');
+            $booking_data->pi_unit_consumption        = $booking_data->booking_unit_consumption;
+            $booking_data->size_name                  = $booking_info->size_name;
+            $booking_data->cnt_name                   = $booking_info->cnt_name;
+            $booking_data->booking_garments_qty       = $q->pluck('booking_garments_qty')->unique()->filter()->sum();
+            $booking_data->pi_garments_qty            = $booking_data->booking_garments_qty;
+            $booking_data->booking_qty                = $q->sum('booking_qty');
+            $booking_data->pi_qty                     = $booking_data->booking_qty;
+            $booking_data->booking_value              = number_format($q->sum('booking_value'),2,'.','');
+            $booking_data->pi_value                   = $booking_data->booking_value;
+            $booking_data->total_price                = $booking_data->pi_qty > 0 ? number_format($booking_data->pi_value/$booking_data->pi_qty,4,'.','') : 0;
+            $booking_data->unit_price                 = $booking_data->total_price;
+            $booking_data->price_variation            = number_format($booking_data->unit_price - $booking_data->total_price,4,'.','');
+            $booking_data->remarks                    = $booking_info->remarks;
+            $booking_data->expand                     = true;
+            return $booking_data;
+        })->values();
+    }
+
+    private function doubleLayerPiCreateData($firstGroupKey,$secondGroupKey,$booking_child,$item)
+    {
+        return  $booking_child->groupBy($firstGroupKey)->map(function($grp) use ($item,$secondGroupKey) {
+                    $group_data                             = (Object)[];
+                    $grp_info                               = $grp->first();
+                    $group_data->po_id                      = $grp_info->po_id ?? null;
+                    $group_data->po_no                      = $item->zipper_library_type == 2 ?  ($grp_info->zipper_po_no ?? null) : ($grp_info->po_no ?? null);
+                    $group_data->cnt_id                     = $grp_info->cnt_id ?? null;
+                    $group_data->cnt_name                   = $grp_info->cnt_name ?? null;
+                    $group_data->clr_id                     = $grp_info->clr_id ?? null;
+                    $group_data->clr_name                   = $grp_info->clr_name ?? null;
+                    $group_data->clr_addt_name              = $grp_info->clr_addt_name ?? null;
+                    $group_data->color_text                 = $grp_info->color_text ?? null;
+                    $group_data->tape_id                    = $grp_info->tape_id ?? null;
+                    $group_data->tape_color                    = $grp_info->tape_color ?? null;
+                   
+                    $group_data->sizes                      = $grp->groupBy($secondGroupKey)->map(function($s){
+                        $size_info                              = $s->first();
+                        $size_data                              = (object)[];
+                        $size_data->size_name                   = $size_info->size_name;
+                        $size_data->size_length                 = $size_info->size_length;
+                        $size_data->size_id                     = $size_info->size_id;
+                        $size_data->teeth_color_reference       = $size_info->teeth_color_reference;
+                        $size_data->puller_color_reference      = $size_info->puller_color_reference;
+                        $size_data->teeth_color                 = $size_info->teeth_color;
+                        $size_data->puller_color                = $size_info->puller_color;
+                        $size_data->booking_garments_qty        = $s->pluck('booking_garments_qty')->unique()->filter()->sum();
+                        $size_data->pi_garments_qty             = $size_data->booking_garments_qty;
+                        $size_data->booking_unit_consumption    = number_format($s->avg('unit_consumption'),4,'.','');
+                        $size_data->pi_unit_consumption         = $size_data->booking_unit_consumption;
+                        $size_data->booking_qty                 = $s->sum('booking_qty');
+                        $size_data->pi_qty                      = $size_data->booking_qty;
+                        $size_data->booking_value               = number_format($s->sum('booking_value'),2,'.','');
+                        $size_data->pi_value                    = $size_data->booking_value;
+                        $size_data->total_price                 = $size_data->pi_qty > 0 ? number_format($size_data->pi_value/$size_data->pi_qty,4,'.','') : 0;
+                        $size_data->unit_price                  = $size_data->total_price;
+                        $size_data->price_variation             = number_format($size_data->unit_price - $size_data->total_price,4,'.','');
+                        
+                        return $size_data;
+                    })->values();
+                    $group_data->booking_garments_qty       = collect($group_data->sizes)->sum('booking_garments_qty');
+                    $group_data->pi_garments_qty            = $group_data->booking_garments_qty;
+                    $group_data->booking_unit_consumption   = number_format(collect($group_data->sizes)->avg('booking_unit_consumption'),4,'.','');
+                    $group_data->pi_unit_consumption        = $group_data->booking_unit_consumption;
+                    $group_data->global_consumption         = $group_data->booking_unit_consumption;
+                    $group_data->booking_qty                = collect($group_data->sizes)->sum('booking_qty');
+                    $group_data->pi_qty                     = collect($group_data->sizes)->sum('pi_qty');
+                    $group_data->global_pi_qty         = $group_data->booking_qty;
+                    $group_data->booking_value              = number_format(collect($group_data->sizes)->sum('booking_value'),2,'.','');
+                    $group_data->pi_value                   = number_format(collect($group_data->sizes)->sum('pi_value'),2,'.','');
+                    $group_data->total_price                = $group_data->pi_qty > 0 ? number_format($group_data->pi_value/$group_data->pi_qty,4,'.','') : 0;
+                    $group_data->unit_price                 = $group_data->total_price;
+                    $group_data->global_unit_price               = $group_data->total_price;
+                    $group_data->price_variation            = number_format($group_data->unit_price - $group_data->total_price,4,'.','');
+                    $group_data->expand                     = true;
+                    return $group_data;
+                })->values()->toArray();
+    }
+
+    public function storeData($request)
+    {
+        $data['status'] = 'error';
+        DB::beginTransaction();
+        try {
+            $form_data = json_decode($request->data);
+            $file_names = [];
+            $folder_name  = 'pi-files/'.date('Y').'/'.date('m').'/';
+            $userId = auth()->user()->id;
+
+            $pi_master_data = CmPiMaster::create(collect($form_data)->only([
+                'pi_no', 'mr_supplier_sup_id', 'pi_date', 'pi_category', 'pi_last_date', 'ship_mode', 
+                'total_pi_value', 'total_pi_qty', 'mr_buyer_b_id', 'unit_id',  'pi_type', 'last_shipment_date', 
+                'contract_id', 'sc_amend_id',  'tt_foc_type', 'tt_payment_type', 'notify_unit_id', 'freight_charge',"currency_id"
+            ])->merge([
+                'created_by'    => $userId,
+                'new_pi'        => 1,
+                'booking_no'    => implode(', ',collect($form_data->items)->pluck('mr_booking_id')->flatten()->unique()->values()->all()),
+                'booking_master_ids'    => implode(', ',collect($form_data->items)->pluck('booking_master_id')->flatten()->unique()->values()->all())
+            ])->toArray());
+
+            $bom_ids = collect($form_data->items)->pluck('bom_id')->unique()->toArray();
+            $previousPIDetails = CmPiDetail::whereIn('mr_order_bom_costing_booking_id',$bom_ids)
+            ->selectRaw('mr_order_bom_costing_booking_id, SUM(pi_qty) as pi_qty')
+            ->groupBy('mr_order_bom_costing_booking_id')        
+            ->pluck('pi_qty','mr_order_bom_costing_booking_id');
+
+            foreach ($form_data->items as $i => $item) {
+                $pi_details_info = $this->store_pi_detail_data($item,$pi_master_data);
+                $pi_details_data = CmPiDetail::create($pi_details_info);
+                if(!$pi_details_data){
+                    DB::rollBack();
+                    return $data['message'] ='Order No. '.$item->order_code.' item '.$item->item.' booking creation failed!';
+                }
+
+                $total_pi_qty = ($previousPIDetails[$item->bom_id] ?? 0) + $item->pi_qty;
+                $bomData = MrOrderBomCostingBooking::where('id',$item->bom_id)->first();
+                if($bomData)
+                {
+                    $bomData->pi_qty = $total_pi_qty;
+                    $bomData->pi_status = $total_pi_qty >=$bomData->booking_qty ? 1 : 2;
+                    $bomData->update();
+                }
+                
+                //Booking Details Info
+                $details_info = [];
+                if(in_array($item->mr_cat_item_id,[38,167,632]))//38=Sewing Thread,167=Thread,632=D-CORE
+                {
+                    $details_info = $this->storeThreadPIDetails($item,$pi_master_data,$pi_details_data,$userId);
+                }elseif(in_array($item->mr_cat_item_id,[26,189,586,636]))//26=Zipper,189=Drawcord,586=Hidden Zipper,636=Draw Cord
+                {
+                    $details_info = $this->storeDoubleLayerPIDetails($item,$pi_master_data,$pi_details_data,$userId);
+                }else{
+                    $multi_layer_booking = false;
+                    $columns = (array) $item->columns;
+                    if(count($columns) > 1 && in_array(array_key_last($columns),['size_id','size_name','size_length']))
+                    {
+                        $multi_layer_booking = true;
+                    }
+
+                    if($multi_layer_booking)
+                    {
+                        $details_info = $this->storeDoubleLayerPIDetails($item,$pi_master_data,$pi_details_data);
+                    }else{
+                        $details_info = $this->storeSingleLayerPIDetails($item,$pi_master_data,$pi_details_data);
+                    }
+                    
+                }
+
+                if(count($details_info) > 0){
+                    $details_data = CmPiSizeDetail::insert($details_info);
+                    if(!$details_data){
+                        DB::rollBack();
+                        return $data['message'] ='Order No. '.$item->order_code.' item '.$item->item.' booking details creation failed!';
+                    }
+                }
+            }
+
+            if(!$pi_master_data){
+                DB::rollBack();
+                return $data['message'] = 'PI creation failed!';
+            }
+
+            if ($request->hasFile('files')) {
+                foreach ($request->file('files') as $file) {
+                    $file_names[] = [
+                        'file'       => $this->upload_file($file,$folder_name),
+                        'subject_id'      => $pi_master_data->id,
+                        'subject_type'      => 'PI'
+                    ];
+                }
+            }
+            if(count($file_names) > 0){
+               $pi_file = MrFile::insert($file_names);
+                if(!$pi_file){
+                    DB::rollBack();
+                    return $data['message'] = 'PI files upload failed!';
+                }
+            }
+            DB::commit();
+            $data['status'] = 'success';
+            $data['message'] = 'New PI '.$pi_master_data->pi_no.' created successfully!';
+            $data['booking_id'] = $pi_master_data->id;
+            $data['url'] = url('merch/proforma_invoice');
+        } catch (\Exception $e) {
+            DB::rollBack();
+            // session()->forget('pi_random_code');
+            $data['message'] = $e->getMessage();
+        }
+        return $data; 
+    }
+
+    private function store_pi_detail_data($item,$pi_master_data)
+    {
+        return [
+            'order_id' => $item->order_id, 
+            'mr_supplier_sup_id' => $pi_master_data->mr_supplier_sup_id, 
+            'mr_order_bom_costing_booking_id' => $item->bom_id, 
+            'mr_cat_item_mcat_id' => $item->mr_cat_item_mcat_id, 
+            'mr_cat_item_id' => $item->mr_cat_item_id, 
+            'clr_id' => $item->clr_id, 
+            'art_id' => $item->mr_article_id, 
+            'size' => null, 
+            'bk_consumption' => $item->booking_unit_consumption, 
+            'consumption' => $item->pi_unit_consumption, 
+            'uom' => $item->uom, 
+            'req_qty' => null, 
+            'booking_qty' => $item->booking_qty, 
+            'pi_qty' => $item->pi_qty, 
+            'booking_ids' => implode(',',$item->booking_id), 
+            'booking_master_ids' => implode(',',$item->booking_master_id), 
+            'pi_id' => $pi_master_data->id, 
+            'bk_unit_price' => $item->total_price, 
+            'pi_unit_price' => $item->unit_price,
+            'bk_value' => $item->booking_value, 
+            'pi_value' => $item->pi_value, 
+            'hs_code' => $item->hs_code, 
+            'depends_on' => $item->depends_on, 
+            'booking_garments_qty' => $item->booking_garments_qty, 
+            'garments_qty' => $item->pi_garments_qty, 
+            "zipper_library_type" => $item->zipper_library_type,
+            "thread_library_type" => $item->thread_library_type,
+            "group_key" => $item->group_key,
+            'po_details' => json_encode([])
+        ];
+    }
+
+    private function storeThreadPIDetails($item,$pi_master_data,$pi_details_data)
+    {
+
+    }
+
+    private function storeSingleLayerPIDetails($item,$pi_master_data,$pi_details_data)
+    {
+         $details_data = [];
+        foreach ($item->pi_data as $data) {
+            if($data->pi_qty > 0)
+            {
+                $details_data[] = [
+                    'cm_pi_master_id' => $pi_master_data->id,
+                    'cm_pi_details_id' => $pi_details_data->id,
+                    'garment_qty' => $data->pi_garments_qty,
+                    'booking_garments_qty' => $data->booking_garments_qty,
+                    'po_id' => $data->po_id,
+                    'po_no' => $data->po_no,
+                    'country_id' => $data->cnt_id,
+                    'clr_id' => $data->clr_id,
+                    'size_id' => $data->size_id,
+                    'size_name' => $data->size_name,
+                    'size_length' => $data->size_length,
+                    'bk_unit_consumption' => $data->booking_unit_consumption,
+                    'pi_unit_consumption' => $data->pi_unit_consumption,
+                    'bk_unit_price' => $data->total_price,
+                    'pi_price' => $data->unit_price,
+                    'bk_qty' => $data->booking_qty,
+                    'pi_qty' => $data->pi_qty,
+                    'bk_value' => $data->booking_value,
+                    'pi_value' => $data->pi_value,
+                    'po_details' => json_encode([])
+                ];
+            }
+            
+        }
+        return $details_data;
+    }
+
+    private function storeDoubleLayerPIDetails($item,$pi_master_data,$pi_details_data)
+    {
+        $details_data = [];
+        foreach ($item->pi_data as $data) {
+            if(count($data->sizes) == 0){
+                continue;
+            }
+            foreach ($data->sizes as $size) {
+                if($size->pi_qty > 0)
+                {
+                    $details_data[] = [
+                        'cm_pi_master_id' => $pi_master_data->id,
+                        'cm_pi_details_id' => $pi_details_data->id,
+                        'booking_garments_qty' => $size->booking_garments_qty,
+                        'garment_qty' => $size->pi_garments_qty,
+                        'po_id' => $data->po_id,
+                        'po_no' => $data->po_no,
+                        'country_id' => $data->cnt_id,
+                        'clr_id' => $data->clr_id,
+                        'tape_id' => $data->tape_id,
+                        'size_id' => $size->size_id,
+                        'size_name' => $size->size_name,
+                        'size_length' => $size->size_length,
+                        'shade_id' => null,
+                        'brand' => null,
+                        'tex_id' => null,
+                        'bk_unit_consumption' => $size->booking_unit_consumption,
+                        'pi_unit_consumption' => $size->pi_unit_consumption,
+                        'bk_unit_price' => $size->total_price,
+                        'pi_price' => $size->unit_price,
+                        'bk_qty' => $size->booking_qty,
+                        'pi_qty' => $size->pi_qty,
+                        'bk_value' => $size->booking_value,
+                        'pi_value' => $size->pi_value,
+                        'remarks' => null,
+                        'stitch_position' => null,
+                        'teeth_color' => $size->teeth_color,
+                        'puller_color' =>$size->puller_color,
+                        'teeth_color_reference' => $size->teeth_color_reference,
+                        'puller_color_reference' => $size->puller_color_reference,
+                        'po_details'  => json_encode([])
+                        
+                    ];
+                }
+                
+            }  
+        }
+        return $details_data;
+    }
+}

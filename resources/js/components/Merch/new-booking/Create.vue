@@ -156,6 +156,8 @@ export default {
             shades:[],
             tape_colors:[],
             article_measurements:[],
+            zipper_booked_data:[],
+            all_stock_data:[],
             fields:{
                 category:'Assort',
                 unit_id:null,

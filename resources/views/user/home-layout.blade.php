@@ -359,7 +359,7 @@
       if (config('app.env') == 'local' && auth()->user()->hasAnyRole(['Developer', 'Super Admin'])) {
          $database = 'LIVE';
          $color = 'red';
-         if (config('database.connections.mysql.database') == 'erp_dev') {
+         if (config('database.connections.mysql.database') == 'cuttingedgebd') {
             $database = 'Local';
             $color = 'green';
          }

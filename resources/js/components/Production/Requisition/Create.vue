@@ -967,10 +967,10 @@
                         }
                     }
 
-                    if(this.fields.sewing_floor == '' && !this.fields.sewing_floor){
-                        msg = 'Floor can not be null!';
-                        count++;
-                    }
+                    // if(this.fields.sewing_floor == '' && !this.fields.sewing_floor){
+                    //     msg = 'Floor can not be null!';
+                    //     count++;
+                    // }
                     
                     if(count === 0)
                     {

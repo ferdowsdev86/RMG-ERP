@@ -127,16 +127,26 @@
                         </td>
                     </tr>
                     <tr>
-                        <td class="w-50" style="padding:2px; 5px;">
-                            <b style="display:block; font-size:11px; line-height:11px;">{{ roll.roll_no }}</b>
-                            <b style="display:block; font-size:7px; line-height:16px;">S.Roll:{{ roll.sup_roll_no }},Pkg:{{ gate_in_data.package }}</b>
+                        <td style="width:63%; padding:2px; 5px;">
+                            
+                            <b style="display:block; font-size:7px; line-height:13px;">S.Roll:{{ roll.sup_roll_no }},Pkg:{{ gate_in_data.package }}</b>
+                            <b style="display:block; font-size:8px; line-height:13px;">Art.: {{ roll.article.length > 20 ? roll.article.slice(0, 20) + '..' : roll.article }}, {{ roll.composition ? (roll.composition.length > 28 ? roll.composition.slice(0,28)+'..' : roll.composition) : '' }}</b>
+                            <b style="display:block; font-size:7px; line-height:13px;">Qty:
+                            {{ roll.inv_yds ? roll.inv_yds + 'yd' : 0 }}{{ roll.inv_mtr ? '|' + roll.inv_mtr + 'm' : '' }}</b>
+                            <b style="display:block; font-size:8px; line-height:13px;">Order&nbsp;No: {{ roll.order_code }}</b>
+                            <b style="display:block; font-size:7px; line-height:13px;">Order&nbsp;Qty: {{ roll.order_qty }}</b>
                         </td>
-                        <td class="w-50" style="padding:2px; 5px;">
-                            <barcode :value="roll.roll_no" tag="svg" :options="{
-                                height: 17,
-                                width: 1,
-                                displayValue: false,
-                            }"></barcode>
+                        <td style="width:37%; padding:2px; 5px;">
+                            <!-- <div class="qr-box" style="width:80px; height:80px;display: block;">
+                                <qrcode-vue
+                                  :value="String(roll.roll_no)"
+                                  :size="80"
+                                  level="M"
+                                  render-as="svg"
+                                />
+                            </div> -->
+                            <img :src="'https://api.qrserver.com/v1/create-qr-code/?size=80x80&data='+roll.roll_no" rel="nofollow" alt="qr code" style="height: 80px;text-align:center;margin:0 auto; width: 80px;">
+                            <b style="display:block; font-size:11px; line-height:11px;">{{ roll.roll_no }}</b>
                         </td>
                     </tr>
                     <tr>
@@ -146,14 +156,14 @@
                             </b>
                         </td>
                     </tr>
-                    <tr>
+                    <!-- <tr>
                         <td colspan="2" style="padding:2px; 5px;"> 
                             <b style="display: -webkit-box;-webkit-box-orient: vertical;overflow: hidden;-webkit-line-clamp: 1;">
-                                <!-- {{ roll.composition.length > 28 ? roll.composition.slice(0, 28) + '..' : roll.composition }} -->
+                                
                                 {{ roll.composition ? (roll.composition.length > 28 ? roll.composition.slice(0,28)+'..' : roll.composition) : '' }}
                             </b>
                         </td>
-                    </tr>
+                    </tr> -->
                     <tr>
                         <td class="w-50" style="padding:2px; 5px;">
                             <b v-if="gate_in_data.inv_no != null">Invoice: 
@@ -188,7 +198,7 @@
                         </td>
                     </tr> -->
                     
-                    <tr>
+                    <!-- <tr>
                         <td class="w-50" style="padding:2px; 5px;">
                             <b style="display:block; font-size:8px; line-height:16px;">Art.: {{ roll.article.length > 20 ? roll.article.slice(0, 20) + '..' : roll.article }}</b>
                         </td>
@@ -205,7 +215,7 @@
                         <td class="w-50" style="padding:2px; 5px;">
                             <b style="display:block; font-size:7px; line-height:16px;">Order&nbsp;Qty: {{ roll.order_qty }}</b>
                         </td>
-                    </tr>
+                    </tr> -->
                     
                 </table>
             </div>
@@ -216,8 +226,12 @@
 </template>
 
 <script>
+import QrcodeVue from 'qrcode.vue'
 export default {
     name: "AllSlipPrintNew",
+    components: {
+        QrcodeVue
+    },
     data() {
         return {};
     },
@@ -248,7 +262,7 @@ export default {
 };
 </script>
 
-<style scoped>
+<style>
 .pre-formatted {
     white-space: pre;
 }
@@ -261,5 +275,17 @@ export default {
     .pre-formatted {
         white-space: pre;
     }
+    svg {
+        max-width: 100% !important;
+        max-height: 100% !important;
+        overflow: visible !important;
+    }
 }
+.w-65{
+    width:65%;
+}
+.w-35{
+    width:35%;
+}
+
 </style>

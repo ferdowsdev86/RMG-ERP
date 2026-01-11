@@ -41,16 +41,29 @@
                                     </select>
                                 </div>
                             </div>
-                            <div class="col-md-3">
+                            <div class="col-md-2">
                                 <label for="code"><strong>{{ __('Ledger Code') }}:<span class="text-danger">&nbsp;*</span></strong></label>
                                 <div class="input-group input-group-md mb-3 d-">
                                     <input type="text" name="code" id="code" value="{{ old('code', $account->code) }}" class="form-control rounded">
                                 </div>
                             </div>
-                            <div class="col-md-5">
+                            <div class="col-md-4">
                                 <label for="name"><strong>{{ __('Ledger Name') }}:<span class="text-danger">&nbsp;*</span></strong></label>
                                 <div class="input-group input-group-md mb-3 d-">
                                     <input type="text" name="name" id="name" value="{{ old('name', $account->name) }}" class="form-control rounded">
+                                </div>
+                            </div>
+                            <div class="col-md-2">
+                                <label><i class="fa fa-info-circle" title="For Unit Wise Specific Ledger"></i> <strong>{{ __('Ledger Unit') }}: </strong></label>
+                                <div class="input-group input-group-md d-">
+                                    <select name="ledger_unit_id" class="form-control rounded">
+                                        <option value="">Select Please</option>
+                                        @if(count($units) > 0)
+                                        @foreach($units as $unit)
+                                        <option value="{{ $unit['hr_unit_id'] }}" {{ $account->unit_id == $unit['hr_unit_id'] ? 'selected' : '' }}>{{ $unit['hr_unit_short_name'] }}</option>
+                                        @endforeach
+                                        @endif
+                                    </select>
                                 </div>
                             </div>
                         </div>
@@ -78,7 +91,7 @@
                             <div class="col-md-7">
                                 <div class="row mb-3">
                                     <div class="col-md-3">
-                                        <label for="currency_id"><strong>{{ __('Opening Balance Currency') }}:<span class="text-danger">&nbsp;*</span></strong></label>
+                                        <label for="currency_id"><strong>{{ __('Currency') }}:<span class="text-danger">&nbsp;*</span></strong></label>
                                         <div class="input-group input-group-md mb-3 d-">
                                             <select name="currency_id" id="currency_id" class="form-control rounded">
                                                 @if(isset($currencyTypes[0]))

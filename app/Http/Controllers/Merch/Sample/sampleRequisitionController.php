@@ -576,7 +576,7 @@ class sampleRequisitionController extends Controller
             ->get();
 
         // ---- Fetch sample requisition records for SMV data ----
-        $msrRecords = DB::table('mr_sample_requisition as msr')
+        /*$msrRecords = DB::table('mr_sample_requisition as msr')
             ->select(
                 'msr.req_id',
                 'msr.required_date',
@@ -589,7 +589,8 @@ class sampleRequisitionController extends Controller
             ->whereNotNull('ms.stl_smv')
             ->where('ms.stl_smv', '>', 0)
             ->orderBy('msr.required_date', 'asc')
-            ->get();
+            ->get();*/
+        $msrRecords = [];
         
         // dd($msrRecords);
 
@@ -598,7 +599,8 @@ class sampleRequisitionController extends Controller
             ->select(
                 'msrs.requisition_id',
                 'msrs.action_date',
-                'msrs.qty'
+                'msrs.qty',
+                'msr.stl_smv'
             )
             ->leftJoin('mr_sample_requisition as msr', 'msr.req_id', '=', 'msrs.requisition_id')
             ->whereBetween('msrs.action_date', [$startDate, $endDate])
@@ -632,9 +634,10 @@ class sampleRequisitionController extends Controller
         }
 
         // ---- Group SMV records by required_date ----
-        $smvByDate = $msrRecords->groupBy(function ($item) {
+        /*$smvByDate = $msrRecords->groupBy(function ($item) {
             return date('Y-m-d', strtotime($item->required_date));
-        });
+        });*/
+        $smvByDate = [];
 
         // ---- Group achievement records by action_date ----
         $achievementByDate = $msrsRecords->groupBy(function ($item) {
@@ -649,20 +652,22 @@ class sampleRequisitionController extends Controller
             return date('Y-m-d', strtotime($item->required_date));
         });
 
-        // dd($requiredQtyByDate);
+        // dd($achievementByDate, $allDates);
 
         // ---- Build final dataset ----
         $grouped = collect($allDates)->map(function ($date) use ($smvByDate, $achievementByDate, $targetByDate, $requiredQtyByDate) {
             // Get SMV data for this date
-            $smvItems = $smvByDate->get($date, collect());
+            // $smvItems = $smvByDate->get($date, collect());
             
             // Get achievement data for this date
             $achievementItems = $achievementByDate->get($date, collect());
 
             // Calculate average SMV
-            $filteredSmv = $smvItems->pluck('stl_smv')->filter(fn($v) => $v > 0);
+            // $filteredSmv = $smvItems->pluck('stl_smv')->filter(fn($v) => $v > 0);
+            // $avgSmv = $filteredSmv->count() > 0 ? round($filteredSmv->avg(), 2) : 0;
+            $filteredSmv = $achievementItems->where('stl_smv', '>', 0)->pluck('stl_smv');
             $avgSmv = $filteredSmv->count() > 0 ? round($filteredSmv->avg(), 2) : 0;
-
+            // dd($filteredSmv);
             // Calculate average achievement (qty)
             $filteredQty = $achievementItems->pluck('qty')->filter(fn($v) => $v > 0);
             $achievement = $filteredQty->count() > 0 ? round($filteredQty->sum(), 2) : 0;
@@ -682,7 +687,12 @@ class sampleRequisitionController extends Controller
             // Calculate average required qty 
             $filteredRequiredQty = $requiredQtyByDate->get($date, collect())->pluck('quantity')->filter(fn($v) => $v > 0);
             $requiredQty = $filteredRequiredQty->count() > 0 ? round($filteredRequiredQty->sum(), 2) : 0;
-
+            $statusBg = '';
+            if($achievement > 0 || ($achievement == 0 && date('Y-m-d') >= $date)) {
+                if($achievement == 0 || $target == 0 || $mp == 0 || $wh == 0 || $avgSmv == 0) {
+                    $statusBg = 'table-warning';
+                }
+            }
             return [
                 'date'          => date('d-M', strtotime($date)),
                 'required_qty'  => $requiredQty,
@@ -691,6 +701,7 @@ class sampleRequisitionController extends Controller
                 'avg_smv'       => $avgSmv,
                 'mp'            => $mp,
                 'wh'            => $wh,
+                'bg_color'      => $statusBg,
                 'remarks'       => null
             ];
         })->values();
@@ -718,12 +729,16 @@ class sampleRequisitionController extends Controller
             'requisition_type' => 'nullable|string',
             'from_date' => 'nullable|date',
             'to_date'   => 'nullable|date',
+            'from_pcd' => 'nullable|date',
+            'to_pcd'   => 'nullable|date',
         ]);
 
         $unitId   = $request->unit_id;
         $buyerId  = $request->b_id;
         $fromDate = $request->from_date;
         $toDate   = $request->to_date;
+        $fromPcd = $request->from_pcd;
+        $toPcd   = $request->to_pcd;
         $requisition_type = $request->requisition_type;
         $reqId = data_get($request->selectedReq, 'req_id');
 
@@ -736,93 +751,224 @@ class sampleRequisitionController extends Controller
             ->select(
                 'requisition_id',
                 DB::raw('SUM(qty) AS total_sample_start_qty'),
-                DB::raw('MAX(action_date) AS sample_start_date')
+                DB::raw('MAX(action_date) AS sample_start_date'),
             )
             ->where('stage', 'Sample Start')
+            ->groupBy('requisition_id');
+
+        // SUBQUERY: PCD Failed
+        // =============================
+        $samplePcdSub = DB::table('mr_sample_requisition_stage')
+            ->select(
+                'requisition_id',
+                'stage',
+                DB::raw('MIN(action_date) AS sample_start_date'),
+            )
+            ->where('stage', 'PCD Failed')
             ->groupBy('requisition_id');
         
         // =============================
         // SUBQUERY: Cutting
         // =============================
 
-        $cuttingSub = DB::table('mr_sample_requisition_stage')
-            ->select(
-                'requisition_id',
-                DB::raw('SUM(qty) AS total_cutting_qty'),
-            )
-            ->where('stage', 'Cutting')
-            ->groupBy('requisition_id');
+        $cuttingSub = DB::table('mr_sample_requisition_stage as s')
+        ->leftJoin('users as u', 'u.id', '=', 's.created_by')
+        ->select(
+            's.requisition_id',
+            DB::raw('SUM(s.qty) AS total_cutting_qty'),
+            DB::raw("
+                JSON_ARRAYAGG(
+                    JSON_OBJECT(
+                        'stage', s.stage,
+                        'qty', s.qty,
+                        'action_date', s.action_date,
+                        'remarks', remarks,
+                        'user', u.name
+                    )
+                ) AS stage_details
+            ")
+        )
+        ->where('s.stage', 'Cutting')
+        ->groupBy('s.requisition_id');
 
         // =============================
         // SUBQUERY: Wash Send
         // =============================
 
-        $washSendSub = DB::table('mr_sample_requisition_stage')
+        $washSendSub = DB::table('mr_sample_requisition_stage as s')
+            ->leftJoin('users as u', 'u.id', '=', 's.created_by')
             ->select(
-                'requisition_id',
-                DB::raw('SUM(qty) AS total_wash_qty'),
+                's.requisition_id',
+                DB::raw('SUM(s.qty) AS total_wash_qty'),
+                DB::raw("
+                    JSON_ARRAYAGG(
+                        JSON_OBJECT(
+                            'stage', stage,
+                            'qty', qty,
+                            'action_date', action_date,
+                            'remarks', remarks,
+                            'user', u.name
+                        )
+                    ) AS stage_details
+                ")
             )
-            ->where('stage', 'Wash Send')
-            ->groupBy('requisition_id');
+            ->where('s.stage', 'Wash Send')
+            ->groupBy('s.requisition_id');
         
         // =============================
         // SUBQUERY: Finishing
         // =============================
 
-        $finishingSub = DB::table('mr_sample_requisition_stage')
+        $finishingSub = DB::table('mr_sample_requisition_stage as s')
+            ->leftJoin('users as u', 'u.id', '=', 's.created_by')
             ->select(
-                'requisition_id',
-                DB::raw('SUM(qty) AS total_finishing_qty'),
+                's.requisition_id',
+                DB::raw('SUM(s.qty) AS total_finishing_qty'),
+                DB::raw("
+                    JSON_ARRAYAGG(
+                        JSON_OBJECT(
+                            'stage', stage,
+                            'qty', qty,
+                            'action_date', action_date,
+                            'remarks', remarks,
+                            'user', u.name
+                        )
+                    ) AS stage_details
+                ")
             )
-            ->where('stage', 'Finishing')
-            ->groupBy('requisition_id');
+            ->where('s.stage', 'Finishing')
+            ->groupBy('s.requisition_id');
+        
         // =============================
         // SUBQUERY: Wash Receive
         // =============================
 
-        $washReceiveSub = DB::table('mr_sample_requisition_stage')
+        $washReceiveSub = DB::table('mr_sample_requisition_stage as s')
+            ->leftJoin('users as u', 'u.id', '=', 's.created_by')
             ->select(
-                'requisition_id',
-                DB::raw('SUM(qty) AS total_wash_receive_qty'),
+                's.requisition_id',
+                DB::raw('SUM(s.qty) AS total_wash_receive_qty'),
+                DB::raw("
+                    JSON_ARRAYAGG(
+                        JSON_OBJECT(
+                            'stage', stage,
+                            'qty', qty,
+                            'action_date', action_date,
+                            'remarks', remarks,
+                            'user', u.name
+                        )
+                    ) AS stage_details
+                ")
             )
-            ->where('stage', 'Wash Receive')
-            ->groupBy('requisition_id');
+            ->where('s.stage', 'Wash Receive')
+            ->groupBy('s.requisition_id');
         
         // =============================
         // SUBQUERY: Sewing Start
         // =============================
 
-        $sewStartSub = DB::table('mr_sample_requisition_stage')
+        $sewStartSub = DB::table('mr_sample_requisition_stage as s')
+            ->leftJoin('users as u', 'u.id', '=', 's.created_by')
             ->select(
-                'requisition_id',
-                DB::raw('MIN(action_date) AS start_date')
+                's.requisition_id',
+                DB::raw('MIN(s.action_date) AS start_date'),
+                DB::raw("
+                    JSON_ARRAYAGG(
+                        JSON_OBJECT(
+                            'stage', stage,
+                            'qty', qty,
+                            'action_date', action_date,
+                            'remarks', remarks,
+                            'user', u.name
+                        )
+                    ) AS stage_details
+                ")
             )
-            ->where('stage', 'Sewing Start')
-            ->groupBy('requisition_id');
+            ->where('s.stage', 'Sewing Start')
+            ->groupBy('s.requisition_id');
 
         // =============================
         // SUBQUERY: Sewing Completed (sum qty, latest date)
         // =============================
-        $sewCompleteSub = DB::table('mr_sample_requisition_stage')
+        $sewCompleteSub = DB::table('mr_sample_requisition_stage as s')
+            ->leftJoin('users as u', 'u.id', '=', 's.created_by')
             ->select(
-                'requisition_id',
-                DB::raw('SUM(qty) AS total_production_qty'),
-                DB::raw('MAX(action_date) AS last_production_date')
+                's.requisition_id',
+                DB::raw('SUM(s.qty) AS total_production_qty'),
+                DB::raw('MAX(s.action_date) AS last_production_date'),
+                DB::raw("
+                    JSON_ARRAYAGG(
+                        JSON_OBJECT(
+                            'stage', stage,
+                            'qty', qty,
+                            'action_date', action_date,
+                            'remarks', remarks,
+                            'user', u.name
+                        )
+                    ) AS stage_details
+                ")
             )
-            ->where('stage', 'Sewing Completed')
-            ->groupBy('requisition_id');
-
+            ->where('s.stage', 'Sewing Completed')
+            ->groupBy('s.requisition_id'); 
+        
         // =============================
         // SUBQUERY: Buyer Submission (latest date + total delivery)
         // =============================
-        $buyerSubmitSub = DB::table('mr_sample_requisition_stage')
+        $buyerSubmitSub = DB::table('mr_sample_requisition_stage as s')
+            ->leftJoin('users as u', 'u.id', '=', 's.created_by')
             ->select(
-                'requisition_id',
-                DB::raw('SUM(qty) AS total_delivery_qty'),
-                DB::raw('MAX(action_date) AS submission_date')
+                's.requisition_id',
+                DB::raw('SUM(s.qty) AS total_delivery_qty'),
+                DB::raw('MAX(s.action_date) AS submission_date'),
+                DB::raw("
+                    JSON_ARRAYAGG(
+                        JSON_OBJECT(
+                            'stage', stage,
+                            'qty', qty,
+                            'action_date', action_date,
+                            'remarks', remarks,
+                            'user', u.name
+                        )
+                    ) AS stage_details
+                ")
             )
-            ->where('stage', 'Buyer Submission')
-            ->groupBy('requisition_id');
+            ->where('s.stage', 'Buyer Submission')
+            ->groupBy('s.requisition_id');
+        
+        $latestRemarkSub = DB::table(DB::raw("
+            (
+                SELECT
+                    s.requisition_id,
+                    s.remarks,
+                    s.stage,
+                    s.action_date,
+                    ROW_NUMBER() OVER (
+                        PARTITION BY s.requisition_id
+                        ORDER BY 
+                            s.action_date DESC,
+                            CASE s.stage
+                                WHEN 'Sample Start' THEN 1
+                                WHEN 'Cutting' THEN 2
+                                WHEN 'Sewing Start' THEN 3
+                                WHEN 'Sewing Completed' THEN 4
+                                WHEN 'Wash Send' THEN 5
+                                WHEN 'Wash Receive' THEN 6
+                                WHEN 'Finishing' THEN 7
+                                WHEN 'Buyer Submission' THEN 8
+                                ELSE 0
+                            END DESC
+                    ) AS rn
+                FROM mr_sample_requisition_stage s
+                WHERE s.remarks IS NOT NULL
+            ) t
+        "))
+        ->select(
+            'requisition_id',
+            'remarks as latest_remark',
+            'stage as latest_stage',
+            'action_date as latest_remark_date'
+        )
+        ->where('rn', 1);
 
         // =============================
         // MAIN QUERY (Now Zero Duplicates)
@@ -831,10 +977,14 @@ class sampleRequisitionController extends Controller
             ->leftJoin('hr_unit as hu', 'hu.hr_unit_id', '=', 'msr.hr_unit_id')
             ->leftJoin('mr_buyer as mb', 'mb.b_id', '=', 'msr.buyer')
             ->leftJoin('mr_style as ms', 'ms.stl_id', '=', 'msr.style')
+            ->leftJoin('users as u', 'msr.entry_user', 'u.associate_id')
 
             // SAFE LEFT JOIN SUBQUERIES
             ->leftJoinSub($sampleStartSub, 'sample_start', function ($join) {
                 $join->on('sample_start.requisition_id', '=', 'msr.req_id');
+            })
+            ->leftJoinSub($samplePcdSub, 'sample_pcd', function ($join) {
+                $join->on('sample_pcd.requisition_id', '=', 'msr.req_id');
             })
             ->leftJoinSub($cuttingSub, 'cutting', function ($join) {
                 $join->on('cutting.requisition_id', '=', 'msr.req_id');
@@ -856,12 +1006,26 @@ class sampleRequisitionController extends Controller
             })
             ->leftJoinSub($buyerSubmitSub, 'buyer_submit', function ($join) {
                 $join->on('buyer_submit.requisition_id', '=', 'msr.req_id');
+            })
+            ->leftJoinSub($latestRemarkSub, 'latest_remark', function ($join) {
+                $join->on('latest_remark.requisition_id', '=', 'msr.req_id');
             });
         
         // FILTERS
         $query->when($unitId, function ($q) use ($unitId) {
             $q->where('msr.hr_unit_id', $unitId);
         });
+        // PCD
+        $query->when($fromPcd && $toPcd, function ($q) use ($fromPcd, $toPcd) {
+            $q->whereBetween('msr.pcd', [$fromPcd, $toPcd]);
+        });
+        $query->when($fromPcd && !$toPcd, function ($q) use ($fromPcd) {
+            $q->whereDate('msr.pcd', '>=', $fromPcd);
+        });
+        $query->when(!$fromPcd && $toPcd, function ($q) use ($toPcd) {
+            $q->whereDate('msr.pcd', '<=', $toPcd);
+        });
+        // submission date 
         $query->when($fromDate && $toDate, function ($q) use ($fromDate, $toDate) {
             $q->whereBetween('msr.required_date', [$fromDate, $toDate]);
         });
@@ -891,7 +1055,7 @@ class sampleRequisitionController extends Controller
             'msr.requisition_type',
             'msr.quantity',
             'msr.pcd',
-
+            'u.name as employee',
             // Delivery updated from buyer submission stage
             DB::raw("COALESCE(buyer_submit.total_delivery_qty, 0) AS delivery_qty"),
 
@@ -929,6 +1093,29 @@ class sampleRequisitionController extends Controller
 
             // Total finishing qty
             DB::raw("COALESCE(finishing.total_finishing_qty, 0) AS finishing_qty"),
+            // latest remarks
+            DB::raw("COALESCE(latest_remark.latest_remark, '') AS latest_remark"),
+            DB::raw("COALESCE(latest_remark.latest_stage, '') AS latest_remark_stage"),
+            DB::raw("latest_remark.latest_remark_date"),
+
+            // stage details
+            DB::raw("COALESCE(cutting.stage_details, JSON_ARRAY()) AS cutting_stage_details"),
+            DB::raw("COALESCE(sew_complete.stage_details, JSON_ARRAY()) AS sew_complete_stage_details"),
+            DB::raw("COALESCE(wash_send.stage_details, JSON_ARRAY()) AS wash_send_stage_details"),
+            DB::raw("COALESCE(wash_receive.stage_details, JSON_ARRAY()) AS wash_receive_stage_details"),
+            DB::raw("COALESCE(finishing.stage_details, JSON_ARRAY()) AS finishing_stage_details"),
+            // Sample pcd failed
+            DB::raw("COALESCE(sample_pcd.stage, '') as pcd_failed"),
+            // DB::raw("
+            //     CASE
+            //         WHEN 
+            //             msr.pcd < CURDATE()
+            //             AND COALESCE(cutting.total_cutting_qty, 0) = 0
+            //             AND COALESCE(sew_complete.total_production_qty, 0) = 0
+            //         THEN 'PCD Failed'
+            //         ELSE NULL
+            //     END AS message
+            // "),
         ]);
 
         // ORDERING (NO DUPLICATES ANYMORE)
@@ -939,7 +1126,7 @@ class sampleRequisitionController extends Controller
                   ->orderBy('mb.b_shortname', 'asc');
         }
 
-        $query->orderBy('msr.requisition_date', 'asc');
+        $query->orderBy('msr.requisition_date', 'desc');
 
         // dd($query->where('msr.req_id', 195)->get());
 
@@ -972,13 +1159,13 @@ class sampleRequisitionController extends Controller
         $qry = DB::table('mr_style')
             ->where('mr_buyer_b_id', $buyer_id)
             ->where('wash_recipe_status', 0)
-            ->select('stl_id', 'stl_no')
+            ->select('stl_id', 'stl_no', 'gender', 'prd_type_id')
             ->get();
         return $qry;
     }
 
     public function updateStatus(Request $req){
-        // dd($req->all());
+        // dd(!empty($req->pcd_failed), $req->all());
         $data['type'] = 'error';
         DB::beginTransaction();
         try {
@@ -990,6 +1177,23 @@ class sampleRequisitionController extends Controller
                 ->groupBy('stage')
                 ->pluck('total_qty', 'stage');
             // dd($getStage);
+            
+            if (!empty($req->pcd_failed) && !isset($getStage['PCD Failed'])) {
+                DB::table('mr_sample_requisition_stage')->insert([
+                    'requisition_id' => $req->req_id,
+                    'stage'          => 'PCD Failed',
+                    'action_date'    => $req->delivery_date,
+                    'qty'            => 0,
+                    'remarks'        => null,
+                    'delivery_status'=> 1,
+                    'created_by'     => auth()->id(),
+                    'created_at'     => now(),
+                    'updated_at'     => now()
+                ]);
+
+                // update local cache
+                $getStage['PCD Failed'] = 0;
+            }
             // Insert or update stage sample start row
             if (!empty($req->sample_start) && !isset($getStage['Sample Start'])) {
                 DB::table('mr_sample_requisition_stage')->insert([
@@ -1785,10 +1989,13 @@ class sampleRequisitionController extends Controller
         // dd($req->all());
         DB::beginTransaction();
         try {
+            $sampleData = json_decode($req->sample_data, true);
+            $techpacks  = $req->file('techpacks', []);
             $requisition_date = $req->requisition_date??date('Y-m-d');
             if($requisition_date == null) {
                 $requisition_date = date('Y-m-d');
             }
+
             if(isset($req->form) && $req->form == 'edit') {
                 $newReqNo = $req->req_no;
             } else {
@@ -1821,27 +2028,25 @@ class sampleRequisitionController extends Controller
                 }
             }
 
-            // dd($newReqNo);
-            $stlIds = collect($req['sample_data'])->pluck('style')->unique()->filter();
-            $stlIdWiseNo = [];
-            if(count($stlIds) > 0) {
-                $stlIdWiseNo = DB::table('mr_style')
-                    ->select('stl_id', 'stl_no')
-                    ->whereIn('stl_id', $stlIds)
-                    ->pluck('stl_no', 'stl_id');
-            }
             // order create info
-            $checkNewOrder = collect($req['sample_data'])->where('order_category', 'new')->count();
+            $checkNewOrder = collect($sampleData)->where('order_category', 'new')->count();
             // dd($checkNewOrder);
             $ex_ord_info = [];
             if($checkNewOrder > 0) {
                 $res_info = DB::table('mr_capacity_reservation')->select('id')->where('b_id', $req['buyer_id'])->first();
                 $buyer_info = DB::table('mr_buyer')->select('b_shortname')->where('b_id', $req['buyer_id'])->first();
                 $od_code = date('ym').$buyer_info->b_shortname;
+                $brandId = DB::table('mr_brand')->where('b_id', $req['buyer_id'])->pluck('br_id')->first()??null;
+                if($brandId ==  null) {
+                    $data['message'] = $buyer_info->b_shortname. ' buyer brand not found, please create a brand then save';
+                    return response()->json($data, 422);
+                }
                 $buyer_order_count = DB::table('mr_order_entry')
                     ->where('mr_buyer_b_id', $req['buyer_id'])
                     ->where('order_code', 'like', '%'.$od_code.'%')
+                    ->where('order_type', 2)
                     ->count() + 1;
+
                 if($buyer_order_count < 10){
                     $od_code = $od_code.'000'.$buyer_order_count;
                 } else if($buyer_order_count < 100){
@@ -1849,7 +2054,8 @@ class sampleRequisitionController extends Controller
                 } else if($buyer_order_count < 1000){
                     $od_code = $od_code.'0'.$buyer_order_count;
                 }
-                $newOrderCode = collect($req['sample_data'])->where('order_category', 'new')->pluck('order_code')->unique()->filter()->values();
+
+                $newOrderCode = collect($sampleData)->where('order_category', 'new')->pluck('order_code')->unique()->filter()->values();
                 if(count($newOrderCode) > 0) {
                     $ex_ord_info = DB::table('mr_order_entry as moe')
                         ->join('mr_style as stl', 'stl.stl_id', 'moe.mr_style_stl_id')
@@ -1882,7 +2088,7 @@ class sampleRequisitionController extends Controller
                         return collect($q)->pluck('id')->values();
                     });
 
-                $getExisReqId = collect($req['sample_data'])->pluck('req_id')->unique()->filter()->values();
+                $getExisReqId = collect($sampleData)->pluck('req_id')->unique()->filter()->values();
                 $deleteReqIds = array_diff($getDBreq->toArray(), $getExisReqId->toArray());
                 if(count($deleteReqIds) > 0) {
                     // delete stage
@@ -1900,19 +2106,28 @@ class sampleRequisitionController extends Controller
                 }
             }
             // dd("HI");
+            $year  = date('Y');
+            $month = date('m');
             $insertBom = [];
             $updateBom = [];
             $updateReq = [];
-            foreach ($req['sample_data'] as $key => $row) {
+            foreach ($sampleData as $key => $row) {
                 // check new style
                 if(isset($row['new_stl']) && $row['new_stl']) {
+                    $gender = $row['gender']??null;
+                    if($gender == null && isset($row['gender_new']) && $row['gender_new'] != null) {
+                        $gender = $row['gender_new'];
+                    }
                     $style = Style::firstOrCreate(
                         [
                             'stl_no'        => $row['new_style_no'],
                             'mr_buyer_b_id' => $req['buyer_id'],
                         ],
                         [
+                            'prd_type_id'   => $row['prd_type_id']??10, // 10 = overall
+                            'gender'        => $gender,
                             'stl_addedby'   => auth()->id(),
+                            'ie_unit_id'    => $req['unit_id'] == 10?1:$req['unit_id']
                         ]
                     );
 
@@ -1921,18 +2136,24 @@ class sampleRequisitionController extends Controller
                     /*$stl_id = 1;
                     $stl_no = null;*/
                 } else {
-                    $stl_id = $row['style'];
-                    $stl_no = $stlIdWiseNo[$row['style']]??null;
+                    if(!is_array($row['style'])) {
+                        $row['style'] = (array)$row['style'];
+                    }
+                    $stl_id = $row['style']['stl_id'];
+                    $stl_no = $row['style']['stl_no']??null;
                 }
-
+                $prdTypeId = $row['prd_type_id']??null;
                 // order category
                 if(isset($row['order_category']) && $row['order_category'] == 'new') {
                     $sinOrd = $ex_ord_info[$row['order_code']]??null;
-                    $brandId = $sinOrd->brand_id??null;
-                    $prdTypeId = $sinOrd->prd_type_id??null;
+                    $brandId = $sinOrd->brand_id??$brandId;
+                    if($prdTypeId == null) {
+                        $prdTypeId = $sinOrd->prd_type_id;
+                    }
                     $gmtId = $sinOrd->gmt_id??null;
+                    $createOrderCode = $od_code.$key;
                     $orderData = [
-                        'order_code'        => $od_code.$key,
+                        'order_code'        => $createOrderCode,
                         'unit_id'           => $req['unit_id'],
                         'mr_buyer_b_id'     => $req['buyer_id'],
                         'order_qty'         => $row['qty'],
@@ -1948,7 +2169,7 @@ class sampleRequisitionController extends Controller
                         'parent_code'       => $row['order_code'],
                         'created_by'        => auth()->user()->id
                     ];
-
+                    $row['order_code'] = $createOrderCode;
                     $orderId = DB::table('mr_order_entry')->insertGetId($orderData, 'order_id');
                     $orderType = 2;
                 } else {
@@ -2006,6 +2227,31 @@ class sampleRequisitionController extends Controller
                 if($stl_no != null) {
                     $stl_no = str_replace(["'", '"', ","], "", $stl_no);
                 }
+                // wash info
+                $washInfo = null;
+
+                if (!empty($row['wash']) && is_array($row['wash'])) {
+
+                    $cleanWash = array_map(function ($item) {
+
+                        // Format 1: object/array with wash_name
+                        if (is_array($item) && isset($item['wash_name'])) {
+                            $item['wash_name'] = str_replace(["'", '"', ","], "", $item['wash_name']);
+                            return $item;
+                        }
+
+                        // Format 2: simple string
+                        if (is_string($item)) {
+                            return str_replace(["'", '"', ","], "", $item);
+                        }
+
+                        return $item;
+
+                    }, $row['wash']);
+
+                    $washInfo = json_encode($cleanWash);
+                }
+
                 // create sample
                 $orderData = [
                     "order_id"          => $orderId??null,
@@ -2029,7 +2275,7 @@ class sampleRequisitionController extends Controller
                     "fabric_content"    => $fabricContent,
                     "fa_code"           => $row['fa_code']??null,
                     "required_date"     => $row['required_date']??null,
-                    "wash"              => isset($row['wash']) ? json_encode($row['wash']) : null,
+                    "wash"              => $washInfo,
                     "size"              => $sizeForDb,
                     "req_no"            => $newReqNo,
                     "remark"            => $row['remark']??null,
@@ -2061,42 +2307,97 @@ class sampleRequisitionController extends Controller
                 }
 
                 // requisition bom
-                /*$bomData = collect($row['bom_info'])->where('status', true)->values();
-                // delete
-                if(isset($row['req_id']) && $row['req_id'] != null) {
-                    $dbBomIds = $getDBbomIds[$row['req_id']]??null;
-                    if($dbBomIds != null) {
-                        $bomDataIds = $bomData->pluck('id')->filter()->values();
-                        $deleteBomIds = array_diff($bomDataIds->toArray(), $dbBomIds->toArray());
-                        if(count($deleteBomIds) > 0) {
-                            DB::table('mr_sample_requisition_bom')
-                                ->whereIn('id', $deleteBomIds)
-                                ->delete();
+                if(isset($row['bom_info'])) {
+                    $bomData = collect($row['bom_info'])->where('status', true)->values();
+                    // delete
+                    if(isset($row['req_id']) && $row['req_id'] != null) {
+                        $dbBomIds = $getDBbomIds[$row['req_id']]??null;
+                        if($dbBomIds != null) {
+                            $bomDataIds = $bomData->pluck('id')->filter()->values();
+                            $deleteBomIds = array_diff($bomDataIds->toArray(), $dbBomIds->toArray());
+                            if(count($deleteBomIds) > 0) {
+                                DB::table('mr_sample_requisition_bom')
+                                    ->whereIn('id', $deleteBomIds)
+                                    ->delete();
+                            }
                         }
                     }
-                }
-                foreach ($bomData as $key => $value) {
-                    $bom = is_array($value) ? $value : (array) $value;
-                    if(isset($bom['id']) && isset($row['req_id']) && $bom['id'] != null && $reqId == $row['req_id']) {
-                        // update bom
-                        $updateBom[] = [
-                            'data' => [
-                                'in_house_status' => $bom['in_house_status'],
-                                'hand_over_date' => $bom['hand_over_date'],
-                            ],
-                            'keyval' => $bom['id']
-                        ];
-                    } else {
-                        unset($bom['status']);
-                        unset($bom['order_id']);
-                        unset($bom['selectedItem']);
-                        unset($bom['id']);
-                        $bom['requisition_id'] = $reqId;
-                        $insertBom[] = $bom;
+                    foreach ($bomData as $key => $value) {
+                        $bom = is_array($value) ? $value : (array) $value;
+                        if(isset($bom['id']) && isset($row['req_id']) && $bom['id'] != null && $reqId == $row['req_id']) {
+                            // update bom
+                            $updateBom[] = [
+                                'data' => [
+                                    'in_house_status' => $bom['in_house_status'],
+                                    'hand_over_date' => $bom['hand_over_date'],
+                                    'item_description' => str_replace(["'", '"', ","], "", $bom['item_description']),
+                                ],
+                                'keyval' => $bom['id']
+                            ];
+                        } else {
+                            unset($bom['status']);
+                            unset($bom['order_id']);
+                            unset($bom['selectedItem']);
+                            unset($bom['id']);
+                            $bom['requisition_id'] = $reqId;
+                            $insertBom[] = $bom;
+                        }
+                        
                     }
-                    
-                }*/
-                
+                }
+                // ===============================
+                // TECHPACK FILE SAVE (CORE FIX)
+                // ===============================
+                $techpackFile = null;
+
+                // Existing row
+                if (!empty($row['req_id']) && isset($techpacks[$row['req_id']])) {
+                    $techpackFile = $techpacks[$row['req_id']];
+                }
+
+                // New row
+                elseif (isset($techpacks["new_{$key}"])) {
+                    $techpackFile = $techpacks["new_{$key}"];
+                }
+
+                if ($techpackFile) {
+
+                    // delete old file if exists
+                    $old = DB::table('mr_sample_requisition')
+                        ->where('req_id', $reqId)
+                        ->value('techpack');
+
+                    $relativeDir = "assets/files/sample/techpack/{$year}/{$month}";
+                    $absoluteDir = public_path($relativeDir);
+
+                    // create directory if not exists
+                    if (!is_dir($absoluteDir)) {
+                        mkdir($absoluteDir, 0755, true);
+                    }
+
+                    // delete old file if exists
+                    if (!empty($old)) {
+                        $oldPath = public_path($old);
+                        if (file_exists($oldPath)) {
+                            unlink($oldPath);
+                        }
+                    }
+
+                    // generate filename
+                    $filename = uniqid('techpack_') . '.' . $techpackFile->getClientOriginalExtension();
+
+                    // move file
+                    $techpackFile->move($absoluteDir, $filename);
+
+                    // final path to save in DB
+                    $path = $relativeDir . '/' . $filename;
+
+                    DB::table('mr_sample_requisition')
+                        ->where('req_id', $reqId)
+                        ->update([
+                            'techpack' => $path
+                        ]);
+                }
             }
 
             // dd($updateReq, $insertBom, $updateBom);
@@ -2221,7 +2522,7 @@ class sampleRequisitionController extends Controller
                     'stl.stl_no',
                     'stl.stl_description',
                     'prod.prd_type_name as item',
-                    'stl.prd_type_id as prd_type_id',
+                    'stl.prd_type_id',
                     'stl.gmt_id as gmt_id',
                     'stl.mr_season_se_id as se_id',
                     'stl.gender',
@@ -2341,7 +2642,23 @@ class sampleRequisitionController extends Controller
         $data["uomList"] = DB::table("uom")
             ->select("id", "measurement_name", "measurement_short_name")
             ->get();
-        
+        $data["prdType"] = DB::table("mr_product_type")
+            ->where('status', 1)
+            ->select("prd_type_id", "prd_type_name")
+            ->get();
+        $data["genders"] = gender_list();
+        $items = collect([]);
+        $this->pushItem($items, 0, 23, 'Shell', 1);
+        $trimsItems = [
+            26 => "Zipper",
+            167 => "Thread",
+            203 => "Button",
+        ];
+        // dd($trimsItems);
+        foreach ($trimsItems as $key => $id) {
+            $this->pushItem($items, 0, $key, $trimsItems[$key], 2);
+        }
+        $data['base_bom'] = $items;
         $unitIds = array_column($data["units"]->toArray(), 'hr_unit_id');
         
         $data['unit_id'] = '';
@@ -2430,6 +2747,7 @@ class sampleRequisitionController extends Controller
 
     public function list(){
         $data["units"] = collect(unit_by_id())->pluck('hr_unit_short_name', 'hr_unit_id');
+        $data["brands"] = collect(brand_by_id())->pluck('br_name', 'br_id');
         $data["buyers"] = collect(buyer_by_id())->pluck('b_shortname', 'b_id');
         $data['sample_update_flag'] = auth()->user()->can("Update Sample");
         $data['sample_edit_flag'] = auth()->user()->can("Sample Edit");
@@ -2478,6 +2796,11 @@ class sampleRequisitionController extends Controller
         $data["uomList"]      = DB::table("uom")
                                 ->select("id", "measurement_name", "measurement_short_name")
                                 ->get();
+        $data["prdType"]      = DB::table("mr_product_type")
+                                ->where('status', 1)
+                                ->select("prd_type_id", "prd_type_name")
+                                ->get();
+        $data["genders"]      = gender_list();
         $data['sizes']        = [];
         $data['form']         = 'edit';
         
@@ -2507,7 +2830,8 @@ class sampleRequisitionController extends Controller
                 's.stl_no',
                 's.stl_description as style_description',
                 's.gender',
-                'p.prd_type_name as item'
+                'p.prd_type_name as item',
+                's.prd_type_id'
             )
             ->leftJoin('mr_product_type as p', 's.prd_type_id', 'p.prd_type_id')
             ->whereIn('s.stl_id', $stlIds)
@@ -2562,7 +2886,7 @@ class sampleRequisitionController extends Controller
             $q->item            = $style->item             ?? null;
             $q->stl_description = $style->style_description ?? null;
             $q->stl_no          = $style->stl_no           ?? null;
-
+            
             // Other fields
             $q->gmt_id  = $q->garment_type;
             $q->se_id   = $q->season;
@@ -2594,7 +2918,7 @@ class sampleRequisitionController extends Controller
             $q->article = $q->artical;
             // Unit ID
             $q->unit_id = $q->hr_unit_id;
-
+            $q->style   = $style;
             return $q;
         });
         $data['total_qty'] = collect($reqData)->sum('quantity')??0;
@@ -2780,6 +3104,7 @@ class sampleRequisitionController extends Controller
                 "a.*",
                 'a.req_id as id',
                 "c.stl_no",
+                "c.mr_brand_br_id as brand_id",
                 "smp.sample_name",
                 "mpt.prd_type_name as item_name",
                 DB::raw("COALESCE(sew_complete.total_production_qty, 0) AS production_qty"),
@@ -2796,7 +3121,7 @@ class sampleRequisitionController extends Controller
                 ->orWhere('a.requisition_date', 'like', "%{$request->search}%")
                 ->orWhere('a.sample_delevary_date', 'like', "%{$request->search}%")
                 ->orWhere('a.quantity', "{$request->search}")
-                ->orWhere('mpt.item_name', 'like', "%{$request->search}%");
+                ->orWhere('mpt.prd_type_name', 'like', "%{$request->search}%");
             })
             ->when($request->filled('filter'), function ($q) use ($request) {
                 $filter = json_decode($request->filter, true);
@@ -2807,6 +3132,13 @@ class sampleRequisitionController extends Controller
                             switch ($name) {
                                 case 'hr_unit_id':
                                     $q->where('a.hr_unit_id', $value);
+                                    break;
+                                case 'tracking_status':
+                                    if ($value === 'Pending') {
+                                        $q->whereNull('last_stage.stage');
+                                    } else {
+                                        $q->where('last_stage.stage', $value);
+                                    }
                                     break;
                                 case 'order_code':
                                     $q->where('a.order_code', 'like', "%{$value}%");
@@ -2916,12 +3248,13 @@ class sampleRequisitionController extends Controller
             ->toArray();
         if($request->export == 'excel'){
             $unitList = collect(unit_by_id())->pluck('hr_unit_short_name', 'hr_unit_id');
+            $brandList = collect(buyer_by_id())->pluck('br_name', 'br_id');
             $buyerList = collect(buyer_by_id())->pluck('b_shortname', 'b_id');
             $supplier = collect(supplier_by_id())->pluck('sup_name', 'sup_id');
             $articals = collect(article_by_id())->pluck('art_name', 'id');
             // $colors = 
             $filename = 'Sample-List.xlsx';
-            $exportedFilePath = (new FastExcel($baseQry->get()))->export($filename, function($row) use ($unitList, $buyerList, $colors, $supplier, $articals, $users) {
+            $exportedFilePath = (new FastExcel($baseQry->get()))->export($filename, function($row) use ($unitList, $buyerList, $colors, $supplier, $articals, $users, $brandList) {
                 $created_date = date('Y-m-d', strtotime($row->created_at));
                 $color = $row->color;
                 if (!empty($row->color)) {
@@ -2942,6 +3275,7 @@ class sampleRequisitionController extends Controller
                 return [
                     'Unit' => $unitList[$row->hr_unit_id]??null,
                     'Buyer' => $buyerList[$row->buyer]??null,
+                    'Brand' => $brandList[$row->brand_id]??null,
                     'Sample No' => $row->req_no,
                     'Sample Category' => $row->requisition_type,
                     'Sample Type' => $row->sample_name,
@@ -2952,7 +3286,7 @@ class sampleRequisitionController extends Controller
                     'Article' => $articals[$row->artical]??null,
                     'Style' => $row->stl_no,
                     'Color' => $color,
-                    'item' => $row->item_name,
+                    'item' => $row->item_name??null,
                     'SRF Date' => $row->requisition_date,
                     'PCD' => $row->pcd,
                     'Submission Date' => $row->required_date,
@@ -2988,16 +3322,16 @@ class sampleRequisitionController extends Controller
                     ->implode(', ');
 
             }
-            if($q->color != null) {
-                $q->color = Str::limit($q->color, 20); 
-            }
+            // if($q->color != null) {
+            //     $q->color = Str::limit($q->color, 20); 
+            // }
             // dd($q);
             if(isset($q->last_stage) && $q->last_stage != 'Pending') {
                 $q->last_status_class = 'badge badge-success text-white';
             }else{
                 $q->last_status_class = 'badge badge-warning text-white';
             }
-            $q->stl_no = Str::limit($q->stl_no, 15);
+            // $q->stl_no = Str::limit($q->stl_no, 25);
             $q->users = $users[$q->entry_user]??null;
             return $q;
         });
@@ -4527,10 +4861,23 @@ class sampleRequisitionController extends Controller
                 's.stage as name',
                 's.action_date as date',
                 's.qty',
+                's.remarks',
                 's.delivery_status',
                 'u.name as created_by',
                 's.created_at',
                 DB::raw("LOWER(REPLACE(s.stage, ' ', '_')) as stage_key"),
+                DB::raw("
+                    CASE s.stage
+                        WHEN 'Sample Start' THEN 1
+                        WHEN 'Cutting' THEN 2
+                        WHEN 'Sewing Completed' THEN 3
+                        WHEN 'Wash Send' THEN 4
+                        WHEN 'Wash Receive' THEN 5
+                        WHEN 'Finishing' THEN 6
+                        WHEN 'Buyer Submission' THEN 7
+                        ELSE 0
+                    END as status_position
+                "),
             ])
             ->get();
 
@@ -4594,7 +4941,7 @@ class sampleRequisitionController extends Controller
 
 
         // ---- FINAL SORTED HISTORY ----
-        $logsHistory = $logs->sortByDesc('created_at')->values();
+        $logsHistory = $logs->sortByDesc('created_at')->sortByDesc('status_position')->values();
         // dd($logsHistory);
         $sampleReq->history =  (Object) $log_history;
         $sampleReq->logs = $logsHistory;
@@ -4613,7 +4960,7 @@ class sampleRequisitionController extends Controller
             ->groupBy('ps.mr_product_pallete_name')
             ->orderBy('ps.mr_product_pallete_name', 'asc')
             ->get();
-        if(count($getSize) == 0) {
+        if(count($getSize) == 0 || $bId = 200) {
             $getSize = DB::table('mr_product_size')
             ->select(DB::raw('MIN(id) as id'), 'mr_product_pallete_name as name')
             ->whereNotNull('mr_product_pallete_name')
@@ -4893,8 +5240,8 @@ class sampleRequisitionController extends Controller
                 ->where('cat_id', 1)
                 ->sortByDesc('total_consumption')->first();
             $stlWiseSupInfo = [
-                'sup_id' => $fabricItem->sup_id,
-                'art_id' => $fabricItem->art_id,
+                'sup_id' => $fabricItem->sup_id??null,
+                'art_id' => $fabricItem->art_id??null,
             ];
             $stlInfo = DB::table('mr_style as stl')
                 ->join('mr_product_type as prod', 'prod.prd_type_id', 'stl.prd_type_id')

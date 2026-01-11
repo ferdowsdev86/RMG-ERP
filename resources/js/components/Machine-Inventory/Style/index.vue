@@ -517,8 +517,8 @@
                                                         <div class="col-md-6">
                                                             <div class="form-group has-float-label">
                                                                 <input type="number" v-model="summary.unit_wise_stl_smv['mbm']" class="form-control text-center"
-                                                                    id="total_smv" readonly />
-                                                                <label for="total_smv">Total SMV</label>
+                                                                    id="total_smv" :readonly="Object.values(operation).length > 0" />
+                                                                <label for="total_smv">Total Style SMV</label>
                                                             </div>
                                                         </div>
                                                         <div class="col-md-6">
@@ -553,8 +553,8 @@
                                                         <div class="col-md-6">
                                                             <div class="form-group has-float-label">
                                                                 <input type="number" v-model="summary.unit_wise_stl_smv['ceil']" class="form-control text-center"
-                                                                    id="total_smv" readonly />
-                                                                <label for="total_smv">Total SMV</label>
+                                                                    id="total_smv" :readonly="Object.values(operation).length > 0" />
+                                                                <label for="total_smv">Total Style SMV</label>
                                                             </div>
                                                         </div>
                                                         <div class="col-md-6">
@@ -589,8 +589,8 @@
                                                         <div class="col-md-6">
                                                             <div class="form-group has-float-label">
                                                                 <input type="number" v-model="summary.unit_wise_stl_smv['aql']" class="form-control text-center"
-                                                                    id="total_smv" readonly />
-                                                                <label for="total_smv">Total SMV</label>
+                                                                    id="total_smv" :readonly="Object.values(operation).length > 0" />
+                                                                <label for="total_smv">Total Style SMV</label>
                                                             </div>
                                                         </div>
                                                         <div class="col-md-6">

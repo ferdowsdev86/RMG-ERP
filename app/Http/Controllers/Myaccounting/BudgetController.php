@@ -13,6 +13,7 @@ use App\Models\PmsModels\Accounts\AccountGroup;
 use App\Models\PmsModels\Accounts\CashBudgetTransfer;
 use App\Models\PmsModels\Accounts\CashBudgetTransferChild;
 use App\Models\PmsModels\Accounts\CashBudgetEmployee;
+use App\Models\PmsModels\Accounts\ChartOfAccount;
 
 class BudgetController extends Controller{
     public function __construct(){
@@ -35,16 +36,17 @@ class BudgetController extends Controller{
         $data['title'] = 'Cash Budget Report';
         $data['units'] = Unit::where('hr_unit_id','<>',5)->select('hr_unit_id','hr_unit_short_name')->get();
         $data['cost_centers'] = CostCentre::get();
+        
         return view('accounting.backend.pages.reports.cash-budget.report', compact('data'));
     }
 
     public function budgetReportData(Request $e){
         // dd($e->all());
         $qry = DB::table('pms.cash_budget_transfer_child as cbtc')
-            ->join('pms.cash_budget_transfer as cbt', 'cbtc.cash_budget_transfer_id', 'cbt.id')
-            ->join('pms.chart_of_accounts as coa', 'coa.id', 'cbtc.coa_id')
-            ->join('pms.hr_unit as unit', 'unit.hr_unit_id', 'cbt.unit_id')
-            ->join('pms.cost_centres as cc', 'cc.id', 'cbt.cost_center_id')
+            ->leftjoin('pms.cash_budget_transfer as cbt', 'cbtc.cash_budget_transfer_id', 'cbt.id')
+            ->leftjoin('pms.chart_of_accounts as coa', 'coa.id', 'cbtc.coa_id')
+            ->leftjoin('hr_unit as unit', 'unit.hr_unit_id', 'cbt.unit_id')
+            ->leftjoin('pms.cost_centres as cc', 'cc.id', 'cbt.cost_center_id')
             ->where('cbt.month', ($e->budget_month ?? date('Y-m')))
             ->where('cbtc.approved_amount', '>', 0)
             ->when($e->unit_id, function($q) use ($e){
@@ -83,10 +85,7 @@ class BudgetController extends Controller{
                 DB::raw("sum(ei.amount) as actual_amount")
             )
             ->groupBy(['e.unit_id', 'ei.cost_centre_id', 'ei.chart_of_account_id'])
-            ->get()
-            ->keyBy(function ($item) {
-                return $item->unit_id . '-' . $item->cost_centre_id.'-'.$item->chart_of_account_id;
-            });
+            ->get();
         
         $arr = [];
         foreach($qry as $k => $ftc){
@@ -276,6 +275,8 @@ class BudgetController extends Controller{
                     ];
                 });
         }
+
+        // dd($data);
         return $data;
     }
 
@@ -557,6 +558,8 @@ class BudgetController extends Controller{
     }
 
     public function budgetInputData(Request $req){
+
+        // dd($req->all());
         $info = auth()->user()->employee;
         $user_unit_id = $info->as_unit_id;
         $user_dept_id = $info->as_department_id;
@@ -575,9 +578,12 @@ class BudgetController extends Controller{
                 $budgetData = CashBudgetTransfer::with([
                     'childs.coa',
                     'childs.childs',
+                    'childs.childs.user',
+                    'childs.childs.hod',
                     'unit',
                     'cost_center',
                     'created_by',
+                    'budget_input_by',
                     'budget_approved_by'
                 ])
                 ->where(function($q)use($cc_qry3){
@@ -590,7 +596,10 @@ class BudgetController extends Controller{
                 ->whereIn('unit_id', $unit_permissions)
                 ->when($req->unit_id, function($q) use($req){
                     $q->where('unit_id', $req->unit_id);
-                })                
+                })   
+                ->when($req->cost_center_id, function($q) use($req){
+                    $q->where('cost_center_id', $req->cost_center_id);
+                })             
                 ->when($req->budget_month, function($q) use($req){
                     $q->where('month', $req->budget_month);
                 })
@@ -600,9 +609,12 @@ class BudgetController extends Controller{
                 $budgetData = CashBudgetTransfer::with([
                     'childs.coa',
                     'childs.childs',
+                    'childs.childs.user',
+                    'childs.childs.hod',
                     'unit',
                     'cost_center',
                     'created_by',
+                    'budget_input_by',
                     'budget_approved_by'
                 ])
                 ->when(!$auth_check, function($q) use($user_unit_id){
@@ -627,6 +639,8 @@ class BudgetController extends Controller{
         $data = [
             'budget_data' => $budgetData
         ];
+
+        // dd($data);
         return $data;
     }
 

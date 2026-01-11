@@ -50,18 +50,33 @@
                             </div>
                         </div>
                         <!-- From Date -->
-                        <div class="col-3 pb-0 pr-0">
+                        <div class="col-2 pb-0 pr-0">
                             <div class="form-group has-float-label">
                                 <input type="date" v-model="fields.from_date" class="form-control" id="from_date">
-                                <label for="from_date">From Required Date</label>
+                                <label for="from_date">From Submission Dt</label>
                             </div>
                         </div>
 
                         <!-- To Date -->
-                        <div class="col-3 pb-0">
+                        <div class="col-2 pb-0">
                             <div class="form-group has-float-label">
                                 <input type="date" v-model="fields.to_date" class="form-control" id="to_date">
-                                <label for="to_date">To Required Date</label>
+                                <label for="to_date">To Submission Dt</label>
+                            </div>
+                        </div>
+                        <!-- From Date -->
+                        <div class="col-2 pb-0 pr-0">
+                            <div class="form-group has-float-label">
+                                <input type="date" v-model="fields.from_pcd" class="form-control" id="from_pcd">
+                                <label for="from_pcd">From PCD</label>
+                            </div>
+                        </div>
+
+                        <!-- To Date -->
+                        <div class="col-2 pb-0">
+                            <div class="form-group has-float-label">
+                                <input type="date" v-model="fields.to_pcd" class="form-control" id="to_pcd">
+                                <label for="to_pcd">To PCD</label>
                             </div>
                         </div>
 
@@ -129,6 +144,9 @@
                                             <!-- <th>Production Qty</th> -->
                                             <!-- <th>Total Submission</th> -->
                                             <th class="nowrap">Balance</th>
+                                            <th class="nowrap">Creator</th>
+                                            <th>Status</th>
+                                            <th class="nowrap">Remarks</th>
                                         </tr>
                                     </thead>
                                     <!-- Total Summary Row -->
@@ -154,11 +172,15 @@
                                                 class="font-weight-bold">
                                                 {{ totalSummary.totalBalance }}
                                             </td>
+                                            <td></td>
+                                            <td></td>
+                                            <td></td>
                                         </tr>
                                     </tbody>
                                     <tbody class="text-center">
                                         <tr v-for="(data, i) in prodData" :key="i">
                                             <td class="nowrap">{{ data.unit ? data.unit : '-' }}</td>
+                                            
                                             <td class="nowrap">{{ data.buyer ? data.buyer : '-' }}</td>
                                             <td class="nowrap">{{ data.style_no ? data.style_no : '-' }}</td>
                                             <td class="nowrap">{{ data.requisition_type ? data.requisition_type : '-' }}</td>
@@ -168,11 +190,41 @@
                                             <td class="nowrap">{{ data.required_date ? data.required_date : '-' }}</td>
                                             <td class="nowrap">{{ data.sample_start_date ? data.sample_start_date : '-' }}</td>
                                             <td class="nowrap">{{ data.quantity ? data.quantity : '-' }}</td>
-                                            <td class="nowrap">{{ data.cutting_qty ? data.cutting_qty : '-' }}</td>
+                                            <!-- <td class="nowrap">{{ data.cutting_qty ? data.cutting_qty : '-' }}</td>
                                             <td class="nowrap">{{ data.production_qty ? data.production_qty : '-' }}</td>
                                             <td class="nowrap">{{ data.wash_send_qty ? data.wash_send_qty : '-' }}</td>
                                             <td class="nowrap">{{ data.wash_receive_qty ? data.wash_receive_qty : '-' }}</td>
-                                            <td class="nowrap">{{ data.finishing_qty ? data.finishing_qty : '-' }}</td>
+                                            <td class="nowrap">{{ data.finishing_qty ? data.finishing_qty : '-' }}</td> -->
+                                            <!-- Cutting -->
+                                            <td class="nowrap clickable"
+                                                @click="openStageModal('Cutting', data.cutting_stage_details)">
+                                                {{ data.cutting_qty || '-' }}
+                                            </td>
+
+                                            <!-- Sewing -->
+                                            <td class="nowrap clickable"
+                                                @click="openStageModal('Sewing', data.sew_complete_stage_details)">
+                                                {{ data.production_qty || '-' }}
+                                            </td>
+
+                                            <!-- Wash Send -->
+                                            <td class="nowrap clickable"
+                                                @click="openStageModal('Wash Send', data.wash_send_stage_details)">
+                                                {{ data.wash_send_qty || '-' }}
+                                            </td>
+
+                                            <!-- Wash Receive -->
+                                            <td class="nowrap clickable"
+                                                @click="openStageModal('Wash Receive', data.wash_receive_stage_details)">
+                                                {{ data.wash_receive_qty || '-' }}
+                                            </td>
+
+                                            <!-- Finishing -->
+                                            <td class="nowrap clickable"
+                                                @click="openStageModal('Finishing', data.finishing_stage_details)">
+                                                {{ data.finishing_qty || '-' }}
+                                            </td>
+
                                             <td class="nowrap">{{ data.delivery_qty ? data.delivery_qty : '-' }}</td>
                                             <!-- <td>{{ data.required_date ? data.required_date : '-' }}</td> -->
                                             <!-- <td>{{ data.production_start_date ? data.production_start_date : '-' }}</td> -->
@@ -185,7 +237,16 @@
                                                 {{ data.quantity && data.delivery_qty
                                                     ? (data.quantity - data.delivery_qty)
                                                     : '-' }}
-                                            </td> 
+                                            </td>
+                                            <td class="nowrap">{{ data.employee }}</td>
+                                            <td nowrap>
+                                                <span :class="data.pcd_failed?'text-red':''">{{ data.pcd_failed }}</span>
+                                            </td>
+                                            <td nowrap>
+                                                <span v-if="data.latest_remark">
+                                                    {{ data.latest_remark }} ({{ data.latest_remark_stage }} Stage)
+                                                </span>
+                                            </td>
                                         </tr>
                                     </tbody>
                                 </table>
@@ -196,6 +257,44 @@
             </div>
         </div>
 
+        <!-- Stage Details Modal -->
+        <div class="modal fade" id="stageModal" tabindex="-1">
+            <div class="modal-dialog modal-lg">
+                <div class="modal-content">
+
+                    <div class="modal-header bg-primary text-white">
+                        <h5 class="modal-title">{{ stageModal.title }} Details</h5>
+                        <button type="button" class="close text-white" data-dismiss="modal">
+                            ×
+                        </button>
+                    </div>
+
+                    <div class="modal-body">
+                        <table class="table table-bordered table-sm">
+                            <thead>
+                                <tr>
+                                    <th class="text-center">Stage</th>
+                                    <th class="text-center">Date</th>
+                                    <th class="text-center">Quantity</th>
+                                    <th class="text-center">Remarks</th>
+                                    <th class="text-center">Action By</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr v-for="(row, i) in stageModal.data" :key="i">
+                                    <td class="text-center">{{ row.stage }}</td>
+                                    <td class="text-center">{{ row.action_date }}</td>
+                                    <td class="text-center">{{ row.qty }}</td>
+                                    <td class="text-center">{{ row.remarks }}</td>
+                                    <td class="text-center">{{ row.user }}</td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+
+                </div>
+            </div>
+        </div>
     </div>
 </template>
 
@@ -213,10 +312,16 @@ export default {
                 b_id: null,
                 from_date: null,
                 to_date: null,
+                from_pcd: null,
+                to_pcd: null,
                 selectedReq: null
             },
             prodData: [],
             reqList: [],
+            stageModal: {
+                title: '',
+                data: []
+            },
             totalSummary: {
                 totalQuantity: 0,
                 totalProductionQty: 0,
@@ -230,6 +335,7 @@ export default {
             requistionType: [
                 { key: "Development Sample", value: "Development Sample" },
                 { key: "Bulk Sample", value: "Bulk Sample" },
+                { key: "Studio Sample", value: "Studio Sample" },
             ],
         }
     },
@@ -269,6 +375,8 @@ export default {
                 requisition_type: this.fields.requisition_type,
                 from_date: this.fields.from_date,
                 to_date: this.fields.to_date,
+                from_pcd: this.fields.from_pcd,
+                to_pcd: this.fields.to_pcd,
                 selectedReq: this.fields.selectedReq
             })
                 .then(res => {
@@ -379,7 +487,10 @@ export default {
                 
                 // 'Production Qty',
                 // 'Total Submission',
-                'Balance'
+                'Balance',
+                'Creator',
+                'Status',
+                'Remarks',
             ]);
 
             // ========================================
@@ -414,7 +525,10 @@ export default {
                     // { v: Number(row.quantity || 0), t: "n" },
                     // { v: Number(row.production_qty || 0), t: "n" },
                     // { v: Number(row.delivery_qty || 0), t: "n" },
-                    { v: Number(balance), t: "n" }
+                    { v: Number(balance), t: "n" },
+                    row.employee || '',
+                    row.pcd_failed || '',
+                    row.latest_remark || ''
                 ]);
             });
 
@@ -435,7 +549,7 @@ export default {
                 this.totalSummary.totalWashReceivedQty,
                 this.totalSummary.totalFinishingQty,
                 this.totalSummary.totalSubmission,
-                this.totalSummary.totalBalance
+                this.totalSummary.totalBalance, '','', ''
             ]);
 
             // ========================================
@@ -513,9 +627,31 @@ export default {
             const wb = XLSX.utils.book_new();
             XLSX.utils.book_append_sheet(wb, ws, "Sample Tracking Report");
             XLSX.writeFile(wb, "sample_tracking_report.xlsx");
+        },
+
+        openStageModal(title, stageDetails) {
+            // If empty or "[]" → do nothing
+            if (!stageDetails || stageDetails === '[]') {
+                return;
+            }
+
+            let parsedData = [];
+
+            try {
+                parsedData = typeof stageDetails === 'string'
+                    ? JSON.parse(stageDetails)
+                    : stageDetails;
+            } catch (e) {
+                return;
+            }
+
+            if (!parsedData.length) return;
+
+            this.stageModal.title = title;
+            this.stageModal.data = parsedData;
+
+            $('#stageModal').modal('show');
         }
-
-
     },
 
     watch: {
@@ -562,5 +698,15 @@ export default {
 .table-scroll {
     /* height: calc(100vh - 260px);  */
     overflow-y: auto;
+}
+
+.clickable {
+    cursor: pointer;
+    font-weight: 600;
+}
+
+.clickable:hover {
+    text-decoration: underline;
+    color: #007bff;
 }
 </style>

@@ -79,7 +79,7 @@ class ProductController extends Controller
             ])
             ->has('category')
             ->when(!datatableOrdering(), function($query){
-                return $query->orderby('sku', 'desc');
+                return $query->orderby('id', 'desc');
             });
             // $coa_list = ChartOfAccount::selectRaw("id,CONCAT(name,' (',code,')') as name")->pluck('name','id')->toArray();
 

@@ -637,7 +637,7 @@ class SalaryRepository implements SalaryInterface
                     }
                 }   
             }
-            if(!in_array($value['as_unit_id'], [3])) {
+            if(!in_array($value['as_unit_id'], [2,3])) {
                 $incentiveBonus = DB::table('hr_incentive_bonus')
                     ->select('amount')
                     ->where('as_id', $value['as_id'])

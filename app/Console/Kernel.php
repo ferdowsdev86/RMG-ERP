@@ -95,6 +95,14 @@ class Kernel extends ConsoleKernel
         $schedule->job(new PoShortCuttingMonitoringEmail())
         ->weeklyOn(3, '7:40');
 
+        $schedule->command('history.monthly_receivable_histories')->everyMinute();
+
+        $schedule->command('history.monthly_receivable_histories')
+            ->monthlyOn(3, '22:45');
+
+        $schedule->command('history.monthly_receivable_histories')
+            ->monthlyOn(18, '22:45');
+
         $schedule->command('npt:dispatch-electrical-head-email')->everyMinute();
         $schedule->command('npt:dispatch-factory-head-email')->everyMinute();
         // // dispatch daily oracle data syn job

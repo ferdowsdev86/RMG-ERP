@@ -57,6 +57,12 @@
                     v-model="updateField.sample_start" />
                   <label class="custom-control-label" for="sample-start">Sample Start</label>
                 </div>
+                <div v-if="updateField.sample_start_date == null" class="custom-control custom-checkbox custom-checkbox-color-check custom-control-inline">
+                  <input type="checkbox" class="custom-control-input bg-success me-1" id="pcd-failed"
+                    v-model="updateField.pcd_failed" />
+                  <label class="custom-control-label" for="pcd-failed">PCD Failed</label>
+                </div>
+
               </div>
             </div>
             <template v-if="updateField.sample_start == 1 || updateField.sample_start_date != null">
@@ -88,6 +94,8 @@
                   </tbody>
                 </table>
               </div>
+            </template>
+            <template v-if="updateField.sample_start == 1 || updateField.sample_start_date != null || updateField.pcd_failed == 1">
               <div class="row mb-2">
                 <div class="col-lg-12">
                   <button
@@ -231,7 +239,13 @@
                             </div>
                             <table class="table table-bordered" border=1>
                               <tr>
-                                <td><h4 class="text-center">SAMPLE REQUISITION - {{ item.req_no }}</h4></td>
+                                <td>
+                                  <h4 class="text-center">
+                                    SAMPLE REQUISITION - {{ item.req_no }}
+                                    <a target="_blank" :href="url+'/'+item.techpack" v-if="item.techpack" class="text-success d-block">
+                                      <i class="fa fa-file-pdf-o"></i> Techpack File
+                                    </a>
+                                  </h4></td>
                               </tr>
                             </table>
                             <div class="top-content">
@@ -367,9 +381,9 @@
                                     <tr v-if="item.bom_info.length > 0" v-for="(bom, k) in item.bom_info">
                                       <td>{{ k+1 }}</td>
                                       <td>{{ bom.item_name }}</td>
-                                      <td>{{ bom.item_descrption }}</td>
+                                      <td>{{ bom.item_description }}</td>
                                       <td class="capitalize">{{ bom.in_house_status }}</td>
-                                      <td>{{ bom.hand_over_date }}</td>
+                                      <td>{{ bom.hand_over_date != '0000-00-00'?bom.hand_over_date:null }}</td>
                                     </tr>
                                     <tr v-if="item.bom_info.length === 0">
                                       <td colspan="5" class="text-center">No record found!</td>
@@ -431,6 +445,7 @@
                                   <th>QTYS</th>
                                   <th>Wash</th>
                                   <th>Remark</th>
+                                  <th>Techpack</th>
                                 </tr>
                               </thead>
                               <tbody>
@@ -458,6 +473,11 @@
                                   </td>
                                   
                                   <td nowrap="">{{ item.remark }}</td>
+                                  <td nowrap="">
+                                    <a target="_blank" :href="url+'/'+item.techpack" v-if="item.techpack" class="text-success d-block">
+                                      <i class="fa fa-file-pdf-o"></i> Techpack File
+                                    </a>
+                                  </td>
                                 </tr>
                               </tbody>
                             </table>
@@ -575,18 +595,31 @@
                                       {{ (row.created_at) }}
                                     </span>
                                   </div>
+                                  <div class="row">
+                                    <div v-if="row.remarks" class="col mt-1 br-1">
+                                      <p v-if="row.name !== 'Sample Start' && row.remarks != null">
+                                        <!-- <b>Remark:</b> {{ row.remarks || null }} -->
+                                        <q class="remark text-red fwb"
+                                          :class="i % 2 === 0 ? 'remark-left' : 'remark-right'"
+                                        >
+                                          {{ row.remarks }}
+                                        </q>
+                                      </p>
+                                    </div>
+                                    <div class="col">
+                                      <p><b>Date:</b> {{ formatDate(row.date) }}</p>
 
-                                  <p><b>Date:</b> {{ formatDate(row.date) }}</p>
+                                      <p v-if="row.name !== 'Sample Start' && row.name !== 'PCD Failed'">
+                                        <b>Qty:</b> {{ row.qty || 0 }}
+                                      </p>
+                                      
+                                      <p><b>By:</b> {{ row.created_by || '-' }}</p>
 
-                                  <p v-if="row.name !== 'Sample Start'">
-                                    <b>Qty:</b> {{ row.qty || 0 }}
-                                  </p>
-
-                                  <p><b>By:</b> {{ row.created_by || '-' }}</p>
-
-                                  <p v-if="row.value">
-                                    <b>Invoice:</b> {{ row.value }}
-                                  </p>
+                                      <p v-if="row.value">
+                                        <b>Invoice:</b> {{ row.value }}
+                                      </p>
+                                    </div>
+                                  </div>
 
                                 </div>
 
@@ -610,7 +643,7 @@
       aria-labelledby="right_modal_item"
       aria-modal="true"
     >
-      <div class="modal-dialog">
+      <div class="modal-dialog" style="max-width: 550px;">
         <div class="modal-content">
           <div class="modal-header">
             <h3 class="font-weight-bold"><strong> {{ log_history.label }} Logs</strong></h3>
@@ -626,6 +659,7 @@
                   <th>Stage</th>
                   <th>Date</th>
                   <th>Qty</th>
+                  <th>Remark</th>
                   <th>Action By</th>
                 </tr>
               </thead>
@@ -634,11 +668,12 @@
                 <tr :key="stage.key"  class="text-center">
                   <!-- <td class="font-weight-bold text-center">{{ idx+1 }}</td> -->
                   <td class="font-weight-bold text-left">{{ stage.name }}</td>
-                  <td class="font-weight-bold text-center">{{ stage.date || '-' }}</td>
+                  <td class="font-weight-bold text-center" nowrap>{{ stage.date || '-' }}</td>
                   <td class="font-weight-bold text-center">
                     <span >{{ stage.qty || 0 }}</span>
                   </td>
-                  <td class="font-weight-bold text-center">{{ stage.created_by ? stage.created_by : (stage?.created_by || '-') }}</td>
+                  <td class="font-weight-bold text-left">{{ stage.remarks }}</td>
+                  <td class="font-weight-bold text-center" nowrap>{{ stage.created_by ? stage.created_by : (stage?.created_by || '-') }}</td>
                 </tr>
                 </template>
               </tbody>
@@ -711,6 +746,7 @@ export default {
   props: ["attributes"],
   data() {
     return {
+      url: window.location.origin,
       orderListLoading: false,
       modalView: false,
       viewModal: false,
@@ -747,6 +783,16 @@ export default {
         // "Finishing",
         "Buyer Submission",
       ],
+      stage_status: {
+        "Pending" : 'Pending',
+        "Sample Start" : 'Sample Start',
+        "Cutting" : 'Cutting',
+        "Sewing Completed" : 'Sewing Completed',
+        "Wash Send" : 'Wash Send',
+        "Wash Receive" : 'Wash Receive',
+        "Finishing" : 'Finishing',
+        "Buyer Submission" : 'Buyer Submission',
+      },
       delivery_status: [
         { label: "Pending", value: 0 },
         { label: "Completed", value: 1 },
@@ -768,6 +814,7 @@ export default {
         // delivery_status: null,
         // remarks: null,
         sample_start: 0,
+        pcd_failed: 0,
         sample_start_date: null,
         delivery_date: null,
         stages: [],
@@ -860,6 +907,17 @@ export default {
             render: row => this.attributes.buyers[row.buyer]
         },
         {
+            title: "Brand",
+            type: "text",
+            key: "brand",
+            isVisible: true,
+            isFilter: false,
+            orderable: false,
+            textAlign: 'center',
+            width: '80px',
+            render: row => this.attributes.brands[row.brand_id]
+        },
+        {
             title: "Style",
             type: "text",
             key: "stl_no",
@@ -867,6 +925,7 @@ export default {
             isFilter: true,
             orderable: true,
             textAlign: 'center',
+            limit: 20
         },
         {
             title: "Color",
@@ -876,6 +935,7 @@ export default {
             isFilter: false,
             orderable: true,
             textAlign: 'center',
+            limit: 20
         },
         {
             title: "Item",
@@ -958,13 +1018,27 @@ export default {
             width: '90px',
         },
         {
+          title: "Update",
+          type: "custom-clickable",
+          isVisible: this.attributes.sample_update_flag,
+          orderable: false,
+          render: row => ({
+            icon: 'fa-pencil-square-o',
+            tooltip: 'Update Status',
+            class: 'text-success',
+            action: () => this.statusUpdate(row),
+            disabled: () => !this.attributes.sample_update_flag
+          })
+        },
+        {
             title: "Status",
-            type: "custom-clickable",
+            type: "custom-clickable-select",
             key: "tracking_status",
             isVisible: true,
-            isFilter: false,
+            isFilter: true,
             orderable: false,
             textAlign: 'center',
+            width: '100px',
             // render: this.renderSampleStatus
             render: row => ({
               icon: '',
@@ -1112,10 +1186,17 @@ export default {
       if (unitColumn) {
           unitColumn.options = unitOptions;
       }
+
       const buyerOptions = Object.keys(this.attributes.buyers).map(key => ({ value: key, label: this.attributes.buyers[key] }));
       const buyerColumn = this.columns.find(column => column.key === 'buyer');
       if (buyerColumn) {
           buyerColumn.options = buyerOptions;
+      }
+
+      const statusOptions = Object.keys(this.stage_status).map(key => ({ value: key, label: this.stage_status[key] }));
+      const statusColumn = this.columns.find(column => column.key === 'tracking_status');
+      if (statusColumn) {
+          statusColumn.options = statusOptions;
       }
     },
     renderSampleStatus(row) {
@@ -1205,7 +1286,15 @@ export default {
         delivery_status: parseInt(dt.tracking_status),
         req_id: dt.req_id,
       };*/
-      this.updateField.req_id = dt.req_id;
+      this.updateField = {
+        sample_start: 0,
+        pcd_failed: 0,
+        sample_start_date: null,
+        delivery_date: null,
+        stages: [],
+        req_id: dt.req_id,
+      };
+      // this.updateField.req_id = dt.req_id;
     },
     updateStatus() {
       this.btnLoader = true;
@@ -1219,6 +1308,7 @@ export default {
             this.btnLoader = false;
             this.$refs.inside.updateInside(this.updateField.req_id, response.data.value);
             this.updateField = {
+              pcd_failed: 0,
               sample_start: 0,
               sample_start_date: null,
               delivery_date: null,

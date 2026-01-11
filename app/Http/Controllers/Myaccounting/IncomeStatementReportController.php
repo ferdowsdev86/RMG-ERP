@@ -1356,7 +1356,8 @@ class IncomeStatementReportController extends Controller
             ->groupByRaw("DATE_FORMAT(e.date, '%b-%y')")
             ->get()
             ->keyBy(fn ($transaction) => "{$transaction->month}")->map(function($q,$month) use ($month_year_rates,$currency){
-                $dollar_rate = $currency == 'BDT' ? 1 : ($month_year_rates[date('M-Y',strtotime($month))] ?? 0);
+                $month_key = date('M-Y', strtotime('01-' . $month));
+                $dollar_rate = $currency == 'BDT' ? 1 : ($month_year_rates[$month_key] ?? 0);
                 $q->amount = $currency == 'BDT' ? round($q->amount * $dollar_rate) : ($dollar_rate > 0 ? round($q->amount / $dollar_rate) : 0);
                 return $q;
             });
@@ -1590,14 +1591,14 @@ class IncomeStatementReportController extends Controller
                     'months' => $incomeGroups['bank_charge_and_fees']['months'],
                     'total_amount' => $incomeGroups['bank_charge_and_fees']['total_expense']
                 ],
-                'advance_income_tax' => [
-                    'name' => $incomeGroups['advance_income_tax']['name'],
-                    'months' => $incomeGroups['advance_income_tax']['months'],
-                    'total_amount' => $incomeGroups['advance_income_tax']['total_expense']
+                'advance_income_tax_&_cf' => [
+                    'name' => $incomeGroups['advance_income_tax_&_cf']['name'],
+                    'months' => $incomeGroups['advance_income_tax_&_cf']['months'],
+                    'total_amount' => $incomeGroups['advance_income_tax_&_cf']['total_expense']
                 ],
             ],
             'months' => [],
-            'total_amount' => $incomeGroups['interest_expenses']['total_expense'] + $incomeGroups['bank_charge_and_fees']['total_expense'] + $incomeGroups['advance_income_tax']['total_expense']
+            'total_amount' => $incomeGroups['interest_expenses']['total_expense'] + $incomeGroups['bank_charge_and_fees']['total_expense'] + $incomeGroups['advance_income_tax_&_cf']['total_expense']
         ];
 
         $other_expense_data['months'] = array_reduce(
@@ -1890,7 +1891,7 @@ class IncomeStatementReportController extends Controller
             []
         );
 
-
+// dd($operating_expense_data);
         $data['months']                 = $months;
         $data['result']                 = compact('production_data','sales_qty_data','sales_value_data','cogs_data','operating_expense_data','other_income_data','other_expense_data','depreciation_expense_data');
         $data['expense_ledger_data']    = $incomeGroups;

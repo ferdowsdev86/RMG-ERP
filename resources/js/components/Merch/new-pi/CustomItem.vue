@@ -1,0 +1,398 @@
+<template>
+    <div class="card mb-5 booking-card border-dashed" :style="{ zIndex: Number(999) - Number(index) }">
+        <!-- Header Row -->
+        <div class="card-header d-flex align-items-center justify-content-between flex-wrap border-bottom-dashed">
+            <div class="d-flex align-items-center flex-wrap">
+                <!-- Chevron -->
+                <button type="button" class="btn btn-xs mr-2" style="padding: 3px 5px !important;"
+                    @click="bookingItem.expand = !bookingItem.expand"
+                    :class="bookingItem.expand ? 'btn-outline-danger' : 'btn-outline-success'">
+                    <i :class="bookingItem.expand ? 'fa fa-chevron-up' : 'fa fa-chevron-down'"></i>
+                </button>
+
+                <!-- Summary Info -->
+                <div class="summary-info d-flex flex-wrap align-items-center">
+                    <span class="font-weight-bold mr-3">Item:</span>
+                    <span class="mr-4 ">{{ bookingItem.item || '-' }}</span>
+
+                    <span class="font-weight-bold mr-3">Order:</span>
+                    <span class="mr-4 ">{{ bookingItem.order_code || '-' }}</span>
+
+                    <span class="font-weight-bold mr-3">Style:</span>
+                    <span class="mr-4 ">{{ bookingItem.stl_no || '-' }}</span>
+
+                    <span class="font-weight-bold mr-3">Article:</span>
+                    <span class="mr-4 ">{{ bookingItem.art_name || '-' }}</span>
+
+                    <span class="font-weight-bold mr-3">UOM:</span>
+                    <span class="mr-4 ">{{ $parent.uoms[bookingItem.uom]?.name || '-' }}</span>
+
+                    <span class="font-weight-bold mr-3">Contract No:</span>
+                    <span class="mr-4 ">{{ bookingItem.lc_contract_no || '-' }}</span>
+                </div>
+            </div>
+            <div>
+                <b>Global Fields</b>
+                <div class="pill-toggle mr-3" @click="global_fields = !global_fields">
+                    <span :class="{ active: !global_fields }">OFF</span>
+                    <span :class="{ active: global_fields }">ON</span>
+                </div>
+                <!-- Delete Icon -->
+                <button type="button" class="btn btn-xs btn-outline-danger ml-auto" style="padding: 3px 5px !important;"
+                    @click="$emit('delete', bookingItem)">
+                    <i class="fa fa-trash"></i>
+                </button>
+            </div>
+            
+        </div>
+        <transition name="fade">
+            <div v-show="bookingItem.expand" class="card-body pt-3 pb-2">
+                
+                
+                <div class="col-md-12" v-if="error_msg.length">
+                  <ol class="pl-4">
+                    <li v-for="(msg,i) in error_msg" class="text-danger font-weight-bold"> {{ msg }}</li>
+                  </ol>
+                </div>
+                <div class="col-md-12 my-scroll px-0 pb-2">
+                    <table class="table table-sm table-bordered w-100">
+                        <thead class="text-center">
+                            <tr class="bg-primary">
+                                <th><i class="fa fa-trash" aria-hidden="true"></i></th>
+                                <th>SL</th>
+                                <th v-for="(column,l) in bookingItem.columns" :key="l" v-show="column.visible">{{ column.value }}</th>
+                                <th>Garments Qty</th>
+                                <th>Unit Consumption</th>
+                                <th class="text-capitalize">Unit Price ({{ bookingItem.uom ? $parent.uoms[bookingItem.uom].short_name : 'Pc' }})</th>
+                                <th class="text-capitalize">Booking Qty ({{ bookingItem.uom ? $parent.uoms[bookingItem.uom].short_name : 'Pc' }})</th>
+                                <th class="text-capitalize">PI Qty ({{ bookingItem.uom ? $parent.uoms[bookingItem.uom].short_name : 'Pc' }})</th>
+                                <th>PI Value ({{ $parent.fields.currency_id ? $parent.currencies[$parent.fields.currency_id].currency_symbol : '$' }})</th>
+                            </tr>
+                            <tr class="text-primary font-weight-bold">
+                                <th colspan="2"></th>  
+                                <th v-for="(column,l) in bookingItem.columns" :key="l" v-show="column.visible"></th> 
+                                <th>{{ bookingItem.booking_garments_qty }}</th>
+                                <th>{{ bookingItem.booking_unit_consumption }}</th>
+                                <th>{{ bookingItem.total_price }}</th>
+                                <th>{{ bookingItem.booking_qty }}</th>
+                                <th></th>
+                                <th class="text-right">{{ bookingItem.booking_value }}</th>
+                            </tr>
+                            <tr v-show="global_fields" class="table-success">
+                                <th colspan="2"></th>  
+                                <th v-for="(column,l) in bookingItem.columns" :key="l" v-show="column.visible"></th>
+                                <th></th>
+                                <th>
+                                <input type="number" class="form-control form-control-sm text-center font-weight-bold bg-white"
+                                    v-model.number="global_unit_consumption">
+                                </th>
+                                <th>
+                                <input type="number" class="form-control form-control-sm text-center font-weight-bold bg-white"
+                                    v-model.number="global_unit_price">
+                                </th>
+                                <th></th>
+                                <th>
+                                <input type="number" class="form-control form-control-sm text-center font-weight-bold bg-white"
+                                    v-model.number="global_pi_qty">
+                                </th>
+                                <th></th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr v-for="(bk_item,i) in bookingItem.pi_data" class="text-center">
+                                <td>
+                                    <button type="button" class="btn btn-sm btn-outline-danger add-more-icon"  @click="removeRow(i)">
+                                        <i class="fa fa-minus-square"></i>
+                                    </button>
+                                </td>
+                                <td>{{ i + 1 }}</td>
+                                <template v-for="(column,l) in bookingItem.columns" >
+                                    <td v-show="column.visible" :key="`${i+'_'+l}`" style="white-space: nowrap;">
+                                        
+                                        <template v-if="column.key === 'po_id'">
+                                            {{ bk_item.po_no }}
+                                        </template>
+                                        <template v-else-if="column.key === 'cnt_id'">
+                                            {{ bk_item.cnt_name }}
+                                        </template>
+                                        <template v-else-if="column.key === 'clr_id'">
+                                            {{ bk_item.color_text }}
+                                        </template>
+                                        <template v-else-if="column.key === 'size_id'">
+                                            {{ bk_item.size_name }}
+                                        </template>
+                                        <template v-else-if="column.key === 'size_length'">
+                                            {{ bk_item.size_length }}
+                                        </template>
+                                      
+                                    </td>
+                                </template>
+                                <td><input type="text" v-model="bk_item.pi_garments_qty" @input="calculateRow(bk_item)" class="form-control form-control-sm text-center"></td>
+                                <td><input type="text" v-model="bk_item.pi_unit_consumption" @input="calculateRow(bk_item)" class="form-control form-control-sm text-center"></td>
+                                <td><input type="text" v-model="bk_item.unit_price" @input="calculateRowTotal(bk_item)" class="form-control form-control-sm text-center"></td>
+                                <td class="table-success text-center">{{ bk_item.booking_qty }}</td>
+                                <td class="table-primary"><input type="text" v-model="bk_item.pi_qty"  @input="calculateRowTotal(bk_item)" class="form-control form-control-sm bg-white text-center"></td>
+                                <td class="table-info"><input type="text" v-model="bk_item.pi_value"  @input="calculateRowPrice(bk_item)" class="form-control form-control-sm bg-white text-right"></td>
+                            </tr>
+                        </tbody>
+                        <tfoot>
+                            <tr class="text-center font-weight-bold">
+                                <th colspan="2">Total</th>
+                                <th v-for="(column,l) in bookingItem.columns" :key="l" v-show="column.visible"></th> 
+                                <th>{{ bookingItem.pi_garments_qty }}</th>
+                                <th>{{ bookingItem.pi_unit_consumption }}</th>
+                                <th>{{ bookingItem.unit_price }}</th>
+                                <th></th>
+                                <th>{{ bookingItem.pi_qty }}</th>
+                                <th class="text-right">{{ bookingItem.pi_value }}</th>
+                            </tr>
+                        </tfoot>
+                    </table>
+                </div>
+            </div>
+        </transition>
+    </div>
+</template>
+<script>
+export default {
+    name: "CustomItem",
+    props: {
+        item: {
+            type: Object,
+            required: true
+        },
+        index: {
+            type: Number,
+            required: true
+        }
+    },
+    data() {
+        return {
+            bookingItem: this.item,
+            showUploadModal: false,
+            global_fields: false,
+            global_percentage: null,
+            global_unit_consumption: null,
+            global_unit_price: null,
+            global_pi_qty: null,
+            error_msg: [],
+        }
+    },
+    watch: {
+        bookingItem: {
+            deep: true,
+            handler(newVal) {
+                this.$emit('update:item', newVal); // updates parent instantly
+            }
+        },
+
+        global_unit_consumption(val) {
+
+            this.bookingItem.booking_data.forEach(item => {
+                item.pi_unit_consumption = val;
+                this.calculateRow(item);
+            });
+        },
+
+        global_unit_price(val) {
+
+            this.bookingItem.booking_data.forEach(item => {
+                item.unit_price = val;
+                this.calculateRowTotal(item);
+            });
+        },
+
+        global_pi_qty(val) {
+
+            this.bookingItem.booking_data.forEach(item => {
+                item.pi_qty = val;
+                this.calculateRowTotal(item);
+            });
+        }
+    },
+    computed:{
+
+    },
+    created() {
+
+    },
+    methods: {
+        calculateRow(bk_item) {
+            // Calculate Required Qty
+            const garmentsQty = parseFloat(bk_item.pi_garments_qty) || 0;
+            const unitConsumption = parseFloat(bk_item.pi_unit_consumption) || 0;
+            bk_item.pi_qty = parseInt(garmentsQty * unitConsumption);
+            const unitPrice = parseFloat(bk_item.unit_price) || 0;
+            bk_item.pi_value = parseFloat(bk_item.pi_qty * unitPrice).toFixed(2);
+            this.calculateAll();
+        },
+        calculateRowTotal(bk_item) {
+            // Calculate PI Value
+            const piQty = parseFloat(bk_item.pi_qty||0);
+            const unitPrice = parseFloat(bk_item.unit_price||0);
+            bk_item.pi_value = parseFloat(piQty * unitPrice).toFixed(2);
+            this.calculateAll();
+        },
+        calculateRowPrice(bk_item) {
+            // Calculate PI Unit Price
+            const piQty = parseFloat(bk_item.pi_qty||0);
+            const piValue = parseFloat(bk_item.pi_value||0);
+            bk_item.unit_price = piQty > 0 && piValue > 0 ? (piValue/piQty).toFixed(4) : 0;
+            this.calculateAll();
+        },
+        calculateAll(){
+            let [pi_garments_qty,pi_qty,pi_value,pi_unit_consumption] = [0,0,0,0];
+
+            this.bookingItem.pi_data.forEach((bk_item) => {
+                pi_garments_qty       += parseFloat(bk_item.pi_garments_qty||0);
+                pi_qty                += parseFloat(bk_item.pi_qty||0);
+                pi_value              += parseFloat(bk_item.pi_value||0);
+                pi_unit_consumption   += parseFloat(bk_item.pi_unit_consumption||0);
+            });
+
+            this.bookingItem.pi_garments_qty        = parseInt(pi_garments_qty);
+            this.bookingItem.pi_qty                 = parseInt(pi_qty);
+            this.bookingItem.pi_value               = parseFloat(pi_value).toFixed(2);
+            this.bookingItem.unit_price             = parseInt(pi_qty) > 0 ? parseFloat(pi_value/pi_qty).toFixed(4) : 0;
+            this.bookingItem.pi_unit_consumption    = this.bookingItem.pi_data.length > 0 ? parseFloat(pi_unit_consumption/this.bookingItem.pi_data.length).toFixed(4) : 0;
+            this.error_msg = [];
+            if (parseFloat(this.bookingItem.booking_unit_consumption) > parseFloat(this.bookingItem.pi_unit_consumption)) {
+                this.error_msg.push("PI unit consumption must less than or equal to booking unit consumption!");
+            } 
+            if (parseFloat(this.bookingItem.pi_garments_qty) > parseFloat(this.bookingItem.booking_garments_qty)) {
+                this.error_msg.push("PI garments quantity must less than or equal to booking garments quantity!");
+            } 
+            if (parseFloat(this.bookingItem.pi_value) > parseFloat(this.bookingItem.booking_value)) {
+                this.error_msg.push("PI value must less than or equal to booking value!");
+            }
+        }
+    }
+}
+</script>
+<style scoped>
+.form-control-sm {
+    height: 30px !important;
+    line-height: 30px !important;
+}
+.booking-card {
+  border-radius: 8px;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
+}
+
+.fade-enter-active,
+.fade-leave-active {
+  transition: all 0.3s ease;
+}
+.fade-enter,
+.fade-leave-to {
+  opacity: 0;
+  max-height: 0;
+}
+
+.summary-info {
+  font-size: 0.9rem;
+}
+
+@media (max-width: 768px) {
+  .summary-info span {
+    display: block;
+    margin-right: 0 !important;
+    margin-bottom: 2px;
+  }
+}
+.card-header{
+  background: #fff;
+  border-top-left-radius: 10px;
+  border-top-right-radius: 10px;
+}
+
+.modal {
+  background: rgba(0, 0, 0, 0.4);
+}
+.modal-dialog {
+  margin-top: 5%;
+}
+.border-dashed {
+  border: 1px dashed #d8d8d8 !important;
+}
+.border-bottom-dashed{
+  border-bottom: 1px dashed #d8d8d8 !important;
+}
+
+.border-top-dashed{
+  border-top: 1px dashed #d8d8d8 !important;
+}
+.table-success{
+  background: #d7f3e3 !important;
+}
+.table-danger{
+  background: #FFEBEE !important;
+}
+.table-info{
+  background: #EDE7F6 !important;
+}
+.table-primary{
+  background: #E0F7FA !important;
+}
+::v-deep .vs__dropdown-toggle {
+  height: 30px !important;
+  padding: 1px 0 4px !important;
+}
+::v-deep(.table-bordered .vs__dropdown-toggle) {
+  height: 30px !important;
+  padding: 1px 0 4px !important;
+}
+
+::v-deep(.table-bordered .vs__selected) {
+  font-size: 10px !important;
+}
+::v-deep(.vs--disabled .vs__clear),
+::v-deep(.vs--disabled .vs__dropdown-toggle),
+::v-deep(.vs--disabled .vs__open-indicator),
+::v-deep(.vs--disabled .vs__search),
+::v-deep(.vs--disabled .vs__selected) {
+  background-color: transparent !important;
+}
+.table-bordered input {font-size: 10.5px !important;min-width: 60px !important;height: 28px !important;}
+.my-scroll {
+  overflow: auto;
+  scrollbar-width: thin; /* Firefox */
+  scrollbar-color: #eeeeee transparent;
+}
+
+.my-scroll::-webkit-scrollbar {
+  width: 5px;
+}
+::v-deep .vs__selected {
+    max-width: 150px !important;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    display: block;
+}
+
+/* dropdown toggle container */
+::v-deep .vs__dropdown-toggle {
+    overflow: hidden;
+}
+
+.pill-toggle {
+  display: inline-flex;
+  border-radius: 4px;
+  background: #e7e7e7;
+  cursor: pointer;
+  overflow: hidden;
+  font-size: 10px;
+  color: #000;
+}
+
+.pill-toggle span {
+  padding: 2px 7px;
+  transition: 0.3s;
+}
+
+.pill-toggle span.active {
+  background: #38c172;
+  color: #fff;
+}
+</style>

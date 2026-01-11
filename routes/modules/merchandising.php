@@ -987,6 +987,13 @@ Route::group(['prefix' => 'merch', 'namespace' => 'Merch'], function () {
         Route::post('generate-item-booking-data', 'NewBooking\NewBookingController@generateItemBookingData')->name('generate.item.booking.data');
         Route::resource('/', 'NewBooking\NewBookingController')->parameters(['' => 'new_booking'])->names('');
     });
+
+    //New PI
+     Route::prefix('new-pi')->name('new_pi.')->group(function () {
+        Route::get('attributes', 'NewBooking\NewPIController@attributes')->name('attributes');
+        Route::get('generate-item-pi-data', 'NewBooking\NewPIController@generateItemPIData')->name('generate.item.pi.data');
+        Route::resource('/', 'NewBooking\NewPIController')->parameters(['' => 'new_pi'])->names('');
+    });
 });
 
 /*

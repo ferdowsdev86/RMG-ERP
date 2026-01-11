@@ -104,6 +104,20 @@ class RequisitionsController extends Controller
                             ->get()
                             ->groupBy(['unit_id', 'operation']);
 
+        $data['floors'][1]['Sewing'][] = (object)[
+            'value' => 113,
+            'label' => 'Sample',
+            'unit_id' => 1,
+            'operation' => 'Sewing'
+        ];
+        
+        $data['floors'][2]['Sewing'][] = (object)[
+            'value' => 114,
+            'label' => 'Sample',
+            'unit_id' => 2,
+            'operation' => 'Sewing'
+        ];
+
         return view('production.requisition.create', compact("data"));
     }
 

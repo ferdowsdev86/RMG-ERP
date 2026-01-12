@@ -27,6 +27,10 @@
                 <div v-if="fields.report_type === 'cut_to_ship'">
                     <CutToShip :fields="fields" :result_data="resultData" @orderInfoDetails="setOrderInfoDetails"></CutToShip>
                 </div>
+
+                <duv v-if="fields.report_type === 'day_wise_cut_to_ship'">
+                    <CutToShipTracking :fields="fields" :result_data="resultData" @orderInfoDetails="setOrderInfoDetails"></CutToShipTracking>
+                </duv>
                 <!-- End :: Shipment Plan Report -->
                <!-- Start :: Shipment Plan Report ()-->
                 <div v-else-if="fields.report_type === 'color_wise'">
@@ -307,13 +311,14 @@
 <script>
 import moment from "moment";
 import CutToShip from "./CutToShip";
+import CutToShipTracking from "./CutToShipTracking.vue";
 import ColorWiseReport from "./ColorWiseReport";
 import OrderSummaryModal from "../../Merch/reports/OrderSummaryModal.vue";
 
 export default {
     name: "filterProductionManagementReport",
     components: {
-        CutToShip,ColorWiseReport,OrderSummaryModal
+        CutToShip,ColorWiseReport,OrderSummaryModal,CutToShipTracking
     },
     data() {
         return {
@@ -396,7 +401,7 @@ export default {
 
     methods: {
         reportPreview() {
-            if(this.fields.report_type !== 'cut_to_ship'){
+            if(this.fields.report_type !== 'cut_to_ship' || this.fields.report_type !== 'day_wise_cut_to_ship') {
                 $("html, body").animate(
                     {
                         scrollTop: $("#report-section-container").offset().top,

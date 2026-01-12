@@ -2233,7 +2233,7 @@ class StoreIssueController extends Controller
             ->whereRaw("COALESCE(fcr.order_id,fcr.gi_order_id) = ?",[$request->order_id])
             ->where('fcr.unit_id', $request->unit_id)
             ->selectRaw("fcr.id,gi.package,fcr.shrinkage_group,CASE WHEN fcr.act_width > 0 THEN fcr.act_width ELSE fcr.inv_width END as fab_width,fcr.item_id,
-            CASE WHEN fcr.act_yds > 0 THEN fcr.act_yds ELSE fcr.inv_yds END as fab_yds,inv.remaining_qty,inv.qty,inv.id as inv_id,i.item_name,a.art_name,fcr.art_id,
+            CASE WHEN fcr.act_yds > 0 THEN fcr.act_yds ELSE fcr.inv_yds END as fab_yds,inv.remaining_qty,inv.qty,inv.id as inv_id,i.item_name,i.ref_item,a.art_name,fcr.art_id,
             CONCAT_WS('-',COALESCE(fcr.order_id,fcr.gi_order_id),fcr.item_id,COALESCE(fcr.aw_clr_id,fcr.gi_clr_id),IFNULL(fcr.art_id,0)) as item_clr,COALESCE(fcr.aw_clr_id,fcr.gi_clr_id) as clr_id,
             CONCAT(IFNULL(fcr.shrinkage_group, 0), '-', (CASE WHEN fcr.act_width > 0 THEN fcr.act_width ELSE fcr.inv_width END)) as shrinkage_width,inv.is_shade_approve,
             inv.roll, fcr.shade, FALSE as checked,COALESCE(fcr.order_id,fcr.gi_order_id) as order_id,COALESCE(o1.order_qty,o2.order_qty) as order_qty,inv.issued_qty,inv.stock_qty,inv.roll_stage,
@@ -2245,6 +2245,7 @@ class StoreIssueController extends Controller
                 $fabric_data->group_key = $key;
                 $fabric_data->item_id = $data->item_id;
                 $fabric_data->item_name = $data->item_name;
+                $fabric_data->ref_item_name = $data->ref_item;
                 $fabric_data->art_id = $data->art_id;
                 $fabric_data->art_name = $data->art_name;
                 $fabric_data->order_qty = $data->order_qty;
@@ -2260,10 +2261,19 @@ class StoreIssueController extends Controller
                 $fabric_data->receive_qty = number_format($q->sum('fab_yds'),2,'.','');
                 $fabric_data->issue_qty = number_format($q->sum('issued_qty'),2,'.','');
                 $fabric_data->stock_qty = number_format($q->where('roll_stage',2)->sum('remaining_qty'),2,'.','');
-                $fabric_data->qc_bin_qty = number_format($q->where('roll_stage',1)->where('is_shade_approve',1)->sum('remaining_qty'),2,'.','');
-                $fabric_data->qc_non_bin_qty = number_format($q->where('roll_stage',1)->where('is_shade_approve','<>',1)->sum('remaining_qty'),2,'.','');
                 $fabric_data->non_qc_qty = number_format($q->whereNull('inv_id')->sum('fab_yds'),2,'.','');
-                $shrinkage_data = $q->where('roll_stage',1)->where('is_shade_approve',1)->where('remaining_qty','>',0)->values() ?? [];
+                if($fabric_data->ref_item_name == 'fabric')
+                {
+                    $fabric_data->qc_bin_qty = number_format($q->where('roll_stage',1)->where('is_shade_approve',1)->sum('remaining_qty'),2,'.','');
+                    $fabric_data->qc_non_bin_qty = number_format($q->where('roll_stage',1)->where('is_shade_approve','<>',1)->sum('remaining_qty'),2,'.','');
+                    $shrinkage_data = $q->where('roll_stage',1)->where('is_shade_approve',1)->where('remaining_qty','>',0)->values() ?? [];
+                }else{
+                    $fabric_data->qc_bin_qty = number_format($q->where('roll_stage',1)->sum('remaining_qty'),2,'.','');
+                    $fabric_data->qc_non_bin_qty = 0;
+                    $shrinkage_data = $q->where('roll_stage',1)->where('remaining_qty','>',0)->values() ?? [];
+                }
+                
+
                 if(count($shrinkage_data) > 0){
                     $shrinkage_width = collect($shrinkage_data)->sortBy('shrinkage_group')->groupBy('shrinkage_width', true)->map(function($s)use($reqRolls){
                         $shadeData = collect($s)->sortBy('shade')->groupBy('shade', true)

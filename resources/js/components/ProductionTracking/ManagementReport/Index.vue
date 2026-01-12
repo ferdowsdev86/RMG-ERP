@@ -350,8 +350,9 @@ export default {
                 { key: "Color Wise Report", value: "color_wise"},
                 { key: "Shipment Status", value: "shipment_status"},
                 { key: "Monthly Shipment Status", value: "monthly_shipment_status"},
+                { key: "Day Wise Cut to Ship Report", value: "day_wise_cut_to_ship"},
             ],
-            static_layout_reports:['cutting_daily_production','sewing_line_wise','finishing_line_wise','wash_send_receive','cut_to_ship','color_wise','shipment_status','monthly_shipment_status', 'monthly_shipment_status'],
+            static_layout_reports:['cutting_daily_production','sewing_line_wise','finishing_line_wise','wash_send_receive','cut_to_ship','color_wise','shipment_status','monthly_shipment_status', 'monthly_shipment_status', 'day_wise_cut_to_ship'],
             dynamic_layout_reports:[],
             floorSection:true,
             shiftSection:false,
@@ -771,6 +772,13 @@ export default {
                 this.poInputSection=false;
                 this.orderSection=false;
                 this.productionDateSection=false;
+            }else if(['day_wise_cut_to_ship'].includes(this.fields.report_type)){
+                this.ship_flag = true;
+                this.floorSection=false;
+                this.indStyleSection=false;
+                this.indStyleInputSection=true;
+                this.poInputSection=true;
+                this.orderSection=true;
             }else{
                 this.styleSection=true;
                 this.poSection=true;
@@ -831,6 +839,42 @@ export default {
             this.floors = [];
             this.fields.floor_id = null;
             if(this.fields.report_type !== 'cut_to_ship'){
+                let unit_id = this.fields.unit_id;
+                let production_date = this.fields.production_date;
+                this.floors = [];
+                let operation = '';
+                if(this.fields.report_type == 'cutting_daily_production')
+                {
+                    operation = 1;
+                }else if(this.fields.report_type == 'sewing_line_wise')
+                {
+                    operation = 2;
+                }else if(this.fields.report_type == 'finishing_line_wise')
+                {
+                    operation = 3;
+                }else if(this.fields.report_type == 'wash_send_receive')
+                {
+                    operation = 9;
+                }
+                if (unit_id !== null) {
+                    axios
+                        .get("/production-tracking/date-wise-floors?unit_id=" + unit_id + "&production_date=" + production_date+"&operation="+operation)
+                        .then((response) => {
+                            this.floors = response.data;
+                            this.fields.floor_id = '';
+                            // if(this.floors.length == 0)
+                            // {
+                            //     $.notify("Floor Data Empty", "error");
+                            // }
+
+                        })
+                        .catch((err) => {
+                            console.error(err);
+                        });
+                }
+            }
+
+            if(this.fields.report_type !== 'day_wise_cut_to_ship'){
                 let unit_id = this.fields.unit_id;
                 let production_date = this.fields.production_date;
                 this.floors = [];

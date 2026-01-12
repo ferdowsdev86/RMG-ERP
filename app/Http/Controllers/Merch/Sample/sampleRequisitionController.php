@@ -781,6 +781,7 @@ class sampleRequisitionController extends Controller
                     JSON_OBJECT(
                         'stage', s.stage,
                         'qty', s.qty,
+                        'reject_qty', s.reject_qty,
                         'action_date', s.action_date,
                         'remarks', remarks,
                         'user', u.name
@@ -805,6 +806,7 @@ class sampleRequisitionController extends Controller
                         JSON_OBJECT(
                             'stage', stage,
                             'qty', qty,
+                            'reject_qty', s.reject_qty,
                             'action_date', action_date,
                             'remarks', remarks,
                             'user', u.name
@@ -829,6 +831,7 @@ class sampleRequisitionController extends Controller
                         JSON_OBJECT(
                             'stage', stage,
                             'qty', qty,
+                            'reject_qty', s.reject_qty,
                             'action_date', action_date,
                             'remarks', remarks,
                             'user', u.name
@@ -853,6 +856,7 @@ class sampleRequisitionController extends Controller
                         JSON_OBJECT(
                             'stage', stage,
                             'qty', qty,
+                            'reject_qty', s.reject_qty,
                             'action_date', action_date,
                             'remarks', remarks,
                             'user', u.name
@@ -864,7 +868,7 @@ class sampleRequisitionController extends Controller
             ->groupBy('s.requisition_id');
         
         // =============================
-        // SUBQUERY: Sewing Start
+        // SUBQUERY: Sewing In
         // =============================
 
         $sewStartSub = DB::table('mr_sample_requisition_stage as s')
@@ -877,6 +881,7 @@ class sampleRequisitionController extends Controller
                         JSON_OBJECT(
                             'stage', stage,
                             'qty', qty,
+                            'reject_qty', s.reject_qty,
                             'action_date', action_date,
                             'remarks', remarks,
                             'user', u.name
@@ -884,7 +889,7 @@ class sampleRequisitionController extends Controller
                     ) AS stage_details
                 ")
             )
-            ->where('s.stage', 'Sewing Start')
+            ->where('s.stage', 'Sewing In')
             ->groupBy('s.requisition_id');
 
         // =============================
@@ -901,6 +906,7 @@ class sampleRequisitionController extends Controller
                         JSON_OBJECT(
                             'stage', stage,
                             'qty', qty,
+                            'reject_qty', s.reject_qty,
                             'action_date', action_date,
                             'remarks', remarks,
                             'user', u.name
@@ -909,6 +915,30 @@ class sampleRequisitionController extends Controller
                 ")
             )
             ->where('s.stage', 'Sewing Completed')
+            ->groupBy('s.requisition_id'); 
+        // =============================
+        // SUBQUERY: Total Reject (sum qty, latest date)
+        // =============================
+        $rejectSub = DB::table('mr_sample_requisition_stage as s')
+            ->leftJoin('users as u', 'u.id', '=', 's.created_by')
+            ->select(
+                's.requisition_id',
+                DB::raw('SUM(s.reject_qty) AS total_reject_qty'),
+                DB::raw('MAX(s.action_date) AS last_production_date'),
+                DB::raw("
+                    JSON_ARRAYAGG(
+                        JSON_OBJECT(
+                            'stage', stage,
+                            'qty', qty,
+                            'reject_qty', s.reject_qty,
+                            'action_date', action_date,
+                            'remarks', remarks,
+                            'user', u.name
+                        )
+                    ) AS stage_details
+                ")
+            )
+            ->where('s.reject_qty', '>', 0)
             ->groupBy('s.requisition_id'); 
         
         // =============================
@@ -925,6 +955,7 @@ class sampleRequisitionController extends Controller
                         JSON_OBJECT(
                             'stage', stage,
                             'qty', qty,
+                            'reject_qty', s.reject_qty,
                             'action_date', action_date,
                             'remarks', remarks,
                             'user', u.name
@@ -1004,6 +1035,9 @@ class sampleRequisitionController extends Controller
             ->leftJoinSub($sewCompleteSub, 'sew_complete', function ($join) {
                 $join->on('sew_complete.requisition_id', '=', 'msr.req_id');
             })
+            ->leftJoinSub($rejectSub, 'reject', function ($join) {
+                $join->on('reject.requisition_id', '=', 'msr.req_id');
+            })
             ->leftJoinSub($buyerSubmitSub, 'buyer_submit', function ($join) {
                 $join->on('buyer_submit.requisition_id', '=', 'msr.req_id');
             })
@@ -1075,6 +1109,9 @@ class sampleRequisitionController extends Controller
 
             // Total sewing completed qty
             DB::raw("COALESCE(sew_complete.total_production_qty, 0) AS production_qty"),
+
+            // Total reject qty
+            DB::raw("COALESCE(reject.total_reject_qty, 0) AS reject_qty"),
 
             // Total sample start qty
             DB::raw("COALESCE(sample_start.total_sample_start_qty, 0) AS sample_start_qty"),

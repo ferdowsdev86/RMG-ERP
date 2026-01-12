@@ -773,7 +773,7 @@ export default {
                 this.orderSection=false;
                 this.productionDateSection=false;
             }else if(['day_wise_cut_to_ship'].includes(this.fields.report_type)){
-                this.ship_flag = true;
+                this.ship_flag = false;
                 this.floorSection=false;
                 this.indStyleSection=false;
                 this.indStyleInputSection=true;

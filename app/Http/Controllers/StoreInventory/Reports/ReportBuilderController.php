@@ -1423,7 +1423,7 @@ class ReportBuilderController extends Controller
         $returned = collect($returnedQuery->orderBy('ret.created_at', 'ASC')->get());
 
         // dd($returnedQuery->get());
-        dd($returned);
+        // dd($returned);
 
         // Group returned quantities same way
         $returnedByRollOci = $returned->groupBy(['oci_key']);

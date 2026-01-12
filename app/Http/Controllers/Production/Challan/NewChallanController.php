@@ -3252,6 +3252,20 @@ class NewChallanController extends Controller
         return response()->json($orders);
     }
 
+    public function buyer_po_list(Request $request)
+    {
+        $po_list = DB::table('mr_purchase_order as po')
+        ->join('mr_order_entry as o','po.mr_order_entry_order_id','o.order_id')
+        ->join('mr_material_color as clr','po.clr_id','clr.clr_id')
+        ->join('mr_country as cnt','po.po_delivery_country','cnt.cnt_id')
+        ->when(isset($request->b_id) && $request->b_id,fn($q) => $q->where('o.mr_buyer_b_id',$request->b_id))
+        ->where('po.po_no','LIKE',"%".$request->po_no."%")
+        ->where('po.po_ex_fty','>=',date('Y-m-d', strtotime('-1 month')))
+        ->selectRaw("po.po_id,po.po_no,CONCAT(po.po_no,' | ',cnt.cnt_name,' | ',clr.clr_name) as po_text,o.order_id as order_id,o.order_code,o.mr_buyer_b_id as buyer_id")
+        ->get();
+        return response()->json($po_list);
+    }
+
     public function challan_list(Request $request)
     {
         $challan = DB::table("mbm_production.pr_challan_master")

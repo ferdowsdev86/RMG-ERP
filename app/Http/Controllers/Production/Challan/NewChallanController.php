@@ -768,35 +768,35 @@ class NewChallanController extends Controller
                     foreach ($request->order as $order) {
                         $po = PurchaseOrder::findOrFail($order['po_id']);
                         if(in_array($request->unit,[8,17])){
-                            if($request->wash_type == 1 && (($po->wash_delivery_qty + $order['transfer_qty']) > $po->wash_receive_qty))
+                            if($request->wash_type == 1 && ((($po->wash_delivery_qty ?? 0) + $order['transfer_qty']) > ($po->wash_receive_qty ?? 0)))
                             {
                                 DB::rollBack();
                                 $data['message'] = "PO No ".$order['po_no'].": Total wash delivery quantity can not exceed the received quantity.";
                                 return $data;
                             }
-                            if($request->wash_type == 1 && (($po->wash_delivery_qty + $order['transfer_qty']) <= $po->wash_receive_qty)) {
+                            if($request->wash_type == 1 && ((($po->wash_delivery_qty ?? 0) + $order['transfer_qty']) <= ($po->wash_receive_qty ?? 0))) {
                                 $po->wash_delivery_qty = (($po->wash_delivery_qty ?? 0) + $order['transfer_qty']);
                                 $po->save();
                             }
-                            if(($request->wash_type == 3 && ($po->reinstone_delivery_qty + $order['transfer_qty']) > $po->reinstone_receive_qty))
+                            if(($request->wash_type == 3 && (($po->reinstone_delivery_qty ?? 0) + $order['transfer_qty']) > ($po->reinstone_receive_qty ?? 0)))
                             {
                                 DB::rollBack();
                                 $data['message'] = "PO No ".$order['po_no'].": Total reinstone delivery quantity can not exceed the received quantity.";
                                 return $data;
                             }
                             
-                            if(($request->wash_type == 3 && ($po->reinstone_delivery_qty + $order['transfer_qty']) <= $po->reinstone_receive_qty))
+                            if(($request->wash_type == 3 && (($po->reinstone_delivery_qty ?? 0) + $order['transfer_qty']) <= ($po->reinstone_receive_qty ?? 0)))
                             {
                                 $po->reinstone_delivery_qty = (($po->reinstone_delivery_qty ?? 0) + $order['transfer_qty']);
                                 $po->save();
                             }
-                            if($request->wash_type == 5 && $request->wash_return_type == 1 && ($po->wash_delivery_qty > ($po->wash_receive_qty - $order['transfer_qty'])))
+                            if($request->wash_type == 5 && $request->wash_return_type == 1 && (($po->wash_delivery_qty ?? 0) > (($po->wash_receive_qty ?? 0) - $order['transfer_qty'])))
                             {
                                 DB::rollBack();
                                 $data['message'] = "PO No ".$order['po_no'].": wash delivery quantity must be less than received qty.";
                                 return $data;
                             }
-                            if($request->wash_type == 5 && $request->wash_return_type == 2 && ($po->reinstone_delivery_qty > ($po->reinstone_receive_qty - $order['transfer_qty'])))
+                            if($request->wash_type == 5 && $request->wash_return_type == 2 && (($po->reinstone_delivery_qty ?? 0) > (($po->reinstone_receive_qty ?? 0) - $order['transfer_qty'])))
                             {
                                 DB::rollBack();
                                 $data['message'] = "PO No ".$order['po_no'].": rhinestone delivery quantity must be less than received qty.";

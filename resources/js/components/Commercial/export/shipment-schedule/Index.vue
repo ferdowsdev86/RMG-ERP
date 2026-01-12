@@ -2,15 +2,15 @@
     <div class="row">
         <div class="col-md-12">
             <div class="panel panel-info mb-0">
-                <div class="panel-body">
-                    <div class="col-md-12">
+                <div class="panel-body p-0">
+                    <div class="col-md-12 p-0">
                         <div class="panel panel-info">
                             <div class="panel-body pb-0">
                                 <div class="row">
 
-                                    <div class="col-sm-3 px-1">
+                                    <div class="col-md-2 px-1">
                                         <!-- Start :: Brand Select Box -->
-                                        <div class="form-group m-0 has-float-label select-search-group">
+                                        <div class="form-group mb-0 has-float-label select-search-group">
                                             <v-select v-model="query.unit" multiple id="unit"
                                                 :options="attributes.units" label="hr_unit_short_name"
                                                 :reduce="(unit) => unit.hr_unit_id"
@@ -19,17 +19,17 @@
                                         </div>
                                         <!-- End :: Brand Select Box -->
                                     </div>
-                                    <div class="col-md-3 px-1">
-                                        <div class="form-group m-0 has-float-label select-search-group">
+                                    <div class="col-md-2 px-1">
+                                        <div class="form-group mb-0 has-float-label select-search-group">
                                             <v-select v-model="query.buyer" multiple :options="attributes.buyers"
                                                 label="b_name" :reduce="(buyer) => buyer.b_id"
                                                 placeholder="Choose Buyer..."></v-select>
                                             <label for="buyer">Buyer</label>
                                         </div>
                                     </div>
-                                    <div class="col-md-3 px-1">
+                                    <div class="col-md-2 px-1">
                                         <!-- Start :: Brand Select Box -->
-                                        <div class="form-group m-0 has-float-label select-search-group">
+                                        <div class="form-group mb-0 has-float-label select-search-group">
                                             <v-select v-model="query.brand" multiple :options="attributes.brands"
                                                 label="br_name" :reduce="(brand) => brand.br_id"
                                                 placeholder="Choose Brand..."></v-select>
@@ -39,110 +39,107 @@
                                     </div>
                                     <div class="col-md-3 px-1">
                                         <!-- Start :: Style Select Box -->
-                                        <div class="form-group m-0 has-float-label select-search-group">
-                                            <v-select v-model="query.style" multiple :options="attributes.styles"
-                                                label="stl_no" :reduce="(style) => style.stl_id"
-                                                placeholder="Choose Style..."></v-select>
+                                        <div class="form-group mb-0 has-float-label select-search-group">
+                                            <v-select v-model="style_items" multiple :options="Object.values(style_list)"
+                                                label="stl_no" @search="onStyleSearch" :filterable="true"
+                                                placeholder="Choose Style..." :close-on-select="false" clear-search-on-select></v-select>
                                             <label for="style">Style</label>
                                         </div>
                                         <!-- End :: Style Select Box -->
                                     </div>
                                     <div class="col-md-3 px-1">
                                         <!-- Start :: Order Select Box -->
-                                        <div class="form-group m-0 has-float-label select-search-group">
-                                            <v-select v-model="query.order" multiple :options="attributes.orders"
-                                                label="order_code" :reduce="(order) => order.order_id"
-                                                placeholder="Choose Order..."></v-select>
+                                        <div class="form-group mb-0 has-float-label select-search-group">
+                                            <v-select v-model="order_items" multiple :options="Object.values(order_list)" :filterable="true"
+                                                label="order_code" @search="onOrderSearch"
+                                                placeholder="Choose Order..." :close-on-select="false" clear-search-on-select></v-select>
                                             <label for="order">Order</label>
                                         </div>
                                         <!-- End :: Order Select Box -->
                                     </div>
-                                    <div class="col-md-3 px-1">
+                                    <div class="col-md-6 px-1">
                                         <!-- Start :: PO Number Input Box -->
-                                        <div class="form-group m-0 has-float-label select-search-group">
-                                            <v-select v-model="query.po_id" multiple :options="attributes.po_list"
-                                                label="po_no" :reduce="(po) => po.po_id"
-                                                placeholder="Choose PO..."></v-select>
+                                        <div class="form-group mb-0 has-float-label select-search-group">
+                                            <v-select v-model="po_items" multiple :options="Object.values(po_list)" :filterable="true"
+                                                label="po_text"  @search="onPOSearch"
+                                                placeholder="Choose PO..." :close-on-select="false" clear-search-on-select></v-select>
                                             <label for="po_id">PO No.</label>
                                         </div>
                                         <!-- End :: PO Number Input Box -->
                                     </div>
-                                    <div class="col-md-4 px-1">
+                                    
+                                    <div class="col-md-2 px-1">
+                                        <div class="form-group mb-0">
+                                            <label for="type" style="top: -3px;left: 25px;outline: none;background: #fff;position: absolute;cursor: text;line-height: 1;padding: 0 1px;color: #9a9a9a !important;"> Type </label>
+                                            <div class="custom-input-div m-0 d-flex">
+                                                <div class="custom-control custom-radio custom-control-inline">
+                                                    <input type="radio" id="form-week"
+                                                        class="date_type custom-control-input"
+                                                        v-model="query.date_type" value="week" checked />
+                                                    <label class="custom-control-label cursor-pointer"
+                                                        for="form-week">
+                                                        Week
+                                                    </label>
+                                                </div>
+
+                                                <div class="custom-control custom-radio custom-control-inline">
+                                                    <input type="radio" id="form-range"
+                                                        class="date_type custom-control-input"
+                                                        v-model="query.date_type" value="range" />
+                                                    <label class="custom-control-label cursor-pointer"
+                                                        for="form-range">
+                                                        Range
+                                                    </label>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                    
+                                    <div class="col-md-2 px-0" v-if="query.date_type === 'week'">
+                                        <div class="form-group mb-0 has-float-label">
+                                            <input type="week" id="week" v-model="query.week"
+                                                placeholder="Enter week" required="required"
+                                                autocomplete="off" class="form-control" />
+                                            <label for="week">Week</label>
+                                        </div>
+                                    </div>
+                                    <div class="col-md-4 px-0" id="range-form" v-if="query.date_type === 'range'">
                                         <div class="row">
-                                            <div class="col-md-4 pl-3 pt-1">
-                                                <div class="form-inline m-0">
-                                                    <div class="custom-control custom-radio custom-control-inline">
-                                                        <input type="radio" id="form-week"
-                                                            class="date_type custom-control-input"
-                                                            v-model="query.date_type" value="week" checked />
-                                                        <label class="custom-control-label cursor-pointer"
-                                                            for="form-week">
-                                                            Week
-                                                        </label>
-                                                    </div>
-
-                                                    <div class="custom-control custom-radio custom-control-inline">
-                                                        <input type="radio" id="form-range"
-                                                            class="date_type custom-control-input"
-                                                            v-model="query.date_type" value="range" />
-                                                        <label class="custom-control-label cursor-pointer"
-                                                            for="form-range">
-                                                            Range
-                                                        </label>
-                                                    </div>
+                                            <div class="col-md-6">
+                                                <div class="form-group mb-0 has-float-label">
+                                                    <input type="date" v-model="query.from_date"
+                                                        @change="setFromDate"
+                                                        class="report_date datepicker form-control"
+                                                        id="from_date" placeholder="Y-m-d"
+                                                        autocomplete="off" />
+                                                    <label for="from_date">From Delivery Date</label>
                                                 </div>
                                             </div>
-                                            <div class="col-md-8 p-0">
-                                                <div class="col-md-12 px-0" v-if="query.date_type === 'week'">
-                                                    <div class="form-group m-0 has-float-label">
-                                                        <input type="week" id="week" v-model="query.week"
-                                                            placeholder="Enter week" required="required"
-                                                            autocomplete="off" class="form-control" />
-                                                        <label for="week">Week</label>
-                                                    </div>
-                                                </div>
-                                                <div class="col-md-12 px-0" id="range-form"
-                                                    v-if="query.date_type === 'range'">
-                                                    <div class="row">
-                                                        <div class="col-md-6">
-                                                            <div class="form-group m-0 has-float-label">
-                                                                <input type="date" v-model="query.from_date"
-                                                                    @change="setFromDate"
-                                                                    class="report_date datepicker form-control"
-                                                                    id="from_date" placeholder="Y-m-d"
-                                                                    autocomplete="off" />
-                                                                <label for="from_date">From Delivery Date</label>
-                                                            </div>
-                                                        </div>
-                                                        <div class="col-md-6 pl-2">
-                                                            <div class="form-group m-0 has-float-label">
-                                                                <input type="date" v-model="query.to_date"
-                                                                    @change="setToDate"
-                                                                    class="report_date datepicker form-control"
-                                                                    id="to_date" placeholder="Y-m-d"
-                                                                    autocomplete="off" />
-                                                                <label for="to_date">To Delivery Date</label>
-                                                            </div>
-                                                        </div>
-                                                    </div>
-
-
+                                            <div class="col-md-6 pl-2">
+                                                <div class="form-group mb-0 has-float-label">
+                                                    <input type="date" v-model="query.to_date"
+                                                        @change="setToDate"
+                                                        class="report_date datepicker form-control"
+                                                        id="to_date" placeholder="Y-m-d"
+                                                        autocomplete="off" />
+                                                    <label for="to_date">To Delivery Date</label>
                                                 </div>
                                             </div>
-
                                         </div>
 
 
                                     </div>
+
+                                       
                                     <div class="col-md-2">
-                                        <div class="form-group m-0 has-float-label select-search-group">
+                                        <div class="form-group mb-0 has-float-label select-search-group">
                                             <v-select v-model="query.request_status" label="value"
                                                 :reduce="comment => comment.key" :options="requesting"
                                                 placeholder="Choose Status..."></v-select>
                                             <label for="requesting">Request Type</label>
                                         </div>
                                     </div>
-                                    <div class="col-md-2 px-1">
+                                    <!-- <div class="col-md-2 px-1">
                                         <div class="form-group m-0 has-float-label select-search-group">
                                             <v-select v-model="query.sender_ids" multiple
                                                 :options="Object.values(attributes.sender_list)" label="name"
@@ -150,9 +147,9 @@
                                                 placeholder="Choose Sender..."></v-select>
                                             <label for="sender_id">Sender</label>
                                         </div>
-                                    </div>
+                                    </div> -->
                                     <div class="col-md-2 px-1">
-                                        <div class="form-group m-0 has-float-label select-search-group">
+                                        <div class="form-group mb-0 has-float-label select-search-group">
                                             <v-select v-model="query.country_ids" multiple
                                                 :options="Object.values(attributes.country_list)" label="cnt_name"
                                                 :reduce="(country) => country.cnt_id"
@@ -161,7 +158,7 @@
                                         </div>
                                     </div>
                                     <div class="col-md-2 px-1">
-                                        <div class="form-group m-0 has-float-label select-search-group">
+                                        <div class="form-group mb-0 has-float-label select-search-group">
                                             <input type="date" v-model="query.sent_date"
                                                 class="report_date datepicker form-control"
                                                 id="sent_date" placeholder="Y-m-d"
@@ -170,7 +167,7 @@
                                         </div>
                                     </div>
                                     <div class="col-md-2 px-1">
-                                        <div class="form-group m-0 has-float-label select-search-group">
+                                        <div class="form-group mb-0 has-float-label select-search-group">
                                             <v-select v-model="query.comments" label="value"
                                                 :reduce="remarks => remarks.value" :options="remarks"
                                                 placeholder="Choose remarks..." id="remarks"></v-select>
@@ -178,7 +175,7 @@
                                         </div>
                                     </div>
                                     <div class="col-md-2 px-1">
-                                        <div class="form-group m-0 has-float-label select-search-group">
+                                        <div class="form-group mb-0 has-float-label select-search-group">
                                             <v-select v-model="query.carton_status" label="value"
                                                 :reduce="ctn_status => ctn_status.key" :options="carton_status"
                                                 placeholder="Choose Status..." id="carton-qty-status"></v-select>
@@ -186,7 +183,7 @@
                                         </div>
                                     </div>
                                     <div class="col-md-2">
-                                        <div class="form-group m-0 text-center pull-right">
+                                        <div class="form-group mb-0 text-center pull-right">
                                             <button type="button" class="btn btn-success mr-3" title="Search"
                                                 @click="getData()">
                                                 <i class="fa fa-search"></i>
@@ -485,6 +482,9 @@ export default {
             tableData: [],
             urldata: "",
             po_id: [],
+            style_list:[],
+            order_list:[],
+            po_list: [],
             requesting: [
                 { 'key': 1, 'value': 'Yes' },
                 { 'key': 0, 'value': 'No' },
@@ -529,7 +529,11 @@ export default {
             },
             limit: 25,
             per_page_data: [5, 10, 15, 25, 50, 100, 1000, 10000, "All"],
-            first_part:''
+            first_part:'',
+            delayTimeout:null,
+            style_items:[],
+            order_items:[],
+            po_items:[]
         };
     },
 
@@ -541,11 +545,115 @@ export default {
 
     },
     methods: {
+        onStyleSearch(search, loading) {
+            if (search.length) {
+                clearTimeout(this.delayTimeout);
+                this.delayTimeout = setTimeout(() => {
+                    loading(true);
+                    axios.get(`/production/ind-style-list?search_text=${search}`)
+                        .then((response) => {
+                            // this.style_list = response.data;
+
+                            const selected = Array.isArray(this.style_items)
+                                ? this.style_items
+                                : [];
+
+                            const results = Array.isArray(response.data)
+                                ? response.data
+                                : Object.values(response.data); 
+
+                            this.style_list = [
+                                ...new Map(
+                                    [...selected, ...results].map(item => [item.stl_id, item])
+                                ).values()
+                            ];
+                        })
+                        .catch((error) => {
+                            console.log(error);
+                            this.errors = true;
+                        })
+                        .finally(() => {
+                            loading(false);
+                        });
+                }, 1000);
+            }
+        },
+
+        onOrderSearch(search, loading) {
+            if (search.length) {
+                clearTimeout(this.delayTimeout);
+                this.delayTimeout = setTimeout(() => {
+                    loading(true);
+                    // this.order_list = [];
+                    axios.get(`/production/buyer-order-list?search_text=${search}&b_id=`)
+                        .then((response) => {
+                            // this.order_list = response.data;
+                             const selected = Array.isArray(this.order_items)
+                                ? this.order_items
+                                : [];
+
+                            const results = Array.isArray(response.data)
+                                ? response.data
+                                : Object.values(response.data);
+
+                            this.order_list = [
+                                ...new Map(
+                                    [...selected, ...results].map(item => [item.order_id, item])
+                                ).values()
+                            ];
+                        })
+                        .catch((error) => {
+                            console.log(error);
+                            this.errors = true;
+                        })
+                        .finally(() => {
+                            loading(false);
+                        });
+                }, 1000);
+            }
+        },
+        onPOSearch(search, loading) {
+            if (search.length) {
+                clearTimeout(this.delayTimeout);
+                this.delayTimeout = setTimeout(() => {
+                    loading(true);
+                    // this.order_list = [];
+                    axios.get(`/production/newchallan/buyer-po-list?search_text=${search}&b_id=`)
+                        .then((response) => {
+                            // this.order_list = response.data;
+                             const selected = Array.isArray(this.po_items)
+                                ? this.po_items
+                                : [];
+
+                            const results = Array.isArray(response.data)
+                                ? response.data
+                                : Object.values(response.data); 
+
+                            this.po_list = [
+                                ...new Map(
+                                    [...selected, ...results].map(item => [item.po_id, item])
+                                ).values()
+                            ];
+                        })
+                        .catch((error) => {
+                            console.log(error);
+                            this.errors = true;
+                        })
+                        .finally(() => {
+                            loading(false);
+                        });
+                }, 1000);
+            }
+        },
         getData() {
             this.loader = true;
             this.tableData = [];
             this.inputField.po_id = [];
             this.inputField.po_all_check = false;
+            this.query.style = this.style_items.length ? Object.values(this.style_items).map(st => st.stl_id) : [];
+            this.query.order = this.order_items.length ? Object.values(this.order_items).map(ord => ord.order_id) : [];
+            this.query.po_id = this.po_items.length ? Object.values(this.po_items).map(po => po.po_id) : [];
+
             const query = $.param(this.query);
             // this.tableData = [];
             // this.pagination.current_page =  1;
@@ -718,4 +826,11 @@ white-space: nowrap !important;
  td {
 white-space: nowrap !important;
  }
+ .custom-input-div {
+    border: 1px solid #d7dbda;
+    border-radius: 5px;
+    display: flex;
+    align-items: center;
+    padding: 2px 5px;
+}
 </style>

@@ -268,7 +268,6 @@
 													'placeholder' => 'Select mill']) }}
 													<label for="mill-status">Mill</label>
 												</div>
-												
 											</div>
 										</div>
 										<div class="row justify-content-center">
@@ -353,6 +352,16 @@
 														placeholder="Enter Sewing SMV " class="form-control sah_cal"
 														autocomplete="off" value="{{ $style->stl_smv??'' }}" readonly />
 													<label for="stl-smv"> Style SMV </label>
+												</div>
+											</div>
+											<div class="col-6 pr-0">
+												<div class="form-group has-float-label select-search-group">
+													<select name="high_priority" id="priority-status" class="form-control"
+		                                                required>
+		                                                <option value="N" selected>Regular</option>
+		                                                <option value="Y">High</option>
+		                                            </select>
+													<label for="priority-status">Priority</label>
 												</div>
 											</div>
 										</div>

@@ -95,20 +95,21 @@
                                     <!-- <th class="sticky-head bg-primary" style="text-align:center;">Countries</th> -->
                                 </thead>
                                 <tr>
-                                    <td colspan="16"></td>
-                                    <td class="text-center bg-secondary">{{ DailyTotal.daily_cutting }}</td>
-                                    <td></td>
-                                    <td></td>
-                                    <td class="text-center bg-secondary">{{ DailyTotal.daily_sewing }}</td>
-                                    <td></td>
-                                    <td></td>
-                                    <td class="text-center bg-secondary">{{ DailyTotal.daily_wash }}</td>
-                                    <td></td>
-                                    <td></td>
-                                    <td class="text-center bg-secondary">{{ DailyTotal.daily_finishing }}</td>
-                                    <td></td>
-                                    <td></td>
-                                    <td class="text-center bg-secondary">{{ DailyTotal.daily_ship_qty }}</td>
+                                    <td colspan="16" class="sticky"></td>
+                                    <td class="text-center sticky">{{ DailyTotal.daily_cutting }}</td>
+                                    <td class="sticky"></td>
+                                    <td class="sticky"></td>
+                                    <td class="text-center sticky">{{ DailyTotal.daily_sewing }}</td>
+                                    <td class="sticky"></td>
+                                    <td class="sticky"></td>
+                                    <td class="text-center sticky">{{ DailyTotal.daily_wash }}</td>
+                                    <td class="sticky"></td>
+                                    <td class="sticky"></td>
+                                    <td class="text-center sticky">{{ DailyTotal.daily_finishing }}</td>
+                                    <td class="sticky"></td>
+                                    <td class="sticky"></td>
+                                    <td class="text-center sticky">{{ DailyTotal.daily_ship_qty }}</td>
+                                    <td class="sticky"></td>
 
                                 </tr>
                                 <tbody>
@@ -1268,6 +1269,13 @@ export default {
     border-bottom: 1px solid #ccc;
 }
 
+.sticky {
+    position: sticky;
+    top: 45px;
+    background: #edf4fb;
+    z-index: 5;
+}
+
 .sticky-head {
     position: sticky;
     top: 0;
@@ -1278,7 +1286,7 @@ export default {
     position: sticky;
     top: 0;
     background: black;
-    z-index: 5;
+    z-index: 10;
 }
 
 .sticky-head2 {
@@ -1411,4 +1419,5 @@ export default {
     bottom: -10px;
     z-index: 99;
 }
+
 </style>

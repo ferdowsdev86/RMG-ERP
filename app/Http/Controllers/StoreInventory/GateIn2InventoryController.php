@@ -7,6 +7,7 @@ use Carbon\Carbon;
 use TableActivityLog;
 use Illuminate\Support\Str;
 use Illuminate\Http\Request;
+use App\Models\Merch\McatItem;
 use App\Models\Merch\OrderEntry;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\DB;
@@ -5632,16 +5633,25 @@ class GateIn2InventoryController extends Controller
             }
         }
 
+        $FPIItems = (new GateIn2InventoryController())->getCatFabItemList();
+        $fabrics = $FPIItems[McatItem::ITEM_FABRIC]; // 23 refers to Fabric
+        $pocketings = $FPIItems[McatItem::ITEM_POCKETING]; // 24 refers to pocketing
+        $interlinings = $FPIItems[McatItem::ITEM_INTERLINING]; // 58 refers to interlining
+        
         $itemId = null;
         if (!empty($search['item_id'])) {
             $itemId = (int) $search['item_id'];
 
             if ($itemId == 23) { // Fabric
-                $itemId = [23, 29, 31, 227, 739, 960, 961];
+                // $itemId = [23, 29, 31, 227, 739, 960, 961];
+                // $itemId = [23,  29,  31,  85,  146,  162,  163,  164,  201,  206,  207,  227,  241,  243,  244,  256,  323,  324,  325,  350,  381,  397,  398,  407,  411,  412,  415,  420,  441,  460,  461,  464,  467,  468,  469,  470,  473,  491,  492,  495,  496,  497,  498,  499,  500,  501,  502,  503,  504,  505,  506,  507,  508,  509,  510,  511,  516,  520,  521,  522,  525,  526,  528,  529,  530,  531,  534,  539,  543,  544,  547,  561,  564,  571,  578,  579,  581,  584,  587,  591,  593,  594,  599,  602,  604,  614,  635,  642,  654,  660,  661,  671,  676,  677,  691,  701,  715,  716,  725,  739,  753,  754,  793,  798,  801,  813,  817,  823,  826,  827,  829,  834,  842,  843,  844,  848,  931,  933,  946,  948,  960,  961,  964,  965,  966,  1017,  1019,  1020,  1025,  1028,  1029,  1036,  1038,  1042,  1044,  1046,  1048,  1051,  1053,  1054,  1056,  1057,  1058,  1059,  1060,  1062,  1072,  1077,  1079,  1089,  1092,  1096,  1097,  1098,  1101,  1121,  1127,  1131,  1132,  1133,  1134,  1136,  1138,  1144,  1145,  1146,  1149,  1155,  1157,  1159,  1161,  1162,  1163,  1164,  1166,  1171,  1172,  1173,  1209,  1212,  1218,  1219,  1223,  1224,  1226,  1235,  1236,  1248,  1250,  1254,  1255,  1256,  1257,  1264,  1265,  1266,  1267,  1268,  1270,  1271,  1272,  1276,  1278,  1279,  1302,  1303,  1358,  1359,  1361,  1565,  1566,  1567,  1568,  1569,  1570,  1572,  1573,  1574,  1576,  1582,  1585,  1587,  1602,  1603,  1606,  1610,  1628,  1670,  1671,  1673,  1674,  1684,  1685,  1686,  1687,  1694,  1695,  1696,  1697,  1698,  1699,  1700,  1701,  1702,  1791,  1792,  1820,  1823,  1825,  1826,  1865,  1869,  1870,  1871,  1872,  1874,  1875,  1878,  1879,  1881,  1936,  2141,  2142,  2143,  2144,  2145,  2146,  2147,  2148,  2149,  2221,  2224,  2231,  2232,  2392,  2428,  2444,  2465,  2466,  2479,  2480,  2481,  2505,  2506,  2534,  2535,  2540,  2556,  2557,  2569,  2590,  2591,  2592,  2593,  2602,  2619,  2621,  2623,  2629,  2634,  2636,  2667,  2669,  2677,  2678,  2681,  2685];
+                $itemId = $fabrics;
             } else if ($itemId == 58) { // Interlining
-                $itemId = [36, 58, 182, 183, 620, 175, 1126];
+                // $itemId = [36, 58, 182, 183, 620, 175, 1126];
+                $itemId = $pocketings;
             }  else if ($itemId == 24) { // Pocketing
-                $itemId = [24, 67, 94, 95];
+                // $itemId = [24, 67, 94, 95];
+                $itemId = $interlinings;
             } else { // others
                 $itemId = [$itemId];
             }
@@ -5782,11 +5792,11 @@ class GateIn2InventoryController extends Controller
                             "), '=', 'pi.id');
                         })
                         // ->leftJoin('cm_pi_master as pi', "pi.id", "pid.pi_id")
-                        ->whereNull('inv.qty')
+                        ->whereNull('inv.roll')
                         ->whereIn('f.roll_type', [1, 2, 3]) // discard deleted, 4 => deleted
                         ->where('f.unit_id', (int) request()->unit)
                         ->when(!empty($searchableBuyer), function ($q) use ($searchableBuyer) {
-                            $q->where('gi.mr_buyer_b_id', (int) $searchableBuyer);
+                            $q->where(DB::raw("COALESCE(mo.mr_buyer_b_id, gi.mr_buyer_b_id)"), (int) $searchableBuyer);
                         })
                         ->when(!empty($search['mill']) && (int)$search['mill'] > 0, function ($q) use ($search) {
                             // dd($search->mill);
@@ -5859,7 +5869,8 @@ class GateIn2InventoryController extends Controller
                             $q->where("gi.receive_date", '<', $agingDate);
                         })
                         ->where('gi.packing_status', 2)
-                        ->where('f.inv_yds', '>', 0);
+                        // ->where('f.inv_yds', '>', 0);
+                        ->where(DB::raw("COALESCE(NULLIF(f.act_yds, 0), f.inv_yds)"), '>', 0);
 
             if (request()->report_type == FabricColorRoll::REPORT_TYPE_SAMPLE) {
                 $data->where('gi.pi_type', 1);
@@ -5886,6 +5897,10 @@ class GateIn2InventoryController extends Controller
                             "f.unit_id"
                         )
                         ->get();
+
+        //    dd($data->sum('liability_qty') + $data->sum('inprocess_qty') + $data->sum('non_qc_inv') + $data->sum('claimed_qty'));
+
+            // dd($data->sum('inprocess_qty') + $data->sum('liability_qty') + $data->sum('non_qc_inv') + $data->sum('claimed_qty'));
 
             foreach ($data as $row) {
                 $key = implode('-', [
@@ -5995,6 +6010,7 @@ class GateIn2InventoryController extends Controller
 
         $flags = ['has_inventory', 'has_stock', 'has_leftover', 'has_receive', 'with_qc'];
 
+// dd($searchableItems, $itemId, $items);
         if (collect($flags)->contains(function ($flag) { return filter_var(request($flag), FILTER_VALIDATE_BOOLEAN); })) {
             // performing inventory
             $invQuery = DB::table("mbm_store_inventory.fabric_color_rolls AS f")
@@ -6065,7 +6081,7 @@ class GateIn2InventoryController extends Controller
                             DB::raw("SUM(inv.remaining_qty + inv.issued_qty) as receive"),
 
                             // Claimed qty and roll count
-                            DB::raw("SUM(CASE WHEN f.roll_type = 2 THEN COALESCE(NULLIF(f.act_yds, 0), f.inv_yds) ELSE 0 END) as claimed_qty"),
+                            DB::raw("SUM(CASE WHEN f.roll_type = 2 THEN inv.remaining_qty ELSE 0 END) as claimed_qty"),
                             DB::raw("COUNT(CASE WHEN f.roll_type = 2 THEN 1 END) as claimed_rolls"),
                             
                             // Liability order fabric count
@@ -6076,18 +6092,18 @@ class GateIn2InventoryController extends Controller
 
                             // shade approve inv qty
                             DB::raw("SUM(CASE WHEN f.is_liability = false 
-                                            AND inv.roll_stage = 1 
+                                            AND inv.roll_stage IN (1, 99) 
                                             AND inv.is_shade_approve = true 
                                         THEN inv.remaining_qty ELSE 0 END) as sqc_inventory_qty"),
 
                             DB::raw("COUNT(CASE WHEN f.is_liability = false 
-                                                AND inv.roll_stage = 1 
+                                                AND inv.roll_stage IN (1, 99) 
                                                 AND inv.is_shade_approve = true 
                                         THEN 1 END) as sqc_inventory_rolls"),
 
                             // shade not approve inv qty
-                            DB::raw("SUM(CASE WHEN f.is_liability = false AND inv.roll_stage = 1 AND inv.is_shade_approve = false THEN inv.remaining_qty ELSE 0 END) as qc_inventory_qty"),
-                            DB::raw("COUNT(CASE WHEN f.is_liability = false AND inv.roll_stage = 1 AND inv.is_shade_approve = false THEN 1 END) as qc_inventory_rolls"),
+                            DB::raw("SUM(CASE WHEN f.is_liability = false AND inv.roll_stage IN (1, 99) AND inv.is_shade_approve = false THEN inv.remaining_qty ELSE 0 END) as qc_inventory_qty"),
+                            DB::raw("COUNT(CASE WHEN f.is_liability = false AND inv.roll_stage IN (1, 99) AND inv.is_shade_approve = false THEN 1 END) as qc_inventory_rolls"),
 
                             // inv qty
                             DB::raw("SUM(CASE WHEN f.is_liability = false 
@@ -6156,7 +6172,7 @@ class GateIn2InventoryController extends Controller
                         // ->leftJoin("mr_buyer as bu1", "bu1.b_id", "mo.mr_buyer_b_id")
                         // ->leftJoin("mr_buyer as bu2", "bu2.b_id", "gi.mr_buyer_b_id")
                         ->leftJoin("mr_buyer as bu", function ($join) {
-                            $join->on(DB::raw("IF(f.order_id IS NULL, gi.mr_buyer_b_id, mo.mr_buyer_b_id)"), '=', 'bu.b_id');
+                            $join->on(DB::raw("mo.mr_buyer_b_id"), '=', 'bu.b_id');
                         })
 
                         ->leftJoin("mr_style as st", "st.stl_id", "mo.mr_style_stl_id")
@@ -6199,7 +6215,7 @@ class GateIn2InventoryController extends Controller
                             $q->whereIn("inv.roll_stage", [1, 2, 3, 99]);
                         })
                         ->when(!empty($searchableBuyer), function ($q) use ($searchableBuyer) {
-                            $q->where('gi.mr_buyer_b_id', (int) $searchableBuyer);
+                            $q->where('mo.mr_buyer_b_id', (int) $searchableBuyer);
                         })
                         ->when(!empty($search['mill']) && (int)$search['mill'] > 0, function ($q) use ($search) {
                             $q->where('gi.mr_supplier_id', (int)$search['mill']);
@@ -6229,13 +6245,13 @@ class GateIn2InventoryController extends Controller
                         })
                         ->when(!is_null($searchableItems), function ($q) use ($searchableItems) {
                             // dd($searchableItems);
-                            $q->whereIn('f.item_id', $searchableItems);
+                            $q->whereIn('inv.item_id', $searchableItems);
                         })
                         ->when(!is_null($itemId), function ($q) use ($itemId) {
-                            $q->whereIn('f.item_id', $itemId);
+                            $q->whereIn('inv.item_id', $itemId);
                         })
                         ->when(!empty($items), function ($q) use ($items) {
-                            $q->whereIn('f.item_id', $items);
+                            $q->whereIn('inv.item_id', $items);
                         })
                         ->when(!empty($search['ex_fty_date']), function ($q) use ($search) {
                             $q->where('mo.order_delivery_date', $search['ex_fty_date']);
@@ -6290,6 +6306,8 @@ class GateIn2InventoryController extends Controller
                             $invQuery->whereNotIn('gi.pi_type', [1]);
                         }
                         
+                        // $invQuery = $invQuery->where('f.is_liability', true)
+                        //     ->where('f.roll_type', 2);
                         $invQuery = $invQuery->groupBy(
                             "inv.order_id",
                             "bu.b_shortname",
@@ -6312,7 +6330,9 @@ class GateIn2InventoryController extends Controller
                         )
                         ->get();
 
-            // dd($invQuery);
+            // dump("count: ".$invQuery->count());
+
+            // dd($invQuery->sum('claimed_qty') + $invQuery->sum('liability_qty') + $invQuery->sum('inventory_qty') + $invQuery->sum('stock_qty') + $invQuery->sum('leftover'));
 
             
             foreach ($invQuery as $row) {
@@ -7448,6 +7468,7 @@ class GateIn2InventoryController extends Controller
         $interliningItems = [35, 36, 58, 99, 175, 182, 193, 242, 253, 326 ,399 ,419 ,443 ,699 ,708 ,818 ,824 ,907 ,962 ,1037 ,1043 ,1049 ,1055 ,1071 ,1126 ,1135 ,1269 ,1672 ,1748 ,1749];
         $mergeOtherItem = array_merge($pocketingItems, $interliningItems);
         $fabricItem = $getItem->whereNotIn('id', $mergeOtherItem)->pluck('id')->unique()->values()->all();
+
         return [
             23 => $fabricItem,
             24 => $pocketingItems,

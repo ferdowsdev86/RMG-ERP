@@ -963,7 +963,7 @@
                                     }
                                 }
                                 if(parseFloat(s.qty) > 0 > 0 || parseInt(s.pcs) > 0) {
-                                    if(parseInt(item.order_qty) == 0){
+                                    if(parseInt(item.garment_qty) == 0){
                                         msg = 'Garment qty can not be null!';
                                         count++;
                                         return ;

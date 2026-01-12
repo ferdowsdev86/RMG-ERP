@@ -676,6 +676,21 @@ table.table-head th {
 .text-green{
     color: green !important;
 }
+.bg-gray {
+    background: gray !important;
+    color: #fff;
+}
+.bg-gray a {
+    color: #fff !important;
+    font-weight: bold;
+}
+.text-underline {
+    text-decoration: underline;
+    font-weight: bold;
+}
+.text-green-light{
+    color: #00ff6f !important;
+}
 .text-yellow{
     color: #e08745 !important;
 }

@@ -1645,6 +1645,9 @@ class ReportBuilderController extends Controller
                     'a.order_month',
                     'a.order_year',
                     'a.lsa_status',
+                    'a.created_at',
+                    'a.created_by',
+                    DB::raw("CASE WHEN a.high_priority = 'Y' THEN 'High' ELSE 'Regular' END AS priority_label"),
                     // DB::raw('0 as cm '),
                     'a.pcd as pcd_date',
                     DB::raw('substring(a.order_year,3,2) as year'),
@@ -1739,7 +1742,15 @@ class ReportBuilderController extends Controller
         }
 
         $order_ids = collect($erpOrders)->pluck('order_id');
+        $userIds = collect($erpOrders)->pluck('created_by')->unique();
+        if(!empty($userIds)) {
+            $getUser = DB::table('users')->whereIn('id', $userIds)
+                ->pluck('name', 'id');
+        } else {
+            $getUser = [];
+        }
 
+        // dd($erpOrders);
         $uniqueLineTargets = DB::table('daily_productions')
         ->select('order_id', 'pt_daily_line_target_id')
         ->whereIn('order_id',$order_ids)
@@ -1817,7 +1828,7 @@ class ReportBuilderController extends Controller
         $orderPoQty = PurchaseOrder::orderWisePoQty();
         $unitsSortingOrder = ['MBM' => 1,'CEIL'=>2,'AQL'=>3,'GSL'=>4];
         $report_data = collect($erpOrders)->map(function ($q) use ($styleFob, $orderFob, $washCost, $wash_types, $input,$orderPoQty,$oracleOrdersFile,
-        $sales_contact_info,$units,$brands,$buyers,$seasons, $productType, $gmtType,$order_productions,$unitsSortingOrder) {
+        $sales_contact_info,$units,$brands,$buyers,$seasons, $productType, $gmtType,$order_productions,$unitsSortingOrder, $getUser) {
             // $q->cm =  $q->cm != null ? $q->cm : $styleFob[$q->stl_id]->styleCM ?? 0;
             // $q->total_fob = $styleFob[$q->stl_id]->styleFob ?? 0;
             $q->unit = isset($units[$q->unit]) ? $units[$q->unit]['hr_unit_short_name'] : $q->unit;
@@ -1855,6 +1866,7 @@ class ReportBuilderController extends Controller
             $q->working_hour =$order_productions[$q->order_id]->working_hour ?? 0;
             $q->available_minute = $available_minute;
             $q->epm = number_format($epm,4,'.','');
+            $q->created_by = $getUser[$q->created_by]??null;
             // dd(($order_productions[$q->order_id]->manpower ?? 0),($order_productions[$q->order_id]->working_hour ?? 0), $q->total_order_cm,$available_minute);
             if(isset($q->stl_id))
             {
@@ -1930,6 +1942,7 @@ class ReportBuilderController extends Controller
             $q->button = $button;
             return $q;
         });
+        
         if(count($unit) > 0)
         {
             $report_data = $report_data->whereIn('unit',$unit)->sortBy('unit');
@@ -3014,6 +3027,9 @@ class ReportBuilderController extends Controller
                     'bc.cm',
                     // DB::raw('0 as cm '),
                     'a.pcd as pcd_date',
+                    'a.created_at',
+                    'a.created_by',
+                    DB::raw("CASE WHEN a.high_priority = 'Y' THEN 'High' ELSE 'Regular' END AS priority_label"),
                     DB::raw('substring(a.order_year,3,2) as year'),
                     \DB::raw('(CASE
                     WHEN a.order_month = "1" THEN "Jan"
@@ -3109,6 +3125,9 @@ class ReportBuilderController extends Controller
                     'bc.cm',
                     // DB::raw('0 as cm '),
                     'a.pcd as pcd_date',
+                    'a.created_at',
+                    'a.created_by',
+                    DB::raw("CASE WHEN a.high_priority = 'Y' THEN 'High' ELSE 'Regular' END AS priority_label"),
                     DB::raw('substring(a.order_year,3,2) as year'),
                     \DB::raw('(CASE
                     WHEN a.order_month = "1" THEN "Jan"
@@ -3198,7 +3217,13 @@ class ReportBuilderController extends Controller
         $MonthlyOracleOrders = [];
 
         $orderId = collect($monthlyOrder)->pluck('order_id');
-
+        $userIds = collect($monthlyOrder)->pluck('created_by')->unique();
+        if(!empty($userIds)) {
+            $getUser = DB::table('users')->whereIn('id', $userIds)
+                ->pluck('name', 'id');
+        } else {
+            $getUser = [];
+        }
         $oracleOrders = collect($MonthlyOracleOrders)->whereNull('erp_id')->all(); // collect oracle orders onle
 
         $oracleOrdersFile = collect($MonthlyOracleOrders)->whereNotNull('erp_id')->pluck('file_no', 'erp_id')->all();
@@ -3228,12 +3253,12 @@ class ReportBuilderController extends Controller
             return $p;
         });
 
-        $monthlyOrder = collect($monthlyOrder)->map(function ($q, $k) use ($oracleOrdersFile, $sales_contact_info) {
+        /*$monthlyOrder = collect($monthlyOrder)->map(function ($q, $k) use ($oracleOrdersFile, $sales_contact_info) {
             $erp_file_no = isset($sales_contact_info[$q->order_id]->file_no) ? $sales_contact_info[$q->order_id]->file_no : '';
             $q->sales_contract_no = isset($sales_contact_info[$q->order_id]->lc_contract_no) ? $sales_contact_info[$q->order_id]->lc_contract_no : '';
             $q->file_no = !empty($erp_file_no)  ? $erp_file_no : $oracleOrdersFile[$q->order_id] ??'';
             return $q;
-        });
+        });*/
         $monthlyOrder = array_merge($monthlyOrder->toArray(), $oracleOrders);
 
         $mbmorderId = collect($MonthlyOracleOrders)->pluck('order_no');
@@ -3362,8 +3387,9 @@ class ReportBuilderController extends Controller
 
         $units = unit_by_id();
         $unitsSortingOrder = ['MBM' => 1,'CEIL'=>2,'AQL'=>3,'GSL'=>4];
-        $monthlyOrder = collect($monthlyOrder)->map(function ($q, $k) use ($styleFob, $orderFob, $washCost, $poList, $input, $oracleOrdersFile,$sales_contact_info, $wash_types,$unitsSortingOrder, $units) {
+        $monthlyOrder = collect($monthlyOrder)->map(function ($q, $k) use ($styleFob, $orderFob, $washCost, $poList, $input, $oracleOrdersFile,$sales_contact_info, $wash_types,$unitsSortingOrder, $units, $getUser) {
             $q = (object) $q;
+            $q->created_by = $getUser[$q->created_by]??null;
             $erp_file_no = isset($sales_contact_info[$q->order_id]->file_no) ? $sales_contact_info[$q->order_id]->file_no : '';
             $q->contract_unit = isset($units[$q->contract_unit]) ? $units[$q->contract_unit]['hr_unit_short_name'] : $q->contract_unit;
             $q->production_unit = isset($units[$q->production_unit]) ? $units[$q->production_unit]['hr_unit_short_name'] : $q->production_unit;

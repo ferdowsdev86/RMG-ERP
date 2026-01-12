@@ -773,7 +773,8 @@ class NewChallanController extends Controller
                                 DB::rollBack();
                                 $data['message'] = "PO No ".$order['po_no'].": Total wash delivery quantity can not exceed the received quantity.";
                                 return $data;
-                            }else{
+                            }
+                            if($request->wash_type == 1 && (($po->wash_delivery_qty + $order['transfer_qty']) <= $po->wash_receive_qty)) {
                                 $po->wash_delivery_qty = (($po->wash_delivery_qty ?? 0) + $order['transfer_qty']);
                                 $po->save();
                             }
@@ -782,7 +783,10 @@ class NewChallanController extends Controller
                                 DB::rollBack();
                                 $data['message'] = "PO No ".$order['po_no'].": Total reinstone delivery quantity can not exceed the received quantity.";
                                 return $data;
-                            }else{
+                            }
+                            
+                            if(($request->wash_type == 3 && ($po->reinstone_delivery_qty + $order['transfer_qty']) <= $po->reinstone_receive_qty))
+                            {
                                 $po->reinstone_delivery_qty = (($po->reinstone_delivery_qty ?? 0) + $order['transfer_qty']);
                                 $po->save();
                             }

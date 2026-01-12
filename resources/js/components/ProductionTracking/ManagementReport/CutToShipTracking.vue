@@ -94,6 +94,23 @@
                                     <!-- <th class="sticky-head bg-primary" style="text-align:center;">FG Stock</th> -->
                                     <!-- <th class="sticky-head bg-primary" style="text-align:center;">Countries</th> -->
                                 </thead>
+                                <tr>
+                                    <td colspan="16"></td>
+                                    <td class="text-center bg-secondary">{{ DailyTotal.daily_cutting }}</td>
+                                    <td></td>
+                                    <td></td>
+                                    <td class="text-center bg-secondary">{{ DailyTotal.daily_sewing }}</td>
+                                    <td></td>
+                                    <td></td>
+                                    <td class="text-center bg-secondary">{{ DailyTotal.daily_wash }}</td>
+                                    <td></td>
+                                    <td></td>
+                                    <td class="text-center bg-secondary">{{ DailyTotal.daily_finishing }}</td>
+                                    <td></td>
+                                    <td></td>
+                                    <td class="text-center bg-secondary">{{ DailyTotal.daily_ship_qty }}</td>
+
+                                </tr>
                                 <tbody>
                                     <template v-if="displayedRecords.length > 0">
 
@@ -727,6 +744,37 @@ export default {
         reportName() {
             return this.fields.report_type.replace(/(?:_)/g, " ");
         },
+
+        DailyTotal() {
+        // Initialize totals
+            const totals = {
+                daily_cutting: 0,
+                daily_sewing: 0,
+                daily_wash: 0,
+                daily_finishing: 0,
+                daily_ship_qty: 0
+            };
+            
+            // Sum up daily values from all displayed records
+            this.displayedRecords.forEach(order => {
+                if (order.po_list && order.po_list.length > 0) {
+                    order.po_list.forEach(po => {
+                        totals.daily_cutting += po.daily_cutting ? parseFloat(po.daily_cutting) : 0;
+                        totals.daily_sewing += po.daily_sewing ? parseFloat(po.daily_sewing) : 0;
+                        totals.daily_wash += po.daily_wash ? parseFloat(po.daily_wash) : 0;
+                        totals.daily_finishing += po.daily_finishing ? parseFloat(po.daily_finishing) : 0;
+                        totals.daily_ship_qty += po.daily_ship_qty ? parseFloat(po.daily_ship_qty) : 0;
+                    });
+                }
+            });
+            
+            // Optional: Format to integers if needed
+            // Object.keys(totals).forEach(key => {
+            //     totals[key] = Math.round(totals[key]);
+            // });
+            
+            return totals;
+        }
     },
 
     methods: {

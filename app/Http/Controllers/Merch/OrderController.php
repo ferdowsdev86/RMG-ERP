@@ -1575,6 +1575,7 @@ class OrderController extends Controller
             ->leftJoin('mr_style as ms', 'ms.stl_id', '=', 'moe.mr_style_stl_id')
             ->select(
                 'moe.order_code',
+                'moe.high_priority',
                 'moe.unit_id',
                 'moe.prod_unit',
                 'moe.mr_buyer_b_id',
@@ -4695,6 +4696,7 @@ class OrderController extends Controller
                 "product_no" => $order["product_no"]??null,
                 "updated_by" => auth()->user()->id,
                 "mill" => $order['mill']??null,
+                "high_priority" => $order['high_priority']??'N',
             ];
 
             $updated = $ordId->update($data['updatedData']);

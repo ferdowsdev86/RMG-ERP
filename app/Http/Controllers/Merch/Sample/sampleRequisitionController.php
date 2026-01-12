@@ -949,7 +949,7 @@ class sampleRequisitionController extends Controller
                             CASE s.stage
                                 WHEN 'Sample Start' THEN 1
                                 WHEN 'Cutting' THEN 2
-                                WHEN 'Sewing Start' THEN 3
+                                WHEN 'Sewing In' THEN 3
                                 WHEN 'Sewing Completed' THEN 4
                                 WHEN 'Wash Send' THEN 5
                                 WHEN 'Wash Receive' THEN 6
@@ -1165,17 +1165,22 @@ class sampleRequisitionController extends Controller
     }
 
     public function updateStatus(Request $req){
-        // dd(!empty($req->pcd_failed), $req->all());
+        // dd($req->all());
         $data['type'] = 'error';
         DB::beginTransaction();
         try {
             $sampleReq = SampleRequisition::findOrFail($req->req_id);
             $getStage = DB::table('mr_sample_requisition_stage')
-                ->select('stage', DB::raw("SUM(qty) as total_qty"))
+                ->select(
+                    'stage',
+                    DB::raw('SUM(qty) as total_qty'),
+                    DB::raw('SUM(reject_qty) as total_reject_qty')
+                )
                 ->where('requisition_id', $req->req_id)
                 ->where('action_date', $req->delivery_date)
                 ->groupBy('stage')
-                ->pluck('total_qty', 'stage');
+                ->get()
+                ->keyBy('stage');
             // dd($getStage);
             
             if (!empty($req->pcd_failed) && !isset($getStage['PCD Failed'])) {
@@ -1192,7 +1197,11 @@ class sampleRequisitionController extends Controller
                 ]);
 
                 // update local cache
-                $getStage['PCD Failed'] = 0;
+                $getStage->put('PCD Failed', (object)[
+                    'stage'             => 'PCD Failed',
+                    'total_qty'         => 0,
+                    'total_reject_qty'  => 0,
+                ]);
             }
             // Insert or update stage sample start row
             if (!empty($req->sample_start) && !isset($getStage['Sample Start'])) {
@@ -1209,16 +1218,30 @@ class sampleRequisitionController extends Controller
                 ]);
 
                 // update local cache
-                $getStage['Sample Start'] = 0;
+
+                $getStage->put('Sample Start', (object)[
+                    'stage'             => 'Sample Start',
+                    'total_qty'         => 0,
+                    'total_reject_qty'  => 0,
+                ]);
             }
 
 
             foreach ($req->stages as $stage) {
+                $rowStage = $getStage->get($stage['stage']);
 
-                $currentQty = (int)($getStage[$stage['stage']] ?? 0);
-                $newQty     = (int)($stage['qty'] ?? 0);
+                $currentQty      = (int) ($rowStage->total_qty ?? 0);
+                $totalRejectQty  = (int) ($rowStage->total_reject_qty ?? 0);
 
-                if ($newQty > 0 || $currentQty > 0) {
+                $newQty    = (int) ($stage['qty'] ?? 0);
+                $rejectQty = (int) ($stage['reject_qty'] ?? 0);
+
+                if (
+                    $newQty > 0 ||
+                    $currentQty > 0 ||
+                    $rejectQty > 0 ||
+                    $totalRejectQty > 0
+                ) {
 
                     $stageTotalQty = $currentQty + $newQty;
 
@@ -1230,6 +1253,7 @@ class sampleRequisitionController extends Controller
                         ],
                         [
                             'qty'             => $newQty,
+                            'reject_qty'      => $rejectQty,
                             'remarks'         => $stage['remarks'] ?? null,
                             'delivery_status' => $sampleReq->quantity >= $stageTotalQty ? 1 : 0,
                             'created_by'      => auth()->id(),
@@ -3075,11 +3099,12 @@ class sampleRequisitionController extends Controller
                         CASE stage
                             WHEN 'Sample Start' THEN 1
                             WHEN 'Cutting' THEN 2
-                            WHEN 'Sewing Completed' THEN 3
-                            WHEN 'Wash Send' THEN 4
-                            WHEN 'Wash Receive' THEN 5
-                            WHEN 'Finishing' THEN 6
-                            WHEN 'Buyer Submission' THEN 7
+                            WHEN 'Sewing In' THEN 3
+                            WHEN 'Sewing Completed' THEN 4
+                            WHEN 'Wash Send' THEN 5
+                            WHEN 'Wash Receive' THEN 6
+                            WHEN 'Finishing' THEN 7
+                            WHEN 'Buyer Submission' THEN 8
                             ELSE 0
                         END DESC
                     ) AS rn
@@ -3208,6 +3233,13 @@ class sampleRequisitionController extends Controller
 
                 $baseQry->when(!$from && $to, fn($q) =>
                     $q->whereDate('a.requisition_date', '<=', $to)
+                );
+            }
+            // tracking status
+            if ($request->filled('tracking_status') && is_array($request->tracking_status)) {
+                $baseQry->whereIn(
+                    DB::raw("COALESCE(last_stage.stage, 'Pending')"),
+                    $request->tracking_status
                 );
             }
             // PCD
@@ -4861,6 +4893,7 @@ class sampleRequisitionController extends Controller
                 's.stage as name',
                 's.action_date as date',
                 's.qty',
+                's.reject_qty',
                 's.remarks',
                 's.delivery_status',
                 'u.name as created_by',
@@ -4870,11 +4903,12 @@ class sampleRequisitionController extends Controller
                     CASE s.stage
                         WHEN 'Sample Start' THEN 1
                         WHEN 'Cutting' THEN 2
-                        WHEN 'Sewing Completed' THEN 3
-                        WHEN 'Wash Send' THEN 4
-                        WHEN 'Wash Receive' THEN 5
-                        WHEN 'Finishing' THEN 6
-                        WHEN 'Buyer Submission' THEN 7
+                        WHEN 'Sewing In' THEN 3
+                        WHEN 'Sewing Completed' THEN 4
+                        WHEN 'Wash Send' THEN 5
+                        WHEN 'Wash Receive' THEN 6
+                        WHEN 'Finishing' THEN 7
+                        WHEN 'Buyer Submission' THEN 8
                         ELSE 0
                     END as status_position
                 "),
@@ -4891,6 +4925,9 @@ class sampleRequisitionController extends Controller
                     'qty'        => $stageName === 'Sample Start'
                                     ? '-' 
                                     : ($items->sum('qty') ?? 0),
+                    'reject_qty' => $stageName === 'Sample Start'
+                                    ? '-' 
+                                    : ($items->sum('reject_qty') ?? 0),
                     'date'       => $latest->date,
                     'status'     => $latest->delivery_status ?? null,
                     'history'    => $items,
@@ -4905,6 +4942,7 @@ class sampleRequisitionController extends Controller
                 $st => $logsStage[$st] ?? [
                     'name'       => $st,
                     'qty'        => 0,
+                    'reject_qty' => 0,
                     'date'       => null,
                     'status'     => null,
                     'history'    => [],
@@ -4930,6 +4968,7 @@ class sampleRequisitionController extends Controller
                 'date'       => $first->created_at,
                 'created_at' => $first->created_at,
                 'qty'        => 0,
+                'reject_qty' => 0,
                 'created_by' => "{$first->name} ({$first->associate_id})",
                 'value'      => $invoice_data->pluck('invoice_number')->unique()->implode(', '),
             ];
@@ -5341,6 +5380,7 @@ class sampleRequisitionController extends Controller
         return [
             'Sample Start',
             'Cutting',
+            'Sewing In',
             'Sewing Completed',
             'Wash Send',
             'Wash Receive',
@@ -5357,6 +5397,7 @@ class sampleRequisitionController extends Controller
             $stageData = [
                 // 'Sample Start',
                 'Cutting',
+                'Sewing In',
                 'Sewing Completed',
                 'Wash Send',
                 'Wash Receive',
@@ -5369,6 +5410,7 @@ class sampleRequisitionController extends Controller
                     's.stage',
                     's.action_date',
                     DB::raw("SUM(s.qty) as total_qty"),
+                    DB::raw("SUM(s.reject_qty) as total_reject_qty"),
                     DB::raw("
                         SUM(
                             CASE 
@@ -5377,6 +5419,15 @@ class sampleRequisitionController extends Controller
                                 ELSE 0 
                             END
                         ) as qty
+                    "),
+                    DB::raw("
+                        SUM(
+                            CASE 
+                                WHEN s.action_date = '{$request->delivery_date}' 
+                                THEN s.reject_qty 
+                                ELSE 0 
+                            END
+                        ) as reject_qty
                     "),
                     DB::raw("
                         MAX(
@@ -5400,7 +5451,9 @@ class sampleRequisitionController extends Controller
                         'stage' => $value,
                         'remarks' => null,
                         'qty' => null,
+                        'reject_qty' => null,
                         'total_qty' => null,
+                        'total_reject_qty' => null,
                     ];
                 }
                 $stages[] = $stage;

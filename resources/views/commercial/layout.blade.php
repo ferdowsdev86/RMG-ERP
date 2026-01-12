@@ -150,7 +150,7 @@
                      </div>
                      <div class="collapse navbar-collapse" id="navbarSupportedContent">
                         @if(auth()->user()->employee)
-                        @include('commercial.notification-icon')
+                        {{-- @include('commercial.notification-icon') --}}
                         @endif
                      </div>
 

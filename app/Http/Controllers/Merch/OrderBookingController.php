@@ -2533,7 +2533,7 @@ class OrderBookingController extends Controller
 
             $common_shades_library = collect([]);
             $additional_shades_library = collect([]);
-            // dd($color_shades);
+
             if (!$color_shades->isEmpty() && $libraryType == 1) {
                 $common_shades_library = collect($color_shades)->where('type', 1)->groupBy('clr_id')->map(function ($q) {
                     return collect($q)->map(function ($sd) {
@@ -2907,7 +2907,7 @@ class OrderBookingController extends Controller
                                     if($libraryType == 1)
                                     {
                                         
-                                        if ($booking_buyer_id == 68 || $booking_buyer_id == 196) {
+                                        if (in_array($booking_buyer_id, [68,196,197,203])) {
                                             $shades = isset($common_shades_library[$cs->clr_id]) ? $common_shades_library[$cs->clr_id] : [];
                                             $additional_shades = isset($additional_shades_library[$cs->clr_id]) ? $additional_shades_library[$cs->clr_id] : [];
                                         } else {
@@ -2920,7 +2920,7 @@ class OrderBookingController extends Controller
                                             }
                                         }
                               
-                                        if ($booking_buyer_id == 68 || $booking_buyer_id == 196) {
+                                        if (in_array($booking_buyer_id, [68,196,197,203])) {
                                             if (count($shades) > 0) {
                                                 $cs->shades = [];
                                                 $clr_id = $cs->clr_id;
@@ -2930,14 +2930,14 @@ class OrderBookingController extends Controller
                                                 // }
                                                 $qty = $mr_costing_booking->count() ? 0 : $cs->qty;
                                                 $shade_tex = isset($getTexCount[$supplier_id]) ? $getTexCount[$supplier_id] : [];
-                                                
+
                                                 if (count($shade_tex) > 0) {
                                                     foreach ($shades as $key => $shade) {
                                                         $s_Tex = [];
                                                         foreach ($shade_tex as $tkey => $tx) {
                                                             $t_e_x = (object)[];
                                                             $t_e_x = clone $tx;
-                                                            if ($booking_buyer_id == 68 || $booking_buyer_id == 196) {
+                                                            if (in_array($booking_buyer_id, [68,196,197,203])) {
                                                                 if ($shade->remarks) {
                                                                     $tex = collect($color_shades_texes)
                                                                         ->where('clr_id', $clr_id)
@@ -3049,7 +3049,7 @@ class OrderBookingController extends Controller
                                                 ];
                                             }
 
-                                            if (count($additional_shades) > 0 && ($booking_buyer_id == 68 || $booking_buyer_id == 196)) {
+                                            if (count($additional_shades) > 0 && in_array($booking_buyer_id, [68,196,197,203])) {
                                                 $cs->additional_shades = [];
                                                 $clr_id = $cs->clr_id;
                                                 $qty = $mr_costing_booking->count() ? 0 : $cs->qty;

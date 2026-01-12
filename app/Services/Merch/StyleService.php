@@ -1079,13 +1079,12 @@ class StyleService
             $brand = DB::table('mr_brand')
             ->get()->keyBy('br_id')->toArray();
 
-            $stlOpr = DB::table('mr_style_operation_smv')->get()->groupBy('mr_style_stl_id', true);
-
             $oracleDB = oracle_db();
             $oracleStyle = $oracleDB
                 ->table('style_information')
                 ->whereNotNull('erp_id')
-                ->pluck('erp_id');
+                ->pluck('erp_id', 'erp_id');
+
             $getStl = DB::table('mr_style as a')
                 ->select('a.stl_id as ERP_ID', 'a.stl_no as BYR_STYLE', 'a.prd_type_id as PRODUCT_ID', 'a.gender as GENDER', 'a.mr_brand_br_id as BRAND', DB::raw("CASE WHEN b.b_shortname = 'LEVIS' THEN 'LVI'
                             WHEN b.b_shortname = 'H&M' THEN 'HNM'
@@ -1104,6 +1103,13 @@ class StyleService
                 ->orderBy('a.stl_id','asc')
                 ->get();
 
+            $getStlIds = collect($getStl)->pluck('ERP_ID')->unique();
+            if(count($getStlIds) == 0) {
+                return 'No new style found';
+            }
+            // dd($getStlIds);
+            $stlOpr = DB::table('mr_style_operation_smv')->whereIn('mr_style_stl_id', $getStlIds)->get()->groupBy('mr_style_stl_id', true);
+            // dd($stlOpr);
             $getSew = $oracleDB
             ->table('SEW_OPERATION')
             ->get()
@@ -1143,45 +1149,95 @@ class StyleService
     public function styleOrcSynUpdate()
     {
         try {
+
+            $date = date('Y-m-d', strtotime('-1 month'));
+            // dd($date);
+            $getStlIds = DB::table('mr_order_entry')
+                ->whereDate('order_delivery_date', '>=', $date)
+                ->select('mr_style_stl_id')
+                ->pluck('mr_style_stl_id')
+                ->unique();
+
+            if(count($getStlIds) == 0) {
+                return 'no style found';
+            }
+
+            // dd($getStlIds);
             $garmentType = garment_type_by_id();
+            $seasons = DB::table('mr_season')->pluck('se_name', 'se_id');
+            $buyers = DB::table('mr_buyer')->pluck('b_shortname', 'b_id');
+            // dd($buyers);
+            $otherCosting = DB::table('mr_stl_bom_other_costing')
+                ->whereIn('mr_style_stl_id', $getStlIds)
+                ->pluck('cm', 'mr_style_stl_id');
             $stlId = [];
+            
             $getStl = DB::table('mr_style as a')
-                ->select('a.stl_id as ERP_ID', 'a.stl_no as BYR_STYLE', 'a.prd_type_id as PRODUCT_ID', 'a.gender as GENDER', 'a.mr_brand_br_id as BRAND', DB::raw("CASE WHEN b.b_shortname = 'LEVIS' THEN 'LVI'
-                            WHEN b.b_shortname = 'H&M' THEN 'HNM'
-                            WHEN b.b_shortname = 'G-STAR' THEN 'GST'
-                            WHEN b.b_shortname = 'TOPTEN' THEN 'TEN'
-                            WHEN b.b_shortname = 'SANMAR' THEN 'SMR'
-                            WHEN b.b_shortname = 'JAAGO' THEN 'JGO'
-                            WHEN b.b_shortname = 'Next' THEN 'NXT'
-                             ELSE b.b_shortname END AS BYR"), 'a.stl_description as STL_DSC', 'a.stl_smv as SMV', 'd.se_name as SESS', 'a.created_at as INPUTDT','a.local_agent as AGENT_ID','u.wash_cm as WSH', 'us.cm as CM', 'a.gmt_id AS GARMENT_TYPE')
-                ->join('mr_buyer as b', 'a.mr_buyer_b_id', '=', 'b.b_id')
-                ->join('mr_season as d', 'a.mr_season_se_id', '=', 'd.se_id')
+                ->select('a.stl_id as ERP_ID', 'a.stl_no as BYR_STYLE', 'a.prd_type_id as PRODUCT_ID', 'a.gender as GENDER', 'a.mr_brand_br_id as BRAND', 
+                    // DB::raw("CASE WHEN b.b_shortname = 'LEVIS' THEN 'LVI'
+                    //         WHEN b.b_shortname = 'H&M' THEN 'HNM'
+                    //         WHEN b.b_shortname = 'G-STAR' THEN 'GST'
+                    //         WHEN b.b_shortname = 'TOPTEN' THEN 'TEN'
+                    //         WHEN b.b_shortname = 'SANMAR' THEN 'SMR'
+                    //         WHEN b.b_shortname = 'JAAGO' THEN 'JGO'
+                    //         WHEN b.b_shortname = 'Next' THEN 'NXT'
+                    //          ELSE b.b_shortname END AS BYR"),
+                    'a.mr_buyer_b_id as BYR',
+                    'a.mr_season_se_id as SESS',
+                    // 'd.se_name as SESS',
+                    // 'us.cm as CM',
+                    'a.stl_description as STL_DSC', 'a.stl_smv as SMV', 'a.created_at as INPUTDT','a.local_agent as AGENT_ID','u.wash_cm as WSH', 'a.gmt_id AS GARMENT_TYPE')
+                // ->join('mr_buyer as b', 'a.mr_buyer_b_id', '=', 'b.b_id')
+                // ->join('mr_season as d', 'a.mr_season_se_id', '=', 'd.se_id')
                 ->leftjoin('v_style_other_cost as u','u.mr_style_stl_id', '=','a.stl_id')
-                ->leftjoin('mr_stl_bom_other_costing as us','us.mr_style_stl_id', '=','a.stl_id')
+                // ->leftjoin('mr_stl_bom_other_costing as us','us.mr_style_stl_id', '=','a.stl_id')
+                // ->where('a.stl_id', 10)
+                ->whereIn('a.stl_id', $getStlIds)
+                ->whereNotNull('a.mr_buyer_b_id')
                 ->orderBy('a.stl_id','asc')
                 ->get();
             // dd($getStl);
             $brand = DB::table('mr_brand')
             ->get()->keyBy('br_id')->toArray();
 
-            $stlOpr = DB::table('mr_style_operation_smv')->get()->groupBy('mr_style_stl_id', true);
-
             $oracleDB = oracle_db();
             $oracleStyle = $oracleDB
                 ->table('style_information')
                 ->whereNotNull('erp_id')
+                ->whereIn('erp_id', $getStlIds)
                 ->get()
                 ->keyBy('erp_id');
-
-            $getSew = $oracleDB
-            ->table('SEW_OPERATION')
-            ->get()
-            ->keyBy('auto_code');
+            // dd($oracleStyle);
             $update = [];
             foreach ($getStl as $key => $style) {
                 // $style->BYR_STYLE = preg_replace('/\s+/', ' ', preg_replace('/[^A-Za-z0-9&\.\/-]/', ' ', $style->BYR_STYLE));
                 $style->BYR_STYLE = preg_replace('/\s+/', ' ', preg_replace('/[^A-Za-z0-9&.\/\-\(\)]+/', ' ', $style->BYR_STYLE));
                 $style->BYR_STYLE = trim($style->BYR_STYLE);
+                // buyer
+                $style->BYR = $buyers[$style->BYR]??null;
+                if($style->BYR != null) {
+                    if($style->BYR == 'LEVIS') {
+                        $style->BYR = 'LVI';
+                    }elseif($style->BYR == 'H&M') {
+                        $style->BYR = 'HNM';
+                    }elseif($style->BYR == 'G-STAR') {
+                        $style->BYR = 'GST';
+                    }elseif($style->BYR == 'TOPTEN') {
+                        $style->BYR = 'TEN';
+                    }elseif($style->BYR == 'SANMAR') {
+                        $style->BYR = 'SMR';
+                    }elseif($style->BYR == 'JAAGO') {
+                        $style->BYR = 'JGO';
+                    }elseif($style->BYR == 'Next') {
+                        $style->BYR = 'NXT';
+                    } 
+                }
+                if($style->BYR == null) {
+                    continue;
+                }
+                // dd($style->BYR);
+                $style->SESS = $seasons[$style->SESS]??null;
+                $style->CM = $otherCosting[$style->ERP_ID]??null;
 
                 $newStyle[] = $style;
                 $style->PRODUCT_ID = str_pad(($style->PRODUCT_ID), 3, "80", STR_PAD_LEFT);
@@ -1211,6 +1267,25 @@ class StyleService
             }
             // dd($update);
             $getUpdate = collect($update)->take(70);
+            $stlAutoCode = collect($getUpdate)->pluck('AUTO_CODE')->unique();
+            $stlErpIds = collect($getUpdate)->pluck('ERP_ID')->unique();
+
+            if(count($stlErpIds) > 0) {
+                $stlOpr = DB::table('mr_style_operation_smv')->whereIn('mr_style_stl_id', $stlErpIds)->get()->groupBy('mr_style_stl_id', true);
+            }else{
+                $stlOpr = [];
+            }
+            
+            if(count($stlAutoCode) > 0) {
+                $getSew = $oracleDB
+                    ->table('SEW_OPERATION')
+                    ->whereIn('AUTO_CODE', $stlAutoCode)
+                    ->get()
+                    ->keyBy('auto_code');
+            }else{
+                $getSew = [];
+            }
+            // dd($stlOpr, $getSew);
             foreach ($getUpdate as $key => $value) {
                 $value = (array) $value;
                 $oracleStyle = $oracleDB

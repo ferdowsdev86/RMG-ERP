@@ -85,7 +85,7 @@
                         </div>
                         <div class='col-lg-2 col-md-2  col-sm-12'>
                             <div class="form-group has-float-label has-required mb-0">
-                                <input type="number" :value="total_booking_qty" min="1" readonly class="form-control text-center" />
+                                <input type="number" :value="total_booking_qty" min="1" readonly class="form-control text-center font-weight-bold" />
                                 <label for="buyer">Total Booking Qty</label>
                             </div>
                         </div>
@@ -98,7 +98,7 @@
                         </div>
                         <div class='col-lg-2 col-md-2  col-sm-12'>
                             <div class="form-group has-float-label has-required mb-0">
-                                <input type="number" :value="total_booking_value" min="1" readonly class="form-control text-right" />
+                                <input type="number" :value="total_booking_value" min="1" readonly class="form-control text-right font-weight-bold" />
                                 <label for="buyer">Total Booking Value</label>
                             </div>
                         </div>
@@ -113,13 +113,9 @@
                     <div class="col-md-12 p-0" v-for="(item,i) in fields.items" :key="item.bom_id">
                         <Thread v-if="threadItemIds.includes(Number(item.mr_cat_item_id))" @open-upload="openUpload(item)" :index="i" :item="item"  @update:item="fields.items[i] = $event" @delete="removeItem(i)" />
                         <Zipper v-else-if="zipperItemIds.includes(Number(item.mr_cat_item_id))" @open-upload="openUpload(item)" :index="i" :item="item"  @update:item="fields.items[i] = $event" @delete="removeItem(i)" />
-                        <CustomItem v-else-if="Number(item.depends_on) === 9" @open-upload="openUpload(item)" :index="i" :item="item" @update:item="fields.items[i] = $event" @delete="removeItem(i)" />
-                        <!-- <NoneItem v-else-if="item.depends_on == '0' " @open-upload="openUpload(item)" :index="i" :item="item" @update:item="fields.items[i] = $event" @delete="removeItem(i)" />
-                        <ColorSizeItem v-else-if="color_size_group_key.includes(item.group_key)" @open-upload="openUpload(item)" :index="i" :item="item" @update:item="fields.items[i] = $event" @delete="removeItem(i)" />
-                        <ColorItem v-else-if="item.group_key === 'clr_name'" @open-upload="openUpload(item)" :index="i" :item="item" @update:item="fields.items[i] = $event" @delete="removeItem(i)" />
-                        <OtherItem v-else  @open-upload="openUpload(item)" :index="i" :item="item"  @update:item="fields.items[i] = $event" @delete="removeItem(i)" /> -->
-                        <MultiLayerItem v-else-if="color_size_group_key.includes(item.group_key)" @open-upload="openUpload(item)" :index="i" :item="item" @update:item="fields.items[i] = $event" @delete="removeItem(i)" />
-                        <SingleLayerItem v-else-if="item.group_key === 'clr_name'" @open-upload="openUpload(item)" :index="i" :item="item" @update:item="fields.items[i] = $event" @delete="removeItem(i)" />
+                        <CustomItem v-else-if="item.group_key === 'custom'" @open-upload="openUpload(item)" :index="i" :item="item" @update:item="fields.items[i] = $event" @delete="removeItem(i)" />
+                        <SingleLayerItem v-else-if="Number(item.layers) === 1" @open-upload="openUpload(item)" :index="i" :item="item" @update:item="fields.items[i] = $event" @delete="removeItem(i)" />
+                        <MultiLayerItem v-else-if="Number(item.layers) === 2" @open-upload="openUpload(item)" :index="i" :item="item" @update:item="fields.items[i] = $event" @delete="removeItem(i)" />
                     </div>
                 </template>
             </div>
@@ -136,17 +132,12 @@ import Zipper from './Zipper';
 import CustomItem from './CustomItem';
 import MultiLayerItem from './MultiLayerItem';
 import SingleLayerItem from './SingleLayerItem';
-// import NoneItem from './NoneItem';
-// import ColorSizeItem from './ColorSizeItem';
-// import ColorItem from './ColorItem';
-// import OtherItem from './OtherItem';
 import FileUploadModal from "./FileUploadModal.vue";
 import moment from 'moment';
 export default {
     name:"CreateNewBooking",
     components:{
         BookingItemModal,Thread,Zipper,CustomItem,FileUploadModal,
-        // NoneItem,ColorSizeItem,ColorItem,OtherItem,
         MultiLayerItem, SingleLayerItem
     },
     data() {
@@ -165,6 +156,8 @@ export default {
             shades:[],
             tape_colors:[],
             article_measurements:[],
+            zipper_booked_data:[],
+            all_stock_data:[],
             fields:{
                 category:'Assort',
                 unit_id:null,
@@ -197,12 +190,9 @@ export default {
         },
         total_booking_value()
         {
-            this.fields.total_booking_value = this.fields.items.reduce((total,{total_booking_value}) => parseFloat(total) + parseFloat(total_booking_value||0),0);
+            this.fields.total_booking_value = parseFloat(this.fields.items.reduce((total,{total_booking_value}) => parseFloat(total) + parseFloat(total_booking_value||0),0)).toFixed(2);
             return this.fields.total_booking_value;
         }
-    },
-    watch:{
-
     },
     created() {
         this.loadAttributes();
@@ -326,8 +316,69 @@ export default {
                     $.notify(`Total booking value is required for item ${item.item || ''} of order no ${item.order_code || '-'}`,"error");
                     error++;
                 }
-                item.uploadedFiles.filter(f => f.file instanceof File).forEach((f, j) => {
-                    formData.append(`files[${i}][${j}]`, f.file);
+                if (parseFloat(item.total_booking_consumption) > parseFloat(item.unit_consumption)) {
+                    $.notify("Booking unit consumption must less than or equal to order unit consumption!","error");
+                    error++;
+                } 
+                if (parseFloat(item.total_garments_qty) > parseFloat(item.garments_qty)) {
+                    $.notify("Booking garments quantity must less than or equal to order garments quantity!","error");
+                    error++;
+                } 
+                if (parseFloat(item.total_booking_value) > parseFloat(item.remaining_value)) {
+                    $.notify("Booking value must less than or equal to remaining value!","error");
+                    error++;
+                }
+                if(this.zipperItemIds.includes(Number(item.mr_cat_item_id)))
+                {
+                    item.booking_data.forEach(bk_item => {
+                        if(!bk_item.tape_id)
+                        {
+                            $.notify(`Order No. ${item.order_code} color ${bk_item.color_text} tape color is required!`,"error");
+                            error++;
+                        }
+                    });
+                }
+                if(this.threadItemIds.includes(Number(item.mr_cat_item_id)))
+                {
+                    item.booking_data.forEach(color => {
+                        if(color.checked)
+                        {
+                           color.shades.forEach(shade => {
+                                if(!shade.shade_id)
+                                {
+                                    $.notify(`Order No. ${item.order_code} color ${bk_item.color_text} shade is required!`,"error");
+                                    error++;
+                                }
+                                shade.texes.forEach(tex => {
+                                    if(!tex.brand)
+                                    {
+                                        $.notify(`Order No. ${item.order_code} color ${bk_item.color_text} brand is required!`,"error");
+                                        error++;
+                                    }
+                                    if(!tex.tex_id)
+                                    {
+                                        $.notify(`Order No. ${item.order_code} color ${bk_item.color_text} tex is required!`,"error");
+                                        error++;
+                                    }
+                                    if(parseFloat(tex.unit_consumption) <= 0)
+                                    {
+                                        $.notify(`Order No. ${item.order_code} color ${bk_item.color_text} unit consumption is required!`,"error");
+                                        error++;
+                                    }
+                                    if(parseFloat(tex.booking_qty) <= 0)
+                                    {
+                                        $.notify(`Order No. ${item.order_code} color ${bk_item.color_text} booking quantity is required!`,"error");
+                                        error++;
+                                    }
+                                });
+                            });
+                        }
+                    });
+                }
+                (item.uploadedFiles || [])
+                    .filter(f => f.file instanceof File)
+                    .forEach((f, j) => {
+                        formData.append(`files[${i}][${j}]`, f.file);
                 });
             });
             if(Number(error) > 0){
@@ -338,9 +389,9 @@ export default {
                 .then(res => {
                     this.btnLoader = false;
                     $.notify(res.data.message,res.data.status);
-                    if(res.data.status === true)
+                    if(res.data.status === 'success')
                     {
-                        
+                        window.location.href = res.data.url;
                     }
                 })
                 .catch(err=>{

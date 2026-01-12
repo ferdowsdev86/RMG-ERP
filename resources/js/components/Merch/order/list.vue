@@ -235,12 +235,17 @@
                                             </div>
                                             <div class="row">
                                                 <div class="col-5">
-                                                    <div>
-                                                        <div class="form-group has-float-label select-search-group">
-                                                            <v-select v-model="order_edit.order_info.mill" label="sup_name" :reduce="(sup) => sup.sup_name" :options="getSupplier" placeholder="Choose Mill..." id="mill-status"></v-select>
+                                                    <div class="form-group has-float-label select-search-group">
+                                                        <v-select v-model="order_edit.order_info.mill" label="sup_name" :reduce="(sup) => sup.sup_name" :options="getSupplier" placeholder="Choose Mill..." id="mill-status"></v-select>
 
-                                                            <label for="mill-status">Mill</label>
-                                                        </div>
+                                                        <label for="mill-status">Mill</label>
+                                                    </div>
+                                                </div>
+                                                <div class="col-3">
+                                                    <div class="form-group has-float-label select-search-group">
+                                                        <v-select v-model="order_edit.order_info.high_priority" label="label" :reduce="(priority) => priority.value" :options="priority_type" placeholder="Choose Priority..." id="priority-status"></v-select>
+
+                                                        <label for="priority-status">Priority</label>
                                                     </div>
                                                 </div>
                                             </div>
@@ -498,6 +503,13 @@
 
                                                                         <label :for="'mill-status'+i">Mill</label>
                                                                     </div>
+                                                                </div>
+                                                            </div>
+                                                            <div class="col-3">
+                                                                <div class="form-group has-float-label select-search-group">
+                                                                    <v-select v-model="ord.high_priority" label="label" :reduce="(priority) => priority.value" :options="priority_type" placeholder="Choose Priority..." :id="'priority-status'+i"></v-select>
+
+                                                                    <label :for="'priority-status'+i">Priority</label>
                                                                 </div>
                                                             </div>
                                                         </div>
@@ -854,6 +866,7 @@ export default {
                 commission: null,
             },
             order_type: [{key:"Bulk",value:'1'},{key:"Sample",value:'2'},{key:"Combined",value:'3'},{key:"SMS",value:'5'},{key:"2nd Quality",value:'7'},{key:"Liability",value:'8'},{key:"Excess Quantity",value:'9'},{key:"Replenishment",value:'10'},{key:"Development",value:'11'}],
+            priority_type: [{label:"Regular",value:'N'},{label:"High",value:'Y'}],
             updateBtn: true,
             dialog: false,
             modalType:'Add',
@@ -897,6 +910,7 @@ export default {
                     isFilter: true,
                     orderable: true,
                     textAlign: 'center',
+                    rowClass: row => row.high_priority === "Y" ? "bg-gray" : "",
                     render: this.renderOrderNo,
                     stickyLeft: true,
                 },
@@ -988,6 +1002,7 @@ export default {
                     isVisible: true,
                     isFilter: true,
                     orderable: true,
+                    rowClass: row => row.high_priority === "Y" ? "text-underline" : "",
                     textAlign: 'center',
                 },
                 {
@@ -1510,6 +1525,7 @@ export default {
         },
         renderOrderNo(row) {
             let bgClr = row.master_flag === 1 ? 'text-warning' : '';
+            
             let masterText = row.master_flag === 1 ? `<br> M>${row.master_order}` : '';
             return `<a href="#" class="add-new ${bgClr}" id="order-view-${row.order_id}"
                      data-orderid="${row.order_id}" data-type="Order View"

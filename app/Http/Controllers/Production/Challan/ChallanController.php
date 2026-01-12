@@ -2297,7 +2297,7 @@ class ChallanController extends Controller
 
         $poIds = $data->pluck('po_id')->toArray();
 
-        $data2 = DB::table("mr_purchase_order as po")
+        /*$data2 = DB::table("mr_purchase_order as po")
             ->leftJoin("mr_po_size_qty as psz", "psz.po_id", "po.po_id")
             ->leftJoin("mr_product_size as sz", "sz.id", "psz.mr_product_size_id")
             ->select(
@@ -2309,7 +2309,7 @@ class ChallanController extends Controller
                 "po.po_no",
                 "po.po_qty",
                 "psz.qty",
-                "sz.mr_product_pallete_name"
+                "sz.mr_product_pallete_name",
             )
             ->whereIn("po.po_id", $poIds)
             ->orderBy("po.po_ex_fty", "DESC")
@@ -2319,12 +2319,31 @@ class ChallanController extends Controller
                 $item->prod_qty = 0;
 
                 return $item;
-            })->groupBy("po_id");
-
-        $data->map(function ($item) use ($data2) {
-            $item->sizes = $data2[$item->po_id];
-
-            return $item;
+            })->groupBy("po_id");*/
+        $sizes = DB::table('mr_purchase_order as po')
+            ->leftJoin('mr_po_size_qty as psz', 'psz.po_id', '=', 'po.po_id')
+            ->leftJoin('mr_product_size as sz', 'sz.id', '=', 'psz.mr_product_size_id')
+            ->leftJoin('mbm_production.pr_challan_po_size as cps', function ($join) {
+                $join->on('cps.po_id', '=', 'po.po_id')
+                     ->on('cps.size_id', '=', 'sz.id')
+                     ->where('cps.status', 0);
+            })
+            ->whereIn('po.po_id', $data->pluck('po_id'))
+            ->select(
+                'po.po_id',
+                'sz.id as size_id',
+                'sz.mr_product_pallete_name',
+                "psz.qty",
+                DB::raw('COALESCE(SUM(cps.qty),0) as prod_qty'),
+                DB::raw('false as checked'),
+                DB::raw('null as line_id'),
+            )
+            ->groupBy('po.po_id','sz.id')
+            ->get()
+            ->groupBy('po_id');
+        // dd($sizes);
+        $data->each(function ($item) use ($sizes) {
+            $item->sizes = $sizes[$item->po_id] ?? collect();
         });
 
         return response()->json($data, 200);
@@ -2416,11 +2435,41 @@ class ChallanController extends Controller
                         'pr_challan_master_id'  => $pr_challan_master_id,
                         'pr_challan_child_general_id' => $generalId
                     ]);
+                    // get size qty 
+                    $sizeSeg = DB::table('mbm_production.pr_challan_po_size')
+                        ->where('po_id', $_item['po_id'])
+                        ->where('size_id', $_item['size_id'])
+                        ->where('status', '!=', 1)
+                        ->first();
+                    if($sizeSeg) {
+                        $remainingQty = max($sizeSeg->qty - $_item['prod_qty'], 0);
+                        $newProdQty   = (int)($sizeSeg->prod_qty ?? 0) + $_item['prod_qty'];
+
+                        $status = ($remainingQty > 0) ? 2 : 1;
+                        $existingIds = $sizeSeg->challan_ids
+                            ? explode(',', $sizeSeg->challan_ids)
+                            : [];
+
+                        $existingIds[] = $pr_challan_master_id;
+
+                        $challanIds = implode(',', array_unique($existingIds));
+
+                        DB::table('mbm_production.pr_challan_po_size')
+                            ->where('id', $sizeSeg->id)
+                            ->update([
+                                'qty'         => $remainingQty,
+                                'prod_qty'    => $newProdQty,
+                                'status'      => $status,
+                                'challan_ids' => $challanIds,
+                                'updated_by'  => auth()->id(),
+                                'updated_at'  => now(),
+                            ]);
+                    }
                     // dd($finishChild);
                 });
                 // dd($item);
             });
-
+            
             // insert into daily production
 
             // find out the line and production date wise pt_sewing, if not found then create one
@@ -2558,4 +2607,65 @@ class ChallanController extends Controller
             return response()->json(["message" => $ex->getMessage(), "status" => 'error'], 400);
         }
     }
+
+    public function sizeQtyUpdate(Request $request)
+    {
+        $request->validate([
+            'po_id'   => 'required|integer',
+            'size_id' => 'required|integer',
+            'qty'     => 'required|integer|min:0',
+        ]);
+
+        DB::beginTransaction();
+
+        try {
+            // Lock row to prevent race condition
+            $row = DB::table('mbm_production.pr_challan_po_size')
+                ->where('po_id', $request->po_id)
+                ->where('size_id', $request->size_id)
+                ->where('status', 0) // only in process
+                ->lockForUpdate()
+                ->first();
+
+            if ($row) {
+                // UPDATE
+                DB::table('mbm_production.pr_challan_po_size')
+                    ->where('id', $row->id)
+                    ->update([
+                        'qty'        => $request->qty,
+                        'updated_by' => auth()->id(),
+                        'updated_at' => now(),
+                    ]);
+            } else {
+                // INSERT
+                DB::table('mbm_production.pr_challan_po_size')
+                    ->insert([
+                        'po_id'      => $request->po_id,
+                        'size_id'    => $request->size_id,
+                        'qty'        => $request->qty,
+                        'status'     => 0,
+                        'created_by' => auth()->id(),
+                        'updated_by' => auth()->id(),
+                        'created_at' => now(),
+                        'updated_at' => now(),
+                    ]);
+            }
+
+            DB::commit();
+
+            return response()->json([
+                'type'    => 'success',
+                'message' => 'Quantity updated successfully',
+            ]);
+
+        } catch (\Exception $e) {
+            DB::rollBack();
+
+            return response()->json([
+                'type'    => 'error',
+                'message' => $e->getMessage(),
+            ], 500);
+        }
+    }
+
 }

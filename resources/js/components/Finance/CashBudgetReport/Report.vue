@@ -44,12 +44,15 @@
                 <label>For Month</label>
               </div>
             </div>
-            <div class="col-md-1">
+            <div class="col-md-6">
               <button class="btn btn-primary btn-sm" @click="getData">
                 <i class="fa fa-search"></i>
               </button>
               <button class="btn btn-danger btn-sm" @click="refreshTable">
                 <i class="fa fa-refresh"></i>
+              </button>
+              <button class="btn btn-success btn-sm" @click="excelDownload">
+                <i class="fa fa-file-excel-o"></i> Export Excel
               </button>
             </div>
           </div>
@@ -170,8 +173,13 @@ export default {
   },
   props: ["attrs"],
   created() {
-    this.units = this.attrs.units;
-    this.units.push({ hr_unit_id: -1, hr_unit_name: "All Unit" });
+    this.units = [
+    {
+        hr_unit_id: -1,
+        hr_unit_short_name: "All Unit"
+      },
+      ...this.attrs.units
+    ];
     this.action = this.attrs.action;
     this.user_id = this.attrs.user_id;
     this.dept_head = this.attrs.dept_head;
@@ -218,9 +226,16 @@ export default {
     const today = new Date();
     const year = today.getFullYear();
     const month = String(today.getMonth() + 1).padStart(2, "0");
-    this.selectedMonth = `${year}-${month}`;
+
+    // 🔥 set default month (important)
+    this.filter.budget_month = `${year}-${month}`;
+
+    // update display text
     this.getMonthYear();
+
+    this.getData();
   },
+
   methods: {
     async getData() {
       this.dept_budget_loader = true;
@@ -241,6 +256,7 @@ export default {
         const [year, month] = this.filter.budget_month.split("-");
         const date = new Date(year, month - 1);
         const monthName = date.toLocaleString("en-US", { month: "long" });
+
         this.selectedMonth = `${monthName} ${year}`;
       }
     },
@@ -562,6 +578,74 @@ export default {
 
       this.dept_budget_summary = summary;
     },
+    excelDownload() {
+      // ===== 1. Prepare Header =====
+      const sheetData = [];
+
+      // Title
+      sheetData.push(["Cash Budget Report"]);
+      sheetData.push([`Month: ${this.selectedMonth}`]);
+      sheetData.push([]); // empty row
+
+      // Table Header (matches UI)
+      sheetData.push([
+        "SL",
+        "Unit",
+        "Department",
+        "Ledger Head",
+        "Budget",
+        "Original",
+        "Balance",
+      ]);
+
+      // ===== 2. Table Rows =====
+      this.budget_data.forEach((row, index) => {
+        sheetData.push([
+          index + 1,
+          row.unit,
+          row.department,
+          `[${row.code}] ${row.name}`,
+          parseFloat(row.approved_amount || 0),
+          parseFloat(row.actual_amount || 0),
+          parseFloat(row.balance_amount || 0),
+        ]);
+      });
+
+      // ===== 3. Total Row =====
+      sheetData.push([
+        "",
+        "",
+        "",
+        "Total",
+        parseFloat(this.total_approved_amount),
+        parseFloat(this.total_actual_amount),
+        parseFloat(this.total_balance_amount),
+      ]);
+
+      // ===== 4. Create Worksheet =====
+      const worksheet = XLSX.utils.aoa_to_sheet(sheetData);
+
+      // Auto column width
+      worksheet["!cols"] = [
+        { wch: 6 },  // SL
+        { wch: 12 }, // Unit
+        { wch: 20 }, // Department
+        { wch: 35 }, // Ledger Head
+        { wch: 14 }, // Budget
+        { wch: 14 }, // Original
+        { wch: 14 }, // Balance
+      ];
+
+      // ===== 5. Workbook =====
+      const workbook = XLSX.utils.book_new();
+      XLSX.utils.book_append_sheet(workbook, worksheet, "Cash Budget");
+
+      // ===== 6. Download =====
+      XLSX.writeFile(
+        workbook,
+        `cash-budget-report-${this.filter.budget_month}.xlsx`
+      );
+    }
   },
 };
 </script>

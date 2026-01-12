@@ -183,7 +183,7 @@
                                         <td>{{ item.item }}</td>
                                         <td :title="$parent.suppliers[item.sup_id]?.name">{{ $parent.suppliers[item.sup_id]?.name }}</td>
                                         <td>{{ item.art_name ?? 'N/A' }}</td>
-                                        <td>{{ dependencyColumn[item.depends_on] }}</td>
+                                        <td>{{ dependsOn(item.depends_on) }}</td>
                                         <td>{{ item.unit_consumption }}</td>
                                         <td>{{ item.uom }}</td>
                                         <td>{{ item.garments_qty }}</td>
@@ -306,6 +306,16 @@ export default {
         }
     },
     methods: {
+        dependsOn(depends_on)
+        {
+            if (!depends_on) return 'N/A';
+            return depends_on
+                .toString()                // ensure string
+                .split(',')                // explode
+                .map(k => this.dependencyColumn[k]?.trim())
+                .filter(Boolean)           // remove undefined/null
+                .join(' & ');
+        },
         dateFormat(value)
         {
             return value ? moment(value).format('DD-MMM-YYYY') : null;
@@ -382,6 +392,16 @@ export default {
                     this.$parent.brands = response.data.brands;
                     this.$parent.texes = response.data.texes;
                     this.$parent.fields.notify_unit_id = this.$parent.fields.unit_id;
+
+                    if(Object.values(response.data.zipper_booked_data).length > 0)
+                    {
+                        Object.entries(response.data.zipper_booked_data).forEach(([key, value]) => {
+                            if (!this.$parent.zipper_booked_data.hasOwnProperty(key)) {
+                                this.$parent.$set(this.$parent.zipper_booked_data, key, value);
+                            }
+                        });
+                    }
+                    
                     this.$emit('hideModal');
                 }else{
                     this.error_msg = response.data.message;

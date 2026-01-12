@@ -184,6 +184,9 @@ input::placeholder, ::placeholder{
 p.f-9 span, p.f-9 span font{
     font-size: 9px;
 }
+.roll-details-btn{
+    margin-left: 3rem;
+}
 #printButton{margin-top:5px; }
 .fc-event-container a{margin-top: 10px; padding: 10px;}
 /*.modal-dialog{width: 600px;}*/
@@ -672,6 +675,21 @@ table.table-head th {
 }
 .text-green{
     color: green !important;
+}
+.bg-gray {
+    background: gray !important;
+    color: #fff;
+}
+.bg-gray a {
+    color: #fff !important;
+    font-weight: bold;
+}
+.text-underline {
+    text-decoration: underline;
+    font-weight: bold;
+}
+.text-green-light{
+    color: #00ff6f !important;
 }
 .text-yellow{
     color: #e08745 !important;

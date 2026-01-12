@@ -70,7 +70,7 @@
                                 </th>
                                 <!-- Week Total columns -->
                                 <th class="text-center week-total-header bg-primary" :colspan="2">Week {{ weekIndex + 1
-                                }} Total
+                                    }} Total
                                 </th>
                             </template>
                         </tr>
@@ -226,7 +226,7 @@
                         <!-- Requisition Qty: {{this.modalData.reduce((sum, item) => sum + (Number(item.quantity) || 0), 0)}} -->
                         Requisition Qty: {{ filteredTotalQty() }}
                         |
-                        Production Qty: 
+                        Production Qty:
                         <!-- {{this.modalData.reduce((sum, item) => sum + (Number(item.sewing_qty) || 0),0)}} -->
                         {{ filteredTotalProdQty() }}
                         |
@@ -269,7 +269,8 @@
                                 <td class="text-center nowrap">{{ r.req_no ? r.req_no : '-' }}</td>
                                 <td class="text-center nowrap">{{ r.sample_name ? r.sample_name : '-' }}</td>
                                 <td class="text-center nowrap">{{ r.order_code ? r.order_code : '-' }}</td>
-                                <td class="text-center nowrap">{{ r.hr_unit_short_name ? r.hr_unit_short_name : '-' }}</td>
+                                <td class="text-center nowrap">{{ r.hr_unit_short_name ? r.hr_unit_short_name : '-' }}
+                                </td>
                                 <td class="text-center nowrap">{{ r.b_shortname ? r.b_shortname : '-' }}</td>
                                 <td class="nowrap">{{ r.stl_no ? r.stl_no : '-' }}</td>
                                 <td class="nowrap">{{ r.stl_smv ? r.stl_smv : '-' }}</td>
@@ -281,7 +282,8 @@
                                 <td class="text-center nowrap">{{ r.action_date ? r.action_date : '-' }}</td>
                                 <td class="text-center nowrap">{{ r.sewing_qty ? r.sewing_qty : '-' }}</td>
                                 <td class="text-center nowrap">{{ r.delivery_qty ? r.delivery_qty : '-' }}</td>
-                                <td class="text-center nowrap">{{ r.sample_delevary_date ? r.sample_delevary_date : '-' }}</td>
+                                <td class="text-center nowrap">{{ r.sample_delevary_date ? r.sample_delevary_date : '-'
+                                    }}</td>
                             </tr>
                         </tbody>
                     </table>
@@ -344,16 +346,19 @@
                         </thead>
 
                         <tbody>
-                            <tr v-for="m in modalSampleProduction" :key="m.date">
+                            <tr v-for="m in modalSampleProduction" :key="m.date" :class="m.bg_color">
                                 <td class="text-center nowrap">{{ m.date ?? '-' }}</td>
                                 <td class="text-center nowrap">{{ m.required_qty ?? '-' }}</td>
                                 <td class="text-center nowrap">{{ m.target ?? '-' }}</td>
                                 <td class="text-center nowrap">{{ m.achievement ?? '-' }}</td>
                                 <td class="text-center nowrap">{{ m.avg_smv ?? '-' }}</td>
                                 <td class="text-center nowrap">{{ m.mp ?? '-' }}</td>
-                                <td class="text-center nowrap">{{ m.mp > 0 ? (m.achievement / m.mp).toFixed(2) : '-' }}</td>
+                                <td class="text-center nowrap">{{ m.mp > 0 ? (m.achievement / m.mp).toFixed(2) : '-' }}
+                                </td>
                                 <td class="text-center nowrap">{{ m.wh ?? '-' }}</td>
-                                <td class="text-center nowrap">{{ m.wh > 0 && m.mp > 0 ? (((m.avg_smv * m.achievement) / ((m.wh * m.mp)*60)) *
+                                <td class="text-center nowrap">{{ m.wh > 0 && m.mp > 0 ? (((m.avg_smv * m.achievement) /
+                                    ((m.wh
+                                        * m.mp) * 60)) *
                                     100).toFixed(2) :
                                     '-' }}</td>
                                 <td class="text-center nowrap">{{ m.remarks ?? '-' }}</td>
@@ -494,7 +499,7 @@ export default {
                 }
 
                 const requiredDate = item.required_date?.toString().slice(0, 10);
-                const actionDate   = item.action_date?.toString().slice(0, 10);
+                const actionDate = item.action_date?.toString().slice(0, 10);
 
                 const day = parseInt(item.required_date.slice(-2));
                 const sewDay = item.action_date
@@ -657,40 +662,70 @@ export default {
         totalRow() {
             const data = this.modalSampleProduction;
 
+            // SUM helper
             const sum = (field) =>
                 parseFloat(
-                    data.reduce((acc, row) => acc + (parseFloat(row[field]) || 0), 0)
-                        .toFixed(2)
+                    data.reduce((acc, row) => acc + (parseFloat(row[field]) || 0), 0).toFixed(2)
                 );
+
+            // AVG helper (ignores 0 & NaN)
+            const avg = (field) => {
+                const valid = data
+                    .map(row => parseFloat(row[field]))
+                    .filter(val => !isNaN(val) && val !== 0);
+
+                if (!valid.length) return 0;
+
+                return parseFloat(
+                    (valid.reduce((a, b) => a + b, 0) / valid.length).toFixed(2)
+                );
+            };
+
+            // AVG output/person = avg(achievement/mp)
+            const avgOutputPerson = () => {
+                const valid = data
+                    .map(row =>
+                        row.mp > 0 ? row.achievement / row.mp : null
+                    )
+                    .filter(v => v !== null && !isNaN(v));
+
+                if (!valid.length) return 0;
+
+                return parseFloat(
+                    (valid.reduce((a, b) => a + b, 0) / valid.length).toFixed(2)
+                );
+            };
+
+            // AVG efficiency
+            const avgEffi = () => {
+                const valid = data
+                    .map(row =>
+                        row.wh > 0 && row.mp > 0 && row.achievement > 0
+                            ? ((row.avg_smv * row.achievement) / ((row.wh * row.mp) * 60)) * 100
+                            : null
+                    )
+                    .filter(v => v !== null && !isNaN(v));
+
+                if (!valid.length) return 0;
+
+                return parseFloat(
+                    (valid.reduce((a, b) => a + b, 0) / valid.length).toFixed(2)
+                );
+            };
 
             return {
                 sum_required_qty: sum("required_qty"),
                 sum_target: sum("target"),
                 sum_achievement: sum("achievement"),
-                sum_mp: sum("mp"),
-                sum_wh: sum("wh"),
 
-                // SUM of output/person (achievement/mp)
-                sum_output_person: parseFloat(
-                    data.reduce((acc, row) => {
-                        return acc + (row.mp > 0 ? row.achievement / row.mp : 0);
-                    }, 0).toFixed(2)
-                ),
-
-                // SUM of effi(%) = sum of row wise (((avg_smv * achievement)/wh)*100)
-                avg_effi: parseFloat(
-                    data.reduce((acc, row) => {
-                        return acc +
-                            (row.wh > 0 && row.mp > 0
-                                ? ((row.avg_smv * row.achievement) / ((row.wh * row.mp)*60)) * 100
-                                : 0);
-                    }, 0).toFixed(2)
-                ),
-
-                // optional: if you want sum_smv instead of avg
-                avg_smv: sum("avg_smv")
+                sum_mp: avg("mp"),
+                sum_wh: avg("wh"),
+                avg_smv: avg("avg_smv"),
+                sum_output_person: avgOutputPerson(),
+                avg_effi: avgEffi()
             };
         }
+
 
     },
 
@@ -1160,7 +1195,7 @@ export default {
             const totalDel = this.modalData.reduce((sum, item) => sum + (Number(item.delivery_qty) || 0), 0);
             const pending = totalReq - totalDel;
 
-            excelData.push(['SUMMARY', '', '', '', '', '', '', '', totalReq, '', '',totalSew, totalDel, '']);
+            excelData.push(['SUMMARY', '', '', '', '', '', '', '', totalReq, '', '', totalSew, totalDel, '']);
 
             const ws = XLSX.utils.aoa_to_sheet(excelData);
 
@@ -1249,7 +1284,7 @@ export default {
                     row.mp ?? "-",
                     row.mp > 0 ? (row.achievement / row.mp).toFixed(2) : "-",
                     row.wh ?? "-",
-                    row.wh > 0 && row.mp > 0 ? (((row.avg_smv * row.achievement) / ((row.wh * row.mp)*60)) * 100).toFixed(2) : "-",
+                    row.wh > 0 && row.mp > 0 ? (((row.avg_smv * row.achievement) / ((row.wh * row.mp) * 60)) * 100).toFixed(2) : "-",
                     row.remarks ?? "-",
                 ]);
             });
@@ -1376,7 +1411,8 @@ export default {
 }
 
 .week-total-cell {
-    background: #dcf4ed !important; /*#f0f9f8 !important;*/
+    background: #dcf4ed !important;
+    /*#f0f9f8 !important;*/
     font-weight: 600;
 }
 
@@ -1509,6 +1545,7 @@ export default {
     background-color: #d1ecf1;
     color: #0c5460;
 }
+
 .sample-scroll-wrapper {
     max-height: 80vh;
     overflow: auto;
@@ -1531,17 +1568,21 @@ export default {
 
 .sample-table thead tr:nth-child(3) th {
     position: sticky;
-    top: 58px;;
+    top: 58px;
+    ;
     background: #0796a5 !important;
     z-index: 48;
 }
 
-.table-bordered thead th, .table-bordered thead td {
+.table-bordered thead th,
+.table-bordered thead td {
     border-bottom-width: 0px;
 }
+
 .sample-table th {
     padding: 3px 12px;
 }
+
 .sample-table td {
     padding: 5px 12px;
 }

@@ -1016,7 +1016,7 @@ class OrderBookingController extends Controller
                                 DB::raw("'0' as booking_price"), DB::raw("'' as price_difference"), DB::raw("'0' as total_value"),DB::raw("null as stock_data"),
                                 DB::raw("'0' as stock_qty"),DB::raw("'0' as stock_booking_qty"))
                             ->where('tex_type', $tex_type)
-                            ->where('b_id', $booking_master->mr_buyer_b_id)
+                            ->where('b_id', in_array($booking_master->mr_buyer_b_id,[68,197,203]) ? 68 : $booking_master->mr_buyer_b_id)
                             ->get()
                             ->groupBy('supplier_id', true);
                     }
@@ -1658,7 +1658,7 @@ class OrderBookingController extends Controller
             ];
             $data['shades'] = MrSupplierShade::select('id', 'shade_name')
             ->where('supplier_id', $booking_master->booking_supplier_id)->get();
-            $data['texes'] = TexCount::where([['supplier_id',$booking_master->booking_supplier_id],['b_id',$booking_master->mr_buyer_b_id]])
+            $data['texes'] = TexCount::where([['supplier_id',$booking_master->booking_supplier_id],['b_id',(in_array($booking_master->mr_buyer_b_id,[68,197,203]) ? 68 : $booking_master->mr_buyer_b_id)]])
                 ->select('id','supplier_id','tex_name','length','price','b_id','dcore_price','tex_type',
                 DB::raw("CONCAT(CONCAT(tex_name,' (',length),'','M)') as tex_name_length"))->get();
 
@@ -1857,9 +1857,14 @@ class OrderBookingController extends Controller
                 } else {
 
 
-                    $style_reference = DB::table('mr_style')->where('stl_id', $bd->mr_style_stl_id)->value('stl_product_name');
+                    $style = DB::table('mr_style')->where('stl_id', $bd->mr_style_stl_id)->first();
+                    $style_reference = $style ? $style->stl_product_name : null;
+                    $style_no = $style ? $style->stl_no : null;
                     if ($style_reference) {
                         $measurement = $k ? collect($size_measurements)->where('style_reference', $style_reference)->where('size', preg_split("/(\/| \?|=|X|x|-)/", $k)[0])->first() : '';
+                        if (!$measurement) {
+                            $measurement = $k ? collect($size_measurements)->where('style_reference', $style_no)->where('size', preg_split("/(\/| \?|=|X|x|-)/", $k)[0])->first() : '';
+                        }
                         if (!$measurement) {
                             $measurement = $k ? collect($size_measurements)->where('style_id', $bd->mr_style_stl_id)->where('size', preg_split("/(\/| \?|=|X|x|-)/", $k)[0])->first() : '';
                         }
@@ -2528,7 +2533,7 @@ class OrderBookingController extends Controller
 
             $common_shades_library = collect([]);
             $additional_shades_library = collect([]);
-            // dd($color_shades);
+
             if (!$color_shades->isEmpty() && $libraryType == 1) {
                 $common_shades_library = collect($color_shades)->where('type', 1)->groupBy('clr_id')->map(function ($q) {
                     return collect($q)->map(function ($sd) {
@@ -2604,7 +2609,8 @@ class OrderBookingController extends Controller
                                 DB::raw("'0' as booking_price"), DB::raw("'' as price_difference"), DB::raw("'0' as total_value"),DB::raw("null as stock_data"),
                                 DB::raw("'0' as stock_qty"),DB::raw("'0' as stock_booking_qty"))
                             ->where('tex_type', $tex_type)
-                            ->where('b_id', $booking_buyer_id)
+                            ->where('b_id', in_array($booking_buyer_id,[68,197,203]) ? 68 : $booking_buyer_id)
+                            ->whereNull('deleted_at')
                             ->get()
                             ->groupBy('supplier_id', true);
 
@@ -2902,7 +2908,7 @@ class OrderBookingController extends Controller
                                     if($libraryType == 1)
                                     {
                                         
-                                        if ($booking_buyer_id == 68 || $booking_buyer_id == 196) {
+                                        if (in_array($booking_buyer_id, [68,196,197,203])) {
                                             $shades = isset($common_shades_library[$cs->clr_id]) ? $common_shades_library[$cs->clr_id] : [];
                                             $additional_shades = isset($additional_shades_library[$cs->clr_id]) ? $additional_shades_library[$cs->clr_id] : [];
                                         } else {
@@ -2915,7 +2921,7 @@ class OrderBookingController extends Controller
                                             }
                                         }
                               
-                                        if ($booking_buyer_id == 68 || $booking_buyer_id == 196) {
+                                        if (in_array($booking_buyer_id, [68,196,197,203])) {
                                             if (count($shades) > 0) {
                                                 $cs->shades = [];
                                                 $clr_id = $cs->clr_id;
@@ -2925,14 +2931,15 @@ class OrderBookingController extends Controller
                                                 // }
                                                 $qty = $mr_costing_booking->count() ? 0 : $cs->qty;
                                                 $shade_tex = isset($getTexCount[$supplier_id]) ? $getTexCount[$supplier_id] : [];
-                                                
+
                                                 if (count($shade_tex) > 0) {
                                                     foreach ($shades as $key => $shade) {
                                                         $s_Tex = [];
                                                         foreach ($shade_tex as $tkey => $tx) {
                                                             $t_e_x = (object)[];
                                                             $t_e_x = clone $tx;
-                                                            if ($booking_buyer_id == 68 || $booking_buyer_id == 196) {
+                                                            if (in_array($booking_buyer_id, [68,196,197,203])) {
+                                                     
                                                                 if ($shade->remarks) {
                                                                     $tex = collect($color_shades_texes)
                                                                         ->where('clr_id', $clr_id)
@@ -2953,6 +2960,7 @@ class OrderBookingController extends Controller
                                                                     ->where(['crl_id' => $clr_id, 'shade_id' => $shade, 'tex_id' => $tx->id])
                                                                     ->orderBy('id', 'asc')->first();
                                                             }
+                                                          
                                                             // $t_e_x->price = $bd->item_name == 'Thread' ? $tx->price : $tx->dcore_price;
                                                             $t_e_x->price = $tx->price;
                                                             $t_e_x->brand = $bd->thread_brand == 'D-CORE' ? 'D-CORE' : ($tex ? $tex->brand : '');
@@ -3044,7 +3052,7 @@ class OrderBookingController extends Controller
                                                 ];
                                             }
 
-                                            if (count($additional_shades) > 0 && ($booking_buyer_id == 68 || $booking_buyer_id == 196)) {
+                                            if (count($additional_shades) > 0 && in_array($booking_buyer_id, [68,196,197,203])) {
                                                 $cs->additional_shades = [];
                                                 $clr_id = $cs->clr_id;
                                                 $qty = $mr_costing_booking->count() ? 0 : $cs->qty;
@@ -3713,7 +3721,10 @@ class OrderBookingController extends Controller
                 $ps->size_name = $k;
 
                 if (!$size_measurements->isEmpty()) {
-                    $style_reference = DB::table('mr_style')->where('stl_id', $bd->mr_style_stl_id)->value('stl_product_name');
+                    $style = DB::table('mr_style')->where('stl_id', $bd->mr_style_stl_id)->first();
+
+                    $style_reference = $style ? $style->stl_product_name : null;
+                    $style_no = $style ? $style->stl_no : null;
 
                     if($bd->zipper_type == 0)
                     {
@@ -3737,6 +3748,9 @@ class OrderBookingController extends Controller
                         // dd($style_reference,$size,$measurement,collect($size_measurements)->where('style_reference',$style_reference),$size_measurements);
                         // // dd(collect($size_measurements)->where('style_reference',$style_reference)->where('size',$size)->first());
                         // }
+                        if (!$measurement) {
+                            $measurement = $k || $k == '0' ? collect($size_measurements)->where('style_reference', $style_no)->where('size', $size)->first() : '';
+                        }
                         if (!$measurement) {
                             $measurement = $k || $k == '0' ? collect($size_measurements)->where('style_id', $bd->mr_style_stl_id)->where('size', $size)->first() : '';
                         }

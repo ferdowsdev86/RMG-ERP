@@ -69,8 +69,8 @@
                             <small v-if="errors.order_qty" class="text-danger">{{ errors.order_qty[0] }}</small>
                         </div>
                     </div>
-                    <div class="col-md-5">
-                        <h3 class="text-danger text-center">Please select single color for requisition at a time.</h3>
+                    <div class="col-md-6">
+                        <h4 class="text-danger text-center">Please select single color for requisition at a time.</h4>
                     </div>
                 </div>
             </div>
@@ -78,7 +78,7 @@
         <div class="panel panel-info border-panel" v-if="selectedItems.length > 0">
             <!-- <div class="panel-heading">Issue Details</div> -->
             <div class="panel-body panel-body-content">
-                <div v-for="(details, i) in selectedItems" :key="i">
+                <div >
                     <div class="panel border-1">
                         <div class="panel-body pb-0 fixed_making">
                             <div class="row ">
@@ -111,21 +111,26 @@
                                         </tr>
                                     </thead>
                                     <tbody class="xyz-body">
+                                        <template v-for="(value, i) in selectedItems">
+
+                                        
                                         <tr class="type-active top_fixed_area">
                                             <td colspan="4">
-                                                <h4 class="capilize text-blue" >
-                                                    {{ details.item_name }}
+                                                <h4 class="capilize text-primary" >
+                                                    {{ value.item_name }}
                                                 </h4>
                                             </td>
                                             <td>
                                                 <!-- <input type="number" step="any" v-model="details.cutting_percentage" class="form-control cursor-pointer" @input="onGlobalChagne(details, 'cutting_percentage')"> -->
                                             </td>
                                             <td ></td>
-                                            <td>{{ parseFloat(details.total_qty).toFixed(2) }}</td>
-                                            <td colspan="7">{{ parseFloat(details.total_stock).toFixed(2) }}</td>
+                                            <td class="text-primary font-weight-bold">{{ value.qc_bin_qty }}</td>
+                                            <td class="text-primary font-weight-bold">{{ value.stock_qty }}</td>
+                                            <!-- <td colspan="7">{{ parseFloat(details.total_stock).toFixed(2) }}</td> -->
                                             <td v-if="fields.requisition_type == 2">&nbsp;</td>
+                                            <td v-else colspan="6"></td>
                                         </tr>
-                                        <template v-for="(value,j) in details.values">
+                                        
                                             <tr class="top_fixed_color">
                                                 <td colspan="12">{{ value.description }}</td>
                                                 <td v-if="fields.requisition_type == 2">
@@ -134,24 +139,24 @@
                                                 <td colspan="2"></td>
                                                 <!-- <td>{{ value.art_name }}</td> -->
                                             </tr>
-                                            <tr>
+                                            <tr style="white-space: nowrap;">
                                                 <!-- <td :rowspan="value.shrinkage_row">{{ value.description }}</td> -->
-                                                <td :rowspan="value.shrinkage_row">{{ value.art_name }}</td>
-                                                <td :rowspan="value.shrinkage_row" :class="value.order_qty > 0?'table-success':'table-warning'">
-                                                    <input type="number" step="any" v-model="value.order_qty" class="form-control cursor-pointer">
+                                                <td :style="value.shrinkage_row > 1 ? 'vertical-align:top;' : 'vartical-align:middle;'" :rowspan="value.shrinkage_row">{{ value.art_name }}</td>
+                                                <td class="text-center" :style="value.shrinkage_row > 1 ? 'vertical-align:top;' : 'vartical-align:middle;'" :rowspan="value.shrinkage_row" :class="value.order_qty > 0?'table-success':'table-warning'">
+                                                    <input type="number" step="any" v-model="value.garment_qty" class="form-control cursor-pointer bg-white text-center">
                                                 </td>
-                                                <td :rowspan="value.shrinkage_row"> {{ value.receive_qty }}</td>
-                                                <td :rowspan="value.shrinkage_row">{{ value.pi_consumption }}</td>
-                                                <td :rowspan="value.shrinkage_row" class="table-warning">
-                                                    <input type="number" step="any" v-model="value.cutting_percentage" class="form-control cursor-pointer">
+                                                <td class="text-center" :style="value.shrinkage_row > 1 ? 'vertical-align:top;' : 'vartical-align:middle;'" :rowspan="value.shrinkage_row"> {{ value.receive_qty }}</td>
+                                                <td class="text-center" :style="value.shrinkage_row > 1 ? 'vertical-align:top;' : 'vartical-align:middle;'" :rowspan="value.shrinkage_row">{{ value.consumption }}</td>
+                                                <td class="text-center table-warning" :style="value.shrinkage_row > 1 ? 'vertical-align:top;' : 'vartical-align:middle;'" :rowspan="value.shrinkage_row">
+                                                    <input type="number" step="any" v-model="value.cutting_percentage" class="form-control cursor-pointer bg-white text-center">
                                                 </td>
 
-                                                <td :rowspan="value.shrinkage_row">{{ parseFloat(parseFloat(value.issued_qty)+parseFloat(value.issued_stock)).toFixed(2) }} {{ value.uom_name }}</td>
-                                                <td :rowspan="value.shrinkage_row">{{ value.qty }} {{ value.uom_name }}</td>
-                                                <td :rowspan="value.shrinkage_row">{{ value.stock }} {{ value.uom_name }}</td>
+                                                <td class="text-center" :style="value.shrinkage_row > 1 ? 'vertical-align:top;' : 'vartical-align:middle;'" :rowspan="value.shrinkage_row">{{ parseFloat(value.issue_qty).toFixed(2) }} {{ value.uom_name }}</td>
+                                                <td class="text-center" :style="value.shrinkage_row > 1 ? 'vertical-align:top;' : 'vartical-align:middle;'" :rowspan="value.shrinkage_row">{{ value.qc_bin_qty }} {{ value.uom_name }}</td>
+                                                <td class="text-center" :style="value.shrinkage_row > 1 ? 'vertical-align:top;' : 'vartical-align:middle;'" :rowspan="value.shrinkage_row">{{ value.stock_qty }} {{ value.uom_name }}</td>
                                             </tr>
                                             <template v-if="value.shrinkage_row > 0">
-                                                <tr v-for="(shrink_wid,s) in value.shrinkage_width">
+                                                <tr v-for="(shrink_wid,s) in value.shrinkage_width"  style="white-space: nowrap;" class="text-center">
                                                     <td :class="shrink_wid.shrinkage != null && shrink_wid.qty > 0?'table-success':'table-warning'">
                                                         <!-- <input type="text" step="any" v-model="shrink_wid.shrinkage" class="form-control cursor-pointer" onkeypress="return IsNumeric(event);" @focus="$event.target.select()"> -->
                                                         {{ shrink_wid.shrinkage }}
@@ -164,7 +169,7 @@
                                                         {{ shrink_wid.package }}
                                                     </td>
                                                     <td>
-                                                        <a @click="onClickRollDetails(value.description, shrink_wid, shrink_wid.available_qty, 'view', i, j, s)" data-toggle="tooltip" data-placement="top" title="" data-original-title="Click To Show Roll" class="number fwb">{{ shrink_wid.available_qty }} ({{ shrink_wid.no_of_roll }})</a>
+                                                        <a @click="onClickRollDetails(value.description, shrink_wid, shrink_wid.available_qty, 'view', i, s)" data-toggle="tooltip" data-placement="top" title="" data-original-title="Click To Show Roll" class="number fwb">{{ shrink_wid.available_qty }} ({{ shrink_wid.no_of_roll }})</a>
                                                     </td>
                                                     <td v-if="fields.requisition_type == 2">
                                                         <input v-if="parseInt(shrink_wid.no_of_roll) > 0" type="checkbox" v-model="shrink_wid.check" style="width:20px; height: 20px;" @click="updateCheckedStatus($event, [shrink_wid])">
@@ -173,8 +178,8 @@
                                                         <p v-if="shrink_wid.no_of_roll == 0">-</p>
                                                         <div v-else class="info-box1 has-float-text">
                                                             <input v-if="fields.requisition_type == 3" type="number" step="any" v-model="shrink_wid.pcs" class="form-control cursor-pointer" onkeypress="return IsNumeric(event);">
-                                                            <a v-else-if="fields.requisition_type == 4" @click="onClickRollDetails(value.description, shrink_wid, shrink_wid.available_qty, 'requisition', i, j, s)" data-toggle="tooltip" data-placement="top" title="" data-original-title="Click To Show Roll" class="number fwb">{{ shrink_wid.pcs }}</a>
-                                                            <a v-else @click="onClickRollDetails(value.description, shrink_wid, shrink_wid.available_qty, 'requisition', i, j, s)" data-toggle="tooltip" data-placement="top" title="" data-original-title="Click To Show Roll" class="number fwb">{{ shrink_wid.qty }}</a>
+                                                            <a v-else-if="fields.requisition_type == 4" @click="onClickRollDetails(value.description, shrink_wid, shrink_wid.available_qty, 'requisition', i, s)" data-toggle="tooltip" data-placement="top" title="" data-original-title="Click To Show Roll" class="number fwb">{{ shrink_wid.pcs }}</a>
+                                                            <a v-else @click="onClickRollDetails(value.description, shrink_wid, shrink_wid.available_qty, 'requisition', i, s)" data-toggle="tooltip" data-placement="top" title="" data-original-title="Click To Show Roll" class="number fwb">{{ shrink_wid.qty }}</a>
 
                                                         </div>
                                                     </td>
@@ -287,7 +292,7 @@
         </div>
         <!-- search load modal -->
         <div class="modal right fade" id="right_modal_common" tabindex="-1" role="dialog" aria-labelledby="right_modal_common">
-          <div class="modal-dialog modal-lg right-modal-width" role="document" >
+          <div class="modal-dialog modal-lg right-modal-width" role="document" style="width:95% !important;">
             <div class="modal-content">
                 <div class="modal-header">
                     <div class="row w-100">
@@ -323,38 +328,48 @@
                             <div class="panel">
                                 <div class="panel-body pl-0 pr-0">
                                     <div class="table-responsive"  style="max-height: calc(100vh - 190px)">
-                                    <table class="table table-bordered table-fixed table-head table-quick" id="itemList" style= "width:100%">
+                                    <table class="table table-bordered table-fixed table-head table-sm table-quick" id="itemList" style= "width:100%">
                                         <thead>
                                             <tr class="text-center sticky-top active">
-                                                <th style= " width:2% !important">
-                                                    <!-- <div class="custom-control custom-checkbox custom-control-inline move-checkbox" >
-                                                        <input type="checkbox" class="custom-control-input" :id="'itemAll'" v-model="fields.all_checked" @input="allChecked()">
-                                                        <label class="custom-control-label control-labelbox" :for="'itemAll'" ></label>
-                                                    </div> -->
-                                               </th>
-                                                <th class="vertical-align" style= " width:6% !important">Item Name</th>
-
-                                                <th class="vertical-align" style= " width:6% !important">Article</th>
-                                                <th class="vertical-align" style= " width:6% !important">Consumption</th>
-                                                <th class="vertical-align" style= " width:6% !important">UOM </th>
+                                                <th style="width:2% !important" rowspan="2"></th>
+                                                <th class="vertical-align"  rowspan="2" style= " width:6% !important">ITEM</th>
+                                                <th class="vertical-align"  rowspan="2" style= " width:6% !important">COLOR</th>
+                                                <th class="vertical-align"  rowspan="2" style= " width:6% !important">ARTICLE</th>
+                                                <th class="vertical-align"  rowspan="2" style= " width:6% !important">CONSUMPTION</th>
+                                                <th class="vertical-align"  rowspan="2" style= " width:6% !important">UOM </th>
+                                                <th class="vertical-align"  rowspan="2" style= " width:6% !important">NON QC QTY </th>
+                                                <th class="vertical-align"  style= " width:6% !important" colspan="2">QC QTY </th>
+                                            </tr>
+                                            <tr class="text-center">
+                                                <th>NON BIN</th>
+                                                <th>BIN</th>
+                                            </tr>
+                                            <tr>
+                                                <td colspan="6" class="text-right"><b>Total</b></td>
+                                                <td class="text-right"><b>{{ itemList.reduce((total,{non_qc_qty}) => parseFloat(total)+parseFloat(non_qc_qty||0),0).toFixed(2) }}</b></td>
+                                                <td class="text-right"><b>{{ itemList.reduce((total,{qc_non_bin_qty}) => parseFloat(total)+parseFloat(qc_non_bin_qty||0),0).toFixed(2) }}</b></td>
+                                                <td class="text-right"><b>{{ itemList.reduce((total,{qc_bin_qty}) => parseFloat(total)+parseFloat(qc_bin_qty||0),0).toFixed(2) }}</b></td>
                                             </tr>
                                         </thead>
 
                                         <tbody class="xyz-body">
-                                            <tr v-for="(item, f) in itemList" :key="f" class="">
+                                            <tr v-for="(item, f) in itemList" :key="f" class="text-center" style="white-space: nowrap;">
                                                 <td class="text-center">
                                                     <template >
                                                         <div class="custom-control custom-checkbox custom-control-inline move-checkbox">
-                                                            <input type="checkbox" class="custom-control-input" :id="'item-'+f" v-model="selectedItems" :value="item">
+                                                            <input type="checkbox" class="custom-control-input" :id="'item-'+f" v-model="selectedItems" :checked="selectedItems.map(fab => fab.group_key).includes(item.group_key) ? true : false" :value="item" :disabled="Number(item.qc_bin_qty) <= 0">
                                                             <label class="custom-control-label control-labelbox" :for="'item-'+f"></label>
                                                         </div>
                                                     </template>
                                                 </td>
-
                                                 <td> {{ item.item_name }}</td>
+                                                <td> {{ item.clr_name }}</td>
                                                 <td> {{ item.art_name }}</td>
-                                                <td> {{ item.pi_consumption }}</td>
+                                                <td> {{ item.consumption }}</td>
                                                 <td> {{ item.uom_name }}</td>
+                                                <td class="table-warning text-right"> {{ item.non_qc_qty }}</td>
+                                                <td class="table-info text-right"> {{ item.qc_non_bin_qty }}</td>
+                                                <td class="table-success text-right"> {{ item.qc_bin_qty }}</td>
                                             </tr>
                                             <tr v-if="itemList.length === 0" >
                                                 <td colspan="6"> <h4 class="text-center"> No item found! </h4></td>
@@ -754,7 +769,8 @@
             },
             filterIssueSearch(loadType){
                 this.itemLoading = true;
-                axios.get(this.url+'/store_inventory/stock-shrinkage-wise-items', {
+                // axios.get(this.url+'/store_inventory/stock-shrinkage-wise-items', {
+                axios.get(this.url+'/store_inventory/stock-order-wise-item-fabric', {
                     params: this.fields,
                 })
                 .then(response => {
@@ -814,7 +830,8 @@
                 }
             },
 
-            onClickRollDetails(description, shrinkage_data, total_yds, category, itemkey, clrKey, shrinkageKey){
+            onClickRollDetails(description, shrinkage_data, total_yds, category, itemkey, shrinkageKey){
+
                 let checkedAll = false;
                 if(shrinkage_data.available_qty == shrinkage_data.qty){
                     checkedAll = true;
@@ -828,7 +845,8 @@
                     'data': shrinkage_data.data,
                     'shade_data': shrinkage_data.shade_data,
                     'item_key': itemkey,
-                    'clr_key': clrKey,
+                    // 'clr_key': clrKey,
+                    'clr_key': 0,
                     'shrinkage_key': shrinkageKey,
                     'total_yds': total_yds,
                 };
@@ -905,13 +923,14 @@
                         }
                     });
 
-                    this.selectedItems[item_key].values[clr_key].shrinkage_width[shrinkage_key].qty = total;
-                    if(this.selectedItems[item_key].values[clr_key].shrinkage_width[shrinkage_key].no_of_roll == count){
-                        this.selectedItems[item_key].values[clr_key].shrinkage_width[shrinkage_key].check = true;
+                    this.selectedItems[item_key].shrinkage_width[shrinkage_key].pcs = count;
+                    this.selectedItems[item_key].shrinkage_width[shrinkage_key].qty = total;
+                    if(this.selectedItems[item_key].shrinkage_width[shrinkage_key].no_of_roll == count){
+                        this.selectedItems[item_key].shrinkage_width[shrinkage_key].check = true;
                         this.roll_info.checked = true;
                     }else{
                         this.roll_info.checked = false;
-                        this.selectedItems[item_key].values[clr_key].shrinkage_width[shrinkage_key].check = false;
+                        this.selectedItems[item_key].shrinkage_width[shrinkage_key].check = false;
                     }
 
                 }
@@ -924,8 +943,8 @@
                     let qty = 0;
                     let pcs = 0;
                     let msg = '';
-                    Object.values(this.selectedItems).forEach((seItem) => {
-                        Object.values(seItem.values).forEach((item) => {
+                    Object.values(this.selectedItems).forEach((item) => {
+                        
                             Object.values(item.shrinkage_width).forEach((s) => {
                                 if(parseFloat(s.qty) > 0){
                                     qty = 1;
@@ -944,14 +963,14 @@
                                     }
                                 }
                                 if(parseFloat(s.qty) > 0 > 0 || parseInt(s.pcs) > 0) {
-                                    if(parseInt(item.order_qty) == 0){
+                                    if(parseInt(item.garment_qty) == 0){
                                         msg = 'Garment qty can not be null!';
                                         count++;
                                         return ;
                                     }
                                 }
                             });
-                        });
+                        
                     });
                     // console.log(this.fields.requisition_type)
                     // console.log(pcs)
@@ -965,6 +984,11 @@
                             msg = 'Requisition item can not be null!';
                             count++;
                         }
+                    }
+
+                    if(this.fields.sewing_floor == '' && !this.fields.sewing_floor){
+                        msg = 'Floor can not be null!';
+                        count++;
                     }
                     
                     if(count === 0)
@@ -1001,22 +1025,16 @@
             totalCalculate() {
                 let totalYds = 0;
                 let totalPcs = 0;
-                let data = Object.values(this.selectedItems);
-                data.forEach(itemData => {
-                    Object.values(itemData.values).forEach(shrinkageData => {
-                        Object.values(shrinkageData.shrinkage_width).forEach(val => {
-                            if (parseFloat(val.qty) > 0) {
-                                totalYds += parseFloat(val.qty);
-                            }
-                            if (parseInt(val.pcs) > 0) {
-                                totalPcs += parseInt(val.pcs);
-                            }
-                        });
+
+                Object.values(this.selectedItems).forEach(value => {
+                    Object.values(value.shrinkage_width).forEach(val => {
+                        totalYds += parseFloat(val.qty||0);
+                        totalPcs += parseInt(val.pcs||0);
                     });
                 });
 
                 // Return totalYds or totalPcs based on requisition type
-                return this.fields.requisition_type == 2
+                return [2,5].includes(Number(this.fields.requisition_type))
                 ? totalYds.toFixed(2)
                 : totalPcs;
             }
@@ -1058,7 +1076,7 @@
     color: #000;
 }
 .top_fixed_area td{
-    background: #e5e5e5;
+    background: #fff;
     position: sticky;
     top: 28px;
     box-shadow: 0 2px 2px -1px rgb(0 0 0 / 40%);

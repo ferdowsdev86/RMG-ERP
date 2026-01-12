@@ -141,7 +141,7 @@
 	                    </tr>
 	                    <tr>
 	                        <th>Approve At</th>
-	                        <td>: {{ date('d-m-Y H:i', strtotime($app->userfrom->updated_at)) }}</td>
+	                        <td>: {{ date('d-m-Y H:i', strtotime($app->updated_at)) }}</td>
 	                    </tr>
                     </tbody>
                 </table>

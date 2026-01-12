@@ -111,6 +111,8 @@ Route::group(['prefix' => 'production'], function () {
         Route::get('/gate-in-out', 'ChallanController@washGateInOut');
         Route::get('/gate-in-out-list', 'ChallanController@gateInOutList');
         Route::post('/gate-in-out-challan', 'ChallanController@gateInOutChallan');
+        // po processed
+        Route::post('/po-size-qty-update', 'ChallanController@sizeQtyUpdate');
     });
     Route::group(['prefix' => 'newchallan', 'namespace' => 'Production\Challan'], function () {
         Route::get('get-finishing-lines', 'ChallanController@getFinishingLines');
@@ -135,6 +137,7 @@ Route::group(['prefix' => 'production'], function () {
         Route::post('truck_receive_apporve', 'NewChallanController@truckReceiveApporve');
         Route::post('accessories-data', 'NewChallanController@accessories_data');
         Route::get('buyer-order-list/{b_id}', 'NewChallanController@buyer_order_list');
+        Route::get('buyer-po-list', 'NewChallanController@buyer_po_list');
         Route::get('order-information/{order_id}', 'NewChallanController@order_information');
         Route::get('challan-list/{material_type}', 'NewChallanController@challan_list');
         Route::get('challan-information', 'NewChallanController@challan_information');

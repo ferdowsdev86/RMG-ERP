@@ -4,6 +4,7 @@ namespace App\Models\PmsModels\Accounts;
 
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\SoftDeletes;
+use App\Models\PmsModels\Accounts\CashBudgetEmployee;
 
 class CashBudgetTransferChild extends Model{
     use SoftDeletes;

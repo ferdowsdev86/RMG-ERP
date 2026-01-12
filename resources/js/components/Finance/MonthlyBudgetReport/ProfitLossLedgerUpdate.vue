@@ -179,6 +179,35 @@
                                                                 style="height: 10px;">
                                                             </td>
                                                         </tr>
+                                                        <tr v-if="fields?.ledger_data?.hasOwnProperty('discount_ledger_data')
+">
+                                                            <td>{{ fields.ledger_data.discount_ledger_data.code }}</td>
+                                                            <td>{{ fields.ledger_data.discount_ledger_data.name }}</td>
+                                                            <td style="text-align: right;">
+                                                                {{ numberFormat(fields.ledger_data.discount_ledger_data.previous_amount) }}
+                                                            </td>
+                                                            <td class="text-center">
+                                                                    <label class="switch">
+                                                                        <input type="checkbox" :id="`shipment_ledger_prev_amount_toggle_${i}`" @click="toggleCheckbox(fields.ledger_data.discount_ledger_data)"
+                                                                            :checked="parseInt(fields.ledger_data.discount_ledger_data.calculation) === 2 ? true : false">
+                                                                        <div class="slider round"></div>
+                                                                    </label>
+                                                                </td>
+                                                            <td style="text-align: right;">
+                                                                {{ numberFormat(fields.ledger_data.discount_ledger_data.total_amount) }}
+                                                            </td>
+                                                            <td>
+                                                                <input type="text" placeholder="0" @input="shipmentLedgerRowCalculation(fields.ledger_data.discount_ledger_data)" v-model="fields.ledger_data.discount_ledger_data.adjust_amount" :id="`shipment_ledger_adjusted_amount_${i}`" class="form-control text-right">
+                                                            </td>
+                                                            <td style="text-align: right;">{{ numberFormat(fields.ledger_data.discount_ledger_data.remaining_amount) }}</td>
+                                                            <td style="text-align: right;">{{ numberFormat(fields.ledger_data.discount_ledger_data.final_amount) }}</td>
+                                                        </tr>
+                                                        <tr>
+                                                            <td :colspan="8"
+                                                                style="height: 10px;">
+                                                            </td>
+                                                        </tr>
+
                                                         <template v-for="(ledger,i) in Object.values(fields.ledger_data.cost_ledger_data.ledgers)">
                                                             <tr :key="i+'_r'" v-if="parseFloat(ledger.total_amount) > 0">
                                                                 <td>{{ ledger.code }}</td>
@@ -549,6 +578,7 @@ export default {
                         this.loading = false;
                         this.fields.ledger_data = {
                             shipment_ledger_data: res.data.shipment_ledger_data || [],
+                            discount_ledger_data: res.data.discount_transaction || null,
                             cost_ledger_data: res.data.cost_ledger_data || [],
                             expense_ledger_data: res.data.expense_ledger_data || [],
                         };

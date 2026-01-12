@@ -31,7 +31,7 @@
              <div class="nav-item iq-full-screen">
                 <a href="#" class="iq-waves-effect" id="btnFullscreen" data-toggle="tooltip" data-placement="right" title="" data-original-title="Window FullScreen"><i class="las la-expand" style="font-size: 20px; margin-top: 7px;"></i></a>
              </div>
-             <div class="ml-5 nav-item">
+             <div class="roll-details-btn nav-item">
                 <roll-details></roll-details>
              </div>
              <div class="collapse navbar-collapse" id="navbarSupportedContent">

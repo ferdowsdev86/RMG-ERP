@@ -192,6 +192,7 @@
                                                                 <span :style="attributes.edit && parseInt(row.receive_status) !== 1 ? 'cursor:pointer;' : ''" :class="attributes.edit && parseInt(row.receive_status) !== 1 ? 'text-primary' : ''" @click="attributes.edit && parseInt(row.receive_status) !== 1 ? edit(row.id) : null">{{ row[column.key] }}</span>
                                                             </template>
                                                             <template v-else-if="column.key === 'wash_type'">
+                                                                <span v-if="[1,2].includes(parseInt(row.wash_return_type))">{{ parseInt(row.wash_return_type) === 1 ? 'Wash ' : 'Rhinestone ' }}</span>
                                                                 {{ challan_types.find(item => parseInt(item.value) === parseInt(row.wash_type))?.key }}
                                                             </template>
                                                             <template v-else-if="column.key === 'shift_qty'">

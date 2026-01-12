@@ -1822,6 +1822,7 @@ export default {
                     { sl: 1, name: "contract_unit" },
                     { sl: 1, name: "production_unit" },
                     { sl: 2, name: "order_no" },
+                    { sl: 2, name: "priority_label" },
                     { sl: 2, name: "order_type" },
                     { sl: 3, name: "file_no" },
                     { sl: 4, name: "sales_contract_no" },
@@ -1847,6 +1848,8 @@ export default {
                     { sl: 23, name: "sah" },
                     { sl: 24, name: "style_description" },
                     { sl: 25, name: "lsa_status" },
+                    { sl: 26, name: "created_at" },
+                    { sl: 27, name: "created_by" },
                 ];
             } else if (this.fields.report_type === "order_consumption_monitoring") {
                 this.brandSection = false;

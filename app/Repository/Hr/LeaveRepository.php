@@ -725,7 +725,7 @@ class LeaveRepository
     protected function getEarnedLeaveBalanceInfo($year = null)
     {
         $year = ($year == null)?date('Y'):$year;
-        return EarnedLeave::select('id','associate_id','carried','earned', 'enjoyed', 'paid')
+        return EarnedLeave::select('id','associate_id','carried','earned', 'enjoyed', 'paid', 'extra_enjoyed')
                 ->where('leave_year', $year)
                 ->get()
                 ->keyBy('associate_id');

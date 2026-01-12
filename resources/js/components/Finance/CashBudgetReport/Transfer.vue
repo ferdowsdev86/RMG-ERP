@@ -617,25 +617,38 @@ export default {
     //         console.log(err);
     //     });
     // },
+    // async accountGroupList() {
+    //   this.account_groups = [];
+    //   await axios
+    //     .get("/accounting/ledger-report-account-group-list")
+    //     .then((res) => {
+    //       let account_groups = res.data;
+    //       account_groups.map((account) => {
+    //         if (account.code.startsWith("5")) {
+    //           this.account_groups.push(account);
+    //         }
+    //       });
+    //     })
+    //     .catch((err) => {
+    //       console.log(err);
+    //     });
+    // },
+
     async accountGroupList() {
-      this.account_groups = [];
-      await axios
-        .get("/accounting/ledger-report-account-group-list")
-        .then((res) => {
-          let account_groups = res.data;
-          account_groups.map((account) => {
-            if (account.code.startsWith("5")) {
-              this.account_groups.push(account);
-            }
-          });
-        })
-        .catch((err) => {
+        try {
+          const res = await axios.get(
+            "/accounting/ledger-report-account-group-list"
+          );
+
+          this.account_groups = res.data; // take all
+        } catch (err) {
           console.log(err);
-        });
+        }
     },
 
     async accountGroupWiseLedgerList() {
       this.ledgers = [];
+      console.log("ledgers",this.ledgers);
       this.modal_data_loader = true;
       console.log(this.fields.account_group_id);
       if (this.fields.account_group_id) {
@@ -645,7 +658,7 @@ export default {
           )
           .then((res) => {
             this.ledgers = res.data; //.filter(item => parseInt(item.account_group_id) === parseInt(this.fields.account_group_id));
-            console.log(this.ledgers);
+            console.log("ledgers", this.ledgers);
             this.modal_data_loader = false;
           })
           .catch((err) => {

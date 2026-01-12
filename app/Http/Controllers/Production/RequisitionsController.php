@@ -104,6 +104,20 @@ class RequisitionsController extends Controller
                             ->get()
                             ->groupBy(['unit_id', 'operation']);
 
+        $data['floors'][1]['Sewing'][] = (object)[
+            'value' => 113,
+            'label' => 'Sample',
+            'unit_id' => 1,
+            'operation' => 'Sewing'
+        ];
+        
+        $data['floors'][2]['Sewing'][] = (object)[
+            'value' => 114,
+            'label' => 'Sample',
+            'unit_id' => 2,
+            'operation' => 'Sewing'
+        ];
+
         return view('production.requisition.create', compact("data"));
     }
 
@@ -182,6 +196,19 @@ class RequisitionsController extends Controller
                             ->distinct()
                             ->get()
                             ->groupBy(['unit_id', 'operation']);
+        $data['floors'][1]['Sewing'][] = (object)[
+            'value' => 113,
+            'label' => 'Sample',
+            'unit_id' => 1,
+            'operation' => 'Sewing'
+        ];
+        
+        $data['floors'][2]['Sewing'][] = (object)[
+            'value' => 114,
+            'label' => 'Sample',
+            'unit_id' => 2,
+            'operation' => 'Sewing'
+        ];
         return view('production.foc-requisition.create', compact("data"));
     }
 
@@ -225,14 +252,14 @@ class RequisitionsController extends Controller
                 'cutting_floor_id' => $request->cutting_floor,
                 'sewing_floor_id' => $request->sewing_floor
             ])->all());
-            // dd($requisition);
+
 
             // get issue details
             $inv_details = [];
             $details = [];
             $totalReqQty = 0;
-            foreach ($request->items as $items) {
-                foreach ($items['values'] as $key => $value) {
+            foreach ($request->items as $value) {
+                // foreach ($items['values'] as $key => $value) {
                     if($request->requisition_type == 2 || $request->requisition_type == 5){
                         $reqGarment = collect($value['shrinkage_width'])->sum('qty')??0;
                     } else {
@@ -246,10 +273,10 @@ class RequisitionsController extends Controller
                             "item_id", "uom_id","clr_id", 'art_id', 'size_id','shade_id', 'size_length', 'tex_id','tape_id', 'cutting_percentage'
                         ])->merge([
                             'requisition_id' => $requisition->id,
-                            'unit_consumption' => $value['pi_consumption'],
-                            'garment_qty' => $value['order_qty']??$request->order['order_qty'],
+                            'unit_consumption' => $value['consumption'],
+                            'garment_qty' => $value['garment_qty']??$request->order['order_qty'],
                             // 'available_qty' => $avaQty,
-                            'stock_id' => $value['id'],
+                            // 'stock_id' => $value['id'],
                             'created_by' => auth()->user()->id
                         ])->all();
                         foreach ($value['shrinkage_width'] as $key => $shrinkWid) {
@@ -289,14 +316,16 @@ class RequisitionsController extends Controller
                             }
 
                         }
+                        // dd($reqItem);
                     }
-                }
+                // }
             }
             // dd($totalReqQty, $details);
             if($totalReqQty > 0){
                 StoreInventoryRequisition::where('id', $requisition->id)->update(['requisition_qty'=>$totalReqQty]);
             }
             // requisition details insert
+            // dd($request->req_type);
             if(count($details) > 0){
                 $chunk = collect($details)->chunk(10);
                 $requisition_qty = 0;
@@ -316,12 +345,14 @@ class RequisitionsController extends Controller
                             $n1['total_require_qty'] = $n1['qty'];
                             $n1['qty'] = $n1['qty'];
                             $requisition_qty += $n1['qty'];
+                            // dd($n1);
+                            DB::table('mbm_store_inventory.st_requisition_details')->insertOrIgnore($n1);
                         }
 
-                        DB::table('mbm_store_inventory.st_requisition_details')->insertOrIgnore($n1);
+                        
 
                     } else {
-
+                        // dd(collect($n)->toArray());
                         DB::table('mbm_store_inventory.st_requisition_details')->insertOrIgnore(collect($n)->toArray());
                     }
 
@@ -338,16 +369,16 @@ class RequisitionsController extends Controller
                     ]);
                 }
             }
-
-            if(isset($request->req_rq)){
-                $sampleReq = SampleRequisition::findOrFail($request->req_rq);
-                $history = $sampleReq->log_history ? $sampleReq->log_history : SampleRequisition::LOG_HISTORY;
-                $history['goods_collection']['date']= date('d-M-Y h:i: A');
-                $history['goods_collection']['created_by']= auth()->user()->name.' ('.auth()->user()->associate_id.')';
-                $history['goods_collection']['value']= $requisition_qty;
-                $sampleReq->update(['log_history' => $history]);    
-            }            
-            
+            // dd(isset($request->req_rq));
+            // if(isset($request->req_rq)){
+            //     $sampleReq = SampleRequisition::findOrFail($request->req_rq);
+            //     $history = $sampleReq->log_history ? $sampleReq->log_history : SampleRequisition::LOG_HISTORY;
+            //     $history['goods_collection']['date']= date('d-M-Y h:i: A');
+            //     $history['goods_collection']['created_by']= auth()->user()->name.' ('.auth()->user()->associate_id.')';
+            //     $history['goods_collection']['value']= $requisition_qty;
+            //     $sampleReq->update(['log_history' => $history]);    
+            // }            
+            // dd('ok');
             DB::commit();
             $data['type'] = 'success';
             $data['url'] = url("/store_inventory/requisition/requisition-operation/$requisition->id?send=requisition");

@@ -89,8 +89,14 @@ class RollTracker
             }
 
             // Order Change
-            if (isset($fieldChanges['mr_buyer_b_id'])) {
+            /*if (isset($fieldChanges['mr_buyer_b_id'])) {
                 $rollCreationCallback($initial, $mutated); // calling callback function
+            }*/
+            if (
+                isset($fieldChanges['mr_buyer_b_id']) &&
+                is_callable($rollCreationCallback)
+            ) {
+                call_user_func($rollCreationCallback, $initial, $mutated);
             }
 
             // Shrinkage Change

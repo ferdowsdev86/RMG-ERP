@@ -122,7 +122,7 @@
                          </div>
                          <div class="collapse navbar-collapse" id="navbarSupportedContent">
                            @if(auth()->user() && auth()->user()->employee)
-                           @include('merch.common.notification-icon')
+                           {{-- @include('merch.common.notification-icon') --}}
                            @endif
                          </div>
 

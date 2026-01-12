@@ -309,6 +309,88 @@
                           </div>
                         </div>
                       </div>
+                      
+                      <div
+                        class="btn-group column-hide-show"
+                        role="group"
+                        v-else-if="column.type === 'custom-clickable-checkbox'"
+                      >
+                        <a
+                          type="button"
+                          class="dropdown-toggle"
+                          :class="isFilterCheckColumn(column)"
+                          data-bs-toggle="dropdown"
+                          data-bs-auto-close="outside"
+                          data-toggle="dropdown"
+                          :id="'filter-btn-'+column.key"
+                        >
+                          {{ column.title }} <i class="fa fa-filter"></i>
+                        </a>
+
+                        <div class="dropdown-menu hide-show-column" style="padding:25px; padding-left: 25px !important" @click.stop>
+
+                          <!-- CHECK ALL -->
+                          <div class="custom-control custom-checkbox custom-control-inline">
+                            <input
+                              type="checkbox"
+                              class="custom-control-input"
+                              :id="'check-all-' + column.key"
+                              :checked="isAllChecked(column)"
+                              @change="toggleCheckAll(column, $event)"
+
+                            />
+                            <label
+                              class="custom-control-label font-weight-bold"
+                              :for="'check-all-' + column.key"
+                            >
+                              Check All
+                            </label>
+                          </div>
+
+                          <hr />
+
+                          <!-- OPTIONS -->
+                          <div class="checkbox-area">
+                            <div
+                              class="custom-control custom-checkbox d-block"
+                              v-for="opt in column.options"
+                              :key="opt.value"
+                            >
+                              <input
+                                type="checkbox"
+                                class="custom-control-input"
+                                :id="`${column.key}_${opt.value}`"
+                                :checked="(col_checkbox[column.key] || {})[opt.label]"
+                                @change="toggleSingleCheckbox(column.key, opt.label, $event)"
+                                @click.stop
+                              />
+
+                              <label
+                                class="custom-control-label"
+                                :for="`${column.key}_${opt.value}`"
+                              >
+                                {{ opt.label }}
+                              </label>
+                            </div>
+                          </div>
+
+                          <hr />
+
+                          <!-- ACTIONS -->
+                          <div class="filter-actions clearfix">
+                            <button class="btn btn-danger float-left" @click="clearCheckboxFilter(column.key, column.options)">
+                              Clear
+                            </button>
+
+                            <button class="btn btn-success float-right" @click="applyFilter(column.key)">
+                              Apply
+                            </button>
+                          </div>
+
+                        </div>
+
+                      </div>
+
                       <div
                         class="btn-group column-hide-show"
                         role="group"
@@ -429,10 +511,13 @@
                   "
                 >
                   <td
-                    :class="{
-                      'sticky-left-col': column.stickyLeft === true,
-                      'sticky-right-col': column.stickyRight === true,
-                    }"
+                    :class="[
+                      column.rowClass ? column.rowClass(row) : '',
+                      {
+                        'sticky-left-col': column.stickyLeft === true,
+                        'sticky-right-col': column.stickyRight === true,
+                      }
+                    ]"
                     :style="`text-align:${column.textAlign || 'center'}`"
                     @click="closeOption"
                     @contextmenu="openDropDown($event, row_index)"
@@ -764,7 +849,7 @@
                     <template v-else-if="column.type === 'custom-btn'">
                       <div v-html="column.render(row)"></div>
                     </template>
-                    <template v-else-if="column.type === 'custom-clickable' || column.type === 'custom-clickable-select'">
+                    <template v-else-if="column.type === 'custom-clickable' || column.type === 'custom-clickable-select' || column.type === 'custom-clickable-checkbox'">
                       <a v-if="!column.render(row).disabled?.()"
                         class="tooltip-container"
                         :class="column.render(row).class"
@@ -892,6 +977,7 @@ export default {
       defaultOrder: "",
       total_qty: 0,
       col_daterange: {},
+      col_checkbox: {},
       daterange: {
         from: "",
         to: "",
@@ -1067,7 +1153,7 @@ export default {
       dropdown.style.position = "fixed";
       dropdown.style.left = left + "px";
       dropdown.style.top = top + "px";
-      dropdown.style.zIndex = 99999;
+      dropdown.style.zIndex = 999;
 
       dropdown.classList.add("show");
     },
@@ -1358,6 +1444,7 @@ export default {
       clearKeys(this.options.filter);
       clearKeys(this.options.request);
       this.col_daterange = {};
+      this.col_checkbox = {};
       this.getListData();
     },
     orderable(column) {
@@ -1388,6 +1475,122 @@ export default {
       //     this.onClickAction(rowId);
       // }
     },
+
+    toggleSingleCheckbox(colKey, value, event) {
+      if (!this.col_checkbox[colKey]) {
+        this.$set(this.col_checkbox, colKey, {});
+      }
+
+      this.$set(this.col_checkbox[colKey], value, event.target.checked);
+    },
+    isFilterCheckColumn(col) {
+      if (!col || !this.col_checkbox[col.key]) {
+        return 'text-white';
+      }
+
+      const map = this.col_checkbox[col.key];
+
+      const hasAnyChecked = Object.values(map).some(v => v === true);
+
+      return hasAnyChecked ? 'text-green-light' : 'text-white';
+    },
+    toggleCheckAll(col, event) {
+      if (!col || !Array.isArray(col.options)) return;
+
+      if (!this.col_checkbox[col.key]) {
+        this.$set(this.col_checkbox, col.key, {});
+      }
+
+      col.options.forEach(opt => {
+        this.$set(this.col_checkbox[col.key], opt.label, event.target.checked);
+      });
+    },
+
+    isAllChecked(col) {
+      if (!col || !Array.isArray(col.options)) return false;
+
+      const map = this.col_checkbox[col.key] || {};
+
+      return col.options.every(opt => map[opt.label] === true);
+    },
+    clearCheckboxFilter(colKey, options) {
+      if (!this.col_checkbox[colKey]) return;
+      this.hideDropdown(colKey)
+      Object.keys(this.col_checkbox[colKey]).forEach(k => {
+        this.$set(this.col_checkbox[colKey], k, false);
+      });
+      options.forEach(opt => {
+        this.$set(this.col_checkbox[colKey], opt.label, false);
+      });
+      this.refreshTable()
+    },
+    async applyFilter(colKey) {
+      this.hideDropdown(colKey)
+      const dataUrl = window.location.origin + this.dataUrl;
+
+      // RESET filters
+      this.options.filter = {};
+
+      /* =============================
+       * CHECKBOX FILTERS
+       * ============================= */
+      Object.keys(this.col_checkbox).forEach(colKey => {
+        const map = this.col_checkbox[colKey] || {};
+
+        const selected = Object.keys(map).filter(k => map[k] === true);
+
+        if (selected.length > 0) {
+          this.options.filter[colKey] = selected;
+        }
+      });
+
+      /* =============================
+       * DATE RANGE FILTERS
+       * ============================= */
+      Object.keys(this.col_daterange).forEach(colKey => {
+        const range = this.col_daterange[colKey] || {};
+
+        if (range.from || range.to) {
+          this.options.filter[colKey + '_from'] = range.from || null;
+          this.options.filter[colKey + '_to']   = range.to   || null;
+        }
+      });
+
+      /* =============================
+       * LOAD DATA
+       * ============================= */
+      this.options.loader = true;
+      this.options.responseData = [];
+      this.options.meta = {};
+      this.options.links = {};
+
+      try {
+        const res = await axios.get(dataUrl, {
+          params: {
+            ...this.options.request,
+            ...this.options.filter,
+            export: ""
+          }
+        });
+
+        this.options.responseData = res.data.data;
+        this.options.links = res.data.links;
+        this.options.meta = res.data.meta;
+
+      } catch (e) {
+        console.error(e);
+      } finally {
+        this.options.loader = false;
+      }
+    },
+    hideDropdown(key) {
+      const btn = document.getElementById(`filter-btn-${key}`);
+      if (btn) {
+        btn.click(); // Bootstrap-safe way to close
+      }
+    }
+
+
   },
 };
 </script>

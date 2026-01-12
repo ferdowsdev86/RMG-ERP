@@ -550,7 +550,7 @@ export default {
 
         
         this.onLoadTotalCalculation();
-        if (this.fields.buyer_id === '68' || this.fields.buyer_id === '196') {
+        if ([68,196,197,203].includes[Number(this.fields.buyer_id)]) {
             this.singleBoms.forEach((singleBom, index) => this.addMoreRow(singleBom, index, true))
         }
         

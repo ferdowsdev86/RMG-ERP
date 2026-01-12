@@ -506,7 +506,7 @@ class ChallanReceiveController extends Controller
                 {
                     $wash_colors = [];
                     foreach ($request->child_general_data as $value) {
-                        if($value['received_qty'] > 0)
+                        if($value['received_qty'] >= 0)
                         {
                             $groupKey = $value['order_id'].'-'.$value['clr_id'];
                             PrChallanChildGeneral::findOrFail($value['id'])->update([
@@ -516,10 +516,10 @@ class ChallanReceiveController extends Controller
                             $po = PurchaseOrder::findOrFail($value['po_id']);
                             if(in_array($challanMaster->unit_id,[8,17]))
                             {
-                                $po->wash_delivery_qty = ($po->wash_delivery_qty ?? 0) + $value['received_qty'];
+                                $po->wash_delivery_qty = (($po->wash_delivery_qty ?? 0) - $value['shift_qty']) + $value['received_qty'];
                                 $po->wash_reject_qty = ($po->wash_reject_qty ?? 0) + $value['reject_qty'];
                             }else{
-                                $po->wash_receive_qty = ($po->wash_receive_qty ?? 0) + $value['received_qty'];
+                                $po->wash_receive_qty = (($po->wash_receive_qty ?? 0) - $value['shift_qty']) + $value['received_qty'];
                             }
                             
                             $po->update();
@@ -621,10 +621,10 @@ class ChallanReceiveController extends Controller
                             $po = PurchaseOrder::findOrFail($value['po_id']);
                             if(in_array($challanMaster->unit_id,[8,17]))
                             {
-                                $po->reinstone_delivery_qty = ($po->reinstone_delivery_qty ?? 0) + $value['received_qty'];
+                                $po->reinstone_delivery_qty = (($po->reinstone_delivery_qty ?? 0) - $value['shift_qty']) + $value['received_qty'];
                                 $po->reinstone_reject_qty = ($po->reinstone_reject_qty ?? 0) + $value['reject_qty'];
                             }else{
-                                $po->reinstone_receive_qty = ($po->reinstone_receive_qty ?? 0) + $value['received_qty'];
+                                $po->reinstone_receive_qty = (($po->reinstone_receive_qty ?? 0) - $value['shift_qty']) + $value['received_qty'];
                             }
                             
                             $po->update();

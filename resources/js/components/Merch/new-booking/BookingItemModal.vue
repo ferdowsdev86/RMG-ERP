@@ -392,6 +392,16 @@ export default {
                     this.$parent.brands = response.data.brands;
                     this.$parent.texes = response.data.texes;
                     this.$parent.fields.notify_unit_id = this.$parent.fields.unit_id;
+
+                    if(Object.values(response.data.zipper_booked_data).length > 0)
+                    {
+                        Object.entries(response.data.zipper_booked_data).forEach(([key, value]) => {
+                            if (!this.$parent.zipper_booked_data.hasOwnProperty(key)) {
+                                this.$parent.$set(this.$parent.zipper_booked_data, key, value);
+                            }
+                        });
+                    }
+                    
                     this.$emit('hideModal');
                 }else{
                     this.error_msg = response.data.message;

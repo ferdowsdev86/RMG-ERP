@@ -196,10 +196,10 @@
         </tr>
         <tr valign="middle">
             <td colspan="3" style=" font-size:12px;">
-                STYLE NO. {{$export['export']->po_info->pluck('remarks')->implode(', ')}}
+                STYLE NO. {{ $export['export']->buyer_id == 68 ? $export['export']->po_info->pluck('remarks')->unique()->filter()->implode(', ') : $export['export']->po_info->pluck('material')->unique()->filter()->implode(', ')}}
             </td>
             <td colspan="9" style=" font-size:12px;">
-                {{$export['export']->total_carton??''}} CTNS
+                {{$export['export']->total_carton??''}} CT
             </td>
             <td colspan="1" style=" font-size:12px;">
                 {{ $export['export']->total_weight?round($export['export']->total_weight,2):null }}
@@ -238,7 +238,7 @@
             <td colspan="3" style=" font-size:12px;">
                 MADE IN BANGLADESH
             </td>
-            <td colspan="9" style=" font-size:12px;">STYLE NO. {{$export['export']->po_info->pluck('remarks')->implode(', ')}}
+            <td colspan="9" style=" font-size:12px;">STYLE NO. {{ $export['export']->buyer_id == 68 ? $export['export']->po_info->pluck('remarks')->unique()->filter()->implode(', ') : $export['export']->po_info->pluck('material')->unique()->filter()->implode(', ')}}
             </td>
             <td colspan="2" style=" font-size:12px;">
             </td>

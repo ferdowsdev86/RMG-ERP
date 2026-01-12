@@ -1387,7 +1387,7 @@ class ReportBuilderController extends Controller
             ->orderBy('si.created_at', 'asc')
             ->get();
 
-        dump($issued);
+        // dump($issued);
 
         // Fetch returned quantities with proper filters (date range + unit)
         $returnedQuery = DB::table('mbm_store_inventory.st_return as ret')

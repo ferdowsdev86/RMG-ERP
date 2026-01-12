@@ -1016,7 +1016,7 @@ class OrderBookingController extends Controller
                                 DB::raw("'0' as booking_price"), DB::raw("'' as price_difference"), DB::raw("'0' as total_value"),DB::raw("null as stock_data"),
                                 DB::raw("'0' as stock_qty"),DB::raw("'0' as stock_booking_qty"))
                             ->where('tex_type', $tex_type)
-                            ->where('b_id', $booking_master->mr_buyer_b_id)
+                            ->where('b_id', in_array($booking_master->mr_buyer_b_id,[68,197,203]) ? 68 : $booking_master->mr_buyer_b_id)
                             ->get()
                             ->groupBy('supplier_id', true);
                     }
@@ -1658,7 +1658,7 @@ class OrderBookingController extends Controller
             ];
             $data['shades'] = MrSupplierShade::select('id', 'shade_name')
             ->where('supplier_id', $booking_master->booking_supplier_id)->get();
-            $data['texes'] = TexCount::where([['supplier_id',$booking_master->booking_supplier_id],['b_id',$booking_master->mr_buyer_b_id]])
+            $data['texes'] = TexCount::where([['supplier_id',$booking_master->booking_supplier_id],['b_id',(in_array($booking_master->mr_buyer_b_id,[68,197,203]) ? 68 : $booking_master->mr_buyer_b_id)]])
                 ->select('id','supplier_id','tex_name','length','price','b_id','dcore_price','tex_type',
                 DB::raw("CONCAT(CONCAT(tex_name,' (',length),'','M)') as tex_name_length"))->get();
 
@@ -2609,7 +2609,8 @@ class OrderBookingController extends Controller
                                 DB::raw("'0' as booking_price"), DB::raw("'' as price_difference"), DB::raw("'0' as total_value"),DB::raw("null as stock_data"),
                                 DB::raw("'0' as stock_qty"),DB::raw("'0' as stock_booking_qty"))
                             ->where('tex_type', $tex_type)
-                            ->where('b_id', $booking_buyer_id)
+                            ->where('b_id', in_array($booking_buyer_id,[68,197,203]) ? 68 : $booking_buyer_id)
+                            ->whereNull('deleted_at')
                             ->get()
                             ->groupBy('supplier_id', true);
 
@@ -2938,6 +2939,7 @@ class OrderBookingController extends Controller
                                                             $t_e_x = (object)[];
                                                             $t_e_x = clone $tx;
                                                             if (in_array($booking_buyer_id, [68,196,197,203])) {
+                                                     
                                                                 if ($shade->remarks) {
                                                                     $tex = collect($color_shades_texes)
                                                                         ->where('clr_id', $clr_id)
@@ -2958,6 +2960,7 @@ class OrderBookingController extends Controller
                                                                     ->where(['crl_id' => $clr_id, 'shade_id' => $shade, 'tex_id' => $tx->id])
                                                                     ->orderBy('id', 'asc')->first();
                                                             }
+                                                          
                                                             // $t_e_x->price = $bd->item_name == 'Thread' ? $tx->price : $tx->dcore_price;
                                                             $t_e_x->price = $tx->price;
                                                             $t_e_x->brand = $bd->thread_brand == 'D-CORE' ? 'D-CORE' : ($tex ? $tex->brand : '');

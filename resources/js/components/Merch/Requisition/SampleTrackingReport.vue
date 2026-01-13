@@ -142,7 +142,7 @@
                                             <th class="nowrap">Buyer Submission</th>
                                             <!-- <th>Submission Date</th> -->
                                             <!-- <th>Production Qty</th> -->
-                                            <!-- <th>Total Submission</th> -->
+                                            <th>Total Reject</th>
                                             <th class="nowrap">Balance</th>
                                             <th class="nowrap">Creator</th>
                                             <th>Status</th>
@@ -168,6 +168,7 @@
                                             <td class="font-weight-bold">{{ totalSummary.totalWashReceivedQty }}</td>
                                             <td class="font-weight-bold">{{ totalSummary.totalFinishingQty }}</td>
                                             <td class="font-weight-bold">{{ totalSummary.totalSubmission }}</td>
+                                            <td class="font-weight-bold">{{ totalSummary.totalReject }}</td>
                                             <td :class="totalSummary.totalBalance < 0 ? 'negative-balance' : ''"
                                                 class="font-weight-bold">
                                                 {{ totalSummary.totalBalance }}
@@ -231,12 +232,13 @@
                                             <!-- <td>{{ data.sample_submission_date ? data.sample_submission_date : '-' }}
                                             </td> -->
                                             <!-- <td>{{ data.quantity ? data.quantity : '-' }}</td> -->
-                                            <!-- <td>{{ data.production_qty ? data.production_qty : '-' }}</td> -->
+                                            <td>{{ data.reject_qty || '-' }}</td>
                                             
                                             <td :class="balanceClass(data)">
-                                                {{ data.quantity && data.delivery_qty
-                                                    ? (data.quantity - data.delivery_qty)
-                                                    : '-' }}
+                                                {{
+                                                    (Number(data.quantity) || 0) -
+                                                    ((Number(data.delivery_qty) || 0) + (Number(data.reject_qty) || 0))
+                                                }}
                                             </td>
                                             <td class="nowrap">{{ data.employee }}</td>
                                             <td nowrap>
@@ -326,6 +328,7 @@ export default {
                 totalQuantity: 0,
                 totalProductionQty: 0,
                 totalSubmission: 0,
+                totalReject: 0,
                 totalBalance: 0,
                 totalCuttingQty: 0,
                 totalWashSendQty: 0,
@@ -362,6 +365,7 @@ export default {
                 totalQuantity: 0,
                 totalProductionQty: 0,
                 totalSubmission: 0,
+                totalReject: 0,
                 totalBalance: 0,
                 totalCuttingQty: 0,
                 totalWashSendQty: 0,
@@ -407,6 +411,7 @@ export default {
             let totalQuantity = 0;
             let totalProductionQty = 0;
             let totalSubmission = 0;
+            let totalReject = 0;
             let totalBalance = 0;
             let totalCuttingQty = 0;
             let totalWashSendQty = 0;
@@ -421,6 +426,7 @@ export default {
                 const washSendQty = parseFloat(row.wash_send_qty) || 0;
                 const washReceivedQty = parseFloat(row.wash_receive_qty) || 0;
                 const finishingQty = parseFloat(row.finishing_qty) || 0;
+                const rejectQty = parseFloat(row.reject_qty) || 0;
                 const balance = quantity - deliveryQty;
 
 
@@ -433,11 +439,13 @@ export default {
                 totalWashSendQty += washSendQty;
                 totalWashReceivedQty += washReceivedQty;
                 totalFinishingQty += finishingQty;
+                totalReject += rejectQty;
             });
 
             this.totalSummary = {
                 totalQuantity: totalQuantity,
                 totalProductionQty: totalProductionQty,
+                totalReject: totalReject,
                 totalSubmission: totalSubmission,
                 totalBalance: totalBalance,
                 totalCuttingQty: totalCuttingQty,
@@ -450,7 +458,7 @@ export default {
         balanceClass(row) {
             if (!row.quantity || !row.delivery_qty) return '';
 
-            const balance = row.quantity - row.delivery_qty;
+            const balance = row.quantity - (row.delivery_qty + row.reject_qty);
             return balance < 0 ? 'negative-balance' : '';
         },
         exportExcel() {
@@ -486,7 +494,7 @@ export default {
                 // 'Sample Submission Date',
                 
                 // 'Production Qty',
-                // 'Total Submission',
+                'Reject',
                 'Balance',
                 'Creator',
                 'Status',
@@ -497,10 +505,8 @@ export default {
             // DATA ROWS (Numeric columns stay numbers)
             // ========================================
             this.prodData.forEach(row => {
-                const balance =
-                    row.quantity && row.delivery_qty
-                        ? row.quantity - row.delivery_qty
-                        : 0;
+                const balance = (Number(row.quantity) || 0) -
+                    ((Number(row.delivery_qty) || 0) + (Number(row.reject_qty) || 0));
 
                 excelData.push([
                     row.unit || '',
@@ -519,6 +525,7 @@ export default {
                     row.wash_receive_qty || '',
                     row.finishing_qty || '',
                     row.delivery_qty || '',
+                    row.reject_qty || '',
                     // row.production_start_date || '',
                     // row.sample_submission_date || '',
 
@@ -549,6 +556,7 @@ export default {
                 this.totalSummary.totalWashReceivedQty,
                 this.totalSummary.totalFinishingQty,
                 this.totalSummary.totalSubmission,
+                this.totalSummary.totalReject,
                 this.totalSummary.totalBalance, '','', ''
             ]);
 

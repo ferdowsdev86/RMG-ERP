@@ -23,7 +23,12 @@
 
             </div>
             @include('inc/message')
-            <sample-requisition-create :attributes='@json($data)' />
+            @isset($data['split'])
+                <sample-requisition-split :attributes='@json($data)' />
+            @else 
+                <sample-requisition-create :attributes='@json($data)' />
+            @endisset
+            
         </div>
     </div>
     @push('js')

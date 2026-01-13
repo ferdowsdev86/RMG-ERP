@@ -2495,7 +2495,6 @@ class sampleRequisitionController extends Controller
                     }
                 }
             }
-            dd('ok1');
             DB::commit();
             $data['status'] = 'success';
             $data['message'] = "Requisition Successfully Saved";

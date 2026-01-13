@@ -199,22 +199,22 @@
             @foreach($data['details'] as $key => $value)
             @php
             if($value->po_no == null) {
-                $value->country_fob = $value->order_fob - ($value->order_fob * $data['aral_reduce_percentage'] / 100);
+                $value->selling_fob = $value->order_fob - ($value->order_fob * $data['aral_reduce_percentage'] / 100);
                 $value->po_qty = $value->order_qty;
             }else{
-                $value->country_fob = $value->country_fob - ($value->country_fob * $data['aral_reduce_percentage'] / 100);
+                $value->selling_fob = $value->selling_fob - ($value->selling_fob * $data['aral_reduce_percentage'] / 100);
             }
             $totalQty += $value->po_qty;
-            $totalValue += $value->country_fob * $value->po_qty;
+            $totalValue += $value->selling_fob * $value->po_qty;
             @endphp
             <tr>
                 <td style="padding: 5px 0px; text-align: center;">{{ $value->stl_product_name }}</td>
                 <td style="padding: 5px 0px; text-align: center;">{{ $value->order_no }}</td>
                 <td style="padding: 5px 0px; text-align: center;">{{ $value->clr_name }}</td>
                 <td style="padding: 5px 0px; text-align: center;">{{ $value->po_no }}</td>
-                <td style="padding: 5px 5px; text-align: right;">${{ number_format($value->country_fob, 2, '.', ',') }}</td>
+                <td style="padding: 5px 5px; text-align: right;">${{ number_format($value->selling_fob, 2, '.', ',') }}</td>
                 <td style="padding: 5px 0px; text-align: center;">{{ number_format($value->po_qty, 0, '.', ',') }}</td>
-                <td style="padding: 5px 5px; text-align: right;">${{ number_format($value->country_fob * $value->po_qty, 2, '.', ',') }}</td>
+                <td style="padding: 5px 5px; text-align: right;">${{ number_format($value->selling_fob * $value->po_qty, 2, '.', ',') }}</td>
                 <td style="padding: 5px 0px; text-align: center;">{{ $value->po_ex_fty }}</td>
             </tr>
             @endforeach

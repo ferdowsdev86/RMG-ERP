@@ -174,15 +174,23 @@ class EmployeeAllocationController extends Controller
                 'total_employees'
             )
             ->get();
-
+ 
         // Get attendance-based employees with associate_id included
-        $attendanceEmployees = DB::table("{$tableName} as att")
+        $presentEmployeesSubQuery = DB::table('hr_attendance_ceil as att_sub')
+            ->select('att_sub.as_id')
+            ->where('att_sub.line_id', $lineId)
+            ->whereIn('att_sub.in_date', $dates)
+            ->groupBy('att_sub.as_id')
+            ->havingRaw('COUNT(DISTINCT att_sub.in_date) = ?', [count($dates)]);
+        $attendanceEmployees = DB::table('hr_attendance_ceil as att')
             ->join('hr_as_basic_info as emp', 'emp.as_id', '=', 'att.as_id')
+            ->joinSub($presentEmployeesSubQuery, 'present_emp', function ($join) {
+                $join->on('present_emp.as_id', '=', 'emp.as_id');
+            })
             ->select(
-                'emp.trade_id',
-                'att.in_date as date',
-                DB::raw('COUNT(emp.as_id) as total_employees'),
-                DB::raw("JSON_ARRAYAGG(JSON_OBJECT(
+                'emp.trade_id','att.in_date as date',
+                DB::raw('COUNT(DISTINCT emp.as_id) as total_employees'),
+                DB::raw("JSON_ARRAYAGG(DISTINCT JSON_OBJECT(
                     'id', emp.as_id,
                     'associate_id', emp.associate_id,
                     'name', emp.as_name
@@ -191,18 +199,36 @@ class EmployeeAllocationController extends Controller
             ->whereNotNull('emp.trade_id')
             ->where('att.line_id', $lineId)
             ->whereIn('att.in_date', $dates)
-            // Include only employees present on all selected dates
-            ->whereIn('emp.as_id', function($query) use ($dates, $lineId, $tableName) {
-                $query->select('emp.as_id')
-                    ->from("{$tableName} as att_sub")
-                    ->join('hr_as_basic_info as emp', 'emp.as_id', '=', 'att_sub.as_id')
-                    ->where('att_sub.line_id', $lineId)
-                    ->whereIn('att_sub.in_date', $dates)
-                    ->groupBy('emp.as_id')
-                    ->havingRaw('COUNT(DISTINCT att_sub.in_date) = ?', [count($dates)]);
-            })
-            ->groupBy('emp.trade_id', 'att.in_date')
+             ->groupBy('emp.trade_id', 'att.in_date')
             ->get();
+        // dd($attendanceEmployees);
+        // $attendanceEmployees = DB::table("{$tableName} as att")
+        //     ->join('hr_as_basic_info as emp', 'emp.as_id', '=', 'att.as_id')
+        //     ->select(
+        //         'emp.trade_id',
+        //         'att.in_date as date',
+        //         DB::raw('COUNT(emp.as_id) as total_employees'),
+        //         DB::raw("JSON_ARRAYAGG(JSON_OBJECT(
+        //             'id', emp.as_id,
+        //             'associate_id', emp.associate_id,
+        //             'name', emp.as_name
+        //         )) as employees")
+        //     )
+        //     ->whereNotNull('emp.trade_id')
+        //     ->where('att.line_id', $lineId)
+        //     ->whereIn('att.in_date', $dates)
+        //     // Include only employees present on all selected dates
+        //     ->whereIn('emp.as_id', function($query) use ($dates, $lineId, $tableName) {
+        //         $query->select('emp.as_id')
+        //             ->from("{$tableName} as att_sub")
+        //             ->join('hr_as_basic_info as emp', 'emp.as_id', '=', 'att_sub.as_id')
+        //             ->where('att_sub.line_id', $lineId)
+        //             ->whereIn('att_sub.in_date', $dates)
+        //             ->groupBy('emp.as_id')
+        //             ->havingRaw('COUNT(DISTINCT att_sub.in_date) = ?', [count($dates)]);
+        //     })
+        //     ->groupBy('emp.trade_id', 'att.in_date')
+        //     ->get();
 
         // Merge attendance and existing allocations
         $finalEmployees = collect();
@@ -240,9 +266,13 @@ class EmployeeAllocationController extends Controller
         }
 
         $finalEmployees = $finalEmployees->sortBy('date')->sortBy('trade_id')->values();
-
+            $lineData = DB::table('hr_line')->where('hr_line_id', $lineId)->first();
         // Efficiency data
-        $efficiencyData = DB::table('mbm_ie.day_efficiency_snap as snap')
+        // dd($lineData->opr_id);
+        $efficiencyData = collect([]);
+        if($lineData->opr_id == 2)
+        {
+            $efficiencyData = DB::table('mbm_ie.day_efficiency_snap as snap')
             ->join('mbm_ie.day_efficiency_details as details', function($join) {
                 $join->on('snap.id', '=', 'details.des_id');
             })
@@ -251,8 +281,8 @@ class EmployeeAllocationController extends Controller
                 'snap.report_date',
                 'snap.shift_id',
                 'details.line_id',
-                DB::raw('SUM(details.efficiency) as total_efficiency'),
-                DB::raw('AVG(details.efficiency) as avg_efficiency'),
+                DB::raw('SUM(details.line_efficiency) as total_efficiency'),
+                DB::raw('AVG(details.line_efficiency) as avg_efficiency'),
                 DB::raw('GROUP_CONCAT(DISTINCT details.style_no ORDER BY details.style_no ASC SEPARATOR ",") as style_nos'),
                 DB::raw('GROUP_CONCAT(DISTINCT details.buyer ORDER BY details.buyer ASC SEPARATOR ",") as buyers')
             )
@@ -268,13 +298,34 @@ class EmployeeAllocationController extends Controller
             ->groupBy('snap.report_date', 'snap.shift_id', 'details.line_id')
             ->orderBy('snap.report_date')
             ->orderBy('details.line_id')
-            ->get();
+            ->get()->map(function($q){
+                $q->style_nos = explode(',',$q->style_nos);
+                $q->buyers = explode(',',$q->buyers);
+                return $q;
+            })->values();
 
-        $sumAvg = $efficiencyData->sum(fn($item) => (float) $item->avg_efficiency);
-        $length = $efficiencyData->count();
-        $rate = $length > 0 ? $sumAvg / $length : 0;
+        }elseif ($lineData->opr_id == 3) {
+            $efficiencyData = DB::table("pythondb.ie_finish_eff_report_finishingefficiency")
+            ->selectRaw("line_id,date as report_date,buyer,style,achieved_eff as avg_efficiency")
+            ->where('unit_id', $unitId)
+            ->where('line_id', $lineId)
+            ->whereIn('date', $dates)
+            ->groupBy('line_id','date')
+            ->get()->map(function($q){
+                $q->buyers = json_decode(str_replace("'", '"', $q->buyer), true);
+                $q->style_nos = json_decode(str_replace("'", '"', $q->style), true);
+                return $q;
+            })->values();
 
-        $lineData = DB::table('hr_line')->where('hr_line_id', $lineId)->first();
+        }
+        
+        // dd($efficiencyData);
+        // $sumAvg = $efficiencyData->sum(fn($item) => (float) $item->avg_efficiency);
+        // $length = $efficiencyData->count();
+        // $rate = $length > 0 ? $sumAvg / $length : 0;
+        $rate = number_format($efficiencyData->min('avg_efficiency'),2,'.','');
+
+        
 
         $tradeLevel = DB::table('hr_trade_eff_leave')
             ->where('status', 1)
@@ -288,7 +339,9 @@ class EmployeeAllocationController extends Controller
             'efficiencyData' => $efficiencyData,
             'rate' => $rate,
             'operationType' => $lineData->opr_id ?? null,
-            'tradeLevel' => $tradeLevel
+            'tradeLevel' => $tradeLevel,
+            'styles' => implode(', ',$efficiencyData->pluck('style_nos')->flatten()->unique()->values()->all()),
+            'buyers' => implode(', ',$efficiencyData->pluck('buyers')->flatten()->unique()->values()->all())
         ]);
     }
 

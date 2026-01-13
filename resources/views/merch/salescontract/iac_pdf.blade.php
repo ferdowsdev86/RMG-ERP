@@ -215,7 +215,7 @@
             @foreach($data['details'] as $key => $value)
             @php
             if($value->po_no == null) {
-                $value->country_fob = $value->order_fob;
+                $value->selling_fob = $value->order_fob;
                 $value->po_qty = $value->order_qty;
             }
             $totalQty += $value->qty;

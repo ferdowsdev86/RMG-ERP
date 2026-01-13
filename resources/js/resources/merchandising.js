@@ -106,6 +106,7 @@ Vue.component('sample-tracking-report', require('../components/Merch/Requisition
 Vue.component('sample-requisition-list', require('./../components/Merch/Requisition/SampleRequisitionList.vue').default);
 Vue.component('sample-requisition-create', require('./../components/Merch/Requisition/SampleRequisitionCreate.vue').default);
 Vue.component('sample-requisition-edit', require('./../components/Merch/Requisition/SampleRequisitionEdit.vue').default);
+Vue.component('sample-requisition-split', require('./../components/Merch/Requisition/SampleRequisitionSplit.vue').default);
 // reservation
 Vue.component('reservation-list', require('./../components/Merch/Reservation/Index.vue').default);
 //stone setup

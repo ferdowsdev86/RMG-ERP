@@ -389,7 +389,7 @@ class FabricInitialInventoryController extends Controller
                     's.stl_no',
                     'icp.garment_qty',
                     'icp.consumption','pid.mr_order_bom_costing_booking_id as bom_id',
-                    DB::raw("CONCAT_WS('_',ic.cm_pi_master_id,icp.order_id,icp.clr_id) as order_color"),
+                    DB::raw("CONCAT_WS('_',ic.cm_pi_master_id,icp.order_id,icp.clr_id,IFNULL(pid.art_id,0)) as order_color"),
                     DB::raw("CONCAT_WS('_',ic.cm_pi_master_id,icp.order_id) as order_pi"),
                     DB::raw("CONCAT_WS(' | ',REPLACE(REPLACE(c.clr_name, ',', ''),'+',''),REPLACE(REPLACE(c.clr_addt_name, ',', ''),'+','')) as clr_combine_name"),
                     'a.art_name',
@@ -554,7 +554,7 @@ class FabricInitialInventoryController extends Controller
                 ->leftJoin('mr_order_entry as o', 'pid.order_id', 'o.order_id')
                 ->leftJoin('mr_style as s', 'o.mr_style_stl_id', 's.stl_id')
                 ->selectRaw("pid.id, a.art_name,pid.pi_id,pid.order_id,o.order_code,o.order_qty,pid.clr_id,pid.pi_qty,pid.pi_qty as qty,o.order_delivery_date,pi.pi_no,s.stl_no,
-                                    CONCAT_WS('_',pid.pi_id,pid.order_id,pid.clr_id) as order_color,
+                                    CONCAT_WS('_',pid.pi_id,pid.order_id,pid.clr_id,IFNULL(pid.art_id,0)) as order_color,
                                     CONCAT_WS('_',pid.pi_id,pid.order_id) as order_pi,pid.mr_order_bom_costing_booking_id as bom_id,
                                     pid.garments_qty as garment_qty,pid.consumption,
                                     CASE WHEN pid.clr_id = 0 THEN 'NO COLOR' ELSE CONCAT_WS(' | ',REPLACE(REPLACE(c.clr_name, ',', ''),'+',''),REPLACE(REPLACE(c.clr_addt_name, ',', ''),'+','')) END
@@ -570,7 +570,6 @@ class FabricInitialInventoryController extends Controller
                 ->whereIn('pid.id', $detailIds)
                 ->where('pid.mr_cat_item_mcat_id', 1)
                 ->get();
-            // dd($pi_clr_order);
 
             $pi_size_clr_order = DB::table('cm_pi_details as pid')
                 ->join('cm_pi_master as pi', 'pid.pi_id', 'pi.id')
@@ -580,7 +579,7 @@ class FabricInitialInventoryController extends Controller
                 ->leftJoin('mr_order_entry as o', 'pid.order_id', 'o.order_id')
                 ->leftJoin('mr_style as s', 'o.mr_style_stl_id', 's.stl_id')
                 ->selectRaw("pid.id, a.art_name,pid.order_id,o.order_code,o.order_qty,cs.clr_id,cs.pi_qty,cs.pi_qty as qty,o.order_delivery_date,pid.pi_id,pi.pi_no,s.stl_no,
-                                        CONCAT_WS('_',pid.pi_id,pid.order_id,cs.clr_id) as order_color,
+                                        CONCAT_WS('_',pid.pi_id,pid.order_id,cs.clr_id,IFNULL(pid.art_id,0)) as order_color,
                                         CONCAT_WS('_',pid.pi_id,pid.order_id) as order_pi,pid.mr_order_bom_costing_booking_id as bom_id,
                                         cs.garment_qty,cs.pi_unit_consumption as consumption,
                                         CASE WHEN cs.clr_id = 0 THEN 'NO COLOR' ELSE CONCAT_WS(' | ',REPLACE(REPLACE(c.clr_name, ',', ''),'+',''),REPLACE(REPLACE(c.clr_addt_name, ',', ''),'+','')) END
@@ -597,7 +596,6 @@ class FabricInitialInventoryController extends Controller
                 ->where('pid.mr_cat_item_mcat_id', 1)
                 ->get()->groupBy('id');
 
-            // dd($pi_size_clr_order);
 
             if (count($pi_size_clr_order) > 0) {
                 foreach ($pi_clr_order as $pi_order) {
@@ -612,7 +610,7 @@ class FabricInitialInventoryController extends Controller
                     }
                 }
             }
-           
+
             $data['pi_info'] = collect($pi_wise_order_color)->groupBy('order_color')->map(function ($q) {
                 return $q->first();
             })->values();
@@ -650,8 +648,9 @@ class FabricInitialInventoryController extends Controller
 
                 return $clr;
             })->values();
+            // dd($data['pi_info'],$data['pi_clr_order']);
         } else {
-
+                                    
             $pi_wise_order_color = collect($pi_wise_order_color)->merge($orders);
             
             $data['pi_info'] = collect($pi_wise_order_color)->groupBy('order_color')->map(function ($q) {

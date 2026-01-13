@@ -28,7 +28,7 @@ class CMFileController extends Controller
     public function index()
     {
 
-        $unit = DB::table("hr_unit")->get();
+        $unit = DB::table("hr_unit")->whereIn('hr_unit_id',[1,2,3,9])->get();
         $data['unit'] = $unit;
         $data['banks'] = Bank::where('status', 1)->get();
         $data['cmFile']  = CMFile::with('unit', 'bank')->orderBy('id', 'desc')->get();
@@ -170,9 +170,22 @@ class CMFileController extends Controller
 
     public function PreviousFileCheck($id)
     {
-      
-      $data =  DB::table('cm_file')->where('hr_unit',$id)->orderByDesc('id')->first();
-      return response()->json($data);
+      $unit_prefix = [
+        1 => 'GB',2=>"CB",3=>"AA",9=>"FCA"
+      ];
+      $file_prefix = $unit_prefix[$id] ?? null;
+      $file_no = null;
+      if($file_prefix){
+        $data =  DB::table('cm_file')->where('hr_unit',$id)->where('file_no',"LIKE",$file_prefix."%")->orderByDesc('id')->first();
+        if($data)
+        {
+            $explode_file = explode($file_prefix,$data->file_no);
+            $file_no = $file_prefix.((int)$explode_file[1] + 1);
+        }else{
+            $file_no = $file_prefix.'001';
+        }
+      }
+      return response()->json($file_no);
      
     }
 

@@ -435,6 +435,7 @@ class ManagementReportBuilderController extends Controller
                 $p->country = $countries[$p->po_delivery_country]->cnt_name;
                 $fg_stock = abs($p->finishing_wip) - $p->po_ship_qty;
                 $p->fg_stock = $fg_stock > 0 ? $fg_stock : 0;
+                $p->packing_wip = $p->po_packing - $p->po_ship_qty;
                 return $p;
             })->values();
 
@@ -462,6 +463,7 @@ class ManagementReportBuilderController extends Controller
             $order->order_ship_qty =  collect($q)->sum('po_ship_qty');
             $fg_stock = abs($order->finishing_wip) - $order->order_ship_qty;
             $order->fg_stock =  $fg_stock > 0 ? $fg_stock : 0;
+            $order->packing_wip = $order->order_packing - $order->order_ship_qty;
             
             $order->bg_color = $order->order_ship_qty < collect($q)->sum('po_qty')  ? 'background:#d9f1f7;' : '';
             // $cnts = array_unique($q->pluck('po_delivery_country')->map(function ($cntId) use ($countries) {

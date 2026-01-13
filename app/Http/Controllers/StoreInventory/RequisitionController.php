@@ -1639,7 +1639,7 @@ class RequisitionController extends Controller
             }
             // index 0=unit, 1=order_id, 2=clr_id, 3=item_id, 4=approval status, 5=requisition type
             $rollDetailsQuery = DB::table('mbm_store_inventory.fabric_color_rolls as f')
-                ->select('f.id as fab_id', 'f.inv_width', 'f.act_width', 'f.inv_mtr', 'f.roll_no', 'f.sup_roll_no', 'f.gi_id', 'f.art_id', 'inv.clr_id', 'f.aw_clr_name', 'aw_clr_addt_name', 'f.shade', 'shrinkage_group', 'inv.id as inv_id', 'inv.roll_stage', 'inv.qty', 'inv.remaining_qty', 'inv.remaining_qty as issuing_qty', 'inv.issued_qty', 'inv.item_id', 'f.relaxation_status','g.package',
+                ->select('f.id as fab_id', 'f.inv_width', 'f.act_width', 'f.inv_mtr', 'f.roll_no', 'f.sup_roll_no', 'f.gi_id', 'f.art_id', 'inv.clr_id', 'f.aw_clr_name', 'f.aw_clr_addt_name', 'f.shade', 'f.shrinkage_group', 'inv.id as inv_id', 'inv.roll_stage', 'inv.qty', 'inv.remaining_qty', 'inv.remaining_qty as issuing_qty', 'inv.issued_qty', 'inv.item_id', 'f.relaxation_status','g.package',
                     'bin.name as bin_name','wh.name as  warehouse_name',
                     DB::raw('CASE WHEN f.shade IS NOT NULL THEN f.shade ELSE "(Blank)" END as shade_filter'),
                     DB::raw('CASE WHEN f.shrinkage_group IS NOT NULL THEN f.shrinkage_group ELSE "(Blank)" END as shrinkage_filter'),
@@ -1670,7 +1670,7 @@ class RequisitionController extends Controller
                 $rollDetailsQuery->addSelect(DB::raw("CONCAT_WS('-', f.shrinkage_group, CASE WHEN f.act_width > 0 THEN f.act_width ELSE f.inv_width END, '') as shrinkage_width"));
             }
             $rollDetails = $rollDetailsQuery->get()->keyBy('roll_no');
-
+            // dd($rollDetails);
             $getRolls = collect($rollDetails)->pluck('roll_no')->unique()->values()->toArray();
             $getGateIds = collect($rollDetails)->pluck('gi_id')->unique()->values()->toArray();
             $getGateInInfo = DB::table('mbm_store_inventory.gate_in as gi')

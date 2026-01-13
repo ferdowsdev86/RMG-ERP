@@ -76,7 +76,7 @@
                                                     </div>
                                                 </div>
                                                 <div class="col-6">
-                                                    <div class="form-group has-float-label has-required" style="margin-bottom: 0px;">
+                                                    <div class="form-group has-float-label" style="margin-bottom: 0px;">
                                                         <v-select
                                                             v-model="fields.bank_id"
                                                             label="bank_name"
@@ -125,7 +125,7 @@
                                                     <v-select v-model="fieldsEdit.status" label="value" :options="status" :reduce="status=>status.key" placeholder="Choose Status..."></v-select>
                                                 </div>
                                                 <div class="col-6">
-                                                    <div class="form-group has-float-label has-required" style="margin-bottom: 0px;">
+                                                    <div class="form-group has-float-label" style="margin-bottom: 0px;">
                                                         <v-select
                                                             v-model="fieldsEdit.bank_id"
                                                             label="bank_name"
@@ -361,63 +361,7 @@
                 axios
                     .get("/commercial/setup/previous_file_check/" + data)
                     .then((response) => {
-                        console.log(response.data);
-
-                        if (response.data.file_no == null) {
-                            if (data == 1) {
-                                this.fields.file_no = "GB000";
-                            } else if (data == 2) {
-                                this.fields.file_no = "CB000";
-                            } else if (data == 3) {
-                                this.fields.file_no = "AB000";
-                            } else {
-                            }
-                        } else {
-                            this.message = "File : " + response.data.file_no;
-
-                            this.fields.file_no = response.data.file_no;
-
-                            let result = this.fields.file_no.substring(2);
-
-                            if (data == 1) {
-                                let addNumber = parseInt(result) + 1;
-                                let text = addNumber.toString();
-                                let length = text.length;
-
-                                if (length == 1) {
-                                    this.fields.file_no = "GB" + text.padStart(3, "0");
-                                } else if (length == 2) {
-                                    this.fields.file_no = "GB" + text.padStart(3, "0");
-                                } else {
-                                    this.fields.file_no = "GB" + (parseInt(result) + 1);
-                                }
-                            } else if (data == 2) {
-                                let addNumber = parseInt(result) + 1;
-                                let text = addNumber.toString();
-                                let length = text.length;
-
-                                if (length == 1) {
-                                    this.fields.file_no = "CB" + text.padStart(3, "0");
-                                } else if (length == 2) {
-                                    this.fields.file_no = "CB" + text.padStart(3, "0");
-                                } else {
-                                    this.fields.file_no = "CB" + (parseInt(result) + 1);
-                                }
-                            } else if (data == 3) {
-                                let addNumber = parseInt(result) + 1;
-                                let text = addNumber.toString();
-                                let length = text.length;
-
-                                if (length == 1) {
-                                    this.fields.file_no = "AB" + text.padStart(3, "0");
-                                } else if (length == 2) {
-                                    this.fields.file_no = "AB" + text.padStart(3, "0");
-                                } else {
-                                    this.fields.file_no = "AB" + (parseInt(result) + 1);
-                                }
-                            } else {
-                            }
-                        }
+                        this.fields.file_no = response.data;
                     })
                     .catch((error) => {
                         console.log(error);

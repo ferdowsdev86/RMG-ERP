@@ -2383,7 +2383,7 @@ class sampleRequisitionController extends Controller
                             }
                         }
                     }
-                    foreach ($bomData as $key => $value) {
+                    foreach ($bomData as $value) {
                         $bom = is_array($value) ? $value : (array) $value;
                         if(isset($bom['id']) && isset($row['req_id']) && $bom['id'] != null && $reqId == $row['req_id']) {
                             // update bom
@@ -2870,7 +2870,7 @@ class sampleRequisitionController extends Controller
                     //         }
                     //     }
                     // }
-                    foreach ($bomData as $key => $value) {
+                    foreach ($bomData as $value) {
                         $bom = is_array($value) ? $value : (array) $value;
                         // if(isset($bom['id']) && isset($row['req_id']) && $bom['id'] != null && $reqId == $row['req_id']) {
                         //     // update bom

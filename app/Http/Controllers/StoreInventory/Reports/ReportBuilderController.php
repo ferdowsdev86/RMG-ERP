@@ -4819,9 +4819,12 @@ class ReportBuilderController extends Controller
                 ->when(isset($input['buyers']) && count($input['buyers']), function ($q) use ($input) {
                     $q->whereIn('gi.mr_buyer_b_id', $input['buyers']);
                 })
+                // ->where('gi.mr_buyer_b_id', 68)
                 ->whereIn('fcr.roll_type', [1, 3])
                 ->groupBy('wb_key')
                 ->get()->keyBy('wb_key');
+
+                // dd($rollReceived->pluck('nci_rolls'));
 
    
         $transferInformations = DB::table('mbm_production.pr_challan_master as m')
@@ -4981,6 +4984,8 @@ class ReportBuilderController extends Controller
             ->orderBy('wb_key')
             ->get()->keyBy('wb_key');
 
+            // dd($transferInformations);
+
         $cuttingReturn = DB::table('mbm_store_inventory.st_return_roll as rr')
             ->leftJoin('mbm_store_inventory.st_return as r', 'r.id', 'rr.return_id')
             ->leftJoin('mbm_store_inventory.fabric_color_rolls as f', 'f.roll_no', '=', 'rr.roll_no')
@@ -5076,35 +5081,37 @@ class ReportBuilderController extends Controller
             ->when(!empty($input['warehouse_id'] ?? null), fn($q) => $q->where('b.warehouse_id', $input['warehouse_id']))
             ->get();
 
+        // dd($issuedRolls);
+
         // Fetch returned rolls using st_return_details.created_at
-        $returnedQuery = DB::table('mbm_store_inventory.st_return as ret')
-            ->join('mbm_store_inventory.st_return_details as rdet', 'rdet.issue_id', 'ret.id')
-            ->selectRaw("
-                jt.roll_no,
-                jt.qty AS qty,
-                rdet.created_at
-            ")
-            ->crossJoin(DB::raw("JSON_TABLE(
-                rdet.qty_seg,
-                '$[*]' COLUMNS (
-                    roll_no VARCHAR(50) PATH '$.roll_no',
-                    qty DECIMAL(10,3) PATH '$.qty'
-                )
-            ) AS jt"));
+        // $returnedQuery = DB::table('mbm_store_inventory.st_return as ret')
+        //     ->join('mbm_store_inventory.st_return_details as rdet', 'rdet.issue_id', 'ret.id')
+        //     ->selectRaw("
+        //         jt.roll_no,
+        //         jt.qty AS qty,
+        //         rdet.created_at
+        //     ")
+        //     ->crossJoin(DB::raw("JSON_TABLE(
+        //         rdet.qty_seg,
+        //         '$[*]' COLUMNS (
+        //             roll_no VARCHAR(50) PATH '$.roll_no',
+        //             qty DECIMAL(10,3) PATH '$.qty'
+        //         )
+        //     ) AS jt"));
 
-        if ($fromDate && $toDate) {
-            $returnedQuery->whereBetween('ret.issue_date', [$fromDate, $toDate]);
-        }
+        // if ($fromDate && $toDate) {
+        //     $returnedQuery->whereBetween('ret.issue_date', [$fromDate, $toDate]);
+        // }
 
-        if (!empty($input['unit'] ?? [])) {
-            $returnedQuery->whereIn('ret.unit_id', $input['unit']);
-        }
+        // if (!empty($input['unit'] ?? [])) {
+        //     $returnedQuery->whereIn('ret.unit_id', $input['unit']);
+        // }
 
-        if (!empty($input['buyers'] ?? [])) {
-            $returnedQuery->whereIn('ret.buyer_id', $input['buyers']);
-        }
+        // if (!empty($input['buyers'] ?? [])) {
+        //     $returnedQuery->whereIn('ret.buyer_id', $input['buyers']);
+        // }
 
-        $returnedRolls = $returnedQuery->get();
+        // $returnedRolls = $returnedQuery->get();
 
         // Combine all transactions (issues + returns)
         $transactions = collect();
@@ -5124,20 +5131,22 @@ class ReportBuilderController extends Controller
             ]);
         });
 
-        // Add returns
-        $returnedRolls->each(function ($item) use ($transactions) {
-            $transactions->push([
-                'roll_no'            => $item->roll_no,
-                'wb_key'             => null, // Will be resolved from issue data
-                'created_at'         => $item->created_at,
-                'type'               => 'return',
-                'qty'                => (float) $item->qty,
-                'roll_original_qty'  => 0,
-                'item_id'            => null,
-                'warehouse_id_safe'  => null,
-                'buyer_id'           => null,
-            ]);
-        });
+        // dd($transactions);
+
+        // // Add returns
+        // $returnedRolls->each(function ($item) use ($transactions) {
+        //     $transactions->push([
+        //         'roll_no'            => $item->roll_no,
+        //         'wb_key'             => null, // Will be resolved from issue data
+        //         'created_at'         => $item->created_at,
+        //         'type'               => 'return',
+        //         'qty'                => (float) $item->qty,
+        //         'roll_original_qty'  => 0,
+        //         'item_id'            => null,
+        //         'warehouse_id_safe'  => null,
+        //         'buyer_id'           => null,
+        //     ]);
+        // });
 
         // Process chronologically per roll → calculate true net issued
         $netRolls = collect();
@@ -5180,6 +5189,8 @@ class ReportBuilderController extends Controller
                     $netRolls->push($currentIssueData);
                 }
             });
+
+            // dd($netRolls);
 
         // Final aggregation by wb_key (same as your original report)
         $rollIssue = $netRolls
@@ -5545,7 +5556,7 @@ class ReportBuilderController extends Controller
                 $_data = null;
                 if (isset($transferInformations[$wb_key])) {
                     $_data = $transferInformations[$wb_key];
-                    // rdump($_data);
+                    // dump($_data);
                 }
                 // Fabrics that are transfer from request unit to others
                 $transferToFloatingFabric = !is_null($_data) && $input['unit'][0] == $_data->to_unit_id ? (float) $_data->fabric_floating_yds : 0;
@@ -5681,6 +5692,10 @@ class ReportBuilderController extends Controller
                 $closingStockQtyFabric = ($openingStockQtyFabric + $receivedFabric + $fabricIssueReturn) - ($issuedFabric + $gslIssuedFabric);
                 // Adding transfer fabric
                 $closingStockQtyFabric = $closingStockQtyFabric - $transferFromReceivedFabric + $transferToReceivedFabric;
+                // dump((float)$transferFromReceivedFabric);
+                // if ((float)$transferToReceivedFabric == 186.00) {
+                //     dd(($openingStockQtyFabric + $receivedFabric + $fabricIssueReturn) - ($issuedFabric + $gslIssuedFabric), $closingStockQtyFabric);
+                // }
 
                 $closingStockQtyPocketing = ($openingStockQtyPocketing + $receivedPocketing + $pocketingIssueReturn) - ($issuedPocketing + $gslIssuedPocketing);
                 // Adding transfer fabric

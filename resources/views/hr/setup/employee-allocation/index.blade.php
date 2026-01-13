@@ -616,12 +616,12 @@ $(document).ready(function () {
                       effHtml += `<div class="eff-block"><strong>${date}:</strong> ${avgEff}%</div>`;
                   });
 
-                  avgRate = (totalRate / data.efficiencyData.length).toFixed(2);
-
+                  //avgRate = (totalRate / data.efficiencyData.length).toFixed(2);
+                  avgRate = data.rate;
                   effHtml += `<div class="eff-block"><strong>Average Efficiency:</strong> ${avgRate}%</div>`;
                   $('#efficiency-details').html(effHtml);
-                  buyers = data.efficiencyData[0].buyers
-                  style_nos = data.efficiencyData[0].style_nos
+                  buyers = data.buyers;
+                  style_nos = data.styles;
                   $('#style_nos').html(style_nos);
                   $('#buyers').html(buyers);
               }
@@ -633,7 +633,7 @@ $(document).ready(function () {
               }
 
 
-              avgRate = Math.ceil(parseFloat(avgRate)) || 0;
+              avgRate = Math.floor(parseFloat(avgRate)) || 0;
 
               trades.forEach((trade, tradeIndex) => {
                   let tradeLevel = data.tradeLevel;
@@ -646,6 +646,9 @@ $(document).ready(function () {
                       let end = parseFloat(val.percent_end) || 0;
                       return avgRate >= start && avgRate <= end;
                   });
+
+                  console.log(trade.id,avgRate,matchedRate);
+                  
 
                   if (matchedRate) {
                       if (parseInt(data.operationType) === 2) {

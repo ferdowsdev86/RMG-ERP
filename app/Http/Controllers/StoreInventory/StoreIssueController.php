@@ -2267,6 +2267,7 @@ class StoreIssueController extends Controller
             ->leftJoin('mbm_store_inventory.gate_in as gi', 'fcr.gi_id', 'gi.id')
             ->leftJoin('mbm_store_inventory.gate_in_details as gid', 'fcr.gi_details_id', 'gid.id')
             ->leftJoin('mr_cat_item as i','fcr.item_id','i.id')
+            ->leftJoin('mr_cat_item as si','inv.item_id','si.id')
             ->leftJoin('mr_article as a','fcr.art_id','a.id')
             ->leftJoin('mr_material_color as ac','fcr.aw_clr_id','ac.clr_id')
             ->leftJoin('mr_material_color as gc','fcr.gi_clr_id','gc.clr_id')
@@ -2274,9 +2275,9 @@ class StoreIssueController extends Controller
             ->leftJoin('mr_order_entry as o2','fcr.gi_order_id','o2.order_id')
             ->whereRaw("COALESCE(fcr.order_id,fcr.gi_order_id) = ?",[$request->order_id])
             ->where('fcr.unit_id', $request->unit_id)
-            ->selectRaw("fcr.id,gi.package,fcr.shrinkage_group,CASE WHEN fcr.act_width > 0 THEN fcr.act_width ELSE fcr.inv_width END as fab_width,fcr.item_id,
-            CASE WHEN fcr.act_yds > 0 THEN fcr.act_yds ELSE fcr.inv_yds END as fab_yds,inv.remaining_qty,inv.qty,inv.id as inv_id,i.item_name,i.ref_item,a.art_name,fcr.art_id,
-            CONCAT_WS('-',COALESCE(fcr.order_id,fcr.gi_order_id),fcr.item_id,COALESCE(fcr.aw_clr_id,fcr.gi_clr_id),IFNULL(fcr.art_id,0)) as item_clr,COALESCE(fcr.aw_clr_id,fcr.gi_clr_id) as clr_id,
+            ->selectRaw("fcr.id,gi.package,fcr.shrinkage_group,CASE WHEN fcr.act_width > 0 THEN fcr.act_width ELSE fcr.inv_width END as fab_width,COALESCE(inv.item_id,fcr.item_id) as item_id,
+            CASE WHEN fcr.act_yds > 0 THEN fcr.act_yds ELSE fcr.inv_yds END as fab_yds,inv.remaining_qty,inv.qty,inv.id as inv_id,COALESCE(si.item_name,i.item_name) as item_name,COALESCE(si.ref_item,i.ref_item) as ref_item,a.art_name,fcr.art_id,
+            CONCAT_WS('-',COALESCE(fcr.order_id,fcr.gi_order_id),COALESCE(inv.item_id,fcr.item_id),COALESCE(fcr.aw_clr_id,fcr.gi_clr_id),IFNULL(fcr.art_id,0)) as item_clr,COALESCE(fcr.aw_clr_id,fcr.gi_clr_id) as clr_id,
             CONCAT(IFNULL(fcr.shrinkage_group, 0), '-', (CASE WHEN fcr.act_width > 0 THEN fcr.act_width ELSE fcr.inv_width END)) as shrinkage_width,inv.is_shade_approve,
             inv.roll, fcr.shade, FALSE as checked,COALESCE(fcr.order_id,fcr.gi_order_id) as order_id,COALESCE(o1.order_qty,o2.order_qty) as order_qty,inv.issued_qty,inv.stock_qty,inv.roll_stage,
             COALESCE(ac.clr_name,gc.clr_name) as clr_name, COALESCE(ac.clr_addt_name,gc.clr_addt_name,'') as clr_addt_name,gid.cm_pi_details_id,gid.garment_qty,gid.consumption")

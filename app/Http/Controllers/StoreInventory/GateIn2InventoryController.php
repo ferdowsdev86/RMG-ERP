@@ -5741,6 +5741,7 @@ class GateIn2InventoryController extends Controller
                             // Inprocess qty
                             DB::raw("SUM(CASE WHEN f.is_headcut = false AND f.is_liability = false AND f.roll_type IN (1, 2, 3) THEN COALESCE(NULLIF(f.act_yds, 0), f.inv_yds) ELSE 0 END) as inprocess_qty"),
                             DB::raw("COUNT(CASE WHEN f.is_headcut = false AND f.is_liability = false AND f.roll_type IN (1, 2, 3) THEN 1 END) as inprocess_rolls"),
+                            // DB::raw("GROUP_CONCAT(CASE WHEN f.is_headcut = true AND f.is_liability = false AND f.roll_type IN (1, 2, 3) THEN f.roll_no END SEPARATOR ', ') as nci_rolls"),
 
                             // Inventory Non QC
                             DB::raw("SUM(CASE WHEN f.is_headcut = true AND f.is_liability = false AND f.roll_type IN (1, 2, 3) THEN COALESCE(NULLIF(f.act_yds, 0), f.inv_yds) ELSE 0 END) as non_qc_inv"),
@@ -5777,7 +5778,8 @@ class GateIn2InventoryController extends Controller
 
                         // ->leftJoin("mr_buyer as bu", "bu.b_id", "mo.mr_buyer_b_id")
                         ->leftJoin("mr_buyer as bu", function ($join) {
-                            $join->on(DB::raw("IF(f.order_id IS NULL, gi.mr_buyer_b_id, mo.mr_buyer_b_id)"), '=', 'bu.b_id');
+                            // $join->on(DB::raw("IF(f.order_id IS NULL, gi.mr_buyer_b_id, mo.mr_buyer_b_id)"), '=', 'bu.b_id');
+                            $join->on(DB::raw("COALESCE(mo.mr_buyer_b_id, gi.mr_buyer_b_id)"), '=', 'bu.b_id');
                         })
                         ->leftJoin("mr_style as st", "st.stl_id", "mo.mr_style_stl_id")
                         ->leftJoin("mr_season as se", "se.se_id", "st.mr_season_se_id")
@@ -5878,6 +5880,7 @@ class GateIn2InventoryController extends Controller
             if (request()->report_type == FabricColorRoll::REPORT_TYPE_BULK) {
                 $data->whereNotIn('gi.pi_type', [1]);
             }
+            // $data = $data->where('f.roll_no', 25100012742);
 
             $data = $data->groupBy(
                             DB::raw("COALESCE(f.order_id, f.gi_order_id)"),
@@ -5897,6 +5900,14 @@ class GateIn2InventoryController extends Controller
                             "f.unit_id"
                         )
                         ->get();
+
+            // $allRolls = $data->pluck('nci_rolls')
+            //     ->filter()
+            //     ->flatMap(fn($rolls) => explode(', ', $rolls))
+            //     ->unique()
+            //     ->sort();
+
+            // dd($allRolls);
 
         //    dd($data->sum('liability_qty') + $data->sum('inprocess_qty') + $data->sum('non_qc_inv') + $data->sum('claimed_qty'));
 

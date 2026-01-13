@@ -33,6 +33,11 @@
         .terms_conditions table {
             font-size: 12px;
         }
+        .finish-goods {
+            width: 100%;
+            table-layout: fixed;
+            word-wrap: break-word;
+        }
         .finish-goods th,.finish-goods td{
             font-size: 10px;
             vertical-align: middle;
@@ -269,7 +274,7 @@
                     </td>
                     <td class="text-right">
                         <div style="float:right;">
-                            <table class="table table-borderless" style="width:200px;">
+                            <table class="table table-borderless" style="width:100px;">
                                 <tbody>
                                     <tr><td style="text-align: center;height: 100px;vertical-align: bottom;">
                                         @if($sales->mr_buyer->b_id != 157)

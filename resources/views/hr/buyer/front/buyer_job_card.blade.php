@@ -190,7 +190,7 @@
                                         $shiftCodeKey = data_get($val, 'hr_shift_code');
 
                                         // try get override shift (may be array keyed by code)
-                                        $sCode = is_array($getShiftCodeData ?? null) && $shiftCodeKey
+                                        $sCode = $getShiftCodeData != null && $shiftCodeKey
                                             ? ($getShiftCodeData[$shiftCodeKey] ?? null)
                                             : null;
 

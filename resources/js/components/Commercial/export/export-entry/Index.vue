@@ -949,7 +949,7 @@
                                                             id="amendment_section">
                                                             <thead class="bg-primary">
                                                                 <tr>
-                                                                    <th class="text-center">PO No. / Style No.</th>
+                                                                    <th class="text-center">PO No. <span v-if="Number(fields.buyer_id) !== 68">/ Style No.</span></th>
                                                                     <th class="text-center">Order No.</th>
                                                                     <th class="text-center">Fob Date</th>
                                                                     <th class="text-center">Country</th>
@@ -980,7 +980,7 @@
                                                                                 <input v-if="!ex_fty" type="checkbox" v-model="transferPo" :id="`po_no_${po_list.id}`" :value="po_list" />
                                                                             </template>
 
-                                                                            {{ po_list.po_no }} / {{ po_list.stl_no}}
+                                                                            {{ po_list.po_no }}  <span v-if="Number(fields.buyer_id) !== 68">/ {{ po_list.stl_no}}</span>
                                                                         </td>
                                                                         <td class="text-center">
                                                                             {{

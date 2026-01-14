@@ -72,11 +72,14 @@
                                                         <!-- <p><b>RECEIVE DATE : </b> &nbsp;{{  issueInfo.info.group_qty }}</p> -->
                                                         <!-- <p><b>PKG : </b> &nbsp;{{ issueInfo.data.top_summary.package}}</p> -->
                                                         <p><b>SUPPLIER : </b> &nbsp;
-                                                            {{ 
-                                                                issueInfo.data.top_summary.sup_name.length > 20
-                                                                ? issueInfo.data.top_summary.sup_name.substring(0, 20) + "..."
-                                                                : issueInfo.data.top_summary.sup_name
-                                                            }}</p>
+                                                            {{
+                                                                issueInfo?.data?.top_summary?.sup_name
+                                                                  ? (issueInfo.data.top_summary.sup_name.length > 20
+                                                                      ? issueInfo.data.top_summary.sup_name.substring(0, 20) + '...'
+                                                                      : issueInfo.data.top_summary.sup_name)
+                                                                  : ''
+                                                            }}
+                                                        </p>
                                                         <p><b>PC9/COLOR :</b>&nbsp;{{ issueInfo.info.full_clr_name }}</p>
                                                         <p><b>COLOR QTY : </b> &nbsp;{{ issueInfo.data.top_summary.clr_qty }}</p>
                                                         <p><b>APP. CONS. : </b> &nbsp;{{ issueInfo.data.top_summary.avg_consumption }}</p>
@@ -212,7 +215,7 @@
 
                                                     <div class="col-sm-2 pr-0 pb-0 hidden-print">
                                                         <div v-if="roll_ids.length > 0" class="form-group has-float-label has-required">
-                                                            <input type="date" class="form-control" id="issueDate" placeholder="Issue Date" v-model="fields.issue_date" required>
+                                                            <input type="date" class="form-control" id="issueDate" placeholder="Issue Date" v-model="fields.issue_date" readonly required>
                                                             <label for="issueDate"> Issue Date</label>
                                                         </div>
                                                     </div>

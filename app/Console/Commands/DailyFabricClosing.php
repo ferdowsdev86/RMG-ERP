@@ -105,6 +105,8 @@ class DailyFabricClosing extends Command
         $pocketings = $FPIItems[McatItem::ITEM_POCKETING]; // 24 refers to pocketing
         $interlinings = $FPIItems[McatItem::ITEM_INTERLINING]; // 58 refers to interlining
 
+        // $buyer = 51;
+
         // performing inprocess
         $data = DB::table("mbm_store_inventory.fabric_color_rolls as f")
                     ->select(
@@ -157,6 +159,7 @@ class DailyFabricClosing extends Command
                         // Inprocess qty
                         DB::raw("SUM(CASE WHEN f.is_headcut = false AND f.is_liability = false AND f.roll_type IN (1, 2, 3) THEN COALESCE(NULLIF(f.act_yds, 0), f.inv_yds) ELSE 0 END) as inprocess"),
                         DB::raw("SUM(CASE WHEN f.is_headcut = false AND f.is_liability = false AND f.roll_type IN (1, 2, 3) THEN 1 ELSE 0 END) as inprocess_count"),
+                        // DB::raw("GROUP_CONCAT(CASE WHEN f.is_headcut = true AND f.is_liability = false AND f.roll_type IN (1, 2, 3) THEN f.roll_no END SEPARATOR ', ') as nci_rolls"),
                         
                         // Inventory Non QC
                         DB::raw("SUM(CASE WHEN f.is_headcut = true AND f.is_liability = false AND f.roll_type IN (1, 2, 3) THEN COALESCE(NULLIF(f.act_yds, 0), f.inv_yds) ELSE 0 END) as non_qc"),
@@ -182,7 +185,8 @@ class DailyFabricClosing extends Command
                         $join->on(DB::raw("IF(a.mr_supplier_sup_id IS NULL, gi.mr_supplier_id, a.mr_supplier_sup_id)"), '=', 'sup.sup_id');
                     })
                     ->leftJoin("mr_buyer as bu", function ($join) {
-                        $join->on(DB::raw("IF(f.order_id IS NULL, gi.mr_buyer_b_id, mo.mr_buyer_b_id)"), '=', 'bu.b_id');
+                        $join->on(DB::raw("COALESCE(mo.mr_buyer_b_id, gi.mr_buyer_b_id)"), '=', 'bu.b_id');
+                        // $join->on(DB::raw("IF(f.order_id IS NULL, gi.mr_buyer_b_id, mo.mr_buyer_b_id)"), '=', 'bu.b_id');
                     })
                     ->leftJoin("mr_style as st", "st.stl_id", "mo.mr_style_stl_id")
                     ->leftJoin("mr_season as se", "se.se_id", "st.mr_season_se_id")
@@ -191,12 +195,12 @@ class DailyFabricClosing extends Command
                     ->leftJoin('mbm_store_inventory.st_bin as b', 'f.bin_id', '=', 'b.id')
                     ->whereNull('inv.roll')
                     ->whereIn('f.roll_type', [1, 2, 3]) // discard deleted, 4 => deleted
-                    // ->where('f.unit_id', (int) $unit)
-                    ->where('f.unit_id', (int) 2)
+                    ->where('f.unit_id', (int) $unit)
+                    // ->where('f.unit_id', (int) 2)
                     ->where('gi.packing_status', 2)
                     ->where(DB::raw("COALESCE(NULLIF(f.act_yds, 0), f.inv_yds)"), '>', 0)
                     // ->whereIn('f.item_id', $fabrics)
-                    // ->where('bu.b_id', 44)
+                    // ->where('bu.b_id', $buyer)
                     ->groupBy(
                         DB::raw("COALESCE(f.order_id, f.gi_order_id)"),
                         "f.aw_clr_id",
@@ -205,6 +209,14 @@ class DailyFabricClosing extends Command
                         "f.unit_id"
                     )
                     ->get();
+
+            // $allRolls = $data->pluck('nci_rolls')
+            //     ->filter()
+            //     ->flatMap(fn($rolls) => explode(', ', $rolls))
+            //     ->unique()
+            //     ->sort();
+
+            // dd($allRolls);
 
         $rolls = [];
 
@@ -462,7 +474,8 @@ class DailyFabricClosing extends Command
                     // ->whereIn("inv.order_id", [22739])
                     ->where('inv.remaining_qty', '>', 0)
                     // ->whereIn('inv.item_id', $fabrics)
-                    // ->where('bu.b_id', 44)
+                    // ->where('inv.roll', 26010010696)
+                    // ->where('bu.b_id', $buyer)
                     ->where('gi.packing_status', 2);
                     
                     $invQuery = $invQuery->groupBy(
@@ -474,6 +487,8 @@ class DailyFabricClosing extends Command
                     )
                     ->get();
 
+                    // dump($invQuery);
+// $groupedData = [];
         foreach ($invQuery as $row) {
             $key = implode('-', [
                 $row->order_id ?? '-',
@@ -497,7 +512,11 @@ class DailyFabricClosing extends Command
                 $grpKey[] = $_key;
             }
 
+            // dd($_key);
+
             $rollDetails = !is_null($row->roll_details) ? collect(json_decode($row->roll_details))->toArray() : null;
+
+            // dd($rollDetails);
 
             if (!isset($groupedData[$key])) {
                 $groupedData[$key] = [
@@ -533,6 +552,10 @@ class DailyFabricClosing extends Command
             }
             
             if (isset($groupedData[$key])) {
+                foreach ($rollDetails as $roll) {
+                    $groupedData[$key]['roll_details'][] = $roll;
+                }
+                // dd($groupedData[$key]);
                 $groupedData[$key]['liability']         = round((float)$row->liability, 2);
                 $groupedData[$key]['shade_approved']    = round((float)$row->shade_approved, 2);
                 $groupedData[$key]['qc']                = round((float)$row->qc, 2);
@@ -542,11 +565,56 @@ class DailyFabricClosing extends Command
             }
         }
 
+//         $__data = [];
+// collect($groupedData)->map(function ($item) use (&$__data) {
+//     $rolls = $item['roll_details'] ?? [];
+
+//     foreach ($rolls as $roll) {
+//         // Safely access properties (in case of array or object)
+//         $rollArray = is_object($roll) ? (array) $roll : $roll;
+
+//         $__data[] = [
+//             'roll_no' => $rollArray['roll_no'] ?? $rollArray->roll_no ?? '',
+//             'inv_yds' => $rollArray['inv_yds'] ?? $rollArray->inv_yds ?? 0,
+//             'type'    => $rollArray['type'] ?? $rollArray->type ?? 0,
+//         ];
+//     }
+// });
+
+// // === Generate and Download CSV ===
+// header('Content-Type: text/csv; charset=utf-8');
+// header('Content-Disposition: attachment; filename="current-OVS-rolls-' . now()->format('Y-m-d_His') . '.csv"');
+
+// $output = fopen('php://output', 'w');
+
+// // Add CSV header
+// fputcsv($output, ['Roll No', 'Inventory Yards', 'Type']);
+
+// // Add data rows
+// foreach ($__data as $row) {
+//     fputcsv($output, [
+//         $row['roll_no'],
+//         $row['inv_yds'],
+//         $row['type'],
+//     ]);
+// }
+
+// fclose($output);
+// exit(); // Stop further execution
+
+        // collect($groupedData)->map(function ($item) {
+        //     (float)$item->non_qc > 0.0 || (float)
+        // });
+
+        // $x = collect($groupedData)->sum('liability')+collect($groupedData)->sum('inprocess')+collect($groupedData)->sum('non_qc')+collect($groupedData)->sum('qc')+collect($groupedData)->sum('shade_approved')+collect($groupedData)->sum('stock')+collect($groupedData)->sum('leftover');
+        // dump("sum: ". $x);
+        // dd("liability: ".collect($groupedData)->sum('liability'), "inprocess: ".collect($groupedData)->sum('inprocess'), "non_qc: ".collect($groupedData)->sum('non_qc'), "qc: ".collect($groupedData)->sum('qc'),"shade approve: ".collect($groupedData)->sum('shade_approved'), "stock: ".collect($groupedData)->sum('stock'), "leftover: ".collect($groupedData)->sum('leftover'), "claim: ".collect($groupedData)->sum('claim'));
+
         return $groupedData;
     }
 
-    // public function getData()
-    // {
-    //     return $this->_gatherData(2);
-    // }
+    public function getData()
+    {
+        return $this->_gatherData(2);
+    }
 }

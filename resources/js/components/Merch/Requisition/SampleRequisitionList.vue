@@ -1112,6 +1112,16 @@ export default {
                   }*/
               },
               {
+                  label: "Split",
+                  icon: "fa fa-random",
+                  url: row => `merch/sample/sample_requisition/split/${row.req_no}`,
+                  target: "_blank",
+                  disabled: row => !this.attributes.sample_edit_flag
+                  /*disabled: row => {
+                    return false;
+                  }*/
+              },
+              {
                   label: "Status Update",
                   icon: "fa fa-upload",
                   action: this.statusUpdate,

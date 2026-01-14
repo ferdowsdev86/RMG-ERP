@@ -3475,21 +3475,25 @@ class ManagementReportBuilderController extends Controller
                     ELSE mb.b_shortname END) as buyer,o.order_code,x.po_no,x.po_qty,x.selling_fob,x.po_id,o.order_id,
                     REPLACE(FORMAT(x.po_qty * x.selling_fob,2),',','') as value,des.cnt_name,COALESCE(x.ref_ex_fty,x.po_ex_fty) as po_ex_fty,
                     COALESCE((CASE 
+                     WHEN e.buyer_id = 44 AND e.bl_date <= '2025-11-30' THEN 90 
                     WHEN e.ship_mode_id = '1' THEN ba.shipmode_air
                     WHEN e.ship_mode_id = '2' THEN ba.shipmode_sea
                     WHEN e.ship_mode_id = '11' THEN ba.shipmode_sea_air
                     ELSE NULL END),ba.ageing,mb.ageing,0) as buyer_ageing,
                     DATE_ADD(COALESCE(x.ref_ex_fty,x.po_ex_fty), INTERVAL (10 + COALESCE((CASE 
+                     WHEN e.buyer_id = 44 AND e.bl_date <= '2025-11-30' THEN 90 
                     WHEN e.ship_mode_id = '1' THEN ba.shipmode_air
                     WHEN e.ship_mode_id = '2' THEN ba.shipmode_sea
                     WHEN e.ship_mode_id = '11' THEN ba.shipmode_sea_air
                     ELSE NULL END),ba.ageing,mb.ageing,0)) DAY) as expected_dt,
                     DATE_ADD(e.ex_factory_date, INTERVAL (10 + COALESCE((CASE 
+                     WHEN e.buyer_id = 44 AND e.bl_date <= '2025-11-30' THEN 90 
                     WHEN e.ship_mode_id = '1' THEN ba.shipmode_air
                     WHEN e.ship_mode_id = '2' THEN ba.shipmode_sea
                     WHEN e.ship_mode_id = '11' THEN ba.shipmode_sea_air
                     ELSE NULL END),ba.ageing,mb.ageing,0)) DAY) as invoice_expected_dt,
                     DATE_ADD(e.bl_date, INTERVAL (COALESCE((CASE 
+                     WHEN e.buyer_id = 44 AND e.bl_date <= '2025-11-30' THEN 90 
                     WHEN e.ship_mode_id = '1' THEN ba.shipmode_air
                     WHEN e.ship_mode_id = '2' THEN ba.shipmode_sea
                     WHEN e.ship_mode_id = '11' THEN ba.shipmode_sea_air
@@ -3633,6 +3637,7 @@ class ManagementReportBuilderController extends Controller
                 ->orderBy('x.po_ex_fty','asc')
                 ->get())->where("is_hub",'<>',1);
                     // dd($po_receivable->where('po_no','101181'));
+            //For JCP Buyer Before 30th November 2025 Buyer Aging is 90 days
             $invoice_bl_data = collect(DB::table('mr_purchase_order as x')
                 ->join('mr_order_entry as o','x.mr_order_entry_order_id','o.order_id')
                 ->join('mr_buyer as mb', 'o.mr_buyer_b_id','mb.b_id')
@@ -3660,21 +3665,25 @@ class ManagementReportBuilderController extends Controller
                     ELSE mb.b_shortname END) as buyer,o.order_code,x.po_no,x.po_qty,x.selling_fob,x.po_id,o.order_id,
                     REPLACE(FORMAT(x.po_qty * x.selling_fob,2),',','') as value,des.cnt_name,COALESCE(x.ref_ex_fty,x.po_ex_fty) as po_ex_fty,x.export_status,
                     COALESCE((CASE 
+                    WHEN e.buyer_id = 44 AND e.bl_date <= '2025-11-30' THEN 90
                     WHEN e.ship_mode_id = '1' THEN ba.shipmode_air
                     WHEN e.ship_mode_id = '2' THEN ba.shipmode_sea
                     WHEN e.ship_mode_id = '11' THEN ba.shipmode_sea_air
                     ELSE NULL END),ba.ageing,mb.ageing,0) as buyer_ageing,
                     DATE_ADD(COALESCE(x.ref_ex_fty,x.po_ex_fty), INTERVAL (10 + COALESCE((CASE 
+                     WHEN e.buyer_id = 44 AND e.bl_date <= '2025-11-30' THEN 90
                     WHEN e.ship_mode_id = '1' THEN ba.shipmode_air
                     WHEN e.ship_mode_id = '2' THEN ba.shipmode_sea
                     WHEN e.ship_mode_id = '11' THEN ba.shipmode_sea_air
                     ELSE NULL END),ba.ageing,mb.ageing,0)) DAY) as expected_dt,
                     DATE_ADD(e.ex_factory_date, INTERVAL (10 + COALESCE((CASE 
+                    WHEN e.buyer_id = 44 AND e.bl_date <= '2025-11-30' THEN 90
                     WHEN e.ship_mode_id = '1' THEN ba.shipmode_air
                     WHEN e.ship_mode_id = '2' THEN ba.shipmode_sea
                     WHEN e.ship_mode_id = '11' THEN ba.shipmode_sea_air
                     ELSE NULL END),ba.ageing,mb.ageing,0)) DAY) as invoice_expected_dt,
                     DATE_ADD(e.bl_date, INTERVAL (COALESCE((CASE 
+                     WHEN e.buyer_id = 44 AND e.bl_date <= '2025-11-30' THEN 90
                     WHEN e.ship_mode_id = '1' THEN ba.shipmode_air
                     WHEN e.ship_mode_id = '2' THEN ba.shipmode_sea
                     WHEN e.ship_mode_id = '11' THEN ba.shipmode_sea_air
@@ -3690,7 +3699,8 @@ class ManagementReportBuilderController extends Controller
                     ->whereNotNull('e.bl_date')
                     ->whereIn('e.lc_type',[1,2])
                     ->where('e.dad_status',2)
-                    ->whereRaw("DATE_ADD(e.bl_date, INTERVAL COALESCE((CASE 
+                    ->whereRaw("DATE_ADD(e.bl_date, INTERVAL COALESCE((CASE
+                     WHEN e.buyer_id = 44 AND e.bl_date <= '2025-11-30' THEN 90 
                     WHEN e.ship_mode_id = '1' THEN ba.shipmode_air
                     WHEN e.ship_mode_id = '2' THEN ba.shipmode_sea
                     WHEN e.ship_mode_id = '11' THEN ba.shipmode_sea_air
@@ -3953,7 +3963,7 @@ class ManagementReportBuilderController extends Controller
                 ->select( 'f.file_no as fno','h.hr_unit_short_name as unit_name','e.id','e.invoice_no as invno',
                 'e.invoice_date as invdt','mr_buyer.b_shortname as buyer','mr_buyer.b_id',
                 DB::raw("(CASE WHEN COALESCE(b.short_code,leanb.short_code)='DBL' THEN 'DBM' WHEN COALESCE(b.short_code,leanb.short_code)='HSBC' THEN 'HBC' ELSE COALESCE(b.short_code,leanb.short_code) END) as bnk"),
-                DB::raw("(REPLACE(FORMAT(e.total_invoice_value,2),',','')) as value"),'e.ex_factory_date as exp_fty_date','e.bl_date as bl_date',
+                DB::raw("(REPLACE(FORMAT(e.total_invoice_value,2),',','')) as value"),'e.ex_factory_date as exp_fty_date','e.bl_date as bl_date','e.statement_date',
                 'e.bank_sub_date as bsd','po.po_no','epo.unit_price',
                 'epo.inv_qty as qty','epo.value as po_value','o.order_code','st.stl_no','des.cnt_name',
                 DB::raw("DATE_ADD(e.bl_date, INTERVAL (COALESCE((CASE 
@@ -4000,6 +4010,7 @@ class ManagementReportBuilderController extends Controller
                     $invoice->bsd = $invData->bsd;
                     $invoice->cnt_name = $invData->cnt_name;
                     $invoice->expected_dt = $invData->expected_dt;
+                    $invoice->statement_date = $invData->statement_date;
                     $invoice->po_list = $i->map(function($p){
                         return collect($p)->only(['po_no','unit_price','qty','po_value','order_code','stl_no'])->all();
                     })->values()->all();
@@ -4362,8 +4373,11 @@ class ManagementReportBuilderController extends Controller
             $currentMonPoData = collect($remainingPoData)->where('po_month_status', 'current');
 
             $currentMonthExportedQty = $currentMonPoData->sum('qty');
-
             $currentMonthExportedValue = $currentMonPoData->sum('po_value');
+            $shipmentOnTimeQty = $currentMonPoData->where("shipment_failed",false)->sum('qty');
+            $shipmentOnTimeValue = $currentMonPoData->where("shipment_failed",false)->sum('po_value');
+            $shipmentFailedQty = $currentMonPoData->where("shipment_failed",true)->sum('qty');
+            $shipmentFailedValue = $currentMonPoData->where("shipment_failed",true)->sum('po_value');
 
             $exportQty = $exportPo->sum('po_qty');
 
@@ -4518,6 +4532,7 @@ class ManagementReportBuilderController extends Controller
             $exportReceiveInvQty = collect($exportReceiveData)->sum('qty')??0;
 
             $totalOverDueValue = collect($erp_overdue_po)->unique('id')->where('b_id','<>',174)->sum('value')??0;//174=Jennyfer (JNF)
+            $totalOverDueStatementRcvValue = collect($erp_overdue_po)->unique('id')->where('b_id','<>',174)->whereNotNull('statement_date')->sum('value')??0;//174=Jennyfer (JNF)
             $JNFOverDueValue = collect($erp_overdue_po)->unique('id')->where('b_id',174)->sum('value')??0;//174=Jennyfer (JNF)
 
             // dd($exportReceiveInvQty, $exportReceiveInvValue);
@@ -4928,6 +4943,10 @@ class ManagementReportBuilderController extends Controller
                 'po_stage_short_qty' => round($shortQty),
                 'po_stage_current_qty' => round($currentMonthExportedQty),
                 'po_stage_current_value' => round($currentMonthExportedValue),
+                'shipmentOnTimeQty' => round($shipmentOnTimeQty),
+                'shipmentOnTimeValue' => round($shipmentOnTimeValue),
+                'shipmentFailedQty' => round($shipmentFailedQty),
+                'shipmentFailedValue' => round($shipmentFailedValue),
                 'po_stage_previous_qty' => round($preMonthExportedQty),
                 'po_stage_next_qty' => round($nextMonthExportedQty),
                 'po_stage_short_value' => round($shortValue),
@@ -4953,6 +4972,7 @@ class ManagementReportBuilderController extends Controller
                 'export_receive_value' => round($exportReceiveInvValue),
                 'export_receive_qty' => round($exportReceiveInvQty),
                 'overdue_value' => round($totalOverDueValue),
+                'overdue_statement_rcv_value' => round($totalOverDueStatementRcvValue),
                 'jnf_overdue_value' => round($JNFOverDueValue),
 
                 'current_rim_value' => round($currentRimValue),

@@ -1275,6 +1275,7 @@ Route::group(['prefix' => 'merch/sample', 'namespace' => 'Merch\Sample'], functi
     Route::get('/sample-requisition', 'sampleRequisitionController@report_sample_req');
     Route::get('/sample_requisition', 'sampleRequisitionController@insertForm');
     Route::get('/sample_requisition/edit/{req_no}', 'sampleRequisitionController@editSampleReq');
+    Route::get('/sample_requisition/split/{req_no}', 'sampleRequisitionController@splitSampleReq');
     Route::get('/requisition/get-orders', 'sampleRequisitionController@getOrders');
     Route::get('/requisition/get-orders-list', 'sampleRequisitionController@getOrderLists');
     Route::get('/requisition/get-order-code', 'sampleRequisitionController@getOrderCode');
@@ -1286,6 +1287,7 @@ Route::group(['prefix' => 'merch/sample', 'namespace' => 'Merch\Sample'], functi
     Route::post('/sample_req_store', 'sampleRequisitionController@savetData');
     Route::post('/requisition/save', 'sampleRequisitionController@requisitionSave');
     Route::post('/requisition/sample-save', 'sampleRequisitionController@sampleSave');
+    Route::post('/requisition/sample-split', 'sampleRequisitionController@sampleSplit');
     Route::get('/requisition/sample-delete/{id}', 'sampleRequisitionController@sampleDelete');
     Route::post('/requisition/update', 'sampleRequisitionController@requisitionUpdate');
     Route::post('/washgroup', 'sampleRequisitionController@washGroup');

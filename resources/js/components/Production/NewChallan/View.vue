@@ -12,7 +12,7 @@
                         Challan View
                     </h5>
                     <v-spacer></v-spacer>
-                    <button @click="slipPrint()" v-if="resultData.master_data && resultData.master_data.challan_type == '2' && Number(resultData.master_data.draft_status) === 2" class="mr-5 btn btn-sm btn-secondary"><i class="las la-print"></i> Slip Print </button>
+                    <!-- <button @click="slipPrint()" v-if="resultData.master_data && resultData.master_data.challan_type == '2' && Number(resultData.master_data.draft_status) === 2" class="mr-5 btn btn-sm btn-secondary"><i class="las la-print"></i> Slip Print </button> -->
                     <!-- <template v-if="Object.keys(resultData).length &&  parseInt(resultData.master_data.to_unit_id) !== 16"> -->
                     <template v-if="Object.keys(resultData).length">
                         <button type="button" v-if="Number(resultData.master_data.draft_status) === 2" class="btn btn-sm btn-primary" @click="printFunction()" data-toggle="tooltip"
@@ -64,21 +64,22 @@
                         </div>
                     </div>
                     <div v-else>
+                        <wash-slip :resultData="resultData"></wash-slip>
                         <!-- slip section -->
-                        <div id="slip_print_area" v-if="parseInt(resultData.master_data.challan_type) === 2" class="hide" style="margin:5px;">
+                        <!-- <div id="slip_print_area" v-if="parseInt(resultData.master_data.challan_type) === 2" class="hide" style="margin:5px;">
                             <table class="table table-bordered" style="width:55mm; border:1px solid #000; margin-top: 20px; margin-left:20px;">
                                 
                                 <tr>
-                                    <td class="w-50" style="padding:2px; 5px;">
+                                    <td colspan="3" class="w-50" style="padding:2px; 5px;">
                                         <b style="display:block; font-size:11px; line-height:11px;">FROM:{{ resultData.master_data?.factory_information?.hr_unit_short_name || null }}</b>
                                     </td>
-                                    <td class="w-50" style="padding:2px; 5px;">
+                                    <td colspan="3" class="w-50" style="padding:2px; 5px;">
                                         <b style="display:block; font-size:11px; line-height:11px;">TO:{{ resultData.master_data?.to_unit_short_name || null }}</b>
                                     </td>
                                     
                                 </tr>
                                 <tr>
-                                    <td colspan="2" class="w-100 text-center" style="padding:2px; 5px; text-align: center">
+                                    <td colspan="6" class="w-100 text-center" style="padding:2px; 5px; text-align: center">
                                         <barcode :value="resultData.master_data?.id" tag="svg" :options="{
                                             height: 20,
                                             width: 1.5,
@@ -87,23 +88,22 @@
                                     </td>
                                 </tr>
                                 <tr>
-                                    <td colspan="2" class="w-100" style="padding:2px; 5px;">
-                                        <b style="display:block; font-size:11px; line-height:11px;">O:{{ uniqueOrderNos }}</b>
-                                    </td>
+                                    <th>Order No.</th>
+                                    <th colspan="2">Style</th>
+                                    <th>Color</th>
+                                    <th>PO</th>
+                                    <th>Qty</th>
                                 </tr>
-                                <tr>
-                                    <td colspan="2" class="w-100" style="padding:2px; 5px;">
-                                        <b style="display:block; font-size:11px; line-height:11px;">Q:{{ resultData.master_data.total_shift_qty }}, S:{{ uniqueStyleNos }}</b>
-                                    </td>
-                                </tr>
-                                <tr>
-                                    <td colspan="2" class="w-100" style="padding:2px; 5px;">
-                                        <b style="display:block; font-size:11px; line-height:11px;">C:{{ uniqueClrNos }}</b>
-                                    </td>
+                                <tr v-for="(data, d) in resultData.child_data" :key="d">
+                                    <td style="padding:2px 5px;">{{ data.order_code }}</td>
+                                    <td colspan="2" style="padding:2px 5px;">{{ data.stl_no }}</td>
+                                    <td style="padding:2px 5px;">{{ data.clr_name }}</td>
+                                    <td style="padding:2px 5px;">{{ data.po_no }}</td>
+                                    <td style="padding:2px 5px;">{{ data.shift_qty }}</td>
                                 </tr>
                                 
                             </table>
-                        </div>
+                        </div> -->
                         <!-- main section -->
                         <div class="px-4" id="printArea">
                             <div class="d-flex flex-row-reverse" v-if="parseInt(resultData.master_data.unit_id) && parseInt(resultData.master_data.to_unit_id) !== 16">
@@ -981,10 +981,12 @@
 </template>
 <script>
 import SimplePrint from "simple-print";
+import WashSlip from "./WashSlip.vue";
 
 export default {
     name: "Challan_View",
     props: ["data", "challan_id"],
+    components: { WashSlip },
     data() {
         return {
             loader: true,

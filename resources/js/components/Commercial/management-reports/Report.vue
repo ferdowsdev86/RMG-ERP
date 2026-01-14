@@ -1834,8 +1834,8 @@
                                                         <td class="text-right"  style="white-space: nowrap;">${{ parseFloat(resultData.summary.shipmentOnTimeValue).toLocaleString('en-US') }}</td>
                                                     </tr>
                                                     <tr>
-                                                        <td>Shipment Failed: {{ resultData.summary.shipmentFailedQty }}</td>
-                                                        <td class="text-right"  style="white-space: nowrap;">${{ parseFloat(resultData.summary.shipmentFailedValue).toLocaleString('en-US') }}</td>
+                                                        <td  class="text-danger">Shipment Failed: {{ resultData.summary.shipmentFailedQty }}</td>
+                                                        <td class="text-right text-danger"  style="white-space: nowrap;">${{ parseFloat(resultData.summary.shipmentFailedValue).toLocaleString('en-US') }}</td>
                                                     </tr>
                                                     <tr>
                                                         <td class="text-left text-danger" style="white-space: nowrap;">

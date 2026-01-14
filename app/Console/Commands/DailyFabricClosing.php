@@ -105,7 +105,7 @@ class DailyFabricClosing extends Command
         $pocketings = $FPIItems[McatItem::ITEM_POCKETING]; // 24 refers to pocketing
         $interlinings = $FPIItems[McatItem::ITEM_INTERLINING]; // 58 refers to interlining
 
-        // $buyer = 68;
+        // $buyer = 51;
 
         // performing inprocess
         $data = DB::table("mbm_store_inventory.fabric_color_rolls as f")
@@ -474,6 +474,7 @@ class DailyFabricClosing extends Command
                     // ->whereIn("inv.order_id", [22739])
                     ->where('inv.remaining_qty', '>', 0)
                     // ->whereIn('inv.item_id', $fabrics)
+                    // ->where('inv.roll', 26010010696)
                     // ->where('bu.b_id', $buyer)
                     ->where('gi.packing_status', 2);
                     
@@ -486,6 +487,8 @@ class DailyFabricClosing extends Command
                     )
                     ->get();
 
+                    // dump($invQuery);
+// $groupedData = [];
         foreach ($invQuery as $row) {
             $key = implode('-', [
                 $row->order_id ?? '-',
@@ -509,7 +512,11 @@ class DailyFabricClosing extends Command
                 $grpKey[] = $_key;
             }
 
+            // dd($_key);
+
             $rollDetails = !is_null($row->roll_details) ? collect(json_decode($row->roll_details))->toArray() : null;
+
+            // dd($rollDetails);
 
             if (!isset($groupedData[$key])) {
                 $groupedData[$key] = [
@@ -545,6 +552,10 @@ class DailyFabricClosing extends Command
             }
             
             if (isset($groupedData[$key])) {
+                foreach ($rollDetails as $roll) {
+                    $groupedData[$key]['roll_details'][] = $roll;
+                }
+                // dd($groupedData[$key]);
                 $groupedData[$key]['liability']         = round((float)$row->liability, 2);
                 $groupedData[$key]['shade_approved']    = round((float)$row->shade_approved, 2);
                 $groupedData[$key]['qc']                = round((float)$row->qc, 2);
@@ -572,7 +583,7 @@ class DailyFabricClosing extends Command
 
 // // === Generate and Download CSV ===
 // header('Content-Type: text/csv; charset=utf-8');
-// header('Content-Disposition: attachment; filename="current-LEVIS-rolls-' . now()->format('Y-m-d_His') . '.csv"');
+// header('Content-Disposition: attachment; filename="current-OVS-rolls-' . now()->format('Y-m-d_His') . '.csv"');
 
 // $output = fopen('php://output', 'w');
 
@@ -591,19 +602,19 @@ class DailyFabricClosing extends Command
 // fclose($output);
 // exit(); // Stop further execution
 
-//         // collect($groupedData)->map(function ($item) {
-//         //     (float)$item->non_qc > 0.0 || (float)
-//         // });
+        // collect($groupedData)->map(function ($item) {
+        //     (float)$item->non_qc > 0.0 || (float)
+        // });
 
-//         $x = collect($groupedData)->sum('liability')+collect($groupedData)->sum('inprocess')+collect($groupedData)->sum('non_qc')+collect($groupedData)->sum('qc')+collect($groupedData)->sum('shade_approved')+collect($groupedData)->sum('stock')+collect($groupedData)->sum('leftover');
-//         dump("sum: ". $x);
-//         dd("liability: ".collect($groupedData)->sum('liability'), "inprocess: ".collect($groupedData)->sum('inprocess'), "non_qc: ".collect($groupedData)->sum('non_qc'), "qc: ".collect($groupedData)->sum('qc'),"shade approve: ".collect($groupedData)->sum('shade_approved'), "stock: ".collect($groupedData)->sum('stock'), "leftover: ".collect($groupedData)->sum('leftover'), "claim: ".collect($groupedData)->sum('claim'));
+        // $x = collect($groupedData)->sum('liability')+collect($groupedData)->sum('inprocess')+collect($groupedData)->sum('non_qc')+collect($groupedData)->sum('qc')+collect($groupedData)->sum('shade_approved')+collect($groupedData)->sum('stock')+collect($groupedData)->sum('leftover');
+        // dump("sum: ". $x);
+        // dd("liability: ".collect($groupedData)->sum('liability'), "inprocess: ".collect($groupedData)->sum('inprocess'), "non_qc: ".collect($groupedData)->sum('non_qc'), "qc: ".collect($groupedData)->sum('qc'),"shade approve: ".collect($groupedData)->sum('shade_approved'), "stock: ".collect($groupedData)->sum('stock'), "leftover: ".collect($groupedData)->sum('leftover'), "claim: ".collect($groupedData)->sum('claim'));
 
         return $groupedData;
     }
 
-    // public function getData()
-    // {
-    //     return $this->_gatherData(2);
-    // }
+    public function getData()
+    {
+        return $this->_gatherData(2);
+    }
 }

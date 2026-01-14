@@ -763,7 +763,7 @@ class BankAcceptanceEntryController extends Controller
                 ->where('btb.id',$bank_acceptance->btb_master_id)
                 ->first();
 
-            $exchange_rate = $this->financeService->current_exchange_rate($btb_master->currency_name == 'BDT' ? 'BDT' : 'USD',$bank_acceptance->acceptance_date);
+            $exchange_rate = $this->financeService->current_exchange_rate('USD',$bank_acceptance->acceptance_date);
 
             $file_info = $this->financeService->file_info($btb_master->file_id);
             $cost_center = $this->financeService->cost_center_by_unit_dept($file_info->hr_unit,56);//56=Commercial Department
@@ -1089,7 +1089,7 @@ class BankAcceptanceEntryController extends Controller
             try {
                 if(!Entry::where(['subject_id' => $bank_acceptance->id,'subject_type' => 'supplier_payment_loan_creation'])->exists())
                 {
-                    $exchange_rate = $this->financeService->current_exchange_rate($loan->currency_name == 'BDT' ? 'BDT' : 'USD',$bank_acceptance->acceptance_date);
+                    $exchange_rate = $this->financeService->current_exchange_rate('USD',$bank_acceptance->acceptance_date);
                     $file_info = $this->financeService->file_info($loan->file_id);
                     $cost_center = $this->financeService->cost_center_by_unit_dept($file_info->hr_unit,56);//56=Commercial Department
                     $bank_accounts =  $this->financeService->bank_coa($loan->bank_id,$file_info->hr_unit);

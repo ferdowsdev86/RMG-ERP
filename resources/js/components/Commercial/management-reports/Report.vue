@@ -1826,12 +1826,20 @@
                                                     </tr>
 
                                                     <tr>
-                                                        <td class="text-center"><b>PO</b></td>
-                                                        <td class="text-left">
-                                                            Not&nbsp;Yet&nbsp;Ship
+                                                        <td class="text-center" rowspan="3"><b>PO</b></td>
+                                                        <td class="text-left" rowspan="3">
+                                                            Not Yet Ship
                                                         </td>
+                                                        <td>Shipment On Time: {{ resultData.summary.shipmentOnTimeQty }}</td>
+                                                        <td class="text-right"  style="white-space: nowrap;">${{ parseFloat(resultData.summary.shipmentOnTimeValue).toLocaleString('en-US') }}</td>
+                                                    </tr>
+                                                    <tr>
+                                                        <td>Shipment Failed: {{ resultData.summary.shipmentFailedQty }}</td>
+                                                        <td class="text-right"  style="white-space: nowrap;">${{ parseFloat(resultData.summary.shipmentFailedValue).toLocaleString('en-US') }}</td>
+                                                    </tr>
+                                                    <tr>
                                                         <td class="text-left text-danger" style="white-space: nowrap;">
-                                                            <a @click="notShippedModalShow('po_stage_current_data')">{{ resultData.summary.po_stage_current_qty }}</a><br>
+                                                            <a style="font-weight:bold;color: #f14336!important;" @click="notShippedModalShow('po_stage_current_data')">{{ resultData.summary.po_stage_current_qty }}</a><br>
                                                             <!-- &nbsp;&nbsp;
                                                             <button @click="showChangedData('po_stage_changed_data')" v-if="parseInt(resultData.summary.po_stage_changed_qty) > 0" class="btn btn-xs btn-success">Increase: {{ resultData.summary.po_stage_changed_qty }}</button>
                                                             <button @click="showChangedData('po_stage_changed_data')" v-else-if="parseInt(resultData.summary.po_stage_changed_qty) < 0" class="btn btn-xs btn-danger">Decrease: {{ resultData.summary.po_stage_changed_qty }}</button>
@@ -1839,8 +1847,8 @@
                                                             <small class="text-dark">({{resultData.po_confirm_data['PO'].toatl_not_shipped_qty}} + Partial Not Shipped: {{resultData.po_confirm_data['PO'].total_short_qty}})</small>
                                                         </td>
 
-                                                        <td class="text-right "  style="white-space: nowrap;">
-                                                            ${{ parseFloat(resultData.summary.po_stage_current_value).toLocaleString('en-US') }}<br>
+                                                        <td class="text-right"  style="white-space: nowrap;">
+                                                            <b>${{ parseFloat(resultData.summary.po_stage_current_value).toLocaleString('en-US') }}</b><br>
                                                             <small>({{resultData.po_confirm_data['PO'].toatl_not_shipped_value}} + Partial Not Shipped: {{resultData.po_confirm_data['PO'].total_short_value}})</small>
                                                         </td>
                                                     </tr>
@@ -1904,9 +1912,10 @@
                                                         <td class="text-right">${{ parseFloat(resultData.summary.order_stage_value).toLocaleString('en-US') }}</td>
                                                     </tr>
                                                     <tr>
-                                                        <td class="text-left" >Overdue</td>
+                                                        <td class="text-left" >Overdue<small v-if="parseFloat(resultData.summary.overdue_statement_rcv_value) > 0"><br>(Statement Received)</small></br></td>
                                                         <td class="text-right text-primary" @click="showOverDueDetails" style="cursor:pointer">
                                                             ${{ parseFloat(resultData.summary.overdue_value).toLocaleString('en-US') }}
+                                                            <small style="color:black !important;"  v-if="parseFloat(resultData.summary.overdue_statement_rcv_value) > 0"><br>(${{ parseFloat(resultData.summary.overdue_statement_rcv_value).toLocaleString('en-US') }})</small>
                                                         </td>
                                                     </tr>
                                                     <tr>
@@ -2977,6 +2986,7 @@
                                                         <th class="text-center font-weight-bold">Country</th>
                                                         <th class="text-center font-weight-bold">BL Date</th>
                                                         <th class="text-center font-weight-bold">Expected Rcv. Date</th>
+                                                        <th class="text-center font-weight-bold">Statement Date</th>
                                                         <th class="text-center font-weight-bold">Overdue Days</th>
                                                         <th class="text-center font-weight-bold">Style</th>
                                                         <th class="text-center font-weight-bold">Order</th>
@@ -2989,31 +2999,67 @@
                                                 </thead>
                                                 <tbody>
                                                     <tr class="sticky-head3">
-                                                        <td colspan="17" style="text-align: right;"><b>Total</b></td>
+                                                        <td colspan="18" style="text-align: right;"><b>Total</b></td>
                                                         <td class="text-right"><b>{{ totalValue }}</b></td>
                                                     </tr>
                                                     <template v-if="invoiceList.length > 0">
-                                                        <template v-for="(invoice,i) in invoiceList">
-                                                            <tr v-for="(po,j) in invoice.po_list" :key="i+'_'+j">
-                                                                <td style="vertical-align: top;" v-if="j===0" :rowspan="invoice.po_list.length" class="text-center">{{i+1}}</td>
-                                                                <td style="vertical-align: top;" v-if="j===0" :rowspan="invoice.po_list.length"  class="text-center">{{invoice.unit_name}}</td>
-                                                                <td style="vertical-align: top;" v-if="j===0" :rowspan="invoice.po_list.length"  class="text-center">{{invoice.b_name}}</td>
-                                                                <td style="vertical-align: top;" v-if="j===0" :rowspan="invoice.po_list.length"  class="text-center">{{invoice.bnk}}</td>
-                                                                <td style="vertical-align: top;" v-if="j===0" :rowspan="invoice.po_list.length"  class="text-center">{{invoice.fno}}</td>
-                                                                <td style="vertical-align: top;" v-if="j===0" :rowspan="invoice.po_list.length"  class="text-center">{{invoice.invno}}</td>
-                                                                <td style="vertical-align: top;" v-if="j===0" :rowspan="invoice.po_list.length"  class="text-center">{{invoice.invdt}}</td>
-                                                                <td style="vertical-align: top;" v-if="j===0" :rowspan="invoice.po_list.length"  class="text-center">{{invoice.cnt_name}}</td>
-                                                                <td style="vertical-align: top;" v-if="j===0" :rowspan="invoice.po_list.length"  class="text-center">{{invoice.bl_date}}</td>
-                                                                <td style="vertical-align: top;" v-if="j===0" :rowspan="invoice.po_list.length"  class="text-center">{{invoice.expected_dt}}</td>
-                                                                <td style="vertical-align: top;" v-if="j===0" :rowspan="invoice.po_list.length"  class="text-center" :class="parseInt(invoice.overdue_days) > 15 ? 'text-danger' : ''">{{invoice.overdue_days}}</td>
-                                                                <td style="vertical-align: top;" class="text-center">{{po.stl_no}}</td>
-                                                                <td style="vertical-align: top;" class="text-center">{{po.order_code}}</td>
-                                                                <td style="vertical-align: top;" class="text-center">{{po.po_no}}</td>
-                                                                <td style="vertical-align: top;" class="text-center">{{po.qty}}</td>
-                                                                <td style="vertical-align: top;" class="text-right">{{po.unit_price}}</td>
-                                                                <td style="vertical-align: top;" class="text-right">{{po.po_value}}</td>
-                                                                <td style="vertical-align: top;" v-if="j===0" :rowspan="invoice.po_list.length" class="text-right">{{invoice.value}}</td>
+                                                        <template v-if="invoiceList.filter(inv => inv.statement_date).length">
+                                                            <tr class="table-success">
+                                                                <td  colspan="18"><b>Statement Received</b></td>
+                                                                <td  class="text-right"><b>{{ Object.values(invoiceList.filter(inv => inv.statement_date)).reduce((total,{value}) => parseFloat(total)+parseFloat(value||0),0)}}</b></td>
                                                             </tr>
+                                                            <template v-for="(invoice,i) in invoiceList.filter(inv => inv.statement_date).sort((a, b) => b.overdue_days - a.overdue_days)">
+                                                                <tr v-for="(po,j) in invoice.po_list" :key="i+'_'+j">
+                                                                    <td style="vertical-align: top;" v-if="j===0" :rowspan="invoice.po_list.length" class="text-center">{{i+1}}</td>
+                                                                    <td style="vertical-align: top;" v-if="j===0" :rowspan="invoice.po_list.length"  class="text-center">{{invoice.unit_name}}</td>
+                                                                    <td style="vertical-align: top;" v-if="j===0" :rowspan="invoice.po_list.length"  class="text-center">{{invoice.b_name}}</td>
+                                                                    <td style="vertical-align: top;" v-if="j===0" :rowspan="invoice.po_list.length"  class="text-center">{{invoice.bnk}}</td>
+                                                                    <td style="vertical-align: top;" v-if="j===0" :rowspan="invoice.po_list.length"  class="text-center">{{invoice.fno}}</td>
+                                                                    <td style="vertical-align: top;" v-if="j===0" :rowspan="invoice.po_list.length"  class="text-center">{{invoice.invno}}</td>
+                                                                    <td style="vertical-align: top;" v-if="j===0" :rowspan="invoice.po_list.length"  class="text-center">{{invoice.invdt}}</td>
+                                                                    <td style="vertical-align: top;" v-if="j===0" :rowspan="invoice.po_list.length"  class="text-center">{{invoice.cnt_name}}</td>
+                                                                    <td style="vertical-align: top;" v-if="j===0" :rowspan="invoice.po_list.length"  class="text-center">{{invoice.bl_date}}</td>
+                                                                    <td style="vertical-align: top;" v-if="j===0" :rowspan="invoice.po_list.length"  class="text-center">{{invoice.expected_dt}}</td>
+                                                                    <td style="vertical-align: top;" v-if="j===0" :rowspan="invoice.po_list.length"  class="text-center">{{invoice.statement_date}}</td>
+                                                                    <td style="vertical-align: top;" v-if="j===0" :rowspan="invoice.po_list.length"  class="text-center" :class="parseInt(invoice.overdue_days) > 15 ? 'text-danger' : ''">{{invoice.overdue_days}}</td>
+                                                                    <td style="vertical-align: top;" class="text-center">{{po.stl_no}}</td>
+                                                                    <td style="vertical-align: top;" class="text-center">{{po.order_code}}</td>
+                                                                    <td style="vertical-align: top;" class="text-center">{{po.po_no}}</td>
+                                                                    <td style="vertical-align: top;" class="text-center">{{po.qty}}</td>
+                                                                    <td style="vertical-align: top;" class="text-right">{{po.unit_price}}</td>
+                                                                    <td style="vertical-align: top;" class="text-right">{{po.po_value}}</td>
+                                                                    <td style="vertical-align: top;" v-if="j===0" :rowspan="invoice.po_list.length" class="text-right">{{invoice.value}}</td>
+                                                                </tr>
+                                                            </template>
+                                                        </template>
+                                                        <template v-if="invoiceList.filter(inv => !inv.statement_date).length">
+                                                             <tr class="table-warning">
+                                                                <td colspan="18"><b>Statement Not Received</b></td>
+                                                                <td class="text-right"><b>{{ Object.values(invoiceList.filter(inv => !inv.statement_date)).reduce((total,{value}) => parseFloat(total)+parseFloat(value||0),0)}}</b></td>
+                                                            </tr>
+                                                            <template v-for="(invoice,i) in invoiceList.filter(inv => !inv.statement_date).sort((a, b) => b.overdue_days - a.overdue_days)">
+                                                                <tr v-for="(po,j) in invoice.po_list" :key="i+'_'+j">
+                                                                    <td style="vertical-align: top;" v-if="j===0" :rowspan="invoice.po_list.length" class="text-center">{{i+1}}</td>
+                                                                    <td style="vertical-align: top;" v-if="j===0" :rowspan="invoice.po_list.length"  class="text-center">{{invoice.unit_name}}</td>
+                                                                    <td style="vertical-align: top;" v-if="j===0" :rowspan="invoice.po_list.length"  class="text-center">{{invoice.b_name}}</td>
+                                                                    <td style="vertical-align: top;" v-if="j===0" :rowspan="invoice.po_list.length"  class="text-center">{{invoice.bnk}}</td>
+                                                                    <td style="vertical-align: top;" v-if="j===0" :rowspan="invoice.po_list.length"  class="text-center">{{invoice.fno}}</td>
+                                                                    <td style="vertical-align: top;" v-if="j===0" :rowspan="invoice.po_list.length"  class="text-center">{{invoice.invno}}</td>
+                                                                    <td style="vertical-align: top;" v-if="j===0" :rowspan="invoice.po_list.length"  class="text-center">{{invoice.invdt}}</td>
+                                                                    <td style="vertical-align: top;" v-if="j===0" :rowspan="invoice.po_list.length"  class="text-center">{{invoice.cnt_name}}</td>
+                                                                    <td style="vertical-align: top;" v-if="j===0" :rowspan="invoice.po_list.length"  class="text-center">{{invoice.bl_date}}</td>
+                                                                    <td style="vertical-align: top;" v-if="j===0" :rowspan="invoice.po_list.length"  class="text-center">{{invoice.expected_dt}}</td>
+                                                                    <td style="vertical-align: top;" v-if="j===0" :rowspan="invoice.po_list.length"  class="text-center">{{invoice.statement_date}}</td>
+                                                                    <td style="vertical-align: top;" v-if="j===0" :rowspan="invoice.po_list.length"  class="text-center" :class="parseInt(invoice.overdue_days) > 15 ? 'text-danger' : ''">{{invoice.overdue_days}}</td>
+                                                                    <td style="vertical-align: top;" class="text-center">{{po.stl_no}}</td>
+                                                                    <td style="vertical-align: top;" class="text-center">{{po.order_code}}</td>
+                                                                    <td style="vertical-align: top;" class="text-center">{{po.po_no}}</td>
+                                                                    <td style="vertical-align: top;" class="text-center">{{po.qty}}</td>
+                                                                    <td style="vertical-align: top;" class="text-right">{{po.unit_price}}</td>
+                                                                    <td style="vertical-align: top;" class="text-right">{{po.po_value}}</td>
+                                                                    <td style="vertical-align: top;" v-if="j===0" :rowspan="invoice.po_list.length" class="text-right">{{invoice.value}}</td>
+                                                                </tr>
+                                                            </template>
                                                         </template>
 
                                                     </template>

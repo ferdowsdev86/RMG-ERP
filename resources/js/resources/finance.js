@@ -20,6 +20,7 @@ Vue.component('cash-budget-input', require('./../components/Finance/CashBudgetRe
 Vue.component('cash-budget-report', require('./../components/Finance/CashBudgetReport/Report.vue').default);
 
 Vue.component('monthly-budget-report', require('./../components/Finance/MonthlyBudgetReport/Index.vue').default);
+Vue.component('bill-awaiting-jnl-entry', require('./../components/Finance/BillAwaitingJnlEntry/Index.vue').default);
 Vue.component('cwip-to-asset-list', require('./../components/Finance/CWIPToAsset/Index.vue').default);
 Vue.component('cwip-to-asset-report', require('./../components/Finance/CWIPToAsset/Report.vue').default);
 Vue.component('asset-list', require('./../components/Finance/Asset/Index.vue').default);

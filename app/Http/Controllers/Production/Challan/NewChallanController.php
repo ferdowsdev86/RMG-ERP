@@ -75,7 +75,7 @@ class NewChallanController extends Controller
             ->orWhere('po.reinstone_delivery_qty','>',0);
         })
         ->where('o.prod_unit',2)
-        ->where('po.export_status',3)
+        ->where('po.export_status','<>',1)
         ->orderBy('b.b_id','asc')
         ->orderBy('s.stl_id','asc')
         ->orderBy('o.order_id','asc')

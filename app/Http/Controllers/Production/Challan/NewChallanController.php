@@ -161,6 +161,10 @@ class NewChallanController extends Controller
             $data['wash_production'] = true;
         } else { 
             $data['wash_challan'] = auth()->user()->canany(['Wash Challan']);
+            if(auth()->user()->canany(['Wash Production Monitoring']))
+            {
+                    $data['wash_production'] = true;
+            }
         }
         if(auth()->user()->canany(['Challan Add']))
         {

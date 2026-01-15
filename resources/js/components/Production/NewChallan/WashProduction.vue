@@ -32,10 +32,10 @@
                                     <th>PO Qty</th>
                                     <th>Cutting Qty</th>
                                     <th>Wash Send Qty</th>
-                                    <th>Wash Receive Qty</th>
+                                    <th>Wash Rcvd Qty</th>
                                     <th>Wash WIP</th>
                                     <th>Rhinestone Send Qty</th>
-                                    <th>Rhinestone Receive Qty</th>
+                                    <th>Rhinestone Rcvd Qty</th>
                                     <th>Rhinestone WIP</th>
                                     <th>Action</th>
                                 </tr>
@@ -369,7 +369,7 @@ export default {
 }
 .sticky-head2{
     position: sticky;
-    top: 68px;
+    top: 30px;
     background: white;
     z-index: 9999;
     box-shadow: 0px 1px 10px 0px rgba(0, 0, 0, 0.2);
@@ -383,7 +383,7 @@ export default {
 .sticky-head2 .form-control-sm{
     min-width: 65px !important;
 }
-.itemTable th{font-size: 11px !important;vertical-align: middle;}
+.itemTable th{font-size: 11px !important;white-space: nowrap;vertical-align: middle;}
 .itemTable tbody td{
     white-space: nowrap;
     max-width: 120px;

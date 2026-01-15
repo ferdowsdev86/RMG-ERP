@@ -176,6 +176,11 @@ Route::prefix('/accounting')->as('accounting.')->group(function (){
     Route::get('monthly-budget','Myaccounting\MonthlyBudgetController@index');
     Route::post('monthly-budget-data','Myaccounting\MonthlyBudgetController@report_data');
 
+    // Bill Awaiting JNL Entry
+    Route::get('bills-awaiting-jnl-entries','Myaccounting\BillAwaitingJnlEntryController@index');
+    Route::post('bill-awaiting-jnl-entry-data','Myaccounting\BillAwaitingJnlEntryController@report_data');
+    Route::get('bill-awaiting-jnl-entry-invoice', 'Myaccounting\BillAwaitingJnlEntryController@report_invoice');
+
     //Only closing balance
     Route::get('trial-balance-with-balance','Myaccounting\TrialBalanceController@onlyWithClosingBalance');//->middleware('permission:trial-balance-with-balance|trial-balance-print|trial-balance-pdf|trial-balance-excel');
 

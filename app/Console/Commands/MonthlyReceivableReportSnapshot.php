@@ -63,21 +63,25 @@ class MonthlyReceivableReportSnapshot extends Command
                     ELSE mb.b_shortname END) as buyer,o.order_code,x.po_no,x.po_qty,x.selling_fob,x.po_id,o.order_id,
                     REPLACE(FORMAT(x.po_qty * x.selling_fob,2),',','') as value,des.cnt_name,COALESCE(x.ref_ex_fty,x.po_ex_fty) as po_ex_fty,
                     COALESCE((CASE 
+                     WHEN e.buyer_id = 44 AND e.bl_date <= '2025-11-30' THEN 90 
                     WHEN e.ship_mode_id = '1' THEN ba.shipmode_air
                     WHEN e.ship_mode_id = '2' THEN ba.shipmode_sea
                     WHEN e.ship_mode_id = '11' THEN ba.shipmode_sea_air
                     ELSE NULL END),ba.ageing,mb.ageing,0) as buyer_ageing,
                     DATE_ADD(COALESCE(x.ref_ex_fty,x.po_ex_fty), INTERVAL (10 + COALESCE((CASE 
+                     WHEN e.buyer_id = 44 AND e.bl_date <= '2025-11-30' THEN 90 
                     WHEN e.ship_mode_id = '1' THEN ba.shipmode_air
                     WHEN e.ship_mode_id = '2' THEN ba.shipmode_sea
                     WHEN e.ship_mode_id = '11' THEN ba.shipmode_sea_air
                     ELSE NULL END),ba.ageing,mb.ageing,0)) DAY) as expected_dt,
                     DATE_ADD(e.ex_factory_date, INTERVAL (10 + COALESCE((CASE 
+                     WHEN e.buyer_id = 44 AND e.bl_date <= '2025-11-30' THEN 90 
                     WHEN e.ship_mode_id = '1' THEN ba.shipmode_air
                     WHEN e.ship_mode_id = '2' THEN ba.shipmode_sea
                     WHEN e.ship_mode_id = '11' THEN ba.shipmode_sea_air
                     ELSE NULL END),ba.ageing,mb.ageing,0)) DAY) as invoice_expected_dt,
                     DATE_ADD(e.bl_date, INTERVAL (COALESCE((CASE 
+                     WHEN e.buyer_id = 44 AND e.bl_date <= '2025-11-30' THEN 90 
                     WHEN e.ship_mode_id = '1' THEN ba.shipmode_air
                     WHEN e.ship_mode_id = '2' THEN ba.shipmode_sea
                     WHEN e.ship_mode_id = '11' THEN ba.shipmode_sea_air
@@ -197,6 +201,7 @@ class MonthlyReceivableReportSnapshot extends Command
                 ->orderBy('x.po_ex_fty','asc')
                 ->get())->where("is_hub",'<>',1);
                     // dd($po_receivable->where('po_no','101181'));
+            //For JCP Buyer Before 30th November 2025 Buyer Aging is 90 days
             $invoice_bl_data = collect(DB::table('mr_purchase_order as x')
                 ->join('mr_order_entry as o','x.mr_order_entry_order_id','o.order_id')
                 ->join('mr_buyer as mb', 'o.mr_buyer_b_id','mb.b_id')
@@ -224,21 +229,25 @@ class MonthlyReceivableReportSnapshot extends Command
                     ELSE mb.b_shortname END) as buyer,o.order_code,x.po_no,x.po_qty,x.selling_fob,x.po_id,o.order_id,
                     REPLACE(FORMAT(x.po_qty * x.selling_fob,2),',','') as value,des.cnt_name,COALESCE(x.ref_ex_fty,x.po_ex_fty) as po_ex_fty,x.export_status,
                     COALESCE((CASE 
+                    WHEN e.buyer_id = 44 AND e.bl_date <= '2025-11-30' THEN 90
                     WHEN e.ship_mode_id = '1' THEN ba.shipmode_air
                     WHEN e.ship_mode_id = '2' THEN ba.shipmode_sea
                     WHEN e.ship_mode_id = '11' THEN ba.shipmode_sea_air
                     ELSE NULL END),ba.ageing,mb.ageing,0) as buyer_ageing,
                     DATE_ADD(COALESCE(x.ref_ex_fty,x.po_ex_fty), INTERVAL (10 + COALESCE((CASE 
+                     WHEN e.buyer_id = 44 AND e.bl_date <= '2025-11-30' THEN 90
                     WHEN e.ship_mode_id = '1' THEN ba.shipmode_air
                     WHEN e.ship_mode_id = '2' THEN ba.shipmode_sea
                     WHEN e.ship_mode_id = '11' THEN ba.shipmode_sea_air
                     ELSE NULL END),ba.ageing,mb.ageing,0)) DAY) as expected_dt,
                     DATE_ADD(e.ex_factory_date, INTERVAL (10 + COALESCE((CASE 
+                    WHEN e.buyer_id = 44 AND e.bl_date <= '2025-11-30' THEN 90
                     WHEN e.ship_mode_id = '1' THEN ba.shipmode_air
                     WHEN e.ship_mode_id = '2' THEN ba.shipmode_sea
                     WHEN e.ship_mode_id = '11' THEN ba.shipmode_sea_air
                     ELSE NULL END),ba.ageing,mb.ageing,0)) DAY) as invoice_expected_dt,
                     DATE_ADD(e.bl_date, INTERVAL (COALESCE((CASE 
+                     WHEN e.buyer_id = 44 AND e.bl_date <= '2025-11-30' THEN 90
                     WHEN e.ship_mode_id = '1' THEN ba.shipmode_air
                     WHEN e.ship_mode_id = '2' THEN ba.shipmode_sea
                     WHEN e.ship_mode_id = '11' THEN ba.shipmode_sea_air
@@ -248,7 +257,8 @@ class MonthlyReceivableReportSnapshot extends Command
                     ->whereNotNull('e.bl_date')
                     ->whereIn('e.lc_type',[1,2])
                     ->where('e.dad_status',2)
-                    ->whereRaw("DATE_ADD(e.bl_date, INTERVAL COALESCE((CASE 
+                    ->whereRaw("DATE_ADD(e.bl_date, INTERVAL COALESCE((CASE
+                     WHEN e.buyer_id = 44 AND e.bl_date <= '2025-11-30' THEN 90 
                     WHEN e.ship_mode_id = '1' THEN ba.shipmode_air
                     WHEN e.ship_mode_id = '2' THEN ba.shipmode_sea
                     WHEN e.ship_mode_id = '11' THEN ba.shipmode_sea_air
@@ -323,6 +333,17 @@ class MonthlyReceivableReportSnapshot extends Command
 
                     if(count($hub_po_ids) > 0)
                     {
+                        // $hub_received_po_ids =  DB::table('mr_purchase_order as x')
+                        // ->join('mbmcomm.export_child_po_info as epo','x.po_id','epo.mr_purchase_order_id')
+                        // ->join('mbmcomm.export_master as e','epo.export_master_id','e.id')
+                        // ->whereIn('x.po_id',$hub_po_ids)
+                        // ->where('e.dad_status',1)
+                        // ->pluck('x.po_id')
+                        // ->toArray();
+                        // if(count($hub_received_po_ids) > 0)
+                        // {
+                        //    $hub_invoice_bl_data = collect($hub_invoice_bl_data)->whereNotIn('po_id',$hub_received_po_ids);
+                        // }
                         $invoice_bl_data = collect($invoice_bl_data)->merge($hub_invoice_bl_data);
                     }
 
@@ -396,36 +417,36 @@ class MonthlyReceivableReportSnapshot extends Command
                             return $q;
                         })
                         ->where('is_hub','<>',1)->filter()->values();
-
-            $order_shipment_failed = DB::table('mr_order_entry as o')
-                ->join('mr_order_bom_other_costing as boc','o.order_id','boc.mr_order_entry_order_id')
-                ->leftJoin('hr_unit as u','o.unit_id','u.hr_unit_id')
-                ->leftJoin('mr_purchase_order as x','o.order_id','x.mr_order_entry_order_id')
-                ->leftJoin('mr_buyer as mb', 'o.mr_buyer_b_id','mb.b_id')
-                ->selectRaw("o.unit_id, u.hr_unit_short_name as unit, o.mr_style_stl_id as stl_id, o.order_qty,o.order_qty as actual_po_qty,mb.b_id,boc.agent_fob as selling_fob,
-                    DATE_FORMAT(o.order_delivery_date, '%Y-%m') as po_ex_month,o.sample_courier_document,'yes' as failed_status,
-                    (CASE WHEN mb.b_shortname = 'LEVIS' THEN 'LVI'
-                    WHEN mb.b_shortname = 'H&M' THEN 'HNM'
-                    WHEN mb.b_shortname = 'G-STAR' THEN 'GST'
-                    WHEN mb.b_shortname = 'TOPTEN' THEN 'TEN'
-                    WHEN mb.b_shortname = 'SANMAR' THEN 'SMR'
-                    WHEN mb.b_shortname = 'JAAGO' THEN 'JGO'
-                    WHEN mb.b_shortname = 'Next' THEN 'NXT'
-                    WHEN mb.b_shortname = 'L&F' THEN 'LNF'
-                    WHEN mb.b_shortname = 'K&F' THEN 'KNF'
-                    ELSE mb.b_shortname END) as buyer,o.order_code,o.order_id,
-                    REPLACE(FORMAT(o.order_qty * boc.agent_fob,2),',','') as value, REPLACE(FORMAT(o.order_qty * boc.agent_fob,2),',','') as po_value,o.order_delivery_date as po_ex_fty,mb.ageing as buyer_ageing,
-                    (DATE_ADD(o.order_delivery_date, INTERVAL (10 + mb.ageing) DAY)) as actual_expected_dt,
-                DATE_ADD(o.order_delivery_date,INTERVAL (DATEDIFF(CURDATE(),o.order_delivery_date) + mb.ageing) DAY) as expected_dt")
-                ->whereRaw("o.order_delivery_date >= ? AND o.order_delivery_date < ?",[$sixMonthAgoStartDate,$current_date])
-                ->where([['o.order_qty', '>', 0],['o.sample_courier_document','<>',1]])
-                ->whereIn('o.order_type', [1,5,7,9,10])
-                ->whereNull('x.po_id')
-                ->where('o.is_closed','<>',1)
-                ->get();
-
+                        // dd($po_shipment_failed->where('po_no','101181'),$sixMonthAgoStartDate,$current_date);
+                $order_shipment_failed = DB::table('mr_order_entry as o')
+                    ->join('mr_order_bom_other_costing as boc','o.order_id','boc.mr_order_entry_order_id')
+                    ->leftJoin('hr_unit as u','o.unit_id','u.hr_unit_id')
+                    ->leftJoin('mr_purchase_order as x','o.order_id','x.mr_order_entry_order_id')
+                    ->leftJoin('mr_buyer as mb', 'o.mr_buyer_b_id','mb.b_id')
+                    ->selectRaw("o.unit_id, u.hr_unit_short_name as unit, o.mr_style_stl_id as stl_id, o.order_qty,o.order_qty as actual_po_qty,mb.b_id,boc.agent_fob as selling_fob,
+                        DATE_FORMAT(o.order_delivery_date, '%Y-%m') as po_ex_month,o.sample_courier_document,'yes' as failed_status,
+                        (CASE WHEN mb.b_shortname = 'LEVIS' THEN 'LVI'
+                        WHEN mb.b_shortname = 'H&M' THEN 'HNM'
+                        WHEN mb.b_shortname = 'G-STAR' THEN 'GST'
+                        WHEN mb.b_shortname = 'TOPTEN' THEN 'TEN'
+                        WHEN mb.b_shortname = 'SANMAR' THEN 'SMR'
+                        WHEN mb.b_shortname = 'JAAGO' THEN 'JGO'
+                        WHEN mb.b_shortname = 'Next' THEN 'NXT'
+                        WHEN mb.b_shortname = 'L&F' THEN 'LNF'
+                        WHEN mb.b_shortname = 'K&F' THEN 'KNF'
+                        ELSE mb.b_shortname END) as buyer,o.order_code,o.order_id,
+                        REPLACE(FORMAT(o.order_qty * boc.agent_fob,2),',','') as value, REPLACE(FORMAT(o.order_qty * boc.agent_fob,2),',','') as po_value,o.order_delivery_date as po_ex_fty,mb.ageing as buyer_ageing,
+                        (DATE_ADD(o.order_delivery_date, INTERVAL (10 + mb.ageing) DAY)) as actual_expected_dt,
+                    DATE_ADD(o.order_delivery_date,INTERVAL (DATEDIFF(CURDATE(),o.order_delivery_date) + mb.ageing) DAY) as expected_dt")
+                    ->whereRaw("o.order_delivery_date >= ? AND o.order_delivery_date < ?",[$sixMonthAgoStartDate,$current_date])
+                    ->where([['o.order_qty', '>', 0],['o.sample_courier_document','<>',1]])
+                    ->whereIn('o.order_type', [1,5,7,9,10])
+                    ->whereNull('x.po_id')
+                    ->where('o.is_closed','<>',1)
+                    ->get();
+            // }
             $master_data = collect($po_receivable)->merge($invoice_bl_data)->merge($po_shipment_failed);
-
+            // $master_data = collect($master_data)->merge($master_invoice_data);
             $order_data = DB::table('mr_order_entry as o')
                 ->join('mr_order_bom_other_costing as boc','o.order_id','boc.mr_order_entry_order_id')
                 ->leftJoin('hr_unit as u','o.unit_id','u.hr_unit_id')
@@ -476,7 +497,7 @@ class MonthlyReceivableReportSnapshot extends Command
                 ->select( 'f.file_no as fno','h.hr_unit_short_name as unit_name','e.id','e.invoice_no as invno',
                 'e.invoice_date as invdt','mr_buyer.b_shortname as buyer','mr_buyer.b_id',
                 DB::raw("(CASE WHEN COALESCE(b.short_code,leanb.short_code)='DBL' THEN 'DBM' WHEN COALESCE(b.short_code,leanb.short_code)='HSBC' THEN 'HBC' ELSE COALESCE(b.short_code,leanb.short_code) END) as bnk"),
-                DB::raw("(REPLACE(FORMAT(e.total_invoice_value,2),',','')) as value"),'e.ex_factory_date as exp_fty_date','e.bl_date as bl_date',
+                DB::raw("(REPLACE(FORMAT(e.total_invoice_value,2),',','')) as value"),'e.ex_factory_date as exp_fty_date','e.bl_date as bl_date','e.statement_date',
                 'e.bank_sub_date as bsd','po.po_no','epo.unit_price',
                 'epo.inv_qty as qty','epo.value as po_value','o.order_code','st.stl_no','des.cnt_name',
                 DB::raw("DATE_ADD(e.bl_date, INTERVAL (COALESCE((CASE 
@@ -517,6 +538,7 @@ class MonthlyReceivableReportSnapshot extends Command
                     $invoice->bsd = $invData->bsd;
                     $invoice->cnt_name = $invData->cnt_name;
                     $invoice->expected_dt = $invData->expected_dt;
+                    $invoice->statement_date = $invData->statement_date;
                     $invoice->po_list = $i->map(function($p){
                         return collect($p)->only(['po_no','unit_price','qty','po_value','order_code','stl_no'])->all();
                     })->values()->all();
@@ -593,6 +615,7 @@ class MonthlyReceivableReportSnapshot extends Command
             $getShipMode = DB::table('mbmcomm.setup_shipping_mode')
                 ->pluck('shipping_mode_name', 'id');
 
+            //    dd(collect($master_data)->where('po_no','039365'));
             $data['master_data'] = collect($master_data)->groupBy('po_id')->map(function($q) use ($banks,$files,$order_sales_contracts,$units,
             $from_date, $to_date,$poHistory, $getShipMode){
                 if($q->where('failed_status','yes')->count() > 0)
@@ -601,7 +624,8 @@ class MonthlyReceivableReportSnapshot extends Command
                 }else{
                     $po = $q->first();
                 }
-
+                
+                // dd($po);
                 $contract_no = isset($order_sales_contracts[$po->order_id]) ? $order_sales_contracts[$po->order_id][0]->lc_contract_no : null;
                 $file_id = isset($order_sales_contracts[$po->order_id]) ? $order_sales_contracts[$po->order_id][0]->file_id : null;
                 $file_unit_id = $file_id && isset($files[$file_id]) ? $files[$file_id]->hr_unit : null;
@@ -650,12 +674,16 @@ class MonthlyReceivableReportSnapshot extends Command
                 $po_data->invoice_value = $po->invoice_value;
                 $po_data->ship_mode = $getShipMode[$po->ship_mode_id]??null;
 
+                // $max_inv_qty = $q->where('export_master_id','<>',0)->max('inv_qty');
+
                 if(collect($q)->where('export_master_id','>',0)->unique('export_master_id')->count() > 0 && count($q) > 1)
                 {
+                    // dd(collect($q)->where('export_master_id','>',0)->unique('export_master_id'));
                     $invoice = collect($q)->where('export_master_id','>',0)->unique('export_master_id')->sortByDesc('inv_qty')->first() ?? null;
                     if($invoice)
                     {
                         $po_data->bl_expected_dt = collect($q)->where('export_master_id','>',0)->unique('export_master_id')->whereBetween('bl_expected_dt',[$from_date,$to_date])->whereNull('rdt')->sortBy('bl_expected_dt')->first()->bl_expected_dt ?? $invoice->bl_expected_dt;
+                        // dd($po_data->bl_expected_dt);
                         $po_data->invoice_expected_dt = collect($q)->where('export_master_id','>',0)->unique('export_master_id')->whereBetween('invoice_expected_dt',[$from_date,$to_date])->whereNull('rdt')->sortBy('invoice_expected_dt')->first()->invoice_expected_dt ?? $invoice->invoice_expected_dt;
                         $po_data->selling_fob = $invoice->unit_price;
                         $po_data->po_qty = $q->where('export_master_id','>',0)->unique('export_master_id')->sum('inv_qty');
@@ -665,7 +693,7 @@ class MonthlyReceivableReportSnapshot extends Command
                         $po_data->rdt = collect($q)->where('export_master_id','>',0)->unique('export_master_id')->whereBetween('bl_expected_dt',[$from_date,$to_date])->whereNull('rdt')->sortBy('bl_expected_dt')->first()->rdt ?? $invoice->rdt;
                         $po_data->rim_value = collect($q)->where('export_master_id','>',0)->unique('export_master_id')->whereBetween('bl_expected_dt',[$from_date,$to_date])->whereNull('rdt')->sortBy('bl_expected_dt')->sum('rim_value') ?? $invoice->rim_value;
                     }
-
+                    // dd($po_data);
                     $dad_invoice = collect($q)->where('export_master_id','>',0)->unique('export_master_id')->where('dad_status',1)->count();
                     if($dad_invoice == count($q))
                     {
@@ -679,6 +707,7 @@ class MonthlyReceivableReportSnapshot extends Command
                     }
                     $po_data->invoice_no = implode(', ',$q->pluck('invoice_no')->unique()->all());
                 }else{
+                    // dd(2);
                     $po_data->bl_expected_dt = $po->bl_expected_dt;
                     $po_data->invoice_expected_dt = $po->invoice_expected_dt;
                     $po_data->invoice_ex_fty = $po->ex_factory_date;
@@ -726,9 +755,10 @@ class MonthlyReceivableReportSnapshot extends Command
                     $po_data->po_month_status = 'previous';  // 1 previous month
                     $po_data->table_sl = 2;
                 }
-
+                // $po_data->check_qty = ($po_data->po_qty > 0 && $po_data->po_month_status == 'current')?(int)$po_data->qty - (int)$po_data->po_qty:0;
                 $po_data->check_qty = ($po_data->qty - $po_data->po_qty) > 0 && $po_data->po_qty > 0 ? ($po_data->qty - $po_data->po_qty) : 0;
 
+                // $po_data->check_qty = ($po_data->po_qty > 0 && $po_data->po_month_status == 'current')?(int)$po_data->qty - (int)$po_data->po_qty:0;
                 $po_data->short_qty = 0;
                 $po_data->short_value = 0;
                 $po_data->excess_qty = 0;
@@ -764,6 +794,12 @@ class MonthlyReceivableReportSnapshot extends Command
 
                 return $po_data;
             })->sortBy('sorting_no')->values();
+            //  dd(collect($data['master_data'])->where('po_no','4500376096'));
+            // dd($data['master_data']);
+            // dd($data['master_data']->where('invoice_no','25HUB0024'));
+
+            // dd(collect($data['master_data'])->where('po_no','300104717141'));
+            // $data['po_ex_factory_data'] = collect($po_exfactory_data)->whereNotIn('po_id',collect($data['master_data'])->pluck('po_id')->all());
 
             $poQty= collect($data['master_data'])->sum('qty')??0;
 
@@ -794,7 +830,8 @@ class MonthlyReceivableReportSnapshot extends Command
             $remainingPoValue = $remainingPoData->sum('po_value')??0;
 
             $exportPo = collect($data['master_data'])->whereBetween('invoice_expected_dt', [$from_date,$to_date]);
-
+            // dd(collect($exportPo)->sortBy('po_id')->pluck('po_id'));
+            // dd(collect($data['master_data'])->whereIn('po_id', ["32377","31292","32256"]), $exportPo->whereIn('po_id', ["32377","31292","32256"]));
             $excessQty = $exportPo->where('check_qty', '<', 0)->sum('excess_qty');
             $shortQty = $exportPo->where('check_qty', '>', 0)->sum('short_qty');
             $shortValue = $exportPo->where('check_qty', '>', 0)->sum('short_value');
@@ -804,7 +841,8 @@ class MonthlyReceivableReportSnapshot extends Command
                 $q->ship_status = 'short';
                 return $q;
             });
-
+            // dd($data['master_data']);
+            // po stage
             $poStageQty = ($shortQty + $remainingPoQty);
             $poStageValue = ($remainingPoValue + $shortValue);
 
@@ -863,40 +901,56 @@ class MonthlyReceivableReportSnapshot extends Command
             $currentMonPoData = collect($remainingPoData)->where('po_month_status', 'current');
 
             $currentMonthExportedQty = $currentMonPoData->sum('qty');
-
             $currentMonthExportedValue = $currentMonPoData->sum('po_value');
+            $shipmentOnTimeQty = $currentMonPoData->where("shipment_failed",false)->sum('qty');
+            $shipmentOnTimeValue = $currentMonPoData->where("shipment_failed",false)->sum('po_value');
+            $shipmentFailedQty = $currentMonPoData->where("shipment_failed",true)->sum('qty');
+            $shipmentFailedValue = $currentMonPoData->where("shipment_failed",true)->sum('po_value');
 
             $exportQty = $exportPo->sum('po_qty');
 
             $exportValue = $exportPo->sum('value');
-
+            // $invoiceS,tageQty = $exportQty - $excessQty;
             $invCurrentData = collect($exportPo)->whereNull('bl_expected_dt')->where('sample_courier_document','<>',1);
 
+            // $invCurrentData = collect($exportPo)->whereNotBetween('bl_expected_dt', [$from_date,$to_date]);
             $noBlQty = $invCurrentData->sum('po_qty')??0;
             $noBlValue = $invCurrentData->sum('value')??0;
             $invoiceStageQty = $noBlQty - $excessQty;
+            // bl
             $blPo = collect($data['master_data'])->whereBetween('bl_expected_dt', [$from_date,$to_date]);
             
             $blQty = $blPo->sum('po_qty');
 
             $blCurrentData = collect($blPo)->whereNull('rdt')->where('sample_courier_document','<>',1);
             
+            // dd($blCurrentData->sortBy('po_id')->map(function($q){
+            //     return $q->po_id.'_'.$q->bl_expected_dt.'_'.$q->po_qty;
+            // })->all());
+            // $blCurrentData = collect($blPo)->whereNotBetween('rdt', [$from_date,$to_date]);
+
             $blStageQty = $blCurrentData->sum('po_qty')??0;
             $blStageValue = $blCurrentData->sum('value')??0;
-
+            // rdt
             $rdtPo = collect($blPo)->whereBetween('rdt', [$from_date,$to_date]);
-
+            // dd($rdtPo);
             $rdtStageQty = $rdtPo->sum('po_qty');
-
+            // $rdtStageValue = $rdtPo->sum('value');
             $rdtStageValue = $rdtPo->unique('invoice_no')->sum('rim_value');
             $rdtStageData = $rdtPo->unique('invoice_no');
-
+            // dd($rdtStageValue);
             $rdtInvNo = $rdtPo->pluck('invoice_no')->unique();
             $groupReceiveData = collect($received_data)->groupBy('invoice_no')->map(function($q){
                 return $q->first();
             });
+            // $totalRimValue = $received_data->unique('invoice_no')->sum('rim_value');
+
+            // $recRimValueCurrent = collect($received_data)->whereIn('invoice_no', $rdtInvNo)->unique('invoice_no')->sum('rim_value');
+            // $curAdvRimData = collect($received_data)->where('bl_expected_dt', '>=', $from_date)->unique('invoice_no');
+            // $recRimNotCurrentData = collect($received_data)->whereNotIn('invoice_no', $rdtInvNo)->unique('invoice_no');
 
             $totalRimValue = $groupReceiveData->sum('rim_value');
+            // dd($totalRimValue);
             $recRimValueCurrent = collect($groupReceiveData)->whereIn('invoice_no', $rdtInvNo)->unique('invoice_no')->sum('rim_value');
             $curAdvRimData = collect($groupReceiveData)->where('bl_expected_dt', '>=', $from_date)->unique('invoice_no');
             $recRimNotCurrentData = collect($groupReceiveData)->whereNotIn('invoice_no', $rdtInvNo)->unique('invoice_no');
@@ -904,8 +958,11 @@ class MonthlyReceivableReportSnapshot extends Command
             $currentRimData = $recRimNotCurrentData->whereBetween('bl_expected_dt', [$from_date,$to_date]);
             $dueRimValue = $recRimNotCurrentData->where('bl_expected_dt', '<', $from_date)->unique('invoice_no')->sum('rim_value')??0;
             $dueRimData = $recRimNotCurrentData->where('bl_expected_dt', '<', $from_date)->unique('invoice_no');
+            // $advanceRimValue = $recRimNotCurrentData->where('bl_expected_dt', '>', $to_date)->sum('rim_value')??0;
             $advanceRimValue = $totalRimValue - ($currentRimValue + $rdtStageValue+$dueRimValue);
-
+            // dd($groupReceiveData, $advanceRimValue, $rdtStageData, $dueRimData);
+            // dd($curAdvRimData->sum('rim_value'), $curAdvRimData);
+            // $invoiceBlStageData = array_marge($invCurrentData->toArray(), $blCurrentData->toArray());
             if(count($invCurrentData) > 0){
                 $invCurrentData = collect($invCurrentData)->map(function($q){
                     $q->stage_status = 'Invoice';
@@ -919,13 +976,18 @@ class MonthlyReceivableReportSnapshot extends Command
                     return $q;
                 });
             }
-
+            
+            // dd(count($blCurrentData));
             $invoiceBlStageData = count($blCurrentData) > 0
                 ? array_merge($invCurrentData->toArray(), $blCurrentData->toArray())
                 : $invCurrentData->toArray();
-
+            // dd(collect($invoiceBlStageData)->where('invoice_no','25HUB0024'));
+            // dd(collect($invoiceBlStageData)->pluck('po_id'));
+            // invoice wise group
+            // $exportCurrExpectedData = $rdtPo->groupBy('invoice_no');
             $exportCurrExpectedData = collect($received_data)->groupBy('invoice_no');
-
+            // dd($exportCurrExpectedData->sum('rim_value'), $received_data->unique('invoice_no')->sum('rim_value'));
+            // dd($exportCurrExpectedData);
             $totalInvBlCount = count($invoiceBlStageData);
             $exportReceiveData = [];
             $exportSummary = [];
@@ -998,6 +1060,7 @@ class MonthlyReceivableReportSnapshot extends Command
             $exportReceiveInvQty = collect($exportReceiveData)->sum('qty')??0;
 
             $totalOverDueValue = collect($erp_overdue_po)->unique('id')->where('b_id','<>',174)->sum('value')??0;//174=Jennyfer (JNF)
+            $totalOverDueStatementRcvValue = collect($erp_overdue_po)->unique('id')->where('b_id','<>',174)->whereNotNull('statement_date')->sum('value')??0;//174=Jennyfer (JNF)
             $JNFOverDueValue = collect($erp_overdue_po)->unique('id')->where('b_id',174)->sum('value')??0;//174=Jennyfer (JNF)
 
             // dd($exportReceiveInvQty, $exportReceiveInvValue);
@@ -1009,6 +1072,7 @@ class MonthlyReceivableReportSnapshot extends Command
             $courierOrderDataSummary = $this->summarizeData($courier_order_data, 'unit', 'po_value');
 
             // Aggregate unit and bank data in a concise manner
+            // $this->populateUnitBankData($sampleCourierPoData);
             $unitBankData = array_merge(
                 $this->populateUnitBankData($invoiceBankSummary, collect($invCurrentData)->pluck('file_unit')->unique(), collect($invCurrentData)->pluck('bank')->unique(), 'invoice')->toArray() ?? [],
                 $this->populateUnitBankData($blBankSummary, collect($blCurrentData)->pluck('file_unit')->unique(), collect($blCurrentData)->pluck('bank')->unique(), 'bl')->toArray() ?? [],
@@ -1039,6 +1103,10 @@ class MonthlyReceivableReportSnapshot extends Command
 
                 return $summary;
             })->sortBy('serial');
+
+            // total receivable summary month wise
+
+
 
             $allPOIds = collect($currentMonPoData)->pluck('po_id')
                 ->merge(collect($invoiceBlStageData)->pluck('po_id'))
@@ -1182,6 +1250,8 @@ class MonthlyReceivableReportSnapshot extends Command
                 $this->summaryExfactoryData(collect($received_data), 'inv_qty', 'inv_value')->toArray() ?? []
             );
 
+            // dd(collect($data['po_ex_factory_data'])->sortBy('po_id')->pluck('actual_po_qty','po_no')->all());
+            // dd(collect($receivableSummary)->sortBy('month')->all());
             $monthWisePoExFtyData = collect($poExFtyData)->groupBy('month');
             $receivableExFactoryData = collect($receivableSummary)->groupBy('month')->map(function ($monthData) use ($monthWisePoExFtyData){
                 $month = $monthData->first()->month;
@@ -1217,8 +1287,19 @@ class MonthlyReceivableReportSnapshot extends Command
                 ];
             })->sortBy('month')->keyBy('month');
 
+            // dd($receivableExFactoryData);
+            //         $receivableExFactoryData = collect($receivableSummary)->sortBy('year_month')->groupBy('year_month', true)
+            //             ->map(function($q, $ym){
+            //                 return [
+            //                     'year_month' => date('Y-M', strtotime($ym)),
+            //                     'qty' => $q->sum('qty'),
+            //                     'value' => $q->sum('value'),
+            //                 ];
+            //             });
             $receivableExFactoryQty = collect($receivableExFactoryData)->sum('qty');
             $receivableExFactoryValue = collect($receivableExFactoryData)->sum('value');
+            // dd($receivableExFactoryData);
+
             $data['receivable_exfactory_summary'] = [
                 'data' => $receivableExFactoryData,
                 'qty' => $receivableExFactoryQty,
@@ -1234,7 +1315,9 @@ class MonthlyReceivableReportSnapshot extends Command
                 'invoice' => $invoiceBankSummary,
                 'bl' => $blBankSummary,
                 'po_received' => $receivedBankSummary,
+                // 'po' => $poBankSummary,
             ];
+            // dd($unitBankData);
             $data['po_confirm_data']['order'] = [
                 'data' => collect($order_data),
                 'total_qty' => $totalOrderQty,
@@ -1252,7 +1335,19 @@ class MonthlyReceivableReportSnapshot extends Command
                 'extend_status' => false
             ];
 
+            // dd($currentMonPoData->sum('actual_po_qty'),$currentMonthExportedQty);
+            // $data['po_confirm_data']['Confirm'] = [
+            //     'data' => collect($exportPo)->sortBy('invoice_no'),
+            //     'total_qty' => $exportQty,
+            //     'total_value' => $exportValue,
+            // ];
+            // dd($order_data, $currentMonPoData, $invoiceBlStageData, $exportReceiveData);
+            // dd($currentMonPoData);
+
             $data['details_data'] = [
+                // 'total_value' => round($totalValue),
+                // 'total_rim_received_value' => round($totalRimValue, 2),
+                // 'total_qty' => round($poQty),
                 'po_short_data' => $shortData,
                 'order_stage_changed_data' => collect($order_data)->where('changed_qty','>',0)->all(),
                 'order_stage_data' => collect($order_data)->groupBy('po_ex_month')->map(function($m,$key){
@@ -1276,6 +1371,28 @@ class MonthlyReceivableReportSnapshot extends Command
                     $month->value  = number_format(collect($month->units)->sum('value'),2,'.','');
                     return $month;
                 })->values(),
+                // 'order_stage_data' => collect($order_data)->groupBy('unit')->map(function($q,$key){
+                //     $unit = (Object)[];
+                //     $unit->unit = $key;
+                //     $unit->unit_id = collect($q)->first()->unit_id;
+                //     $unit->buyers = collect($q)->groupBy('buyer')->map(function($b,$bkey){
+                //         $buyer = (Object)[];
+                //         $buyer->buyer  = $bkey;
+                //         $buyer->buyer_id  = collect($b)->first()->b_id;
+                //         $buyer->orders = $b;
+                //         $buyer->month_qty = implode(', ',collect($b)->groupBy('po_ex_month')->map(function($m,$moyr){
+                //             return date('M-y',strtotime($moyr)).' - '.$m->sum('order_qty');
+                //         })->values()->all());
+                //         $buyer->total    = collect($b)->count();
+                //         $buyer->qty    = collect($b)->sum('order_qty');
+                //         $buyer->value  = number_format(collect($b)->sum('value'),2,'.','');
+                //         return $buyer;
+                //     })->values()->keyBy('buyer_id');
+                //     $unit->total    = collect($unit->buyers)->sum('total');
+                //     $unit->qty    = collect($unit->buyers)->sum('qty');
+                //     $unit->value  = number_format(collect($unit->buyers)->sum('value'),2,'.','');
+                //     return $unit;
+                // })->values()->keyBy('unit_id'),
                 'po_stage_changed_data' => collect($currentMonPoData)->where('changed_qty','>',0)->all(),
                 'po_stage_current_data' => collect($currentMonPoData)->groupBy('po_ex_month')->map(function($m,$key){
                     $month = (Object)[];
@@ -1298,7 +1415,28 @@ class MonthlyReceivableReportSnapshot extends Command
                     $month->value  = number_format(collect($month->units)->sum('value'),2,'.','');
                     return $month;
                 })->values(),
-
+                // 'po_stage_current_data' => collect($currentMonPoData)->groupBy('unit')->map(function($q,$key){
+                //     $unit = (Object)[];
+                //     $unit->unit = $key;
+                //     $unit->unit_id = collect($q)->first()->unit_id;
+                //     $unit->buyers = collect($q)->groupBy('buyer')->map(function($b,$bkey){
+                //         $buyer = (Object)[];
+                //         $buyer->buyer  = $bkey;
+                //         $buyer->buyer_id  = collect($b)->first()->b_id;
+                //         $buyer->pos = $b;
+                //         $buyer->month_qty = implode(', ',collect($b)->groupBy('po_ex_month')->map(function($m,$moyr){
+                //             return date('M-y',strtotime($moyr)).' - '.$m->sum('qty');
+                //         })->values()->all());
+                //         $buyer->total    = collect($b)->count();
+                //         $buyer->qty    = collect($b)->sum('qty');
+                //         $buyer->value  = number_format(collect($b)->sum('po_value'),2,'.','');
+                //         return $buyer;
+                //     })->values()->keyBy('buyer_id');
+                //     $unit->total    = collect($unit->buyers)->sum('total');
+                //     $unit->qty    = collect($unit->buyers)->sum('qty');
+                //     $unit->value  = number_format(collect($unit->buyers)->sum('value'),2,'.','');
+                //     return $unit;
+                // })->values()->keyBy('unit_id'),
                 'po_stage_previous_data' => $preMonPoData,
                 'po_stage_previous_summary' => $preMonGroupSummary,
                 'po_stage_next_data' => $nextMonPoData,
@@ -1333,6 +1471,10 @@ class MonthlyReceivableReportSnapshot extends Command
                 'po_stage_short_qty' => round($shortQty),
                 'po_stage_current_qty' => round($currentMonthExportedQty),
                 'po_stage_current_value' => round($currentMonthExportedValue),
+                'shipmentOnTimeQty' => round($shipmentOnTimeQty),
+                'shipmentOnTimeValue' => round($shipmentOnTimeValue),
+                'shipmentFailedQty' => round($shipmentFailedQty),
+                'shipmentFailedValue' => round($shipmentFailedValue),
                 'po_stage_previous_qty' => round($preMonthExportedQty),
                 'po_stage_next_qty' => round($nextMonthExportedQty),
                 'po_stage_short_value' => round($shortValue),
@@ -1358,7 +1500,9 @@ class MonthlyReceivableReportSnapshot extends Command
                 'export_receive_value' => round($exportReceiveInvValue),
                 'export_receive_qty' => round($exportReceiveInvQty),
                 'overdue_value' => round($totalOverDueValue),
+                'overdue_statement_rcv_value' => round($totalOverDueStatementRcvValue),
                 'jnf_overdue_value' => round($JNFOverDueValue),
+
                 'current_rim_value' => round($currentRimValue),
                 'due_rim_value' => round($dueRimValue),
                 'advance_rim_value' => round($advanceRimValue),

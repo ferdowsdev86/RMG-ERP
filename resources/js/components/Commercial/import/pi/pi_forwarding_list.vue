@@ -913,6 +913,7 @@ export default {
         async auditApprove(pi) {
             if (confirm(`Are you sure you want to approve PI ${pi.pi_no}?`)) {
                 http.patch(`/commercial/import/pi/audit/${pi.id}/approve`).then(res => {
+                    $.notify(res.data.message,res.data.status);
                     if (res.status == 200) {
                         let index = this.options.responseData.findIndex(d => {
                             return d.id == pi.id
@@ -934,6 +935,7 @@ export default {
         async auditReject() {
             if (confirm(`Are you sure you want to reject PI ${this.audit.auditable.pi_no}?`)) {
                 http.patch(`/commercial/import/pi/audit/${this.audit.auditable.id}/reject`, { "notes": this.audit.rejectionNote }).then(res => {
+                    $.notify(res.data.message,res.data.status);
                     if (res.status == 200) {
                         let index = this.options.responseData.findIndex(d => d.id == this.audit.auditable.id);
 

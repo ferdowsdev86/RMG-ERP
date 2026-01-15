@@ -84,6 +84,7 @@ class MachineriesPiController extends Controller
         DB::beginTransaction();
         try {
             $pi = CmPiMaster::with('pi_details')->findOrFail($id);
+            $pi_old_value = $pi->total_pi_value;
             $old_tt_foc_type = $pi->tt_foc_type;
             $tt_approval_status = $pi->tt_approval_status;
             $collection = collect($request->all())->only(['unit_id','pi_no','pi_date','pi_category','ship_mode','remarks','tt_foc_type'])->merge([
@@ -102,11 +103,11 @@ class MachineriesPiController extends Controller
                     $tt_approval_process = true;
                 }
 
-                if($tt_approval_process)
-                {
-                    MrCommonApproval::where('subject_id', $id)->where('approval_name', 'pi_tt_payment')->delete();
-                    $this->ttApprovalProcess($id, $request);
-                }
+                // if($tt_approval_process)
+                // {
+                //     $approval_data = MrCommonApproval::where('subject_id', $id)->where('approval_name', 'pi_tt_payment')->first();
+                //     $this->ttApprovalProcess($id, $request);
+                // }
                 $old_detail_ids = $pi->pi_details->pluck('id')->toArray();
                 $new_detail_ids = collect($request->items)->pluck('id')->toArray();
                 $remove_ids = array_diff($old_detail_ids, $new_detail_ids);

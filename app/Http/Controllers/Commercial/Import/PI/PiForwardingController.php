@@ -11,9 +11,10 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use App\Http\Controllers\Controller;
 use Illuminate\Support\Facades\File;
-use App\Models\Commercial\CmPiMaster;
-use App\Models\Commercial\Setup\CMFile;
 use ACL, DataTables, Auth, Validator;
+use App\Models\Commercial\CmPiMaster;
+use App\Models\Merch\MrCommonApproval;
+use App\Models\Commercial\Setup\CMFile;
 use App\Notifications\Commercial\PiReturn;
 use App\Exceptions\UserDisplayableException;
 use App\Http\Resources\Commercial\PIForwardingResources;
@@ -456,20 +457,82 @@ class PiForwardingController extends Controller
   }
   public function approve(CmPiMaster $pi)
   {
+    DB::beginTransaction();
     try {
       if ($pi->audit_status == 1) {
         throw new UserDisplayableException("This pi is already been approved!");
       }
-
+      $history = $pi->audit_history ? json_decode($pi->audit_history) : [];
+      $history[] = [
+        'name' => auth()->user()->name,
+        'status' => 1,
+        'remarks' => 'Audit approved',
+        'date' => date('d-M-Y h:i:s A')
+      ];
       $pi->audit_status = 1;
       $pi->audited_by = auth()->user()->id;
+      $pi->audited_at = date('Y-m-d H:i:s');
+      $pi->audit_history = json_encode($history);
       $pi->save();
+      $approval = null;
+      if(in_array($pi->pi_type,[2,3,6]))
+      {
+        $approval = $this->ttApprovalProcess($pi);
+        if(!$approval)
+        {
+          return response()->json(['message' => 'Failed to send for approval to DMD Sir', 'status' => 'error'], 400);
+        }
+      }
+      DB::commit();
       return response()->json(['message' => 'This pi has been approved by Audit.', 'status' => 'success'], 200);
     } catch (Exception $exception) {
+      DB::rollBack();
       return response()->json(['message' => $exception->getMessage(), 'status' => 'error'], 400);
     }
   }
-
+  
+  private function ttApprovalProcess($pi)
+    {
+        $getProcess = CmPiMaster::getTTProcess();
+        $flag = 1;
+        $approval_id = false;
+        if($getProcess != null && count($getProcess->active_process) > 0){
+            $firstStage = collect($getProcess->active_process)->where('id',32)->first();
+            $users = User::permission($firstStage->permission)->get();
+            $notified_users = [];
+             if(!$users->isEmpty())
+            {
+                foreach ($users as $user) {
+                    array_push($notified_users,190);
+                }
+            }
+            if(count($notified_users) > 0)
+            {
+              $approval = [
+                  'process_id' => $firstStage->id,
+                  'approval_name' => 'pi_tt_payment',
+                  'description' => 'PI TT Payment Approval',
+                  'subject_type' => 'App\Models\Commercial\CmPiMaster',
+                  'subject_id' => $pi->id,
+                  'causer_type' => 'App\User',
+                  'position' => 1,
+                  'stage_status' => $firstStage->serial,
+                  'permission' => $firstStage->permission,
+                  'notified_id' => implode(",",$notified_users),
+                  'created_by' => auth()->user()->id,
+                  'created_at' => date('Y-m-d H:i:s')
+              ];
+              if(!MrCommonApproval::where([['subject_id', $pi->id],['approval_name', 'pi_tt_payment'],['status','0']])->exists())
+              {
+                 $approval_data = MrCommonApproval::create($approval);
+                 $approval_id = $approval_data  ? true : false;
+              }else{
+                $approval_id = true;
+              }
+            }
+        }
+        return $approval_id;
+    }
   public function reject(Request $request, CmPiMaster $pi)
   {
     DB::beginTransaction();
@@ -483,14 +546,21 @@ class PiForwardingController extends Controller
           ->whereIn('id', $getPiDetails)
           ->update(['booking_status' => 0]);
       }
-      
+      $history = $pi->audit_history ? json_decode($pi->audit_history) : [];
+      $history[] = [
+        'name' => auth()->user()->name,
+        'status' => 1,
+        'remarks' => $request->notes ?? '',
+        'date' => date('d-M-Y h:i:s A')
+      ];
       if ($request->has('notes')) {
         $pi->audit_remarks = $request->notes;
       }
       $pi->audit_status = 2;
       $pi->status = 8; // When audit rejected
       $pi->audited_by = auth()->user()->id;
-
+      $pi->audited_at = date('Y-m-d H:i:s');
+      $pi->audit_history = json_encode($history);
       $pi->save();
 
       DB::table('mbmcomm.return_history')->insert([

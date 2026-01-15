@@ -861,6 +861,7 @@ class ProformaInvoiceController extends Controller
         DB::beginTransaction();
         try {
             $pi_master = CmPiMaster::findOrFail($id);
+
             if($send == '1'){
                 if($pi_master->status=='5'||$pi_master->status=='7'){
                     $send = '6';
@@ -913,13 +914,36 @@ class ProformaInvoiceController extends Controller
                     }
                 }
             }
-            
+            $audit_status = $pi_master->audit_status == 2 ? 0 : $pi_master->audit_status;
+            $history = $pi_master->audit_history ? json_decode($pi_master->audit_history) : [];
+            if($pi_master->status == 2 && in_array($send, [1,6]) && $audit_status != 0)
+            {
+                $pi_activity_log = DB::table('activity_log')->where('subject_id',$id)->where('subject_type',CmPiMaster::class)->where('properties','LIKE',"%total_pi_value%")->orderByDesc('id')->first();
+                if($pi_activity_log)
+                {
+                    $pi_data = json_decode($pi_activity_log->properties,true);
+                    $new_value = isset($pi_data['attributes']['total_pi_value']) ? number_format($pi_data['attributes']['total_pi_value'],2,'.','') : 0;
+                    $old_value = isset($pi_data['old']['total_pi_value']) ? number_format($pi_data['old']['total_pi_value'],2,'.','') : 0;
+                    if($new_value > 0 && $old_value > 0  && ($new_value != $old_value))
+                    {
+                        $history[] = [
+                            'name' => auth()->user()->name,
+                            'status' => 0,
+                            'remarks' =>  'Send to audit to re-check because the PI value modified.',
+                            'date' => date('d-M-Y h:i:s A')
+                        ];
+                        $audit_status = 0;
+                    }
+                }
+                
+            }
             $pi_master->update([
                 "status" => $send,
                 "audit_status" => 0,
                 "c_n_b_approval" => 1,
                 "sent_by" => auth()->user()->id,
                 "sent_date" => date("Y-m-d"),
+                'audit_history' => count($history) > 0 ? json_encode($history) : null
             ]);
             DB::commit();
             if ($pi_master->status == $send && !auth()->user()->hasRole('Data Entry')) {

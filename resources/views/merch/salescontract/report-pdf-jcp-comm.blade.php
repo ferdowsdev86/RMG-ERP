@@ -290,7 +290,7 @@
 
                     <td style="width:20%   text-align: center; ">
                         <div  style="width: 120px;  height: 80px; " >
-                     <img src="{{ public_path('assets/commercial/images/signature/inshan_comm.png')}}" width="120" height="80" alt="No Image">
+                     <img src="{{ public_path('assets/commercial/images/signature/jcp_comm_sc.png')}}" width="120" height="80" alt="No Image">
                         </div>
 
                         <div ><b style="border-top: 1px solid black; ">Authorized Signature</b> </div>

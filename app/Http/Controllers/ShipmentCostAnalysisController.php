@@ -212,7 +212,7 @@ class ShipmentCostAnalysisController extends Controller
             ];
         });
 
-        $order_data =  $orderData->map(function($q) use ($sales_contract_data,$order_item_data,$wash_and_value_added_cost,$shiopment_data){
+        $order_data =  $orderData->where('order_qty','>',0)->map(function($q) use ($sales_contract_data,$order_item_data,$wash_and_value_added_cost,$shiopment_data){
             if($this->date_type == 'production')
             {
                 $q->shipped_qty = $shiopment_data[$q->order_id]->shipped_qty ?? 0;
@@ -316,7 +316,7 @@ class ShipmentCostAnalysisController extends Controller
             $q->total_used_value = $q->total_fabric_used_value + $q->total_acc_used_value + $q->post_value_added_cost + $q->post_total_wash_cost;
             $q->post_cost_cm = $q->shipped_value - $q->total_used_value;
             return $q;
-        });
+        })->values();
 
         return $order_data;
         

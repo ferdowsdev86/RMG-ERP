@@ -13,4 +13,8 @@ class LaysheetRoll extends Model
     protected $dates = [
         'created_at', 'updated_at'
     ];
+
+    protected $casts = [
+        'part_replace_history' => 'array'
+    ];
 }

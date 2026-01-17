@@ -24,7 +24,7 @@ use Error;
 
 class LaysheetController extends Controller
 {
-
+    protected $code = null;
     public function __construct()
     {
         ini_set('zlib.output_compression', 1);
@@ -1231,7 +1231,7 @@ class LaysheetController extends Controller
             ->leftJoin('mbm_store_inventory.st_inventory as si','r.roll_no','si.roll')
             ->selectRaw("r.id,r.roll_no,r.shade,lay,r.shrinkage_group,r.used_qty,r.remaining_qty,
             COALESCE(si.laysheet_remaining_qty,si.qty) as stock_qty,r.extra_roll_no,r.extra_roll_qty,r.part,
-            r.extra_roll_remaining_qty,r.replaced_qty,r.replaced_qty as total_replaced_qty,r.size_data,defect_panel")
+            r.extra_roll_remaining_qty,r.replaced_qty as total_replaced_qty,r.size_data,r.defect_panel as total_defect_panel")
             ->where('ls_id',$id)
             ->orderBy('id',$direction)
             ->get()->map(function($q) use (&$lay){
@@ -1273,8 +1273,10 @@ class LaysheetController extends Controller
                         $roll_size_data[$roll->roll_no]['total_replaced_qty']   = $roll->total_replaced_qty ?? null;
                         $roll_size_data[$roll->roll_no]['extra_roll_no']   = $roll->extra_roll_no ?? null;
                         $roll_size_data[$roll->roll_no]['extra_roll_qty']   = $roll->extra_roll_qty ?? 0;
-                        $roll_size_data[$roll->roll_no]['replaced_qty']   = $roll->replaced_qty ?? 0;
-                        $roll_size_data[$roll->roll_no]['part']   = $roll->part ?? null;
+                        $roll_size_data[$roll->roll_no]['replaced_qty']   = null;
+                        $roll_size_data[$roll->roll_no]['part_name']   = $roll->part ?? null;
+                        $roll_size_data[$roll->roll_no]['total_defect_panel']   = $roll->total_defect_panel ?? null;
+                        $roll_size_data[$roll->roll_no]['inch_qty']   = null;
                         $roll_size_data[$roll->roll_no]['defect_panel']   = $roll->defect_panel ?? null;
                     }
                     $roll_size = $roll->size_data ? json_decode($roll->size_data) : [];
@@ -1304,8 +1306,15 @@ class LaysheetController extends Controller
     public function partReplacement(int $id)
     {
         $laysheet = Laysheet::with('cut_plan')->findOrFail($id);
-        $parts = BundlePart::where([['stl_id',$laysheet->cut_plan->stl_id],['panel_replacement',1]])->pluck('name')->toArray();
-        $total_panel = $laysheet->total_fabric_cutting_qty * count($parts);
+        $bundleParts = BundlePart::where('stl_id',$laysheet->cut_plan->stl_id)->get();
+        $parts = [];
+        $total_parts = 0;
+        if(!$bundleParts->isEmpty())
+        {
+            $parts = $bundleParts->where('panel_replacement',1)->count() > 0 ?  $bundleParts->pluck('name')->toArray() :  $bundleParts->pluck('name')->toArray();
+            $total_parts = $bundleParts->where('panel_replacement',1)->count();
+        }
+        $total_panel = $laysheet->total_fabric_cutting_qty * $total_parts;
         $jsonResponse   = $this->panelReplacementSheet($id);
         $panelSheet  = $jsonResponse->getData(true);
         $shades = collect($panelSheet['roll_size'])->pluck('shade')->unique()->values()->all();
@@ -1317,82 +1326,174 @@ class LaysheetController extends Controller
         $data['status'] = 'error';
         DB::beginTransaction();
         try {
-            $input = [];
-            $input['date'] = date('Y-m-d');
-            $input['time'] = date('H:i:s');
-            $input['replaced_by'] = auth()->user()->id;
-            $input['part'] = $request->part;
-            $rolls = collect($request->rolls)->where('replaced_qty' ,'>',0);
-            $input['rolls'] = $rolls;
-            $input['replaced_qty'] = $rolls->sum('replaced_qty');
-            $laysheet = Laysheet::findOrFail($request->id);
-            $laysheet->defect_panel = ($laysheet->defect_panel ?? 0) + $request->defect_panel;
-            $part_replace_history = $laysheet->part_replace_history ? json_decode($laysheet->part_replace_history) : [];
-            $part_replace_history[] = $input;
-            $laysheet->part_replace_history = json_encode($part_replace_history);
-            $laysheet->save();
-            $roll_update = 0;
-            if(count($rolls) > 0)
+            // dd($request->all());
+            if($this->code == null)
             {
-                foreach ($rolls as $key => $value) {
-                    $roll = LaysheetRoll::findOrFail($value['id']);
-                    if($roll)
-                    {
-                        $result = $roll->update([
-                            'extra_roll_no' => $value['extra_roll_no'],
-                            'extra_roll_qty' => $value['extra_roll_qty'],
-                            'extra_roll_remaining_qty' => !empty($value['extra_roll_no']) ? ($value['extra_roll_qty'] - $value['replaced_qty']) : null,
-                            'replaced_qty' => ($roll->replaced_qty??0) + $value['replaced_qty'],
-                            'stock_qty' => $value['stock_qty'],
-                            'stock_remaining_qty' => !$value['extra_roll_no'] ? ($value['stock_qty'] - $value['replaced_qty']) : null,
-                            'replaced_by' => auth()->user()->id,
-                            'replace_date' => date('Y-m-d H:i:s'),
-                            'size_data' => json_encode($value['sizes'])
-                        ]);
-                        if($result)
-                        {
-                            if(!empty($value['extra_roll_no']))
-                            {
-                                $updateRoll = StInventory::where('roll',$value['extra_roll_no'])->first();
-                                if($updateRoll)
-                                {
-                                    $updateRoll->laysheet_remaining_qty =  $value['extra_roll_qty'] - $value['replaced_qty'];
-                                    $updateRoll->save();
-                                    $roll_update++;
-                                }
-                            }else{
-                                $updateRoll = StInventory::where('roll',$value['roll_no'])->first();
-                                if($updateRoll)
-                                {
-                                    $updateRoll->laysheet_remaining_qty =  $value['stock_qty'] - $value['replaced_qty'];
-                                    $updateRoll->laysheet_status = 1;
-                                    $updateRoll->save();
-                                    $roll_update++;
-                                }
-                            }
-                        }
-                    }
+                $this->code = $request->code;
+            }elseif($this->code == $request->code){
+                $data['message'] = 'Double form submission not allowed';
+                return response()->json($data);
+            }
+            $layRoll = LaysheetRoll::findOrFail($request->id);
+            if(!$layRoll)
+            {
+                $data['message'] = 'No laysheet roll information found for this roll';
+                return response()->json($data);
+            }
+            $part_replace_history = $layRoll->part_replace_history ?? [];
+            $part_replace_history[] = [
+                'operation_type' => $request->type,
+                'roll_no' => $request->extra_roll_no,
+                'roll_qty' => $request->extra_roll_qty,
+                'inch_qty' => $request->inch_qty,
+                'replaced_qty' => $request->replaced_qty,
+                'defect_panel' => $request->defect_panel,
+                'part' => $request->part,
+                'author' => auth()->user()->name,
+                'date_time' => date('d-M-Y h:i A')
+            ];
+            if($request->type == 'plus')
+            {
+                $layRoll->replaced_qty = ($layRoll->replaced_qty ?? 0) + $request->replaced_qty;
+                $layRoll->defect_panel = ($layRoll->defect_panel ?? 0) + $request->defect_panel;
+            }else{
+                $layRoll->replaced_qty = ($layRoll->replaced_qty ?? 0) - $request->replaced_qty;
+                $layRoll->defect_panel = ($layRoll->defect_panel ?? 0) - $request->defect_panel;
+            }
+            $part_name = $layRoll->part ? explode(',',$layRoll->part) : [];
+            $part_name = array_unique(array_merge($part_name,$request->part));
+            $layRoll->total_panel = $layRoll->total_fabric_cutting_qty * count($part_name);
+            $layRoll->part = implode(',',$part_name);
+            
+            $layRoll->part_replace_history = $part_replace_history;
+            if($layRoll->save())
+            {
+                $roll_info = StInventory::where('roll',$request->extra_roll_no)->first();
+                if(!$roll_info)
+                {
+                     DB::rollBack();
+                    $data['message'] = 'No roll information found for this roll in store module';
+                    return response()->json($data);
                 }
-            }else{
-                DB::rollBack();
-                $data['message'] = 'Rolls reqpalced qty is required';
-            }
+                if(($roll_info->laysheet_remaining_qty < $request->replaced_qty) && $request->type == 'plus')
+                {
+                    DB::rollBack();
+                    $data['message'] = 'This roll end bit qty '.$roll_info->laysheet_remaining_qty.' is less then part replaced qty '.$request->replaced_qty;
+                    return response()->json($data);
+                }
+                if($request->type == 'plus')
+                {
+                    $roll_info->laysheet_remaining_qty = $roll_info->laysheet_remaining_qty - $request->replaced_qty;
+                }else{
+                    $roll_info->laysheet_remaining_qty = $roll_info->laysheet_remaining_qty + $request->replaced_qty;
+                }
 
-            if(count($rolls) == $roll_update)
-            {
-                DB::commit();
-                $data['status'] = 'success';
-                $data['message'] = 'Part replaced succussfully';
-            }else{
-                DB::rollBack();
-                $data['message'] = 'Failed to replace part';
+                $laysheet = Laysheet::findOrFail($request->laysheet_id);
+                $part_name = $laysheet->part ? explode(',',$laysheet->part) : [];
+                $part_name = array_unique(array_merge($part_name,$request->part));
+                $laysheet->total_panel = $laysheet->total_fabric_cutting_qty * count($part_name);
+                $laysheet->part = implode(',',$part_name);
+                if($request->type == 'plus')
+                {
+                    $laysheet->replaced_qty = ($laysheet->replaced_qty ?? 0) + $request->replaced_qty;
+                    $laysheet->defect_panel = ($laysheet->defect_panel ?? 0) + $request->defect_panel;
+                }else{
+                    $laysheet->replaced_qty = ($laysheet->replaced_qty ?? 0) - $request->replaced_qty;
+                    $laysheet->defect_panel = ($laysheet->defect_panel ?? 0) - $request->defect_panel;
+                }
+        
+                if($roll_info->save() && $laysheet->save())
+                {
+                    DB::commit();
+                    $this->code = null;
+                    $data['roll_qty'] = $roll_info->laysheet_remaining_qty;
+                    $data['total_panel'] = $laysheet->total_panel;
+                    $data['defect_panel'] = $laysheet->defect_panel;
+                    $data['defect_pct'] = $laysheet->total_panel > 0 ? number_format(($laysheet->defect_panel/$laysheet->total_panel)*100,2,'.','') : 0;
+                    $data['status'] = 'success';
+                    $data['message'] = 'Part replacement data has been saved';
+                }else{
+                    DB::rollBack();
+                    $data['message'] = 'Failed to save part replacement data';
+                }
             }
+            // $input = [];
+            // $input['date'] = date('Y-m-d');
+            // $input['time'] = date('H:i:s');
+            // $input['replaced_by'] = auth()->user()->id;
+            // $input['part'] = $request->part;
+            // $rolls = collect($request->rolls)->where('replaced_qty' ,'>',0);
+            // $input['rolls'] = $rolls;
+            // $input['replaced_qty'] = $rolls->sum('replaced_qty');
+            // $laysheet = Laysheet::findOrFail($request->id);
+            // $laysheet->defect_panel = ($laysheet->defect_panel ?? 0) + $request->defect_panel;
+            // $part_replace_history = $laysheet->part_replace_history ? json_decode($laysheet->part_replace_history) : [];
+            // $part_replace_history[] = $input;
+            // $laysheet->part_replace_history = json_encode($part_replace_history);
+            // $laysheet->save();
+            // $roll_update = 0;
+            // if(count($rolls) > 0)
+            // {
+            //     foreach ($rolls as $key => $value) {
+            //         $roll = LaysheetRoll::findOrFail($value['id']);
+            //         if($roll)
+            //         {
+            //             $result = $roll->update([
+            //                 'extra_roll_no' => $value['extra_roll_no'],
+            //                 'extra_roll_qty' => $value['extra_roll_qty'],
+            //                 'extra_roll_remaining_qty' => !empty($value['extra_roll_no']) ? ($value['extra_roll_qty'] - $value['replaced_qty']) : null,
+            //                 'replaced_qty' => ($roll->replaced_qty??0) + $value['replaced_qty'],
+            //                 'stock_qty' => $value['stock_qty'],
+            //                 'stock_remaining_qty' => !$value['extra_roll_no'] ? ($value['stock_qty'] - $value['replaced_qty']) : null,
+            //                 'replaced_by' => auth()->user()->id,
+            //                 'replace_date' => date('Y-m-d H:i:s'),
+            //                 'size_data' => json_encode($value['sizes'])
+            //             ]);
+            //             if($result)
+            //             {
+            //                 if(!empty($value['extra_roll_no']))
+            //                 {
+            //                     $updateRoll = StInventory::where('roll',$value['extra_roll_no'])->first();
+            //                     if($updateRoll)
+            //                     {
+            //                         $updateRoll->laysheet_remaining_qty =  $value['extra_roll_qty'] - $value['replaced_qty'];
+            //                         $updateRoll->save();
+            //                         $roll_update++;
+            //                     }
+            //                 }else{
+            //                     $updateRoll = StInventory::where('roll',$value['roll_no'])->first();
+            //                     if($updateRoll)
+            //                     {
+            //                         $updateRoll->laysheet_remaining_qty =  $value['stock_qty'] - $value['replaced_qty'];
+            //                         $updateRoll->laysheet_status = 1;
+            //                         $updateRoll->save();
+            //                         $roll_update++;
+            //                     }
+            //                 }
+            //             }
+            //         }
+            //     }
+            // }else{
+            //     DB::rollBack();
+            //     $data['message'] = 'Rolls reqpalced qty is required';
+            // }
+
+            // if(count($rolls) == $roll_update)
+            // {
+            //     DB::commit();
+            //     $data['status'] = 'success';
+            //     $data['message'] = 'Part replaced succussfully';
+            // }else{
+            //     DB::rollBack();
+            //     $data['message'] = 'Failed to replace part';
+            // }
 
 
         } catch (\Throwable $th) {
             DB::rollBack();
             $data['message'] = $th->getMessage();
         }
+         
         return response()->json($data);
     }
 

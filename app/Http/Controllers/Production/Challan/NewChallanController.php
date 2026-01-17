@@ -184,7 +184,7 @@ class NewChallanController extends Controller
         }
         $data['user_id']      = Auth::user()->id;
         $data['user_unit_id'] = Auth::user()->employee->as_unit_id;
-        $data['wash_sender_list'] = ['Mr Hassan','Mr aminul','Mr Maqbool','Mr Ranjan','Mr Jakir','Mr Gouranga'];
+        $data['wash_sender_list'] = ['Mr Hassan','Mr Aminul','Mr Maqbool','Mr Ranjan','Mr Jakir','Mr Gouranga'];
         return view('production.challan.newlist', compact('data'));
     }
 
@@ -537,7 +537,7 @@ class NewChallanController extends Controller
 
     public function store(Request $request)
     {
-        // dd($request->all());
+        dd($request->all());
         DB::beginTransaction();
         try {
             $exportInvoices = collect($request->order)->pluck('invoice')->unique()->all();

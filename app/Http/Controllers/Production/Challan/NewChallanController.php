@@ -537,7 +537,6 @@ class NewChallanController extends Controller
 
     public function store(Request $request)
     {
-        dd($request->all());
         DB::beginTransaction();
         try {
             $exportInvoices = collect($request->order)->pluck('invoice')->unique()->all();

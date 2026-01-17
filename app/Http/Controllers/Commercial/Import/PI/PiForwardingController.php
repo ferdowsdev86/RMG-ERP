@@ -503,7 +503,7 @@ class PiForwardingController extends Controller
              if(!$users->isEmpty())
             {
                 foreach ($users as $user) {
-                    array_push($notified_users,190);
+                    array_push($notified_users,$user->id);
                 }
             }
             if(count($notified_users) > 0)

@@ -3494,7 +3494,7 @@ export default {
                     $.notify("Wash type is required!", "error");
                     return;
                 }
-                if (parseInt(this.inputField.challan_type) === 2 && [8,17].includes(Number(this.inputField.unit)) && Number(this.inputField.to_unit) === 1) {
+                if (parseInt(this.inputField.challan_type) === 2 && [8,17].includes(Number(this.inputField.unit)) && Number(this.inputField.to_unit) === 1 && !this.inputField.send_by) {
                     $.notify("Send By is required!", "error");
                     return;
                 }

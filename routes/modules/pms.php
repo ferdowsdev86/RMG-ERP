@@ -602,6 +602,10 @@ Route::group(['prefix' => 'pms','namespace' => 'Pms','as'=>'pms.', 'middleware' 
 
     Route::prefix('purchase')->as('purchase.')->group(function (){
 
+        Route::get('get-po-supplier-terms/{poId}', 'Purchase\PurchaseController@getPoSupplierTerms');
+
+        Route::post('update-po-supplier-terms/{poId}', 'Purchase\PurchaseController@postPoSupplierTerms');
+
         Route::get('order-list',[
             'middleware'=>'permission:po-list',
             'as'=>'order-index',

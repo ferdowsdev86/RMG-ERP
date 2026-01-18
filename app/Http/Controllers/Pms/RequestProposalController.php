@@ -265,7 +265,7 @@ class RequestProposalController extends Controller
 
                     return $actions;
                 })
-                ->rawColumns(['reference_no', 'requisitions', 'requisition_date','created_by','quotation_status', 'actions'])
+                ->rawColumns(['reference_no', 'requisitions', 'requisition_date','created_by', 'actions'])
                 ->make(true);
             }
 

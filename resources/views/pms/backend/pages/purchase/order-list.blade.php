@@ -96,6 +96,60 @@
     </div>
 </div>
 
+{{-- <div class="modal fade bd-example-modal-lg" id="supplier_terms_modal" tabindex="-1" role="dialog" aria-labelledby="myLargeModalLabel" aria-hidden="true">
+    <div class="modal-dialog modal-lg">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title" style="font-weight: bold;">Supplier Terms for <span id="po"></span></h5>
+                <button type="button" class="close" data-dismiss="modal" aria-label="Close">
+                    <span aria-hidden="true">&times;</span>
+                </button>
+            </div>
+
+            <div class="modal-body"></div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-danger rounded" data-dismiss="modal"><i class="fa fa-times-circle"></i>{{ __('Close') }}</button>
+                <button type="button" id="save-btn" class="btn btn-success rounded" data-dismiss="modal"><i class="las la-lock"></i>{{ __('Submit') }}</button>
+            </div>
+        </div>
+    </div>
+</div> --}}
+
+<!-- Supplier Terms Modal -->
+<div class="modal fade bd-example-modal-lg" id="supplier_terms_modal" tabindex="-1" role="dialog" aria-labelledby="supplierTermsModalLabel" aria-hidden="true">
+    <div class="modal-dialog modal-lg modal-dialog-scrollable">
+        <div class="modal-content">
+
+            <!-- Modal Header -->
+            <div class="modal-header bg-primary text-white">
+                <h5 class="modal-title font-weight-bold" id="supplierTermsModalLabel">
+                    Supplier Terms for <span id="po">PO-XXXX</span>
+                </h5>
+                <button type="button" class="close" data-dismiss="modal" aria-label="Close">
+                    <span aria-hidden="true">&times;</span>
+                </button>
+            </div>
+
+            <!-- Modal Body - Content loaded via AJAX -->
+            <div class="modal-body">
+                <!-- Summernote textarea will be injected here by JS -->
+            </div>
+
+            <!-- Modal Footer -->
+            <div class="modal-footer">
+                <button type="button" class="btn btn-danger rounded" data-dismiss="modal">
+                    <i class="fa fa-times-circle"></i> {{ __('Close') }}
+                </button>
+
+                <button type="button" id="save-btn" class="btn btn-success rounded">
+                    <i class="las la-lock"></i> {{ __('Submit & Lock Terms') }}
+                </button>
+            </div>
+
+        </div>
+    </div>
+</div>
+
 @endsection
 
 @section('page-script')
@@ -388,6 +442,160 @@
             backdrop: 'static',
         });
         $('#service_status_modal .modal-title').text('Update '+code + ' Service Status');
+    });
+
+    // This will now work because the button doesn't auto-close the modal
+    // $("#save-btn").click(function() {
+    //     console.log("Save button clicked! Working now!");
+    //     const poId = $(this).attr('data-po-id');
+    //     const $modal = $('#supplier_terms_modal');
+    //     const $btn = $(this);
+
+    //     if (!poId) {
+    //         alert('No PO selected.');
+    //         return;
+    //     }
+
+    //     // Prevent multiple clicks
+    //     $btn.prop('disabled', true).html('<i class="fas fa-spinner fa-spin"></i> Saving...');
+
+    //     const updatedTerms = $('#term_condition').summernote('code');
+
+    //     if (!updatedTerms || updatedTerms.trim() === '' || updatedTerms === '<p><br></p>') {
+    //         alert('Terms cannot be empty.');
+    //         $btn.prop('disabled', false).html('<i class="las la-save"></i> {{ __("Submit & Lock") }}');
+    //         return;
+    //     }
+
+    //     $.ajax({
+    //         url: '/pms/purchase/update-po-supplier-terms/' + poId,
+    //         type: 'POST',
+    //         data: {
+    //             _token: $('meta[name="csrf-token"]').attr('content'),
+    //             term_condition: updatedTerms
+    //         },
+    //         success: function(response) {
+    //             if (response.success) {
+    //                 toastr.success('Terms saved and locked successfully!');
+    //                 $modal.modal('hide'); // Close only after success
+    //             } else {
+    //                 toastr.error(response.message || 'Save failed.');
+    //             }
+    //         },
+    //         error: function() {
+    //             toastr.error('Failed to save terms. Please try again.');
+    //         },
+    //         complete: function() {
+    //             $btn.prop('disabled', false).html('<i class="las la-save"></i> {{ __("Submit & Lock") }}');
+    //         }
+    //     });
+    // });
+
+    $(document).on('click', '#save-btn', function () {
+        // const poId = $(this).attr('data-po-id');
+        const poId = window.localStorage.getItem('po_id');
+        const updatedTerms = $('#term_condition').summernote('code');
+
+        // console.log(poId, updatedTerms);
+
+        if (!poId || !updatedTerms || updatedTerms === '<p><br></p>') {
+            toastr.error('Invalid data.');
+            return;
+        }
+
+        $(this).prop('disabled', true).html('<i class="fas fa-spinner fa-spin"></i> Saving...');
+
+        $.ajax({
+            url: '/pms/purchase/update-po-supplier-terms/' + poId,
+            type: 'POST',
+            data: {
+                _token: $('meta[name="csrf-token"]').attr('content'),
+                term_condition: updatedTerms
+            },
+            success: function(res) {
+                toastr.success('Terms saved and locked!');
+                $('#supplier_terms_modal').modal('hide');
+                $('#save-btn').prop('disabled', false).html('<i class="las la-lock"></i> {{ __("Submit & Lock Terms") }}');
+            },
+            error: function() {
+                toastr.error('Save failed.');
+                $('#save-btn').prop('disabled', false).html('<i class="las la-lock"></i> {{ __("Submit & Lock Terms") }}');
+            },
+            complete: function() {
+                $('#save-btn').prop('disabled', false).html('<i class="las la-lock"></i> {{ __("Submit & Lock Terms") }}');
+            }
+        });
+    });
+
+    $(document).on('click', '.terms-lock', function () {
+        const poId = $(this).data('id');
+        const $modal = $('#supplier_terms_modal'); // Make sure your modal has this ID
+
+        $modal.find('.modal-body').html(`
+            <div class="text-center py-5">
+                <i class="fas fa-spinner fa-spin fa-2x"></i>
+                <p class="mt-3">Loading terms & conditions...</p>
+            </div>
+        `);
+        $modal.modal('show');
+
+        $.ajax({
+            url: '/pms/purchase/get-po-supplier-terms/' + poId,
+            type: 'GET',
+            dataType: 'json',
+            success: function (response) {
+                $("#po").text(response[0].po);
+
+                $("#save-btn").attr("data-po-id", response[0].po_id);
+
+                window.localStorage.setItem('po_id', response[0].po_id)
+                // console.log(response)
+                // Determine which terms to use
+                const termsHtml = response[0].locked_terms || response[0].original_terms || '';
+
+                // Build the textarea HTML
+                const textareaHtml = `
+                    <label class="font-weight-bold mb-2">Terms & Conditions</label>
+                    <textarea name="term_condition" id="term_condition" class="form-control" rows="10">
+                        ${termsHtml}
+                    </textarea>
+                `;
+
+                // Insert into modal body
+                $modal.find('.modal-body').html(textareaHtml);
+
+                // Initialize Summernote (rich text editor)
+                $('#term_condition').summernote({
+                    height: 300,
+                    toolbar: [
+                        ['style', ['bold', 'italic', 'underline', 'clear']],
+                        ['font', ['strikethrough', 'superscript', 'subscript']],
+                        ['fontsize', ['fontsize']],
+                        ['color', ['color']],
+                        ['para', ['ul', 'ol', 'paragraph']],
+                        ['height', ['height']],
+                        ['view', ['fullscreen', 'codeview']]
+                    ],
+                    placeholder: 'No terms available',
+                    disableDragAndDrop: true
+                });
+
+                // Optional: Make it read-only if locked_terms exist
+                if (response.locked_terms) {
+                    $('#term_condition').summernote('disable');
+                    $modal.find('.modal-body').prepend(
+                        '<div class="alert alert-info mb-3"><i class="fas fa-lock mr-2"></i><strong>Locked Terms:</strong> These terms are finalized and cannot be edited.</div>'
+                    );
+                }
+            },
+            error: function () {
+                $modal.find('.modal-body').html(`
+                    <div class="alert alert-danger">
+                        <strong>Error:</strong> Failed to load terms. Please try again.
+                    </div>
+                `);
+            }
+        });
     });
 </script>
 @endsection

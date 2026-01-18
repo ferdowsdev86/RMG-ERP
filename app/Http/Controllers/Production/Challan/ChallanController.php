@@ -2285,7 +2285,7 @@ class ChallanController extends Controller
             })
             ->where("dp.prod_unit_id", $request->unit)
             ->where("o.mr_buyer_b_id", $request->buyer)
-            ->whereRaw("po.wash_delivery_qty - COALESCE(po.wash_receive_qty, 0) > 0")
+            // ->whereRaw("po.wash_delivery_qty - COALESCE(po.wash_receive_qty, 0) > 0")
             
             ->groupBy("po.po_id")
             ->orderBy("po.po_ex_fty", "DESC")

@@ -2211,7 +2211,7 @@ class NewChallanController extends Controller
                 $fcr_ids = [];
                 $st_inv_ids = [];
                 $date = date('Y-m-d H:i:s');
-               $newFCR = [];
+                $newFCR = [];
                 $newStInv = [];
                 $fcrQty = [];
                 $StInvQty = [];
@@ -2225,7 +2225,38 @@ class NewChallanController extends Controller
                     $st_inv_ids[] = $roll['st_inv_id'];
                     $fcrQty[$roll['fcr_id']] = $roll['transfer_qty'];
                     $StInvQty[$roll['st_inv_id']] = $roll['transfer_qty'];
-                    $gsl_challan_rolls[] = collect($roll)->merge(['pr_challan_master_id'=>$id,'created_at' => $date])->all();
+                    $gsl_challan_rolls[] = collect($roll)->only([
+                        "fcr_id",
+                        "gi_id",
+                        "unit_id",
+                        "roll_no",
+                        "sup_roll_no",
+                        "inv_yds",
+                        "challan_no",
+                        "art_id",
+                        "transfer_qty",
+                        "gi_order_id",
+                        "aw_clr_id",
+                        "gi_clr_id",
+                        "final_clr_id",
+                        "final_order_id",
+                        "style",
+                        "stl_id",
+                        "os_order_id",
+                        "os_order_code",
+                        "season",
+                        "order_code",
+                        "wash_shrinkage_status",
+                        "fp_status",
+                        "bin_id",
+                        "package",
+                        "buyer_id",
+                        "clr_name",
+                        "inv_mtr",
+                        "art_name",
+                        "stl_no",
+                        "actual_qty"
+                        ])->merge(['pr_challan_master_id'=>$id,'created_at' => $date])->all();
                 }
                 if(count($gsl_challan_rolls) > 0)
                 {
@@ -2250,6 +2281,7 @@ class NewChallanController extends Controller
                                 $clonedRoll->act_yds = 0;
                                 $clonedRoll->created_at = $cloneDate;
                                 $clonedRoll->updated_at = $cloneDate;
+                                $clonedRoll->ref_fcr_id = $roll->id;
                                 $clonedRoll->save();
                                 $clonedFCRIds[] = $clonedRoll->id;
                             }

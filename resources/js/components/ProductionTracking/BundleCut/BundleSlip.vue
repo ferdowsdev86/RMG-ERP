@@ -281,7 +281,7 @@
                                                                     </tr>
                                                                     <tr>
                                                                         <td class="td5" colspan="3" style="font-size: 7.3pt;padding-left: 2px; white-space: nowrap;vertical-align: top;">Body</td>
-                                                                        <td class="td5" colspan="7"  style="font-size: 7.4pt; vertical-align: top;word-wrap: break-word;">{{ part.product+part.body }}</td>
+                                                                        <td class="td5" colspan="7"  style="font-size: 7.4pt; vertical-align: top;word-wrap: break-word;">{{ part.product + part.body.replace(/P#(?!\s)/g, "P# ") }}</td>
                                                                     
                                                                     </tr>
                                                                     <tr>

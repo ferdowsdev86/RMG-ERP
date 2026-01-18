@@ -75,7 +75,7 @@ class NewChallanController extends Controller
             ->orWhere('po.reinstone_delivery_qty','>',0);
         })
         ->where('o.prod_unit',2)
-        ->where('po.export_status',3)
+        ->where('po.export_status','<>',1)
         ->orderBy('b.b_id','asc')
         ->orderBy('s.stl_id','asc')
         ->orderBy('o.order_id','asc')
@@ -161,6 +161,10 @@ class NewChallanController extends Controller
             $data['wash_production'] = true;
         } else { 
             $data['wash_challan'] = auth()->user()->canany(['Wash Challan']);
+            if(auth()->user()->canany(['Wash Production Monitoring']))
+            {
+                    $data['wash_production'] = true;
+            }
         }
         if(auth()->user()->canany(['Challan Add']))
         {
@@ -180,6 +184,7 @@ class NewChallanController extends Controller
         }
         $data['user_id']      = Auth::user()->id;
         $data['user_unit_id'] = Auth::user()->employee->as_unit_id;
+        $data['wash_sender_list'] = ['Mr Hassan','Mr Aminul','Mr Maqbool','Mr Ranjan','Mr Jakir','Mr Gouranga'];
         return view('production.challan.newlist', compact('data'));
     }
 
@@ -532,7 +537,6 @@ class NewChallanController extends Controller
 
     public function store(Request $request)
     {
-        // dd($request->all());
         DB::beginTransaction();
         try {
             $exportInvoices = collect($request->order)->pluck('invoice')->unique()->all();
@@ -610,6 +614,7 @@ class NewChallanController extends Controller
                 'total_roll_qty' => $totalRollQty ?? null,
                 'total_shift_qty' => $transfer_qty,
                 'gi_id' => $request->gi_id ?? null,
+                'send_by' => $request->send_by ?? null,
                 'order_code' => $orderCodes,
                 'style_no' => $styleNo,
                 'clr_name' => $clrName,
@@ -1733,7 +1738,7 @@ class NewChallanController extends Controller
                 'h.hr_unit_name as destination_unit',
                 'h.hr_unit_address as destination_address',
                 'h.hr_unit_telephone as destination_telephone',
-                'b.as_name as send_by',
+                'b.as_name as send_by','p.send_by as wash_sender',
                 'u.associate_id'
             )
             ->first();
@@ -2069,6 +2074,7 @@ class NewChallanController extends Controller
                 'transport_in_date' => $request->transport_in_date ?? null,
                 'is_hub' => $totalHubInvoice > 0 ? 1 : 0,
                 'wash_type' => isset($request->wash_type) ? $request->wash_type : null,
+                'send_by' => isset($request->send_by) ? $request->send_by : null,
                 'total_shift_qty' => $transfer_qty,
                 'draft_status' => $request->draft_status ?? 2,
             ]);

@@ -288,7 +288,7 @@ class CashIncentiveController extends Controller
             $buyer_id = DB::table('mr_buyer')->where('b_shortname', $buyer_code)->value('b_id');
 
             $buyer_bank_id = $buyer_bank_branch_id = $lean_bank_id = $lean_bank_branch_id = '';
-            $sc_data = isset($request->sc_lc_list[0]) ? DB::table('cm_sales_contract')->where('lc_contract_no', $request->sc_lc_list[0]['sc_lc_no'])->first() : '';
+            $sc_data = isset($request->sc_lc_list[0]) ? DB::table('cm_sales_contract')->whereRaw("COALESCE(ref_contract_no,lc_contract_no) = ? ", [$request->sc_lc_list[0]['sc_lc_no']])->first() : '';
             if ($sc_data) {
                 $buyer_bank_id = $sc_data->btb_bank_id;
                 $buyer_bank_branch_id = $sc_data->buyer_bank_branch_id;
@@ -471,7 +471,7 @@ class CashIncentiveController extends Controller
             $inputs = $request->all();
 
             $buyer_bank_id = $buyer_bank_branch_id = $lean_bank_id = $lean_bank_branch_id = '';
-            $sc_data = isset($inputs['sc_lc_list'][0]) ? DB::table('cm_sales_contract')->where('lc_contract_no', $inputs['sc_lc_list'][0]['sc_lc_no'])->first() : '';
+            $sc_data = isset($inputs['sc_lc_list'][0]) ? DB::table('cm_sales_contract')->whereRaw( 'COALESCE(ref_contract_no, lc_contract_no) = ?', [$inputs['sc_lc_list'][0]['sc_lc_no']])->first() : '';
             if ($sc_data) {
                 $buyer_bank_id = $sc_data->btb_bank_id;
                 $buyer_bank_branch_id = $sc_data->buyer_bank_branch_id;

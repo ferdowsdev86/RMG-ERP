@@ -3,6 +3,8 @@
 namespace App\Http\Controllers\Pms\Purchase;
 
 use App\User;
+use Exception;
+use Mpdf\Tag\A;
 use PDF, DataTables;
 use App\Models\Hr\Unit;
 use Illuminate\Http\Request;
@@ -24,7 +26,6 @@ use App\Models\PmsModels\RequisitionItem;
 use App\Models\PmsModels\SupplierPayment;
 use App\Models\PmsModels\PurchaseOrderAmend;
 use App\Models\PmsModels\RequisitionTracking;
-
 use App\Models\PmsModels\Rfp\RequestProposal;
 use App\Models\PmsModels\SupplierPaymentTerm;
 use App\Models\PmsModels\Accounts\CurrencyType;
@@ -257,6 +258,7 @@ class PurchaseController extends BaseController
             $options = [
                 'send-po-to-supplier' => auth()->user()->hasPermissionTo('send-po-to-supplier'),
                 'po-cancel' => auth()->user()->hasPermissionTo('po-cancel'),
+                // 'lock-terms' => auth()->user()->hasPermissionTo('lock-po-terms'),
             ];
 
             if (request()->ajax()) {
@@ -397,10 +399,20 @@ class PurchaseController extends BaseController
                             }
                         }
 
+                        // if ($options['lock-terms']) {
+                            if (is_null($values->purchase_order_terms)) {
+                                $actions .= '<a data-id="'.$values->id.'" data-target="lock" href="javascript:void(0);" class="btn btn-xs btn-warning m-1 terms-lock" title="Lock Supplier Terms"><i class="las la-unlock"></i></a>';
+                            } else {
+                                $actions .= '<a data-id="'.$values->id.'" data-target="unlock" href="javascript:void(0);" class="btn btn-xs btn-success m-1 terms-lock" title="Lock Supplier Terms"><i class="las la-lock"></i></a>';
+                            }
+                        // }
+
 
                         if($options['po-cancel'] && $values->is_send=='no' && $values->relGoodReceiveNote->count()==0){
                             $actions .= '<a data-src="'.route('pms.purchase.cancel.po', $values->id).'" class="btn btn-xs btn-danger deletePo m-1" title="Cancel Purchase Order" onclick="poActions($(this))"><i class="las la-times-circle"></i></a>';
                         }
+
+
 
                         /*
                         if ($values->relPoAttachment->count() <= 0 && $values->relSupplierPayments->whereIn('status',['approved','audited'])->count() <=0) {
@@ -1664,5 +1676,26 @@ class PurchaseController extends BaseController
             $data['message'] = $th->getMessage();
         }
         return response()->json($data);
+    }
+
+    public function getPoSupplierTerms($poId)
+    {
+        return DB::table("pms.purchase_orders as po")->select("po.id as po_id", "po.reference_no as po","po.purchase_order_terms as locked_terms", "s.term_condition as original_terms")
+            ->leftJoin('pms.quotations as q',  'q.id', 'po.quotation_id')
+            ->leftJoin('pms.suppliers as s',  's.id', 'q.supplier_id')
+            ->where('po.id', $poId)
+            ->get();
+    }
+
+    public function postPoSupplierTerms(Request $request, $poId)
+    {
+        try {
+            DB::table("pms.purchase_orders as po")->where('po.id', $poId)->update(['purchase_order_terms' => $request->term_condition]);
+
+            return response()->json(['status'=> 'success', 'message' => 'Supplier Terms Locked!'], 200);
+        } catch (Exception $ex) {
+            return response()->json(['status'=> 'error', 'message' => 'Unable to Lock!'], 400);
+        }
+        
     }
 }

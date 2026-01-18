@@ -281,7 +281,7 @@
                                             <label for="ship_mode">Ship Mode</label>
                                         </div>
                                     </div>
-                                    <div class="col-md-2 pb-1" v-if="[8,17].includes(Number(inputField.unit)) && Number(inputField.to_unit) === 1">
+                                    <div class="col-md-2 pb-1" v-if="[8,17].includes(Number(inputField.unit))">
                                         <div class="form-group mb-0 has-float-label has-required">
                                             <v-select id="send_by" class="select-data" v-model="inputField.send_by"
                                                 :options="$parent.attributes.wash_sender_list" 
@@ -3494,7 +3494,7 @@ export default {
                     $.notify("Wash type is required!", "error");
                     return;
                 }
-                if (parseInt(this.inputField.challan_type) === 2 && [8,17].includes(Number(this.inputField.unit)) && Number(this.inputField.to_unit) === 1 && !this.inputField.send_by) {
+                if (parseInt(this.inputField.challan_type) === 2 && [8,17].includes(Number(this.inputField.unit)) && !this.inputField.send_by) {
                     $.notify("Send By is required!", "error");
                     return;
                 }

@@ -2779,7 +2779,7 @@ class BillTrackingService
 
             $currency_code = $request->bills[0]['currency'];
             // $currency_id = $request->bills[0]['currency_id'];
-            $exchangeRate = $this->financeService->current_exchange_rate($currency_code, date('Y-m-d H:i:s'));
+            $exchangeRate = $this->financeService->current_exchange_rate('USD', date('Y-m-d H:i:s'));
             $exchange_rate_id = $exchangeRate->id;
             $exchange_rate = $currency_code != 'BDT' ? (isset($exchangeRate->buying_rate) ? $exchangeRate->buying_rate : $exchangeRate->rate) : 1;
 

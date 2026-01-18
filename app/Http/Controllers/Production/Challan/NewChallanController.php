@@ -59,20 +59,29 @@ class NewChallanController extends Controller
 
     public function wash_production()
     {
-        $order_color = DB::table('mr_purchase_order as po')
-        ->join('mr_material_color as c','po.clr_id','c.clr_id')
+        $po_data = DB::table('mr_purchase_order as po')
+        ->join('mr_material_color as clr','po.clr_id','clr.clr_id')
+        ->join('mr_country as cnt','po.po_delivery_country','cnt.cnt_id')
         ->join('mr_order_entry as o','po.mr_order_entry_order_id','o.order_id')
-        ->selectRaw("po.po_id,po.po_no,c.clr_name,c.clr_id,o.order_id,o.order_code,po.po_ex_fty,
-        o.wash_receive_qty as order_wash_rcv,o.wash_delivery_qty as order_wash_del,po.po_qty,po.wash_receive_qty,po.wash_delivery_qty")
+        ->join('mr_style as s','o.mr_style_stl_id','s.stl_id')
+        ->join('mr_buyer as b','o.mr_buyer_b_id','b.b_id')
+        ->selectRaw("po.po_id,po.po_no,clr.clr_name,clr.clr_id,o.order_id,o.order_code,po.po_ex_fty,s.stl_no,cnt.cnt_name,b.b_name,
+        po.po_qty,po.wash_receive_qty,po.wash_delivery_qty,po.reinstone_receive_qty,po.reinstone_delivery_qty")
+        ->where('po.po_ex_fty','>','2026-01-01')
         ->where(function($q){
-            $q->where('o.wash_receive_qty','>',0)->orWhere('o.wash_delivery_qty','>',0);
+            $q->where('po.wash_receive_qty','>',0)
+            ->orWhere('po.wash_delivery_qty','>',0)
+            ->orWhere('po.reinstone_receive_qty','>',0)
+            ->orWhere('po.reinstone_delivery_qty','>',0);
         })
-        ->where('po.po_ex_fty','>','2025-01-01')
         ->where('o.prod_unit',2)
-        ->orderBy('po.po_ex_fty','asc')
-        ->orderBy('po.po_id','asc')
+        ->where('po.export_status','<>',1)
+        ->orderBy('b.b_id','asc')
+        ->orderBy('s.stl_id','asc')
+        ->orderBy('o.order_id','asc')
+        ->orderBy('clr.clr_id','asc')
         ->get();
-        $po_ids = $order_color->pluck('po_id')->toArray();
+        $po_ids = $po_data->pluck('po_id')->toArray();
         $cutting = DB::table('daily_productions')
         ->whereIn('po_id',$po_ids)
         ->where('mr_operation_type_id',1)
@@ -87,32 +96,14 @@ class NewChallanController extends Controller
         ->groupBy('po_id')
         ->pluck('cut_qty','po_id')
         ->toArray();
-        foreach ($order_color as $key => &$value) {
+
+        foreach ($po_data as $key => &$value) {
             $value->cut_qty = ($cutting[$value->po_id] ?? 0) + ($gsl_cutting[$value->po_id] ?? 0);
+            $value->wash_wip = $value->wash_receive_qty - $value->wash_delivery_qty;
+            $value->stone_wip = $value->reinstone_receive_qty - $value->reinstone_delivery_qty;
         }
-        $order = $order_color->groupBy('order_id')->map(function($q){
-            $order_info = $q->first();
-            $order_data =  (Object)[];
-            $order_data->order_id = $order_info->order_id;
-            $order_data->order_code = $order_info->order_code;
-            $order_data->order_wash_rcv = $order_info->order_wash_rcv;
-            $order_data->order_wash_del = $order_info->order_wash_del;
-            $order_data->colors = $q->groupBy('clr_id')->map(function($c){
-                    $clr_info = $c->first();
-                    return (Object)[
-                        'clr_id' => $clr_info->clr_id,
-                        'clr_name' => $clr_info->clr_name,
-                        'clr_wash_rcv' => $c->sum('wash_receive_qty'),
-                        'clr_wash_del' => $c->sum('wash_delivery_qty'),
-                        'po_list' => $c->values(),
-                        'row' => $c->count()
-                    ];
-                })->values();
-                
-            $order_data->row = $order_data->colors->sum('row');
-            return $order_data;
-        })->values();
-        return response()->json($order);
+
+        return response()->json($po_data);
     }
 
     public function wash_production_update(Request $request)
@@ -122,6 +113,8 @@ class NewChallanController extends Controller
             $po = PurchaseOrder::findOrFail($request->po_id);
             $po->wash_receive_qty = $request->wash_receive_qty;
             $po->wash_delivery_qty = $request->wash_delivery_qty;
+            $po->reinstone_receive_qty = $request->reinstone_receive_qty;
+            $po->reinstone_delivery_qty = $request->reinstone_delivery_qty;
             if($po->save())
             {
                 $data['status'] = 'success';
@@ -168,6 +161,10 @@ class NewChallanController extends Controller
             $data['wash_production'] = true;
         } else { 
             $data['wash_challan'] = auth()->user()->canany(['Wash Challan']);
+            if(auth()->user()->canany(['Wash Production Monitoring']))
+            {
+                    $data['wash_production'] = true;
+            }
         }
         if(auth()->user()->canany(['Challan Add']))
         {
@@ -187,6 +184,7 @@ class NewChallanController extends Controller
         }
         $data['user_id']      = Auth::user()->id;
         $data['user_unit_id'] = Auth::user()->employee->as_unit_id;
+        $data['wash_sender_list'] = ['Mr Hassan','Mr Aminul','Mr Maqbool','Mr Ranjan','Mr Jakir','Mr Gouranga'];
         return view('production.challan.newlist', compact('data'));
     }
 
@@ -539,7 +537,6 @@ class NewChallanController extends Controller
 
     public function store(Request $request)
     {
-        // dd($request->all());
         DB::beginTransaction();
         try {
             $exportInvoices = collect($request->order)->pluck('invoice')->unique()->all();
@@ -617,6 +614,7 @@ class NewChallanController extends Controller
                 'total_roll_qty' => $totalRollQty ?? null,
                 'total_shift_qty' => $transfer_qty,
                 'gi_id' => $request->gi_id ?? null,
+                'send_by' => $request->send_by ?? null,
                 'order_code' => $orderCodes,
                 'style_no' => $styleNo,
                 'clr_name' => $clrName,
@@ -1740,7 +1738,7 @@ class NewChallanController extends Controller
                 'h.hr_unit_name as destination_unit',
                 'h.hr_unit_address as destination_address',
                 'h.hr_unit_telephone as destination_telephone',
-                'b.as_name as send_by',
+                'b.as_name as send_by','p.send_by as wash_sender',
                 'u.associate_id'
             )
             ->first();
@@ -2076,6 +2074,7 @@ class NewChallanController extends Controller
                 'transport_in_date' => $request->transport_in_date ?? null,
                 'is_hub' => $totalHubInvoice > 0 ? 1 : 0,
                 'wash_type' => isset($request->wash_type) ? $request->wash_type : null,
+                'send_by' => isset($request->send_by) ? $request->send_by : null,
                 'total_shift_qty' => $transfer_qty,
                 'draft_status' => $request->draft_status ?? 2,
             ]);

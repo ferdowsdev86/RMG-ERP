@@ -374,6 +374,7 @@ class BillingController extends Controller
                 'Unit',
                 'purchaseOrderRequisitions',
                 'purchaseOrderRequisitions.requisition',
+                'purchaseOrderRequisitions.requisition.parentRequisition',
                 'receiver','project',
                 'relPurchaseOrderItems.mconTradingItems',
             ])->findOrFail($id);
@@ -407,7 +408,8 @@ class BillingController extends Controller
             $deliveryContact = \App\User::find(getStoreManagerInfo('Store-Manager', $purchaseOrder->hr_unit_id));
             $requisition = [];
             foreach ($purchaseOrder->purchaseOrderRequisitions as $value) {
-                $requisition[] = $value->requisition->reference_no;
+                // $requisition[] = $value->requisition->reference_no;
+                $requisition[] = $value->requisition->parentRequisition->reference_no ?? $value->requisition->reference_no;
             }
             
             return viewMPDF('pms.backend.pages.billing.po-invoice-pdf', [

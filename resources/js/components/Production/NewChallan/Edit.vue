@@ -206,6 +206,14 @@
                                         <label for="ship_mode">Ship Mode</label>
                                     </div>
                                 </div>
+                                <div class="col-md-2 pb-1" v-if="[8,17].includes(Number(inputField.unit))">
+                                        <div class="form-group mb-0 has-float-label">
+                                            <v-select id="send_by" class="select-data" v-model="inputField.send_by"
+                                                :options="$parent.attributes.wash_sender_list" 
+                                                placeholder="Select Please..."></v-select>
+                                            <label for="send_by">Send By</label>
+                                        </div>
+                                    </div>
                                 <div class="col-md-2 pb-1">
                                     <div class="form-group mb-0 has-float-label">
                                         <input type="text" id="driver_name" v-model="inputField.driver_name"
@@ -1244,6 +1252,7 @@ export default {
                 wash_po_data:[],
                 rolls:[],
                 remarks:'',
+                send_by:'',
                 is_hub:false
             },
             dialog: false,
@@ -1350,6 +1359,7 @@ export default {
                     if (this.inputField.challan_type == 2) {
                         this.inputField.challan_type_name = "Wash";
                         this.inputField.wash_type = parseInt(master_data.wash_type);
+                        this.inputField.send_by = master_data.send_by;
                         this.inputField.wash_return_type = master_data.wash_return_type ? parseInt(master_data.wash_return_type) : null;
                     }
                     if (this.inputField.challan_type == 3) {

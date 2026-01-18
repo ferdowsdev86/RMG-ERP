@@ -36,9 +36,9 @@
             <div class="col-md-5 col-sm-12 px-1 text-right">
                 <div class="form-group has-required has-float-label mb-0">
                     <button type="button" class="btn btn-sm btn-outline-danger mr-2" @click="resetAll()"><i class="fa fa-window-close-o"></i>Cancel</button>
-                    <button type="button" class="btn btn-sm btn-outline-success" @click="save()" :disabled="btnDisable">
+                    <!-- <button type="button" class="btn btn-sm btn-outline-success" @click="save()" :disabled="btnDisable">
                         <i class="fa fa-spinner fa-spin" v-if="btnLoader"></i><i class="fa fa-save"></i> Transfer
-                    </button>
+                    </button> -->
                 </div>
             </div>
         </div>

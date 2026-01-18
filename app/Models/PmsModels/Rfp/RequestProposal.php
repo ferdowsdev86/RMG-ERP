@@ -62,4 +62,31 @@ class RequestProposal extends Model
         });
     }
 
+    // /**
+    //  * Get the quotation status: complete, partial, or pending
+    //  *
+    //  * @return string
+    //  */
+    // public function getQuotationStatusAttribute(): string
+    // {
+    //     // If no details, consider it pending (or adjust as needed)
+    //     if ($this->requestProposalDetails->isEmpty()) {
+    //         return 'pending';
+    //     }
+
+    //     $totalDetails = $this->requestProposalDetails->count();
+    //     $quotedCount = $this->requestProposalDetails->where('is_quotation', true)->count();
+
+    //     if ($quotedCount === $totalDetails) {
+    //         return 'complete';
+    //     }
+
+    //     if ($quotedCount === 0) {
+    //         return 'pending';
+    //     }
+
+    //     // Some are true, some are false
+    //     return 'partial';
+    // }
+
 }

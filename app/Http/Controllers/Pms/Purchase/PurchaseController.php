@@ -417,6 +417,9 @@ class PurchaseController extends BaseController
                     {
                         $actions .=' <a href="javascript:void(0);" data-id="'.$values->id.'" data-po="'.$values->reference_no.'" data-status="'.$values->service_stage.'" title="Update Service Status" class="btn btn-xs btn-primary m-1 service_stage"><i class="fa fa-tasks"></i></a>';
                     }
+                    
+                    $actions .= ' <a href="/pms/quotation/cs-compare-view-pdf/'.$values->relQuotation->request_proposal_id.'" target="_blank" title="Comparative Statement" class="btn btn-xs btn-info m-1"><i class="las la-sync"></i></a>';
+
                     return $actions;
 
                 })

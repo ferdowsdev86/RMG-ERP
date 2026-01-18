@@ -46,6 +46,7 @@ class RequestProposalController extends Controller
             ['requisition_date', 'request_date', 'text-center'],
             ['type', 'type', 'text-center'],
             ['created_by', 'created_by', 'text-center'],
+            // ['quotation_status', 'quotation_status', 'text-center'],
             ['actions', 'actions', 'text-center']
         );
     }
@@ -222,12 +223,29 @@ class RequestProposalController extends Controller
                         ->whereColumn('users.id', 'request_proposals.created_by')
                     );
                 })
+                // ->addColumn('quotation_status', function ($requestProposal) {
+                //     $status = $requestProposal->quotation_status; // from the accessor we added earlier
+
+                //     switch ($status) {
+                //         case 'complete':
+                //             return '<span class="mt-2 badge rounded-pill bg-success">Complete</span>';
+
+                //         case 'partial':
+                //             return '<span class="mt-2 badge rounded-pill bg-warning">Partial</span>';
+
+                //         case 'pending':
+                //             return '<span class="mt-2 badge rounded-pill bg-secondary">Pending</span>';
+
+                //         default:
+                //             return '<span class="mt-2 badge rounded-pill bg-light text-dark">Unknown</span>';
+                //     }
+                // })
                 ->addColumn('actions', function($requestProposal) use($options){
                     $actions='';
                     $actions.= '<div class="btn-group"><button class="btn dropdown-toggle" data-toggle="dropdown">
                     <span id="statusName"><svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor" class="bi bi-three-dots-vertical" viewBox="0 0 16 16"><path d="M9.5 13a1.5 1.5 0 1 1-3 0 1.5 1.5 0 0 1 3 0zm0-5a1.5 1.5 0 1 1-3 0 1.5 1.5 0 0 1 3 0zm0-5a1.5 1.5 0 1 1-3 0 1.5 1.5 0 0 1 3 0z"/></svg></span></button><ul class="dropdown-menu">';
 
-                    if($options['quotation-generate']){
+                    if($options['quotation-generate']) {
                         $actions.='<li><a target="_blank" href="'.route('pms.rfp.quotations.generate',$requestProposal->id).'"><i class="las la-plus"></i> Quotation Generate</a></li>';
                     }
 
@@ -1455,7 +1473,17 @@ class RequestProposalController extends Controller
                 'request_status' => 'rfp',
             ]);
 
-            $requisitionItems = RequisitionItem::with([
+            $alreadyRequisitionedProductIds = Requisition::where('parent_id', $req_id)
+                            ->with('items')
+                            ->get()
+                            ->pluck('items')           // Get all items collections
+                            ->flatten(1)               // Flatten into a single collection of items
+                            ->pluck('product_id')      // Extract product_id
+                            ->unique()                 // Remove duplicates if needed
+                            ->values()                 // Re-index the collection
+                            ->toArray();
+
+            $requisitionItems = RequisitionItem::whereNotIn('product_id', $alreadyRequisitionedProductIds)->with([
                 'requisition',
                 'product.productUnit',
                 'product.attributes.attributeOption.attribute'

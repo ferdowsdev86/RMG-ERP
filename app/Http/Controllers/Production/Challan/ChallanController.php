@@ -2349,6 +2349,107 @@ class ChallanController extends Controller
         return response()->json($data, 200);
     }
 
+    public function buyerPoDetails(Request $request)
+    {
+        $dpSub = DB::table('daily_productions')
+            ->select(
+                'po_id',
+                DB::raw("
+                    SUM(
+                        CASE 
+                            WHEN mr_operation_type_id = 3 
+                            AND status = 'In' 
+                            THEN prod_qty 
+                            ELSE 0 
+                        END
+                    ) AS finish_in
+                ")
+            )
+            ->where('prod_unit_id', $request->unit)
+            ->groupBy('po_id');
+        $data = DB::table('mr_purchase_order as po')
+            ->joinSub($dpSub, 'dp', function ($join) {
+                $join->on('dp.po_id', '=', 'po.po_id');
+            })
+            ->join('mr_order_entry as o', 'o.order_id', '=', 'po.mr_order_entry_order_id')
+            ->join('mr_style as s', 's.stl_id', '=', 'o.mr_style_stl_id')
+            ->leftJoin('mr_material_color as c', 'c.clr_id', '=', 'po.clr_id')
+            ->select(
+                DB::raw('false as checked'),
+                's.stl_id',
+                's.stl_no',
+                'o.order_id',
+                'o.order_code',
+                'po.po_id',
+                'po.po_no',
+                'po.po_qty',
+                'po.po_type',
+                'c.clr_id',
+                'c.clr_name',
+                'c.clr_addt_name',
+                DB::raw('po.wash_delivery_qty - dp.finish_in AS wash_balance')
+            )
+
+            // FILTERS
+            ->when($request->style, fn ($q) =>
+                $q->where('s.stl_no', 'like', "%{$request->style}%")
+            )
+            ->when($request->order, fn ($q) =>
+                $q->where('o.order_code', 'like', "%{$request->order}%")
+            )
+            ->when($request->po, fn ($q) =>
+                $q->where('po.po_no', 'like', "%{$request->po}%")
+            )
+            ->when($request->color, fn ($q) =>
+                $q->where('c.clr_name', 'like', "%{$request->color}%")
+            )
+
+            ->where('o.mr_buyer_b_id', $request->buyer)
+
+            // CORRECT PLACE FOR AGGREGATE CONDITION
+            ->whereRaw('po.wash_delivery_qty - dp.finish_in > 0')
+
+            ->orderByDesc('po.po_ex_fty')
+            ->limit(40)
+            ->get()
+            ->each(fn ($item) => $item->checked = false);
+        // dd($data);
+        if ($data->isEmpty()) {
+            return response()->json([], 200);
+        }
+            
+        $poIds = $data->pluck('po_id')->toArray();
+        $sizes = DB::table('mr_purchase_order as po')
+            ->leftJoin('mr_po_size_qty as psz', 'psz.po_id', '=', 'po.po_id')
+            ->leftJoin('mr_product_size as sz', 'sz.id', '=', 'psz.mr_product_size_id')
+            ->leftJoin('mbm_production.pr_challan_po_size as cps', function ($join) {
+                $join->on('cps.po_id', '=', 'po.po_id')
+                     ->on('cps.size_id', '=', 'sz.id')
+                     ->where('cps.status', 0);
+            })
+            ->whereIn('po.po_id', $data->pluck('po_id'))
+            ->select(
+                'po.po_id',
+                'sz.id as size_id',
+                'sz.mr_product_pallete_name',
+                "psz.qty",
+                DB::raw('COALESCE(SUM(cps.qty),0) as prod_qty'),
+                DB::raw('false as checked'),
+                DB::raw('null as line_id'),
+            )
+            ->where('psz.qty', '>', 0)
+            ->groupBy('po.po_id','sz.id')
+            ->orderBy('sz.mr_product_pallete_name', 'asc')
+            ->get()
+            ->groupBy('po_id');
+        // dd($sizes);
+        $data->each(function ($item) use ($sizes) {
+            $item->sizes = $sizes[$item->po_id] ?? collect();
+        });
+
+        return response()->json($data, 200);
+    }
+
     public function createFinishingChallan(Request $request)
     {
         DB::beginTransaction();
@@ -2665,6 +2766,49 @@ class ChallanController extends Controller
                 'type'    => 'error',
                 'message' => $e->getMessage(),
             ], 500);
+        }
+    }
+
+    public function getBuyer(Request $request)
+    {
+        $data['type'] = 'error';
+        try {
+            if (empty($request->unit)) {
+                return response()->json([
+                    'type' => 'error',
+                    'message' => 'No unit selected'
+                ]);
+            }
+
+            $fromDate = now()->subMonths(2)->toDateString();
+            $toDate   = now()->addMonths(2)->toDateString();
+
+            $getBuyer = DB::table('mr_order_entry')
+                ->where(function ($o) use ($request) {
+                    $o->where('prod_unit', $request->unit)
+                    ->orWhere('unit_id', $request->unit);
+                })
+                ->whereBetween('order_delivery_date', [$fromDate, $toDate])
+                // ->where('order_type', [1])
+                ->select('mr_buyer_b_id')
+                // ->selectRaw('SUM(order_qty) as total_qty')
+                ->groupBy('mr_buyer_b_id')
+                // ->orderByDesc('total_qty')
+                ->pluck('mr_buyer_b_id');
+            if(!empty($getBuyer)) {
+                $getBuyer = collect(buyer_by_id())->whereIn('b_id', $getBuyer)->pluck('b_name', 'b_id');
+            }
+            // dd($getBuyer);
+            return response()->json([
+                'type' => 'success',
+                'data' => $getBuyer
+            ]);
+
+        } catch (\Exception $e) {
+            return response()->json([
+                'type' => 'error',
+                'message' => $e->getMessage()
+            ]);
         }
     }
 

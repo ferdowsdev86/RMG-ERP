@@ -541,8 +541,8 @@
                                                 :key="gd_key"
                                                 style="font-size: 12px"
                                             >
-                                                #{{ gd.lc_contract_no }} dated
-                                                {{ gd.contract_issue_date }}
+                                                #{{ gd.lsa_status == 1 ? gd.ref_contract_no : gd.lc_contract_no }} dated
+                                                {{ gd.lsa_status == 1 ? gd.apparel_issue_date : gd.contract_issue_date }}
                                                 Value {{ gd.currency_name
                                                 }}{{ gd.currency_symbol
                                                 }}{{ gd.contract_value }}

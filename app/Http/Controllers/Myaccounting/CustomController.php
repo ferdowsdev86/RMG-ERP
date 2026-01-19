@@ -93,6 +93,15 @@ class CustomController extends Controller{
             DB::raw("GROUP_CONCAT(model_no ORDER BY model_no ASC SEPARATOR ',') as models")
         )
         ->groupBy('product_id', 'subject_id', 'price')->get();
+
+        $qry2 = DB::table('pms.fixed_asset_batches')
+        ->select(
+            DB::raw("sum(value) as value")
+        )
+        ->where('unit_id', 17)
+        ->groupBy('product_id', 'subject_id', 'price')
+        ->get();
+        return collect($qry1)->sum('price') .', '. collect($qry2)->sum('value');
         
         $hr_units = DB::table('hr_unit')->select('hr_unit_id','hr_unit_short_name')->get()->keyBy('hr_unit_id');
         foreach($qry1 as $row){

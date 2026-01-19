@@ -51,7 +51,7 @@ class BudgetController extends Controller
     public function budgetReportData(Request $e)
     {
         $cost_center_id = $e->cost_center_id > 0 ? [$e->cost_center_id] : [];
-        if(in_array(-1, $e->unit_id) && $e->cost_center_id > 0){
+        if(!empty($e->unit_id) && in_array(-1, $e->unit_id) && $e->cost_center_id > 0){
             $ccs = CostCentre::find($e->cost_center_id);
             $cost_center_id = $ccs ? CostCentre::where('name', $ccs->name)->pluck('id') : [];
         }

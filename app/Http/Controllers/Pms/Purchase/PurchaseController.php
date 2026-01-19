@@ -954,7 +954,8 @@ class PurchaseController extends BaseController
                     'exchangeRate' => $exchangeRate,
                     'same' => $same,
                     'requisition' => $requisition,
-                    'amend_id' => $amend_id
+                    'amend_id' => $amend_id,
+                    'without_price' => $request->has('without_price') && $request->without_price == 1 ? 1 : 0,
                 ]);
 
                 if (request()->has('view')) {

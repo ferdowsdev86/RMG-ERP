@@ -1080,7 +1080,7 @@ class StyleController extends Controller
                 return back()->withInput();
             }
         } catch (\Exception $e) {
-            DB::rollback();
+            // DB::rollback();
             toastr()->error($e->getMessage());
             return back()->withInput();
         }
@@ -4554,9 +4554,8 @@ class StyleController extends Controller
             $data->unit_id = $styleToCopy->unit_id;
             $data->techpack = $techpackimage;
             $data->ie_unit_id = $request->ie_unit;
-            $data->ie_status  =  $data->ie_unit ? 1 : 0;
+            $data->ie_status  = 1;
             $data->thread_library_status  =  $data->ie_unit ? 1 : 0;
-            //dd($data);
 
             if ($data->save()) {
                 $stl_id = $data->stl_id;

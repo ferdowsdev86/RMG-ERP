@@ -1838,52 +1838,55 @@ export default {
             this.dialog = false;
         },
         save(type) {
-            this.btnType = type;
-            if(this.btnDisable) return;
-            if (this.inputField.unit == null) {
-                $.notify("Provide Unit First!", "error");
-                return;
-            } else if (!this.inputField.to_unit && parseInt(this.inputField.challan_type) === 1) {
-                $.notify("To unit is required!", "error");
-                return;
-            } else if (this.inputField.to_unit === -1 && !this.inputField.to_address) {
-                $.notify("To address is required!", "error");
-                return;
-            } else if (this.inputField.buyer == null && ![1,2,3].includes(parseInt(this.inputField.challan_type))) {
-                $.notify("Provide Buyer First!", "error");
-                return;
-            } else if (this.inputField.challan_type == null) {
-                $.notify("Provide Challan Type First!", "error");
-                return;
-            } else {
-                if (this.inputField.challan_type == 1) {
-                    this.inputField.tracking_id = null;
-                }
-                if([2,3].includes(parseInt(this.inputField.challan_type)))
-                {
-                    if(!this.inputField.to_unit && !this.inputField.destination)
+            if(confirm("Are you sure to save this data?"))
+            {
+                this.btnType = type;
+                if(this.btnDisable) return;
+                if (this.inputField.unit == null) {
+                    $.notify("Provide Unit First!", "error");
+                    return;
+                } else if (!this.inputField.to_unit && parseInt(this.inputField.challan_type) === 1) {
+                    $.notify("To unit is required!", "error");
+                    return;
+                } else if (this.inputField.to_unit === -1 && !this.inputField.to_address) {
+                    $.notify("To address is required!", "error");
+                    return;
+                } else if (this.inputField.buyer == null && ![1,2,3].includes(parseInt(this.inputField.challan_type))) {
+                    $.notify("Provide Buyer First!", "error");
+                    return;
+                } else if (this.inputField.challan_type == null) {
+                    $.notify("Provide Challan Type First!", "error");
+                    return;
+                } else {
+                    if (this.inputField.challan_type == 1) {
+                        this.inputField.tracking_id = null;
+                    }
+                    if([2,3].includes(parseInt(this.inputField.challan_type)))
                     {
-                        $.notify("To unit or destination is required!", "error");
-                        return;
+                        if(!this.inputField.to_unit && !this.inputField.destination)
+                        {
+                            $.notify("To unit or destination is required!", "error");
+                            return;
+                        }
                     }
                 }
+                this.btnDisable = this.btnLoader = true;
+                this.inputField.draft_status = this.btnType === 3 ? 1  : 2;
+                axios
+                    .put(
+                        "/production/newchallan/list/" + this.challan_id,
+                        this.inputField
+                    )
+                    .then((response) => {
+                        this.btnDisable = this.btnLoader = false;
+                        $.notify(response.data.message, response.data.type);
+                        if (response.data.type === "success") {
+                            this.$parent.getListData();
+                            this.$emit('hideModal');
+                            this.$parent.viewChallanModal(this.challan_id);
+                        }
+                    });
             }
-            this.btnDisable = this.btnLoader = true;
-            this.inputField.draft_status = this.btnType === 3 ? 1  : 2;
-            axios
-                .put(
-                    "/production/newchallan/list/" + this.challan_id,
-                    this.inputField
-                )
-                .then((response) => {
-                    this.btnDisable = this.btnLoader = false;
-                    $.notify(response.data.message, response.data.type);
-                    if (response.data.type === "success") {
-                        this.$parent.getListData();
-                        this.$emit('hideModal');
-                        this.$parent.viewChallanModal(this.challan_id);
-                    }
-                });
         },
         addGeneralOrder() {
             this.inputField.order.push({

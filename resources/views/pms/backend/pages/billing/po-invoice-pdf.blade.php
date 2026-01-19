@@ -516,8 +516,9 @@ $getUnitName = getUnitCode($purchaseOrder->id);
     @if(!$directPurchase)
     <strong>Terms & Conditions:</strong>
     <div>
-        {!! isset($purchaseOrder->relQuotation->relSuppliers->term_condition) ?
-        $purchaseOrder->relQuotation->relSuppliers->term_condition : '' !!}
+        {!! !is_null($purchaseOrder->purchase_order_terms) ? $purchaseOrder->purchase_order_terms : $purchaseOrder->relQuotation->relSuppliers->term_condition !!}
+        {{-- {!! isset($purchaseOrder->relQuotation->relSuppliers->term_condition) ?
+        $purchaseOrder->relQuotation->relSuppliers->term_condition : '' !!} --}}
     </div>
     @endif
     </div>

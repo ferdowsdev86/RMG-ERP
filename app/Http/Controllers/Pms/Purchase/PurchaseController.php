@@ -417,13 +417,13 @@ class PurchaseController extends BaseController
                             }
                         }
 
-                        // if ($options['lock-terms']) {
+                        if ($values->is_send == 'no') {
                             if (is_null($values->purchase_order_terms)) {
                                 $actions .= '<a data-id="'.$values->id.'" data-target="lock" href="javascript:void(0);" class="btn btn-xs btn-warning m-1 terms-lock" title="Lock Supplier Terms"><i class="las la-unlock"></i></a>';
                             } else {
                                 $actions .= '<a data-id="'.$values->id.'" data-target="unlock" href="javascript:void(0);" class="btn btn-xs btn-success m-1 terms-lock" title="Lock Supplier Terms"><i class="las la-lock"></i></a>';
                             }
-                        // }
+                        }
 
 
                         if($options['po-cancel'] && $values->is_send=='no' && $values->relGoodReceiveNote->count()==0){

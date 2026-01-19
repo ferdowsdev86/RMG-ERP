@@ -580,10 +580,10 @@ export default {
         showRollModal(roll,i)
         {
             this.orderRolls();
-            this.roll_index = i;
+            this.roll_index = roll.id;
             this.rollSearch = {
                 roll_no:null,
-                shade:this.fields.rolls[this.roll_index].shade ?? null,
+                shade:roll.shade ?? null,
                 shrinkage_group:null
             };
             
@@ -591,15 +591,17 @@ export default {
         },
         confirmRolls(roll)
         {
-            if(this.fields.rolls[this.roll_index].shade && (this.fields.rolls[this.roll_index].shade !== roll.shade))
+
+            const rollIndex = this.fields.rolls.findIndex(rl => Number(rl.id) === Number(this.roll_index));
+            if(this.fields.rolls[rollIndex].shade && (this.fields.rolls[rollIndex].shade !== roll.shade))
             {
                 $.notify('Different shade roll not allowed','warning');
                 return;
             }
-            this.fields.rolls[this.roll_index].extra_roll_no = roll.roll_no;
-            this.fields.rolls[this.roll_index].extra_roll_qty = roll.qty;
-            this.fields.rolls[this.roll_index].defect_panel = null;
-            this.fields.rolls[this.roll_index].replaced_qty = null;
+            this.fields.rolls[rollIndex].extra_roll_no = roll.roll_no;
+            this.fields.rolls[rollIndex].extra_roll_qty = roll.qty;
+            this.fields.rolls[rollIndex].defect_panel = null;
+            this.fields.rolls[rollIndex].replaced_qty = null;
             this.rollModal = false;
         },
         convertToYds(roll)

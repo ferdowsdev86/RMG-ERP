@@ -241,6 +241,7 @@ class PurchaseController extends BaseController
                 'amends',
                 'purchaseOrderRequisitions',
                 'purchaseOrderRequisitions.requisition',
+                'purchaseOrderRequisitions.requisition.parentRequisition',
                 'relUsersList'
             ])
             ->whereHas('relQuotation', function($query){
@@ -311,12 +312,29 @@ class PurchaseController extends BaseController
                 })
                 // multiple requisition 
                 ->addColumn('requisition_no', function($values){
-                    return collect($values->purchaseOrderRequisitions)->pluck('requisition.reference_no')->implode(', ');
+                    // $values->purchaseOrderRequisitions->parentRequisition->reference_no ?? $values->purchaseOrderRequisitions->reference_no;
+                    // return collect($values->purchaseOrderRequisitions)->pluck('requisition.reference_no')->implode(', ');
+                    return collect($values->purchaseOrderRequisitions)
+                            ->pluck('requisition')
+                            ->map(fn ($req) => $req->parentRequisition->reference_no ?? $req->reference_no)
+                            ->implode(', ');
                 })
+                // ->filterColumn('requisition_no', function ($query, $keyword) {
+                //     return $query->whereHas('purchaseOrderRequisitions', function ($query) use($keyword) {
+                //         $query->whereHas('requisition', function ($query) use($keyword) {
+                //             $query->where('reference_no', 'LIKE', '%'.$keyword.'%');
+                //         });
+                //     });
+                // })
                 ->filterColumn('requisition_no', function ($query, $keyword) {
-                    return $query->whereHas('purchaseOrderRequisitions', function ($query) use($keyword) {
-                        $query->whereHas('requisition', function ($query) use($keyword) {
-                            $query->where('reference_no', 'LIKE', '%'.$keyword.'%');
+                    $query->whereHas('purchaseOrderRequisitions.requisition', function ($q) use ($keyword) {
+                        $q->where(function ($subQ) use ($keyword) {
+                            // Match parent's reference_no if parent exists
+                            $subQ->whereHas('parentRequisition', function ($parentQ) use ($keyword) {
+                                $parentQ->where('reference_no', 'LIKE', "%{$keyword}%");
+                            })
+                            // OR match own reference_no (covers both no parent and fallback)
+                            ->orWhere('reference_no', 'LIKE', "%{$keyword}%");
                         });
                     });
                 })

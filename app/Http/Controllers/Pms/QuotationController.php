@@ -2321,8 +2321,22 @@ class QuotationController extends Controller
                 ->filterColumn('reference_no', function ($query, $keyword) {
                     return $query->where('reference_no', 'LIKE', '%'.$keyword.'%');
                 })
-                ->addColumn('supplier', function($values){
-                    return '<button class="btn btn-sm btn-xs mr-1 '.($values->is_approved=='halt'?' btn-warning':'btn-success').'">'.$values->relSuppliers->name.' ('.$values->relSuppliers->code.')</button>';
+                // ->addColumn('supplier', function($values){
+                //     return '<button class="btn btn-sm btn-xs mr-1 '.($values->is_approved=='halt'?' btn-warning':'btn-success').'">'.$values->relSuppliers->name.' ('.$values->relSuppliers->code.')</button>';
+                // })
+                ->addColumn('supplier', function($values) {
+                    // Safely get supplier if exists
+                    $supplier = $values->relSuppliers;
+
+                    if (!$supplier) {
+                        return '<span class="text-danger text-center" style="font-weight: 700;"><i class="las la-exclamation-triangle"></i> No supplier</span>';
+                    }
+
+                    $btnClass = $values->is_approved == 'halt' ? 'btn-warning' : 'btn-success';
+
+                    return '<button class="btn btn-sm btn-xs mr-1 ' . $btnClass . '">
+                                ' . e($supplier->name) . ' (' . e($supplier->code) . ')
+                            </button>';
                 })
                 ->filterColumn('supplier', function ($query, $keyword) {
                     return $query->whereHas('relSuppliers', function ($query) use($keyword) {

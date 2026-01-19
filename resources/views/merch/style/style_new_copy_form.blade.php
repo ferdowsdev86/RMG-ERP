@@ -449,7 +449,7 @@
                                         </div>
 
                                         <button class="btn btn-success" type="submit">
-                                            Save &nbsp;
+                                            <i class="fa fa-save"></i> Save &nbsp;
                                         </button>
                                  
 

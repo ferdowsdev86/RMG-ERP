@@ -174,11 +174,11 @@ export default {
   props: ["attrs"],
   created() {
     this.units = [
-    {
+      {
         hr_unit_id: -1,
-        hr_unit_short_name: "All Unit"
+        hr_unit_short_name: "All Unit",
       },
-      ...this.attrs.units
+      ...this.attrs.units,
     ];
     this.action = this.attrs.action;
     this.user_id = this.attrs.user_id;
@@ -420,10 +420,13 @@ export default {
         this.fields.selected_rows.length === this.ledgers.length ? true : false;
     },
     getUnitCostCenter() {
-      this.unit_cost_centers = this.attrs.cost_centers.filter(
-        (item) => parseInt(item.hr_unit_id) === parseInt(this.filter.unit_id[0])
-      );
-      console.log(this.filter.unit_id[0], this.unit_cost_centers);
+      if (this.filter.unit_id[0] == "-1") {
+        this.unit_cost_centers = this.attrs.all_cost_centers;
+      } else {
+        this.unit_cost_centers = this.attrs.cost_centers.filter(
+          (item) => parseInt(item.hr_unit_id) === parseInt(this.filter.unit_id[0])
+        );
+      }
     },
 
     refreshTable() {
@@ -627,7 +630,7 @@ export default {
 
       // Auto column width
       worksheet["!cols"] = [
-        { wch: 6 },  // SL
+        { wch: 6 }, // SL
         { wch: 12 }, // Unit
         { wch: 20 }, // Department
         { wch: 35 }, // Ledger Head
@@ -641,11 +644,8 @@ export default {
       XLSX.utils.book_append_sheet(workbook, worksheet, "Cash Budget");
 
       // ===== 6. Download =====
-      XLSX.writeFile(
-        workbook,
-        `cash-budget-report-${this.filter.budget_month}.xlsx`
-      );
-    }
+      XLSX.writeFile(workbook, `cash-budget-report-${this.filter.budget_month}.xlsx`);
+    },
   },
 };
 </script>

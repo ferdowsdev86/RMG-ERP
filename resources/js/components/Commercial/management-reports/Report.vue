@@ -1971,6 +1971,9 @@
                                     </div>
 
                                 </div>
+                                <div class="col-md-12 text-right">
+                                    <button class="btn btn-success btn-sm mb-2" @click="exportExcel"><i class="fa fa-download" aria-hidden="true"></i> All Stage Excel</button>
+                                </div>
                                 <div v-for="(received_plan, key) in resultData.po_confirm_data" class="panel border-1 ">
                                     <div class="panel-heading p-1 pl-2">
                                         <div class="row">
@@ -3986,6 +3989,8 @@ import MonthlyReceivedDetailsReport from "./MonthlyReceivedDetailsReport.vue";
 import MonthlyReceivableVsPayable from "./MonthlyReceivableVsPayable.vue";
 import ExportChallanInvoice from "./ExportChallanInvoice.vue";
 import OrderSummaryModal from "../../Merch/reports/OrderSummaryModal.vue";
+import * as XLSX from 'xlsx-js-style';
+import { saveAs } from 'file-saver';
 export default {
     name: "filterCommercialManagementReport",
     components: {
@@ -4815,6 +4820,488 @@ export default {
         {
             return new Intl.NumberFormat('en-IN').format(value);
         },
+//         exportExcel() {
+//             const toRGB = (hex) => {
+//   if (!hex) return null;
+
+//   // remove #
+//   hex = hex.replace('#', '').trim();
+
+//   // support shorthand (#abc)
+//   if (hex.length === 3) {
+//     hex = hex.split('').map(c => c + c).join('');
+//   }
+
+//   return hex.toUpperCase();
+// };
+
+// const safeRGB = (hex) => {
+//   if (!hex || typeof hex !== 'string') return null;
+
+//   hex = hex.replace('#', '').trim();
+
+//   // expand shorthand
+//   if (hex.length === 3) {
+//     hex = hex.split('').map(c => c + c).join('');
+//   }
+
+//   // only allow valid 6-char hex
+//   if (!/^[0-9A-Fa-f]{6}$/.test(hex)) {
+//     return null;
+//   }
+
+//   return hex.toUpperCase();
+// };
+
+
+//     const wsData = [];
+
+//     /* =========================
+//        STYLES
+//     ==========================*/
+//     const headerStyle = {
+//       font: { bold: true, color: { rgb: "FFFFFF" } },
+//       fill: { fgColor: { rgb: "4472C4" } },
+//       alignment: { horizontal: "center", vertical: "center" },
+//       border: {
+//         top: { style: "thin" },
+//         bottom: { style: "thin" },
+//         left: { style: "thin" },
+//         right: { style: "thin" }
+//       }
+//     };
+
+//     const titleStyle = { font: { bold: true } };
+//     const center = { alignment: { horizontal: "center" } };
+//     const right  = { alignment: { horizontal: "right" } };
+
+//     const addRow = (row = []) => wsData.push(row);
+
+//     /* =====================================================
+//        SECTION 1 : PO + ORDER (po_confirm_data)
+//     ======================================================*/
+//     Object.entries(this.resultData.po_confirm_data || {}).forEach(
+//   ([key, received_plan]) => {
+
+//     addRow([{ v: `${key}`, s: titleStyle }]);
+//     addRow([]);
+
+//     const headers = [
+//       'SL','Unit','Buyer','Bank','File No','As Unit','Contract No','Order No','PO No',
+//       'Country','PO Qty','Export Qty','Short Qty','Excess Qty','Price','Value',
+//       'PO Ex-Fty','Act Ex-Fty','Expected','BL Date','RDT','Invoice No','Buyer Ageing'
+//     ].map(h => ({ v: h, s: headerStyle }));
+
+//     addRow(headers);
+
+//     Object.values(received_plan.data || {}).forEach((po, i) => {
+
+//       // ===== determine background =====
+//       let rowBg = null;
+
+//       if (po.shipment_failed) {
+//         rowBg = 'F7C6C5'; // red
+//       } else if (po.bg) {
+//         rowBg = toRGB(po.bg);
+//       }
+
+//       const rowStyle = rowBg
+//         ? { fill: { fgColor: { rgb: rowBg } } }
+//         : {};
+
+//       addRow([
+//         { v: i + 1, s: { ...center, ...rowStyle } },
+//         { v: po.unit, s: rowStyle },
+//         { v: po.buyer, s: rowStyle },
+//         { v: po.bank, s: rowStyle },
+//         { v: po.file_no, s: rowStyle },
+//         { v: po.file_unit, s: rowStyle },
+//         { v: po.contract_no, s: rowStyle },
+//         { v: po.order_code, s: rowStyle },
+//         { v: po.po_no, s: rowStyle },
+//         { v: po.cnt_name, s: rowStyle },
+//         { v: Number(po.actual_po_qty || 0), s: rowStyle },
+//         { v: Number(po.po_qty || 0), s: rowStyle },
+//         { v: Number(po.short_qty || 0), s: rowStyle },
+//         { v: Math.max(Number(po.po_qty || 0) - Number(po.actual_po_qty || 0), 0), s: rowStyle },
+//         { v: Number(po.selling_fob || 0), s: { ...right, ...rowStyle } },
+//         { v: Number(po.po_value ?? po.value ?? 0), s: { ...right, ...rowStyle } },
+//         { v: po.po_ex_fty, s: rowStyle },
+//         { v: po.invoice_ex_fty, s: rowStyle },
+//         { v: po.expected_dt, s: rowStyle },
+//         { v: po.bl_date, s: rowStyle },
+//         { v: po.rdt, s: rowStyle },
+//         { v: po.invoice_no, s: rowStyle },
+//         { v: po.buyer_ageing, s: rowStyle }
+//       ]);
+//     });
+
+//     addRow([]);
+//   }
+// );
+
+
+//     /* =====================================================
+//        SECTION 2 : INVOICE / BL STAGE
+//     ======================================================*/
+//     addRow([{ v: 'INVOICE / BL STAGE', s: titleStyle }]);
+//     addRow([]);
+
+//     const headers2 = [
+//       'SL','Unit','Buyer','Bank','File No','As Unit','Contract No','Order No','PO No',
+//       'Country','Ship Mode','PO Qty','Export Qty','Short Qty','Excess Qty',
+//       'Price','Value','PO Ex-Fty','Act Ex-Fty','Expected','BL Date','RDT',
+//       'Invoice No','Buyer Ageing','Status'
+//     ].map(h => ({ v: h, s: headerStyle }));
+
+//     addRow(headers2);
+
+//     Object.values(this.resultData.details_data.invoice_bl_stage_data || {})
+//       .forEach((po, i) => {
+//         addRow([
+//           { v: i + 1, s: center },
+//           po.unit,
+//           po.buyer,
+//           po.bank,
+//           po.file_no,
+//           po.file_unit,
+//           po.contract_no,
+//           po.order_code,
+//           po.po_no,
+//           po.cnt_name,
+//           po.ship_mode,
+//           Number(po.actual_po_qty || 0),
+//           po.po_qty,
+//           Math.max(Number(po.actual_po_qty || 0) - Number(po.po_qty || 0), 0),
+//           Math.max(Number(po.po_qty || 0) - Number(po.actual_po_qty || 0), 0),
+//           { v: po.selling_fob, s: right },
+//           { v: po.value, s: right },
+//           po.po_ex_fty,
+//           po.invoice_ex_fty,
+//           po.bl_expected_dt || po.invoice_expected_dt,
+//           po.bl_date,
+//           po.rdt,
+//           po.invoice_no,
+//           po.buyer_ageing,
+//           po.stage_status
+//         ]);
+//       });
+
+//     addRow([]);
+
+//     /* =====================================================
+//        SECTION 3 : RECEIVED RIM STAGE
+//     ======================================================*/
+//     const rimRowStyle = {
+//   fill: { fgColor: { rgb: 'C7EED8' } }
+// };
+//     addRow([{ v: 'RIM STAGE', s: titleStyle }]);
+// addRow([]);
+
+// Object.values(this.resultData.details_data.received_rim_stage_data || {})
+//   .forEach(inv => {
+//     inv.po_data.forEach(po => {
+//       addRow([
+//         { v: po.serial, s: rimRowStyle },
+//         { v: po.unit, s: rimRowStyle },
+//         { v: po.buyer, s: rimRowStyle },
+//         { v: po.bank, s: rimRowStyle },
+//         { v: po.file_no, s: rimRowStyle },
+//         { v: po.file_unit, s: rimRowStyle },
+//         { v: po.contract_no, s: rimRowStyle },
+//         { v: po.order_code, s: rimRowStyle },
+//         { v: po.po_no, s: rimRowStyle },
+//         { v: po.cnt_name, s: rimRowStyle },
+//         { v: po.ship_mode, s: rimRowStyle },
+//         { v: Number(po.actual_po_qty || 0), s: rimRowStyle },
+//         { v: Number(po.po_qty || 0), s: rimRowStyle },
+//         { v: Math.max(Number(po.actual_po_qty || 0) - Number(po.po_qty || 0), 0), s: rimRowStyle },
+//         { v: Math.max(Number(po.po_qty || 0) - Number(po.actual_po_qty || 0), 0), s: rimRowStyle },
+//         { v: po.selling_fob, s: { ...right, ...rimRowStyle } },
+//         { v: inv.value, s: { ...right, ...rimRowStyle } },
+//         { v: po.po_ex_fty, s: rimRowStyle },
+//         { v: po.ex_factory_date, s: rimRowStyle },
+//         { v: po.bl_expected_dt, s: rimRowStyle },
+//         { v: po.bl_date, s: rimRowStyle },
+//         { v: po.rdt, s: rimRowStyle },
+//         { v: po.invoice_no, s: rimRowStyle },
+//         { v: po.buyer_ageing, s: rimRowStyle },
+//         { v: 'Received', s: rimRowStyle }
+//       ]);
+//     });
+//   });
+
+
+//     /* =====================================================
+//        SECTION 4 & 5 : SAMPLE COURIER (PO + ORDER)
+//     ======================================================*/
+//     const courierSections = [
+//       { title: 'SAMPLE COURIER (PO)', data: this.resultData.details_data.sample_courier_po_stage_data },
+//       { title: 'SAMPLE COURIER (ORDER)', data: this.resultData.details_data.sample_courier_order_stage_data }
+//     ];
+
+//     courierSections.forEach(sec => {
+//       if (!Object.values(sec.data || {}).length) return;
+
+//       addRow([]);
+//       addRow([{ v: sec.title, s: titleStyle }]);
+//       addRow([]);
+
+//       Object.values(sec.data).forEach(po => {
+//         addRow([
+//           po.serial,
+//           po.unit,
+//           po.buyer,
+//           po.bank,
+//           po.file_no,
+//           po.file_unit,
+//           po.contract_no,
+//           po.order_code,
+//           po.po_no,
+//           po.cnt_name,
+//           po.ship_mode,
+//           Number(po.actual_po_qty || 0),
+//           po.qty || po.order_qty,
+//           Math.max(Number(po.actual_po_qty || 0) - (Number(po.qty || 0) || Number(po.order_qty || 0)), 0),
+//           Math.max((Number(po.qty || 0) || Number(po.order_qty || 0)) - Number(po.actual_po_qty || 0), 0),
+//           { v: po.selling_fob, s: right },
+//           { v: po.po_value, s: right },
+//           po.po_ex_fty,
+//           po.ex_factory_date,
+//           po.expected_dt,
+//           po.bl_date,
+//           po.rdt,
+//           po.invoice_no,
+//           po.buyer_ageing,
+//           'Courier'
+//         ]);
+//       });
+//     });
+
+//     /* =========================
+//        CREATE & DOWNLOAD
+//     ==========================*/
+//     const ws = XLSX.utils.aoa_to_sheet(wsData);
+//     ws['!cols'] = Array(26).fill({ wch: 18 });
+
+//     const wb = XLSX.utils.book_new();
+//     XLSX.utils.book_append_sheet(wb, ws, 'Shipment Report');
+
+//     const buffer = XLSX.write(wb, { bookType: 'xlsx', type: 'array' });
+//     const blob = new Blob([buffer], {
+//       type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'
+//     });
+
+//     const link = document.createElement('a');
+//     link.href = URL.createObjectURL(blob);
+//     link.download = `Monthly_Receivable_Stage_Wise_Report_${new Date().toISOString().slice(0,10)}.xlsx`;
+//     link.click();
+//     URL.revokeObjectURL(link.href);
+//   }
+exportExcel() {
+
+  /* =====================================================
+     SAFE HELPERS (CRITICAL)
+  ======================================================*/
+  const safeRGB = (hex) => {
+    if (!hex || typeof hex !== 'string') return null;
+
+    hex = hex.replace('#', '').trim();
+    if (hex.length === 3) {
+      hex = hex.split('').map(c => c + c).join('');
+    }
+    if (!/^[0-9A-Fa-f]{6}$/.test(hex)) return null;
+    return hex.toUpperCase();
+  };
+
+  const cell = (value, baseStyle = null, bg = null) => {
+  // normalize empty values → blank cell
+  const cellValue =
+    value === null || value === undefined ? '' : value;
+
+  const style = {};
+
+  if (baseStyle) Object.assign(style, baseStyle);
+  if (bg) style.fill = { fgColor: { rgb: bg } };
+
+  return Object.keys(style).length
+    ? { v: cellValue, s: style }
+    : { v: cellValue };
+};
+
+
+  const wsData = [];
+  const addRow = (row = []) => wsData.push(row);
+
+  /* =====================================================
+     STYLES
+  ======================================================*/
+  const headerStyle = {
+    font: { bold: true, color: { rgb: "FFFFFF" } },
+    fill: { fgColor: { rgb: "4472C4" } },
+    alignment: { horizontal: "center", vertical: "center" },
+    border: {
+      top: { style: "thin" },
+      bottom: { style: "thin" },
+      left: { style: "thin" },
+      right: { style: "thin" }
+    }
+  };
+
+  const titleStyle = { font: { bold: true } };
+  const center = { alignment: { horizontal: "center" } };
+  const right  = { alignment: { horizontal: "right" } };
+
+  /* =====================================================
+     SECTION 1 : PO + ORDER
+  ======================================================*/
+  Object.entries(this.resultData.po_confirm_data || {}).forEach(
+    ([key, received_plan]) => {
+
+      addRow([{ v: key === 'order' ? 'ORDER STAGE' : 'PO STAGE' , s: titleStyle }]);
+      const headers = [
+        'SL','Unit','Buyer','Bank','File No','As Unit','Contract No','Order No','PO No',
+        'Country','PO Qty','Export Qty','Short Qty','Excess Qty','Price','Value',
+        'PO Ex-Fty','Act Ex-Fty','Expected','BL Date','RDT','Invoice No','Buyer Ageing'
+      ].map(h => ({ v: h, s: headerStyle }));
+
+      addRow(headers);
+
+      Object.values(received_plan.data || {}).forEach((po, i) => {
+
+        let bg = po.shipment_failed
+          ? 'F7C6C5'
+          : safeRGB(po.bg);
+
+        addRow([
+          cell(i + 1, center, bg),
+          cell(po.unit, null, bg),
+          cell(po.buyer, null, bg),
+          cell(po.bank, null, bg),
+          cell(po.file_no, null, bg),
+          cell(po.file_unit, null, bg),
+          cell(po.contract_no, null, bg),
+          cell(po.order_code, null, bg),
+          cell(po.po_no, null, bg),
+          cell(po.cnt_name, null, bg),
+          cell(Number(po.actual_po_qty || 0), null, bg),
+          cell(Number(po.po_qty || 0), null, bg),
+          cell(Number(po.short_qty || 0), null, bg),
+          cell(Math.max(po.po_qty - po.actual_po_qty, 0), null, bg),
+          cell(Number(po.selling_fob || 0), right, bg),
+          cell(Number(po.po_value ?? po.value ?? 0), right, bg),
+          cell(po.po_ex_fty, null, bg),
+          cell(po.invoice_ex_fty, null, bg),
+          cell(po.expected_dt, null, bg),
+          cell(po.bl_date, null, bg),
+          cell(po.rdt, null, bg),
+          cell(po.invoice_no, null, bg),
+          cell(po.buyer_ageing, null, bg)
+        ]);
+      });
+
+      addRow([]);
+    }
+  );
+
+  /* =====================================================
+     SECTION 2 : INVOICE / BL STAGE
+  ======================================================*/
+  addRow([{ v: 'INVOICE / BL STAGE', s: titleStyle }]);
+
+  const headers2 = [
+    'SL','Unit','Buyer','Bank','File No','As Unit','Contract No','Order No','PO No',
+    'Country','Ship Mode','PO Qty','Export Qty','Short Qty','Excess Qty',
+    'Price','Value','PO Ex-Fty','Act Ex-Fty','Expected','BL Date','RDT',
+    'Invoice No','Buyer Ageing','Status'
+  ].map(h => ({ v: h, s: headerStyle }));
+
+  addRow(headers2);
+
+  Object.values(this.resultData.details_data.invoice_bl_stage_data || {})
+    .forEach((po, i) => {
+      addRow([
+        cell(i + 1, center),
+        po.unit, po.buyer, po.bank, po.file_no, po.file_unit,
+        po.contract_no, po.order_code, po.po_no, po.cnt_name,
+        po.ship_mode,
+        Number(po.actual_po_qty || 0),
+        po.po_qty,
+        Math.max(po.actual_po_qty - po.po_qty, 0),
+        Math.max(po.po_qty - po.actual_po_qty, 0),
+        cell(po.selling_fob, right),
+        cell(po.value, right),
+        po.po_ex_fty,
+        po.invoice_ex_fty,
+        po.bl_expected_dt || po.invoice_expected_dt,
+        po.bl_date,
+        po.rdt,
+        po.invoice_no,
+        po.buyer_ageing,
+        po.stage_status
+      ]);
+    });
+
+  /* =====================================================
+     SECTION 3 : RIM STAGE
+  ======================================================*/
+  const rimBg = 'C7EED8';
+  addRow([]);
+  addRow([{ v: 'RIM STAGE', s: titleStyle }]);
+
+  Object.values(this.resultData.details_data.received_rim_stage_data || {})
+    .forEach(inv => {
+      inv.po_data.forEach(po => {
+        addRow([
+          cell(po.serial, center, rimBg),
+          cell(po.unit, null, rimBg),
+          cell(po.buyer, null, rimBg),
+          cell(po.bank, null, rimBg),
+          cell(po.file_no, null, rimBg),
+          cell(po.file_unit, null, rimBg),
+          cell(po.contract_no, null, rimBg),
+          cell(po.order_code, null, rimBg),
+          cell(po.po_no, null, rimBg),
+          cell(po.cnt_name, null, rimBg),
+          cell(po.ship_mode, null, rimBg),
+          cell(po.actual_po_qty, null, rimBg),
+          cell(po.po_qty, null, rimBg),
+          cell(Math.max(po.actual_po_qty - po.po_qty, 0), null, rimBg),
+          cell(Math.max(po.po_qty - po.actual_po_qty, 0), null, rimBg),
+          cell(po.selling_fob, right, rimBg),
+          cell(inv.value, right, rimBg),
+          cell(po.po_ex_fty, null, rimBg),
+          cell(po.ex_factory_date, null, rimBg),
+          cell(po.bl_expected_dt, null, rimBg),
+          cell(po.bl_date, null, rimBg),
+          cell(po.rdt, null, rimBg),
+          cell(po.invoice_no, null, rimBg),
+          cell(po.buyer_ageing, null, rimBg),
+          cell('Received', null, rimBg)
+        ]);
+      });
+    });
+
+  /* =====================================================
+     CREATE & DOWNLOAD
+  ======================================================*/
+  const ws = XLSX.utils.aoa_to_sheet(wsData);
+  ws['!cols'] = Array(26).fill({ wch: 18 });
+
+  const wb = XLSX.utils.book_new();
+  XLSX.utils.book_append_sheet(wb, ws, 'Shipment Report');
+
+  const buffer = XLSX.write(wb, { bookType: 'xlsx', type: 'array' });
+  const blob = new Blob([buffer], {
+    type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'
+  });
+
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = `Monthly_Receivable_Stage_Wise_Report_${new Date().toISOString().slice(0,10)}.xlsx`;
+  a.click();
+  URL.revokeObjectURL(a.href);
+}
     },
     mounted() {
         this.loader = true;

@@ -129,7 +129,7 @@
                     <tr>
                         <td style="width:63%; padding:2px; 5px;">
                             
-                            <b style="display:block; font-size:7px; line-height:13px;">S.Roll:{{ roll.sup_roll_no }},Pkg:{{ gate_in_data.package }}</b>
+                            <b style="display:block; font-size:7px; line-height:13px;">S.Roll:{{ roll.sup_roll_no }},Pkg:{{ roll.package }}</b>
                             <b style="display:block; font-size:8px; line-height:13px;">Art.: {{ roll.article.length > 20 ? roll.article.slice(0, 20) + '..' : roll.article }}, {{ roll.composition ? (roll.composition.length > 28 ? roll.composition.slice(0,28)+'..' : roll.composition) : '' }}</b>
                             <b style="display:block; font-size:7px; line-height:13px;">Qty:
                             {{ roll.inv_yds ? roll.inv_yds + 'yd' : 0 }}{{ roll.inv_mtr ? '|' + roll.inv_mtr + 'm' : '' }}</b>

@@ -3990,7 +3990,6 @@ import MonthlyReceivableVsPayable from "./MonthlyReceivableVsPayable.vue";
 import ExportChallanInvoice from "./ExportChallanInvoice.vue";
 import OrderSummaryModal from "../../Merch/reports/OrderSummaryModal.vue";
 import * as XLSX from 'xlsx-js-style';
-import { saveAs } from 'file-saver';
 export default {
     name: "filterCommercialManagementReport",
     components: {

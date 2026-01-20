@@ -10283,7 +10283,12 @@ class ReportBuilderController extends Controller
         $sales_contract_amend = $sales_contract_amend->groupBy('cm_sales_contract_id');
 
         $data['sales_contract'] = collect($data['sales_contract'])->map(function ($q) use ($sales_contract_amend) {
-            $q->contract_value = isset($sales_contract_amend[$q->id]) ? $sales_contract_amend[$q->id]->last()->contract_value : null;
+            $q->contract_value = isset($sales_contract_amend[$q->id]) 
+                                    ? ($sales_contract_amend[$q->id]->last()->lsa_value > 0 
+                                        ? $sales_contract_amend[$q->id]->last()->lsa_value 
+                                        : $sales_contract_amend[$q->id]->last()->contract_value) 
+                                    : null;
+
             return $q;
         });
 
@@ -10431,14 +10436,14 @@ class ReportBuilderController extends Controller
 
             $salesContract = DB::table("mbmcomm.btb_child_pi as bcp")
                 ->select(
-                    DB::raw("CASE WHEN csc.lsa_status = 1 THEN csc.ref_contract_no ELSE csc.lc_contract_no END as lc_contract_no"),
+                    DB::raw("CASE WHEN csc.ref_contract_no IS NOT NULL THEN csc.ref_contract_no ELSE csc.lc_contract_no END as lc_contract_no"),
                     // 'csc.lc_contract_no',
                     // DB::raw('DATE_FORMAT(csc.contract_issue_date,"%d-%m-%Y") as contract_date'),
                     // DB::raw('DATE_FORMAT(csc.contract_issue_date,"%y") as contract_yr'),
                     DB::raw("
                         DATE_FORMAT(
                             CASE 
-                                WHEN csc.lsa_status = 1 THEN csc.apparel_issue_date 
+                                WHEN csc.apparel_issue_date IS NOT NULL THEN csc.apparel_issue_date 
                                 ELSE csc.contract_issue_date 
                             END,
                             '%d-%m-%Y'
@@ -10447,13 +10452,14 @@ class ReportBuilderController extends Controller
                     DB::raw("
                         DATE_FORMAT(
                             CASE 
-                                WHEN csc.lsa_status = 1 THEN csc.apparel_issue_date 
+                                WHEN csc.apparel_issue_date IS NOT NULL THEN csc.apparel_issue_date 
                                 ELSE csc.contract_issue_date 
                             END,
                             '%y'
                         ) AS contract_yr
                     "),
-                    'sca.contract_value',
+                    DB::raw("CASE WHEN sca.lsa_value > 0 THEN sca.lsa_value ELSE sca.contract_value END as contract_value"),
+                    // 'sca.contract_value',
                     'b.b_name',
                     'b.b_shortname',
                     DB::raw("CASE WHEN b.b_country IS NULL THEN c.cnt_name ELSE b.b_country END as b_country"),

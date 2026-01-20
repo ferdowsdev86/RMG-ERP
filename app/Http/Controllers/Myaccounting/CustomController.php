@@ -78,8 +78,35 @@ class CustomController extends Controller{
         return $out;
     }
 
+    public function supplier_id_update($table, $type){
+        $qry = DB::table($table)
+        ->groupBy('supplier_id')
+        ->pluck('supplier_id');
+        for($i = 0; $i < count($qry); $i++){
+            $qry1 = DB::table('mr_supplier')
+            ->where('subject_id', $qry[$i])
+            ->where('supplier_type', $type)
+            ->select('sup_id')
+            ->first();
+            if($qry1){
+                DB::table($table)
+                ->where('supplier_id', $qry[$i])
+                ->update([
+                    'supplier_id' => $qry1->sup_id
+                ]);    
+            }
+        }
+        return 'done';
+    }
+
     public function index(){
+        //
+        $quotations = $this->supplier_id_update('pms.quotations', 2);
+        $products_supplier = $this->supplier_id_update('pms.products_supplier', 2);
+        $supplier_payment_terms = $this->supplier_id_update('pms.supplier_payment_terms', 2);
+        return $quotations;
         if(request()->has('nuk')){
+            
             return view('accounting.backend.pages.entries.excel-import');
         }
 

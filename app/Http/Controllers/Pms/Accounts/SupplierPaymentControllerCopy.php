@@ -191,8 +191,8 @@ class SupplierPaymentControllerCopy extends Controller
                             })
                             ->orWhereHas('relPurchaseOrder.relQuotation.relSuppliers', function ($query) use ($keyword) {
                                 $query->where(function($query) use($keyword){
-                                    $query->where('name', 'LIKE', '%' . $keyword . '%')
-                                          ->orWhere('code', 'LIKE', '%' . $keyword . '%');
+                                    $query->where('sup_name', 'LIKE', '%' . $keyword . '%')
+                                          ->orWhere('sup_code', 'LIKE', '%' . $keyword . '%');
                                 });
                             })
                             ->orWhereHas('relPurchaseOrder.relQuotation.exchangeRate.currency', function ($query) use ($keyword) {
@@ -661,13 +661,13 @@ class SupplierPaymentControllerCopy extends Controller
                         return $query->where('po_date', 'LIKE', '%'.$keyword.'%');
                     })
                     ->addColumn('supplier', function($po){
-                        return isset($po->relQuotation->relSuppliers->name)?$po->relQuotation->relSuppliers->name.' ('.$po->relQuotation->relSuppliers->code.')':'';
+                        return isset($po->relQuotation->relSuppliers->sup_name)?$po->relQuotation->relSuppliers->sup_name.' ('.$po->relQuotation->relSuppliers->sup_code.')':'';
                     })
                     ->filterColumn('supplier', function ($query, $keyword) {
                         return $query->whereHas('relQuotation.relSuppliers', function($query) use($keyword){
                             return $query->where(function($query) use($keyword){
-                                return $query->where('name', 'LIKE', '%'.$keyword.'%')
-                                             ->orWhere('code', 'LIKE', '%'.$keyword.'%');
+                                return $query->where('sup_name', 'LIKE', '%'.$keyword.'%')
+                                             ->orWhere('sup_code', 'LIKE', '%'.$keyword.'%');
                             });
                         });
                     })

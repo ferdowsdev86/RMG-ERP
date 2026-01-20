@@ -70,7 +70,7 @@ class ChallanController extends BaseController
                 $row[] =  '<a class="text-success font-weight-bold" href="'.url('pms/grn-slip/'.$value->id).'" target="_blank">'.$value->grn_reference_no.'</a>';
                 $row[] =  '<a href="javascript:void(0)" class="font-weight-bold" style="color:#084aab;" onclick="showGRNPODetails($(this))" data-src="'.route('pms.grn.grn-process.show',$value->id).'" data-title="Gate-In Details">'.$value->reference_no.'</a>';
 
-                $row[] = (isset($value->relPurchaseOrder->relQuotation->relSuppliers->name) ? $value->relPurchaseOrder->relQuotation->relSuppliers->name . ' (' . $value->relPurchaseOrder->relQuotation->relSuppliers->code . ')' : '');
+                $row[] = (isset($value->relPurchaseOrder->relQuotation->relSuppliers->sup_name) ? $value->relPurchaseOrder->relQuotation->relSuppliers->sup_name . ' (' . $value->relPurchaseOrder->relQuotation->relSuppliers->sup_code . ')' : '');
                 $row[] = isset($value->relPurchaseOrder->relPurchaseOrderItems) ? $value->relPurchaseOrder->relPurchaseOrderItems->sum('qty') : 0;
                 $row[] = $value->relGoodsReceivedItems->sum('qty');
                 $row[] = $value->relPurchaseOrder->gross_price;

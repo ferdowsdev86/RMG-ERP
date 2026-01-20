@@ -80,7 +80,7 @@
                                     <td class="text-center">{{ ($data->currentpage()-1) * $data->perpage() + $key + 1 }}</td>
                                     <td>{{isset($values->Unit->hr_unit_short_name)?$values->Unit->hr_unit_short_name:''}}</td>
                                     <td>{{date('d-m-Y',strtotime($values->po_date))}}</td>
-                                    <td>{{isset($values->relQuotation->relSuppliers)?$values->relQuotation->relSuppliers->name:''}}</td>
+                                    <td>{{isset($values->relQuotation->relSuppliers)?$values->relQuotation->relSuppliers->sup_name:''}}</td>
                                     <td> <a href="javascript:void(0)" class="btn btn-link showPODetails" data-src="{{route('pms.purchase.order-list.show',$values->id)}}">{{$values->reference_no}}</a></td>
                                     <td>{{isset($values->relQuotation->reference_no)?$values->relQuotation->reference_no:''}}</td>
 

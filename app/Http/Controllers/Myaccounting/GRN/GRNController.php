@@ -260,7 +260,7 @@ class GRNController extends Controller{
         // 'po_id'             => $ftc->relPurchaseOrder->id,
         // 'po_ref_no'         => $ftc->relPurchaseOrder->reference_no,
         // 'items'             => $items,
-        // 'supplier'          => $ftc->relPurchaseOrder->relQuotation->relSuppliers->name,
+        // 'supplier'          => $ftc->relPurchaseOrder->relQuotation->relSuppliers->sup_name,
         // 'dept'              => $ftc->relPurchaseOrder->costCentre->name,
         // 'cost_centers'      => $cost_centers,
         // $qry = DB::select(
@@ -367,7 +367,7 @@ class GRNController extends Controller{
                 'po_id'             => $ftc->relPurchaseOrder->id,
                 'po_ref_no'         => $ftc->relPurchaseOrder->reference_no,
                 'items'             => $items,
-                'supplier'          => $ftc->relPurchaseOrder->relQuotation->relSuppliers->name,
+                'supplier'          => $ftc->relPurchaseOrder->relQuotation->relSuppliers->sup_name,
                 'dept'              => $ftc->relPurchaseOrder->costCentre->name,
                 'cost_centers'      => $cost_centers,
             ];

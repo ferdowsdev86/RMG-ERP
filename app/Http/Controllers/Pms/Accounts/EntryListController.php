@@ -68,11 +68,11 @@ class EntryListController extends Controller
                     return $query->where('reference_no', 'LIKE', '%'.$keyword.'%');
                 })
                 ->addColumn('suppliers', function($values){
-                    return isset($values->relQuotation) ? (isset($values->relQuotation->relSuppliers->name) ? $values->relQuotation->relSuppliers->name.' ('.$values->relQuotation->relSuppliers->code.')' : '') : '';
+                    return isset($values->relQuotation) ? (isset($values->relQuotation->relSuppliers->sup_name) ? $values->relQuotation->relSuppliers->sup_name.' ('.$values->relQuotation->relSuppliers->sup_code.')' : '') : '';
                 })
                 ->filterColumn('suppliers', function ($query, $key) {
                     return $query->whereHas('relQuotation.relSuppliers', function ($query) use($key) {
-                        $query->where('name', 'LIKE', '%'.$key.'%');
+                        $query->where('sup_name', 'LIKE', '%'.$key.'%');
                     });
                 })
 
@@ -216,11 +216,11 @@ class EntryListController extends Controller
                     return $query->where('reference_no', 'LIKE', '%'.$keyword.'%');
                 })
                 ->addColumn('suppliers', function($values){
-                    return isset($values->relQuotation) ? (isset($values->relQuotation->relSuppliers->name) ? $values->relQuotation->relSuppliers->name.' ('.$values->relQuotation->relSuppliers->code.')' : '') : '';
+                    return isset($values->relQuotation) ? (isset($values->relQuotation->relSuppliers->sup_name) ? $values->relQuotation->relSuppliers->sup_name.' ('.$values->relQuotation->relSuppliers->sup_code.')' : '') : '';
                 })
                 ->filterColumn('suppliers', function ($query, $key) {
                     return $query->whereHas('relQuotation.relSuppliers', function ($query) use($key) {
-                        $query->where('name', 'LIKE', '%'.$key.'%');
+                        $query->where('sup_name', 'LIKE', '%'.$key.'%');
                     });
                 })
 

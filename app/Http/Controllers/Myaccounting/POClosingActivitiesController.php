@@ -59,12 +59,12 @@ class POClosingActivitiesController extends Controller
                     return  '<a target="__blank" href="'.route('pms.billing-audit.po.invoice.print', $po->id).'"  title="Purchase Order Print View">'.$po->reference_no.'</a>';
                 })
                 ->addColumn('supplier', function($po){
-                    return  isset($po->relQuotation->relSuppliers) ? (isset($po->relQuotation->relSuppliers->name) ? $po->relQuotation->relSuppliers->name.' ('.$po->relQuotation->relSuppliers->code.')' : '') : '';
+                    return  isset($po->relQuotation->relSuppliers) ? (isset($po->relQuotation->relSuppliers->sup_name) ? $po->relQuotation->relSuppliers->sup_name.' ('.$po->relQuotation->relSuppliers->sup_code.')' : '') : '';
                 })
                 ->filterColumn('supplier', function ($query, $keyword) {
                     return $query->whereHas('relQuotation.relSuppliers', function ($query) use($keyword) {
-                        $query->where('name', 'LIKE', '%'.$keyword.'%')
-                              ->orWhere('code', 'LIKE', '%'.$keyword.'%');
+                        $query->where('sup_name', 'LIKE', '%'.$keyword.'%')
+                              ->orWhere('sup_code', 'LIKE', '%'.$keyword.'%');
                     });
                 })
                 ->orderColumn('supplier', function ($query, $order) {

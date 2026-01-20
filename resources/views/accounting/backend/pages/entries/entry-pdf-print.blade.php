@@ -152,7 +152,7 @@
                     <tr>
                         @if(isset($entry->purchaseOrder->id))
                         {{-- <td style="width:  20%;border-top: none !important">
-                            <strong>{{ $entry->purchaseOrder->purchaseOrder->relQuotation->relSuppliers->name.' ('.$entry->purchaseOrder->purchaseOrder->relQuotation->relSuppliers->phone.')' }}</strong>
+                            <strong>{{ $entry->purchaseOrder->purchaseOrder->relQuotation->relSuppliers->sup_name.' ('.$entry->purchaseOrder->purchaseOrder->relQuotation->relSuppliers->phone.')' }}</strong>
                         </td> --}}
                         <td style="width:  50%;border-top: none !important" colspan="3">
                             <strong>{{ $entry->purchaseOrder->purchaseOrder->reference_no.' ('.date('Y-m-d', strtotime($entry->purchaseOrder->purchaseOrder->po_date)).')' }}</strong>

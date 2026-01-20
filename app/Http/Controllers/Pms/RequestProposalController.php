@@ -32,6 +32,7 @@ use App\Models\PmsModels\Rfp\RequestProposalDetails;
 use App\Models\PmsModels\RequestProposalRequisitions;
 use App\Models\PmsModels\Purchase\PurchaseOrderRequisition;
 use App\Models\PmsModels\Rfp\RequestProposalDefineSupplier;
+use App\Models\Merch\Supplier;
 
 class RequestProposalController extends Controller
 {
@@ -794,7 +795,7 @@ class RequestProposalController extends Controller
         $products = (isset($request->products) ? $request->products : []);
         $suppliers = [];
         if(count($products) > 0){
-            $suppliers = Suppliers::where('status', 'Active')
+            $suppliers = Supplier::where('status', 1)
             ->whereHas('products', function($query) use($products) {
                 return $query->distinct()->whereIn('product_id', $products);
             }, '=', count($products))
@@ -856,11 +857,7 @@ class RequestProposalController extends Controller
         $products = $requisitionItems->pluck('product_id')->toArray();
         $suppliers = [];
         if(count($products) > 0){
-            $suppliers = Suppliers::where('status', 'Active')
-            // ->whereHas('products', function($query) use($products) {
-            //     return $query->distinct()->whereIn('product_id', $products);
-            // }, '=', count($products))
-            ->get();
+            $suppliers = Supplier::where('sup_name', '!=', '')->orderBy('sup_name', 'asc')->get();
         }
 
         $clue = 'GRP';
@@ -975,7 +972,7 @@ class RequestProposalController extends Controller
         DB::beginTransaction();
         try {
             //Check for Appropiete Suppliers
-            $suppliers = Suppliers::with([
+            $suppliers = Supplier::with([
                 'products'
             ])
             ->whereIn('id', $request->supplier_id)
@@ -1126,7 +1123,7 @@ class RequestProposalController extends Controller
         try {
             // dd($request->requisition_item_id);
             //Check for Appropiete Suppliers
-            $suppliers = Suppliers::with([
+            $suppliers = Supplier::with([
                 'products'
             ])
             ->whereIn('id', $request->supplier_id)
@@ -1303,7 +1300,7 @@ class RequestProposalController extends Controller
 
     public function mailSendToSuppliers($requestProposalId,$supplierIds,$proposalType=null){
 
-        $suppliers =  Suppliers::where('status', 'Active')->whereIn('id',$supplierIds)->get();
+        $suppliers =  Supplier::where('status', 1)->whereIn('sup_id',$supplierIds)->get();
 
         foreach ($suppliers as $key=>$supplier){
 
@@ -1432,10 +1429,10 @@ class RequestProposalController extends Controller
                 array_push($getSupplierIds,$data->supplier_id);
             }
 
-            $supplierList = Suppliers::where('status', 'Active')->whereIn('id',$getSupplierIds)->pluck('name','id')->all();
+            $supplierList = Supplier::whereIn('sup_id',$getSupplierIds)->pluck('sup_name as name','sup_id as id')->all();
 
             $currencyTypes = CurrencyType::with(['currencies'])->get();
-            $supplier = Suppliers::where('deletable', 'no')->first();
+            $supplier = Supplier::first();
             $chartOfAccountsOptions = chartOfAccountsOptions([], 0, 0, getAllGroupAndLedgers());
             if ($requisition->count() > 0) {
                 return view('pms.backend.pages.store.store-inventory-purchase', compact('title','req','requisition','req_id','supplierList','prefix','requisitionIds', 'currencyTypes', 'supplier','chartOfAccountsOptions','countProductDoesntHaveCoa'));

@@ -1,11 +1,11 @@
 @php
 $directPurchase = ($purchaseOrder->relQuotation->type == "direct-purchase" ? true : false);
 $corporateAddress = \App\Models\PmsModels\SupplierAddress::where(['supplier_id' =>
-isset($purchaseOrder->relQuotation->relSuppliers->id) ?
-$purchaseOrder->relQuotation->relSuppliers->id : 0, 'type' => 'corporate'])->first();
+isset($purchaseOrder->relQuotation->relSuppliers->sup_id) ?
+$purchaseOrder->relQuotation->relSuppliers->sup_id : 0, 'type' => 'corporate'])->first();
 $contactPersonSales = \App\Models\PmsModels\SupplierContactPerson::where(['supplier_id' =>
-isset($purchaseOrder->relQuotation->relSuppliers->id) ?
-$purchaseOrder->relQuotation->relSuppliers->id : 0, 'type' => 'sales'])->first();
+isset($purchaseOrder->relQuotation->relSuppliers->sup_id) ?
+$purchaseOrder->relQuotation->relSuppliers->sup_id : 0, 'type' => 'sales'])->first();
 $getUnitName = getUnitCode($purchaseOrder->id);
 
 //$employeeInfo = \App\Models\Employee::where('associate_id',$deliveryContact->associate_id)->first();
@@ -209,7 +209,7 @@ $getUnitName = getUnitCode($purchaseOrder->id);
                         @else
 
                         <h5 class="mb-0">
-                            <strong>Vendor Name:&nbsp;{{isset($purchaseOrder->relQuotation->relSuppliers->name) ? $purchaseOrder->relQuotation->relSuppliers->name.' ('.$purchaseOrder->relQuotation->relSuppliers->code.')' : ''}}</strong>
+                            <strong>Vendor Name:&nbsp;{{isset($purchaseOrder->relQuotation->relSuppliers->sup_name) ? $purchaseOrder->relQuotation->relSuppliers->sup_name.' ('.$purchaseOrder->relQuotation->relSuppliers->sup_code.')' : ''}}</strong>
                         </h5>
                         @endif
                     </td>

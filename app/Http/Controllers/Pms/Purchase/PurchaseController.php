@@ -287,12 +287,12 @@ class PurchaseController extends BaseController
                     return  '<a href="javascript:void(0)" onclick="purchaseOrderDetails($(this))" class="text-primary font-weight-bold" style="text-decoration:none;" data-src="'.route('pms.purchase.order-list.show',$values->id).'">'.$values->reference_no.'</a>';
                 })
                 ->addColumn('supplier', function($values){
-                    return  isset($values->relQuotation->relSuppliers) ? (isset($values->relQuotation->relSuppliers->name) ? $values->relQuotation->relSuppliers->name.' ('.$values->relQuotation->relSuppliers->code.')' : '') : '';
+                    return  isset($values->relQuotation->relSuppliers) ? (isset($values->relQuotation->relSuppliers->sup_name) ? $values->relQuotation->relSuppliers->sup_name.' ('.$values->relQuotation->relSuppliers->sup_code.')' : '') : '';
                 })
                 ->filterColumn('supplier', function ($query, $keyword) {
                     return $query->whereHas('relQuotation.relSuppliers', function ($query) use($keyword) {
-                        $query->where('name', 'LIKE', '%'.$keyword.'%')
-                              ->orWhere('code', 'LIKE', '%'.$keyword.'%');
+                        $query->where('sup_name', 'LIKE', '%'.$keyword.'%')
+                              ->orWhere('sup_code', 'LIKE', '%'.$keyword.'%');
                     });
                 })
                 ->orderColumn('supplier', function ($query, $order) {
@@ -1084,13 +1084,13 @@ class PurchaseController extends BaseController
 
                 })
                 ->addColumn('supplier', function($values){
-                    return  isset($values->relQuotation->relSuppliers) ? (isset($values->relQuotation->relSuppliers->name) ? $values->relQuotation->relSuppliers->name.' ('.$values->relQuotation->relSuppliers->code.')' : '') : '';
+                    return  isset($values->relQuotation->relSuppliers) ? (isset($values->relQuotation->relSuppliers->sup_name) ? $values->relQuotation->relSuppliers->sup_name.' ('.$values->relQuotation->relSuppliers->sup_code.')' : '') : '';
                 })
                 ->filterColumn('supplier', function ($query, $keyword) {
                     return $query->whereHas('relQuotation.relSuppliers', function($query) use($keyword) {
                         return $query->where(function($query) use($keyword){
-                            $query->where('name', 'LIKE', '%'.$keyword.'%')
-                                  ->orWhere('code', 'LIKE', '%'.$keyword.'%');
+                            $query->where('sup_name', 'LIKE', '%'.$keyword.'%')
+                                  ->orWhere('sup_code', 'LIKE', '%'.$keyword.'%');
                         });
                     });
                 })

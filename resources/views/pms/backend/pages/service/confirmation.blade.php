@@ -45,7 +45,7 @@
                                         <tr>
                                             <td>{{ date('Y-m-d', strtotime($purchaseOrder->po_date)) }}</td>
                                             <td>{{ $purchaseOrder->reference_no }}</td>
-                                            <td>{{ isset($purchaseOrder->relQuotation->relSuppliers) ? (isset($purchaseOrder->relQuotation->relSuppliers->name) ? $purchaseOrder->relQuotation->relSuppliers->name.' ('.$purchaseOrder->relQuotation->relSuppliers->code.')' : '') : '' }}</td>
+                                            <td>{{ isset($purchaseOrder->relQuotation->relSuppliers) ? (isset($purchaseOrder->relQuotation->relSuppliers->sup_name) ? $purchaseOrder->relQuotation->relSuppliers->sup_name.' ('.$purchaseOrder->relQuotation->relSuppliers->sup_code.')' : '') : '' }}</td>
                                             <td>{{ isset($purchaseOrder->relQuotation->reference_no) ? $purchaseOrder->relQuotation->reference_no : '' }}</td>
                                             {{-- <td class="text-right">{{ ((isset($purchaseOrder->relQuotation->exchangeRate->currency->symbol)?$purchaseOrder->relQuotation->exchangeRate->currency->symbol:'').' '.systemMoneyFormat($purchaseOrder->total_price)) }}</td>
                                             <td class="text-right">{{ ((isset($purchaseOrder->relQuotation->exchangeRate->currency->symbol)?$purchaseOrder->relQuotation->exchangeRate->currency->symbol:'').' '.systemMoneyFormat($purchaseOrder->vat)) }}</td>

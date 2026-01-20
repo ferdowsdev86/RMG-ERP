@@ -356,6 +356,11 @@ class GRNController extends Controller{
                 }
             }
 
+            $supplier_info = "";
+            if(isset($ftc->relPurchaseOrder->relQuotation->relSuppliers)){
+                $supplier_info = $ftc->relPurchaseOrder->relQuotation->relSuppliers->sup_name;
+            }
+
             $cost_centers = CostCentre::where('hr_unit_id', $ftc->relPurchaseOrder->hr_unit_id)->orderBy('name', 'asc')->get(['id', 'name']);
             $qry[] = (object) [
                 'grn_ref'           => $ftc->grn_reference_no,
@@ -367,7 +372,7 @@ class GRNController extends Controller{
                 'po_id'             => $ftc->relPurchaseOrder->id,
                 'po_ref_no'         => $ftc->relPurchaseOrder->reference_no,
                 'items'             => $items,
-                'supplier'          => $ftc->relPurchaseOrder->relQuotation->relSuppliers->name,
+                'supplier'          => $supplier_info,
                 'dept'              => $ftc->relPurchaseOrder->costCentre->name,
                 'cost_centers'      => $cost_centers,
             ];

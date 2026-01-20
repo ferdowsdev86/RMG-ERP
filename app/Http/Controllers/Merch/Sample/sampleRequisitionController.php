@@ -3459,7 +3459,11 @@ class sampleRequisitionController extends Controller
                 'order_id' => $q->order_id,
                 'stl_id' => $q->style,
             ];*/
-            $q->order = (array)$getIssueOrd[$q->parent_order_id]??[];
+            // $q->order = (array)$getIssueOrd[$q->parent_order_id]??[];
+            $q->order = isset($getIssueOrd[$q->parent_order_id])
+            ? (array) $getIssueOrd[$q->parent_order_id]
+            : [];
+
             $q->existing_order_id = $q->order_id;
             $q->existing_order_code = $q->order_code;
             // Supplier info

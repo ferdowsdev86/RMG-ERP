@@ -143,6 +143,7 @@ class NewChallanController extends Controller
                     })
                     ->values()   // reset keys
                     ->toArray();
+        $data['prod_unit']  = collect($data['unit'])->whereIn('hr_unit_id', [1,2,3]);
         $data['country']    = country_4_select();
         $data['ship_mode']  = shipping_mode_4_select();
         $data['uom']        = uom_4_select();

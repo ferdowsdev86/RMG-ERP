@@ -45,23 +45,20 @@
                             @click="$emit('hideModal')">
                             <i class="las la-times"></i> Close
                         </button>
-                        <!-- <button type="button" id="splTrackDone" class="btn btn-primary btn-sm text-white"
-                            @click="save()" :disabled="btnDisable">
-                            <i class="fa fa-spinner fa-spin" v-if="btnLoader"></i><i v-else class="las la-check"></i> Save
-                        </button> -->
+                        
                     </div>
                 </div>
                 <div class="modal-body" style="padding-top: 20px">
-                    <form id="sampleModal">
+                    <div id="sampleModal">
                         <div class="container-fluid">
                             <div class="row">
                                 
                                 <div class="col-md-3 pb-1">
                                     <div class="form-group mb-0 has-required has-float-label">
                                         <v-select id="unit" class="select-data" v-model="inputField.unit"
-                                            :options="Object.values($parent.attributes.unit)" label="hr_unit_short_name"
+                                            :options="Object.values($parent.attributes.prod_unit)" label="hr_unit_short_name"
                                             :reduce="(unit) => unit.hr_unit_id"
-                                            placeholder="Select Unit..."></v-select>
+                                            placeholder="Select Unit..." @input="loadUnitBuyer()"></v-select>
                                         <label for="unit">Unit</label>
                                     </div>
                                 </div>
@@ -70,77 +67,76 @@
                                     <div class="form-group mb-0 has-required has-float-label">
                                         <v-select id="buyer" class="select-data" v-model="inputField.buyer"
                                            :options="Object.values($parent.attributes.buyer)" label="label" :reduce="(buyer) => buyer.value"
-                                            placeholder="Select Buyer..."></v-select>
+                                            placeholder="Select Buyer..." @input="onChangeBuyer()"></v-select>
                                         <label for="buyer">Buyer</label>
                                     </div>
                                 </div>
-                                <div class="col-md-2 text-right mb-4">
+
+                                <div class="col-md-2 text-right">
                                     <a class="btn btn-primary btn-sm" @click="addPo" style="color: white">
                                         <i class="las la-plus-circle"></i> Add PO
                                     </a>
                                 </div>
-                                
                             </div>
-                            
+                            <hr>
+                            <template v-if="buyerListFlag">
+                                <div class="panel panel-info border-panel" v-if="inputField.unit != null">
+                                    <div class="panel-heading">Buyer List</div>
+                                    <div class="panel-body p-1">
+                                        <template v-for="(buyer, i) in buyerList">
+                                            <div class="nav-year nowrap" :class="inputField.buyer == i?'nav-year-active':'nav-year'" @click="onClickBuyer(i)">
+                                                <a style="text-wrap: auto; cursor: pointer;">
+                                                    {{ buyer.length > 30 ? buyer.slice(0, 30) + '…' : buyer }}
+                                                    <!-- {{ buyer }} -->
+                                                </a>
+                                            </div>
+                                        </template>
+                                    </div>
+                                </div>    
+                            </template>
                         </div>
-                    </form>
+                    </div>
                     <div class="row" v-if="checkedPOs.length > 0">
-                        <div class="px-3 w-100 table-responsive"
-                            style="max-height: calc(100vh - 345px);">
-                            <table class="table table-sm table-bordered table-hover">
-                                <thead>
-                                    <tr class="sticky-top">
-                                        <th class="bg-primary">Serial</th>
-                                        <!-- <th class="bg-primary">Style</th> -->
-                                        <!-- <th class="bg-primary">Order</th> -->
-                                        <th class="bg-primary" style="width: 95px">PO</th>
-                                        <th class="bg-primary">Color</th>
-                                        <th class="bg-primary">Po Qty</th>
-                                        <th class="bg-primary" style="width: 82px">Size</th>
-                                        <th class="bg-primary">Size Qty.</th>
-                                        <th class="bg-primary">Prod Qty</th>
-                                        <th class="bg-primary">Action</th>
-                                    </tr>
-                                </thead>
-                                <tbody>
-                                    <!-- Loop through only CHECKED POs -->
-                                    <template v-for="(po, groupIndex) in checkedPOs">
-                                        <tr class="sticky-sec bg-active">
-                                            <td colspan="8" nowrap><h4>Style: {{ po.stl_no }}, Order: {{ po.order_code }}</h4></td>
+                        <hr>
+                        <div class="w-100 text-center">
+                            <div v-for="(po, i) in checkedPOs" class="nav-year nowrap mr-0" :class="po.po_id == selectedPo?'nav-year-active':'nav-year'" @click="onClickSelected(po)" style="width: 200px">
+                                <a style="text-wrap: auto; cursor: pointer;">
+                                    {{ po.po_no }} <br> {{ po.clr_name }}
+                                </a>
+                            </div>
+                        </div>
+                        <hr>
+                        <template v-if="po.po_id == selectedPo"  v-for="(po, groupIndex) in checkedPOs">
+                            <div class="row pl-2 pr-2">
+                                <div class="col">
+                                    <h4>
+                                        Style: <b class="fz-15">{{ po.stl_no }}</b>, Order: <b class="fz-15">{{ po.order_code }}</b>, PO: <b class="fz-15">{{ po.po_no }}</b>,
+                                        Color: <b class="fz-15">{{ po.clr_name }}(<small class="text-muted">{{ po.clr_addt_name || '' }}</small>)</b>,
+                                        PO Qty: <b class="fz-15">{{ po.po_qty }}</b>,
+                                        PO Type: <b class="fz-15">{{ po.po_type }}</b>,
+                                    </h4>
+                                </div>
+                            </div>  
+                            <hr>
+                            <div class="px-3 w-100 table-responsive" style="max-height: calc(100vh - 345px);">
+                                <table class="table table-sm table-bordered table-hover">
+                                    <thead>
+                                        <tr class="sticky-top text-center">
+                                            <th class="bg-primary">Serial</th>
+                                            <th class="bg-primary">Size</th>
+                                            <th class="bg-primary">Size Qty.</th>
+                                            <!-- <th class="bg-primary">Prod Qty</th> -->
+                                            <th class="bg-primary">Action</th>
                                         </tr>
+                                    </thead>
+                                    <tbody>
                                         <tr v-for="(sizeData, sizeName) in po.sizes" :key="`${groupIndex}_${sizeName}`">
-
                                             <td class="text-center align-middle">
                                                 {{ groupIndex + 1 }}
                                             </td>
-
-                                            <!-- <td class="align-middle text-center font-weight-bold bg-light">
-                                                {{ po.stl_no }}
-                                            </td>
-
-                                            <td>
-                                                {{ po.order_code }}
-                                            </td> -->
-
-                                            <td class="text-center">
-                                                {{ po.po_no }}
-                                            </td>
-
-                                            <td>
-                                                {{ po.clr_name }}<br>
-                                                <small class="text-muted">{{ po.clr_addt_name || '' }}</small>
-                                            </td>
-
-                                            <td class="text-center font-weight-bold text-primary">
-                                                {{ po.po_qty }}
-                                            </td>
-
-                                            <td class="text-center font-weight-bold">{{ sizeData.mr_product_pallete_name }}</td>
+                                            <td class="text-center font-weight-bold fz-25">{{ sizeData.mr_product_pallete_name }}</td>
                                             <td class="text-center">{{ sizeData.qty }}</td>
-                                            <td>
-                                                {{ sizeData.prod_qty }}
-                                            </td>
-                                            <td nowrap>
+                                            <td nowrap class="text-center">
                                                 <button
                                                     @click="onClickBtn(sizeData, 'decrement')"
                                                     type="button"
@@ -149,11 +145,13 @@
                                                     title="Decrease"
                                                   >
                                                     ➖
-                                                  </button>
+                                                </button>
 
                                                   &nbsp;&nbsp;
+                                                  <span class="fz-25 fwb">{{ sizeData.prod_qty || 0 }}</span>
+                                                  &nbsp;&nbsp;
 
-                                                  <button
+                                                <button
                                                     @click="onClickBtn(sizeData, 'increment')"
                                                     type="button"
                                                     class="btn btn-outline-success btn-md input-size pull-right"
@@ -161,20 +159,14 @@
                                                     title="Increase"
                                                   >
                                                     ➕
-                                                  </button>
+                                                </button>
                                             </td>
                                             
                                         </tr>
-                                    </template>
-
-                                    <tr v-if="checkedPOs.length === 0">
-                                        <td colspan="10" class="text-center text-muted py-4">
-                                            No PO selected yet. Please check POs from the search table above.
-                                        </td>
-                                    </tr>
-                                </tbody>
-                            </table>
-                        </div>
+                                    </tbody>
+                                </table>
+                            </div>
+                        </template>
                     </div>
                 </div>
 
@@ -184,7 +176,7 @@
                         <div class="modal-content">
                             <div class="modal-header pb-0">
                                 <div class="col-md-5 d-flex pt-0">
-                                    <a class="view prev_btn-job" @click="displayPoModal=false" data-toggle="tooltip" data-dismiss="modal"
+                                    <a class="view prev_btn-job" @click="displayPoModal=false; buyerListFlag=true;" data-toggle="tooltip" data-dismiss="modal"
                                     data-placement="top" title="" data-original-title="Challan List">
                                         <i class="las la-chevron-right"></i>
                                     </a>
@@ -205,71 +197,81 @@
                                         <div class="w-100 table-responsive mt-4" style="height: 500px;">
                                             <table class="table table-bordered table-sm">
                                                 <thead>
-                                                    <tr>
+                                                    <tr class="sticky-top table-white">
                                                         <th colspan="2">&nbsp;</th>
                                                         <th><input type="text" v-model="finishInput.style" placeholder="Please enter style"></th>
                                                         <th><input type="text" v-model="finishInput.order" placeholder="Please enter order"></th>
+                                                        <th></th>
                                                         <th><input type="text" v-model="finishInput.po" placeholder="Please enter po"></th>
                                                         <th><input type="text" v-model="finishInput.color" placeholder="Please enter color"></th>
-                                                        <th><button class="btn btn-sm btn-primary" @click="getFinishPo">Search</button></th>
+                                                        <th><button class="btn btn-sm btn-primary" @click="getFinishPo"><i class="fa fa-search"></i> Search</button></th>
                                                     </tr>
-                                                    <tr>
+                                                    <tr class="text-center sticky-sec table-info">
                                                         <th>&nbsp;</th>
                                                         <th>Serial</th>
                                                         <th>Style</th>
                                                         <th>Order</th>
+                                                        <th>PO Type</th>
                                                         <th>PO</th>
                                                         <th>Color</th>
                                                         <th>PO Qty</th>
                                                     </tr>
                                                 </thead>
                                                 <tbody>
-                                                    <template v-for="(row, groupIndex) in poDataForFinishProduction">
-                                                        <tr 
-                                                            :key="`${groupIndex}`">
-
-                                                            <td class="text-center align-middle">
-                                                                <!-- <input type="checkbox" v-model="row.checked" class="form-check-input" /> -->
-                                                                <input type="checkbox" v-model="row.checked" :id="'checkbox_'+groupIndex"  style="width:20px; height: 20px;">
-                                                            </td>
-
-                                                            <!-- Serial Number -->
-                                                            <td class="text-center align-middle">
-                                                                {{ groupIndex + 1 }}
-                                                            </td>
-
-                                                            <!-- Style – only show once per group -->
-                                                            <td class="align-middle text-center font-weight-bold bg-light">
-                                                                {{ row.stl_no }}
-                                                            </td>
-
-                                                            <!-- Order -->
-                                                            <td class="align-middle">
-                                                                {{ row.order_code }}
-                                                            </td>
-
-                                                            <!-- PO -->
-                                                            <td class="align-middle text-center">
-                                                                {{ row.po_no }}
-                                                            </td>
-
-                                                            <!-- Color -->
-                                                            <td class="align-middle">
-                                                                {{ row.clr_name }}
-                                                                <br><small class="text-muted">{{ row.clr_addt_name || '' }}</small>
-                                                            </td>
-
-                                                            <!-- PO Qty -->
-                                                            <td class="align-middle text-center font-weight-bold text-primary">
-                                                                {{ row.po_qty }}
-                                                            </td>
+                                                    <template v-if="dataLoading">
+                                                        <tr>
+                                                            <td colspan="8" class="text-center text-muted py-4"><h4>Loading...</h4></td>
                                                         </tr>
                                                     </template>
+                                                    <template v-else>
+                                                        <template v-for="(row, groupIndex) in poDataForFinishProduction">
+                                                            <tr :key="`${groupIndex}`">
 
-                                                    <!-- Empty State -->
-                                                    <tr v-if="!poDataForFinishProduction || poDataForFinishProduction.length === 0">
-                                                        <td colspan="9" class="text-center text-muted py-4">No data available</td>
-                                                    </tr>
+                                                                <td class="text-center align-middle" style="padding: 5px 12px;">
+                                                                    <!-- <input type="checkbox" v-model="row.checked" class="form-check-input" /> -->
+                                                                    <input type="checkbox" v-model="row.checked" :id="'checkbox_'+groupIndex" @change="onChangeChecked(row)" style="width:25px; height: 25px;">
+                                                                </td>
+
+                                                                <!-- Serial Number -->
+                                                                <td class="text-center align-middle">
+                                                                    {{ groupIndex + 1 }}
+                                                                </td>
+
+                                                                <!-- Style – only show once per group -->
+                                                                <td class="align-middle text-center font-weight-bold bg-light">
+                                                                    {{ row.stl_no }}
+                                                                </td>
+
+                                                                <!-- Order -->
+                                                                <td class="align-middle">
+                                                                    {{ row.order_code }}
+                                                                </td>
+                                                                <td class="align-middle">
+                                                                    {{ row.po_type }}
+                                                                </td>
+                                                                <!-- PO -->
+                                                                <td class="align-middle text-center">
+                                                                    {{ row.po_no }}
+                                                                </td>
+
+                                                                <!-- Color -->
+                                                                <td class="align-middle">
+                                                                    {{ row.clr_name }}
+                                                                    <br><small class="text-muted">{{ row.clr_addt_name || '' }}</small>
+                                                                </td>
+
+                                                                <!-- PO Qty -->
+                                                                <td class="align-middle text-center font-weight-bold">
+                                                                    {{ row.po_qty }}
+                                                                </td>
+                                                            </tr>
+                                                        </template>
+
+                                                        <!-- Empty State -->
+                                                        <tr v-if="!poDataForFinishProduction || poDataForFinishProduction.length === 0">
+                                                            <td colspan="9" class="text-center text-muted py-4">No data available</td>
+                                                        </tr>
+                                                    </template>
                                                 </tbody>
                                             </table>
                                         </div>
@@ -278,7 +280,7 @@
                                         <button type="button" data-dismiss="modal" class="btn btn-danger btn-sm text-white mr-2" @click="displayPoModal=false">
                                             <i class="fa fa-times-circle"></i> Close
                                         </button>
-                                        <button type="button" class="btn btn-primary btn-sm text-white" @click="displayPoModal=false">
+                                        <button type="button" class="btn btn-primary btn-sm text-white" @click="onClickSubmit">
                                             <i class="fa fa-check-circle"></i> Done
                                         </button>
                                     </div>
@@ -305,12 +307,9 @@ export default {
             displayPoModal: false,
             poDataForFinishProduction: [],
             loader: true,
-            btnLoader: false,
+            dataLoading: false,
             btnDisable: false,
             btnQtyDisable: false,
-            transports: [],
-            transports_sl: [],
-            resultData: null,
             finishInput: {
                 style: null,
                 order: null,
@@ -321,69 +320,66 @@ export default {
                 unit: null,
                 buyer: null,
             },
-            poLoader: false,
+            selectedPo:null,
+            buyerList: [],
+            buyerListFlag: false,
             dialog: false,
             order: [],
-            selectedOrder: [],
-            cat_item: [],
-            filter_po_no: "",
-            search_po_no: "",
-            search_style_no: "",
-            search_clr: "",
-            po_data:[],
-            check_all:false
+            checkedPOs: []
         };
     },
     created() {
         this.loader = false;
+
+        if(this.$parent.attributes.user_unit_id != null) {
+            this.inputField.unit = parseInt(this.$parent.attributes.user_unit_id);
+            this.loadUnitBuyer();
+        }
     },
     computed: {
         filteredPoData: function () {
             let filteredPo = this.order;
             return filteredPo;
         },
-        checkedPOs() {
-            return this.poDataForFinishProduction.filter(po => po.checked);
-        }
+        // checkedPOs() {
+        //     return this.poDataForFinishProduction.filter(po => po.checked);
+        // }
     },
     methods: {
-        /*checkAll()
-        {
-            this.check_all = !this.check_all;
-            if(this.check_all)
-            {
-                this.filteredPoData.forEach(item => {
-                    if(!item.check)
-                    {
-                        item.check = true;
-                        this.inputField.order.push(item);
-                    }
-                });
-            }else{
-                let po_list = this.inputField.order.filter(o => !this.filteredPoData.some(data => data.po_id === o.po_id && data.check === true));
-                this.inputField.order = [];
-                this.inputField.order = po_list;
-                this.filteredPoData.forEach(item => {
-                    item.check = false;
-                });
-            }
-        },
-        toggleChk(order) {
-            let index = this.selectedOrder.findIndex(odr => {
-                return odr.po_id == order.po_id
+        loadUnitBuyer() {
+            this.loader = true;
+            axios.get('/production/newchallan/get-buyer-details', { 
+                params: {
+                ...this.inputField
+                }
             })
-
-            if (index > -1) {
-                this.selectedOrder.splice(index, 1);
-                this.inputField.order.splice(index, 1);
-            } else {
-                order.check = true;
-                this.selectedOrder.push(order);
-                this.inputField.order.push(order);
-            }
-        },*/
+            .then(response => {
+                if(response.data.type === 'success') {
+                    this.buyerList = response.data.data;
+                    this.loader = false;
+                    this.buyerListFlag = true;
+                }
+            })
+            .catch(err => {
+                console.log(err);
+                this.$toast.error("Failed to load buyer");
+            });
+        },
+        onChangeBuyer() {
+            this.onClickBuyer(this.inputField.buyer);
+        },
+        onClickBuyer(buyer) {
+            this.inputField.buyer = buyer;
+            this.checkedPOs = [];
+            this.addPo();
+            this.buyerListFlag = false;
+        },
+        onClickSelected(po) {
+            this.selectedPo = po.po_id;
+        },
         getFinishPo() {
-            axios.get('/production/newchallan/get-po-details', { 
+            this.dataLoading = true;
+            axios.get('/production/newchallan/get-buyer-po-details', { 
                 params: {
                 ...this.inputField,
                 ...this.finishInput
@@ -392,31 +388,15 @@ export default {
             .then(res => {
                 const newPOs = res.data;
 
-                const checkedPoIds = this.poDataForFinishProduction
-                .filter(row => row.checked)
-                .map(row => row.po_id);
+                const checkedPoIds = new Set(
+                  this.checkedPOs.map(po => po.po_id)
+                );
 
                 this.poDataForFinishProduction = newPOs.map(po => {
-                // Keep checked state across searches
-                const wasChecked = checkedPoIds.includes(po.po_id);
-                
-                // Make each size reactive + add line_id & prod_qty
-                const reactiveSizes = {};
-                Object.entries(po.sizes).forEach(([sizeName, sizeObj]) => {
-                    reactiveSizes[sizeName] = {
-                    ...sizeObj,
-                    line_id: null,      // for v-select
-                    prod_qty: ''        // for input
-                    };
-                    // Make it reactive
-                    this.$set(po.sizes, sizeName, reactiveSizes[sizeName]);
+                  this.$set(po, 'checked', checkedPoIds.has(po.po_id));
+                  return po;
                 });
-
-                // Ensure checked is reactive
-                this.$set(po, 'checked', wasChecked);
-
-                return po;
-                });
+                this.dataLoading = false;
             })
             .catch(err => {
                 console.log(err);
@@ -425,10 +405,31 @@ export default {
         },
         addPo() {
             this.displayPoModal = true;
-
             this.getFinishPo();
         },
+        onChangeChecked(row) {
+          if (row.checked) {
+            if (!this.checkedPOs.some(po => po.po_id === row.po_id)) {
+              this.checkedPOs.push(row);
+            }
+          } else {
+            this.checkedPOs = this.checkedPOs.filter(
+              po => po.po_id !== row.po_id
+            );
 
+            // Auto clear selected PO
+            if (this.selectedPo === row.po_id) {
+              this.selectedPo = this.checkedPOs[0]?.po_id ?? null;
+            }
+          }
+        },
+        
+        onClickSubmit() {
+            this.displayPoModal = false;
+            this.selectedPo = this.checkedPOs.length
+                ? this.checkedPOs[0].po_id
+                : null;
+        },
         done() {
             this.dialog = false;
         },
@@ -556,8 +557,40 @@ export default {
 }
 .sticky-sec{
     position: sticky;
-    top: 30px;
+    top: 35px;
     z-index: 1020;
     background: #d0d0d0;
+}
+.nav-year{
+    width: 125px;
+    text-align: center;
+    margin: 10px 14px;
+    padding: 6px;
+    min-height: 55px;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    line-height: 17px;
+}
+
+
+.nav-year-active {
+    background: #0db5c8;
+    background: -moz-linear-gradient(left,#0db5c8 0,#089bab 100%);
+    background: -webkit-gradient(left top,right top,color-stop(0,#0db5c8),color-stop(100%,#089bab));
+    background: -webkit-linear-gradient(left, #0db5c8 0, #089bab 100%);
+    background: -o-linear-gradient(left,#0db5c8 0,#089bab 100%);
+    background: -ms-linear-gradient(left,#0db5c8 0,#089bab 100%);
+    background: linear-gradient(to right, #0db5c8 0, #089bab 100%) !important;
+    color: #fff !important;
+}
+.table-white{
+    background: #fff;
+}
+.fz-25 {
+    font-size: 25px;
+}
+.fz-15 {
+    font-size: 15px;
 }
 </style>

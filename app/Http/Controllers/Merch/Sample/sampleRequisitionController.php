@@ -4004,7 +4004,16 @@ class sampleRequisitionController extends Controller
             $articals = collect(article_by_id())->pluck('art_name', 'id');
             // $colors = 
             $filename = 'Sample-List.xlsx';
-            $exportedFilePath = (new FastExcel($baseQry->get()))->export($filename, function($row) use ($unitList, $buyerList, $colors, $supplier, $articals, $users, $brandList, $getSeason) {
+            $getFullData = $baseQry->get();
+            $issueOrdIds = collect($getFullData)->pluck('parent_order_id')->unique()->filter()->toArray();
+            $getIssueOrds = [];
+            if(count($issueOrdIds) > 0) {
+                $getIssueOrds = DB::table('mr_order_entry')
+                    ->select('order_id', 'order_code')
+                    ->whereIn('order_id', $issueOrdIds)
+                    ->pluck('order_code', 'order_id');
+            }
+            $exportedFilePath = (new FastExcel($getFullData))->export($filename, function($row) use ($unitList, $buyerList, $colors, $supplier, $articals, $users, $brandList, $getSeason, $getIssueOrds) {
                 $created_date = date('Y-m-d', strtotime($row->created_at));
                 $color = $row->color;
                 if (!empty($row->color)) {
@@ -4030,6 +4039,7 @@ class sampleRequisitionController extends Controller
                     'Sample Category' => $row->requisition_type,
                     'Sample Type' => $row->sample_name,
                     'Order No' => $row->order_code,
+                    'Goods Issue Order' => $getIssueOrds[$row->parent_order_id]??null,
                     'Fa Code' => $row->fa_code,
                     'Good/Better' => $row->good_better,
                     'Supplier' => $supplier[$row->supplier]??null,

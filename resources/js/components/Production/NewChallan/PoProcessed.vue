@@ -199,11 +199,11 @@
                                                 <thead>
                                                     <tr class="sticky-top table-white">
                                                         <th colspan="2">&nbsp;</th>
-                                                        <th><input type="text" v-model="finishInput.style" placeholder="Please enter style"></th>
-                                                        <th><input type="text" v-model="finishInput.order" placeholder="Please enter order"></th>
+                                                        <th><input type="text" v-model="finishInput.style" placeholder="Search style"></th>
+                                                        <th><input type="text" v-model="finishInput.order" placeholder="Search Order" style="width: 100px;"></th>
                                                         <th></th>
-                                                        <th><input type="text" v-model="finishInput.po" placeholder="Please enter po"></th>
-                                                        <th><input type="text" v-model="finishInput.color" placeholder="Please enter color"></th>
+                                                        <th><input type="text" v-model="finishInput.po" placeholder="Search po"></th>
+                                                        <th><input type="text" v-model="finishInput.color" placeholder="Search color"></th>
                                                         <th><button class="btn btn-sm btn-primary" @click="getFinishPo"><i class="fa fa-search"></i> Search</button></th>
                                                     </tr>
                                                     <tr class="text-center sticky-sec table-info">

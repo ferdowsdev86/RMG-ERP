@@ -4149,6 +4149,9 @@
                 </template>
 
             </div>
+            <div v-else-if="fields.report_type === 'payment_statement_gsl'">
+                <PaymentStatementGSLReport :data="getData.data"></PaymentStatementGSLReport>
+            </div>
             <!-- Start :: Dynamic Report Builder (Arman)-->
             <div v-else>
                 <div class="row" v-if="loader">
@@ -4474,6 +4477,7 @@ import ApparelExportHistory from "./ApparelExportHistory.vue";
 import ImportAcceptanceMonitoring from "./ImportAcceptanceMonitoring.vue";
 import CashIncentiveMonitoring from "./CashIncentiveMonitoring.vue";
 import ImportOutstanding from "./ImportOutstanding.vue";
+import PaymentStatementGSLReport from "./PaymentStatementGSLReport.vue";
 // import { xhrReq } from "../../../http";
 
 export default {
@@ -4507,7 +4511,8 @@ export default {
         ApparelExportHistory,
         ImportAcceptanceMonitoring,
         CashIncentiveMonitoring,
-        ImportOutstanding
+        ImportOutstanding,
+        PaymentStatementGSLReport
     },
     data() {
         return {
@@ -4589,6 +4594,7 @@ export default {
                 'export_apparel_history',
                 'import_acceptance_monitoring',
                 'import_outstanding',
+                'payment_statement_gsl'
             ],
             previous_balance: 0,
             current_balance: 0,

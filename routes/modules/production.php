@@ -125,6 +125,7 @@ Route::group(['prefix' => 'production'], function () {
         Route::get('dispatch/{id}', 'NewChallanController@challanDispatch');
         Route::get('wash-production', 'NewChallanController@wash_production');
         Route::post('wash-production-update', 'NewChallanController@wash_production_update');
+        Route::get('challan-tracking/{unit}/{date}', 'NewChallanController@challan_tracking');
 
         Route::get('wash-transfer-po-list/{unit_id}', 'NewChallanController@wash_trasnsfer_po_list');
         Route::get('garments-po-list', 'NewChallanController@garments_po_list');

@@ -1662,6 +1662,7 @@
                                                     >
                                                         <i class="las la-print"></i>
                                                     </button>
+                                                     <button  type="button" class="btn btn-success btn-sm" @click="poLogComparisonModal = true"> <i class="fa fa-history" aria-hidden="true"></i> Log</button>
                                                     <!-- <a :href="urldata" target="_blank"
                                                         type="button"
                                                         class="btn btn-sm btn-success hidden-print"
@@ -2009,7 +2010,6 @@
                                                         <th class="bg-primary text-white text-center sticky-head" style="text-align: center;">File No</th>
                                                         <th class="bg-primary text-white text-center sticky-head" style="text-align: center;">As Unit</th>
                                                         <th class="bg-primary text-white text-center sticky-head" style="text-align: center;">Contract No.</th>
-
                                                         <th class="bg-primary text-white text-center sticky-head" style="text-align: center;">Order No.</th>
                                                         <th class="bg-primary text-white text-center sticky-head" style="text-align: center;">PO No.</th>
                                                         <th class="bg-primary text-white text-center sticky-head" style="text-align: center;">Country</th>
@@ -2043,7 +2043,7 @@
                                                         <td style="text-align: center;font-size:11px;">{{ po.po_no }}</td>
                                                         <td style="text-align: center;font-size:11px;">{{ po.cnt_name }}</td>
                                                         <td style="text-align: center;font-size:11px;">{{ po.actual_po_qty }}</td>
-                                                        <td style="text-align: center;font-size:11px;">{{ po.po_qty }}</td>
+                                                        <td style="text-align: center;font-size:11px;">{{ po.po_qty ?? null }}</td>
                                                         <td style="text-align: center;font-size:11px;">{{ po.short_qty || 0 }}</td>
                                                         <td style="text-align: center;font-size:11px;">{{ (po.po_qty - po.actual_po_qty) > 0?(po.po_qty - po.actual_po_qty):0 }}</td>
                                                         <td style="text-align:right;font-size:11px;">${{ po.selling_fob }}</td>
@@ -3979,6 +3979,7 @@
         <BuyerSalesContractDetails v-if="BSCDetails" :sc_data="sc_data" :type="sc_report_type" :imp_exp="imp_exp" @hideModal="BSCDetails = false" />
         <MonthlyReceivedDetailsReport v-if="MonthlyReceivedDetails" :received_data="received_data" :loader="subloader" @hideModal="MonthlyReceivedDetails = false" />
         <OrderSummaryModal v-if="orderSummaryFlag" :item="invoice_data" @hideModal="orderSummaryFlag = false" />
+        <MonthlyReceivableLogComparison v-if="poLogComparisonModal" :fields="fields" :resultData="resultData" @hideModal="poLogComparisonModal = false"  />
     </div>
 
 </template>
@@ -3988,6 +3989,7 @@ import BuyerSalesContractDetails from "./BuyerSalesContractDetails.vue";
 import MonthlyReceivedDetailsReport from "./MonthlyReceivedDetailsReport.vue";
 import MonthlyReceivableVsPayable from "./MonthlyReceivableVsPayable.vue";
 import ExportChallanInvoice from "./ExportChallanInvoice.vue";
+import MonthlyReceivableLogComparison from "./MonthlyReceivableLogComparison.vue";
 import OrderSummaryModal from "../../Merch/reports/OrderSummaryModal.vue";
 import * as XLSX from 'xlsx-js-style';
 export default {
@@ -3997,7 +3999,7 @@ export default {
         MonthlyReceivedDetailsReport,
         OrderSummaryModal,
         MonthlyReceivableVsPayable,
-        ExportChallanInvoice
+        ExportChallanInvoice,MonthlyReceivableLogComparison
     },
     data() {
         return {
@@ -4009,6 +4011,7 @@ export default {
             availableColumnSection: false,
             BSCDetails: false,
             MonthlyReceivedDetails: false,
+            poLogComparisonModal:false,
             resultData: [],
             getData: [],
             buyerDetails:[],
@@ -5391,7 +5394,7 @@ exportExcel() {
     background-color: #ff7775;
 }
 .table-success {
-    background-color: #4ac223;
+    background-color: #c7eed8;
 }
 @media print {
     .text-block {

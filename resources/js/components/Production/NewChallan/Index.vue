@@ -668,7 +668,15 @@ import WashProduction from "./WashProduction.vue";
         },
 
         mounted() {
-            this.getListData();
+            // this.getListData();
+            const params = new URLSearchParams(window.location.search);
+            const att = params.get('att');
+
+            if (att === 'size-segregate') {
+                this.poProcess();
+            } else {
+                this.getListData();
+            }
 
             this.$nextTick(() => {
                 $(document).on("click.bs.dropdown", ".column-hide-show", function (e) {

@@ -2312,11 +2312,18 @@ class sampleRequisitionController extends Controller
 
                     $washInfo = json_encode($cleanWash);
                 }
+                if(!empty($row['existing_order_id'])) {
+                    $orderId = $row['existing_order_id']??$orderId;
+                    $row['order_code'] = $row['existing_order_code']??$row['order_code'];
+                }
+                $parentOrdId = $row['order']['order_id']
+                    ?? $row['order_id']
+                    ?? null;
 
                 // create sample
                 $orderData = [
                     "order_id"          => $orderId??null,
-                    "parent_order_id"   => $row['order_id']??null,
+                    "parent_order_id"   => $parentOrdId,
                     "order_code"        => $row['order_code']??null,
                     "style"             => $stl_id??null,
                     "style_code"        => $stl_no??null,
@@ -3298,11 +3305,17 @@ class sampleRequisitionController extends Controller
     public function editSampleReq($req_no)
     {
         $reqData = $this->getRequisitionDetails($req_no, 'req_no', 'edit');
+        // dd($reqData);
         if(count($reqData) == 0) {
             toastr()->error('No record found');
             return back();
         }
         // dd($req_no);
+        $data["sample_types"] = DB::table('mr_sample_type')
+                                ->where('status', 2)->select('sample_id as id', 'sample_name as name', 'b_id as buyer_id')->get();
+        $data["buyerList"]    = DB::table("mr_buyer")
+                                    ->select("b_id", "b_shortname")
+                                    ->get();
         $data["units"]        = collect(unit_by_id())->whereIn('hr_unit_id', auth()->user()->unit_permissions())
                                 ->whereIn('hr_unit_id', [1,2,3,10]);
         $data["colors"]       = DB::table('mr_material_color')
@@ -3327,11 +3340,6 @@ class sampleRequisitionController extends Controller
         $data["items"]        = DB::table('mr_cat_item')
                                 ->select('id', 'item_name')
                                 ->get();
-        $data["sample_types"] = DB::table('mr_sample_type')
-                                ->where('status', 2)->select('sample_id as id', 'sample_name as name', 'b_id as buyer_id')->get();
-        $data["buyerList"]    = DB::table("mr_buyer")
-                                    ->select("b_id", "b_shortname")
-                                    ->get();
         $data["uomList"]      = DB::table("uom")
                                 ->select("id", "measurement_name", "measurement_short_name")
                                 ->get();
@@ -3383,8 +3391,19 @@ class sampleRequisitionController extends Controller
         $getArt   = collect($data["articles"])->groupBy('id');
         $getBom   = $getBom ?? collect();
 
+        // get issue order info
+        $issueOrdIds = collect($reqData)->pluck('parent_order_id')->unique()->filter()->values();
+        $getIssueOrd = [];
+        if(count($issueOrdIds) > 0) {
+            $getIssueOrd = DB::table('mr_order_entry')
+                ->whereIn('order_id', $issueOrdIds)
+                ->select('order_id', 'order_code', 'mr_style_stl_id as stl_id')
+                ->get()
+                ->keyBy('order_id');
+        }
+
         // Final transformed data
-        $data['data'] = collect($reqData)->map(function ($q) use ($supArts, $getBom, $getBuyer, $getArt, $getStyle, $data) {
+        $data['data'] = collect($reqData)->map(function ($q) use ($supArts, $getBom, $getBuyer, $getArt, $getStyle, $data, $getIssueOrd) {
             $q->qty = $q->quantity;
             // ARTICLES LIST FOR SUPPLIER
             $q->articles = $supArts->has($q->supplier)
@@ -3431,14 +3450,22 @@ class sampleRequisitionController extends Controller
             $q->se_id   = $q->season;
             $q->smv     = $q->stl_smv;
             $q->style_colors_json = $data['colors'];
-
+            if(!isset($q->prd_type_id) && !empty($q->product_type)) {
+                $q->prd_type_id = $q->product_type;
+            }
             // order info
-            $q->order = [
+            /*$q->order = [
                 'order_code' => $q->order_code,
                 'order_id' => $q->order_id,
                 'stl_id' => $q->style,
-            ];
+            ];*/
+            // $q->order = (array)$getIssueOrd[$q->parent_order_id]??[];
+            $q->order = isset($getIssueOrd[$q->parent_order_id])
+            ? (array) $getIssueOrd[$q->parent_order_id]
+            : [];
 
+            $q->existing_order_id = $q->order_id;
+            $q->existing_order_code = $q->order_code;
             // Supplier info
             $q->sup_info = [
                 'art_id' => $q->artical,
@@ -3694,13 +3721,22 @@ class sampleRequisitionController extends Controller
         $unitInfo = collect(unit_by_id())->where('hr_unit_id', $reqFirst->hr_unit_id)->first();
         $userName = DB::table('users')->where('associate_id', $reqFirst->entry_user)->pluck('name')->first();
         // dd($unitInfo);
-
-        $qry = collect($qry)->map(function($q)use($getBom, $unitInfo, $userName){
+        $issueOrdIds = collect($qry)->pluck('parent_order_id')->unique()->filter()->toArray();
+        $getIssueOrds = [];
+        if(count($issueOrdIds) > 0) {
+            $getIssueOrds = DB::table('mr_order_entry')
+                ->select('order_id', 'order_code')
+                ->whereIn('order_id', $issueOrdIds)
+                ->pluck('order_code', 'order_id');
+        }
+        $getSeason = collect(season_by_id())->pluck('se_name', 'se_id');
+        $qry = collect($qry)->map(function($q)use($getBom, $unitInfo, $userName, $getIssueOrds, $getSeason){
             $q->unit_name = $unitInfo['hr_unit_name'];
             $q->unit_logo = url('/').$unitInfo['hr_unit_logo'];
             $q->prepared_by = $userName;
             $q->bom_info = $getBom[$q->req_id]??[];
-
+            $q->issue_order = $getIssueOrds[$q->parent_order_id]??null;
+            $q->season_name = $getSeason[$q->season]??null;
             $q->wash_names = json_decode($q->wash)??$q->wash;
             $q->size_qty = json_decode($q->size)??$q->size;
             return $q;
@@ -3724,7 +3760,7 @@ class sampleRequisitionController extends Controller
             }
             $qry = $qryData;
         }
-
+        // dd($qry);
         return [
             'data' => $qry,
             'total_qty' => $totalQty,
@@ -3963,6 +3999,7 @@ class sampleRequisitionController extends Controller
         $users = DB::table('users')
             ->pluck('name','associate_id')
             ->toArray();
+        $getSeason = collect(season_by_id())->pluck('se_name', 'se_id');
         if($request->export == 'excel'){
             $unitList = collect(unit_by_id())->pluck('hr_unit_short_name', 'hr_unit_id');
             $brandList = collect(buyer_by_id())->pluck('br_name', 'br_id');
@@ -3971,7 +4008,16 @@ class sampleRequisitionController extends Controller
             $articals = collect(article_by_id())->pluck('art_name', 'id');
             // $colors = 
             $filename = 'Sample-List.xlsx';
-            $exportedFilePath = (new FastExcel($baseQry->get()))->export($filename, function($row) use ($unitList, $buyerList, $colors, $supplier, $articals, $users, $brandList) {
+            $getFullData = $baseQry->get();
+            $issueOrdIds = collect($getFullData)->pluck('parent_order_id')->unique()->filter()->toArray();
+            $getIssueOrds = [];
+            if(count($issueOrdIds) > 0) {
+                $getIssueOrds = DB::table('mr_order_entry')
+                    ->select('order_id', 'order_code')
+                    ->whereIn('order_id', $issueOrdIds)
+                    ->pluck('order_code', 'order_id');
+            }
+            $exportedFilePath = (new FastExcel($getFullData))->export($filename, function($row) use ($unitList, $buyerList, $colors, $supplier, $articals, $users, $brandList, $getSeason, $getIssueOrds) {
                 $created_date = date('Y-m-d', strtotime($row->created_at));
                 $color = $row->color;
                 if (!empty($row->color)) {
@@ -3997,11 +4043,14 @@ class sampleRequisitionController extends Controller
                     'Sample Category' => $row->requisition_type,
                     'Sample Type' => $row->sample_name,
                     'Order No' => $row->order_code,
+                    'Goods Issue Order' => $getIssueOrds[$row->parent_order_id]??null,
                     'Fa Code' => $row->fa_code,
                     'Good/Better' => $row->good_better,
                     'Supplier' => $supplier[$row->supplier]??null,
                     'Article' => $articals[$row->artical]??null,
                     'Style' => $row->stl_no,
+                    'SMV' => $row->stl_smv,
+                    'Season' => $getSeason[$row->season]??null,
                     'Color' => $color,
                     'item' => $row->item_name??null,
                     'SRF Date' => $row->requisition_date,
@@ -4022,9 +4071,20 @@ class sampleRequisitionController extends Controller
         }
 
         $qry = $baseQry->paginate($per_page);
+        $issueOrdIds = collect($qry->items())->pluck('parent_order_id')->unique()->filter()->toArray();
+        $getIssueOrds = [];
+        if(count($issueOrdIds) > 0) {
+            $getIssueOrds = DB::table('mr_order_entry')
+                ->select('order_id', 'order_code')
+                ->whereIn('order_id', $issueOrdIds)
+                ->pluck('order_code', 'order_id');
+        }
         
-        $qry->getCollection()->transform(function ($q) use ($colors, $users) {
+        // dd($getIssueOrds);
+        $qry->getCollection()->transform(function ($q) use ($colors, $users, $getIssueOrds, $getSeason) {
             // dd($q);
+            $q->goods_issue_order = $getIssueOrds[$q->parent_order_id]??null;
+            $q->season = $getSeason[$q->season]??null;
             if (!empty($q->color)) {
                 $colorsMap = $colors ?? [];
 

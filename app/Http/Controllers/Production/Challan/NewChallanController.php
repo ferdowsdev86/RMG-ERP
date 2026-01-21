@@ -143,6 +143,7 @@ class NewChallanController extends Controller
                     })
                     ->values()   // reset keys
                     ->toArray();
+        $data['prod_unit']  = collect($data['unit'])->whereIn('hr_unit_id', [1,2,3]);
         $data['country']    = country_4_select();
         $data['ship_mode']  = shipping_mode_4_select();
         $data['uom']        = uom_4_select();
@@ -3295,7 +3296,7 @@ class NewChallanController extends Controller
         ->join('mr_country as cnt','po.po_delivery_country','cnt.cnt_id')
         ->when(isset($request->b_id) && $request->b_id,fn($q) => $q->where('o.mr_buyer_b_id',$request->b_id))
         ->where('po.po_no','LIKE',"%".$request->po_no."%")
-        ->where('po.po_ex_fty','>=',date('Y-m-d', strtotime('-1 month')))
+        // ->where('po.po_ex_fty','>=',date('Y-m-d', strtotime('-1 month')))
         ->selectRaw("po.po_id,po.po_no,CONCAT(po.po_no,' | ',cnt.cnt_name,' | ',clr.clr_name) as po_text,o.order_id as order_id,o.order_code,o.mr_buyer_b_id as buyer_id")
         ->get();
         return response()->json($po_list);

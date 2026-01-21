@@ -908,6 +908,10 @@ class ReportBuilderController extends Controller
                 }
                 // dd($result);
                 return response()->json($result);
+            } else if ($input['report_type'] == 'payment_statement_gsl') {
+                $data = $this->_paymentStatementOfGslReport($input);
+                $result['data']     = $data;
+                $result['input']    = $input;
             }
 
             $getData = $this->getFilterAll($input, $data);
@@ -926,6 +930,57 @@ class ReportBuilderController extends Controller
             $result['message'] = $e->getMessage();
         }
         return response()->json($result);
+    }
+
+    private function _paymentStatementOfGslReport($input)
+    {
+        // dd($input->invoices);
+
+        // return DB::table("mbmcomm.export_master as m")
+        //             ->select(
+        //                 "m.invoice_no", 
+        //                 DB::raw("GROUP_CONCAT(po.po_no SEPARATOR ', ') as po"),
+        //                 DB::raw("SUM(epo.total_export_qty) as qty"),
+        //                 DB::raw("AVG(epo.gs_unit_price) as gs_unit_price"),
+        //                 DB::raw("SUM(epo.gs_value) as gs_value"),
+        //                 DB::raw("(SUM(epo.gs_value) / 100) * 2.5 as sp_value"),
+        //                 DB::raw("(SUM(epo.gs_value) / 100) * 0.5 as pli_value"),
+        //                 DB::raw("0 as shf_value"),
+        //                 DB::raw("0 as oc_value"),
+        //                 DB::raw("0 as dn_value"),
+        //                 DB::raw("SUM(epo.gs_value) - ((SUM(epo.gs_value) / 100) * 2.5) - ((SUM(epo.gs_value) / 100) * 0.5) as gs_fob_value"),
+        //                 DB::raw("SUM(epo.value) as value"),
+        //                 DB::raw("(SUM(epo.gs_value) - ((SUM(epo.gs_value) / 100) * 2.5) - ((SUM(epo.gs_value) / 100) * 0.5)) - SUM(epo.value) as gs_commision")
+        //             )
+        //             ->leftJoin("mbmcomm.export_child_po_info as epo", "epo.export_master_id", "m.id")
+        //             ->leftJoin("mr_purchase_order as po", "po.po_id", "epo.mr_purchase_order_id")
+        //             ->whereIn("m.id", $input['invoices'])
+        //             ->groupBy("m.id")
+        //             ->get();
+
+        return DB::table("mbmcomm.export_master as m")
+                    ->select([
+                        "m.invoice_no",
+                        DB::raw("GROUP_CONCAT(po.po_no SEPARATOR ', ') as po"),
+                        DB::raw("SUM(epo.total_export_qty) as qty"),
+                        DB::raw("ROUND(SUM(epo.gs_value)/SUM(epo.total_export_qty), 2) as gs_unit_price"),
+                        DB::raw("ROUND(SUM(epo.gs_value), 2) as gs_value"),
+                        DB::raw("ROUND((SUM(epo.gs_value) / 100) * 2.5, 2) as sp_value"),
+                        DB::raw("ROUND((SUM(epo.gs_value) / 100) * 0.5, 2) as pli_value"),
+                        DB::raw("0.00 as shf_value"),
+                        DB::raw("0.00 as oc_value"),
+                        DB::raw("0.00 as dn_value"),
+                        DB::raw("ROUND(SUM(epo.gs_value) - ((SUM(epo.gs_value) / 100) * 2.5) - ((SUM(epo.gs_value) / 100) * 0.5), 2) as gs_fob_value"),
+                        DB::raw("ROUND(SUM(epo.value), 2) as value"),
+                        DB::raw("ROUND(
+                            (SUM(epo.gs_value) - ((SUM(epo.gs_value) / 100) * 2.5) - ((SUM(epo.gs_value) / 100) * 0.5)) - SUM(epo.value)
+                        , 2) as gs_commision")
+                    ])
+                    ->leftJoin("mbmcomm.export_child_po_info as epo", "epo.export_master_id", "m.id")
+                    ->leftJoin("mr_purchase_order as po", "po.po_id", "epo.mr_purchase_order_id")
+                    ->whereIn("m.id", $input['invoices'])
+                    ->groupBy("m.id")
+                    ->get();
     }
 
     public function _importVatReport($input)
@@ -10150,7 +10205,12 @@ class ReportBuilderController extends Controller
         $sales_contract_amend = $sales_contract_amend->groupBy('cm_sales_contract_id');
 
         $data['sales_contract'] = collect($data['sales_contract'])->map(function ($q) use ($sales_contract_amend) {
-            $q->contract_value = isset($sales_contract_amend[$q->id]) ? $sales_contract_amend[$q->id]->last()->contract_value : null;
+            $q->contract_value = isset($sales_contract_amend[$q->id]) 
+                                    ? ($sales_contract_amend[$q->id]->last()->lsa_value > 0 
+                                        ? $sales_contract_amend[$q->id]->last()->lsa_value 
+                                        : $sales_contract_amend[$q->id]->last()->contract_value) 
+                                    : null;
+
             return $q;
         });
 
@@ -10223,7 +10283,12 @@ class ReportBuilderController extends Controller
         $sales_contract_amend = $sales_contract_amend->groupBy('cm_sales_contract_id');
 
         $data['sales_contract'] = collect($data['sales_contract'])->map(function ($q) use ($sales_contract_amend) {
-            $q->contract_value = isset($sales_contract_amend[$q->id]) ? $sales_contract_amend[$q->id]->last()->contract_value : null;
+            $q->contract_value = isset($sales_contract_amend[$q->id]) 
+                                    ? ($sales_contract_amend[$q->id]->last()->lsa_value > 0 
+                                        ? $sales_contract_amend[$q->id]->last()->lsa_value 
+                                        : $sales_contract_amend[$q->id]->last()->contract_value) 
+                                    : null;
+
             return $q;
         });
 
@@ -10371,10 +10436,30 @@ class ReportBuilderController extends Controller
 
             $salesContract = DB::table("mbmcomm.btb_child_pi as bcp")
                 ->select(
-                    'csc.lc_contract_no',
-                    DB::raw('DATE_FORMAT(csc.contract_issue_date,"%d-%m-%Y") as contract_date'),
-                    DB::raw('DATE_FORMAT(csc.contract_issue_date,"%y") as contract_yr'),
-                    'sca.contract_value',
+                    DB::raw("CASE WHEN csc.ref_contract_no IS NOT NULL THEN csc.ref_contract_no ELSE csc.lc_contract_no END as lc_contract_no"),
+                    // 'csc.lc_contract_no',
+                    // DB::raw('DATE_FORMAT(csc.contract_issue_date,"%d-%m-%Y") as contract_date'),
+                    // DB::raw('DATE_FORMAT(csc.contract_issue_date,"%y") as contract_yr'),
+                    DB::raw("
+                        DATE_FORMAT(
+                            CASE 
+                                WHEN csc.apparel_issue_date IS NOT NULL THEN csc.apparel_issue_date 
+                                ELSE csc.contract_issue_date 
+                            END,
+                            '%d-%m-%Y'
+                        ) AS contract_date
+                    "),
+                    DB::raw("
+                        DATE_FORMAT(
+                            CASE 
+                                WHEN csc.apparel_issue_date IS NOT NULL THEN csc.apparel_issue_date 
+                                ELSE csc.contract_issue_date 
+                            END,
+                            '%y'
+                        ) AS contract_yr
+                    "),
+                    DB::raw("CASE WHEN sca.lsa_value > 0 THEN sca.lsa_value ELSE sca.contract_value END as contract_value"),
+                    // 'sca.contract_value',
                     'b.b_name',
                     'b.b_shortname',
                     DB::raw("CASE WHEN b.b_country IS NULL THEN c.cnt_name ELSE b.b_country END as b_country"),

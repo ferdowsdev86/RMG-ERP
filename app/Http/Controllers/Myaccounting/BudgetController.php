@@ -79,9 +79,14 @@ class BudgetController extends Controller
                 'unit.hr_unit_id as unit_id',
                 DB::raw("sum(cbtc.budget_amount) as budget_amount"),
                 DB::raw("sum(cbtc.approved_amount) as approved_amount")
-            )
-            ->groupBy(['cbt.unit_id', 'cbt.cost_center_id', 'cbtc.coa_id'])
-            ->orderBy('cbt.cost_center_id', 'asc')
+            );
+            if(!empty($e->unit_id) && in_array(-1, $e->unit_id)){
+                $qry = $qry->groupBy(['cbtc.coa_id']);
+            } else {
+                $qry = $qry->groupBy(['cbt.unit_id', 'cbt.cost_center_id', 'cbtc.coa_id']);
+            }
+            
+            $qry = $qry->orderBy('cbt.cost_center_id', 'asc')
             ->get()
             ->keyBy(function ($item) {
                 return $item->unit_id . '-' . $item->cost_center_id . '-' . $item->coa_id;
@@ -100,9 +105,14 @@ class BudgetController extends Controller
             ->where('ei.debit_credit', 'C')
             ->select(
                 DB::raw("sum(ei.amount) as actual_amount")
-            )
-            ->groupBy(['e.unit_id', 'ei.cost_centre_id', 'ei.chart_of_account_id'])
-            ->get();
+            );
+            if(!empty($e->unit_id) && in_array(-1, $e->unit_id)){
+                // dd($e->unit_id);
+                $entries = $entries->groupBy(['ei.chart_of_account_id']);
+            } else {
+                $entries = $entries->groupBy(['e.unit_id', 'ei.cost_centre_id', 'ei.chart_of_account_id']);
+            }
+            $entries = $entries->get();
 
         $arr = [];
         foreach ($qry as $k => $ftc) {

@@ -438,10 +438,12 @@
                               <thead>
                                 <tr class="table-active">
                                   <th>Style</th>
-                                  <th>Sample Type</th>
+                                  <th nowrap>Sample Type</th>
                                   <th>Brand</th>
                                   <th>SMV</th>
+                                  <th>Season</th>
                                   <th>Order</th>
+                                  <th nowrap>Fabric Pulling Order</th>
                                   <th>BOM</th>
                                   <th nowrap>Good/ Better</th>
                                   <th>COLOR</th>
@@ -458,11 +460,13 @@
                               </thead>
                               <tbody>
                                 <tr v-for="item in viewModalData.data">
-                                  <td>{{ item.stl_no }}</td>
+                                  <td nowrap>{{ item.stl_no }}</td>
                                   <td>{{ item.sample_name }}</td>
                                   <td>{{ item.br_name }}</td>
                                   <td>{{ item.stl_smv }}</td>
+                                  <td>{{ item.season_name }}</td>
                                   <td>{{ item.order_code }}</td>
+                                  <td>{{ item.issue_order || null }}</td>
                                   <td>
                                     <a @click="onClickBomReport(item)" class="btn btn-sm btn-outline-primary"><i class="fa fa-file-text-o f-25"></i></a>
                                   </td>
@@ -915,6 +919,17 @@ export default {
             stickyLeft: true,
         },
         {
+            title: "Issue Order No",
+            type: "text",
+            key: "goods_issue_order",
+            isVisible: true,
+            isFilter: false,
+            orderable: false,
+            textAlign: 'center',
+            // render: this.renderOrderNo,
+            // stickyLeft: true,
+        },
+        {
             title: "Unit",
             type: "select",
             options: [],
@@ -958,6 +973,24 @@ export default {
             orderable: true,
             textAlign: 'center',
             limit: 20
+        },
+        {
+            title: "SMV",
+            type: "text",
+            key: "stl_smv",
+            isVisible: true,
+            isFilter: false,
+            orderable: false,
+            textAlign: 'center'
+        },
+        {
+            title: "Season",
+            type: "text",
+            key: "season",
+            isVisible: true,
+            isFilter: false,
+            orderable: false,
+            textAlign: 'center'
         },
         {
             title: "Color",

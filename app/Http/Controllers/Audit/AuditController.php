@@ -30,6 +30,7 @@ use App\User;
 use App\Models\PmsModels\Accounts\CostCentre;
 use App\Models\PmsModels\Accounts\EntryItem;
 use App\Models\PmsModels\SupplierLedgers;
+use App\Models\Merch\Supplier;
 
 use DB, Auth, Schema;
 class AuditController extends Controller{
@@ -42,6 +43,7 @@ class AuditController extends Controller{
     }
 
     public function entrySave(Request $req){
+        // dd($req->entries);
         // $req->validate([
         //     'unit_id' => 'required',
         //     'journal_type' => 'required',
@@ -99,12 +101,35 @@ class AuditController extends Controller{
                         $item->chart_of_account_id = $ftc['coa_id'];
                         $item->amount = isset($ftc['debit']) && $ftc['debit'] > 0 ? $ftc['debit'] : $ftc['credit'];
                         $item->debit_credit = isset($ftc['debit']) && $ftc['debit'] > 0 ? 'D' : 'C';
-                        $item->save();    
+                        $item->save();
+                        
+                        //hit on supplier
+                        if(isset($ftc['supplier_id'])){
+                            $qry = new SupplierLedgers;
+                            $qry->supplier_id = (int) $ftc['supplier_id'];
+                            $qry->supplier_payment_id = 0;
+                            $qry->date = $req->date;
+                            $qry->exchange_rate_id = 3;
+                            $qry->payment_type = 'cash';
+                            $qry->payment_details = '';
+                            $qry->bank_account_id = 0;
+                            $qry->supplier_type = 1;
+                            $qry->entry_id = $entry->id;
+                            if(isset($ftc['debit']) && $ftc['debit'] > 0){
+                                $qry->debit = $ftc['debit'];
+                            } else if(isset($ftc['credit']) && $ftc['credit'] > 0){
+                                $qry->credit = $ftc['credit'];
+                            } 
+                            $qry->notes = $req->notes;
+                            $qry->coa_id = $ftc['coa_id'];
+                            $qry->audit_item = 1;
+                            $qry->save();
+                        }
                     } else {
                         DB::rollback();
                         $data['message'] = 'Please check Cost Center and Chart of Account is available in every row';
                         return $data;
-                    }
+                    }                    
                 }
 
                 DB::commit();
@@ -549,7 +574,8 @@ class AuditController extends Controller{
             'units' => Unit::where('hr_unit_id', '<>', 5)->get(),
             'cost_centers' => CostCentre::orderBy('name', 'asc')->get(),
             'entry_edit' => auth()->user()->can('Voucher Edit'),
-            'coa_ids' => $coa_ids
+            'coa_ids' => $coa_ids,
+            'suppliers' => Supplier::orderBy('sup_name', 'asc')->get(['sup_id', 'sup_name'])
         ];
         return view('audit.get-data', $data);
     }

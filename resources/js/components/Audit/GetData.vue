@@ -610,7 +610,7 @@ export default {
       entryData: [],
       ledger_change: {},
       unit_cost_centers: [],
-      toggle_sup: [181,182,224,225,226,229,394,467,396,460,395,465,361,448,584,585,586,931,244,328,329,330,349,354,362,363,364,382,383,384,390,418,439,444,449,459,486,494,498,927,933,946,990],
+      toggle_sup: [],
       journalTypes: [
         { label: "Journal", value: 5 },
         { label: "Payment", value: 4 },
@@ -651,6 +651,7 @@ export default {
   },
   props: ["attributes"],
   created() {
+    this.toggle_sup = this.attributes.supplier_ledger_selection_coa_ids;
     this.getEntryList();
   },
   watch: {

@@ -1049,6 +1049,10 @@ Route::get("merch/order_po_booking_new", "Merch\OrderBooking\OrderPoBookingContr
 Route::get('merch/order_po_booking', function () {
     return view('merch.index');
 });
+
+Route::get("merch/order_po_booking/download-files/{booking}", "Merch\NewBooking\NewBookingController@downloadFiles");
+Route::get("merch/order_po_booking/booking_report_new/{booking}", "Merch\NewBooking\NewBookingController@bookingReport");
+
 Route::get("merch/order-po-booking-list-attributes", "Merch\OrderBooking\OrderPoBookingController@listAttributes");
 Route::get("merch/order_po_booking/getPoOrderListDataNew", "Merch\OrderBooking\OrderPoBookingController@getPoOrderListDataNew");
 Route::get("merch/order_sample_tracking", "Merch\OrderBooking\OrderPoBookingController@showTrackingList");

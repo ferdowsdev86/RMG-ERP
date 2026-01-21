@@ -39,6 +39,7 @@ Vue.component('ord-assort-booking', require('./../components/Merch/booking/Assor
 Vue.component('ord-booking-edit', require('./../components/Merch/booking/Edit.vue').default);
 Vue.component('partial-booking', require('./../components/Merch/booking/PartialBooking.vue').default);
 Vue.component('order-po-booking-list', require('./../components/Merch/order_po_booking_list.vue').default);
+Vue.component('new-booking-report', require('./../components/Merch/new-booking/NewBookingReport').default);
 
 //setup
 Vue.component('tex-count', require('./../components/Merch/setup/TexCount.vue').default);

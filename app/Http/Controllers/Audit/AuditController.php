@@ -575,6 +575,7 @@ class AuditController extends Controller{
             'cost_centers' => CostCentre::orderBy('name', 'asc')->get(),
             'entry_edit' => auth()->user()->can('Voucher Edit'),
             'coa_ids' => $coa_ids,
+            'supplier_ledger_selection_coa_ids' => ChartOfAccount::where('supplier_ledger_selection', 1)->pluck('id'),
             'suppliers' => Supplier::orderBy('sup_name', 'asc')->get(['sup_id', 'sup_name'])
         ];
         return view('audit.get-data', $data);

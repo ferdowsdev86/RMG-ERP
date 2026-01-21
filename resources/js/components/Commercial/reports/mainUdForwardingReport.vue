@@ -198,8 +198,8 @@ export default {
                     contract.total_invoice_sum + " Pcs " + 
                     contract.unique_items + " for export to " + 
                     contract.b_country + " against Contract No. " + 
-                    (contract.lsa_status == 1 ? contract.ref_contract_no : contract.lc_contract_no) + " dated " + 
-                    (contract.lsa_status == 1 ? contract.apparel_issue_date : contract.contract_issue_date) + " Value " + 
+                    (contract.ref_contract_no ?? contract.lc_contract_no) + " dated " + 
+                    (contract.apparel_issue_date ?? contract.contract_issue_date) + " Value " + 
                     currencyName + currencySymbol + " " + 
                     this.numberFormat(contract.contract_value, 2, '.', '`') + 
                     " Utilizing Amount " + 

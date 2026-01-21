@@ -285,6 +285,7 @@ class BundleCutController extends Controller
         $slip_records =  DB::table('mbm_production.bundle_cut_slips as sp')
         ->join('mbm_production.bundle_cut_master as bcm','sp.bcm_id','bcm.id')
         ->join('mr_style as ms','bcm.stl_id','ms.stl_id')
+        ->join('mr_buyer as br','ms.mr_buyer_b_id','br.b_id')
         ->join('mr_product_type as mpt','ms.prd_type_id','mpt.prd_type_id')
         ->join('mbm_production.bundle_cut_size_shade AS csz','sp.bcss_id','csz.id')
         ->join('mbm_production.bundle_cut_shade AS s', 's.id', 'csz.bc_shade_id')
@@ -294,7 +295,7 @@ class BundleCutController extends Controller
         ->leftJoin('mr_material_color AS cl', 'mpo.clr_id', 'cl.clr_id')
         ->leftJoin('mr_country as c','mpo.po_delivery_country','c.cnt_id')
         ->select('sp.barcode','s.shade','s.shade_remarks','sz.size_no as size','csz.size_group','csz.bundle_no', 'cpms.st_ls', 'csz.start_ply',
-        DB::raw("CONCAT(sz.size_no,'_',csz.size_group) as group_code"),'sp.bcss_id',
+        DB::raw("CONCAT(sz.size_no,'_',csz.size_group) as group_code"),'sp.bcss_id','br.b_shortname as buyer',
         'csz.end_ply', 's.qty',DB::raw("DATE_FORMAT(s.delivery_dt,'%d-%b-%y') as delivery_dt"),'bcm.cut_no', 'bcm.stl_remarks','bcm.bundle_category',
         'bcm.po_remarks','bcm.body',"sp.part","mpt.prd_type_name as product","cl.clr_addt_name", DB::raw('CASE WHEN mpo.ref_po_no IS NOT NULL THEN SUBSTRING(mpo.ref_po_no, LENGTH(mpo.ref_po_no) - 2) ELSE SUBSTRING(mpo.po_no, LENGTH(mpo.po_no) - 2) END AS po_no'), DB::raw("SUBSTRING(mpo.ref_po_no, LENGTH(mpo.ref_po_no) - 4) as ref_po_no"),DB::raw("SUBSTRING(c.cnt_name, 1, 3) as cnt_name"), 'c.cnt_name as country', 'c.cnt_id')
         ->where('sp.bcm_id',$id)

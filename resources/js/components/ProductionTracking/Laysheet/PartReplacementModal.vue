@@ -18,11 +18,11 @@
                                 @click="hideModalConfirm()">
                                 <i class="fa fa-times-circle" aria-hidden="true"></i> Close
                             </button>
-                            <button type="button" class="btn btn-sm btn-outline-primary" @click="save()"
+                            <!-- <button type="button" class="btn btn-sm btn-outline-primary" @click="save()"
                                 :disabled="btnDisable">
                                 <i v-if="btnLoader" class="fa fa-spinner fa-spin" aria-hidden="true"></i>
                                 <i v-else class="fa fa-floppy-o" aria-hidden="true"></i> Save
-                            </button>
+                            </button> -->
 
                         </div>
                     </div>
@@ -132,26 +132,26 @@
                                     </div>
                                     <div class="col-md-1 col-lg-1 col-sm-2">
                                         <div class="form-group has-float-label">
-                                            <input type="number" v-model="fields.panel_no" class="form-control"
+                                            <input type="search" v-model.number="fields.panel_no" class="form-control"
                                                 id="panel_no" />
                                             <label for="panel_no">Panel No</label>
                                         </div>
                                     </div>
                                     <div class="col-md-2 col-lg-2 col-sm-2">
                                         <div class="form-group has-float-label has-required">
-                                            <input type="number" v-model="fields.total_panel" class="form-control">
+                                            <input type="number" v-model="fields.total_panel" class="form-control" disabled>
                                             <label for="shade">Total Panel</label>
                                         </div>
                                     </div>
                                     <div class="col-md-2 col-lg-2 col-sm-2">
                                         <div class="form-group has-float-label has-required">
-                                            <input type="number" v-model="fields.defect_panel" class="form-control">
+                                            <input type="number" v-model="fields.defect_panel" class="form-control" disabled>
                                             <label for="shade">Defect Panel</label>
                                         </div>
                                     </div>
                                     <div class="col-md-1 col-lg-1 col-sm-2">
                                         <div class="form-group has-float-label">
-                                            <input type="number" :value="(parseFloat(fields.total_panel) > 0 ? ((parseFloat(fields.defect_panel)/parseFloat(fields.total_panel))*100).toFixed(2) : 0)"  class="form-control">
+                                            <input type="number" v-model="fields.defect_pct" class="form-control" disabled>
                                             <label for="shade">Defect (%)</label>
                                         </div>
                                     </div>
@@ -161,28 +161,29 @@
                                     style="width: 100%;">
                                     <thead>
                                         <tr>
-                                            <th colspan="9" style="text-align: center;"><b>Size</b></th>
+                                            <th :colspan="item.hr_unit_short_name === 'CEIL' ? 10 : 9" style="text-align: center;"><b>Size</b></th>
                                             <th colspan="2" v-for="(size,i) in sizes" :key="i"
                                                 style="text-align: center;"><b>{{ size }}</b></th>
                                         </tr>
                                         <tr>
-                                            <th style="text-align: center;text-transform: uppercase;"><b>Roll No</b></th>
-                                            <th style="text-align: center;text-transform: uppercase;"><b>Shade</b></th>
-                                            <th style="text-align: center;text-transform: uppercase;"><b>Shrinkage</b></th>
-                                            <th style="text-align: center;text-transform: uppercase;"><b>Used Qty (Yds)</b></th>
-                                            <th style="text-align: center;text-transform: uppercase;"><b>End Bit (Yds)</b></th>
-                                            <th style="text-align: center;text-transform: uppercase;"><b>No Of Lay</b></th>
-                                            <th style="text-align: center;text-transform: uppercase;"><b>New Roll</b></th>
-                                            <th style="text-align: center;text-transform: uppercase;"><b>Total Replaced (Yds)</b></th>
-                                            <!-- <th style="text-align: center;text-transform: uppercase;width:85px;"><b>Defect Panel</b></th> -->
-                                            <th style="text-align: center;text-transform: uppercase;width:85px;"><b>Replaced Qty (Yds)</b></th>
+                                            <th style="text-align: center;"><b>Roll No</b></th>
+                                            <th style="text-align: center;"><b>Shade</b></th>
+                                            <th style="text-align: center;"><b>Shrinkage</b></th>
+                                            <th style="text-align: center;"><b>No Of Lay</b></th>
+                                            
+                                            <th style="text-align: center;"><b>Total Defect<br> Panel</b></th>
+                                            <th style="text-align: center;"><b>Total Replaced<br> Qty (Yds)</b></th>
+                                            <th style="text-align: center;"><b>Selected Roll</b></th>
+                                            <th style="text-align: center;width:85px;"><b>Defect Panel</b></th>
+                                            <th style="text-align: center;width:85px;" v-if="item.hr_unit_short_name === 'CEIL'"><b>Replaced Qty (Inch)</b></th>
+                                            <th style="text-align: center;width:85px;"><b>Replaced Qty (Yds)</b></th>
 
                                             <template v-for="(size,i) in sizes">
                                                 <th :key="i+'_start'"
-                                                    style="text-align: center;text-transform: uppercase;"><b>Start</b>
+                                                    style="text-align: center;"><b>Start</b>
                                                 </th>
                                                 <th :key="i+'_end'"
-                                                    style="text-align: center;text-transform: uppercase;"><b>End</b>
+                                                    style="text-align: center;"><b>End</b>
                                                 </th>
                                             </template>
                                         </tr>
@@ -193,39 +194,64 @@
                                                 <td style="text-align: center;">{{ roll.roll_no }}</td>
                                                 <td style="text-align: center;">{{ roll.shade }}</td>
                                                 <td style="text-align: center;">{{ roll.shrinkage }}</td>
-                                                <td style="text-align: center;">{{ roll.used_qty }}</td>
-                                                <td style="text-align: center;">{{ roll.stock_qty }}</td>
+                                                <!-- <td style="text-align: center;">{{ roll.used_qty }}</td>
+                                                <td style="text-align: center;">{{ roll.stock_qty }}</td> -->
                                                 <td style="text-align: center;">{{ roll.lay }}</td>
-
+                                                 <td style="text-align: center;" class="table-info">{{ roll.total_defect_panel }}</td>
+                                                <td style="text-align: center;" class="table-success">{{ roll.total_replaced_qty }}</td>
                                                 <td style="text-align: center;white-space: nowrap;">
-                                                    <span v-if="!roll.extra_roll_no" @click="showRollModal(roll,i)"><i
-                                                            class="fa fa-plus-square text-primary"></i> Use New Roll</span>
-                                                    <span @click="showRollModal(roll,i)" class="text-primary" v-else>
+                                                    <template v-if="!roll.extra_roll_no">
+                                                         <span  @click="fields.part.length ? showRollModal(roll,i) : null" class="cursor-pointer text-primary"><i
+                                                            class="fa fa-check-circle text-primary"></i> Select Roll</span>
+                                                    </template>
+                                                   
+                                                    <template v-else>
+                                                         <span @click="showRollModal(roll,i)" class="text-primary cursor-pointer">
                                                         {{ roll.extra_roll_no }}
-                                                        {{ parseFloat(roll.extra_roll_qty) > 0 ? '('+roll.extra_roll_qty+' Yds)' : null }} <i class="fa fa-times-circle" @click="RemoveExtraRoll(roll)"></i>
+                                                        {{ parseFloat(roll.extra_roll_qty) > 0 ? '('+roll.extra_roll_qty+' Yds)' : null }} 
                                                     </span>
+                                                    <i class="fa fa-times-circle text-danger cursor-pointer" @click="RemoveExtraRoll(roll)"></i>
+                                                    </template>
+                                                   
+                                                    
                                                 </td>
-                                                <td style="text-align: center;background: #e2ffe2;">{{ roll.total_replaced_qty }}</td>
-                                                <!-- <td style="text-align: center;">
+                                               
+                                                
+                                                <td style="text-align: center;">
                                                     <div class="d-flex">
                                                         <button type="button"
-                                                        class="btn btn-outline-danger btn-sm"
-                                                        @click="(roll.defect_panel > 0 ? roll.defect_panel-- : 0);calculateQty(roll)"
-                                                        :disabled="parseInt(roll.defect_panel) === 0 ? true : false"><i
+                                                        class="btn btn-outline-danger btn-sm" 
+                                                        @click="(roll.defect_panel > 0 ? roll.defect_panel-- : 0);"
+                                                        :disabled="parseInt(roll.defect_panel) === 0 || fields.part.length === 0 ? true : false"><i
                                                         class="fa fa-chevron-down"></i></button>
-                                                        <input type="number" v-model="roll.defect_panel"
-                                                        @input="calculateQty(roll)" class="form-control text-center"
+                                                        <input type="number" v-model="roll.defect_panel" :disabled="fields.part.length ? false : true"
+                                                         class="form-control text-center"
                                                         style="width: 85px;margin: 0 3px;" />
-                                                        <button type="button"
+                                                        <button type="button"  :disabled="fields.part.length ? false : true"
                                                         class="btn btn-outline-success btn-sm"
-                                                        @click="roll.defect_panel++;calculateQty(roll)"><i
+                                                        @click="roll.defect_panel++;"><i
                                                         class="fa fa-chevron-up"></i></button>
                                                     </div>
-                                                </td> -->
+                                                </td>
+                                                <td style="text-align: center;"  v-if="item.hr_unit_short_name === 'CEIL'">
+                                                    <input type="number" v-model="roll.inch_qty"  :disabled="fields.part.length ? false : true"
+                                                        @input="convertToYds(roll)" class="form-control text-center"
+                                                        style="width: 85px;margin: 0 3px;" />
+                                                </td>
                                                 <td style="text-align: center;">
-                                                    <input type="number" v-model="roll.replaced_qty"
+                                                     <div class="d-flex">
+                                                     <button type="button" :disabled="fields.part.length && !btnLoader ? false : true"
+                                                        class="btn btn-outline-danger btn-sm"
+                                                        @click="updateRollQty(roll,i,'minus')"><i
+                                                        :class="btnIndex === i && btnLoader && update_type === 'minus' ? 'fa fa-spinner fa-spin' : 'fa fa-minus-square'"></i></button>
+                                                    <input type="number" v-model="roll.replaced_qty"  :disabled="fields.part.length ? false : true"
                                                         @input="checkQty(roll)" class="form-control text-center"
-                                                        style="width: 85px;" />
+                                                        style="width: 85px;margin: 0 3px;" />
+                                                    <button type="button"  :disabled="fields.part.length && !btnLoader ? false : true"
+                                                        class="btn btn-outline-success btn-sm"
+                                                        @click="updateRollQty(roll,i,'plus')"><i
+                                                        :class="btnIndex === i && btnLoader && update_type === 'plus' ? 'fa fa-spinner fa-spin' : 'fa fa-plus-square'"></i></button>
+                                                    </div>
                                                 </td>
 
                                                 <template v-for="(size,j) in sizes">
@@ -296,7 +322,7 @@
 
                                                         <tr v-for="(roll,i) in orderColorExtraRollList" :key="i">
                                                             <td class="text-center">
-                                                               <button :class="fields.rolls.map(r => r.extra_roll_no).includes(roll.roll_no) ? 'bg-success text-whtie' : ''" :disabled="fields.rolls.map(r => r.extra_roll_no).includes(roll.roll_no) ? true : false" type="button" class="btn btn-sm btn-outline-success" @click="confirmRolls(roll)"><i class="fa fa-check-circle"></i></button>
+                                                               <button type="button" class="btn btn-sm btn-outline-success" @click="confirmRolls(roll)"><i class="fa fa-check-circle"></i></button>
                                                             </td>
                                                             <td class="text-center">{{ i+1 }}</td>
                                                             <td class="text-center">{{ roll.roll_no }}</td>
@@ -337,12 +363,15 @@ export default {
             loading:false,
             btnDisable:false,
             btnLoader:false,
+            btnIndex:null,
+            update_type:null,
             fields:{
                 id:'',
                 part:[],
                 panel_no:null,
                 total_panel:null,
                 defect_panel:null,
+                defect_pct:null,
                 rolls:[]
             },
             parts:[],
@@ -358,11 +387,12 @@ export default {
                 shrinkage_group:null
             },
             roll_index:null,
+            inch_to_yds_val:0.02777778
         }
     },
     created(){
         this.partReplacementData();
-        this.orderRolls();
+        // this.orderRolls();
         this.fields.id = this.item.id;
     },
     mounted() {
@@ -549,29 +579,46 @@ export default {
         },
         showRollModal(roll,i)
         {
+            this.orderRolls();
+            this.roll_index = roll.id;
             this.rollSearch = {
                 roll_no:null,
-                shade:null,
+                shade:roll.shade ?? null,
                 shrinkage_group:null
             };
-            this.roll_index = i;
-            this.rollModal = true;
+            
+            
         },
         confirmRolls(roll)
         {
-            this.fields.rolls[this.roll_index].extra_roll_no = roll.roll_no;
-            this.fields.rolls[this.roll_index].extra_roll_qty = roll.qty;
+
+            const rollIndex = this.fields.rolls.findIndex(rl => Number(rl.id) === Number(this.roll_index));
+            if(this.fields.rolls[rollIndex].shade && (this.fields.rolls[rollIndex].shade !== roll.shade))
+            {
+                $.notify('Different shade roll not allowed','warning');
+                return;
+            }
+            this.fields.rolls[rollIndex].extra_roll_no = roll.roll_no;
+            this.fields.rolls[rollIndex].extra_roll_qty = roll.qty;
+            this.fields.rolls[rollIndex].defect_panel = null;
+            this.fields.rolls[rollIndex].replaced_qty = null;
             this.rollModal = false;
         },
-
+        convertToYds(roll)
+        {
+             roll.replaced_qty = (parseFloat(roll.inch_qty||0) * this.inch_to_yds_val).toFixed(2);
+        },
         checkQty(roll)
         {
             if(!roll.extra_roll_no)
             {
-                roll.replaced_qty = parseFloat(roll.replaced_qty||0) <= parseFloat(roll.stock_qty) ? roll.replaced_qty : null;
-            }else{
-                roll.replaced_qty = parseFloat(roll.replaced_qty||0) <= parseFloat(roll.extra_roll_qty) ? roll.replaced_qty : null;
+                 roll.replaced_qty = null;
+                $.notify('Select roll first','warning');
+                return;
             }
+                
+            roll.replaced_qty = parseFloat(roll.replaced_qty||0) <= parseFloat(roll.extra_roll_qty) ? roll.replaced_qty : null;
+            
         },
         async orderRolls()
         {
@@ -580,6 +627,7 @@ export default {
             clr_id:[...new Set(JSON.parse(this.item.clr_data).map(clr => clr.clr_id))]})
                     .then((response) => {
                         this.orderExtraRolls = response.data;
+                        this.rollModal = true;
                     })
                     .catch((error) => {
                         console.log(error);
@@ -599,63 +647,89 @@ export default {
                     this.fields.rolls = res.data.panelSheet.roll_size;
                     this.fields.rolls.forEach(item => {
                         item.defect_panel   = null;
+                        item.inch_qty   = null;
                         item.replaced_qty   = null;
                         item.extra_roll_no  = null;
                         item.extra_roll_qty = null;
                     })
-                    this.fields.total_panel  = res.data.total_panel;
+                    this.fields.total_panel  = null;
                     this.fields.defect_panel = null;
+                    this.fields.defect_pct = null;
                     this.loading = false;
                 })
                 .catch(err => console.log(err));
         },
-        async save()
+        async updateRollQty(roll,index,type)
         {
-            if(this.btnDisable)
+            if(this.btnLoader)
             {
                 return;
             }
             if(confirm("Are you sure save this data"))
             {
-                let error = 0;
+                if(Number(roll.replaced_qty) <= 0)
+                {
+                    $.notify("Replaced qty is required",'error');
+                        return;
+                }
                 if(!this.fields.part)
                 {
-                    error++;
                     $.notify("Please select part no",'error');
+                    return;
                 }
-                if(!this.fields.defect_panel)
-                {
-                    error++;
-                    $.notify("Defect panel is required",'error');
-                }
+                this.update_type = type;
+                this.btnIndex = index;
+                const roll_info = {
+                    ...roll,type:type,part:this.fields.part,laysheet_id:this.fields.id,code:this.generateRandomCode()
+                };
 
-                if(this.fields.rolls.length > 0)
-                {
-                    const replaced_qty = this.fields.rolls.reduce((total,{replaced_qty}) => parseFloat(total) + parseFloat(replaced_qty||0),0);
-                    if(parseFloat(replaced_qty) <= 0)
+                this.btnLoader = true;
+                await axios.post(`/production/update-laysheet-part-replacement-data`,roll_info)
+                .then(res => {
+                    this.btnLoader = false;
+                    this.update_type =  this.btnIndex = null;
+                    $.notify(res.data.message,res.data.status);
+                    if(res.data.status === 'success')
                     {
-                        error++;
-                        $.notify("Replaced qty is required",'error');
+                        
+                        this.fields.rolls.forEach(rl => {
+                            if(rl.roll_no === roll.extra_roll_no)
+                            {
+                                rl.extra_roll_qty  = parseFloat(res.data.roll_qty).toFixed(2);
+                            }
+                        });
+                        roll.total_replaced_qty = (Number(roll.total_replaced_qty || 0) + Number(roll.replaced_qty || 0)).toFixed(2);
+                        roll.inch_qty = null;
+                        roll.replaced_qty = null;
+                        roll.total_defect_panel += Number(roll.defect_panel||0);
+                        roll.defect_panel = null;
+                        this.fields.total_panel = res.data.total_panel;
+                        this.fields.defect_panel = res.data.defect_panel;
+                        this.fields.defect_pct = res.data.defect_pct;
                     }
-                }
-
-                if(error === 0)
-                {
-                    this.btnDisable = this.btnLoader = true;
-                    await axios.post(`/production/update-laysheet-part-replacement-data`,this.fields)
-                    .then(res => {
-                        this.btnDisable = this.btnLoader = false;
-                        $.notify(res.data.message,res.data.status);
-                        if(res.data.status === 'success')
-                        {
-                            this.resetAll();
-                            this.$parent.barcode = null;
-                            this.$emit('hideModal');
-                        }
-                    })
-                    .catch(err => console.log(err));
-                }
+                })
+                .catch(err => {
+                     this.btnLoader = false;
+                    this.update_type =  this.btnIndex = null;
+                });
+                
             }
+        },
+         generateRandomCode() {
+            const chars = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789';
+            let randomPart = '';
+            for (let i = 0; i < 15; i++) {
+                randomPart += chars.charAt(Math.floor(Math.random() * chars.length));
+            }
+            const now = new Date();
+            const dateTimePart = now.getFullYear().toString()
+                + String(now.getMonth() + 1).padStart(2, '0')
+                + String(now.getDate()).padStart(2, '0')
+                + String(now.getHours()).padStart(2, '0')
+                + String(now.getMinutes()).padStart(2, '0')
+                + String(now.getSeconds()).padStart(2, '0');
+
+            return `${randomPart}-${dateTimePart}`;
         },
         dateFormat(date)
         {

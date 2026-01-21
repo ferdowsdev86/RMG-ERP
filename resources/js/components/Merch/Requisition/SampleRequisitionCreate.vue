@@ -347,8 +347,8 @@
                           ></v-select>
                         </td>
                         <td>
+                          <!-- v-if="dt.item == null" -->
                           <v-select
-                            v-if="dt.item == null"
                             v-model="dt.prd_type_id"
                             :options="attributes.prdType"
                             label="prd_type_name"
@@ -356,17 +356,17 @@
                             placeholder="Select Item..."
                             style="width: 120px"
                           ></v-select>
-                          <span v-else>{{ dt.item }}</span>
+                          <!-- <span v-else>{{ dt.item }}</span> -->
                         </td>
                         <td v-if="inputField.buyer_id == 68">
+                          <!-- v-if="dt.gender == null" -->
                           <v-select
-                            v-if="dt.gender == null"
                             v-model="dt.gender_new"
                             :options="Object.values(attributes.genders)"
                             placeholder="Select Gender..."
                             style="width: 120px"
                           ></v-select>
-                          <span v-else>{{ dt.gender }}</span>
+                          <!-- <span v-else>{{ dt.gender }}</span> -->
                         </td>
                         
                         <td>
@@ -1018,7 +1018,7 @@ export default {
             ex_order_id: "",
             new_order_code: rsp.data + this.newOrdIndx,
             style: null,
-            bom_info: JSON.parse(JSON.stringify(this.attributes.base_bom)),
+            bom_info: JSON.parse(JSON.stringify(this.attributes.base_bom || [])),
             gender: null,
             gender_new: null,
             techpack: null,

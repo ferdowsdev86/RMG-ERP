@@ -83,8 +83,8 @@
                 <thead>
                   <tr>
                     <th class="text-center py-1 bg-primary" rowspan="2">Sl</th>
-                    <th class="text-center py-1 bg-primary" rowspan="2">Unit</th>
-                    <th class="text-center py-1 bg-primary" rowspan="2">Department</th>
+                    <th class="text-center py-1 bg-primary" rowspan="2" v-if="!filter.unit_id.includes(-1)">Unit</th>
+                    <th class="text-center py-1 bg-primary" rowspan="2" v-if="!filter.unit_id.includes(-1)">Department</th>
                     <th class="text-center py-1 bg-primary" rowspan="2">Ledger Head</th>
                     <th class="text-center py-1 bg-primary" colspan="3">
                       {{ selectedMonth }}
@@ -99,15 +99,16 @@
                 <tbody>
                   <tr v-for="(dt, i) in budget_data" :key="i">
                     <td class="text-center">{{ i + 1 }}</td>
-                    <td class="text-center">{{ dt.unit }}</td>
-                    <td>{{ dt.department }}</td>
+                    <td class="text-center" v-if="!filter.unit_id.includes(-1)">{{ dt.unit }}</td>
+                    <td v-if="!filter.unit_id.includes(-1)">{{ dt.department }}</td>
                     <td>[{{ dt.code }}] {{ dt.name }}</td>
                     <td class="text-right">{{ dt.approved_amount }}</td>
                     <td class="text-right">{{ dt.actual_amount }}</td>
                     <td class="text-right">{{ dt.balance_amount }}</td>
                   </tr>
                   <tr>
-                    <td class="text-center" colspan="4">Total</td>
+                    <td class="text-center" colspan="4" v-if="!filter.unit_id.includes(-1)">Total</td>
+                    <td class="text-center" colspan="2" v-else>Total</td>
                     <td class="text-right">{{ total_approved_amount }}</td>
                     <td class="text-right">{{ total_actual_amount }}</td>
                     <td class="text-right">{{ total_balance_amount }}</td>
@@ -174,11 +175,11 @@ export default {
   props: ["attrs"],
   created() {
     this.units = [
-    {
+      {
         hr_unit_id: -1,
-        hr_unit_short_name: "All Unit"
+        hr_unit_short_name: "All Unit",
       },
-      ...this.attrs.units
+      ...this.attrs.units,
     ];
     this.action = this.attrs.action;
     this.user_id = this.attrs.user_id;
@@ -420,10 +421,13 @@ export default {
         this.fields.selected_rows.length === this.ledgers.length ? true : false;
     },
     getUnitCostCenter() {
-      this.unit_cost_centers = this.attrs.cost_centers.filter(
-        (item) => parseInt(item.hr_unit_id) === parseInt(this.filter.unit_id[0])
-      );
-      console.log(this.filter.unit_id[0], this.unit_cost_centers);
+      if (this.filter.unit_id[0] == "-1") {
+        this.unit_cost_centers = this.attrs.all_cost_centers;
+      } else {
+        this.unit_cost_centers = this.attrs.cost_centers.filter(
+          (item) => parseInt(item.hr_unit_id) === parseInt(this.filter.unit_id[0])
+        );
+      }
     },
 
     refreshTable() {
@@ -627,7 +631,7 @@ export default {
 
       // Auto column width
       worksheet["!cols"] = [
-        { wch: 6 },  // SL
+        { wch: 6 }, // SL
         { wch: 12 }, // Unit
         { wch: 20 }, // Department
         { wch: 35 }, // Ledger Head
@@ -641,11 +645,8 @@ export default {
       XLSX.utils.book_append_sheet(workbook, worksheet, "Cash Budget");
 
       // ===== 6. Download =====
-      XLSX.writeFile(
-        workbook,
-        `cash-budget-report-${this.filter.budget_month}.xlsx`
-      );
-    }
+      XLSX.writeFile(workbook, `cash-budget-report-${this.filter.budget_month}.xlsx`);
+    },
   },
 };
 </script>

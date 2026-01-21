@@ -226,6 +226,9 @@
                                                         .shipping_mode_name
                                             }}
                                             </template>
+                                            <template v-if="[8,17].includes(Number(resultData.master_data.unit_id))">
+                                                Send By: {{ resultData.master_data.wash_sender }}
+                                            </template>
                                         </td>
                                     </tr>
                                     <tr>

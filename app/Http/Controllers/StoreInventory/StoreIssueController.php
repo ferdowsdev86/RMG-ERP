@@ -2309,7 +2309,7 @@ class StoreIssueController extends Controller
                 {
                     $fabric_data->qc_bin_qty = number_format($q->where('roll_stage',1)->where('is_shade_approve',1)->sum('remaining_qty'),2,'.','');
                     $fabric_data->qc_non_bin_qty = number_format($q->where('roll_stage',1)->where('is_shade_approve','<>',1)->sum('remaining_qty'),2,'.','');
-                    $shrinkage_data = $q->where('roll_stage',1)->where('is_shade_approve',1)->where('remaining_qty','>',0)->values() ?? [];
+                    $shrinkage_data = $q->whereIn('roll_stage',[1,99])->where('is_shade_approve',1)->where('remaining_qty','>',0)->values() ?? [];
                 }else{
                     $fabric_data->qc_bin_qty = number_format($q->where('roll_stage',1)->sum('remaining_qty'),2,'.','');
                     $fabric_data->qc_non_bin_qty = 0;

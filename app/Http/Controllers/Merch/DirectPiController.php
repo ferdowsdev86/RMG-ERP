@@ -213,10 +213,10 @@ class DirectPiController extends Controller
                     ]);
                 }
             }
-            if (!empty($input->tt_foc_type) && $input->tt_foc_type > 0) {
+
+            if (!empty($input->tt_foc_type) && $input->tt_foc_type > 0 && !in_array($input->pi_type,[2,3,6])) {
                 $this->ttApprovalProcess($pi_master_id, $input);
             }
-
             DB::commit();
             $result['type'] = 'success';
             $result['url'] = url()->previous();
@@ -234,7 +234,7 @@ class DirectPiController extends Controller
         $getProcess = CmPiMaster::getTTProcess();
         $flag = 1;
         if($getProcess != null && count($getProcess->active_process) > 0){
-            $firstStage = $getProcess->active_process[0];
+            $firstStage = $getProcess->active_process;
             $users = User::permission($firstStage->permission)->get();
             $userIds = array_column($users->toArray(), 'id');
             // dd($userIds);

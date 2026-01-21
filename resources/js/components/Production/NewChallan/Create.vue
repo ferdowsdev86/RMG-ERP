@@ -281,6 +281,14 @@
                                             <label for="ship_mode">Ship Mode</label>
                                         </div>
                                     </div>
+                                    <div class="col-md-2 pb-1" v-if="[8,17].includes(Number(inputField.unit))">
+                                        <div class="form-group mb-0 has-float-label has-required">
+                                            <v-select id="send_by" class="select-data" v-model="inputField.send_by"
+                                                :options="$parent.attributes.wash_sender_list" 
+                                                placeholder="Select Please..."></v-select>
+                                            <label for="send_by">Send By</label>
+                                        </div>
+                                    </div>
                                     <div class="col-md-2 pb-1">
                                         <div class="form-group mb-0 has-float-label">
                                             <input type="text" id="driver_name" v-model="inputField.driver_name"
@@ -2123,6 +2131,7 @@ export default {
                 total_rolls:0,
                 total_roll_qty:0,
                 req_type: null,
+                send_by: null,
                 outside_receive_type:1
             },
             wash_types:[{label:'Wash',value:1},{label:'Rewash',value:2},{label:'Rhinestone',value:3},{label:'Return Production',value:4},{label:'Return Sewing',value:5}],
@@ -3480,8 +3489,13 @@ export default {
                     $.notify("To address is required!", "error");
                     return;
                 }
+                
                 if (parseInt(this.inputField.challan_type) === 2 && !this.inputField.wash_type) {
                     $.notify("Wash type is required!", "error");
+                    return;
+                }
+                if (parseInt(this.inputField.challan_type) === 2 && [8,17].includes(Number(this.inputField.unit)) && !this.inputField.send_by) {
+                    $.notify("Send By is required!", "error");
                     return;
                 }
                 if (parseInt(this.inputField.challan_type) === 2 && [4,5].includes(Number(this.inputField.wash_type)) && !this.inputField.wash_return_type) {

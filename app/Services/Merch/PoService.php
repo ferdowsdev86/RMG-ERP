@@ -173,8 +173,16 @@ class PoService
                                 return $this->ovsSizeBreakDownFormat($texts, $request);
                             } elseif($input['b_id'] == 197) {
                                 return $this->centricSizeBreakDownFormat($texts, $request);
+                            } elseif($input['b_id'] == 203) {
+                                return $this->iacSizeBreakDownFormat($texts, $request);
                             }
-                        } else {
+                        }
+                        else if (in_array($input['b_id'], [203])) {
+                            if($input['b_id'] == 203) {
+                                return $this->iacSizeBreakDownFormat($request);
+                            }
+                        }
+                        else {
                             $result['message'] = 'This layout is under construction, please PO Save Manual!';
                         }
                     } else if (in_array($extension, ['xlsx', 'xls', 'XLSX', 'XLS', 'csv', 'CSV'])) {
@@ -3386,6 +3394,161 @@ class PoService
         if (!$process->isSuccessful()) {
             throw new ProcessFailedException($process);
         }
+        // dd(json_decode($process->getOutput(), true));
+        // process country and country address
+        $country = null;
+        $countryId = null;
+        $countryAddress = null;
+
+        $textsCountry = preg_replace('/\r\n|\r|\n/', "\n", $texts);
+
+        // Regex pattern to match 'Dynamic Distribution Services' across up to 3 lines
+        $pattern = '/Dynamic\s*(?:\n\s*)?Distribution\s*(?:\n\s*)?Services/i';
+
+        if (preg_match($pattern, $textsCountry)) {
+            // Split text after the "Dynamic Distribution Services" header
+            $parts = preg_split($pattern, $textsCountry);
+
+            if (isset($parts[1])) {
+                $after = trim($parts[1]);
+
+                // Stop if "Sourcing Office Description" appears or after a double new line (empty line)
+                $after = preg_split('/Sourcing Office Description|(\n\s*\n)/i', $after)[0];
+
+                // Clean and split lines
+                $lines = array_filter(array_map('trim', explode("\n", trim($after))));
+
+                if (!empty($lines)) {
+                    // Country = last line
+                    $country = end($lines);
+                    // Address = everything before that line
+                    $addressLines = array_slice($lines, 0, -1);
+                    $countryAddress = implode("\n", $addressLines) . "\n" . $country;
+                    $countryAddress = preg_replace('/\s+/', ' ', $countryAddress);
+                    // country id 
+                    $countryId = collect(country_by_id())->where('cnt_name', $country)->pluck('cnt_id')->first() ?? null;
+                    if ($countryId == '') {
+                        $countryId = $this->po->insertCountry($country, null);
+                    }
+                }
+            }
+        }
+
+        $data = json_decode($process->getOutput(), true);
+        // dd($data);
+        if(count($data['header']) == 0) {
+            $resultData['type'] = 'error';
+            $resultData['message'] = 'Summary info not found!';
+            return $resultData;
+        }
+        $headerSummary = $data['header'];
+
+        $resultData['type'] = 'success';
+        $fname = $headerSummary['po_no'].'-'. uniqid().'-size-color-breakdown.' . pathinfo($request->file("size_color_file")->getClientOriginalName(), PATHINFO_EXTENSION);
+        $input['files']['size color breakdown'] = $this->fileSore($request->file('size_color_file'), $fname);
+        $dataFormat['input'] = $input;
+        $otherInfo = $this->getOrderWiseBomNConstingInfo($request->order_id);
+
+        $totalPO = count($data['lines']);
+        $getClr = collect(material_color_by_id())->where('status', 1)->pluck('clr_id', 'clr_name');
+        for ($i = 0; $i < $totalPO; $i++) {
+            $poData = $data['lines'][$i];
+            if (!isset($poData['sizes']) || count($poData['sizes']) == 0) {
+                $resultData['type'] = 'error';
+                $resultData['message'][] = $data['header']['po_no'] . ' size qty not found!';
+                continue;
+            }
+
+            // color
+            $colorId = $getClr[$poData['material']] ?? '';
+            if ($colorId == '') {
+                $colorId = $this->po->insertColorWithAddt($poData['material'], $poData['color']);
+            }
+
+            $summary = collect($headerSummary)
+                ->merge($poData)
+                ->except('sizes');
+            $summary['clr_id'] = $colorId;
+            $summary['selling_fob'] = $poData['unit_price'];
+
+            // size details
+            $sizeQty = [];
+            $sizeBreakdown = $poData['sizes'];
+
+            foreach ($sizeBreakdown as $size_qty) {
+                $sizeExp = explode(' ', $size_qty['size']);
+                $size = (isset($sizeExp[1]) && (int)$sizeExp[0] != 0) 
+                    ? $sizeExp[0] . 'x' . $sizeExp[1] 
+                    : $sizeExp[1] ?? $sizeExp[0]; // Default to first part if only one
+
+                // Set the size and its quantity
+                $sizeQty[$size] = $size_qty['qty'] ?? 0;
+
+                // Update selling_fob if needed
+                if (!$summary['selling_fob'] && !empty($size_qty['Unit Price'])) {
+                    $summary['selling_fob'] = $size_qty['unit_price'];
+                }
+            }
+
+            $summary['order_id'] = $request->order_id;
+            $summary['po_delivery_country'] = $countryId;
+            $summary['country_address'] = $countryAddress;
+            if($summary['po_ex_fty'] != null) {
+                $summary['po_ex_fty'] = date(
+                    'Y-m-d',
+                    strtotime('-3 days', strtotime($summary['po_ex_fty']))
+                );
+            }
+
+            $dataFormat['summery'] = $summary;
+            
+            $dataFormat['value'] = $sizeQty;
+            dd($dataFormat);
+            $result = $this->po->poAutoInsert($dataFormat, $otherInfo);
+
+            if ($result['type'] == 'error') {
+                $resultData['type'] = 'error';
+                $resultData['message'][] = $result['message'];
+            }
+        }
+
+        return $resultData;
+
+        if($resquestType != null) {
+            return [
+                'type' => 'success',
+                'value' => $sizeQty,
+                'summary' => $summary,
+            ];
+        }
+        
+    }
+
+    public function centricSizeBreakDownFormatSingle($texts, $request, $resquestFile = null, $resquestType=null)
+    {
+        // dd($request);
+        if($resquestFile != null) {
+            $file = $resquestFile;
+        } else {
+            $file = $request->file('size_color_file');
+        }
+        $filePath = $file->getRealPath();
+
+        $scriptPath = base_path('scripts/po_file/centric_format_old.py');
+        $pythonPath = base_path('venv/bin/python'); // or just 'python3' if using system Python
+
+        $process = new Process([
+            $pythonPath,
+            $scriptPath,
+            $filePath
+        ]);
+
+        $process->run();
+        // dd($process->getOutput());
+        if (!$process->isSuccessful()) {
+            throw new ProcessFailedException($process);
+        }
+        // dd(json_decode($process->getOutput(), true));
         // process country and country address
         $country = null;
         $countryId = null;
@@ -3494,6 +3657,164 @@ class PoService
             $resultData['message'] = $result['message'];
         }
         // dd($sizeQty, $sizeBreakdown, $countryId, $country, $countryAddress, $summary, $data);
+        return $resultData;
+    }
+
+    // iac format
+    public function iacSizeBreakDownFormat($request, $resquestFile = null, $resquestType=null)
+    {
+        // dd($texts);
+        if($resquestFile != null) {
+            $file = $resquestFile;
+        } else {
+            $file = $request->file('size_color_file');
+        }
+        $filePath = $file->getRealPath();
+
+        $scriptPath = base_path('scripts/po_file/iac_format.py');
+        $pythonPath = base_path('venv/bin/python'); // or just 'python3' if using system Python
+
+        $process = new Process([
+            $pythonPath,
+            $scriptPath,
+            $filePath
+        ]);
+
+        $process->run();
+
+        if (!$process->isSuccessful()) {
+            throw new ProcessFailedException($process);
+        }
+        $data = json_decode($process->getOutput(), true);
+        /* -----------------------------
+         | PURCHASE ORDER
+         |-----------------------------*/
+        if (empty($data['po_no'])) {
+            return [
+                'type' => 'error',
+                'message' => 'Summary info purchase order not found!'
+            ];
+        }
+        /* -----------------------------
+         | SIZE / QTY
+         |-----------------------------*/
+        $sizeBreakdown = $data['items'] ?? null;
+        if (empty($sizeBreakdown)) {
+            return [
+                'type' => 'error',
+                'message' => 'Size qty not found!'
+            ];
+        }
+
+        /* -----------------------------
+         | COUNTRY & ADDRESS
+         |-----------------------------*/
+        $country = $data['country'] ?? null;
+        if (!$country) {
+            return [
+                'type' => 'error',
+                'message' => 'Summary info country not found!'
+            ];
+        }
+
+        $countryAddress = preg_replace('/\s+/', ' ', $data['delivery_address'] ?? '');
+
+        $countryId = collect(country_by_id())
+            ->where('cnt_name', $country)
+            ->pluck('cnt_id')
+            ->first();
+
+        if (!$countryId) {
+            $countryId = $this->po->insertCountry($country, null);
+        }
+
+        /* -----------------------------
+         | COLOR
+         |-----------------------------*/
+        if (empty($data['pc9'][0])) {
+            return [
+                'type' => 'error',
+                'message' => 'Summary info color not found!'
+            ];
+        }
+
+        $colorName = $data['pc9'][0];
+        $addClrName = $data['description'][0] ?? null;
+
+        $getClr = collect(material_color_by_id())
+            ->where('status', 1)
+            ->pluck('clr_id', 'clr_name');
+
+        $colorId = $getClr[$colorName] ?? null;
+
+        if (!$colorId) {
+            $colorId = $this->po->insertColorWithAddt($colorName, $addClrName);
+        }
+
+        /* -----------------------------
+         | VENDOR CODE
+         |-----------------------------*/
+        $vendorCode = null;
+        $vendorName = strtolower($data['vendor'] ?? '');
+
+        if (strpos($vendorName, 'mbm') !== false) {
+            $vendorCode = 3249;
+        } elseif (strpos($vendorName, 'cutt') !== false) {
+            $vendorCode = 5373;
+        }
+
+        /* -----------------------------
+         | SUMMARY DATA (ALIGNED WITH PYTHON)
+         |-----------------------------*/
+        $summary = collect([
+            'selling_fob' => $data['selling_fob'] ?? null,
+            'ship_mode' => $data['ship_mode'] ?? null,
+            'season_code' => $data['season'] ?? null,
+        ])->merge([
+            'po_no' => str_replace('IAC-', '', $data['po_no']),
+            'clr_id' => $colorId,
+            'order_id' => $request->order_id,
+            'po_delivery_country' => $countryId,
+            'country_address' => $countryAddress,
+            'po_ex_fty' => date('Y-m-d', strtotime($data['exf_date'])),
+            'vendor_code' => $vendorCode,
+            'inco_term' => collect($data['items'])->pluck('inco_terms')->first(),
+        ]);
+        // dd($summary);
+        // size details
+        $sizeQty = [];
+        foreach ($sizeBreakdown as $size_qty) {
+            $sizeExp = explode(' ', $size_qty['size']);
+            $size = (isset($sizeExp[1]) && (int)$sizeExp[0] != 0) 
+                ? $sizeExp[0] . 'x' . $sizeExp[1] 
+                : $sizeExp[1] ?? $sizeExp[0]; // Default to first part if only one
+
+            // Set the size and its quantity
+            $sizeQty[$size] = $size_qty['qty'] ?? 0;
+        }
+        
+        if($resquestType != null) {
+            return [
+                'type' => 'success',
+                'value' => $sizeQty,
+                'summary' => $summary,
+            ];
+        }
+        $fname = $summary['po_no'].'-'. uniqid().'-size-color-breakdown.' . pathinfo($request->file("size_color_file")->getClientOriginalName(), PATHINFO_EXTENSION);
+        $input['files']['size color breakdown'] = $this->fileSore($request->file('size_color_file'), $fname);
+        $dataFormat['input'] = $input;
+        $dataFormat['summery'] = $summary;
+        $dataFormat['value'] = $sizeQty;
+        // dd($request->all(), $dataFormat);
+        // order wise bom & costing info
+        $otherInfo = $this->getOrderWiseBomNConstingInfo($request->order_id);
+        $resultData['type'] = 'success';
+        $result = $this->po->poAutoInsert($dataFormat, $otherInfo);
+        if ($result['type'] == 'error') {
+            $resultData['type'] = 'error';
+            $resultData['message'] = $result['message'];
+        }
+
         return $resultData;
     }
 

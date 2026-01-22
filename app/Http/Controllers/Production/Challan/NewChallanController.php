@@ -69,10 +69,10 @@ class NewChallanController extends Controller
         po.po_qty,po.wash_receive_qty,po.wash_delivery_qty,po.reinstone_receive_qty,po.reinstone_delivery_qty")
         ->where('po.po_ex_fty','>','2026-01-01')
         ->where(function($q){
-            $q->where('po.wash_receive_qty','>',0)
-            ->orWhere('po.wash_delivery_qty','>',0)
-            ->orWhere('po.reinstone_receive_qty','>',0)
-            ->orWhere('po.reinstone_delivery_qty','>',0);
+            $q->where('po.wash_receive_qty','>=',0)
+            ->orWhere('po.wash_delivery_qty','>=',0)
+            ->orWhere('po.reinstone_receive_qty','>=',0)
+            ->orWhere('po.reinstone_delivery_qty','>=',0);
         })
         ->where('o.prod_unit',2)
         ->where('po.export_status','<>',1)
@@ -128,6 +128,25 @@ class NewChallanController extends Controller
         return response()->json($data);
     }
 
+    public function challan_tracking($unit,$date)
+    {
+        $challan_data = DB::table('mbm_production.pr_challan_master as m')
+        ->join('mbm_production.pr_challan_child_general as c','m.id','c.pr_challan_master_id')
+        ->join('mr_purchase_order as po','c.po_id','po.po_id')
+        ->join('mr_order_entry as o','c.order_id','o.order_id')
+        ->join('mr_buyer as b','o.mr_buyer_b_id','b.b_id')
+        ->join('mr_country as cnt','po.po_delivery_country','cnt.cnt_id')
+        ->whereIn('m.unit_id',$unit == 'CEIL' ? [2] : [8,17])
+        ->where('m.challan_date',$date)
+        ->where('m.challan_type',2)
+        ->where('m.wash_type','<>',2)
+        ->where('m.draft_status',2)
+        ->selectRaw("m.challan_no,m.challan_date,m.wash_type,m.wash_return_type,m.unit_id,m.to_unit_id,c.shift_qty,c.received_qty,c.reject_qty,c.stl_no,c.order_code,c.po_no,c.clr_name,cnt.cnt_name,b.b_name,po.po_ex_fty,po.po_qty")
+        ->orderBy('m.id')
+        ->get();
+        return response()->json($challan_data);
+    }
+
     public function index()
     {
         $data['unit']       = !auth()->user()->hasRole('Super Admin') && !auth()->user()->can("GSL Challan") ? Unit::whereNotIn('hr_unit_id',[5,16])->get() : Unit::where('hr_unit_id','<>',5)->get();
@@ -153,6 +172,7 @@ class NewChallanController extends Controller
         $data['brand'] = DB::table('mr_brand')->select('br_id', 'br_name', 'b_id')->get()->keyBy('br_id');
         $data['wash_challan'] = false;
         $data['wash_production'] = false;
+        $data['wash_challan_tracking'] = false;
         if(auth()->user()->hasRole('Super Admin') || auth()->user()->hasRole('Developer'))
         {
             $data['add']    = true;
@@ -160,6 +180,7 @@ class NewChallanController extends Controller
             $data['view']   = true;
             $data['delete'] = true;
             $data['wash_production'] = true;
+            $data['wash_challan_tracking'] = true;
         } else { 
             $data['wash_challan'] = auth()->user()->canany(['Wash Challan']);
             if(auth()->user()->canany(['Wash Production Monitoring']))
@@ -3296,7 +3317,7 @@ class NewChallanController extends Controller
         ->join('mr_country as cnt','po.po_delivery_country','cnt.cnt_id')
         ->when(isset($request->b_id) && $request->b_id,fn($q) => $q->where('o.mr_buyer_b_id',$request->b_id))
         ->where('po.po_no','LIKE',"%".$request->po_no."%")
-        ->where('po.po_ex_fty','>=',date('Y-m-d', strtotime('-1 month')))
+        // ->where('po.po_ex_fty','>=',date('Y-m-d', strtotime('-1 month')))
         ->selectRaw("po.po_id,po.po_no,CONCAT(po.po_no,' | ',cnt.cnt_name,' | ',clr.clr_name) as po_text,o.order_id as order_id,o.order_code,o.mr_buyer_b_id as buyer_id")
         ->get();
         return response()->json($po_list);

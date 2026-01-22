@@ -20,6 +20,7 @@
                                         'chiles_certificate_of_origin' &&
                                     fields.report_type !== 'lc' &&
                                     fields.report_type !== 'lcaf' &&
+                                    fields.report_type !== 'payment_statement_gsl' &&
                                     fields.report_type !== 'GSP' &&
                                     fields.report_type !== 'B255E' &&
                                     fields.report_type !==
@@ -196,6 +197,7 @@
                                         'chiles_certificate_of_origin' &&
                                     fields.report_type !== 'lc' &&
                                     fields.report_type !== 'lcaf' &&
+                                    fields.report_type !== 'payment_statement_gsl' &&
                                     fields.report_type !== 'GSP' &&
                                     fields.report_type !== 'B255E' &&
                                     fields.report_type !==
@@ -534,6 +536,17 @@
                                 </div>
                             </div>
                             <div class="form-group has-float-label select-search-group"
+                                v-if="fields.report_type === 'payment_statement_gsl'"
+                            >
+                                <v-select v-model="fields.invoices" :filterable="false" :options="invoice_list" label="label"
+                                    :reduce="(item) =>item.value" id="invoice_id" @search="onInvoiceSearch" @input="setData()" placeholder="Search invoice No. ..." multiple>
+                                    <template slot="no-options">
+                                        Type to search Invoice No. ...
+                                    </template>
+                                </v-select>
+                                <label for="invoice_id">Invoice No.</label>
+                            </div>
+                            <div class="form-group has-float-label select-search-group"
                                 v-if="fields.report_type === 'import_monitoring' || fields.report_type === 'po_wise_ex_fty'
                                  || fields.report_type === 'po_wise_ex_bd'
                                   || fields.report_type === 'export_commercial_history'
@@ -841,6 +854,7 @@
                                         'chiles_certificate_of_origin' &&
                                     fields.report_type !== 'lc' &&
                                     fields.report_type !== 'lcaf' &&
+                                    fields.report_type !== 'payment_statement_gsl' &&
                                     fields.report_type !== 'GSP' &&
                                     fields.report_type !== 'B255E' &&
                                     fields.report_type !== 'canada_customs_invoice' &&
@@ -1529,7 +1543,8 @@ export default {
                 custom_ud_no: "",
                 custom_ud_date: "",
                 factory_commercial: 1,
-                unit_type:1
+                unit_type:1,
+                invoices:[],
             },
             export_dates_checked:[],
             export_search_dates:[
@@ -1672,6 +1687,7 @@ export default {
                 { key: "Shipping Guarantee Submission", value: "Shipping_Guarantee_Submission" },
                 { key: "Consignment monitoring Report", value: "consignment_import_monitoring" },
                 { key: "Proceeds Realization Certificate", value: "proceeds_realization_certificate" },
+                { key: "Payment Statement of Great Synergy Ltd", value: "payment_statement_gsl" },
                 // { key: "Fund Position Details", value: "fund_position_details" },
             ],
             monitor_type:[
@@ -1713,7 +1729,9 @@ export default {
                     key: "All",
                     value: "all"
                 }
-            ]
+            ],
+            invoice_list: [],
+            
         };
     },
     props: ["attributes"],
@@ -1737,6 +1755,35 @@ export default {
         },
     },
     methods: {
+        onInvoiceSearch(search, loading) {
+            // if(this.fields.unit_id == null){
+            //     $.notify('Unit can not be null', 'error');
+            //     return ;
+            // }
+            if (search.length && search.length > 3) {
+                clearTimeout(this.delayTimeout);
+                this.delayTimeout = setTimeout(() => {
+                    loading(true);
+                    this.invoice_list = [];
+                    axios.get(`/commercial/export-invoice-search?search_text=${search}&buyer=44`)
+                        .then((response) => {
+                            this.invoice_list = response.data;
+                        })
+                        .catch((error) => {
+                            console.log(error);
+                            this.errors = true;
+                        })
+                        .finally(() => {
+                            loading(false);
+                        });
+                }, 1000);
+            }
+        },
+        setData()
+        {
+            // this.fields.gate_in_ids = this.challan.gi_id;
+            // this.fields.challan_no = this.challan.challan_no;
+        },
         udChange() {
             axios.get(`/commercial/import/ud/get-amendment-list/${this.fields.ud_id}`)
                 .then(response => {
@@ -2123,6 +2170,8 @@ export default {
             } else if (this.fields.report_type === "lcaf" || this.fields.report_type === 'lc') {
                 this.columnSection = false;
             } else if (this.fields.report_type === "GSP") {
+                this.columnSection = false;
+            } else if (this.fields.report_type === "payment_statement_gsl") {
                 this.columnSection = false;
             } else if (this.fields.report_type === "B255E") {
                 this.columnSection = false;

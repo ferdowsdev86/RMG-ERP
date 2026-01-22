@@ -7,29 +7,38 @@ $contactPersonSales = \App\Models\PmsModels\SupplierContactPerson::where(['suppl
 isset($purchaseOrder->relQuotation->relSuppliers->sup_id) ?
 $purchaseOrder->relQuotation->relSuppliers->sup_id : 0, 'type' => 'sales'])->first();
 $getUnitName = getUnitCode($purchaseOrder->id);
-
-//$employeeInfo = \App\Models\Employee::where('associate_id',$deliveryContact->associate_id)->first();
+// dd($deliveryContact);
+if ((int)$purchaseOrder->project_id > 0) { // pmd
+    $firstPageMarginTop = '4.15in';
+} else {
+    $firstPageMarginTop = '4.55in';
+}
+$employeeInfo = !is_null($deliveryContact) ? \App\Models\Employee::where('associate_id',$deliveryContact->associate_id)->first() : null;
 @endphp
+
 <!DOCTYPE html>
 <html lang="en">
-
 <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>{{ $directPurchase ? 'Direct Purchase' : 'Purchase Order' }} {{ $purchaseOrder->id }}</title>
     <style>
         @page {
-            margin-top: 1.85in;
+            margin-top: 2.55in;
             margin-bottom: 1.25in;
-            header: page-header;
+            header: page-header-every;
             footer: page-footer;
             background: url("assets/idcard/letterhead/{{$getUnitName}}.png") no-repeat 0 0;
             background-image-resize: 6;
         }
+        
+        @page :first {
+            margin-top: {{ $firstPageMarginTop }};
+            header: page-header-first;
+            /* margin-bottom: 1.25in; */
+        }
 
-        html,
-        body,
-        p {
+        html, body, p {
             font-size: 12px !important;
             color: #000000;
         }
@@ -41,19 +50,11 @@ $getUnitName = getUnitCode($purchaseOrder->id);
             margin-bottom: 15px !important;
         }
 
-        table caption {
-            color: #000000 !important;
-        }
-
         table td {
             padding-top: 1px !important;
             padding-bottom: 1px !important;
             padding-left: 7px !important;
             padding-right: 7px !important;
-        }
-
-        .table-non-bordered {
-            padding-left: 0px !important;
         }
 
         .table-bordered {
@@ -81,46 +82,6 @@ $getUnitName = getUnitCode($purchaseOrder->id);
             border-right: 0;
         }
 
-        .mt-0 {
-            margin-top: 0;
-        }
-
-        .mb-0 {
-            margin-bottom: 0;
-        }
-
-        .image-space {
-            white-space: wrap !important;
-            padding-top: 45px !important;
-        }
-
-        .break-before {
-            page-break-before: always;
-            break-before: always;
-        }
-
-        .break-after {
-            break-after: always;
-        }
-
-        .break-inside {
-            page-break-inside: avoid;
-            break-inside: avoid;
-        }
-
-        .break-inside-auto {
-            page-break-inside: auto;
-            break-inside: auto;
-        }
-
-        .space-top {
-            margin-top: 10px;
-        }
-
-        .space-bottom {
-            margin-bottom: 10px;
-        }
-
         .text-right {
             text-align: right !important;
         }
@@ -129,73 +90,126 @@ $getUnitName = getUnitCode($purchaseOrder->id);
             text-align: center !important;
         }
 
-        .text-left {
-            text-align: left !important;
+        /* Critical fix: Push body content down to avoid overlap with repeating header */
+        .body-content {
+            margin-top: 60px !important;  /* Adjust 50px–80px if needed */
         }
     </style>
 </head>
-
 <body>
-    <htmlpageheader name="page-header">
-        @if(!$directPurchase)
-        <div class="row mb-3 print-header">
-            <div class="col-md-6" style="width: 50%; float: left; padding-top: 80px;">
-                <h2><strong>Purchase Order</strong></h2>
-            </div>
 
-        </div>
-        @endif
-    </htmlpageheader>
-    <htmlpagefooter name="page-footer">
-        <table class="table-bordered">
-            <tbody>
-                <tr>
-                    <td colspan="2" style="text-align: right; border: none !important;">
-                        {{ $directPurchase ? 'IJO Approved' : 'PO Issued' }} by
-                        <strong>{{ $purchaseOrder->creator->name }}, Time & Date:
-                            {{ date('g.i a, d.m.Y', strtotime($purchaseOrder->created_at)) }}</strong>
-                    </td>
-                </tr>
-                {{--
-                    <tr>
-                        <td colspan="2" style="border: none !important;">
-                            <small>(Note: This {{ $directPurchase ? 'Internal Job Order' : 'Purchase Order' }} doesn’t
-                require signature as it is automatically generated from MBM Group’s ERP)</small>
+{{-- <htmlpageheader name="page-header">
+    @if(!$directPurchase)
+    <div style="padding-top: 80px;">
+        <h2><strong>Purchase Order</strong></h2>
+    </div>
+    @endif
+
+    <!-- Repeating Header Table -->
+    <table class="table table-bordered">
+        <tbody>
+            <tr>
+                <td style="width: 50% !important;">
+                    @if($directPurchase)
+                    <h2 class="mb-0"><strong>Internal Job Order</strong></h2>
+                    @else
+                    <h5 class="mb-0">
+                        <strong>Vendor Name:&nbsp;{{isset($purchaseOrder->relQuotation->relSuppliers->name) ? $purchaseOrder->relQuotation->relSuppliers->name.' ('.$purchaseOrder->relQuotation->relSuppliers->code.')' : ''}}</strong>
+                    </h5>
+                    @endif
                 </td>
-                </tr>
-                --}} @if(!$directPurchase) {{--
-                    <tr>
-                        <td style="border-left: none !important; border-bottom: none !important;">
-                            <small>
-                                Factory: M-19 & M-14, Section-14, Mirpur, Dhaka-1206
-                                <br />
-                                Phone: +8809678-411412, Mail: info@mbm.group
-                            </small>
-                        </td>
-                        <td style="padding-left: 25px; border-right: none !important; border-bottom: none !important;">
-                            <small>
-                                Corporate Office: Plot: 1358, Road: 50 (Old), 9 (New)
-                                <br />
-                                Avenue: 11, DOHS, Mirpur-12, Dhaka-1216
-                                <br />
-                                Website: www.mbm.group
-                            </small>
-                        </td>
-                    </tr>
-                    --}}
-                <tr style="border: none !important;">
-                    <td style="height: 50px; !important;border: none !important;border-right: none !important"></td>
-                    <td style="height: 50px; !important;border: none !important;border-left: none !important"></td>
-                </tr>
+                <td style="width: 50% !important; text-align: right !important;">
+                    @if($purchaseOrder->project_id > 0)
+                    {!! printProjectBarcode($purchaseOrder->reference_no, 'float: right !important') !!}
+                    @else
+                    {!! printBarcode($purchaseOrder->reference_no, 'float: right !important') !!}
+                    @endif
+                </td>
+            </tr>
+        </tbody>
+    </table>
+    
+</htmlpageheader>
+
+<htmlpagefooter name="page-footer">
+    <table class="table-bordered">
+        <tbody>
+            <tr>
+                <td colspan="2" style="text-align: right; border: none !important;">
+                    {{ $directPurchase ? 'IJO Approved' : 'PO Issued' }} by
+                    <strong>{{ $purchaseOrder->creator->name ?? 'System' }}, Time & Date:
+                        {{ date('g.i a, d.m.Y', strtotime($purchaseOrder->created_at)) }}</strong>
+                </td>
+            </tr>
+            <tr style="border: none !important;">
+                <td style="height: 50px; border: none !important;"></td>
+                <td style="height: 50px; border: none !important;"></td>
+            </tr>
+            <tr>
+                <td colspan="2" style="text-align: right; border: none !important;"></td>
+            </tr>
+        </tbody>
+    </table>
+</htmlpagefooter> --}}
+
+
+{{-- <table class="table table-bordered">
+    <tbody>
+        @if($directPurchase)
+        <tr>
+            <td style="width: 50% !important; font-size: 14px !important;">
+                {{ $directPurchase ? 'IJO' : 'PO' }} Ref. No:&nbsp;{{ $purchaseOrder->reference_no }}
+                <br />
+                {{ $directPurchase ? 'IJO' : 'PO' }} Date:&nbsp;{{ date('jS F Y', strtotime($purchaseOrder->po_date)) }}
+                <br />
+                {{ $directPurchase ? 'Estimate' : 'Quotation' }} Ref. No:&nbsp;{{ isset($purchaseOrder->relQuotation->id) ? $purchaseOrder->relQuotation->reference_no : '' }}
+            </td>
+            <td style="width: 50% !important; font-size: 14px !important;" class="text-right">
+                Delivery Location:&nbsp;{{isset($purchaseOrder->Unit->hr_unit_name)?$purchaseOrder->Unit->hr_unit_name:''}}
+                <div>{!! isset($purchaseOrder->Unit->hr_unit_address)?$purchaseOrder->Unit->hr_unit_address:'' !!}</div>
+            </td>
+        </tr>
+        @else
+        <tr>
+            <td style="width: 50% !important; font-size: 14px !important;">
+                Address:&nbsp; 
+                @if(isset($corporateAddress->id))
+                {{ $corporateAddress->village.' '.$corporateAddress->road.', '.$corporateAddress->city.'-'.$corporateAddress->zip.', '.$corporateAddress->country }}
+                <br />
+                {{ $corporateAddress->adddress ?? '' }}
                 @endif
-                <tr>
-                    <td colspan="2" style="text-align: right; border: none !important;">
-                        {{-- <small>Page {PAGENO} of {nb}</small> --}}
-                    </td>
-                </tr>
-            </tbody>
-        </table>
-    </htmlpagefooter>
+            </td>
+            <td style="width: 50% !important; font-size: 14px !important;" class="text-right">
+                PO Ref. No:&nbsp;{{ $purchaseOrder->reference_no }}
+                <br />
+                @if($amend_data)
+                Amend No.:&nbsp; {{$amend_data->amend_no}}
+                <br/>
+                @endif
+                PO Date:&nbsp;{{ date('jS F Y', strtotime($purchaseOrder->po_date)) }}
+                <br />
+                Quotation Ref. No:&nbsp;{{ isset($purchaseOrder->relQuotation->reference_no) ? $purchaseOrder->relQuotation->reference_no : '' }}
+                <br />
+                Requisition Ref. No:&nbsp;{{ $requisition_no ?? '' }}
+            </td>
+        </tr>
+        <tr>
+            <td style="width: 50% !important; font-size: 14px !important;">
+                Attention:&nbsp; 
+                @if(isset($contactPersonSales->id))
+                {{ $contactPersonSales->name.', '.$contactPersonSales->designation }},
+                <br />
+                Mobile:&nbsp;{{ $contactPersonSales->mobile ?? '' }},
+                <br />
+                Mail:&nbsp;{{ $contactPersonSales->email ?? '' }}
+                @endif
+            </td>
+            <td style="width: 50% !important; font-size: 14px !important;" class="text-right">
+                Delivery Location:&nbsp;{{isset($purchaseOrder->Unit->hr_unit_name)?$purchaseOrder->Unit->hr_unit_name:''}}
+                <div>{!! isset($purchaseOrder->Unit->hr_unit_address)?$purchaseOrder->Unit->hr_unit_address:'' !!}</div>
+            </td>
+        </tr>
+        @endif
 
     <div class="container">
 
@@ -245,129 +259,265 @@ $getUnitName = getUnitCode($purchaseOrder->id);
                     </td>
                 </tr>
                 @else
-                <tr>
-                    <td style="width: 50% !important; font-size: 14px !important;">
-                        Address:&nbsp; @if(isset($corporateAddress->id))
-                        {{ $corporateAddress->village.' '.$corporateAddress->road.', '.$corporateAddress->city.'-'.$corporateAddress->zip.', '.$corporateAddress->country }}
-                        <br />
-                        {{ $corporateAddress->adddress }} @endif
-                    </td>
-                    <td style="width: 50% !important; font-size: 14px !important;" class="text-right">
-                        PO Ref. No:&nbsp;{{ $purchaseOrder->reference_no }}
-                        <br />
-                        @if($amend_data)
-                        Amend No.:&nbsp; {{$amend_data->amend_no}}
-                        <br/>
-                        @endif
-                        PO Date:&nbsp;{{ date('jS F Y', strtotime($purchaseOrder->po_date)) }}
-                        <br />
-                        Quotation Ref.
-                        No:&nbsp;{{ isset($purchaseOrder->relQuotation->reference_no) ? $purchaseOrder->relQuotation->reference_no : '' }}
-                        <br />
-                        Requisition Ref. No:&nbsp;{{ $requisition_no }}
-                    </td>
-                </tr>
-                <tr>
-                    <td style="width: 50% !important; font-size: 14px !important;">
-                        Attention:&nbsp; @if(isset($contactPersonSales->id))
-                        {{ $contactPersonSales->name.', '.$contactPersonSales->designation }},
-                        <br />
-                        Mobile:&nbsp;{{ $contactPersonSales->mobile }},
-                        <br />
-                        Mail:&nbsp;{{ $contactPersonSales->email }} @endif
-                    </td>
-                    <td style="width: 50% !important; font-size: 14px !important;" class="text-right">
-                        Delivery Location:&nbsp;
-                        {{isset($purchaseOrder->Unit->hr_unit_name)?$purchaseOrder->Unit->hr_unit_name:''}}
-                        <div>
-                            {!! isset($purchaseOrder->Unit->hr_unit_address)?$purchaseOrder->Unit->hr_unit_address:''
-                            !!}
-                        </div>
-                    </td>
-                </tr>
+                    {{ makePaymentTermsString($purchaseOrder->relQuotation->supplier_payment_terms_id ?? null) }}
                 @endif
-                <tr>
-                    <td style="width: 50% !important; font-size: 14px !important; font-weight: bold !important;">
-                        <strong>Payment Mode:&nbsp;</strong><br>
-                        @if(count($payment_terms) > 0)
-                            @foreach($payment_terms as $payment_term)
-                                - {{ $payment_term->notes }}<br>
-                            @endforeach
-                        @else
-                            {{ makePaymentTermsString($purchaseOrder->relQuotation->supplier_payment_terms_id) }}
-                        @endif
-                    </td>
-                    <td style="width: 50% !important; font-size: 14px !important;" class="text-right">
-                        @if($purchaseOrder->receiver_id)
-                        Delivery Contact:&nbsp;{{optional($purchaseOrder->receiver)->name}} <br> Mobile:
-                        {{optional($purchaseOrder->receiver->employee)->as_contact}} <br>
-                        Mail: {{optional($purchaseOrder->receiver)->email}}
-                        @else
-                        Delivery Contact: <br> Mobile: <br> Mail:
-                        @endif
-                    </td>
-                </tr>
-                <tr>
-                    <td style="width: 50% !important; font-size: 14px !important; font-weight: bold !important;">
-                        Delivery Date:&nbsp;
-                        <strong>{{ isset($purchaseOrder->relQuotation->delivery_date) ? date('jS F Y', strtotime($purchaseOrder->relQuotation->delivery_date)) : '' }}</strong>
-                    </td>
-                    <td style="width: 50% !important; font-size: 14px !important; font-weight: bold !important;">
-                        Currency:&nbsp;
-                        <strong>
-                            {{ isset($purchaseOrder->relQuotation->exchangeRate->currency->name)?$purchaseOrder->relQuotation->exchangeRate->currency->name:'' }}
-                            ({{
-                                isset($purchaseOrder->relQuotation->exchangeRate->currency->code)?$purchaseOrder->relQuotation->exchangeRate->currency->code:'' }})
-                        </strong>
-                    </td>
-                </tr>
-                @if(!empty($purchaseOrder->project_id))
-                <tr><td colspan="2"><b>Project Name: </b>{{optional($purchaseOrder->project)->name}}</td></tr>
+            </td>
+            <td style="width: 50% !important; font-size: 14px !important;" class="text-right">
+                @if($purchaseOrder->receiver_id)
+                Delivery Contact:&nbsp;{{optional($purchaseOrder->receiver)->name}} <br> 
+                Mobile: {{optional($purchaseOrder->receiver->employee)->as_contact}} <br>
+                Mail: {{optional($purchaseOrder->receiver)->email}}
+                @else
+                Delivery Contact: <br> Mobile: <br> Mail:
                 @endif
-            </tbody>
-        </table>
-        @php
-        $products = $amend_data ? collect($purchaseOrder->relPurchaseOrderItems)->where('po_amend_id',$amend_data->id) : $purchaseOrder->relPurchaseOrderItems;
+            </td>
+        </tr>
 
-        @endphp
-        <table class="table table-bordered">
-            <thead>
-                <tr class="text-center">
-                    <td style="text-align: center; width: 5% !important;"><strong>SL</strong></td>
-                    <td style="text-align: center; width: 20% !important;"><strong>Description</strong></td>
-                    <td style="text-align: center; width: 5% !important;"><strong>Unit</strong></td>
-                    <td style="text-align: center; width: 10% !important;"><strong>Qty</strong></td>
-                    <td style="text-align: center; width: 10% !important;"><strong>Unit Price</strong></td>
-                    @if($products->sum('discount') > 0 || $products->sum('vat') > 0)
-                    <td style="text-align: center; width: 10% !important;"><strong>Item Total</strong></td>
+        <tr>
+            <td style="width: 50% !important; font-size: 14px !important; font-weight: bold !important;">
+                Delivery Date:&nbsp;
+                <strong>{{ isset($purchaseOrder->relQuotation->delivery_date) ? date('jS F Y', strtotime($purchaseOrder->relQuotation->delivery_date)) : '' }}</strong>
+            </td>
+            <td style="width: 50% !important; font-size: 14px !important; font-weight: bold !important;">
+                Currency:&nbsp;
+                <strong>
+                    {{ isset($purchaseOrder->relQuotation->exchangeRate->currency->name)?$purchaseOrder->relQuotation->exchangeRate->currency->name:'' }}
+                    ({{ isset($purchaseOrder->relQuotation->exchangeRate->currency->code)?$purchaseOrder->relQuotation->exchangeRate->currency->code:'' }})
+                </strong>
+            </td>
+        </tr>
+
+        @if(!empty($purchaseOrder->project_id))
+        <tr><td colspan="2"><b>Project Name: </b>{{optional($purchaseOrder->project)->name}}</td></tr>
+        @endif
+    </tbody>
+</table> --}}
+
+<!-- Header that appears on EVERY page (only top row) -->
+<htmlpageheader name="page-header-every">
+    @if(!$directPurchase)
+    <div style="padding-top: 80px;">
+        <h2><strong>Purchase Order</strong></h2>
+    </div>
+    @endif
+
+    <table class="table table-bordered">
+        <tbody>
+            <tr>
+                <td style="width: 50% !important;">
+                    @if($directPurchase)
+                    <h2 class="mb-0"><strong>Internal Job Order</strong></h2>
+                    @else
+                    <h5 class="mb-0">
+                        <strong>Vendor Name:&nbsp;{{isset($purchaseOrder->relQuotation->relSuppliers->name) ? $purchaseOrder->relQuotation->relSuppliers->name.' ('.$purchaseOrder->relQuotation->relSuppliers->code.')' : ''}}</strong>
+                    </h5>
                     @endif
-                    @if($products->sum('discount') > 0)
-                    <td style="text-align: center; width: 10% !important;"><strong>Discount(%)</strong></td>
-                    <td style="text-align: center; width: 10% !important;"><strong>Discount</strong></td>
+                </td>
+                <td style="width: 50% !important; text-align: right !important;">
+                    @if($purchaseOrder->project_id > 0)
+                    {!! printProjectBarcode($purchaseOrder->reference_no, 'float: right !important') !!}
+                    @else
+                    {!! printBarcode($purchaseOrder->reference_no, 'float: right !important') !!}
                     @endif
-                    @if($products->sum('vat') > 0)
-                    <td style="text-align: center; width: 10% !important;"><strong>Vat(%)</strong></td>
-                    <td style="text-align: center; width: 10% !important;"><strong>Vat</strong></td>
+                </td>
+            </tr>
+        </tbody>
+    </table>
+</htmlpageheader>
+
+<!-- Header that appears ONLY on FIRST page (all other details) -->
+<htmlpageheader name="page-header-first">
+    @if(!$directPurchase)
+    <div style="padding-top: 80px;">
+        <h2><strong>Purchase Order</strong></h2>
+    </div>
+    @endif
+
+    <table class="table table-bordered">
+        <tbody>
+            <!-- Top row (same as every page) -->
+            <tr>
+                <td style="width: 50% !important;">
+                    @if($directPurchase)
+                    <h2 class="mb-0"><strong>Internal Job Order</strong></h2>
+                    @else
+                    <h5 class="mb-0">
+                        <strong>Vendor Name:&nbsp;{{isset($purchaseOrder->relQuotation->relSuppliers->name) ? $purchaseOrder->relQuotation->relSuppliers->name.' ('.$purchaseOrder->relQuotation->relSuppliers->code.')' : ''}}</strong>
+                    </h5>
                     @endif
-                    <td style="text-align: center; width: 15% !important;"><strong>Total Amount</strong></td>
-                </tr>
-            </thead>
-            <tbody>
+                </td>
+                <td style="width: 50% !important; text-align: right !important;">
+                    @if($purchaseOrder->project_id > 0)
+                    {!! printProjectBarcode($purchaseOrder->reference_no, 'float: right !important') !!}
+                    @else
+                    {!! printBarcode($purchaseOrder->reference_no, 'float: right !important') !!}
+                    @endif
+                </td>
+            </tr>
+
+            <!-- All other rows - only on first page -->
+            @if($directPurchase)
+            <tr>
+                <td style="width: 50% !important; font-size: 14px !important;">
+                    {{ $directPurchase ? 'IJO' : 'PO' }} Ref. No:&nbsp;{{ $purchaseOrder->reference_no }}
+                    <br />
+                    {{ $directPurchase ? 'IJO' : 'PO' }} Date:&nbsp;{{ date('jS F Y', strtotime($purchaseOrder->po_date)) }}
+                    <br />
+                    {{ $directPurchase ? 'Estimate' : 'Quotation' }} Ref. No:&nbsp;{{ isset($purchaseOrder->relQuotation->id) ? $purchaseOrder->relQuotation->reference_no : '' }}
+                </td>
+                <td style="width: 50% !important; font-size: 14px !important;" class="text-right">
+                    Delivery Location:&nbsp;{{isset($purchaseOrder->Unit->hr_unit_name)?$purchaseOrder->Unit->hr_unit_name:''}}
+                    <div>{!! isset($purchaseOrder->Unit->hr_unit_address)?$purchaseOrder->Unit->hr_unit_address:'' !!}</div>
+                </td>
+            </tr>
+            @else
+            <tr>
+                <td style="width: 50% !important; font-size: 14px !important;">
+                    Address:&nbsp; 
+                    @if(isset($corporateAddress->id))
+                    {{ $corporateAddress->village.' '.$corporateAddress->road.', '.$corporateAddress->city.'-'.$corporateAddress->zip.', '.$corporateAddress->country }}
+                    <br />
+                    {{ $corporateAddress->adddress ?? '' }}
+                    @endif
+                </td>
+                <td style="width: 50% !important; font-size: 14px !important;" class="text-right">
+                    PO Ref. No:&nbsp;{{ $purchaseOrder->reference_no }}
+                    <br />
+                    @if($amend_data)
+                    Amend No.:&nbsp; {{$amend_data->amend_no}}
+                    <br/>
+                    @endif
+                    PO Date:&nbsp;{{ date('jS F Y', strtotime($purchaseOrder->po_date)) }}
+                    <br />
+                    Quotation Ref. No:&nbsp;{{ isset($purchaseOrder->relQuotation->reference_no) ? $purchaseOrder->relQuotation->reference_no : '' }}
+                    <br />
+                    Requisition Ref. No:&nbsp;{{ $requisition_no ?? '' }}
+                </td>
+            </tr>
+            <tr>
+                <td style="width: 50% !important; font-size: 14px !important;">
+                    Attention:&nbsp; 
+                    @if(isset($contactPersonSales->id))
+                    {{ $contactPersonSales->name.', '.$contactPersonSales->designation }},
+                    <br />
+                    Mobile:&nbsp;{{ $contactPersonSales->mobile ?? '' }},
+                    <br />
+                    Mail:&nbsp;{{ $contactPersonSales->email ?? '' }}
+                    @endif
+                </td>
+                <td style="width: 50% !important; font-size: 14px !important;" class="text-right">
+                    Delivery Location:&nbsp;{{isset($purchaseOrder->Unit->hr_unit_name)?$purchaseOrder->Unit->hr_unit_name:''}}
+                    <div>{!! isset($purchaseOrder->Unit->hr_unit_address)?$purchaseOrder->Unit->hr_unit_address:'' !!}</div>
+                </td>
+            </tr>
+            @endif
+
+            <tr>
+                <td style="width: 50% !important; font-size: 14px !important; font-weight: bold !important;">
+                    <strong>Payment Mode:&nbsp;</strong><br>
+                    @if(count($payment_terms) > 0)
+                        @foreach($payment_terms as $payment_term)
+                            - {{ $payment_term->notes ?? '' }}<br>
+                        @endforeach
+                    @else
+                        {{ makePaymentTermsString($purchaseOrder->relQuotation->supplier_payment_terms_id ?? null) }}
+                    @endif
+                </td>
+                <td style="width: 50% !important; font-size: 14px !important;" class="text-right">
+                    @if($purchaseOrder->receiver_id)
+                    Delivery Contact:&nbsp;{{optional($purchaseOrder->receiver)->name}} <br> 
+                    Mobile: {{optional($purchaseOrder->receiver->employee)->as_contact}} <br>
+                    Mail: {{optional($purchaseOrder->receiver)->email}}
+                    @else
+                    Delivery Contact: <br> Mobile: <br> Mail:
+                    @endif
+                </td>
+            </tr>
+
+            <tr>
+                <td style="width: 50% !important; font-size: 14px !important; font-weight: bold !important;">
+                    Delivery Date:&nbsp;
+                    <strong>{{ isset($purchaseOrder->relQuotation->delivery_date) ? date('jS F Y', strtotime($purchaseOrder->relQuotation->delivery_date)) : '' }}</strong>
+                </td>
+                <td style="width: 50% !important; font-size: 14px !important; font-weight: bold !important;">
+                    Currency:&nbsp;
+                    <strong>
+                        {{ isset($purchaseOrder->relQuotation->exchangeRate->currency->name)?$purchaseOrder->relQuotation->exchangeRate->currency->name:'' }}
+                        ({{ isset($purchaseOrder->relQuotation->exchangeRate->currency->code)?$purchaseOrder->relQuotation->exchangeRate->currency->code:'' }})
+                    </strong>
+                </td>
+            </tr>
+
+            @if(!empty($purchaseOrder->project_id))
+            <tr><td colspan="2"><b>Project Name: </b>{{optional($purchaseOrder->project)->name}}</td></tr>
+            @endif
+        </tbody>
+    </table>
+</htmlpageheader>
+
+<htmlpagefooter name="page-footer">
+    <table width="100%">
+        <tr>
+            <td style="text-align: right; border: none;">
+                {{ $directPurchase ? 'IJO Approved' : 'PO Issued' }} by
+                <strong>{{ $purchaseOrder->creator->name ?? 'System' }}, Time & Date:
+                    {{ date('g.i a, d.m.Y', strtotime($purchaseOrder->created_at)) }}</strong>
+            </td>
+        </tr>
+        <tr>
+            <td style="height: 50px; border: none;"></td>
+        </tr>
+        <tr>
+            <td style="text-align: right; border: none;">
+                <small>Page {PAGENO} of {nbpg}</small>
+            </td>
+        </tr>
+    </table>
+</htmlpagefooter>
+
+<!-- Body content with top margin to avoid overlap -->
+<div class="container body-content">
+
+    @php
+    $products = $amend_data ? collect($purchaseOrder->relPurchaseOrderItems)->where('po_amend_id',$amend_data->id) : $purchaseOrder->relPurchaseOrderItems;
+    @endphp
+
+    <table class="table table-bordered">
+        <thead>
+            <tr class="text-center">
+                <td style="width: 5% !important;"><strong>SL</strong></td>
+                <td style="width: 20% !important;"><strong>Description</strong></td>
+                <td style="width: 5% !important;"><strong>Unit</strong></td>
+                <td style="width: 10% !important;"><strong>Qty</strong></td>
+                <td style="width: 10% !important;"><strong>Unit Price</strong></td>
+                @if($products->sum('discount') > 0 || $products->sum('vat') > 0)
+                <td style="width: 10% !important;"><strong>Item Total</strong></td>
+                @endif
+                @if($products->sum('discount') > 0)
+                <td style="width: 10% !important;"><strong>Discount(%)</strong></td>
+                <td style="width: 10% !important;"><strong>Discount</strong></td>
+                @endif
+                @if($products->sum('vat') > 0)
+                <td style="width: 10% !important;"><strong>Vat(%)</strong></td>
+                <td style="width: 10% !important;"><strong>Vat</strong></td>
+                @endif
+                <td style="width: 15% !important;"><strong>Total Amount</strong></td>
+            </tr>
+        </thead>
+        <tbody>
+            @php $i=1; @endphp
+            @foreach($products as $key=>$item)
                 @php
-                    $i=1;
+                    $item_name = isset($item->relProduct->name) ? $item->relProduct->name : '';
+                    $item_name .= getProductAttributesFaster($item->relProduct);
+                    $item_uom = isset($item->relProduct->productUnit->unit_name)?$item->relProduct->productUnit->unit_name:'';
+                    $item_cat = isset($item->relProduct->category->name)?$item->relProduct->category->name:'';
+                    if(isset($requisition) && $requisition->type == 5){
+                        $item_name = isset($item->mconTradingItems->name) ? $item->mconTradingItems->name : '';
+                        $item_uom = isset($item->mconTradingItems->productUnit->unit_name)?$item->mconTradingItems->productUnit->unit_name:'';
+                        $item_cat = isset($item->mconTradingItems->category->name)?$item->mconTradingItems->category->name:'';
+                    }
                 @endphp
-                @foreach($products as $key=>$item)
-                    @php 
-                        $item_name = isset($item->relProduct->name) ? $item->relProduct->name : '';
-                        $item_name .= getProductAttributesFaster($item->relProduct);
-                        $item_uom = isset($item->relProduct->productUnit->unit_name)?$item->relProduct->productUnit->unit_name:'';
-                        $item_cat = isset($item->relProduct->category->name)?$item->relProduct->category->name:'';
-                        if($requisition->type == 5){
-                            $item_name = isset($item->mconTradingItems->name) ? $item->mconTradingItems->name : '';
-                            $item_uom = isset($item->mconTradingItems->productUnit->unit_name)?$item->mconTradingItems->productUnit->unit_name:'';
-                            $item_cat = isset($item->mconTradingItems->category->name)?$item->mconTradingItems->category->name:'';
-                        }
-                    @endphp
                 <tr>
                     <td class="text-center">{{$i++}}</td>
                     <td>{{ $item_name }}</td>
@@ -387,118 +537,51 @@ $getUnitName = getUnitCode($purchaseOrder->id);
                     @endif
                     <td class="text-right">{{number_format($item->total_price, 2)}}</td>
                 </tr>
-                @endforeach
+            @endforeach
 
-                @if($amend_data)
-
-                <tr>
-                    <td colspan="5" class="text-right">
-                        <strong>Total Amount</strong>
-                    </td>
-                    @if($products->sum('discount') > 0 || $products->sum('vat') > 0)
-                    <td class="text-right">
-                        <strong>{{number_format($amend_data->total_price, 2)}}</strong>
-                    </td>
-                    @endif
-                    @if($products->sum('discount') > 0)
-                    <td></td>
-                    <td colspan="" class="text-right">
-                        <strong>{{number_format(($amend_data->discount??0), 2)}}</strong>
-                    </td>
-                    @endif
-                    @if($products->sum('vat') > 0)
-                    <td></td>
-                    <td colspan="" class="text-right">
-                        <strong>{{number_format(($amend_data->vat??0), 2)}}</strong>
-                    </td>
-                    @endif
-                    <td class="text-right">
-                        <strong>{{number_format($amend_data->gross_price, 2)}}</strong>
-                    </td>
-                </tr>
-                @else
-                <tr>
-                    <td colspan="5" class="text-right">
-                        <strong>Total Amount</strong>
-                    </td>
-
-                    {{--
-                        <td style="text-align: center;">
-                            <strong>{{ isset($purchaseOrder->relPurchaseOrderItems)? $purchaseOrder->relPurchaseOrderItems->sum('qty'):0}}</strong>
-                    </td>
-                    <td colspan="" class="text-right"></td>
-                    --}}
-                    @if($purchaseOrder->relPurchaseOrderItems->sum('discount') > 0 || $purchaseOrder->relPurchaseOrderItems->sum('vat') > 0)
-                    <td colspan="" class="text-right">
-                        <strong>{{number_format($purchaseOrder->relPurchaseOrderItems->sum('sub_total_price'), 2)}}</strong>
-                    </td>
-                    @endif
-                    @if($purchaseOrder->relPurchaseOrderItems->sum('discount') > 0)
-                    <td></td>
-                    <td colspan="" class="text-right">
-                        <strong>{{number_format($purchaseOrder->relPurchaseOrderItems->sum('discount'), 2)}}</strong>
-                    </td>
-                    @endif
-                    @if($purchaseOrder->relPurchaseOrderItems->sum('vat') > 0)
-                    <td></td>
-                    <td colspan="" class="text-right">
-                        <strong>{{number_format($purchaseOrder->relPurchaseOrderItems->sum('vat'), 2)}}</strong>
-                    </td>
-                    @endif
-                    <td colspan="" class="text-right">
-                        <strong>{{isset($purchaseOrder->relPurchaseOrderItems)? number_format($purchaseOrder->relPurchaseOrderItems->sum('total_price'), 2):0}}</strong>
-                    </td>
-                </tr>
+            @if($amend_data)
+            <tr>
+                <td colspan="5" class="text-right"><strong>Total Amount</strong></td>
+                @if($products->sum('discount') > 0 || $products->sum('vat') > 0)
+                <td class="text-right"><strong>{{number_format($amend_data->total_price, 2)}}</strong></td>
                 @endif
-
-
-                {{-- @if($purchaseOrder->discount > 0)
-                    <tr>
-                        <td colspan="5" class="text-right">(-) Discount</td>
-                        <td class="text-right">{{number_format($purchaseOrder->discount,2)}}</td>
-                </tr>
+                @if($products->sum('discount') > 0)
+                <td></td>
+                <td class="text-right"><strong>{{number_format(($amend_data->discount??0), 2)}}</strong></td>
                 @endif
+                @if($products->sum('vat') > 0)
+                <td></td>
+                <td class="text-right"><strong>{{number_format(($amend_data->vat??0), 2)}}</strong></td>
+                @endif
+                <td class="text-right"><strong>{{number_format($amend_data->gross_price, 2)}}</strong></td>
+            </tr>
+            @else
+            <tr>
+                <td colspan="5" class="text-right"><strong>Total Amount</strong></td>
+                @if($purchaseOrder->relPurchaseOrderItems->sum('discount') > 0 || $purchaseOrder->relPurchaseOrderItems->sum('vat') > 0)
+                <td class="text-right"><strong>{{number_format($purchaseOrder->relPurchaseOrderItems->sum('sub_total_price'), 2)}}</strong></td>
+                @endif
+                @if($purchaseOrder->relPurchaseOrderItems->sum('discount') > 0)
+                <td></td>
+                <td class="text-right"><strong>{{number_format($purchaseOrder->relPurchaseOrderItems->sum('discount'), 2)}}</strong></td>
+                @endif
+                @if($purchaseOrder->relPurchaseOrderItems->sum('vat') > 0)
+                <td></td>
+                <td class="text-right"><strong>{{number_format($purchaseOrder->relPurchaseOrderItems->sum('vat'), 2)}}</strong></td>
+                @endif
+                <td class="text-right"><strong>{{number_format($purchaseOrder->relPurchaseOrderItems->sum('total_price'), 2)}}</strong></td>
+            </tr>
+            @endif
+        </tbody>
+    </table>
 
-                <tr>
-                    <td colspan="7" class="text-right">
-                        <strong>(+) Vat </strong>
-                    </td>
-                    <td class="text-right">
-                        <strong>{{number_format($purchaseOrder->vat, 2)}}</strong>
-                    </td>
-                </tr>
-                <tr>
-                    <td colspan="7" class="text-right">
-                        <strong>Total Amount</strong>
-                    </td>
-                    <td class="text-right">
-                        <strong>{{number_format($purchaseOrder->gross_price, 2)}}</strong>
-                    </td>
-                </tr>
-                --}}
-            </tbody>
-        </table>
-        <strong>In word</strong>:
-        <strong>
-            {{ inWordBn(($amend_data ? systemDoubleValue($amend_data->gross_price,2) : systemDoubleValue($purchaseOrder->relPurchaseOrderItems->sum('total_price'), 2)), true, $purchaseOrder->relQuotation->exchangeRate->currency->name, $purchaseOrder->relQuotation->exchangeRate->currency->hundreds)
-                }} only
-        </strong>
-        <br />
-        <br />
+    <strong>In word</strong>:
+    <strong>
+        {{ inWordBn(($amend_data ? systemDoubleValue($amend_data->gross_price,2) : systemDoubleValue($purchaseOrder->relPurchaseOrderItems->sum('total_price'), 2)), true, $purchaseOrder->relQuotation->exchangeRate->currency->name ?? '', $purchaseOrder->relQuotation->exchangeRate->currency->hundreds ?? '')
+            }} only
+    </strong>
+    <br /><br />
 
-        {{-- @if(count($purchaseOrder->purchaseOrderRequisitions)>0)
-            <strong>Purpose:</strong>
-            <div>
-                @foreach($purchaseOrder->purchaseOrderRequisitions as $key=> $reqData)
-                <ul>
-                    @if(isset($reqData->requisition->remarks))
-                    <li>{{ isset($reqData->requisition->remarks)?$reqData->requisition->remarks:'' }}</li>
-        @endif
-        </ul>
-        @endforeach
-    </div>
-    <br />
-    @endif --}}
     @if(!empty($purchaseOrder->remarks))
     <strong>Remarks:</strong>
     <div>
@@ -507,21 +590,17 @@ $getUnitName = getUnitCode($purchaseOrder->id);
         @else
         {!! $purchaseOrder->remarks !!}
         @endif
-
     </div>
-    <br />
-    <br />
+    <br /><br />
     @endif
 
     @if(!$directPurchase)
     <strong>Terms & Conditions:</strong>
     <div>
-        {!! !is_null($purchaseOrder->purchase_order_terms) ? $purchaseOrder->purchase_order_terms : $purchaseOrder->relQuotation->relSuppliers->term_condition !!}
-        {{-- {!! isset($purchaseOrder->relQuotation->relSuppliers->term_condition) ?
-        $purchaseOrder->relQuotation->relSuppliers->term_condition : '' !!} --}}
+        {!! !is_null($purchaseOrder->purchase_order_terms) ? $purchaseOrder->purchase_order_terms : ($purchaseOrder->relQuotation->relSuppliers->term_condition ?? '') !!}
     </div>
     @endif
-    </div>
-</body>
 
+</div>
+</body>
 </html>

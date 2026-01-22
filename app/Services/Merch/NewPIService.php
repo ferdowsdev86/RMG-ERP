@@ -256,7 +256,7 @@ class NewPIService
                     {
                         $firstGroupKey  = $item->zipper_library_type == 2 ? 'clr_name_tape_id' : 'po_id_clr_id_tape_id';
                         $secondGroupKey = 'size_length';
-                        $pi_data = $this->doubleLayerPiCreateData($firstGroupKey,$secondGroupKey,$booking_child,$item);
+                        $item->pi_data = $this->doubleLayerPiCreateData($firstGroupKey,$secondGroupKey,$booking_child,$item);
                         $item->layers = 2;
                     }else{
                         $pi_data = $this->otherItemsPICreateData($item,$booking_child);

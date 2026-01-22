@@ -75,7 +75,7 @@
                           <th>{{ bookingItem.total_price }}</th>
                           <th>{{ bookingItem.booking_qty }}</th>
                           <th></th>
-                          <th>{{ bookingItem.booking_value }}</th>
+                          <th class="text-right">{{ bookingItem.booking_value }}</th>
                         </tr>
                         <tr v-show="global_fields" class="table-success">
                             <th colspan="3"></th>
@@ -228,11 +228,11 @@ export default {
                 this.$emit('update:item', newVal); // updates parent instantly
             }
         },
-        filteredPOs() {
-            if (this.selectedPOs.length !== this.filteredPOs.length) {
-                this.selectAll = false;
-            }
-        },
+        // filteredPOs() {
+        //     if (this.selectedPOs.length !== this.filteredPOs.length) {
+        //         this.selectAll = false;
+        //     }
+        // },
 
 
         global_unit_consumption(val) {
@@ -289,23 +289,6 @@ export default {
                 size.pi_qty = bk_item.global_pi_qty;
                 this.calculateRowTotal(size);
             });
-        },
-        // Filter Modal
-        toggleFilterModal() {
-            this.showModal = !this.showModal;
-        },
-        //Select All PO
-        toggleSelectAll() {
-            if (this.selectAll) {
-                this.selectedPOs = this.filteredPOs.map(po => po.po_id);
-            } else {
-                this.selectedPOs = [];
-            }
-        },
-        //Filter PO Wise Data
-        applyFilter() {
-            this.showModal = false;
-            console.log("Selected PO IDs:", this.selectedPOs);
         },
 
         setTeethColor() {

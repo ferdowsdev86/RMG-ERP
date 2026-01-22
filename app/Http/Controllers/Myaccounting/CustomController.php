@@ -133,6 +133,14 @@ class CustomController extends Controller{
                 $mrs_qry = MrSupplier::where('subject_id', $ftc->supplier_id)->where('supplier_type', $supt)->first();
                 // return $ftc->supplier_id.' '.$mrs_qry->sup_id;
                 if(isset($mrs_qry->sup_id)){
+        $supt = request()->has('st') ? request()->st : '';
+        if($supt){
+            return $supt;
+            $qry = BillReceive::where('suptype', $supt)->where('supplier_id', '>', 0)->groupBy('supplier_id')->get(['supplier_id', 'supplier_type', 'suptype']);
+            foreach($qry as $ftc){
+                $mrs_qry = MrSupplier::where('subject_id', $ftc->supplier_id)->where('supplier_type', $supt)->first();
+                // return $ftc->supplier_id.' '.$mrs_qry->sup_id;
+                if($mrs_qry->sup_id){
                     $updqry = BillReceive::where('supplier_id', $ftc->supplier_id)->where('suptype', $supt)
                     ->update([
                         'ex_supplier_id' => $ftc->supplier_id,
@@ -145,11 +153,11 @@ class CustomController extends Controller{
                 }
             }
 
-            $qry = SupplierLedgers::where('supplier_type', $supt)->where('supplier_id', '>', 0)->groupBy('supplier_id')->whereNull('ex_supplier_type')->get(['supplier_id', 'supplier_type']);
+            $qry = SupplierLedgers::where('supplier_type', $supt)->where('supplier_id', '>', 0)->groupBy('supplier_id')->get(['supplier_id', 'supplier_type']);
             foreach($qry as $ftc){
                 $mrs_qry = MrSupplier::where('subject_id', $ftc->supplier_id)->where('supplier_type', $supt)->first();
                 // return $ftc->supplier_id.' '.$mrs_qry->sup_id;
-                if(isset($mrs_qry->sup_id)){
+                if($mrs_qry->sup_id){
                     $updqry = SupplierLedgers::where('supplier_id', $ftc->supplier_id)->where('supplier_type', $supt)
                     ->update([
                         'ex_supplier_id' => $ftc->supplier_id,

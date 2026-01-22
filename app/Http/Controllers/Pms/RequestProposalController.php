@@ -4,10 +4,11 @@ namespace App\Http\Controllers\Pms;
 use App\User;
 use App\Http\Requests;
 use PDF, URL, DataTables;
-use DB,Validator,Auth,View;
+use Validator,Auth,View;
 use Illuminate\Http\Request;
 use App\Models\PmsModels\Product;
 use App\Models\PmsModels\Category;
+use Illuminate\Support\Facades\DB;
 use App\Models\PmsModels\Suppliers;
 use App\Http\Controllers\Controller;
 use App\Models\PmsModels\Quotations;
@@ -17,16 +18,16 @@ use App\Models\PmsModels\QuotationsItems;
 use App\Models\PmsModels\RequisitionItem;
 use App\Models\PmsModels\RequisitionType;
 use App\Models\PmsModels\SupplierPayment;
+use App\Models\PmsModels\Accounts\CostCentre;
+
 use App\Models\PmsModels\RequisitionTracking;
+
 use App\Models\PmsModels\Rfp\RequestProposal;
-
 use App\Models\PmsModels\SupplierPaymentTerm;
-
 use App\Models\PmsModels\Accounts\CurrencyType;
 use App\Models\PmsModels\Purchase\PurchaseOrder;
 use App\Models\PmsModels\RequestProposalTracking;
 use App\Mail\Pms\RequestForProposalToSupplierMail;
-use App\Models\PmsModels\Accounts\CostCentre;
 use App\Models\PmsModels\Purchase\PurchaseOrderItem;
 use App\Models\PmsModels\Rfp\RequestProposalDetails;
 use App\Models\PmsModels\RequestProposalRequisitions;
@@ -1438,17 +1439,30 @@ class RequestProposalController extends Controller
                 'request_status' => 'rfp',
             ]);
 
-            $alreadyRequisitionedProductIds = Requisition::where('parent_id', $req_id)
-                            ->with('items')
-                            ->get()
-                            ->pluck('items')           // Get all items collections
-                            ->flatten(1)               // Flatten into a single collection of items
-                            ->pluck('product_id')      // Extract product_id
-                            ->unique()                 // Remove duplicates if needed
-                            ->values()                 // Re-index the collection
-                            ->toArray();
+            // $alreadyRequisitionedProductIds = Requisition::where('parent_id', $req_id)
+            //                 ->with('items')
+            //                 ->get()
+            //                 ->pluck('items')           // Get all items collections
+            //                 ->flatten(1)               // Flatten into a single collection of items
+            //                 ->pluck('product_id')      // Extract product_id
+            //                 ->unique()                 // Remove duplicates if needed
+            //                 ->values()                 // Re-index the collection
+            //                 ->toArray();
 
-            $requisitionItems = RequisitionItem::whereNotIn('product_id', $alreadyRequisitionedProductIds)->with([
+            $matchedProductIds = DB::table('pms.requisition_items as parent_item')
+                                    ->select('parent_item.product_id')
+                                    ->join('pms.requisitions as parent_req', 'parent_req.id', '=', 'parent_item.requisition_id')
+                                    ->leftJoin('pms.requisitions as child_req', 'child_req.parent_id', '=', 'parent_req.id')
+                                    ->leftJoin('pms.requisition_items as child_item', function ($join) {
+                                        $join->on('child_item.requisition_id', '=', 'child_req.id')
+                                            ->on('child_item.product_id', '=', 'parent_item.product_id');
+                                    })
+                                    ->where('parent_req.id', $req_id) // mother requisition ID
+                                    ->groupBy('parent_item.product_id', 'parent_item.requisition_qty')
+                                    ->havingRaw('parent_item.requisition_qty = COALESCE(SUM(child_item.purchase_qty), 0)')
+                                    ->pluck('product_id');
+
+            $requisitionItems = RequisitionItem::whereNotIn('product_id', $matchedProductIds)->with([
                 'requisition',
                 'product.productUnit',
                 'product.attributes.attributeOption.attribute'

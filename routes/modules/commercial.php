@@ -13,6 +13,8 @@ Route::group(['prefix' => 'commercial'], function () {
 
     Route::group(['prefix' => 'management-reports'], function () {
         Route::post('po_invoice_log', 'Commercial\Reports\ManagementReportBuilderController@poInvLog');
+        Route::get('monthly-receivable-log-dates', 'Commercial\Reports\ManagementReportBuilderController@monthlyReceivableLogDates');
+        Route::post('monthly-receivable-log-data', 'Commercial\Reports\ManagementReportBuilderController@monthlyReceivableLogData');
         Route::get('builder', 'Commercial\Reports\ManagementReportBuilderController@index');
         Route::get('monthly-received-details-report', 'Commercial\Reports\ManagementReportBuilderController@monthly_received_details_report');
         Route::get('export-challan-invoice-details-report', 'Commercial\Reports\ManagementReportBuilderController@export_challan_invoice_details');

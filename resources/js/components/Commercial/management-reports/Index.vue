@@ -253,9 +253,9 @@
                                     autocomplete="off"
                                 />
                                 <label for="from_date" v-if="fields.report_type === 'receivable_vs_shipped'">From Expected Date</label>
-                                <label for="from_date" v-if="fields.report_type === 'import_payment_history'">From Payment Date</label>
-                                <label for="from_date" v-if="fields.report_type === 'monthly_receivable_as_per_plan'">From Expected Date</label>
-                                <label for="from_date" v-if="fields.report_type === 'monthly_receivable_payable'">From Date</label>
+                                <label for="from_date" v-else-if="fields.report_type === 'import_payment_history'">From Payment Date</label>
+                                <label for="from_date" v-else-if="fields.report_type === 'monthly_receivable_as_per_plan'">From Expected Date</label>
+                                <label for="from_date" v-else-if="fields.report_type === 'monthly_receivable_payable'">From Date</label>
                                 <label for="from_date" v-else>From Ex-Fty</label>
                             </div>
                         </div>
@@ -271,9 +271,9 @@
                                     autocomplete="off"
                                 />
                                 <label for="to_date" v-if="fields.report_type === 'receivable_vs_shipped'">To Expected Date</label>
-                                <label for="to_date" v-if="fields.report_type === 'import_payment_history'">To Payment Date</label>
-                                <label for="to_date" v-if="fields.report_type === 'monthly_receivable_as_per_plan'">To Expected Date</label>
-                                <label for="to_date" v-if="fields.report_type === 'monthly_receivable_payable'">To Date</label>
+                                <label for="to_date" v-else-if="fields.report_type === 'import_payment_history'">To Payment Date</label>
+                                <label for="to_date" v-else-if="fields.report_type === 'monthly_receivable_as_per_plan'">To Expected Date</label>
+                                <label for="to_date" v-else-if="fields.report_type === 'monthly_receivable_payable'">To Date</label>
                                 <label for="to_date" v-else>To Ex-Fty</label>
                             </div>
                         </div>
@@ -281,7 +281,7 @@
                 </div>
                 <div :class="GenrtBtnClass" :style="fields.report_type === 'export_challan_vs_invoice' ? 'width: 120px;padding-top: 15px;margin-left: 15px;' : ''">
                     <div class="form-group text-center pull-right mt-0">
-                        <button v-if="fields.report_type === 'monthly_receivable_as_per_plan'" type="button" class="btn btn-success" @click="poInvLog()"> <i class="fa fa-cloud-upload"></i> Log</button>
+                       
                         <button
                             type="button"
                             class="btn btn-primary"

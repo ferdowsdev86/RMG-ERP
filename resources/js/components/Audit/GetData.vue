@@ -487,8 +487,21 @@
                             placeholder="Select Please"
                             :reduce="(coa) => coa.id"
                             v-model="row.coa_id"
+                            @input="toggle_supplier(row)"
                           ></v-select>
                           <label for="coa_id">Ledger</label>
+                        </div>
+                      </div>
+                      <div class="col-md-2">
+                        <div class="form-group has-float-label mb-0" v-if="row.supplier_show_hide">
+                          <v-select
+                            :options="attributes.suppliers"
+                            label="sup_name"
+                            placeholder="Select Please"
+                            :reduce="(sp) => sp.sup_id"
+                            v-model="row.supplier_id"
+                          ></v-select>
+                          <label for="supplier_id">Supplier</label>
                         </div>
                       </div>
                       <div class="col-lg-2">
@@ -597,6 +610,7 @@ export default {
       entryData: [],
       ledger_change: {},
       unit_cost_centers: [],
+      toggle_sup: [],
       journalTypes: [
         { label: "Journal", value: 5 },
         { label: "Payment", value: 4 },
@@ -611,7 +625,7 @@ export default {
         notes: "",
         journal_type: "",
         date: today,
-        entries: [{ label: "test-1" }, { label: "test-2" }],
+        entries: [{ label: "test-1", supplier_show_hide: false }, { label: "test-2", supplier_show_hide: false }],
       },
       checkPerPage: "",
       showPerPage: [10, 20, 30, 50, 100, "All"],
@@ -637,6 +651,7 @@ export default {
   },
   props: ["attributes"],
   created() {
+    this.toggle_sup = this.attributes.supplier_ledger_selection_coa_ids;
     this.getEntryList();
   },
   watch: {
@@ -687,6 +702,14 @@ export default {
     },
   },
   methods: {
+    toggle_supplier(row){
+      console.log(row.coa_id);
+      if(this.toggle_sup.includes(parseInt(row.coa_id))){
+        row.supplier_show_hide = true;
+      } else {
+        row.supplier_show_hide = false
+      }
+    },
     async headChange() {
       this.headChangeLoader = true;
       this.ledger_change.ids = this.approvalData.ids;
@@ -749,7 +772,7 @@ export default {
               notes: "",
               journal_type: "",
               date: this.today,
-              entries: [{ label: "test-1" }, { label: "test-2" }],
+              entries: [{ label: "test-1", supplier_show_hide: false }, { label: "test-2", supplier_show_hide: false }],
             };
           } else {
             $.notify(rsp.data.message, "error");
@@ -762,7 +785,7 @@ export default {
         });
     },
     addMoreEntryItem() {
-      this.fields.entries.push({ label: "test" });
+      this.fields.entries.push({ label: "test", supplier_show_hide: false });
     },
     removeEntryItem(index) {
       this.fields.entries.splice(index, 1);

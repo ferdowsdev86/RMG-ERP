@@ -57,19 +57,19 @@ class BillApprovalController extends Controller
     protected const SUPPLIER_TYPE = [
         0 => 'App\User',
         1 => 'App\Models\Merch\Supplier',
-        2 => 'App\Models\PmsModels\Suppliers',
-        3 => 'App\Models\Transport\TrSupplier',
-        4 => 'App\Models\Commercial\Setup\ShippingCompany',
-        5 => 'App\Models\Commercial\Setup\ExportForwarder',
-        6 => 'App\Models\Commercial\Setup\InsuranceCompanyName',
+        2 => 'App\Models\Merch\Supplier',//'App\Models\PmsModels\Suppliers',
+        3 => 'App\Models\Merch\Supplier',//'App\Models\Transport\TrSupplier',
+        4 => 'App\Models\Merch\Supplier',//'App\Models\Commercial\Setup\ShippingCompany',
+        5 => 'App\Models\Merch\Supplier',//'App\Models\Commercial\Setup\ExportForwarder',
+        6 => 'App\Models\Merch\Supplier',//'App\Models\Commercial\Setup\InsuranceCompanyName',
         7 => 'App\Models\Transport\TrVehicle',
-        8 => 'App\Models\Commercial\Setup\CnfAgent',
+        8 => 'App\Models\Merch\Supplier',//'App\Models\Commercial\Setup\CnfAgent',
         9 => 'App\Models\Commercial\MrBuyer',
-        10 => 'App\Models\Merch\SubContractSupplier',
-        11 => 'App\Models\PmsModels\FCLCustomer',
-        12 => 'App\Models\PmsModels\Utilities',
-        13 => 'App\Models\PmsModels\OfficeFactoryRentSupplier',
-        15 => 'App\Models\PmsModels\LicenseRenewalSupplier',
+        10 => 'App\Models\Merch\Supplier',//'App\Models\Merch\SubContractSupplier',
+        11 => 'App\Models\Merch\Supplier',//'App\Models\PmsModels\FCLCustomer',
+        12 => 'App\Models\Merch\Supplier',//'App\Models\PmsModels\Utilities',
+        13 => 'App\Models\Merch\Supplier',//'App\Models\PmsModels\OfficeFactoryRentSupplier',
+        15 => 'App\Models\Merch\Supplier',//'App\Models\PmsModels\LicenseRenewalSupplier',
     ];
 
     public function index(Request $request)
@@ -91,21 +91,22 @@ class BillApprovalController extends Controller
         ->orderBy('ls.name')
         ->get();
 
-        $sup1 = MrSupplier::where('status', 1)->select('sup_id as id', 'sup_name as name')->selectRaw("'1' AS type")->get()->toArray();
-        $sup2 = Suppliers::where('status', 'Active')->select('id', 'name')->selectRaw("'2' AS type")->get()->toArray();            
-        $sup3 = TrSupplier::where('status', 1)->select('id', 'name')->selectRaw("'3' AS type")->get()->toArray();
-        $sup4 = ShippingCompany::select('id', 'short_name as name')->selectRaw("'4' AS type")->get()->toArray();
-        $sup5 = ExportForwarder::select('id', 'name')->selectRaw("'5' AS type")->get()->toArray();
-        $sup6 = InsuranceCompany::select('id', 'company_name as name')->selectRaw("'6' AS type")->get()->toArray();
+        $sup1 = MrSupplier::where('status', 1)->select('sup_id as id', 'sup_name as name')->selectRaw("'1' AS type")->orderBy('sup_name', 'asc')->get()->toArray();//->toArray();
+        // $sup2 = Suppliers::where('status', 'Active')->select('id', 'name')->selectRaw("'2' AS type")->get()->toArray();            
+        // $sup3 = TrSupplier::where('status', 1)->select('id', 'name')->selectRaw("'3' AS type")->get()->toArray();
+        // $sup4 = ShippingCompany::select('id', 'short_name as name')->selectRaw("'4' AS type")->get()->toArray();
+        // $sup5 = ExportForwarder::select('id', 'name')->selectRaw("'5' AS type")->get()->toArray();
+        // $sup6 = InsuranceCompany::select('id', 'company_name as name')->selectRaw("'6' AS type")->get()->toArray();
         $sup7 = TrVehicle::select('id', 'vehicle_no as name')->selectRaw("'7' AS type")->get()->toArray();
-        $sup8 = CnfAgent::select('id', 'agent_name as name')->selectRaw("'8' AS type")->get()->toArray();
+        // $sup8 = CnfAgent::select('id', 'agent_name as name')->selectRaw("'8' AS type")->get()->toArray();
         $sup9 = MrBuyer::select('b_id as id', 'b_name as name')->selectRaw("'9' AS type")->get()->toArray();
-        $sup10 = SubContractSupplier::select('id', 'sup_name as name')->selectRaw("'10' AS type")->get()->toArray();
-        $sup11 = FCLCustomer::select('id', 'name')->selectRaw("'11' AS type")->get()->toArray();
-        $sup12 = Utilities::select('id', 'name')->selectRaw("'12' AS type")->get()->toArray();
-        $sup13 = OfficeFactoryRentSupplier::select('id', 'name')->selectRaw("'13' AS type")->get()->toArray();
-        $sup15 = LicenseRenewalSupplier::select('id', 'name')->selectRaw("'15' AS type")->get()->toArray();
-        $sups = array_merge($sup1,$sup2,$sup3,$sup4,$sup5,$sup6,$sup7,$sup8+$sup9,$sup10,$sup11,$sup12,$sup13,$sup15);
+        // $sup10 = SubContractSupplier::select('id', 'sup_name as name')->selectRaw("'10' AS type")->get()->toArray();
+        // $sup11 = FCLCustomer::select('id', 'name')->selectRaw("'11' AS type")->get()->toArray();
+        // $sup12 = Utilities::select('id', 'name')->selectRaw("'12' AS type")->get()->toArray();
+        // $sup13 = OfficeFactoryRentSupplier::select('id', 'name')->selectRaw("'13' AS type")->get()->toArray();
+        // $sup15 = LicenseRenewalSupplier::select('id', 'name')->selectRaw("'15' AS type")->get()->toArray();
+        // $sups = array_merge($sup1,$sup2,$sup3,$sup4,$sup5,$sup6,$sup7,$sup8+$sup9,$sup10,$sup11,$sup12,$sup13,$sup15);
+        $sups = array_merge($sup1, $sup7, $sup9);
         $data['suppliers'] = [];
         foreach($sups as $k => $f){
             $data['suppliers'][] = [

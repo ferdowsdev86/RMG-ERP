@@ -214,7 +214,7 @@ class OsOrdersController extends Controller
     private function exportToExcel($query, $category = 'order')
     {
         $unit_list = collect(DB::table('mbm_os.os_units')->select('unit_name', 'shortcode', 'fty_code', 'id')->pluck('shortcode', 'id'));
-        $buyer_list = DB::table('hr_unit')->pluck('hr_unit_short_name', 'hr_unit_id');
+        $buyer_list = DB::table('mr_buyer')->pluck('b_shortname', 'b_id');
         $color_list = collect(material_color_by_id())->pluck('clr_name', 'clr_id');
         $allOrder = $query->get();
         
@@ -281,7 +281,7 @@ class OsOrdersController extends Controller
             ->leftJoin('mbm_os.os_orders as ord', 'ordClr.os_order_id', '=', 'ord.id')
             // ->leftJoin('mr_purchase_order as po', 'ordClr.po_id', '=', 'po.po_id')
             ->select(
-                'ord.mr_order_code as ref_order_no', 'ord.os_order_code', 'ord.style', 'ord.os_unit_id', 'ord.buyer_id', 'ord.season', 'ord.product_type', 'ord.category', 'ord.order_qty', 'ord.cm', 'ord.month_year', 'ord.odd', 'ord.pcd', 'ord.order_fob', 'ord.mr_order_id', 'ordClr.os_order_id', 'ordClr.clr_id', 'ordClr.id as ord_clr_id', 'ordClr.po_no', 'ordClr.clr_qty', 'ordClr.delivery_date', 'ordClr.status', 'ordClr.cutting_qty', 'ordClr.sewing_qty', 'ordClr.wash_qty', 'ordClr.wash_send', 'ordClr.finish_qty', 'ordClr.packing_qty', 'ordClr.ship_qty', 'ord.mr_style', 'ord.modify_style', 'ord.type', 
+                'ord.mr_order_code as ref_order_no', 'ord.os_order_code', 'ord.style', 'ord.os_unit_id', 'ord.buyer_id', 'ord.season', 'ord.product_type', 'ord.category', 'ord.order_qty', 'ord.cm', 'ord.month_year', 'ord.odd', 'ord.pcd', 'ord.order_fob', 'ord.mr_order_id', 'ordClr.os_order_id', 'ordClr.clr_id', 'ordClr.id as ord_clr_id', 'ordClr.po_no', 'ordClr.clr_qty', 'ordClr.delivery_date', 'ordClr.status', 'ordClr.cutting_qty', 'ordClr.sewing_qty', 'ordClr.wash_qty', 'ordClr.wash_send', 'ordClr.finish_qty', 'ordClr.packing_qty', 'ordClr.ship_qty', 'ord.mr_style', 'ord.modify_style', 'ord.type',
                 DB::raw("'po' as category")
                 // DB::raw("CASE WHEN ordClr.status = 1 THEN 'Running' ELSE 'Close' END as status")
             )

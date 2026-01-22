@@ -54,7 +54,7 @@ class SizeMeasurementController extends Controller
        ->leftJoin("mr_supplier as sup", "sup.sup_id", "=", "msm.supplier_id")
        ->leftJoin("mr_style as stl", "stl.stl_id", "=", "msm.style_id")
        ->select('msm.*','sup.sup_name','stl.stl_no')
-       ->whereNull('deleted_at')
+       ->whereNull('msm.deleted_at')
        ->when($request->filled('search'), function ($q) use ($request) {
             $q->where(function ($o) use ($request) {
                 $o->where('sup.sup_name', 'like', "%{$request->search}%")

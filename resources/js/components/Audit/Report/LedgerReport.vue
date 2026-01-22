@@ -679,7 +679,7 @@
         </div>
       </div>
     </div>
-    <PaymentJournal
+    <JournalView
       v-if="journalModal"
       :item="journal_data"
       :entry_ids="entry_ids"
@@ -691,10 +691,10 @@
 
 <script>
 import moment from "moment";
-import PaymentJournal from "./../../Bill-Booking/PaymentJournal.vue";
+import JournalView from "../Report/JournalView.vue";
 export default {
   name: "MBMAccountsLedgerReport",
-  components: { PaymentJournal },
+  components: { JournalView },
   data() {
     return {
       loader: false,

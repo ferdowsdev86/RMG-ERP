@@ -153,8 +153,8 @@
                           <th style="text-align: center">Cost Centre</th>
                           <th style="text-align: center">Group</th>
                           <th style="text-align: center">Ledger</th>
-                          <th style="text-align: center">Debit (BDT)</th>
-                          <th style="text-align: center">Credit (BDT)</th>
+                          <th style="text-align: center">Debit ({{ entry.currency?.code ?? 'BDT' }})</th>
+                          <th style="text-align: center">Credit ({{ entry.currency?.code ?? 'BDT' }})</th>
                         </tr>
                       </thead>
                       <tbody>
@@ -298,7 +298,7 @@
                         font-weight: bold;
                       "
                     >
-                      In words (BDT): {{ convertNumberToWords(entry.debit, "BDT") }} only.
+                      In words ({{entry.currency?.code ?? 'BDT'}}): {{ convertNumberToWords(entry.debit, (entry.currency?.code ?? 'BDT') ) }} only.
                     </h6>
                     <h5 style="font-weight: bold; margin: 0">Narration:</h5>
                     <h6 style="font-weight: normal">{{ entry.notes }}</h6>

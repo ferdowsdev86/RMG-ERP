@@ -433,6 +433,19 @@
                   </div>
                   <div class="col-md-2">
                     <div class="form-group has-float-label">
+                      <v-select
+                        :options="attributes.currencies"
+                        label="code"
+                        placeholder="Select Please"
+                        id="currency_id"
+                        :reduce="(c) => c.id"
+                        v-model="fields.currency_id"
+                      ></v-select>
+                      <label for="currency_id">Currency</label>
+                    </div>
+                  </div>
+                  <div class="col-md-2">
+                    <div class="form-group has-float-label">
                       <label>Date</label>
                       <input
                         class="form-control"
@@ -443,7 +456,7 @@
                       />
                     </div>
                   </div>
-                  <div class="col-md-6">
+                  <div class="col-md-4">
                     <div class="form-group has-float-label">
                       <label>Narration</label>
                       <input
@@ -610,7 +623,7 @@ export default {
       entryData: [],
       ledger_change: {},
       unit_cost_centers: [],
-      toggle_sup: [181,182,224,225,226,229,394,467,396,460,395,465,361,448,584,585,586,931,244,328,329,330,349,354,362,363,364,382,383,384,390,418,439,444,449,459,486,494,498,927,933,946,990],
+      toggle_sup: [],
       journalTypes: [
         { label: "Journal", value: 5 },
         { label: "Payment", value: 4 },
@@ -651,6 +664,7 @@ export default {
   },
   props: ["attributes"],
   created() {
+    this.toggle_sup = this.attributes.supplier_ledger_selection_coa_ids;
     this.getEntryList();
   },
   watch: {
@@ -764,7 +778,8 @@ export default {
         .then((rsp) => {
           console.log(rsp);
           if (rsp.data.status === "success") {
-            this.dataSubmitLoader = this.createVoucherModal = false;
+            this.dataSubmitLoader = false;
+            // this.createVoucherModal = false;
             this.getEntryList();
             this.fields = {
               unit_id: "",

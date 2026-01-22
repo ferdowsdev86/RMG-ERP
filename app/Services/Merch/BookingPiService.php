@@ -1611,7 +1611,7 @@ class BookingPiService
                             DB::raw("'' as unit_consumption"), DB::raw("'0' as req_qty"), DB::raw("'0' as booking_qty"),
                             DB::raw("'0' as booking_price"), DB::raw("'' as price_difference"), DB::raw("'0' as total_value"))
                         ->where('tex_type', $tex_type)
-                        ->where('b_id', $booking_master->mr_buyer_b_id)
+                        ->where('b_id', in_array($booking_master->mr_buyer_b_id,[68,197,203]) ? 68 : $booking_master->mr_buyer_b_id)
                         ->get()
                         ->groupBy('supplier_id', true);
                 }

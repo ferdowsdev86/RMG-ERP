@@ -272,11 +272,11 @@
                                                     :id="`item-unit-consumption_${i+'_'+k+'_'+t}`">
                                         </td>
                                         <td>
-                                            <input type="text" :disabled="tex.tex_id && tex.shade_id ? false: true" v-model="tex.pi_price" class="form-control text-center bg-white"
+                                            <input type="text" :disabled="tex.tex_id && tex.shade_id ? false: true" v-model="tex.pi_price" @input="setTexPrice(tex)" class="form-control text-center bg-white"
                                                     :id="`item-price_${i+'_'+k+'_'+t}`" style="width: 80px;">
                                         </td>
                                         <td>
-                                            <input type="text" :disabled="tex.tex_id && tex.shade_id ? false: true" v-model="tex.pi_qty" class="form-control text-center bg-white"
+                                            <input type="text" :disabled="tex.tex_id && tex.shade_id ? false: true" v-model="tex.pi_qty"  @input="setTexQty(tex)" class="form-control text-center bg-white"
                                                     :id="`item-req-qty_${i+'_'+k+'_'+t}`" style="width: 80px;">
                                         </td>
                                         <td class="text-right">{{ parseFloat(tex.pi_value).toFixed(2)}}</td>
@@ -316,53 +316,53 @@
                 </tbody>
             </table>
         </div>
-       <div class="col-md-12">
-        <div class="row">
-            <div class="col-xs-12 col-sm-12 col-md-2 pr0">
-                <div class="form-group has-float-label mb-0">
-                    <textarea v-model="inputs.remarks" id="remarks" class="form-control" rows="1"></textarea>
-                    <label for="remarks">Remarks</label>
+       <div class="col-md-12 pt-3">
+            <div class="row">
+                <div class="col-xs-12 col-sm-12 col-md-2 pr0">
+                    <div class="form-group has-float-label mb-0">
+                        <textarea v-model="inputs.remarks" id="remarks" class="form-control" rows="1"></textarea>
+                        <label for="remarks">Remarks</label>
+                    </div>
                 </div>
-            </div>
-            <div class="col-xs-12 col-sm-12 col-md-2">
-                <div class="form-group has-float-label has-required mb-0">
-                    <input type="number" class="form-control" id="total-garment-qty" placeholder=" Total Garment Qty"
-                           :value="totalGarmentQty" readonly/>
-                    <label for="total-garment-qty"> Total Garment Qty</label>
+                <div class="col-xs-12 col-sm-12 col-md-2">
+                    <div class="form-group has-float-label has-required mb-0">
+                        <input type="number" class="form-control" id="total-garment-qty" placeholder=" Total Garment Qty"
+                            :value="totalGarmentQty" readonly/>
+                        <label for="total-garment-qty"> Total Garment Qty</label>
+                    </div>
                 </div>
-            </div>
-            <div class="col-xs-12 col-sm-12 col-md-2">
-                <div class="form-group has-float-label has-required mb-0">
-                    <input type="number" class="form-control" id="totalPIQty" placeholder=" Total PI Qty"
-                           :value="totalPiQty" readonly/>
-                    <label for="totalPIQty"> Total PI Qty</label>
+                <div class="col-xs-12 col-sm-12 col-md-2">
+                    <div class="form-group has-float-label has-required mb-0">
+                        <input type="number" class="form-control" id="totalPIQty" placeholder=" Total PI Qty"
+                            :value="totalPiQty" readonly/>
+                        <label for="totalPIQty"> Total PI Qty</label>
+                    </div>
                 </div>
-            </div>
-            <div class="col-xs-12 col-sm-12 col-md-2">
-                <div class="form-group has-float-label has-required mb-0">
-                    <input type="number" class="form-control"
-                           id="finalTotalPIValue"
-                           placeholder=" Total PI Value"
-                           v-model="totalPiValue"/>
-                    <label for="finalTotalPIValue"> Total PI Value</label>
+                <div class="col-xs-12 col-sm-12 col-md-2">
+                    <div class="form-group has-float-label has-required mb-0">
+                        <input type="number" class="form-control"
+                            id="finalTotalPIValue"
+                            placeholder=" Total PI Value"
+                            v-model="totalPiValue"/>
+                        <label for="finalTotalPIValue"> Total PI Value</label>
+                    </div>
                 </div>
-            </div>
-            <div class='col-sm-12 col-md-2 pr-0' v-if="inputs.block_pi_id">
-                <div class="form-group has-float-label mb-0">
-                    <input type="number" step="any" class="form-control" :class="inputs.block_remaining_value<0?'bg-danger':''" id="total-value"
-                            placeholder="Total Value" v-model="inputs.block_remaining_value" readonly>
-                    <label for="total-value"> Block Remaining Value</label>
+                <div class='col-sm-12 col-md-2 pr-0' v-if="inputs.block_pi_id">
+                    <div class="form-group has-float-label mb-0">
+                        <input type="number" step="any" class="form-control" :class="inputs.block_remaining_value<0?'bg-danger':''" id="total-value"
+                                placeholder="Total Value" v-model="inputs.block_remaining_value" readonly>
+                        <label for="total-value"> Block Remaining Value</label>
+                    </div>
                 </div>
-            </div>
 
-            <div class="pr0 text-right" :class="inputs.block_pi_id ? 'col-md-2' : 'col-md-4'">
-                <div class="submit-invoice invoice-save-btn pull-right">
-                    <button type="button" class="btn btn-outline-success" @click="submitForm()"><i
-                        class="fa fa-save"></i> Save
-                    </button>
+                <div class="pr0 text-right" :class="inputs.block_pi_id ? 'col-md-2' : 'col-md-4'">
+                    <div class="submit-invoice invoice-save-btn pull-right">
+                        <button type="button" class="btn btn-outline-success" @click="submitForm()"><i
+                            class="fa fa-save"></i> Save
+                        </button>
+                    </div>
                 </div>
             </div>
-        </div>
        </div>
     </div>
 </template>
@@ -647,12 +647,12 @@ export default {
             tex.pi_value = (parseFloat(tex.pi_qty) * parseFloat(tex.pi_price||0)).toFixed(2);
             this.calculateAll();
         },
-        setTexPrice()
+        setTexPrice(tex)
         {
             tex.pi_value = (parseFloat(tex.pi_qty) * parseFloat(tex.pi_price||0)).toFixed(2);
             this.calculateAll();
         },
-        setTexQty()
+        setTexQty(tex)
         {
             tex.pi_value = (parseFloat(tex.pi_qty) * parseFloat(tex.pi_price||0)).toFixed(2);
             this.calculateAll();

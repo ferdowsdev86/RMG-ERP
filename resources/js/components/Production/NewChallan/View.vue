@@ -15,7 +15,7 @@
                     <!-- <button @click="slipPrint()" v-if="resultData.master_data && resultData.master_data.challan_type == '2' && Number(resultData.master_data.draft_status) === 2" class="mr-5 btn btn-sm btn-secondary"><i class="las la-print"></i> Slip Print </button> -->
                     <!-- <template v-if="Object.keys(resultData).length &&  parseInt(resultData.master_data.to_unit_id) !== 16"> -->
                     <template v-if="Object.keys(resultData).length">
-                        <button type="button" v-if="Number(resultData.master_data.draft_status) === 2" class="btn btn-sm btn-primary" @click="printFunction()" data-toggle="tooltip"
+                        <button type="button" v-if="Number(resultData.master_data.draft_status) === 2 && resultData.wash_colors.length == 0" class="btn btn-sm btn-primary" @click="printFunction()" data-toggle="tooltip"
                             data-placement="top" title="" data-original-title="Print Report" style="font-size: 14px">
                             <i class="las la-print"></i>
                         </button>
@@ -64,7 +64,7 @@
                         </div>
                     </div>
                     <div v-else>
-                        <wash-slip :resultData="resultData"></wash-slip>
+                        <wash-slip v-if="resultData.wash_colors.length > 0" :resultData="resultData"></wash-slip>
                         <!-- slip section -->
                         <!-- <div id="slip_print_area" v-if="parseInt(resultData.master_data.challan_type) === 2" class="hide" style="margin:5px;">
                             <table class="table table-bordered" style="width:55mm; border:1px solid #000; margin-top: 20px; margin-left:20px;">

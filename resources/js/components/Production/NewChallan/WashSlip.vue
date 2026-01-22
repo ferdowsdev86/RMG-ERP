@@ -2,7 +2,7 @@
 <template>
   <div class="wash-slip-container">
     <!-- Print Button -->
-    <div class="text-center mb-3" style="position: absolute; top: -50px; right: 10%;display: inline-flex;">
+    <div class="text-center mb-3" style="position: absolute; top: -50px; right: 20%;display: inline-flex;">
         <button @click="printPreview" class="btn btn-success btn-sm" style="margin-right: 5px;">
             👁️ Preview
         </button>

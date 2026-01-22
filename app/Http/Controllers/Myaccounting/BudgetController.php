@@ -81,13 +81,12 @@ class BudgetController extends Controller
                 DB::raw("sum(cbtc.approved_amount) as approved_amount")
             );
             if(!empty($e->unit_id) && in_array(-1, $e->unit_id)){
-                $qry = $qry->groupBy(['cbtc.coa_id']);
+                $qry = $qry->groupBy(['cbtc.coa_id', 'cc.name'])->orderBy('cc.name', 'asc');
             } else {
-                $qry = $qry->groupBy(['cbt.unit_id', 'cbt.cost_center_id', 'cbtc.coa_id']);
+                $qry = $qry->groupBy(['cbt.unit_id', 'cbt.cost_center_id', 'cbtc.coa_id'])->orderBy('cbt.cost_center_id', 'asc');
             }
             
-            $qry = $qry->orderBy('cbt.cost_center_id', 'asc')
-            ->get()
+            $qry = $qry->get()
             ->keyBy(function ($item) {
                 return $item->unit_id . '-' . $item->cost_center_id . '-' . $item->coa_id;
             });
@@ -98,6 +97,7 @@ class BudgetController extends Controller
 
         $entries = DB::table('pms.entries as e')
             ->join('pms.entry_items as ei', 'ei.entry_id', 'e.id')
+            ->join('pms.cost_centres as cc', 'cc.id', 'ei.cost_centre_id')
             ->where('e.date', 'like', '%' . ($e->budget_month ?? date('Y-m')) . '%')
             ->whereIn('e.unit_id', $unit_ids)
             ->whereIn('ei.chart_of_account_id', $coa_ids)
@@ -107,8 +107,7 @@ class BudgetController extends Controller
                 DB::raw("sum(ei.amount) as actual_amount")
             );
             if(!empty($e->unit_id) && in_array(-1, $e->unit_id)){
-                // dd($e->unit_id);
-                $entries = $entries->groupBy(['ei.chart_of_account_id']);
+                $entries = $entries->groupBy(['ei.chart_of_account_id', 'cc.name']);
             } else {
                 $entries = $entries->groupBy(['e.unit_id', 'ei.cost_centre_id', 'ei.chart_of_account_id']);
             }

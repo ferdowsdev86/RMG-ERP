@@ -6,6 +6,8 @@ use Illuminate\Database\Eloquent\Model;
 use App\Models\Hr\Unit;
 use App\Models\PmsModels\SupplierLedgers;
 use App\Models\BillTracking\BillReceive;
+use App\Models\Currency;
+use App\Models\PmsModels\Accounts\Currency as CurrencyPMS;
 use App\Models\PmsModels\EmployeeLedger;
 class AuditEntry extends Model
 {
@@ -62,6 +64,11 @@ class AuditEntry extends Model
         'json_details' => 'array',
         'meta' => 'array'
     ];
+
+    public function currency()
+    {
+        return $this->belongsTo(CurrencyPMS::class, 'currency_id', 'id');
+    }
 
     public function unit()
     {

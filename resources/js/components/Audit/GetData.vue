@@ -433,6 +433,19 @@
                   </div>
                   <div class="col-md-2">
                     <div class="form-group has-float-label">
+                      <v-select
+                        :options="attributes.currencies"
+                        label="code"
+                        placeholder="Select Please"
+                        id="currency_id"
+                        :reduce="(c) => c.id"
+                        v-model="fields.currency_id"
+                      ></v-select>
+                      <label for="currency_id">Currency</label>
+                    </div>
+                  </div>
+                  <div class="col-md-2">
+                    <div class="form-group has-float-label">
                       <label>Date</label>
                       <input
                         class="form-control"
@@ -443,7 +456,7 @@
                       />
                     </div>
                   </div>
-                  <div class="col-md-6">
+                  <div class="col-md-4">
                     <div class="form-group has-float-label">
                       <label>Narration</label>
                       <input
@@ -765,7 +778,8 @@ export default {
         .then((rsp) => {
           console.log(rsp);
           if (rsp.data.status === "success") {
-            this.dataSubmitLoader = this.createVoucherModal = false;
+            this.dataSubmitLoader = false;
+            // this.createVoucherModal = false;
             this.getEntryList();
             this.fields = {
               unit_id: "",

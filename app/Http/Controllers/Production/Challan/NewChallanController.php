@@ -69,10 +69,10 @@ class NewChallanController extends Controller
         po.po_qty,po.wash_receive_qty,po.wash_delivery_qty,po.reinstone_receive_qty,po.reinstone_delivery_qty")
         ->where('po.po_ex_fty','>','2026-01-01')
         ->where(function($q){
-            $q->where('po.wash_receive_qty','>',0)
-            ->orWhere('po.wash_delivery_qty','>',0)
-            ->orWhere('po.reinstone_receive_qty','>',0)
-            ->orWhere('po.reinstone_delivery_qty','>',0);
+            $q->where('po.wash_receive_qty','>=',0)
+            ->orWhere('po.wash_delivery_qty','>=',0)
+            ->orWhere('po.reinstone_receive_qty','>=',0)
+            ->orWhere('po.reinstone_delivery_qty','>=',0);
         })
         ->where('o.prod_unit',2)
         ->where('po.export_status','<>',1)

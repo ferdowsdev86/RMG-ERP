@@ -21,7 +21,7 @@
                             <label for="unit">Unit</label>
                         </div>
                         <div class="form-group mb-0 has-required has-float-label mx-3">
-                            <input type="date" v-mode="date" id="date" class="form-control text-right">
+                            <input type="date" v-model="date" id="date" class="form-control text-right">
                         </div>
                         <div class="form-group mb-0 has-required has-float-label">
                             <button type="button" class="btn btn-sm btn-success" @click="fetchData()">Generate</button>

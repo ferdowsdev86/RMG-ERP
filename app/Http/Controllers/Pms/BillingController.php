@@ -107,8 +107,8 @@ class BillingController extends Controller
                         return pleaseSortMe(
                             $query,
                             $order,
-                            Quotations::select('suppliers.sup_name')
-                                ->join('suppliers', 'suppliers.sup_id', '=', 'quotations.supplier_id')
+                            Quotations::select('mr_supplier.sup_name')
+                                ->join('mr_supplier', 'mr_supplier.sup_id', '=', 'quotations.supplier_id')
                                 ->whereColumn('quotations.id', 'purchase_orders.quotation_id')
                                 ->take(1)
                         );
@@ -534,8 +534,8 @@ class BillingController extends Controller
                         return pleaseSortMe(
                             $query,
                             $order,
-                            Quotations::select('suppliers.sup_name')
-                                ->join('suppliers', 'suppliers.sup_id', '=', 'quotations.supplier_id')
+                            Quotations::select('mr_supplier.sup_name')
+                                ->join('mr_supplier', 'mr_supplier.sup_id', '=', 'quotations.supplier_id')
                                 ->whereColumn('quotations.id', 'purchase_orders.quotation_id')
                                 ->take(1)
                         );
@@ -751,8 +751,8 @@ class BillingController extends Controller
                         return pleaseSortMe(
                             $query,
                             $order,
-                            Quotations::select('suppliers.sup_name')
-                                ->join('suppliers', 'suppliers.sup_id', '=', 'quotations.supplier_id')
+                            Quotations::select('mr_supplier.sup_name')
+                                ->join('mr_supplier', 'mr_supplier.sup_id', '=', 'quotations.supplier_id')
                                 ->whereColumn('quotations.id', 'purchase_orders.quotation_id')
                                 ->take(1)
                         );

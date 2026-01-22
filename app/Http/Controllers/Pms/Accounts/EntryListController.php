@@ -7,6 +7,7 @@ use Illuminate\Http\Request;
 use App\Models\PmsModels\SupplierPayment;
 use App\Models\PmsModels\SupplierLedgers;
 use App\Models\PmsModels\Suppliers;
+use App\Models\Merch\Supplier;
 use App\Models\PmsModels\Purchase\PurchaseOrder;
 use App\Models\PmsModels\Purchase\PurchaseOrderEntry;
 use DB;
@@ -182,11 +183,11 @@ class EntryListController extends Controller
             $from_date = request()->has('from_date') && !empty(request()->get('from_date')) ? date("Y-m-d", strtotime(request()->get('from_date'))) : date("Y-m-d", strtotime(date('Y-m-01')));
             $to_date = request()->has('to_date') && !empty(request()->get('to_date')) ? date("Y-m-d", strtotime(request()->get('to_date'))) : date("Y-m-d", strtotime(date('Y-m-t')));
             $supplier_id = request()->has('supplier_id') ? request()->get('supplier_id') : null;
-            $selected_supplier = Suppliers::find($supplier_id);
+            $selected_supplier = Supplier::find($supplier_id);
 
-            $suppliers = Suppliers::where('status', 'Active')
+            $suppliers = Supplier::where('status', 1)
             ->has('relQuotations.relPurchaseOrder.purchaseOrderEntries')
-            ->get(['id', 'name']);
+            ->get(['sup_id as id', 'sup_name as name']);
 
 
             $purchaseOrder= PurchaseOrder::with(['relQuotation','relQuotation.relSuppliers','relQuotation.exchangeRate.currency'])

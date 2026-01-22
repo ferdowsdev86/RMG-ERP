@@ -7,6 +7,7 @@ use Illuminate\Http\Request;
 use App\Http\Requests;
 use App\Models\PmsModels\Product;
 use App\Models\PmsModels\Suppliers;
+use App\Models\Merch\Supplier;
 use App\Models\PmsModels\Rfp\RequestProposal;
 use App\Models\PmsModels\Rfp\RequestProposalDetails;
 use App\Models\PmsModels\Rfp\RequestProposalDefineSupplier;
@@ -23,8 +24,8 @@ class OnlineQuotationController extends Controller
         $supplierId=decrypt($supplierId);
 
         try {
-            $supplier=Suppliers::findOrFail($supplierId);
-            $title = 'Dear '.$supplier->name.' Please Submit Your Quotation Here';
+            $supplier=Supplier::findOrFail($supplierId);
+            $title = 'Dear '.$supplier->sup_name.' Please Submit Your Quotation Here';
             $prefix='QG-'.date('y', strtotime(date('Y-m-d'))).'-MBM-';
             $refNo=uniqueCode(14,$prefix,'pms.quotations','id');
 

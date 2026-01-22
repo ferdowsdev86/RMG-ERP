@@ -35,6 +35,5 @@ class SupplierPaymentTerm extends Model
     public function relSupplier()
     {
         return $this->belongsTo(Supplier::class, 'supplier_id', 'sup_id');
-        return $this->belongsTo(Suppliers::class,'supplier_id ', 'id');
     }
 }

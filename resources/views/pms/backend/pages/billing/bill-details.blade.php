@@ -14,13 +14,13 @@
         <table class="table table-borderless table-sm" style="width: 100%;">
             <tbody>
                 <tr>
-                    <td style="padding: 0px 5px;"><b style="font-size:10px !important;">Supplier</b</td>
+                    <td style="padding: 0px 5px;"><b style="font-size:10px !important;">Supplier</td>
                     <td style="padding: 0px 5px;font-size:10px !important;" colspan="3"><b style="font-size:10px !important;">: </b>{{ $bill->local_supplier_id > 0 && isset($bill->IjoSupplier) ? $bill->IjoSupplier->name.' (Internal Job Order)' : $bill->supplier->name}}</td>
                 </tr>
                 <tr>
                     <td style="padding: 0px 5px;font-size:10px !important;"><b  style="font-size:10px !important;">Bill No.</b></td>
                     <td style="padding: 0px 5px;font-size:10px !important;"><b style="font-size:10px !important;">: </b>{{$bill->bill_no}}</td>
-                    <td style="padding: 0px 5px;font-size:10px !important;text-align: right;"><b style="font-size:10px !important;">Bill Date:</b</td>
+                    <td style="padding: 0px 5px;font-size:10px !important;text-align: right;"><b style="font-size:10px !important;">Bill Date:</td>
                     <td style="padding: 0px 5px;font-size:10px !important;text-align: right;">{{date('d-M-Y',strtotime($bill->bill_date))}}</td>
                 </tr>
                 <tr>
@@ -73,7 +73,7 @@
                                 <td style="text-align: center;font-size:10px !important;">{{$grn->grn_status == 1 ? $grn->grn_reference_no : ''}}</td>
                                 <td style="text-align: center;font-size:10px !important;">{{$grn->grn_status == 1 ? date('d-M-Y h:i:s A',strtotime($grn->grn_date)) : ''}}</td>
                                 <td style="text-align: center;font-size:10px !important;">{{$grn->challan}}</td>
-                                <td style="text-align: centefont-size:10px !important;r;"><a href="{{asset($grn->challan_file)}}" target="_blank" class="btn {{$grn->challan_file ? 'btn-success' : 'btn-secondary' }} btn-sm"><i class="las la-file-invoice"></i></a></td>
+                                <td style="text-align: center;font-size:10px !important;"><a href="{{asset($grn->challan_file)}}" target="_blank" class="btn {{$grn->challan_file ? 'btn-success' : 'btn-secondary' }} btn-sm"><i class="las la-file-invoice"></i></a></td>
                                 <td style="text-align: center;font-size:10px !important;">{{$grn->relGoodsReceivedItems->sum('challan_qty') ?? 0}}</td>
                                 <td style="text-align: center;font-size:10px !important;">{{$grn->grn_status == 1 ? $grn->relGoodsReceivedItems->sum('received_qty') : ''}}</td>
                                 <td style="text-align: right;font-size:10px !important;">{{number_format($grn->total_price,2,'.',',')}}</td>

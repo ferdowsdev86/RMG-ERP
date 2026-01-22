@@ -35,16 +35,15 @@
                                 <template v-if="options.filter.bill_type_id && parseInt(options.filter.bill_type_id) === 13">
                                     <div class="col-md-3 pb-0" style="position:relative;">
                                         <div class="form-group has-float-label has-required" style="margin-bottom: 0px;">
-                                            <v-select v-model="options.filter.insurance_company_id" :options="attributes.insurance_companies"
-                                            label="company_name" :reduce="company=>company.id" id="insurance_company_id">
+                                            <v-select v-model="options.filter.insurance_company_id" :options="supplier_list" id="sup_group" label="name" :reduce="(sup) => sup.id" placeholder="Select Please...">
+                                            <!-- <v-select v-model="options.filter.insurance_company_id" :options="attributes.insurance_companies"
+                                            label="company_name" :reduce="company=>company.id" id="insurance_company_id"> -->
                                             </v-select>
                                             <label :for="'supplier'">Insurance Company</label>
                                         </div>
                                     </div>
-
                                 </template>
                                 <template v-else>
-
                                         <template v-if="parseInt(options.filter.bill_type_id) === 1">
                                             <div class="col-md-3 pb-0">
                                                 <div class="form-group has-float-label" >
@@ -56,9 +55,10 @@
                                             </div>
                                             <div class="col-md-3 pb-0">
                                                 <div class="form-group has-float-label" >
-                                                    <v-select v-model="options.filter.tr_supplier_id" :options="attributes.supplier.filter(item => parseInt(item.st) === 2)" id="tr_supplier_id"
+                                                    <v-select v-model="options.filter.tr_supplier_id" :options="supplier_list" id="tr_supplier_id" label="name" :reduce="(sup) => sup.id" placeholder="Select Please..."></v-select>
+                                                    <!-- <v-select v-model="options.filter.tr_supplier_id" :options="attributes.supplier.filter(item => parseInt(item.st) === 2)" id="tr_supplier_id"
                                                             label="name" :reduce="(sup) => parseInt(sup.id)"
-                                                            placeholder="Select Please..."></v-select>
+                                                            placeholder="Select Please..."></v-select> -->
                                                     <label for="tr_supplier_id">Supplier</label>
                                                 </div>
                                             </div>
@@ -560,9 +560,10 @@
                             <template v-if="insurance">
                                 <div class="col-3 pb-0" style="position:relative;">
                                     <div class="form-group has-float-label has-required" style="margin-bottom: 0px;">
-                                        <v-select v-model="fields.insurance_company_id" @input="fetchInsuranceList" :options="attributes.insurance_companies"
+                                        <v-select v-model="fields.insurance_company_id" @input="fetchInsuranceList" :options="supplier_list" id="insurance_company_id" label="name" :reduce="(sup) => sup.id" placeholder="Select Please..."></v-select>
+                                        <!-- <v-select v-model="fields.insurance_company_id" @input="fetchInsuranceList" :options="attributes.insurance_companies"
                                         label="company_name" :reduce="company=>company.id" id="insurance_company_id">
-                                        </v-select>
+                                        </v-select> -->
                                         <label :for="'supplier'">Insurance Company</label>
                                     </div>
                                     <a @click="insuranceListModal = true" class="text-success" style="position:absolute;right:20px;top:-7px;">Insurance List</a>
@@ -1537,6 +1538,7 @@ export default {
             com_invoice: "",
             tags: [],
             supplierList: [],
+            input_suppliers: [],
             insuranceList: [],
             commercial_invoice_list:[],
             viewData:{},
@@ -1838,6 +1840,8 @@ export default {
         // this.tableData = this.attributes.billReceive;
         this.getUser = this.attributes.getUser;
         this.supplierList = this.attributes.supplier;
+        this.input_suppliers = this.attributes.input_suppliers;
+        console.log(this.supplierList);
         this.billTypeList = this.attributes.billType;
         // this.transportNameList = this.attributes.transportName;
         this.unitList = this.attributes.unitList;
@@ -1986,6 +1990,8 @@ export default {
         },
         billWiseSupplierList()
         {
+            return this.input_suppliers;
+            
             let suppliers = [];
             if(this.fields.bill_receive_type)
             {

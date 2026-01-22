@@ -5,11 +5,14 @@ namespace App\Models\Merch;
 use Illuminate\Database\Eloquent\Model;
 use Spatie\Activitylog\Traits\LogsActivity;
 use App\Models\PmsModels\SupplierRatings;
-use App\Models\PmsModels\SupplierPayment;
+use App\Models\PmsModels\SupplierPayment as SupplierPaymentPMS;
+use App\Models\PmsModels\SupplierPaymentTerm as SupplierPaymentTermPMS;
 use App\Models\PmsModels\SupplierLedgers;
 use App\Models\PmsModels\Quotations;
 use App\Models\PmsModels\SupplierContactPerson;
 use App\Models\PmsModels\SupplierLog;
+use App\Models\PmsModels\SupplierAddress as SupplierAddressPMS;
+use App\Models\PmsModels\SupplierBankAccount as SupplierBankAccountPMS;
 use App\Models\PmsModels\Product;
 use DB;
 
@@ -68,7 +71,7 @@ class Supplier extends Model
 
     public function relPayments()
     {
-        return $this->hasMany(SupplierPayment::class, 'supplier_id','sup_id');
+        return $this->hasMany(SupplierPaymentPMS::class, 'supplier_id','sup_id');
     }
 
     public function supplierLedgers()
@@ -88,17 +91,17 @@ class Supplier extends Model
 
     public function relPaymentTerms()
     {
-        return $this->hasMany(SupplierPaymentTerm::class, 'supplier_id','sup_id');
+        return $this->hasMany(SupplierPaymentTermPMS::class, 'supplier_id','sup_id');
     }
 
     public function addresses()
     {
-        return $this->hasMany(SupplierAddress::class,'supplier_id','sup_id');
+        return $this->hasMany(SupplierAddressPMS::class,'mr_supplier_id','sup_id');
     }
 
     public function bankAccount()
     {
-        return $this->hasOne(SupplierBankAccount::class);
+        return $this->hasOne(SupplierBankAccountPMS::class);
     }
 
     public function contactPersons()

@@ -5,7 +5,7 @@ namespace App\Models\PmsModels\Purchase;
 use Illuminate\Database\Eloquent\Model;
 use App\Models\PmsModels\Purchase\PurchaseOrder;
 use Illuminate\Database\Eloquent\SoftDeletes;
-
+use App\Models\Merch\Supplier;
 class PurchaseOrderEntry extends Model
 {
     use SoftDeletes;
@@ -19,7 +19,7 @@ class PurchaseOrderEntry extends Model
 
     public function supplier()
     {
-        return $this->hasOne(\App\Models\PmsModels\Suppliers::class, 'id', 'supplier_id');
+        return $this->hasOne(Supplier::class, 'sup_id', 'supplier_id');
     }
 
     public function purchaseOrder()

@@ -14,6 +14,7 @@ use App\Models\PmsModels\Accounts\CostCentre;
 use App\Models\PmsModels\Grn\GoodsReceivedItemStockIn;
 use App\Models\PmsModels\Suppliers;
 use App\Models\PmsModels\SupplierPayment;
+use App\Models\Merch\Supplier;
 
 use App, DB;
 use Illuminate\Support\Facades\Auth;
@@ -190,11 +191,11 @@ class AssetCostingEntriesController extends Controller
                             $credit_account = $accountDefaultSettings['bank_account'];
                         }
                     }elseif($request->payment_type == 'supplier-payable'){
-                        $supplier = Suppliers::find($request->payment_supplier_id);
+                        $supplier = Supplier::find($request->payment_supplier_id);
                         $credit_account = (isset($supplier->payable_account_id) && $supplier->payable_account_id > 0 ? $supplier->payable_account_id : $accountDefaultSettings['supplier_payable_account']);
-                        if(isset($supplier->id)){
+                        if(isset($supplier->sup_id)){
                             $supplierPayment = SupplierPayment::create([
-                                'supplier_id' => $supplier->id,
+                                'supplier_id' => $supplier->sup_id,
                                 'purchase_order_id' => $request->purchase_order_id,
                                 'transection_date' => date('Y-m-d', strtotime($request->datetime[$goods_received_items_stock_in_id])),
                                 'transection_type' => 'purchase',
@@ -207,7 +208,7 @@ class AssetCostingEntriesController extends Controller
                                 'status' => 'audited' 
                             ]);
 
-                            saveSupplierLedger($supplier->id, date('Y-m-d', strtotime($request->datetime[$goods_received_items_stock_in_id])), 0, $request->costs[$goods_received_items_stock_in_id], '', '', 'Asset Costing Entries :: Supplier Payable Credit', (isset($request->bank_account_id) ? $request->bank_account_id : 0), $supplierPayment->id, $purchaseOrder->relQuotation->exchange_rate_id);
+                            saveSupplierLedger($supplier->sup_id, date('Y-m-d', strtotime($request->datetime[$goods_received_items_stock_in_id])), 0, $request->costs[$goods_received_items_stock_in_id], '', '', 'Asset Costing Entries :: Supplier Payable Credit', (isset($request->bank_account_id) ? $request->bank_account_id : 0), $supplierPayment->id, $purchaseOrder->relQuotation->exchange_rate_id);
                         }
                     }
 

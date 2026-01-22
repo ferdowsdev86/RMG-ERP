@@ -6,6 +6,7 @@ use Illuminate\Database\Eloquent\Model;
 use App\Models\UOM;
 use App\Models\PmsModels\Suppliers as Supplier;
 use App\Models\PmsModels\Category;
+use App\Models\Merch\Supplier as MrSupplier;
 class BookingMaster extends Model
 {
 	protected $table = 'mcontrading.booking_master';
@@ -20,7 +21,7 @@ class BookingMaster extends Model
         'created_at', 'updated_at'
     ];
     public function supplier(){
-        return $this->belongsTo(Supplier::class, 'supplier_id', 'id');
+        return $this->belongsTo(MrSupplier::class, 'supplier_id', 'sup_id');
     }
     public function product()
     {

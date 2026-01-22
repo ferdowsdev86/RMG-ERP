@@ -50,16 +50,7 @@ class BillAwaitingJnlEntryController extends Controller
                 DB::raw("
                     CASE
                         WHEN br.suptype = 1 THEN ms.sup_name
-                        WHEN br.suptype = 2 THEN ps.name
-                        WHEN br.suptype = 3 THEN ts.name
-                        WHEN br.suptype = 4 THEN sc.ship_company_name
-                        WHEN br.suptype = 5 THEN ef.name
-                        WHEN br.suptype = 6 THEN ic.company_name 
-                        WHEN br.suptype = 7 THEN tv.vehicle_no 
-                        WHEN br.suptype = 8 THEN ca.agent_name
-                        WHEN br.suptype = 10 THEN sb.name
-                        WHEN br.suptype = 11 THEN fs.name
-                        WHEN br.suptype = 16 THEN mts.name
+                        WHEN br.suptype = 7 THEN tv.vehicle_no
                     END AS supplier_name
                 ")
             )
@@ -72,36 +63,36 @@ class BillAwaitingJnlEntryController extends Controller
             ->leftJoin('cuttingedgedb.mr_supplier as ms', function ($j) {
                 $j->on('br.supplier_id', '=', 'ms.sup_id')->where('br.suptype', 1);
             })
-            ->leftJoin('pms.suppliers as ps', function ($j) {
-                $j->on('br.supplier_id', '=', 'ps.id')->where('br.suptype', 2);
-            })
-            ->leftJoin('mbm_transport.tr_suppliers as ts', function ($j) {
-                $j->on('br.supplier_id', '=', 'ts.id')->where('br.suptype', 3);
-            })
-            ->leftJoin('mbmcomm.setup_shipping_company_name as sc', function ($j) {
-                $j->on('br.supplier_id', '=', 'sc.id')->where('br.suptype', 4);
-            })
-            ->leftJoin('mbmcomm.export_forwarder as ef', function ($j) {
-                $j->on('br.supplier_id', '=', 'ef.id')->where('br.suptype', 5);
-            })
-            ->leftJoin('mbmcomm.setup_insurance_company_name as ic', function ($j) {
-                $j->on('br.supplier_id', '=', 'ic.id')->where('br.suptype', 6);
-            })
+            // ->leftJoin('pms.suppliers as ps', function ($j) {
+            //     $j->on('br.supplier_id', '=', 'ps.id')->where('br.suptype', 2);
+            // })
+            // ->leftJoin('mbm_transport.tr_suppliers as ts', function ($j) {
+            //     $j->on('br.supplier_id', '=', 'ts.id')->where('br.suptype', 3);
+            // })
+            // ->leftJoin('mbmcomm.setup_shipping_company_name as sc', function ($j) {
+            //     $j->on('br.supplier_id', '=', 'sc.id')->where('br.suptype', 4);
+            // })
+            // ->leftJoin('mbmcomm.export_forwarder as ef', function ($j) {
+            //     $j->on('br.supplier_id', '=', 'ef.id')->where('br.suptype', 5);
+            // })
+            // ->leftJoin('mbmcomm.setup_insurance_company_name as ic', function ($j) {
+            //     $j->on('br.supplier_id', '=', 'ic.id')->where('br.suptype', 6);
+            // })
             ->leftJoin('mbm_transport.tr_vehicles as tv', function ($j) {
                 $j->on('br.supplier_id', '=', 'tv.id')->where('br.suptype', 7);
             })
-            ->leftJoin('mbmcomm.setup_cnf_agent_master as ca', function ($j) {
-                $j->on('br.supplier_id', '=', 'ca.id')->where('br.suptype', 8);
-            })
-            ->leftJoin('mbm_wash.subcontract_units as sb', function ($j) {
-                $j->on('br.supplier_id', '=', 'sb.id')->where('br.suptype', 10);
-            })
-            ->leftJoin('pythondb.contact_customer as fs', function ($j) {
-                $j->on('br.supplier_id', '=', 'fs.id')->where('br.suptype', 11);
-            })
-            ->leftJoin('mcontrading.suppliers as mts', function ($j) {
-                $j->on('br.supplier_id', '=', 'mts.id')->where('br.suptype', 16);
-            })
+            // ->leftJoin('mbmcomm.setup_cnf_agent_master as ca', function ($j) {
+            //     $j->on('br.supplier_id', '=', 'ca.id')->where('br.suptype', 8);
+            // })
+            // ->leftJoin('mbm_wash.subcontract_units as sb', function ($j) {
+            //     $j->on('br.supplier_id', '=', 'sb.id')->where('br.suptype', 10);
+            // })
+            // ->leftJoin('pythondb.contact_customer as fs', function ($j) {
+            //     $j->on('br.supplier_id', '=', 'fs.id')->where('br.suptype', 11);
+            // })
+            // ->leftJoin('mcontrading.suppliers as mts', function ($j) {
+            //     $j->on('br.supplier_id', '=', 'mts.id')->where('br.suptype', 16);
+            // })
 
             ->where('br.status', 9)
             ->where('br.supplier_id', '>', 0)
@@ -131,16 +122,16 @@ class BillAwaitingJnlEntryController extends Controller
 
             $query->where(function ($q) use ($supplier) {
                 $q->orWhere('ms.sup_name', 'like', "%{$supplier}%")
-                ->orWhere('ps.name', 'like', "%{$supplier}%")
-                ->orWhere('ts.name', 'like', "%{$supplier}%")
-                ->orWhere('sc.ship_company_name', 'like', "%{$supplier}%")
-                ->orWhere('ef.name', 'like', "%{$supplier}%")
-                ->orWhere('ic.company_name', 'like', "%{$supplier}%")
-                ->orWhere('tv.vehicle_no', 'like', "%{$supplier}%")
-                ->orWhere('ca.agent_name', 'like', "%{$supplier}%")
-                ->orWhere('sb.name', 'like', "%{$supplier}%")
-                ->orWhere('fs.name', 'like', "%{$supplier}%")
-                ->orWhere('mts.name', 'like', "%{$supplier}%");
+                // ->orWhere('ps.name', 'like', "%{$supplier}%")
+                // ->orWhere('ts.name', 'like', "%{$supplier}%")
+                // ->orWhere('sc.ship_company_name', 'like', "%{$supplier}%")
+                // ->orWhere('ef.name', 'like', "%{$supplier}%")
+                // ->orWhere('ic.company_name', 'like', "%{$supplier}%")
+                ->orWhere('tv.vehicle_no', 'like', "%{$supplier}%");
+                // ->orWhere('ca.agent_name', 'like', "%{$supplier}%")
+                // ->orWhere('sb.name', 'like', "%{$supplier}%")
+                // ->orWhere('fs.name', 'like', "%{$supplier}%")
+                // ->orWhere('mts.name', 'like', "%{$supplier}%");
             });
         }
 

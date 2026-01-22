@@ -84,7 +84,7 @@
                   <tr>
                     <th class="text-center py-1 bg-primary" rowspan="2">Sl</th>
                     <th class="text-center py-1 bg-primary" rowspan="2" v-if="!filter.unit_id.includes(-1)">Unit</th>
-                    <th class="text-center py-1 bg-primary" rowspan="2" v-if="!filter.unit_id.includes(-1)">Department</th>
+                    <th class="text-center py-1 bg-primary" rowspan="2">Department</th>
                     <th class="text-center py-1 bg-primary" rowspan="2">Ledger Head</th>
                     <th class="text-center py-1 bg-primary" colspan="3">
                       {{ selectedMonth }}
@@ -100,7 +100,7 @@
                   <tr v-for="(dt, i) in budget_data" :key="i">
                     <td class="text-center">{{ i + 1 }}</td>
                     <td class="text-center" v-if="!filter.unit_id.includes(-1)">{{ dt.unit }}</td>
-                    <td v-if="!filter.unit_id.includes(-1)">{{ dt.department }}</td>
+                    <td>{{ dt.department }}</td>
                     <td>[{{ dt.code }}] {{ dt.name }}</td>
                     <td class="text-right">{{ dt.approved_amount }}</td>
                     <td class="text-right">{{ dt.actual_amount }}</td>
@@ -108,7 +108,7 @@
                   </tr>
                   <tr>
                     <td class="text-center" colspan="4" v-if="!filter.unit_id.includes(-1)">Total</td>
-                    <td class="text-center" colspan="2" v-else>Total</td>
+                    <td class="text-center" colspan="3" v-else>Total</td>
                     <td class="text-right">{{ total_approved_amount }}</td>
                     <td class="text-right">{{ total_actual_amount }}</td>
                     <td class="text-right">{{ total_balance_amount }}</td>

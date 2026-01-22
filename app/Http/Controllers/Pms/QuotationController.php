@@ -115,8 +115,8 @@ class QuotationController extends Controller
                     });
                 })
                 ->orderColumn('supplier', function ($query, $order) {
-                    return pleaseSortMe($query, $order, Supplier::select('suppliers.sup_name')
-                        ->whereColumn('suppliers.sup_id', 'quotations.supplier_id')
+                    return pleaseSortMe($query, $order, Supplier::select('sup_name')
+                        ->whereColumn('sup_id', 'quotations.supplier_id')
                         ->take(1)
                     );
                 })
@@ -344,8 +344,8 @@ class QuotationController extends Controller
                     });
                 })
                 ->orderColumn('supplier', function ($query, $order) {
-                    return pleaseSortMe($query, $order, Supplier::select('suppliers.sup_name')
-                        ->whereColumn('suppliers.sup_id', 'quotations.supplier_id')
+                    return pleaseSortMe($query, $order, Supplier::select('sup_name')
+                        ->whereColumn('sup_id', 'quotations.supplier_id')
                         ->take(1)
                     );
                 })
@@ -561,7 +561,7 @@ class QuotationController extends Controller
                 ->addColumn('suppliers', function($quotation){
                     $suppliers = '';
                     foreach(collect($quotation->relSelfQuotationSupplierByProposalId) as $key => $supplier){
-                        if(isset($supplier->relSuppliers->id)){
+                        if(isset($supplier->relSuppliers->sup_id)){
                             $suppliers .= '<table class="table table-sm table-bordered">
                             <tbody>
                             <tr>
@@ -587,8 +587,8 @@ class QuotationController extends Controller
                     });
                 })
                 ->orderColumn('suppliers', function ($query, $order) {
-                    return pleaseSortMe($query, $order, Supplier::select('suppliers.sup_name')
-                        ->whereColumn('suppliers.sup_id', 'quotations.supplier_id')
+                    return pleaseSortMe($query, $order, Supplier::select('sup_name')
+                        ->whereColumn('sup_id', 'quotations.supplier_id')
                         ->take(1)
                     );
                 })
@@ -715,7 +715,7 @@ class QuotationController extends Controller
             'quotation_date' => ['required', 'date'],
             // 'reference_no' => 'required|max:15|unique:pms.quotations',
             "supplier_id"    => "required",
-            "supplier_id.*"  => "exists:pms.suppliers,id",
+            "supplier_id.*"  => "exists:mr_supplier,sup_id",
             "request_proposal_id"    => "required",
             "request_proposal_id.*"  => "exists:pms.request_proposals,id",
             'sum_of_subtoal' => 'required',
@@ -1197,8 +1197,8 @@ class QuotationController extends Controller
                         });
                     })
                     ->orderColumn('supplier', function ($query, $order) {
-                        return pleaseSortMe($query, $order, Supplier::select('suppliers.sup_name')
-                            ->whereColumn('suppliers.sup_id', 'quotations.supplier_id')
+                        return pleaseSortMe($query, $order, Supplier::select('sup_name')
+                            ->whereColumn('sup_id', 'quotations.supplier_id')
                             ->take(1)
                         );
                     })
@@ -1362,8 +1362,8 @@ class QuotationController extends Controller
                         });
                     })
                     ->orderColumn('supplier', function ($query, $order) {
-                        return pleaseSortMe($query, $order, Supplier::select('suppliers.sup_name')
-                            ->whereColumn('suppliers.sup_id', 'quotations.supplier_id')
+                        return pleaseSortMe($query, $order, Supplier::select('sup_name')
+                            ->whereColumn('sup_id', 'quotations.supplier_id')
                             ->take(1)
                         );
                     })
@@ -1551,8 +1551,8 @@ class QuotationController extends Controller
                     });
                 })
                 ->orderColumn('supplier', function ($query, $order) {
-                    return pleaseSortMe($query, $order, Supplier::select('suppliers.sup_name')
-                        ->whereColumn('suppliers.sup_id', 'quotations.supplier_id')
+                    return pleaseSortMe($query, $order, Supplier::select('sup_name')
+                        ->whereColumn('sup_id', 'quotations.supplier_id')
                         ->take(1)
                     );
                 })
@@ -2344,8 +2344,8 @@ class QuotationController extends Controller
                     });
                 })
                 ->orderColumn('supplier', function ($query, $order) {
-                    return pleaseSortMe($query, $order, Supplier::select('suppliers.sup_name')
-                        ->whereColumn('suppliers.sup_id', 'quotations.supplier_id')
+                    return pleaseSortMe($query, $order, Supplier::select('sup_name')
+                        ->whereColumn('sup_id', 'quotations.supplier_id')
                         ->take(1)
                     );
                 })
@@ -2477,8 +2477,8 @@ class QuotationController extends Controller
                     });
                 })
                 ->orderColumn('supplier', function ($query, $order) {
-                    return pleaseSortMe($query, $order, Supplier::select('suppliers.sup_name')
-                        ->whereColumn('suppliers.sup_id', 'quotations.supplier_id')
+                    return pleaseSortMe($query, $order, Supplier::select('sup_name')
+                        ->whereColumn('sup_id', 'quotations.supplier_id')
                         ->take(1)
                     );
                 })
@@ -2599,8 +2599,8 @@ class QuotationController extends Controller
                     });
                 })
                 ->orderColumn('supplier', function ($query, $order) {
-                    return pleaseSortMe($query, $order, Supplier::select('suppliers.sup_name')
-                        ->whereColumn('suppliers.sup_id', 'quotations.supplier_id')
+                    return pleaseSortMe($query, $order, Supplier::select('sup_name')
+                        ->whereColumn('sup_id', 'quotations.supplier_id')
                         ->take(1)
                     );
                 })

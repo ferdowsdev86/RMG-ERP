@@ -109,8 +109,8 @@ class ConfirmedServicesController extends Controller
                     });
                 })
                 ->orderColumn('supplier', function ($query, $order) {
-                    return pleaseSortMe($query, $order, Quotations::select('suppliers.name')
-                        ->join('suppliers', 'suppliers.id', '=', 'quotations.supplier_id')
+                    return pleaseSortMe($query, $order, Quotations::select('mr_supplier.name')
+                        ->join('mr_supplier', 'mr_supplier.sup_id', '=', 'quotations.supplier_id')
                         ->whereColumn('quotations.id', 'purchase_orders.quotation_id')
                         ->take(1)
                     );

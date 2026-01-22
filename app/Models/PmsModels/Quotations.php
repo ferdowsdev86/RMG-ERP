@@ -49,7 +49,6 @@ class Quotations extends Model
     public function relSuppliers()
     {
         return $this->belongsTo(Supplier::class, 'supplier_id', 'sup_id');
-        return $this->belongsTo(Suppliers::class, 'supplier_id', 'id');
     }
 
     public function relSupplierPaymentTerm()

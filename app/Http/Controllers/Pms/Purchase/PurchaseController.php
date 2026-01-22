@@ -296,8 +296,8 @@ class PurchaseController extends BaseController
                     });
                 })
                 ->orderColumn('supplier', function ($query, $order) {
-                    return pleaseSortMe($query, $order, Quotations::select('suppliers.name')
-                        ->join('suppliers', 'suppliers.id', '=', 'quotations.supplier_id')
+                    return pleaseSortMe($query, $order, Quotations::select('mr_supplier.sup_name')
+                        ->join('mr_supplier', 'mr_supplier.sup_id', '=', 'quotations.supplier_id')
                         ->whereColumn('quotations.id', 'purchase_orders.quotation_id')
                         ->take(1)
                     );
@@ -1095,8 +1095,8 @@ class PurchaseController extends BaseController
                     });
                 })
                 ->orderColumn('supplier', function ($query, $order) {
-                    return pleaseSortMe($query, $order, Quotations::select('suppliers.name')
-                        ->join('suppliers', 'suppliers.id', '=', 'quotations.supplier_id')
+                    return pleaseSortMe($query, $order, Quotations::select('mr_supplier.sup_name')
+                        ->join('mr_supplier', 'mr_supplier.sup_id', '=', 'quotations.supplier_id')
                         ->whereColumn('quotations.id', 'purchase_orders.quotation_id')
                         ->take(1)
                     );
@@ -1701,7 +1701,7 @@ class PurchaseController extends BaseController
     {
         return DB::table("pms.purchase_orders as po")->select("po.id as po_id", "po.reference_no as po","po.purchase_order_terms as locked_terms", "s.term_condition as original_terms")
             ->leftJoin('pms.quotations as q',  'q.id', 'po.quotation_id')
-            ->leftJoin('pms.suppliers as s',  's.id', 'q.supplier_id')
+            ->leftJoin('mr_supplier as s',  's.sup_id', 'q.supplier_id')
             ->where('po.id', $poId)
             ->get();
     }

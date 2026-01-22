@@ -11,6 +11,7 @@ use App\Models\PmsModels\Purchase\PurchaseOrderAttachment;
 use App\Models\PmsModels\Grn\GoodsReceivedItemStockIn;
 
 use App\Models\PmsModels\Suppliers;
+use App\Models\Merch\Supplier;
 use App\Models\PmsModels\SupplierPayment;
 
 use App\Models\PmsModels\Rfp\RequestProposal;
@@ -135,8 +136,8 @@ function storeData(){
 }
 
 function topSuppliers($howMany){
-    return Suppliers::addSelect(['pay_amount' => SupplierPayment::selectRaw('sum(pay_amount) as total_pay_amount')
-         ->whereColumn('supplier_id', 'suppliers.id')
+    return Supplier::addSelect(['pay_amount' => SupplierPayment::selectRaw('sum(pay_amount) as total_pay_amount')
+         ->whereColumn('supplier_id', 'supplier.sup_id')
          ->groupBy('supplier_id')
      ])
     ->has('relQuotations.relPurchaseOrder')

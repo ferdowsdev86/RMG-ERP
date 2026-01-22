@@ -535,7 +535,7 @@ export default {
                     {
                         title: "Supplier",
                         type: "text",
-                        key: "name",
+                        key: "sup_name",
                         isVisible: true,
                         orderable: true,
                         textAlign:'left'

@@ -104,8 +104,8 @@ class GRNController extends Controller{
             $cont = '';
             $supplier = $grn->relPurchaseOrder->relQuotation;
             $supplierLedgerHit = "";
-            if(isset($supplier->supplier_id) && $supplier->supplier_id != 12){
-                $sup = Suppliers::find($supplier->supplier_id);
+            if(isset($supplier->supplier_id) && $supplier->supplier_id != 2298){
+                $sup = Supplier::find($supplier->supplier_id);
                 $cont .= $sup ? 'Supplier: '. $sup->name.', ' : '';
                 $supplierLedgerHit = 1;
             }
@@ -356,6 +356,11 @@ class GRNController extends Controller{
                 }
             }
 
+            $supplier_info = "";
+            if(isset($ftc->relPurchaseOrder->relQuotation->relSuppliers)){
+                $supplier_info = $ftc->relPurchaseOrder->relQuotation->relSuppliers->sup_name;
+            }
+
             $cost_centers = CostCentre::where('hr_unit_id', $ftc->relPurchaseOrder->hr_unit_id)->orderBy('name', 'asc')->get(['id', 'name']);
             $qry[] = (object) [
                 'grn_ref'           => $ftc->grn_reference_no,
@@ -367,7 +372,7 @@ class GRNController extends Controller{
                 'po_id'             => $ftc->relPurchaseOrder->id,
                 'po_ref_no'         => $ftc->relPurchaseOrder->reference_no,
                 'items'             => $items,
-                'supplier'          => $ftc->relPurchaseOrder->relQuotation->relSuppliers->sup_name,
+                'supplier'          => $supplier_info,
                 'dept'              => $ftc->relPurchaseOrder->costCentre->name,
                 'cost_centers'      => $cost_centers,
             ];

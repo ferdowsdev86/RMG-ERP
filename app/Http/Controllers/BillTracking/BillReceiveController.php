@@ -99,18 +99,18 @@ class BillReceiveController extends Controller
     
     protected const SUPPLIER_TYPE = [
         1 => 'App\Models\Merch\Supplier',
-        2 => 'App\Models\Transport\TrSupplier',
-        3 => 'App\Models\Commercial\Setup\ShippingCompany',
-        4 => 'App\Models\Commercial\Setup\ExportForwarder',
-        5 => 'App\Models\Commercial\Setup\InsuranceCompanyName',
-        6 => 'App\Models\PmsModels\Suppliers',
-        7 => 'App\Models\Commercial\Setup\CnfAgent',
+        2 => 'App\Models\Merch\Supplier',//'App\Models\Transport\TrSupplier',
+        3 => 'App\Models\Merch\Supplier',//'App\Models\Commercial\Setup\ShippingCompany',
+        4 => 'App\Models\Merch\Supplier',//'App\Models\Commercial\Setup\ExportForwarder',
+        5 => 'App\Models\Merch\Supplier',//'App\Models\Commercial\Setup\InsuranceCompanyName',
+        6 => 'App\Models\Merch\Supplier',//'App\Models\PmsModels\Suppliers',
+        7 => 'App\Models\Merch\Supplier',//'App\Models\Commercial\Setup\CnfAgent',
         9 => 'App\Models\Commercial\MrBuyer',
-        10 => 'App\Models\Merch\SubContractSupplier',
-        11 => 'App\Models\PmsModels\FCLCustomer',
-        12 => 'App\Models\PmsModels\Utilities',
-        13 => 'App\Models\PmsModels\OfficeFactoryRentSupplier',
-        15 => 'App\Models\PmsModels\LicenseRenewalSupplier',
+        10 => 'App\Models\Merch\Supplier',//'App\Models\Merch\SubContractSupplier',
+        11 => 'App\Models\Merch\Supplier',//'App\Models\PmsModels\FCLCustomer',
+        12 => 'App\Models\Merch\Supplier',//'App\Models\PmsModels\Utilities',
+        13 => 'App\Models\Merch\Supplier',//'App\Models\PmsModels\OfficeFactoryRentSupplier',
+        15 => 'App\Models\Merch\Supplier',//'App\Models\PmsModels\LicenseRenewalSupplier',
     ];
 
     // protected const SUPPLIER_TYPE = [
@@ -146,7 +146,18 @@ class BillReceiveController extends Controller
                 });
             })->select('id', 'bill_type', 'supplier_type','coa_id','section_type','tt_rtgs')->get();
         }
-        $merchant_supplier = Supplier::select("sup_id as id","sup_name as name",DB::raw("'1' as st"),DB::raw("CONCAT_WS('_',sup_id,1) as sup_group"))->addSelect(DB::raw("'App\\\\Models\\\\Merch\\\\Supplier' as subject_type"))->where('status',1)->where('sup_name', '!=', '')->orderBy('sup_name', 'asc')->get();
+        $merchant_supplier = Supplier::select(
+            "sup_id as id",
+            "sup_name as name",
+            DB::raw("'1' as st"),
+            DB::raw("CONCAT_WS('_',sup_id,1) as sup_group")
+        )
+        ->addSelect(DB::raw("'App\\\\Models\\\\Merch\\\\Supplier' as subject_type"))
+        ->where('status', 1)
+        ->where('sup_name', '!=', '')
+        ->orderBy('sup_name', 'asc')
+        ->get();
+
         // return $merchant_supplier;
         // $transport_suppliers = TrSupplier::where('status',1)->selectRaw("id,name,'App\\\\Models\\\\Transport\\\\TrSupplier' as subject_type,'2' as st,CONCAT_WS('_',id,2) as sup_group")->get()->toArray();
         // $shipping_supplier = ShippingCompany::select('id', 'ship_company_name as name',DB::raw("'3' as st"),DB::raw("CONCAT_WS('_',id,3) as sup_group"))->addSelect(DB::raw("'App\\\\Models\\\\Commercial\\\\Setup\\\\ShippingCompany' as subject_type"))->get()->toArray();
@@ -288,10 +299,10 @@ class BillReceiveController extends Controller
             $q->where([['supplier_id',$request->vehicle_id],['supplier_type','App\Models\Transport\TrVehicle']]);
         })
         ->when(isset($request->tr_supplier_id) && !empty($request->tr_supplier_id),function($q) use ($request){
-            $q->where([['supplier_id',$request->tr_supplier_id],['supplier_type','App\Models\Transport\TrSupplier']]);
+            $q->where([['supplier_id',$request->tr_supplier_id],['supplier_type','App\Models\Merch\Supplier']]);
         })
         ->when(isset($request->insurance_company_id) && !empty($request->insurance_company_id),function($q) use ($request){
-            $q->where([['supplier_id',$request->insurance_company_id],['supplier_type','App\Models\Commercial\Setup\InsuranceCompanyName']]);
+            $q->where([['supplier_id',$request->insurance_company_id],['supplier_type','App\Models\Merch\Supplier']]);
         })
         ->when(isset($request->other_supplier_id) && !empty($request->other_supplier_id),function($q) use ($request){
             $supplier_explode = explode('_',$request->other_supplier_id);
@@ -347,53 +358,6 @@ class BillReceiveController extends Controller
         ->when(!$request->filled('orderBy') && !$request->filled('orderDir'), function ($q) use ($request) {
             $q->orderByDesc('id');
         });
-        // if ($request->has('search') && trim($request->get('search')) != '') {
-        //     $searchKey = trim($request->get('search'));
-        //     $query = $query->orWhere('amount', $searchKey)
-        //         ->orWhere('invoice_no','LIKE',"%{$searchKey}%")
-        //         ->orWhere('code','LIKE',"%{$searchKey}%")
-        //         ->orWhereHas('unit', function (Builder $unit_builder) use ($searchKey) {
-        //             $unit_builder->where('hr_unit_short_name', 'LIKE', "%{$searchKey}%");
-        //         })
-        //         ->orWhereHas('bill', function (Builder $builder) use ($searchKey) {
-        //             $builder->where('bill_type', 'LIKE', "%{$searchKey}%");
-        //         })
-        //         // ->orWhereIn('expense_head', $accountHead)
-        //         ->orWhereHas('costcenter', function (Builder $builder) use ($searchKey) {
-        //             $builder->where('hr_department_name', 'LIKE', "%{$searchKey}%");
-        //         })
-        //         ->orWhereHas('invoice', function (Builder $builder) use ($searchKey) {
-        //             $builder->where('invoice', 'LIKE', "%{$searchKey}%");
-        //         })
-        //         ->orWhereHas('com_invoice', function (Builder $builder) use ($searchKey) {
-        //             $builder->where('invoice_no', 'LIKE', "%{$searchKey}%");
-        //         })
-        //         ->orWhereHas('insurance_list', function (Builder $builder) use ($searchKey) {
-        //             $builder->where('mc_prefix_code', 'LIKE', "%{$searchKey}%");
-        //         })
-        //         ->orwhereHasMorph('subject',
-        //         [
-        //             CFImportBillMaster::class,
-        //             CFExportBillMaster::class,
-        //             InsuranceCompany::class,
-        //         ],
-        //         function ($query, $type) use($searchKey) {
-        //             if($type == "App\Models\Commercial\CFImportBillMaster")
-        //             {
-        //                 $query->where('bill_no','like' ,'%' . $searchKey. '%')
-        //                 ->orWhereHas('import_master', function($query) use($searchKey) {
-        //                     $query->where('transp_doc_no1','like' ,'%' . $searchKey. '%');
-        //                 });
-        //             }elseif ($type == "App\Models\Commercial\CFExportBillMaster") {
-        //                 $query->whereHas('export_master', function($query) use($searchKey) {
-        //                     $query->where('bl_no','like' ,'%' . $searchKey. '%')
-        //                     ->orWhere('invoice_no','like' ,'%' . $searchKey. '%');
-        //                 });
-        //             }elseif ($type == "App\Models\Commercial\InsuranceCompany") {
-        //                 $query->where('company_name','like' ,'%' . $searchKey. '%');
-        //             }
-        //         });
-        // }
 
         if(isset($request->excel) && $request->excel == 'download')
         {
@@ -718,8 +682,8 @@ class BillReceiveController extends Controller
                 $supplierType = empty($input->supplier_name) ? self::SUPPLIER_TYPE[$billType->supplier_type] : '';
 
                 if($input->bill_receive_type == 23){
-                    $input['supplier_id'] = 8;
-                    $supplierType = 'App\Models\Commercial\Setup\CnfAgent';
+                    $input['supplier_id'] = 3588;
+                    $supplierType = 'App\Models\Merch\Supplier';
                 }
             }
             // dd($supplierType);
@@ -727,26 +691,26 @@ class BillReceiveController extends Controller
             $sup_type = $sType ? basename(str_replace('\\', '/', $sType)) : '';
             $supplierTypes = [
                 'Supplier' => 1,
-                'Suppliers' => 2,
-                'TrSupplier' => 3,
-                'ShippingCompany' => 4,
-                'ExportForwarder' => 5,
-                'InsuranceCompanyName' => 6,
+                // 'Suppliers' => 2,
+                // 'TrSupplier' => 3,
+                // 'ShippingCompany' => 4,
+                // 'ExportForwarder' => 5,
+                // 'InsuranceCompanyName' => 6,
                 'TrVehicle' => 7,
-                'CnfAgent' => 8,
+                // 'CnfAgent' => 8,
                 'MrBuyer' => 9,
-                'SubContractSupplier' => 10,
-                'FCLCustomer' => 11,
-                'Utilities' => 12,
-                'OfficeFactoryRentSupplier' => 13,
-                'LicenseRenewalSupplier' => 15
+                // 'SubContractSupplier' => 10,
+                // 'FCLCustomer' => 11,
+                // 'Utilities' => 12,
+                // 'OfficeFactoryRentSupplier' => 13,
+                // 'LicenseRenewalSupplier' => 15
             ];
 
             $suptype = null;
             if($input->supplier_id){
                 $suptype = $supplierTypes[$sup_type] ?? null;
 
-                if($sup_type == 'CnfAgent' && $input->supplier_id && in_array($input->supplier_id, [2, 7, 8])){
+                if($sup_type == 'CnfAgent' && $input->supplier_id && in_array($input->supplier_id, [3583, 3587, 3588])){
                     $suptype = null;
                 }
             }
@@ -787,7 +751,7 @@ class BillReceiveController extends Controller
 
             if($input->bill_receive_type == 13)//Insurance Charge Import
             {
-                $billReceive['subject_type'] = 'App\Models\Commercial\InsuranceCompany';
+                $billReceive['subject_type'] = 'App\Models\Merch\Supplier';
                 $billReceive['subject_id'] = $input->insurance_company_id;
                 $billReceive['supplier_id'] = $input->insurance_company_id;
             }
@@ -797,6 +761,7 @@ class BillReceiveController extends Controller
                 $billReceive['freight_mode'] = $input->freight_mode;
             }
 
+            // dd($billReceive);
             $result = BillReceive::create($billReceive);
 
             BillReceiveHistory::create([
@@ -1026,27 +991,10 @@ class BillReceiveController extends Controller
                 }
                 $billReceive->save();
                 $approve_data_exist = false;
-                // if(in_array($billReceive->status,[1,3]))
-                // {
-                //     if(in_array($billReceive->bill_receive_type,[10]))
-                //     {
-                //         $approve_data_exist = !MrCommonApproval::where('approval_name',$approval_name)
-                //         ->where('permission',$firstStage->permission)
-                //         ->where('status',0)
-                //         ->where('subject_id',$id)->exists();
-                //     }else{
-                //         $approve_data_exist = !MrCommonApproval::where('approval_name',$approval_name)
-                //         ->where('permission',$firstStage->permission)
-                //         ->where('status',0)
-                //         ->where('subject_id',$id)->exists();
-                //     }
-
-                // }elseif ($billReceive->status == 10) {
-                    $approve_data_exist = !MrCommonApproval::where('approval_name',$approval_name)
-                    ->where('permission',$firstStage->permission)
-                    ->where('status',0)
-                    ->where('subject_id',$id)->exists();
-                // }
+                $approve_data_exist = !MrCommonApproval::where('approval_name',$approval_name)
+                ->where('permission',$firstStage->permission)
+                ->where('status',0)
+                ->where('subject_id',$id)->exists();
 
                 if($approve_data_exist)
                 {
@@ -1641,7 +1589,7 @@ class BillReceiveController extends Controller
                     'exchange_rate' => $input->exchange_rate,
                     'remarks' => $input->remarks,
                     'supplier_id' => $input->type == 'Internal' ? null : $input->cnf_agent_id,
-                    'supplier_type'=> $input->type == 'Internal' ? null : ($input->cnf_agent_id ? 'App\Models\Commercial\Setup\CnfAgent' : ''),
+                    'supplier_type'=> $input->type == 'Internal' ? null : ($input->cnf_agent_id ? 'App\Models\Merch\Supplier' : ''),
                     'status' => 0
                 ];
 

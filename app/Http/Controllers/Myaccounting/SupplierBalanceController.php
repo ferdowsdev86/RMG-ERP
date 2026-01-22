@@ -40,13 +40,13 @@ class SupplierBalanceController extends Controller
         try {
             if (request()->ajax()) {
                 return Datatables::of(
-                    Suppliers::with([
+                    Supplier::with([
                         'relQuotations.relPurchaseOrder.relPoAttachment',
                         'relPayments',
                         'supplierLedgers'
                     ])
                     ->when(!datatableOrdering(), function($query){
-                        return $query->orderby('code', 'asc');
+                        return $query->orderby('sup_code', 'asc');
                     })
                 )
                 ->addIndexColumn()

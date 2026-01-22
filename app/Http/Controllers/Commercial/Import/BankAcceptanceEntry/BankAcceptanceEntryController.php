@@ -318,13 +318,11 @@ class BankAcceptanceEntryController extends Controller
     {
         $from_date_id =  DB::table('mbmcomm.btb_master as btb')->where('id',$btb_master_id)->value('from_date_id');
         $import_data = DB::table('mbmcomm.import_master AS a')
-        ->select('a.id','a.transp_doc_no1 as bl_no','a.transp_doc_date as bl_date','a.delivery',
+        ->select('a.id','a.transp_doc_no1 as bl_no','a.transp_doc_date as bl_date','a.delivery','s.sup_name',
         DB::raw("(REPLACE(FORMAT(IFNULL(a.pkg_value,0), 2), ',', '')) AS value"),'g.file_no',
-        DB::raw("CASE WHEN b.btb_type = '7' THEN mcons.name ELSE s.sup_name END AS sup_name"))
         ->join('mbmcomm.btb_master AS b','a.btb_master_id','b.id')
         ->join('cm_file as g', 'b.file_id', 'g.id')
         ->leftJoin('mr_supplier as s','b.mr_supplier_id','=','s.sup_id')
-        ->leftJoin('pms.suppliers as mcons', 'b.mr_supplier_id', '=', 'mcons.id')
         ->orderByDesc('a.id')
         ->where([['a.btb_master_id',$btb_master_id],['a.bank_acceptance_status',0]])
         ->when($from_date_id == 3,fn($q) => $q->orderBy('a.delivery','asc'))
@@ -750,16 +748,10 @@ class BankAcceptanceEntryController extends Controller
 
             $btb_master = DB::table('mbmcomm.btb_master as btb')
                 ->leftJoin('mr_supplier as s','btb.mr_supplier_id','s.sup_id')
-                ->leftJoin('pms.suppliers as mcons', 'btb.mr_supplier_id', 'mcons.id')
                 ->join('mbmcomm.setup_lc_type as lt','btb.lc_type_id','lt.id')
                 ->join('currencies as c','btb.lc_currency','c.id')
-                ->select('btb.id','btb.lc_number','btb.file_id',
-                DB::raw("CASE WHEN btb.btb_type = '7' THEN 16 ELSE 1 END AS sup_type"),
-                DB::raw("CASE WHEN btb.btb_type = '7' THEN mcons.id ELSE s.sup_id END AS sup_id"),
-                DB::raw("CASE WHEN btb.btb_type = '7' THEN mcons.name ELSE s.sup_name END AS sup_name"),
-                DB::raw("CASE WHEN btb.btb_type = '7' THEN 1 ELSE s.sup_code END AS sup_code"),
-                DB::raw("CASE WHEN btb.btb_type = '7' THEN mcons.payable_account_id ELSE s.payable_account_id END AS payable_account_id"),
-                'btb.bank_id','btb.lc_status','lt.lc_type_name','c.currency_name')
+                ->select('btb.id','btb.lc_number','btb.file_id','s.sup_id','s.sup_name','s.payable_account_id','s.sup_code',
+                DB::raw("'1' AS sup_type"),'btb.bank_id','btb.lc_status','lt.lc_type_name','c.currency_name')
                 ->where('btb.id',$bank_acceptance->btb_master_id)
                 ->first();
 
@@ -1067,18 +1059,13 @@ class BankAcceptanceEntryController extends Controller
         $data['status'] = true;
         $loan = DB::table('mbmcomm.cm_bank_acceptance_imp as acc')
         ->select('acc.*',
-        DB::raw("CASE WHEN btb.btb_type = '7' THEN 16 ELSE 1 END AS sup_type"),
-        DB::raw("CASE WHEN btb.btb_type = '7' THEN mcons.id ELSE s.sup_id END AS sup_id"),
-        DB::raw("CASE WHEN btb.btb_type = '7' THEN mcons.name ELSE s.sup_name END AS sup_name"),
-        DB::raw("CASE WHEN btb.btb_type = '7' THEN 1 ELSE s.sup_code END AS sup_code"),
-        DB::raw("CASE WHEN btb.btb_type = '7' THEN mcons.payable_account_id ELSE s.payable_account_id END AS payable_account_id"),
+        DB::raw("'1' AS sup_type"),'s.sup_id','s.sup_name','s.sup_code','s.payable_account_id',
         'btb.lc_number','btb.lc_type_id','btb.company_id','btb.bank_id','btb.file_id',
         DB::raw("(REPLACE(FORMAT(IFNULL(acc.value,0), 2), ',', '')) AS value"),'lt.lc_type_name','c.currency_name','btb.lc_status')
         ->join('mbmcomm.btb_master as btb','acc.btb_master_id','=','btb.id')
         ->join('mbmcomm.setup_lc_type as lt','btb.lc_type_id','lt.id')
         ->join('currencies as c','btb.lc_currency','c.id')
         ->leftJoin('mr_supplier as s','btb.mr_supplier_id','=','s.sup_id')
-        ->leftJoin('pms.suppliers as mcons', 'btb.mr_supplier_id', 'mcons.id')
         ->where('acc.id',$bank_acceptance->id)
         ->first();
 

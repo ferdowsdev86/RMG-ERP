@@ -7,6 +7,7 @@ use Illuminate\Http\Request;
 use App\Models\PmsModels\SupplierPayment;
 use App\Models\PmsModels\SupplierLedgers;
 use App\Models\PmsModels\Suppliers;
+use App\Models\Merch\Supplier;
 use App\Models\PmsModels\Accounts\BankAccount;
 use App\Models\PmsModels\Purchase\PurchaseOrder;
 use App\Models\PmsModels\Purchase\PurchaseOrderAttachment;
@@ -48,7 +49,7 @@ class SupplierPaymentControllerCopy2 extends Controller
             $bill_type = request()->has('bill_type') ? request()->get('bill_type') : null;
             $currency_id = request()->has('currency_id') ? request()->get('currency_id') : null;
 
-            $suppliers = Suppliers::where('status', 'Active')->has('relPayments')->get(['id', 'name', 'code']);
+            $suppliers = Supplier::where('status', 1)->has('relPayments')->get(['sup_id as id', 'sup_name as name', 'sup_code as code']);
             $currencyTypes = CurrencyType::with(['currencies'])->get();
 
             if (request()->ajax()) {
@@ -500,7 +501,7 @@ class SupplierPaymentControllerCopy2 extends Controller
             $bill_type = request()->has('bill_type') ? request()->get('bill_type') : null;
             $currency_id = request()->has('currency_id') ? request()->get('currency_id') : null;
 
-            $suppliers = Suppliers::where('status', 'Active')->has('relPayments')->get(['id', 'name']);
+            $suppliers = Supplier::where('status', 1)->has('relPayments')->get(['sup_id as id', 'sup_name as name']);
             $currencyTypes = CurrencyType::with(['currencies'])->get();
 
             $purchaseOrder = PurchaseOrder::with([
@@ -800,7 +801,7 @@ class SupplierPaymentControllerCopy2 extends Controller
 
             $purchase_order_id = [];
             $amounts = [];
-            $supplier = Suppliers::find($request->supplier_id);
+            $supplier = Supplier::find($request->supplier_id);
             $payments = SupplierPayment::whereIn('id', $request->payment_id)->get();
             $paymentData = [];
             $accountDefaultSettings = accountDefaultSettings();
@@ -874,7 +875,7 @@ class SupplierPaymentControllerCopy2 extends Controller
                         'source_point' => 'SUPPLIER PAYMENT',
                         'show_json_data' => 1,
                         'details' => [
-                            ['key'=> 'SUPPLIER','value'=> $supplier->name],
+                            ['key'=> 'SUPPLIER','value'=> $supplier->sup_name],
                             ['key'=> 'BILL NO.','value'=> implode(', ',collect($paymentData)->pluck('bill_no')->unique()->filter()->all())],
                             ['key'=> 'PO NO.','value'=> implode(', ',collect($paymentData)->pluck('po_no')->unique()->filter()->all())],
                             ['key'=> 'AMOUNT','value'=> 'BDT '.number_format(collect($paymentData)->sum('pay_amount'),2,'.',',')],
@@ -988,7 +989,7 @@ class SupplierPaymentControllerCopy2 extends Controller
                     if($entry['success'] == true)
                     {
                         if(in_array($request->payment_type,['cheque','cash_cheque'])){
-                            $supplier_type = 'App\Models\PmsModels\Suppliers';
+                            $supplier_type = 'App\Models\Merch\Supplier';
                             $supplier_id = $request->supplier_id;
                             $chequeData = saveCheque($request->bank_account_id, $entry['entry']->id, 0, date('Y-m-d H:i:s'), 'payment', $request->cheque_type, $request->payment_details, 'C', ($request->payment_type == 'cash_cheque' ? $request->cheque_amount : $total_payment_amount ), '',$supplier_type,$supplier_id);
                             if($chequeData['status'] == 'error')
@@ -1112,7 +1113,7 @@ class SupplierPaymentControllerCopy2 extends Controller
         savePOEntry($entry, $payment->supplier_id, $payment->purchase_order_id, 'advance');
 
         if($payment_type == 'cheque'){
-            $supplier_type = 'App\Models\PmsModels\Suppliers';
+            $supplier_type = 'App\Models\Merch\Supplier';
             $supplier_id = $payment->relSupplier->id;
             $chequeData = saveCheque($bankAccount->id, $entry['entry']->id, $supplier_ledger_id, date('Y-m-d H:i:s'), 'advance-payment', $payment_type, $payment_details, 'C', $pay_amount, $narration,$supplier_type,$supplier_id);
             if($chequeData['status'] == 'error')
@@ -1262,7 +1263,7 @@ class SupplierPaymentControllerCopy2 extends Controller
         savePOEntry($entry, $payment->supplier_id, $payment->purchase_order_id, 'supplier-payment');
 
         if($payment_type == 'cheque'){
-            $supplier_type = 'App\Models\PmsModels\Suppliers';
+            $supplier_type = 'App\Models\Merch\Supplier';
             $supplier_id = $payment->relSupplier->id;
             $chequeData = saveCheque($bankAccount->id, $entry['entry']->id, $supplier_ledger_id, date('Y-m-d H:i:s'), 'payment', $payment_type, $payment_details, 'C', ($pay_amount+$vat_amount+$tax_amount), $narration,$supplier_type,$supplier_id);
             if($chequeData['status'] == 'error')

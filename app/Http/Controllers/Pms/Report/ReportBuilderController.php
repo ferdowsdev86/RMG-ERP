@@ -6,6 +6,7 @@ use App\Exports\BillReceive\ReportBuilderExport;
 use App\Http\Controllers\Controller;
 use App\Models\PmsModels\Product;
 use App\Models\PmsModels\Suppliers;
+use App\Models\Merch\Supplier;
 use App\Models\PmsModels\LocalSupplier;
 use App\ User;
 use App\ Models\Hr\Unit;
@@ -151,7 +152,7 @@ class ReportBuilderController extends Controller
             'query' => 'required|string|min:3',
         ]);
         $query = $request->input('query');
-        $bill = Suppliers::select('id','name')->where('name', 'like', '%' . $query . '%')->take(20)->get();
+        $bill = Supplier::select('sup_id as id','sup_name as name')->where('sup_name', 'like', '%' . $query . '%')->take(20)->get();
         return response()->json($bill);
     }
     public function report_local_supplier(Request $request){
@@ -277,7 +278,7 @@ class ReportBuilderController extends Controller
             ->leftJoin('pms.request_proposal_requisitions as rpr', 'rpr.request_proposal_id', '=', 'rp.id')
             ->leftJoin('pms.requisitions as r', 'r.id', '=', 'rpr.requisition_id')
             ->leftJoin('pms.requisitions as mre', 'mre.id', '=', 'r.parent_id')
-            ->leftJoin('pms.suppliers as s', 's.id', '=', 'q.supplier_id')
+            ->leftJoin('mr_supplier as s', 's.sup_id', '=', 'q.supplier_id')
             ->leftJoin('pms.local_suppliers as ls', 'ls.id', '=', 'bm.local_supplier_id')
             ->leftJoin('pms.products as p', 'p.id', '=', 'gri.product_id')
             ->leftJoin('pms.product_units as pu', 'pu.id', '=', 'p.product_unit_id')
@@ -431,7 +432,7 @@ class ReportBuilderController extends Controller
             ->leftJoin('pms.request_proposal_requisitions as rpr', 'rpr.request_proposal_id', '=', 'rp.id')
             ->leftJoin('pms.requisitions as r', 'r.id', '=', 'rpr.requisition_id')
             ->leftJoin('pms.requisitions as mre', 'mre.id', '=', 'r.parent_id')
-            ->leftJoin('pms.suppliers as s', 's.id', '=', 'q.supplier_id')
+            ->leftJoin('mr_supplier as s', 's.sup_id', '=', 'q.supplier_id')
             ->leftJoin('pms.local_suppliers as ls', 'ls.id', '=', 'bm.local_supplier_id')
             ->leftJoin('pms.products as p', 'p.id', '=', 'gri.product_id')
             ->leftJoin('pms.product_units as pu', 'pu.id', '=', 'p.product_unit_id')

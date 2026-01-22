@@ -186,7 +186,7 @@ class FinanceService
             'payment_details' => $supplier_ledger->payment_details,
             'notes' => $supplier_ledger->notes,
             'bank_account_id' => $supplier_ledger->bank_account_id,
-            'supplier_type' => isset($supplier_ledger->supplier_type) ? $supplier_ledger->supplier_type : ($supplier_type ? $supplier_type : 2),
+            'supplier_type' => isset($supplier_ledger->supplier_type) ? $supplier_ledger->supplier_type : ($supplier_type ? $supplier_type : 1),
             'entry_id' => $entry_id,
             'coa_id' => isset($supplier_ledger->coa_id) ? $supplier_ledger->coa_id : $coa_id,
             'entry_item_id' => isset($supplier_ledger->entry_item_id) ? $supplier_ledger->entry_item_id : NULL
@@ -194,7 +194,7 @@ class FinanceService
     }
 
     public function supplierOpeningBalance($supplier_id,$supplier_type=null){
-        $query = SupplierLedgers::where([['supplier_id', $supplier_id],['supplier_type', $supplier_type ? $supplier_type : 2]]);
+        $query = SupplierLedgers::where([['supplier_id', $supplier_id],['supplier_type', $supplier_type ? $supplier_type : 1]]);
 
         return [
             'debit' => $query->sum('debit'),

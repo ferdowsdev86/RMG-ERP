@@ -52,14 +52,14 @@ class BillAuditController extends Controller
     }
     protected const SUPPLIER_TYPE = [
         1 => 'App\Models\Merch\Supplier',
-        2 => 'App\Models\Transport\TrSupplier',
-        3 => 'App\Models\Commercial\Setup\ShippingCompany',
-        4 => 'App\Models\Commercial\Setup\ExportForwarder',
-        5 => 'App\Models\Commercial\Setup\InsuranceCompanyName',
+        2 => 'App\Models\Merch\Supplier',//'App\Models\Transport\TrSupplier',
+        3 => 'App\Models\Merch\Supplier',//'App\Models\Commercial\Setup\ShippingCompany',
+        4 => 'App\Models\Merch\Supplier',//'App\Models\Commercial\Setup\ExportForwarder',
+        5 => 'App\Models\Merch\Supplier',//'App\Models\Commercial\Setup\InsuranceCompanyName',
         // 6 => 'App\Models\Transport\TrVehicle',
-        6 => 'App\Models\PmsModels\Suppliers',
-        7 => 'App\Models\Commercial\Setup\CnfAgent',
-        10 => 'App\Models\Merch\SubContractSupplier'
+        6 => 'App\Models\Merch\Supplier',//'App\Models\PmsModels\Suppliers',
+        7 => 'App\Models\Merch\Supplier',//'App\Models\Commercial\Setup\CnfAgent',
+        10 => 'App\Models\Merch\Supplier',//'App\Models\Merch\SubContractSupplier'
     ];
     public function index()
     {
@@ -72,25 +72,36 @@ class BillAuditController extends Controller
         $data['audit_admin'] = auth()->user()->canany(['Cost and Freight Bill Audit Head','Bill Approval Audit Head']) ?? false;
         $data['audit_user'] = auth()->user()->canany(['Cost and Freight Bill Audit','Bill Approval Audit']) ?? false;
         $data['audit_users'] = User::permission(['Cost and Freight Bill Audit','Bill Approval Audit','Cost and Freight Bill Audit Head','Bill Approval Audit Head'])->get();
-        $merchant_supplier = Supplier::select("sup_id as id","sup_name as name",DB::raw("'1' as st"),DB::raw("CONCAT_WS('_',sup_id,1) as sup_group"))->addSelect(DB::raw("'App\\\\Models\\\\Merch\\\\Supplier' as subject_type"))->where('status',1)->get()->toArray();
-        $transport_suppliers = TrSupplier::where('status',1)->selectRaw("id,name,'App\\\\Models\\\\Transport\\\\TrSupplier' as subject_type,'2' as st,CONCAT_WS('_',id,2) as sup_group")->get()->toArray();
-        $shipping_supplier = ShippingCompany::select('id', 'ship_company_name as name',DB::raw("'3' as st"),DB::raw("CONCAT_WS('_',id,3) as sup_group"))->addSelect(DB::raw("'App\\\\Models\\\\Commercial\\\\Setup\\\\ShippingCompany' as subject_type"))->get()->toArray();
-        $export_forwarder = ExportForwarder::select('id', 'name',DB::raw("'4' as st"),DB::raw("CONCAT_WS('_',id,4) as sup_group"), DB::raw("'App\\\\Models\\\\Commercial\\\\Setup\\\\ExportForwarder' as subject_type"))->get()->toArray();
-        $insurance_companies = InsuranceCompanyName::select('id', 'company_name as name',DB::raw("'5' as st"),DB::raw("CONCAT_WS('_',id,5) as sup_group"), DB::raw("'App\\\\Models\\\\Commercial\\\\Setup\\\\InsuranceCompanyName' as subject_type"))->get()->toArray();
-        $pms_supplier = Suppliers::select('id', 'name',DB::raw("'6' as st"),DB::raw("CONCAT_WS('_',id,6) as sup_group"), DB::raw("'App\\\\Models\\\\PmsModels\\\\Suppliers' as subject_type"))->get()->toArray();
-        $cnf_agents = CnfAgent::select('id','agent_name as name',DB::raw("'7' as st"),DB::raw("CONCAT_WS('_',id,7) as sup_group"),DB::raw("'App\\\\Models\\\\Commercial\\\\Setup\\\\CnfAgent' as subject_type"))->get()->toArray();
-        $SubContractSuppliers = SubContractSupplier::select('id', 'sup_name as name', DB::raw("'10' as st"),
-        DB::raw("CONCAT_WS('_',id,10) as sup_group"), DB::raw("'App\\\\Models\\\\Merch\\\\SubContractSupplier' as subject_type"))->get()->toArray();
-        $suppliers = array_merge($merchant_supplier,$shipping_supplier,$export_forwarder,$transport_suppliers,$insurance_companies,$pms_supplier,$cnf_agents,$SubContractSuppliers);
+        $merchant_supplier = Supplier::select(
+            "sup_id as id",
+            "sup_name as name",
+            DB::raw("'1' as st"),
+            DB::raw("CONCAT_WS('_',sup_id,1) as sup_group")
+        )
+        ->addSelect(DB::raw("'App\\\\Models\\\\Merch\\\\Supplier' as subject_type"))
+        ->where('status', 1)
+        ->orderBy('sup_name', 'asc')
+        ->get()
+        ->toArray();
 
-        $data['supplier'] = $suppliers;
+        // $transport_suppliers = TrSupplier::where('status',1)->selectRaw("id,name,'App\\\\Models\\\\Transport\\\\TrSupplier' as subject_type,'2' as st,CONCAT_WS('_',id,2) as sup_group")->get()->toArray();
+        // $shipping_supplier = ShippingCompany::select('id', 'ship_company_name as name',DB::raw("'3' as st"),DB::raw("CONCAT_WS('_',id,3) as sup_group"))->addSelect(DB::raw("'App\\\\Models\\\\Commercial\\\\Setup\\\\ShippingCompany' as subject_type"))->get()->toArray();
+        // $export_forwarder = ExportForwarder::select('id', 'name',DB::raw("'4' as st"),DB::raw("CONCAT_WS('_',id,4) as sup_group"), DB::raw("'App\\\\Models\\\\Commercial\\\\Setup\\\\ExportForwarder' as subject_type"))->get()->toArray();
+        // $insurance_companies = InsuranceCompanyName::select('id', 'company_name as name',DB::raw("'5' as st"),DB::raw("CONCAT_WS('_',id,5) as sup_group"), DB::raw("'App\\\\Models\\\\Commercial\\\\Setup\\\\InsuranceCompanyName' as subject_type"))->get()->toArray();
+        // $pms_supplier = Suppliers::select('id', 'name',DB::raw("'6' as st"),DB::raw("CONCAT_WS('_',id,6) as sup_group"), DB::raw("'App\\\\Models\\\\PmsModels\\\\Suppliers' as subject_type"))->get()->toArray();
+        // $cnf_agents = CnfAgent::select('id','agent_name as name',DB::raw("'7' as st"),DB::raw("CONCAT_WS('_',id,7) as sup_group"),DB::raw("'App\\\\Models\\\\Commercial\\\\Setup\\\\CnfAgent' as subject_type"))->get()->toArray();
+        // $SubContractSuppliers = SubContractSupplier::select('id', 'sup_name as name', DB::raw("'10' as st"),
+        // DB::raw("CONCAT_WS('_',id,10) as sup_group"), DB::raw ("'App\\\\Models\\\\Merch\\\\SubContractSupplier' as subject_type"))->get()->toArray();
+        // $suppliers = array_merge($merchant_supplier,$shipping_supplier,$export_forwarder,$transport_suppliers,$insurance_companies,$pms_supplier,$cnf_agents,$SubContractSuppliers);
+
+        $data['supplier'] = $merchant_supplier;
         $data['local_supplier'] = $localSuppliers = DB::table('pms.local_suppliers as ls')
         ->select('ls.id', 'ls.name') // add more columns if needed
         ->whereNull('ls.deleted_at') // if soft delete exists
         ->where('ls.status', 1)
         ->orderBy('ls.name')
         ->get();
-        $data['insurance_companies'] = InsuranceCompanyName::select('id','company_name')->get();
+        // $data['insurance_companies'] = InsuranceCompanyName::select('id','company_name')->get();
         $data['vehicles'] = TrVehicle::select('id','vehicle_no')->get();
 
         return view('bill-tracking.bill_audit',compact('data'));
@@ -203,13 +214,6 @@ class BillAuditController extends Controller
                             $qry->save();
 
                             //supplier ledger hit
-                            $supplier_type = '';
-                            if($qry->supplier_type == 'App\Models\Transport\TrSupplier'){
-                                $supplier_type = 3;
-                            } else if($qry->supplier_type == 'App\Models\PmsModels\Suppliers'){
-                                $supplier_type = 2;
-                            }
-
                             //store in supplier ledger
                             if($qry->supplier_id){
                                 $supplier_ledger = (object)[
@@ -223,7 +227,7 @@ class BillAuditController extends Controller
                                     'bank_account_id' => 0,
                                     'supplier_payment_id' => 0,
                                     'exchange_rate_id' =>  $exchangeRateId,
-                                    'supplier_type'=> $supplier_type,
+                                    'supplier_type'=> 1,
                                     'entry_id' => @$journal['entry']->id
                                 ];
                                 $this->financeService->saveSupplierLedger($supplier_ledger, $supplier_type, 181);
@@ -421,12 +425,12 @@ class BillAuditController extends Controller
         })
         ->when(isset($request->tr_supplier_id) && !empty($request->tr_supplier_id),function($q) use ($request){
             $q->whereHasMorph('subject',[BillReceive::class],function($u) use ($request){
-                $u->where([['supplier_id',$request->tr_supplier_id],['supplier_type','App\Models\Transport\TrSupplier']]);
+                $u->where([['supplier_id',$request->tr_supplier_id],['supplier_type','App\Models\Merch\Supplier']]);
             });
         })
         ->when(isset($request->insurance_company_id) && !empty($request->insurance_company_id),function($q) use ($request){
             $q->whereHasMorph('subject',[BillReceive::class],function($u) use ($request){
-                $u->where([['supplier_id',$request->insurance_company_id],['supplier_type','App\Models\Commercial\Setup\InsuranceCompanyName']]);
+                $u->where([['supplier_id',$request->insurance_company_id],['supplier_type','App\Models\Merch\Supplier']]);
             });
         })
         ->when(isset($request->other_supplier_id) && !empty($request->other_supplier_id),function($q) use ($request){
@@ -791,12 +795,12 @@ class BillAuditController extends Controller
                                             $payable_acc = 181;
                                             $suptype = 4;
                                             if($billReceive->suptype == 4){
-                                                $courier = ShippingCompany::find($billReceive->supplier_id);
-                                                $crr_name = $courier->short_name;
+                                                $courier = Supplier::find($billReceive->supplier_id);
+                                                $crr_name = $courier->sup_name;
                                                 $payable_acc = $courier->payable_account_id;
                                             } else if($billReceive->suptype == 5){
-                                                $courier = ExportForwarder::find($billReceive->supplier_id);
-                                                $crr_name = $courier->name;
+                                                $courier = Supplier::find($billReceive->supplier_id);
+                                                $crr_name = $courier->sup_name;
                                                 $payable_acc = $courier->payable_account_id;
                                                 $suptype = 5;
                                             }
@@ -850,7 +854,7 @@ class BillAuditController extends Controller
                                                     'bank_account_id' => 0,
                                                     'supplier_payment_id' => 0,
                                                     'exchange_rate_id' =>  $journal['entry']->exchange_rate_id,
-                                                    'supplier_type'=> $suptype,
+                                                    'supplier_type'=> 1,
                                                     'entry_id' => $journal['entry']->id
                                                 ];
                                                 // dd($supplier_ledger);

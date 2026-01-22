@@ -33,7 +33,7 @@ class SubContract extends Model
 
     public function supplier()
     {
-        return $this->belongsTo(SubContractSupplier::class,'supplier_id','id');
+        return $this->belongsTo(Supplier::class,'supplier_id','sup_id');
     }
 
     public function creator()

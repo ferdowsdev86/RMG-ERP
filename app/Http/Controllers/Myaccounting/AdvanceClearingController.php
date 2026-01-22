@@ -78,8 +78,8 @@ class AdvanceClearingController extends Controller
                     });
                 })
                 ->orderColumn('supplier', function ($query, $order) {
-                    return pleaseSortMe($query, $order, PurchaseOrder::select('suppliers.name')
-                        ->join('suppliers', 'suppliers.id', '=', 'quotations.supplier_id')
+                    return pleaseSortMe($query, $order, PurchaseOrder::select('mr_supplier.sup_name')
+                        ->join('mr_supplier', 'mr_supplier.sup_id', '=', 'quotations.supplier_id')
                         ->join('quotations', 'quotations.id', '=', 'purchase_orders.quotation_id')
                         ->whereColumn('purchase_orders.id', 'supplier_payments.purchase_order_id')
                         ->take(1)

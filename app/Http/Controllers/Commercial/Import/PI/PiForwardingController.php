@@ -304,13 +304,8 @@ class PiForwardingController extends Controller
     $consignment_no = $request->consignment_no ?? null;
     $query = DB::table('cm_pi_master as a')
         ->leftJoin('mr_supplier as b', 'a.mr_supplier_sup_id', 'b.sup_id')
-        ->leftJoin('pms.suppliers as b2', 'a.mr_supplier_sup_id', 'b2.id')
-        // ->leftJoin('hr_unit as u', 'a.unit_id', 'u.hr_unit_id')
         ->leftJoin('mr_buyer as byr', 'a.mr_buyer_b_id', 'byr.b_id')
         ->leftJoin('mbmcomm.setup_shipping_mode as sm', 'a.ship_mode', 'sm.id')
-        // ->leftJoin('mbmcomm.btb_child_pi as bpi', 'a.id', 'bpi.cm_pi_master_id')
-        // ->leftJoin('mbmcomm.btb_child as btba', 'bpi.btb_child_id', 'btba.id')
-        // ->leftJoin('mbmcomm.btb_master as btb', 'bpi.btb_master_id', 'btb.id')
         ->leftJoin('cm_sales_contract as sc', 'a.contract_id', 'sc.id')
         ->leftJoin('mr_buyer as sbyr', 'sc.mr_buyer_b_id', 'sbyr.b_id')
         ->leftJoin('cm_file as f', 'sc.file_no_id', 'f.id')
@@ -334,6 +329,7 @@ class PiForwardingController extends Controller
         'a.pi_status','a.block_status','a.pi_type',
         'a.btb_status','a.tt_approval_status','a.tt_foc_type', 'a.file_id', 'a.branch_id',
         'a.cm_download_status',
+        'b.sup_name',
         DB::raw("(SELECT CASE WHEN pd.mr_cat_item_mcat_id = 1 THEN 'Fabric' ELSE 'Accessories' END FROM cm_pi_details as pd WHERE pd.pi_id = a.id LIMIT 1) as pi_item"),
         DB::raw("(CASE WHEN a.btb_status = '1' THEN 'DONE' ELSE 'NOT DONE' END) as btb_status_text"),
         DB::raw("
@@ -347,7 +343,6 @@ class PiForwardingController extends Controller
             ) AS total_pi_value
         "),
         DB::raw("(CASE WHEN a.tt_foc_type = '1' THEN 'TT' WHEN a.tt_foc_type = '2' THEN 'TT' WHEN a.tt_foc_type = '3' THEN 'RTGS' ELSE 'Regular PI' END) as tt_payment"),
-        DB::raw("(CASE WHEN a.pi_type = '5' THEN b2.name ELSE b.sup_name END) as sup_name"),
         // 'b.sup_name',
         // 'u.hr_unit_short_name',
         DB::raw("CASE WHEN a.contract_id IS NOT NULL THEN sbyr.b_shortname WHEN a.elc_id IS NOT NULL THEN ebyr.b_shortname ELSE byr.b_shortname END as b_shortname"),

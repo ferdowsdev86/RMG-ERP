@@ -4,6 +4,7 @@ namespace App\Services\Finance;
 use App\Models\BillTracking\BillReceive;
 use Illuminate\Support\Facades\DB;
 use App\Models\PmsModels\Suppliers;
+use App\Models\Merch\Supplier;
 use App\Models\PmsModels\BillingMaster;
 use App\Models\PmsModels\Accounts\Entry;
 use App\Models\PmsModels\SupplierLedgers;
@@ -23,14 +24,14 @@ class SupplierPaymentService
 {
     public function index()
     {
-        $suppliers = Suppliers::where('status', 'Active')
-            //->has('relPayments') //this option has been hidden as oracle reference have not previous payment history
-            ->selectRaw("id,CONCAT(name,' | ',code) as name")
-            ->get()
-            ->toArray();
-        $data['shipping_companies'] = ShippingCompany::select('id', 'ship_company_name as name')->get()->toArray();
-        $data['sub_contract_suppliers'] = SubContractSupplier::select('id', 'sup_name as name')->get()->toArray();
-        $data['OfficeFactoryRentSupplier'] = OfficeFactoryRentSupplier::all();
+        $suppliers = Supplier::where('status', 1)
+            ->where('sup_name', '!=', '')
+            ->selectRaw("sup_id,CONCAT(sup_name,' | ',sup_code) as name")
+            ->orderBy('sup_name', 'asc')
+            ->get();
+        // $data['shipping_companies'] = ShippingCompany::select('id', 'ship_company_name as name')->get()->toArray();
+        // $data['sub_contract_suppliers'] = SubContractSupplier::select('id', 'sup_name as name')->get()->toArray();
+        // $data['OfficeFactoryRentSupplier'] = OfficeFactoryRentSupplier::all();
         $data['suppliers'] = $suppliers; //array_merge($suppliers, $shipping_supplier, $SubContractSuppliers);
         $data['bill_types'] = ['PO Advance','PO Bill','Sub Contract'];
         $data['cheque_types'] = ['A/C Payee','Cash'];
@@ -44,24 +45,9 @@ class SupplierPaymentService
         ->whereHas('chequeBooks.pages')
         ->orderBy('id','desc')
         ->get())->map(function($q){
-            // $cheque_book_page = DB::table('pms.cheque_book_pages as cbp')
-            // ->join('pms.cheque_books as cb','cbp.cheque_book_id','cb.id')
-            // ->leftJoin('pms.cheque_registers as cr','cbp.id','cr.cheque_book_page_id')
-            // ->where('cb.bank_account_id',$q->id)
-            // ->where('cbp.is_damaged','<>',1)
-            // ->whereNull('cr.id')
-            // ->select('cbp.*')
-            // ->orderBy('cbp.id','asc')
-            // ->first();
-
-            // $cheque_book_pages = collect($q->chequeBooks)->map(function($c){
-            //     return collect($c->pages)->whereNull('entry_id')->count();
-            // })->sum();
-
             return (Object)[
                 'id' => $q->id,
                 'name' => $q->bank_name.' ('.$q->number.') ['.$q->unit->hr_unit_short_name.']'
-                // [Cheque Number: '. ($cheque_book_page ? $cheque_book_page->page_number : '') .']'
             ];
         })->values();
         return $data;
@@ -376,8 +362,8 @@ class SupplierPaymentService
                 if($bill_type == 'PO Advance' || $bill_type == 'PO Bill'){
                     $bill_no = implode(', ',collect($request->bills)->pluck('bill_no')->unique()->filter()->all());
                     $po_no = implode(', ',collect($request->bills)->pluck('po_no')->unique()->filter()->all());
-                    $supplier = Suppliers::find($request->supplier_id);
-                    $supplier_name = $supplier->name;
+                    $supplier = Supplier::find($request->supplier_id);
+                    $supplier_name = $supplier->sup_name;
                     $key_txt = 'PO NO.';
                     $adv_adj_acc = $supplier->advance_account_id;
 
@@ -388,7 +374,7 @@ class SupplierPaymentService
                 } else {
                     $po_no = implode(', ',collect($request->bills)->pluck('invoice_no')->unique()->filter()->all());
                     $bill_no = 'Sub Contract Bill Paid :: [Bill NO:: '.$po_no.']';
-                    $supplier = SubContractSupplier::find($request->supplier_id);
+                    $supplier = Supplier::find($request->supplier_id);
                     $supplier_name = $supplier->sup_name;
                     $key_txt = 'Invoice NO.';
                 }
@@ -923,7 +909,7 @@ class SupplierPaymentService
                                         'amount' => $request->payment_type == 'Cheque' ? $request->sub_total_amount : $request->cheque_amount,
                                         'narration' => $request->notes,
                                         'cheque_book_page_id' => $cheque_book_page->id,
-                                        'subject_type' => 'App\Models\PmsModels\Suppliers',
+                                        'subject_type' => 'App\Models\Merch\Supplier',
                                         'subject_id' => $request->supplier_id,
                                         'vat'=> $request->vat_amount,
                                         'tax'=> $request->tax_amount,
@@ -1174,7 +1160,7 @@ class SupplierPaymentService
 
     public function ait_provision_journal($bills, $type, $supplier_id, $exchangeRateId){
         // dd($bills);
-        $supplier = DB::table('pms.suppliers')->where('id', $supplier_id)->first();
+        $supplier = DB::table('mr_supplier')->where('sup_id', $supplier_id)->first();
         foreach($bills as $rbill){
             $bpobill = DB::table('pms.purchase_orders')->where('id', $rbill['po_id'])->first();
             $ait_provision_payable_acc_id = 181;//trade payable local
@@ -1226,7 +1212,7 @@ class SupplierPaymentService
                         'details' => [
                             ['key'=> 'BILL NO.','value'=> $rbill['bill_no']],
                             ['key'=> 'PO REFERENCE NO','value'=> $bpobill->reference_no],
-                            ['key'=> 'SUPPLIER','value'=> ($supplier ? $supplier->name : null)],
+                            ['key'=> 'SUPPLIER','value'=> ($supplier ? $supplier->sup_name : null)],
                             ['key'=> 'AMOUNT','value'=> 'BDT '.number_format($rbill['sub_total_amount'],2,'.',',')],
                             ['key'=> 'VAT AMOUNT','value'=> 'BDT '.number_format($rbill['vat_amount'],2,'.',',')],
                             ['key'=> 'Tax AMOUNT','value'=> 'BDT '.number_format($rbill['tax_amount'],2,'.',',')],
@@ -1326,7 +1312,7 @@ class SupplierPaymentService
                         'details' => [
                             ['key'=> 'BILL NO.','value'=> $rbill['bill_no']],
                             ['key'=> 'PO REFERENCE NO','value'=> $rbill['po_no']],
-                            ['key'=> 'SUPPLIER','value'=> ($supplier ? $supplier->name : null)],
+                            ['key'=> 'SUPPLIER','value'=> ($supplier ? $supplier->sup_name : null)],
                             ['key'=> 'AMOUNT','value'=> 'BDT '.number_format($rbill['sub_total_amount'],2,'.',',')],
                             ['key'=> 'VAT AMOUNT','value'=> 'BDT '.number_format($rest_amount_vat,2,'.',',')],
                             ['key'=> 'Tax AMOUNT','value'=> 'BDT '.number_format($rest_amount_tax,2,'.',',')],
@@ -1344,7 +1330,7 @@ class SupplierPaymentService
                     $items = EntryItem::whereEntryId($journal['entry']->id)->get();
                     foreach($items as $item){
                         SupplierLedgers::create([
-                            'supplier_id' => $supplier->id,
+                            'supplier_id' => $supplier->sup_id,
                             'supplier_payment_id' => 0,
                             'date' => date('Y-m-d',strtotime($journal['entry']->date)),
                             'exchange_rate_id' => $exchangeRateId,

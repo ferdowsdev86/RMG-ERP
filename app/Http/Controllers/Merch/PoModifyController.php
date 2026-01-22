@@ -739,7 +739,7 @@ class PoModifyController extends Controller
                 $texts = (new Pdf($path))
                     ->setPdf($request->file($fileName))
                     ->text();
-                $fileData = $this->poService->centricSizeBreakDownFormat($texts, $request, $file, 'updated');
+                $fileData = $this->poService->centricSizeBreakDownFormatSingle($texts, $request, $file, 'updated');
             } else{
                 $data['message'] = 'This buyer PDF not Develop';
                 return $data;

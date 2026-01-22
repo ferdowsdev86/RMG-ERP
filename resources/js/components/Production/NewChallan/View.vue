@@ -64,7 +64,7 @@
                         </div>
                     </div>
                     <div v-else>
-                        <wash-slip :resultData="resultData"></wash-slip>
+                        <wash-slip v-if="resultData.wash_colors.length > 0 && (Number(resultData.master_data.unit_id) === 2 || Number(resultData.master_data.to_unit_id) === 2)" :resultData="resultData"></wash-slip>
                         <!-- slip section -->
                         <!-- <div id="slip_print_area" v-if="parseInt(resultData.master_data.challan_type) === 2" class="hide" style="margin:5px;">
                             <table class="table table-bordered" style="width:55mm; border:1px solid #000; margin-top: 20px; margin-left:20px;">

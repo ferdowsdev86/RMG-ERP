@@ -37,6 +37,10 @@ use App\Models\FixedAssets\FixedAssetBatch;
 use App\Models\FixedAssets\FixedAssetBatchItem;
 use App\Models\FixedAssets\MajorCategory;
 use App\Models\FixedAssets\MinorCategory;
+use App\Models\Inventory\Supplier;
+use App\Models\PmsModels\Quotations;
+use App\Models\PmsModels\SupplierLog;
+
 class CustomController extends Controller{
     protected $financeService;
     public function __construct(FinanceService $financeService)
@@ -100,6 +104,66 @@ class CustomController extends Controller{
     }
 
     public function index(){
+        return 3;
+        // $qry = MrSupplier::where('supplier_type', 2)->get(['sup_id', 'subject_id']);
+        // foreach($qry as $ftc){
+        //     $s = Suppliers::find($ftc->subject_id);
+        //     MrSupplier::where('sup_id', $ftc->sup_id)->update([
+        //         'sup_code' => $s->code
+        //     ]);
+        // }
+        
+        // $qry = Quotations::groupBy('supplier_id')->orderBy('supplier_id', 'desc')->get(['supplier_id']);
+        // $sl = [];
+        // foreach($qry as $ftc){
+        //     $qr = MrSupplier::where('sup_id', $ftc->supplier_id)->where('supplier_type', 2)->select('subject_id')->first();
+        //     if($qr){
+        //         $qt = Quotations::where('supplier_id', $ftc->supplier_id)
+        //         ->update([
+        //             'supplier_id' => $qr->subject_id
+        //         ]);
+        //         $sl[] = $qr->subject_id.'::'.$ftc->supplier_id;
+        //     }
+        // }
+        // return $sl;
+        $supt = request()->has('st') ? request()->st : '';
+        if($supt){
+            $qry = BillReceive::where('suptype', $supt)->where('supplier_id', '>', 0)->groupBy('supplier_id')->whereNull('ex_suptype')->get(['supplier_id', 'supplier_type', 'suptype']);
+            foreach($qry as $ftc){
+                $mrs_qry = MrSupplier::where('subject_id', $ftc->supplier_id)->where('supplier_type', $supt)->first();
+                // return $ftc->supplier_id.' '.$mrs_qry->sup_id;
+                if(isset($mrs_qry->sup_id)){
+                    $updqry = BillReceive::where('supplier_id', $ftc->supplier_id)->where('suptype', $supt)
+                    ->update([
+                        'ex_supplier_id' => $ftc->supplier_id,
+                        'ex_supplier_type' => $ftc->supplier_type,
+                        'ex_suptype' => $ftc->suptype,
+                        'supplier_id' => $mrs_qry->sup_id,
+                        'supplier_type' => 'App\\Models\\Merch\\Supplier',
+                        'suptype' => 1
+                    ]);    
+                }
+            }
+
+            $qry = SupplierLedgers::where('supplier_type', $supt)->where('supplier_id', '>', 0)->groupBy('supplier_id')->whereNull('ex_supplier_type')->get(['supplier_id', 'supplier_type']);
+            foreach($qry as $ftc){
+                $mrs_qry = MrSupplier::where('subject_id', $ftc->supplier_id)->where('supplier_type', $supt)->first();
+                // return $ftc->supplier_id.' '.$mrs_qry->sup_id;
+                if(isset($mrs_qry->sup_id)){
+                    $updqry = SupplierLedgers::where('supplier_id', $ftc->supplier_id)->where('supplier_type', $supt)
+                    ->update([
+                        'ex_supplier_id' => $ftc->supplier_id,
+                        'ex_supplier_type' => $ftc->supplier_type,
+                        'supplier_id' => $mrs_qry->sup_id,
+                        'supplier_type' => 1,
+                    ]);    
+                }
+            }  
+            
+            return 'Done';
+        }
+        
+        return 'done';
         //
         $quotations = $this->supplier_id_update('pms.quotations', 2);
         $products_supplier = $this->supplier_id_update('pms.products_supplier', 2);

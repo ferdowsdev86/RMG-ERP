@@ -28,6 +28,9 @@ class HomeController extends Controller
     {
         // $att = $this->userAtt();
         $associate_id = auth()->user()->associate_id;
+        if(auth()->user()->can('audit-only')){
+            return redirect(url('audit'));
+        }
         $leaves = array();
         if($associate_id){
             $leaves= Leave::select('leave_status', 'leave_type', 'leave_from', 'leave_to')

@@ -27,7 +27,7 @@ class QuotationRequest extends FormRequest
             'quotation_date' => ['required', 'date'],
             'reference_no' => 'required|max:15|unique:quotations',
             "supplier_id"    => "required",
-            "supplier_id.*"  => "exists:suppliers,id",
+            "supplier_id.*"  => "exists:mr_supplier,sup_id",
             "request_proposal_id"    => "required",
             "request_proposal_id.*"  => "exists:request_proposals,id",
             'sum_of_subtoal' => 'required',

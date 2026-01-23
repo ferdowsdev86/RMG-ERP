@@ -29,7 +29,7 @@ class GateInController extends Controller
             )
             ->leftJoin('mbmcomm.import_master as im', 'cd.consignment_id', 'im.id')
             ->leftJoin('mbmcomm.btb_master as bm', 'im.btb_master_id', 'bm.id')
-            ->leftJoin('pms.suppliers as s', 'bm.mr_supplier_id', 's.id');
+            ->leftJoin('mr_supplier as s', 'bm.mr_supplier_id', 's.sup_id');
         if ($request->filled('search')) {
             $search = '%' . $request->search . '%';
             $query->where(function ($q) use ($search) {
@@ -37,7 +37,7 @@ class GateInController extends Controller
                   ->orWhere('cd.challan_date', 'like', $search)
                   // ->orWhere('cd.transport_name', 'like', $search)
                   ->orWhere('im.inv_no', 'like', $search)
-                  ->orWhere('s.name', 'like', $search)
+                  ->orWhere('s.sup_name', 'like', $search)
                   ->orWhere('bm.lc_number', 'like', $search);
             });
         }else if ($request->filled('challan_no')) {
@@ -58,7 +58,7 @@ class GateInController extends Controller
         } else if ($request->filled('sup_name')) {
             $search = '%' . $request->sup_name . '%';
             $query->where(function ($q) use ($search) {
-                $q->where('s.name', 'like', $search);
+                $q->where('s.sup_name', 'like', $search);
             });
         } else {
             $query->where('cd.gate_in_status', 0);

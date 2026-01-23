@@ -28,7 +28,7 @@ class RequestProposalRequest extends FormRequest
             'request_date' => ['required', 'date'],
             'reference_no' => 'required|max:15|unique:pms.request_proposals',
             "supplier_id"    => "required|array|min:1",
-            "supplier_id.*"  => "exists:pms.suppliers,id",
+            "supplier_id.*"  => "exists:mr_supplier,sup_id",
             "product_id"    => "required|array|min:1",
             "product_id.*"  => "exists:pms.products,id",
         ];

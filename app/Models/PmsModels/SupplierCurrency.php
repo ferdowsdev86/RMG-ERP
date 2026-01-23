@@ -3,7 +3,7 @@
 namespace App\Models\PmsModels;
 
 use Illuminate\Database\Eloquent\Model;
-
+use App\Models\Merch\Supplier;
 class SupplierCurrency extends Model
 {
 	protected $table = 'pms.supplier_currencies';
@@ -19,7 +19,7 @@ class SupplierCurrency extends Model
 
     public function supplier()
     {
-        return $this->belongsTo(Suppliers::class);
+        return $this->belongsTo(Supplier::class);
     }
 
     public function currency()

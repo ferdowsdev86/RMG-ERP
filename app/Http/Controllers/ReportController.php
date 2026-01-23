@@ -18,7 +18,7 @@ class ReportController extends Controller{
         if($from & $to){
             $qry = DB::table('pms.billing_master as bm')
             ->join('pms.purchase_orders as po', 'bm.po_id', 'po.id')
-            ->join('pms.suppliers as sp', 'sp.id', 'bm.supplier_id')
+            ->join('mr_supplier as sp', 'sp.sup_id', 'bm.supplier_id')
             ->leftJoin('hr_unit as unit', 'unit.hr_unit_id', 'po.hr_unit_id')
             ->select(
                 'po.id',
@@ -87,7 +87,7 @@ class ReportController extends Controller{
         if($from & $to){
             $qry = DB::table('pms.billing_master as bm')
             ->join('pms.purchase_orders as po', 'bm.po_id', 'po.id')
-            ->join('pms.suppliers as sp', 'sp.id', 'bm.supplier_id')
+            ->join('mr_supplier as sp', 'sp.sup_id', 'bm.supplier_id')
             ->leftJoin('hr_unit as unit', 'unit.hr_unit_id', 'po.hr_unit_id')
             ->select(
                 'po.id',

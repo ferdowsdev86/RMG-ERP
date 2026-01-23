@@ -17,16 +17,16 @@
                         ?>
                         @if($quotations->type !=='direct-purchase')
                         <div class="ratings">
-                            <a href="{{route('pms.supplier.profile',$quotations->relSuppliers->id)}}" target="_blank"><span>Rating:</span></a> {!!ratingGenerate($totalScore,$totalCount)!!}
+                            <a href="{{route('pms.supplier.profile',$quotations->relSuppliers->sup_id)}}" target="_blank"><span>Rating:</span></a> {!!ratingGenerate($totalScore,$totalCount)!!}
                         </div>
                         <h5 class="review-count"></h5>
                         @endif
                     </li>
-                    <li><strong>{{__('Supplier')}} :</strong> {{$quotations->relSuppliers->name}}</li>
-                    <li><strong>{{__('Code')}} :</strong> {{$quotations->relSuppliers->code}}</li>
+                    <li><strong>{{__('Supplier')}} :</strong> {{$quotations->relSuppliers->sup_name}}</li>
+                    <li><strong>{{__('Code')}} :</strong> {{$quotations->relSuppliers->sup_code}}</li>
                     <li><strong>{{__('Email')}} :</strong> {{$quotations->relSuppliers->email}}</li>
                     <li><strong>{{__('Phone')}} :</strong> {{$quotations->relSuppliers->phone}}</li>
-                    <li><strong>{{__('Mobile No')}} :</strong> {{$quotations->relSuppliers->mobile_no}}</li>
+                    <li><strong>{{__('Mobile No')}} :</strong> {{$quotations->relSuppliers->mobile}}</li>
                     @if(isset($quotations->relSupplierPaymentTerm->id))
                     <li><strong>{{__('Payment Term')}} :</strong> {{makePaymentTermsString($quotations->relSupplierPaymentTerm->id)}}</li>
                     @endif

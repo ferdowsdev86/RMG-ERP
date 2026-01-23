@@ -11,6 +11,7 @@ use App\Http\Controllers\Controller;
 use App\Models\Hr\Unit;
 use App\Models\Commercial\MrBuyer;
 use App\Models\PmsModels\Suppliers;
+use App\Models\Merch\Supplier;
 use App\Models\Transport\TrVehicle;
 use App\Models\Inventory\MrSupplier;
 use App\Models\Transport\TrSupplier;
@@ -858,11 +859,11 @@ class SupplierLedgerController extends Controller{
                 // ->keyBy('supplier_id');
             
             $supplier_ids = collect($po_advance)->pluck('supplier_id');
-            $getSuppliers = Suppliers::whereIn('id', $supplier_ids)
-                ->select('id', 'name')
-                ->orderBy('name', 'asc')
+            $getSuppliers = Supplier::whereIn('sup_id', $supplier_ids)
+                ->select('sup_id as id', 'sup_name as name')
+                ->orderBy('sup_name', 'asc')
                 ->get()
-                ->keyBy('id');
+                ->keyBy('sup_id');
             
             // dd($po_advance, $po_adjustment);
             $adv_arr = [];
@@ -985,7 +986,7 @@ class SupplierLedgerController extends Controller{
             $adv_qry = DB::table(DB::raw("({$subQuery->toSql()}) as p"))
                 ->mergeBindings($subQuery)
                 ->join('pms.purchase_orders as po', 'po.id', '=', 'p.purchase_order_id')
-                ->join('pms.suppliers as s', 's.id', '=', 'p.supplier_id')
+                ->join('mr_supplier as s', 's.sup_id', '=', 'p.supplier_id')
                 ->select(
                     DB::raw("CONCAT_WS('_', p.supplier_id, '2') as id"),
                     DB::raw('SUM(p.bill_amount) as bill_amount'),
@@ -1918,11 +1919,7 @@ class SupplierLedgerController extends Controller{
         //SupplierLedgers::with('coa')->whereNotNull('coa_id')->where('coa_id', '!=', '')->groupBy('coa_id')->get();
         //return $data['coas'];
 
-        $suppliers = $this->getSuppliers2($fcl); //FCLCustomer::orderBy('name', 'asc')->get();
-        // return $suppliers;
-        // $suppliers = Suppliers::orderBy('name', 'asc')->get();
-        // $customer_ids = collect($suppliers)->pluck('id')->all();
-        // return $suppliers;
+        $suppliers = $this->getSuppliers2($fcl);
 
         $openingBalance = $fdt ? SupplierLedgers::with(['entry.unit'])
             ->when($unit, function($q) use ($unit){

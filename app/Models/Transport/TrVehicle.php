@@ -3,6 +3,7 @@
 namespace App\Models\Transport;
 
 use App\Models\Transport\TrSupplier;
+use App\Models\Merch\Supplier;
 use Illuminate\Database\Eloquent\Model;
 use App\Models\PmsModels\SupplierLedgers;
 
@@ -23,6 +24,6 @@ class TrVehicle extends Model
 
     public function supplier()
     {
-        return $this->belongsTo(TrSupplier::class, 'supplier_id', 'id');
+        return $this->belongsTo(Supplier::class, 'supplier_id', 'sup_id');
     }
 }

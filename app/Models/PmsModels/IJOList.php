@@ -69,7 +69,7 @@ class IJOList extends BaseModel
         // dd(auth()->user()->hasRole('Department-Head'),$includeUsers);
         $query = DB::table($this->table.' as po')
         ->leftJoin('pms.quotations as q','po.quotation_id','q.id')
-        ->leftJoin('pms.suppliers as s','q.supplier_id','s.id')
+        ->leftJoin('mr_supplier as s','q.supplier_id','s.sup_id')
         ->leftJoin('pms.iou as iou','po.iou_id','iou.id')
         ->leftJoin('users as u','po.created_by','u.id')
         ->where('q.type','direct-purchase')

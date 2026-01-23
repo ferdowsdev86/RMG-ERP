@@ -143,13 +143,13 @@
                                             <tr>
                                                 <td style="width: 25%">Supplier</td>
                                                 <td style="width: 75%">
-                                                    {{isset($purchaseOrder->relQuotation->relSuppliers->name)?$purchaseOrder->relQuotation->relSuppliers->name:''}}
+                                                    {{isset($purchaseOrder->relQuotation->relSuppliers->sup_name)?$purchaseOrder->relQuotation->relSuppliers->sup_name:''}}
                                                     &nbsp;&nbsp;|&nbsp;&nbsp;
                                                     {{isset($purchaseOrder->relQuotation->relSuppliers->email)?$purchaseOrder->relQuotation->relSuppliers->email:''}}
                                                     &nbsp;&nbsp;|&nbsp;&nbsp;
                                                     {{isset($purchaseOrder->relQuotation->relSuppliers->phone)?$purchaseOrder->relQuotation->relSuppliers->phone:''}}
                                                     &nbsp;&nbsp;|&nbsp;&nbsp;
-                                                    {{isset($purchaseOrder->relQuotation->relSuppliers->address)?$purchaseOrder->relQuotation->relSuppliers->address:''}}
+                                                    {{isset($purchaseOrder->relQuotation->relSuppliers->sup_address)?$purchaseOrder->relQuotation->relSuppliers->sup_address:''}}
                                                 </td>
                                             </tr>
                                         </tbody>

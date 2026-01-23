@@ -52,8 +52,8 @@ use Illuminate\Support\Facades\Request;
                                 </div>
                             </div>
                         </div>
-                        <input type="hidden" name="supplier_id" id="supplier_id" value="{{ \App\Models\PmsModels\Suppliers::where('deletable', 'no')->first()->id}}">
-                        <input type="hidden" name="supplier_payment_terms_id" id="supplier_payment_terms_id" value="{{ \App\Models\PmsModels\SupplierPaymentTerm::where('supplier_id', \App\Models\PmsModels\Suppliers::where('deletable', 'no')->first()->id)->first()->id }}">
+                        <input type="hidden" name="supplier_id" id="supplier_id" value="2298">
+                        <input type="hidden" name="supplier_payment_terms_id" id="supplier_payment_terms_id" value="{{ \App\Models\PmsModels\SupplierPaymentTerm::where('supplier_id', 2298)->first()->id }}">
                         <div class="col-md-2 col-sm-12">
                             <p><label class="font-weight-bold" for="discount_percent">{{ __('Discount Percent %') }}:</label></p>
                             <div class="input-group input-group-md mb-3 d-">

@@ -48,11 +48,11 @@
                                         <ul class="list-unstyled mb0">
                                             <li>
                                                 <div class="ratings">
-                                                    <a href="{{route('pms.supplier.profile',$grn->relPurchaseOrder->relQuotation->relSuppliers->id)}}" target="_blank"><span>Rating:</span></a> {!!ratingGenerate($totalScore,$totalCount)!!}
+                                                    <a href="{{route('pms.supplier.profile',$grn->relPurchaseOrder->relQuotation->relSuppliers->sup_id)}}" target="_blank"><span>Rating:</span></a> {!!ratingGenerate($totalScore,$totalCount)!!}
                                                 </div>
                                                 <h5 class="review-count"></h5>
                                             </li>
-                                            <li><strong>{{__('Supplier') }} :</strong> {{isset($grn->relPurchaseOrder->relQuotation->relSuppliers->name)?$grn->relPurchaseOrder->relQuotation->relSuppliers->name:''}}</li>
+                                            <li><strong>{{__('Supplier') }} :</strong> {{isset($grn->relPurchaseOrder->relQuotation->relSuppliers->sup_name)?$grn->relPurchaseOrder->relQuotation->relSuppliers->sup_name:''}}</li>
                                             <li><strong>{{__('Email')}} :</strong> {{isset($grn->relPurchaseOrder->relQuotation->relSuppliers->email)?$grn->relPurchaseOrder->relQuotation->relSuppliers->email:''}}</li>
                                             <li><strong>{{__('Phone')}} :</strong> {{isset($grn->relPurchaseOrder->relQuotation->relSuppliers->phone)?$grn->relPurchaseOrder->relQuotation->relSuppliers->phone:''}}</li>
                                             <li><strong>{{__('Address')}}:</strong> {{isset($grn->relPurchaseOrder->relQuotation->relSuppliers->address)?$grn->relPurchaseOrder->relQuotation->relSuppliers->address:''}}</li>

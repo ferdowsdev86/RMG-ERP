@@ -49,9 +49,8 @@ class BTBController extends Controller
     public function lc_list(Request $request)
     {
         $query = DB::table('mbmcomm.btb_master as btb')
-        ->select('btb.*','f.file_no','b.short_code',DB::raw("DATE_FORMAT(btb.lc_date,'%d-%b-%Y') as lc_date"),
+        ->select('btb.*','f.file_no','b.short_code','s.sup_name',DB::raw("DATE_FORMAT(btb.lc_date,'%d-%b-%Y') as lc_date"),
         'l.lc_type_name','fd.name as from_date_name',
-        DB::raw("CASE WHEN btb.btb_type = '7' THEN mcons.name ELSE s.sup_name END AS sup_name"),
         DB::raw("CASE WHEN btb.interest_type = '1' THEN 'Interest'
          ELSE 'Without Interest' END AS interest"),
         DB::raw("CASE WHEN btb.mr_cat_id = '2,3' OR btb.mr_cat_id = '3,2' THEN 'ACC'
@@ -64,7 +63,6 @@ class BTBController extends Controller
         ->leftJoin('cm_file as f','btb.file_id','=','f.id')
         ->leftJoin('bank as b','btb.bank_id','=','b.id')
         ->leftJoin('mr_supplier as s','btb.mr_supplier_id','=','s.sup_id')
-        ->leftJoin('pms.suppliers as mcons','btb.mr_supplier_id','=','mcons.id')
         ->leftJoin('mbmcomm.setup_lc_type as l','btb.lc_type_id','=','l.id')
         ->leftJoin('mbmcomm.setup_btb_from_date as fd','btb.from_date_id','=','fd.id')
         ->where('btb.status',1)
@@ -75,7 +73,6 @@ class BTBController extends Controller
                 ->orWhere('f.file_no', 'like', "%{$request->search}%")
                 ->orWhere('b.short_code', 'like', "%{$request->search}%")
                 ->orWhere('s.sup_name', 'like', "%{$request->search}%")
-                ->orWhere('mcons.name', 'like', "%{$request->search}%")
                 ->orWhere('l.lc_type_name', 'like', "%{$request->search}%")
                 ->orWhereRaw("CASE WHEN btb.mr_cat_id = '2,3' OR btb.mr_cat_id = '3,2' THEN 'ACC'
          WHEN btb.mr_cat_id = '1' THEN 'FAB'
@@ -1137,7 +1134,6 @@ class BTBController extends Controller
         ->leftJoin('bank_branch as bnbr','pim.branch_id','=','bnbr.id')
 
         ->leftJoin('mr_supplier as s','pim.mr_supplier_sup_id','=','s.sup_id')
-        ->leftJoin('pms.suppliers as mcons','pim.mr_supplier_sup_id', 'mcons.id')
 
         ->leftJoin('cm_pi_master as rpm','pim.ref_pi_id','=','rpm.id')
         ->whereIn('pim.status',[1,6])
@@ -1195,9 +1191,7 @@ class BTBController extends Controller
         })
         ->select(
             'pim.id as pi_id','pim.pi_no','pim.pi_category','pim.pi_date','pim.pi_last_date','pim.total_pi_value','pim.total_pi_qty',
-            'pim.mr_supplier_sup_id','s.tenor_day','pim.pi_lc_portion','pim.freight_charge',
-            // DB::raw("COALESCE(s.sup_name,mcons.name) as sup_name"),
-            DB::raw("CASE WHEN pim.pi_type ='5' THEN mcons.name ELSE s.sup_name END sup_name"),
+            'pim.mr_supplier_sup_id','s.tenor_day','pim.pi_lc_portion','pim.freight_charge', 's.sup_name',
             DB::raw("COALESCE(f.file_no,efile.file_no,fi.file_no) as file_no"),
             DB::raw("COALESCE(sc.lc_open_bank_id,elc.lean_bank_id,fi.bank_id) as lc_open_bank_id"),
             DB::raw("COALESCE(b.bank_name,eb.bank_name,bnk.bank_name) as bank_name"),

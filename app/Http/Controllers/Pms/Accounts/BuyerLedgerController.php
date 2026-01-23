@@ -11,6 +11,7 @@ use App\Http\Controllers\Controller;
 use App\Models\Hr\Unit;
 use App\Models\Commercial\MrBuyer;
 use App\Models\PmsModels\Suppliers;
+use App\Models\Merch\Supplier;
 use App\Models\Transport\TrVehicle;
 use App\Models\Inventory\MrSupplier;
 use App\Models\Transport\TrSupplier;
@@ -628,11 +629,11 @@ class BuyerLedgerController extends Controller{
             ->keyBy('supplier_id');
             
             $supplier_ids = collect($po_advance)->pluck('supplier_id');
-            $getSuppliers = Suppliers::whereIn('id', $supplier_ids)
-                ->select('id', 'name')
-                ->orderBy('name', 'asc')
+            $getSuppliers = Supplier::whereIn('sup_id', $supplier_ids)
+                ->select('sup_id as id', 'sup_name as name')
+                ->orderBy('sup_name', 'asc')
                 ->get()
-                ->keyBy('id');
+                ->keyBy('sup_id');
 
             $adv_arr = [];
             foreach($po_advance as $k => $advance){
@@ -813,7 +814,7 @@ class BuyerLedgerController extends Controller{
             $adv_qry = DB::table(DB::raw("({$subQuery->toSql()}) as p"))
                 ->mergeBindings($subQuery)
                 ->join('pms.purchase_orders as po', 'po.id', '=', 'p.purchase_order_id')
-                ->join('pms.suppliers as s', 's.id', '=', 'p.supplier_id')
+                ->join('mr_supplier as s', 's.sup_id', '=', 'p.supplier_id')
                 ->select(
                     DB::raw("CONCAT_WS('_', p.supplier_id, '2') as id"),
                     DB::raw('SUM(p.bill_amount) as bill_amount'),
@@ -1746,12 +1747,7 @@ class BuyerLedgerController extends Controller{
         //SupplierLedgers::with('coa')->whereNotNull('coa_id')->where('coa_id', '!=', '')->groupBy('coa_id')->get();
         //return $data['coas'];
 
-        $suppliers = $this->getSuppliers2($fcl); //FCLCustomer::orderBy('name', 'asc')->get();
-        // return $suppliers;
-        // $suppliers = Suppliers::orderBy('name', 'asc')->get();
-        // $customer_ids = collect($suppliers)->pluck('id')->all();
-        // return $suppliers;
-
+        $suppliers = $this->getSuppliers2($fcl);
         $openingBalance = $fdt ? SupplierLedgers::with(['entry.unit'])
             ->when($unit, function($q) use ($unit){
                 $q->whereHas('entry.unit', function($r) use ($unit){
@@ -1877,93 +1873,13 @@ class BuyerLedgerController extends Controller{
     }
 
     public function getSuppliers2($fcl = null){
-        $sup1 = DB::table('mr_supplier as s')
-            ->join('pms.supplier_ledgers as sl', 'sl.supplier_id', 's.sup_id')
-            ->select('s.sup_id as id', 's.sup_name as name', DB::raw("CONCAT_WS('_',sl.supplier_id,1) as sup_group"))
-            ->selectRaw("'1' AS stype")
-            ->where('sl.supplier_type', 1)
-            ->groupBy('sl.supplier_id')
-            ->get()
-            ->toArray();
-        $sup2 = DB::table('pms.suppliers as s')
-            ->join('pms.supplier_ledgers as sl', 'sl.supplier_id', 's.id')
-            ->select('s.id', 's.name', DB::raw("CONCAT_WS('_',sl.supplier_id,2) as sup_group"))
-            ->selectRaw("'2' AS stype")
-            ->where('sl.supplier_type', 2)
-            ->where('s.id', '<>', 12)
-            ->groupBy('sl.supplier_id')
-            ->get()
-            ->toArray();
-        $sup3 = DB::table('mbm_transport.tr_suppliers as s')
-            ->join('pms.supplier_ledgers as sl', 'sl.supplier_id', 's.id')
-            ->select('s.id', 's.name', DB::raw("CONCAT_WS('_',sl.supplier_id,3) as sup_group"))
-            ->selectRaw("'3' AS stype")
-            ->where('sl.supplier_type', 3)
-            ->groupBy('sl.supplier_id')
-            ->get()
-            ->toArray();
-        $sup4 = DB::table('mbmcomm.setup_shipping_company_name as s')
-            ->join('pms.supplier_ledgers as sl', 'sl.supplier_id', 's.id')
-            ->select('s.id', 's.ship_company_name as name', DB::raw("CONCAT_WS('_',sl.supplier_id,4) as sup_group"))
-            ->selectRaw("'4' AS stype")
-            ->where('sl.supplier_type', 4)
-            ->groupBy('sl.supplier_id')
-            ->get()
-            ->toArray();
-        $sup5 = DB::table('mbmcomm.export_forwarder as s')
-            ->join('pms.supplier_ledgers as sl', 'sl.supplier_id', 's.id')
-            ->select('s.id', 's.name', DB::raw("CONCAT_WS('_',sl.supplier_id,5) as sup_group"))
-            ->selectRaw("'5' AS stype")
-            ->where('sl.supplier_type', 5)
-            ->groupBy('sl.supplier_id')
-            ->get()
-            ->toArray();
-        $sup6 = DB::table('mbmcomm.setup_insurance_company_name as s')
-            ->join('pms.supplier_ledgers as sl', 'sl.supplier_id', 's.id')
-            ->select('s.id', 's.company_name as name', DB::raw("CONCAT_WS('_',sl.supplier_id,6) as sup_group"))
-            ->selectRaw("'6' AS stype")
-            ->where('sl.supplier_type', 6)
-            ->groupBy('sl.supplier_id')
-            ->get()
-            ->toArray();
-        $sup8 = DB::table('mbmcomm.setup_cnf_agent_master as s')
-            ->join('pms.supplier_ledgers as sl', 'sl.supplier_id', 's.id')
-            ->select('s.id', 's.agent_name as name', DB::raw("CONCAT_WS('_',sl.supplier_id,8) as sup_group"))
-            ->selectRaw("'8' AS stype")
-            ->where('sl.supplier_type', 8)
-            ->whereNotIn('s.id', [2, 7, 8])
-            ->groupBy('sl.supplier_id')
-            ->get()
-            ->toArray();
         $sup9 = DB::table('mr_buyer as s')
             ->join('pms.supplier_ledgers as sl', 'sl.supplier_id', 's.b_id')
             ->select('s.b_id as id', 's.b_name as name', DB::raw("CONCAT_WS('_',sl.supplier_id,9) as sup_group"))
             ->selectRaw("'9' AS stype")
             ->where('sl.supplier_type', 9)
             ->groupBy('sl.supplier_id')
-            ->get()
-            ->toArray();
-        $sup10 = DB::table('sub_contract_supplier as s')
-            ->join('pms.supplier_ledgers as sl', 'sl.supplier_id', 's.id')
-            ->select('s.id', 's.sup_name as name', DB::raw("CONCAT_WS('_',sl.supplier_id,10) as sup_group"))
-            ->selectRaw("'10' AS stype")
-            ->where('sl.supplier_type', 10)
-            ->groupBy('sl.supplier_id')
-            ->get()
-            ->toArray();
-        if($fcl){
-            $sup11 = DB::table('pythondb.contact_customer as s')
-                ->leftJoin('pms.supplier_ledgers as sl', 'sl.supplier_id', 's.id')
-                ->select('s.id', 's.name', 's.opening_balance', DB::raw("CONCAT_WS('_',sl.supplier_id,11) as sup_group"))
-                ->selectRaw("'11' AS stype")
-                // ->where('sl.supplier_type', 11)
-                ->groupBy('sl.supplier_id')
-                ->get()
-                ->toArray();
-            $rslt = $sup11; 
-        } else {
-            $rslt = array_merge($sup1,$sup2,$sup3,$sup4,$sup5,$sup6,$sup8+$sup9,$sup10);
-        }
+            ->get();
         
         $arr = [];
         foreach($rslt as $k => $f){
@@ -1973,11 +1889,6 @@ class BuyerLedgerController extends Controller{
                 'op_bal' => isset($f->opening_balance) && $f->opening_balance <> 0 ? $f->opening_balance : 0
             ];
         }
-
-        // Sort by 'name' alphabetically
-        // usort($arr, function ($a, $b) {
-        //     return strcmp($a['name'], $b['name']);
-        // });
 
         return $arr;
     }
@@ -1991,10 +1902,7 @@ class BuyerLedgerController extends Controller{
                 'name' => ltrim(rtrim($f['name'], ' '), ' '),
             ];
         }
-
-        // usort($arr, function($a, $b) {
-        //     return strcmp($a['name'], $b['name']); // for object properties
-        // });
+        
         return $arr;
     }
 }

@@ -104,8 +104,8 @@ class GRNController extends Controller{
             $cont = '';
             $supplier = $grn->relPurchaseOrder->relQuotation;
             $supplierLedgerHit = "";
-            if(isset($supplier->supplier_id) && $supplier->supplier_id != 12){
-                $sup = Suppliers::find($supplier->supplier_id);
+            if(isset($supplier->supplier_id) && $supplier->supplier_id != 2298){
+                $sup = Supplier::find($supplier->supplier_id);
                 $cont .= $sup ? 'Supplier: '. $sup->name.', ' : '';
                 $supplierLedgerHit = 1;
             }
@@ -260,7 +260,7 @@ class GRNController extends Controller{
         // 'po_id'             => $ftc->relPurchaseOrder->id,
         // 'po_ref_no'         => $ftc->relPurchaseOrder->reference_no,
         // 'items'             => $items,
-        // 'supplier'          => $ftc->relPurchaseOrder->relQuotation->relSuppliers->name,
+        // 'supplier'          => $ftc->relPurchaseOrder->relQuotation->relSuppliers->sup_name,
         // 'dept'              => $ftc->relPurchaseOrder->costCentre->name,
         // 'cost_centers'      => $cost_centers,
         // $qry = DB::select(

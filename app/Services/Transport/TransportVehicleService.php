@@ -11,17 +11,17 @@ class TransportVehicleService
     {
         $query = DB::table('mbm_transport.tr_vehicles as v')
         ->leftJoin('pms.chart_of_accounts as coa','v.payable_account_id','coa.id')
-        ->leftJoin('mbm_transport.tr_suppliers as s','v.supplier_id','s.id')
+        ->leftJoin('mr_supplier as s','v.supplier_id','s.sup_id')
         ->leftJoin('hr_as_basic_info as e', 'e.as_id', 'v.used_by')
         ->leftJoin('hr_location as l', 'l.hr_location_id', 'v.location_id')
         ->leftJoin('hr_unit as u', 'u.hr_unit_id', 'v.unit_id')
-        ->selectRaw("CONCAT_WS('-',associate_id, as_name) as usedBy, u.hr_unit_short_name as unit, l.hr_location_short_name as location, CASE WHEN vehicle_type = 1 THEN 'Private Car' WHEN vehicle_type = 2 THEN 'Pick-up' WHEN vehicle_type = 3 THEN 'Covered-van' END as vehicleType, CASE WHEN fuel_type = 1 THEN 'Octane' WHEN fuel_type = 2 THEN 'Diesel' WHEN fuel_type = 3 TheN 'LPG' WHEN fuel_type = 4 THEN 'CNG' END as fuelType, v.id, v.vehicle_no,v.driver_name,v.driver_mobile_no, v.type,v.supplier_id, s.name, s.phone, v.payable_account_id, CONCAT(CONCAT(coa.name,' [ ',coa.code),' ]') payable_account, v.vehicle_type, v.fuel_type, v.used_by, v.unit_id, v.location_id, v.rent_amount")
+        ->selectRaw("CONCAT_WS('-',associate_id, as_name) as usedBy, u.hr_unit_short_name as unit, l.hr_location_short_name as location, CASE WHEN vehicle_type = 1 THEN 'Private Car' WHEN vehicle_type = 2 THEN 'Pick-up' WHEN vehicle_type = 3 THEN 'Covered-van' END as vehicleType, CASE WHEN fuel_type = 1 THEN 'Octane' WHEN fuel_type = 2 THEN 'Diesel' WHEN fuel_type = 3 TheN 'LPG' WHEN fuel_type = 4 THEN 'CNG' END as fuelType, v.id, v.vehicle_no,v.driver_name,v.driver_mobile_no, v.type,v.supplier_id, s.sup_name, s.phone, v.payable_account_id, CONCAT(CONCAT(coa.name,' [ ',coa.code),' ]') payable_account, v.vehicle_type, v.fuel_type, v.used_by, v.unit_id, v.location_id, v.rent_amount")
         ->when($request->filled('search'), function ($q) use ($request) {
             $q->where(function ($o) use ($request) {
                 $o->where('v.vehicle_no', 'like', "%{$request->search}%")
                 ->orWhere('v.driver_name', 'like', "%{$request->search}%")
                 ->orWhere('v.driver_mobile_no', 'like', "%{$request->search}%")
-                ->orWhere('s.name', 'like', "%{$request->search}%");
+                ->orWhere('s.sup_name', 'like', "%{$request->search}%");
             });
         })
         ->when($request->filled('orderBy') && $request->filled('orderDir'), function ($q) use ($request) {

@@ -143,7 +143,7 @@
                     </tr>
                     <tr>
                         <td style="width:  50%;border-top: none !important;padding-left: 0px !important">
-                            <strong>{{ $purchaseOrder->relQuotation->relSuppliers->name.' ('.$purchaseOrder->relQuotation->relSuppliers->phone.')' }}</strong>
+                            <strong>{{ $purchaseOrder->relQuotation->relSuppliers->sup_name.' ('.$purchaseOrder->relQuotation->relSuppliers->phone.')' }}</strong>
                         </td>
                         <td style="width:  50%;border-top: none !important" colspan="2">
                             <strong>{{ $purchaseOrder->reference_no.' ('.date('Y-m-d', strtotime($purchaseOrder->po_date)).')' }}</strong>

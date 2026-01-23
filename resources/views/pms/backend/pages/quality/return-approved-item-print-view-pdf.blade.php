@@ -1,6 +1,6 @@
 @php
-$corporateAddress = \App\Models\PmsModels\SupplierAddress::where(['supplier_id' => isset($quotation->relPurchaseOrder->relQuotation->relSuppliers->id) ? $quotation->relPurchaseOrder->relQuotation->relSuppliers->id : 0, 'type' => 'corporate'])->first();
-$contactPersonSales = \App\Models\PmsModels\SupplierContactPerson::where(['supplier_id' => isset($quotation->relPurchaseOrder->relQuotation->relSuppliers->id) ? $quotation->relPurchaseOrder->relQuotation->relSuppliers->id : 0, 'type' => 'sales'])->first();
+$corporateAddress = \App\Models\PmsModels\SupplierAddress::where(['supplier_id' => isset($quotation->relPurchaseOrder->relQuotation->relSuppliers->sup_id) ? $quotation->relPurchaseOrder->relQuotation->relSuppliers->sup_id : 0, 'type' => 'corporate'])->first();
+$contactPersonSales = \App\Models\PmsModels\SupplierContactPerson::where(['supplier_id' => isset($quotation->relPurchaseOrder->relQuotation->relSuppliers->sup_id) ? $quotation->relPurchaseOrder->relQuotation->relSuppliers->sup_id : 0, 'type' => 'sales'])->first();
 
 $purchaseOrder = $quotation->relPurchaseOrder;
 $directPurchase = ($purchaseOrder->relQuotation->type == "direct-purchase" ? true : false);
@@ -172,7 +172,7 @@ $directPurchase = ($purchaseOrder->relQuotation->type == "direct-purchase" ? tru
 						@if($directPurchase)
 						<h2 class="mb-0"><strong>Internal Job Order</strong></h2>
 						@else
-						<h5 class="mb-0"><strong>Vendor Name:&nbsp;{{isset($purchaseOrder->relQuotation->relSuppliers->name) ? $purchaseOrder->relQuotation->relSuppliers->name : ''}}</strong></h5>
+						<h5 class="mb-0"><strong>Vendor Name:&nbsp;{{isset($purchaseOrder->relQuotation->relSuppliers->sup_name) ? $purchaseOrder->relQuotation->relSuppliers->sup_name : ''}}</strong></h5>
 						@endif
 					</td>
 					<td style="width: 50% !important;text-align: right !important">

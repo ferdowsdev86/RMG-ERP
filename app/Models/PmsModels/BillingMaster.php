@@ -6,6 +6,7 @@ use App\User;
 use App\Models\BaseModel;
 use Illuminate\Support\Facades\DB;
 use App\Models\PmsModels\Suppliers;
+use App\Models\Merch\Supplier;
 use App\Models\PmsModels\Grn\GoodsReceivedNote;
 use App\Models\PmsModels\Purchase\PurchaseOrder;
 use App\Models\PmsModels\Accounts\Entry;
@@ -45,7 +46,7 @@ class BillingMaster extends BaseModel
     }
     public function supplier()
     {
-        return $this->belongsTo(Suppliers::class,'supplier_id','id');
+        return $this->belongsTo(Supplier::class,'supplier_id','sup_id');
     }
 
     public function bill_grn()

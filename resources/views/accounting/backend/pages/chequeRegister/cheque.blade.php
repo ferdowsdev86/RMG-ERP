@@ -146,7 +146,7 @@
 								@if(request()->has('cash'))
 									<strong>Cash</strong>
 								@else
-									<strong>{{ isset($cheque->entry->purchaseOrder->purchaseOrder->relQuotation->relSuppliers->name) ? $cheque->entry->purchaseOrder->purchaseOrder->relQuotation->relSuppliers->name : '' }} ({{ isset($cheque->entry->purchaseOrder->purchaseOrder->relQuotation->relSuppliers->code) ? $cheque->entry->purchaseOrder->purchaseOrder->relQuotation->relSuppliers->code : '' }})</strong>
+									<strong>{{ isset($cheque->entry->purchaseOrder->purchaseOrder->relQuotation->relSuppliers->sup_name) ? $cheque->entry->purchaseOrder->purchaseOrder->relQuotation->relSuppliers->sup_name : '' }} ({{ isset($cheque->entry->purchaseOrder->purchaseOrder->relQuotation->relSuppliers->sup_code) ? $cheque->entry->purchaseOrder->purchaseOrder->relQuotation->relSuppliers->sup_code : '' }})</strong>
 								@endif
 							</h2>
 						</td>

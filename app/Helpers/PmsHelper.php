@@ -26,6 +26,7 @@ use App\Models\PmsModels\Accounts\CostCentre;
 use App\Models\PmsModels\Purchase\PurchaseOrder;
 use App\Models\PmsModels\Accounts\Menu\AccountsSubMenu;
 use App\Models\PmsModels\InventoryModels\InventoryLogs;
+use App\Models\Merch\Supplier;
 
 include 'DashboardHelper.php';
 
@@ -1780,8 +1781,8 @@ function getChartColor($object, $start_date, $end_date, $type = 'project', $cond
 }
 
 function updateSupplierProducts($supplier_id){
-	if($supplier_id == 12){
-		$supplier = \App\Models\PmsModels\Suppliers::with([
+	if($supplier_id == 2298){
+		$supplier = Supplier::with([
 	        'products'
 	    ])->findOrFail($supplier_id);
 
@@ -1790,7 +1791,7 @@ function updateSupplierProducts($supplier_id){
 	    if(isset($products[0])){
 	        foreach($products as $key => $product_id){
 	            array_push($array, [
-	                'supplier_id' => $supplier->id,
+	                'supplier_id' => $supplier->sup_id,
 	                'product_id' => $product_id,
 	            ]);
 	        }

@@ -299,10 +299,10 @@ class BillReceiveController extends Controller
             $q->where([['supplier_id',$request->vehicle_id],['supplier_type','App\Models\Transport\TrVehicle']]);
         })
         ->when(isset($request->tr_supplier_id) && !empty($request->tr_supplier_id),function($q) use ($request){
-            $q->where([['supplier_id',$request->tr_supplier_id],['supplier_type','App\Models\Transport\TrSupplier']]);
+            $q->where([['supplier_id',$request->tr_supplier_id],['supplier_type','App\Models\Merch\Supplier']]);
         })
         ->when(isset($request->insurance_company_id) && !empty($request->insurance_company_id),function($q) use ($request){
-            $q->where([['supplier_id',$request->insurance_company_id],['supplier_type','App\Models\Commercial\Setup\InsuranceCompanyName']]);
+            $q->where([['supplier_id',$request->insurance_company_id],['supplier_type','App\Models\Merch\Supplier']]);
         })
         ->when(isset($request->other_supplier_id) && !empty($request->other_supplier_id),function($q) use ($request){
             $supplier_explode = explode('_',$request->other_supplier_id);
@@ -358,53 +358,6 @@ class BillReceiveController extends Controller
         ->when(!$request->filled('orderBy') && !$request->filled('orderDir'), function ($q) use ($request) {
             $q->orderByDesc('id');
         });
-        // if ($request->has('search') && trim($request->get('search')) != '') {
-        //     $searchKey = trim($request->get('search'));
-        //     $query = $query->orWhere('amount', $searchKey)
-        //         ->orWhere('invoice_no','LIKE',"%{$searchKey}%")
-        //         ->orWhere('code','LIKE',"%{$searchKey}%")
-        //         ->orWhereHas('unit', function (Builder $unit_builder) use ($searchKey) {
-        //             $unit_builder->where('hr_unit_short_name', 'LIKE', "%{$searchKey}%");
-        //         })
-        //         ->orWhereHas('bill', function (Builder $builder) use ($searchKey) {
-        //             $builder->where('bill_type', 'LIKE', "%{$searchKey}%");
-        //         })
-        //         // ->orWhereIn('expense_head', $accountHead)
-        //         ->orWhereHas('costcenter', function (Builder $builder) use ($searchKey) {
-        //             $builder->where('hr_department_name', 'LIKE', "%{$searchKey}%");
-        //         })
-        //         ->orWhereHas('invoice', function (Builder $builder) use ($searchKey) {
-        //             $builder->where('invoice', 'LIKE', "%{$searchKey}%");
-        //         })
-        //         ->orWhereHas('com_invoice', function (Builder $builder) use ($searchKey) {
-        //             $builder->where('invoice_no', 'LIKE', "%{$searchKey}%");
-        //         })
-        //         ->orWhereHas('insurance_list', function (Builder $builder) use ($searchKey) {
-        //             $builder->where('mc_prefix_code', 'LIKE', "%{$searchKey}%");
-        //         })
-        //         ->orwhereHasMorph('subject',
-        //         [
-        //             CFImportBillMaster::class,
-        //             CFExportBillMaster::class,
-        //             InsuranceCompany::class,
-        //         ],
-        //         function ($query, $type) use($searchKey) {
-        //             if($type == "App\Models\Commercial\CFImportBillMaster")
-        //             {
-        //                 $query->where('bill_no','like' ,'%' . $searchKey. '%')
-        //                 ->orWhereHas('import_master', function($query) use($searchKey) {
-        //                     $query->where('transp_doc_no1','like' ,'%' . $searchKey. '%');
-        //                 });
-        //             }elseif ($type == "App\Models\Commercial\CFExportBillMaster") {
-        //                 $query->whereHas('export_master', function($query) use($searchKey) {
-        //                     $query->where('bl_no','like' ,'%' . $searchKey. '%')
-        //                     ->orWhere('invoice_no','like' ,'%' . $searchKey. '%');
-        //                 });
-        //             }elseif ($type == "App\Models\Commercial\InsuranceCompany") {
-        //                 $query->where('company_name','like' ,'%' . $searchKey. '%');
-        //             }
-        //         });
-        // }
 
         if(isset($request->excel) && $request->excel == 'download')
         {
@@ -1038,27 +991,10 @@ class BillReceiveController extends Controller
                 }
                 $billReceive->save();
                 $approve_data_exist = false;
-                // if(in_array($billReceive->status,[1,3]))
-                // {
-                //     if(in_array($billReceive->bill_receive_type,[10]))
-                //     {
-                //         $approve_data_exist = !MrCommonApproval::where('approval_name',$approval_name)
-                //         ->where('permission',$firstStage->permission)
-                //         ->where('status',0)
-                //         ->where('subject_id',$id)->exists();
-                //     }else{
-                //         $approve_data_exist = !MrCommonApproval::where('approval_name',$approval_name)
-                //         ->where('permission',$firstStage->permission)
-                //         ->where('status',0)
-                //         ->where('subject_id',$id)->exists();
-                //     }
-
-                // }elseif ($billReceive->status == 10) {
-                    $approve_data_exist = !MrCommonApproval::where('approval_name',$approval_name)
-                    ->where('permission',$firstStage->permission)
-                    ->where('status',0)
-                    ->where('subject_id',$id)->exists();
-                // }
+                $approve_data_exist = !MrCommonApproval::where('approval_name',$approval_name)
+                ->where('permission',$firstStage->permission)
+                ->where('status',0)
+                ->where('subject_id',$id)->exists();
 
                 if($approve_data_exist)
                 {
@@ -1653,7 +1589,7 @@ class BillReceiveController extends Controller
                     'exchange_rate' => $input->exchange_rate,
                     'remarks' => $input->remarks,
                     'supplier_id' => $input->type == 'Internal' ? null : $input->cnf_agent_id,
-                    'supplier_type'=> $input->type == 'Internal' ? null : ($input->cnf_agent_id ? 'App\Models\Commercial\Setup\CnfAgent' : ''),
+                    'supplier_type'=> $input->type == 'Internal' ? null : ($input->cnf_agent_id ? 'App\Models\Merch\Supplier' : ''),
                     'status' => 0
                 ];
 

@@ -3,7 +3,7 @@
 namespace App\Models\PmsModels;
 
 use Illuminate\Database\Eloquent\Model;
-
+use App\Models\Merch\Supplier;
 class SupplierPaymentTerm extends Model
 {
 	protected $table = 'pms.supplier_payment_terms';
@@ -34,6 +34,6 @@ class SupplierPaymentTerm extends Model
 
     public function relSupplier()
     {
-        return $this->belongsTo(Suppliers::class,'supplier_id ', 'id');
+        return $this->belongsTo(Supplier::class, 'supplier_id', 'sup_id');
     }
 }

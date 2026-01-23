@@ -15,7 +15,7 @@
 	<tbody>
 		<tr>
 			<td class="text-center">{{ isset($purchaseOrder->po_date) ? date('Y-m-d', strtotime($purchaseOrder->po_date)) : '' }}</td>
-			<td class="text-center">{{ isset($purchaseOrder->relQuotation->relSuppliers->name)?$purchaseOrder->relQuotation->relSuppliers->name.' ('.$purchaseOrder->relQuotation->relSuppliers->code.')':'' }}</td>
+			<td class="text-center">{{ isset($purchaseOrder->relQuotation->relSuppliers->sup_name)?$purchaseOrder->relQuotation->relSuppliers->sup_name.' ('.$purchaseOrder->relQuotation->relSuppliers->sup_code.')':'' }}</td>
 			<td class="text-center">{{ $purchaseOrder->reference_no }}</td>
 			<td class="text-center">{{ $purchaseOrder->relQuotation->exchangeRate->currency->name }}</td>
 			<td class="text-right">{{ systemMoneyFormat($purchaseOrder->gross_price) }}</td>

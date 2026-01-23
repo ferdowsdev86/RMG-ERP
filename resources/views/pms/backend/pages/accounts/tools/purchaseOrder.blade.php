@@ -23,7 +23,7 @@
 					@if($payment->bill_type == 'asset-costing-entries')
 						<strong>{{isset($payment->relSupplier->name) ? ucfirst($payment->relSupplier->name).' ('.$payment->relSupplier->code.')' : ''}}</strong>
 					@else
-						<strong>{{isset($payment->relPurchaseOrder->relQuotation->relSuppliers->name) ? ucfirst($payment->relPurchaseOrder->relQuotation->relSuppliers->name).' ('.$payment->relPurchaseOrder->relQuotation->relSuppliers->code.')' : ''}}</strong>
+						<strong>{{isset($payment->relPurchaseOrder->relQuotation->relSuppliers->sup_name) ? ucfirst($payment->relPurchaseOrder->relQuotation->relSuppliers->sup_name).' ('.$payment->relPurchaseOrder->relQuotation->relSuppliers->sup_code.')' : ''}}</strong>
 					@endif
 
 				</td>

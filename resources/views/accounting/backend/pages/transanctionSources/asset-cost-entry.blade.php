@@ -4,7 +4,7 @@
             <tr>
                 <td style="width: 25%">Vendor</td>
                 <td style="width: 5%" class="text-center">:</td>
-                <td><strong>{{ $model->supplier ? $model->supplier->name.' ('.$model->supplier->code.')' : ($model->purchaseOrder->relQuotation->relSuppliers->name.' ('.$model->purchaseOrder->relQuotation->relSuppliers->code.')') }}</strong></td>
+                <td><strong>{{ $model->supplier ? $model->supplier->name.' ('.$model->supplier->code.')' : ($model->purchaseOrder->relQuotation->relSuppliers->sup_name.' ('.$model->purchaseOrder->relQuotation->relSuppliers->sup_code.')') }}</strong></td>
             </tr>
             <tr>
                 <td style="width: 25%">Purchase Order</td>

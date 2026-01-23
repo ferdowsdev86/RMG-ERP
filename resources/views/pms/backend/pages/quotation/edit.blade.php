@@ -60,7 +60,7 @@
                                 <div class="col-md-3 col-sm-12">
                                     <p class="mb-1 font-weight-bold"><label for="supplier_id"><strong>{{ __('Supplier') }}<span class="text-danger">*</span></strong></label></p>
                                     <div class="input-group input-group-md mb-3 d-">
-                                        <input type="text" readonly  class="form-control" value="{{$quotation->relSuppliers->name}}">
+                                        <input type="text" readonly  class="form-control" value="{{$quotation->relSuppliers->sup_name}}">
                                     </div>
                                 </div>
                                 <div class="col-md-2 col-sm-12">

@@ -9,7 +9,7 @@ use App\Models\PmsModels\Grn\GoodsReceivedNote;
 use App\Models\PmsModels\Purchase\PurchaseOrder;
 use App\Models\Merch\SubContractSupplier;
 use App\Models\Merch\SubContract;
-
+use App\Models\Merch\Supplier;
 class SupplierPayment extends Model
 {
     use SoftDeletes;
@@ -37,7 +37,7 @@ class SupplierPayment extends Model
 
     public function relSupplier()
     {
-        return $this->belongsTo(Suppliers::class, 'supplier_id', 'id');
+        return $this->belongsTo(Supplier::class, 'supplier_id', 'sup_id');
     }
 
     public function relSubContractSupplier()

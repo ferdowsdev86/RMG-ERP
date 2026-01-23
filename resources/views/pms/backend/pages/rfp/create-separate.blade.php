@@ -236,7 +236,7 @@
             $('#reference_no').val(response.reference_no);
             var suppliers = '';
             $.each(response.suppliers, function(index, val) {
-                suppliers += '<option value="'+(val.id)+'">'+(val.name)+' ('+(val.code)+')</option>';
+                suppliers += '<option value="'+(val.sup_id)+'">'+val.sup_name+'</option>';
             });
             $('#supplier_id').html(suppliers);
         })

@@ -6,6 +6,7 @@ use App\Models\PmsModels\Product;
 use App\Models\PmsModels\Brand;
 use App\Models\PmsModels\Category;
 use App\Models\PmsModels\Suppliers;
+use App\Models\Merch\Supplier;
 use Maatwebsite\Excel\Concerns\ToModel;
 use Maatwebsite\Excel\Concerns\WithStartRow;
 use Maatwebsite\Excel\Concerns\WithValidation;
@@ -34,9 +35,9 @@ class ProductImport implements ToCollection, WithStartRow, WithHeadingRow,WithVa
 
             $supplier_array=[];
             foreach($suppliers as $phone){
-                $supplier=Suppliers::where('mobile_no',$phone)->first(['id']);
+                $supplier=Supplier::where('mobile',$phone)->first(['sup_id']);
                 if (!empty($supplier)) {
-                   array_push($supplier_array,$supplier->id);
+                   array_push($supplier_array,$supplier->sup_id);
                 }
             }
 

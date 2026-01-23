@@ -1,6 +1,6 @@
 @php
-$corporateAddress = \App\Models\PmsModels\SupplierAddress::where(['supplier_id' => isset($purchaseOrder->relQuotation->relSuppliers->id) ? $purchaseOrder->relQuotation->relSuppliers->id : 0, 'type' => 'corporate'])->first();
-$contactPersonSales = \App\Models\PmsModels\SupplierContactPerson::where(['supplier_id' => isset($purchaseOrder->relQuotation->relSuppliers->id) ? $purchaseOrder->relQuotation->relSuppliers->id : 0, 'type' => 'sales'])->first();
+$corporateAddress = \App\Models\PmsModels\SupplierAddress::where(['supplier_id' => isset($purchaseOrder->relQuotation->relSuppliers->sup_id) ? $purchaseOrder->relQuotation->relSuppliers->sup_id : 0, 'type' => 'corporate'])->first();
+$contactPersonSales = \App\Models\PmsModels\SupplierContactPerson::where(['supplier_id' => isset($purchaseOrder->relQuotation->relSuppliers->sup_id) ? $purchaseOrder->relQuotation->relSuppliers->sup_id : 0, 'type' => 'sales'])->first();
 @endphp
 <!DOCTYPE html>
 <html>
@@ -88,7 +88,7 @@ $contactPersonSales = \App\Models\PmsModels\SupplierContactPerson::where(['suppl
 												<tbody>
 													<tr>
 														<td style="width: 50% !important">
-															<h5 class="mb-0"><strong>Vendor Name:&nbsp;{{isset($purchaseOrder->relQuotation->relSuppliers->name) ? $purchaseOrder->relQuotation->relSuppliers->name : ''}}</strong></h5>
+															<h5 class="mb-0"><strong>Vendor Name:&nbsp;{{isset($purchaseOrder->relQuotation->relSuppliers->sup_name) ? $purchaseOrder->relQuotation->relSuppliers->sup_name : ''}}</strong></h5>
 														</td>
 														<td style="width: 50% !important;text-align: right !important">
 															{!! printBarcode($purchaseOrder->reference_no, 'float: right') !!}

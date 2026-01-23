@@ -124,7 +124,7 @@ use App\Models\PmsModels\PurchaseReturn;
 
                                     <a target="__blank" href="{{url('pms/quotation/cs-compare-view-pdf/'.$values->request_proposal_id)}}" class="btn btn-warning btn-xs" title="Quotation CS History"><i class="las la-list"></i></a>
                                 </td>
-                                <td>{{isset($values->relSuppliers->name)?$values->relSuppliers->name:''}}</td>
+                                <td>{{isset($values->relSuppliers->sup_name)?$values->relSuppliers->sup_name:''}}</td>
 
                                 <td class="text-right">{{ systemMoneyFormat($values->total_price)}}</td>
                                 {{-- <td class="text-right">{{$values->discount}} </td> --}}
@@ -164,7 +164,7 @@ use App\Models\PmsModels\PurchaseReturn;
                                 <td class="text-center">1</td>
                                 <td> <a href="javascript:void(0)" class=" btn-link showPODetails" data-src="{{route('pms.purchase.order-list.show',$purchaseOrder->id)}}">{{$purchaseOrder->reference_no}}</a></td>
                                 <td>{{date('d-m-Y',strtotime($purchaseOrder->po_date))}}</td>
-                                <td>{{isset($purchaseOrder->relQuotation->relSuppliers->name)?$purchaseOrder->relQuotation->relSuppliers->name:''}}</td>
+                                <td>{{isset($purchaseOrder->relQuotation->relSuppliers->sup_name)?$purchaseOrder->relQuotation->relSuppliers->sup_name:''}}</td>
                                 
 
                                 <td class="text-center">{{isset($purchaseOrder->relPurchaseOrderItems)? $purchaseOrder->relPurchaseOrderItems->sum('qty'):0}}</td>
@@ -586,7 +586,7 @@ use App\Models\PmsModels\PurchaseReturn;
                     <td class="text-center">1</td>
                     <td><a href="javascript:void(0)" class="btn-link showPODetails" onclick="showPODetails($(this))" data-src="{{route('pms.purchase.order-list.show',$billManage->id)}}">{{$billManage->reference_no}}</a></td>
                     <td class="text-center">{{date('Y-m-d',strtotime($billManage->po_date))}}</td>
-                    <td>{{(isset($billManage->relQuotation->relSuppliers->name) ? $billManage->relQuotation->relSuppliers->name.' ('.$billManage->relQuotation->relSuppliers->code.')' : '')}}</td>
+                    <td>{{(isset($billManage->relQuotation->relSuppliers->sup_name) ? $billManage->relQuotation->relSuppliers->sup_name.' ('.$billManage->relQuotation->relSuppliers->sup_code.')' : '')}}</td>
                     
                     <td>{{isset($billManage->relPurchaseOrderItems) ? $billManage->relPurchaseOrderItems->sum('qty') : 0}}</td>
                     <td>

@@ -50,12 +50,12 @@
                                             <li>
 
                                                 <div class="ratings">
-                                                    <a href="{{route('pms.supplier.profile',$quotation->relSuppliers->id)}}" target="_blank"><span>Rating:</span></a> {!!ratingGenerate($totalScore,$totalCount)!!}
+                                                    <a href="{{route('pms.supplier.profile',$quotation->relSuppliers->sup_id)}}" target="_blank"><span>Rating:</span></a> {!!ratingGenerate($totalScore,$totalCount)!!}
 
                                                 </div>
                                                 <h5 class="review-count"></h5>
                                             </li>
-                                            <li><strong>{{__('Supplier')}} :</strong> {{$quotation->relSuppliers->name}}</li>
+                                            <li><strong>{{__('Supplier')}} :</strong> {{$quotation->relSuppliers->sup_name}}</li>
                                             <li><strong>{{__('Date')}} :</strong> {{date('d-m-Y',strtotime($quotation->quotation_date))}}</li>
                                         </ul>
                                     </div>

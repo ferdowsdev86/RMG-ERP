@@ -4,7 +4,7 @@ namespace App\Models\PmsModels;
 
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\SoftDeletes;
-
+use App\Models\Merch\Supplier;
 class SupplierAddress extends Model
 {
     use SoftDeletes;
@@ -24,7 +24,7 @@ class SupplierAddress extends Model
 
     public function supplier()
     {
-        return $this->belongsTo(Suppliers::class);
+        return $this->belongsTo(Supplier::class);
     }
 
     protected $dates = [

@@ -2037,7 +2037,7 @@ function transactionVendor($item){
                 array_push($coa, $model->relPurchaseOrder->relQuotation->relSuppliers->payable_account_id > 0 ? $model->relPurchaseOrder->relQuotation->relSuppliers->payable_account_id : $accountDefaultSettings['supplier_payable_account']);
                 array_push($coa, $model->relPurchaseOrder->relQuotation->relSuppliers->advance_account_id > 0 ? $model->relPurchaseOrder->relQuotation->relSuppliers->advance_account_id : $accountDefaultSettings['supplier_advance_account']);
                 if(in_array($item->chart_of_account_id, $coa)){
-                    $vendor = '<br>['.$model->relPurchaseOrder->relQuotation->relSuppliers->code .'] '.$model->relPurchaseOrder->relQuotation->relSuppliers->name;
+                    $vendor = '<br>['.$model->relPurchaseOrder->relQuotation->relSuppliers->sup_code .'] '.$model->relPurchaseOrder->relQuotation->relSuppliers->sup_name;
                 }
             }elseif(in_array($item->type, ['advance-payment', 'advance-clearing', 'supplier-payment'])){
                 $model = \App\Models\PmsModels\SupplierPayment::findOrFail($item->source);
@@ -2051,7 +2051,7 @@ function transactionVendor($item){
                 array_push($coa, $model->purchaseOrder->relQuotation->relSuppliers->payable_account_id > 0 ? $model->purchaseOrder->relQuotation->relSuppliers->payable_account_id : $accountDefaultSettings['supplier_payable_account']);
                 array_push($coa, $model->purchaseOrder->relQuotation->relSuppliers->advance_account_id > 0 ? $model->purchaseOrder->relQuotation->relSuppliers->advance_account_id : $accountDefaultSettings['supplier_advance_account']);
                 if(in_array($item->chart_of_account_id, $coa)){
-                    $vendor = $model->supplier ? '<br>['.$model->supplier->code.'] '.$model->supplier->name : ('<br>['.$model->purchaseOrder->relQuotation->relSuppliers->code.'] '.$model->purchaseOrder->relQuotation->relSuppliers->name);
+                    $vendor = $model->supplier ? '<br>['.$model->supplier->code.'] '.$model->supplier->name : ('<br>['.$model->purchaseOrder->relQuotation->relSuppliers->sup_code.'] '.$model->purchaseOrder->relQuotation->relSuppliers->sup_name);
                 }
             }
         }
@@ -2068,7 +2068,7 @@ function getEntryVendor($entry){
         if(isset($entry->purchaseOrder->supplier->id)){
             $supplier = $entry->purchaseOrder->supplier->name.' ('.$entry->purchaseOrder->supplier->code.')';
         }else{
-            $supplier = $entry->purchaseOrder->purchaseOrder->relQuotation->relSuppliers->name.' ('.$entry->purchaseOrder->purchaseOrder->relQuotation->relSuppliers->code.')';
+            $supplier = $entry->purchaseOrder->purchaseOrder->relQuotation->relSuppliers->sup_name.' ('.$entry->purchaseOrder->purchaseOrder->relQuotation->relSuppliers->sup_code.')';
         }
     }
     return $supplier;

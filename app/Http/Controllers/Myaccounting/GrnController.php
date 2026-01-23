@@ -26,14 +26,14 @@ class GrnController extends Controller{
             $qry = DB::table('pms.goods_received_notes as grn')
             ->join('pms.purchase_orders as po', 'po.id', 'grn.purchase_order_id')
             ->join('pms.quotations as qt', 'qt.id', 'po.quotation_id')
-            ->join('pms.suppliers as sup', 'sup.id', 'qt.supplier_id')
+            ->join('mr_supplier as sup', 'sup.sup_id', 'qt.supplier_id')
             ->select(
                 'grn.grn_reference_no as grn_no',
                 'grn.grn_date',
                 'grn.gross_price as grn_value',
                 'po.reference_no as po_no',
-                'sup.name as supplier',
-                'sup.id as sup_id'
+                'sup.sup_name as supplier',
+                'sup.sup_id as sup_id'
             )
             ->where('qt.type', 'manual')
             ->where('grn.grn_status', 1)
@@ -43,7 +43,7 @@ class GrnController extends Controller{
             ->join('pms.billing_child as bc', 'bc.grn_id', 'grn.id')
             ->join('pms.billing_master as bm', 'bm.id', 'bc.bm_id')
             ->join('pms.purchase_orders as po', 'po.id', 'grn.purchase_order_id')
-            ->join('pms.suppliers as sup', 'sup.id', 'bm.supplier_id')
+            ->join('mr_supplier as sup', 'sup.sup_id', 'bm.supplier_id')
             ->join('pms.quotations as qt', 'qt.id', 'po.quotation_id')
             ->select(
                 'grn.id as grn_id',
@@ -52,8 +52,8 @@ class GrnController extends Controller{
                 'grn.gross_price as grn_value',
                 'grn.bill_status',
                 'po.reference_no as po_no',
-                'sup.name as supplier',
-                'sup.id as sup_id',
+                'sup.sup_name as supplier',
+                'sup.sup_id as sup_id',
                 'bm.id as bill_id',
                 'bm.bill_no',
                 //'bm.bill_amount',
@@ -85,12 +85,12 @@ class GrnController extends Controller{
 
         $data['data'] = $qry->get();
 
-        $data['suppliers'] = DB::table('pms.suppliers as sup')
-        ->join('pms.quotations as qt', 'qt.supplier_id', 'sup.id')
+        $data['suppliers'] = DB::table('mr_supplier as sup')
+        ->join('pms.quotations as qt', 'qt.supplier_id', 'sup.sup_id')
         ->select('sup.*')
-        ->where('sup.status', 'active')
+        ->where('sup.status', 1)
         ->groupBy('qt.supplier_id')
-        ->orderBy('sup.name', 'asc')
+        ->orderBy('sup.sup_name', 'asc')
         ->get();
 
         return view('report.unbilled-grn', $data);

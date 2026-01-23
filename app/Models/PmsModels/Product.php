@@ -7,6 +7,7 @@ use App\Models\PmsModels\Brand;
 use App\Models\PmsModels\CcAgCoa;
 use App\Models\PmsModels\Category;
 use App\Models\PmsModels\Suppliers;
+use App\Models\Merch\Supplier;
 use App\Models\PmsModels\ProductUnit;
 use App\Models\PmsModels\ProductModel;
 use Illuminate\Database\Eloquent\Model;
@@ -76,7 +77,7 @@ class Product extends Model
 
     public function suppliers()
     {
-        return $this->belongsToMany(Suppliers::class, 'pms.products_supplier','product_id', 'supplier_id');
+        return $this->belongsToMany(Supplier::class, 'pms.products_supplier','product_id', 'supplier_id');
     }
 
     public function brand()

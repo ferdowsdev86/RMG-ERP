@@ -3,7 +3,7 @@
 namespace App\Models\FixedAssets;
 
 use Illuminate\Database\Eloquent\Model;
-
+use App\Models\Merch\Supplier;
 class AssetCostingEntry extends Model
 {
 	protected $table = 'pms.asset_costing_entries';
@@ -28,7 +28,7 @@ class AssetCostingEntry extends Model
 
     public function supplier()
     {
-        return $this->hasOne(\App\Models\PmsModels\Suppliers::class, 'id', 'supplier_id');
+        return $this->hasOne(Supplier::class, 'sup_id', 'supplier_id');
     }
 
     public function purchaseOrder()

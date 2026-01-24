@@ -64,7 +64,7 @@ class IJO extends BaseModel
 
     private function get_datatable_query()
     {
-        $this->column_order = ['po.id', 'po.reference_no', 'po.po_date','s.name', 'q.reference_no','po.total_price','po.vat','po.gross_price', 'iou.iou_code', null];
+        $this->column_order = ['po.id', 'po.reference_no', 'po.po_date','s.sup_name', 'q.reference_no','po.total_price','po.vat','po.gross_price', 'iou.iou_code', null];
         $includeUsers = includeUsers();
         // dd(auth()->user()->hasRole('Department-Head'),$includeUsers);
         $query = DB::table($this->table.' as po')
@@ -85,7 +85,7 @@ class IJO extends BaseModel
             }
 
         })
-        ->select('po.*','q.reference_no as quotation_no','s.name as supplier_name','s.code','iou.iou_code','u.name','u.associate_id',
+        ->select('po.*','q.reference_no as quotation_no','s.sup_name as supplier_name','s.sup_code','iou.iou_code','u.name','u.associate_id',
     DB::raw("(SELECT COUNT(grn.id) FROM pms.goods_received_notes AS grn WHERE grn.purchase_order_id = po.id) AS count_grn"));
 
         //search query

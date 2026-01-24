@@ -8,7 +8,7 @@
                     <input type="hidden" name="po_id" id="po_id" value="{{$purchaseOrder->id}}">
                     <div class="well col-6">
                         <ul class="list-unstyled mb0">
-                            <li><strong>{{__('Supplier') }} :</strong> {{isset($purchaseOrder->relQuotation->relSuppliers->name)?$purchaseOrder->relQuotation->relSuppliers->sup_name:''}}</li>
+                            <li><strong>{{__('Supplier') }} :</strong> {{isset($purchaseOrder->relQuotation->relSuppliers->sup_name)?$purchaseOrder->relQuotation->relSuppliers->sup_name:''}}</li>
                             <li><strong>{{__('Code') }} :</strong> {{isset($purchaseOrder->relQuotation->relSuppliers->sup_code)?$purchaseOrder->relQuotation->relSuppliers->sup_code:''}}</li>
                             <li><strong>{{__('Email')}} :</strong> {{isset($purchaseOrder->relQuotation->relSuppliers->email)?$purchaseOrder->relQuotation->relSuppliers->email:''}}</li>
                             <li><strong>{{__('Phone')}} :</strong> {{isset($purchaseOrder->relQuotation->relSuppliers->phone)?$purchaseOrder->relQuotation->relSuppliers->phone:''}}</li>

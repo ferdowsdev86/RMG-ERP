@@ -63,7 +63,7 @@
                                             <option value="{{ null }}" data-currencies="">{{ __('Select One') }}</option>
                                             @if(count($requestProposal->defineToSupplier->whereNotIn('supplier_id', $quotationSupplierArray)) > 0)
                                             @foreach($requestProposal->defineToSupplier->whereNotIn('supplier_id', $quotationSupplierArray) as $key => $data)
-                                            <option value="{{ $data->supplier->id }}" data-currencies="{{ $data->supplier->suppleierCurrencies->pluck('currency_id')->implode(',') }}">{{ $data->supplier->name }} ({{ $data->supplier->code }})</option>
+                                            <option value="{{ $data->supplier->id }}" data-currencies="{{ $data->supplier->suppleierCurrencies->pluck('currency_id')->implode(',') }}">{{ $data->supplier->sup_name }} ({{ $data->supplier->sup_code }})</option>
                                             @endforeach
                                             @endif
                                         </select>

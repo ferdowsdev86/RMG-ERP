@@ -316,7 +316,7 @@ class ReportBuilderController extends Controller
         }
 
         if ($request->filled('supplier_id.id')) {
-            $baseQuery->where('s.id', $request->input('supplier_id.id'));
+            $baseQuery->where('s.sup_id', $request->input('supplier_id.id'));
         }
 
         if ($request->filled('local_supplier_id.id')) {
@@ -468,7 +468,7 @@ class ReportBuilderController extends Controller
         }
 
         if ($request->filled('supplier_id.id')) {
-            $baseQuery->where('s.id', $request->input('supplier_id.id'));
+            $baseQuery->where('s.sup_id', $request->input('supplier_id.id'));
         }
 
         if ($request->filled('local_supplier_id.id')) {

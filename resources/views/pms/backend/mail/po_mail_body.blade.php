@@ -7,7 +7,7 @@
 	<title>{{$title}}</title>
 </head>
 <body>
-	<p style="font-size:16px;font-weight:500">Hi {{ $purchaseOrder->relQuotation->relSuppliers->name}},</p>
+	<p style="font-size:16px;font-weight:500">Hi {{ $purchaseOrder->relQuotation->relSuppliers->sup_name}},</p>
 	<p style="font-size:16px;font-weight:500">You receive an order against this quotation number ({{$purchaseOrder->relQuotation->reference_no}}) from MBM group, PO reference is  {{$purchaseOrder->reference_no}}.</p>
 	<p style="font-size:16px;font-weight:500">Please check the attachment below and reply to us if you need to know more.</p>
 

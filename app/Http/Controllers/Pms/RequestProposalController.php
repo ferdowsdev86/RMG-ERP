@@ -33,6 +33,7 @@ use App\Models\PmsModels\Rfp\RequestProposalDetails;
 use App\Models\PmsModels\RequestProposalRequisitions;
 use App\Models\PmsModels\Purchase\PurchaseOrderRequisition;
 use App\Models\PmsModels\Rfp\RequestProposalDefineSupplier;
+use App\Models\Merch\Supplier;
 
 class RequestProposalController extends Controller
 {
@@ -183,20 +184,20 @@ class RequestProposalController extends Controller
                     $suppliers = '';
                     if($requestProposal->defineToSupplier->count() > 0){
                         foreach($requestProposal->defineToSupplier as $key => $supplier){
-                            $suppliers .= ($key > 0 ? ', ' : '').$supplier->supplier->name.' ('.$supplier->supplier->code.')';
+                            $suppliers .= ($key > 0 ? ', ' : '').$supplier->supplier->sup_name.' ('.$supplier->supplier->sup_code.')';
                         }
                     }
                     return $suppliers;
                 })
                 ->filterColumn('suppliers', function ($query, $keyword) {
                     $query->whereHas('defineToSupplier.supplier', function($query) use($keyword){
-                        return $query->where('name', 'LIKE', '%'.$keyword.'%')
-                                     ->orWhere('code', 'LIKE', '%'.$keyword.'%');
+                        return $query->where('sup_name', 'LIKE', '%'.$keyword.'%')
+                                     ->orWhere('sup_code', 'LIKE', '%'.$keyword.'%');
                     });
                 })
                 ->orderColumn('suppliers', function ($query, $order) {
-                    return pleaseSortMe($query, $order, RequestProposalDefineSupplier::select('supplier.name')
-                        ->join('suppliers', 'suppliers.id', '=', 'request_proposal_define_suppliers.supplier_id')
+                    return pleaseSortMe($query, $order, RequestProposalDefineSupplier::select('mr_supplier.sup_name')
+                        ->join('mr_supplier', 'mr_supplier.sup_id', '=', 'request_proposal_define_suppliers.supplier_id')
                         ->whereColumn('request_proposal_define_suppliers.request_proposal_id', 'request_proposals.id')
                         ->take(1)
                     );
@@ -795,7 +796,7 @@ class RequestProposalController extends Controller
         $products = (isset($request->products) ? $request->products : []);
         $suppliers = [];
         if(count($products) > 0){
-            $suppliers = Suppliers::where('status', 'Active')
+            $suppliers = Supplier::where('status', 1)
             ->whereHas('products', function($query) use($products) {
                 return $query->distinct()->whereIn('product_id', $products);
             }, '=', count($products))
@@ -857,11 +858,7 @@ class RequestProposalController extends Controller
         $products = $requisitionItems->pluck('product_id')->toArray();
         $suppliers = [];
         if(count($products) > 0){
-            $suppliers = Suppliers::where('status', 'Active')
-            // ->whereHas('products', function($query) use($products) {
-            //     return $query->distinct()->whereIn('product_id', $products);
-            // }, '=', count($products))
-            ->get();
+            $suppliers = Supplier::where('status', 1)->orderBy('sup_name', 'asc')->get();
         }
 
         $clue = 'GRP';
@@ -976,10 +973,12 @@ class RequestProposalController extends Controller
         DB::beginTransaction();
         try {
             //Check for Appropiete Suppliers
-            $suppliers = Suppliers::with([
+            $suppliers = Supplier::with([
                 'products'
             ])
-            ->whereIn('id', $request->supplier_id)
+            ->whereIn('sup_id', $request->supplier_id)
+            ->where('status', 1)
+            ->orderBy('sup_name', 'asc')
             ->get();
 
             $products = Product::with([
@@ -993,20 +992,20 @@ class RequestProposalController extends Controller
             $array = [];
             if($suppliers->count() > 0){
                 foreach($suppliers as $key => $supplier){
-                $array[$supplier->id] = 0;
+                $array[$supplier->sup_id] = 0;
                 $supplier_messages = '';
                     if($products->count() > 0){
                         foreach($products as $key => $product){
                             if($supplier->products->where('id', $product->id)->count() == 0){
                                 $error_count++;
-                                $array[$supplier->id]++;
+                                $array[$supplier->sup_id]++;
                                 $supplier_messages .= '<strong>'.$product->name.' '.getProductAttributesFaster($product).'</strong>, ';
                             }
                         }
                     }
 
-                    if($array[$supplier->id] > 0){
-                        $messages .= '<li class="text-white"><strong>'.$supplier->name.' ('.$supplier->code.')</strong> does not supply - '.$supplier_messages.'</li>';
+                    if($array[$supplier->sup_id] > 0){
+                        $messages .= '<li class="text-white"><strong>'.$supplier->sup_name.' ('.$supplier->sup_code.')</strong> does not supply - '.$supplier_messages.'</li>';
                     }
                 }
             }
@@ -1115,7 +1114,7 @@ class RequestProposalController extends Controller
             'request_date' => ['required', 'date'],
             'reference_no' => ['required'],
             'supplier_id' => ['required'],
-            // "supplier_id.*"  => "exists:pms.suppliers,id",
+            // "supplier_id.*"  => "exists:mr_supplier,sup_id",
             "requisition_item_id"    => "required|min:1",
         ]);
 
@@ -1127,10 +1126,12 @@ class RequestProposalController extends Controller
         try {
             // dd($request->requisition_item_id);
             //Check for Appropiete Suppliers
-            $suppliers = Suppliers::with([
+            $suppliers = Supplier::with([
                 'products'
             ])
-            ->whereIn('id', $request->supplier_id)
+            ->whereIn('sup_id', $request->supplier_id)
+            ->where('status', 1)
+            ->orderBy('sup_name', 'asc')
             ->get();
 
             $requisitionItems = RequisitionItem::with([
@@ -1146,40 +1147,8 @@ class RequestProposalController extends Controller
             // return $requisitionItems;
 
             $error_count = 0;
-            // $messages = '<ul class="pl-0 text-white">';
-            // $array = [];
-            // if($suppliers->count() > 0){
-            //     foreach($suppliers as $key => $supplier){
-            //     $array[$supplier->id] = 0;
-            //     $supplier_messages = '';
-            //         if($requisitionItems->count() > 0){
-            //             foreach($requisitionItems as $key => $requisitionItem){
-            //                 if($supplier->products->where('id', $requisitionItem->product_id)->count() == 0){
-            //                     $error_count++;
-            //                     $array[$supplier->id]++;
-            //                     $supplier_messages .= '<strong>'.$requisitionItem->product->name.' '.getProductAttributesFaster($requisitionItem->product).'</strong>, ';
-            //                 }
-            //             }
-            //         }
-
-            //         if($array[$supplier->id] > 0){
-            //             $messages .= '<li class="text-white"><strong>'.$supplier->name.' ('.$supplier->code.')</strong> does not supply - '.$supplier_messages.'</li>';
-            //         }
-            //     }
-            // }
-            // $messages .= '</ul>';
 
             $requestProposalDefine = [];
-
-            // if($error_count > 0){
-            //     return response()->json([
-            //         'success' => false,
-            //         'message' => $messages
-            //     ]);
-            // }
-
-            //Check for Appropiete Suppliers
-
             $requestProposal = RequestProposal::create([
                 'type'=>$proposalType,
                 'reference_no'=>$request->reference_no,
@@ -1304,13 +1273,13 @@ class RequestProposalController extends Controller
 
     public function mailSendToSuppliers($requestProposalId,$supplierIds,$proposalType=null){
 
-        $suppliers =  Suppliers::where('status', 'Active')->whereIn('id',$supplierIds)->get();
+        $suppliers =  Supplier::where('status', 1)->where('sup_name', 'asc')->whereIn('sup_id',$supplierIds)->get();
 
         foreach ($suppliers as $key=>$supplier){
 
             $requestProposal=RequestProposal::with('defineToSupplier','requestProposalDetails','requestProposalDetails.product')
             ->whereHas('defineToSupplier',function ($query)use ($supplier) {
-                $query->where('request_proposal_define_suppliers.supplier_id',$supplier->id);
+                $query->where('request_proposal_define_suppliers.supplier_id',$supplier->sup_id);
             })
             ->find($requestProposalId);
 
@@ -1433,10 +1402,10 @@ class RequestProposalController extends Controller
                 array_push($getSupplierIds,$data->supplier_id);
             }
 
-            $supplierList = Suppliers::where('status', 'Active')->whereIn('id',$getSupplierIds)->pluck('name','id')->all();
+            $supplierList = Supplier::whereIn('sup_id',$getSupplierIds)->where('status', 1)->pluck('sup_name as name','sup_id as id')->all();
 
             $currencyTypes = CurrencyType::with(['currencies'])->get();
-            $supplier = Suppliers::where('deletable', 'no')->first();
+            $supplier = Supplier::where('sup_id', 2298)->first();
             $chartOfAccountsOptions = chartOfAccountsOptions([], 0, 0, getAllGroupAndLedgers());
             if ($requisition->count() > 0) {
                 return view('pms.backend.pages.store.store-inventory-purchase', compact('title','req','requisition','req_id','supplierList','prefix','requisitionIds', 'currencyTypes', 'supplier','chartOfAccountsOptions','countProductDoesntHaveCoa'));
@@ -1596,7 +1565,7 @@ class RequestProposalController extends Controller
             'request_date' => ['required', 'date'],
             'type' => ['required'],
             'supplier_id' => ['required'],
-            "supplier_id.*"  => "exists:pms.suppliers,id",
+            "supplier_id.*"  => "exists:mr_supplier,sup_id",
             "product_id"    => "required|min:1",
         ]);
 

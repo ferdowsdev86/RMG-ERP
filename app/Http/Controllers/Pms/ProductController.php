@@ -12,6 +12,7 @@ use App\Models\PmsModels\Product;
 use App\Models\PmsModels\Category;
 use App\Models\PmsModels\Attribute;
 use App\Models\PmsModels\Suppliers;
+use App\Models\Merch\Supplier;
 use App\Http\Controllers\Controller;
 use Maatwebsite\Excel\Facades\Excel;
 use App\Models\PmsModels\ProductUnit;
@@ -319,7 +320,7 @@ class ProductController extends Controller
             $data = [
                 'title' => 'New Product',
                 'categories' => Category::all(),
-                'suppliers' => Suppliers::where('status', 'Active')->pluck('name','id')->all(),
+                'suppliers' => Supplier::where('status', 1)->orderBy('sup_name', 'asc')->pluck('sup_name as name','sup_id as id')->all(),
                 'brands' => Brand::pluck('name','id')->all(),
                 'unit' => ProductUnit::pluck('unit_name','id')->all(),
                 'sku' => '',
@@ -513,7 +514,7 @@ class ProductController extends Controller
             $product->req_type = 'put';
             $suppliers = [];
             foreach ($product->suppliers as $supplier){
-                $suppliers[] = $supplier->id;
+                $suppliers[] = $supplier->sup_id;
             }
 
             $product->supplier = $suppliers;
@@ -563,7 +564,7 @@ class ProductController extends Controller
             $data = [
                 'title' => 'Edit Product',
                 'categories' => Category::all(),
-                'suppliers' => Suppliers::where('status', 'Active')->get(['id', 'name']),
+                'suppliers' => Supplier::where('status', 1)->orderBy('sup_name', 'asc')->get(['sup_id as id', 'sup_name as name']),
                 'brands' => Brand::pluck('name','id')->all(),
                 'unit' => ProductUnit::pluck('unit_name','id')->all(),
                 'attributes' => Attribute::with('options')->get(),
@@ -758,7 +759,7 @@ class ProductController extends Controller
             'category' => Category::has('category')->inRandomOrder()->first(['code']),
             'brand' => Brand::inRandomOrder()->first(['code']),
             'unit' => ProductUnit::inRandomOrder()->first(['unit_name']),
-            'supplier_mobile' => Suppliers::where('status', 'Active')->inRandomOrder()->take('3')->pluck('mobile_no')->implode(',')
+            'supplier_mobile' => Supplier::where('status', 1)->inRandomOrder()->take('3')->pluck('mobile')->implode(',')
         ];
 
         return Excel::download(new \App\Exports\PMS\ProductSample($data), 'Product Upload Sample.xlsx');
@@ -875,7 +876,7 @@ class ProductController extends Controller
             $data = [
                 'title' => 'Copy Product',
                 'categories' => Category::all(),
-                'suppliers' => Suppliers::where('status', 'Active')->get(['id', 'name']),
+                'suppliers' => Supplier::where('status', 1)->orderBy('sup_name', 'asc')->get(['sup_id as id', 'sup_name as name']),
                 'brands' => Brand::pluck('name','id')->all(),
                 'unit' => ProductUnit::pluck('unit_name','id')->all(),
                 'attributes' => Attribute::with('options')->get(),

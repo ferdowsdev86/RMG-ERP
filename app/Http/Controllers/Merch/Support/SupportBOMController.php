@@ -138,6 +138,8 @@ class SupportBOMController extends Controller
 
             $supplier = DB::table('mr_supplier')
             ->select('sup_id', 'sup_name')
+            ->where('status', 1)
+            ->orderBy('sup_name', 'asc')
             ->get()
             ->keyBy('sup_id');
 

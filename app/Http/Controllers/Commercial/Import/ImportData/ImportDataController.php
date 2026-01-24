@@ -387,7 +387,7 @@ class ImportDataController extends Controller
     public function showList(){
 
         $bank  = CommBank::pluck('bank_name','id');
-        $supplier = Supplier::pluck('sup_name','sup_id');
+        $supplier = Supplier::where('status', 1)->pluck('sup_name','sup_id');
         $unit = Unit::pluck('hr_unit_name','hr_unit_id');
 
         return view('commercial/import/import_data/import_data_list', compact('supplier','unit','bank'));

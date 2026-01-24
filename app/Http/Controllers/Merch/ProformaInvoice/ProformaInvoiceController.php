@@ -1603,7 +1603,7 @@ class ProformaInvoiceController extends Controller
                 $supplierList = Supplier::where(
                     "sup_id",
                     $piMaster->mr_supplier_sup_id
-                )->pluck("sup_name", "sup_id");
+                )->where('status', 1)->pluck("sup_name", "sup_id");
 
                 $valeus["subject_id"] = $pi_id;
                 $valeus["subject_type"] = "PI";
@@ -2897,10 +2897,8 @@ class ProformaInvoiceController extends Controller
             ->select([
                 "a.*","nu.hr_unit_name as notify_unit",
                 DB::raw("DATE_FORMAT(a.last_shipment_date,'%d-%b-%y') as last_shipment_date"),
-                DB::raw("CASE WHEN a.pi_type ='5' THEN pmss.name ELSE b.sup_name END as sup_name"),
-                DB::raw("CASE WHEN a.pi_type ='5' THEN pmss.id ELSE b.sup_id END as sup_id"),
-                // "b.sup_id",
-                // "b.sup_name",
+                "b.sup_id",
+                "b.sup_name",
                 "mscpi.scp_details",
                 "c.b_name",
                 "d.hr_unit_name",
@@ -2911,7 +2909,6 @@ class ProformaInvoiceController extends Controller
                 DB::raw("COALESCE(g.file_no,efile.file_no) as file_no"),
             ])
             ->leftJoin("mr_supplier as b", "a.mr_supplier_sup_id", "b.sup_id")
-            ->leftJoin("pms.suppliers as pmss", "a.mr_supplier_sup_id", "pmss.id")
             ->leftJoin(
                 "mr_sup_contact_person_info as mscpi",
                 "b.sup_id",
@@ -3107,11 +3104,11 @@ class ProformaInvoiceController extends Controller
         $delivery_date = isset($piDetails->first()->delivery_date) ?
             date("d-M-y", strtotime($piDetails->first()->delivery_date)) : "";
 
-        if($pIMaster->first()->pi_type == 5){
-            $supplier_data = PmsSupplier::findOrFail($supplier_id);
-        } else {
+        // if($pIMaster->first()->pi_type == 5){
+        //     $supplier_data = PmsSupplier::findOrFail($supplier_id);
+        // } else {
             $supplier_data = Supplier::findOrFail($supplier_id);
-        }
+        //}
 
         $supplier_bank = DB::table("supplier_bank_accounts as sb")
             ->select(

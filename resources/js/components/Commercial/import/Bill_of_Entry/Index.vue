@@ -113,12 +113,7 @@
                                                         </template>
                                                         <template v-else-if="column.type === 'text'">
                                                             <template v-if="column.key === 'supplier'">
-                                                                <span v-if="parseInt(row.btb_type) === 7">
-                                                                    {{ attributes.mcon_suppliers.find(sup => parseInt(sup.id) === parseInt(row.mr_supplier_id))?.name }}
-                                                                </span>
-                                                                <span v-else>
-                                                                    {{ attributes.suppliers.find(sup => parseInt(sup.id) === parseInt(row.mr_supplier_id))?.name }}
-                                                                </span>
+                                                                {{ attributes.suppliers.find(sup => parseInt(sup.id) === parseInt(row.mr_supplier_id))?.name }}
                                                             </template>
                                                             <template v-else-if="column.key === 'shipping_mode'">
                                                                 {{ attributes.shipmodes.find(s => parseInt(s.id) === parseInt(row.ship_mode_id))?.name }}
@@ -867,11 +862,7 @@
                     (this.errors = {});
                 this.file_no = item.file_no;
                 this.lc_no = item.lc_number;
-                if(parseInt(item.btb_type) === 7){
-                    this.sup_name = this.attributes.mcon_suppliers.find(sup => parseInt(sup.id) === parseInt(item.mr_supplier_id))?.name;
-                } else {
-                    this.sup_name = this.attributes.suppliers.find(sup => parseInt(sup.id) === parseInt(item.mr_supplier_id))?.name;
-                }
+                this.sup_name = this.attributes.suppliers.find(sup => parseInt(sup.id) === parseInt(item.mr_supplier_id))?.name;
                 
                 this.value = item.value;
                 this.fields.import_master_id = item.id;

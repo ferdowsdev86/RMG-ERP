@@ -22,7 +22,7 @@ class SupplierCashLedgerController extends Controller
             array_unshift($units, (object) ["hr_unit_id" => -1, "hr_unit_name" => "All Unit", "hr_unit_short_name" => "All Unit"]);
 
             $supplierTables = [
-                'pms.suppliers' => 'name',
+                'mr_supplier' => 'sup_name',
                 'mbm_transport.tr_suppliers' => 'name',
                 'mbmcomm.setup_shipping_company_name' => 'ship_company_name',
                 'mbmcomm.export_forwarder' => 'name',

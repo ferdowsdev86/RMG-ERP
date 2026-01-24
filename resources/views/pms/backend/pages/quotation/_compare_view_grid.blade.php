@@ -47,12 +47,12 @@
                                             <li>
 
                                                 <div class="ratings">
-                                                    <a href="{{route('pms.supplier.profile',$quotation->relSuppliers->id)}}" target="_blank"><span>Rating:</span></a> {!!ratingGenerate($totalScore,$totalCount)!!}
+                                                    <a href="{{route('pms.supplier.profile',$quotation->relSuppliers->sup_id)}}" target="_blank"><span>Rating:</span></a> {!!ratingGenerate($totalScore,$totalCount)!!}
                                                 </div>
                                                 <h5 class="review-count"></h5>
                                             </li>
-                                            <li><strong>{{__('Supplier')}} :</strong> {{isset($quotation->relSuppliers->name)?$quotation->relSuppliers->name:''}}</li>
-                                            <li><strong>{{__('Email')}} :</strong> {{isset($quotation->relSuppliers->email)?$quotation->relSuppliers->email:''}}</li>
+                                            <li><strong>{{__('Supplier')}} :</strong> {{isset($quotation->relSuppliers->sup_name)?$quotation->relSuppliers->sup_name:''}}</li>
+                                            <li><strong>{{__('Email')}} :</strong> {{isset($quotation->relSuppliers->sup_email)?$quotation->relSuppliers->sup_email:''}}</li>
                                             <li><strong>{{__('Phone')}} :</strong> {{isset($quotation->relSuppliers->phone)?$quotation->relSuppliers->phone:''}}</li>
                                             <li><strong>{{__('Payment Term')}} :</strong> {{isset($quotation->relSupplierPaymentTerm->relPaymentTerm->term)?$quotation->relSupplierPaymentTerm->relPaymentTerm->term:''}}</li>
 

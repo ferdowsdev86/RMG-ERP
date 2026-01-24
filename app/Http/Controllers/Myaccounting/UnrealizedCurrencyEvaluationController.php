@@ -15,6 +15,7 @@ use \App\Models\PmsModels\Accounts\ExchangeRate;
 use \App\Models\PmsModels\Accounts\EntryItem;
 
 use \App\Models\PmsModels\Suppliers;
+use \App\Models\Merch\Supplier;
 use \App\Models\PmsModels\SupplierPayment;
 
 use App, DB;
@@ -68,7 +69,7 @@ class UnrealizedCurrencyEvaluationController extends Controller
             $asset_ledgers = isset($request->asset_ledgers[0]) ? $request->asset_ledgers : [];
             $liability_ledgers = isset($request->liability_ledgers[0]) ? $request->liability_ledgers : [];
 
-            $supplierPayables = Suppliers::where('payable_account_id', '>', 0)->groupBy('payable_account_id')->pluck('payable_account_id')->toArray();
+            $supplierPayables = Supplier::where('payable_account_id', '>', 0)->groupBy('payable_account_id')->pluck('payable_account_id')->toArray();
             if(!in_array($accountDefaultSettings['supplier_payable_account'], $supplierPayables)){
                 array_push($supplierPayables, $accountDefaultSettings['supplier_payable_account']);
             }
@@ -140,7 +141,7 @@ class UnrealizedCurrencyEvaluationController extends Controller
             $from = isset($lastEvaluated->id) ? $lastEvaluated->run_date : false;
             $to = $request->run_date;
 
-            $supplierPayables = Suppliers::where('payable_account_id', '>', 0)->groupBy('payable_account_id')->pluck('payable_account_id')->toArray();
+            $supplierPayables = Supplier::where('payable_account_id', '>', 0)->groupBy('payable_account_id')->pluck('payable_account_id')->toArray();
             if(!in_array($accountDefaultSettings['supplier_payable_account'], $supplierPayables)){
                 array_push($supplierPayables, $accountDefaultSettings['supplier_payable_account']);
             }

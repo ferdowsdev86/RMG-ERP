@@ -679,7 +679,7 @@ class GRNStockInController extends Controller
 
         if($journal['success'] == true){
             $supplier = $grn->relPurchaseOrder->relQuotation;
-            if(isset($supplier->supplier_id) && $supplier->supplier_id != 12){
+            if(isset($supplier->supplier_id) && $supplier->supplier_id != 2298){
                 $supplier_ledger = (object)[
                     'supplier_id' => $supplier->supplier_id,
                     'date' => date('Y-m-d', strtotime($grn->grn_date)),

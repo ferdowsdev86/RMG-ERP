@@ -1407,7 +1407,7 @@ class DashboardController extends Controller
         $banks     = DB::table('bank')->where('type',1)->pluck('short_code','id')->toArray();
         $files     = DB::table('cm_file')->select('file_no','id','hr_unit')->get()->keyBy('id');
         $units     = DB::table('hr_unit')->pluck('hr_unit_short_name','hr_unit_id')->toArray();
-        $suppliers = DB::table('mr_supplier')->pluck('sup_name','sup_id')->toArray();
+        $suppliers = DB::table('mr_supplier')->where('status', 1)->pluck('sup_name','sup_id')->toArray();
 
         $order_data = DB::table('mr_order_entry as o')
             ->join('mr_order_bom_other_costing as boc','o.order_id','boc.mr_order_entry_order_id')
@@ -1851,7 +1851,7 @@ class DashboardController extends Controller
         $banks        = DB::table('bank')->where('type',1)->pluck('short_code','id')->toArray();
         $files        = DB::table('cm_file')->select('file_no','id','hr_unit')->get()->keyBy('id');
         $units        = DB::table('hr_unit')->pluck('hr_unit_short_name','hr_unit_id')->toArray();
-        $suppliers    = DB::table('mr_supplier')->pluck('sup_name','sup_id')->toArray();
+        $suppliers    = DB::table('mr_supplier')->where('status', 1)->pluck('sup_name','sup_id')->toArray();
         $paid_data    = $this->getBankPaymentData('paid',$from_date, date('Y-m-t',strtotime($from_date)));
 
         // $received_data = DB::table('mr_purchase_order as x')
@@ -1941,7 +1941,7 @@ class DashboardController extends Controller
         $banks        = DB::table('bank')->where('type',1)->pluck('short_code','id')->toArray();
         $files        = DB::table('cm_file')->select('file_no','id','hr_unit')->get()->keyBy('id');
         $units        = DB::table('hr_unit')->pluck('hr_unit_short_name','hr_unit_id')->toArray();
-        $suppliers    = DB::table('mr_supplier')->pluck('sup_name','sup_id')->toArray();
+        $suppliers    = DB::table('mr_supplier')->where('status', 1)->pluck('sup_name','sup_id')->toArray();
 
         $paid_data    = collect($this->getBankPaymentData('paid',$from_date,$to_date))->map(function($q) use ($banks,$files,$units,$suppliers){
             $q->supplier = $suppliers[$q->mr_supplier_id] ?? null;

@@ -214,13 +214,6 @@ class BillAuditController extends Controller
                             $qry->save();
 
                             //supplier ledger hit
-                            $supplier_type = '';
-                            if($qry->supplier_type == 'App\Models\Transport\TrSupplier'){
-                                $supplier_type = 3;
-                            } else if($qry->supplier_type == 'App\Models\PmsModels\Suppliers'){
-                                $supplier_type = 2;
-                            }
-
                             //store in supplier ledger
                             if($qry->supplier_id){
                                 $supplier_ledger = (object)[
@@ -234,10 +227,10 @@ class BillAuditController extends Controller
                                     'bank_account_id' => 0,
                                     'supplier_payment_id' => 0,
                                     'exchange_rate_id' =>  $exchangeRateId,
-                                    'supplier_type'=> $supplier_type,
+                                    'supplier_type'=> 1,
                                     'entry_id' => @$journal['entry']->id
                                 ];
-                                $this->financeService->saveSupplierLedger($supplier_ledger, $supplier_type, 181);
+                                $this->financeService->saveSupplierLedger($supplier_ledger, 1, 181);
                             }
                         }
                     }
@@ -432,12 +425,12 @@ class BillAuditController extends Controller
         })
         ->when(isset($request->tr_supplier_id) && !empty($request->tr_supplier_id),function($q) use ($request){
             $q->whereHasMorph('subject',[BillReceive::class],function($u) use ($request){
-                $u->where([['supplier_id',$request->tr_supplier_id],['supplier_type','App\Models\Transport\TrSupplier']]);
+                $u->where([['supplier_id',$request->tr_supplier_id],['supplier_type','App\Models\Merch\Supplier']]);
             });
         })
         ->when(isset($request->insurance_company_id) && !empty($request->insurance_company_id),function($q) use ($request){
             $q->whereHasMorph('subject',[BillReceive::class],function($u) use ($request){
-                $u->where([['supplier_id',$request->insurance_company_id],['supplier_type','App\Models\Commercial\Setup\InsuranceCompanyName']]);
+                $u->where([['supplier_id',$request->insurance_company_id],['supplier_type','App\Models\Merch\Supplier']]);
             });
         })
         ->when(isset($request->other_supplier_id) && !empty($request->other_supplier_id),function($q) use ($request){
@@ -802,12 +795,12 @@ class BillAuditController extends Controller
                                             $payable_acc = 181;
                                             $suptype = 4;
                                             if($billReceive->suptype == 4){
-                                                $courier = ShippingCompany::find($billReceive->supplier_id);
-                                                $crr_name = $courier->short_name;
+                                                $courier = Supplier::find($billReceive->supplier_id);
+                                                $crr_name = $courier->sup_name;
                                                 $payable_acc = $courier->payable_account_id;
                                             } else if($billReceive->suptype == 5){
-                                                $courier = ExportForwarder::find($billReceive->supplier_id);
-                                                $crr_name = $courier->name;
+                                                $courier = Supplier::find($billReceive->supplier_id);
+                                                $crr_name = $courier->sup_name;
                                                 $payable_acc = $courier->payable_account_id;
                                                 $suptype = 5;
                                             }
@@ -861,7 +854,7 @@ class BillAuditController extends Controller
                                                     'bank_account_id' => 0,
                                                     'supplier_payment_id' => 0,
                                                     'exchange_rate_id' =>  $journal['entry']->exchange_rate_id,
-                                                    'supplier_type'=> $suptype,
+                                                    'supplier_type'=> 1,
                                                     'entry_id' => $journal['entry']->id
                                                 ];
                                                 // dd($supplier_ledger);

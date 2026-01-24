@@ -63,7 +63,7 @@ class FocEntryController extends Controller
                 ->get();
             $data['shipping_modes'] = DB::table("mbmcomm.setup_shipping_mode")->select('id', 'shipping_mode_name')->get();
             $data['items'] = [1 => ['id' => '1', 'item_name' => 'Fabric'], 2 => ['id' => '2', 'item_name' => 'Accessories'], 3 => ['id' => '3', 'item_name' => 'Fabric & Accessories']];
-            $data['suppliers'] = DB::table('mr_supplier')->select('sup_id', 'sup_name')->get();
+            $data['suppliers'] = DB::table('mr_supplier')->select('sup_id', 'sup_name')->where('status', 1)->orderBy('sup_name', 'asc')->get();
             $data['currencies'] = DB::table('currencies')->select('id', 'currency_name')->get();
             $data['portList'] = [];
             $data['countryList'] = Country::select('cnt_name', 'cnt_id')->get();

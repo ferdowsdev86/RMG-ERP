@@ -1,11 +1,11 @@
 @php
 $directPurchase = ($purchaseOrder->relQuotation->type == "direct-purchase" ? true : false);
 $corporateAddress = \App\Models\PmsModels\SupplierAddress::where(['supplier_id' =>
-    isset($purchaseOrder->relQuotation->relSuppliers->id) ?
-    $purchaseOrder->relQuotation->relSuppliers->id : 0, 'type' => 'corporate'])->first();
+isset($purchaseOrder->relQuotation->relSuppliers->sup_id) ?
+$purchaseOrder->relQuotation->relSuppliers->sup_id : 0, 'type' => 'corporate'])->first();
 $contactPersonSales = \App\Models\PmsModels\SupplierContactPerson::where(['supplier_id' =>
-    isset($purchaseOrder->relQuotation->relSuppliers->id) ?
-    $purchaseOrder->relQuotation->relSuppliers->id : 0, 'type' => 'sales'])->first();
+isset($purchaseOrder->relQuotation->relSuppliers->sup_id) ?
+$purchaseOrder->relQuotation->relSuppliers->sup_id : 0, 'type' => 'sales'])->first();
 $getUnitName = getUnitCode($purchaseOrder->id);
 // dd($deliveryContact);
 if ((int)$purchaseOrder->project_id > 0) { // pmd
@@ -114,7 +114,7 @@ $employeeInfo = !is_null($deliveryContact) ? \App\Models\Employee::where('associ
                     <h2 class="mb-0"><strong>Internal Job Order</strong></h2>
                     @else
                     <h5 class="mb-0">
-                        <strong>Vendor Name:&nbsp;{{isset($purchaseOrder->relQuotation->relSuppliers->name) ? $purchaseOrder->relQuotation->relSuppliers->name.' ('.$purchaseOrder->relQuotation->relSuppliers->code.')' : ''}}</strong>
+                        <strong>Vendor Name:&nbsp;{{isset($purchaseOrder->relQuotation->relSuppliers->sup_name) ? $purchaseOrder->relQuotation->relSuppliers->sup_name.' ('.$purchaseOrder->relQuotation->relSuppliers->sup_code.')' : ''}}</strong>
                     </h5>
                     @endif
                 </td>
@@ -211,13 +211,53 @@ $employeeInfo = !is_null($deliveryContact) ? \App\Models\Employee::where('associ
         </tr>
         @endif
 
-        <tr>
-            <td style="width: 50% !important; font-size: 14px !important; font-weight: bold !important;">
-                <strong>Payment Mode:&nbsp;</strong><br>
-                @if(count($payment_terms) > 0)
-                    @foreach($payment_terms as $payment_term)
-                        - {{ $payment_term->notes ?? '' }}<br>
-                    @endforeach
+    <div class="container">
+
+        <table class="table table-bordered">
+            <tbody>
+                <tr>
+
+                    <td style="width: 50% !important;">
+                        @if($directPurchase)
+                        <h2 class="mb-0"><strong>Internal Job Order</strong></h2>
+                        @else
+
+                        <h5 class="mb-0">
+                            <strong>Vendor Name:&nbsp;{{isset($purchaseOrder->relQuotation->relSuppliers->sup_name) ? $purchaseOrder->relQuotation->relSuppliers->sup_name.' ('.$purchaseOrder->relQuotation->relSuppliers->sup_code.')' : ''}}</strong>
+                        </h5>
+                        @endif
+                    </td>
+                    <td style="width: 50% !important; text-align: right !important;">
+                        @if($purchaseOrder->project_id > 0)
+                        {!! printProjectBarcode($purchaseOrder->reference_no, 'float: right !important') !!}
+                        @else
+                        {!! printBarcode($purchaseOrder->reference_no, 'float: right !important') !!}
+                        @endif
+
+                    </td>
+                </tr>
+
+                @if($directPurchase)
+                <tr>
+                    <td style="width: 50% !important; font-size: 14px !important;">
+                        {{ $directPurchase ? 'IJO' : 'PO' }} Ref. No:&nbsp;{{ $purchaseOrder->reference_no }}
+
+                        <br />
+                        {{ $directPurchase ? 'IJO' : 'PO' }}
+                        Date:&nbsp;{{ date('jS F Y', strtotime($purchaseOrder->po_date)) }}
+                        <br />
+                        {{ $directPurchase ? 'Estimate' : 'Quotation' }} Ref.
+                        No:&nbsp;{{ isset($purchaseOrder->relQuotation->id) ? $purchaseOrder->relQuotation->reference_no : '' }}
+                    </td>
+                    <td style="width: 50% !important; font-size: 14px !important;" class="text-right">
+                        Delivery Location:&nbsp;
+                        {{isset($purchaseOrder->Unit->hr_unit_name)?$purchaseOrder->Unit->hr_unit_name:''}}
+                        <div>
+                            {!! isset($purchaseOrder->Unit->hr_unit_address)?$purchaseOrder->Unit->hr_unit_address:''
+                            !!}
+                        </div>
+                    </td>
+                </tr>
                 @else
                     {{ makePaymentTermsString($purchaseOrder->relQuotation->supplier_payment_terms_id ?? null) }}
                 @endif
@@ -269,7 +309,7 @@ $employeeInfo = !is_null($deliveryContact) ? \App\Models\Employee::where('associ
                     <h2 class="mb-0"><strong>Internal Job Order</strong></h2>
                     @else
                     <h5 class="mb-0">
-                        <strong>Vendor Name:&nbsp;{{isset($purchaseOrder->relQuotation->relSuppliers->name) ? $purchaseOrder->relQuotation->relSuppliers->name.' ('.$purchaseOrder->relQuotation->relSuppliers->code.')' : ''}}</strong>
+                        <strong>Vendor Name:&nbsp;{{isset($purchaseOrder->relQuotation->relSuppliers->sup_name) ? $purchaseOrder->relQuotation->relSuppliers->sup_name.' ('.$purchaseOrder->relQuotation->relSuppliers->sup_code.')' : ''}}</strong>
                     </h5>
                     @endif
                 </td>
@@ -302,7 +342,7 @@ $employeeInfo = !is_null($deliveryContact) ? \App\Models\Employee::where('associ
                     <h2 class="mb-0"><strong>Internal Job Order</strong></h2>
                     @else
                     <h5 class="mb-0">
-                        <strong>Vendor Name:&nbsp;{{isset($purchaseOrder->relQuotation->relSuppliers->name) ? $purchaseOrder->relQuotation->relSuppliers->name.' ('.$purchaseOrder->relQuotation->relSuppliers->code.')' : ''}}</strong>
+                        <strong>Vendor Name:&nbsp;{{isset($purchaseOrder->relQuotation->relSuppliers->sup_name) ? $purchaseOrder->relQuotation->relSuppliers->sup_name.' ('.$purchaseOrder->relQuotation->relSuppliers->sup_code.')' : ''}}</strong>
                     </h5>
                     @endif
                 </td>
@@ -441,7 +481,7 @@ $employeeInfo = !is_null($deliveryContact) ? \App\Models\Employee::where('associ
     @php
     $products = $amend_data ? collect($purchaseOrder->relPurchaseOrderItems)->where('po_amend_id',$amend_data->id) : $purchaseOrder->relPurchaseOrderItems;
     @endphp
-
+    <hr class="mb-0">
     <table class="table table-bordered">
         <thead>
             <tr class="text-center">

@@ -11,6 +11,7 @@ use App\Models\Merch\CmPiDetailCash;
 use App\Models\Merch\CmPiMasterTT;
 use App\Models\Merch\CmPiMasterLC;
 use App\Models\Merch\MrFile;
+use App\Models\Merch\Supplier as MrSupplier;
 use App\Models\Commercial\CmFile;
 use App\Models\Merch\MrCommonApproval;
 use Illuminate\Database\Eloquent\Model;
@@ -49,7 +50,7 @@ class CmPiMaster extends Model
     }
 
     public function supplier(){
-        return $this->belongsTo(Supplier::class,'mr_supplier_sup_id','id');
+        return $this->belongsTo(MrSupplier::class,'mr_supplier_sup_id','sup_id');
     }
 
     public function created_by(){

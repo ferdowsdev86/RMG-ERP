@@ -59,7 +59,7 @@
                             <div class="col-md-4 col-sm-12">
                                 <p class="mb-1 font-weight-bold"><label for="supplier_id">{{ __('Supplier') }}:</label></p>
                                 <div class="input-group input-group-md mb-3 d-">
-                                    <input type="text" readonly class="form-control rounded" value="{{ $purchaseOrder->relQuotation->relSuppliers->name.' ('.$purchaseOrder->relQuotation->relSuppliers->code.')' }}">
+                                    <input type="text" readonly class="form-control rounded" value="{{ $purchaseOrder->relQuotation->relSuppliers->sup_name.' ('.$purchaseOrder->relQuotation->relSuppliers->sup_code.')' }}">
                                 </div>
                             </div>
                             <div class="col-md-4 col-sm-12">

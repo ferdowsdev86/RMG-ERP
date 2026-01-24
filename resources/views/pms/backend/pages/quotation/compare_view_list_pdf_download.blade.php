@@ -207,8 +207,8 @@
 
                                 <p class="ratings text-dark">
 
-                                    <a target="_blank"><span>{{$quotation->relSuppliers->name}}
-                                            ({{$quotation->relSuppliers->code}})</span></a>
+                                    <a target="_blank"><span>{{$quotation->relSuppliers->sup_name}}
+                                            ({{$quotation->relSuppliers->sup_code}})</span></a>
                                             @if(in_array($quotation->type,['manual','online']))
                                             ({!!ratingGenerate($totalScore,$totalCount,true)!!})
                                             @endif

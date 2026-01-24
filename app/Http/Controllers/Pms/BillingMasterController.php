@@ -21,6 +21,7 @@ use Rap2hpoutre\FastExcel\FastExcel;
 use App\Models\PmsModels\Purchase\PurchaseOrderAppend;
 use App\Models\PmsModels\Requisition;
 use App\Models\PmsModels\LocalSupplier;
+use App\Models\Merch\Supplier;
 class BillingMasterController extends BaseController
 {
     protected $model;
@@ -39,7 +40,7 @@ class BillingMasterController extends BaseController
             $data['units'] = Unit::select('hr_unit_id','hr_unit_name')->where('hr_unit_id','<>',5)->get();
             $data['users'] = User::join('hr_as_basic_info','users.associate_id','hr_as_basic_info.associate_id')
             ->selectRaw("users.id,CONCAT(users.name,' | ',users.associate_id) as name,hr_as_basic_info.as_department_id")->get();
-            $data['suppliers'] = Suppliers::select('id','name')->get();
+            $data['suppliers'] = Supplier::select('sup_id as id','sup_name as name')->where('status', 1)->orderBy('sup_name', 'asc')->get();
             $data['local_suppliers'] = LocalSupplier::orderBy('name', 'asc')->get();
             // $data['po_list'] = PurchaseOrder::whereHas('relGoodReceiveNote')->with('relQuotation.relSuppliers')->where([['bill_status','<>',1],['is_send','yes']])->get();
             return view('pms.backend.pages.billing.bill-list',$data);
@@ -152,7 +153,7 @@ class BillingMasterController extends BaseController
                 'Unit' => isset($q->purchase_order->Unit) ? $q->purchase_order->Unit->hr_unit_short_name : null,
                 'PO NO' => optional($q->purchase_order)->reference_no ?? null,
                 'Requisition NO' => $requisition ? $requisition->reference_no : null,
-                'Supplier' => $q->supplier_id == 12 ? 'Local Purchase' : optional($q->supplier)->name,
+                'Supplier' => $q->supplier_id == 2298 ? 'Local Purchase' : optional($q->supplier)->sup_name,
                 'Bill No' => $q->bill_no,
                 'Bill Date' => $q->bill_date,
                 'Bill Input Date' => $q->created_at,
@@ -333,8 +334,8 @@ class BillingMasterController extends BaseController
                 $supplier_name = "";
                 if($value->local_supplier_id){
                     $supplier_name = $ijo_suppliers[$value->local_supplier_id]['name'].' (Internal Job Order)';
-                } else if(isset($value->purchase_order->relQuotation->relSuppliers->name)){
-                    $supplier_name = $value->purchase_order->relQuotation->relSuppliers->name . ' (' . $value->purchase_order->relQuotation->relSuppliers->code . ')';
+                } else if(isset($value->purchase_order->relQuotation->relSuppliers->sup_name)){
+                    $supplier_name = $value->purchase_order->relQuotation->relSuppliers->sup_name . ' (' . $value->purchase_order->relQuotation->relSuppliers->sup_code . ')';
                 }
                 
                 $row = [];
@@ -927,7 +928,7 @@ class BillingMasterController extends BaseController
                         'details' => [
                             ['key'=> 'BILL NO.','value'=> $bill->bill_no],
                             ['key'=> 'PO REFERENCE NO','value'=> $po->reference_no],
-                            ['key'=> 'SUPPLIER','value'=> $bill->supplier->name],
+                            ['key'=> 'SUPPLIER','value'=> $bill->supplier->sup_name],
                             ['key'=> 'AMOUNT','value'=> 'BDT '.number_format($bill->sub_total_amount,2,'.',',')],
                             ['key'=> 'VAT AMOUNT','value'=> 'BDT '.number_format($bill->vat_amount,2,'.',',')],
                             ['key'=> 'BILL AMOUNT','value'=> 'BDT '.number_format($bill->bill_amount,2,'.',',')],
@@ -1071,7 +1072,7 @@ class BillingMasterController extends BaseController
                             'details' => [
                                 ['key'=> 'BILL NO.','value'=> $bill->bill_no],
                                 ['key'=> 'PO REFERENCE NO','value'=> $po->reference_no],
-                                ['key'=> 'SUPPLIER','value'=> $bill->supplier->name],
+                                ['key'=> 'SUPPLIER','value'=> $bill->supplier->sup_name],
                                 ['key'=> 'AMOUNT','value'=> 'BDT '.number_format($bill->sub_total_amount,2,'.',',')],
                                 ['key'=> 'PO VAT AMOUNT','value'=> 'BDT '.number_format($bill->purchase_order->vat,2,'.',',')],
                                 ['key'=> 'Bill VAT AMOUNT','value'=> 'BDT '.number_format($ait_vat,2,'.',',')],

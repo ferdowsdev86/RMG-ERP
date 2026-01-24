@@ -11,6 +11,7 @@ use App\Models\Hr\Department;
 use App\Models\MyProject\Project;
 use App\Models\PmsModels\Product;
 use App\Models\PmsModels\Category;
+use App\Models\Merch\Supplier;
 use App\Models\PmsModels\Suppliers;
 use App\Http\Controllers\Controller;
 use App\Models\Inventory\MrCatItem;
@@ -106,16 +107,16 @@ class QuotationController extends Controller
                     return '<a href="javascript:void(0)" onclick="openModal('.$values->id.')"  class="btn btn-link">'.$values->reference_no.'</a>';
                 })
                 ->addColumn('supplier', function($values){
-                    return  $values->relSuppliers->name.' ('.$values->relSuppliers->code.')';
+                    return  $values->relSuppliers->sup_name.' ('.$values->relSuppliers->sup_code.')';
                 })
                 ->filterColumn('supplier', function ($query, $keyword) {
                     return $query->whereHas('relSuppliers', function ($query) use($keyword) {
-                        $query->where('name', 'LIKE', '%'.$keyword.'%');
+                        $query->where('sup_name', 'LIKE', '%'.$keyword.'%');
                     });
                 })
                 ->orderColumn('supplier', function ($query, $order) {
-                    return pleaseSortMe($query, $order, Suppliers::select('suppliers.name')
-                        ->whereColumn('suppliers.id', 'quotations.supplier_id')
+                    return pleaseSortMe($query, $order, Supplier::select('sup_name')
+                        ->whereColumn('sup_id', 'quotations.supplier_id')
                         ->take(1)
                     );
                 })
@@ -335,16 +336,16 @@ class QuotationController extends Controller
                     return '<a href="javascript:void(0)" onclick="openModal('.$values->id.')"  class="btn btn-link">'.$values->reference_no.'</a>';
                 })
                 ->addColumn('supplier', function($values){
-                    return  $values->relSuppliers->name.' ('.$values->relSuppliers->code.')';
+                    return  $values->relSuppliers->sup_name.' ('.$values->relSuppliers->sup_code.')';
                 })
                 ->filterColumn('supplier', function ($query, $keyword) {
                     return $query->whereHas('relSuppliers', function ($query) use($keyword) {
-                        $query->where('name', 'LIKE', '%'.$keyword.'%');
+                        $query->where('sup_name', 'LIKE', '%'.$keyword.'%');
                     });
                 })
                 ->orderColumn('supplier', function ($query, $order) {
-                    return pleaseSortMe($query, $order, Suppliers::select('suppliers.name')
-                        ->whereColumn('suppliers.id', 'quotations.supplier_id')
+                    return pleaseSortMe($query, $order, Supplier::select('sup_name')
+                        ->whereColumn('sup_id', 'quotations.supplier_id')
                         ->take(1)
                     );
                 })
@@ -560,14 +561,14 @@ class QuotationController extends Controller
                 ->addColumn('suppliers', function($quotation){
                     $suppliers = '';
                     foreach(collect($quotation->relSelfQuotationSupplierByProposalId) as $key => $supplier){
-                        if(isset($supplier->relSuppliers->id)){
+                        if(isset($supplier->relSuppliers->sup_id)){
                             $suppliers .= '<table class="table table-sm table-bordered">
                             <tbody>
                             <tr>
                             <td><b>Quotation No: </b>'.$supplier->reference_no.'</td>
                             </tr>
                             <tr>
-                            <td><b>Supplier: </b>'.$supplier->relSuppliers->name.' ('.$supplier->relSuppliers->code.')</td>
+                            <td><b>Supplier: </b>'.$supplier->relSuppliers->sup_name.'</td>
                             </tr>
                             </tbody>
                             </table>';
@@ -581,14 +582,13 @@ class QuotationController extends Controller
                     })
                     ->whereHas('relSelfQuotationSupplierByProposalId.relSuppliers', function ($query) use($keyword){
                         return $query->where(function($query) use($keyword){
-                            return $query->where('name', 'LIKE', '%'.$keyword.'%')
-                            ->orWhere('code', 'LIKE', '%'.$keyword.'%');
+                            return $query->where('sup_name', 'LIKE', '%'.$keyword.'%');
                         });
                     });
                 })
                 ->orderColumn('suppliers', function ($query, $order) {
-                    return pleaseSortMe($query, $order, Suppliers::select('suppliers.name')
-                        ->whereColumn('suppliers.id', 'quotations.supplier_id')
+                    return pleaseSortMe($query, $order, Supplier::select('sup_name')
+                        ->whereColumn('sup_id', 'quotations.supplier_id')
                         ->take(1)
                     );
                 })
@@ -715,7 +715,7 @@ class QuotationController extends Controller
             'quotation_date' => ['required', 'date'],
             // 'reference_no' => 'required|max:15|unique:pms.quotations',
             "supplier_id"    => "required",
-            "supplier_id.*"  => "exists:pms.suppliers,id",
+            "supplier_id.*"  => "exists:mr_supplier,sup_id",
             "request_proposal_id"    => "required",
             "request_proposal_id.*"  => "exists:pms.request_proposals,id",
             'sum_of_subtoal' => 'required',
@@ -1183,8 +1183,8 @@ class QuotationController extends Controller
                         $data = '';
                         if ($values->relSelfQuotationSupplierByProposalId) {
                             foreach ($values->relSelfQuotationSupplierByProposalId->whereNotIn('is_approved',['pending','approved','halt']) as $supplier) {
-                                if(isset($supplier->relSuppliers->name)){
-                                    $data .= '<button class="btn btn-sm btn-xs m-1 '.($supplier->is_approved=='halt'?' btn-warning':'btn-success').'">'.$supplier->relSuppliers->name.' ('.$supplier->relSuppliers->code.')</button>';
+                                if(isset($supplier->relSuppliers->sup_name)){
+                                    $data .= '<button class="btn btn-sm btn-xs m-1 '.($supplier->is_approved=='halt'?' btn-warning':'btn-success').'">'.$supplier->relSuppliers->sup_name.'</button>';
                                 }
                             }
                         }
@@ -1193,12 +1193,12 @@ class QuotationController extends Controller
                     })
                     ->filterColumn('supplier', function ($query, $keyword) {
                         return $query->whereHas('relSuppliers', function ($query) use($keyword) {
-                            $query->where('name', 'LIKE', '%'.$keyword.'%');
+                            $query->where('sup_name', 'LIKE', '%'.$keyword.'%');
                         });
                     })
                     ->orderColumn('supplier', function ($query, $order) {
-                        return pleaseSortMe($query, $order, Suppliers::select('suppliers.name')
-                            ->whereColumn('suppliers.id', 'quotations.supplier_id')
+                        return pleaseSortMe($query, $order, Supplier::select('sup_name')
+                            ->whereColumn('sup_id', 'quotations.supplier_id')
                             ->take(1)
                         );
                     })
@@ -1348,8 +1348,8 @@ class QuotationController extends Controller
                         $data = '';
                         if ($values->relSelfQuotationSupplierByProposalId) {
                             foreach ($values->relSelfQuotationSupplierByProposalId->whereNotIn('is_approved',['pending','approved','halt']) as $supplier) {
-                                if(isset($supplier->relSuppliers->name)){
-                                    $data .= '<button class="btn btn-sm btn-xs m-1 '.($supplier->is_approved=='halt'?' btn-warning':'btn-success').'">'.$supplier->relSuppliers->name.' ('.$supplier->relSuppliers->code.')</button>';
+                                if(isset($supplier->relSuppliers->sup_name)){
+                                    $data .= '<button class="btn btn-sm btn-xs m-1 '.($supplier->is_approved=='halt'?' btn-warning':'btn-success').'">'.$supplier->relSuppliers->sup_name.'</button>';
                                 }
                             }
                         }
@@ -1358,12 +1358,12 @@ class QuotationController extends Controller
                     })
                     ->filterColumn('supplier', function ($query, $keyword) {
                         return $query->whereHas('relSuppliers', function ($query) use($keyword) {
-                            $query->where('name', 'LIKE', '%'.$keyword.'%');
+                            $query->where('sup_name', 'LIKE', '%'.$keyword.'%');
                         });
                     })
                     ->orderColumn('supplier', function ($query, $order) {
-                        return pleaseSortMe($query, $order, Suppliers::select('suppliers.name')
-                            ->whereColumn('suppliers.id', 'quotations.supplier_id')
+                        return pleaseSortMe($query, $order, Supplier::select('sup_name')
+                            ->whereColumn('sup_id', 'quotations.supplier_id')
                             ->take(1)
                         );
                     })
@@ -1539,7 +1539,7 @@ class QuotationController extends Controller
                     $data = '';
                     if ($values->relSelfQuotationSupplierByProposalId) {
                         foreach ($values->relSelfQuotationSupplierByProposalId->whereNotIn('is_approved',['pending','approved','halt']) as $supplier) {
-                            $data.='<button class="btn btn-sm btn-xs mr-1 '.($supplier->is_approved=='halt'?' btn-warning':'btn-success').'">'.$supplier->relSuppliers->name.' ('.$supplier->relSuppliers->code.')</button>';
+                            $data.='<button class="btn btn-sm btn-xs mr-1 '.($supplier->is_approved=='halt'?' btn-warning':'btn-success').'">'.$supplier->relSuppliers->sup_name.'</button>';
                         }
                     }
 
@@ -1547,12 +1547,12 @@ class QuotationController extends Controller
                 })
                 ->filterColumn('supplier', function ($query, $keyword) {
                     return $query->whereHas('relSuppliers', function ($query) use($keyword) {
-                        $query->where('name', 'LIKE', '%'.$keyword.'%');
+                        $query->where('sup_name', 'LIKE', '%'.$keyword.'%');
                     });
                 })
                 ->orderColumn('supplier', function ($query, $order) {
-                    return pleaseSortMe($query, $order, Suppliers::select('suppliers.name')
-                        ->whereColumn('suppliers.id', 'quotations.supplier_id')
+                    return pleaseSortMe($query, $order, Supplier::select('sup_name')
+                        ->whereColumn('sup_id', 'quotations.supplier_id')
                         ->take(1)
                     );
                 })
@@ -2322,7 +2322,7 @@ class QuotationController extends Controller
                     return $query->where('reference_no', 'LIKE', '%'.$keyword.'%');
                 })
                 // ->addColumn('supplier', function($values){
-                //     return '<button class="btn btn-sm btn-xs mr-1 '.($values->is_approved=='halt'?' btn-warning':'btn-success').'">'.$values->relSuppliers->name.' ('.$values->relSuppliers->code.')</button>';
+                //     return '<button class="btn btn-sm btn-xs mr-1 '.($values->is_approved=='halt'?' btn-warning':'btn-success').'">'.$values->relSuppliers->sup_name.' ('.$values->relSuppliers->sup_code.')</button>';
                 // })
                 ->addColumn('supplier', function($values) {
                     // Safely get supplier if exists
@@ -2335,17 +2335,17 @@ class QuotationController extends Controller
                     $btnClass = $values->is_approved == 'halt' ? 'btn-warning' : 'btn-success';
 
                     return '<button class="btn btn-sm btn-xs mr-1 ' . $btnClass . '">
-                                ' . e($supplier->name) . ' (' . e($supplier->code) . ')
+                                ' . e($supplier->sup_name) . '
                             </button>';
                 })
                 ->filterColumn('supplier', function ($query, $keyword) {
                     return $query->whereHas('relSuppliers', function ($query) use($keyword) {
-                        $query->where('name', 'LIKE', '%'.$keyword.'%')->orWhere('code', 'LIKE', '%'.$keyword.'%');
+                        $query->where('sup_name', 'LIKE', '%'.$keyword.'%');
                     });
                 })
                 ->orderColumn('supplier', function ($query, $order) {
-                    return pleaseSortMe($query, $order, Suppliers::select('suppliers.name')
-                        ->whereColumn('suppliers.id', 'quotations.supplier_id')
+                    return pleaseSortMe($query, $order, Supplier::select('sup_name')
+                        ->whereColumn('sup_id', 'quotations.supplier_id')
                         ->take(1)
                     );
                 })
@@ -2465,7 +2465,7 @@ class QuotationController extends Controller
                     if ($values->relSelfQuotationSupplierByProposalId) {
                         foreach ($values->relSelfQuotationSupplierByProposalId->where('is_approved','halt') as $supplier) {
 
-                            $data.='<button class="btn btn-sm btn-xs mr-1 '.($supplier->is_approved=='halt'?' btn-warning':'btn-success').'">'.$supplier->relSuppliers->name.' ('.$supplier->relSuppliers->code.')</button>';
+                            $data.='<button class="btn btn-sm btn-xs mr-1 '.($supplier->is_approved=='halt'?' btn-warning':'btn-success').'">'.$supplier->relSuppliers->sup_name.'</button>';
                         }
                     }
 
@@ -2473,12 +2473,12 @@ class QuotationController extends Controller
                 })
                 ->filterColumn('supplier', function ($query, $keyword) {
                     return $query->whereHas('relSuppliers', function ($query) use($keyword) {
-                        $query->where('name', 'LIKE', '%'.$keyword.'%')->orWhere('code', 'LIKE', '%'.$keyword.'%');
+                        $query->where('sup_name', 'LIKE', '%'.$keyword.'%')->orWhere('sup_code', 'LIKE', '%'.$keyword.'%');
                     });
                 })
                 ->orderColumn('supplier', function ($query, $order) {
-                    return pleaseSortMe($query, $order, Suppliers::select('suppliers.name')
-                        ->whereColumn('suppliers.id', 'quotations.supplier_id')
+                    return pleaseSortMe($query, $order, Supplier::select('sup_name')
+                        ->whereColumn('sup_id', 'quotations.supplier_id')
                         ->take(1)
                     );
                 })
@@ -2588,19 +2588,19 @@ class QuotationController extends Controller
                     $data = '';
                     if ($values->relSelfQuotationSupplierByProposalId) {
                         foreach ($values->relSelfQuotationSupplierByProposalId->where('is_approved','halt') as $supplier) {
-                            $data.='<button class="btn btn-sm btn-xs mr-1 '.($supplier->is_approved=='halt'?' btn-warning':'btn-success').'">'.$supplier->relSuppliers->name.' ('.$supplier->relSuppliers->code.')</button>';
+                            $data.='<button class="btn btn-sm btn-xs mr-1 '.($supplier->is_approved=='halt'?' btn-warning':'btn-success').'">'.$supplier->relSuppliers->sup_name.' ('.$supplier->relSuppliers->sup_code.')</button>';
                         }
                     }
                     return $data;
                 })
                 ->filterColumn('supplier', function ($query, $keyword) {
                     return $query->whereHas('relSuppliers', function ($query) use($keyword) {
-                        $query->where('name', 'LIKE', '%'.$keyword.'%')->orWhere('code', 'LIKE', '%'.$keyword.'%');
+                        $query->where('sup_name', 'LIKE', '%'.$keyword.'%')->orWhere('sup_code', 'LIKE', '%'.$keyword.'%');
                     });
                 })
                 ->orderColumn('supplier', function ($query, $order) {
-                    return pleaseSortMe($query, $order, Suppliers::select('suppliers.name')
-                        ->whereColumn('suppliers.id', 'quotations.supplier_id')
+                    return pleaseSortMe($query, $order, Supplier::select('sup_name')
+                        ->whereColumn('sup_id', 'quotations.supplier_id')
                         ->take(1)
                     );
                 })
@@ -2949,7 +2949,7 @@ class QuotationController extends Controller
                 'project_shortname' => $project->short_name,
                 'fr_sname'      => $fund_reference ? $fund_reference->fr_sname : null,
                 'unit'       => unitName($request->hr_unit_id)->hr_unit_short_name,
-                'supplier'   => $modal->relSuppliers->name,
+                'supplier'   => $modal->relSuppliers->sup_name,
             ];
             $refNo = $this->generatePoRefNo($project_data);
         }else{

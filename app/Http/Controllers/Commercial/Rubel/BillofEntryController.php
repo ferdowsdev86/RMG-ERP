@@ -21,6 +21,7 @@ class BillofEntryController extends Controller
 						->toArray();
 		$data['supplierList'] = DB::table('mr_supplier')
 						->select('sup_id','sup_name')
+						->where('status', 1)
 						->pluck("sup_name", "sup_id")
 						->toArray();
 		$data['lcNoList'] = DB::table('cm_btb')
@@ -58,6 +59,7 @@ class BillofEntryController extends Controller
 								->toArray();
 			$btb_supplierList = DB::table('mr_supplier')
 								->select('sup_id','sup_name')
+								->where('status', 1)
 								->pluck("sup_name", "sup_id")
 								->toArray();
 		}
@@ -97,6 +99,7 @@ class BillofEntryController extends Controller
 		} else {
 			$btb_supplierList = DB::table('mr_supplier')
 								->select('sup_id','sup_name')
+								->where('status', 1)
 								->pluck("sup_name", "sup_id")
 								->toArray();
 		}

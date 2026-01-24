@@ -55,7 +55,7 @@ class AssetOtherPIEntryController extends Controller
      */
     public function create()
     {
-        $data['getSuppliers'] = Supplier::all();
+        $data['getSuppliers'] = Supplier::where('status', 1)->orderBy('sup_name', 'asc')->get();
         $data['getUnit'] = Unit::all();
         $data['getItem'] = Item::all();
         $data['getOrder'] = OrderEntry::orderBy('order_id')->select('order_code', 'order_id')->get();
@@ -172,7 +172,7 @@ class AssetOtherPIEntryController extends Controller
      */
     public function edit($id)
     {
-        $data['getSuppliers'] = Supplier::all();
+        $data['getSuppliers'] = Supplier::where('status', 1)->orderBy('sup_name', 'asc')->get();
         $data['getUnit'] = Unit::all();
         $data['getItem'] = Item::all();
         $data['getOrder'] = OrderEntry::orderBy('order_id')->pluck('order_code', 'order_id');

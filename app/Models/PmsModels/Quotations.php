@@ -5,6 +5,7 @@ namespace App\Models\PmsModels;
 use App\Models\PmsModels\Purchase\PurchaseOrder;
 use Illuminate\Database\Eloquent\Model;
 use \App\Models\PmsModels\Rfp\RequestProposal;
+use App\Models\Merch\Supplier;
 use Auth;
 
 class Quotations extends Model
@@ -47,7 +48,7 @@ class Quotations extends Model
 
     public function relSuppliers()
     {
-        return $this->belongsTo(Suppliers::class, 'supplier_id', 'id');
+        return $this->belongsTo(Supplier::class, 'supplier_id', 'sup_id');
     }
 
     public function relSupplierPaymentTerm()

@@ -7,6 +7,7 @@ use Illuminate\Http\Request;
 use App\Models\PmsModels\SupplierPayment;
 use App\Models\PmsModels\SupplierLedgers;
 use App\Models\PmsModels\Suppliers;
+use App\Models\Merch\Supplier;
 use App\Models\PmsModels\Accounts\BankAccount;
 use App\Models\PmsModels\Purchase\PurchaseOrder;
 use App\Models\PmsModels\Purchase\PurchaseOrderAttachment;
@@ -47,7 +48,7 @@ class SupplierPaymentControllerCopy extends Controller
             $bill_type = request()->has('bill_type') ? request()->get('bill_type') : null;
             $currency_id = request()->has('currency_id') ? request()->get('currency_id') : null;
 
-            $suppliers = Suppliers::where('status', 'Active')->has('relPayments')->get(['id', 'name', 'code']);
+            $suppliers = Supplier::where('status', 1)->has('relPayments')->get(['sup_id as id', 'sup_name as name', 'sup_code as code']);
             $currencyTypes = CurrencyType::with(['currencies'])->get();
 
             if (request()->ajax()) {
@@ -191,8 +192,8 @@ class SupplierPaymentControllerCopy extends Controller
                             })
                             ->orWhereHas('relPurchaseOrder.relQuotation.relSuppliers', function ($query) use ($keyword) {
                                 $query->where(function($query) use($keyword){
-                                    $query->where('name', 'LIKE', '%' . $keyword . '%')
-                                          ->orWhere('code', 'LIKE', '%' . $keyword . '%');
+                                    $query->where('sup_name', 'LIKE', '%' . $keyword . '%')
+                                          ->orWhere('sup_code', 'LIKE', '%' . $keyword . '%');
                                 });
                             })
                             ->orWhereHas('relPurchaseOrder.relQuotation.exchangeRate.currency', function ($query) use ($keyword) {
@@ -499,7 +500,7 @@ class SupplierPaymentControllerCopy extends Controller
             $bill_type = request()->has('bill_type') ? request()->get('bill_type') : null;
             $currency_id = request()->has('currency_id') ? request()->get('currency_id') : null;
 
-            $suppliers = Suppliers::where('status', 'Active')->has('relPayments')->get(['id', 'name']);
+            $suppliers = Supplier::where('status', 1)->has('relPayments')->get(['sup_id as id', 'sup_name as name']);
             $currencyTypes = CurrencyType::with(['currencies'])->get();
 
             $purchaseOrder = PurchaseOrder::with([
@@ -661,13 +662,13 @@ class SupplierPaymentControllerCopy extends Controller
                         return $query->where('po_date', 'LIKE', '%'.$keyword.'%');
                     })
                     ->addColumn('supplier', function($po){
-                        return isset($po->relQuotation->relSuppliers->name)?$po->relQuotation->relSuppliers->name.' ('.$po->relQuotation->relSuppliers->code.')':'';
+                        return isset($po->relQuotation->relSuppliers->sup_name)?$po->relQuotation->relSuppliers->sup_name.' ('.$po->relQuotation->relSuppliers->sup_code.')':'';
                     })
                     ->filterColumn('supplier', function ($query, $keyword) {
                         return $query->whereHas('relQuotation.relSuppliers', function($query) use($keyword){
                             return $query->where(function($query) use($keyword){
-                                return $query->where('name', 'LIKE', '%'.$keyword.'%')
-                                             ->orWhere('code', 'LIKE', '%'.$keyword.'%');
+                                return $query->where('sup_name', 'LIKE', '%'.$keyword.'%')
+                                             ->orWhere('sup_code', 'LIKE', '%'.$keyword.'%');
                             });
                         });
                     })
@@ -958,7 +959,7 @@ dd($journal);
         savePOEntry($entry, $payment->supplier_id, $payment->purchase_order_id, 'advance');
 
         if($payment_type == 'cheque'){
-            $supplier_type = 'App\Models\PmsModels\Suppliers';
+            $supplier_type = 'App\Models\Merch\Supplier';
             $supplier_id = $payment->relSupplier->id;
             $chequeData = saveCheque($bankAccount->id, $entry['entry']->id, $supplier_ledger_id, date('Y-m-d H:i:s'), 'advance-payment', $payment_type, $payment_details, 'C', $pay_amount, $narration,$supplier_type,$supplier_id);
             if($chequeData['status'] == 'error')
@@ -1108,7 +1109,7 @@ dd($journal);
         savePOEntry($entry, $payment->supplier_id, $payment->purchase_order_id, 'supplier-payment');
 
         if($payment_type == 'cheque'){
-            $supplier_type = 'App\Models\PmsModels\Suppliers';
+            $supplier_type = 'App\Models\Merch\Supplier';
             $supplier_id = $payment->relSupplier->id;
             $chequeData = saveCheque($bankAccount->id, $entry['entry']->id, $supplier_ledger_id, date('Y-m-d H:i:s'), 'payment', $payment_type, $payment_details, 'C', ($pay_amount+$vat_amount+$tax_amount), $narration,$supplier_type,$supplier_id);
             if($chequeData['status'] == 'error')

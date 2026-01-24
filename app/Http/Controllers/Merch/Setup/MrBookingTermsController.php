@@ -13,6 +13,7 @@ class MrBookingTermsController extends Controller
     public function index()
     {        
         $supplier= DB::table('mr_supplier')
+        ->where('status', 1)
         ->pluck('sup_name','sup_id');
         
 
@@ -80,7 +81,9 @@ class MrBookingTermsController extends Controller
     public function bookingTermsEdit($sup_id)
     {
         $supplier= DB::table('mr_supplier')
-        ->pluck('sup_name','sup_id')->toArray();
+        ->where('status', 1)
+        ->pluck('sup_name','sup_id')
+        ->toArray();
 
         $bookingTerms = DB::table('mr_booking_terms')
         ->select([

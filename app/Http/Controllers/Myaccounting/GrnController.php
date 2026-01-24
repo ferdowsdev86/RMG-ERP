@@ -80,7 +80,7 @@ class GrnController extends Controller{
         }
 
         if($sup){
-            $qry = $qry->where('sup.id', $sup);
+            $qry = $qry->where('sup.sup_id', $sup);
         }
 
         $data['data'] = $qry->get();

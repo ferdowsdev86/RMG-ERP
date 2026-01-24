@@ -976,7 +976,7 @@ class RequestProposalController extends Controller
             $suppliers = Supplier::with([
                 'products'
             ])
-            ->whereIn('id', $request->supplier_id)
+            ->whereIn('sup_id', $request->supplier_id)
             ->get();
 
             $products = Product::with([
@@ -1127,7 +1127,7 @@ class RequestProposalController extends Controller
             $suppliers = Supplier::with([
                 'products'
             ])
-            ->whereIn('id', $request->supplier_id)
+            ->whereIn('sup_id', $request->supplier_id)
             ->get();
 
             $requisitionItems = RequisitionItem::with([

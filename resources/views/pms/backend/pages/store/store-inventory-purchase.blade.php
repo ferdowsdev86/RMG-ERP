@@ -68,8 +68,8 @@
                             </div>
                         </div> --}}
                         <input type="hidden" name="prefix" id="prefix" value="{{ $prefix}}">
-                        <input type="hidden" name="supplier_id" id="supplier_id" value="{{ $supplier->id}}">
-                        <input type="hidden" name="supplier_payment_terms_id" id="supplier_payment_terms_id" value="{{ \App\Models\PmsModels\SupplierPaymentTerm::where('supplier_id', $supplier->id)->first()->id }}">
+                        <input type="hidden" name="supplier_id" id="supplier_id" value="{{ $supplier->sup_id}}">
+                        <input type="hidden" name="supplier_payment_terms_id" id="supplier_payment_terms_id" value="{{ \App\Models\PmsModels\SupplierPaymentTerm::where('supplier_id', $supplier->sup_id)->first()->id }}">
 
 
                         <div class="col-md-3 col-sm-12">

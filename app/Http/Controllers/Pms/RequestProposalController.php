@@ -1401,7 +1401,7 @@ class RequestProposalController extends Controller
             $supplierList = Supplier::whereIn('sup_id',$getSupplierIds)->pluck('sup_name as name','sup_id as id')->all();
 
             $currencyTypes = CurrencyType::with(['currencies'])->get();
-            $supplier = Supplier::first();
+            $supplier = Supplier::where('sup_id', 2298)->first();
             $chartOfAccountsOptions = chartOfAccountsOptions([], 0, 0, getAllGroupAndLedgers());
             if ($requisition->count() > 0) {
                 return view('pms.backend.pages.store.store-inventory-purchase', compact('title','req','requisition','req_id','supplierList','prefix','requisitionIds', 'currencyTypes', 'supplier','chartOfAccountsOptions','countProductDoesntHaveCoa'));

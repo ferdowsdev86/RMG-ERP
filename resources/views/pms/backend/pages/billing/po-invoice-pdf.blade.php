@@ -309,7 +309,7 @@ $employeeInfo = !is_null($deliveryContact) ? \App\Models\Employee::where('associ
                     <h2 class="mb-0"><strong>Internal Job Order</strong></h2>
                     @else
                     <h5 class="mb-0">
-                        <strong>Vendor Name:&nbsp;{{isset($purchaseOrder->relQuotation->relSuppliers->name) ? $purchaseOrder->relQuotation->relSuppliers->name.' ('.$purchaseOrder->relQuotation->relSuppliers->code.')' : ''}}</strong>
+                        <strong>Vendor Name:&nbsp;{{isset($purchaseOrder->relQuotation->relSuppliers->sup_name) ? $purchaseOrder->relQuotation->relSuppliers->sup_name.' ('.$purchaseOrder->relQuotation->relSuppliers->sup_code.')' : ''}}</strong>
                     </h5>
                     @endif
                 </td>
@@ -342,7 +342,7 @@ $employeeInfo = !is_null($deliveryContact) ? \App\Models\Employee::where('associ
                     <h2 class="mb-0"><strong>Internal Job Order</strong></h2>
                     @else
                     <h5 class="mb-0">
-                        <strong>Vendor Name:&nbsp;{{isset($purchaseOrder->relQuotation->relSuppliers->name) ? $purchaseOrder->relQuotation->relSuppliers->name.' ('.$purchaseOrder->relQuotation->relSuppliers->code.')' : ''}}</strong>
+                        <strong>Vendor Name:&nbsp;{{isset($purchaseOrder->relQuotation->relSuppliers->sup_name) ? $purchaseOrder->relQuotation->relSuppliers->sup_name.' ('.$purchaseOrder->relQuotation->relSuppliers->sup_code.')' : ''}}</strong>
                     </h5>
                     @endif
                 </td>

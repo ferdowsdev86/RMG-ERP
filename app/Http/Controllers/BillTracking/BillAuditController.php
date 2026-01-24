@@ -230,7 +230,7 @@ class BillAuditController extends Controller
                                     'supplier_type'=> 1,
                                     'entry_id' => @$journal['entry']->id
                                 ];
-                                $this->financeService->saveSupplierLedger($supplier_ledger, $supplier_type, 181);
+                                $this->financeService->saveSupplierLedger($supplier_ledger, 1, 181);
                             }
                         }
                     }

@@ -91,7 +91,7 @@ class BillApprovalController extends Controller
         ->orderBy('ls.name')
         ->get();
 
-        $sup1 = MrSupplier::where('status', 1)->select('sup_id as id', 'sup_name as name')->selectRaw("'1' AS type")->get()->toArray();
+        $sup1 = MrSupplier::where('status', 1)->select('sup_id as id', 'sup_name as name')->selectRaw("'1' AS type")->orderBy('sup_name', 'asc')->get()->toArray();
         $sup2 = Suppliers::where('status', 'Active')->select('id', 'name')->selectRaw("'2' AS type")->get()->toArray();            
         $sup3 = TrSupplier::where('status', 1)->select('id', 'name')->selectRaw("'3' AS type")->get()->toArray();
         $sup4 = ShippingCompany::select('id', 'short_name as name')->selectRaw("'4' AS type")->get()->toArray();

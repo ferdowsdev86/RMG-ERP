@@ -96,7 +96,7 @@ class Supplier extends Model
 
     public function addresses()
     {
-        return $this->hasMany(SupplierAddressPMS::class,'mr_supplier_id','sup_id');
+        return $this->hasMany(SupplierAddressPMS::class, 'supplier_id', 'sup_id');
     }
 
     public function bankAccount()

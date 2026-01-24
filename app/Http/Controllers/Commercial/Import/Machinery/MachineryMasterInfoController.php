@@ -19,7 +19,7 @@ class MachineryMasterInfoController extends Controller
     {
        //$pi_type = (object)array();
        $file_no = MachineryPI::pluck('machinery_pi_fileno','machinery_pi_fileno');
-       $supplier = Supplier::pluck('sup_name','sup_id');
+       $supplier = Supplier::where('status', 1)->pluck('sup_name','sup_id');
        $manuf= MachineManufacturer::pluck('manf_name','manf_id');
        $section = Section::pluck('section_name','section_id');
        $unit = Unit::pluck('hr_unit_name','hr_unit_id');
@@ -123,7 +123,7 @@ class MachineryMasterInfoController extends Controller
       
 
        $file_no = MachineryPI::pluck('machinery_pi_fileno','machinery_pi_fileno');
-       $supplier = Supplier::pluck('sup_name','sup_id');
+       $supplier = Supplier::where('status', 1)->pluck('sup_name','sup_id');
        $manuf= MachineManufacturer::pluck('manf_name','manf_id');
        $section = Section::pluck('section_name','section_id');
        $unit = Unit::pluck('hr_unit_name','hr_unit_id');
@@ -194,7 +194,7 @@ class MachineryMasterInfoController extends Controller
      #------------------------------------------------------# 
 
        $file_no = MachineryPI::pluck('machinery_pi_fileno','machinery_pi_fileno');
-       $supplier = Supplier::pluck('sup_name','sup_id');
+       $supplier = Supplier::where('status', 1)->pluck('sup_name','sup_id');
        $manuf= MachineManufacturer::pluck('manf_name','manf_id');
        $section = Section::pluck('section_name','section_id');
        $unit = Unit::pluck('hr_unit_name','hr_unit_id');

@@ -101,15 +101,15 @@ class TransportSupplierService
     public function supplier_list(int $id = null)
     {
         if($id){
-            $qry = Supplier::where('sup_id', $id)->select('sup_name as name', 'sup_id as id')->get();
+            $qry = Supplier::where('sup_id', $id)->select('sup_name as name', 'sup_id as id')->where('status', 1)->orderBy('sup_name', 'asc')->get();
         } else {
             $qry = Supplier::select(
                 '*',
                 'sup_name as name',
                 'sup_id as id'
             )
-            ->whereJsonContains('suptypes', [3])
             ->orderBy('sup_name', 'asc')
+            ->where('status', 1)
             ->get();
         }
         return $qry;

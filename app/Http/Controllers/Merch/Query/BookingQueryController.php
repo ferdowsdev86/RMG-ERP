@@ -289,9 +289,9 @@ class BookingQueryController extends Controller
                 $bCondition = CmBookingMaster::where($condition) 
                                         ->pluck('mr_supplier_sup_id')
                                         ->toArray();
-                $suppliers = Supplier::whereIn('sup_id', $bCondition)->get();
+                $suppliers = Supplier::whereIn('sup_id', $bCondition)->where('status', 1)->orderBy('sup_name', 'asc')->get();
             }else{
-                $suppliers = Supplier::get();
+                $suppliers = Supplier::where('status', 1)->orderBy('sup_name', 'asc')->get();
             }
 
             //dd($condition);

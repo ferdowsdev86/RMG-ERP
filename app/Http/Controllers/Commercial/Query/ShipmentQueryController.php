@@ -202,7 +202,7 @@ class ShipmentQueryController extends Controller
             }
             $bCondition = $this->getShipmentInfo($datecon,$condition)->unique('mr_supplier_sup_id')->pluck('mr_supplier_sup_id');
 
-            $suppliers = Supplier::whereIn('sup_id', $bCondition)->get();
+            $suppliers = Supplier::whereIn('sup_id', $bCondition)->where('status', 1)->orderBy('sup_name', 'asc')->get();
                
            
 

@@ -142,6 +142,7 @@ class ArticleController extends Controller
 
       $supplier= DB::table('mr_supplier')
       ->leftJoin('mr_country', 'mr_country.cnt_id', 'mr_supplier.cnt_id')
+      ->where('status', 1)
       ->pluck(DB::raw('CONCAT_WS(" - ", sup_name, cnt_name) AS sup_name'), 'sup_id');
 
     }else{
@@ -160,6 +161,7 @@ class ArticleController extends Controller
 
       $supplier= DB::table('mr_supplier')
       ->leftJoin('mr_country', 'mr_country.cnt_id', 'mr_supplier.cnt_id')
+      ->where('status', 1)
       ->pluck(DB::raw('CONCAT_WS(" - ", sup_name, cnt_name) AS sup_name'), 'sup_id');
     }
     return view('merch.setup.article_old', compact('supplier','articleList','supId'));
@@ -312,7 +314,7 @@ class ArticleController extends Controller
 
   public function articleEdit($type,$id){
         #---------------------------------------------------------------#
-    $supplier= Supplier::pluck('sup_name', 'sup_id');
+    $supplier= Supplier::where('status', 1)->pluck('sup_name', 'sup_id');
     if($type==1){
 
       $articleList= DB::table('mr_article AS a')

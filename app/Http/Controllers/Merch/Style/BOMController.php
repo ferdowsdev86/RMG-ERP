@@ -130,7 +130,7 @@ class BOMController extends Controller
             if (count($getStyleBom) > 0) {
                 // get Supplier
                 $getCat = array_keys($groupStyleBom->toArray());
-                $supplierData = DB::table('mr_supplier');
+                $supplierData = DB::table('mr_supplier')->where('status', 1);
                 $supplierDataSql = $supplierData->toSql();
                 $getSupplier = DB::table('mr_supplier_item_type AS si')
                     ->select('s.sup_id', 's.sup_name', 'si.mcat_id')

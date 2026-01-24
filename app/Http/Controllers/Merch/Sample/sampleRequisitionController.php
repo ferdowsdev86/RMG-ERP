@@ -3176,7 +3176,7 @@ class sampleRequisitionController extends Controller
                             )
                             ->get();
         $data["seasons"]      = DB::table('mr_season')->select('se_id as id', 'se_name as name', 'b_id as buyer_id')->get();
-        $data["suppliers"]    = DB::table('mr_supplier')->select('sup_id as id', 'sup_name as name')->get();
+        $data["suppliers"]    = DB::table('mr_supplier')->select('sup_id as id', 'sup_name as name')->where('status', 1)->orderBy('sup_name', 'asc')->get();
         $data["articles"]     = DB::table('mr_article')->select('id', 'art_name as name', 'mr_supplier_sup_id as supplier_id', 'composition', 'construction', DB::raw("CONCAT_WS(', ', composition, construction) as fabric_content"))->get();
         $data["items"]        = DB::table('mr_cat_item')
                                 ->select('id', 'item_name')
@@ -3334,7 +3334,7 @@ class sampleRequisitionController extends Controller
                                 )
                                 ->get();
         $data["seasons"]      = DB::table('mr_season')->select('se_id as id', 'se_name as name', 'b_id as buyer_id')->get();
-        $data["suppliers"]    = DB::table('mr_supplier')->select('sup_id as id', 'sup_name as name')->get();
+        $data["suppliers"]    = DB::table('mr_supplier')->select('sup_id as id', 'sup_name as name')->where('status', 1)->orderBy('sup_name', 'asc')->get();
         $data["articles"]     = DB::table('mr_article')
                                 ->select('id', 'art_name as name', 'mr_supplier_sup_id as supplier_id', 'composition', 'construction', DB::raw("CONCAT_WS(', ', composition, construction) as fabric_content"))->get();
         $data["items"]        = DB::table('mr_cat_item')
@@ -3517,7 +3517,7 @@ class sampleRequisitionController extends Controller
                                 )
                                 ->get();
         $data["seasons"]      = DB::table('mr_season')->select('se_id as id', 'se_name as name', 'b_id as buyer_id')->get();
-        $data["suppliers"]    = DB::table('mr_supplier')->select('sup_id as id', 'sup_name as name')->get();
+        $data["suppliers"]    = DB::table('mr_supplier')->select('sup_id as id', 'sup_name as name')->where('status', 1)->orderBy('sup_name', 'asc')->get();
         $data["articles"]     = DB::table('mr_article')
                                 ->select('id', 'art_name as name', 'mr_supplier_sup_id as supplier_id', 'composition', 'construction', DB::raw("CONCAT_WS(', ', composition, construction) as fabric_content"))->get();
         $data["items"]        = DB::table('mr_cat_item')

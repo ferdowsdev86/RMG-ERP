@@ -73,11 +73,13 @@ class StyleCostingController extends Controller
                 ->select('sup_id AS id', 'sup_name AS text')
                 ->whereIn('sup_id', $fabricSupplier)
                 ->where('status', 1)
+                ->orderBy('sup_name', 'asc')
                 ->get();
             $data['getTrimsSupplier'] = DB::table('mr_supplier')
                 ->select('sup_id AS id', 'sup_name AS text')
                 ->whereIn('sup_id', $trimsSupplier)
                 ->where('status', 1)
+                ->orderBy('sup_name', 'asc')
                 ->get();
             $data['getThreadBrand'] = MrThreadBrand::orderBy('id', 'desc')->pluck('name')->toArray();
             $costing_history = [];

@@ -44,6 +44,7 @@ class RmReceiveController extends Controller
                               //->select('id','item_name')
                               ->pluck('item_name');
             $supplierList   = DB::table('mr_supplier')
+                            ->where('status', 1)
                             ->pluck('sup_name');
 
             $employeeTypes = [];

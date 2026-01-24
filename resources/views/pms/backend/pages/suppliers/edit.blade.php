@@ -51,7 +51,7 @@ width:  100% !important;
 </li>
 <li class="active">{{__($title)}} List</li>
 <li class="top-nav-btn">
-<a href="{{url('pms/supplier/profile/'.$supplier->id.(request()->has('tab') ? '?tab='.request()->get('tab') : ''))}}" class="btn btn-sm btn-primary text-white" data-toggle="tooltip" title="Supplier Profile"> <i class="las la-user"></i>Profile</a>
+<a href="{{url('pms/supplier/profile/'.$supplier->sup_id.(request()->has('tab') ? '?tab='.request()->get('tab') : ''))}}" class="btn btn-sm btn-primary text-white" data-toggle="tooltip" title="Supplier Profile"> <i class="las la-user"></i>Profile</a>
 <a href="{{route('pms.supplier.index')}}" class="btn btn-sm btn-primary text-white" data-toggle="tooltip" title="Supplier List"> <i class="las la-list"></i>List</a>
 </li>
 </ul>
@@ -85,7 +85,7 @@ width:  100% !important;
 
 @if(!$freezeSupplier)
     @include('pms.backend.pages.suppliers.element',[
-    'div' => 'col-md-3', 'slug' => 'name', 'text' => ucwords('Name'), 'placeholder' => ucwords('Supplier Name'), 'value' => $supplier->sup_name, 'required' => true
+    'div' => 'col-md-3', 'slug' => 'sup_name', 'text' => ucwords('Name'), 'placeholder' => ucwords('Supplier Name'), 'value' => $supplier->sup_name, 'required' => true
     ])
 @endif
 
@@ -94,7 +94,7 @@ width:  100% !important;
 ])
 
 @include('pms.backend.pages.suppliers.element',[
-'div' => 'col-md-3', 'slug' => 'mobile_no', 'text' => ucwords('Mobile No'), 'placeholder' => ucwords('Supplier Mobile No'), 'value' => $supplier->mobile, 'required' => true
+'div' => 'col-md-3', 'slug' => 'mobile', 'text' => ucwords('Mobile No'), 'placeholder' => ucwords('Supplier Mobile No'), 'value' => $supplier->mobile, 'required' => true
 ])
 
 @include('pms.backend.pages.suppliers.element',[
@@ -148,7 +148,7 @@ width:  100% !important;
     ])
 
 @include('pms.backend.pages.suppliers.element',[
-    'div' => 'col-md-3', 'slug' => 'owner_contact_no', 'text' => ucwords('contact no'), 'placeholder' => ucwords('Owner contact no'), 'value' => $supplier->owner_contact
+    'div' => 'col-md-3', 'slug' => 'owner_contact', 'text' => ucwords('contact no'), 'placeholder' => ucwords('Owner contact no'), 'value' => $supplier->owner_contact
     ])
 
     <div class="col-md-3">

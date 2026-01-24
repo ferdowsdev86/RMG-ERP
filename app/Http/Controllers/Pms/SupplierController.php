@@ -79,7 +79,7 @@ class SupplierController extends Controller
             $suppliers = Supplier::with([
                 'products.category.category', 'addresses', 'contactPersons', 'supplierClosingBalance', 'relQuotations'
             ])
-            ->whereJsonContains('suptypes', [2])
+            // ->whereJsonContains('suptypes', [2])
             ->when($options['Purchase-Employee'], function($query){
                 return $query->whereNotIn('approved_by', ['purchase-declined', 'management-declined']);
             })
@@ -94,7 +94,8 @@ class SupplierController extends Controller
             })
             ->when(!datatableOrdering(), function($query){
                 return $query->orderby('sup_name', 'asc');
-            });
+            })
+            ->where('status', 1);
 
             $categories = collect(Category::with('subCategory')->whereHas('subCategory')->get());
             $subCategories = collect(Category::whereHas('category')->get());
@@ -139,6 +140,9 @@ class SupplierController extends Controller
                 })
                 ->filterColumn('owner_name', function ($query, $keyword) {
                     return $query->where('owner_name', 'LIKE', '%'.$keyword.'%');
+                })
+                ->filterColumn('sup_name', function ($query, $keyword) {
+                    return $query->where('sup_name', 'LIKE', '%'.$keyword.'%');
                 })
                 ->addColumn('mobile', function($supplier){
                     return $supplier->mobile;
@@ -338,7 +342,10 @@ class SupplierController extends Controller
         $qry = Supplier::with([
             'payableAccount',
             'advanceAccount'
-        ])->get(['sup_code as code', 'sup_name as name', 'payable_account_id', 'advance_account_id']);
+        ])
+        ->where('status', 1)
+        ->orderBy('sup_name', 'asc')
+        ->get(['sup_code as code', 'sup_name as name', 'payable_account_id', 'advance_account_id']);
 
         $d = [];
         foreach ($qry as $att) {
@@ -375,7 +382,8 @@ class SupplierController extends Controller
             })
             ->when(!datatableOrdering(), function($query){
                 return $query->orderby('sup_id', 'desc');
-            });
+            })
+            ->where('status', 1);
 
             $decline = true;
 
@@ -595,6 +603,7 @@ class SupplierController extends Controller
             
             $request['fcl'] = $request->fcl == 'on' ? 1 : NULL;
             $inputs = $request->all();
+            $inputs = $request->except(['payment_term_id', '_token', 'sub_categories', 'products', 'currencies', 'old_payment_term_id', 'old_payment_percent', 'old_day_duration', 'old_service_payment', 'old_type', 'form-type', 'payment_percent', 'day_duration', 'type']);
             $supplier = Supplier::create($inputs);
             $supplier->status = 0;
             $supplier->sup_code = $this->supplierCode($supplier);
@@ -706,6 +715,7 @@ class SupplierController extends Controller
                 'currencies',
                 'suppleierCurrencies'
             ])->findOrFail($id);
+
             // return $supplier->sup_id;
             $data = [
                 'title' => 'Update Supplier Information',
@@ -745,17 +755,18 @@ class SupplierController extends Controller
      */
     public function update(Request $request, Supplier $supplier)
     {
+        // dd($supplier);
         if(request()->has('form-type') && request()->get('form-type') == "basic"){
             if(!freezeSupplier($supplier)){
                 $request->validate([
-                    'name' => ['required', 'string', 'max:255'],
+                    'sup_name' => ['required', 'string', 'max:255'],
                 ]);
             }
 
             $request->validate([
                 'email' => ['nullable', 'string', 'max:255', 'email'],
                 'phone' => ['nullable', 'string', 'max:14', 'regex:/^([0-9\s\-\+\(\)]*)$/'],
-                'mobile_no' => ['nullable', 'string', 'max:14', 'regex:/^([0-9\s\-\+\(\)]*)$/'],
+                'mobile' => ['nullable', 'string', 'max:14', 'regex:/^([0-9\s\-\+\(\)]*)$/'],
                 'term_condition' => ['nullable'],
                 'payment_term_id' => ['array','min:1'],
 
@@ -764,7 +775,7 @@ class SupplierController extends Controller
                 'vat' => ['nullable', 'string', 'max:255'],
                 'owner_name' => ['nullable', 'string', 'max:255'],
                 'owner_nid' => ['nullable', 'string', 'max:255'],
-                'owner_contact_no' => ['nullable', 'string', 'max:255'],
+                'owner_contact' => ['nullable', 'string', 'max:255'],
                 'currencies' => ['required'],
                 'currencies.*' => ['required'],
             ]);
@@ -820,6 +831,8 @@ class SupplierController extends Controller
 
                 $request['fcl'] = $request->fcl == 'on' ? 1 : NULL;
                 $inputs = $request->all();
+                // dd($inputs);
+                $inputs = $request->except(['_token', 'sub_categories', 'products', 'currencies', 'old_payment_term_id', 'old_payment_percent', 'old_day_duration', 'old_service_payment', 'old_type', 'form-type']);
                 $supplier->update($inputs);
 
                 $supplier->products()->sync($request->products);

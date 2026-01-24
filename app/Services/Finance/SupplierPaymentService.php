@@ -302,7 +302,7 @@ class SupplierPaymentService
     public function store($request)
     {
         // dd($request->all());
-        $request['supplier_id']     = $request->supplier_id['id'];
+        $request['supplier_id']     = $request->supplier_id['sup_id'];
         if(in_array($request->payment_type, ['Cheque', 'Cash & Cheque','TT-RTGS','TT-RTGS-CASH'])){
             $request['bank_account_id'] = $request->bank_account_id['id'];
         }

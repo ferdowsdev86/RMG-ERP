@@ -481,7 +481,7 @@ $employeeInfo = !is_null($deliveryContact) ? \App\Models\Employee::where('associ
     @php
     $products = $amend_data ? collect($purchaseOrder->relPurchaseOrderItems)->where('po_amend_id',$amend_data->id) : $purchaseOrder->relPurchaseOrderItems;
     @endphp
-
+    <hr class="mb-0">
     <table class="table table-bordered">
         <thead>
             <tr class="text-center">

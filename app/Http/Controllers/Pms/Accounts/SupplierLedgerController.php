@@ -2164,6 +2164,7 @@ class SupplierLedgerController extends Controller{
             DB::raw("CONCAT_WS('_',sup_id,1) as sup_group")
         )
         ->selectRaw("'1' AS stype")
+        ->where('status', 1)
         ->orderBy('sup_name', 'asc')
         ->get()
         ->toArray();

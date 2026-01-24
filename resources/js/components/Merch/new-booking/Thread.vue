@@ -113,11 +113,12 @@
                             <tr class="text-center sticky-head bg-primary">
                               <th></th>
                               <th>Garments <br>Qty</th>
-                              <th>Brand</th>
+                             
                               <th>Shade</th>
                               <template v-if="[68,196].includes(Number($parent.fields.mr_buyer_b_id))">
                               <th>Remarks</th>
                               </template>
+                               <th>Brand</th>
                               <th>Tex</th>
                               <th>Consumption <br>(Meter)</th>
                               <th>Extra (%)</th>
@@ -134,16 +135,17 @@
                           </tr>
                           <tr class="table-success">
                             <td colspan="2"></td>
-                            <td class="text-center" style="background: #dfffdf;border-right: 1px solid white;">
+                           
+                             <td></td>
+                            <td v-if="[68,196].includes(Number($parent.fields.mr_buyer_b_id))">
+                              <input type="text" v-model="remarks" @input="setGlobalRemarks()" class="form-control text-left bg-white"></input>
+                            </td>
+                             <td class="text-center" style="background: #dfffdf;border-right: 1px solid white;">
                               <v-select v-model="brand" :options="$parent.brands" label="name"
                                   :reduce="(brand) => Number(brand.id)" @input="setGlobalBrand()"
                                   placeholder="Choose Brand..."
                                   style="width:100px;background:white;">
                               </v-select>
-                            </td>
-                             <td></td>
-                            <td v-if="[68,196].includes(Number($parent.fields.mr_buyer_b_id))">
-                              <input type="text" v-model="remarks" @input="setGlobalRemarks()" class="form-control text-left bg-white"></input>
                             </td>
                              <td></td>
                             <td>
@@ -185,13 +187,7 @@
                                       <input type="number" v-model.number="color.garments_qty" @input="gmtCalculation(color)" :id="`garment_qty_${c+'_'+s+'_'+t}`" style="width: 100px;" class="form-control form-control-sm text-center">
                                         
                                     </td>
-                                    <td  v-if="s===0&&t===0" :rowspan="colorRowspan(color)" :style="colorRowspan(color) > 1 ? 'vertical-align: top;' : ''" class="text-center">
-                                        <v-select v-model="tex.brand" :disabled="Number(color.garments_qty) <= 0" :options="$parent.brands" label="name"
-                                        :reduce="(brand) => Number(brand.id)"
-                                        placeholder="Choose Brand..." :id="`item-thread-brand-${c+'_'+s+'_'+t}`"
-                                        style="width:100px;background:white;">
-                                        </v-select>
-                                    </td>
+                                   
                                     <td v-if="t===0" :rowspan="shade.texes.length" :style="shade.texes.length > 1 ? 'vertical-align: top;position: relative;' : 'position: relative;'">
                                         <button type="button" class="btn btn-sm btn-outline-success add-more-icon" v-if="s === 0" :disabled="Number(color.garments_qty) <= 0" @click="addShade(color)">
                                             <i class="fa fa-plus-square"></i>
@@ -210,7 +206,13 @@
                                       <input type="text" v-model.trim="shade.remarks" style="width: 100px !important;" :id="`shade_remarks_${c+'_'+s+'_'+t}`" class="form-control form-control-sm text-center">
                                     </td>
                                     </template>
-                                    
+                                     <td  class="text-center">
+                                        <v-select v-model="tex.brand" :disabled="Number(color.garments_qty) <= 0" :options="$parent.brands" label="name"
+                                        :reduce="(brand) => Number(brand.id)"
+                                        placeholder="Choose Brand..." :id="`item-thread-brand-${c+'_'+s+'_'+t}`"
+                                        style="width:100px;background:white;">
+                                        </v-select>
+                                    </td>
                                     <td style="position: relative;">
 
                                         <button type="button" class="btn btn-sm btn-outline-success add-more-icon" v-if="t === 0" :disabled="Number(color.garments_qty) <= 0" @click="addTex(shade)">

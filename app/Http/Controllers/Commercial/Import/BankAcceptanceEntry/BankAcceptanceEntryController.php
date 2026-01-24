@@ -318,8 +318,15 @@ class BankAcceptanceEntryController extends Controller
     {
         $from_date_id =  DB::table('mbmcomm.btb_master as btb')->where('id',$btb_master_id)->value('from_date_id');
         $import_data = DB::table('mbmcomm.import_master AS a')
-        ->select('a.id','a.transp_doc_no1 as bl_no','a.transp_doc_date as bl_date','a.delivery','s.sup_name',
-        DB::raw("(REPLACE(FORMAT(IFNULL(a.pkg_value,0), 2), ',', '')) AS value"),'g.file_no',
+        ->select(
+            'a.id',
+            'a.transp_doc_no1 as bl_no',
+            'a.transp_doc_date as bl_date',
+            'a.delivery',
+            's.sup_name',
+            DB::raw("(REPLACE(FORMAT(IFNULL(a.pkg_value,0), 2), ',', '')) AS value"),
+            'g.file_no'
+        )
         ->join('mbmcomm.btb_master AS b','a.btb_master_id','b.id')
         ->join('cm_file as g', 'b.file_id', 'g.id')
         ->leftJoin('mr_supplier as s','b.mr_supplier_id','=','s.sup_id')

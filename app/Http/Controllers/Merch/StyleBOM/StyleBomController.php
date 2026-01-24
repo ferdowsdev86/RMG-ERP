@@ -1363,7 +1363,7 @@ class StyleBomController extends Controller
             ->with('error', "Incorrect Input!");
         }
         else{
-            $id= Supplier::orderBy('sup_id', 'DESC')->pluck('sup_id')->first();
+            $id= Supplier::orderBy('sup_id', 'DESC')->where('status', 1)->pluck('sup_id')->first();
 
             $data= new Supplier();
             $data->cnt_id = $request->cnt_id ;

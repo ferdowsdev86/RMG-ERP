@@ -1577,7 +1577,7 @@ class RequisitionController extends Controller
 
                         $eprefix='EST-'.date('y', strtotime(date('Y-m-d'))).'-'.str_replace(array_keys($replacements), array_values($replacements),$requisition->unit->hr_unit_short_name).'-';
                         $erefNo=uniqueCode(17,$eprefix,'pms.quotations','id');
-                        $supplier = Supplier::where('deletable', 'no')->first();
+                        $supplier = Supplier::where('sup_id', 2298)->first();
                         $supplier_payment_terms_id = SupplierPaymentTerm::where('supplier_id', $supplier->sup_id)->first()->id;
                         $quotation = Quotations::create([
                             'supplier_id'=>$supplier->sup_id,

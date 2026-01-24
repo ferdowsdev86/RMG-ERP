@@ -625,7 +625,7 @@ class ChalanController extends Controller
         //     ->get();
         $data = [];
         $shipModes = SetupShippingMode::toBase()->select('shipping_mode_name', 'id')->get();
-        $suppliers = $mcon_suppliers = DB::table('mr_supplier')->select('sup_name', 'sup_id')->orderBy('sup_id','asc')->get();
+        $suppliers = $mcon_suppliers = DB::table('mr_supplier')->select('sup_name', 'sup_id')->where('status', 1)->orderBy('sup_name','asc')->get();
         $incoterms = DB::table('mbmcomm.setup_inco_term')->select('name', 'id')->get();
         // dd($suppliers);
         // $ports = DB::table('mr_port')->select('port_name', 'id')->get()->keyBy('id');

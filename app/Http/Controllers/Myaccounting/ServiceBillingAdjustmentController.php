@@ -125,7 +125,18 @@ class ServiceBillingAdjustmentController extends BaseController{
                 ->get();
         $data['cash_ledgers'] = get_cash_ledgers();
 
-        $suppliers = Supplier::select("sup_id as id","sup_name as name","payable_account_id",DB::raw("'1' as st"),DB::raw("CONCAT_WS('_',sup_id,1) as sup_group"))->addSelect(DB::raw("'App\\\\Models\\\\Merch\\\\Supplier' as subject_type"))->where('status',1)->get();
+        $suppliers = Supplier::select(
+            "sup_id as id",
+            "sup_name as name",
+            "payable_account_id",
+            DB::raw("'1' as st"),
+            DB::raw("CONCAT_WS('_',sup_id,1) as sup_group")
+        )->addSelect(
+            DB::raw("'App\\\\Models\\\\Merch\\\\Supplier' as subject_type")
+        )
+        ->where('status',1)
+        ->orderBy('sup_name', 'asc')
+        ->get();
         // $pms_supplier = Suppliers::select('id', 'name','payable_account_id',DB::raw("'2' as st"),DB::raw("CONCAT_WS('_',id,2) as sup_group"), DB::raw("'App\\\\Models\\\\PmsModels\\\\Suppliers' as subject_type"))->get()->toArray();
         // $transport_suppliers = TrSupplier::where('status',1)->selectRaw("id,name,payable_account_id,'App\\\\Models\\\\Transport\\\\TrSupplier' as subject_type,'3' as st,CONCAT_WS('_',id,3) as sup_group")->get()->toArray();
         // $shipping_supplier = ShippingCompany::select('id', 'ship_company_name as name','payable_account_id',DB::raw("'4' as st"),DB::raw("CONCAT_WS('_',id,4) as sup_group"))->addSelect(DB::raw("'App\\\\Models\\\\Commercial\\\\Setup\\\\ShippingCompany' as subject_type"))->get()->toArray();

@@ -90,7 +90,7 @@ if(!function_exists('supplier_by_id')){
     function supplier_by_id()
     {
        return  Cache::remember('supplier_by_id', Carbon::now()->addHour(12), function () {
-            return DB::table('mr_supplier')->get()->keyBy('sup_id')->toArray();
+            return DB::table('mr_supplier')->where('status', 1)->orderBy('sup_name', 'asc')->get()->keyBy('sup_id')->toArray();
         });
 
     }

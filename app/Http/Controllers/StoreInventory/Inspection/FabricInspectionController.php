@@ -193,7 +193,7 @@ class FabricInspectionController extends Controller
             ->get();
         $data['color'] = material_color_by_id();
         $data['buyers'] = DB::table('mr_buyer')->select('b_name', 'b_id')->get();
-        $data['suppliers'] = DB::table('mr_supplier')->select('sup_name', 'sup_id')->get();
+        $data['suppliers'] = DB::table('mr_supplier')->select('sup_name', 'sup_id')->where('status', 1)->orderBy('sup_name', 'asc')->get();
         return view('store_inventory.inspection.fabric.index', compact('data'));
     }
 
@@ -401,7 +401,7 @@ class FabricInspectionController extends Controller
         // Use raw SQL caching to avoid repeated pluck/filter in PHP
         $styleList = DB::table('mr_style')->select('stl_id', 'stl_no')->get()->keyBy('stl_id');
         $articleList = DB::table('mr_article')->select('id', 'art_name')->get()->keyBy('id');
-        $supplierList = DB::table('mr_supplier')->select('sup_id', 'sup_name')->get()->keyBy('sup_id');
+        $supplierList = DB::table('mr_supplier')->select('sup_id', 'sup_name')->where('status', 1)->orderBy('sup_name', 'asc')->get()->keyBy('sup_id');
         $buyerList = DB::table('mr_buyer')->select('b_id', 'b_shortname')->get()->keyBy('b_id');
 
         // Prepare filtered order IDs

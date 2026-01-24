@@ -45,7 +45,7 @@ class BillOfEntryController extends Controller
 
             $data['bill_entry'] = [];
             $data['entry_date'] = date('Y-m-d');
-            $data['suppliers'] = DB::table('mr_supplier')->select('sup_id as id','sup_name as name')->get();
+            $data['suppliers'] = DB::table('mr_supplier')->select('sup_id as id','sup_name as name')->where('status', 1)->orderBy('sup_name', 'asc')->get();
             $data['shipmodes'] = DB::table('mbmcomm.setup_shipping_mode')->select('id','shipping_mode_name as name')->get();
             return view('commercial/import/Bill_Of_Entry/index', compact('data'));
         } catch (\Exception $e) {

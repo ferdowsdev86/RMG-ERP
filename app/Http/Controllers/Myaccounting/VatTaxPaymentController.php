@@ -408,7 +408,7 @@ class VatTaxPaymentController extends Controller
     {
         //1=Merchandise Supplier,2=PMS Supplier,3=Transport Supplier,4=Shipping Company,5=Export Forwarder,6=Insurance Company,7=Transport Vehicle,8=CnfAgent,9=Buyer,10=Sub Contract,11=FCL Supplier,12=Utilities,13=Office & Factory Rent Suppliers,14=Receivable Local Supplier,15=License Renewal Suppliers
 
-        $suppliers = MrSupplier::select('sup_id as id', 'sup_name as name', 'status')->selectRaw("'Merchandise Supplier' AS supplier_type")->get();
+        $suppliers = MrSupplier::select('sup_id as id', 'sup_name as name', 'status')->selectRaw("'Merchandise Supplier' AS supplier_type")->where('status', 1)->orderBy('sup_name', 'asc')->get();
         // $pms_suppliers = Suppliers::select('id', 'name', 'status')->selectRaw("'PMS Supplier' AS supplier_type")->get()->toArray();
         // $transport_supplier = TrSupplier::select('id', 'name', 'status')->selectRaw("'Transport Supplier' AS supplier_type")->get()->toArray();
         // $shipping_supplier = ShippingCompany::select('id', 'ship_company_name as name', 'status')->selectRaw("'Shipping Company' AS supplier_type")->get()->toArray();

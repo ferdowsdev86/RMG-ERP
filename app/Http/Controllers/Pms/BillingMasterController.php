@@ -40,7 +40,7 @@ class BillingMasterController extends BaseController
             $data['units'] = Unit::select('hr_unit_id','hr_unit_name')->where('hr_unit_id','<>',5)->get();
             $data['users'] = User::join('hr_as_basic_info','users.associate_id','hr_as_basic_info.associate_id')
             ->selectRaw("users.id,CONCAT(users.name,' | ',users.associate_id) as name,hr_as_basic_info.as_department_id")->get();
-            $data['suppliers'] = Supplier::select('sup_id as id','sup_name as name')->get();
+            $data['suppliers'] = Supplier::select('sup_id as id','sup_name as name')->where('status', 1)->orderBy('sup_name', 'asc')->get();
             $data['local_suppliers'] = LocalSupplier::orderBy('name', 'asc')->get();
             // $data['po_list'] = PurchaseOrder::whereHas('relGoodReceiveNote')->with('relQuotation.relSuppliers')->where([['bill_status','<>',1],['is_send','yes']])->get();
             return view('pms.backend.pages.billing.bill-list',$data);

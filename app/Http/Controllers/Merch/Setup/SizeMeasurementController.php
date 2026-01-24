@@ -24,7 +24,7 @@ class SizeMeasurementController extends Controller
     {
         $data['sizeMeasurement'] = MrSizeMeasurement::with(['supplier','style'])->orderBy('id', 'desc')->get();
 
-        $data['supplier'] = Supplier::where('status',1)->get();
+        $data['supplier'] = Supplier::where('status',1)->orderBy('sup_name', 'asc')->get();
         $data['style']  = DB::table('mr_style as s')
         ->select([
             "s.stl_id",

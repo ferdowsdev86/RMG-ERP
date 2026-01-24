@@ -6,6 +6,7 @@ use App\Http\Controllers\Controller;
 use Illuminate\Http\Request;
 
 use \App\Models\PmsModels\Suppliers;
+use App\Models\Merch\Supplier;
 
 use App,DB;
 use Illuminate\Support\Facades\Auth;

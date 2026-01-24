@@ -154,7 +154,6 @@ class BillReceiveController extends Controller
         )
         ->addSelect(DB::raw("'App\\\\Models\\\\Merch\\\\Supplier' as subject_type"))
         ->where('status', 1)
-        ->where('sup_name', '!=', '')
         ->orderBy('sup_name', 'asc')
         ->get();
 

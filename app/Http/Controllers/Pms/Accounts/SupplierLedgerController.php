@@ -862,6 +862,7 @@ class SupplierLedgerController extends Controller{
             $getSuppliers = Supplier::whereIn('sup_id', $supplier_ids)
                 ->select('sup_id as id', 'sup_name as name')
                 ->orderBy('sup_name', 'asc')
+                ->where('status', 1)
                 ->get()
                 ->keyBy('sup_id');
             
@@ -2163,6 +2164,7 @@ class SupplierLedgerController extends Controller{
             DB::raw("CONCAT_WS('_',sup_id,1) as sup_group")
         )
         ->selectRaw("'1' AS stype")
+        ->where('status', 1)
         ->orderBy('sup_name', 'asc')
         ->get()
         ->toArray();

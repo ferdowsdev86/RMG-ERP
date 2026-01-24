@@ -71,7 +71,7 @@ class DirectPiController extends Controller
         $data['mcon_items'] = collect($mcon_items)->all();
         $data['req_u'] = request()->has('u') ? request()->u : '';
         if($data['req_u'] == 'mcon'){
-            $data['supplier'] = Supplier::orderBy('sup_name', 'asc')->where('sup_code', 'like', 'MTL-%')
+            $data['supplier'] = Supplier::orderBy('sup_name', 'asc')->where('sup_code', 'like', 'MTL-%')->where('status', 1)
             ->select('sup_id', 'sup_name')->get();
         }
         return view('merch.direct_pi.create', compact('data'));

@@ -169,7 +169,7 @@ class BOMController extends Controller
                 if (count($getBom) > 0) {
                     // get Supplier
                     $getCat = array_keys($groupBom->toArray());
-                    $supplierData = DB::table('mr_supplier');
+                    $supplierData = DB::table('mr_supplier')->where('status', 1);
                     $supplierDataSql = $supplierData->toSql();
                     $getSupplier = DB::table('mr_supplier_item_type AS si')
                         ->select('s.sup_id', 's.sup_name', 'si.mcat_id')
@@ -385,7 +385,7 @@ class BOMController extends Controller
                 if (count($data['getBom']) > 0) {
                     // get Supplier
                     $data['getCat'] = array_keys($data['groupBom']->toArray());
-                    $supplierData = DB::table('mr_supplier');
+                    $supplierData = DB::table('mr_supplier')->where('status', 1);
                     $supplierDataSql = $supplierData->toSql();
                     $data['getSupplier'] = DB::table('mr_supplier_item_type AS si')
                         ->select('s.sup_id', 's.sup_name', 'si.mcat_id')

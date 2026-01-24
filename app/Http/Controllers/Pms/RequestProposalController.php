@@ -858,7 +858,7 @@ class RequestProposalController extends Controller
         $products = $requisitionItems->pluck('product_id')->toArray();
         $suppliers = [];
         if(count($products) > 0){
-            $suppliers = Supplier::where('sup_name', '!=', '')->orderBy('sup_name', 'asc')->get();
+            $suppliers = Supplier::where('status', 1)->orderBy('sup_name', 'asc')->get();
         }
 
         $clue = 'GRP';
@@ -977,6 +977,8 @@ class RequestProposalController extends Controller
                 'products'
             ])
             ->whereIn('sup_id', $request->supplier_id)
+            ->where('status', 1)
+            ->orderBy('sup_name', 'asc')
             ->get();
 
             $products = Product::with([
@@ -1128,6 +1130,8 @@ class RequestProposalController extends Controller
                 'products'
             ])
             ->whereIn('sup_id', $request->supplier_id)
+            ->where('status', 1)
+            ->orderBy('sup_name', 'asc')
             ->get();
 
             $requisitionItems = RequisitionItem::with([
@@ -1269,7 +1273,7 @@ class RequestProposalController extends Controller
 
     public function mailSendToSuppliers($requestProposalId,$supplierIds,$proposalType=null){
 
-        $suppliers =  Supplier::where('status', 1)->whereIn('sup_id',$supplierIds)->get();
+        $suppliers =  Supplier::where('status', 1)->where('sup_name', 'asc')->whereIn('sup_id',$supplierIds)->get();
 
         foreach ($suppliers as $key=>$supplier){
 
@@ -1398,7 +1402,7 @@ class RequestProposalController extends Controller
                 array_push($getSupplierIds,$data->supplier_id);
             }
 
-            $supplierList = Supplier::whereIn('sup_id',$getSupplierIds)->pluck('sup_name as name','sup_id as id')->all();
+            $supplierList = Supplier::whereIn('sup_id',$getSupplierIds)->where('status', 1)->pluck('sup_name as name','sup_id as id')->all();
 
             $currencyTypes = CurrencyType::with(['currencies'])->get();
             $supplier = Supplier::where('sup_id', 2298)->first();

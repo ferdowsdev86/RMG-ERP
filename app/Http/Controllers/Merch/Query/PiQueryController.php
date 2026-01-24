@@ -108,7 +108,7 @@ class PiQueryController extends Controller
             $globalinfo = new stdClass;
             $globalinfo->unit = Unit::where('hr_unit_status',1)->whereIn('hr_unit_id', auth()->user()->unit_permissions())->count();
             $globalinfo->buyer = Buyer::count();
-            $globalinfo->supplier = Supplier::count();
+            $globalinfo->supplier = Supplier::where('status', 1)->count();
             $globalinfo->pi = $piinfo->count();
             $globalinfo->qty = $piinfo->sum('total_pi_qty');
             $globalinfo->value = $piinfo->sum('total_pi_value');
@@ -256,10 +256,10 @@ class PiQueryController extends Controller
                 $bCondition = CmPiMaster::where($condition) 
                                         ->pluck('mr_supplier_sup_id')
                                         ->toArray();
-                $suppliers = Supplier::whereIn('sup_id', $bCondition)->get();
+                $suppliers = Supplier::whereIn('sup_id', $bCondition)->where('status', 1)->orderBy('sup_name', 'asc')->get();
                 
             }else{
-                $suppliers = Supplier::get();
+                $suppliers = Supplier::where('status', 1)->orderBy('sup_name', 'asc')->get();
 
             }
 

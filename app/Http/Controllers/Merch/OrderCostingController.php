@@ -72,11 +72,13 @@ class OrderCostingController extends Controller
                 ->select('sup_id AS id', 'sup_name AS text')
                 ->where('status', 1)
                 ->whereIn('sup_id', $fabricSupplier)
+                ->orderBy('sup_name', 'asc')
                 ->get();
             $data['getTrimsSupplier'] = DB::table('mr_supplier')
                 ->select('sup_id AS id', 'sup_name AS text')
                 ->where('status', 1)
                 ->whereIn('sup_id', $trimsSupplier)
+                ->orderBy('sup_name', 'asc')
                 ->get();
             $data['getThreadBrand'] = MrThreadBrand::orderBy('id', 'desc')->pluck('name')->toArray();
             // $data['commercial_status'] = DB::table('mr_purchase_order')

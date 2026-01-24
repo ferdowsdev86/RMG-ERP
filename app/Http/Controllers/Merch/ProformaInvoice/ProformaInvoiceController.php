@@ -1603,7 +1603,7 @@ class ProformaInvoiceController extends Controller
                 $supplierList = Supplier::where(
                     "sup_id",
                     $piMaster->mr_supplier_sup_id
-                )->pluck("sup_name", "sup_id");
+                )->where('status', 1)->pluck("sup_name", "sup_id");
 
                 $valeus["subject_id"] = $pi_id;
                 $valeus["subject_type"] = "PI";

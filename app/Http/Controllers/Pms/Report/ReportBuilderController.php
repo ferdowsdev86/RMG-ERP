@@ -152,7 +152,7 @@ class ReportBuilderController extends Controller
             'query' => 'required|string|min:3',
         ]);
         $query = $request->input('query');
-        $bill = Supplier::select('sup_id as id','sup_name as name')->where('sup_name', 'like', '%' . $query . '%')->take(20)->get();
+        $bill = Supplier::select('sup_id as id','sup_name as name')->where('status', 1)->where('sup_name', 'like', '%' . $query . '%')->take(20)->get();
         return response()->json($bill);
     }
     public function report_local_supplier(Request $request){

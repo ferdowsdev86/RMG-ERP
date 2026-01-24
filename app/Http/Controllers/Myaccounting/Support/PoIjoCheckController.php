@@ -123,6 +123,7 @@ class PoIjoCheckController extends Controller
                 $getSupIds = collect($getPo)->pluck('supplier_id')->unique()->values();
                 $getSupplier = DB::table('mr_supplier')
                     ->whereIn('sup_id', $getSupIds)
+                    ->where('status', 1)
                     ->pluck('sup_name as name', 'sup_id as id');
                 
                 collect($getPo)->map(function($q)use($getGRN, $getBill, $getExpense, $getSupplier){

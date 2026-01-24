@@ -18,7 +18,7 @@ class TexCountController extends Controller
     public function index()
     {
         $data['texCount'] = TexCount::with('supplier', 'buyer')->orderBy('id', 'desc')->get();
-        $data['supplier'] = Supplier::get();
+        $data['supplier'] = Supplier::where('status', 1)->orderBy('sup_name', 'asc')->get();
         $data['buyer'] = Buyer::get();
         return view('merch.setup.tex_count', compact('data'));
     }

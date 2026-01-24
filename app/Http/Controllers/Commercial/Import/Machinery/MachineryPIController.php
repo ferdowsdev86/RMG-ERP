@@ -21,7 +21,7 @@ class MachineryPIController extends Controller
     {
        //$pi_type = (object)array();
        $unit = Unit::pluck('hr_unit_name','hr_unit_id');
-       $supplier = Supplier::pluck('sup_name','sup_id');
+       $supplier = Supplier::where('status', 1)->pluck('sup_name','sup_id');
        $mcn_type = MachineType::pluck('machine_type_name','machine_type_id');
        $manuf= MachineManufacturer::pluck('manf_name','manf_id');
        $insurance= InsuranceCompany::pluck('insurance_comp_name','insurance_comp_code');
@@ -138,7 +138,7 @@ class MachineryPIController extends Controller
 
      //$pi_type = (object)array();
        $unit = Unit::pluck('hr_unit_name','hr_unit_id');
-       $supplier = Supplier::pluck('sup_name','sup_id');
+       $supplier = Supplier::where('status', 1)->pluck('sup_name','sup_id');
        $mcn_type = MachineType::pluck('machine_type_name','machine_type_id');
        $manuf= MachineManufacturer::pluck('manf_name','manf_id');
        $insurance= InsuranceCompany::pluck('insurance_comp_name','insurance_comp_code');

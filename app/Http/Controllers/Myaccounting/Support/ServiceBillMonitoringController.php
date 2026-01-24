@@ -540,6 +540,7 @@ class ServiceBillMonitoringController extends Controller
         }
         $getSupplierQuery = DB::table('mr_supplier')
             ->select('sup_name', 'sup_id')
+            ->where('status', 1)
             ->where('sup_name', 'LIKE', '%'.$request->search_text.'%');
         $getSupplier = $getSupplierQuery->limit(20)->get();
         return $getSupplier;

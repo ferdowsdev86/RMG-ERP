@@ -184,7 +184,7 @@ class AccessoriesInspectionController extends Controller
     {
         try {
             $buyerList=Buyer::pluck('b_name','b_id' );    
-            $supplierList=Supplier::pluck('sup_name','sup_id' );  
+            $supplierList=Supplier::where('status', 1)->orderBy('sup_name', 'asc')->pluck('sup_name','sup_id' );  
 
 		    return view('inventory.inspection.accessories_inspection_list',compact('buyerList','supplierList'));
 	    } 
@@ -299,7 +299,7 @@ class AccessoriesInspectionController extends Controller
     {
         try {
             $buyerList=Buyer::pluck('b_name','b_id' );    
-            $supplierList=Supplier::pluck('sup_name','sup_id' );  
+            $supplierList=Supplier::where('status', 1)->orderBy('sup_name', 'asc')->pluck('sup_name','sup_id' );  
 
 		    return view('inventory.inspection.accessories_inspection_edit',compact('buyerList','supplierList'));
 	    } 

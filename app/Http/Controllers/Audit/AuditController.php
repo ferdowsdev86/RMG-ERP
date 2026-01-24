@@ -579,7 +579,7 @@ class AuditController extends Controller{
             'coa_ids' => $coa_ids,
             'currencies' => Currency::all(),
             'supplier_ledger_selection_coa_ids' => ChartOfAccount::where('supplier_ledger_selection', 1)->pluck('id'),
-            'suppliers' => Supplier::orderBy('sup_name', 'asc')->get(['sup_id', 'sup_name'])
+            'suppliers' => Supplier::orderBy('sup_name', 'asc')->where('status', 1)->get(['sup_id', 'sup_name'])
         ];
         return view('audit.get-data', $data);
     }
@@ -813,7 +813,7 @@ class AuditController extends Controller{
 
     public function journalEdit($id){
         $supType00 = User::select('id', 'name', 'associate_id', DB::raw("'0' AS supplier_type"), DB::raw("'Employee' AS stype"))->get()->toArray();
-        $supType01 = MrSupplier::select('sup_id as id', 'sup_name as name', DB::raw("'1' AS supplier_type"), DB::raw("'Merchandising' AS stype"))->get()->toArray();
+        $supType01 = MrSupplier::select('sup_id as id', 'sup_name as name', DB::raw("'1' AS supplier_type"), DB::raw("'Merchandising' AS stype"))->where('status', 1)->orderBy('sup_name', 'asc')->get()->toArray();
         // $supType02 = Suppliers::select('id', 'name', DB::raw("'2' AS supplier_type"), DB::raw("'PMS' AS stype"))->get()->toArray();
         // $supType03 = TrSupplier::select('id', 'name', DB::raw("'3' AS supplier_type"), DB::raw("'Transport' AS stype"))->get()->toArray();
         // $supType04 = ShippingCompany::select('id', 'short_name as name', DB::raw("'4' AS supplier_type"), DB::raw("'Shipping Comp.' AS stype"))->get()->toArray();

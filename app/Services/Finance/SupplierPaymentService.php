@@ -25,7 +25,6 @@ class SupplierPaymentService
     public function index()
     {
         $suppliers = Supplier::where('status', 1)
-            ->where('sup_name', '!=', '')
             ->selectRaw("sup_id,CONCAT(sup_name,' | ',sup_code) as name")
             ->orderBy('sup_name', 'asc')
             ->get();

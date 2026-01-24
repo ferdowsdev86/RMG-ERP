@@ -862,6 +862,7 @@ class SupplierLedgerController extends Controller{
             $getSuppliers = Supplier::whereIn('sup_id', $supplier_ids)
                 ->select('sup_id as id', 'sup_name as name')
                 ->orderBy('sup_name', 'asc')
+                ->where('status', 1)
                 ->get()
                 ->keyBy('sup_id');
             

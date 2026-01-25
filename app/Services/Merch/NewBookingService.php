@@ -1339,7 +1339,7 @@ class NewBookingService
     private function storeThreadBookingDetails($item,$booking_master_data,$booking_data,$userId){
         $details_data = [];
         foreach ($item->booking_data as $key => $color) {
-            if(count($color->shades) == 0){
+            if(count($color->shades) == 0 || $color->checked == false){
                 continue;
             }
             foreach ($color->shades as $shade) {
@@ -1363,6 +1363,8 @@ class NewBookingService
                                 'price' => $tex->price,
                                 'value' => $tex->total_value,
                                 'remarks' => $shade->remarks,
+                                'percentage' => $tex->percentage,
+                                'extra_qty' => $tex->extra_qty,
                                 // 'stock_data' => json_encode($stockData),
                                 'stock_booking_qty' => $tex->stock_booking_qty ?? 0,                          
                             ];

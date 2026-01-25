@@ -84,7 +84,7 @@ class ChallanReceiveController extends Controller
                 $q->orderByDesc('id');
             })
             ->where('pcm.challan_type',2)
-            // ->where('pcm.draft_status',2)
+            ->where('pcm.draft_status',2)
             ->whereIn('pcm.wash_type',[1,2,3,4,5])
             ->when(!auth()->user()->hasRole('Super Admin') && !auth()->user()->hasRole('Developer'), function ($q) {
                 $q->whereIn('pcm.to_unit_id',collect(unit_by_id())->pluck('hr_unit_id')->all());

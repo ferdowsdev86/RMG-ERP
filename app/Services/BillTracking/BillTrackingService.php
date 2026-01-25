@@ -1579,7 +1579,6 @@ class BillTrackingService
 
     public function payable_create_journal($billReceive)
     {
-        // dd(3);
         $data['status'] = false;
         DB::beginTransaction();
         try {
@@ -1600,7 +1599,7 @@ class BillTrackingService
 
             $bill_amount =  $exchangeRate > 0 ? number_format($billReceive->amount *  $exchangeRate,2,'.','') : $billReceive->amount;
             $supplier = $this->supplier_info($billReceive);
-
+            // dd($supplier);
             if($billReceive->currency <> 2){
                 BillReceive::where('id', $billReceive->id)->update([
                     'amount' => $bill_amount,
@@ -1671,7 +1670,6 @@ class BillTrackingService
                 'subject_type' => 'service-bill-ait-provision',
             ];
             //ait provision code end
-            
             if(str_replace('\\', '-', $billReceive->supplier_type) == 'App-Models-Transport-TrVehicle')
             {
                 if($billReceive->supplier_id)
@@ -2650,23 +2648,31 @@ class BillTrackingService
         if($billReceive->supplier_id)
         {
             if($billType->supplier_type == 1){
-                $supplier = MrSupplier::findOrFail($billReceive->supplier_id);
-                $supplier_name = $supplier->sup_name." ($supplier->sup_code)";
-                $credit_account_id = $supplier->payable_account_id;
-                $stype = 1;
-                if(optional($billReceive->tr_bill_type)->ledger_type == 1){
+                if(str_replace('\\', '-', $billReceive->supplier_type) == 'App-Models-Transport-TrVehicle'){
                     $transport_supplier = TrVehicle::with('supplier')->findOrFail($billReceive->supplier_id);
-                    $supplier_name = $transport_supplier->supplier->name.' ('.$transport_supplier->vehicle_no.')';
+                    if($transport_supplier->supplier){
+                        $supplier_name = $transport_supplier->supplier->sup_name.' ('.$transport_supplier->vehicle_no.')';
+                    } else {
+                        $supplier_name = $transport_supplier->vehicle_no;
+                    }
+                    
                     $stype = 7;
                     $supplier_type = 'Transport';
                     $credit_account_id = $billReceive->tr_bill_type->coa_id;
-                } 
-            }elseif ($billType->supplier_type == 6) {
+                } else {
+                    $supplier = MrSupplier::findOrFail($billReceive->supplier_id);
+                    $supplier_name = $supplier->sup_name." ($supplier->sup_code)";
+                    $credit_account_id = $supplier->payable_account_id;
+                    $stype = 1;
+                }
+            }
+            elseif ($billType->supplier_type == 6) {
                 $pms_supplier = MrSupplier::findOrFail($billReceive->supplier_id);
                 $supplier_name = $pms_supplier->sup_name;
                 $credit_account_id = $pms_supplier->payable_account_id;
                 $stype = 2;
-            }elseif ($billType->supplier_type == 2) {
+            }
+            elseif ($billType->supplier_type == 2) {
                 if(optional($billReceive->tr_bill_type)->ledger_type == 1)
                 {
                     $transport_supplier = TrVehicle::with('supplier')->findOrFail($billReceive->supplier_id);
@@ -2674,65 +2680,77 @@ class BillTrackingService
                     $stype = 7;
                     $supplier_type = 'Transport';
                     $credit_account_id = $billReceive->tr_bill_type->coa_id;
-                }else{
+                }
+                else{
                     $transport_supplier = MrSupplier::findOrFail($billReceive->supplier_id);
                     $supplier_name = $transport_supplier->sup_name." ($transport_supplier->cup_code)";
                     $stype = 3;
                     $credit_account_id = $transport_supplier->payable_account_id;
                 }
-            }elseif ($billType->supplier_type == 3) {
+            }
+            elseif ($billType->supplier_type == 3) {
                 $forwarder = MrSupplier::findOrFail($billReceive->supplier_id);
                 $supplier_name = $forwarder->sup_name;
                 $supplier_type = 'Forwarder';
                 $credit_account_id = $forwarder->payable_account_id;
                 $stype = 4;
-            }elseif ($billType->supplier_type == 4) {
+            }
+            elseif ($billType->supplier_type == 4) {
                 $forwarder = MrSupplier::findOrFail($billReceive->supplier_id);
                 $supplier_name = $forwarder->sup_name;
                 $supplier_type = 'Forwarder';
                 $credit_account_id = $forwarder->payable_account_id;
                 $stype = 5;
-            }elseif ($billType->supplier_type == 5) {
+            }
+            elseif ($billType->supplier_type == 5) {
                 $insurance_company = MrSupplier::findOrFail($billReceive->supplier_id);
                 $supplier_name = $insurance_company->sup_name;
                 $supplier_type = 'Insurance Company';
                 $debit_account_id = $billType->section_type == 1 ? $insurance_company->import_coa_id : $insurance_company->export_coa_id;
                 $credit_account_id = $insurance_company->payable_account_id;
                 $stype = 6;
-            }elseif ($billType->supplier_type == 7) {
+            }
+            elseif ($billType->supplier_type == 7) {
                 $cnf_agent = MrSupplier::findOrFail($billReceive->supplier_id);
                 $supplier_name = $cnf_agent->sup_name;
                 $credit_account_id = $cnf_agent->payable_account_id;
                 $stype = 8;
-            }elseif($billType->supplier_type == 10){
+            }
+            elseif($billType->supplier_type == 10){
                 $supplier = MrSupplier::findOrFail($billReceive->supplier_id);
                 $supplier_name = $supplier->sup_name;
                 $credit_account_id = $supplier->payable_account_id;
                 $stype = 10;
-            } elseif ($supplier_type == 11) {
+            } 
+            elseif ($supplier_type == 11) {
                 $supplier = MrSupplier::findOrFail($billReceive->supplier_id);
                 $supplier_name = $supplier->sup_name;
                 $credit_account_id = $billType->coa_id;
                 $stype = 11;
-            } elseif ($supplier_type == 12) {
+            } 
+            elseif ($supplier_type == 12) {
                 $supplier = MrSupplier::findOrFail($billReceive->supplier_id);
                 $supplier_name = $supplier->sup_name;
                 $credit_account_id = $billType->coa_id;
                 $stype = 12;
-            } elseif ($supplier_type == 13) {
+            } 
+            elseif ($supplier_type == 13) {
                 $supplier = MrSupplier::findOrFail($billReceive->supplier_id);
                 $supplier_name = $supplier->sup_name;
                 $credit_account_id = $billType->coa_id;
                 $stype = 13;
-            } elseif ($supplier_type == 15) {
+            } 
+            elseif ($supplier_type == 15) {
                 $supplier = MrSupplier::findOrFail($billReceive->supplier_id);
                 $supplier_name = $supplier->sup_name;
                 $credit_account_id = $billType->coa_id;
                 $stype = 15;
             }
-        } else if($billReceive->bill_receive_type == 1 && $billReceive->transport_bill_type == 1) {
+        } 
+        else if($billReceive->bill_receive_type == 1 && $billReceive->transport_bill_type == 1) {
             $credit_account_id = 183;
-        } else {
+        } 
+        else {
             $credit_account_id = $billType->coa_id;
         }
 

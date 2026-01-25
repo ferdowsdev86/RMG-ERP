@@ -56,6 +56,8 @@ class DailyProductionController extends Controller
             $data['status'] = ['in'=>'In'];
         }
         $data['special_entry'] = auth()->user()->can('Special Production Entry');
+        $data['cutting_out_production'] = auth()->user()->can('Cutting Out Production');
+
         //return view('production_tracking.daily-production.index', compact('data'));
         return view('production.daily-production.index', compact('data'));
     }

@@ -764,7 +764,11 @@
                                                 class="btn btn-outline-danger">
                                                 <i class="las la-trash-alt"></i> Delete
                                             </button>
-                                            <button type="button" class="btn btn-outline-primary pull-right" @click="saveProd">
+                                            
+                                            <button v-if="attributes.cutting_out_production == true && fields.opr_id == 1" type="button" class="btn btn-outline-primary pull-right" @click="saveProd">
+                                                <i class="fa fa-save"></i> Save
+                                            </button>
+                                            <button v-if="fields.opr_id != 1" type="button" class="btn btn-outline-primary pull-right" @click="saveProd">
                                                 <i class="fa fa-save"></i> Save
                                             </button>
                                         </div>

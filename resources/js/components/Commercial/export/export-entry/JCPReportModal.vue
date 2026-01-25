@@ -910,152 +910,216 @@
                                         </div>
                                     </div>
                                     <div id="tab_loi" class="tab-pane">
+                                        <div class="col-md-12 text-center">
+                                            <button type="button" class="btn btn-sm mr-3" :class="value === loi_type ? 'btn-success' : 'btn-outline-success'" v-for="value in loi_types" :key="value" @click="loi_type=value">{{ value }}</button>
+                                        
+                                        </div>
                                         <div style="width: 100%;" id="printLOIArea">
-                                            <table class="table table-borderless table-sm" style="width:100%;">
-                                                <thead class="report-header">
-                                                    <tr>
-                                                        <th style="width: 100%;" colspan="3">
-                                                            <img :src="image_src+item.hr_unit_logo" alt="Logo" style="width: 140px;height: auto !important;margin-bottom: 10px;">
-                                                        </th>
-                                                    </tr>
-                                                </thead>
-                                                <tbody class="report-content">
-                                                    <tr>
-                                                        <td style="width: 80%;vertical-align: top;" colspan="2">
-                                                            <p> To :<br></p>
-                                                        </td>
-                                                        <td style="width: 20%;text-align: right;vertical-align: top;">
-                                                            <p>Date: {{ item.today_date }}</p>
-                                                        </td>
-                                                    </tr>
-                                                    <tr>
-                                                        <td style="width: 1000%;" colspan="3">
-                                                            <p>
-                                                                MAERSK A/S and their agents, servants and subcontractors.<br>
-                                                                And<br>
-                                                                MAERSK BANGLADESH LTD. and their agents, servants and subcontractors.<br><br>
-                                                                <b style="text-decoration: underline;">Subject : Letter Of Indemnity to Release Cargo without presentation of Original BL.</b><br>
-                                                            </p>
-                                                        </td>
-                                                    </tr>
-                                                    <tr>
-                                                        <td style="width: 30%;vertical-align: top;">
-                                                            <p style="margin: 0px !important;">Vessel/Voy</p>
-                                                        </td>
-                                                        <td style="width: 50%;vertical-align: top;">
-                                                            <p style="margin: 0px !important;">: {{ item.mother_vessel }} {{ item.mother_voyage_no }}</p>
-                                                        </td>
-                                                        <td style="width: 20%;text-align: right;vertical-align: top;"></td>
-                                                    </tr>
-                                                    <tr>
-                                                        <td style="width: 30%;vertical-align: top;">
-                                                            <p style="margin: 0px !important;">POD</p>
-                                                        </td>
-                                                        <td style="width: 50%;vertical-align: top;">
-                                                            <p style="margin: 0px !important;">: SAVANNAH</p>
-                                                        </td>
-                                                        <td style="width: 20%;text-align: right;vertical-align: top;"></td>
-                                                    </tr>
-                                                    <tr>
-                                                        <td style="width: 30%;vertical-align: top;">
-                                                            <p style="margin: 0px !important;">FINAL DEST</p>
-                                                        </td>
-                                                        <td style="width: 50%;vertical-align: top;">
-                                                            <p style="margin: 0px !important;">: SAVANNAH</p>
-                                                        </td>
-                                                        <td style="width: 20%;text-align: right;vertical-align: top;"></td>
-                                                    </tr>
-                                                    <tr>
-                                                        <td style="width: 30%;vertical-align: top;">
-                                                            <p style="margin: 0px !important;">COMMODITY</p>
-                                                        </td>
-                                                        <td style="width: 50%;vertical-align: top;">
-                                                            <p style="margin: 0px !important;">: {{ item.item }}</p>
-                                                        </td>
-                                                        <td style="width: 20%;text-align: right;vertical-align: top;"></td>
-                                                    </tr>
-                                                    <tr>
-                                                        <td style="width: 30%;vertical-align: top;">
-                                                            <p style="margin: 0px !important;">BILL OF LADING</p>
-                                                        </td>
-                                                        <td style="width: 50%;vertical-align: top;">
-                                                            <p style="margin: 0px !important;">: {{ item.bl_no }}</p>
-                                                        </td>
-                                                        <td style="width: 20%;text-align: right;vertical-align: top;"></td>
-                                                    </tr>
-                                                    <tr>
-                                                        <td style="width: 30%;vertical-align: top;">
-                                                            <p style="margin: 0px !important;">CNTR NUMBER/SIZE</p>
-                                                        </td>
-                                                        <td style="width: 50%;vertical-align: top;">
-                                                            <p style="margin: 0px !important;">: {{ item.containers }}</p>
-                                                        </td>
-                                                        <td style="width: 20%;text-align: right;vertical-align: top;"></td>
-                                                    </tr>
-                                                    <tr>
-                                                        <td style="width: 30%;vertical-align: top;">
-                                                            <p style="margin: 0px !important;">PLACE OF ISSUE</p>
-                                                        </td>
-                                                        <td style="width: 50%;vertical-align: top;">
-                                                            <p style="margin: 0px !important;">: DHAKA, BANGLADESH</p>
-                                                        </td>
-                                                        <td style="width: 20%;text-align: right;vertical-align: top;"></td>
-                                                    </tr>
-                                                    <tr>
-                                                        <td colspan="3" style="width: 100%;">
-                                                            <p style="text-align: justify;margin: 0;">
-                                                                <br>
-                                                                Dear Sirs,<br><br>
-                                                                Would like advise you that aforementioned Bill of Lading cargo shipped on the Vessel ({{ item.bl_no }}) by us is due to release to our valued buyer
-                                                                “J. C. Penney LLC” at 6501 Legacy Drive, Plano Texas USA but the bill of lading has not arrived at destination yet. As we, (<span style="text-transform: uppercase;">{{item.hr_unit_name}}</span>),
-                                                                have full confidence payments against these BLs will be received hereby request you to deliver the said Goods to “J. C. Penney Purchasing Corporation”
-                                                                at 6501 Legacy Drive, Plano Texas USA without presentation of the original bill of lading at destination. Unless otherwise provided herein,
-                                                                capitalized terms used herein without definition shall have the meaning given to them in the Bill of Lading.
-                                                                <br><br>
-                                                                In consideration of your complying with the Request, we hereby agree as follows: -
-                                                                <br><br>
-                                                                1. To indemnify you, your servants and agents and to hold all of you harmless in respect of any liability, loss, damage or expense of whatsoever nature which you may sustain by reason of delivering the Goods in accordance with the Request.
-                                                                <br><br>
-                                                                2. In the event of any proceedings being commenced against you or any of your servants or agents by reason of delivering the Goods in accordance with the Request, to provide you or them on demand with sufficient funds to defend the same.
-                                                                <br><br>
-                                                                3. If, in connection with the delivery of the Goods, the Vessel, or any other vessel or property in the same or associated ownership, management or control, should be arrested or detained or should the arrest or detention thereof be threatened, or should there be any interference in the use or trading of the vessel (whether by virtue of a caveat being entered on the ship's registry or otherwise howsoever), to provide on demand such bail or other security as may be required to prevent such arrest or detention or to secure the release of such vessel or property or to remove such interference and to indemnify you in respect of any liability, loss, damage or expense caused by such arrest or detention or threatened arrest or detention or such interference, whether or not such arrest or detention or threatened arrest or detention or such interference may be justified.
-                                                                <br><br>
-                                                                4. As soon as all original bills of lading for the Goods shall have come into our possession, to deliver the same to you, or otherwise to cause all original bills of lading to be delivered to you, whereupon our liability hereunder shall cease.
-                                                                <br><br>
-                                                            </p>
-                                                            <p style="page-break-before:always;margin: 0;text-align: justify;">
-                                                                5. The liability of each and every person under this indemnity shall be joint and several and shall not be conditional upon your proceeding first against any person, whether or not such person is party to or liable under this indemnity.
-                                                                <br><br>
-                                                                6. This indemnity shall be governed by and construed in accordance with Laws of Bangladesh and each and every person liable under this indemnity shall at your request submit to the jurisdiction of the Competent Court of the People’s Republic of Bangladesh.
-                                                                <br><br>
-                                                                7. Each of the persons signing this indemnity represents, warrants and guarantees that he/she has full and proper legal authority to do so on behalf of the party for whom he/she signs.
-                                                                <br><br>
-                                                                <br><br>
-                                                                <br><br>
-                                                                Yours faithfully,<br><br>
-                                                                <img v-if="parseInt(item.hr_unit_id) === 1" style="width:200px;height: auto !important;" :src="image_src+'/assets/commercial/images/signature/mbm_zahead.png'">
-                                                                <img v-if="parseInt(item.hr_unit_id) === 2" style="width:200px;height: auto !important;" :src="image_src+'/assets/commercial/images/signature/ceil_zahead.png'">
-                                                                <img v-if="parseInt(item.hr_unit_id) === 3" style="width:200px;height: auto !important;" :src="image_src+'/assets/commercial/images/signature/aql_zahead.png'">
-                                                            </p>
-                                                            <br>
-                                                            <br>
-                                                        </td>
-                                                    </tr>
-                                                </tbody>
-                                                <tfoot class="report-footer">
-                                                    <tr>
-                                                        <td colspan="3" style="width:100%;border-top: 1px solid #000;">
-                                                            <h3 style="font-weight:bold;color:orange;font-size:18px;margin-bottom:5px;">{{item.hr_unit_name}}</h3>
-                                                            <p>
-                                                                <b>Office :</b> M19 & M14, Section-14, Mirpur, Dhaka-1206, Bangladesh.<br>
-                                                                Tel : (8802) 805-5715, 900-1357, 805-5714 Fax : (8802) 801-3515, E-Mail : mbmcomm@mbmdhaka.com<br>
-                                                                <b>Factory :</b> 1612, South Salna, Salna Bazar, Gazipur Sadar, Gazipur-1702, Bangladesh.<br>
-                                                                Tel : (8802) 920-5131, (8802) 920-5176, 920-5391 & 920-4079, E-Mail : info@cuttingedgebd.com
-                                                            </p>
-                                                        </td>
-                                                    </tr>
-                                                </tfoot>
-                                            </table>
+                                            
+                                            <template v-if="loi_type === 'MAERSK'">
+                                                <div class="letter-pad-bg" :style="`background-image: url('${image_src+bg_images[Number(item.hr_unit_id)]}')`"
+                                                    style="width: 100%;background-size: cover;background-repeat: no-repeat;">
+                                                    <div class="fixed-a4-height" style="width:90%;margin: 0 auto; background: transparent;">
+                                                        <table class="table table-borderless table-sm" style="width:100%;">
+
+                                                            <tbody class="report-content">
+                                                                <tr>
+                                                                    <td style="width: 80%;vertical-align: top;" colspan="2">
+                                                                        <p> To :<br></p>
+                                                                    </td>
+                                                                    <td style="width: 20%;text-align: right;vertical-align: top;">
+                                                                        <p>Date: {{ item.today_date }}</p>
+                                                                    </td>
+                                                                </tr>
+                                                                <tr>
+                                                                    <td style="width: 1000%;" colspan="3">
+                                                                        <p>
+                                                                            MAERSK A/S and their agents, servants and subcontractors.<br>
+                                                                            And<br>
+                                                                            MAERSK BANGLADESH LTD. and their agents, servants and subcontractors.<br><br>
+                                                                            <b style="text-decoration: underline;">Subject : Letter Of Indemnity to Release Cargo without presentation of Original BL.</b><br>
+                                                                        </p>
+                                                                    </td>
+                                                                </tr>
+                                                                <tr>
+                                                                    <td style="width: 30%;vertical-align: top;">
+                                                                        <p style="margin: 0px !important;">Vessel/Voy</p>
+                                                                    </td>
+                                                                    <td style="width: 50%;vertical-align: top;">
+                                                                        <p style="margin: 0px !important;">: {{ item.mother_vessel }} {{ item.mother_voyage_no }}</p>
+                                                                    </td>
+                                                                    <td style="width: 20%;text-align: right;vertical-align: top;"></td>
+                                                                </tr>
+                                                                <tr>
+                                                                    <td style="width: 30%;vertical-align: top;">
+                                                                        <p style="margin: 0px !important;">POD</p>
+                                                                    </td>
+                                                                    <td style="width: 50%;vertical-align: top;">
+                                                                        <p style="margin: 0px !important;">: SAVANNAH</p>
+                                                                    </td>
+                                                                    <td style="width: 20%;text-align: right;vertical-align: top;"></td>
+                                                                </tr>
+                                                                <tr>
+                                                                    <td style="width: 30%;vertical-align: top;">
+                                                                        <p style="margin: 0px !important;">FINAL DEST</p>
+                                                                    </td>
+                                                                    <td style="width: 50%;vertical-align: top;">
+                                                                        <p style="margin: 0px !important;">: SAVANNAH</p>
+                                                                    </td>
+                                                                    <td style="width: 20%;text-align: right;vertical-align: top;"></td>
+                                                                </tr>
+                                                                <tr>
+                                                                    <td style="width: 30%;vertical-align: top;">
+                                                                        <p style="margin: 0px !important;">COMMODITY</p>
+                                                                    </td>
+                                                                    <td style="width: 50%;vertical-align: top;">
+                                                                        <p style="margin: 0px !important;">: {{ item.item }}</p>
+                                                                    </td>
+                                                                    <td style="width: 20%;text-align: right;vertical-align: top;"></td>
+                                                                </tr>
+                                                                <tr>
+                                                                    <td style="width: 30%;vertical-align: top;">
+                                                                        <p style="margin: 0px !important;">BILL OF LADING</p>
+                                                                    </td>
+                                                                    <td style="width: 50%;vertical-align: top;">
+                                                                        <p style="margin: 0px !important;">: {{ item.bl_no }}</p>
+                                                                    </td>
+                                                                    <td style="width: 20%;text-align: right;vertical-align: top;"></td>
+                                                                </tr>
+                                                                <tr>
+                                                                    <td style="width: 30%;vertical-align: top;">
+                                                                        <p style="margin: 0px !important;">CNTR NUMBER/SIZE</p>
+                                                                    </td>
+                                                                    <td style="width: 50%;vertical-align: top;">
+                                                                        <p style="margin: 0px !important;">: {{ item.containers }}</p>
+                                                                    </td>
+                                                                    <td style="width: 20%;text-align: right;vertical-align: top;"></td>
+                                                                </tr>
+                                                                <tr>
+                                                                    <td style="width: 30%;vertical-align: top;">
+                                                                        <p style="margin: 0px !important;">PLACE OF ISSUE</p>
+                                                                    </td>
+                                                                    <td style="width: 50%;vertical-align: top;">
+                                                                        <p style="margin: 0px !important;">: DHAKA, BANGLADESH</p>
+                                                                    </td>
+                                                                    <td style="width: 20%;text-align: right;vertical-align: top;"></td>
+                                                                </tr>
+                                                                <tr>
+                                                                    <td colspan="3" style="width: 100%;">
+                                                                        <p style="text-align: justify;margin: 0;">
+                                                                            <br>
+                                                                            Dear Sirs,<br><br>
+                                                                            Would like advise you that aforementioned Bill of Lading cargo shipped on the Vessel ({{ item.bl_no }}) by us is due to release to our valued buyer
+                                                                            “J. C. Penney LLC” at 6501 Legacy Drive, Plano Texas USA but the bill of lading has not arrived at destination yet. As we, (<span style="text-transform: uppercase;">{{item.hr_unit_name}}</span>),
+                                                                            have full confidence payments against these BLs will be received hereby request you to deliver the said Goods to “J. C. Penney Purchasing Corporation”
+                                                                            at 6501 Legacy Drive, Plano Texas USA without presentation of the original bill of lading at destination. Unless otherwise provided herein,
+                                                                            capitalized terms used herein without definition shall have the meaning given to them in the Bill of Lading.
+                                                                            <br><br>
+                                                                            In consideration of your complying with the Request, we hereby agree as follows: -
+                                                                            <br><br>
+                                                                            1. To indemnify you, your servants and agents and to hold all of you harmless in respect of any liability, loss, damage or expense of whatsoever nature which you may sustain by reason of delivering the Goods in accordance with the Request.
+                                                                            <br><br>
+                                                                            2. In the event of any proceedings being commenced against you or any of your servants or agents by reason of delivering the Goods in accordance with the Request, to provide you or them on demand with sufficient funds to defend the same.
+                                                                            <br><br>
+                                                                            3. If, in connection with the delivery of the Goods, the Vessel, or any other vessel or property in the same or associated ownership, management or control, should be arrested or detained or should the arrest or detention thereof be threatened, or should there be any interference in the use or trading of the vessel (whether by virtue of a caveat being entered on the ship's registry or otherwise howsoever), to provide on demand such bail or other security as may be required to prevent such arrest or detention or to secure the release of such vessel or property or to remove such interference and to indemnify you in respect of any liability, loss, damage or expense caused by such arrest or detention or threatened arrest or detention or such interference, whether or not such arrest or detention or threatened arrest or detention or such interference may be justified.
+                                                                            <br><br>
+                                                                            4. As soon as all original bills of lading for the Goods shall have come into our possession, to deliver the same to you, or otherwise to cause all original bills of lading to be delivered to you, whereupon our liability hereunder shall cease.
+                                                                            <br><br>
+                                                                            5. The liability of each and every person under this indemnity shall be joint and several and shall not be conditional upon your proceeding first against any person, whether or not such person is party to or liable under this indemnity.
+                                                                            
+                                                                        </p>
+                                                                    </td>
+                                                                </tr>
+                                                            </tbody>
+                                                           
+                                                        </table>
+                                                    </div>
+                                                </div>
+                                                <div class="letter-pad-bg" :style="`background-image: url('${image_src+bg_images[Number(item.hr_unit_id)]}')`"
+                                                    style="width: 100%;background-size: cover;background-repeat: no-repeat;">
+                                                    <div class="fixed-a4-height page-break-before" style="width:90%;margin: 0 auto; background: transparent;">
+                                                        <table class="table table-borderless table-sm" style="width:100%;">
+
+                                                            <tbody class="report-content">
+                                                                
+                                                                <tr>
+                                                                    <td colspan="3" style="width: 100%;">
+                                                                        
+                                                                        <p style="page-break-before:always;margin: 0;text-align: justify;">
+                                                                            6. This indemnity shall be governed by and construed in accordance with Laws of Bangladesh and each and every person liable under this indemnity shall at your request submit to the jurisdiction of the Competent Court of the People’s Republic of Bangladesh.
+                                                                            <br><br>
+                                                                            7. Each of the persons signing this indemnity represents, warrants and guarantees that he/she has full and proper legal authority to do so on behalf of the party for whom he/she signs.
+                                                                            <br><br>
+                                                                            <br><br>
+                                                                            <br><br>
+                                                                            Yours faithfully,<br><br>
+                                                                            <img v-if="parseInt(item.hr_unit_id) === 1" style="width:200px;height: auto !important;" :src="image_src+'/assets/commercial/images/signature/mbm_zahead.png'">
+                                                                            <img v-if="parseInt(item.hr_unit_id) === 2" style="width:200px;height: auto !important;" :src="image_src+'/assets/commercial/images/signature/ceil_zahead.png'">
+                                                                            <img v-if="parseInt(item.hr_unit_id) === 3" style="width:200px;height: auto !important;" :src="image_src+'/assets/commercial/images/signature/aql_zahead.png'">
+                                                                        </p>
+                                                                        <br>
+                                                                        <br>
+                                                                    </td>
+                                                                </tr>
+                                                            </tbody>
+                                                           
+                                                        </table>
+                                                    </div>
+                                                </div>
+                                            </template>
+                                            <template v-else-if="loi_type === 'MSC'">
+                                                <div class="letter-pad-bg" :style="`background-image: url('${image_src+bg_images[Number(item.hr_unit_id)]}')`"
+                                                
+                                                :class="parseInt(item.hr_unit_id) == 1 ? 'mbm_letter-pad-bg' : parseInt(item.hr_unit_id) == 2 ? 'ceil_letter-pad-bg' : 'aql_letter-pad-bg'"
+                                                    style="width: 100%;background-size: cover;background-repeat: no-repeat;">
+                                                    <div class="fixed-a4-height" style="width:90%;margin: 0 auto; background: transparent;">
+                                                        <table class="table table-borderless table-sm" style="width:100%;">
+                                                            <tbody class="report-content">
+                                                                <p style="margin-bottom: 5px;">Date: {{ item.today_date }} </p>
+                                                                <p  style="margin-bottom: 10px;">
+                                                                    To :<br> 
+                                                                    MSC MEDITERRANEAN SHIPPING COMPANY BANGLADESH LTD.<br> 
+                                                                    26/1 HR Bhaban Kakrail Dhaka <br> Dhaka – 1000, Bangladesh.
+                                                                </p>
+                                                                <p  style="margin-bottom: 10px;font-weight: bold;">
+                                                                    REQUEST FOR TELEX RELEASE
+                                                                </p>
+                                                                <p style="margin-bottom: 10px;">
+                                                                    FDR VSL/VOY: {{ item.feeder_vessel }} {{ item.feeder_voyage_no }} <br> 
+                                                                    M.V. /VOY: {{ item.mother_vessel }} {{ item.mother_voyage_no }} <br> 
+                                                                    Port of Loading: <span style="text-transform: uppercase;">{{ item.port_of_loading }}</span><br> 
+                                                                    Port of Discharge: <span style="text-transform: uppercase;">{{ item.port_name }}</span><br> 
+                                                                    Place of Delivery: <span style="text-transform: uppercase;">{{ item.port_name }}</span><br> 
+                                                                    M.B/L No.: {{ item.bl_no }} <br> 
+                                                                    Container No.: {{ item.container_no }} <br> 
+                                                                    Cargo: {{ item.total_ctn_qty }} CTN <br> 
+                                                                    Weight: {{ item.total_gross_weight }} GRW
+                                                                </p>
+                                                                <p style="margin-bottom: 10px;">Dear Sir,</p>
+                                                                <p style="text-align: justify;">
+
+                                                                    We confirm and hereby authorize a telex release of the above-mentioned container(s)/cargo for which we surrender original Bill of Lading to you to release the containers/cargo to:
+                                                                </p>
+                                                                
+                                                                <h5 style="font-weight: bold;"> JC PENNEY PURCHASING LLC<br> 6501 LEGACY DRIVE.<br> 
+                                                                    PLANO, TX, 75024-3698, <br> UNITED STATES</h5>
+                                                                <p style="text-align: justify;">
+                                                                    We also confirm that the Original Bill of Lading is duly endorsed by the Concern Bank which is handed over to the Carrier. We accept full responsibility for all consequences for delivering container(s) /cargo against this telex release to above mentioned authorized concern per destination local regulation.
+                                                                    <br> <br> 
+                                                                    We hereby further confirm that Messrs. Mediterranean Shipping Company S.A, its underwriters, subsidiaries, agencies, sub-agencies, all their representative directors and employees will not be liable in respect of any Obligation/Objection/Claim raised against this export proceeds and delivery of the container(s)/cargo.
+                                                                    <br><br>
+                                                                        
+                                                                        Yours faithfully,<br>
+                                                                        <img v-if="parseInt(item.hr_unit_id) === 1" style="width:200px;height: auto !important;" :src="image_src+'/assets/commercial/images/signature/mbm_zahead.png'">
+                                                                        <img v-if="parseInt(item.hr_unit_id) === 2" style="width:200px;height: auto !important;" :src="image_src+'/assets/commercial/images/signature/ceil_zahead.png'">
+                                                                        <img v-if="parseInt(item.hr_unit_id) === 3" style="width:200px;height: auto !important;" :src="image_src+'/assets/commercial/images/signature/aql_zahead.png'">
+                                                                    
+                                                                </p>
+                                                            </tbody>
+                                                        </table>
+                                                        </div>
+                                                        </div>
+                                            </template>
                                         </div>
                                     </div>
                                     <div id="tab_chemical" class="tab-pane">
@@ -1200,7 +1264,14 @@
                 details_hs_code: '',
                 details_other_description_hs_code: '',
                 details_unit_price: '',
-                details_value: ''
+                details_value: '',
+                loi_type:'MAERSK',
+                loi_types:['MAERSK','MSC'],
+                bg_images:{
+                    1: '/assets/letterheads/mbm-group-letterhead.svg',
+                    2: '/assets/letterheads/ceil-letterhead.svg',
+                    3: '/assets/letterheads/aql-letterhead.svg',
+                }
             };
         },
         created() {
@@ -1394,7 +1465,7 @@
                     css_path = "/assets/css/print/commercial/export-fspi-report.css";
                 }
                 if (this.active_report === "printLOIArea") {
-                    css_path = "/assets/css/print/commercial/export-loi-report.css";
+                    css_path = "/assets/css/print/commercial/export-loi-report.css?v=3";
                 }
                  if (this.active_report === "printChmical") {
                     css_path = "/assets/css/print/commercial/export-loi-report.css";
@@ -1493,4 +1564,5 @@
     transform: rotate(180deg);
     white-space: nowrap;
     }
+    .letter-pad-bg{padding-top: 200px !important;}
 </style>

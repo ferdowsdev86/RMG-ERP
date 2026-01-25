@@ -22,6 +22,7 @@ use App\Models\PmsModels\BillingChalan;
 use App\Models\PmsModels\PurchaseOrderAmend;
 use Illuminate\Support\Facades\Mail;
 use App\Models\PmsModels\Requisition;
+use App\Models\Merch\Supplier;
 use DB, Auth, DataTables;
 
 class BillingController extends Controller
@@ -95,19 +96,19 @@ class BillingController extends Controller
                         return $query->orderBy('po_date', $order);
                     })
                     ->addColumn('supplier', function ($values) {
-                        return (isset($values->relQuotation->relSuppliers->name) ? $values->relQuotation->relSuppliers->name . ' (' . $values->relQuotation->relSuppliers->code . ')' : '');
+                        return (isset($values->relQuotation->relSuppliers->sup_name) ? $values->relQuotation->relSuppliers->sup_name . ' (' . $values->relQuotation->relSuppliers->sup_code . ')' : '');
                     })
                     ->filterColumn('supplier', function ($query, $keyword) {
                         return $query->whereHas('relQuotation.relSuppliers', function ($query) use ($keyword) {
-                            $query->where('name', 'LIKE', '%' . $keyword . '%')->orWhere('code', 'LIKE', '%' . $keyword . '%');
+                            $query->where('sup_name', 'LIKE', '%' . $keyword . '%')->orWhere('sup_code', 'LIKE', '%' . $keyword . '%');
                         });
                     })
                     ->orderColumn('supplier', function ($query, $order) {
                         return pleaseSortMe(
                             $query,
                             $order,
-                            Quotations::select('suppliers.name')
-                                ->join('suppliers', 'suppliers.id', '=', 'quotations.supplier_id')
+                            Quotations::select('mr_supplier.sup_name')
+                                ->join('mr_supplier', 'mr_supplier.sup_id', '=', 'quotations.supplier_id')
                                 ->whereColumn('quotations.id', 'purchase_orders.quotation_id')
                                 ->take(1)
                         );
@@ -516,25 +517,25 @@ class BillingController extends Controller
                         return $query->orderBy('po_date', $order);
                     })
                     ->addColumn('supplier', function ($values) {
-                        return (isset($values->relQuotation->relSuppliers->name) ? $values->relQuotation->relSuppliers->name . ' (' . $values->relQuotation->relSuppliers->code . ')' : '');
+                        return (isset($values->relQuotation->relSuppliers->sup_name) ? $values->relQuotation->relSuppliers->sup_name . ' (' . $values->relQuotation->relSuppliers->sup_code . ')' : '');
                     })
                     ->filterColumn('supplier', function ($query, $keyword) {
                         return $query->whereHas('relQuotation.relSuppliers', function ($query) use ($keyword) {
-                            $query->where('name', 'LIKE', '%' . $keyword . '%')->orWhere('code', 'LIKE', '%' . $keyword . '%');
+                            $query->where('sup_name', 'LIKE', '%' . $keyword . '%')->orWhere('sup_code', 'LIKE', '%' . $keyword . '%');
                         });
                     })
                     ->filterColumn('supplier', function ($query, $keyword) {
                         return $query->whereHas('relQuotation.relSuppliers', function ($query) use ($keyword) {
-                            $query->where('name', 'LIKE', '%' . $keyword . '%')
-                                ->orWhere('code', 'LIKE', '%' . $keyword . '%');
+                            $query->where('sup_name', 'LIKE', '%' . $keyword . '%')
+                                ->orWhere('sup_code', 'LIKE', '%' . $keyword . '%');
                         });
                     })
                     ->orderColumn('supplier', function ($query, $order) {
                         return pleaseSortMe(
                             $query,
                             $order,
-                            Quotations::select('suppliers.name')
-                                ->join('suppliers', 'suppliers.id', '=', 'quotations.supplier_id')
+                            Quotations::select('mr_supplier.sup_name')
+                                ->join('mr_supplier', 'mr_supplier.sup_id', '=', 'quotations.supplier_id')
                                 ->whereColumn('quotations.id', 'purchase_orders.quotation_id')
                                 ->take(1)
                         );
@@ -739,19 +740,19 @@ class BillingController extends Controller
                         return $query->orderBy('po_date', $order);
                     })
                     ->addColumn('supplier', function ($values) {
-                        return (isset($values->relQuotation->relSuppliers->name) ? $values->relQuotation->relSuppliers->name . ' (' . $values->relQuotation->relSuppliers->code . ')' : '');
+                        return (isset($values->relQuotation->relSuppliers->sup_name) ? $values->relQuotation->relSuppliers->sup_name . ' (' . $values->relQuotation->relSuppliers->sup_code . ')' : '');
                     })
                     ->filterColumn('supplier', function ($query, $keyword) {
                         return $query->whereHas('relQuotation.relSuppliers', function ($query) use ($keyword) {
-                            $query->where('name', 'LIKE', '%' . $keyword . '%')->orWhere('code', 'LIKE', '%' . $keyword . '%');
+                            $query->where('sup_name', 'LIKE', '%' . $keyword . '%')->orWhere('sup_code', 'LIKE', '%' . $keyword . '%');
                         });
                     })
                     ->orderColumn('supplier', function ($query, $order) {
                         return pleaseSortMe(
                             $query,
                             $order,
-                            Quotations::select('suppliers.name')
-                                ->join('suppliers', 'suppliers.id', '=', 'quotations.supplier_id')
+                            Quotations::select('mr_supplier.sup_name')
+                                ->join('mr_supplier', 'mr_supplier.sup_id', '=', 'quotations.supplier_id')
                                 ->whereColumn('quotations.id', 'purchase_orders.quotation_id')
                                 ->take(1)
                         );

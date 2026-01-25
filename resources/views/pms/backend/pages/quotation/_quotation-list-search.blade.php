@@ -24,7 +24,7 @@
             <td>{{date('d-m-Y',strtotime($values->quotation_date))}}</td>
             <td>{{ $values->delivery_date !=null ? date('d-m-Y',strtotime($values->delivery_date)):''}}</td>
             <td> <a href="javascript:void(0)" class="btn btn-link" onclick="openModal({{$values->id}})">{{$values->reference_no}}</a></td>
-            <td>{{isset($values->relSuppliers->name) ? $values->relSuppliers->name.' ('.$values->relSuppliers->code.')' : ''}}</td>
+            <td>{{isset($values->relSuppliers->sup_name) ? $values->relSuppliers->sup_name.' ('.$values->relSuppliers->sup_code.')' : ''}}</td>
             <td>{{isset($values->relRequestProposal->reference_no)?$values->relRequestProposal->reference_no:''}}</td>
             <td class="text-right">{{number_format($values->total_price,2)}}</td>
             <td class="text-right">{{number_format($values->discount,2)}} </td>

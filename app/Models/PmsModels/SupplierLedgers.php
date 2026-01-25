@@ -10,7 +10,7 @@ use App\Models\PmsModels\Accounts\EntryItem;
 use App\Models\PmsModels\Accounts\AuditEntry;
 use App\Models\PmsModels\Accounts\AuditEntryItem;
 use Illuminate\Database\Eloquent\SoftDeletes;
-
+use App\Models\Merch\Supplier;
 class SupplierLedgers extends Model
 {
     use SoftDeletes;
@@ -41,7 +41,7 @@ class SupplierLedgers extends Model
 
     public function supplier()
     {
-        return $this->belongsTo(Suppliers::class);
+        return $this->belongsTo(Supplier::class);
     }
     public function entry()
     {

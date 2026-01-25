@@ -69,7 +69,7 @@ class NewBookingService
     public function attributes(){
         $units        = DB::table('hr_unit')->whereIn('hr_unit_id',[1,2,3])->selectRaw("hr_unit_id as id,hr_unit_short_name as name")->orderBy("hr_unit_id","asc")->get()->keyBy('id')->toArray();
         $buyers       = DB::table('mr_buyer')->selectRaw("b_id as id,b_name as name")->orderBy("b_name","asc")->get()->keyBy('id')->toArray();
-        $suppliers    = DB::table('mr_supplier')->selectRaw("sup_id as id,sup_name as name,sup_type")->orderBy("sup_name","asc")->get()->keyBy('id')->toArray();
+        $suppliers    = DB::table('mr_supplier')->selectRaw("sup_id as id,sup_name as name,sup_type")->orderBy("sup_name","asc")->where('status', 1)->get()->keyBy('id')->toArray();
         $uoms         = DB::table('uom')->selectRaw("id,measurement_name as name,measurement_short_name as short_name")->get()->keyBy('id')->toArray();
         $currencies   = DB::table('currencies')->selectRaw("id,CONCAT(currency_name,' (',currency_symbol,')') as name,currency_symbol")->get()->keyBy('id')->toArray();
         return compact('units','buyers','suppliers','uoms','currencies');
@@ -1339,7 +1339,7 @@ class NewBookingService
     private function storeThreadBookingDetails($item,$booking_master_data,$booking_data,$userId){
         $details_data = [];
         foreach ($item->booking_data as $key => $color) {
-            if(count($color->shades) == 0){
+            if(count($color->shades) == 0 || $color->checked == false){
                 continue;
             }
             foreach ($color->shades as $shade) {
@@ -1363,6 +1363,8 @@ class NewBookingService
                                 'price' => $tex->price,
                                 'value' => $tex->total_value,
                                 'remarks' => $shade->remarks,
+                                'percentage' => $tex->percentage,
+                                'extra_qty' => $tex->extra_qty,
                                 // 'stock_data' => json_encode($stockData),
                                 'stock_booking_qty' => $tex->stock_booking_qty ?? 0,                          
                             ];

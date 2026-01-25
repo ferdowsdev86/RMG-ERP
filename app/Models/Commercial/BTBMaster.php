@@ -99,7 +99,7 @@ class BTBMaster extends Model
     }
     public function mcon_supplier()
     {
-        return $this->belongsTo(MConSupplier::class,'mr_supplier_id','id');
+        return $this->belongsTo(Supplier::class,'mr_supplier_id','sup_id');
     }
     public function from_date()
     {

@@ -27,7 +27,7 @@ class FocController extends Controller
       $file_no  = CmFile::select('id', 'file_no')->get();
       // dd($file_no);
       $item     = Item::pluck( 'cm_item_name', 'id');
-      $supplier = Supplier::pluck( 'sup_name', 'sup_id');
+      $supplier = Supplier::where('status', 1)->pluck( 'sup_name', 'sup_id');
       $port     = Port::pluck('port_name', 'id' );
       $buyer    = MrBuyer::select('b_id', 'b_name')->get();
 
@@ -154,7 +154,7 @@ class FocController extends Controller
       foreach ($datas as $data) {
           $file  = CmFile::where('id',$data->cm_file_id)->value('file_no');
           $item  = Item::where('id',$data->cm_item_id)->value('cm_item_name');
-          $supp  = Supplier::where('sup_id',$data->mr_supplier_sup_id)->value('sup_name');
+          $supp  = Supplier::where('sup_id',$data->mr_supplier_sup_id)->where('status', 1)->value('sup_name');
           $port  = Port::where('id',$data->cm_port_id)->value('port_name');
           $buyer = MrBuyer::where('b_id',$data->mr_buyer_b_id)->value('b_name');
 
@@ -260,7 +260,7 @@ class FocController extends Controller
           foreach ($datas as $data) {
               $file  = CmFile::where('id',$data->cm_file_id)->value('file_no');
               $item  = Item::where('id',$data->cm_item_id)->value('cm_item_name');
-              $supp  = Supplier::where('sup_id',$data->mr_supplier_sup_id)->value('sup_name');
+              $supp  = Supplier::where('sup_id',$data->mr_supplier_sup_id)->where('status', 1)->value('sup_name');
               $port  = Port::where('id',$data->cm_port_id)->value('port_name');
               $buyer = MrBuyer::where('b_id',$data->mr_buyer_b_id)->value('b_name');
 
@@ -274,7 +274,7 @@ class FocController extends Controller
           $file_no  = CmFile::select('id', 'file_no')->get();
           // dd($file_no);
           $item     = Item::pluck( 'cm_item_name', 'id');
-          $supplier = Supplier::pluck( 'sup_name', 'sup_id');
+          $supplier = Supplier::where('status', 1)->pluck( 'sup_name', 'sup_id');
           $port     = Port::pluck('port_name', 'id' );
           $buyer    = MrBuyer::select('b_id', 'b_name')->get();
 

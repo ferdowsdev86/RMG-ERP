@@ -68,11 +68,11 @@ class ChalanController extends Controller
             ->select(
                 // DB::raw("(@row := @row + 1) AS serial"),
                 "f.file_no",
-                DB::raw("CASE WHEN bm.btb_type = '7' THEN mcons.name ELSE s.sup_name END AS sup_name"),
                 "im.fab_value",
                 "im.inv_no",
                 "im.inv_date",
                 "bm.lc_number",
+                "s.sup_name",
                 DB::raw("CASE WHEN bm.mr_cat_id = 1 THEN 'FAB' ELSE 'ACC' END as item"),
                 DB::raw("COALESCE(GROUP_CONCAT(DISTINCT csc.lc_contract_no ORDER BY csc.lc_contract_no SEPARATOR ', '), '') as lc_contract_nos"),
                 // DB::raw("'' as sign")
@@ -80,7 +80,6 @@ class ChalanController extends Controller
             ->leftJoin("mbmcomm.btb_master as bm", "bm.id", "im.btb_master_id")
             ->leftJoin("cm_file as f", "f.id", "bm.file_id")
             ->leftJoin("mr_supplier as s", "s.sup_id", "bm.mr_supplier_id")
-            ->leftJoin('pms.suppliers as mcons', 'bm.mr_supplier_id', '=', 'mcons.id')
 
             ->leftJoinSub(
                 DB::table("mbmcomm.btb_child as bc1")
@@ -189,9 +188,8 @@ class ChalanController extends Controller
     public function searchBtb(Request $request)
     {
         $data['btb_list'] = DB::table('mbmcomm.btb_master as btb')
-            ->select('btb.*', 's.sup_name', 'mcons.name', 'f.file_no', 'u.hr_unit_short_name', 'b.short_code as bank_short_name')
+            ->select('btb.*', 's.sup_name', 'f.file_no', 'u.hr_unit_short_name', 'b.short_code as bank_short_name')
             ->leftJoin('mr_supplier as s', 'btb.mr_supplier_id', '=', 's.sup_id')
-            ->leftJoin('pms.suppliers as mcons', 'btb.mr_supplier_id', 'mcons.id')
             ->join('cm_file as f', 'btb.file_id', '=', 'f.id')
             ->leftJoin('hr_unit as u', 'f.hr_unit', '=', 'u.hr_unit_id')
             ->leftJoin('bank as b', 'btb.bank_id', '=', 'b.id')
@@ -627,8 +625,7 @@ class ChalanController extends Controller
         //     ->get();
         $data = [];
         $shipModes = SetupShippingMode::toBase()->select('shipping_mode_name', 'id')->get();
-        $suppliers = DB::table('mr_supplier')->select('sup_name', 'sup_id')->orderBy('sup_id','asc')->get();
-        $mcon_suppliers = DB::table('pms.suppliers')->select('name as sup_name', 'id as sup_id')->orderBy('name','asc')->get();
+        $suppliers = $mcon_suppliers = DB::table('mr_supplier')->select('sup_name', 'sup_id')->where('status', 1)->orderBy('sup_name','asc')->get();
         $incoterms = DB::table('mbmcomm.setup_inco_term')->select('name', 'id')->get();
         // dd($suppliers);
         // $ports = DB::table('mr_port')->select('port_name', 'id')->get()->keyBy('id');
@@ -1353,9 +1350,8 @@ class ChalanController extends Controller
             $data['uomList'] = DB::table('uom')->get();
             $data['uom_conversion'] = DB::table('uom_conversion')->get();
             $data['btb_list'] = DB::table('mbmcomm.btb_master as btb')
-                ->select('btb.*', DB::raw("CASE WHEN btb.btb_type = '7' THEN mcons.name ELSE s.sup_name END AS sup_name"), 'f.file_no', 'u.hr_unit_short_name', 'b.short_code as bank_short_name')
+                ->select('btb.*', "s.sup_name", 'f.file_no', 'u.hr_unit_short_name', 'b.short_code as bank_short_name')
                 ->leftJoin('mr_supplier as s', 'btb.mr_supplier_id', '=', 's.sup_id')
-                ->leftJoin('pms.suppliers as mcons', 'btb.mr_supplier_id', '=', 'mcons.id')
                 ->join('cm_file as f', 'btb.file_id', '=', 'f.id')
                 ->leftJoin('hr_unit as u', 'f.hr_unit', '=', 'u.hr_unit_id')
                 ->leftJoin('bank as b', 'btb.bank_id', '=', 'b.id')
@@ -1589,11 +1585,9 @@ class ChalanController extends Controller
 
             $data['btb_list'] = DB::table('mbmcomm.btb_master as btb')
                 ->select('btb.*', 'bc.marine_cover_no', 'bc.marine_cover_date', 'bc.amend_date',
-                 'bc.last_ship_date', 'bc.mc_code', 
-                 DB::raw("CASE WHEN btb.btb_type = '7' THEN mcons.name ELSE s.sup_name END AS sup_name"),
+                 'bc.last_ship_date', 'bc.mc_code', "s.sup_name",
                  'f.file_no', 'u.hr_unit_short_name', 'b.short_code as bank_short_name')
                 ->leftJoin('mr_supplier as s', 'btb.mr_supplier_id', '=', 's.sup_id')
-                ->leftJoin('pms.suppliers as mcons', 'btb.mr_supplier_id', '=', 'mcons.id')
                 ->join('cm_file as f', 'btb.file_id', '=', 'f.id')
                 ->leftJoin('hr_unit as u', 'f.hr_unit', '=', 'u.hr_unit_id')
                 ->leftJoin('mbmcomm.btb_child as bc', 'btb.id', '=', 'bc.btb_master_id')
@@ -1785,11 +1779,9 @@ class ChalanController extends Controller
 
             $data['btb_list'] = DB::table('mbmcomm.btb_master as btb')
                 ->select('btb.*', 'bc.marine_cover_no', 'bc.marine_cover_date', 'bc.amend_date',
-                 'bc.last_ship_date', 'bc.mc_code', 
-                 DB::raw("CASE WHEN btb.btb_type = '7' THEN mcons.name ELSE s.sup_name END AS sup_name"),
+                 'bc.last_ship_date', 'bc.mc_code', 's.sup_name',
                  'f.file_no', 'u.hr_unit_short_name', 'b.short_code as bank_short_name')
                 ->leftJoin('mr_supplier as s', 'btb.mr_supplier_id', '=', 's.sup_id')
-                ->leftJoin('pms.suppliers as mcons', 'btb.mr_supplier_id', '=', 'mcons.id')
                 ->join('cm_file as f', 'btb.file_id', '=', 'f.id')
                 ->leftJoin('hr_unit as u', 'f.hr_unit', '=', 'u.hr_unit_id')
                 ->leftJoin('mbmcomm.btb_child as bc', 'btb.id', '=', 'bc.btb_master_id')
@@ -2958,8 +2950,7 @@ class ChalanController extends Controller
                 ->leftJoin('bank AS e', 'd.bank_id', 'e.id')
                 ->leftJoin('cm_file AS f', 'b.file_id', 'f.id')
                 ->leftJoin('mr_supplier AS g', 'b.mr_supplier_id', 'g.sup_id')
-                ->leftJoin('pms.suppliers as mcons', 'b.mr_supplier_id', '=', 'mcons.id')
-                ->leftJoin('mbmcomm.setup_shipping_company_name AS h', 'a.ship_company_id', 'h.id')
+                ->leftJoin('mr_supplier AS h', 'a.ship_company_id', 'h.sup_id')
                 ->leftJoin('mbmcomm.setup_vessel_name AS i', 'a.vessel_id', 'i.id')
                 ->select(
                     'a.*',
@@ -2972,10 +2963,10 @@ class ChalanController extends Controller
                     'e.bank_name',
                     'f.file_no',
                     'f.hr_unit',
-                    DB::raw("CASE WHEN b.btb_type = '7' THEN mcons.name ELSE g.sup_name END AS sup_name"),
+                    'g.sup_name',
                     'g.sup_code',
                     'g.sup_address',
-                    'h.ship_company_name',
+                    'h.sup_name as ship_company_name',
                     'i.vessel_name',
                 )
                 ->where('a.id', $id)
@@ -3021,8 +3012,7 @@ class ChalanController extends Controller
                 ->leftJoin('bank AS e', 'd.bank_id', 'e.id')
                 ->leftJoin('cm_file AS f', 'b.file_id', 'f.id')
                 ->leftJoin('mr_supplier AS g', 'b.mr_supplier_id', 'g.sup_id')
-                ->leftJoin('pms.suppliers as mcons', 'b.mr_supplier_id', '=', 'mcons.id')
-                ->leftJoin('mbmcomm.setup_shipping_company_name AS h', 'a.ship_company_id', 'h.id')
+                ->leftJoin('mr_supplier AS h', 'a.ship_company_id', 'h.sup_id')
                 ->select(
                     'a.*',
                     'b.lc_number',
@@ -3034,10 +3024,10 @@ class ChalanController extends Controller
                     'e.bank_name',
                     'f.file_no',
                     'f.hr_unit',
-                    DB::raw("CASE WHEN b.btb_type = '7' THEN mcons.name ELSE g.sup_name END AS sup_name"),
+                    'g.sup_name',
                     'g.sup_code',
                     'g.sup_address',
-                    'h.ship_company_name'
+                    'h.sup_name as ship_company_name'
                 )
                 ->where('a.id', $id)
                 ->first();
@@ -3080,8 +3070,7 @@ class ChalanController extends Controller
                 ->leftJoin('bank AS e', 'd.bank_id', 'e.id')
                 ->leftJoin('cm_file AS f', 'b.file_id', 'f.id')
                 ->leftJoin('mr_supplier AS g', 'b.mr_supplier_id', 'g.sup_id')
-                ->leftJoin('pms.suppliers as mcons', 'b.mr_supplier_id', '=', 'mcons.id')
-                ->leftJoin('mbmcomm.setup_shipping_company_name AS h', 'a.ship_company_id', 'h.id')
+                ->leftJoin('mbmcomm.setup_shipping_company_name AS h', 'a.ship_company_id', 'h.sup_id')
                 ->leftjoin('mbmcomm.bill_of_entries AS boe', 'a.id', 'boe.import_master_id')
                 ->select(
                     'a.*',
@@ -3094,10 +3083,10 @@ class ChalanController extends Controller
                     'e.bank_name',
                     'f.file_no',
                     'f.hr_unit',
-                    DB::raw("CASE WHEN b.btb_type = '7' THEN mcons.name ELSE g.sup_name END AS sup_name"),
+                    'g.sup_name',
                     'g.sup_code',
                     'g.sup_address',
-                    'h.ship_company_name',
+                    'h.sup_name as ship_company_name',
                     'boe.entry_no',
                     'boe.entry_date'
                 )
@@ -3215,8 +3204,7 @@ class ChalanController extends Controller
                 ->leftJoin('bank AS e', 'd.bank_id', 'e.id')
                 ->leftJoin('cm_file AS f', 'b.file_id', 'f.id')
                 ->leftJoin('mr_supplier AS g', 'b.mr_supplier_id', 'g.sup_id')
-                ->leftJoin('pms.suppliers as mcons', 'b.mr_supplier_id', '=', 'mcons.id')
-                ->leftJoin('mbmcomm.setup_shipping_company_name AS h', 'a.ship_company_id', 'h.id')
+                ->leftJoin('mr_supplier AS h', 'a.ship_company_id', 'h.sup_id')
                 ->select(
                     'a.*',
                     'b.lc_number',
@@ -3230,10 +3218,10 @@ class ChalanController extends Controller
                     'f.file_no',
                     'f.id as file_id',
                     'f.hr_unit',
-                    DB::raw("CASE WHEN b.btb_type = '7' THEN mcons.name ELSE g.sup_name END AS sup_name"),
+                    'g.sup_name',
                     'g.sup_code',
                     'g.sup_address',
-                    'h.ship_company_name'
+                    'h.sup_name as ship_company_name'
                 )
                 ->where('a.id', $id)
                 ->first();
@@ -3343,9 +3331,8 @@ class ChalanController extends Controller
                 ->leftJoin('bank AS e', 'd.bank_id', 'e.id')
                 ->leftJoin('cm_file AS f', 'b.file_id', 'f.id')
                 ->leftJoin('mr_supplier AS g', 'b.mr_supplier_id', 'g.sup_id')
-                ->leftJoin('pms.suppliers as mcons', 'b.mr_supplier_id', '=', 'mcons.id')
                 ->leftJoin('currencies AS cr', 'a.pkg_currency_id', 'cr.id')
-                ->leftJoin('mbmcomm.setup_shipping_company_name AS h', 'a.ship_company_id', 'h.id')
+                ->leftJoin('mr_supplier AS h', 'a.ship_company_id', 'h.sup_id')
                 ->select(
                     'a.*',
                     DB::raw('DATE_FORMAT(a.inv_date,"%d-%b-%y") as inv_date'),
@@ -3360,10 +3347,10 @@ class ChalanController extends Controller
                     'e.bank_name',
                     'f.file_no',
                     'f.hr_unit',
-                    DB::raw("CASE WHEN b.btb_type = '7' THEN mcons.name ELSE g.sup_name END AS sup_name"),
+                    'g.sup_name',
                     'g.sup_code',
                     'g.sup_address',
-                    'h.ship_company_name',
+                    'h.sup_name as ship_company_name',
                     'cr.currency_symbol',
                     'b.file_id'
                 )

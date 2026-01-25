@@ -51,7 +51,7 @@ width:  100% !important;
 </li>
 <li class="active">{{__($title)}} List</li>
 <li class="top-nav-btn">
-<a href="{{url('pms/supplier/profile/'.$supplier->id.(request()->has('tab') ? '?tab='.request()->get('tab') : ''))}}" class="btn btn-sm btn-primary text-white" data-toggle="tooltip" title="Supplier Profile"> <i class="las la-user"></i>Profile</a>
+<a href="{{url('pms/supplier/profile/'.$supplier->sup_id.(request()->has('tab') ? '?tab='.request()->get('tab') : ''))}}" class="btn btn-sm btn-primary text-white" data-toggle="tooltip" title="Supplier Profile"> <i class="las la-user"></i>Profile</a>
 <a href="{{route('pms.supplier.index')}}" class="btn btn-sm btn-primary text-white" data-toggle="tooltip" title="Supplier List"> <i class="las la-list"></i>List</a>
 </li>
 </ul>
@@ -73,7 +73,7 @@ width:  100% !important;
 </nav>
 <div class="tab-content" id="nav-tabContent">
 <div class="tab-pane fade show active" id="nav-basic" role="tabpanel" aria-labelledby="nav-basic-tab">
-<form method="POST" action="{{ route('pms.supplier.update',$supplier->id) }}?form-type=basic" enctype="multipart/form-data" id="supplier-form">
+<form method="POST" action="{{ route('pms.supplier.update', $supplier->sup_id) }}?form-type=basic" enctype="multipart/form-data" id="supplier-form">
 {{ csrf_field() }}
 @method('PUT')
 <div class="form-row mb-5">
@@ -85,7 +85,7 @@ width:  100% !important;
 
 @if(!$freezeSupplier)
     @include('pms.backend.pages.suppliers.element',[
-    'div' => 'col-md-3', 'slug' => 'name', 'text' => ucwords('Name'), 'placeholder' => ucwords('Supplier Name'), 'value' => $supplier->name, 'required' => true
+    'div' => 'col-md-3', 'slug' => 'sup_name', 'text' => ucwords('Name'), 'placeholder' => ucwords('Supplier Name'), 'value' => $supplier->sup_name, 'required' => true
     ])
 @endif
 
@@ -94,7 +94,7 @@ width:  100% !important;
 ])
 
 @include('pms.backend.pages.suppliers.element',[
-'div' => 'col-md-3', 'slug' => 'mobile_no', 'text' => ucwords('Mobile No'), 'placeholder' => ucwords('Supplier Mobile No'), 'value' => $supplier->mobile_no, 'required' => true
+'div' => 'col-md-3', 'slug' => 'mobile', 'text' => ucwords('Mobile No'), 'placeholder' => ucwords('Supplier Mobile No'), 'value' => $supplier->mobile, 'required' => true
 ])
 
 @include('pms.backend.pages.suppliers.element',[
@@ -148,7 +148,7 @@ width:  100% !important;
     ])
 
 @include('pms.backend.pages.suppliers.element',[
-    'div' => 'col-md-3', 'slug' => 'owner_contact_no', 'text' => ucwords('contact no'), 'placeholder' => ucwords('Owner contact no'), 'value' => $supplier->owner_contact_no
+    'div' => 'col-md-3', 'slug' => 'owner_contact', 'text' => ucwords('contact no'), 'placeholder' => ucwords('Owner contact no'), 'value' => $supplier->owner_contact
     ])
 
     <div class="col-md-3">
@@ -338,7 +338,7 @@ width:  100% !important;
 </form>
 </div>
 <div class="tab-pane fade" id="nav-address" role="tabpanel" aria-labelledby="nav-address-tab">
-<form method="POST" action="{{ route('pms.supplier.update',$supplier->id) }}?form-type=address">
+<form method="POST" action="{{ route('pms.supplier.update',$supplier->sup_id) }}?form-type=address">
 {{ csrf_field() }}
 @method('PUT')
 <div class="form-row mb-5">
@@ -426,7 +426,7 @@ width:  100% !important;
 </form>
 </div>
 <div class="tab-pane fade" id="nav-contact-person" role="tabpanel" aria-labelledby="nav-contact-person-tab">
-<form method="POST" action="{{ route('pms.supplier.update',$supplier->id) }}?form-type=contact-person">
+<form method="POST" action="{{ route('pms.supplier.update',$supplier->sup_id) }}?form-type=contact-person">
     {{ csrf_field() }}
     @method('PUT')
     <div class="form-row mb-5">
@@ -486,7 +486,7 @@ width:  100% !important;
             </div>
 
             <div class="tab-pane fade" id="nav-bank-account" role="tabpanel" aria-labelledby="nav-bank-account-tab">
-                <form method="POST" action="{{ route('pms.supplier.update',$supplier->id) }}?form-type=bank-account" enctype="multipart/form-data">
+                <form method="POST" action="{{ route('pms.supplier.update',$supplier->sup_id) }}?form-type=bank-account" enctype="multipart/form-data">
                     {{ csrf_field() }}
                     @method('PUT')
                     <div class="form-row mb-5">
@@ -543,7 +543,7 @@ width:  100% !important;
                     </div>
 
                     <div class="tab-pane fade" id="nav-ledgers" role="tabpanel" aria-labelledby="nav-ledgers-tab">
-                        <form method="POST" action="{{ route('pms.supplier.update', $supplier->id) }}?form-type=ledgers" enctype="multipart/form-data">
+                        <form method="POST" action="{{ route('pms.supplier.update', $supplier->sup_id) }}?form-type=ledgers" enctype="multipart/form-data">
                             {{ csrf_field() }}
                             @method('PUT')
                                 <div class="form-row">

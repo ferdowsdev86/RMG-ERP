@@ -43,6 +43,7 @@ use App\Models\PmsModels\Accounts\ChequeRegister;
 use App\Services\BillTracking\BillTrackingService;
 use App\Http\Resources\QueryBuilderBaseDataTableCollection;
 use App\Models\Merch\MrSampleCourierCarts;
+use App\Models\Merch\Supplier;
 use App\Notifications\BillReceive\BillSubmissionNotification;
 
 class SampleCourierController extends Controller{
@@ -94,20 +95,9 @@ class SampleCourierController extends Controller{
         if (!isset($input["b_id"])) {
             $input["b_id"] = $input["mr_buyer_b_id"];
         }
-
-        // $input["mr_buyer_b_id"] = $input["b_id"];
-        // check order month to pcd
+        
         $checkPcd = date('Y-m-25', strtotime('-1 month', strtotime($input['order_year_month'].'-01')));
-        /*if($checkPcd > $input['pcd']){
-            $data['error_type'] = 'pcd';
-            $data['message'] = 'Your PCD date must be at least or above '.$checkPcd.', based on the order month';
-            return response()->json($data);
-        }*/
-        // check season / gender
-        // if(!isset($request->mr_season_se_id) || (int)$request->mr_season_se_id  == 0){
-        //     $data['message'] = 'This style season not found';
-        //     return response()->json($data);
-        // }
+
         DB::beginTransaction();
         try {
             $ordYearMonth = explode("-", $input["order_year_month"]);
@@ -577,7 +567,7 @@ class SampleCourierController extends Controller{
                                 'amount' => $e->payment_type == 'Cheque' ? $e->total_amount : $e->cheque_amount,
                                 'narration' => $e->notes,
                                 'cheque_book_page_id' => $cheque_book_page->id,
-                                'subject_type' => 'App\Models\Commercial\Setup\ShippingCompany',
+                                'subject_type' => 'App\Models\Merch\Supplier',
                                 'subject_id' => $e->courier_id,
                             ]);
 
@@ -647,7 +637,7 @@ class SampleCourierController extends Controller{
             ->leftJoin('mr_style as mst', 'mst.stl_id', 'moe.mr_style_stl_id')
             ->leftJoin('buyer_addresses as ba', 'ba.id', 'msc.destination_id')
             ->leftJoin('mr_country as mc', 'mc.cnt_id', 'ba.country_id')
-            ->leftJoin('mbmcomm.setup_shipping_company_name as scsn', 'scsn.id', 'msc.courier_company_id')
+            ->leftJoin('mr_supplier as scsn', 'scsn.sup_id', 'msc.courier_company_id')
             ->select(
                 'msc.*',
                 'unit.hr_unit_short_name as unit',
@@ -656,7 +646,7 @@ class SampleCourierController extends Controller{
                 'mst.stl_no',
                 'ba.address',
                 'mc.cnt_name as country',
-                'scsn.short_name as courier'
+                'scsn.sup_name as courier'
             )
             ->whereIn('msc.status', [8, 9])
             ->whereIn('msc.payment_status', [0, 1])
@@ -687,7 +677,7 @@ class SampleCourierController extends Controller{
         ->join('hr_unit as unit', 'unit.hr_unit_id', 'msc.shipper_id')
         ->join('mr_buyer as buyer', 'buyer.b_id', 'msc.receiver_id')
         ->join('mr_country as mc', 'mc.cnt_id', 'msc.destination_id')
-        ->join('mbmcomm.setup_shipping_company_name as scsn', 'scsn.id', 'msc.courier_company_id')
+        ->join('mr_supplier as scsn', 'scsn.sup_id', 'msc.courier_company_id')
         ->join('users as u', 'u.id', 'msc.created_by')
         ->leftJoin('buyer_addresses as ba', 'ba.id', 'msc.destination_id')
         ->select(
@@ -700,7 +690,7 @@ class SampleCourierController extends Controller{
             'mca.comment',
             'mca.status as mca_status',
             'mca.notified_id',
-            'scsn.short_name as courier',
+            'scsn.sup_name as courier',
             'u.name as created_by',
             'u.associate_id'
         )
@@ -789,7 +779,7 @@ class SampleCourierController extends Controller{
         ->leftJoin('mr_style as mst', 'mst.stl_id', 'moe.mr_style_stl_id')
         ->leftJoin('buyer_addresses as ba', 'ba.id', 'msc.destination_id')
         ->leftJoin('mr_country as mc', 'mc.cnt_id', 'msc.destination_id')
-        ->leftJoin('mbmcomm.setup_shipping_company_name as scsn', 'scsn.id', 'msc.courier_company_id')
+        ->leftJoin('mr_supplier as scsn', 'scsn.sup_id', 'msc.courier_company_id')
         ->select(
             'msc.*',
             'unit.hr_unit_short_name as shipper',
@@ -798,7 +788,7 @@ class SampleCourierController extends Controller{
             'mst.stl_no',
             'ba.address',
             'mc.cnt_name as country',
-            'scsn.short_name as courier'
+            'scsn.sup_name as courier'
         );
 
         if($spid){
@@ -957,7 +947,7 @@ class SampleCourierController extends Controller{
             'unit_id'           => $e->doc_sub_unit_id,
             'supplier_id'       => $e->doc_sub_courier_id,
             //'supplier_name'     => $courier->short_name,
-            'supplier_type'     => 'App\Models\Commercial\Setup\ShippingCompany',
+            'supplier_type'     => 'App\Models\Merch\Supplier',
             'bill_of_date'      => $e->doc_sub_invoice_date ? $e->doc_sub_invoice_date : date('Y-m-d'),
             'created_by'        => auth()->user()->id,
             'author_id'         => auth()->user()->id,
@@ -1161,7 +1151,7 @@ class SampleCourierController extends Controller{
 
                             //process bill receive module
 
-                            $courier = ShippingCompany::find($e->doc_sub_courier_id);
+                            $courier = Supplier::find($e->doc_sub_courier_id);
 
                             $billReceive = [
                                 'code'              => 'BL'.date('ymdHis'),
@@ -1173,12 +1163,12 @@ class SampleCourierController extends Controller{
                                 'cost_center'       => $cost_center_id,
                                 'unit_id'           => $e->doc_sub_unit_id,
                                 'supplier_id'       => $e->doc_sub_courier_id,
-                                'supplier_name'     => $courier->short_name,
+                                'supplier_name'     => $courier->sup_name,
                                 'supplier_type'     => 3,
                                 'bill_of_date'      => $e->doc_sub_invoice_date ? $e->doc_sub_invoice_date : date('Y-m-d'),
                                 'created_by'        => auth()->user()->id,
                                 'author_id'         => auth()->user()->id,
-                                'subject_type'      => 'App\Models\Commercial\Setup\ShippingCompany',
+                                'subject_type'      => 'App\Models\Merch\Supplier',
                                 'json_data'         => json_encode($wb_json_data)
                             ];
 
@@ -1232,49 +1222,6 @@ class SampleCourierController extends Controller{
                             //$qry->remarks = 'Fiance Settlement Done';
                             $nextProcess = null;
                         }
-
-                        //$qry->save();
-
-                        //process bill receive
-
-                        // if($nextProcess != null){
-                        //     $approve_data_exist = !MrCommonApproval::where('approval_name',$approval->approval_name)
-                        //     ->where('permission', $nextProcess['permission'])
-                        //     ->where('status', 0)
-                        //     ->where('subject_id', $next_id)
-                        //     ->exists();
-                        // }
-
-                        // if($nextProcess != null && $approve_data_exist){
-                        //     $users =  User::permission($nextProcess['permission'])->get();
-
-                        //     $approval = array(
-                        //         'process_id' => $nextProcess['id'],
-                        //         'approval_name' => $approval->approval_name,
-                        //         'description' => $comment,
-                        //         'subject_type' => $approval->subject_type,
-                        //         'subject_id' => $approval->subject_id,
-                        //         'causer_type' => 'App\User',
-                        //         'status' => 0,
-                        //         'position' => 1, //$nextPermission,
-                        //         'stage_status' => $nextProcess['serial'],
-                        //         'permission' => $nextProcess['permission'],
-                        //         'created_by' => auth()->user()->id,
-                        //         'created_at' => date('Y-m-d H:i:s')
-                        //     );
-                        //     $notified_users = [];
-                        //     foreach ($users as $user) {
-                        //         array_push($notified_users,$user->id);
-                        //     }
-                        //     $approval['notified_id'] = implode(",",$notified_users);
-
-                        //     // return response()->json([
-                        //     //     'error' => false,
-                        //     //     'msg' => $approval,
-                        //     // ]);
-
-                        //     MrCommonApproval::insertOrIgnore($approval);
-                        // }
                     }
                 }
             }
@@ -1304,7 +1251,7 @@ class SampleCourierController extends Controller{
         ->leftJoin('mr_style as mst', 'mst.stl_id', 'moe.mr_style_stl_id')
         ->leftJoin('buyer_addresses as ba', 'ba.id', 'msc.destination_id')
         ->leftJoin('mr_country as mc', 'mc.cnt_id', 'msc.destination_id')
-        ->leftJoin('mbmcomm.setup_shipping_company_name as scsn', 'scsn.id', 'msc.courier_company_id')
+        ->leftJoin('mr_supplier as scsn', 'scsn.sup_id', 'msc.courier_company_id')
         ->select(
             'msc.*',
             'unit.hr_unit_short_name as shipper',
@@ -1313,7 +1260,7 @@ class SampleCourierController extends Controller{
             'mst.stl_no',
             'ba.address',
             'mc.cnt_name as country',
-            'scsn.short_name as courier'
+            'scsn.sup_name as courier'
         );
 
         if(isset($e->spid)){
@@ -1369,11 +1316,11 @@ class SampleCourierController extends Controller{
         $data['buyers'] = buyer_by_id();
         $data['title'] = 'Courier Document List';
         $qry = DB::table('mr_sample_courier as msc')
-        ->join('hr_unit as unit', 'unit.hr_unit_id', 'msc.shipper_id')
-        ->join('mr_buyer as buyer', 'buyer.b_id', 'msc.receiver_id')
-        ->join('mr_country as mc', 'mc.cnt_id', 'msc.destination_id')
-        ->join('mbmcomm.setup_shipping_company_name as scsn', 'scsn.id', 'msc.courier_company_id')
-        ->join('users as u', 'u.id', 'msc.created_by')
+        ->leftJoin('hr_unit as unit', 'unit.hr_unit_id', 'msc.shipper_id')
+        ->leftJoin('mr_buyer as buyer', 'buyer.b_id', 'msc.receiver_id')
+        ->leftJoin('mr_country as mc', 'mc.cnt_id', 'msc.destination_id')
+        ->leftJoin('mr_supplier as scsn', 'scsn.sup_id', 'msc.courier_company_id')
+        ->leftJoin('users as u', 'u.id', 'msc.created_by')
         ->leftJoin('buyer_addresses as ba', 'ba.id', 'msc.destination_id')
         ->select(
             'msc.*',
@@ -1381,7 +1328,7 @@ class SampleCourierController extends Controller{
             'buyer.b_name as buyer',
             'ba.address',
             'mc.cnt_name as country',
-            'scsn.short_name as courier',
+            'scsn.sup_name as courier',
             'u.name as created_by',
             'u.associate_id'
         );
@@ -1424,11 +1371,11 @@ class SampleCourierController extends Controller{
     }
 
     public function get_couriers(){
-        return DB::table('mbmcomm.setup_shipping_company_name as sscn')
-        ->join('mbmcomm.courier_charges as cc', 'cc.courier_id', 'sscn.id')
+        return DB::table('mr_supplier as sscn')
+        ->leftJoin('mbmcomm.courier_charges as cc', 'cc.courier_id', 'sscn.sup_id')
         ->select(
-            'sscn.id',
-            'sscn.short_name as courier_code'
+            'sscn.sup_id as id',
+            'sscn.sup_name as courier_code'
         )
         ->groupBy('cc.courier_id')
         ->get();
@@ -1565,33 +1512,6 @@ class SampleCourierController extends Controller{
         }
 
         return response()->json($info);
-
-        $info = DB::table('mr_sample_courier as msc')
-        ->with(['mr_prc_orders'])
-        //->leftJoin('hr_unit as unit', 'unit.hr_unit_id', 'msc.shipper_id')
-        //->leftJoin('mr_buyer as buyer', 'buyer.b_id', 'msc.receiver_id')
-        //->leftJoin('buyer_addresses as ba', 'ba.mr_buyer_id', 'msc.receiver_id')
-        //->leftJoin('mr_country as mc', 'mc.cnt_id', 'msc.destination_id')
-        // ->leftJoin('bank as b', 'b.id', 'msc.buyer_bank_id')
-        // ->leftJoin('bank as b2', 'b2.id', 'msc.payment_receive_bank_id')
-        // ->leftJoin('bank_branch as br', 'br.id', 'msc.buyer_bank_branch_id')
-        // ->leftJoin('bank_branch as br2', 'br2.id', 'msc.payment_receive_bank_branch_id')
-        //->leftJoin('mbmcomm.setup_shipping_company_name as scsn', 'scsn.id', 'msc.courier_company_id')
-        ->select(
-            'msc.*',
-            'unit.hr_unit_name as shipper',
-            'buyer.b_name as buyer',
-            'ba.address',
-            'mc.cnt_name as country',
-            'scsn.short_name as courier',
-            'b.bank_name as buyer_bank',
-            'br.branch_name as buyer_branch',
-            'b2.bank_name as payment_receive_bank',
-            'br2.branch_name as payment_receive_branch'
-        )
-        ->where('msc.id', $id)
-        ->first();
-        return response()->json($info);
     }
 
     public function show($id){
@@ -1626,11 +1546,6 @@ class SampleCourierController extends Controller{
     }
 
     public function sacr_approval(Request $e){
-        //Courier Document HOD
-        //Courier Document Finance Bill Submission
-        //Courier Document Audit
-        //Courier Document Finance Settlement
-
         $e->validate([
             "status" => "required"
         ]);
@@ -1644,7 +1559,7 @@ class SampleCourierController extends Controller{
             $approval_name = $approval->approval_name;
             if($approval->status == 0){
                 $qry = MrSampleCourier::find($approval->subject_id);
-                $coa_id = ShippingCompany::find($qry->courier_company_id);
+                $coa_id = Supplier::find($qry->courier_company_id);
                 $approval->update([
                     'status' => 1,
                     'comment' => $e->comment,
@@ -1695,42 +1610,6 @@ class SampleCourierController extends Controller{
                             $notification_title = "Courier Document Bill Approval";
                             $comment = 'Audit Approved And Sent For Finance Approval';
                             $users =  User::permission($nextProcess['permission'])->get();
-
-                            //payable journal
-                            // $json_data = (object)[
-                            //     'source_point' => 'Courier Bill',
-                            //     'show_json_data' => 1,
-                            //     'details' => [
-                            //         ['key'=> 'Amount','value'=> $qry->total_price],
-                            //         ['key'=> 'Weight','value'=> $qry->weight],
-                            //         ['key'=> 'Date','value'=> $qry->invoice_date]
-                            //     ],
-                            //     'subject_id' => $approval->subject_id,
-                            //     'subject_type' => 'courier-document-bill-payable'
-                            // ];
-
-                            // $item_data = [];
-                            // array_push($item_data, [
-                            //     'cost_centre_id' => $qry->cost_center_id,
-                            //     'chart_of_account_id' => 482, //5020214 - Courier Charge (Export)
-                            //     'debit' => $qry->total_price,
-                            //     'credit' => 0,
-                            //     'narration' => "Courier Bill Payable :: Courier - ". $coa_id->short_name,
-                            //     'type' => 'courier-bill-payable',
-                            //     'source' => $coa_id->payable_account_id,
-                            // ]);
-                            // array_push($item_data, [
-                            //     'cost_centre_id' => $qry->cost_center_id,
-                            //     'chart_of_account_id' => $coa_id->payable_account_id,
-                            //     'debit' => 0,
-                            //     'credit' => $qry->total_price,
-                            //     'narration' => "Courier Bill :: Courier - ". $coa_id->short_name,
-                            //     'type' => 'courier-bill-payable',
-                            //     'source' => $coa_id->payable_account_id,
-                            // ]);
-
-                            // $this->financeService->saveLedgerEntries(5, date('Y-m-d H:i:s'), 1, '', 'COURIER BILL', $item_data, 135, 0, 0, 0, '', $json_data);
-
                         } else if(auth()->user()->canany(['Courier Document Finance Approve']) && $approval->permission == 'Courier Document Finance Approve'){
                             $nextPermission = end($approvalProcessKeys);
                             $nextProcess = $approvalProcess[$nextPermission];

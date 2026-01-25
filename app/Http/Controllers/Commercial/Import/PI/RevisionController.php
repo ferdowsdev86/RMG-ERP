@@ -22,12 +22,10 @@ class RevisionController extends Controller
         $pi_master = DB::table('cm_pi_master as bm')
         ->select(
             'bm.*',
-            DB::raw("CASE WHEN bm.pi_type = '5' THEN pmss.name ELSE s.sup_name END as sup_name"),
-            // 's.sup_name',
-            'b.b_shortname as buyer','u.hr_unit_short_name as unit_name'
+            'b.b_shortname as buyer','u.hr_unit_short_name as unit_name',
+            's.sup_name'
         )
         ->leftJoin('mr_supplier as s','bm.mr_supplier_sup_id','=','s.sup_id')
-        ->leftJoin('pms.suppliers as pmss','bm.mr_supplier_sup_id','=','pmss.id')
         ->leftJoin('mr_buyer as b','bm.mr_buyer_b_id','=','b.b_id')
         ->leftJoin('hr_unit as u','bm.unit_id','=','u.hr_unit_id')
         ->where('bm.id',$id)

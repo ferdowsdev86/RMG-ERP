@@ -69,17 +69,17 @@ class AdvanceClearingController extends Controller
                     );
                 })
                 ->addColumn('supplier', function($advance){
-                    return  (isset($advance->relPurchaseOrder->relQuotation->relSuppliers->name) ? $advance->relPurchaseOrder->relQuotation->relSuppliers->name.' ('.$advance->relPurchaseOrder->relQuotation->relSuppliers->code.')' : '');
+                    return  (isset($advance->relPurchaseOrder->relQuotation->relSuppliers->sup_name) ? $advance->relPurchaseOrder->relQuotation->relSuppliers->sup_name.' ('.$advance->relPurchaseOrder->relQuotation->relSuppliers->sup_code.')' : '');
                 })
                 ->filterColumn('supplier', function ($query, $keyword) {
                     return $query->whereHas('relPurchaseOrder.relQuotation.relSuppliers', function ($query) use($keyword) {
-                        $query->where('name', 'LIKE', '%'.$keyword.'%')
-                              ->orWhere('code', 'LIKE', '%'.$keyword.'%');
+                        $query->where('sup_name', 'LIKE', '%'.$keyword.'%')
+                              ->orWhere('sup_code', 'LIKE', '%'.$keyword.'%');
                     });
                 })
                 ->orderColumn('supplier', function ($query, $order) {
-                    return pleaseSortMe($query, $order, PurchaseOrder::select('suppliers.name')
-                        ->join('suppliers', 'suppliers.id', '=', 'quotations.supplier_id')
+                    return pleaseSortMe($query, $order, PurchaseOrder::select('mr_supplier.sup_name')
+                        ->join('mr_supplier', 'mr_supplier.sup_id', '=', 'quotations.supplier_id')
                         ->join('quotations', 'quotations.id', '=', 'purchase_orders.quotation_id')
                         ->whereColumn('purchase_orders.id', 'supplier_payments.purchase_order_id')
                         ->take(1)

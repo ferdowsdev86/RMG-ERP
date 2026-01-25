@@ -26,7 +26,7 @@
                                 @if (!in_array('IJO', explode('-', $purchaseOrder->reference_no)))
                                     <li>
                                         <div class="ratings">
-                                            <a href="{{ route('pms.supplier.profile', $purchaseOrder->relQuotation->relSuppliers->id) }}"
+                                            <a href="{{ route('pms.supplier.profile', $purchaseOrder->relQuotation->relSuppliers->sup_id) }}"
                                                 target="_blank"><span>Rating:</span></a>
 
                                             @if (in_array($purchaseOrder->relQuotation->type, ['manual', 'online']))
@@ -37,10 +37,10 @@
                                     </li>
                                 @endif
                                 <li><strong>{{ __('Supplier') }} :</strong>
-                                    {{ isset($purchaseOrder->relQuotation->relSuppliers->name) ? $purchaseOrder->relQuotation->relSuppliers->name : '' }}
+                                    {{ isset($purchaseOrder->relQuotation->relSuppliers->sup_name) ? $purchaseOrder->relQuotation->relSuppliers->sup_name : '' }}
                                 </li>
                                 <li><strong>{{ __('Code') }} :</strong>
-                                    {{ isset($purchaseOrder->relQuotation->relSuppliers->code) ? $purchaseOrder->relQuotation->relSuppliers->code : '' }}
+                                    {{ isset($purchaseOrder->relQuotation->relSuppliers->sup_code) ? $purchaseOrder->relQuotation->relSuppliers->sup_code : '' }}
                                 </li>
                                 <li><strong>{{ __('Email') }} :</strong>
                                     {{ isset($purchaseOrder->relQuotation->relSuppliers->email) ? $purchaseOrder->relQuotation->relSuppliers->email : '' }}
@@ -49,7 +49,7 @@
                                     {{ isset($purchaseOrder->relQuotation->relSuppliers->phone) ? $purchaseOrder->relQuotation->relSuppliers->phone : '' }}
                                 </li>
                                 <li><strong>{{ __('Mobile') }} :</strong>
-                                    {{ isset($purchaseOrder->relQuotation->relSuppliers->mobile_no) ? $purchaseOrder->relQuotation->relSuppliers->mobile_no : '' }}
+                                    {{ isset($purchaseOrder->relQuotation->relSuppliers->mobile) ? $purchaseOrder->relQuotation->relSuppliers->mobile : '' }}
                                 </li>
                             </ul>
                         </div>

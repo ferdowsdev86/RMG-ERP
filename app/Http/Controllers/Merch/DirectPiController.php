@@ -6,6 +6,7 @@ use App\User;
 use DB, Validator;
 use Illuminate\Http\Request;
 use App\Models\PmsModels\Suppliers;
+use App\Models\Merch\Supplier;
 use App\Http\Controllers\Controller;
 use App\Models\Commercial\CmPiMaster;
 use App\Models\Merch\MrCommonApproval;
@@ -70,8 +71,8 @@ class DirectPiController extends Controller
         $data['mcon_items'] = collect($mcon_items)->all();
         $data['req_u'] = request()->has('u') ? request()->u : '';
         if($data['req_u'] == 'mcon'){
-            $data['supplier'] = Suppliers::orderBy('name', 'asc')->where('code', 'like', 'MTL-%')
-            ->select('id as sup_id', 'name as sup_name')->get();
+            $data['supplier'] = Supplier::orderBy('sup_name', 'asc')->where('sup_code', 'like', 'MTL-%')->where('status', 1)
+            ->select('sup_id', 'sup_name')->get();
         }
         return view('merch.direct_pi.create', compact('data'));
     }

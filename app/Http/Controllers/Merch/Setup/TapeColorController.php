@@ -23,7 +23,7 @@ class TapeColorController extends Controller
     {
         //
         $data['tapeColor'] = MrTapeColor::with('supplier')->orderBy('id', 'desc')->get();
-        $data['supplier'] = Supplier::get();
+        $data['supplier'] = Supplier::where('status', 1)->orderBy('sup_name', 'asc')->get();
         return view('merch.setup.tape_color',compact('data'));
     }
 

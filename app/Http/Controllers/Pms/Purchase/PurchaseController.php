@@ -142,7 +142,6 @@ class PurchaseController extends BaseController
                 ->on('poa.amend_no', '=', 'latest_amend.max_amend_no');
         })
         ->leftJoin('pms.purchase_order_items as poi', 'poi.po_id', '=', 'po.id')
-        // ->where('po.po_date', '>', '2025-06-30')
         ->select(
             'po.id',
             'po.reference_no',
@@ -208,7 +207,7 @@ class PurchaseController extends BaseController
         $qry = $qry->paginate($per_page);
 
         $poIds = $qry->pluck('id');
-        $bills = DB::table("pms.billing_master")->select("po_id", "status as audit_stage", "invoice_file", "vat_file")->whereIn("po_id", $poIds)->get()->groupBy("po_id");
+        $bills = DB::table("pms.billing_master")->select("po_id", "status as audit_stage", "invoice_file", "vat_file", "sub_total_amount", "vat_amount", "tax_amount")->whereIn("po_id", $poIds)->get()->groupBy("po_id");
 
         $updatedData = $qry->getCollection()->map(function ($po) use ($bills) {
             $bill = $bills->get($po->id);
@@ -216,6 +215,10 @@ class PurchaseController extends BaseController
                 $po->audit_stage = $bill->first()->audit_stage ?? null;
                 $po->g_invoice = $bill->pluck('invoice_file') ?? null;
                 $po->g_vat = $bill->pluck('vat_file') ?? null;
+                $po->bill_amount = $bill->sum('sub_total_amount');
+                $po->bill_vat_amount = $bill->sum('vat_amount');
+                $po->bill_tax_amount = $bill->sum('tax_amount');
+                $po->payable = number_format($po->bill_amount - $po->bill_vat_amount - $po->bill_tax_amount);
             }
 
             return $po;
@@ -287,17 +290,17 @@ class PurchaseController extends BaseController
                     return  '<a href="javascript:void(0)" onclick="purchaseOrderDetails($(this))" class="text-primary font-weight-bold" style="text-decoration:none;" data-src="'.route('pms.purchase.order-list.show',$values->id).'">'.$values->reference_no.'</a>';
                 })
                 ->addColumn('supplier', function($values){
-                    return  isset($values->relQuotation->relSuppliers) ? (isset($values->relQuotation->relSuppliers->name) ? $values->relQuotation->relSuppliers->name.' ('.$values->relQuotation->relSuppliers->code.')' : '') : '';
+                    return  isset($values->relQuotation->relSuppliers) ? (isset($values->relQuotation->relSuppliers->sup_name) ? $values->relQuotation->relSuppliers->sup_name.' ('.$values->relQuotation->relSuppliers->sup_code.')' : '') : '';
                 })
                 ->filterColumn('supplier', function ($query, $keyword) {
                     return $query->whereHas('relQuotation.relSuppliers', function ($query) use($keyword) {
-                        $query->where('name', 'LIKE', '%'.$keyword.'%')
-                              ->orWhere('code', 'LIKE', '%'.$keyword.'%');
+                        $query->where('sup_name', 'LIKE', '%'.$keyword.'%')
+                              ->orWhere('sup_code', 'LIKE', '%'.$keyword.'%');
                     });
                 })
                 ->orderColumn('supplier', function ($query, $order) {
-                    return pleaseSortMe($query, $order, Quotations::select('suppliers.name')
-                        ->join('suppliers', 'suppliers.id', '=', 'quotations.supplier_id')
+                    return pleaseSortMe($query, $order, Quotations::select('mr_supplier.sup_name')
+                        ->join('mr_supplier', 'mr_supplier.sup_id', '=', 'quotations.supplier_id')
                         ->whereColumn('quotations.id', 'purchase_orders.quotation_id')
                         ->take(1)
                     );
@@ -1084,19 +1087,19 @@ class PurchaseController extends BaseController
 
                 })
                 ->addColumn('supplier', function($values){
-                    return  isset($values->relQuotation->relSuppliers) ? (isset($values->relQuotation->relSuppliers->name) ? $values->relQuotation->relSuppliers->name.' ('.$values->relQuotation->relSuppliers->code.')' : '') : '';
+                    return  isset($values->relQuotation->relSuppliers) ? (isset($values->relQuotation->relSuppliers->sup_name) ? $values->relQuotation->relSuppliers->sup_name.' ('.$values->relQuotation->relSuppliers->sup_code.')' : '') : '';
                 })
                 ->filterColumn('supplier', function ($query, $keyword) {
                     return $query->whereHas('relQuotation.relSuppliers', function($query) use($keyword) {
                         return $query->where(function($query) use($keyword){
-                            $query->where('name', 'LIKE', '%'.$keyword.'%')
-                                  ->orWhere('code', 'LIKE', '%'.$keyword.'%');
+                            $query->where('sup_name', 'LIKE', '%'.$keyword.'%')
+                                  ->orWhere('sup_code', 'LIKE', '%'.$keyword.'%');
                         });
                     });
                 })
                 ->orderColumn('supplier', function ($query, $order) {
-                    return pleaseSortMe($query, $order, Quotations::select('suppliers.name')
-                        ->join('suppliers', 'suppliers.id', '=', 'quotations.supplier_id')
+                    return pleaseSortMe($query, $order, Quotations::select('mr_supplier.sup_name')
+                        ->join('mr_supplier', 'mr_supplier.sup_id', '=', 'quotations.supplier_id')
                         ->whereColumn('quotations.id', 'purchase_orders.quotation_id')
                         ->take(1)
                     );
@@ -1701,7 +1704,7 @@ class PurchaseController extends BaseController
     {
         return DB::table("pms.purchase_orders as po")->select("po.id as po_id", "po.reference_no as po","po.purchase_order_terms as locked_terms", "s.term_condition as original_terms")
             ->leftJoin('pms.quotations as q',  'q.id', 'po.quotation_id')
-            ->leftJoin('pms.suppliers as s',  's.id', 'q.supplier_id')
+            ->leftJoin('mr_supplier as s',  's.sup_id', 'q.supplier_id')
             ->where('po.id', $poId)
             ->get();
     }

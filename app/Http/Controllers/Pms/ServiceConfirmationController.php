@@ -128,17 +128,17 @@ class ServiceConfirmationController extends Controller
                     return  '<a href="javascript:void(0)" onclick="purchaseOrderDetails($(this))" class="btn btn-link" data-src="'.route('pms.purchase.order-list.show',$po->id).'">'.$po->reference_no.'</a>';
                 })
                 ->addColumn('supplier', function($po){
-                    return  isset($po->relQuotation->relSuppliers) ? (isset($po->relQuotation->relSuppliers->name) ? $po->relQuotation->relSuppliers->name.' ('.$po->relQuotation->relSuppliers->code.')' : '') : '';
+                    return  isset($po->relQuotation->relSuppliers) ? (isset($po->relQuotation->relSuppliers->sup_name) ? $po->relQuotation->relSuppliers->sup_name.' ('.$po->relQuotation->relSuppliers->sup_code.')' : '') : '';
                 })
                 ->filterColumn('supplier', function ($query, $keyword) {
                     return $query->whereHas('relQuotation.relSuppliers', function ($query) use($keyword) {
-                        $query->where('name', 'LIKE', '%'.$keyword.'%')
-                              ->orWhere('code', 'LIKE', '%'.$keyword.'%');
+                        $query->where('sup_name', 'LIKE', '%'.$keyword.'%')
+                              ->orWhere('sup_code', 'LIKE', '%'.$keyword.'%');
                     });
                 })
                 ->orderColumn('supplier', function ($query, $order) {
-                    return pleaseSortMe($query, $order, Quotations::select('suppliers.name')
-                        ->join('suppliers', 'suppliers.id', '=', 'quotations.supplier_id')
+                    return pleaseSortMe($query, $order, Quotations::select('mr_supplier.sup_name')
+                        ->join('mr_supplier', 'mr_supplier.sup_id', '=', 'quotations.supplier_id')
                         ->whereColumn('quotations.id', 'purchase_orders.quotation_id')
                         ->take(1)
                     );

@@ -1,6 +1,6 @@
 @php
-$corporateAddress = \App\Models\PmsModels\SupplierAddress::where(['supplier_id' => isset($purchaseOrder->relQuotation->relSuppliers->id) ? $purchaseOrder->relQuotation->relSuppliers->id : 0, 'type' => 'corporate'])->first();
-$contactPersonSales = \App\Models\PmsModels\SupplierContactPerson::where(['supplier_id' => isset($purchaseOrder->relQuotation->relSuppliers->id) ? $purchaseOrder->relQuotation->relSuppliers->id : 0, 'type' => 'sales'])->first();
+$corporateAddress = \App\Models\PmsModels\SupplierAddress::where(['supplier_id' => isset($purchaseOrder->relQuotation->relSuppliers->sup_id) ? $purchaseOrder->relQuotation->relSuppliers->sup_id : 0, 'type' => 'corporate'])->first();
+$contactPersonSales = \App\Models\PmsModels\SupplierContactPerson::where(['supplier_id' => isset($purchaseOrder->relQuotation->relSuppliers->sup_id) ? $purchaseOrder->relQuotation->relSuppliers->sup_id : 0, 'type' => 'sales'])->first();
 @endphp
 <!DOCTYPE html>
 <html>
@@ -90,7 +90,7 @@ $contactPersonSales = \App\Models\PmsModels\SupplierContactPerson::where(['suppl
 											<table style="width: 100%;margin-bottom: 1rem;color: #212529;border: 1px solid #dee2e6;border-collapse: collapse;box-sizing: border-box;isplay: table;border-collapse: separate;box-sizing: border-box;text-indent: initial;border-color: grey;">
 												<tr>
 													<td style="width: 50% !important">
-														<strong>Vendor Name:&nbsp;{{isset($purchaseOrder->relQuotation->relSuppliers->name) ? $purchaseOrder->relQuotation->relSuppliers->name : ''}}</strong>
+														<strong>Vendor Name:&nbsp;{{isset($purchaseOrder->relQuotation->relSuppliers->sup_name) ? $purchaseOrder->relQuotation->relSuppliers->sup_name : ''}}</strong>
 													</td>
 													<td style="width: 50% !important;text-align: right !important">
 														{!! printBarcode($purchaseOrder->reference_no, 'float: right') !!}

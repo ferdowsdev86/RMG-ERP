@@ -104,9 +104,9 @@ use \App\Models\PmsModels\QuotationsItems;
 
                                                     <p class="ratings text-dark">
 
-                                                        <a href="{{route('pms.supplier.profile',$quotation->relSuppliers->id)}}"
-                                                            target="_blank"><span>{{$quotation->relSuppliers->name}}
-                                                                ({{$quotation->relSuppliers->code}})</span></a>
+                                                        <a href="{{route('pms.supplier.profile',$quotation->relSuppliers->sup_id)}}"
+                                                            target="_blank"><span>{{$quotation->relSuppliers->sup_name}}
+                                                                ({{$quotation->relSuppliers->sup_code}})</span></a>
                                                         @if(in_array($quotation->type,['manual','online']))
                                                         ({!!ratingGenerate($totalScore,$totalCount)!!})
                                                         @endif

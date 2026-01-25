@@ -46,11 +46,13 @@
         left: 0;
     }
     table p{font-size: 10pt !important;}
+    .letter-pad-bg{padding-top: 150px !important;height: 100vh;}
+    .page-break-before{page-break-before: always;}
 }
 
 @page{
     size: auto;
-    margin: 3mm 20mm;
+    margin: 0mm 5mm;
 
 }
 

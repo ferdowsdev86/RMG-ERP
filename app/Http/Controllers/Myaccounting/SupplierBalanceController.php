@@ -6,6 +6,7 @@ use App\Http\Controllers\Controller;
 use Illuminate\Http\Request;
 
 use \App\Models\PmsModels\Suppliers;
+use App\Models\Merch\Supplier;
 
 use App,DB;
 use Illuminate\Support\Facades\Auth;
@@ -40,13 +41,13 @@ class SupplierBalanceController extends Controller
         try {
             if (request()->ajax()) {
                 return Datatables::of(
-                    Suppliers::with([
+                    Supplier::with([
                         'relQuotations.relPurchaseOrder.relPoAttachment',
                         'relPayments',
                         'supplierLedgers'
                     ])
                     ->when(!datatableOrdering(), function($query){
-                        return $query->orderby('code', 'asc');
+                        return $query->orderby('sup_code', 'asc');
                     })
                 )
                 ->addIndexColumn()

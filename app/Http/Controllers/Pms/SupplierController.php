@@ -3,12 +3,12 @@
 namespace App\Http\Controllers\Pms;
 
 use App\Http\Controllers\Controller;
-use App\Models\Merch\Supplier;
 use App\Models\PmsModels\Grn\GoodsReceivedNote;
 use App\Models\PmsModels\PaymentTerm;
 use App\Models\PmsModels\SupplierPaymentTerm;
 use App\Models\PmsModels\SupplierRatings;
 use App\Models\PmsModels\Suppliers;
+use App\Models\Merch\Supplier;
 use App\Models\PmsModels\SupplierAddress;
 use App\Models\PmsModels\SupplierBankAccount;
 use App\Models\PmsModels\SupplierContactPerson;
@@ -33,12 +33,12 @@ class SupplierController extends Controller
     {
         $rows =  array(
             ['SL', 'SL'],
-            ['code', 'code'],
-            ['name', 'name'],
+            ['sup_code', 'sup_code'],
+            ['sup_name', 'sup_name'],
             ['product_categories', 'product_categories', 'text-center'],
             ['corporate_address', 'corporate_address', 'text-left'],
-            ['contact_person_name', 'contact_person_name', 'text-left'],
-            ['mobile_no', 'mobile_no', 'text-left'],
+            ['owner_name', 'owner_name', 'text-left'],
+            ['mobile', 'mobile', 'text-left'],
             ['closing_balance', 'closing_balance', 'text-center'],
             ['approval', 'approval', 'text-center purchase-actions'],
             ['status', 'status', 'text-center management-actions'],
@@ -64,32 +64,6 @@ class SupplierController extends Controller
      */
     public function index()
     {
-        /*
-        if(request()->has('generate-supplier-currencies')){
-            foreach(Suppliers::doesntHave('suppleierCurrencies')->get() as $key => $supplier){
-                \App\Models\PmsModels\SupplierCurrency::create([
-                    'supplier_id' => $supplier->id,
-                    'currency_id' => 1,
-                ]);
-            }
-        }
-        */
-
-        /*
-        if(request()->has('generate-supplier-codes')){
-            foreach(Suppliers::whereNull('code')->get() as $key => $supplier){
-                $supplier->code = $this->supplierCode($supplier);
-                $supplier->save();
-            }
-        }
-        */
-
-        /*
-        if(request()->has('update-products-for-internal-job-order')){
-            updateSupplierProducts(12);
-        }
-        */
-
         try {
             $options = [
                 'Purchase-Employee' => auth()->user()->hasRole('Purchase-Employee'),
@@ -102,24 +76,26 @@ class SupplierController extends Controller
             ];
 
             $title = 'Suppliers';
-            $suppliers = Suppliers::with([
+            $suppliers = Supplier::with([
                 'products.category.category', 'addresses', 'contactPersons', 'supplierClosingBalance', 'relQuotations'
             ])
-            ->when($options['Purchase-Employee'], function($query){
-                return $query->whereNotIn('approved_by', ['purchase-declined', 'management-declined']);
-            })
-            ->when($options['Purchase-Department'], function($query){
-                return $query->whereIn('approved_by', ['sent-to-purchase', 'purchase-approved', 'management-approved']);
-            })
-            ->when($options['Management'], function($query){
-                return $query->whereIn('approved_by', ['purchase-approved', 'management-approved']);
-            })
-            ->when($options['Accounts'], function($query){
-                return $query->has('relPayments.relSupplierLedgers');
-            })
+            // ->whereJsonContains('suptypes', [2])
+            // ->when($options['Purchase-Employee'], function($query){
+            //     return $query->whereNotIn('approved_by', ['purchase-declined', 'management-declined']);
+            // })
+            // ->when($options['Purchase-Department'], function($query){
+            //     return $query->whereIn('approved_by', ['sent-to-purchase', 'purchase-approved', 'management-approved']);
+            // })
+            // ->when($options['Management'], function($query){
+            //     return $query->whereIn('approved_by', ['purchase-approved', 'management-approved']);
+            // })
+            // ->when($options['Accounts'], function($query){
+            //     return $query->has('relPayments.relSupplierLedgers');
+            // })
             ->when(!datatableOrdering(), function($query){
-                return $query->orderby('id', 'desc');
-            });
+                return $query->orderby('sup_name', 'asc');
+            })
+            ->where('status', 1);
 
             $categories = collect(Category::with('subCategory')->whereHas('subCategory')->get());
             $subCategories = collect(Category::whereHas('category')->get());
@@ -159,37 +135,20 @@ class SupplierController extends Controller
                               });
                     });
                 })
-                ->addColumn('contact_person_name', function($supplier){
-                    $contactPerson = '';
-
-                    $contactPersonSales = $supplier->contactPersons->where('type', 'sales');
-
-                    if(isset($contactPersonSales[0]->id)){
-                        $contactPerson .= $contactPersonSales[0]->name;
-                    }
-
-                    return  $contactPerson;
+                ->addColumn('owner_name', function($supplier){
+                    return $supplier->owner_name;
                 })
-                ->filterColumn('contact_person_name', function ($query, $keyword) {
-                    return $query->whereHas('contactPersons', function ($query) use($keyword) {
-                        $query->where('name', 'LIKE', '%'.$keyword.'%');
-                    });
+                ->filterColumn('owner_name', function ($query, $keyword) {
+                    return $query->where('owner_name', 'LIKE', '%'.$keyword.'%');
                 })
-                ->addColumn('mobile_no', function($supplier){
-                    $contactPerson = '';
-
-                    $contactPersonSales = $supplier->contactPersons->where('type', 'sales');
-
-                    if(isset($contactPersonSales[0]->id)){
-                        $contactPerson .= $contactPersonSales[0]->mobile;
-                    }
-
-                    return  $contactPerson;
+                ->filterColumn('sup_name', function ($query, $keyword) {
+                    return $query->where('sup_name', 'LIKE', '%'.$keyword.'%');
                 })
-                ->filterColumn('mobile_no', function ($query, $keyword) {
-                    return $query->whereHas('contactPersons', function ($query) use($keyword) {
-                        $query->where('mobile', 'LIKE', '%'.$keyword.'%');
-                    });
+                ->addColumn('mobile', function($supplier){
+                    return $supplier->mobile;
+                })
+                ->filterColumn('mobile', function ($query, $keyword) {
+                    return $query->where('mobile', 'LIKE', '%'.$keyword.'%');
                 })
                 ->addColumn('closing_balance', function($supplier) use($options){
                     if($options['Accounts']){
@@ -204,9 +163,9 @@ class SupplierController extends Controller
                     if(!$options['Accounts']){
                         if ($supplierStatus['approval'] && ($options['Purchase-Department'] || $options['Management']))
                          {
-                            $approvals .= '<a class="btn btn-xs btn-'.$supplierStatus['approved_class'] .'" data-approved-by="'.$supplier->approved_by .'" data-status="'.$supplier->status.'"  data-which="approval" data-supplier-id="'.$supplier->id.'" onclick="toggleSupplierStatus($(this))"><i class="'. $supplierStatus['approved_icon'] .'"></i>&nbsp;'. $supplierStatus['approved_text'] .'</a>';
+                            $approvals .= '<a class="btn btn-xs btn-'.$supplierStatus['approved_class'] .'" data-approved-by="'.$supplier->approved_by .'" data-status="'.$supplier->status.'"  data-which="approval" data-supplier-id="'.$supplier->sup_id.'" onclick="toggleSupplierStatus($(this))"><i class="'. $supplierStatus['approved_icon'] .'"></i>&nbsp;'. $supplierStatus['approved_text'] .'</a>';
                         }else{
-                             $approvals .= '<a class="btn btn-xs btn-'.$supplierStatus['approved_class'] .'" data-approved-by="'.$supplier->approved_by .'" data-status="'.$supplier->status.'"  data-which="approval" data-supplier-id="'.$supplier->id.'" ><i class="'. $supplierStatus['approved_icon'] .'"></i>&nbsp;'. $supplierStatus['approved_text'] .'</a>';
+                             $approvals .= '<a class="btn btn-xs btn-'.$supplierStatus['approved_class'] .'" data-approved-by="'.$supplier->approved_by .'" data-status="'.$supplier->status.'"  data-which="approval" data-supplier-id="'.$supplier->sup_id.'" ><i class="'. $supplierStatus['approved_icon'] .'"></i>&nbsp;'. $supplierStatus['approved_text'] .'</a>';
                         }
                     }
                     return $approvals;
@@ -216,9 +175,9 @@ class SupplierController extends Controller
 
                     if(!$options['Accounts']){
                         if($options['Management'] && $supplier->approved_by == "management-approved"){
-                            $status .= '<a class="btn btn-'.($supplier->status == "Active" ? "success" : "danger").' btn-block btn-xs" data-approved-by="'. $supplier->approved_by .'" data-status="'. $supplier->status .'" data-which="status" data-supplier-id="'. $supplier->id .'" onclick="toggleSupplierStatus($(this))" ><i class="'. ($supplier->status == "Active" ? "lar la-check-circle" : "la la-ban").'"></i>&nbsp;'. ($supplier->status == "Active" ? "Active" : "Pending" ).'</a>';
+                            $status .= '<a class="btn btn-'.($supplier->status == 1 ? "success" : "danger").' btn-block btn-xs" data-approved-by="'. $supplier->approved_by .'" data-status="'. $supplier->status .'" data-which="status" data-supplier-id="'. $supplier->sup_id .'" onclick="toggleSupplierStatus($(this))" ><i class="'. ($supplier->status == 1 ? "lar la-check-circle" : "la la-ban").'"></i>&nbsp;'. ($supplier->status == 1 ? "Active" : "Pending" ).'</a>';
                         }else{
-                            $status .= '<a class="btn btn-'. ($supplier->status == "Active" ? "success" : "danger" ).' btn-block btn-xs" data-approved-by="'. $supplier->approved_by .'" data-status="'. $supplier->status .'" data-which="status" data-supplier-id="'. $supplier->id .'" onclick="toggleSupplierStatus($(this))" ><i class="'. ($supplier->status == "Active" ? "lar la-check-circle" : "la la-ban" ).'"></i>&nbsp;'. ($supplier->status == "Active" ? "Active" : "Pending") .'</a>';
+                            $status .= '<a class="btn btn-'. ($supplier->status == 1 ? "success" : "danger" ).' btn-block btn-xs" data-approved-by="'. $supplier->approved_by .'" data-status="'. $supplier->status .'" data-which="status" data-supplier-id="'. $supplier->sup_id .'" onclick="toggleSupplierStatus($(this))" ><i class="'. ($supplier->status == 1 ? "lar la-check-circle" : "la la-ban" ).'"></i>&nbsp;'. ($supplier->status == 1 ? "Active" : "Pending") .'</a>';
                         }
                     }
                     return $status;
@@ -229,13 +188,13 @@ class SupplierController extends Controller
                     if(!$options['Accounts']){
 
                         if($options['supplier-edit']){
-                            $actions .= '<a class="btn btn-xs btn-success rounded-circle m-1" href="'.route('pms.supplier.edit', $supplier->id).'"><i class="la la-edit"></i></a>';
+                            $actions .= '<a class="btn btn-xs btn-success rounded-circle m-1" href="'.route('pms.supplier.edit', $supplier->sup_id).'"><i class="la la-edit"></i></a>';
                         }
 
-                        $actions .=' <a href="'. route('pms.supplier.profile', $supplier->id) .'" class="btn btn-info m-1 btn-xs"><i class="las la-user"></i></a>';
+                        $actions .=' <a href="'. route('pms.supplier.profile', $supplier->sup_id) .'" class="btn btn-info m-1 btn-xs"><i class="las la-user"></i></a>';
 
                         if($supplier->deletable == 'yes' && !freezeSupplier($supplier) && $options['supplier-delete']){
-                            $actions .= '<a href="javascript:void(0)" class="btn btn-xs btn-danger m-1" data-src="'.route('pms.supplier.destroy', $supplier->id).'" onclick="deleteFromCRUD($(this))"><i class="la la-trash"></i></a>';
+                            $actions .= '<a href="javascript:void(0)" class="btn btn-xs btn-danger m-1" data-src="'.route('pms.supplier.destroy', $supplier->sup_id).'" onclick="deleteFromCRUD($(this))"><i class="la la-trash"></i></a>';
                         }
                     }
 
@@ -380,10 +339,13 @@ class SupplierController extends Controller
         return (new FastExcel(collect($d)))->download('service_and_support.xlsx');
 
         //supplier download
-        $qry = Suppliers::with([
+        $qry = Supplier::with([
             'payableAccount',
             'advanceAccount'
-        ])->get(['code', 'name', 'payable_account_id', 'advance_account_id']);
+        ])
+        ->where('status', 1)
+        ->orderBy('sup_name', 'asc')
+        ->get(['sup_code as code', 'sup_name as name', 'payable_account_id', 'advance_account_id']);
 
         $d = [];
         foreach ($qry as $att) {
@@ -405,22 +367,23 @@ class SupplierController extends Controller
         try {
 
             $title = 'Decline Suppliers';
-            $suppliers = Suppliers::when(auth()->user()->hasRole('Purchase-Employee'), function($query){
+            $suppliers = Supplier::when(auth()->user()->hasRole('Purchase-Employee'), function($query){
                 return $query->where('created_by',auth()->user()->id)
                 ->whereIn('approved_by', ['purchase-declined', 'management-declined']);
             })
-            ->when(auth()->user()->hasRole('Purchase-Department'), function($query){
-                return $query->whereIn('approved_by', ['purchase-declined', 'management-declined']);
-            })
-            ->when(auth()->user()->hasRole('Management'), function($query){
-                return $query->where('approved_by', 'management-declined');
-            })
-            ->when(auth()->user()->hasRole('Accounts'), function($query){
-                return $query->has('relPayments.relSupplierLedgers');
-            })
+            // ->when(auth()->user()->hasRole('Purchase-Department'), function($query){
+            //     return $query->whereIn('approved_by', ['purchase-declined', 'management-declined']);
+            // })
+            // ->when(auth()->user()->hasRole('Management'), function($query){
+            //     return $query->where('approved_by', 'management-declined');
+            // })
+            // ->when(auth()->user()->hasRole('Accounts'), function($query){
+            //     return $query->has('relPayments.relSupplierLedgers');
+            // })
             ->when(!datatableOrdering(), function($query){
-                return $query->orderby('id', 'desc');
-            });
+                return $query->orderby('sup_id', 'desc');
+            })
+            ->where('status', 1);
 
             $decline = true;
 
@@ -455,7 +418,7 @@ class SupplierController extends Controller
             })
             ->addColumn('corporate_address', function($supplier){
                 $address = '';
-                $corporateAddress = \App\Models\PmsModels\SupplierAddress::where(['supplier_id' => $supplier->id, 'type' => 'corporate'])->first();
+                $corporateAddress = \App\Models\PmsModels\SupplierAddress::where(['supplier_id' => $supplier->sup_id, 'type' => 'corporate'])->first();
 
                 if(isset($corporateAddress->id)){
                     $address .= $corporateAddress->village.' '.$corporateAddress->road.', '.$corporateAddress->city.'-'.$corporateAddress->zip.', '.$corporateAddress->country .'<br>'. $corporateAddress->adddress;
@@ -466,7 +429,7 @@ class SupplierController extends Controller
             ->addColumn('contact_person_name', function($supplier){
                 $contactPerson = '';
 
-                $contactPersonSales = \App\Models\PmsModels\SupplierContactPerson::where(['supplier_id' => isset($supplier->id) ? $supplier->id : 0, 'type' => 'sales'])->first();
+                $contactPersonSales = \App\Models\PmsModels\SupplierContactPerson::where(['supplier_id' => isset($supplier->sup_id) ? $supplier->sup_id : 0, 'type' => 'sales'])->first();
 
                 if(isset($contactPersonSales->id)){
                     $contactPerson .= $contactPersonSales->name;
@@ -477,7 +440,7 @@ class SupplierController extends Controller
             ->addColumn('mobile_no', function($supplier){
                 $contactPerson = '';
 
-                $contactPersonSales = \App\Models\PmsModels\SupplierContactPerson::where(['supplier_id' => isset($supplier->id) ? $supplier->id : 0, 'type' => 'sales'])->first();
+                $contactPersonSales = \App\Models\PmsModels\SupplierContactPerson::where(['supplier_id' => isset($supplier->sup_id) ? $supplier->sup_id : 0, 'type' => 'sales'])->first();
 
                 if(isset($contactPersonSales->id)){
                     $contactPerson .= $contactPersonSales->mobile;
@@ -493,7 +456,7 @@ class SupplierController extends Controller
             ->addColumn('closing_balance', function($supplier){
                 if(auth()->user()->hasRole('Accounts')){
                     $ledger = SupplierLedgers::whereHas('relSupplierPayment', function($query) use($supplier){
-                        return $query->where('supplier_id', $supplier->id);
+                        return $query->where('supplier_id', $supplier->sup_id);
                     })->orderBy('id', 'desc')->first();
                     return isset($ledger->id) ? $ledger->closing_balance : '';
                 }
@@ -504,9 +467,9 @@ class SupplierController extends Controller
                 if(!auth()->user()->hasRole('Accounts')){
                     if ($supplierStatus['approval'] && (auth()->user()->hasRole('Purchase-Department') || auth()->user()->hasRole('Management')))
                     {
-                        $approvals .= '<a class="btn btn-xs btn-'.$supplierStatus['approved_class'] .'" data-approved-by="'.$supplier->approved_by .'" data-status="'.$supplier->status.'"  data-which="approval" data-supplier-id="'.$supplier->id.'" onclick="toggleSupplierStatus($(this))"><i class="'. $supplierStatus['approved_icon'] .'"></i>&nbsp;'. $supplierStatus['approved_text'] .'</a>';
+                        $approvals .= '<a class="btn btn-xs btn-'.$supplierStatus['approved_class'] .'" data-approved-by="'.$supplier->approved_by .'" data-status="'.$supplier->status.'"  data-which="approval" data-supplier-id="'.$supplier->sup_id.'" onclick="toggleSupplierStatus($(this))"><i class="'. $supplierStatus['approved_icon'] .'"></i>&nbsp;'. $supplierStatus['approved_text'] .'</a>';
                     }else{
-                        $approvals .= '<a class="btn btn-xs btn-'.$supplierStatus['approved_class'] .'" data-approved-by="'.$supplier->approved_by .'" data-status="'.$supplier->status.'"  data-which="approval" data-supplier-id="'.$supplier->id.'" ><i class="'. $supplierStatus['approved_icon'] .'"></i>&nbsp;'.$supplierStatus['approved_text'].'</a>';
+                        $approvals .= '<a class="btn btn-xs btn-'.$supplierStatus['approved_class'] .'" data-approved-by="'.$supplier->approved_by .'" data-status="'.$supplier->status.'"  data-which="approval" data-supplier-id="'.$supplier->sup_id.'" ><i class="'. $supplierStatus['approved_icon'] .'"></i>&nbsp;'.$supplierStatus['approved_text'].'</a>';
                     }
                 }
                 return $approvals;
@@ -516,9 +479,9 @@ class SupplierController extends Controller
 
                 if(!auth()->user()->hasRole('Accounts')){
                     if(auth()->user()->hasRole('Management') && $supplier->approved_by == "management-approved"){
-                        $status .= '<a class="btn btn-'.($supplier->status == "Active" ? "success" : "danger").' btn-block btn-xs" data-approved-by="'. $supplier->approved_by .'" data-status="'. $supplier->status .'" data-which="status" data-supplier-id="'. $supplier->id .'" onclick="toggleSupplierStatus($(this))" ><i class="'. ($supplier->status == "Active" ? "lar la-check-circle" : "la la-ban").'"></i>&nbsp;'. ($supplier->status == "Active" ? "Active" : "Pending" ).'</a>';
+                        $status .= '<a class="btn btn-'.($supplier->status == 1 ? "success" : "danger").' btn-block btn-xs" data-approved-by="'. $supplier->approved_by .'" data-status="'. $supplier->status .'" data-which="status" data-supplier-id="'. $supplier->sup_id .'" onclick="toggleSupplierStatus($(this))" ><i class="'. ($supplier->status == 1 ? "lar la-check-circle" : "la la-ban").'"></i>&nbsp;'. ($supplier->status == 1 ? "Active" : "Pending" ).'</a>';
                     }else{
-                        $status .= '<a class="btn btn-'. ($supplier->status == "Active" ? "success" : "danger" ).' btn-block btn-xs" data-approved-by="'. $supplier->approved_by .'" data-status="'. $supplier->status .'" data-which="status" data-supplier-id="'. $supplier->id .'" onclick="toggleSupplierStatus($(this))" ><i class="'. ($supplier->status == "Active" ? "lar la-check-circle" : "la la-ban" ).'"></i>&nbsp;'. ($supplier->status == "Active" ? "Active" : "Pending") .'</a>';
+                        $status .= '<a class="btn btn-'. ($supplier->status == 1 ? "success" : "danger" ).' btn-block btn-xs" data-approved-by="'. $supplier->approved_by .'" data-status="'. $supplier->status .'" data-which="status" data-supplier-id="'. $supplier->sup_id .'" onclick="toggleSupplierStatus($(this))" ><i class="'. ($supplier->status == 1 ? "lar la-check-circle" : "la la-ban" ).'"></i>&nbsp;'. ($supplier->status == 1 ? "Active" : "Pending") .'</a>';
                     }
                 }
                 return $status;
@@ -529,14 +492,14 @@ class SupplierController extends Controller
                 if(!auth()->user()->hasRole('Accounts')){
 
                     if(auth()->user()->hasPermissionTo('supplier-edit')){
-                        $actions .= '<a class="btn btn-xs btn-success rounded-circle ml-2" href="'.route('pms.supplier.edit', $supplier->id).'"><i class="la la-edit"></i></a>';
+                        $actions .= '<a class="btn btn-xs btn-success rounded-circle ml-2" href="'.route('pms.supplier.edit', $supplier->sup_id).'"><i class="la la-edit"></i></a>';
                     }
 
-                    $actions .=' <a href="'. route('pms.supplier.profile', $supplier->id) .'" class="btn btn-info ml-2 btn-xs"><i class="las la-user"></i></a>';
+                    $actions .=' <a href="'. route('pms.supplier.profile', $supplier->sup_id) .'" class="btn btn-info ml-2 btn-xs"><i class="las la-user"></i></a>';
 
                     if($supplier->deletable == 'yes'){
                         if(auth()->user()->hasPermissionTo('supplier-delete')){
-                            $actions .= '<a href="javascript:void(0)" class="btn btn-xs btn-danger ml-2" data-src="'.route('pms.supplier.destroy', $supplier->id).'" onclick="deleteFromCRUD($(this))"><i class="la la-trash"></i></a>';
+                            $actions .= '<a href="javascript:void(0)" class="btn btn-xs btn-danger ml-2" data-src="'.route('pms.supplier.destroy', $supplier->sup_id).'" onclick="deleteFromCRUD($(this))"><i class="la la-trash"></i></a>';
                         }
                     }
                 }
@@ -588,10 +551,10 @@ class SupplierController extends Controller
     public function store(Request $request)
     {
         $this->validate($request, [
-            'name' => ['required', 'string', 'max:255'],
-            'email' => ['nullable', 'string', 'max:255', 'email'],
+            'sup_name' => ['required', 'string', 'max:255'],
+            'sup_email' => ['nullable', 'string', 'max:255', 'email'],
             'phone' => ['nullable', 'string', 'max:14', 'regex:/^([0-9\s\-\+\(\)]*)$/'],
-            'mobile_no' => ['nullable', 'string', 'max:14', 'regex:/^([0-9\s\-\+\(\)]*)$/'],
+            'mobile' => ['nullable', 'string', 'max:14', 'regex:/^([0-9\s\-\+\(\)]*)$/'],
             'term_condition' => ['nullable'],
             'payment_term_id' => ['array','min:1'],
 
@@ -600,14 +563,14 @@ class SupplierController extends Controller
             'vat' => ['nullable', 'string', 'max:255'],
             'owner_name' => ['nullable', 'string', 'max:255'],
             'owner_nid' => ['nullable', 'string', 'max:255'],
-            'owner_contact_no' => ['nullable', 'string', 'max:255'],
+            'owner_contact' => ['nullable', 'string', 'max:255'],
             'currencies' => 'required',
             'currencies.*' => 'required',
         ]);
 
-        if($request->hasFile('auth_person_letter_file')){
+        if($request->hasFile('auth_person_letter')){
             $this->validate($request, [
-                'auth_person_letter_file' => ['mimes:pdf,png', 'max:2048'],
+                'auth_person_letter' => ['mimes:pdf,png', 'max:2048'],
             ]);
         }
 
@@ -640,9 +603,10 @@ class SupplierController extends Controller
             
             $request['fcl'] = $request->fcl == 'on' ? 1 : NULL;
             $inputs = $request->all();
-            $supplier = Suppliers::create($inputs);
-            $supplier->status = 'Inactive';
-            $supplier->code = $this->supplierCode($supplier);
+            $inputs = $request->except(['payment_term_id', '_token', 'sub_categories', 'products', 'currencies', 'old_payment_term_id', 'old_payment_percent', 'old_day_duration', 'old_service_payment', 'old_type', 'form-type', 'payment_percent', 'service_payment', 'day_duration', 'type']);
+            $supplier = Supplier::create($inputs);
+            $supplier->status = 0;
+            $supplier->sup_code = $this->supplierCode($supplier);
             $supplier->save();
 
             $supplier->products()->sync($request->products);
@@ -651,12 +615,12 @@ class SupplierController extends Controller
             if (isset($request->payment_term_id[0])) {
                 foreach ($request->payment_term_id as $key => $payment_term_id){
                     $parent = SupplierPaymentTerm::where([
-                        'supplier_id' => $supplier->id,
+                        'supplier_id' => $supplier->sup_id,
                         'payment_term_id' => $payment_term_id
                     ])->first();
 
                     SupplierPaymentTerm::create([
-                        'supplier_id' => $supplier->id,
+                        'supplier_id' => $supplier->sup_id,
                         'payment_term_id' => $payment_term_id,
                         'payment_percent' => $request->payment_percent[$key],
                         'day_duration' => $request->day_duration[$key],
@@ -666,8 +630,8 @@ class SupplierController extends Controller
                 }
             }
 
-            if($request->hasFile('auth_person_letter_file')){
-                $supplier->auth_person_letter = $this->fileUpload($request->file('auth_person_letter_file'), 'upload/supplier-authorization-letter');
+            if($request->hasFile('auth_person_letter')){
+                $supplier->auth_person_letter = $this->fileUpload($request->file('auth_person_letter'), 'upload/supplier-authorization-letter');
                 $supplier->save();
             }
 
@@ -676,7 +640,7 @@ class SupplierController extends Controller
                 $supplier->save();
             }
 
-            $message = '<span class="notification-links" data-src="'.route('pms.supplier.profile',$supplier->id).'?view" data-title="Suppliers Details">Supplier:'.$supplier->name.'.Watting for Approval.</span>';
+            $message = '<span class="notification-links" data-src="'.route('pms.supplier.profile',$supplier->sup_id).'?view" data-title="Suppliers Details">Supplier:'.$supplier->sup_name.'.Watting for Approval.</span>';
 
             CreateOrUpdateNotification('',getManagerInfo('Purchase-Department'),$message,'unread','send-to-purchase','');
 
@@ -691,7 +655,7 @@ class SupplierController extends Controller
             session()->flash('alert-type', "success");
             return response()->json([
                 'success' => true,
-                'url' => url('pms/supplier/'.$supplier->id.'/edit')
+                'url' => url('pms/supplier/'.$supplier->sup_id.'/edit')
             ]);
         }catch (\Throwable $th){
             DB::rollback();
@@ -711,7 +675,7 @@ class SupplierController extends Controller
     public function show(Suppliers $supplier)
     {
         try {
-            $supplier->src = route('pms.supplier.update',$supplier->id);
+            $supplier->src = route('pms.supplier.update',$supplier->sup_id);
             $supplier->req_type = 'put';
             $data = [
                 'status' => 'success',
@@ -738,7 +702,7 @@ class SupplierController extends Controller
     public function edit($id)
     {
         try {
-            $supplier = Suppliers::with([
+            $supplier = Supplier::with([
                 'products',
                 'relQuotations',
                 'relPaymentTerms',
@@ -751,6 +715,8 @@ class SupplierController extends Controller
                 'currencies',
                 'suppleierCurrencies'
             ])->findOrFail($id);
+
+            // return $supplier->sup_id;
             $data = [
                 'title' => 'Update Supplier Information',
                 'currencies' => Currency::all(),
@@ -763,7 +729,7 @@ class SupplierController extends Controller
                 'bankAccount' => SupplierBankAccount::where(['supplier_id' => $id])->first(),
                 'subCategories' => Category::with('category')->has('category')->orderBy('name', 'asc')->get(),
                 'selectedSubCategories' => Category::whereHas('products', function($query) use($supplier){
-                    return $query->whereIn('id', \DB::table('pms.products_supplier')->where('supplier_id', $supplier->id)->pluck('product_id')->toArray());
+                    return $query->whereIn('id', \DB::table('pms.products_supplier')->where('supplier_id', $supplier->sup_id)->pluck('product_id')->toArray());
                 })->orderBy('name', 'asc')->pluck('id')->toArray(),
                 'products' => Product::with([
                     'productUnit',
@@ -787,19 +753,20 @@ class SupplierController extends Controller
      * @param  int  $id
      * @return \Illuminate\Http\Response
      */
-    public function update(Request $request, Suppliers $supplier)
+    public function update(Request $request, Supplier $supplier)
     {
+        // dd($supplier);
         if(request()->has('form-type') && request()->get('form-type') == "basic"){
             if(!freezeSupplier($supplier)){
                 $request->validate([
-                    'name' => ['required', 'string', 'max:255'],
+                    'sup_name' => ['required', 'string', 'max:255'],
                 ]);
             }
 
             $request->validate([
                 'email' => ['nullable', 'string', 'max:255', 'email'],
                 'phone' => ['nullable', 'string', 'max:14', 'regex:/^([0-9\s\-\+\(\)]*)$/'],
-                'mobile_no' => ['nullable', 'string', 'max:14', 'regex:/^([0-9\s\-\+\(\)]*)$/'],
+                'mobile' => ['nullable', 'string', 'max:14', 'regex:/^([0-9\s\-\+\(\)]*)$/'],
                 'term_condition' => ['nullable'],
                 'payment_term_id' => ['array','min:1'],
 
@@ -808,14 +775,14 @@ class SupplierController extends Controller
                 'vat' => ['nullable', 'string', 'max:255'],
                 'owner_name' => ['nullable', 'string', 'max:255'],
                 'owner_nid' => ['nullable', 'string', 'max:255'],
-                'owner_contact_no' => ['nullable', 'string', 'max:255'],
+                'owner_contact' => ['nullable', 'string', 'max:255'],
                 'currencies' => ['required'],
                 'currencies.*' => ['required'],
             ]);
 
-            if($request->hasFile('auth_person_letter_file')){
+            if($request->hasFile('auth_person_letter')){
                 $request->validate([
-                    'auth_person_letter_file' => ['mimes:pdf,png', 'max:2048'],
+                    'auth_person_letter' => ['mimes:pdf,png', 'max:2048'],
                 ]);
             }
 
@@ -864,17 +831,18 @@ class SupplierController extends Controller
 
                 $request['fcl'] = $request->fcl == 'on' ? 1 : NULL;
                 $inputs = $request->all();
+                $inputs = $request->except(['_token', 'sub_categories', 'products', 'currencies', 'old_payment_term_id', 'old_payment_percent', 'old_day_duration', 'old_service_payment', 'old_type', 'form-type', 'payment_percent', 'service_payment', 'day_duration', 'payment_term_id', 'type']);
                 $supplier->update($inputs);
 
                 $supplier->products()->sync($request->products);
                 $supplier->currencies()->sync($request->currencies);
 
-                if($request->hasFile('auth_person_letter_file')){
+                if($request->hasFile('auth_person_letter')){
                     if(!empty($supplier->auth_person_letter)){
                         unlink(public_path($supplier->auth_person_letter));
                     }
 
-                    $supplier->auth_person_letter = $this->fileUpload($request->file('auth_person_letter_file'), 'upload/supplier-authorization-letter');
+                    $supplier->auth_person_letter = $this->fileUpload($request->file('auth_person_letter'), 'upload/supplier-authorization-letter');
                     $supplier->save();
                 }
 
@@ -891,7 +859,7 @@ class SupplierController extends Controller
                 if (isset($request->old_payment_term_id) && is_array($request->old_payment_term_id) && count($request->old_payment_term_id) > 0) {
                     foreach ($request->old_payment_term_id as $obejct_id => $payment_term_id){
                         $parent = SupplierPaymentTerm::where([
-                            'supplier_id' => $supplier->id,
+                            'supplier_id' => $supplier->sup_id,
                             'payment_term_id' => $payment_term_id
                         ])
                         ->where('id', '<', $obejct_id)
@@ -912,12 +880,12 @@ class SupplierController extends Controller
                 if (isset($request->payment_term_id[0])) {
                     foreach ($request->payment_term_id as $key => $payment_term_id){
                         $parent = SupplierPaymentTerm::where([
-                            'supplier_id' => $supplier->id,
+                            'supplier_id' => $supplier->sup_id,
                             'payment_term_id' => $payment_term_id
                         ])->first();
 
                         SupplierPaymentTerm::create([
-                            'supplier_id' => $supplier->id,
+                            'supplier_id' => $supplier->sup_id,
                             'payment_term_id' => $payment_term_id,
                             'payment_percent' => $request->payment_percent[$key],
                             'day_duration' => $request->day_duration[$key],
@@ -934,7 +902,7 @@ class SupplierController extends Controller
                 session()->flash('alert-type', 'success');
                 return response()->json([
                     'success' => true,
-                    'url' => url('pms/supplier/'.$supplier->id.'/edit?tab='.request()->get('form-type'))
+                    'url' => url('pms/supplier/'.$supplier->sup_id.'/edit?tab='.request()->get('form-type'))
                 ]);
             }catch (\Throwable $th){
                 DB::rollback();
@@ -958,14 +926,14 @@ class SupplierController extends Controller
             ]);
 
             if (!$validator->passes()) {
-                return redirect('pms/supplier/'.$supplier->id.'/edit?tab='.request()->get('form-type'))->withErrors($validator);
+                return redirect('pms/supplier/'.$supplier->sup_id.'/edit?tab='.request()->get('form-type'))->withErrors($validator);
                 ;
             }
 
             DB::beginTransaction();
             try {
                 SupplierAddress::updateOrCreate([
-                    'supplier_id' => $supplier->id,
+                    'supplier_id' => $supplier->sup_id,
                     'type' => 'corporate',
                 ],[
                     'road' => $request->corporate_road,
@@ -977,7 +945,7 @@ class SupplierController extends Controller
                 ]);
 
                 SupplierAddress::updateOrCreate([
-                    'supplier_id' => $supplier->id,
+                    'supplier_id' => $supplier->sup_id,
                     'type' => 'factory',
                 ],[
                     'road' => $request->factory_road,
@@ -1006,14 +974,14 @@ class SupplierController extends Controller
             ]);
 
             if (!$validator->passes()) {
-                return redirect('pms/supplier/'.$supplier->id.'/edit?tab='.request()->get('form-type'))->withErrors($validator);
+                return redirect('pms/supplier/'.$supplier->sup_id.'/edit?tab='.request()->get('form-type'))->withErrors($validator);
                 ;
             }
 
             DB::beginTransaction();
             try {
                 SupplierContactPerson::updateOrCreate([
-                    'supplier_id' => $supplier->id,
+                    'supplier_id' => $supplier->sup_id,
                     'type' => 'sales',
                 ],[
                     'name' => $request->contact_person_sales_name,
@@ -1023,7 +991,7 @@ class SupplierController extends Controller
                 ]);
 
                 SupplierContactPerson::updateOrCreate([
-                    'supplier_id' => $supplier->id,
+                    'supplier_id' => $supplier->sup_id,
                     'type' => 'after-sales',
                 ],[
                     'name' => $request->contact_person_after_sales_name,
@@ -1049,7 +1017,7 @@ class SupplierController extends Controller
             ]);
 
             if (!$validator->passes()) {
-                return redirect('pms/supplier/'.$supplier->id.'/edit?tab='.request()->get('form-type'))->withErrors($validator);
+                return redirect('pms/supplier/'.$supplier->sup_id.'/edit?tab='.request()->get('form-type'))->withErrors($validator);
                 ;
             }
 
@@ -1059,7 +1027,7 @@ class SupplierController extends Controller
                 ]);
 
                 if (!$validator->passes()) {
-                    return redirect('pms/supplier/'.$supplier->id.'/edit?tab='.request()->get('form-type'))->withErrors($validator);
+                    return redirect('pms/supplier/'.$supplier->sup_id.'/edit?tab='.request()->get('form-type'))->withErrors($validator);
                     ;
                 }
             }
@@ -1067,7 +1035,7 @@ class SupplierController extends Controller
             DB::beginTransaction();
             try {
                 $bankAccount = SupplierBankAccount::updateOrCreate([
-                    'supplier_id' => $supplier->id,
+                    'supplier_id' => $supplier->sup_id,
                 ],[
                     'account_name' => $request->bank_account_name,
                     'account_number' => $request->bank_account_number,
@@ -1102,7 +1070,7 @@ class SupplierController extends Controller
             ]);
 
             if (!$validator->passes()) {
-                return redirect('pms/supplier/'.$supplier->id.'/edit?tab='.request()->get('form-type'))->withErrors($validator);
+                return redirect('pms/supplier/'.$supplier->sup_id.'/edit?tab='.request()->get('form-type'))->withErrors($validator);
                 ;
             }
 
@@ -1127,7 +1095,7 @@ class SupplierController extends Controller
             ]);
 
             if (!$validator->passes()) {
-                return redirect('pms/supplier/'.$supplier->id.'/edit?tab='.request()->get('form-type'))->withErrors($validator);
+                return redirect('pms/supplier/'.$supplier->sup_id.'/edit?tab='.request()->get('form-type'))->withErrors($validator);
                 ;
             }
 
@@ -1150,7 +1118,7 @@ class SupplierController extends Controller
             'message' => 'A supplier has been updated successfully',
             'alert-type' => 'success'
         ];
-        return redirect('pms/supplier/'.$supplier->id.'/edit?tab='.request()->get('form-type'))->with($notification);
+        return redirect('pms/supplier/'.$supplier->sup_id.'/edit?tab='.request()->get('form-type'))->with($notification);
     }
 
     /**
@@ -1163,20 +1131,20 @@ class SupplierController extends Controller
     {
         DB::beginTransaction();
         try {
-            $supplier = Suppliers::find($id);
+            $supplier = Supplier::find($id);
             if($supplier->deletable == 'no' || freezeSupplier($supplier)){
                 return response()->json([
                     'success' => false,
-                    'message' => $supplier->name." (".$supplier->code.") Cannot be deleted!"
+                    'message' => $supplier->sup_name." (".$supplier->sup_code.") Cannot be deleted!"
                 ]);
             }
 
-            $bankAccount = SupplierBankAccount::where('supplier_id', $supplier->id)->first();
+            $bankAccount = SupplierBankAccount::where('supplier_id', $supplier->sup_id)->first();
             if(isset($bankAccount->id) && !empty($bankAccount->security_check) && file_exists(public_path($bankAccount->security_check))){
                 unlink(public_path($bankAccount->security_check));
             }
 
-            $delete = Suppliers::find($id)->delete();
+            $delete = Supplier::find($id)->delete();
             \DB::table('pms.products_supplier')->where('supplier_id', $id)->delete();
             \DB::table('pms.supplier_currencies')->where('supplier_id', $id)->delete();
             \DB::table('pms.supplier_payment_terms')->where('supplier_id', $id)->delete();
@@ -1208,7 +1176,7 @@ class SupplierController extends Controller
 
         $data = [
             'title' => 'Supplier Profile Information',
-            'supplier' => Suppliers::findOrFail($id),
+            'supplier' => Supplier::findOrFail($id),
             'corporateAddress' => SupplierAddress::where(['supplier_id' => $id, 'type' => 'corporate'])->first(),
             'factoryAddress' => SupplierAddress::where(['supplier_id' => $id, 'type' => 'factory'])->first(),
             'contactPersonSales' => SupplierContactPerson::where(['supplier_id' => $id, 'type' => 'sales'])->first(),
@@ -1231,7 +1199,7 @@ class SupplierController extends Controller
 
         $supplierCriteriaColumns=supplierCriteriaColumns();
 
-        $supplierData = Suppliers::with('relPaymentTerms','relPaymentTerms.relPaymentTerm','SupplierRatings')->findOrFail($supplierId);
+        $supplierData = Supplier::with('relPaymentTerms','relPaymentTerms.relPaymentTerm','SupplierRatings')->findOrFail($supplierId);
         $grn = GoodsReceivedNote::findOrFail($grnId);
         $title = "Give rating to supplier the ( $supplierData->name )";
 
@@ -1245,7 +1213,7 @@ class SupplierController extends Controller
         try {
 
             $grn=GoodsReceivedNote::findOrFail($request->grn_id);
-            $supplier=Suppliers::findOrFail($request->supplier_id);
+            $supplier=Supplier::findOrFail($request->supplier_id);
             $totalColumn = ColumnCount('supplier_rattings');
             $totalScore =0;
 
@@ -1290,7 +1258,7 @@ class SupplierController extends Controller
         $message = '';
         $messageForManagement = '';
 
-        $supplier = Suppliers::find($id);
+        $supplier = Supplier::find($id);
         $approved_by = $supplier->approved_by;
         $status = $supplier->status;
 
@@ -1298,13 +1266,13 @@ class SupplierController extends Controller
             $approved_by = (request()->get('value') == "confirm" ? (auth()->user()->hasRole('Purchase-Department') ? 'purchase-approved' : 'management-approved') : (auth()->user()->hasRole('Purchase-Department') ? 'purchase-declined' : 'management-declined'));
 
             if(request()->get('value') == "confirm"){
-                $messageForManagement = '<span class="notification-links" data-src="'.route('pms.supplier.profile',$supplier->id).'?view" data-title="Suppliers Details">Supplier:'.$supplier->name.'.A Supplier '.(request()->get('value') == "confirm" ? 'Approved' : 'Declined').' by '.(auth()->user()->hasRole('Purchase-Department') ? 'Purchase Department' : 'Management').'.</span>';
+                $messageForManagement = '<span class="notification-links" data-src="'.route('pms.supplier.profile',$supplier->sup_id).'?view" data-title="Suppliers Details">Supplier:'.$supplier->sup_name.'.A Supplier '.(request()->get('value') == "confirm" ? 'Approved' : 'Declined').' by '.(auth()->user()->hasRole('Purchase-Department') ? 'Purchase Department' : 'Management').'.</span>';
             }
         }elseif(request()->get('which') == "status"){
             $status = (request()->get('value') == "confirm" ? "Active" : "Inactive");
 
             if(request()->get('value') == "confirm"){
-                $message = '<span class="notification-links" data-src="'.route('pms.supplier.profile',$supplier->id).'?view" data-title="Suppliers Details">Supplier:'.$supplier->name.'.A Supplier '.(request()->get('value') == "confirm" ? "Confirmed" : "Declined").' by Management</span>';
+                $message = '<span class="notification-links" data-src="'.route('pms.supplier.profile',$supplier->sup_id).'?view" data-title="Suppliers Details">Supplier:'.$supplier->sup_name.'.A Supplier '.(request()->get('value') == "confirm" ? "Confirmed" : "Declined").' by Management</span>';
             }
         }
 
@@ -1334,8 +1302,8 @@ class SupplierController extends Controller
         }
 
         $supplierStatus = supplierStatus($supplier);
-        $approval_button = '<a class="btn btn-xs btn-'.$supplierStatus['approved_class'].'" data-approved-by="'.$supplier->approved_by.'" data-status="'.$supplier->status.'"  data-which="approval" data-supplier-id="'.$supplier->id.'" '.(($supplierStatus['approval'] && (auth()->user()->hasRole('Purchase-Department') || auth()->user()->hasRole('Management'))) ? 'onclick="toggleSupplierStatus($(this))"' : '').'><i class="'.$supplierStatus['approved_icon'].'"></i>&nbsp;'.$supplierStatus['approved_text'].'</a>';
-        $status_button = '<a class="btn btn-'.($supplier->status == "Active" ? "success" : "danger").' btn-block btn-xs" data-approved-by="'.$supplier->approved_by.'" data-status="'.$supplier->status.'" data-which="status" data-supplier-id="'.$supplier->id.'" '.(auth()->user()->hasRole('Management') && $supplier->approved_by == "management-approved" ? 'onclick="toggleSupplierStatus($(this))"' : '').'><i class="'.($supplier->status == "Active" ? "lar la-check-circle" : "la la-ban").'"></i>&nbsp;'.($supplier->status == "Active" ? "Active" : "Pending").'</a>';
+        $approval_button = '<a class="btn btn-xs btn-'.$supplierStatus['approved_class'].'" data-approved-by="'.$supplier->approved_by.'" data-status="'.$supplier->status.'"  data-which="approval" data-supplier-id="'.$supplier->sup_id.'" '.(($supplierStatus['approval'] && (auth()->user()->hasRole('Purchase-Department') || auth()->user()->hasRole('Management'))) ? 'onclick="toggleSupplierStatus($(this))"' : '').'><i class="'.$supplierStatus['approved_icon'].'"></i>&nbsp;'.$supplierStatus['approved_text'].'</a>';
+        $status_button = '<a class="btn btn-'.($supplier->status == 1 ? "success" : "danger").' btn-block btn-xs" data-approved-by="'.$supplier->approved_by.'" data-status="'.$supplier->status.'" data-which="status" data-supplier-id="'.$supplier->sup_id.'" '.(auth()->user()->hasRole('Management') && $supplier->approved_by == "management-approved" ? 'onclick="toggleSupplierStatus($(this))"' : '').'><i class="'.($supplier->status == 1 ? "lar la-check-circle" : "la la-ban").'"></i>&nbsp;'.($supplier->status == 1 ? "Active" : "Pending").'</a>';
 
 
         return response()->json([
@@ -1347,11 +1315,11 @@ class SupplierController extends Controller
 
     // public function toggleForApproval($id)
     // {
-    //     $supplier = Suppliers::find($id);
+    //     $supplier = Supplier::find($id);
     //     $supplier->approved_by = ($supplier->status == "purchase" ? "users" : "purchase");
     //     $supplier->save();
 
-    //     $message= '<span class="notification-links" data-src="'.route('pms.supplier.profile',$supplier->id).'?view" data-title="Suppliers Details">Supplier:'.$supplier->name.'.A Supplier Approved by Purchase,Watting for Approval.</span>';
+    //     $message= '<span class="notification-links" data-src="'.route('pms.supplier.profile',$supplier->sup_id).'?view" data-title="Suppliers Details">Supplier:'.$supplier->sup_name.'.A Supplier Approved by Purchase,Watting for Approval.</span>';
 
 
     //     CreateOrUpdateNotification('',getManagerInfo('Management'),$message,'unread','send-to-manager','');
@@ -1493,8 +1461,8 @@ class SupplierController extends Controller
 
     public function supplierCode($supplier = false)
     {
-        $count = Suppliers::when($supplier, function($query) use($supplier){
-            return $query->where('id', '<', $supplier->id)
+        $count = Supplier::when($supplier, function($query) use($supplier){
+            return $query->where('sup_id', '<', $supplier->sup_id)
             ->where(DB::raw('substr(`created_at`, 1, 4)'), date('Y', strtotime($supplier->created_at)));
         })
         ->when(!$supplier, function($query){

@@ -37,9 +37,10 @@ class ImportDataUpdateController extends Controller
                 ->where('a.id', $id)
                 ->first();
             $data['btb_list'] = DB::table('mbmcomm.btb_master as btb')
-                ->select('btb.*', DB::raw("CASE WHEN btb.btb_type = '7' THEN mcons.name ELSE s.sup_name END AS sup_name"), 's.sup_code', 'f.file_no', 'u.hr_unit_short_name', 'b.short_code as bank_short_name')
+                ->select('btb.*',
+                    's.sup_name', 's.sup_code', 'f.file_no', 'u.hr_unit_short_name', 'b.short_code as bank_short_name'
+                )
                 ->leftJoin('mr_supplier as s', 'btb.mr_supplier_id', '=', 's.sup_id')
-                ->leftJoin('pms.suppliers as mcons', 'btb.mr_supplier_id', '=', 'mcons.id')
                 ->join('cm_file as f', 'btb.file_id', '=', 'f.id')
                 ->leftJoin('hr_unit as u', 'f.hr_unit', '=', 'u.hr_unit_id')
                 ->leftJoin('bank as b', 'btb.bank_id', '=', 'b.id')
@@ -92,9 +93,8 @@ class ImportDataUpdateController extends Controller
             $data = [];
             $data['import_master'] = DB::table('mbmcomm.import_master')->where('id', $id)->first();
             $data['btb_list'] = DB::table('mbmcomm.btb_master as btb')
-                ->select('btb.*', DB::raw("CASE WHEN btb.btb_type = '7' THEN mcons.name ELSE s.sup_name END AS sup_name"), 's.sup_code', 'f.file_no', 'u.hr_unit_short_name', 'b.short_code as bank_short_name')
+                ->select('btb.*', 's.sup_name, s.sup_code', 'f.file_no', 'u.hr_unit_short_name', 'b.short_code as bank_short_name')
                 ->leftJoin('mr_supplier as s', 'btb.mr_supplier_id', '=', 's.sup_id')
-                ->leftJoin('pms.suppliers as mcons', 'btb.mr_supplier_id', '=', 'mcons.id')
                 ->join('cm_file as f', 'btb.file_id', '=', 'f.id')
                 ->leftJoin('hr_unit as u', 'f.hr_unit', '=', 'u.hr_unit_id')
                 ->leftJoin('bank as b', 'btb.bank_id', '=', 'b.id')
@@ -400,9 +400,8 @@ class ImportDataUpdateController extends Controller
                 ->where('a.id', $id)
                 ->first();
             $data['btb_list'] = DB::table('mbmcomm.btb_master as btb')
-                ->select('btb.*', DB::raw("CASE WHEN btb.btb_type = '7' THEN mcons.name ELSE s.sup_name END AS sup_name"), 's.sup_code', 'f.file_no', 'u.hr_unit_short_name', 'b.short_code as bank_short_name')
+                ->select('btb.*', 's.sup_name', 's.sup_code', 'f.file_no', 'u.hr_unit_short_name', 'b.short_code as bank_short_name')
                 ->leftJoin('mr_supplier as s', 'btb.mr_supplier_id', '=', 's.sup_id')
-                ->leftJoin('pms.suppliers as mcons', 'btb.mr_supplier_id', '=', 'mcons.id')
                 ->join('cm_file as f', 'btb.file_id', '=', 'f.id')
                 ->leftJoin('hr_unit as u', 'f.hr_unit', '=', 'u.hr_unit_id')
                 ->leftJoin('bank as b', 'btb.bank_id', '=', 'b.id')
@@ -887,17 +886,16 @@ class ImportDataUpdateController extends Controller
             'c.cnt_name',
             'd.port_name',
             'e.shipping_mode_name',
-            'f.short_name AS shipping_company_name',
+            'f.sup_name AS shipping_company_name',
             'g.file_no AS file',
-            DB::raw("CASE WHEN b.btb_type = '7' THEN mcons.name ELSE s.sup_name END AS sup_name"),
+            's.sup_name'
         )
         ->join('mbmcomm.btb_master AS b', 'a.btb_master_id', 'b.id')
         ->leftJoin('mr_supplier as s', 'b.mr_supplier_id', '=', 's.sup_id')
-        ->leftJoin('pms.suppliers as mcons', 'b.mr_supplier_id', '=', 'mcons.id')
         ->leftJoin('mr_country AS c', 'a.country_id', 'c.cnt_id')
         ->leftJoin('mr_port AS d', 'a.port_id', 'd.id')
         ->leftJoin('mbmcomm.setup_shipping_mode AS e', 'a.ship_mode_id', 'e.id')
-        ->leftJoin('mbmcomm.setup_shipping_company_name AS f', 'a.ship_company_id', 'f.id')
+        ->leftJoin('mr_supplier AS f', 'a.ship_company_id', 'f.sup_id')
         ->leftJoin('cm_file as g', 'b.file_id', 'g.id')
         ->when($request->filled('search'), function ($q) use ($request) {
             $q->where(function ($o) use ($request) {

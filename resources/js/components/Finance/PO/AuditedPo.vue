@@ -146,12 +146,16 @@
                       <th>VAT Amount</th>
                       <th>Tax %</th>
                       <th>Tax Amount</th>
+                      <th>Bill Amount</th>
+                      <th>Bill VAT</th>
+                      <th>Bill Tax</th>
+                      <th>Payable</th>
                       <th style="width: 120px">Attachment</th>
                     </tr>
                   </thead>
                   <tbody>
                     <tr class="text-center" v-if="dataLoading">
-                      <th colspan="14">Data Loading. Please wait...</th>
+                      <th colspan="20">Data Loading. Please wait...</th>
                     </tr>
                     <template v-else>
                       <tr>
@@ -285,6 +289,10 @@
                             @input="calc2(dt)"
                           />
                         </td>
+                        <td class="text-right">{{ dt.bill_amount }}</td>
+                        <td class="text-right">{{ dt.bill_vat_amount }}</td>
+                        <td class="text-right">{{ dt.bill_tax_amount }}</td>
+                        <td class="text-right">{{ dt.payable }}</td>
                         <td>
                           <template v-if="dt.g_invoice || dt.g_challan || dt.g_vat">
                             <a

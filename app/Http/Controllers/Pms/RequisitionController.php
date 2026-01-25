@@ -17,6 +17,7 @@ use App\Models\PmsModels\Category;
 use DB,Validator, Str, DataTables;
 use App\Models\PmsModels\Menu\Menu;
 use App\Models\PmsModels\Suppliers;
+use App\Models\Merch\Supplier;
 use App\Http\Controllers\Controller;
 use App\Models\PmsModels\Quotations;
 use Illuminate\Support\Facades\Auth;
@@ -1576,10 +1577,10 @@ class RequisitionController extends Controller
 
                         $eprefix='EST-'.date('y', strtotime(date('Y-m-d'))).'-'.str_replace(array_keys($replacements), array_values($replacements),$requisition->unit->hr_unit_short_name).'-';
                         $erefNo=uniqueCode(17,$eprefix,'pms.quotations','id');
-                        $supplier = Suppliers::where('deletable', 'no')->first();
-                        $supplier_payment_terms_id = SupplierPaymentTerm::where('supplier_id', $supplier->id)->first()->id;
+                        $supplier = Supplier::where('sup_id', 2298)->first();
+                        $supplier_payment_terms_id = SupplierPaymentTerm::where('supplier_id', $supplier->sup_id)->first()->id;
                         $quotation = Quotations::create([
-                            'supplier_id'=>$supplier->id,
+                            'supplier_id'=>$supplier->sup_id,
                             'request_proposal_id'=>$requestProposal->id,
                             'reference_no'=>$erefNo,
                             'quotation_date'=>date('Y-m-d'),
@@ -1682,7 +1683,7 @@ class RequisitionController extends Controller
 
                         RequestProposalDefineSupplier::insert([
                             'request_proposal_id'=>$requestProposal->id,
-                            'supplier_id'=>$supplier->id,
+                            'supplier_id'=>$supplier->sup_id,
                         ]);
                         //Add request proposal details data
                         RequestProposalDetails::insert($requestProposalDetailsInput);

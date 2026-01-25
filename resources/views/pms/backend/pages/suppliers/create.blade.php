@@ -79,7 +79,7 @@
                                         <h5 class="floating-title">Organization Information</h5>
                                         <div class="row">
                                             @include('pms.backend.pages.suppliers.element',[
-                                                'div' => 'col-md-3', 'slug' => 'name', 'text' => ucwords('Name'), 'placeholder' => ucwords('Supplier Name'), 'required' => true
+                                                'div' => 'col-md-3', 'slug' => 'sup_name', 'text' => ucwords('Name'), 'placeholder' => ucwords('Supplier Name'), 'required' => true
                                             ])
 
                                             @include('pms.backend.pages.suppliers.element',[
@@ -87,7 +87,7 @@
                                             ])
 
                                             @include('pms.backend.pages.suppliers.element',[
-                                                'div' => 'col-md-3', 'slug' => 'mobile_no', 'text' => ucwords('Mobile No'), 'placeholder' => ucwords('Supplier Mobile No'), 'required' => true
+                                                'div' => 'col-md-3', 'slug' => 'mobile', 'text' => ucwords('Mobile No'), 'placeholder' => ucwords('Supplier Mobile No'), 'required' => true
                                             ])
 
                                             @include('pms.backend.pages.suppliers.element',[
@@ -141,13 +141,13 @@
                                             ])
 
                                             @include('pms.backend.pages.suppliers.element',[
-                                                'div' => 'col-md-3', 'slug' => 'owner_contact_no', 'text' => ucwords('contact no'), 'placeholder' => ucwords('Owner contact no')
+                                                'div' => 'col-md-3', 'slug' => 'owner_contact', 'text' => ucwords('contact no'), 'placeholder' => ucwords('Owner contact no')
                                             ])
 
                                             <div class="col-md-3">
-                                                <p class="mb-0 font-weight-bold"><label for="owner_photo_file">{{ __('Photo') }}:</label> {!! $errors->has('owner_photo_file')? '<span class="text-danger text-capitalize">'. $errors->first('owner_photo_file').'</span>':'' !!}</p>
+                                                <p class="mb-0 font-weight-bold"><label for="owner_photo_file">{{ __('Photo') }}:</label> {!! $errors->has('owner_photo')? '<span class="text-danger text-capitalize">'. $errors->first('owner_photo').'</span>':'' !!}</p>
                                                 <div class="input-group input-group-md mb-3 d-">
-                                                    <input type="file" name="owner_photo_file" id="owner_photo_file" class="form-control rounded" aria-label="Large" placeholder="{{__('Photo')}}" aria-describedby="inputGroup-sizing-sm">
+                                                    <input type="file" name="owner_photo" id="owner_photo_file" class="form-control rounded" aria-label="Large" placeholder="{{__('Photo')}}" aria-describedby="inputGroup-sizing-sm">
                                                 </div>
                                             </div>
                                         </div>
@@ -201,9 +201,9 @@
                                                 </div>
                                             </div>
                                             <div class="col-md-12">
-                                                <p class="mb-0 font-weight-bold"><label for="auth_person_letter_file">{{ __('Authorization letter(pdf or jpg, Max 2 MB)') }}:</label> {!! $errors->has('auth_person_letter_file')? '<span class="text-danger text-capitalize">'. $errors->first('auth_person_letter_file').'</span>':'' !!}</p>
+                                                <p class="mb-0 font-weight-bold"><label for="auth_person_letter_file">{{ __('Authorization letter(pdf or jpg, Max 2 MB)') }}:</label> {!! $errors->has('auth_person_letter')? '<span class="text-danger text-capitalize">'. $errors->first('auth_person_letter').'</span>':'' !!}</p>
                                                 <div class="input-group input-group-md mb-3 d-">
-                                                    <input type="file" name="auth_person_letter_file" id="auth_person_letter_file" class="form-control rounded" aria-label="Large" placeholder="{{__('Authorization letter')}}" aria-describedby="inputGroup-sizing-sm">
+                                                    <input type="file" name="auth_person_letter" id="auth_person_letter_file" class="form-control rounded" aria-label="Large" placeholder="{{__('Authorization letter')}}" aria-describedby="inputGroup-sizing-sm">
                                                 </div>
                                             </div>
                                         </div>

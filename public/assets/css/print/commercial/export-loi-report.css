@@ -47,9 +47,6 @@
     }
     table p{font-size: 10pt !important;}
     .letter-pad-bg{padding-top: 150px !important;height: 100vh;}
-    .mbm_letter-pad-bg{background-image: url('/assets/letterheads/mbm-group-letterhead.svg');}
-    .ceil_letter-pad-bg{background-image: url('/assets/letterheads/ceil-letterhead.svg');}
-    .aql_letter-pad-bg{background-image: url('/assets/letterheads/aql-letterhead.svg');}
     .page-break-before{page-break-before: always;}
 }
 

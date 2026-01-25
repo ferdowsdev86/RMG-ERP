@@ -49,7 +49,7 @@
               </li>
               <li class="active">{{__($title)}} List</li>
               <li class="top-nav-btn">
-                  <a href="{{url('pms/supplier/'.$supplier->id.'/edit'.(request()->has('tab') ? '?tab='.request()->get('tab') : ''))}}" class="btn btn-sm btn-primary text-white" data-toggle="tooltip" title="Edit Supplier"> <i class="las la-edit"></i>Edit</a>
+                  <a href="{{url('pms/supplier/'.$supplier->sup_id.'/edit'.(request()->has('tab') ? '?tab='.request()->get('tab') : ''))}}" class="btn btn-sm btn-primary text-white" data-toggle="tooltip" title="Edit Supplier"> <i class="las la-edit"></i>Edit</a>
                   <a href="{{route('pms.supplier.index')}}" class="btn btn-sm btn-primary text-white" data-toggle="tooltip" title="Supplier List"> <i class="las la-list"></i>List</a>
             </li>
         </ul>
@@ -79,7 +79,7 @@
                                         <div class="row mb-3">
                                             <div class="col-md-3">
                                                 <p class="mb-0 font-weight-bold"><label class="mb-0">Name:</label></p>
-                                                <h6>{{ $supplier->name }}</h6>
+                                                <h6>{{ $supplier->sup_name }}</h6>
                                             </div>
 
                                             <div class="col-md-3">
@@ -89,7 +89,7 @@
 
                                             <div class="col-md-3">
                                                 <p class="mb-0 font-weight-bold"><label class="mb-0">Mobile No:</label></p>
-                                                <h6>{{ $supplier->mobile_no }}</h6>
+                                                <h6>{{ $supplier->mobile }}</h6>
                                             </div>
 
                                             <div class="col-md-3">
@@ -150,7 +150,7 @@
 
                                             <div class="col-md-3">
                                                 <p class="mb-0 font-weight-bold"><label class="mb-0">Contact No:</label></p>
-                                                <h6>{{ $supplier->owner_contact_no }}</h6>
+                                                <h6>{{ $supplier->owner_contact }}</h6>
                                             </div>
                                         </div>
                                     </div>
@@ -221,7 +221,7 @@
                                     </div>
                                 </div>
                             </div>
-                            <a href="{{ url('pms/supplier/'.$supplier->id.'/edit') }}" class="btn btn-primary rounded ml-1 mt-4" >{{ __('Edit Supplier') }}</a>
+                            <a href="{{ url('pms/supplier/'.$supplier->sup_id.'/edit') }}" class="btn btn-primary rounded ml-1 mt-4" >{{ __('Edit Supplier') }}</a>
                         </div>
                       </div>
                       <div class="tab-pane fade" id="nav-address" role="tabpanel" aria-labelledby="nav-address-tab">
@@ -309,7 +309,7 @@
                                     </div>
                                 </div>
                             </div>
-                            <a href="{{ url('pms/supplier/'.$supplier->id.'/edit') }}?tab=address" class="btn btn-primary rounded ml-1 mt-4" >{{ __('Edit Supplier Address') }}</a>
+                            <a href="{{ url('pms/supplier/'.$supplier->sup_id.'/edit') }}?tab=address" class="btn btn-primary rounded ml-1 mt-4" >{{ __('Edit Supplier Address') }}</a>
                         </div>
                       </div>
                       <div class="tab-pane fade" id="nav-contact-person" role="tabpanel" aria-labelledby="nav-contact-person-tab">
@@ -370,7 +370,7 @@
                                     </div>
                                 </div>
                             </div>
-                            <a href="{{ url('pms/supplier/'.$supplier->id.'/edit') }}?tab=contact-person" class="btn btn-primary rounded ml-1 mt-4" >{{ __('Edit Contact Person') }}</a>
+                            <a href="{{ url('pms/supplier/'.$supplier->sup_id.'/edit') }}?tab=contact-person" class="btn btn-primary rounded ml-1 mt-4" >{{ __('Edit Contact Person') }}</a>
                         </div>
                       </div>
                       <div class="tab-pane fade" id="nav-bank-account" role="tabpanel" aria-labelledby="nav-bank-account-tab">
@@ -417,7 +417,7 @@
                                         </div>
                                     </div>
                                 </div>
-                                <a href="{{ url('pms/supplier/'.$supplier->id.'/edit') }}?tab=bank-account" class="btn btn-primary rounded ml-1 mt-4" >{{ __('Edit Bank Account') }}</a>
+                                <a href="{{ url('pms/supplier/'.$supplier->sup_id.'/edit') }}?tab=bank-account" class="btn btn-primary rounded ml-1 mt-4" >{{ __('Edit Bank Account') }}</a>
                             </div>
                         </div>
                       </div>
@@ -446,7 +446,7 @@
                                         </div>
                                     </div>
                                 </div>
-                                <a href="{{ url('pms/supplier/'.$supplier->id.'/edit') }}?tab=ledgers" class="btn btn-primary rounded ml-1 mt-4" >{{ __('Edit Supplier Ledgers') }}</a>
+                                <a href="{{ url('pms/supplier/'.$supplier->sup_id.'/edit') }}?tab=ledgers" class="btn btn-primary rounded ml-1 mt-4" >{{ __('Edit Supplier Ledgers') }}</a>
                             </div>
                         </div>
                       </div>
@@ -459,7 +459,7 @@
                                             <h5 class="floating-title">Supplier Logs</h5>
                                             <div class="row mt-3">
                                                 <div class="col-md-12">
-                                                    <a class="btn btn-md btn-success pull-right mb-2" onclick="openAModal('New Log','{{ url('pms/supplier/'.$supplier->id.'/create-supplier-log') }}')"><i class="las la-plus-circle"></i>&nbsp;New Log</a>
+                                                    <a class="btn btn-md btn-success pull-right mb-2" onclick="openAModal('New Log','{{ url('pms/supplier/'.$supplier->sup_id.'/create-supplier-log') }}')"><i class="las la-plus-circle"></i>&nbsp;New Log</a>
                                                     <table class="table table-bordered table-striped">
                                                         <thead>
                                                             <tr class="text-center">

@@ -80,18 +80,18 @@ class SupplierController extends Controller
                 'products.category.category', 'addresses', 'contactPersons', 'supplierClosingBalance', 'relQuotations'
             ])
             // ->whereJsonContains('suptypes', [2])
-            ->when($options['Purchase-Employee'], function($query){
-                return $query->whereNotIn('approved_by', ['purchase-declined', 'management-declined']);
-            })
-            ->when($options['Purchase-Department'], function($query){
-                return $query->whereIn('approved_by', ['sent-to-purchase', 'purchase-approved', 'management-approved']);
-            })
-            ->when($options['Management'], function($query){
-                return $query->whereIn('approved_by', ['purchase-approved', 'management-approved']);
-            })
-            ->when($options['Accounts'], function($query){
-                return $query->has('relPayments.relSupplierLedgers');
-            })
+            // ->when($options['Purchase-Employee'], function($query){
+            //     return $query->whereNotIn('approved_by', ['purchase-declined', 'management-declined']);
+            // })
+            // ->when($options['Purchase-Department'], function($query){
+            //     return $query->whereIn('approved_by', ['sent-to-purchase', 'purchase-approved', 'management-approved']);
+            // })
+            // ->when($options['Management'], function($query){
+            //     return $query->whereIn('approved_by', ['purchase-approved', 'management-approved']);
+            // })
+            // ->when($options['Accounts'], function($query){
+            //     return $query->has('relPayments.relSupplierLedgers');
+            // })
             ->when(!datatableOrdering(), function($query){
                 return $query->orderby('sup_name', 'asc');
             })
@@ -371,15 +371,15 @@ class SupplierController extends Controller
                 return $query->where('created_by',auth()->user()->id)
                 ->whereIn('approved_by', ['purchase-declined', 'management-declined']);
             })
-            ->when(auth()->user()->hasRole('Purchase-Department'), function($query){
-                return $query->whereIn('approved_by', ['purchase-declined', 'management-declined']);
-            })
-            ->when(auth()->user()->hasRole('Management'), function($query){
-                return $query->where('approved_by', 'management-declined');
-            })
-            ->when(auth()->user()->hasRole('Accounts'), function($query){
-                return $query->has('relPayments.relSupplierLedgers');
-            })
+            // ->when(auth()->user()->hasRole('Purchase-Department'), function($query){
+            //     return $query->whereIn('approved_by', ['purchase-declined', 'management-declined']);
+            // })
+            // ->when(auth()->user()->hasRole('Management'), function($query){
+            //     return $query->where('approved_by', 'management-declined');
+            // })
+            // ->when(auth()->user()->hasRole('Accounts'), function($query){
+            //     return $query->has('relPayments.relSupplierLedgers');
+            // })
             ->when(!datatableOrdering(), function($query){
                 return $query->orderby('sup_id', 'desc');
             })

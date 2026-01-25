@@ -1011,10 +1011,14 @@ class BillingMasterController extends BaseController
                     // dd($rest_amount);
                     
                     if($bill->purchase_order->vat > 0){
-                        $ait_vat = $bill->purchase_order->vat;
-                        if($bill->purchase_order->vat_percentage > 0){
-                            $ait_vat = $rest_amount * ($bill->purchase_order->vat_percentage/100);
-                        } else if($rest_amount <> $bill->purchase_order->total_price){
+                        $ait_vat = $bill->vat_amount;
+                        if($bill->purchase_order->vat > 0){
+                            $ait_vat = ($bill->purchase_order->vat / $bill->purchase_order->total_price) * $bill->sub_total_amount;
+                        } 
+                        // else if($bill->purchase_order->vat_percentage > 0){
+                        //     $ait_vat = ($bill->purchase_order->vat_percentage/100) * $rest_amount;
+                        // } 
+                        else if($rest_amount <> $bill->purchase_order->total_price){
                             $ait_vat = ($bill->purchase_order->vat / $bill->purchase_order->total_price) * $rest_amount;
                         }
 
@@ -1030,13 +1034,17 @@ class BillingMasterController extends BaseController
                         ];    
                     }
                     if($bill->purchase_order->tax > 0){
-                        $ait_tax = $bill->purchase_order->tax;
+                        $ait_tax = $bill->tax_amount;
                         if($total_ait_provision > 0){
                             $ait_tax = $adv_tax - $total_ait_provision;
                         } else {
-                            if($bill->purchase_order->tax_percentage > 0){
-                                $ait_tax = $rest_amount * ($bill->purchase_order->tax_percentage/100);
-                            } else if($rest_amount <> $bill->purchase_order->total_price){
+                            // if($bill->purchase_order->tax_percentage > 0){
+                            //     $ait_tax = ($bill->purchase_order->tax_percentage/100) * $rest_amount;
+                            // }
+                            if($bill->purchase_order->tax > 0){
+                                $ait_tax = ($bill->purchase_order->tax / $bill->purchase_order->total_price) * $bill->sub_total_amount;
+                            } 
+                            else if($rest_amount <> $bill->purchase_order->total_price){
                                 $ait_tax = ($bill->purchase_order->tax / $bill->purchase_order->total_price) * $rest_amount;
                             }    
                         }
@@ -1111,7 +1119,6 @@ class BillingMasterController extends BaseController
                         saveComplianceEntries(5, date('Y-m-d H:i:s'), 1, '', 'Bill Approval', $entry_data, $exchange_rate, 0, 0, 0, getCostCentreCompany($po->cost_centre_id),$json_data);
                     }
                     if($ait_amount > 0){
-
                         if(collect($ait_entry_data)->sum('debit') != collect($ait_entry_data)->sum('credit')){
                             DB::rollback();
                             $data['status'] = 'error';
@@ -1119,7 +1126,7 @@ class BillingMasterController extends BaseController
                             return response()->json($data);
                         }
 
-                        $ait_entry = saveLedgerEntries(5, date('Y-m-d H:i:s'), 1, '', 'AIT Provision', $ait_entry_data, $exchange_rate, 0, 0, 0, getCostCentreCompany($po->cost_centre_id),$ait_json_data);
+                        $ait_entry = saveLedgerEntries(5, date('Y-m-d H:i:s'), 1, '', 'AIT Provision', $ait_entry_data, $exchange_rate, 0, 0, 0, getCostCentreCompany($po->cost_centre_id),$ait_json_data);                        
                         if($po->compliance_status == 1){
                             saveComplianceEntries(5, date('Y-m-d H:i:s'), 1, '', 'AIT Provision', $ait_entry_data, $exchange_rate, 0, 0, 0, getCostCentreCompany($po->cost_centre_id),$ait_json_data);
                         }

@@ -49,14 +49,14 @@
                             @foreach($suppliers as $key => $supplier)
                             <tr>
                                 <th width="5%">{{ $key+1 }}</th>
-                                <td>{{ $supplier->name }}</td>
+                                <td>{{ $supplier->sup_name }}</td>
                                 <td>{{ $supplier->email }}</td>
                                 <td>{{ $supplier->phone }}</td>
-                                <td>{{ $supplier->mobile_no }}</td>
+                                <td>{{ $supplier->mobile }}</td>
                                 <td>{{ $supplier->address }}</td>
                                 <td class="text-center">
-                                    <a href="javascript:void(0)" data-role="put" data-src="{{ route('pms.supplier.show', $supplier->id) }}" class="btn btn-info m-1 rounded-circle editBtn"><i class="las la-edit"></i></a>
-                                    <a href="javascript:void(0)" data-role="delete" data-src="{{ route('pms.supplier.destroy', $supplier->id) }}" class="btn btn-danger m-1 rounded-circle deleteBtn"><i class="las la-trash"></i></a>
+                                    <a href="javascript:void(0)" data-role="put" data-src="{{ route('pms.supplier.show', $supplier->sup_id) }}" class="btn btn-info m-1 rounded-circle editBtn"><i class="las la-edit"></i></a>
+                                    <a href="javascript:void(0)" data-role="delete" data-src="{{ route('pms.supplier.destroy', $supplier->sup_id) }}" class="btn btn-danger m-1 rounded-circle deleteBtn"><i class="las la-trash"></i></a>
                                 </td>
                             </tr>
                             @endforeach

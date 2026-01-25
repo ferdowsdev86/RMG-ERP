@@ -37,7 +37,7 @@
                 <div class="row mb-3">
                     <div class="col-md-3">
                         <p class="mb-0 font-weight-bold"><label class="mb-0">Name:</label></p>
-                        <h6>{{ $supplier->name }}</h6>
+                        <h6>{{ $supplier->sup_name }}</h6>
                     </div>
 
                     <div class="col-md-3">
@@ -47,7 +47,7 @@
 
                     <div class="col-md-3">
                         <p class="mb-0 font-weight-bold"><label class="mb-0">Mobile No:</label></p>
-                        <h6>{{ $supplier->mobile_no }}</h6>
+                        <h6>{{ $supplier->mobile }}</h6>
                     </div>
 
                     <div class="col-md-3">
@@ -108,7 +108,7 @@
 
                         <div class="col-md-3">
                             <p class="mb-0 font-weight-bold"><label class="mb-0">Contact No:</label></p>
-                            <h6>{{ $supplier->owner_contact_no }}</h6>
+                            <h6>{{ $supplier->owner_contact }}</h6>
                         </div>
                     </div>
                 </div>

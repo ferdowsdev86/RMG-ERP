@@ -996,6 +996,18 @@ export default {
                     render: row => this.attributes.product_list[row.prd_type_id]
                 },
                 {
+                    title: "Category",
+                    type: "select",
+                    options: [],
+                    key: "high_priority_label",
+                    isVisible: true,
+                    isFilter: true,
+                    orderable: true,
+                    textAlign: 'center',
+                    rowClass: row => row.high_priority === "Y" ? "highlight fwb" : "",
+                    width: '90px',
+                },
+                {
                     title: "Style",
                     type: "text",
                     key: "stl_no",
@@ -1388,11 +1400,18 @@ export default {
             const unitOptions = Object.keys(this.attributes.unit_list).map(key => ({ value: key, label: this.attributes.unit_list[key] }));
             const unitColumn = this.columns.find(column => column.key === 'unit_id');
             const prodUnitColumn = this.columns.find(column => column.key === 'prod_unit');
+            const categoryColumn = this.columns.find(column => column.key === 'high_priority_label');
             if (unitColumn) {
                 unitColumn.options = unitOptions;
             }
             if (prodUnitColumn) {
                 prodUnitColumn.options = unitOptions;
+            }
+            if (categoryColumn) {
+                categoryColumn.options = [
+                    {value: 'Y', label: 'Special'},
+                    {value: 'N', label: 'Regular'},
+                ];
             }
         },
         showUnlockOrderModal(data, k)

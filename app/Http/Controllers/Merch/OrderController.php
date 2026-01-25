@@ -1605,6 +1605,12 @@ class OrderController extends Controller
                         ELSE moe.mill
                     END AS mill
                 "),
+                DB::raw("
+                    CASE
+                        WHEN moe.high_priority = 'Y' THEN 'Special'
+                        ELSE 'Regular'
+                    END AS high_priority_label
+                "),
                 DB::raw("CONCAT(moe.order_year, '-', LPAD(moe.order_month, 2, '0')) as yr_mon"),
                 'moe.is_tba'
             )
@@ -1642,6 +1648,14 @@ class OrderController extends Controller
                                     break;
                                 case 'mill':
                                     $q->where('moe.mill', 'like', "%{$value}%");
+                                    break;
+                                case 'high_priority_label':
+                                    if($value == 'N') {
+                                        $q->where('moe.high_priority', $value)
+                                            ->orWhereNull('moe.high_priority');
+                                    }else {
+                                        $q->where('moe.high_priority', $value);
+                                    }
                                     break;
                                 case 'mr_buyer_b_id':
                                     $buyerList = collect(buyer_by_id())->pluck('b_shortname', 'b_id');

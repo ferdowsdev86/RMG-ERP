@@ -32,7 +32,7 @@
         <div class="">
             <div class="panel panel-info">
                 <div class="panel-body">
-                    <form method="POST" action="{{ route('pms.supplier.update',$supplier->id) }}">
+                    <form method="POST" action="{{ route('pms.supplier.update',$supplier->sup_id) }}">
                         {{ csrf_field() }}
                         @method('PUT')
 
@@ -41,7 +41,7 @@
                             <div class="col-md-6">
                                 <p class="mb-1 font-weight-bold"><label for="name">{{ __('Name') }}:</label> {!! $errors->has('name')? '<span class="text-danger text-capitalize">'. $errors->first('name').'</span>':'' !!}</p>
                                 <div class="input-group input-group-md mb-3 d-">
-                                    <input type="text" name="name" id="name" class="form-control rounded" aria-label="Large" placeholder="{{__('Supplier Name')}}" aria-describedby="inputGroup-sizing-sm" required value="{{ old('name',$supplier->name) }}">
+                                    <input type="text" name="name" id="name" class="form-control rounded" aria-label="Large" placeholder="{{__('Supplier Name')}}" aria-describedby="inputGroup-sizing-sm" required value="{{ old('name',$supplier->sup_name) }}">
                                 </div>
 
 
@@ -53,7 +53,7 @@
 
                                 <p class="mb-1 font-weight-bold"><label for="mobile_no">{{ __('Mobile No') }}:</label> {!! $errors->has('mobile_no')? '<span class="text-danger text-capitalize">'. $errors->first('mobile_no').'</span>':'' !!}</p>
                                 <div class="input-group input-group-md mb-3 d-">
-                                    <input type="tel" name="mobile_no" id="mobile_no" class="form-control rounded" aria-label="Large" placeholder="{{__('Ex: 88017********')}}" aria-describedby="inputGroup-sizing-sm" required value="{{ old('mobile_no',$supplier->mobile_no) }}">
+                                    <input type="tel" name="mobile_no" id="mobile_no" class="form-control rounded" aria-label="Large" placeholder="{{__('Ex: 88017********')}}" aria-describedby="inputGroup-sizing-sm" required value="{{ old('mobile_no',$supplier->mobile) }}">
 
                                 </div>
 

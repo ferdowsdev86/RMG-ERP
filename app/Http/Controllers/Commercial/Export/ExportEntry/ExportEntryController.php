@@ -1199,10 +1199,11 @@ class ExportEntryController extends Controller
 
         //For JCP
         if ($export->mr_buyer_b_id == 44) {
-            $containers = DB::table('mbmcomm.export_child_container')->select(DB::raw("CONCAT(container_no,' / ',size) as containers"))->where('export_master_id',$id)->get();
+            $containers = DB::table('mbmcomm.export_child_container')->select(DB::raw("container_no,CONCAT(container_no,' / ',size) as containers"))->where('export_master_id',$id)->get();
             if(!$containers->isEmpty())
             {
                 $export->containers = implode(', ',collect($containers)->pluck('containers')->all());
+                $export->container_no = implode(', ',collect($containers)->pluck('container_no')->all());
             }
             $export->today_date = date('d-m-Y');
 

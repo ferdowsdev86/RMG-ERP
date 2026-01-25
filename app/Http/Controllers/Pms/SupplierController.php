@@ -603,7 +603,7 @@ class SupplierController extends Controller
             
             $request['fcl'] = $request->fcl == 'on' ? 1 : NULL;
             $inputs = $request->all();
-            $inputs = $request->except(['payment_term_id', '_token', 'sub_categories', 'products', 'currencies', 'old_payment_term_id', 'old_payment_percent', 'old_day_duration', 'old_service_payment', 'old_type', 'form-type', 'payment_percent', 'day_duration', 'type']);
+            $inputs = $request->except(['payment_term_id', '_token', 'sub_categories', 'products', 'currencies', 'old_payment_term_id', 'old_payment_percent', 'old_day_duration', 'old_service_payment', 'old_type', 'form-type', 'payment_percent', 'service_payment', 'day_duration', 'type']);
             $supplier = Supplier::create($inputs);
             $supplier->status = 0;
             $supplier->sup_code = $this->supplierCode($supplier);
@@ -831,8 +831,7 @@ class SupplierController extends Controller
 
                 $request['fcl'] = $request->fcl == 'on' ? 1 : NULL;
                 $inputs = $request->all();
-                // dd($inputs);
-                $inputs = $request->except(['_token', 'sub_categories', 'products', 'currencies', 'old_payment_term_id', 'old_payment_percent', 'old_day_duration', 'old_service_payment', 'old_type', 'form-type']);
+                $inputs = $request->except(['_token', 'sub_categories', 'products', 'currencies', 'old_payment_term_id', 'old_payment_percent', 'old_day_duration', 'old_service_payment', 'old_type', 'form-type', 'payment_percent', 'service_payment', 'day_duration', 'payment_term_id', 'type']);
                 $supplier->update($inputs);
 
                 $supplier->products()->sync($request->products);

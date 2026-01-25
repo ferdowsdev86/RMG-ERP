@@ -48,7 +48,7 @@
                   <label for="delivery_date"> Date</label>
                 </div>
               </div>
-              <div v-if="updateField.delivery_date != null" class="col-6">
+              <!-- <div v-if="updateField.delivery_date != null" class="col-6">
                 <div v-if="updateField.sample_start_date != null">
                   Sample Date: {{ updateField.sample_start_date }}
                 </div>
@@ -63,9 +63,9 @@
                   <label class="custom-control-label" for="pcd-failed">PCD Failed</label>
                 </div>
 
-              </div>
+              </div> -->
             </div>
-            <template v-if="updateField.sample_start == 1 || updateField.sample_start_date != null">
+            <template v-if="updateField.delivery_date != null">
               <div class="item_section quick-bom-table">
                 <table class="table table-bordered table-hover table-fixed table-head table-quick" id="itemList">
                   <thead>
@@ -79,31 +79,45 @@
                     </tr>
                   </thead>
                   <tbody class="xyz-body">
-                    <tr v-for="(item, k) in updateField.stages" class="text-center active">
-                      <td>
-                        {{ item.stage }}
-                      </td>
-                      <td>
-                        <input type="number" v-model="item.qty" class="form-control">
-                      </td>
-                      <td>
-                        <input type="number" v-model="item.reject_qty" class="form-control">
-                      </td>
-                      <td class="capitalize">
-                        <input type="text" v-model="item.remarks" class="form-control">
-                      </td>
-                      <td nowrap>
-                        {{ item.total_qty }}
-                      </td>
-                      <td nowrap>
-                        {{ item.total_reject_qty }}
-                      </td>
-                    </tr>
+                    <template v-for="(item, k) in updateField.stages">
+                      <tr v-if="item.stage == 'PCD Failed'">
+                        <td colspan="2">
+                          <div class="custom-control custom-checkbox custom-checkbox-color-check custom-control-inline nowrap">
+                            <input type="checkbox" class="custom-control-input bg-success me-1" id="pcd-failed"
+                              v-model="updateField.pcd_failed" />
+                            <label class="custom-control-label" for="pcd-failed">{{ item.stage }}</label>
+                          </div>
+                        </td>
+                        <td colspan="4">
+                          <input :disabled="!updateField.pcd_failed" type="text" v-model="item.remarks" class="form-control">
+                        </td>
+                      </tr>
+                      <tr v-else class="text-center active">
+                        <td>
+                          {{ item.stage }}
+                        </td>
+                        <td>
+                          <input type="number" v-model="item.qty" class="form-control">
+                        </td>
+                        <td>
+                          <input type="number" v-model="item.reject_qty" class="form-control">
+                        </td>
+                        <td class="capitalize">
+                          <input type="text" v-model="item.remarks" class="form-control">
+                        </td>
+                        <td nowrap>
+                          {{ item.total_qty }}
+                        </td>
+                        <td nowrap>
+                          {{ item.total_reject_qty }}
+                        </td>
+                      </tr>
+                    </template>
                   </tbody>
                 </table>
               </div>
             </template>
-            <template v-if="updateField.sample_start == 1 || updateField.sample_start_date != null || updateField.pcd_failed == 1">
+            <template v-if="updateField.delivery_date != null">
               <div class="row mb-2">
                 <div class="col-lg-12">
                   <button

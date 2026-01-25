@@ -917,7 +917,7 @@
                                         <div style="width: 100%;" id="printLOIArea">
                                             
                                             <template v-if="loi_type === 'MAERSK'">
-                                                <div class="letter-pad-bg" :class="parseInt(item.hr_unit_id) == 1 ? 'mbm_letter-pad-bg' : parseInt(item.hr_unit_id) == 2 ? 'ceil_letter-pad-bg' : 'aql_letter-pad-bg'"
+                                                <div class="letter-pad-bg" :style="`background-image: url('${image_src+bg_images[Number(item.hr_unit_id)]}')`"
                                                     style="width: 100%;background-size: cover;background-repeat: no-repeat;">
                                                     <div class="fixed-a4-height" style="width:90%;margin: 0 auto; background: transparent;">
                                                         <table class="table table-borderless table-sm" style="width:100%;">
@@ -1035,7 +1035,7 @@
                                                         </table>
                                                     </div>
                                                 </div>
-                                                <div class="letter-pad-bg" :class="parseInt(item.hr_unit_id) == 1 ? 'mbm_letter-pad-bg' : parseInt(item.hr_unit_id) == 2 ? 'ceil_letter-pad-bg' : 'aql_letter-pad-bg'"
+                                                <div class="letter-pad-bg" :style="`background-image: url('${image_src+bg_images[Number(item.hr_unit_id)]}')`"
                                                     style="width: 100%;background-size: cover;background-repeat: no-repeat;">
                                                     <div class="fixed-a4-height page-break-before" style="width:90%;margin: 0 auto; background: transparent;">
                                                         <table class="table table-borderless table-sm" style="width:100%;">
@@ -1068,7 +1068,9 @@
                                                 </div>
                                             </template>
                                             <template v-else-if="loi_type === 'MSC'">
-                                                <div class="letter-pad-bg" :class="parseInt(item.hr_unit_id) == 1 ? 'mbm_letter-pad-bg' : parseInt(item.hr_unit_id) == 2 ? 'ceil_letter-pad-bg' : 'aql_letter-pad-bg'"
+                                                <div class="letter-pad-bg" :style="`background-image: url('${image_src+bg_images[Number(item.hr_unit_id)]}')`"
+                                                
+                                                :class="parseInt(item.hr_unit_id) == 1 ? 'mbm_letter-pad-bg' : parseInt(item.hr_unit_id) == 2 ? 'ceil_letter-pad-bg' : 'aql_letter-pad-bg'"
                                                     style="width: 100%;background-size: cover;background-repeat: no-repeat;">
                                                     <div class="fixed-a4-height" style="width:90%;margin: 0 auto; background: transparent;">
                                                         <table class="table table-borderless table-sm" style="width:100%;">
@@ -1463,7 +1465,7 @@
                     css_path = "/assets/css/print/commercial/export-fspi-report.css";
                 }
                 if (this.active_report === "printLOIArea") {
-                    css_path = "/assets/css/print/commercial/export-loi-report.css?v=2";
+                    css_path = "/assets/css/print/commercial/export-loi-report.css?v=3";
                 }
                  if (this.active_report === "printChmical") {
                     css_path = "/assets/css/print/commercial/export-loi-report.css";
@@ -1562,5 +1564,5 @@
     transform: rotate(180deg);
     white-space: nowrap;
     }
-    /* .letter-pad-bg{padding-top: 200px !important;} */
+    .letter-pad-bg{padding-top: 200px !important;}
 </style>

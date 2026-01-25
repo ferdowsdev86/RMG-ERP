@@ -165,7 +165,7 @@ class ChequeRegisterController extends Controller
                         'amount' =>  $q->amount,
                         'prepared_by' => $q->creator->name,
                         'sign_by1' => 'Mr. Mehroz Sir / Mr. Kamran Sir',
-                        'sign_by2' => 'Mr. Arif Sir',
+                        'sign_by2' => 'Mr. Arif Sir / Sanjida Rimi',
                         'bank_id' => $q->bank_account_id,
                         'bank_name' => $q->bankAccount->bank_name,
                         'account_no' => $q->bankAccount->number,

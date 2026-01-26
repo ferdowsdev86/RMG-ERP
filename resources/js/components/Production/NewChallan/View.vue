@@ -167,15 +167,14 @@
                                                     {{ resultData.master_data.destination_unit }}<br />
                                                     {{ resultData.master_data.destination_address }}
                                                 </template>
-                                                <template v-else-if="resultData.master_data.os_unit_id">
-                                                    {{ osUnitLabel }}<br />
-                                                    {{ $parent.attributes.os_units[resultData.master_data.os_unit_id]?.address || '' }}
-                                                </template>
                                                 <template v-else-if="resultData.master_data.unit_id && resultData.master_data.to_unit_id">
                                                     {{ resultData.master_data.destination_unit }}<br />
                                                     {{ resultData.master_data.destination_address }}
                                                 </template>
-                                                
+                                                <template v-else-if="resultData.master_data.os_unit_id">
+                                                    {{ osUnitLabel }}<br />
+                                                    {{ $parent.attributes.os_units[resultData.master_data.os_unit_id]?.address || '' }}
+                                                </template>
                                             </template>
                                             <template v-else>
                                                 To Address : <br />

@@ -38,14 +38,15 @@ class SubContractController extends Controller
         }
         $data['units'] = DB::table('mbm_os.os_units')->select('shortcode', 'id')->orderBy('shortcode', 'asc')->get();
         $data['unit_wise_lines'] = DB::table('hr_line')->select('hr_line_id','hr_line_name','hr_line_unit_id')->where('contract_status',1)->get();       
-        $data['suppliers'] = sub_contract_suppliers();
-        //return $data['suppliers'];
+        $data['suppliers'] = DB::table('mr_supplier')->get(['sup_id as id', 'sup_name'])->keyBy('id')->toArray();
+        // return $data['suppliers'];
         return view('merch.sub-contract.index', compact('data'));
     }
 
     public function invoices(){
         $data['units'] = DB::table('mbm_os.os_units')->select('shortcode', 'id')->orderBy('shortcode', 'asc')->get();
-        $data['suppliers'] = sub_contract_suppliers();
+        $data['suppliers'] = DB::table('mr_supplier')->get(['sup_id as id', 'sup_name'])->keyBy('id')->toArray();
+        //sub_contract_suppliers();
         $data['buyers'] = buyer_by_id();
         return view('merch.sub-contract.invoices', compact('data'));
     }

@@ -620,12 +620,8 @@ th {
 
 /* Deepen and Darken for the TH */
 th[class*="bg-"] {
-    /* 
-       l = Lightness (Lowering by 0.4 creates a 40% dark effect)
-       c = Chroma (Multiplying by 1.5 deepens/intensifies the color)
-       h = Hue (Keeps the same color)
-    */
-    background-color: oklch(from var(--bg-color) calc(l - 0.4) calc(c * 1.5) h);
+    background-color: var(--bg-color);
+    filter: brightness(0.6) saturate(1.5);
     color: white;
     border: 1px solid rgba(255, 255, 255, 0.1);
 }

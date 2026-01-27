@@ -80,18 +80,18 @@ class SupplierController extends Controller
                 'products.category.category', 'addresses', 'contactPersons', 'supplierClosingBalance', 'relQuotations'
             ])
             // ->whereJsonContains('suptypes', [2])
-            ->when($options['Purchase-Employee'], function($query){
-                return $query->whereNotIn('approved_by', ['purchase-declined', 'management-declined']);
-            })
-            ->when($options['Purchase-Department'], function($query){
-                return $query->whereIn('approved_by', ['sent-to-purchase', 'purchase-approved', 'management-approved']);
-            })
-            ->when($options['Management'], function($query){
-                return $query->whereIn('approved_by', ['purchase-approved', 'management-approved']);
-            })
-            ->when($options['Accounts'], function($query){
-                return $query->has('relPayments.relSupplierLedgers');
-            })
+            // ->when($options['Purchase-Employee'], function($query){
+            //     return $query->whereNotIn('approved_by', ['purchase-declined', 'management-declined']);
+            // })
+            // ->when($options['Purchase-Department'], function($query){
+            //     return $query->whereIn('approved_by', ['sent-to-purchase', 'purchase-approved', 'management-approved']);
+            // })
+            // ->when($options['Management'], function($query){
+            //     return $query->whereIn('approved_by', ['purchase-approved', 'management-approved']);
+            // })
+            // ->when($options['Accounts'], function($query){
+            //     return $query->has('relPayments.relSupplierLedgers');
+            // })
             ->when(!datatableOrdering(), function($query){
                 return $query->orderby('sup_name', 'asc');
             })
@@ -371,15 +371,15 @@ class SupplierController extends Controller
                 return $query->where('created_by',auth()->user()->id)
                 ->whereIn('approved_by', ['purchase-declined', 'management-declined']);
             })
-            ->when(auth()->user()->hasRole('Purchase-Department'), function($query){
-                return $query->whereIn('approved_by', ['purchase-declined', 'management-declined']);
-            })
-            ->when(auth()->user()->hasRole('Management'), function($query){
-                return $query->where('approved_by', 'management-declined');
-            })
-            ->when(auth()->user()->hasRole('Accounts'), function($query){
-                return $query->has('relPayments.relSupplierLedgers');
-            })
+            // ->when(auth()->user()->hasRole('Purchase-Department'), function($query){
+            //     return $query->whereIn('approved_by', ['purchase-declined', 'management-declined']);
+            // })
+            // ->when(auth()->user()->hasRole('Management'), function($query){
+            //     return $query->where('approved_by', 'management-declined');
+            // })
+            // ->when(auth()->user()->hasRole('Accounts'), function($query){
+            //     return $query->has('relPayments.relSupplierLedgers');
+            // })
             ->when(!datatableOrdering(), function($query){
                 return $query->orderby('sup_id', 'desc');
             })
@@ -603,7 +603,7 @@ class SupplierController extends Controller
             
             $request['fcl'] = $request->fcl == 'on' ? 1 : NULL;
             $inputs = $request->all();
-            $inputs = $request->except(['payment_term_id', '_token', 'sub_categories', 'products', 'currencies', 'old_payment_term_id', 'old_payment_percent', 'old_day_duration', 'old_service_payment', 'old_type', 'form-type', 'payment_percent', 'day_duration', 'type']);
+            $inputs = $request->except(['payment_term_id', '_token', 'sub_categories', 'products', 'currencies', 'old_payment_term_id', 'old_payment_percent', 'old_day_duration', 'old_service_payment', 'old_type', 'form-type', 'payment_percent', 'service_payment', 'day_duration', 'type']);
             $supplier = Supplier::create($inputs);
             $supplier->status = 0;
             $supplier->sup_code = $this->supplierCode($supplier);
@@ -831,8 +831,7 @@ class SupplierController extends Controller
 
                 $request['fcl'] = $request->fcl == 'on' ? 1 : NULL;
                 $inputs = $request->all();
-                // dd($inputs);
-                $inputs = $request->except(['_token', 'sub_categories', 'products', 'currencies', 'old_payment_term_id', 'old_payment_percent', 'old_day_duration', 'old_service_payment', 'old_type', 'form-type']);
+                $inputs = $request->except(['_token', 'sub_categories', 'products', 'currencies', 'old_payment_term_id', 'old_payment_percent', 'old_day_duration', 'old_service_payment', 'old_type', 'form-type', 'payment_percent', 'service_payment', 'day_duration', 'payment_term_id', 'type']);
                 $supplier->update($inputs);
 
                 $supplier->products()->sync($request->products);

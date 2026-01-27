@@ -1033,7 +1033,7 @@ function billPOList()
         if(Object.values(data).length > 0)
         {
             Object.values(data).forEach(function(po){
-                option += `<option value="${po.id}" data-supplier_name="${po.rel_quotation.rel_suppliers?.name}"
+                option += `<option value="${po.id}" data-supplier_name="${po.rel_quotation.rel_suppliers?.sup_name}"
                                                      data-supplier_id="${po.rel_quotation.supplier_id}" data-type="${po.type}" data-amend="${po.last_locked_amend?.id}">${po.reference_no} ${po.last_locked_amend ? ' Amend-'+po.last_locked_amend?.amend_no : ''}</option>`;
             });
             $('#billAttachmentForm #po_id').empty().html(option);
@@ -1254,6 +1254,9 @@ function getPoGrnList(po_id)
     if(ijo_char.substring(0, 3) === 'IJO'){
         $("#regular_suppliers").addClass('d-none');
         $("#local_suppliers").removeClass('d-none');
+        setTimeout(() => {
+            $("#local_suppliers .select2").select2();
+        }, 1000);
     } else {
         $("#local_suppliers").addClass('d-none');
         $("#regular_suppliers").removeClass('d-none');

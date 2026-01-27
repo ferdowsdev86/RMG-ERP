@@ -98,7 +98,7 @@ if(!function_exists('supplier_by_id')){
 
 if(!function_exists('sub_contract_suppliers')){
     function sub_contract_suppliers(){
-        return DB::table('sub_contract_supplier')->get()->keyBy('id')->toArray();
+        return DB::table('mr_supplier')->get(['sup_id as id', 'sup_name'])->keyBy('id')->toArray();
     }
 }
 

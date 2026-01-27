@@ -332,7 +332,6 @@
                       <tr class="text-center bg-aliceblue">
                         <th>Sl</th>
                         <th>Order Code</th>
-                        <th>Color</th>
                         <th>Style</th>
                         <th>CM</th>
                         <th>Qty</th>
@@ -343,14 +342,13 @@
                       <tr v-for="(dt, k) in modalData" :key="k">
                         <td class="text-center">{{ k + 1 }}</td>
                         <td class="text-center">{{ dt.os_order_code }}</td>
-                        <td class="text-center">{{ dt.clr_name }}</td>
                         <td class="text-center">{{ dt.os_style }}</td>
                         <td class="text-center">{{ dt.cm }}</td>
                         <td class="text-center">{{ dt.finish_qty }}</td>
                         <td class="text-right">{{ dt.cm * dt.finish_qty }}</td>
                       </tr>
                       <tr class="font-weight-bold">
-                        <th colspan="5">Total</th>
+                        <th colspan="4">Total</th>
                         <th class="text-center">{{ total_invd_qty }}</th>
                         <th class="text-right">{{ total_invd_value }}</th>
                       </tr>
@@ -545,9 +543,26 @@
                       placeholder="Select Please"
                     >
                     </v-select>
-                    <label for="unit_id">Unit</label>
+                    <label for="unit_id">From Unit</label>
                     <small v-if="errors.unit_id" class="text-danger">{{
                       errors.unit_id[0]
+                    }}</small>
+                  </div>
+                </div>
+                <div class="col-lg-2">
+                  <div class="form-group has-float-label has-required">
+                    <v-select
+                      v-model="fields.hr_unit_id"
+                      :options="Object.values(attributes.hr_units)"
+                      label="name"
+                      :reduce="(u) => u.id"
+                      id="hr_unit_id"
+                      placeholder="Select Please"
+                    >
+                    </v-select>
+                    <label for="hr_unit_id">To Unit</label>
+                    <small v-if="errors.hr_unit_id" class="text-danger">{{
+                      errors.hr_unit_id[0]
                     }}</small>
                   </div>
                 </div>
@@ -607,11 +622,13 @@
                     <thead>
                       <tr class="bg-primary sticky-head text-center">
                         <th>SL</th>
+                        <th>Challan Date</th>
+                        <th>Challan No</th>
                         <th>Style</th>
+                        <th>Color</th>
                         <th>Order</th>
-                        <th>Order Qty</th>
                         <th>CM</th>
-                        <th>Prod Qty</th>
+                        <th>Challan Qty</th>
                         <th>RCV Qty</th>
                         <th>Value</th>
                         <th>
@@ -629,11 +646,13 @@
                           class="text-center"
                         >
                           <td>{{ i + 1 }}</td>
-                          <td>{{ data.style }}</td>
+                          <td>{{ data.challan_date }}</td>
+                          <td>{{ data.challan_no }}</td>
+                          <td>{{ data.stl_no }}</td>
+                          <td>{{ data.clr_name }}</td>
                           <td>{{ data.order_code }}</td>
-                          <td>{{ data.order_qty }}</td>
                           <td>{{ data.order_cm }}</td>
-                          <td>{{ data.total_prod_qty }}</td>
+                          <td>{{ data.shift_qty }}</td>
                           <td>
                             <input
                               type="number"
@@ -663,7 +682,7 @@
                             <i class="fa fa-th-list"></i>
                           </button>
                         </td>
-                        <td colspan="4" class="text-right"><b>Total</b></td>
+                        <td colspan="6" class="text-right"><b>Total</b></td>
                         <td class="text-center font-weight-bold">{{ total_inv_qty }}</td>
                         <td></td>
                         <td class="text-right font-weight-bold">{{ total_inv_value }}</td>
@@ -731,9 +750,26 @@
                       placeholder="Select Please"
                     >
                     </v-select>
-                    <label for="unit_id">Unit</label>
+                    <label for="unit_id">From Unit</label>
                     <small v-if="errors.unit_id" class="text-danger">{{
                       errors.unit_id[0]
+                    }}</small>
+                  </div>
+                </div>
+                <div class="col-lg-2">
+                  <div class="form-group has-float-label has-required">
+                    <v-select
+                      v-model="fields.hr_unit_id"
+                      :options="Object.values(attributes.hr_units)"
+                      label="name"
+                      :reduce="(u) => u.id"
+                      id="hr_unit_id"
+                      placeholder="Select Please"
+                    >
+                    </v-select>
+                    <label for="hr_unit_id">To Unit</label>
+                    <small v-if="errors.hr_unit_id" class="text-danger">{{
+                      errors.hr_unit_id[0]
                     }}</small>
                   </div>
                 </div>
@@ -778,15 +814,17 @@
                     <label for="order_no">Order No</label>
                   </div>
                 </div>
+              </div>
+              <div class="row">
                 <div class="col-lg-3 pl-0">
                   <div class="form-group has-required has-float-label">
-                    <label>Production Date</label>
+                    <label>Challan Date</label>
                     <div class="custom-input-div">
                       <input
                         class="form-control float-right"
                         id="from_date"
                         type="date"
-                        placeholder="From Production Date"
+                        placeholder="From Challan Date"
                         v-model="fields.from_date"
                         style="
                           height: 28px !important;
@@ -798,7 +836,7 @@
                         class="form-control float-right"
                         id="to_date"
                         type="date"
-                        placeholder="To Production Date"
+                        placeholder="To Challan Date"
                         v-model="fields.to_date"
                         style="height: 28px !important; margin-top: 5px"
                       />
@@ -836,11 +874,13 @@
                           <label :for="'itemAll'"></label>
                         </th>
                         <th class="text-center">SL</th>
+                        <th class="text-center">Challan No</th>
+                        <th class="text-center">Challan Date</th>
                         <th class="text-center">Style</th>
+                        <th class="text-center">Color</th>
                         <th class="text-center">Order</th>
-                        <th class="text-center">Order Qty</th>
                         <th class="text-center">CM</th>
-                        <th class="text-center">Prod Qty</th>
+                        <th class="text-center">Challan Qty</th>
                         <th class="text-center">Value</th>
                       </tr>
                     </thead>
@@ -865,17 +905,19 @@
                               />
                             </td>
                             <td class="text-center">{{ i + 1 }}</td>
-                            <td class="text-center">{{ dt.style }}</td>
+                            <td class="text-center">{{ dt.challan_no }}</td>
+                            <td class="text-center">{{ dt.challan_date }}</td>
+                            <td class="text-center">{{ dt.stl_no }}</td>
+                            <td class="text-center">{{ dt.clr_name }}</td>
                             <td class="text-center">{{ dt.order_code }}</td>
-                            <td class="text-center">{{ dt.order_qty }}</td>
                             <td class="text-center">{{ dt.order_cm }}</td>
-                            <td class="text-center">{{ dt.total_prod_qty }}</td>
+                            <td class="text-center">{{ dt.shift_qty }}</td>
                             <td class="text-right">
-                              {{ parseFloat(dt.total_prod_qty * dt.order_cm).toFixed(2) }}
+                              {{ parseFloat(dt.shift_qty * dt.order_cm).toFixed(2) }}
                             </td>
                           </tr>
                           <tr>
-                            <td class="text-center font-weight-bold" colspan="6">
+                            <td class="text-center font-weight-bold" colspan="8">
                               Total
                             </td>
                             <td class="text-center font-weight-bold">{{ total_qty }}</td>
@@ -947,6 +989,7 @@ export default {
         supplier: "",
       },
       fields: {
+        hr_unit_id: "",
         unit_id: "",
         style_no: "",
         invoice_no: "",
@@ -1156,7 +1199,7 @@ export default {
     total_inv_qty() {
       return this.fields.order_list
         .reduce((sum, row) => {
-          return sum + (parseFloat(row.total_prod_qty) || 0);
+          return sum + (parseFloat(row.shift_qty) || 0);
         }, 0)
         .toFixed(2);
     },
@@ -1170,14 +1213,14 @@ export default {
     total_qty() {
       return this.orderData
         .reduce((sum, row) => {
-          return sum + (parseFloat(row.total_prod_qty) || 0);
+          return sum + (parseFloat(row.shift_qty) || 0);
         }, 0)
         .toFixed(2);
     },
     total_value() {
       return this.orderData
         .reduce((sum, row) => {
-          return sum + (parseFloat(row.total_prod_qty * row.order_cm) || 0);
+          return sum + (parseFloat(row.shift_qty * row.order_cm) || 0);
         }, 0)
         .toFixed(2);
     },
@@ -1200,19 +1243,22 @@ export default {
     },
     searchOrder() {
       if (this.fields.unit_id == "") {
-        return alert("Unit is required");
+        return alert("From Unit is required");
+      } else if (this.fields.hr_unit_id == "") {
+        return alert("To Unit is required");
       } else if (this.fields.buyer_id == "") {
         return alert("Buyer is required");
       } else if (this.fields.from_date == "") {
-        return alert("Production Date from is required");
+        return alert("Challan Date from is required");
       } else if (this.fields.to_date == "") {
-        return alert("Product Date to is required");
+        return alert("Challan Date to is required");
       }
 
       if (
         this.fields.style_no ||
         this.fields.order_code ||
         this.fields.unit_id ||
+        this.fields.hr_unit_id ||
         this.fields.buyer_id ||
         this.fields.from_date ||
         this.fields.to_date
@@ -1316,6 +1362,7 @@ export default {
             this.getListData();
             this.fields = {
               unit_id: "",
+              hr_unit_id: "",
               style_no: "",
               invoice_no: "",
               invoice_date: "",

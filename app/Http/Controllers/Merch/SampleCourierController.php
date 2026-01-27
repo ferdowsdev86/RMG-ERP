@@ -1316,11 +1316,11 @@ class SampleCourierController extends Controller{
         $data['buyers'] = buyer_by_id();
         $data['title'] = 'Courier Document List';
         $qry = DB::table('mr_sample_courier as msc')
-        ->join('hr_unit as unit', 'unit.hr_unit_id', 'msc.shipper_id')
-        ->join('mr_buyer as buyer', 'buyer.b_id', 'msc.receiver_id')
-        ->join('mr_country as mc', 'mc.cnt_id', 'msc.destination_id')
-        ->join('mr_supplier as scsn', 'scsn.sup_id', 'msc.courier_company_id')
-        ->join('users as u', 'u.id', 'msc.created_by')
+        ->leftJoin('hr_unit as unit', 'unit.hr_unit_id', 'msc.shipper_id')
+        ->leftJoin('mr_buyer as buyer', 'buyer.b_id', 'msc.receiver_id')
+        ->leftJoin('mr_country as mc', 'mc.cnt_id', 'msc.destination_id')
+        ->leftJoin('mr_supplier as scsn', 'scsn.sup_id', 'msc.courier_company_id')
+        ->leftJoin('users as u', 'u.id', 'msc.created_by')
         ->leftJoin('buyer_addresses as ba', 'ba.id', 'msc.destination_id')
         ->select(
             'msc.*',
@@ -1372,9 +1372,9 @@ class SampleCourierController extends Controller{
 
     public function get_couriers(){
         return DB::table('mr_supplier as sscn')
-        ->join('mbmcomm.courier_charges as cc', 'cc.courier_id', 'sscn.sup_id')
+        ->leftJoin('mbmcomm.courier_charges as cc', 'cc.courier_id', 'sscn.sup_id')
         ->select(
-            'sscn.sup_id',
+            'sscn.sup_id as id',
             'sscn.sup_name as courier_code'
         )
         ->groupBy('cc.courier_id')

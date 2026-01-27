@@ -455,6 +455,11 @@ Route::prefix('/accounting')->as('accounting.')->group(function (){
     Route::get('cost-of-material-report-data','Myaccounting\CostOfMaterialReportController@report_data');
     Route::get('cost-of-material-report-attributes','Myaccounting\CostOfMaterialReportController@attributes');
 
+     //Cost Of Material Report New
+    Route::get('cost-of-material-report-new','Myaccounting\CostOfMaterialReportController@indexNew');
+    Route::get('cost-of-material-report-data-new','Myaccounting\CostOfMaterialReportController@reportDataNew');
+    Route::get('cost-of-material-report-attributes-new','Myaccounting\CostOfMaterialReportController@attributesNew');
+
     Route::resource('monthly-dollar-rate','Myaccounting\MonthlyDollarRateController');
     Route::get('monthly-dollar-rate-datatable','Myaccounting\MonthlyDollarRateController@dataTable');
 

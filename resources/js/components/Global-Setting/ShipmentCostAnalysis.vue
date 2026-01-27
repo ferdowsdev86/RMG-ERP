@@ -146,9 +146,9 @@
                                                     <thead>
                                                         <tr style="text-align: center;" class="sticky-head">
                                                             <th colspan="9" style="background-color: #fff0cc;">Order Info</th>
-                                                            <th colspan="21" style="background-color: #c7eed8;">Pre Costing Stage</th>
-                                                            <th colspan="21" style="background-color: #B2EBF2;">Booking Stage</th>
-                                                            <th colspan="23" style="background-color: #EDE7F6;">Final Stage (Post Costing)</th>
+                                                            <th colspan="22" style="background-color: #c7eed8;">Pre Costing Stage</th>
+                                                            <th colspan="24" style="background-color: #B2EBF2;">Booking Stage</th>
+                                                            <th colspan="24" style="background-color: #EDE7F6;">Final Stage (Post Costing)</th>
                                                         </tr>
                                                         <tr style="text-align: center;"  class="sticky-head2">
                                                             <th rowspan="3" style="background-color: white;">SL</th>
@@ -167,6 +167,7 @@
                                                             <th rowspan="3"  style="background-color: white;">Total <br>Accessories Value ($)</th>
                                                             <th rowspan="3"  style="background-color: white;">Total Value <br>Added Cost ($)</th>
                                                             <th rowspan="3"  style="background-color: white;">Total <br>Wash Cost ($)</th>
+                                                            <th rowspan="3"  style="background-color: white;">Stone <br>Attachment Cost ($)</th>
                                                             <th rowspan="3"  style="background-color: white;">Total <br>Material Cost ($)</th>
                                                             <th rowspan="3" style="background-color: white;">Total CM ($)</th>
 
@@ -176,8 +177,11 @@
                                                             <th rowspan="3"  style="background-color: white;">Total <br>Accessories Value ($)</th>
                                                             <th rowspan="3"  style="background-color: white;">Total Value <br>Added Cost ($)</th>
                                                             <th rowspan="3"  style="background-color: white;">Total <br>Wash Cost ($)</th>
+                                                            <th rowspan="3"  style="background-color: white;">Stone <br>Attachment Cost ($)</th>
                                                             <th rowspan="3"  style="background-color: white;">Total <br>Material Cost ($)</th>
                                                             <th rowspan="3" style="background-color: white;">Total CM ($)</th>
+                                                            <th rowspan="3"  style="background-color: white;">Actual <br>Material Cost ($)</th>
+                                                            <th rowspan="3" style="background-color: white;">Actual CM ($)</th>
 
                                                             <th  rowspan="3" style="background-color: white;">Ship Qty</th>
                                                             <th  rowspan="3" style="background-color: white;">Ship Value</th>
@@ -187,6 +191,7 @@
                                                             <th rowspan="3"  style="background-color: white;">Total <br>Accessories Value ($)</th>
                                                             <th rowspan="3"  style="background-color: white;">Total Value <br>Added Cost ($)</th>
                                                             <th rowspan="3"  style="background-color: white;">Total <br>Wash Cost ($)</th>
+                                                            <th rowspan="3"  style="background-color: white;">Stone <br>Attachment Cost ($)</th>
                                                             <th rowspan="3"  style="background-color: white;">Total <br>Material Cost ($)</th>
                                                             <th rowspan="3" style="background-color: white;">Total CM ($)</th>
                                                         </tr>
@@ -302,6 +307,7 @@
                                                                 <td class="text-right">{{ numberFormat(order.total_acc_costing_value,2) }}</td>
                                                                 <td class="text-right">{{ numberFormat(order.value_added_cost,2) }}</td>
                                                                 <td class="text-right">{{ numberFormat(order.total_wash_cost,2) }}</td>
+                                                                <td class="text-right">{{ numberFormat(order.stone_cost,2) }}</td>
                                                                 <td class="text-right">{{ numberFormat(order.total_costing_value,2) }}</td>
                                                                 <td class="text-right" :style="parseFloat(order.pre_costing_cm) < 0 ? 'color:red;font-weight:bold;' : ''">{{ numberFormat(order.pre_costing_cm,2) }}</td>
                                                                 <td class="text-right">{{ numberFormat(order.main_fabric_pi_qty) }}</td>
@@ -323,8 +329,11 @@
                                                                 <td class="text-right">{{ numberFormat(order.total_acc_pi_value,2) }}</td>
                                                                 <td class="text-right">{{ numberFormat(order.value_added_cost,2) }}</td>
                                                                 <td class="text-right">{{ numberFormat(order.total_wash_cost,2) }}</td>
+                                                                <td class="text-right">{{ numberFormat(order.stone_cost,2) }}</td>
                                                                 <td class="text-right">{{ numberFormat(order.total_pi_value,2) }}</td>
                                                                 <td class="text-right"  :style="parseFloat(order.pi_cm) < 0 ? 'color:red;font-weight:bold;' : ''">{{ numberFormat(order.pi_cm,2) }}</td>
+                                                                <td class="text-right">{{ numberFormat(order.actual_cost, 2, '.', ',') }}</td>
+                                                                <td class="text-right">{{ numberFormat(order.actual_cm, 2, '.', '') }}</td>
                                                                 <td class="text-right">{{ numberFormat(order.shipped_qty) }}</td>
                                                                 <td class="text-right">{{ numberFormat(order.shipped_value,2) }}</td>
                                                                 <td class="text-right">{{ numberFormat(order.main_fabric_used_qty) }}</td>
@@ -346,6 +355,7 @@
                                                                 <td class="text-right">{{ numberFormat(order.total_acc_used_value,2) }}</td>
                                                                 <td class="text-right">{{ numberFormat(order.post_value_added_cost,2) }}</td>
                                                                 <td class="text-right">{{ numberFormat(order.post_total_wash_cost,2) }}</td>
+                                                                <td class="text-right">{{ numberFormat(order.post_stone_cost,2) }}</td>
                                                                 <td class="text-right">{{ numberFormat(order.total_used_value,2) }}</td>
                                                                 <td class="text-right"  :style="parseFloat(order.post_cost_cm) < 0 ? 'color:red;font-weight:bold;' : ''">{{ numberFormat(order.post_cost_cm,2) }}</td>
                                                             </tr>
@@ -397,6 +407,7 @@
                                                             <!-- Value added & wash & total costing -->
                                                             <th class="text-right">{{ numberFormat(totals.value_added_cost,2) }}</th>
                                                             <th class="text-right">{{ numberFormat(totals.total_wash_cost,2) }}</th>
+                                                            <th class="text-right">{{ numberFormat(totals.stone_cost,2) }}</th>
                                                             <th class="text-right">{{ numberFormat(totals.total_costing_value,2) }}</th>
 
                                                             <!-- pre_costing_cm (leave blank per "total only" choice) -->
@@ -435,10 +446,14 @@
                                                             <!-- value_added_cost & wash & total PI -->
                                                             <th class="text-right">{{ numberFormat(totals.value_added_cost,2) }}</th>
                                                             <th class="text-right">{{ numberFormat(totals.total_wash_cost,2) }}</th>
+                                                            <th class="text-right">{{ numberFormat(totals.stone_cost,2) }}</th>
                                                             <th class="text-right">{{ numberFormat(totals.total_pi_value,2) }}</th>
 
                                                             <!-- pi_cm (leave blank) -->
                                                             <th class="text-right">{{ numberFormat(totals.pi_cm,2) }}</th>
+
+                                                            <td class="text-right">{{ numberFormat(totals.actual_cost,2) }}</td>
+                                                            <td class="text-right">&nbsp;</td>
 
                                                             <!-- Shipped -->
                                                             <th class="text-right">{{ numberFormat(totals.shipped_qty) }}</th>
@@ -477,6 +492,7 @@
                                                             <!-- totals for value added, wash and total used -->
                                                             <th class="text-right">{{ numberFormat(totals.post_value_added_cost,2) }}</th>
                                                             <th class="text-right">{{ numberFormat(totals.post_total_wash_cost,2) }}</th>
+                                                            <th class="text-right">{{ numberFormat(totals.post_stone_cost,2) }}</th>
                                                             <th class="text-right">{{ numberFormat(totals.total_used_value,2) }}</th>
 
                                                             <!-- post_cost_cm (leave blank) -->
@@ -550,6 +566,7 @@ export default {
                 "total_acc_costing_value",
                 "value_added_cost",
                 "total_wash_cost",
+                "stone_cost",
                 "total_costing_value",
                 "pre_costing_cm",
 
@@ -574,6 +591,8 @@ export default {
                 "total_pi_value",
                 "pi_cm",
 
+                'actual_cost',
+
                 "shipped_qty",
                 "shipped_value",
 
@@ -597,6 +616,7 @@ export default {
                 "total_acc_used_value",
                 "post_value_added_cost",
                 "post_total_wash_cost",
+                "post_stone_cost",
                 "total_used_value",
                 "post_cost_cm"
             ]

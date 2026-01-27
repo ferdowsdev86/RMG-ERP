@@ -604,26 +604,54 @@ th {
     color: white;
 }
 
-/* base color variables */
-.bg-green-light { --bg-color: rgb(201, 242, 201); }
-.bg-gray-light  { --bg-color: lightgray; }
-.bg-skyblue-dark { --bg-color: rgb(96, 194, 255); }
-.bg-skyblue-light { --bg-color: rgb(155, 213, 249); }
-.bg-skyblue-lighter { --bg-color: rgb(211, 237, 253); }
-.bg-purple-light { --bg-color: rgb(255, 215, 255); }
-.bg-yellow-light { --bg-color: rgb(255, 255, 183); }
+.bg-green-light      { background-color: rgb(201, 242, 201); }
+.bg-gray-light       { background-color: rgb(211, 211, 211); }
+.bg-skyblue-dark     { background-color: rgb(96, 194, 255); }
+.bg-skyblue-light    { background-color: rgb(155, 213, 249); }
+.bg-skyblue-lighter  { background-color: rgb(211, 237, 253); }
+.bg-purple-light     { background-color: rgb(255, 215, 255); }
+.bg-yellow-light     { background-color: rgb(255, 255, 183); }
 
-/* the base color to any element with these classes */
-[class*="bg-"] {
-    background-color: var(--bg-color);
+th.bg-green-light {
+    background-color: rgb(56, 138, 72);
+    color: white;
+    border: 1px solid rgba(255,255,255,0.1);
 }
 
-/* Deepen and Darken for the TH */
-th[class*="bg-"] {
-    background-color: var(--bg-color);
-    filter: brightness(0.6) saturate(1.5);
+th.bg-gray-light {
+    background-color: rgb(88, 88, 88);
     color: white;
-    border: 1px solid rgba(255, 255, 255, 0.1);
+    border: 1px solid rgba(255,255,255,0.1);
+}
+
+th.bg-skyblue-dark {
+    background-color: rgb(0, 92, 168);
+    color: white;
+    border: 1px solid rgba(255,255,255,0.1);
+}
+
+th.bg-skyblue-light {
+    background-color: rgb(34, 106, 165);
+    color: white;
+    border: 1px solid rgba(255,255,255,0.1);
+}
+
+th.bg-skyblue-lighter {
+    background-color: rgb(63, 122, 158);
+    color: white;
+    border: 1px solid rgba(255,255,255,0.1);
+}
+
+th.bg-purple-light {
+    background-color: rgb(146, 65, 146);
+    color: white;
+    border: 1px solid rgba(255,255,255,0.1);
+}
+
+th.bg-yellow-light {
+    background-color: rgb(160, 143, 0);
+    color: white;
+    border: 1px solid rgba(255,255,255,0.1);
 }
 
 .custom-table th,.custom-table td{white-space: nowrap;font-size: 10px !important;}

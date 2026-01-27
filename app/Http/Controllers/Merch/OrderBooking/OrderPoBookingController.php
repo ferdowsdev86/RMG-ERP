@@ -718,6 +718,7 @@ class OrderPoBookingController extends Controller
                 'mbm.created_by',
                 'mbm.created_at',
                 'mbm.status',
+                'mbm.new_booking'
             )
             ->whereIn('mbm.mr_buyer_b_id', auth()->user()->buyer_permissions())
             ->orderBy('mbm.id', 'DESC');

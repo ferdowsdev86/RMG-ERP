@@ -185,8 +185,8 @@
                                         <td>{{ item.art_name ?? 'N/A' }}</td>
                                         <td>{{ dependsOn(item.depends_on) }}</td>
                                         <td>{{ item.unit_consumption }}</td>
-                                        <td>{{ item.uom }}</td>
-                                        <td>{{ item.garments_qty }}</td>
+                                        <td>{{ item.costing_uom }}</td>
+                                        <td>{{ item.order_qty }}</td>
                                         <td>{{ item.required_qty }}</td>
                                         <td>{{ item.item_booked_qty }}</td>
                                         <td>{{ item.unit_price }}</td>
@@ -385,22 +385,37 @@ export default {
                             this.$parent.fields.items.push(item);
                         });
                     }
-                    this.$parent.articles = response.data.articles;
-                    this.$parent.tape_colors = response.data.tape_colors;
-                    this.$parent.article_measurements = response.data.article_measurements;
-                    this.$parent.shades = response.data.shades;
-                    this.$parent.brands = response.data.brands;
-                    this.$parent.texes = response.data.texes;
-                    this.$parent.fields.notify_unit_id = this.$parent.fields.unit_id;
-
-                    if(Object.values(response.data.zipper_booked_data).length > 0)
+                    // this.$parent.articles = response.data.articles;
+                    this.$parent.tape_colors = {...this.$parent.tape_colors, ...response.data.tape_colors};
+                    this.$parent.article_measurements = {...this.$parent.article_measurements, ...response.data.article_measurements};
+                    this.$parent.shades = {...this.$parent.shades, ...response.data.shades};
+                    this.$parent.brands = {...this.$parent.brands, ...response.data.brands};
+                    this.$parent.texes = {...this.$parent.texes, ...response.data.texes};
+                    if(!this.$parent.fields.notify_unit_id)
                     {
-                        Object.entries(response.data.zipper_booked_data).forEach(([key, value]) => {
-                            if (!this.$parent.zipper_booked_data.hasOwnProperty(key)) {
-                                this.$parent.$set(this.$parent.zipper_booked_data, key, value);
-                            }
-                        });
+                         this.$parent.fields.notify_unit_id = this.$parent.fields.unit_id;
                     }
+                   
+                    // if(Object.values(this.$parent.buyer_items).length === 0)
+                    // {
+                    //     this.$parent.buyer_items = response.data.buyer_items;
+                    // }
+                    if (response.data.zipper_booked_data && Object.keys(response.data.zipper_booked_data).length > 0)
+                    {
+                        this.$parent.zipper_booked_data = {
+                            ...this.$parent.zipper_booked_data,
+                            ...response.data.zipper_booked_data
+                        };
+
+                    }
+                    // if (response.data.other_items_booked_data && Object.keys(response.data.other_items_booked_data).length > 0)
+                    // {
+                    //     this.$parent.other_items_booked_data = {
+                    //         ...this.$parent.other_items_booked_data,
+                    //         ...response.data.other_items_booked_data
+                    //     };
+
+                    // }
                     
                     this.$emit('hideModal');
                 }else{

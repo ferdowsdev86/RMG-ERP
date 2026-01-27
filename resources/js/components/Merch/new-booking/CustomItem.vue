@@ -420,7 +420,7 @@ export default {
             this.bookingItem.total_booking_qty  = parseInt(total_booking_qty);
             this.bookingItem.total_booking_value        = parseFloat(total_booking_value).toFixed(2);
             this.bookingItem.total_unit_price        = parseInt(total_booking_qty) > 0 ? parseFloat(total_booking_value/total_booking_qty).toFixed(2) : 0;
-            this.bookingItem.total_booking_consumption = this.bookingItem.booking_data.length > 0 ? parseFloat(total_booking_consumption/this.bookingItem.booking_data.length).toFixed(4) : 0;
+            this.bookingItem.total_booking_consumption = this.bookingItem.booking_data.filter(bk_item => Number(bk_item.booking_qty) > 0).length > 0 ? parseFloat(total_booking_consumption/this.bookingItem.booking_data.filter(bk_item => Number(bk_item.booking_qty) > 0).length).toFixed(4) : 0;
             this.error_msg = [];
             if (parseFloat(this.bookingItem.total_booking_consumption) > parseFloat(this.bookingItem.unit_consumption)) {
                 this.error_msg.push("Booking unit consumption must less than or equal to order unit consumption!");

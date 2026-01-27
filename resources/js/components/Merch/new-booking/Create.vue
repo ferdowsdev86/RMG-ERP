@@ -35,7 +35,7 @@
                     </div>
                     <div class='col-lg-2 col-md-2  col-sm-12'>
                         <div class="form-group has-float-label has-required mb-0">
-                            <v-select v-model="fields.mr_buyer_b_id" :disabled="fields.items.length ? true : false" :options="Object.values(buyers)" label="name" :reduce="b_name=>b_name.id" placeholder="Choose Buyer..." id="buyer">
+                            <v-select v-model="fields.mr_buyer_b_id" :disabled="fields.items.length ? true : false" :options="Object.values(buyers)" @input="fetchBuyerItems()" label="name" :reduce="b_name=>b_name.id" placeholder="Choose Buyer..." id="buyer">
                             </v-select>
                             <label for="buyer">Buyer</label>
                         </div>
@@ -50,7 +50,7 @@
                     </div>
                     <div class='col-lg-3 col-md-3  col-sm-12' v-if="fields.mr_supplier_sup_id">
                         <div class="form-group has-float-label has-required mb-0">
-                            <v-select v-model="fields.booking_supplier_id" :disabled="fields.items.length ? true : false" :options="Object.values(suppliers)" label="name" :reduce="sup_name=>sup_name.id" 
+                            <v-select v-model="fields.booking_supplier_id" :disabled="fields.items.length ? true : false" :options="Object.values(suppliers)" @input="fetchSupplierArticles()" label="name" :reduce="sup_name=>sup_name.id" 
                                 placeholder="Choose Supplier..." id="supplier">
                             </v-select>
                             <label for="supplier">Booking Supplier </label>
@@ -59,9 +59,9 @@
                     <div class='col-lg-2 col-md-2  col-sm-12'>
                         <button type="button" class="btn btn-outline-success btn-md mr-3" @click="bookingFilter()"><i class="fa fa-search"></i> </button>
                         <button type="button" class="btn btn-outline-danger btn-md" @click="resetFilter()"><i class="fa fa-undo"></i> </button>
-                        <button type="button" class="btn btn-md btn-outline-black ml-3" v-if="fields.items.length" style="padding: 3px 5px !important;float: right;">
+                        <!-- <button type="button" class="btn btn-md btn-outline-black ml-3" v-if="fields.items.length" style="padding: 3px 5px !important;float: right;">
                             <i class="fa fa-th-list"></i> Stock 
-                        </button>
+                        </button> -->
                     </div>
                 </div>
             </div>
@@ -156,8 +156,10 @@ export default {
             shades:[],
             tape_colors:[],
             article_measurements:[],
-            zipper_booked_data:[],
+            zipper_booked_data:{},
+            other_items_booked_data:{},
             all_stock_data:[],
+            buyer_items:{},
             fields:{
                 category:'Assort',
                 unit_id:null,
@@ -199,6 +201,26 @@ export default {
         this.currentDate = moment().format('YYYY-MM-DD');
     },
     methods: {
+        fetchBuyerItems(){
+            if(!this.fields.mr_buyer_b_id) return;
+            axios.get(`/merch/new-booking/buyer-items/${this.fields.mr_buyer_b_id}`)
+            .then((response) => {
+                this.buyer_items = response.data ?? {};
+            })
+            .catch((error) => {
+                console.error(error);
+            });
+        },
+        fetchSupplierArticles(){
+            if(!this.fields.mr_supplier_sup_id) return;
+            axios.get(`/merch/new-booking/supplier-articles/${this.fields.mr_supplier_sup_id}`)
+            .then((response) => {
+                this.articles = response.data ?? [];
+            })
+            .catch((error) => {
+                console.error(error);
+            });
+        },
         openUpload(item) {
             this.activeItem = item;
             this.activeFiles = item.uploadedFiles || [];
@@ -316,16 +338,16 @@ export default {
                     $.notify(`Total booking value is required for item ${item.item || ''} of order no ${item.order_code || '-'}`,"error");
                     error++;
                 }
-                if (parseFloat(item.total_booking_consumption) > parseFloat(item.unit_consumption)) {
-                    $.notify("Booking unit consumption must less than or equal to order unit consumption!","error");
+                if (parseFloat(item.total_booking_consumption) > parseFloat(item.unit_consumption)  && !this.threadItemIds.includes(Number(item.mr_cat_item_id))) {
+                    $.notify(`${item.item || ''} of order no ${item.order_code || '-'} booking unit consumption must less than or equal to order unit consumption!`,"error");
                     error++;
                 } 
                 if (parseFloat(item.total_garments_qty) > parseFloat(item.garments_qty)) {
-                    $.notify("Booking garments quantity must less than or equal to order garments quantity!","error");
+                    $.notify(`${item.item || ''} of order no ${item.order_code || '-'} booking garments quantity must less than or equal to order garments quantity!`,"error");
                     error++;
                 } 
-                if (parseFloat(item.total_booking_value) > parseFloat(item.remaining_value)) {
-                    $.notify("Booking value must less than or equal to remaining value!","error");
+                if (parseFloat(item.total_booking_value) > (parseFloat(item.remaining_value)+1)) {
+                    $.notify(`${item.item || ''} of order no ${item.order_code || '-'} booking value must less than or equal to remaining value!`,"error");
                     error++;
                 }
                 if(this.zipperItemIds.includes(Number(item.mr_cat_item_id)))

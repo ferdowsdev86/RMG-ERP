@@ -983,7 +983,10 @@ Route::group(['prefix' => 'merch', 'namespace' => 'Merch'], function () {
     //New Booking
      Route::prefix('new-booking')->name('new_booking.')->group(function () {
         Route::get('attributes', 'NewBooking\NewBookingController@attributes')->name('attributes');
+        Route::get('supplier-articles/{supplierId}', 'NewBooking\NewBookingController@supplierArticles')->name('supplier.articles');
+        Route::get('buyer-items/{buyerId}', 'NewBooking\NewBookingController@buyerItems')->name('buyer.items');
         Route::get('order-wise-item-list', 'NewBooking\NewBookingController@orderWiseItemList')->name('order.wise.item.list');
+        Route::get('items/{id}', 'NewBooking\NewBookingController@editBookingItems')->name('items');
         Route::post('generate-item-booking-data', 'NewBooking\NewBookingController@generateItemBookingData')->name('generate.item.booking.data');
         Route::resource('/', 'NewBooking\NewBookingController')->parameters(['' => 'new_booking'])->names('');
     });

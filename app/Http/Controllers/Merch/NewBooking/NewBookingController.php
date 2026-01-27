@@ -49,7 +49,23 @@ class NewBookingController extends Controller
 
     public function edit(int $id)
     {
+        if(auth()->user()->can('Edit Booking') || auth()->user()->hasRole("Super Admin"))
+        {
+            $data = $this->newBookingService->editData($id);
+            if($data['status'] == 'success'){
+                return view('merch.new-booking.edit',$data);
+            }else{
+                return redirect()->back()->with('error',$data['message']);
+            }
+        }else{
+            return redirect()->back();
+        }
+    }
 
+    public function editBookingItems(Request $request,int $id)
+    {
+        $data = $this->newBookingService->editBookingItems($request,$id);
+        return response()->json($data);
     }
 
     public function show(int $id)
@@ -59,11 +75,23 @@ class NewBookingController extends Controller
 
     public function update(Request $request,int $id)
     {
-
+        $data = $this->newBookingService->updateData($request,$id);
+        return response()->json($data);
     }
 
     public function destroy(int $id)
     {
 
+    }
+
+    public function supplierArticles(int $supplierId)
+    {
+        $data = $this->newBookingService->getArticles($supplierId);
+        return response()->json($data);
+    }
+    public function buyerItems(int $buyerId)
+    {
+        $data = $this->newBookingService->getBuyerItems($buyerId);
+        return response()->json($data);
     }
 }

@@ -95,6 +95,7 @@ class NewPIService
             ->leftJoin('mr_season as se', 'o.mr_season_se_id', 'se.se_id')
             ->whereIn('bm.mr_booking_id',$mr_booking_id)
             ->where('bm.new_booking',1)
+            ->where('bm.status','<>',1)
             ->selectRaw("bm.id as booking_master_id,bm.mr_booking_id,bm.unit_id,bm.mr_buyer_b_id,bm.booking_supplier_id,bm.notify_unit_id,b.id as booking_id,
             bm.thread_library_type,bm.zipper_library_type,bm.currency_id,b.mr_order_bom_costing_booking_id as bom_id,b.mr_cat_item_id,i.ref_item,
             b.mr_cat_item_mcat_id,i.item_name as item,b.art_id as mr_article_id,a.art_name,o.order_id,o.order_code, o.order_qty,
@@ -534,10 +535,12 @@ class NewPIService
         DB::beginTransaction();
         try {
             $form_data = json_decode($request->data);
+            // dd($form_data);
             $file_names = [];
             $folder_name  = 'pi-files/'.date('Y').'/'.date('m').'/';
             $userId = auth()->user()->id;
 
+            $bookingMasterIDs = collect($form_data->items)->pluck('booking_master_id')->flatten()->unique()->toArray();
             $pi_master_data = CmPiMaster::create(collect($form_data)->only([
                 'pi_no', 'mr_supplier_sup_id', 'pi_date', 'pi_category', 'pi_last_date', 'ship_mode', 
                 'total_pi_value', 'total_pi_qty', 'mr_buyer_b_id', 'unit_id',  'pi_type', 'last_shipment_date', 
@@ -548,7 +551,7 @@ class NewPIService
                 'pi_status'     => 'Active',
                 'freight_charge'     => $form_data->freight_charge > 0 ? $form_data->freight_charge : 0,
                 'booking_no'    => implode(', ',collect($form_data->items)->pluck('mr_booking_id')->flatten()->unique()->values()->all()),
-                'booking_master_ids'    => implode(', ',collect($form_data->items)->pluck('booking_master_id')->flatten()->unique()->values()->all())
+                'booking_master_ids'    => implode(', ',$bookingMasterIDs)
             ])->toArray());
 
             $bom_ids = collect($form_data->items)->pluck('bom_id')->unique()->toArray();
@@ -556,6 +559,8 @@ class NewPIService
             ->selectRaw('mr_order_bom_costing_booking_id, SUM(pi_qty) as pi_qty')
             ->groupBy('mr_order_bom_costing_booking_id')        
             ->pluck('pi_qty','mr_order_bom_costing_booking_id');
+
+           
 
             foreach ($form_data->items as $i => $item) {
                 $pi_details_info = $this->store_pi_detail_data($item,$pi_master_data);
@@ -628,6 +633,11 @@ class NewPIService
                     DB::rollBack();
                     return $data['message'] = 'PI files upload failed!';
                 }
+            }
+
+            if(count($bookingMasterIDs) > 0){
+                MrBookingMaster::whereIn('id',$bookingMasterIDs)
+                ->update(['status' => 1]);
             }
             // dd('ok');
             DB::commit();

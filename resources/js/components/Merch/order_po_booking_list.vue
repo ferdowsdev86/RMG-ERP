@@ -250,7 +250,7 @@ export default {
                         { 
                             label: "Booking Edit",
                             icon: "fa-edit",
-                            url: row => `merch/order-booking/${row.mr_booking_id}/edit`,
+                            url: row => Number(row.new_booking) === 1 ? `merch/new-booking/${row.id}/edit` : `merch/order-booking/${row.mr_booking_id}/edit`,
                             disabled: row => {
                                 if(row.status == '0'){
                                     if(this.attributes.edit_booking){

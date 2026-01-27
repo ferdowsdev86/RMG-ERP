@@ -113,4 +113,5 @@ Vue.component('reservation-list', require('./../components/Merch/Reservation/Ind
 Vue.component('stone-setup', require('./../components/Merch/setup/StoneSetup.vue').default);
 
 Vue.component('new-booking-create', require('./../components/Merch/new-booking/Create.vue').default);
+Vue.component('new-booking-edit', require('./../components/Merch/new-booking/Edit.vue').default);
 Vue.component('new-pi-create', require('./../components/Merch/new-pi/Create.vue').default);

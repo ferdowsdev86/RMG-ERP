@@ -604,7 +604,7 @@
                                                         <td class="text-center">{{ Number(inputField.unit) !== 1 && Number(inputField.to_unit) !== 1 ? po.po_qty : po.clr_qty}}</td>
                                                         <td class="text-center"  style="background-color: #F3E5F5;">{{ po.wash_receive_qty }}</td>
                                                         <td class="text-center"  style="background-color: #B2EBF2;">{{ po.wash_delivery_qty }}</td>
-                                                        <td class="text-center"  style="background-color: #FFD54F;">{{ parseInt(po.wash_receive_qty || 0) - parseInt(po.wash_delivery_qty || 0) }}</td>
+                                                        <td class="text-center"  style="background-color: #FFD54F;">{{ po.balance_qty }}</td>
                                                         <td class="text-center table-success">{{po.cutting_qty}}</td>
                                                         <td class="text-center">
                                                             <input type="text" class="form-control text-center" v-model="po.transfer_qty" @input="onTransferQtyInput(po)" :id="`transfer_qty_${po.po_id}`">
@@ -1189,7 +1189,7 @@
                                                             <template  v-if="parseInt(inputField.challan_type) === 2 && parseInt(inputField.wash_type) !== 3">
                                                                 <td class="text-center"  style="background-color: #EDE7F6;">{{ order_item.wash_receive_qty }}</td>
                                                                 <td class="text-center"  style="background-color: #FCE4EC;">{{ order_item.wash_delivery_qty }}</td>
-                                                                <td class="text-center"  style="background-color: #E1F5FE;">{{ parseInt(order_item.wash_receive_qty || 0) - parseInt(order_item.wash_delivery_qty || 0) }}</td>
+                                                                <td class="text-center"  style="background-color: #E1F5FE;">{{ order_item.balance_qty }}</td>
                                                                 <td style="white-space: nowrap;" class="text-center table-success">{{ order_item.cutting_qty }}</td>
                                                             </template>
                                                             <td style="white-space: nowrap;" class="text-center" v-if="![2,3].includes(parseInt(inputField.challan_type))">{{ order_item.invoice }}</td>

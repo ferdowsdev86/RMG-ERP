@@ -28,7 +28,7 @@
                     <span class="mr-4 ">{{ bookingItem.booked_value || '0.00' }}</span>
 
                     <span class="font-weight-bold mr-3">Remaining Booking Value:</span>
-                    <span>{{ bookingItem.remaining_value || '0.00' }}</span>
+                    <span :class="Number(bookingItem.remaining_value) === 0 ? 'text-danger' : 0">{{ bookingItem.remaining_value || '0.00' }}</span>
                 </div>
             </div>
 
@@ -51,21 +51,21 @@
                     <!-- Booking UOM -->
                     <div class="form-group col-md-2 col-12 has-float-label mb-3">
                         <v-select v-model="bookingItem.uom" :options="Object.values($parent.uoms)" label="name"
-                            :reduce="uom => Number(uom.id)" placeholder="Choose UOM..." id="uom"></v-select>
+                            :reduce="uom => Number(uom.id)" @input="bookingItem.change_status = true" placeholder="Choose UOM..." id="uom"></v-select>
                         <label for="uom">Booking UOM</label>
                     </div>
 
                     <!-- Article -->
                     <div class="form-group col-md-4 col-12 has-float-label mb-3">
                         <v-select v-model="bookingItem.mr_article_id" :options="Object.values($parent.articles)" @input="Number($parent.fields.mr_buyer_b_id) === 68 ? autoStandardSizeIncrement() : null"
-                            label="name" :reduce="art => Number(art.id)" placeholder="Choose Article..." id="mr_article_id">
+                            label="name" :reduce="art => Number(art.id)" @input="bookingItem.change_status = true" placeholder="Choose Article..." id="mr_article_id">
                         </v-select>
                         <label for="mr_article_id">Article</label>
                     </div>
 
                     <!-- Remarks -->
                     <div class="form-group col-md-4 col-12 has-float-label mb-3">
-                        <input type="text" v-model="bookingItem.remarks" class="form-control" id="remarks"
+                        <input type="text" v-model="bookingItem.remarks" @input="bookingItem.change_status = true" class="form-control" id="remarks"
                             placeholder="Enter Remarks...">
                         <label for="remarks">Remarks</label>
                     </div>
@@ -207,12 +207,12 @@
                                 <td><strong>{{ size.size_name }}</strong></td>
                                 <td><input type="text" v-model="size.size_length" class="form-control form-control-sm text-center"></td>
                                 <template v-if="Number($parent.fields.mr_buyer_b_id) === 49">
-                                    <td><input type="text" v-model="size.teeth_color_reference" class="form-control form-control-sm text-center"></td>
-                                    <td><input type="text" v-model="size.puller_color_reference" class="form-control form-control-sm text-center"></td>
+                                    <td><input type="text" v-model="size.teeth_color_reference" @input="bookingItem.change_status = true" class="form-control form-control-sm text-center"></td>
+                                    <td><input type="text" v-model="size.puller_color_reference" @input="bookingItem.change_status = true" class="form-control form-control-sm text-center"></td>
                                 </template>
                                 <template v-else>
-                                    <td><input type="text" v-model="size.teeth_color" class="form-control form-control-sm text-center"></td>
-                                    <td><input type="text" v-model="size.puller_color" class="form-control form-control-sm text-center"></td>
+                                    <td><input type="text" v-model="size.teeth_color" @input="bookingItem.change_status = true" class="form-control form-control-sm text-center"></td>
+                                    <td><input type="text" v-model="size.puller_color" @input="bookingItem.change_status = true" class="form-control form-control-sm text-center"></td>
                                 </template>
                                 <td>
                                   <template v-if="Number(size.garments_qty) > 0">
@@ -366,7 +366,7 @@ export default {
     mounted() {
         this.unit_consumption = this.bookingItem.unit_consumption;
         this.unit_price = this.bookingItem.unit_price;
-        if (Number(this.$parent.fields.mr_buyer_b_id) === 68) {
+        if (Number(this.$parent.fields.mr_buyer_b_id) === 68 && !this.bookingItem.hasOwnProperty('booking_id')) {
             this.autoStandardSizeIncrement();
         }
     },
@@ -420,6 +420,7 @@ export default {
             this.bookingItem.standard_size = measurement ? measurement.standard_size : '';
             this.bookingItem.standard_price = measurement ? measurement.standard_price : '';
             this.bookingItem.increase_price = measurement ? measurement.increment_price : '';
+            this.bookingItem.change_status = true;
             this.setSizeWiseStandardPrice();
             this.setSizeWiseIncreasePrice();
         },
@@ -439,7 +440,8 @@ export default {
                         }
                     }
                 });
-            })
+            });
+            this.bookingItem.change_status = true;
             this.calculateAll();
         },
         setSizeWiseIncreasePrice() {
@@ -467,6 +469,7 @@ export default {
                     }
                 }
             });
+            this.bookingItem.change_status = true;
         },
         setTeethColor() {
             this.bookingItem.booking_data.map(item => {
@@ -479,7 +482,7 @@ export default {
                     }
                 });
             });
-            
+            this.bookingItem.change_status = true;
         },
         setPullerColor() {
             this.bookingItem.booking_data.map(item => {
@@ -492,6 +495,7 @@ export default {
                     }
                 });
             });
+            this.bookingItem.change_status = true;
         },
         setBookedData(bk_item,size)
         {
@@ -500,7 +504,7 @@ export default {
                 size.booked_qty = this.$parent.zipper_booked_data.hasOwnProperty(this.bookingItem.bom_id) ? (this.$parent.zipper_booked_data[this.bookingItem.bom_id]?.[booking_key] ?? 0) : 0;
                 this.calculateRow(size);
             });
-           
+           this.bookingItem.change_status = true;
         },
         // setGlobalValue(key)
         // {
@@ -513,27 +517,43 @@ export default {
         // },
         calculateRow(size) {
             // Calculate Required Qty
-            const garmentsQty = parseFloat(size.garments_qty) || 0;
-            const unitConsumption = parseFloat(size.unit_consumption) || 0;
-            size.required_qty = parseInt(garmentsQty * unitConsumption);
+            const garmentsQty       = parseFloat(size.garments_qty) || 0;
+            const unitConsumption   = parseFloat(size.unit_consumption) || 0;
+            size.required_qty       = Math.round(garmentsQty * unitConsumption);
+            
+            if(Number(size.percentage) > 0)
+            {
+                let extra_qty       = parseFloat(size.required_qty) * (parseFloat(size.percentage)/100);
+                extra_qty           = extra_qty < 1 && extra_qty > 0 ? 1 : Math.round(extra_qty);
+                size.required_qty   = parseFloat(size.required_qty) + parseFloat(extra_qty);
+                size.extra_qty      = extra_qty;
+            }else{
+                if(Number(this.bookingItem.zipper_type) === 1)
+                {
+                    if (Number(size.garments_qty) > 100) {
+                        size.required_qty = Math.ceil(size.garments_qty * unitConsumption);
+                    } else if (size.garments_qty >= 1 && size.garments_qty <= 30) {
+                        size.required_qty = Math.ceil(size.garments_qty + 3);
+                    } else if (size.garments_qty > 30 && size.garments_qty <= 100) {
+                        size.required_qty = Math.ceil(size.garments_qty + 5);
+                    }else{
+                        size.required_qty = Math.ceil(size.garments_qty);
+                    }
+                }
+                
+            }
             size.required_qty -= parseFloat(size.booked_qty||0);
             if(parseFloat(size.required_qty) < 0)
             {
                 size.required_qty = 0;
             }
-            if(Number(size.percentage) > 0)
-            {
-                let extra_qty = parseFloat(size.required_qty) * (parseFloat(size.percentage)/100);
-                extra_qty =  extra_qty < 1 && extra_qty > 0 ? 1 : Math.round(extra_qty);
-                size.required_qty = parseFloat(size.required_qty) + parseFloat(extra_qty);
-                size.extra_qty = extra_qty;
-            }
             // Calculate Booking Value
-            size.booking_qty = parseFloat(size.required_qty || 0);
-            const unitPrice = parseFloat(size.unit_price) || 0;
-            size.price_variation = (parseFloat(size.unit_price||0) - parseFloat(this.bookingItem.total_price||0)).toFixed(4);
-            size.required_value = parseFloat(size.required_qty * unitPrice).toFixed(2);
-            size.booking_value = parseFloat(size.booking_qty * unitPrice).toFixed(2);
+            size.booking_qty        = parseFloat(size.required_qty || 0);
+            const unitPrice         = parseFloat(size.unit_price) || 0;
+            size.price_variation    = (parseFloat(size.unit_price||0) - parseFloat(this.bookingItem.total_price||0)).toFixed(4);
+            size.required_value     = parseFloat(size.required_qty * unitPrice).toFixed(2);
+            size.booking_value      = parseFloat(size.booking_qty * unitPrice).toFixed(2);
+            this.bookingItem.change_status = true;
             this.calculateAll();
         },
         calculateRowTotal(size) {
@@ -542,6 +562,7 @@ export default {
             const unitPrice = parseFloat(size.unit_price||0);
             size.price_variation = (parseFloat(size.unit_price||0) - parseFloat(this.bookingItem.total_price||0)).toFixed(4);
             size.booking_value = parseFloat(bookingQty * unitPrice).toFixed(2);
+            this.bookingItem.change_status = true;
             this.calculateAll();
         },
         calculateAll(){
@@ -558,7 +579,7 @@ export default {
                 bk_item.garments_qty        = parseInt(bk_item.sizes.reduce((sum, size) => sum + (parseFloat(size.garments_qty) || 0), 0));
                 bk_item.required_qty        = parseInt(bk_item.sizes.reduce((sum, size) => sum + (parseFloat(size.required_qty) || 0), 0));
                 bk_item.booking_qty         = parseInt(bk_item.sizes.reduce((sum, size) => sum + (parseFloat(size.booking_qty) || 0), 0));
-                bk_item.booking_value       = parseFloat(bk_item.sizes.reduce((sum, size) => sum + (parseFloat(size.booking_value) || 0), 0));
+                bk_item.booking_value       = parseFloat(bk_item.sizes.reduce((sum, size) => sum + (parseFloat(size.booking_value) || 0), 0)).toFixed(2);
                 bk_item.unit_consumption    = bk_item.sizes.length > 0 ? (parseFloat(bk_item.sizes.reduce((sum, size) => sum + (parseFloat(size.unit_consumption) || 0), 0))/bk_item.sizes.length).toFixed(4) : 0;
                 bk_item.unit_price          = parseFloat(bk_item.booking_qty) > 0 ? parseFloat(bk_item.booking_value/bk_item.booking_qty).toFixed(4) : 0;
                 bk_item.price_variation     = (parseFloat(bk_item.unit_price ||0) -  parseFloat(this.bookingItem.total_price ||0)).toFixed(4);
@@ -570,7 +591,8 @@ export default {
             this.bookingItem.total_booking_value              = parseFloat(total_booking_value).toFixed(2);
             this.bookingItem.total_unit_price                 = parseInt(total_booking_qty) > 0 ? parseFloat(total_booking_value/total_booking_qty).toFixed(2) : 0;
             this.bookingItem.total_booking_price_variation    = (parseFloat(this.bookingItem.total_unit_price ||0) -  parseFloat(this.bookingItem.total_booking_price ||0)).toFixed(4);
-            this.bookingItem.total_booking_consumption        = this.bookingItem.booking_data.flatMap(item => item.sizes).length > 0 ? parseFloat(total_booking_consumption/this.bookingItem.booking_data.flatMap(item => item.sizes).length).toFixed(4) : 0;
+            const total_size                                  = this.bookingItem.booking_data.flatMap(item => item.sizes).filter(size => Number(size.booked_qty) > 0).length;
+            this.bookingItem.total_booking_consumption        = Number(total_size) > 0 ? parseFloat(total_booking_consumption/total_size).toFixed(4) : 0;
             this.error_msg                                    = [];
             if (parseFloat(this.bookingItem.total_booking_consumption) > parseFloat(this.bookingItem.unit_consumption)) {
                 this.error_msg.push("Booking unit consumption must less than or equal to order unit consumption!");
@@ -578,7 +600,7 @@ export default {
             if (parseFloat(this.bookingItem.total_garments_qty) > parseFloat(this.bookingItem.garments_qty)) {
                 this.error_msg.push("Booking garments quantity must less than or equal to order garments quantity!");
             } 
-            if (parseFloat(this.bookingItem.total_booking_value) > parseFloat(this.bookingItem.remaining_value)) {
+            if (parseFloat(this.bookingItem.total_booking_value) > (parseFloat(this.bookingItem.remaining_value)+1)) {
                 this.error_msg.push("Booking value must less than or equal to remaining value!");
             }
         }

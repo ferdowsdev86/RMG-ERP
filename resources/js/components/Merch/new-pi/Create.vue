@@ -227,7 +227,7 @@ export default {
                 mr_buyer_b_id:null,
                 mr_supplier_sup_id:null,
                 contract_id:null,
-                ac_amend_id:null,
+                sc_amend_id:null,
                 pi_no: '',
                 ship_mode: '2',
                 pi_date: '',
@@ -253,6 +253,11 @@ export default {
             activeItem: null,
             currentDate:null,
             url:'/merch/new-pi'
+        }
+    },
+    watch:{
+        "fields.contract_id"(newVal) {
+            this.fields.sc_amend_id = this.sales_contracts[newVal]?.sc_amend_id;
         }
     },
     computed:{

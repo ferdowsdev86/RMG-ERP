@@ -57,8 +57,8 @@
 
                     <!-- Article -->
                     <div class="form-group col-md-4 col-12 has-float-label mb-3">
-                        <v-select v-model="bookingItem.mr_article_id" :options="Object.values($parent.articles)" @input="Number($parent.fields.mr_buyer_b_id) === 68 ? autoStandardSizeIncrement() : null"
-                            label="name" :reduce="art => Number(art.id)" @input="bookingItem.change_status = true" placeholder="Choose Article..." id="mr_article_id">
+                        <v-select v-model="bookingItem.mr_article_id" :options="Object.values($parent.articles)" @input="handleInputChange()"
+                            label="name" :reduce="art => Number(art.id)"  placeholder="Choose Article..." id="mr_article_id">
                         </v-select>
                         <label for="mr_article_id">Article</label>
                     </div>
@@ -371,6 +371,12 @@ export default {
         }
     },
     methods: {
+        handleInputChange() {
+            if (Number(this.$parent.fields.mr_buyer_b_id) === 68) {
+                this.autoStandardSizeIncrement();
+            }
+            this.bookingItem.change_status = true;
+        },
         first_layer_global_percentage(bk_item) {
             bk_item.sizes.forEach(size => {
                 size.percentage = bk_item.percentage;

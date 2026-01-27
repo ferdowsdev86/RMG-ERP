@@ -995,6 +995,7 @@ Route::group(['prefix' => 'merch', 'namespace' => 'Merch'], function () {
      Route::prefix('new-pi')->name('new_pi.')->group(function () {
         Route::get('attributes', 'NewBooking\NewPIController@attributes')->name('attributes');
         Route::get('generate-item-pi-data', 'NewBooking\NewPIController@generateItemPIData')->name('generate.item.pi.data');
+        Route::get('items/{id}', 'NewBooking\NewPIController@editPiItems')->name('items');
         Route::resource('/', 'NewBooking\NewPIController')->parameters(['' => 'new_pi'])->names('');
     });
 });

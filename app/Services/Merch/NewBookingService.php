@@ -2119,7 +2119,7 @@ class NewBookingService
                             DB::rollBack();
                             return $data['message'] ='Order No. '.$item->order_code.' item '.$item->item.' booking data not found!';
                         }
-
+                        $booking_data->update($booking_info);
                         $total_booked_qty = ($previousBookings[$item->bom_id] ?? 0) + $item->total_booking_qty;
                         MrOrderBomCostingBooking::where('id',$item->bom_id)->update([
                             'booking_qty' => $total_booked_qty,
@@ -2264,7 +2264,17 @@ class NewBookingService
             if(count($remove_booking_ids) > 0)
             {
                 MrBookingDetail::whereIn('booking_id',$remove_booking_ids)->delete();
-                MrBooking::whereIn('id',$remove_booking_ids)->delete();
+                $bookings = MrBooking::whereIn('id',$remove_booking_ids)->get();
+                foreach ($bookings as $key => $value) {
+                    $bom_data = MrOrderBomCostingBooking::findOrFail($value->mr_order_bom_costing_booking_id);
+                    if($bom_data->booking_qty > 0)
+                    {
+                        $bom_data->booking_qty -= max(0,$bom_data->booking_qty - $value->booking_qty);
+                        $bom_data->booking_status = $bom_data->booking_qty > 0 ? 2 : 0;
+                        $bom_data->save();
+                    }
+                    $value->delete();
+                }
             }
             DB::commit();
             $data['status'] = 'success';

@@ -45,7 +45,23 @@ class NewPIController extends Controller
 
     public function edit(int $id)
     {
+        if(auth()->user()->can('Edit PI') || auth()->user()->hasRole("Super Admin"))
+        {
+            $data = $this->newPIService->editData($id);
+            if($data['status'] == 'success'){
+                return view('merch.new-pi.edit',$data);
+            }else{
+                return redirect()->back()->with('error',$data['message']);
+            }
+        }else{
+            return redirect()->back();
+        }
+    }
 
+    public function editPiItems(int $id)
+    {
+        $data = $this->newPIService->editPiItems($id);
+        return response()->json($data);
     }
 
     public function show(int $id)
@@ -55,7 +71,8 @@ class NewPIController extends Controller
 
     public function update(Request $request,int $id)
     {
-
+        $data = $this->newPIService->updateData($request,$id);
+        return response()->json($data);
     }
 
     public function destroy(int $id)

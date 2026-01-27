@@ -268,7 +268,7 @@ export default {
                         {
                             label: "Create PI",
                             icon: "fa-plus",
-                            url: row => `merch/pi/create?booking_no=${row.mr_booking_id}`,
+                            url: row => Number(row.new_booking) === 1 ? `merch/new-pi/create?booking_no=${row.mr_booking_id}` : `merch/pi/create?booking_no=${row.mr_booking_id}`,
                             disabled: row => {
                                 if(row.status == '0' && row.category != "Greige"){
                                     if(this.attributes.create_pi){

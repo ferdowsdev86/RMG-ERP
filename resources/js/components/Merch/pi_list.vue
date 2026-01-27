@@ -369,7 +369,7 @@ export default {
                         {
                             label: "PI Edit",
                             icon: "fa-edit",
-                            url: row => `merch/pi-edit/${row.id}`,
+                            url: row => Number(row.new_pi) === 1 ? `merch/new-pi/${row.id}/edit` : `merch/pi-edit/${row.id}`,
                             disabled: row => {
                                 if (!['1', '3'].includes(row.status) || (row.status == '3' && row.create_status == '2')) {
                                     return this.attributes.edit_pi == true ? false : true;

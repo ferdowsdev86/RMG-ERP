@@ -130,7 +130,7 @@
                                     </td>
                                     <template v-if="Number(bookingItem.thread_library_type) === 1">
                                     <td v-if="t===0" :rowspan="shade.texes.length" :style="shade.texes.length > 1 ? 'vertical-align: top;position: relative;' : 'position: relative;'">
-                                      <input type="text" v-model.trim="shade.remarks" :id="`shade_remarks_${c+'_'+s+'_'+t}`" class="form-control form-control-sm text-center">
+                                      <input type="text" v-model.trim="shade.remarks" @input="bookingItem.change_status = true" :id="`shade_remarks_${c+'_'+s+'_'+t}`" class="form-control form-control-sm text-center">
                                     </td>
                                     </template>
                                      <td  class="text-center">
@@ -162,12 +162,12 @@
                                                 :id="`item-value_${c+'_'+s+'_'+t}`">
                                     </td>
                                     <td>
-                                        <input type="text" :disabled="tex.tex_id ? false: true" v-model="tex.stitch_position" class="form-control text-left bg-white form-control-sm"
+                                        <input type="text" :disabled="tex.tex_id ? false: true" v-model="tex.stitch_position" @input="bookingItem.change_status = true" class="form-control text-left bg-white form-control-sm"
                                         :id="`stitch_position_${c+'_'+s+'_'+t}`">
                                     </td>
                                     <template v-if="Number(bookingItem.thread_library_type) !== 1">
                                     <td>
-                                        <input type="text" :disabled="tex.tex_id ? false: true" v-model="tex.remarks"  class="form-control text-left bg-white form-control-sm"
+                                        <input type="text" :disabled="tex.tex_id ? false: true" v-model="tex.remarks"  @input="bookingItem.change_status = true"  class="form-control text-left bg-white form-control-sm"
                                         :id="`remarks_${c+'_'+s+'_'+t}`">
                                     </td>
                                     </template>
@@ -298,6 +298,7 @@ export default {
         if(confirm("Are you sure to remove this tex?"))
         {
           shade.texes.splice(index, 1);
+          this.bookingItem.change_status = true;
           this.calculateAll();
         }
       },
@@ -309,6 +310,7 @@ export default {
         const pi_qty = parseInt(tex.length) > 0 ? ((parseFloat(qty) * parseFloat(tex.pi_unit_consumption||0)) / parseInt(tex.length)) : 0;
         tex.pi_qty = Number(pi_qty) < 1 && Number(pi_qty) > 0 ? 1 : Math.round(pi_qty);
         tex.pi_value = (parseFloat(tex.pi_qty) * parseFloat(tex.unit_price||0)).toFixed(2);
+        this.bookingItem.change_status = true;
         this.calculateAll();
       },
       setTexUnitConsumption(color,tex){
@@ -326,6 +328,7 @@ export default {
           $.notify("Price must be greater than zero","error");
         }
         tex.pi_value = (parseFloat(tex.pi_qty||0) * parseFloat(tex.unit_price||0)).toFixed(2);
+        this.bookingItem.change_status = true;
         this.calculateAll();
       },
       setTexValue(tex){
@@ -337,6 +340,7 @@ export default {
         const piQty = parseFloat(tex.pi_qty||0);
         const piValue = parseFloat(tex.pi_value||0);
         tex.unit_price = piQty > 0 && piValue > 0 ? (piValue/piQty).toFixed(4) : 0;
+        this.bookingItem.change_status = true;
         this.calculateAll();
       },
       setTexQty(tex){
@@ -346,6 +350,7 @@ export default {
           $.notify("Booking qty must be greater than zero","error");
         }
         tex.pi_value = (parseFloat(tex.pi_qty||0) * parseFloat(tex.unit_price||0)).toFixed(2);
+        this.bookingItem.change_status = true;
         this.calculateAll();
       },
       calculateAll()
@@ -406,6 +411,7 @@ export default {
             });
           });
         }
+        this.bookingItem.change_status = true;
         this.calculateAll();
       },
 

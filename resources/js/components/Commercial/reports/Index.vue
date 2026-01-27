@@ -280,7 +280,7 @@
                             <!-- End :: File No. Select Box -->
 
                             <!-- Start :: Invoice No. Select Box -->
-                            <div class="row" v-if="['export_commercial_history','export_history','export_apparel_history','export_xbd_not_done','export_hub_monitoring','export_epp_charge','export_outstanding','erp_oracle_export_monitoring','export_sms_and_photo_sample_history'].includes(fields.report_type)">
+                            <div class="row" v-if="['export_commercial_history','export_history','export_apparel_history','export_xbd_not_done','export_hub_monitoring','export_epp_charge','export_outstanding','erp_oracle_export_monitoring','export_sms_and_photo_sample_history', 'payment_statement_gsl'].includes(fields.report_type)">
                                 <div class="col-sm-3">
                                     <button
                                         class="btn btn-sm w-100p btn-outline-primary"

@@ -313,7 +313,7 @@
                                   row.subject?.supplier_type?.replace(/\\/g, '-') ==
                                   'App-Models-PmsModels-Suppliers'
                                 ">{{ row.subject?.supplier?.name }}</span>
-
+                                <span v-else-if="(row.subject?.supplier_type).replace(/\\/g, '-') == 'App-Models-OS-Unit'">{{ row.subject.supplier?.unit_name }}</span>
 
                               </template>
                               <template v-else-if="row.subject?.local_supplier_id">
@@ -707,6 +707,7 @@
                           viewData.supplier_type.replace(/\\/g, '-') ==
                           'App-Models-Commercial-Setup-InsuranceCompanyName'
                         ">{{ viewData.supplier?.company_name }}</span>
+                        <span v-else-if="(viewData.supplier_type).replace(/\\/g, '-') == 'App-Models-OS-Unit'">{{ viewData.supplier?.unit_name }}</span>
                         <span v-else-if="viewData.local_supplier_id">
                           {{ viewData.local_supplier?.name }} (Local Supplier)
                         </span>

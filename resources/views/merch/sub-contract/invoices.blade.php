@@ -22,7 +22,7 @@
                 <li class="active">Sub Contract > Invoice List</li>
             </ul><!-- /.breadcrumb -->
         </div>
-        <invoice-list :attributes="{{ json_encode($data) }}">
+        <invoice-list :attributes="{{ json_encode($data) }}"></invoice-list>
     </div>
 </div>
 

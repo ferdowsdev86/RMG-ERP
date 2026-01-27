@@ -20,7 +20,7 @@ use App\Notifications\BillReceive\BillSubmissionNotification;
 use App\Models\PmsModels\SupplierPayment;
 use App\Models\PmsModels\SupplierLedgers;
 use App\Services\Finance\FinanceService;
-
+use App\Models\OS\OsOrder;
 class SubContractController extends Controller
 {
     protected $financeService;
@@ -46,8 +46,8 @@ class SubContractController extends Controller
     public function invoices(){
         $data['units'] = DB::table('mbm_os.os_units')->select('shortcode', 'id')->orderBy('shortcode', 'asc')->get();
         $data['suppliers'] = DB::table('mr_supplier')->get(['sup_id as id', 'sup_name'])->keyBy('id')->toArray();
-        //sub_contract_suppliers();
         $data['buyers'] = buyer_by_id();
+        $data['hr_units'] = DB::table('hr_unit')->select('hr_unit_id as id', 'hr_unit_short_name as name')->get();
         return view('merch.sub-contract.invoices', compact('data'));
     }
 
@@ -63,30 +63,56 @@ class SubContractController extends Controller
     }
 
     public function getInvoiceDetails($id){
-        $qry = DB::table('mbm_os.os_daily_productions as odp')
-        ->join('mbm_os.os_orders as o', 'o.id', 'odp.os_order_id')
-        ->join('sub_contract_invoices as sci', 'sci.id', 'odp.sub_contract_invoice_id')
+        $qry = DB::table('mbm_bt.bill_receive as br')        
+        ->join('sub_contract_invoices as sci', 'sci.bill_receive_id', 'br.id')
+        // ->join('mbm_os.os_orders as o', 'o.id', 'sci.sc_order_id')
         ->join('mbm_os.os_units as unit', 'unit.id', 'sci.os_unit_id')
         ->join('mr_buyer as buyer', 'buyer.b_id', 'sci.buyer_id')
-        ->join('mr_order_entry as moe', 'moe.order_id', 'odp.mr_order_id')
-        ->join('mr_material_color as clr', 'clr.clr_id', 'odp.clr_id')
-        ->join('mr_purchase_order as po', 'po.po_id', 'odp.po_id')
-        ->where('odp.sub_contract_invoice_id', $id)
-        ->where('odp.finish_qty', '>', 0)
+        // ->join('mr_order_entry as moe', 'moe.order_id', 'odp.mr_order_id')
+        // ->join('mr_material_color as clr', 'clr.clr_id', 'odp.clr_id')
+        // ->join('mr_purchase_order as po', 'po.po_id', 'odp.po_id')
+        ->where('sci.bill_receive_id', $id)
+        ->where('sci.received_qty', '>', 0)
         ->select(
-            'odp.*',
-            'o.os_order_code',
-            'o.mr_order_code',
-            'o.style as os_style',
-            'o.cm',
-            'moe.order_code as mr_order_code',
-            'clr.clr_name',
-            'po.po_no',
+            'br.*',
+            'sci.order_code as os_order_code',
+            'sci.mr_order_code',
+            'sci.style as os_style',
+            'sci.cm',
+            'sci.order_code as mr_order_code',
+            // 'clr.clr_name',
+            // 'po.po_no',
             'sci.invoice_no',
+            'sci.received_qty as finish_qty',
             'unit.shortcode as unit',
             'buyer.b_shortname as buyer'
         )
         ->get();
+
+        // $qry = DB::table('mbm_os.os_daily_productions as odp')
+        // ->join('mbm_os.os_orders as o', 'o.id', 'odp.os_order_id')
+        // ->join('sub_contract_invoices as sci', 'sci.id', 'odp.sub_contract_invoice_id')
+        // ->join('mbm_os.os_units as unit', 'unit.id', 'sci.os_unit_id')
+        // ->join('mr_buyer as buyer', 'buyer.b_id', 'sci.buyer_id')
+        // ->join('mr_order_entry as moe', 'moe.order_id', 'odp.mr_order_id')
+        // ->join('mr_material_color as clr', 'clr.clr_id', 'odp.clr_id')
+        // ->join('mr_purchase_order as po', 'po.po_id', 'odp.po_id')
+        // ->where('odp.sub_contract_invoice_id', $id)
+        // ->where('odp.finish_qty', '>', 0)
+        // ->select(
+        //     'odp.*',
+        //     'o.os_order_code',
+        //     'o.mr_order_code',
+        //     'o.style as os_style',
+        //     'o.cm',
+        //     'moe.order_code as mr_order_code',
+        //     'clr.clr_name',
+        //     'po.po_no',
+        //     'sci.invoice_no',
+        //     'unit.shortcode as unit',
+        //     'buyer.b_shortname as buyer'
+        // )
+        // ->get();
         return $qry;
     }
 
@@ -150,20 +176,20 @@ class SubContractController extends Controller
         // ->latest()
         // ->get();
 
-        $qry = DB::table('sub_contract_invoices as sci')
-        ->join('mbm_os.os_units as u', 'u.id', 'sci.os_unit_id')
-        ->join('mr_buyer as b', 'b.b_id', 'sci.buyer_id')
-        ->join('mbm_bt.bill_receive as br', 'br.id', 'sci.bill_receive_id')
+        $qry = DB::table('mbm_bt.bill_receive as br')
+        ->leftJoin('mbm_os.os_units as u', 'u.id', 'br.supplier_id')
+        ->join('mr_buyer as b', 'b.b_id', 'br.buyer_id')
         ->select(
-            'sci.id',
-            'sci.invoice_no',
-            'sci.value',
-            'sci.invoice_date',
+            'br.id',
+            'br.invoice_no',
+            'br.amount as value',
+            'br.bill_of_date as invoice_date',
             'u.shortcode',
             'b.b_shortname as buyer',
             'br.status as br_status'
         )
-        ->where('os_unit_id', '>', 0)
+        ->where('br.gsl_unit', 1)
+        ->orderBy('br.id', 'desc')
         ->get();
 
         return $qry;
@@ -420,6 +446,39 @@ class SubContractController extends Controller
     {
         $from_date = $request->from_date ?? date('Y-m-01');
         $to_date = $request->to_date ?? date('Y-m-d');
+        $os_unit_id = $request->unit_id;
+        $hr_unit_id = $request->hr_unit_id;
+
+        $orders = DB::table('mbm_production.pr_challan_master as pcm')
+        ->join('mbm_production.pr_challan_child_general as pccg', 'pccg.pr_challan_master_id', 'pcm.id')
+        ->join('mbm_os.os_orders as oso', 'oso.id', 'pccg.order_id')
+        ->whereColumn('pccg.shift_qty', '>', 'pccg.invoice_qty')
+        ->where('pcm.os_unit_id', $os_unit_id)
+        ->where('pcm.to_unit_id', $hr_unit_id)
+        ->select(
+            'pccg.*',
+            'oso.cm as order_cm',
+            'pcm.challan_no',
+            'pcm.challan_date'
+        )
+        ->when($from_date && $to_date, function($q) use ($from_date, $to_date){
+            $q->whereBetween('pcm.challan_date', [$from_date, $to_date]);
+        })
+        ->when($request->buyer_id, function($q) use ($request){
+            $q->where('oso.mr_buyer_id', $request->buyer_id);
+        })
+        ->when($request->style_no, function($q) use ($request){
+            $q->where('pccg.stl_no', 'LIKE', "%".$request->style_no."%");
+        })
+        ->when($request->order_code, function($q) use ($request){
+            $q->where('pccg.order_code', 'LIKE', "%".$request->order_code."%");
+        })
+        ->orderBy('pcm.challan_no', 'asc')
+        ->get();
+
+        return response()->json($orders);
+
+
         $orders = DB::table('mbm_os.os_orders as oso')
         ->join('mr_order_entry as o','o.order_id','oso.mr_order_id')
         ->join('mr_style as s','o.mr_style_stl_id','s.stl_id')
@@ -435,9 +494,13 @@ class SubContractController extends Controller
 
             "oso.order_qty",
             "oso.cm as order_cm",
-            DB::raw("(SELECT SUM(p.finish_qty) 
-                FROM mbm_os.os_daily_productions p 
-                WHERE p.finish_qty > 0 AND p.os_order_id = oso.id AND p.prod_date BETWEEN '{$from_date}' AND '{$to_date}') as total_prod_qty")
+            
+            DB::raw("(SELECT SUM(p.total_shift_qty) 
+                FROM mbm_production.pr_challan_master p 
+                WHERE p.total_shift_qty > 0 AND p.os_unit_id = oso.id AND p.challan_date BETWEEN '{$from_date}' AND '{$to_date}') as total_prod_qty")
+            // DB::raw("(SELECT SUM(p.finish_qty) 
+            //     FROM mbm_os.os_daily_productions p 
+            //     // WHERE p.finish_qty > 0 AND p.os_order_id = oso.id AND p.prod_date BETWEEN '{$from_date}' AND '{$to_date}') as total_prod_qty")
         )
         ->when($request->style_no, function($q) use ($request){
             $q->where(function($sub) use ($request){
@@ -458,23 +521,24 @@ class SubContractController extends Controller
             $q->where('oso.buyer_id', $request->buyer_id);
         })
         ->havingRaw('total_prod_qty > 0')
-        ->where('oso.invoice_status', 0)
+        // ->where('oso.invoice_status', 0)
         ->get();
         return response()->json($orders);
     } 
 
     public function invoiceStore(Request $e){
         $data['status'] = 'error';
-        dd($e->all());
+        // dd($e->all());
         DB::beginTransaction();
         try {
             $os_unit_id = $e->unit_id;
+            $hr_unit_id = $e->hr_unit_id;
             $buyer_id = $e->buyer_id;
             $invoice_no = $e->invoice_no;
             $invoice_date = $e->invoice_date;
             $value = $e->total_value;
             $order_list = $e->order_list;
-
+            // dd($order_list);
             $employee = auth()->user()->employee;
             $cost_center = CostCentre::where([
                 'hr_unit_id' => $os_unit_id,
@@ -494,10 +558,11 @@ class SubContractController extends Controller
                 'amount' => $value,
                 'currency' => 2,
                 'cost_center' => $cost_center ? $cost_center->id : ($cost_center2 ? $cost_center2->id : NULL),
-                'unit_id' => $os_unit_id,
+                'unit_id' => $hr_unit_id,
                 'gsl_unit' => 1,
-                'supplier_id' => $buyer_id,
-                'supplier_type' => 'App\Models\Merch\Buyer',
+                'buyer_id' => $buyer_id,
+                'supplier_id' => $os_unit_id,
+                'supplier_type' => 'App\Models\OS\Unit',
                 'bill_of_date' => $invoice_date,
                 'created_by' => auth()->user()->id,
                 'author_id' => auth()->user()->id,
@@ -506,71 +571,71 @@ class SubContractController extends Controller
             ];
 
             $bill = BillReceive::insertGetId($billData);
-            $sub_contract_invoice = DB::table('sub_contract_invoices')->insertGetId([
-                'invoice_no' => $invoice_no,
-                'qty' => collect($order_list)->sum('rcv_qty'),
-                'value' => $value,
-                'bill_receive_id' => $bill,
-                'created_at' => now(),
-                'created_by' => auth()->user()->id,
-                'invoice_date' => $invoice_date,
-                'os_unit_id' => $os_unit_id,
-                'buyer_id' => $buyer_id
-            ]);
+            if(count($order_list) > 0){
+                foreach($order_list as $order_list_ftc){
+                    DB::table('sub_contract_invoices')->insertGetId([
+                        'invoice_no' => $invoice_no,
+                        'qty' => $order_list_ftc['rcv_qty'],
+                        'value' => $order_list_ftc['order_cm'] * $order_list_ftc['rcv_qty'],
+                        'received_qty' => $order_list_ftc['rcv_qty'],
+                        'received_value' => $order_list_ftc['order_cm'] * $order_list_ftc['rcv_qty'],
+                        'bill_receive_id' => $bill,
+                        'created_at' => now(),
+                        'created_by' => auth()->user()->id,
+                        'invoice_date' => $invoice_date,
+                        'os_unit_id' => $os_unit_id,
+                        'hr_unit_id' => $hr_unit_id,
+                        'buyer_id' => $buyer_id,
+                        'pr_challan_child_general_id' => $order_list_ftc['id'],
+                        'cm' => $order_list_ftc['order_cm'],
+                        'stl_no' => $order_list_ftc['stl_no'],
+                        'style' => $order_list_ftc['style'],
+                        'stl_id' => $order_list_ftc['stl_id'],
+                        'clr_id' => $order_list_ftc['clr_id'],
+                        'order_id' => $order_list_ftc['order_id'],
+                        'order_code' => $order_list_ftc['order_code'],
+                        'sc_order_id' => $order_list_ftc['order_id']
+                    ]);
 
-            $odp_ids = collect($order_list)->pluck('id');
-            $odp_qry = DB::table('mbm_os.os_daily_productions')
-            ->whereIn('os_order_id', $odp_ids)
-            ->whereBetween('prod_date', [$e->from_date, $e->to_date])
-            ->where('remaining_qty', '>', 0)
-            ->orderBy('id', 'asc')
-            ->get();
-            $iouAmount = collect($odp_qry)->map(function($i){
-                return $i->finish_qty - ($i->invoice_qty ?? 0);
-            })->sum();
-
-            $opr_ins = [];
-            foreach($odp_qry as $ftc){
-                foreach($order_list as $ol){
-                    if($ftc->os_order_id == $ol->id){
-                        $adj_amount = $ol['rcv_qty'];
-                        $odp_data = DB::table('mbm_os.os_daily_productions')->where('id', $ftc->id)->first();
-                        $rem_qty = $odp_data->finish_qty - ($odp_data->invoice_qty ?? 0);
-                        $adjusted_amount = $rem_qty == $adj_amount ? $adj_amount : ($rem_qty > $adj_amount ? $adj_amount : $rem_qty);
-                        $adj_amount -= $adjusted_amount;
-                        $odp_data->update([
-                            'invoice_qty' => $odp_data->invoice_qty + $adjusted_amount,
-                            'remaining_qty' => $rem_qty
-                        ]);
-
-                        $opr_ins[] = [
-                            'os_daily_productions_id' => $ftc->id,
-                        ];
-                    }
+                    $inv_qry = OsOrder::find($order_list_ftc['order_id']);
+                    $inv_qry->invoice_qty = $inv_qry->invoice_qty + $order_list_ftc['rcv_qty'];
+                    $inv_qry->save();
                 }
             }
 
-            // ->update([
-            //     'sub_contract_invoice_id' => $sub_contract_invoice
-            // ]);
+            // $odp_ids = collect($order_list)->pluck('id');
+            // $odp_qry = DB::table('mbm_os.os_daily_productions')
+            // ->whereIn('os_order_id', $odp_ids)
+            // ->whereBetween('prod_date', [$e->from_date, $e->to_date])
+            // ->where('remaining_qty', '>', 0)
+            // ->orderBy('id', 'asc')
+            // ->get();
+            // $iouAmount = collect($odp_qry)->map(function($i){
+            //     return $i->finish_qty - ($i->invoice_qty ?? 0);
+            // })->sum();
+
             // $opr_ins = [];
-            // foreach($qry as $ftc){
+            // foreach($odp_qry as $ftc){
             //     foreach($order_list as $ol){
             //         if($ftc->os_order_id == $ol->id){
-            //             $odp_cq = DB::table('mbm_os.os_daily_productions')->where('id', $ftc->id);
-            //             $odp_cq_info = $odp_cq->first();
-            //             if($ftc->remaining_qty > 0 && $ftc->remaining_qty > $ol->rcv_qty){
-            //                 $remaining_qty = $ftc->finish_qty
-            //             }
-            //             $invoice_qty = $odp_cq_info->invoice_qty + $ol->rcv_qty;
+            //             $adj_amount = $ol['rcv_qty'];
+            //             $odp_data = DB::table('mbm_os.os_daily_productions')->where('id', $ftc->id)->first();
+            //             $rem_qty = $odp_data->finish_qty - ($odp_data->invoice_qty ?? 0);
+            //             $adjusted_amount = $rem_qty == $adj_amount ? $adj_amount : ($rem_qty > $adj_amount ? $adj_amount : $rem_qty);
+            //             $adj_amount -= $adjusted_amount;
+            //             $odp_data->update([
+            //                 'invoice_qty' => $odp_data->invoice_qty + $adjusted_amount,
+            //                 'remaining_qty' => $rem_qty
+            //             ]);
+
             //             $opr_ins[] = [
-            //                 'os_daily_productions_id' => $id,
+            //                 'os_daily_productions_id' => $ftc->id,
             //             ];
             //         }
             //     }
             // }
             
-            DB::table('mbm_os.os_production_receive')->insert($opr_ins);
+            // DB::table('mbm_os.os_production_receive')->insert($opr_ins);
 
             $data['status'] = 'success';
             $data['message'] = 'Sub Contract Invoice Successfully Created!';

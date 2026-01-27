@@ -301,6 +301,7 @@
                                                                     <span v-else-if="(row.supplier_type).replace(/\\/g, '-') == 'App-Models-Commercial-Setup-InsuranceCompanyName'">{{ row.supplier?.company_name }}</span>
                                                                     <span v-else-if="(row.supplier_type).replace(/\\/g, '-') == 'App-Models-Commercial-Setup-CnfAgent'">{{ row.supplier?.agent_name }}</span>
                                                                     <span v-else-if="(row.supplier_type).replace(/\\/g, '-') == 'App-Models-PmsModels-Suppliers'">{{ row.supplier?.name }}</span>
+                                                                    <span v-else-if="(row.supplier_type).replace(/\\/g, '-') == 'App-Models-OS-Unit'">{{ row.supplier?.unit_name }}</span>
                                                                 </template>
                                                                 <template v-else-if="row.local_supplier_id">
                                                                     {{`${row.local_supplier?.name} `}}
@@ -1317,6 +1318,7 @@
                                                 <span v-else-if="(viewData.supplier_type).replace(/\\/g, '-') == 'App-Models-Commercial-Setup-InsuranceCompanyName'">{{ viewData.supplier?.company_name }}</span>
                                                 <span v-else-if="(viewData.supplier_type).replace(/\\/g, '-') == 'App-Models-Commercial-Setup-CnfAgent'">{{ viewData.supplier?.agent_name }}</span>
                                                 <span v-else-if="(viewData.supplier_type).replace(/\\/g, '-') == 'App-Models-PmsModels-Suppliers'">{{ viewData.supplier?.name }}</span>
+                                                <span v-else-if="(viewData.supplier_type).replace(/\\/g, '-') == 'App-Models-OS-Unit'">{{ viewData.supplier?.unit_name }}</span>
                                                 <span v-else-if="viewData.local_supplier_id">
                                                 {{ viewData.local_supplier?.name }} (Local Supplier)
                                                 </span>

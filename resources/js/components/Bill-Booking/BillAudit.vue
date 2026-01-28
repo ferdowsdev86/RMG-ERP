@@ -884,7 +884,7 @@
                                         <tbody>
                                             <tr v-for="(dt, k) in modalData" :key="k">
                                                 <td class="text-center">{{  k+1 }}</td>
-                                                <td class="text-center">{{ dt.sc_order.order.order_code }}</td>
+                                                <td class="text-center">{{ dt.sc_order?.order?.order_code }}</td>
                                                 <td class="text-center">{{ dt.qty }}</td>
                                                 <td class="text-center">{{ dt.sc_order.order_cm }}</td>
                                                 <td class="text-center">{{ dt.sc_order.order_cm * dt.qty }}</td>

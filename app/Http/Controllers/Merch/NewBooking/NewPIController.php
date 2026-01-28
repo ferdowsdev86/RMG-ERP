@@ -102,6 +102,12 @@ class NewPIController extends Controller
         return response()->json($data);
     }
 
+    public function cancelPiItems(int $id)
+    {
+        $data = $this->newPIService->cancelPiItems($id);
+        return response()->json($data);
+    }
+
     public function destroy(int $id)
     {
 

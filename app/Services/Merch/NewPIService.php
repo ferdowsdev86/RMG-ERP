@@ -8,10 +8,12 @@ use App\Models\Merch\CmPiDetail;
 use Illuminate\Support\Facades\DB;
 use App\Models\Merch\CmPiSizeDetail;
 use App\Models\Commercial\CmPiMaster;
+use App\Models\Inventory\MrCatItem;
 use App\Models\Merch\MrBookingDetail;
 use App\Models\Merch\MrBookingMaster;
 use App\Services\Merch\NewBookingService;
 use App\Models\Inventory\MrOrderBomCostingBooking;
+use App\Models\Merch\CmPiZipperDetail;
 
 class NewPIService
 {
@@ -1473,6 +1475,7 @@ class NewPIService
     }
     //End :: PI Update
 
+    //Start :: Revise PI
     public function createRevisePI($request)
     {
         $data['status'] = 'error';
@@ -1511,6 +1514,23 @@ class NewPIService
 
             $old_pi_qty = CmPiDetail::whereIn('id',$new_pi_items->pluck('cm_pi_details_id')->unique()->toArray())->pluck('pi_qty','id')->toArray();
             foreach ($new_pi_items as $item) {
+                $old_details_data = CmPiDetail::findOrFail($item->cm_pi_details_id);
+                if($item->ref_item == 'fabric' && ($old_details_data->garments_qty > $item->pi_garments_qty))
+                {
+                    $order_data = DB::table('mr_order_entry as o')
+                    ->join('mr_style as s','o.mr_style_stl_id','s.stl_id')
+                    ->where('o.order_id',$item->order_id)
+                    ->selectRaw("o.order_id,o.order_code,s.stl_no,s.stl_id,o.order_qty as qty")
+                    ->get();
+
+                    DB::table('mr_order_ref_liability')->insert([
+                         'order_id' =>  $item->order_id,
+                         'master_order_id'=>  $item->order_id,
+                         'qty' =>  -($old_details_data->garments_qty - $item->pi_garments_qty),
+                         'meta_data' => json_encode($order_data),
+                         'created_by' => auth()->user()->id
+                    ]);
+                }
                 $pi_details_info = $this->store_revise_pi_detail_data($item,$pi_master_data);
                 $pi_details_data = CmPiDetail::create($pi_details_info);
                 if(!$pi_details_data){
@@ -1811,4 +1831,100 @@ class NewPIService
             'po_details' => json_encode([])
         ];
     }
+    //End :: Revise PI
+
+    //Start :: PI Cancel
+
+    public function cancelPiItems(int $id)
+    {
+        $data['status'] = 'error';
+        DB::beginTransaction();
+        try {
+            
+            $oldMaster = CmPiMaster::findOrFail($id);
+
+            $newMaster = $oldMaster->replicate();
+            $newMaster->pi_no = $oldMaster->pi_no.'-CANCEL';
+            $newMaster->ref_pi_id = $oldMaster->id;
+            $newMaster->ref_pi_value = $oldMaster->total_pi_value;
+            $newMaster->cancel_status = 1;
+            $newMaster->created_by = auth()->user()->id;
+            $newMaster->created_at = now();
+            $newMaster->updated_at = now();
+            $newMaster->save();
+
+            $detailIdMap = [];
+
+            $oldDetails = CmPiDetail::where('pi_id', $oldMaster->id)->get();
+
+            foreach ($oldDetails as $detail) {
+                $newDetail = $detail->replicate();
+                $newDetail->pi_id = $newMaster->id;
+                $newDetail->created_at = now();
+                $newDetail->updated_at = now();
+                $newDetail->save();
+                $detailIdMap[$detail->id] = $newDetail->id;
+                $item = MrCatItem::findOrFail($detail->mr_cat_item_id);
+                if($item->ref_item == 'fabric')
+                {
+                    $order_data = DB::table('mr_order_entry as o')
+                    ->join('mr_style as s','o.mr_style_stl_id','s.stl_id')
+                    ->where('o.order_id',$detail->order_id)
+                    ->selectRaw("o.order_id,o.order_code,s.stl_no,s.stl_id,o.order_qty as qty")
+                    ->get();
+
+                    DB::table('mr_order_ref_liability')->insert([
+                         'order_id' =>  $detail->order_id,
+                         'master_order_id'=>  $detail->order_id,
+                         'qty' =>  -$detail->garments_qty,
+                         'meta_data' => json_encode($order_data),
+                         'created_by' => auth()->user()->id
+                    ]);
+                }
+            }
+
+            $oldSizes = CmPiSizeDetail::where('cm_pi_master_id', $oldMaster->id)->get();
+
+            if($oldSizes->isNotEmpty())
+            {
+                foreach ($oldSizes as $size) {
+                    $newSize = $size->replicate();
+                    $newSize->cm_pi_master_id = $newMaster->id;
+                    $newSize->cm_pi_details_id = $detailIdMap[$size->cm_pi_details_id];
+                    $newSize->created_at = now();
+                    $newSize->updated_at = now();
+                    $newSize->save();
+                }
+            }
+            
+            $oldZippers = CmPiZipperDetail::where('cm_pi_master_id', $oldMaster->id)->get();
+
+            if($oldZippers->isNotEmpty())
+            {
+                foreach ($oldZippers as $zipper) {
+                    $newZipper = $zipper->replicate();
+                    $newZipper->cm_pi_master_id = $newMaster->id;
+                    $newZipper->cm_pi_details_id = $detailIdMap[$zipper->cm_pi_details_id];
+                    $newZipper->created_at = now();
+                    $newZipper->updated_at = now();
+                    $newZipper->save();
+                }
+            }
+            DB::commit();
+            if($newMaster)
+            {
+                $data['status'] = 'success';
+                $data['message'] = 'Cancel PI '.$newMaster->pi_no.' created successfully!';
+            }else{
+                $data['message'] = "Failed to create cancel PI";
+            }
+            
+        } catch (\Exception $e) {
+            DB::rollBack();
+            $data['message'] = $e->getMessage();
+        }
+        return $data;
+    }
+    //End :: PI Cancel
+
 }

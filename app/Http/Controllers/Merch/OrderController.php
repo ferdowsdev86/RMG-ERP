@@ -2698,7 +2698,7 @@ class OrderController extends Controller
     public function costingView($id, $view_type)
     {
         $data = $this->bomCostingProcess($id);
-        
+        // dd($data);
         if($data['type'] == 'error') {
             return $data;
         }
@@ -2812,16 +2812,16 @@ class OrderController extends Controller
                 {
                     $first_clr_id = $pi_details->first()->clr_id;
                     $pi_details = $pi_details->filter(fn($item) => $item->clr_id == $first_clr_id || empty($item->clr_id))->map(function($q){
-                        $q->per_unit_price = $q->pi_price/$q->length;
-                        $q->per_garment_price = ($q->pi_unit_consumption * $q->pi_price)/$q->length;
-                        $q->per_consumption = $q->pi_unit_consumption/$q->length;
+                        $q->per_unit_price = $q->pi_price && $q->length?(($q->pi_price/$q->length)??0):0;
+                        $q->per_garment_price = $q->length?($q->pi_unit_consumption * $q->pi_price)/$q->length:0;
+                        $q->per_consumption = $q->length?$q->pi_unit_consumption/$q->length:0;
                         return $q;
                     });
                 }else{
                     $pi_details = $pi_details->map(function($q){
-                        $q->per_unit_price = $q->pi_price/$q->length;
-                        $q->per_garment_price = ($q->pi_unit_consumption * $q->pi_price)/$q->length;
-                        $q->per_consumption = $q->pi_unit_consumption/$q->length;
+                        $q->per_unit_price = $q->pi_price && $q->length?(($q->pi_price/$q->length)??0):0;
+                        $q->per_garment_price = $q->length ? ($q->pi_unit_consumption * $q->pi_price)/$q->length:0;
+                        $q->per_consumption = $q->length?$q->pi_unit_consumption/$q->length:0;
                         return $q;
                     });
                 }

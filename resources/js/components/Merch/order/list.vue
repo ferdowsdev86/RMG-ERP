@@ -245,7 +245,7 @@
                                                     <div class="form-group has-float-label select-search-group">
                                                         <v-select v-model="order_edit.order_info.high_priority" label="label" :reduce="(priority) => priority.value" :options="priority_type" placeholder="Choose Priority..." id="priority-status"></v-select>
 
-                                                        <label for="priority-status">Priority</label>
+                                                        <label for="priority-status">Category</label>
                                                     </div>
                                                 </div>
                                             </div>
@@ -866,7 +866,7 @@ export default {
                 commission: null,
             },
             order_type: [{key:"Bulk",value:'1'},{key:"Sample",value:'2'},{key:"Combined",value:'3'},{key:"SMS",value:'5'},{key:"2nd Quality",value:'7'},{key:"Liability",value:'8'},{key:"Excess Quantity",value:'9'},{key:"Replenishment",value:'10'},{key:"Development",value:'11'}],
-            priority_type: [{label:"Regular",value:'N'},{label:"High",value:'Y'}],
+            priority_type: [{label:"Regular",value:'N'},{label:"High Value",value:'HV'},{label:"Short Lead-time",value:'SL'},{label:"High Value & Short Lead-time",value:'HV_SL'}],
             updateBtn: true,
             dialog: false,
             modalType:'Add',
@@ -910,7 +910,7 @@ export default {
                     isFilter: true,
                     orderable: true,
                     textAlign: 'center',
-                    rowClass: row => row.high_priority === "Y" ? "bg-gray" : "",
+                    rowClass: row => ['HV', 'SL', 'HV_SL'].includes(row.high_priority) ? "bg-gray" : "",
                     render: this.renderOrderNo,
                     stickyLeft: true,
                 },
@@ -1004,7 +1004,7 @@ export default {
                     isFilter: true,
                     orderable: true,
                     textAlign: 'center',
-                    rowClass: row => row.high_priority === "Y" ? "highlight fwb" : "",
+                    rowClass: row => ['HV', 'SL', 'HV_SL'].includes(row.high_priority) ? "highlight fwb" : "",
                     width: '90px',
                 },
                 {
@@ -1014,7 +1014,7 @@ export default {
                     isVisible: true,
                     isFilter: true,
                     orderable: true,
-                    rowClass: row => row.high_priority === "Y" ? "text-underline" : "",
+                    rowClass: row => ['HV', 'SL', 'HV_SL'].includes(row.high_priority) ? "text-underline" : "",
                     textAlign: 'center',
                 },
                 {
@@ -1408,10 +1408,7 @@ export default {
                 prodUnitColumn.options = unitOptions;
             }
             if (categoryColumn) {
-                categoryColumn.options = [
-                    {value: 'Y', label: 'Special'},
-                    {value: 'N', label: 'Regular'},
-                ];
+                categoryColumn.options = this.priority_type;
             }
         },
         showUnlockOrderModal(data, k)

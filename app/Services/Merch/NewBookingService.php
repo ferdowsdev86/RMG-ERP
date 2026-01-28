@@ -45,11 +45,11 @@ class NewBookingService
     private $zipperPreviousBookingData = [];
     private $previousBookingValue = [];
     private $orderLiabilityQty = [];
-    private $unit_id = null;
-    private $buyer_id = null;
+    public $unit_id = null;
+    public $buyer_id = null;
     private $supplier_id = null;
-    private $zipper_library_type = null;
-    private $thread_library_type = null;
+    public $zipper_library_type = null;
+    public $thread_library_type = null;
     private $booking_master_id = null;
     private $booking_items = [];
     private $size_measurements = [];
@@ -307,11 +307,12 @@ class NewBookingService
             })
             ->whereIn('cpd.mr_order_bom_costing_booking_id',collect($bookingData)->pluck('bom_id')->all())
             ->selectRaw("cpm.booking_master_id,cpm.id,cpd.mr_order_bom_costing_booking_id as bom_id,cpd.order_id,cpd.bom_type,cpd.mr_cat_item_id as item_id,cpd.pi_value as value,cpm.ref_pi_id,
-            CONCAT_WS('_',cpd.mr_order_bom_costing_booking_id,cpd.order_id,cpd.bom_type,cpd.mr_cat_item_id) as group_key")
+            CONCAT_WS('_',cpd.mr_order_bom_costing_booking_id,cpd.order_id,cpd.bom_type,cpd.mr_cat_item_id) as group_key,cpm.cancel_status")
             ->get();
 
         $regularPi        = collect($piData)->whereNull('ref_pi_id');
         $revisionPi       = collect($piData)->whereNotNull('ref_pi_id');
+        $cancelPi         = collect($piData)->where('cancel_status',1);
         $regularPi        = collect($regularPi)->whereNotIn('id',collect($revisionPi)->pluck('ref_pi_id')->unique()->all());
         $booking_items    = collect($bookingData)->whereNotIn('id',collect($piData)->pluck('booking_master_id')->unique()->all());
         
@@ -1271,7 +1272,7 @@ class NewBookingService
     }
 
     //Start :: Store Booking Data
-    private function generateBookingNo(){
+    public function generateBookingNo(){
         $prefix = $this->unit_id.$this->buyer_id.date('ym');
         $lastInvoice = MrBookingMaster::where('mr_booking_id', 'like', $prefix . '%')
                         ->orderBy('mr_booking_id', 'desc')
@@ -1309,7 +1310,6 @@ class NewBookingService
             }
             session(['booking_random_code' => $random_code]);
             $booking_form_data = json_decode($request->data);
-            // dd($booking_form_data);
             $this->unit_id = $booking_form_data->unit_id;
             $this->buyer_id = $booking_form_data->mr_buyer_b_id;
             $this->zipper_library_type = $booking_form_data->zipper_library_type;
@@ -1417,7 +1417,7 @@ class NewBookingService
         return $data; 
     }
 
-    private function booking_data($item){
+    public function booking_data($item){
         if(in_array($item->item,['Zipper','Hidden Zipper','Drawcord','Draw Cord']) && $this->zipper_library_type == 2)
         {
            
@@ -1456,8 +1456,7 @@ class NewBookingService
 
     }
     
-
-    private function storeThreadBookingDetails($item,$booking_master_data,$booking_data,$userId){
+    public function storeThreadBookingDetails($item,$booking_master_data,$booking_data,$userId){
         $details_data = [];
         foreach ($item->booking_data as $key => $color) {
             if(count($color->shades) == 0 || $color->checked == false){
@@ -1498,7 +1497,7 @@ class NewBookingService
         return $details_data;
     }
 
-    private function storeZipperBookingDetails($item,$booking_master_data,$booking_data,$userId){
+    public function storeZipperBookingDetails($item,$booking_master_data,$booking_data,$userId){
         $details_data = [];
         foreach ($item->booking_data as $color) {
             if(count($color->sizes) == 0){
@@ -1543,7 +1542,7 @@ class NewBookingService
         return $details_data;
     }
 
-    private function storeSingleLayerBookingDetails($item,$booking_master_data,$booking_data){
+    public function storeSingleLayerBookingDetails($item,$booking_master_data,$booking_data){
         $details_data = [];
         foreach ($item->booking_data as $data) {
             if($data->booking_qty > 0)
@@ -1575,7 +1574,7 @@ class NewBookingService
         return $details_data;
     }
 
-    private function storeDoubleLayerBookingDetails($item,$booking_master_data,$booking_data){
+    public function storeDoubleLayerBookingDetails($item,$booking_master_data,$booking_data){
         $details_data = [];
         foreach ($item->booking_data as $data) {
             foreach ($data->sizes as $size) {

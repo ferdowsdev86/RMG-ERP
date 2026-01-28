@@ -71,7 +71,7 @@
                     </div>
 
                     <!-- Upload Button -->
-                   <div class="form-group col-md-2 col-12 mb-3 d-flex justify-content-center align-items-center text-md-right">
+                   <div class="form-group col-md-2 col-12 mb-3 d-flex justify-content-center align-items-center text-md-right" v-if="!$parent.fields.hasOwnProperty('pi_no')">
                         <button type="button" class="btn btn-outline-primary btn-sm" @click="$emit('open-upload', bookingItem)" title="Upload File">
                             <i class="fa fa-cloud-upload"></i>
                         </button>
@@ -153,20 +153,20 @@
                                     {{ bk_item.garments_qty }}
                                 </template>
                                 <template v-else>
-                                    <input type="text" v-model="bk_item.garments_qty" @input="calculateRow(bk_item)" class="form-control form-control-sm text-center">
+                                    <input type="text" v-model="bk_item.garments_qty" :id="`${i}_garments_qty`" @input="calculateRow(bk_item)" class="form-control form-control-sm text-center">
                                 </template>
                             </td>
-                            <td><input type="text" v-model="bk_item.unit_consumption" @input="calculateRow(bk_item)" class="form-control form-control-sm text-center"></td>
-                            <td><input type="text" v-model="bk_item.unit_price"  @input="calculateRowTotal(bk_item)" class="form-control form-control-sm text-center"></td>
+                            <td><input type="text" v-model="bk_item.unit_consumption" :id="`${i}_unit_consumption`" @input="calculateRow(bk_item)" class="form-control form-control-sm text-center"></td>
+                            <td><input type="text" v-model="bk_item.unit_price" :id="`${i}_unit_price`"  @input="calculateRowTotal(bk_item)" class="form-control form-control-sm text-center"></td>
                             <td>{{ bk_item.total_price }}</td>
                             <td>{{ bk_item.price_variation }}</td>
                             <td>
                                   <input type="number" class="form-control form-control-sm text-center"
-                                    v-model.number="bk_item.percentage"  @input="calculateRow(bk_item)">
+                                    v-model.number="bk_item.percentage" :id="`${i}_percentage`"  @input="calculateRow(bk_item)">
                                 </td>
                             <td class="table-primary">{{ bk_item.required_qty }}</td>
                             <td class="table-danger">{{ bk_item.booked_qty }}</td>
-                            <td class="table-warning"><input type="text" v-model="bk_item.booking_qty" @input="calculateRowTotal(bk_item)" class="form-control form-control-sm bg-white text-center"></td>
+                            <td class="table-warning"><input type="text" v-model="bk_item.booking_qty" :id="`${i}_booking_qty`" @input="calculateRowTotal(bk_item)" class="form-control form-control-sm bg-white text-center"></td>
                             <td class="table-info">{{ bk_item.booking_value }}</td>
                         </tr>
                     </tbody>

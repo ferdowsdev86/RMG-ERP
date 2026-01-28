@@ -162,7 +162,20 @@ export default {
                     orderable: true,
                     textAlign: 'center',
                     width: '85px',
-                    render: row => `<a href="/merch/order_po_booking/booking_report/${row.booking_no}">${row.booking_no}</a>`
+                    render: row => {
+                            if (Number(row.new_pi) === 1) {
+                                return row.booking_no
+                                    .split(',')
+                                    .map(no => 
+                                        `<a href="/merch/order_po_booking/booking_report/${no.trim()}" target="_blank">${no.trim()}</a>`
+                                    )
+                                    .join('<br>'); // each on new line
+                            }
+
+                            return `<a href="/merch/order_po_booking/booking_report/${row.booking_no}">
+                                        ${row.booking_no}
+                                    </a>`;
+                        }
                 },
                 {
                     title: "Sales Contract No",
@@ -392,9 +405,15 @@ export default {
                             disabled: row => (this.attributes.edit_block_pi == true && row.block_status == 1 && (row.approval == 2 || row.status == 2)) ? false : true
                         },
                         {
-                            label: "PI Reverse",
+                            label: "PI Revise",
                             icon: "fa-copy",
-                            url: row => `merch/pi-revise/${row.id}`,
+                            url: row =>  Number(row.new_pi) === 1 ? `merch/new-pi/revise/${row.id}` : `merch/pi-revise/${row.id}`,
+                            disabled: row => row.status == 1 ? false : true
+                        },
+                        {
+                            label: "PI Cancel",
+                            icon: "fa-ban",
+                            url: row => `merch/new-pi/cancel/${row.id}`,
                             disabled: row => row.status == 1 ? false : true
                         },
                         {

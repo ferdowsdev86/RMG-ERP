@@ -75,6 +75,33 @@ class NewPIController extends Controller
         return response()->json($data);
     }
 
+    public function revisePI(int $id)
+    {
+        if(auth()->user()->can('Edit PI') || auth()->user()->hasRole("Super Admin"))
+        {
+            $data = $this->newPIService->editData($id);
+            if($data['status'] == 'success'){
+                return view('merch.new-pi.revise',$data);
+            }else{
+                return redirect()->back()->with('error',$data['message']);
+            }
+        }else{
+            return redirect()->back();
+        }
+    }
+
+    public function revisePiItems(int $id)
+    {
+        $data = $this->newPIService->editPiItems($id);
+        return response()->json($data);
+    }
+
+    public function createRevisePI(Request $request)
+    {
+        $data = $this->newPIService->createRevisePI($request);
+        return response()->json($data);
+    }
+
     public function destroy(int $id)
     {
 

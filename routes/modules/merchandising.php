@@ -996,6 +996,10 @@ Route::group(['prefix' => 'merch', 'namespace' => 'Merch'], function () {
         Route::get('attributes', 'NewBooking\NewPIController@attributes')->name('attributes');
         Route::get('generate-item-pi-data', 'NewBooking\NewPIController@generateItemPIData')->name('generate.item.pi.data');
         Route::get('items/{id}', 'NewBooking\NewPIController@editPiItems')->name('items');
+        Route::get('revise/{id}', 'NewBooking\NewPIController@revisePI')->name('revise');
+        Route::post('revise', 'NewBooking\NewPIController@createRevisePI')->name('create.revise');
+        Route::get('revise-items/{id}', 'NewBooking\NewPIController@revisePiItems')->name('revise');
+        Route::get('cancel/{id}', 'NewBooking\NewPIController@cancelPiItems')->name('cancel');
         Route::resource('/', 'NewBooking\NewPIController')->parameters(['' => 'new_pi'])->names('');
     });
 });

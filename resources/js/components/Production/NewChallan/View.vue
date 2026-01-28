@@ -167,7 +167,11 @@
                                                     {{ resultData.master_data.destination_unit }}<br />
                                                     {{ resultData.master_data.destination_address }}
                                                 </template>
-                                                <template v-else-if="resultData.master_data.unit_id && resultData.master_data.to_unit_id">
+                                                <template v-else-if="resultData.master_data.unit_id && parseInt(resultData.master_data.to_unit_id) == 16 && resultData.master_data.os_unit_id">
+                                                    {{ resultData.master_data?.os_unit_info?.unit_name }}<br />
+                                                    {{ resultData.master_data?.os_unit_info?.address }}
+                                                </template>
+                                                <template v-else-if="parseInt(resultData.master_data.os_unit_id) != 16 && resultData.master_data.to_unit_id">
                                                     {{ resultData.master_data.destination_unit }}<br />
                                                     {{ resultData.master_data.destination_address }}
                                                 </template>

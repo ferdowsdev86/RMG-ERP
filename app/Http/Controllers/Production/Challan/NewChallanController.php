@@ -2985,12 +2985,11 @@ class NewChallanController extends Controller
                 {
                     if($wash_type == 2){
                         $balance =($q->rewash_receive_qty - $q->rewash_delivery_qty);
+                        // dd($q->rewash_receive_qty,$q->rewash_delivery_qty,$balance);
                     }elseif($wash_type == 3){
                         $balance =($q->reinstone_receive_qty - $q->reinstone_delivery_qty);
-                        // $flag = $balance == 0 ? false : true;
                     }elseif($wash_type == 1){
                         $balance =($q->wash_receive_qty - $q->wash_delivery_qty);
-                        // $flag = $balance == 0 ? false : true;
                     }else{
                         if($wash_return_type = 1)
                         {
@@ -3001,10 +3000,31 @@ class NewChallanController extends Controller
                         }
                     }
                     
+                }else{
+                    if($wash_type == 2){
+                        $balance =($q->wash_delivery_qty - $q->rewash_receive_qty);
+                    }elseif($wash_type == 3){
+                        $balance =($q->wash_delivery_qty - $q->reinstone_receive_qty);
+                    }elseif($wash_type == 1){
+                        $balance =($q->cutting_qty - $q->wash_receive_qty);
+                    }else{
+                        if($wash_return_type = 1)
+                        {
+                            $balance =($q->wash_receive_qty - $q->wash_delivery_qty);
+                        }elseif($wash_return_type = 2)
+                        {
+                            $balance =($q->reinstone_receive_qty - $q->reinstone_delivery_qty);
+                        }
+                    }
                 }
+                $q->balance_qty =$balance;
                 if($wash_type == 3){
                     $q->wash_receive_qty = $q->reinstone_receive_qty;
                     $q->wash_delivery_qty = $q->reinstone_delivery_qty;
+                }
+                if($wash_type == 2){
+                    $q->wash_receive_qty = $q->rewash_receive_qty;
+                    $q->wash_delivery_qty = $q->rewash_delivery_qty;
                 }
                 if($wash_return_type == 2)
                 {

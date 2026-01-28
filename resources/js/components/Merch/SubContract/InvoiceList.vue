@@ -49,7 +49,47 @@
             <div class="row">
               <div class="col-sm-12 col-md-12">
                 <div class="table-container">
-                  <table class="table table-bordered table-sm" id="app-table">
+                  <table class="table table-bordered">
+                    <thead>
+                      <tr class="text-center bg-primary">
+                        <th class="py-1">From Unit</th>
+                        <th class="py-1">To Unit</th>
+                        <th class="py-1">Invoice No</th>
+                        <th class="py-1">Invoice Date</th>
+                        <th class="py-1">Amount</th>
+                        <th class="py-1">Status</th>
+                        <th class="py-1"></th>
+                      </tr>
+                    </thead>
+                    <tbody>
+                      <tr v-if="rspDataLoader">
+                        <td colspan="7" class="text-center text-danger">
+                          <i class="fa fa-spin fa-spinner"></i> Please wait...
+                        </td>
+                      </tr>
+                      <template v-else>
+                        <tr v-for="(dt, i) in options.responseData">
+                          <td>{{ dt.from_unit }}</td>
+                          <td class="text-center">{{ dt.to_unit }}</td>
+                          <td class="text-center">{{ dt.invoice_no }}</td>
+                          <td class="text-center">{{ dt.invoice_date }}</td>
+                          <td class="text-right">{{ dt.amount }}</td>
+                          <td class="text-center">{{ dt.br_status }}</td>
+                          <td class="text-center">
+                            <a v-if="dt.br_status == 0" @click="confirmBillReceive(dt, i)" class="btn btn-sm btn-success hidden-print">
+                              <i class="ace-icon fa fa-send bigger-120"></i>
+                            </a>
+                            <a @click="invoice_show_modal(dt)" class="btn btn-sm btn-primary hidden-print">
+                              <i class="ace-icon fa fa-eye bigger-120"></i>
+                            </a>
+                            <a @click="billReceiveHistory(dt.id)" class="btn btn-sm btn-warning hidden-print"
+                              title="History"><i class="ace-icon fa fa-history bigger-120"></i></a>
+                          </td>
+                        </tr>
+                      </template>
+                    </tbody>
+                  </table>
+                  <!-- <table class="table table-bordered table-sm" id="app-table">
                     <thead>
                       <tr>
                         <th
@@ -251,7 +291,7 @@
                         </td>
                       </tr>
                     </tbody>
-                  </table>
+                  </table> -->
                 </div>
               </div>
             </div>
@@ -814,6 +854,17 @@
                     <label for="order_no">Order No</label>
                   </div>
                 </div>
+                <div class="col-lg-2 pl-0">
+                  <div class="form-group has-float-label">
+                    <input
+                      type="text"
+                      v-model="fields.challan_no"
+                      class="form-control"
+                      id="challan_no"
+                    />
+                    <label for="challan_no">Challan No</label>
+                  </div>
+                </div>
               </div>
               <div class="row">
                 <div class="col-lg-3 pl-0">
@@ -873,12 +924,11 @@
                           <input type="checkbox" v-model="checkAll" @change="toggleAll" />
                           <label :for="'itemAll'"></label>
                         </th>
-                        <th class="text-center">SL</th>
+                        <th class="text-center">Order</th>
                         <th class="text-center">Challan No</th>
                         <th class="text-center">Challan Date</th>
                         <th class="text-center">Style</th>
                         <th class="text-center">Color</th>
-                        <th class="text-center">Order</th>
                         <th class="text-center">CM</th>
                         <th class="text-center">Challan Qty</th>
                         <th class="text-center">Value</th>
@@ -887,7 +937,7 @@
                     <tbody>
                       <template v-if="orderLoader">
                         <tr>
-                          <td colspan="8" class="text-center">
+                          <td colspan="7" class="text-center">
                             <i class="fa fa-spin fa-spinner fa-3x text-primary"></i>
                           </td>
                         </tr>
@@ -904,12 +954,11 @@
                                 :id="'item-' + dt.id"
                               />
                             </td>
-                            <td class="text-center">{{ i + 1 }}</td>
+                            <td class="text-center">{{ dt.order_code }}</td>
                             <td class="text-center">{{ dt.challan_no }}</td>
                             <td class="text-center">{{ dt.challan_date }}</td>
                             <td class="text-center">{{ dt.stl_no }}</td>
                             <td class="text-center">{{ dt.clr_name }}</td>
-                            <td class="text-center">{{ dt.order_code }}</td>
                             <td class="text-center">{{ dt.order_cm }}</td>
                             <td class="text-center">{{ dt.shift_qty }}</td>
                             <td class="text-right">
@@ -917,7 +966,7 @@
                             </td>
                           </tr>
                           <tr>
-                            <td class="text-center font-weight-bold" colspan="8">
+                            <td class="text-center font-weight-bold" colspan="7">
                               Total
                             </td>
                             <td class="text-center font-weight-bold">{{ total_qty }}</td>
@@ -954,6 +1003,45 @@
         </div>
       </div>
     </div>
+
+    <!-- Start ::Approval Confirmation Modal -->
+     <div
+      id="splTrack-modal"
+      v-if="confirmDialog"
+      role="dialog"
+      aria-labelledby="sizeLabel"
+      class="modal fade show"
+      style="
+        display: block;
+        padding-left: 0px;
+        background: rgba(0, 0, 0, 0.5);
+        overflow: scroll;
+      "
+      aria-modal="true"
+    >
+      <div role="document" class="modal-dialog modal-md">
+        <div class="modal-content">
+          <form id="sampleModal">
+            <div class="modal-body">
+              <div class="container">
+                <div class="row">
+                  <div class="col-12 text-center">
+                    <h4>Do you want to send for approval?</h4>
+                  </div>
+                  <div class="col-md-12 text-center pt-3">
+                    <button type="button" class="btn btn-danger btn-sm mr-5 text-white" @click="confirmDialog = false">
+                    <i class="fa fa-times" aria-hidden="true"></i> Close</button>
+                    <button type="button" class="btn btn-success btn-sm text-white" :disabled="invBtnDisable"
+                    @click="statusChange()"><i v-if="invBtnLoader" class="fa fa-spinner fa-spin"></i><i v-else class="las la-check"></i> Confirm</button>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </form>
+        </div>
+      </div>
+    </div>
+    <!-- End ::Approval Confirmation Modal -->
   </div>
 </template>
 
@@ -966,12 +1054,16 @@ export default {
   data() {
     return {
       loader: false,
+      rspDataLoader: false,
       billBtnLoader: false,
       billBtnDisable: false,
       btnLoader: false,
       btnDisable: false,
+      invBtnDisable: false,
+      invBtnLoader: false,
       dialog: false,
       dataModal: false,
+      confirmDialog: false,
       auditModal: false,
       billModal: false,
       viewModal: false,
@@ -993,6 +1085,7 @@ export default {
         unit_id: "",
         style_no: "",
         invoice_no: "",
+        challan_no: "",
         invoice_date: "",
         buyer_id: "",
         order_code: "",
@@ -1013,7 +1106,14 @@ export default {
       billReceiveHistoryDialog: false,
       billReceiveHistoryLoader: false,
       billReceiveHistoryData: [],
-
+      fieldsConfirm: {
+        id: "",
+        receive_status: "",
+        status: "",
+        expense_head: "",
+        cost_center: "",
+        merchandiser_id: "",
+      },
       type: [
         { key: "Official", value: 1 },
         { key: "Unofficial", value: 2 },
@@ -1227,6 +1327,38 @@ export default {
   },
 
   methods: {
+    statusChange() {
+      if(this.invBtnDisable){
+        return;
+      }
+      let flag = false;
+      if(!flag){
+        this.invBtnDisable = true;
+        this.invBtnLoader =true;
+        axios.patch("/bill-receive/statusChange/" + this.fieldsConfirm.id, this.fieldsConfirm).then((response) => {
+          this.invBtnDisable = false;
+          this.invBtnLoader  = false;
+          if(response.data.status === 'success'){
+            this.options.responseData[this.fieldsConfirm.index].status = response.data.value.status;
+            this.confirmDialog = false;
+            this.getListData();
+          }
+          $.notify(response.data.message, response.data.status);
+        });
+      }else{
+        $.notify('Please select merchandiser for approval', 'error');
+      }
+    },
+    confirmBillReceive(data, k) {
+      this.invBtnDisable = false;
+      this.invBtnLoader  = false;
+      this.fieldsConfirm.id = data.id;
+      this.fieldsConfirm.status = data.status;
+      this.fieldsConfirm.merchandiser_id = '';
+      this.fieldsConfirm.bill_receive_type = data.bill_receive_type;
+      this.fieldsConfirm.index = k;
+      this.confirmDialog = true;
+    },
     removeAllOrder() {
       if (confirm(`Are sure to remove all orders?`)) {
         this.fields.order_list = [];
@@ -1238,7 +1370,13 @@ export default {
       }
     },
     addOrder() {
-      this.fields.order_list = this.orderData.filter((item) => item.selected);
+      // this.fields.order_list = this.orderData.filter((item) => item.selected);
+      this.fields.order_list = this.orderData
+      .filter(item => item.selected)
+      .map(item => ({
+        ...item,
+        rcv_qty: item.shift_qty
+      }));
       this.orderModal = false;
     },
     searchOrder() {
@@ -1365,6 +1503,7 @@ export default {
               hr_unit_id: "",
               style_no: "",
               invoice_no: "",
+              challan_no: "",
               invoice_date: "",
               buyer_id: "",
               order_code: "",
@@ -1414,7 +1553,7 @@ export default {
     },
     //Start::DataTable
     async getListData(url) {
-      this.options.loader = true;
+      this.rspDataLoader = true;
       this.options.responseData = [];
       this.options.meta = {};
       this.options.links = {};
@@ -1428,7 +1567,7 @@ export default {
           //console.log(this.options.responseData);
           this.options.links = res.data.links;
           this.options.meta = res.data.meta;
-          this.options.loader = false;
+          this.rspDataLoader = false;
         })
         .catch((err) => {
           console.log(err);

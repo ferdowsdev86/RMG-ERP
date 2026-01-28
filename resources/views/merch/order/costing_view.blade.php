@@ -857,7 +857,7 @@
                                                                     <td width="80"> {{ $poCatMcat['uom'] }}</td>
                                                                     @php 
                                                                         $extra_qty = number_format((($poCatMcat['consumption']/100)*$poCatMcat['extra_percent']), 2);
-                                                                        $totalConsumption = number_format(($poCatMcat['consumption']+$extra_qty), 2);
+                                                                        $totalConsumption = number_format(($poCatMcat['consumption']+$extra_qty), 4);
                                                                         
                                                                     @endphp
                                                                     <td class="con_{{$poCatMcat['id']}}">
@@ -1127,9 +1127,14 @@
                                                             <th class="extra_{{ $key }}">
                                                                 {{ $extra??0 }}
                                                             </th>
-                                                            <td colspan="4"></td>
+                                                            <th>{{ $order->order_qty }}</th>
+                                                            <th class="extra_value_">{{ round(($extra * $order->order_qty),2) }}</th>
+                                                            <td></td>
+                                                            <td></td>
                                                             <th class="extra_{{ $key }}">{{ $extra??0 }}</th>
-                                                            <td colspan="3"></td>
+                                                            <td></td>
+                                                            <th class="extra_value_">{{ round(($extra * $order->order_qty),2) }}</th>
+                                                            <td></td>
                                                             <th class="extra_{{ $key }}">{{ $summary['extra']['post_cost']['post_'.$key]??0 }}</th>
                                                             <td colspan="7"></td>
                                                         </tr>

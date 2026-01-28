@@ -207,7 +207,7 @@ class PurchaseController extends BaseController
         $qry = $qry->paginate($per_page);
 
         $poIds = $qry->pluck('id');
-        $bills = DB::table("pms.billing_master")->select("po_id", "status as audit_stage", "invoice_file", "vat_file", "sub_total_amount", "vat_amount", "tax_amount")->whereIn("po_id", $poIds)->get()->groupBy("po_id");
+        $bills = DB::table("pms.billing_master")->select("po_id", "status as audit_stage", "invoice_file", "vat_file", "bill_amount", "sub_total_amount", "vat_amount", "tax_amount")->whereIn("po_id", $poIds)->get()->groupBy("po_id");
 
         $updatedData = $qry->getCollection()->map(function ($po) use ($bills) {
             $bill = $bills->get($po->id);
@@ -215,7 +215,7 @@ class PurchaseController extends BaseController
                 $po->audit_stage = $bill->first()->audit_stage ?? null;
                 $po->g_invoice = $bill->pluck('invoice_file') ?? null;
                 $po->g_vat = $bill->pluck('vat_file') ?? null;
-                $po->bill_amount = $bill->sum('sub_total_amount');
+                $po->bill_amount = $bill->sum('bill_amount');
                 $po->bill_vat_amount = $bill->sum('vat_amount');
                 $po->bill_tax_amount = $bill->sum('tax_amount');
                 $po->payable = number_format($po->bill_amount - $po->bill_vat_amount - $po->bill_tax_amount);

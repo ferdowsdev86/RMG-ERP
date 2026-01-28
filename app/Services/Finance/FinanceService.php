@@ -34,9 +34,10 @@ class FinanceService
                 }
 
                 $entry_check = false;
-                $random_code = isset($json_data->random_code) ? $json_data->random_code : NULL;
-                if(isset($json_data->random_code)){
-                    $entry_check = Entry::whereRandomCode($json_data->random_code)->exists();
+                $randCode = isset($json_data->random_code) ? $json_data->random_code.'-'.rand(100,999) : NULL;
+                $random_code = $randCode;
+                if($randCode){
+                    $entry_check = Entry::whereRandomCode($randCode)->exists();
                 }
 
                 $fiscalDate = date('Y-m-d', strtotime($datetime));
@@ -126,14 +127,15 @@ class FinanceService
                         'success' => true,
                         'message' => "Entry Has been saved successfully.",
                         'entry' => $entry,
-                        'random_code' => auth()->user()->id . '-'. date('ymdHis') . '-'. rand(1000, 9999) . '-'. uniqid()
+                        'random_code' => auth()->user()->id . '-'. date('ymdHis') . '-'. rand(1000, 9999) . '-'. uniqid() . rand(100, 999)
                     ];
                 } else {
                     DB::rollback();
                     return [
                         'success' => false,
                         'message' => 'Something wrong at '. basename(__FILE__) .' and line '.__LINE__,
-                        'random_code' => auth()->user()->id . '-'. date('ymdHis') . '-'. rand(1000, 9999) . '-'. uniqid()
+                        'entry' => '',
+                        'random_code' => auth()->user()->id . '-'. date('ymdHis') . '-'. rand(1000, 9999) . '-'. uniqid() . rand(100, 999)
                     ];
                 }
             } catch (\Exception $th) {

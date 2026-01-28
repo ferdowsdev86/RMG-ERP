@@ -37,6 +37,7 @@ use App\Models\PmsModels\Utilities;
 use App\Models\PmsModels\OfficeFactoryRentSupplier;
 use App\Models\PmsModels\LicenseRenewalSupplier;
 use App\Models\Commercial\CFExportBillMaster;
+use App\Models\OS\Unit;
 class BillTrackingService
 {
     protected $financeService;
@@ -1579,6 +1580,7 @@ class BillTrackingService
 
     public function payable_create_journal($billReceive)
     {
+        // dd($billReceive);
         $data['status'] = false;
         DB::beginTransaction();
         try {
@@ -1780,11 +1782,37 @@ class BillTrackingService
                         'details' => $json_details,
                         'subject_id' => $billReceive->id,
                         'subject_type' => 'Bill Payable',
-                        'unit_id' => $billReceive->unit_id
+                        'unit_id' => $billReceive->unit_id,
+                        'random_code' => auth()->user()->id . '-'. date('ymdHis') . '-'. rand(1000, 9999) . '-'. uniqid()
                     ];
 
-                    $item_data = [];
+                    $item_data2 = [];
+                    if($billReceive->gsl_unit == 1){
+                        $debit_acc_id = 146;
+                        $credit_acc_id = 152;
+                        
+                        array_push($item_data2, [
+                            'cost_centre_id' => $cost_center,
+                            'chart_of_account_id' => 152,
+                            'debit' => $bill_amount,
+                            'credit' => 0,
+                            'narration' => $billReceive->bill->bill_type." bill payable:: [Bill No. $billReceive->invoice_no]",
+                            'type' => 'Bill Payable',
+                            'source' => $billReceive->id
+                        ]);
 
+                        array_push($item_data2, [
+                            'cost_centre_id' => $cost_center,
+                            'chart_of_account_id' => 181,
+                            'debit' => 0,
+                            'credit' => $bill_amount,
+                            'narration' => $supplier['supplier_name']." ".$billReceive->bill->bill_type." bill payable :: [Bill No. $billReceive->invoice_no]",
+                            'type' => 'Bill Payable',
+                            'source' => $billReceive->id,
+                        ]);
+                    }
+
+                    $item_data = [];
                     array_push($item_data, [
                         'cost_centre_id' => $cost_center,
                         'chart_of_account_id' => $debit_acc_id,
@@ -1797,7 +1825,7 @@ class BillTrackingService
 
                     array_push($item_data, [
                         'cost_centre_id' => $cost_center,
-                        'chart_of_account_id' => $credit_acc_id ,
+                        'chart_of_account_id' => $credit_acc_id,
                         'debit' => 0,
                         'credit' => $bill_amount,
                         'narration' => $supplier['supplier_name']." ".$billReceive->bill->bill_type." bill payable :: [Bill No. $billReceive->invoice_no]",
@@ -1806,6 +1834,11 @@ class BillTrackingService
                     ]);
 
                     $journal = $this->financeService->saveLedgerEntries(5, date('Y-m-d H:i:s'), 1, '', 'Bill Payable', $item_data,  $exchangeRateId , 0, 0, 0, 0, $json_data);
+                    $entry_id = $journal['entry']->id;
+                    if($journal['success'] == true && count($item_data2) > 0){
+                        $journal2 = $this->financeService->saveLedgerEntries(5, date('Y-m-d H:i:s'), 1, '', 'Bill Payable', $item_data2,  $exchangeRateId , 0, 0, 0, 0, $json_data);
+                        $entry_id = $journal2['entry']->id;
+                    }
                     if($billReceive->compliance_status == 1){
                         saveComplianceEntries(5, date('Y-m-d H:i:s'), 1, '', 'Bill Approval', $item_data, $exchangeRateId, 0, 0, 0, 0,$json_data);
                     }

@@ -359,9 +359,11 @@
 													<select name="high_priority" id="priority-status" class="form-control"
 		                                                required>
 		                                                <option value="N" selected>Regular</option>
-		                                                <option value="Y">High</option>
+		                                                <option value="HV">High Value</option>
+		                                                <option value="SL">Short Lead-time</option>
+		                                                <option value="HV_SL">High Value & Short Lead-time</option>
 		                                            </select>
-													<label for="priority-status">Priority</label>
+													<label for="priority-status">Category</label>
 												</div>
 											</div>
 										</div>

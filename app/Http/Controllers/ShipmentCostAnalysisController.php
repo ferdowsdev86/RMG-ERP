@@ -124,6 +124,43 @@ class ShipmentCostAnalysisController extends Controller
             ->keyBy('mr_order_entry_order_id')
             ->toArray();
 
+        $orderPreCmAndPostCm = DB::table('mr_order_entry as o')
+                                    ->leftJoin('mr_order_bom_other_costing as bom', 'bom.mr_order_entry_order_id', '=', 'o.order_id')
+                                    ->whereIn('o.order_id', $orderIds)
+                                    ->select(
+                                        'o.order_id',
+                                        DB::raw("SUM(bom.testing_cost + bom.commercial_cost + bom.tc_cost + bom.inspection_cost + bom.freight_cost + bom.courier_cost + bom.certificate_cost + bom.common_ho_cost) as other_cost"),
+                                        DB::raw("SUM(bom.post_testing_cost + bom.post_commercial_cost + bom.post_tc_cost + bom.post_inspection_cost + bom.post_freight_cost + bom.post_courier_cost + bom.post_certificate_cost + bom.post_common_ho_cost) as actual_other_cost")
+                                    )
+                                    ->get()
+                                    ->keyBy('order_id');
+
+        $withoutWashAndStoneNewOprCost = DB::table("mr_order_operation_n_cost")
+                                            ->select("mr_order_entry_order_id as order_id", DB::raw("SUM(unit_price) as price"), DB::raw("SUM(post_price) as actual_price"))
+                                            ->whereIn('mr_order_entry_order_id', $orderIds)
+                                            ->where('opr_type', 2)
+                                            ->whereNotIn('mr_operation_opr_id', [9, 16, 17])
+                                            ->get()
+                                            ->keyBy('order_id');
+
+        $stoneOprCost = DB::table("mr_order_operation_n_cost")
+                                ->select("mr_order_entry_order_id as order_id", DB::raw("SUM(unit_price) as price"), DB::raw("SUM(post_price) as actual_price"))
+                                ->whereIn('mr_order_entry_order_id', $orderIds)
+                                ->where('opr_type', 2)
+                                ->whereIn('mr_operation_opr_id', [16])
+                                ->get()
+                                ->keyBy('order_id');
+
+        $valueAddedCosts = [];
+        foreach ($orderIds as $orderId) {
+            $valueAddedCosts[$orderId] = (!empty($orderPreCmAndPostCm[$orderId]) ? $orderPreCmAndPostCm[$orderId]->other_cost : 0) + (!empty($withoutWashNewOprCost[$orderId]) ? $withoutWashAndStoneNewOprCost[$orderId]->price : 0);
+        }
+
+        $actualCosts = [];
+        foreach ($orderIds as $orderId) {
+            $actualCosts[$orderId] = (!empty($orderPreCmAndPostCm[$orderId]) ? $orderPreCmAndPostCm[$orderId]->actual_other_cost : 0) + (!empty($withoutWashAndStoneNewOprCost[$orderId]) ? $withoutWashAndStoneNewOprCost[$orderId]->actual_price : 0) + (!empty($stoneOprCost[$orderId]) ? $stoneOprCost[$orderId]->actual_price : 0);
+        }
+        
         $sales_contract_data = DB::table("mr_order_entry as o")
         ->leftJoin('mr_order_bom_other_costing as c', 'o.order_id', 'c.mr_order_entry_order_id')
         ->leftJoin('cm_sales_contract as sc', 'o.sales_contract_id', 'sc.id')
@@ -174,8 +211,11 @@ class ShipmentCostAnalysisController extends Controller
                     ) + c.consumption
                 ) * o.order_qty
         END)*c.precost_unit_price, 2) as costing_value"),
+        DB::raw("SUM(c.post_value) as actual_cost")
         )
         ->get();
+
+        $actualMaterialCosting = $preCostingData->keyBy('order_id');
        
         $bomIds = $preCostingData->pluck('bom_id')->toArray();
 
@@ -212,7 +252,7 @@ class ShipmentCostAnalysisController extends Controller
             ];
         });
 
-        $order_data =  $orderData->where('order_qty','>',0)->map(function($q) use ($sales_contract_data,$order_item_data,$wash_and_value_added_cost,$shiopment_data){
+        $order_data =  $orderData->where('order_qty','>',0)->map(function($q) use ($sales_contract_data,$order_item_data,$wash_and_value_added_cost,$shiopment_data, $valueAddedCosts, $stoneOprCost, $actualCosts, $actualMaterialCosting){
             if($this->date_type == 'production')
             {
                 $q->shipped_qty = $shiopment_data[$q->order_id]->shipped_qty ?? 0;
@@ -302,19 +342,35 @@ class ShipmentCostAnalysisController extends Controller
             $q->total_acc_pi_value = $q->zipper_acc_pi_value + $q->thread_acc_pi_value + $q->button_acc_pi_value + $q->label_acc_pi_value + $q->others_acc_pi_value;
             $q->total_acc_used_value = $q->zipper_acc_used_value + $q->thread_acc_used_value + $q->button_acc_used_value + $q->label_acc_used_value + $q->others_acc_used_value;
 
-            $q->value_added_cost = number_format($q->order_qty * ($wash_and_value_added_cost[$q->order_id]->value_added_price ?? 0),2,'.','');
-            $q->total_wash_cost  = number_format($q->order_qty * ($wash_and_value_added_cost[$q->order_id]->wash_price ?? 0),2,'.','');
-            $q->total_costing_value = $q->total_fabric_costing_value + $q->total_acc_costing_value + $q->value_added_cost + $q->total_wash_cost;
-            $q->total_pi_value = $q->total_fabric_pi_value + $q->total_acc_pi_value + $q->value_added_cost + $q->total_wash_cost;
+            // $q->value_added_cost = number_format($q->order_qty * ($wash_and_value_added_cost[$q->order_id]->value_added_price ?? 0),2,'.','');
             
+            $q->value_added_cost_unit = !empty($valueAddedCosts[$q->order_id]) ? $valueAddedCosts[$q->order_id] : 0;
+            $q->value_added_cost = number_format($q->order_qty * $q->value_added_cost_unit,2,'.','');
+            $q->total_wash_cost  = number_format($q->order_qty * ($wash_and_value_added_cost[$q->order_id]->wash_price ?? 0),2,'.','');
 
+            
+            $q->stone_cost_per_unit = !empty($stoneOprCost[$q->order_id]) ? $stoneOprCost[$q->order_id]->price : 0;
+            $q->stone_cost = number_format($q->stone_cost_per_unit * $q->order_qty, 2, '.', '');
+
+            $q->total_costing_value = $q->total_fabric_costing_value + $q->total_acc_costing_value + $q->value_added_cost + $q->total_wash_cost + $q->stone_cost;
+            $q->total_pi_value = $q->total_fabric_pi_value + $q->total_acc_pi_value + $q->value_added_cost + $q->total_wash_cost + $q->stone_cost;
+
+            $q->actual_unit_cost = $actualCosts[$q->order_id] ?? 0;
+            // $q->actual_unit_cost += !empty($actualMaterialCosting[$q->order_id]) ? $actualMaterialCosting[$q->order_id]->actual_cost : 0;
+            $q->actual_cost = ($q->actual_unit_cost * $q->order_qty) + !empty($actualMaterialCosting[$q->order_id]) ? $actualMaterialCosting[$q->order_id]->actual_cost : 0;
+            
             $q->pre_costing_cm = $q->order_value - $q->total_costing_value;
             $q->pi_cm = $q->order_value - $q->total_pi_value;
 
-            $q->post_value_added_cost = number_format($q->shipped_qty * ($wash_and_value_added_cost[$q->order_id]->value_added_price ?? 0),2,'.','');
+            $q->actual_cm = $q->order_value - $q->actual_cost;
+
+            $q->post_value_added_cost = number_format($q->shipped_qty * $q->value_added_cost_unit,2,'.','');
             $q->post_total_wash_cost  = number_format($q->shipped_qty * ($wash_and_value_added_cost[$q->order_id]->wash_price ?? 0),2,'.','');
+            $q->post_stone_cost = number_format($q->stone_cost_per_unit * $q->shipped_qty, 2, '.', '');
             $q->total_used_value = $q->total_fabric_used_value + $q->total_acc_used_value + $q->post_value_added_cost + $q->post_total_wash_cost;
             $q->post_cost_cm = $q->shipped_value - $q->total_used_value;
+
+
             return $q;
         })->values();
 

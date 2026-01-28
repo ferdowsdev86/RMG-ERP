@@ -25,7 +25,6 @@
                   v-model="fields.bill_type"
                   :options="attributes.bill_types"
                   placeholder="Select Please..."
-                  @input="getBillWiseSuppliers"
                 ></v-select>
                 <label for="bill_type">Bill Type</label>
               </div>
@@ -1202,18 +1201,18 @@ export default {
         });
     },
 
-    async getBillWiseSuppliers() {
-      this.report_data = [];
-      this.invoiceList = [];
-      this.fields.invoice_no = [];
-      this.attributes.suppliers = [];
-      this.fields.supplier_id = "";
-      if (this.fields.bill_type == "PO Bill" || this.fields.bill_type == "PO Advance") {
-        this.attributes.suppliers = this.initSuppliers;
-      } else if (this.fields.bill_type == "Sub Contract") {
-        this.attributes.suppliers = this.attributes.sub_contract_suppliers;
-      }
-    },
+    // async getBillWiseSuppliers() {
+    //   this.report_data = [];
+    //   this.invoiceList = [];
+    //   this.fields.invoice_no = [];
+    //   this.attributes.suppliers = [];
+    //   this.fields.supplier_id = "";
+    //   if (this.fields.bill_type == "PO Bill" || this.fields.bill_type == "PO Advance") {
+    //     this.attributes.suppliers = this.initSuppliers;
+    //   } else if (this.fields.bill_type == "Sub Contract") {
+    //     this.attributes.suppliers = this.attributes.sub_contract_suppliers;
+    //   }
+    // },
 
     async getPaymentData() {
       console.log(this.fields.invoice_no);

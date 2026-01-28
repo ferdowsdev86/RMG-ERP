@@ -564,9 +564,8 @@ class BillAuditController extends Controller
                     $getProcess = BillReceive::getBillProcess();
                     $approvalProcess = collect($getProcess->active_process)->keyBy('permission');
                 }
-                // dd($getProcess);
                 $approvalProcessKeys = array_keys($approvalProcess->toArray());
-                // dd($approvalProcessKeys);
+                // dd($approval->status, MrCommonApproval::STATUS_APPROVED);
                 $bill_status = $request->status;
                 // dd($approval->status,$bill_status,MrCommonApproval::STATUS_APPROVED);
                 if($approval->status == MrCommonApproval::STATUS_APPROVED) {
@@ -581,7 +580,6 @@ class BillAuditController extends Controller
 
                         $current_permission = $approvalProcessKeys[array_search($approval['process_details']['permission'],$approvalProcessKeys)];
                         $current_process = $approvalProcess[$current_permission];
-                        // dd($current_permission);
 
                         if(auth()->user()->canany(['Cost and Freight Bill Audit Head','Bill Approval Audit Head','TT RTGS Audit Head','TT Audit Head'])) {
                             $bl_status = "";
@@ -714,7 +712,7 @@ class BillAuditController extends Controller
                             $data['message'] = 'No approval person found!';
                             return response()->json($data);
                         }
-
+                        // dd($nextProcess, $approve_data_exist);
                         if($nextProcess != null && $approve_data_exist)
                         {
                             $approval = array(
@@ -753,13 +751,12 @@ class BillAuditController extends Controller
                             {
                                 BTBChildInsurance::where('bill_rcv_id',$id)->update(['audit_status'=>1]);
                             }
-
                             // dd($billReceive->status, BillReceive::STATUS_SENT_TO_FINANCE);
                             if(in_array($billReceive->status, [BillReceive::STATUS_SENT_TO_FINANCE, 52]))
                             // if($billReceive->status == BillReceive::STATUS_SENT_TO_FINANCE)
                             {
                                 // dd(2);
-                                // dd($billReceive->subject->type);
+                                // dd($billReceive->bill_receive_type, $billReceive->supplier_id);
                                 if (in_array($billReceive->bill_receive_type,[22, 23])) {
                                     if($billReceive->subject->type == 'Internal' || $billReceive->bill_receive_type == 23) {
                                         $journal = $this->billTrackingService->cnf_import_expense_journal($billReceive);
@@ -879,6 +876,7 @@ class BillAuditController extends Controller
                                                 return response()->json($data);
                                             }
                                         } else {
+                                            // dd(4);
                                             if(str_replace('\\', '-', $billReceive->supplier_type) == 'App-Models-Transport-TrVehicle')
                                             {
                                                 $journal = $this->billTrackingService->payable_create_journal($billReceive);
@@ -890,7 +888,7 @@ class BillAuditController extends Controller
                                                     return response()->json($data);
                                                 }
                                             }else{
-                                                $not_payable_bill_types = [BillType::BILL_TYPE_TRANSPORT,BillType::BILL_TYPE_SERVICE_N_SUPPORT, 94];
+                                                $not_payable_bill_types = [BillType::BILL_TYPE_TRANSPORT,BillType::BILL_TYPE_SERVICE_N_SUPPORT];
                                                 $entry_cq = Entry::where('subject_id', $billReceive->id)->where('subject_type', 'Bill Payable');
                                                 if(!$entry_cq->exists() && !in_array($billReceive->bill_receive_type, $not_payable_bill_types)){
                                                     $journal = $this->billTrackingService->payable_create_journal($billReceive);

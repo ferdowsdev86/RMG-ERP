@@ -433,9 +433,18 @@
                                 <td>{{ extra }}</td>
 
                                 <th :class="'extra_' + key" @dblclick="handleDblClick($event)">{{ extra }}</th>
-                                <td colspan="4"></td>
+                                <th>{{ order.order_qty }}</th>
+                                <th :class="'extra_value_' + key" @dblclick="handleDblClick($event)">
+                                  {{ roundNumber(extra * order.order_qty, 2) }}
+                                </th>
+                                <td></td>
+                                <td></td>
                                 <th :class="'extra_' + key" @dblclick="handleDblClick($event)">{{ extra }}</th>
-                                <td colspan="3"></td>
+                                <td></td>
+                                <th :class="'extra_value_' + key" @dblclick="handleDblClick($event)">
+                                  {{ roundNumber(extra * order.order_qty, 2) }}
+                                </th>
+                                <td></td>
                                 <th :class="'extra_' + key" @dblclick="handleDblClick($event)">{{summary.extra.post_cost[`post_${key}`] }}</th>
                                 <td colspan="7"></td>
                               </tr>
@@ -944,7 +953,7 @@ export default {
       const cons = Number(consumption) || 0;
       const extra = Number(extraPercent) || 0;
       const extraQty = (cons / 100) * extra;
-      return (cons + extraQty).toFixed(2);
+      return (cons + extraQty).toFixed(4);
     },
 
     limitText(text, length) {

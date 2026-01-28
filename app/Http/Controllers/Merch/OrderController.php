@@ -1607,9 +1607,9 @@ class OrderController extends Controller
                 "),
                 DB::raw("
                     CASE
-                        WHEN moe.high_priority = 'HV' THEN 'High Value'
-                        WHEN moe.high_priority = 'SL' THEN 'Short Lead-time'
-                        WHEN moe.high_priority = 'HV_SL' THEN 'High Value & Short Lead-time'
+                        WHEN moe.high_priority = 'HV' THEN 'HV'
+                        WHEN moe.high_priority = 'SL' THEN 'SL'
+                        WHEN moe.high_priority = 'HV_SL' THEN 'HV & SL'
                         ELSE 'Regular'
                     END AS high_priority_label
                 "),

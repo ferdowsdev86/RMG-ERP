@@ -48,7 +48,7 @@
                   <label>For Month</label>
                 </div>
               </div>
-              <div class="col-md-1">
+              <div class="col-md-2">
                 <button class="btn btn-primary btn-sm" @click="getData">
                   <i class="fa fa-search"></i>
                 </button>
@@ -82,167 +82,169 @@
             <template v-else-if="parseFloat(budget_data.length) > 0">
               <div class="row">
                 <div class="col-lg-12">
-                  <table class="table table-bordered">
-                    <thead>
-                      <tr class="text-center bg-primary">
-                        <th>Sl</th>
-                        <th>Unit</th>
-                        <th>Cost Center</th>
-                        <th>Month</th>
-                        <th>Budget Amount</th>
-                        <th>Approved Amount</th>
-                        <th>Created By</th>
-                        <th>Created At</th>
-                        <th>Status</th>
-                        <th>HOD Approved By </th>
-                        <th>Finance Approved By</th>
-                        <!-- <th>Approved At</th> -->
-                        <th></th>
-                      </tr>
-                    </thead>
-                    <tbody>
-                      <tr v-for="(dt, i) in budget_data" :key="i">
-                        <td class="text-center">{{ i + 1 }}</td>
-                        <td class="text-center">{{ dt.unit?.hr_unit_short_name }}</td>
-                        <td class="text-center">{{ dt.cost_center?.name }}</td>
-                        <td class="text-center">{{ formatMonthYear(dt.month) }}</td>
-                        <td class="text-right">{{ dt.budget_amount }}</td>
-                        <td class="text-right">{{ dt.approved_amount }}</td>
-                        <td nowrap>
-                          {{ dt.created_by?.name }} ({{ dt.created_by?.associate_id }})
-                        </td>
-                        <td nowrap class="text-center">
-                          {{ formatDate(dt.created_at) }}
-                        </td>
-                        <td>
-                          <span class="badge badge-warning" v-if="dt.status == 0">
-                            Pending</span
-                          >
-                          <span class="badge badge-primary" v-if="dt.status == 3">
-                            HOD Draft</span
-                          >
-                          <span class="badge badge-info" v-if="dt.status == 4">
-                            HOD Approved</span
-                          >
-                          <span class="badge badge-success" v-if="dt.status == 1">
-                            Approved</span
-                          >
-                          <span class="badge badge-danger" v-if="dt.status == 2">
-                            Rejected</span
-                          >
-                        </td>
-                        <td>
-                          <span>
-                            {{
-                              (() => {
-                                const employees =
-                                  dt.childs?.flatMap(c => c.childs || []) || [];
-
-                                const hod = employees.find(
-                                  e => e.status == 1 && e.hod
-                                );
-
-                                return hod
-                                  ? `${hod.hod.name} (${hod.hod.associate_id})`
-                                  : '-';
-                              })()
-                            }}
-                          </span>
-                        </td>
-                        <td>
-                          <span v-if="dt.budget_approved_by">
-                            {{ dt.budget_approved_by?.name }}
-                            ({{ dt.budget_approved_by?.associate_id }})
-                          </span>
-                          <span v-else>
-                            -
-                          </span>
-                        </td>
-                        <!-- <td nowrap class="text-center">
-                          {{
-                            dt.budget_approved_at ? formatDate(dt.budget_approved_at) : ""
-                          }}
-                        </td> -->
-                        <td nowrap class="text-center">
-                          <template
-                            v-if="attrs.action === 'approve' && parseInt(dt.status) === 1"
-                          >
-                            <button
-                              class="btn btn-sm btn-success"
-                              @click="getBudgetData(dt, 'view')"
+                  <div class="table-responsive">
+                    <table class="table table-bordered">
+                      <thead>
+                        <tr class="text-center bg-primary">
+                          <th>Sl</th>
+                          <th>Unit</th>
+                          <th>Cost Center</th>
+                          <th>Month</th>
+                          <th>Budget Amount</th>
+                          <th>Approved Amount</th>
+                          <th>Created By</th>
+                          <th>Created At</th>
+                          <th>Status</th>
+                          <th>HOD Approved By </th>
+                          <th>Finance Approved By</th>
+                          <!-- <th>Approved At</th> -->
+                          <th></th>
+                        </tr>
+                      </thead>
+                      <tbody>
+                        <tr v-for="(dt, i) in budget_data" :key="i">
+                          <td class="text-center">{{ i + 1 }}</td>
+                          <td class="text-center">{{ dt.unit?.hr_unit_short_name }}</td>
+                          <td class="text-center">{{ dt.cost_center?.name }}</td>
+                          <td class="text-center">{{ formatMonthYear(dt.month) }}</td>
+                          <td class="text-right">{{ dt.budget_amount }}</td>
+                          <td class="text-right">{{ dt.approved_amount }}</td>
+                          <td nowrap>
+                            {{ dt.budget_input_by?.name }} ({{ dt.budget_input_by?.associate_id }})
+                          </td>
+                          <td nowrap class="text-center">
+                            {{ formatDate(dt.created_at) }}
+                          </td>
+                          <td>
+                            <span class="badge badge-warning" v-if="dt.status == 0">
+                              Pending</span
                             >
-                              <i class="fa fa-eye"></i>
-                            </button>
-                            <a
-                              v-if="canEditBudget(dt)"
-                              class="btn btn-sm btn-primary"
-                              @click="getBudgetAmountHistory(dt.id, dt.month)"
-                              ><i class="fa fa-eye"></i
-                            ></a>
-                          </template>
+                            <span class="badge badge-primary" v-if="dt.status == 3">
+                              HOD Draft</span
+                            >
+                            <span class="badge badge-info" v-if="dt.status == 4">
+                              HOD Approved</span
+                            >
+                            <span class="badge badge-success" v-if="dt.status == 1">
+                              Approved</span
+                            >
+                            <span class="badge badge-danger" v-if="dt.status == 2">
+                              Rejected</span
+                            >
+                          </td>
+                          <td>
+                            <span>
+                              {{
+                                (() => {
+                                  const employees =
+                                    dt.childs?.flatMap(c => c.childs || []) || [];
 
-                          <template v-else>
-                            <template v-if="attrs.action === 'input'">
+                                  const hod = employees.find(
+                                    e => e.status == 1 && e.hod
+                                  );
+
+                                  return hod
+                                    ? `${hod.hod.name} (${hod.hod.associate_id})`
+                                    : '-';
+                                })()
+                              }}
+                            </span>
+                          </td>
+                          <td>
+                            <span v-if="dt.budget_approved_by">
+                              {{ dt.budget_approved_by?.name }}
+                              ({{ dt.budget_approved_by?.associate_id }})
+                            </span>
+                            <span v-else>
+                              -
+                            </span>
+                          </td>
+                          <!-- <td nowrap class="text-center">
+                            {{
+                              dt.budget_approved_at ? formatDate(dt.budget_approved_at) : ""
+                            }}
+                          </td> -->
+                          <td nowrap class="text-center">
+                            <template
+                              v-if="attrs.action === 'approve' && parseInt(dt.status) === 1"
+                            >
                               <button
-                                class="btn btn-sm btn-info"
-                                @click="getBudgetData(dt, 'input')"
+                                class="btn btn-sm btn-success"
+                                @click="getBudgetData(dt, 'view')"
                               >
-                                <i class="fa fa-edit"></i>
+                                <i class="fa fa-eye"></i>
                               </button>
+                              <a
+                                v-if="canEditBudget(dt)"
+                                class="btn btn-sm btn-primary"
+                                @click="getBudgetAmountHistory(dt.id, dt.month)"
+                                ><i class="fa fa-eye"></i
+                              ></a>
                             </template>
-                            <template v-else-if="dt.budget_amount > 0">
-                              <template
-                                v-if="
-                                  parseInt(dt.status) == 0 || parseInt(dt.status) == 3
-                                "
-                              >
-                                <a
-                                  v-if="canEditBudget(dt)"
-                                  class="btn btn-sm btn-primary"
-                                  @click="getBudgetAmountHistory(dt.id, dt.month)"
-                                  ><i class="fa fa-edit"></i
-                                ></a>
+
+                            <template v-else>
+                              <template v-if="attrs.action === 'input'">
+                                <button
+                                  class="btn btn-sm btn-info"
+                                  @click="getBudgetData(dt, 'input')"
+                                >
+                                  <i class="fa fa-edit"></i>
+                                </button>
                               </template>
-                              <template v-if="parseInt(dt.status) == 4">
-                                <template v-if="attrs.is_approve">
-                                  <a
-                                    class="btn btn-sm btn-primary"
-                                    @click="getBudgetData(dt, 'approve')"
-                                    ><i class="fa fa-edit"></i
-                                  ></a>
-                                </template>
-                                <template v-else>
+                              <template v-else-if="dt.budget_amount > 0">
+                                <template
+                                  v-if="
+                                    parseInt(dt.status) == 0 || parseInt(dt.status) == 3
+                                  "
+                                >
                                   <a
                                     v-if="canEditBudget(dt)"
                                     class="btn btn-sm btn-primary"
                                     @click="getBudgetAmountHistory(dt.id, dt.month)"
-                                    ><i class="fa fa-eye"></i
+                                    ><i class="fa fa-edit"></i
                                   ></a>
+                                </template>
+                                <template v-if="parseInt(dt.status) == 4">
+                                  <template v-if="attrs.is_approve">
+                                    <a
+                                      class="btn btn-sm btn-primary"
+                                      @click="getBudgetData(dt, 'approve')"
+                                      ><i class="fa fa-edit"></i
+                                    ></a>
+                                  </template>
+                                  <template v-else>
+                                    <a
+                                      v-if="canEditBudget(dt)"
+                                      class="btn btn-sm btn-primary"
+                                      @click="getBudgetAmountHistory(dt.id, dt.month)"
+                                      ><i class="fa fa-eye"></i
+                                    ></a>
+                                  </template>
                                 </template>
                               </template>
                             </template>
-                          </template>
-                        </td>
-                      </tr>
-                      <tr>
-                        <td></td>
-                        <td></td>
-                        <td></td>
-                        <td class="text-right font-weight-bold">Total</td>
-                        <td class="text-right font-weight-bold">
-                          {{ total_budget_amount }}
-                        </td>
-                        <td class="text-right font-weight-bold">
-                          {{ total_approved_amount }}
-                        </td>
-                        <td></td>
-                        <td></td>
-                        <td></td>
-                        <td></td>
-                        <td></td>
-                      </tr>
-                    </tbody>
-                  </table>
+                          </td>
+                        </tr>
+                        <tr>
+                          <td></td>
+                          <td></td>
+                          <td></td>
+                          <td class="text-right font-weight-bold">Total</td>
+                          <td class="text-right font-weight-bold">
+                            {{ total_budget_amount }}
+                          </td>
+                          <td class="text-right font-weight-bold">
+                            {{ total_approved_amount }}
+                          </td>
+                          <td></td>
+                          <td></td>
+                          <td></td>
+                          <td></td>
+                          <td></td>
+                        </tr>
+                      </tbody>
+                    </table>  
+                  </div>
                 </div>
               </div>
             </template>

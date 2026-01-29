@@ -102,6 +102,26 @@ class PurchaseController extends BaseController
                 $vat_compliance = $ftc['vat_compliance'];
             }
 
+            $po_bill_qry = DB::table('pms.billing_master')->where('po_id', $ftc['id'])->get();
+            foreach($po_bill_qry as $po_bill_ftc){
+                $po_info = DB::table('pms.purchase_orders')
+                    ->where('id', $ftc['id'])->first();
+                $sub_total_amount = $po_bill_ftc->sub_total_amount;
+                $bill_tax = ($ftc['tax'] / $po_info->total_price) * $sub_total_amount;
+                
+                DB::table('pms.billing_master')
+                ->where('id', $po_bill_ftc->id)
+                ->update([
+                    'tax_amount' => $bill_tax
+                ]);
+
+                DB::table('pms.supplier_payments')
+                ->where('bm_id', $po_bill_ftc->id)
+                ->update([
+                    'tax_amount' => $bill_tax
+                ]);
+            }
+
             DB::table('pms.purchase_orders')
             ->where('id', $ftc['id'])
             ->update([

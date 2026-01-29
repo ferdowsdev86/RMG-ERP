@@ -90,6 +90,16 @@ class OnePointFiveInspectionController extends Controller
             ->when($request->status == 1, function($q) use ($request) { 
                 $q->where('a.one_pt_five_status', 1);
             })
+            // Po Filter (Omee)
+            ->when($request->po, function ($q) use ($request) {
+                $q->whereExists(function ($sub) use ($request) {
+                    $sub->select(DB::raw(1))
+                        ->from('mbm_store_inventory.st_accessories_details as sad2')
+                        ->join('mr_purchase_order as po2', 'po2.po_id', '=', 'sad2.po_id')
+                        ->whereColumn('sad2.gate_in_details_id', 'gd.id')
+                        ->where('po2.po_no', 'LIKE', '%' . $request->po . '%');
+                });
+            })
             ->when($request->status == 2, function($q) use ($request) { 
                 $q->whereNull('a.one_pt_five_status');
             });

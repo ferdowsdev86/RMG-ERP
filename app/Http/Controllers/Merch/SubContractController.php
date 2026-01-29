@@ -21,6 +21,7 @@ use App\Models\PmsModels\SupplierPayment;
 use App\Models\PmsModels\SupplierLedgers;
 use App\Services\Finance\FinanceService;
 use App\Models\OS\OsOrder;
+use App\Models\OS\Unit as OsUnit;
 class SubContractController extends Controller
 {
     protected $financeService;
@@ -46,7 +47,12 @@ class SubContractController extends Controller
     public function invoices(){
         $data['units'] = DB::table('mbm_os.os_units')->select('shortcode', 'id')->orderBy('shortcode', 'asc')->get();
         $data['suppliers'] = DB::table('mr_supplier')->get(['sup_id as id', 'sup_name'])->keyBy('id')->toArray();
-        $data['buyers'] = buyer_by_id();
+        $data['buyers'] = DB::table('mbm_os.os_orders as o')
+        ->join('mr_buyer as b', 'b.b_id', 'o.mr_buyer_id')
+        ->select('o.mr_buyer_id as b_id', 'b_shortname')
+        ->groupBy('mr_buyer_id')
+        ->orderBy('b_shortname', 'asc')
+        ->get(); //buyer_by_id();
         $data['hr_units'] = DB::table('hr_unit')->select('hr_unit_id as id', 'hr_unit_short_name as name')->get();
         return view('merch.sub-contract.invoices', compact('data'));
     }
@@ -177,16 +183,18 @@ class SubContractController extends Controller
         // ->get();
 
         $qry = DB::table('mbm_bt.bill_receive as br')
-        ->leftJoin('mbm_os.os_units as u', 'u.id', 'br.supplier_id')
-        ->join('mr_buyer as b', 'b.b_id', 'br.buyer_id')
+        ->leftJoin('hr_unit as u', 'u.hr_unit_id', 'br.unit_id')
+        ->leftJoin('mr_buyer as b', 'b.b_id', 'br.buyer_id')
+        ->leftJoin('mr_supplier as sup', 'sup.sup_id', 'br.supplier_id')
         ->select(
             'br.id',
             'br.invoice_no',
-            'br.amount as value',
+            'br.amount',
             'br.bill_of_date as invoice_date',
-            'u.shortcode',
+            'u.hr_unit_short_name as to_unit',
             'b.b_shortname as buyer',
-            'br.status as br_status'
+            'br.status as br_status',
+            'sup.sup_name as from_unit'
         )
         ->where('br.gsl_unit', 1)
         ->orderBy('br.id', 'desc')
@@ -473,6 +481,9 @@ class SubContractController extends Controller
         ->when($request->order_code, function($q) use ($request){
             $q->where('pccg.order_code', 'LIKE', "%".$request->order_code."%");
         })
+        ->when($request->challan_no, function($q) use ($request){
+            $q->where('pcm.challan_no', 'LIKE', "%".$request->challan_no."%");
+        })
         ->orderBy('pcm.challan_no', 'asc')
         ->get();
 
@@ -548,7 +559,7 @@ class SubContractController extends Controller
                 'hr_unit_id' => $employee->as_unit_id,
                 'hr_department_id' => $employee->as_department_id,
             ])->first();
-
+            $os_qry = OsUnit::find($os_unit_id);
             $billData = [
                 'code' => 'BL'.date('ymdHis'),
                 'invoice_no' => $invoice_no,
@@ -561,8 +572,8 @@ class SubContractController extends Controller
                 'unit_id' => $hr_unit_id,
                 'gsl_unit' => 1,
                 'buyer_id' => $buyer_id,
-                'supplier_id' => $os_unit_id,
-                'supplier_type' => 'App\Models\OS\Unit',
+                'supplier_id' => $os_qry->mr_supplier_id,
+                'supplier_type' => 'App\Models\Merch\Supplier',
                 'bill_of_date' => $invoice_date,
                 'created_by' => auth()->user()->id,
                 'author_id' => auth()->user()->id,

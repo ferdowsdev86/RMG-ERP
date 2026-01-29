@@ -24,14 +24,11 @@ class SupplierPaymentService
 {
     public function index()
     {
-        $suppliers = Supplier::where('status', 1)
-            ->selectRaw("sup_id,CONCAT(sup_name,' | ',sup_code) as name")
+        $suppliers = Supplier::select("sup_id as id", "sup_name as name")
+            ->where('status', 1)
             ->orderBy('sup_name', 'asc')
             ->get();
-        // $data['shipping_companies'] = ShippingCompany::select('id', 'ship_company_name as name')->get()->toArray();
-        // $data['sub_contract_suppliers'] = SubContractSupplier::select('id', 'sup_name as name')->get()->toArray();
-        // $data['OfficeFactoryRentSupplier'] = OfficeFactoryRentSupplier::all();
-        $data['suppliers'] = $suppliers; //array_merge($suppliers, $shipping_supplier, $SubContractSuppliers);
+        $data['suppliers'] = $suppliers;
         $data['bill_types'] = ['PO Advance','PO Bill','Sub Contract'];
         $data['cheque_types'] = ['A/C Payee','Cash'];
         $data['payments_types'] = ['Cash','Cheque','Cash & Cheque','TT-RTGS','TT-RTGS-CASH'];
@@ -246,8 +243,8 @@ class SupplierPaymentService
                 $bill->bill_no =  $item->bill_type == 'po-advance' ? $item->relPurchaseOrder->reference_no : (isset($item->bill) ? $item->bill->bill_no : null);
                 $bill->bill_date =  $item->bill_type == 'po-advance' ? date('d-M-Y',strtotime($item->pay_date)) : (isset($item->bill) ? date('d-M-Y',strtotime($item->bill->bill_date)) : null);
                 $bill->sub_total_amount = $item->sub_total_amount;
-                $bill->vat = $vat_amount ?? 0;
-                $bill->vat_amount = $vat_amount;
+                $bill->vat = number_format($vat_amount, 2, '.', '') ?? 0;
+                $bill->vat_amount = number_format($vat_amount, 2, '.', '');
                 $bill->vat_paid = $item->vat_paid ?? 0;
                 $bill->tax_pct = $tax_pct;
                 $bill->tax = $tax_amount + $item->total_ait_provision ?? 0;
@@ -266,16 +263,16 @@ class SupplierPaymentService
                 }else{
                     if(isset($po_advance[$item->purchase_order_id]))
                     {
-                        $bill->amount = $item->sub_total_amount - ($bill->paid_amount+$po_advance[$item->purchase_order_id]['balance'] + $bill->tax_amount);
-                        $bill->advance_amount = $po_advance[$item->purchase_order_id]['paid_amount'];
-                        $bill->due_amount = $item->total_amount - ($item->paid_amount + $po_advance[$item->purchase_order_id]['balance']);
-                        $bill->payable_amount = $bill->bill_amount - ($vat_amount+$tax_amount+$po_advance[$item->purchase_order_id]['balance']+$bill->paid_amount);
+                        $bill->amount = number_format(($item->sub_total_amount - ($bill->paid_amount+$po_advance[$item->purchase_order_id]['balance'] + $bill->tax_amount)), 2, '.', '');
+                        $bill->advance_amount = number_format($po_advance[$item->purchase_order_id]['paid_amount'], 2, '.', '');
+                        $bill->due_amount = number_format(($item->total_amount - ($item->paid_amount + $po_advance[$item->purchase_order_id]['balance'])), 2, '.', '');
+                        $bill->payable_amount = number_format(($bill->bill_amount - ($vat_amount+$tax_amount+$po_advance[$item->purchase_order_id]['balance']+$bill->paid_amount)), 2, '.', '');
                         $po_advance[$item->purchase_order_id]['balance'] = 0;
                     }else{
-                        $bill->amount = $item->sub_total_amount - ($bill->paid_amount + $bill->tax_amount);
+                        $bill->amount = number_format(($item->sub_total_amount - ($bill->paid_amount + $bill->tax_amount)), 2, '.', '');
                         $bill->advance_amount = 0;
-                        $bill->due_amount = $item->total_amount - $item->paid_amount;
-                        $bill->payable_amount = $bill->sub_total_amount - ($tax_amount+$bill->paid_amount);
+                        $bill->due_amount = number_format($item->total_amount - $item->paid_amount, 2, '.', '');
+                        $bill->payable_amount = number_format(($bill->sub_total_amount - ($tax_amount+$bill->paid_amount)), 2, '.', '');
                         // dd($bill->id);
                     }
                 }
@@ -301,7 +298,7 @@ class SupplierPaymentService
     public function store($request)
     {
         // dd($request->all());
-        $request['supplier_id']     = $request->supplier_id['sup_id'];
+        $request['supplier_id']     = $request->supplier_id['id'];
         if(in_array($request->payment_type, ['Cheque', 'Cash & Cheque','TT-RTGS','TT-RTGS-CASH'])){
             $request['bank_account_id'] = $request->bank_account_id['id'];
         }

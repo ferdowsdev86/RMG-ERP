@@ -589,7 +589,6 @@ class BudgetController extends Controller
 
     public function budgetInputData(Request $req)
     {
-
         // dd($req->all());
         $info = auth()->user()->employee;
         $user_unit_id = $info->as_unit_id;
@@ -605,66 +604,77 @@ class BudgetController extends Controller
         // dd($cc_qry3);
         if ($cost_center || $auth_check) {
             // dd($unit_permissions, $cc_qry3, $cc_qry->name);
-            if (auth()->user()->canany(['Budget', 'Budget Input'])) {
+            if (!auth()->user()->can(['Budget Approve']) && auth()->user()->canany(['Budget', 'Budget Input', 'Budget HOD Approve'])) {
+                $ass_ids = auth()->user()->employee->associate_id;
+                $rep_to = DB::table('hr_as_basic_info')->where('reporting_to', $ass_ids)->pluck('associate_id');
+                $uids = DB::table('users')->whereIn('associate_id', $rep_to)->pluck('id')->toArray();
+                array_push($uids, auth()->user()->id);
                 $budgetData = CashBudgetTransfer::with([
                     'childs.coa',
                     'childs.childs',
-                    'childs.childs.user',
-                    'childs.childs.hod',
+                    // 'childs.childs.user',
+                    // 'childs.childs.hod',
                     'unit',
                     'cost_center',
                     'created_by',
                     'budget_input_by',
                     'budget_approved_by'
                 ])
-                    ->where(function ($q) use ($cc_qry3) {
-                        $q->whereIn('cost_center_id', $cc_qry3);
-                        if (auth()->user()->canany(['Budget Approve'])) {
-                            $q->orWhereIn('status', [1, 4]);
-                        }
-                    })
-
-                    ->whereIn('unit_id', $unit_permissions)
-                    ->when($req->unit_id, function ($q) use ($req) {
-                        $q->where('unit_id', $req->unit_id);
-                    })
-                    ->when($req->cost_center_id, function ($q) use ($req) {
-                        $q->where('cost_center_id', $req->cost_center_id);
-                    })
-                    ->when($req->budget_month, function ($q) use ($req) {
-                        $q->where('month', $req->budget_month);
-                    })
-                    ->orderBy('month', 'desc')
-                    ->get();
+                ->where('budget_amount', '>', 0)
+                ->whereIn('budget_input_by', $uids)
+                ->where(function ($q) use ($cc_qry3) {
+                    $q->whereIn('cost_center_id', $cc_qry3);
+                    if (auth()->user()->canany(['Budget HOD Approve'])) {
+                        $q->orWhereIn('status', [1, 4]);
+                    }
+                })
+                ->whereIn('unit_id', $unit_permissions)
+                ->when($req->unit_id, function ($q) use ($req) {
+                    $q->where('unit_id', $req->unit_id);
+                })
+                ->when($req->cost_center_id, function ($q) use ($req) {
+                    $q->where('cost_center_id', $req->cost_center_id);
+                })
+                ->when($req->budget_month, function ($q) use ($req) {
+                    $q->where('month', $req->budget_month);
+                })
+                ->orderBy('budget_input_by', 'asc')
+                ->orderBy('status', 'asc')
+                ->orderBy('month', 'desc')                
+                ->get();
             } else {
                 $budgetData = CashBudgetTransfer::with([
                     'childs.coa',
                     'childs.childs',
-                    'childs.childs.user',
-                    'childs.childs.hod',
+                    // 'childs.childs.user',
+                    // 'childs.childs.hod',
                     'unit',
                     'cost_center',
                     'created_by',
                     'budget_input_by',
                     'budget_approved_by'
                 ])
-                    ->when(!$auth_check, function ($q) use ($user_unit_id) {
-                        $q->where('unit_id', $user_unit_id);
-                    })
-                    ->when(!$auth_check, function ($q) use ($cost_center) {
-                        $q->where('cost_center_id', $cost_center->id);
-                    })
-                    ->when($req->unit_id, function ($q) use ($req) {
-                        $q->where('unit_id', $req->unit_id);
-                    })
-                    ->when($req->cost_center_id, function ($q) use ($req) {
-                        $q->where('cost_center_id', $req->cost_center_id);
-                    })
-                    ->when($req->budget_month, function ($q) use ($req) {
-                        $q->where('month', $req->budget_month);
-                    })
-                    ->orderBy('month', 'desc')
-                    ->get();
+                ->where('budget_amount', '>', 0)
+                ->when(!$auth_check, function ($q) use ($user_unit_id) {
+                    $q->where('unit_id', $user_unit_id);
+                })
+                ->when(!$auth_check, function ($q) use ($cost_center) {
+                    $q->where('cost_center_id', $cost_center->id);
+                })
+                ->when($req->unit_id, function ($q) use ($req) {
+                    $q->where('unit_id', $req->unit_id);
+                })
+                ->when($req->cost_center_id, function ($q) use ($req) {
+                    $q->where('cost_center_id', $req->cost_center_id);
+                })
+                ->when($req->budget_month, function ($q) use ($req) {
+                    $q->where('month', $req->budget_month);
+                })
+                ->orderBy('budget_input_by', 'asc')
+                ->orderBy('status', 'asc')
+                ->orderBy('month', 'desc')
+                ->get();
+                // dd($req->budget_month);
             }
         }
         $data = [
@@ -688,8 +698,7 @@ class BudgetController extends Controller
         $is_approve = auth()->user()->canany(['Budget Approve']);
         if (count($dept_head) > 0 || $auth_check) {
             $action = request()->segment(3);
-            if (auth()->user()->canany(["Budget Input", "Budget"])) {
-                $action = request()->segment(3);
+            if (auth()->user()->canany(["Budget Input", "Budget", "Budget HOD Approve"])) {
                 $data = DB::table('hr_as_basic_info as bi')
                     ->join('users as u', 'u.associate_id', '=', 'bi.associate_id')
                     ->whereIn('bi.reporting_to', [$associate_id])
@@ -710,7 +719,6 @@ class BudgetController extends Controller
                     'auth_check' => $auth_check,
                     'superadmin' => $is_super_admin,
                     'dept_unit' => $dept_unit ?? [],
-                    'action' => $action,
                     'is_approve' => $is_approve
                 ];
 

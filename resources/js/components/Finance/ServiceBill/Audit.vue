@@ -139,6 +139,7 @@
                         <th>VAT Amount</th>
                         <th>Tax %</th>
                         <th>Tax Amount</th>
+                        <th>Payable</th>
                       </tr>
                     </thead>
                     <tbody>
@@ -271,6 +272,9 @@
                               class="form-control text-right"
                               @input="calc2(dt)"
                             />
+                          </td>
+                          <td class="text-right">
+                            {{ numberFormat(dt.amount - (parseInt(dt.vat_compliance) == 1 ? dt.vat_amount : 0) - dt.tax_amount) }}
                           </td>
                         </tr>
                       </template>

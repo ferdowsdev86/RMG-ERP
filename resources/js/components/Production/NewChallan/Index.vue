@@ -7,7 +7,7 @@
                     <div class="panel-body">
                         <div class="row">
 
-                            <div class="col-sm-6">
+                            <div class="col-sm-5">
                                 <div class="btn-group" role="group">
                                     <button id="per-page-dropdown" type="button" class="btn btn-outline-primary btn-sm dropdown-toggle" data-toggle="dropdown" aria-haspopup="true" aria-expanded="false">
                                         {{ checkPerPage !== '' ? checkPerPage : options.request.per_page }}
@@ -67,10 +67,12 @@
                                 <a class="btn btn-primary btn-sm" @click="create"> <i class="las la-plus-circle"></i> Add New </a>
                             </div> -->
 
-                            <div class="col-sm-6 d-flex justify-content-end">
-                                <a class="btn btn-primary btn-sm mr-3" @click="poProcess"> <i class="las la-plus-circle"></i> Size Segregate </a>
-                                <a class="btn btn-success btn-sm mr-3" @click="create"> <i class="las la-plus-circle"></i> Add New </a>
-                                <a v-if="attributes.wash_production" class="btn btn-success btn-sm mr-3" @click="washProduction=true"> <i class="las la-plus-circle"></i> Wash Production </a>
+                            <div class="col-sm-7 d-flex justify-content-end">
+                                 <a class="btn btn-success btn-sm mr-3" @click="create"> <i class="las la-plus-circle"></i> Add New </a>
+                                <a class="btn btn-primary btn-xs mr-3 d-flex align-items-center" @click="poProcess"> Size Segregate </a>
+                               
+                                <a v-if="attributes.wash_production" class="btn btn-success btn-xs mr-3  d-flex align-items-center" @click="washProduction=true"> Wash Production </a>
+                                <a v-if="attributes.wash_challan_tracking" class="btn btn-warning btn-xs mr-3  d-flex align-items-center" @click="washChallanTracking=true">Wash Challan Tracking </a>
                                 <div class="form-group has-search">
                                     <span class="fa fa-search form-control-feedback"></span>
                                     <input style="height: 30px !important;" type="search" class="form-control border-primary search-input" v-model.trim="options.request.search" autofocus placeholder="Type here to search..." />
@@ -401,6 +403,7 @@
                 <EditModal v-if="editModal" :data="editData" :challan_id="editChallanId" @hideModal="editModal = false" />
                 <CloneModal v-if="cloneModal" :data="editData" :challan_id="cloneChallanId" @hideModal="cloneModal = false" />
                 <WashProduction v-if="washProduction" @hideModal="washProduction = false" />
+                <WashChallanTracking v-if="washChallanTracking" @hideModal="washChallanTracking = false" />
             </div>
         </div>
         <!-- /.page-content -->
@@ -450,6 +453,7 @@ import EditModal from "./Edit";
 import CloneModal from "./Clone";
 import moment from "moment-timezone";
 import WashProduction from "./WashProduction.vue";
+import WashChallanTracking from "./WashChallanTracking.vue";
 
     export default {
         name: "NewChallan_List",
@@ -459,7 +463,8 @@ import WashProduction from "./WashProduction.vue";
             PoProcessModal,
             EditModal,
             CloneModal,
-            WashProduction
+            WashProduction,
+            WashChallanTracking
         },
         props: [ 'attributes' ],
         data() {
@@ -471,6 +476,7 @@ import WashProduction from "./WashProduction.vue";
                 viewModal: false,
                 poNumbersModal: false,
                 washProduction: false,
+                washChallanTracking: false,
                 poNumbers: "",
                 poInfo: {},
                 viewData: {},
@@ -668,7 +674,15 @@ import WashProduction from "./WashProduction.vue";
         },
 
         mounted() {
-            this.getListData();
+            // this.getListData();
+            const params = new URLSearchParams(window.location.search);
+            const att = params.get('att');
+
+            if (att === 'size-segregate') {
+                this.poProcess();
+            } else {
+                this.getListData();
+            }
 
             this.$nextTick(() => {
                 $(document).on("click.bs.dropdown", ".column-hide-show", function (e) {

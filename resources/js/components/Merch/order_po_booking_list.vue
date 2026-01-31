@@ -226,6 +226,18 @@ export default {
                     width: '100px',
                 },
                 {
+                    title: "Status",
+                    type: "select",
+                    options: [],
+                    key: "status",
+                    isVisible: true,
+                    isFilter: false,
+                    orderable: false,
+                    textAlign: 'center',
+                    render: this.renderStatus,
+                    width: '117px',
+                },
+                {
                     title: "Action",
                     type: "action",
                     key: "actions",
@@ -244,7 +256,7 @@ export default {
                         { 
                             label: "Booking View",
                             icon: "fa-eye",
-                            url: row => `merch/order_po_booking/booking_report/${row.mr_booking_id}`,
+                            url: row => `merch/order_po_booking/booking_report${row.is_new ? '_new': ''}/${row.is_new ? row.master_id : row.mr_booking_id}`,
                             disabled: row => !this.attributes.view_booking
                         },
                         { 
@@ -264,6 +276,19 @@ export default {
                                     return true;
                                 }
                             }
+                        },
+                        { 
+                            label: "Sent to Store",
+                            icon: "las la-arrow-right",
+                            action: this.sentToStore,
+                            disabled: row => !row.is_store_sent
+                        },
+                        { 
+                            label: "Download File",
+                            icon: "fa-file-archive-o",
+                            url: row => `merch/order_po_booking/download-files/${row.master_id}`,
+                            target: '_new',
+                            disabled: row => !row.has_files
                         },
                         {
                             label: "Create PI",
@@ -321,6 +346,90 @@ export default {
     },
     computed: { },
     methods: {
+        // renderStatus(row) {
+        //     let renderable = false;
+        //     if (row.is_store_sent == '1') {
+        //         let fontColor = 'green';
+        //         let font = 'la-arrow-right';
+        //         let tooltipMsg = row.sent_by;
+        //         renderable = true;
+        //     }
+
+        //     if (row.is_store_sent == '0') {
+        //         let fontColor = 'red';
+        //         let font = 'la-arrow-left';
+        //         let tooltipMsg = row.return_by;
+        //         renderable = true;
+        //     }
+
+        //     if (renderable) {
+        //         return `<a class="tooltip-container">
+        //                 <i style="color: ${fontColor}" class="las ${font} f-25"></i>
+        //                 <span class="tooltip-text">${tooltipMsg}</span>
+        //             </a>`;
+        //     } else {
+        //         return 'N/a';
+        //     }
+        // },
+
+        async sentToStore(row) {
+            if (confirm ("Are you sure you want to sent it to store?")) {
+                await axios.patch(`/merch/order_po_booking_new/${row.id}/sent-to-store`)
+                            .then(res => {
+                                $.notify( res.data.message,  res.data.status);
+                            })
+                            .catch(err => {
+                                if (err && err.response && err.response.status == 400) {
+                                    $.notify( err.response.data.message,  err.response.data.status);
+                                }
+                            })
+            }
+        },
+
+        renderStatus(row) {
+            const sent = row.is_store_sent === '1';
+            const returned = row.is_store_sent === '0' && row.return_by != null;
+
+            if (!sent && !returned) {
+                return 'N/A';
+            }
+
+            let config;
+
+            if (sent) {
+                config = {
+                    color: 'green',
+                    icon: 'la-arrow-right',
+                    tooltip: row.sent_by?.trim() || 'Sent to store'
+                };
+            } else if (returned) {
+                config = {
+                    color: 'red',
+                    icon: 'la-arrow-left',
+                    tooltip: row.return_by?.trim() || 'Returned from store'
+                };
+            }
+
+            if (!config?.tooltip) {
+                return 'N/A';
+            }
+
+            // Escape double quotes & other dangerous chars
+            const safeTooltip = config.tooltip
+                .replace(/&/g, '&amp;')
+                .replace(/"/g, '&quot;')
+                .replace(/'/g, '&#39;')
+                .replace(/</g, '&lt;')
+                .replace(/>/g, '&gt;');
+
+            return `
+                <div class="tooltip-container" style="display: inline-block; cursor: help;">
+                    <i class="las ${config.icon} f-25" style="color: ${config.color};"></i>
+                    <span class="tooltip-text">${safeTooltip}</span>
+                </div>
+            `;
+        },
+
         loadAttributes() {
             this.pageLoader = true;
             axios.get(`/merch/order-po-booking-list-attributes`)
@@ -368,7 +477,7 @@ export default {
 
         },
         renderReference(row) {
-            return `<a href="order_po_booking/booking_report/${row.mr_booking_id}">${row.mr_booking_id}</a>`;
+            return `<a href="order_po_booking/booking_report${row.is_new ? '_new' : ''}/${row.is_new ? row.master_id : row.mr_booking_id}">${row.mr_booking_id}</a>`;
         },
         dateFormat(date)
         {

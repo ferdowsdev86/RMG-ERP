@@ -108,7 +108,7 @@
                      </div>
                      <div class="collapse navbar-collapse" id="navbarSupportedContent">
                         @if(auth()->user()->employee)
-                        @include('store_inventory.notification-icon')
+                        {{-- @include('store_inventory.notification-icon') --}}
                         @endif
                      </div>
 

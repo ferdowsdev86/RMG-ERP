@@ -26,13 +26,13 @@ class ShipmentScheduleController extends Controller
                                     return collect($buyer)->only(['b_id', 'b_name']);
                                 })->values();
         $data['brands']         = DB::table('mr_brand')->select('br_id', 'br_name')->get();
-        $data['styles']         = DB::table('mr_style')->select('stl_id', 'stl_no')->get();
-        $data['orders']         = DB::table('mr_order_entry')
-                                    ->whereIn('mr_buyer_b_id', auth()->user()->buyer_permissions())
-                                    ->select('order_id','order_code')
-                                    ->get();
-        $data['po_list'] = DB::table('mr_purchase_order')->select('po_id', 'po_no', 'sent_by')->whereNotNull('po_no')->whereNotNull('po_qty')->where('sent_commercial',1)->get();
-        $data['sender_list']=User::whereIn('id',$data['po_list']->pluck('sent_by')->unique())->get();
+        // $data['styles']         = DB::table('mr_style')->select('stl_id', 'stl_no')->get();
+        // $data['orders']         = DB::table('mr_order_entry')
+        //                             ->whereIn('mr_buyer_b_id', auth()->user()->buyer_permissions())
+        //                             ->select('order_id','order_code')
+        //                             ->get();
+        // $data['po_list'] = DB::table('mr_purchase_order')->select('po_id', 'po_no', 'sent_by')->whereNotNull('po_no')->whereNotNull('po_qty')->where('sent_commercial',1)->get();
+        // $data['sender_list']=User::whereIn('id',$data['po_list']->pluck('sent_by')->unique())->get();
         $data['country_list'] = country_by_id();
         return view('commercial.export.shipment_schedule.index', compact('data'));
     }

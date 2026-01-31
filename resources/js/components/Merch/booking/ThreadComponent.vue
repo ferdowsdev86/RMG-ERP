@@ -109,7 +109,7 @@
                                     <tr v-for="(m, mIndx) in texCountArray">
                                         <td v-if="sIndx == 0 && mIndx == 0" :rowspan="Object.values(d.shades).length * 2">
                                             <p v-if="d.color_name">
-                                                <span v-if="fields.buyer_id === '68'">{{ d.color_name }} | {{ d.remarks }} | {{
+                                                <span v-if="[68,196,197,203].includes(Number(fields.buyer_id))">{{ d.color_name }} | {{ d.remarks }} | {{
                                                         d.additional_color
                                                     }}</span>
                                                 <span v-else>{{ d.color_name }}</span>
@@ -550,7 +550,9 @@ export default {
 
         
         this.onLoadTotalCalculation();
-        if (this.fields.buyer_id === '68' || this.fields.buyer_id === '196') {
+        if ([68,196,197,203].includes(Number(this.fields.buyer_id))) {
+            console.log('ok');
+            
             this.singleBoms.forEach((singleBom, index) => this.addMoreRow(singleBom, index, true))
         }
         
@@ -722,7 +724,7 @@ export default {
             const orderPos = orderDetails.orderPo;
             let orderPo = {}
 
-            if (this.fields.buyer_id === '68' || this.fields.buyer_id === '196') {
+            if ([68,196,197,203].includes(Number(this.fields.buyer_id))) {
                 if (oldValue) {
                     for (let inx = 0; inx < orderPos.length; inx++) {
                         if (orderPos[inx].additional_shades && orderPos[inx].additional_shades[0]?.shade_id && orderPos[inx].checked) {
@@ -1426,7 +1428,7 @@ export default {
 
         },
         getAdditionalShadeTexPreviousConsumption(singleBom, index, d, s, booked_data) {
-            if (this.fields.buyer_id === '68') {
+            if ([68,196,197,203].includes(Number(this.fields.buyer_id))) {
                 let texes = [];
                 axios.post('/merch/thread-consumption-data', {
                     clr_id: singleBom.orderDetails[0].orderPo[0].clr_id,
@@ -1497,7 +1499,7 @@ export default {
             }
         },
         availableColorHandeler(orderPos) {
-            if (this.fields.buyer_id === '68') {
+            if ([68,196,197,203].includes(Number(this.fields.buyer_id))) {
                 let orderPo = {}
                 orderPo = JSON.parse(JSON.stringify(orderPos[0]));
                 for (let inx = 0; inx < orderPos.length; inx++) {

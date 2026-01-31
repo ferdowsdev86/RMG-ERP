@@ -83,6 +83,8 @@
                                     <th class="sticky-head bg-primary" style="text-align:center;">Wash WIP</th>
                                     <th class="sticky-head bg-primary" style="text-align:center;">Finishing</th>
                                     <th class="sticky-head bg-primary" style="text-align:center;">Finishing WIP</th>
+                                    <th class="sticky-head bg-primary" style="text-align:center;">Packing</th>
+                                    <th class="sticky-head bg-primary" style="text-align:center;">Packing WIP</th>
                                     <th class="sticky-head bg-primary" style="text-align:center;">FG</th>
                                     <!-- <th class="sticky-head bg-primary" style="text-align:center;">Packing</th> -->
                                     <th class="sticky-head bg-primary" style="text-align:center;">Ship</th>
@@ -216,6 +218,13 @@
                                                         </a>
                                                         <a v-else>0</a>
                                                     </td>
+                                                    <td style="text-align:center;">{{ po.po_packing ? po.po_packing : 0 }}</td>
+                                                    <td
+                                                        style="text-align:center;"
+                                                        :class="po.packing_wip < 0 ? 'text-red fwb' : ''"
+                                                        >
+                                                        {{ Math.abs(po.packing_wip) ? Math.abs(po.packing_wip) : 0 }}
+                                                    </td>
                                                     <td style="text-align:center;background: #dcffdc;">
                                                         {{ po.po_finishing }}
                                                     </td>
@@ -273,6 +282,8 @@
                                                             {{ Math.abs(order.finishing_wip) > 0 ? order.finishing_wip : 0 }}
                                                         </a>
                                                     </td>
+                                                    <td style="text-align:center;">{{ order.order_packing }}</td>
+                                                    <td style="text-align:center;">{{ Math.abs(order.packing_wip) }}</td>
                                                     <td style="text-align:center;background: #dcffdc;">
                                                         {{ order.order_finishing }}
                                                     </td>

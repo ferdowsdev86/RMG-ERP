@@ -68,6 +68,9 @@ Vue.component('ord-tracking-edit', require('./../components/Merch/tracking/Edit.
 // direct pi
 Vue.component('direct-pi-create', require('./../components/Merch/pi/DirectCreate.vue').default);
 
+// PI
+Vue.component('pi-view', require('./../components/Merch/new-pi/view/Index.vue').default);
+
 //send to commercial
 Vue.component('transfer-shipment-schedule-sent-commercial', require('./../components/Merch/transfer-shipment-schedule/SentCommercial.vue').default);
 Vue.component('contract-pi', require('./../components/Merch/contract_pi/Index.vue').default);
@@ -107,9 +110,11 @@ Vue.component('sample-tracking-report', require('../components/Merch/Requisition
 Vue.component('sample-requisition-list', require('./../components/Merch/Requisition/SampleRequisitionList.vue').default);
 Vue.component('sample-requisition-create', require('./../components/Merch/Requisition/SampleRequisitionCreate.vue').default);
 Vue.component('sample-requisition-edit', require('./../components/Merch/Requisition/SampleRequisitionEdit.vue').default);
+Vue.component('sample-requisition-split', require('./../components/Merch/Requisition/SampleRequisitionSplit.vue').default);
 // reservation
 Vue.component('reservation-list', require('./../components/Merch/Reservation/Index.vue').default);
 //stone setup
 Vue.component('stone-setup', require('./../components/Merch/setup/StoneSetup.vue').default);
 
 Vue.component('new-booking-create', require('./../components/Merch/new-booking/Create.vue').default);
+Vue.component('new-pi-create', require('./../components/Merch/new-pi/Create.vue').default);

@@ -541,11 +541,11 @@
                                                 :key="gd_key"
                                                 style="font-size: 12px"
                                             >
-                                                #{{ gd.lc_contract_no }} dated
-                                                {{ gd.contract_issue_date }}
+                                                #{{ gd.ref_contract_no ?? gd.lc_contract_no }} dated
+                                                {{ gd.apparel_issue_date ?? gd.contract_issue_date }}
                                                 Value {{ gd.currency_name
                                                 }}{{ gd.currency_symbol
-                                                }}{{ gd.contract_value }}
+                                                }}{{ numberFormat(gd.contract_value, 2, '.', ',') }}
                                                 <span
                                                     style="font-size: 12px"
                                                     v-if="

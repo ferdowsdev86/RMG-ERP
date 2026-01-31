@@ -3,9 +3,11 @@
 namespace App\Http\Controllers\Merch\OrderBooking;
 
 use File;
+use Excel;
 use stdClass;
-use DB, Excel;
+use Exception;
 use DataTables;
+use Carbon\Carbon;
 use App\Helpers\Custom;
 use Illuminate\Support\Str;
 use Illuminate\Http\Request;
@@ -14,18 +16,22 @@ use App\Models\Merch\MrBooking;
 use App\Models\Merch\ProductType;
 use Barryvdh\DomPDF\Facade as PDF;
 use Illuminate\Support\Collection;
+use Illuminate\Support\Facades\DB;
 use App\Http\Controllers\Controller;
 use Rap2hpoutre\FastExcel\FastExcel;
 use App\Models\Merch\MrBookingDetail;
 use App\Models\Merch\MrBookingMaster;
 use App\Models\StoreInventory\StStocks;
 use Illuminate\Support\Facades\Session;
+use Illuminate\Support\Facades\Storage;
 use App\Repository\Merch\PoBomRepository;
 use App\Models\StoreInventory\StInventory;
 use App\Models\StoreInventory\StockBooking;
+use App\Exceptions\UserDisplayableException;
 use App\Exports\Merch\OrderPOBookingReportExcel;
 use App\Exports\Merch\OrderPOBookingReportOtherExcel;
 use App\Exports\Merch\OrderPOBookingReportThreadExcel;
+use Symfony\Component\HttpFoundation\StreamedResponse;
 use App\Http\Resources\QueryBuilderBaseDataTableCollection;
 
 class OrderPoBookingController extends Controller
@@ -650,13 +656,23 @@ class OrderPoBookingController extends Controller
                     "b.qty",
                     "o.order_code",
                     "o.order_qty",
-                    "s.stl_no"
+                    "s.stl_no",
+                    "m.new_booking",
+                    DB::raw("CASE WHEN f.id IS NOT NULL THEN 1 ELSE 0 END as booking_files"),
+                    "m.id as master_id"
                 )
                 ->leftJoin("mr_order_entry as o", "o.order_id", "b.order_id")
                 ->leftJoin("mr_style as s", "s.stl_id", "o.mr_style_stl_id")
+                ->leftJoin("mr_booking_masters as m", "m.id", "b.booking_master_id")
+                ->leftJoin("mr_booking_files as f", "f.bm_id", "m.id")
                 ->whereIn('b.mr_booking_id', $bookingIds)
                 ->where('b.tracking_status', 0)
-                ->get()
+                ->get()->map(function ($item) {
+                    $item->new_booking = (int) $item->new_booking == 0 ? false : true;
+                    $item->booking_files = (int) $item->booking_files == 0 ? false : true;
+
+                    return $item;
+                })
                 ->groupBy('mr_booking_id');
         };
 
@@ -718,7 +734,48 @@ class OrderPoBookingController extends Controller
                 'mbm.created_by',
                 'mbm.created_at',
                 'mbm.status',
+                'mbm.is_store_sent',   // already boolean — can alias if needed
+
+                // Sent by: "John Doe return to merch at 1st June, 2026"
+                DB::raw("
+                    CASE 
+                        WHEN mbm.is_store_sent = 1 AND u1.name IS NOT NULL 
+                        THEN CONCAT(
+                            u1.name, 
+                            ' sent to store at ', 
+                            DATE_FORMAT(mbm.store_sent_at, '%D %M, %Y')
+                        )
+                        ELSE NULL 
+                    END as sent_by
+                "),
+
+                // Return flag
+                DB::raw("
+                    CASE 
+                        WHEN mbm.is_store_sent = 0 
+                        AND mbm.store_return_by IS NOT NULL 
+                        AND mbm.store_return_at IS NOT NULL 
+                        THEN TRUE 
+                        ELSE FALSE 
+                    END as is_store_return
+                "),
+
+                // Returned by: "Jane Smith return to merch at 15th July, 2026"
+                DB::raw("
+                    CASE 
+                        WHEN mbm.store_return_by IS NOT NULL 
+                        AND u2.name IS NOT NULL 
+                        THEN CONCAT(
+                            u2.name, 
+                            ' return to merch at ', 
+                            DATE_FORMAT(mbm.store_return_at, '%D %M, %Y')
+                        )
+                        ELSE NULL 
+                    END as return_by
+                ")
             )
+            ->leftJoin('users as u1', 'u1.id', 'mbm.store_sent_by')
+            ->leftJoin('users as u2', 'u2.id', 'mbm.store_return_by')
             ->whereIn('mbm.mr_buyer_b_id', auth()->user()->buyer_permissions())
             ->orderBy('mbm.id', 'DESC');
 
@@ -874,6 +931,8 @@ class OrderPoBookingController extends Controller
             return true;
         });
 
+        // dd($results);
+
         // Transform results with extra computed fields
         $results->getCollection()->transform(function ($q) use ($bookingDetails, $item, $buyers, $suppliers) {
             if (isset($bookingDetails[$q->mr_booking_id])) {
@@ -910,6 +969,9 @@ class OrderPoBookingController extends Controller
 
                 $q->item_name = implode("<br />", array_unique($itemNames)) . $addition;
                 $q->order_no = implode("<br />", array_unique($orderCodes)) . $addition;
+                $q->is_new = $items->first()->new_booking;
+                $q->has_files = $items->first()->booking_files;
+                $q->master_id = $items->first()->master_id;
             }
 
             return $q;
@@ -2352,5 +2414,39 @@ class OrderPoBookingController extends Controller
         }
     }
 
+    public function sentToStore(MrBookingMaster $bookingMaster)
+    {
+        try {
+            if ($bookingMaster->is_store_sent) {
+                throw new UserDisplayableException("Booking already sent to store.");
+            }
 
+            $bookingMaster->is_store_sent = TRUE;
+            $bookingMaster->store_sent_by = auth()->user()->id;
+            $bookingMaster->store_sent_at = Carbon::now();
+            $bookingMaster->save();
+
+            return response()->json(['message' => 'Booking successfully sent to store!', 'status' => 'success', 'data' => $bookingMaster], 200);
+        } catch (Exception $exception) {
+            return response()->json(['message' => $exception->getMessage(), 'status' => 'error'], 400);
+        }
+    }
+
+    public function returnToMerch(MrBookingMaster $bookingMaster)
+    {
+        try {
+            if (!$bookingMaster->is_store_sent) {
+                throw new UserDisplayableException("Booking already in merchendising scope.");
+            }
+
+            $bookingMaster->is_store_sent = FALSE;
+            $bookingMaster->store_return_by = auth()->user()->id;
+            $bookingMaster->store_return_at = Carbon::now();
+            $bookingMaster->save();
+
+            return response()->json(['message' => 'Booking successfully return to merchendising!', 'status' => 'success', 'data' => $bookingMaster], 200);
+        } catch (Exception $exception) {
+            return response()->json(['message' => $exception->getMessage(), 'status' => 'error'], 400);
+        }
+    }
 }

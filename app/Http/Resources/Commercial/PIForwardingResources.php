@@ -22,12 +22,13 @@ class PIForwardingResources extends QueryBuilderBaseDataTableCollection
     public function dataWithProperties()
     {
         return collect(collect($this->resource)['data'])->map(function ($item) {
+            // dd($item);
             $link_data['actions'] = [
 
                 'view' => [
                     'name' => 'View',
                     'type' => 'url',
-                    'url' => 'view/'.$item->id.'?view_type=commercial_view'
+                    'url' => $item->new_pi == 1 ? '/merch/proforma_invoice/pi_report_new/'.$item->id.'?view_type=commercial_view' : 'view/'.$item->id.'?view_type=commercial_view'
                 ],
                 'revision' => [
                     'name' => 'Revision',

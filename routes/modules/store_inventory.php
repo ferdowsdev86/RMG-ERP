@@ -562,6 +562,7 @@ Route::group(['prefix' => 'store_inventory', 'namespace' => 'StoreInventory'], f
     Route::get('store-issue-attributes', 'StoreIssueController@issueAttributes');
     Route::get('stock-order-wise-items', 'StoreIssueController@ordItems');
     Route::get('stock-shrinkage-wise-items', 'StoreIssueController@ordShrinkageItems');
+    Route::get('stock-order-wise-item-fabric', 'StoreIssueController@focFabricData');
     Route::post('manual-issue', 'StoreIssueController@manualStore');
     Route::post('search-requisition-no', 'StoreIssueController@searchRequisition');
     Route::get('store-issue', 'StoreIssueController@issue');

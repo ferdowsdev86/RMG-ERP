@@ -117,12 +117,15 @@ Route::group(['prefix' => 'production'], function () {
     Route::group(['prefix' => 'newchallan', 'namespace' => 'Production\Challan'], function () {
         Route::get('get-finishing-lines', 'ChallanController@getFinishingLines');
         Route::get('get-po-details', 'ChallanController@getPoDetails');
+        Route::get('get-buyer-po-details', 'ChallanController@buyerPoDetails');
+        Route::get('get-buyer-details', 'ChallanController@getBuyer');
         Route::post('finishing/store', 'ChallanController@createFinishingChallan');
 
         Route::post('get-new-challan-no', 'NewChallanController@getChallanNo');
         Route::get('dispatch/{id}', 'NewChallanController@challanDispatch');
         Route::get('wash-production', 'NewChallanController@wash_production');
         Route::post('wash-production-update', 'NewChallanController@wash_production_update');
+        Route::get('challan-tracking/{unit}/{date}', 'NewChallanController@challan_tracking');
 
         Route::get('wash-transfer-po-list/{unit_id}', 'NewChallanController@wash_trasnsfer_po_list');
         Route::get('garments-po-list', 'NewChallanController@garments_po_list');
@@ -137,6 +140,7 @@ Route::group(['prefix' => 'production'], function () {
         Route::post('truck_receive_apporve', 'NewChallanController@truckReceiveApporve');
         Route::post('accessories-data', 'NewChallanController@accessories_data');
         Route::get('buyer-order-list/{b_id}', 'NewChallanController@buyer_order_list');
+        Route::get('buyer-po-list', 'NewChallanController@buyer_po_list');
         Route::get('order-information/{order_id}', 'NewChallanController@order_information');
         Route::get('challan-list/{material_type}', 'NewChallanController@challan_list');
         Route::get('challan-information', 'NewChallanController@challan_information');

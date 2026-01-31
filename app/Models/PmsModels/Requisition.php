@@ -137,6 +137,18 @@ class Requisition extends Model
     {
         return $this->belongsTo(User::class, 'pmd_user_id', 'id');
     }
+    
+    public function parentRequisition()
+    {
+        return $this->belongsTo(Requisition::class, 'parent_id');
+        // You can omit the third argument 'id' since it's the default primary key
+    }
+
+    public function childRequisitions()
+    {
+        return $this->hasMany(Requisition::class, 'parent_id');
+        // Foreign key on child table is 'parent_id', local key is 'id'
+}
 
      // TODO :: boot
     // boot() function used to insert logged user_id at 'created_by' & 'updated_by'

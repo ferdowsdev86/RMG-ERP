@@ -95,16 +95,14 @@ class Kernel extends ConsoleKernel
         $schedule->job(new PoShortCuttingMonitoringEmail())
         ->weeklyOn(3, '7:40');
 
-        $schedule->command('history.monthly_receivable_histories')->everyMinute();
-
-        $schedule->command('history.monthly_receivable_histories')
+        $schedule->command('snapshot:monthly-receivable-report')
             ->monthlyOn(3, '22:45');
 
-        $schedule->command('history.monthly_receivable_histories')
+        $schedule->command('snapshot:monthly-receivable-report')
             ->monthlyOn(18, '22:45');
 
-        $schedule->command('npt:dispatch-electrical-head-email')->everyMinute();
-        $schedule->command('npt:dispatch-factory-head-email')->everyMinute();
+        // $schedule->command('npt:dispatch-electrical-head-email')->everyMinute();
+        // $schedule->command('npt:dispatch-factory-head-email')->everyMinute();
         // // dispatch daily oracle data syn job
         /*$schedule->job((new ProcessOraSynStlOrd())->onQueue('default'))->twiceDaily(7, 12);
         $schedule->job((new ProcessOraSynPo())->onQueue('default'))->twiceDaily(6, 14, 35);*/
@@ -160,6 +158,7 @@ class Kernel extends ConsoleKernel
             ->dailyAt('6:00');
         $schedule->command('generate:monthly-fabric-transaction')
             ->monthlyOn(1, '04:00');
+        $schedule->command('generate:daily-fabric-closing')->dailyAt('2:30');
         $schedule->command('email:stock-report')->dailyAt('8:00');
         $schedule->command('command:order-log')->dailyAt('7:55');
         $schedule->command('stl:smv-null')->dailyAt('7:00');

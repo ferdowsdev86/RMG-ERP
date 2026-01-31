@@ -93,7 +93,7 @@ class GRNController extends Controller
             return Datatables::of($gateIns)
                 ->addIndexColumn()
                 ->addColumn('PO_reference', function($grn) {
-                    return '<a href="javascript:void(0)" class="btn btn-link btn-xs" onclick="purchaseOrderDetails($(this))" data-src="'.route('pms.purchase.order-list.show', $grn->relPurchaseOrder->id).'" data-title="Purchase Order Details">'.$grn->relPurchaseOrder->reference_no.'</a>';
+                    return '<a href="javascript:void(0)" class="btn btn-link btn-xs" onclick="purchaseOrderDetails($(this))" data-src="'.route('pms.purchase.order-list.show', [$grn->relPurchaseOrder->id, 'without_price' => 1]).'" data-title="Purchase Order Details">'.$grn->relPurchaseOrder->reference_no.'</a>';
                 })
                 ->filterColumn('PO_reference', function ($query, $keyword) {
                     $query->whereHas('relPurchaseOrder', function ($query) use($keyword) {
@@ -134,7 +134,7 @@ class GRNController extends Controller
                 ->addColumn('gate_in_reference', function($grn) {
                     return '<div style="width: 100%">
                                 <div style="width: 90%;float: left;clear:right">
-                                    <a href="javascript:void(0)" class="text-primary" style="text-decoration:none;" onclick="showGateInPODetails($(this))" data-src="'.route('pms.grn.grn-process.show',$grn->id).'" data-title="Gate In Details">'.$grn->reference_no.'</a>
+                                    <a href="javascript:void(0)" class="text-primary" style="text-decoration:none;" onclick="showGateInPODetails($(this))" data-src="'.route('pms.grn.grn-process.show',[$grn->id, 'without_price' => 1]).'" data-title="Gate In Details">'.$grn->reference_no.'</a>
                                 </div>
                                 <div style="width: 10%;float: left;clear:right">
                                     <a class="btn btn-primary btn-xs" href="'. url('pms/grn/gate-in-slip/'.$grn->purchase_order_id.'?grn='.$grn->id) .'" target="_blank" style="margin-top: 7.5px"><i class="la la-print"></i></a>
@@ -720,7 +720,10 @@ class GRNController extends Controller
             ])->findOrFail($id);
             if ($modal) {
                 $body = \Illuminate\Support\Facades\View::make('pms.backend.pages.grn.show',
-                    ['grn'=> $modal]);
+                    [
+                        'grn'=> $modal,
+                        'without_price' => request()->has('without_price') && request()->without_price == 1 ? 1 : 0
+                    ]);
                 $contents = $body->render();
 
                 if(request()->has('view')){
@@ -796,7 +799,7 @@ class GRNController extends Controller
                         });
                     })
                     ->addColumn('reference', function($po){
-                        return '<a href="javascript:void(0)" class="btn btn-link" onclick="showPODetails($(this))" data-src="'.route('pms.purchase.order-list.show',$po->id).'">'.$po->reference_no.'</a>';
+                        return '<a href="javascript:void(0)" class="btn btn-link" onclick="showPODetails($(this))" data-src="'.route('pms.purchase.order-list.show',[$po->id, 'without_price' => 1]).'">'.$po->reference_no.'</a>';
                     })
                     ->filterColumn('reference', function ($query, $keyword) {
                         return $query->where('reference_no', 'LIKE', '%'.$keyword.'%');

@@ -99,18 +99,18 @@ class BillReceiveController extends Controller
     
     protected const SUPPLIER_TYPE = [
         1 => 'App\Models\Merch\Supplier',
-        2 => 'App\Models\Transport\TrSupplier',
-        3 => 'App\Models\Commercial\Setup\ShippingCompany',
-        4 => 'App\Models\Commercial\Setup\ExportForwarder',
-        5 => 'App\Models\Commercial\Setup\InsuranceCompanyName',
-        6 => 'App\Models\PmsModels\Suppliers',
-        7 => 'App\Models\Commercial\Setup\CnfAgent',
+        2 => 'App\Models\Merch\Supplier',//'App\Models\Transport\TrSupplier',
+        3 => 'App\Models\Merch\Supplier',//'App\Models\Commercial\Setup\ShippingCompany',
+        4 => 'App\Models\Merch\Supplier',//'App\Models\Commercial\Setup\ExportForwarder',
+        5 => 'App\Models\Merch\Supplier',//'App\Models\Commercial\Setup\InsuranceCompanyName',
+        6 => 'App\Models\Merch\Supplier',//'App\Models\PmsModels\Suppliers',
+        7 => 'App\Models\Merch\Supplier',//'App\Models\Commercial\Setup\CnfAgent',
         9 => 'App\Models\Commercial\MrBuyer',
-        10 => 'App\Models\Merch\SubContractSupplier',
-        11 => 'App\Models\PmsModels\FCLCustomer',
-        12 => 'App\Models\PmsModels\Utilities',
-        13 => 'App\Models\PmsModels\OfficeFactoryRentSupplier',
-        15 => 'App\Models\PmsModels\LicenseRenewalSupplier',
+        10 => 'App\Models\Merch\Supplier',//'App\Models\Merch\SubContractSupplier',
+        11 => 'App\Models\Merch\Supplier',//'App\Models\PmsModels\FCLCustomer',
+        12 => 'App\Models\Merch\Supplier',//'App\Models\PmsModels\Utilities',
+        13 => 'App\Models\Merch\Supplier',//'App\Models\PmsModels\OfficeFactoryRentSupplier',
+        15 => 'App\Models\Merch\Supplier',//'App\Models\PmsModels\LicenseRenewalSupplier',
     ];
 
     // protected const SUPPLIER_TYPE = [
@@ -146,23 +146,34 @@ class BillReceiveController extends Controller
                 });
             })->select('id', 'bill_type', 'supplier_type','coa_id','section_type','tt_rtgs')->get();
         }
-        $merchant_supplier = Supplier::select("sup_id as id","sup_name as name",DB::raw("'1' as st"),DB::raw("CONCAT_WS('_',sup_id,1) as sup_group"))->addSelect(DB::raw("'App\\\\Models\\\\Merch\\\\Supplier' as subject_type"))->where('status',1)->get()->toArray();
-        $transport_suppliers = TrSupplier::where('status',1)->selectRaw("id,name,'App\\\\Models\\\\Transport\\\\TrSupplier' as subject_type,'2' as st,CONCAT_WS('_',id,2) as sup_group")->get()->toArray();
-        $shipping_supplier = ShippingCompany::select('id', 'ship_company_name as name',DB::raw("'3' as st"),DB::raw("CONCAT_WS('_',id,3) as sup_group"))->addSelect(DB::raw("'App\\\\Models\\\\Commercial\\\\Setup\\\\ShippingCompany' as subject_type"))->get()->toArray();
-        $export_forwarder = ExportForwarder::select('id', 'name',DB::raw("'4' as st"),DB::raw("CONCAT_WS('_',id,4) as sup_group"), DB::raw("'App\\\\Models\\\\Commercial\\\\Setup\\\\ExportForwarder' as subject_type"))->get()->toArray();
-        $insurance_companies = InsuranceCompanyName::select('id', 'company_name as name',DB::raw("'5' as st"),DB::raw("CONCAT_WS('_',id,5) as sup_group"), DB::raw("'App\\\\Models\\\\Commercial\\\\Setup\\\\InsuranceCompanyName' as subject_type"))->get()->toArray();
-        $pms_supplier = Suppliers::select('id', 'name',DB::raw("'6' as st"),DB::raw("CONCAT_WS('_',id,6) as sup_group"), DB::raw("'App\\\\Models\\\\PmsModels\\\\Suppliers' as subject_type"))->whereIn('approved_by',['purchase-approved','management-approved'])->get()->toArray();
-        $cnf_agents = CnfAgent::select('id', 'agent_name as name',DB::raw("'7' as st"),DB::raw("CONCAT_WS('_',id,7) as sup_group"), DB::raw("'App\\\\Models\\\\Commercial\\\\Setup\\\\CnfAgent' as subject_type"))->get()->toArray();
-        $suppliers = array_merge($merchant_supplier,$shipping_supplier,$export_forwarder,$transport_suppliers,$insurance_companies,$pms_supplier,$cnf_agents);
+        $merchant_supplier = Supplier::select(
+            "sup_id as id",
+            "sup_name as name",
+            DB::raw("'1' as st"),
+            DB::raw("CONCAT_WS('_',sup_id,1) as sup_group")
+        )
+        ->addSelect(DB::raw("'App\\\\Models\\\\Merch\\\\Supplier' as subject_type"))
+        ->where('status', 1)
+        ->where('sup_name', '!=', '')
+        ->orderBy('sup_name', 'asc')
+        ->get();
 
-        $data['supplier'] = $suppliers;
+        // return $merchant_supplier;
+        // $transport_suppliers = TrSupplier::where('status',1)->selectRaw("id,name,'App\\\\Models\\\\Transport\\\\TrSupplier' as subject_type,'2' as st,CONCAT_WS('_',id,2) as sup_group")->get()->toArray();
+        // $shipping_supplier = ShippingCompany::select('id', 'ship_company_name as name',DB::raw("'3' as st"),DB::raw("CONCAT_WS('_',id,3) as sup_group"))->addSelect(DB::raw("'App\\\\Models\\\\Commercial\\\\Setup\\\\ShippingCompany' as subject_type"))->get()->toArray();
+        // $export_forwarder = ExportForwarder::select('id', 'name',DB::raw("'4' as st"),DB::raw("CONCAT_WS('_',id,4) as sup_group"), DB::raw("'App\\\\Models\\\\Commercial\\\\Setup\\\\ExportForwarder' as subject_type"))->get()->toArray();
+        // $insurance_companies = InsuranceCompanyName::select('id', 'company_name as name',DB::raw("'5' as st"),DB::raw("CONCAT_WS('_',id,5) as sup_group"), DB::raw("'App\\\\Models\\\\Commercial\\\\Setup\\\\InsuranceCompanyName' as subject_type"))->get()->toArray();
+        // $pms_supplier = Suppliers::select('id', 'name',DB::raw("'6' as st"),DB::raw("CONCAT_WS('_',id,6) as sup_group"), DB::raw("'App\\\\Models\\\\PmsModels\\\\Suppliers' as subject_type"))->whereIn('approved_by',['purchase-approved','management-approved'])->get()->toArray();
+        // $cnf_agents = CnfAgent::select('id', 'agent_name as name',DB::raw("'7' as st"),DB::raw("CONCAT_WS('_',id,7) as sup_group"), DB::raw("'App\\\\Models\\\\Commercial\\\\Setup\\\\CnfAgent' as subject_type"))->get()->toArray();
+        // $suppliers = array_merge($merchant_supplier,$shipping_supplier,$export_forwarder,$transport_suppliers,$insurance_companies,$pms_supplier,$cnf_agents);
+        $data['supplier'] = $data['input_suppliers'] = $merchant_supplier;
         $data['local_supplier'] = $localSuppliers = DB::table('pms.local_suppliers as ls')
         ->select('ls.id', 'ls.name') // add more columns if needed
         ->whereNull('ls.deleted_at') // if soft delete exists
         ->where('ls.status', 1)
         ->orderBy('ls.name')
         ->get();
-        $data['insurance_companies'] = InsuranceCompanyName::select('id','company_name')->get();
+        // $data['insurance_companies'] = InsuranceCompanyName::select('id','company_name')->get();
         $data['vehicles'] = TrVehicle::select('id','vehicle_no')->get();
         $data['transport_bill_types'] = TrBillType::select('id','name','ledger_type')->get();
         $data['freight_modes'] = [
@@ -718,8 +729,8 @@ class BillReceiveController extends Controller
                 $supplierType = empty($input->supplier_name) ? self::SUPPLIER_TYPE[$billType->supplier_type] : '';
 
                 if($input->bill_receive_type == 23){
-                    $input['supplier_id'] = 8;
-                    $supplierType = 'App\Models\Commercial\Setup\CnfAgent';
+                    $input['supplier_id'] = 3588;
+                    $supplierType = 'App\Models\Merch\Supplier';
                 }
             }
             // dd($supplierType);
@@ -727,26 +738,26 @@ class BillReceiveController extends Controller
             $sup_type = $sType ? basename(str_replace('\\', '/', $sType)) : '';
             $supplierTypes = [
                 'Supplier' => 1,
-                'Suppliers' => 2,
-                'TrSupplier' => 3,
-                'ShippingCompany' => 4,
-                'ExportForwarder' => 5,
-                'InsuranceCompanyName' => 6,
+                // 'Suppliers' => 2,
+                // 'TrSupplier' => 3,
+                // 'ShippingCompany' => 4,
+                // 'ExportForwarder' => 5,
+                // 'InsuranceCompanyName' => 6,
                 'TrVehicle' => 7,
-                'CnfAgent' => 8,
+                // 'CnfAgent' => 8,
                 'MrBuyer' => 9,
-                'SubContractSupplier' => 10,
-                'FCLCustomer' => 11,
-                'Utilities' => 12,
-                'OfficeFactoryRentSupplier' => 13,
-                'LicenseRenewalSupplier' => 15
+                // 'SubContractSupplier' => 10,
+                // 'FCLCustomer' => 11,
+                // 'Utilities' => 12,
+                // 'OfficeFactoryRentSupplier' => 13,
+                // 'LicenseRenewalSupplier' => 15
             ];
 
             $suptype = null;
             if($input->supplier_id){
                 $suptype = $supplierTypes[$sup_type] ?? null;
 
-                if($sup_type == 'CnfAgent' && $input->supplier_id && in_array($input->supplier_id, [2, 7, 8])){
+                if($sup_type == 'CnfAgent' && $input->supplier_id && in_array($input->supplier_id, [3583, 3587, 3588])){
                     $suptype = null;
                 }
             }
@@ -787,7 +798,7 @@ class BillReceiveController extends Controller
 
             if($input->bill_receive_type == 13)//Insurance Charge Import
             {
-                $billReceive['subject_type'] = 'App\Models\Commercial\InsuranceCompany';
+                $billReceive['subject_type'] = 'App\Models\Merch\Supplier';
                 $billReceive['subject_id'] = $input->insurance_company_id;
                 $billReceive['supplier_id'] = $input->insurance_company_id;
             }
@@ -797,6 +808,7 @@ class BillReceiveController extends Controller
                 $billReceive['freight_mode'] = $input->freight_mode;
             }
 
+            // dd($billReceive);
             $result = BillReceive::create($billReceive);
 
             BillReceiveHistory::create([

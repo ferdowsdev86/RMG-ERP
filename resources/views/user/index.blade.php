@@ -1959,7 +1959,7 @@
                           </div>
                         @endif
 
-                        @if($user->canany(['Sewing WIP Report','Cutting Production Report','Daily Production List', 'Wash Production Report', 'Finishing Production Report','Production Management Report','Import & Export Weight Report','Export Challan & Invoice Tracking Report','PO Short Cutting Monitoring', 'Production Scan Sewing', 'Production Challan Gate']))
+                        @if($user->canany(['Sewing WIP Report','Cutting Production Report','Daily Production List', 'Wash Production Report', 'Finishing Production Report','Production Management Report','Import & Export Weight Report','Export Challan & Invoice Tracking Report','PO Short Cutting Monitoring', 'Production Scan Sewing', 'Production Challan Gate', 'Production Challan List']))
                           <div class="col-lg-12">
                            <div class="iq-card iq-accordion-block m-2">
                               <div class="iq-card-header d-flex justify-content-between p-0 bg-white m-0">
@@ -2179,6 +2179,33 @@
                                                   </div>
                                                   <div class="feature-icon-small">
                                                       <h5>Wash Send & Receive</h5>
+                                                  </div>
+                                                </div>
+                                              </a>
+                                            </div>
+                                            @endif
+
+                                            @if($user->can('Production Challan List'))
+                                            <div class="col-sm-25 ml-4 mr-0">
+                                              <a href="{{ url('/production/newchallan/list') }}">
+                                                <div class="feature-effect-box wow fadeInUp" data-wow-duration="0.4s">
+                                                  <div class="feature-i-small iq-bg-primary d-block mauto">
+                                                    <i class="las la-truck"></i>
+                                                  </div>
+                                                  <div class="feature-icon-small">
+                                                      <h5>Challan List</h5>
+                                                  </div>
+                                                </div>
+                                              </a>
+                                            </div>
+                                            <div class="col-sm-25 ml-4 mr-0">
+                                              <a href="{{ url('/production/newchallan/list?att=size-segregate') }}">
+                                                <div class="feature-effect-box wow fadeInUp" data-wow-duration="0.4s">
+                                                  <div class="feature-i-small iq-bg-success d-block mauto">
+                                                    <i class="las la-plus-circle"></i>
+                                                  </div>
+                                                  <div class="feature-icon-small">
+                                                      <h5>Size Segregate</h5>
                                                   </div>
                                                 </div>
                                               </a>

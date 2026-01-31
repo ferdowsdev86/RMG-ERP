@@ -871,6 +871,7 @@ Route::get('merch/proforma_invoice/getBookingItemPi', 'Merch\ProformaInvoice\Pro
 Route::get('merch/proforma_invoice/edit/{id}', 'Merch\ProformaInvoice\ProformaInvoiceController@edit');
 Route::get('merch/proforma_invoice/delete/{id}', 'Merch\ProformaInvoice\ProformaInvoiceController@delete');
 Route::get('merch/proforma_invoice/pi_report/{id}', 'Merch\ProformaInvoice\ProformaInvoiceController@pIReport');
+Route::get('merch/proforma_invoice/pi_report_new/{id}', 'Merch\ProformaInvoice\ProformaInvoiceController@pIReportNew');
 Route::post('merch/proforma_invoice/update', 'Merch\ProformaInvoice\ProformaInvoiceController@update');
 Route::get('merch/proforma_invoice/deleteFile/{id}', 'Merch\ProformaInvoice\ProformaInvoiceController@deleteFile');
 Route::post('merch/proforma_invoice/store', 'Merch\ProformaInvoice\ProformaInvoiceController@store');
@@ -987,6 +988,13 @@ Route::group(['prefix' => 'merch', 'namespace' => 'Merch'], function () {
         Route::post('generate-item-booking-data', 'NewBooking\NewBookingController@generateItemBookingData')->name('generate.item.booking.data');
         Route::resource('/', 'NewBooking\NewBookingController')->parameters(['' => 'new_booking'])->names('');
     });
+
+    //New PI
+     Route::prefix('new-pi')->name('new_pi.')->group(function () {
+        Route::get('attributes', 'NewBooking\NewPIController@attributes')->name('attributes');
+        Route::get('generate-item-pi-data', 'NewBooking\NewPIController@generateItemPIData')->name('generate.item.pi.data');
+        Route::resource('/', 'NewBooking\NewPIController')->parameters(['' => 'new_pi'])->names('');
+    });
 });
 
 /*
@@ -1049,6 +1057,9 @@ Route::get("merch/order_po_booking_new", "Merch\OrderBooking\OrderPoBookingContr
 Route::get('merch/order_po_booking', function () {
     return view('merch.index');
 });
+
+Route::patch("merch/order_po_booking_new/{bookingMaster}/sent-to-store", "Merch\OrderBooking\OrderPoBookingController@sentToStore");
+Route::patch("merch/order_po_booking_new/{bookingMaster}/return-to-merch", "Merch\OrderBooking\OrderPoBookingController@returnToMerch");
 
 Route::get("merch/order_po_booking/download-files/{booking}", "Merch\NewBooking\NewBookingController@downloadFiles");
 Route::get("merch/order_po_booking/booking_report_new/{booking}", "Merch\NewBooking\NewBookingController@bookingReport");
@@ -1272,6 +1283,7 @@ Route::group(['prefix' => 'merch/sample', 'namespace' => 'Merch\Sample'], functi
     Route::get('/sample-requisition', 'sampleRequisitionController@report_sample_req');
     Route::get('/sample_requisition', 'sampleRequisitionController@insertForm');
     Route::get('/sample_requisition/edit/{req_no}', 'sampleRequisitionController@editSampleReq');
+    Route::get('/sample_requisition/split/{req_no}', 'sampleRequisitionController@splitSampleReq');
     Route::get('/requisition/get-orders', 'sampleRequisitionController@getOrders');
     Route::get('/requisition/get-orders-list', 'sampleRequisitionController@getOrderLists');
     Route::get('/requisition/get-order-code', 'sampleRequisitionController@getOrderCode');
@@ -1283,6 +1295,7 @@ Route::group(['prefix' => 'merch/sample', 'namespace' => 'Merch\Sample'], functi
     Route::post('/sample_req_store', 'sampleRequisitionController@savetData');
     Route::post('/requisition/save', 'sampleRequisitionController@requisitionSave');
     Route::post('/requisition/sample-save', 'sampleRequisitionController@sampleSave');
+    Route::post('/requisition/sample-split', 'sampleRequisitionController@sampleSplit');
     Route::get('/requisition/sample-delete/{id}', 'sampleRequisitionController@sampleDelete');
     Route::post('/requisition/update', 'sampleRequisitionController@requisitionUpdate');
     Route::post('/washgroup', 'sampleRequisitionController@washGroup');

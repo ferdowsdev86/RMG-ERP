@@ -4339,4 +4339,13 @@ class ExportEntryController extends Controller
         }
         return $data;
     }
+
+    public function exportInvoiceSearch(Request $request)
+    {
+        return DB::table("mbmcomm.export_master")
+                    ->select("id as value", "invoice_no as label")
+                    ->where('invoice_no', 'LIKE', '%'.$request->search_text.'%')
+                    ->where('buyer_id', $request->buyer)
+                    ->get();
+    }
 }

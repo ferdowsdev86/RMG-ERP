@@ -120,8 +120,8 @@
                             <th class="text-capitalize">Total Price ({{ bookingItem.uom ? $parent.uoms[bookingItem.uom].short_name : 'Pc' }})</th>
                             <th>Price Variation</th>
                             <th>Extra (%)</th>
-                            <th class="text-capitalize">Required Qty ({{ bookingItem.uom ? $parent.uoms[bookingItem.uom].short_name : 'Pc' }})</th>
                             <th class="text-capitalize">Booked Qty ({{ bookingItem.uom ? $parent.uoms[bookingItem.uom].short_name : 'Pc' }})</th>
+                            <th class="text-capitalize">Required Qty ({{ bookingItem.uom ? $parent.uoms[bookingItem.uom].short_name : 'Pc' }})</th>
                             <th class="text-capitalize">Booking Qty ({{ bookingItem.uom ? $parent.uoms[bookingItem.uom].short_name : 'Pc' }})</th>
                             <th>Booking Value ({{ $parent.fields.currency_id ? $parent.currencies[$parent.fields.currency_id].currency_symbol : '$' }})</th>
                         </tr>
@@ -132,8 +132,8 @@
                           <th>{{ bookingItem.unit_price }}</th>
                           <th>{{ bookingItem.total_price }}</th>
                           <th colspan="2"></th>
-                          <th>{{ bookingItem.required_qty }}</th>
                           <th>{{ bookingItem.booked_qty }}</th>
+                          <th>{{ bookingItem.required_qty }}</th>
                           <th></th>
                           <th>{{ bookingItem.total_value }}</th>
                         </tr>
@@ -199,7 +199,7 @@
                             </tr>
                             <tr v-for="(size,j) in bk_item.sizes" :key="`${i}_${j}`" class="text-center" v-show="bk_item.expand">
                                 <td style="vertical-align: top;" :rowspan="bk_item.sizes.length"  v-if="j === 0">
-                                    <v-select v-model="bk_item.tape_id" :options="$parent.tape_colors" label="name"
+                                    <v-select v-model="bk_item.tape_id" @input="setBookedData(bk_item,size)" :options="$parent.tape_colors" label="name"
                                               :reduce="(tape) => tape.id" placeholder="Choose Tape Color..."
                                               :id="`${i}_${j}_tape_id`" style="width: 150px; background: white;">
                                     </v-select>
@@ -230,12 +230,13 @@
                                   <input type="number" class="form-control form-control-sm text-center"  @input="calculateRow(size)"
                                     v-model.number="size.percentage" >
                                 </td>
-                                <td class="table-primary">{{ size.required_qty }}</td>
                                 <td class="table-danger">{{ size.booked_qty }}</td>
+                                <td class="table-primary">{{ size.required_qty }}</td>
+                                
                                 <td class="table-warning"><input type="text" v-model="size.booking_qty" @input="calculateRowTotal(size)" class="form-control form-control-sm bg-white text-center"></td>
-                                <td class="table-info">{{ size.booking_value }}</td>
+                                <td class="table-info text-right">{{ size.booking_value }}</td>
                             </tr>
-                            <tr class="text-center font-weight-bold" :key="i">
+                            <tr class="text-center font-weight-bold" :key="i+'_subtotal'">
                                 <td class="text-left" style="white-space: nowrap;" colspan="5">Sub Total</td>
                                 <td>{{ bk_item.garments_qty }}</td>
                                 <td>{{ bk_item.unit_consumption }}</td>
@@ -243,8 +244,9 @@
                                 <td>{{ bk_item.total_price }}</td>
                                 <td>{{ bk_item.price_variation }}</td>
                                 <td></td>
-                                <td class="table-primary">{{ bk_item.required_qty }}</td>
                                 <td class="table-danger"></td>
+                                <td class="table-primary">{{ bk_item.required_qty }}</td>
+                                
                                 <td class="table-warning">{{ bk_item.booking_qty }}</td>
                                 <td class="table-info text-right">{{ bk_item.booking_value }}</td>
                             </tr>
@@ -260,8 +262,9 @@
                             <th>{{ bookingItem.total_booking_price }}</th>
                             <th>{{ bookingItem.total_booking_price_variation }}</th>
                             <th></th>
-                            <th>{{ bookingItem.total_booking_required_qty }}</th>
                             <th>{{ bookingItem.total_booked_qty }}</th>
+                            <th>{{ bookingItem.total_booking_required_qty }}</th>
+                            
                             <th>{{ bookingItem.total_booking_qty }}</th>
                             <th class="text-right">{{ bookingItem.total_booking_value }}</th>
                         </tr>
@@ -437,7 +440,7 @@ export default {
                     }
                 });
             })
-            this.calculateAllData();
+            this.calculateAll();
         },
         setSizeWiseIncreasePrice() {
             this.bookingItem.booking_data.map(item => {
@@ -458,7 +461,7 @@ export default {
                                 }
                             }
                         });
-                        this.calculateAllData();
+                        this.calculateAll();
                     } else {
                         this.setSizeWiseStandardPrice();
                     }
@@ -490,6 +493,15 @@ export default {
                 });
             });
         },
+        setBookedData(bk_item,size)
+        {
+            bk_item.sizes.forEach(size => {
+                 const booking_key = `${bk_item.po_id}-${bk_item.clr_id}-${bk_item.tape_id}-${size.size_length}`;
+                size.booked_qty = this.$parent.zipper_booked_data.hasOwnProperty(this.bookingItem.bom_id) ? (this.$parent.zipper_booked_data[this.bookingItem.bom_id]?.[booking_key] ?? 0) : 0;
+                this.calculateRow(size);
+            });
+           
+        },
         // setGlobalValue(key)
         // {
         //     const value = this[key];
@@ -504,7 +516,11 @@ export default {
             const garmentsQty = parseFloat(size.garments_qty) || 0;
             const unitConsumption = parseFloat(size.unit_consumption) || 0;
             size.required_qty = parseInt(garmentsQty * unitConsumption);
-
+            size.required_qty -= parseFloat(size.booked_qty||0);
+            if(parseFloat(size.required_qty) < 0)
+            {
+                size.required_qty = 0;
+            }
             if(Number(size.percentage) > 0)
             {
                 let extra_qty = parseFloat(size.required_qty) * (parseFloat(size.percentage)/100);
@@ -532,30 +548,30 @@ export default {
             let [total_garments_qty,total_booking_required_qty,total_booking_qty,total_booking_value,total_booking_consumption] = [0,0,0,0,0];
 
             this.bookingItem.booking_data.forEach((bk_item) => {
-            bk_item.sizes.forEach((size) => {
-                total_garments_qty += parseFloat(size.garments_qty||0); 
-                total_booking_required_qty += parseFloat(size.required_qty||0);
-                total_booking_qty  += parseFloat(size.booking_qty||0);
-                total_booking_value += parseFloat(size.booking_value||0);
-                total_booking_consumption += parseFloat(size.unit_consumption||0);
-            });
-            bk_item.garments_qty = parseInt(bk_item.sizes.reduce((sum, size) => sum + (parseFloat(size.garments_qty) || 0), 0));
-            bk_item.required_qty = parseInt(bk_item.sizes.reduce((sum, size) => sum + (parseFloat(size.required_qty) || 0), 0));
-            bk_item.booking_qty = parseInt(bk_item.sizes.reduce((sum, size) => sum + (parseFloat(size.booking_qty) || 0), 0));
-            bk_item.booking_value = parseInt(bk_item.sizes.reduce((sum, size) => sum + (parseFloat(size.booking_value) || 0), 0));
-            bk_item.unit_consumption = bk_item.sizes.length > 0 ? parseInt(bk_item.sizes.reduce((sum, size) => sum + (parseFloat(size.unit_consumption) || 0), 0))/bk_item.sizes.length : 0;
-            bk_item.unit_price = parseFloat(bk_item.booking_qty) > 0 ? parseFloat(bk_item.booking_value/bk_item.booking_qty).toFixed(4) : 0;
-            bk_item.price_variation = (parseFloat(bk_item.unit_price ||0) -  parseFloat(this.bookingItem.total_price ||0)).toFixed(4);
+                bk_item.sizes.forEach((size) => {
+                    total_garments_qty            += parseFloat(size.garments_qty||0);
+                    total_booking_required_qty    += parseFloat(size.required_qty||0);
+                    total_booking_qty             += parseFloat(size.booking_qty||0);
+                    total_booking_value           += parseFloat(size.booking_value||0);
+                    total_booking_consumption     += parseFloat(size.unit_consumption||0);
+                });
+                bk_item.garments_qty        = parseInt(bk_item.sizes.reduce((sum, size) => sum + (parseFloat(size.garments_qty) || 0), 0));
+                bk_item.required_qty        = parseInt(bk_item.sizes.reduce((sum, size) => sum + (parseFloat(size.required_qty) || 0), 0));
+                bk_item.booking_qty         = parseInt(bk_item.sizes.reduce((sum, size) => sum + (parseFloat(size.booking_qty) || 0), 0));
+                bk_item.booking_value       = parseFloat(bk_item.sizes.reduce((sum, size) => sum + (parseFloat(size.booking_value) || 0), 0));
+                bk_item.unit_consumption    = bk_item.sizes.length > 0 ? (parseFloat(bk_item.sizes.reduce((sum, size) => sum + (parseFloat(size.unit_consumption) || 0), 0))/bk_item.sizes.length).toFixed(4) : 0;
+                bk_item.unit_price          = parseFloat(bk_item.booking_qty) > 0 ? parseFloat(bk_item.booking_value/bk_item.booking_qty).toFixed(4) : 0;
+                bk_item.price_variation     = (parseFloat(bk_item.unit_price ||0) -  parseFloat(this.bookingItem.total_price ||0)).toFixed(4);
             });
 
-            this.bookingItem.total_garments_qty = parseInt(total_garments_qty);
-            this.bookingItem.total_booking_required_qty = parseInt(total_booking_required_qty);
-            this.bookingItem.total_booking_qty  = parseInt(total_booking_qty);
-            this.bookingItem.total_booking_value        = parseFloat(total_booking_value).toFixed(2);
-            this.bookingItem.total_unit_price        = parseInt(total_booking_qty) > 0 ? parseFloat(total_booking_value/total_booking_qty).toFixed(2) : 0;
-            this.bookingItem.total_booking_price_variation = (parseFloat(this.bookingItem.total_unit_price ||0) -  parseFloat(this.bookingItem.total_booking_price ||0)).toFixed(4);
-            this.bookingItem.total_booking_consumption = this.bookingItem.booking_data.flatMap(item => item.sizes).length > 0 ? parseFloat(total_booking_consumption/this.bookingItem.booking_data.flatMap(item => item.sizes).length).toFixed(4) : 0;
-            this.error_msg = [];
+            this.bookingItem.total_garments_qty               = parseInt(total_garments_qty);
+            this.bookingItem.total_booking_required_qty       = parseInt(total_booking_required_qty);
+            this.bookingItem.total_booking_qty                = parseInt(total_booking_qty);
+            this.bookingItem.total_booking_value              = parseFloat(total_booking_value).toFixed(2);
+            this.bookingItem.total_unit_price                 = parseInt(total_booking_qty) > 0 ? parseFloat(total_booking_value/total_booking_qty).toFixed(2) : 0;
+            this.bookingItem.total_booking_price_variation    = (parseFloat(this.bookingItem.total_unit_price ||0) -  parseFloat(this.bookingItem.total_booking_price ||0)).toFixed(4);
+            this.bookingItem.total_booking_consumption        = this.bookingItem.booking_data.flatMap(item => item.sizes).length > 0 ? parseFloat(total_booking_consumption/this.bookingItem.booking_data.flatMap(item => item.sizes).length).toFixed(4) : 0;
+            this.error_msg                                    = [];
             if (parseFloat(this.bookingItem.total_booking_consumption) > parseFloat(this.bookingItem.unit_consumption)) {
                 this.error_msg.push("Booking unit consumption must less than or equal to order unit consumption!");
             } 

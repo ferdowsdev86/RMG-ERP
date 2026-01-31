@@ -26,7 +26,7 @@
       aria-labelledby="right_modal_item"
       aria-modal="true"
     >
-      <div class="modal-dialog">
+      <div class="modal-dialog" style="max-width: 600px;">
         <div class="modal-content">
           <div class="modal-header">
             <h3 class="font-weight-bold"><strong>Update Status</strong></h3>
@@ -71,9 +71,11 @@
                   <thead>
                     <tr class="text-center active">
                       <th class="vertical-align">Stage </th>
-                      <th class="vertical-align">Qty </th>
+                      <th class="vertical-align" nowrap>Prod Qty </th>
+                      <th class="vertical-align" nowrap>Reject Qty </th>
                       <th class="vertical-align">Remarks </th>
-                      <th class="vertical-align" nowrap>Total Qty</th>
+                      <th class="vertical-align" nowrap>Total Prod Qty</th>
+                      <th class="vertical-align" nowrap>Total Reject Qty</th>
                     </tr>
                   </thead>
                   <tbody class="xyz-body">
@@ -82,13 +84,19 @@
                         {{ item.stage }}
                       </td>
                       <td>
-                        <input type="qty" v-model="item.qty" class="form-control">
+                        <input type="number" v-model="item.qty" class="form-control">
+                      </td>
+                      <td>
+                        <input type="number" v-model="item.reject_qty" class="form-control">
                       </td>
                       <td class="capitalize">
                         <input type="text" v-model="item.remarks" class="form-control">
                       </td>
                       <td nowrap>
                         {{ item.total_qty }}
+                      </td>
+                      <td nowrap>
+                        {{ item.total_reject_qty }}
                       </td>
                     </tr>
                   </tbody>
@@ -430,10 +438,12 @@
                               <thead>
                                 <tr class="table-active">
                                   <th>Style</th>
-                                  <th>Sample Type</th>
+                                  <th nowrap>Sample Type</th>
                                   <th>Brand</th>
                                   <th>SMV</th>
+                                  <th>Season</th>
                                   <th>Order</th>
+                                  <th nowrap>Fabric Pulling Order</th>
                                   <th>BOM</th>
                                   <th nowrap>Good/ Better</th>
                                   <th>COLOR</th>
@@ -450,11 +460,13 @@
                               </thead>
                               <tbody>
                                 <tr v-for="item in viewModalData.data">
-                                  <td>{{ item.stl_no }}</td>
+                                  <td nowrap>{{ item.stl_no }}</td>
                                   <td>{{ item.sample_name }}</td>
                                   <td>{{ item.br_name }}</td>
                                   <td>{{ item.stl_smv }}</td>
+                                  <td>{{ item.season_name }}</td>
                                   <td>{{ item.order_code }}</td>
+                                  <td>{{ item.issue_order || null }}</td>
                                   <td>
                                     <a @click="onClickBomReport(item)" class="btn btn-sm btn-outline-primary"><i class="fa fa-file-text-o f-25"></i></a>
                                   </td>
@@ -548,7 +560,8 @@
                                     <!-- <th>SL</th> -->
                                     <th>Stage</th>
                                     <th>Last Updated</th>
-                                    <th>Qty</th>
+                                    <th>Prod Qty</th>
+                                    <th>Reject Qty</th>
                                     <th>Action By</th>
                                     <th>Details</th>
                                   </tr>
@@ -562,6 +575,10 @@
                                     <td class="font-weight-bold text-center">
                                       <a class="text-primary" v-if="parseInt(stage.qty) > 0 && stage.name != 'Invoice'" @click="showHistory(stage)">{{ stage.qty || 0 }}</a>
                                       <span v-else>{{ stage.qty || 0 }}</span>
+                                    </td>
+                                    <td class="font-weight-bold text-center">
+                                      <a class="text-primary" v-if="parseInt(stage.reject_qty) > 0 && stage.name != 'Invoice'" @click="showHistory(stage)">{{ stage.reject_qty || 0 }}</a>
+                                      <span v-else>{{ stage.reject_qty || null }}</span>
                                     </td>
                                     <td class="font-weight-bold text-center">{{ stage.created_by ? stage.created_by : (stage?.created_by || '-') }}</td>
                                     <td class="font-weight-bold text-center">
@@ -610,7 +627,10 @@
                                       <p><b>Date:</b> {{ formatDate(row.date) }}</p>
 
                                       <p v-if="row.name !== 'Sample Start' && row.name !== 'PCD Failed'">
-                                        <b>Qty:</b> {{ row.qty || 0 }}
+                                        <b>Production Qty:</b> {{ row.qty || 0 }}
+                                      </p>
+                                      <p v-if="row.name !== 'Sample Start' && row.name !== 'PCD Failed'">
+                                        <b>Reject Qty:</b> {{ row.reject_qty || 0 }}
                                       </p>
                                       
                                       <p><b>By:</b> {{ row.created_by || '-' }}</p>
@@ -658,7 +678,8 @@
                 <tr class="text-center">
                   <th>Stage</th>
                   <th>Date</th>
-                  <th>Qty</th>
+                  <th nowrap>Prod Qty</th>
+                  <th nowrap>Reject Qty</th>
                   <th>Remark</th>
                   <th>Action By</th>
                 </tr>
@@ -671,6 +692,9 @@
                   <td class="font-weight-bold text-center" nowrap>{{ stage.date || '-' }}</td>
                   <td class="font-weight-bold text-center">
                     <span >{{ stage.qty || 0 }}</span>
+                  </td>
+                  <td class="font-weight-bold text-center">
+                    <span >{{ stage.reject_qty || null }}</span>
                   </td>
                   <td class="font-weight-bold text-left">{{ stage.remarks }}</td>
                   <td class="font-weight-bold text-center" nowrap>{{ stage.created_by ? stage.created_by : (stage?.created_by || '-') }}</td>
@@ -783,15 +807,27 @@ export default {
         // "Finishing",
         "Buyer Submission",
       ],
-      stage_status: {
+      /*stage_status: {
         "Pending" : 'Pending',
         "Sample Start" : 'Sample Start',
         "Cutting" : 'Cutting',
+        "Sewing In" : 'Sewing In',
         "Sewing Completed" : 'Sewing Completed',
         "Wash Send" : 'Wash Send',
         "Wash Receive" : 'Wash Receive',
         "Finishing" : 'Finishing',
         "Buyer Submission" : 'Buyer Submission',
+      },*/
+      stage_status: {
+        "Pending" : 'Pending',
+        "Sample_Start" : 'Sample Start',
+        "Cutting" : 'Cutting',
+        "Sewing_In" : 'Sewing In',
+        "Sewing_Completed" : 'Sewing Completed',
+        "Wash_Send" : 'Wash Send',
+        "Wash_Receive" : 'Wash Receive',
+        "Finishing" : 'Finishing',
+        "Buyer_Submission" : 'Buyer Submission',
       },
       delivery_status: [
         { label: "Pending", value: 0 },
@@ -883,6 +919,17 @@ export default {
             stickyLeft: true,
         },
         {
+            title: "Issue Order No",
+            type: "text",
+            key: "goods_issue_order",
+            isVisible: true,
+            isFilter: false,
+            orderable: false,
+            textAlign: 'center',
+            // render: this.renderOrderNo,
+            // stickyLeft: true,
+        },
+        {
             title: "Unit",
             type: "select",
             options: [],
@@ -926,6 +973,24 @@ export default {
             orderable: true,
             textAlign: 'center',
             limit: 20
+        },
+        {
+            title: "SMV",
+            type: "text",
+            key: "stl_smv",
+            isVisible: true,
+            isFilter: false,
+            orderable: false,
+            textAlign: 'center'
+        },
+        {
+            title: "Season",
+            type: "text",
+            key: "season",
+            isVisible: true,
+            isFilter: false,
+            orderable: false,
+            textAlign: 'center'
         },
         {
             title: "Color",
@@ -1032,7 +1097,7 @@ export default {
         },
         {
             title: "Status",
-            type: "custom-clickable-select",
+            type: "custom-clickable-checkbox",
             key: "tracking_status",
             isVisible: true,
             isFilter: true,
@@ -1073,6 +1138,16 @@ export default {
                   label: "Edit",
                   icon: "fa fa-edit",
                   url: row => `merch/sample/sample_requisition/edit/${row.req_no}`,
+                  target: "_blank",
+                  disabled: row => !this.attributes.sample_edit_flag
+                  /*disabled: row => {
+                    return false;
+                  }*/
+              },
+              {
+                  label: "Split",
+                  icon: "fa fa-random",
+                  url: row => `merch/sample/sample_requisition/split/${row.req_no}`,
                   target: "_blank",
                   disabled: row => !this.attributes.sample_edit_flag
                   /*disabled: row => {

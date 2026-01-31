@@ -97,7 +97,7 @@
                 <table class="table table-bordered" style="width:72mm; border:1px solid #000;">
                     <tr>
                         <td class="w-50" style="text-align:center; vertical-align:middle; padding:2px 5px;">
-                            <b style="font-size:10px;">{{ gate_in_data.hr_unit_short_name }} - {{ roll.buyer_name }}</b>
+                            <b style="font-size:10px;">{{ roll.hr_unit_short_name }} - {{ roll.buyer_name }}</b>
                         </td>
                         <td class="w-50" style="text-align:right; padding:2px; 5px;"> 
                             <b v-if="roll.shade != '' && roll.shade != null" style="text-align:right; font-size:25px; padding:0px; margin:0px; font-weight: 700; color:green; float:right;"> PASS </b>
@@ -129,7 +129,7 @@
                     <tr>
                         <td style="width:63%; padding:2px; 5px;">
                             
-                            <b style="display:block; font-size:7px; line-height:13px;">S.Roll:{{ roll.sup_roll_no }},Pkg:{{ gate_in_data.package }}</b>
+                            <b style="display:block; font-size:7px; line-height:13px;">S.Roll:{{ roll.sup_roll_no }},Pkg:{{ roll.package }}</b>
                             <b style="display:block; font-size:8px; line-height:13px;">Art.: {{ roll.article.length > 20 ? roll.article.slice(0, 20) + '..' : roll.article }}, {{ roll.composition ? (roll.composition.length > 28 ? roll.composition.slice(0,28)+'..' : roll.composition) : '' }}</b>
                             <b style="display:block; font-size:7px; line-height:13px;">Qty:
                             {{ roll.inv_yds ? roll.inv_yds + 'yd' : 0 }}{{ roll.inv_mtr ? '|' + roll.inv_mtr + 'm' : '' }}</b>
@@ -152,7 +152,7 @@
                     <tr>
                         <td colspan="2" style="padding:2px; 5px;">
                             <b style="display: -webkit-box;-webkit-box-orient: vertical;overflow: hidden;-webkit-line-clamp: 1;">
-                                Supplier: {{ gate_in_data.sup_name }}
+                                Supplier: {{ roll.sup_name }}
                             </b>
                         </td>
                     </tr>
@@ -166,14 +166,14 @@
                     </tr> -->
                     <tr>
                         <td class="w-50" style="padding:2px; 5px;">
-                            <b v-if="gate_in_data.inv_no != null">Invoice: 
+                            <b v-if="roll.inv_no != null">Invoice: 
                                 <!-- {{ gate_in_data.inv_no.length > 16 ? gate_in_data.inv_no.slice(0, 16) + '..' : gate_in_data.inv_no }} -->
-                                  {{ gate_in_data.inv_no ? (gate_in_data.inv_no.length > 16 ? gate_in_data.inv_no.slice(0,16)+'..' : gate_in_data.inv_no) : '' }}
+                                  {{ roll.inv_no ? (roll.inv_no.length > 16 ? roll.inv_no.slice(0,16)+'..' : roll.inv_no) : '' }}
                             </b>
-                            <b v-else>Challan: {{ gate_in_data.challan_no.length > 16 ? gate_in_data.challan_no.slice(0, 16) + '..' : gate_in_data.challan_no }}</b>
+                            <b v-else>Challan: {{ roll.challan_no.length > 16 ? roll.challan_no.slice(0, 16) + '..' : roll.challan_no }}</b>
                         </td>
                         <td class="w-50" style="padding:2px; 5px;">
-                            <b v-if="gate_in_data.monthyear" style="border: 1px solid #000; border-radius: 30px; padding: 2px">{{ gate_in_data.monthyear }} </b>
+                            <b v-if="roll.monthyear" style="border: 1px solid #000; border-radius: 30px; padding: 2px">{{ roll.monthyear }} </b>
                         </td>
                     </tr>
                     <tr>

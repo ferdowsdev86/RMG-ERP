@@ -1383,7 +1383,7 @@
                                                                 
                                                             @endphp
                                                             <td>&nbsp;</td>
-                                                            <td class="cm_column text-success" style="font-weight: 700; font-size: 12px !important;">{{ number_format((($sailing_fob * $prodOrd->ship_qty) - $totalMaterialCostByShip) / $prodOrd->ship_qty, 2, '.', '') }}</td>
+                                                            <td class="cm_column text-success" style="font-weight: 700; font-size: 12px !important;">{{ $prodOrd->ship_qty > 0 ? number_format((($sailing_fob * $prodOrd->ship_qty) - $totalMaterialCostByShip) / $prodOrd->ship_qty, 2, '.', '') : 0 }}</td>
                                                             <td>&nbsp;</td>
                                                             <td style="font-weight: 700" title="fob:{{$totalFobShipValue}} - cost: {{$totalMaterialCostByShip}}">{{ number_format(($sailing_fob * $prodOrd->ship_qty) - $totalMaterialCostByShip, 2, '.', '') }}</td>
 
@@ -1422,7 +1422,7 @@
                                                             <th class="net_value">{{ round($totalPostValue, 4) }}</th>
                                                             
                                                             @php
-                                                            $netFobGMT = round($gmtPostPrice,4) + (($totalFobShipValue - $totalMaterialCostByShip) / $prodOrd->ship_qty);
+                                                            $netFobGMT = round($gmtPostPrice,4) + $prodOrd->ship_qty > 0 ? (($totalFobShipValue - $totalMaterialCostByShip) / $prodOrd->ship_qty) : 0;
                                                             $netFobValue = $totalMaterialCostByShip + $totalFobShipValue - $totalMaterialCostByShip;
                                                             @endphp
 

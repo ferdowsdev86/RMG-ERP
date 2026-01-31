@@ -2243,9 +2243,10 @@ class ChalanController extends Controller
 
             foreach ($inputField->pi as $pi) {
 
-                if (isset($pi['is_dirty']) && $pi['is_dirty'] == false) {
-                    continue;
-                }
+                // if (isset($pi['is_dirty']) && $pi['is_dirty'] == false) {
+                //     $new_import_child_ids[] = $pi['import_child_id'];
+                //     continue;
+                // }
 
                 if (isset($pi['import_child_id']) && !empty($pi['import_child_id'])) {
                     // UPDATE import_child

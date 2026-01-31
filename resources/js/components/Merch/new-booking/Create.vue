@@ -198,6 +198,8 @@ export default {
     },
     created() {
         this.loadAttributes();
+        this.fetchBuyerItems();
+        
         this.currentDate = moment().format('YYYY-MM-DD');
     },
     methods: {
@@ -212,8 +214,8 @@ export default {
             });
         },
         fetchSupplierArticles(){
-            if(!this.fields.mr_supplier_sup_id) return;
-            axios.get(`/merch/new-booking/supplier-articles/${this.fields.mr_supplier_sup_id}`)
+            if(!this.fields.booking_supplier_id) return;
+            axios.get(`/merch/new-booking/supplier-articles/${this.fields.booking_supplier_id}`)
             .then((response) => {
                 this.articles = response.data ?? [];
             })
@@ -239,6 +241,7 @@ export default {
         changeSupplier(){
             let supplierId = this.fields.mr_supplier_sup_id[0];
             this.fields.booking_supplier_id = supplierId;
+            this.fetchSupplierArticles();
         },
         removeItem(index) {
             const item = this.fields.items[index];

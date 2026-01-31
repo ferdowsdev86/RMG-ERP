@@ -199,7 +199,7 @@
                                         <button type="button" class="btn btn-sm btn-outline-danger add-more-icon" v-if="s !== 0"  @click="removeShade(color,s)">
                                             <i class="fa fa-minus-square"></i>
                                         </button>
-                                        <v-select v-model="shade.shade_id" :disabled="Number(color.garments_qty) <= 0" :options="$parent.shades"
+                                        <v-select v-model="shade.shade_id" :disabled="Number(color.garments_qty) <= 0" :options="Object.values($parent.shades)"
                                             label="name" :reduce="shade => Number(shade.id)"  @input="bookingItem.change_status = true"
                                             placeholder="Choose Shade..." :id="`item-thread-shade-${c+'_'+s+'_'+t}`"
                                             style="width:100px;background:white;margin-left: 30px;">
@@ -211,7 +211,7 @@
                                     </td>
                                     </template>
                                      <td  class="text-center">
-                                        <v-select v-model="tex.brand" :disabled="Number(color.garments_qty) <= 0" :options="$parent.brands" label="name"
+                                        <v-select v-model="tex.brand" :disabled="Number(color.garments_qty) <= 0" :options="Object.values($parent.brands)" label="name"
                                         :reduce="(brand) => Number(brand.id)"  @input="bookingItem.change_status = true"
                                         placeholder="Choose Brand..." :id="`item-thread-brand-${c+'_'+s+'_'+t}`"
                                         style="width:100px;background:white;">
@@ -225,7 +225,7 @@
                                         <button type="button" class="btn btn-sm btn-outline-danger add-more-icon" v-if="t !== 0"  @click="removeTex(shade,t)">
                                             <i class="fa fa-minus-square"></i>
                                         </button>
-                                        <v-select v-model="tex.tex_id" :disabled="tex.brand && Number(color.garments_qty) > 0 ? false : true" :options="$parent.texes" label="tex_length"
+                                        <v-select v-model="tex.tex_id" :disabled="tex.brand && Number(color.garments_qty) > 0 ? false : true" :options="Object.values($parent.texes)" label="tex_length"
                                         :reduce="(tx) => Number(tx.id)" @input="setTexData(color,tex)"
                                         placeholder="Choose Tex..." :id="`item-tex-${c+'_'+s+'_'+t}`"
                                         style="width:145px;background:white;margin:0 30px;">

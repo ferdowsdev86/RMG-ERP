@@ -470,7 +470,7 @@ class PiForwardingController extends Controller
       $pi->audit_history = json_encode($history);
       $pi->save();
       $approval = null;
-      if(in_array($pi->pi_type,[2,3,6]))
+      if(in_array($pi->pi_type,[2,3,4,6]))
       {
         $approval = $this->ttApprovalProcess($pi);
         if(!$approval)

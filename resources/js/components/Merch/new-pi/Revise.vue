@@ -139,7 +139,13 @@
                             <label for="buyer">Total PI Value</label>
                         </div>
                     </div>
-                    <div class='col-lg-6 col-md-6  col-sm-12 text-right d-flex justify-content-between'>
+                    <div class='col-lg-2 col-md-2  col-sm-12'>
+                        <div class="form-group has-float-label mb-0">
+                            <input type="number" v-model="fields.freight_charge" class="form-control text-right font-weight-bold" />
+                            <label for="freight_charge">Freight Charge</label>
+                        </div>
+                    </div>
+                    <div class='col-lg-4 col-md-4  col-sm-12 text-right d-flex justify-content-between'>
                         <div class="form-group d-flex justify-content-center align-items-center text-md-right">
                             <button type="button" class="btn btn-outline-primary btn-sm" @click="showUploadModal = true" title="Upload File">
                                 <i class="fa fa-cloud-upload"></i>

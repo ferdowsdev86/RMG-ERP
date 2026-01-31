@@ -195,7 +195,7 @@ class NewBookingService
             $data['zipper_booked_data']         = $this->zipperPreviousBookingData;
             $data['other_items_booked_data']    = $this->otherItemsPreviousBookingData;
             $data['buyer_items']                = $this->buyer_items;
-            $articleIds = collect($this->articles)->pluck('id')->toArray();
+            // $articleIds = collect($this->articles)->pluck('id')->toArray();
 
             //Set Item Wise Booking Data
             foreach ($this->booking_items as &$item) {
@@ -205,7 +205,7 @@ class NewBookingService
                 $item['uom']                = (int)  $this->uoms[$item['costing_uom']]->id ?? '';
                 $item['booked_value']       = isset($this->previousBookingValue[$groupKey]) ? round($this->previousBookingValue[$groupKey],2) : 0;
                 $item['remaining_value']    = number_format(max($item['total_value'] - $item['booked_value'],0),2,'.','');
-                $item['mr_article_id']      = !in_array($item['mr_article_id'],$articleIds) ? null : (int) $item['mr_article_id'];
+                $item['mr_article_id']      =  (int) $item['mr_article_id'] ?? null;
                 $item['remarks']            = null;
                 $item['booking_data']       = [];
                 $item_id = $item['mr_cat_item_id'];

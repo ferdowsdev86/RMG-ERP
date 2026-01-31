@@ -199,7 +199,7 @@
                             </tr>
                             <tr v-for="(size,j) in bk_item.sizes" :key="`${i}_${j}`" class="text-center" v-show="bk_item.expand">
                                 <td style="vertical-align: top;" :rowspan="bk_item.sizes.length"  v-if="j === 0">
-                                    <v-select v-model="bk_item.tape_id" @input="setBookedData(bk_item,size)" :options="$parent.tape_colors" label="name"
+                                    <v-select v-model="bk_item.tape_id" @input="setBookedData(bk_item,size)" :options="Object.values($parent.tape_colors)" label="name"
                                               :reduce="(tape) => tape.id" placeholder="Choose Tape Color..."
                                               :id="`${i}_${j}_tape_id`" style="width: 150px; background: white;">
                                     </v-select>

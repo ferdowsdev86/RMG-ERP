@@ -2784,6 +2784,20 @@ class OrderController extends Controller
                 ->where("order_id", $id)
                 ->get();
             // dd($poBomNCosting);
+
+            $orderSailingFob = DB::table("mbmcomm.export_child_po_info as ex")
+                    ->select(
+                        DB::raw('ROUND(SUM(po.selling_fob * ex.inv_qty) / SUM(ex.inv_qty), 4) AS weighted_fob'),
+                        'ex.mr_order_entry_order_id AS order_id',
+                    )
+                    ->leftJoin("mr_purchase_order as po", "po.po_id", "ex.mr_purchase_order_id")
+                    ->where('ex.export_master_id', '<>', NULL)
+                    ->where('ex.mr_order_entry_order_id', $id)
+                    ->groupBy('ex.mr_order_entry_order_id')
+                    ->get()->first()->weighted_fob;
+
+            // dd($orderSailingFob);
+
             // pi
             $getPiData = DB::table('cm_pi_details as pd')
                 ->select('pd.id as pi_details_id', 'pd.pi_qty', 'pd.pi_value', 'pd.mr_order_bom_costing_booking_id as bom_id', 'pd.uom', 'pm.pi_no', 'pm.id', 'pm.ref_pi_id', 'pd.garments_qty',
@@ -3253,6 +3267,7 @@ class OrderController extends Controller
                 'prodOrd' => $prodOrd,
                 'orderBomCost' => $orderBomCost,
                 'summary' => $summary,
+                'sailing_fob' => $orderSailingFob
             ];
         } catch (\Exception $e) {
             $data['message'] = $e->getMessage();

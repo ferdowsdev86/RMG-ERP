@@ -524,6 +524,8 @@ class ReportBuilderController extends Controller
                 })->toArray();
                 $result['current_month_value'] = 0;
                 $result['others_month_value'] = 0;
+                $result['after_discount_ship_value'] = number_format(collect($data)->sum('after_discount_ship_value'),2,'.','');
+                $result['total_ship_qty'] = (int) collect($data)->sum('ship_qty');
                 $currentMonth = date('M-Y');
                 if(isset($monthWise[$currentMonth]))
                 {
@@ -4088,6 +4090,7 @@ class ReportBuilderController extends Controller
         ->join('mbmcomm.export_master as e', 'a.export_master_id', '=', 'e.id')
         ->join('cm_file as f', 'e.file_id', '=', 'f.id')
         ->leftJoin('hr_unit as funit','f.hr_unit','=','funit.hr_unit_id')
+        ->leftJoin('hr_unit as factory_unit','o.factory_unit_id','=','factory_unit.hr_unit_id')
         ->join('mr_buyer as byr', 'e.buyer_id', '=', 'byr.b_id')
 
         ->leftJoin('mr_country as c', 'e.country_id', '=', 'c.cnt_id')
@@ -4103,12 +4106,13 @@ class ReportBuilderController extends Controller
             DB::raw("DATE_FORMAT(e.ex_factory_date,'%d-%b-%y') as ex_fty"),
             DB::raw("DATE_FORMAT(d.po_ex_fty,'%d-%b-%y') as actual_ex_fty"),
             DB::raw("DATE_FORMAT(d.po_ex_fty,'%b-%Y') as po_delivery_month"),
-            DB::raw("DATE_FORMAT(e.vessel_sail,'%d-%b-%y') as bl_date"),'e.item','st.stl_no as style','a.garment_description','bom.post_cm',
+            DB::raw("DATE_FORMAT(e.vessel_sail,'%d-%b-%y') as vessel_sail"),'e.item','st.stl_no as style','a.garment_description','bom.post_cm',
             'o.order_code as order_no','o.order_status as status','o.mr_season_se_id','d.po_no','a.inv_qty as ship_qty','a.value as ship_value','d.po_qty',
             DB::raw("REPLACE(FORMAT((d.po_qty * a.unit_price),2),',','') as po_value"),
             DB::raw("IFNULL((a.inv_qty - d.po_qty),0) as excess_short"),
             DB::raw("REPLACE(FORMAT(d.po_qty * a.unit_price,2),',','') as excess_short_value"),
-            'c.cnt_name as destination','d.selling_fob as actual_fob','a.unit_price as discount_fob','unit.hr_unit_short_name as production_unit',
+            'c.cnt_name as destination','d.selling_fob as actual_fob','a.unit_price as discount_fob',
+            'unit.hr_unit_short_name as production_unit','factory_unit.hr_unit_short_name as factory_unit',
             DB::raw("(CASE WHEN d.po_type= 'regular' THEN clr.clr_name ELSE d.remarks END) as pc9"),
             'br.br_name as brand','a.fabric_description','a.garment_description',
             'e.inspection_charge','e.pli_discount','e.spl_discount','a.hs_code_id','a.gs_value','a.gs_unit_price as gs_fob',
@@ -4133,20 +4137,25 @@ class ReportBuilderController extends Controller
             if($input['unit_type'] == 1)
             {
                 $q->where('f.hr_unit',$input['unit']);
-            }else{
+            }elseif($input['unit_type'] == 2){
                 $q->where('a.production_unit_id',$input['unit']);
+            }else{
+                $q->where('o.factory_unit_id',$input['unit']);
             }
         })
         ->when(isset($input['factory_commercial']) && !empty($input['factory_commercial']),function($q) use ($input){
-            if($input['factory_commercial'] == 1)
-            {
+            // if($input['factory_commercial'] == 1)
+            // {
                 $q->where('e.is_hub','<>',1);
-            }else{
-                $q->whereNull('a.hub_export_master_id');
-            }
+            // }else{
+            //     $q->whereNull('a.hub_export_master_id');
+            // }
         })
         ->when($input['report_type'] == 'po_wise_ex_fty' && !empty($input['from_date']) && !empty($input['to_date']),function($q) use ($input){
             $q->whereRaw("COALESCE(e.ex_factory_date,e.hub_ex_factory_date) BETWEEN ? AND ?",[$input['from_date'],$input['to_date']]);
+            if($input['factory_commercial'] != 1){
+                 $q->whereNull('a.hub_export_master_id');
+            }
         })
         ->when($input['report_type'] == 'po_wise_ex_bd' && !empty($input['from_date']) && !empty($input['to_date']),function($q) use ($input){
             $q->whereBetween('e.vessel_sail',[$input['from_date'],$input['to_date']]);

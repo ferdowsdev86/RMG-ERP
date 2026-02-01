@@ -46,6 +46,10 @@ class ProfitLossReportController extends Controller
         $sub_unit_id        = isset($request->sub_unit_id) ? $request->sub_unit_id : null;
         $startDate          = $request->from_date;
         $endDate            = $request->to_date;
+        if($startDate >= date('Y-01-01') && $endDate <= date('Y-06-30'))
+        {
+            $endDate = date('Y-06-30');
+        }
         $revenue_coa_code   = [40113,40102,40103,40104,40105,40106,40107,40108,40109,40111,40112,40115,40116];//40110 will show next
         $cost_coa_code      = [5010101,5010104,5010105,5010106,5010107];
         $wash_unit_ids      = [8,17];//8=CEW1,17=CEW2
@@ -129,7 +133,7 @@ class ProfitLossReportController extends Controller
             ];
             $current_date = date('Y-m-01', strtotime($current_date . ' +1 month'));
         }
-
+      
         $common_cost_centers = DB::table('pms.cost_centres')->whereNull('account_group_id')->pluck('id')->toArray();
 
         $expense_groups_ids = $this->getRelatedGroups(165, DB::table('pms.account_groups')->get());
@@ -478,117 +482,8 @@ class ProfitLossReportController extends Controller
 
         }
 
-
-        $other_charges_unit_ratio = DB::table('mbmcomm.export_child_po_info as a')
-        ->leftJoin('mr_order_entry as o', 'a.mr_order_entry_order_id', '=', 'o.order_id')
-        ->leftJoin('hr_unit as u','a.production_unit_id','=','u.hr_unit_id')
-        ->join('mbmcomm.export_master as e', 'a.export_master_id', '=', 'e.id')
-        ->whereNull('a.hub_export_master_id')
-        ->whereRaw("COALESCE(e.ex_factory_date,e.hub_ex_factory_date) BETWEEN ? AND ?", [$startDate, $endDate])
-        ->selectRaw("DATE_FORMAT(COALESCE(e.ex_factory_date,e.hub_ex_factory_date), '%b-%y') as month_year,a.production_unit_id as unit_id,a.value as ship_value,
-        e.inspection_charge,e.pli_discount,e.spl_discount,e.transport_charge,e.total_discount_amount,e.buyer_id,a.inv_qty as ship_qty,e.invoice_value")
-        ->get()
-        ->map(function($q){
-             if($q->buyer_id == 51)
-            {
-                $q->after_discount_ship_value = number_format($q->ship_value - ($q->inspection_charge/100 * $q->ship_value),2,'.','');
-            }elseif ($q->buyer_id == 44) {
-                $q->after_discount_ship_value = number_format($q->ship_value - ((($q->pli_discount ?? 0)+($q->spl_discount ?? 0))/100 * $q->ship_value) + ($q->ship_qty*($q->transport_charge??0)),2,'.','');
-            }elseif ($q->buyer_id == 167) {
-                // dd($q->total_discount_amount/$q->invoice_value);
-                $q->after_discount_ship_value = number_format($q->ship_value - ($q->ship_value * (($q->total_discount_amount??0)/$q->invoice_value)),2,'.','');
-            }elseif ($q->buyer_id == 171) {
-                $q->after_discount_ship_value = number_format($q->ship_value - (($q->ship_value*0.05)+($q->ship_value*0.011)),2,'.','');
-            }else{
-                $q->after_discount_ship_value = $q->ship_value;
-            }
-            return $q;
-        })
-        ->groupBy('month_year')->map(function($m,$key){
-            if($key == 'Jan-25')
-            {
-                return [
-                    'total_value' => 10350666,
-                    'units' => [
-                        1 => [
-                            'total_value' => 3042260,
-                            'pct' => 0.2939192511863488
-                        ],
-                        2 => [
-                            'total_value' => 6332350,
-                            'pct' => 0.6117818892040377
-                        ],
-                        3 => [
-                            'total_value' => 976056,
-                            'pct' => 0.0942988596096135
-                        ],
-                    ]
-                ];
-            }else{
-                $total_value = $m->sum('after_discount_ship_value');
-                return [
-                    'total_value' => $total_value,
-                    'units' => $m->sortBy('unit_id')->groupBy('unit_id')->map(function($u) use ($total_value){
-                        $unit_qty = $u->sum('ship_qty');
-                        $unit_value = $u->sum('after_discount_ship_value');
-                        return [
-                            'total_qty' => $unit_qty,
-                            'total_value' => $unit_value,
-                            'pct' => $unit_value/$total_value
-                        ];
-                    })->all()
-                ];
-            }
-        })->all();
-
-        $targetStart = '2025-04-06';
-        $targetEnd = '2025-04-30';
-
-        if ($targetStart >= $startDate && $targetEnd <= $endDate) {
-            $april_month_charges_unit_ratio = DB::table('mbmcomm.export_child_po_info as a')
-                ->leftJoin('mr_order_entry as o', 'a.mr_order_entry_order_id', '=', 'o.order_id')
-                ->leftJoin('hr_unit as u','a.production_unit_id','=','u.hr_unit_id')
-                ->join('mbmcomm.export_master as e', 'a.export_master_id', '=', 'e.id')
-                ->whereNull('a.hub_export_master_id')
-                ->whereRaw("COALESCE(e.ex_factory_date,e.hub_ex_factory_date) BETWEEN ? AND ?", [$targetStart, $targetEnd])
-                ->selectRaw("DATE_FORMAT(COALESCE(e.ex_factory_date,e.hub_ex_factory_date), '%b-%y') as month_year,a.production_unit_id as unit_id,SUM(a.value) as ship_value,
-                e.inspection_charge,e.pli_discount,e.spl_discount,e.transport_charge,e.total_discount_amount,e.buyer_id,a.inv_qty as ship_qty,e.invoice_value")
-                ->groupByRaw("a.production_unit_id,DATE_FORMAT(COALESCE(e.ex_factory_date,e.hub_ex_factory_date), '%b-%y')")
-                ->get()
-                ->map(function($q){
-                    if($q->buyer_id == 51)
-                    {
-                        $q->after_discount_ship_value = number_format($q->ship_value - ($q->inspection_charge/100 * $q->ship_value),2,'.','');
-                    }elseif ($q->buyer_id == 44) {
-                        $q->after_discount_ship_value = number_format($q->ship_value - ((($q->pli_discount ?? 0)+($q->spl_discount ?? 0))/100 * $q->ship_value) + ($q->ship_qty*($q->transport_charge??0)),2,'.','');
-                    }elseif ($q->buyer_id == 167) {
-                        // dd($q->total_discount_amount/$q->invoice_value);
-                        $q->after_discount_ship_value = number_format($q->ship_value - ($q->ship_value * (($q->total_discount_amount??0)/$q->invoice_value)),2,'.','');
-                    }elseif ($q->buyer_id == 171) {
-                        $q->after_discount_ship_value = number_format($q->ship_value - (($q->ship_value*0.05)+($q->ship_value*0.011)),2,'.','');
-                    }else{
-                        $q->after_discount_ship_value = $q->ship_value;
-                    }
-                    return $q;
-                })
-                ->groupBy('month_year')->map(function($m,$key){
-                    $total_value = $m->sum('after_discount_ship_value');
-                    return [
-                        'total_value' => $total_value,
-                        'units' => $m->sortBy('unit_id')->groupBy('unit_id')->map(function($u) use ($total_value){
-                            $unit_qty = $u->sum('ship_qty');
-                            $unit_value = $u->sum('after_discount_ship_value');
-                            return [
-                                'total_qty' => $unit_qty,
-                                'total_value' => $unit_value,
-                                'pct' => $unit_value/$total_value
-                            ];
-                        })->all()
-                    ];
-                })->all();
-                $replace_month = array_key_first($april_month_charges_unit_ratio);
-                $other_charges_unit_ratio[$replace_month] = $april_month_charges_unit_ratio[$replace_month];
-        }
+        $other_charges_unit_ratio = $this->other_charge_unit_ratio($startDate,$endDate);
+        
         // dd($other_charges_unit_ratio);
 
         $month_wise_total_expense = [];
@@ -1007,11 +902,13 @@ class ProfitLossReportController extends Controller
             //     return $q;
             // });
             // dd($data['discount_transaction']);
+       
         foreach ($months as $month) {
             $custom_shipment_ledger_data = isset($profit_loss_report_custom_data[$month['month_year']]) ?  $profit_loss_report_custom_data[$month['month_year']]->ledger_data['shipment_ledger_data']['ledgers'] : [];
             $custom_cost_ledger_data = isset($profit_loss_report_custom_data[$month['month_year']]) ?  $profit_loss_report_custom_data[$month['month_year']]->ledger_data['cost_ledger_data']['ledgers'] : [];
             $custom_discount_ledger_data = isset($profit_loss_report_custom_data[$month['month_year']]) ?  (isset($profit_loss_report_custom_data[$month['month_year']]->ledger_data['discount_ledger_data']) ? $profit_loss_report_custom_data[$month['month_year']]->ledger_data['discount_ledger_data'] : null) : null;
             $dollar_rate = $request->currency == 'BDT' ? ($month_year_rates[date('M-Y',strtotime($month['start']))] ?? 0) : 1;
+     
             if(!isset($data['discount_transaction'][$month['month_year']]))
             {
                 $data['discount_transaction'][$month['month_year']] = (Object)[
@@ -1028,7 +925,10 @@ class ProfitLossReportController extends Controller
                     $data['discount_transaction'][$month['month_year']]->amount = 0;
                 }
             }else{
-                $data['discount_transaction'][$month['month_year']]->amount = $request->currency == 'BDT' ? round($data['discount_transaction'][$month['month_year']]->amount * 1) : ($dollar_rate > 0 ? round($data['discount_transaction'][$month['month_year']]->amount / ($month_year_rates[date('M-Y',strtotime($month['start']))] ?? 0)) : 0);
+                
+                $data['discount_transaction'][$month['month_year']]->amount = $request->currency == 'BDT' ? 
+                round($data['discount_transaction'][$month['month_year']]->amount * 1) : 
+                ($dollar_rate > 0 && ($month_year_rates[date('M-Y',strtotime($month['start']))] ?? 0) > 0 ? round($data['discount_transaction'][$month['month_year']]->amount / ($month_year_rates[date('M-Y',strtotime($month['start']))] ?? 0)) : 0);
             }
             
             foreach ($revenue_cost_ledgers as $ledger) {
@@ -1193,6 +1093,193 @@ class ProfitLossReportController extends Controller
         //     ]);
         // }
         return response()->json($data);
+    }
+
+    private function other_charge_unit_ratio($startDate,$endDate)
+    {
+        $other_charges_unit_ratio = collect([]);
+        if($startDate < '2026-01-01' || $endDate < '2026-01-01')
+        {
+            $other_charges_unit_ratio = DB::table('mbmcomm.export_child_po_info as a')
+            ->leftJoin('mr_order_entry as o', 'a.mr_order_entry_order_id', '=', 'o.order_id')
+            ->leftJoin('hr_unit as u','a.production_unit_id','=','u.hr_unit_id')
+            ->join('mbmcomm.export_master as e', 'a.export_master_id', '=', 'e.id')
+            ->whereNull('a.hub_export_master_id')
+            ->whereRaw("COALESCE(e.ex_factory_date,e.hub_ex_factory_date) BETWEEN ? AND ?", [$startDate, $endDate])
+            ->selectRaw("DATE_FORMAT(COALESCE(e.ex_factory_date,e.hub_ex_factory_date), '%b-%y') as month_year,a.production_unit_id as unit_id,a.value as ship_value,
+            e.inspection_charge,e.pli_discount,e.spl_discount,e.transport_charge,e.total_discount_amount,e.buyer_id,a.inv_qty as ship_qty,e.invoice_value")
+            ->get()
+            ->map(function($q){
+                if($q->buyer_id == 51)
+                {
+                    $q->after_discount_ship_value = number_format($q->ship_value - ($q->inspection_charge/100 * $q->ship_value),2,'.','');
+                }elseif ($q->buyer_id == 44) {
+                    $q->after_discount_ship_value = number_format($q->ship_value - ((($q->pli_discount ?? 0)+($q->spl_discount ?? 0))/100 * $q->ship_value) + ($q->ship_qty*($q->transport_charge??0)),2,'.','');
+                }elseif ($q->buyer_id == 167) {
+                    // dd($q->total_discount_amount/$q->invoice_value);
+                    $q->after_discount_ship_value = number_format($q->ship_value - ($q->ship_value * (($q->total_discount_amount??0)/$q->invoice_value)),2,'.','');
+                }elseif ($q->buyer_id == 171) {
+                    $q->after_discount_ship_value = number_format($q->ship_value - (($q->ship_value*0.05)+($q->ship_value*0.011)),2,'.','');
+                }else{
+                    $q->after_discount_ship_value = $q->ship_value;
+                }
+                return $q;
+            })
+            ->groupBy('month_year')->map(function($m,$key){
+                if($key == 'Jan-25')
+                {
+                    return [
+                        'total_value' => 10350666,
+                        'units' => [
+                            1 => [
+                                'total_value' => 3042260,
+                                'pct' => 0.2939192511863488
+                            ],
+                            2 => [
+                                'total_value' => 6332350,
+                                'pct' => 0.6117818892040377
+                            ],
+                            3 => [
+                                'total_value' => 976056,
+                                'pct' => 0.0942988596096135
+                            ],
+                        ]
+                    ];
+                }else{
+                    $total_value = $m->sum('after_discount_ship_value');
+                    return [
+                        'total_value' => $total_value,
+                        'units' => $m->sortBy('unit_id')->groupBy('unit_id')->map(function($u) use ($total_value){
+                            $unit_qty = $u->sum('ship_qty');
+                            $unit_value = $u->sum('after_discount_ship_value');
+                            return [
+                                'total_qty' => $unit_qty,
+                                'total_value' => $unit_value,
+                                'pct' => $unit_value/$total_value
+                            ];
+                        })->all()
+                    ];
+                }
+            })->all();
+
+            $targetStart = '2025-04-06';
+            $targetEnd   = '2025-04-30';
+
+            if ($targetStart >= $startDate && $targetEnd <= $endDate) {
+                $april_month_charges_unit_ratio = DB::table('mbmcomm.export_child_po_info as a')
+                    ->leftJoin('mr_order_entry as o', 'a.mr_order_entry_order_id', '=', 'o.order_id')
+                    ->leftJoin('hr_unit as u','a.production_unit_id','=','u.hr_unit_id')
+                    ->join('mbmcomm.export_master as e', 'a.export_master_id', '=', 'e.id')
+                    ->whereNull('a.hub_export_master_id')
+                    ->whereRaw("COALESCE(e.ex_factory_date,e.hub_ex_factory_date) BETWEEN ? AND ?", [$targetStart, $targetEnd])
+                    ->selectRaw("DATE_FORMAT(COALESCE(e.ex_factory_date,e.hub_ex_factory_date), '%b-%y') as month_year,a.production_unit_id as unit_id,SUM(a.value) as ship_value,
+                    e.inspection_charge,e.pli_discount,e.spl_discount,e.transport_charge,e.total_discount_amount,e.buyer_id,a.inv_qty as ship_qty,e.invoice_value")
+                    ->groupByRaw("a.production_unit_id,DATE_FORMAT(COALESCE(e.ex_factory_date,e.hub_ex_factory_date), '%b-%y')")
+                    ->get()
+                    ->map(function($q){
+                        if($q->buyer_id == 51)
+                        {
+                            $q->after_discount_ship_value = number_format($q->ship_value - ($q->inspection_charge/100 * $q->ship_value),2,'.','');
+                        }elseif ($q->buyer_id == 44) {
+                            $q->after_discount_ship_value = number_format($q->ship_value - ((($q->pli_discount ?? 0)+($q->spl_discount ?? 0))/100 * $q->ship_value) + ($q->ship_qty*($q->transport_charge??0)),2,'.','');
+                        }elseif ($q->buyer_id == 167) {
+                            // dd($q->total_discount_amount/$q->invoice_value);
+                            $q->after_discount_ship_value = number_format($q->ship_value - ($q->ship_value * (($q->total_discount_amount??0)/$q->invoice_value)),2,'.','');
+                        }elseif ($q->buyer_id == 171) {
+                            $q->after_discount_ship_value = number_format($q->ship_value - (($q->ship_value*0.05)+($q->ship_value*0.011)),2,'.','');
+                        }else{
+                            $q->after_discount_ship_value = $q->ship_value;
+                        }
+                        return $q;
+                    })
+                    ->groupBy('month_year')->map(function($m,$key){
+                        $total_value = $m->sum('after_discount_ship_value');
+                        return [
+                            'total_value' => $total_value,
+                            'units' => $m->sortBy('unit_id')->groupBy('unit_id')->map(function($u) use ($total_value){
+                                $unit_qty = $u->sum('ship_qty');
+                                $unit_value = $u->sum('after_discount_ship_value');
+                                return [
+                                    'total_qty' => $unit_qty,
+                                    'total_value' => $unit_value,
+                                    'pct' => $unit_value/$total_value
+                                ];
+                            })->all()
+                        ];
+                    })->all();
+                    $replace_month = array_key_first($april_month_charges_unit_ratio);
+                    $other_charges_unit_ratio[$replace_month] = $april_month_charges_unit_ratio[$replace_month];
+            }
+        }else{
+            $other_charges_unit_ratio = DB::table('mbmcomm.export_child_po_info as a')
+            ->leftJoin('mr_order_entry as o', 'a.mr_order_entry_order_id', '=', 'o.order_id')
+            ->join('mbmcomm.export_master as e', 'a.export_master_id', '=', 'e.id')
+            ->leftJoin('cm_file as f','e.file_id','=','f.hr_unit')
+            ->where('e.is_hub','<>',1)
+            ->whereBetween("e.vessel_sail", [$startDate, $endDate])
+            ->selectRaw("DATE_FORMAT(e.vessel_sail, '%b-%y') as month_year,
+            CASE 
+                WHEN o.factory_unit_id IS NOT NULL AND o.factory_unit_id NOT IN (1,2,3) THEN f.hr_unit
+                WHEN o.factory_unit_id IS NOT NULL AND o.factory_unit_id IN (1,2,3) THEN o.factory_unit_id
+                ELSE a.production_unit_id 
+            END as unit_id,
+            a.value as ship_value,
+            e.inspection_charge,e.pli_discount,e.spl_discount,e.transport_charge,e.total_discount_amount,e.buyer_id,a.inv_qty as ship_qty,e.invoice_value")
+            ->get()
+            ->map(function($q){
+                if($q->buyer_id == 51)
+                {
+                    $q->after_discount_ship_value = number_format($q->ship_value - ($q->inspection_charge/100 * $q->ship_value),2,'.','');
+                }elseif ($q->buyer_id == 44) {
+                    $q->after_discount_ship_value = number_format($q->ship_value - ((($q->pli_discount ?? 0)+($q->spl_discount ?? 0))/100 * $q->ship_value) + ($q->ship_qty*($q->transport_charge??0)),2,'.','');
+                }elseif ($q->buyer_id == 167) {
+                    $q->after_discount_ship_value = number_format($q->ship_value - ($q->ship_value * (($q->total_discount_amount??0)/$q->invoice_value)),2,'.','');
+                }elseif ($q->buyer_id == 171) {
+                    $q->after_discount_ship_value = number_format($q->ship_value - (($q->ship_value*0.05)+($q->ship_value*0.011)),2,'.','');
+                }else{
+                    $q->after_discount_ship_value = $q->ship_value;
+                }
+                return $q;
+            })
+            ->groupBy('month_year')->map(function($m,$key){
+                if($key == 'Jan-25')
+                {
+                    return [
+                        'total_value' => 10350666,
+                        'units' => [
+                            1 => [
+                                'total_value' => 3042260,
+                                'pct' => 0.2939192511863488
+                            ],
+                            2 => [
+                                'total_value' => 6332350,
+                                'pct' => 0.6117818892040377
+                            ],
+                            3 => [
+                                'total_value' => 976056,
+                                'pct' => 0.0942988596096135
+                            ],
+                        ]
+                    ];
+                }else{
+                    $total_value = $m->sum('after_discount_ship_value');
+                    return [
+                        'total_value' => $total_value,
+                        'units' => $m->sortBy('unit_id')->groupBy('unit_id')->map(function($u) use ($total_value){
+                            $unit_qty = $u->sum('ship_qty');
+                            $unit_value = $u->sum('after_discount_ship_value');
+                            return [
+                                'total_qty' => $unit_qty,
+                                'total_value' => $unit_value,
+                                'pct' => $unit_value/$total_value
+                            ];
+                        })->all()
+                    ];
+                }
+            })->all();
+        }
+    // dd($other_charges_unit_ratio);
+        return $other_charges_unit_ratio;
     }
 
     // private function getRelatedGroups($id, $allGroups)

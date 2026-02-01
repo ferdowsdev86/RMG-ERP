@@ -1110,7 +1110,7 @@
                                                             $piCostCM = round(($totalFobValue - $matPiTotalValue)/$order->order_qty, 4);
                                                             $postCostCM = round(($totalFobValue - $matPostTotalValue)/$order->order_qty, 4);
                                                             
-                                                            $shipCostCM = round(($totalFobShipValue - $matShipTotalValue)/$totalShipQty, 4);
+                                                            $shipCostCM = $totalShipQty ? round(($totalFobShipValue - $matShipTotalValue)/$totalShipQty, 4) : 0;
                                             
                                                             $postCm = $other_cost->agent_fob - ($fabricData->sum('post_price') + $trimsData->sum('post_price') + $special_operations->sum('post_price') + array_sum($summary['extra']['post_cost']));
 
@@ -1372,18 +1372,9 @@
                                                                 $calPostCM = collect($poBomNCosting)->sum('price_diff')??0;
                                                             @endphp
 
-                                                            @php
-                                                                /* $__cm_value = (((float)$other_cost->agent_fob * (float)$prodOrd->ship_qty)  - (float)$totalMaterialCostByShip); */
-                                                                /* $__cm_gmt = round((float)$prodOrd->ship_qty > 0 ? ($__cm_value / (float)$prodOrd->ship_qty) : 0, 4); */
-
-                                                                /* $totalFobValue = $sailing_fob * $prodOrd->ship_qty; */
-                                                                /* dd($sailing_fob, $prodOrd->ship_qty, $totalFobValue, $totalMaterialCostByShip); */
-                                                                /* $__cm_value = number_format($totalFobShipValue - $totalMaterialCostByShip, 2, '.', '');
-                                                                $__cm_gmt = number_format($__cm_value / $prodOrd->ship_qty, 2, '.', ''); */
-                                                                
-                                                            @endphp
                                                             <td>&nbsp;</td>
-                                                            <td class="cm_column text-success" style="font-weight: 700; font-size: 12px !important;">{{ number_format((($sailing_fob * $prodOrd->ship_qty) - $totalMaterialCostByShip) / $prodOrd->ship_qty, 2, '.', '') }}</td>
+                                                                                                                                                    
+                                                            <td class="cm_column text-success" style="font-weight: 700; font-size: 12px !important;">{{ $prodOrd->ship_qty > 0 ? number_format((($sailing_fob * $prodOrd->ship_qty) - $totalMaterialCostByShip) / $prodOrd->ship_qty, 2, '.', '') : 0 }}</td>
                                                             <td>&nbsp;</td>
                                                             <td style="font-weight: 700" title="fob:{{$totalFobShipValue}} - cost: {{$totalMaterialCostByShip}}">{{ number_format(($sailing_fob * $prodOrd->ship_qty) - $totalMaterialCostByShip, 2, '.', '') }}</td>
 
@@ -1422,7 +1413,7 @@
                                                             <th class="net_value">{{ round($totalPostValue, 4) }}</th>
                                                             
                                                             @php
-                                                            $netFobGMT = round($gmtPostPrice,4) + (($totalFobShipValue - $totalMaterialCostByShip) / $prodOrd->ship_qty);
+                                                            $netFobGMT = round($gmtPostPrice,4) + ($prodOrd->ship_qty > 0 ? (($totalFobShipValue - $totalMaterialCostByShip) / $prodOrd->ship_qty) : 0);
                                                             $netFobValue = $totalMaterialCostByShip + $totalFobShipValue - $totalMaterialCostByShip;
                                                             @endphp
 

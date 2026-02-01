@@ -437,8 +437,6 @@ class CostOfMaterialReportController extends Controller
                             ->get()
                             ->keyBy('mr_order_entry_order_id');
 
-        // dd($shippingData);
-
         $orderIds = $purchaseOrders->pluck('order_id')->unique()->all();
 
         $orderPreCmAndPostCm = DB::table('mr_order_entry as o')
@@ -459,6 +457,7 @@ class CostOfMaterialReportController extends Controller
                                         DB::raw("CAST(ROUND(o.order_qty * IFNULL(wash_cost.unit_price, 0), 2) AS CHAR) as pre_wash_value"),
                                         DB::raw("SUM(bom.testing_cost + bom.commercial_cost + bom.tc_cost + bom.inspection_cost + bom.freight_cost + bom.courier_cost + bom.certificate_cost + bom.common_ho_cost) as other_cost"),
                                     )
+                                    ->groupBy('o.order_id')
                                     ->get()
                                     ->keyBy('order_id');
 
@@ -563,7 +562,7 @@ class CostOfMaterialReportController extends Controller
                 'ex.mr_order_entry_order_id AS order_id',
             )
             ->leftJoin("mr_purchase_order as po", "po.po_id", "ex.mr_purchase_order_id")
-            ->whereIsNotNull('ex.export_master_id')
+            ->where('ex.export_master_id', '<>', NULL)
             ->whereIn('ex.mr_order_entry_order_id', $orderIds)
             ->groupBy('ex.mr_order_entry_order_id')
             ->get();
@@ -639,7 +638,7 @@ class CostOfMaterialReportController extends Controller
             $q->buyer = $buyers[$q->buyer_id] ?? null;
             $q->total_pre_cost_cm = number_format(($orderPreCmAndPostCm[$order_id]->cm ?? 0) * $q->ship_qty,2,'.','');
 
-            $q->pre_cm = !empty($orderPreCmAndPostCm[$order_id]) ? $orderPreCmAndPostCm[$order_id]->cm : 0;
+            $q->pre_cm = !empty($orderPreCmAndPostCm[$order_id]) && !empty($orderPreCmAndPostCm[$order_id]->cm) ? $orderPreCmAndPostCm[$order_id]->cm : 0;
 
             $q->pre_cm_order = $q->pre_cm * $q->order_qty;
             $q->pre_cm_ship = $q->pre_cm * $q->ship_qty;
@@ -653,13 +652,13 @@ class CostOfMaterialReportController extends Controller
 
             $q->post_fabric_unit_cost = !empty($OrderWisePostCostingFabricUnitPrice[$order_id]['value']) ? $OrderWisePostCostingFabricUnitPrice[$order_id]['value'] / $q->order_qty : 0;
             // $q->post_fabric_cost = number_format($q->post_fabric_unit_cost * $q->ship_qty,2,'.','');
-            $q->post_fabric_cost = !empty($OrderWisePostCostingFabricUnitPrice[$order_id]) ? $OrderWisePostCostingFabricUnitPrice[$order_id]['value'] : 0;
+            $q->post_fabric_cost = !empty($OrderWisePostCostingFabricUnitPrice[$order_id]) && !empty($OrderWisePostCostingFabricUnitPrice[$order_id]['value']) ? $OrderWisePostCostingFabricUnitPrice[$order_id]['value'] : 0;
             if (!empty($postCostWithoutBooking[$order_id])) {
                 $q->post_fabric_cost += $postCostWithoutBooking[$order_id]->fabric;
             }
             $q->post_accessories_unit_cost = !empty($OrderWisePostCostingAccessoriesUnitPrice[$order_id]['value']) ? $OrderWisePostCostingAccessoriesUnitPrice[$order_id]['value'] / $q->order_qty : 0;
             // $q->post_accessories_cost = number_format($q->post_accessories_unit_cost * $q->ship_qty,2,'.','');
-            $q->post_accessories_cost = $OrderWisePostCostingAccessoriesUnitPrice[$order_id]['value']; 
+            $q->post_accessories_cost = !empty($OrderWisePostCostingAccessoriesUnitPrice[$order_id]) && !empty($OrderWisePostCostingAccessoriesUnitPrice[$order_id]['value']) ? $OrderWisePostCostingAccessoriesUnitPrice[$order_id]['value'] : 0; 
             if (!empty($postCostWithoutBooking[$order_id])) {
                 $q->post_accessories_cost += $postCostWithoutBooking[$order_id]->accessories;
             }

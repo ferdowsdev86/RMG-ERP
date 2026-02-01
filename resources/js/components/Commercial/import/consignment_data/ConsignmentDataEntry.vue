@@ -953,7 +953,7 @@
                                     </h5>
                                 </div>
                                 <div class='col-md-7 pb-0 d-flex justify-content-end'>
-
+                                    
                                     <div class="col-md-3 col-sm-4 p-0">
                                         <div class="form-group has-required has-float-label mb-0 mr-3">
                                             <v-select v-model="pi_input.pi_id" :options="suggestions.data" label="pi_no" :disabled="pi_field_edit_index !== null ? true : false"
@@ -1427,6 +1427,7 @@ export default {
                 imp_value: "",
                 prev_imp_qty: "",
                 prev_imp_value: "",
+                freight_charge: "",
             };
             this.pi_field_edit_index = null;
             this.check_all_item = false;
@@ -1459,6 +1460,7 @@ export default {
                 imp_value: pi_data.imp_value,
                 prev_imp_qty: pi_data.prev_imp_qty,
                 prev_imp_value: pi_data.prev_imp_value,
+                freight_charge: pi_data.freight_charge,
             };
             this.pi_dialog_header_title = "Edit Item for PI";
             this.pi_field_edit_index = index;
@@ -1558,15 +1560,16 @@ export default {
                 pi_id: this.pi_input.pi_id,
                 pi_no: pi_no,
                 pi_price: this.pi_input.pi_price,
-                fabric_qty: this.pi_input.fabric_qty,
+                fabric_qty: this.total_fabric_qty,
                 pi_qty: this.pi_input.pi_qty,
-                pi_value: this.pi_input.pi_value,
+                pi_value: (Number(this.pi_input.pi_value||0)+Number(this.pi_freight_charge||0)).toFixed(2),
                 imp_qty: this.pi_input.imp_qty,
                 imp_price: this.pi_input.imp_price,
-                imp_value: this.pi_input.imp_value,
+                imp_value: (Number(this.pi_input.imp_value||0)+Number(this.pi_freight_charge||0)).toFixed(2),
                 prev_imp_qty: this.pi_input.prev_imp_qty,
                 prev_imp_value: this.pi_input.prev_imp_value,
                 final_pi_info: this.pi_information,
+                freight_charge: Number(this.pi_freight_charge||0)
             });
             this.pi_dialog = false;
      
@@ -1576,12 +1579,12 @@ export default {
             this.inputField.pi[this.pi_field_edit_index].pi_id            = this.pi_input.pi_id;
             this.inputField.pi[this.pi_field_edit_index].pi_no            = this.pi_input.pi_no;
             this.inputField.pi[this.pi_field_edit_index].pi_price         = this.pi_input.pi_price;
-            this.inputField.pi[this.pi_field_edit_index].fabric_qty       = this.pi_input.fabric_qty;
+            this.inputField.pi[this.pi_field_edit_index].fabric_qty       = this.this.total_fabric_qty;
             this.inputField.pi[this.pi_field_edit_index].pi_qty           = this.pi_input.pi_qty;
-            this.inputField.pi[this.pi_field_edit_index].pi_value         = this.pi_input.pi_value;
+            this.inputField.pi[this.pi_field_edit_index].pi_value         = (Number(this.pi_input.pi_value||0)+Number( this.inputField.pi[this.pi_field_edit_index].freight_charge||0)).toFixed(2);
             this.inputField.pi[this.pi_field_edit_index].imp_qty          = this.pi_input.imp_qty;
             this.inputField.pi[this.pi_field_edit_index].imp_price        = this.pi_input.imp_price;
-            this.inputField.pi[this.pi_field_edit_index].imp_value        = this.pi_input.imp_value;
+            this.inputField.pi[this.pi_field_edit_index].imp_value        = (Number(this.pi_input.imp_value||0)+Number(this.inputField.pi[this.pi_field_edit_index].freight_charge||0)).toFixed(2);
             this.inputField.pi[this.pi_field_edit_index].prev_imp_qty     = this.pi_input.prev_imp_qty;
             this.inputField.pi[this.pi_field_edit_index].prev_imp_value   = this.pi_input.prev_imp_value;
             this.inputField.pi[this.pi_field_edit_index].final_pi_info    = this.pi_information;

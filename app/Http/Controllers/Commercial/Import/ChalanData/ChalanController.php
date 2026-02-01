@@ -429,6 +429,7 @@ class ChalanController extends Controller
                         'total_qty' => $pi['imp_qty'] ?? null,
                         'total_value' => $pi['imp_value'] ?? null,
                         'fabric_qty' => $pi['fabric_qty'] ?? null,
+                        'freight_charge' => $pi['freight_charge'] ?? null,
                         'created_by' => auth()->user()->id,
                     ]);
 
@@ -1252,7 +1253,7 @@ class ChalanController extends Controller
              icd.mr_cat_item_id,i.ref_item,icd.mr_cat_item_mcat_id,i.item_name as item,icd.art_id,a.art_name,icd.order_id,a.construction,
             icp.clr_id,cpsd.size_id,clr.clr_name,clr.clr_addt_name,icd.depends_on,icp.garment_qty,
             CONCAT(clr.clr_name,IFNULL(CONCAT(' | ', clr.clr_addt_name), '')) as color_text,tc.tape_color,s.shade_name,b.name as brand_name,
-            CONCAT(t.tex_name,' (',t.length,'M)') as tex_name,ic.fabric_qty,
+            CONCAT(t.tex_name,' (',t.length,'M)') as tex_name,ic.fabric_qty,ic.freight_charge,
             icp.size_length,icp.shade_id,icp.brand,icp.tex_id,icp.tape_id,icp.po_id,icp.country_id as cnt_id,cpsd.po_no as zipper_po_no,po.po_no,
             cpsd.pi_unit_consumption,cpsd.size_name,cnt.cnt_name,cpsd.size_length,cpsd.mr_product_size_name,
             icp.pi_qty,COALESCE(icp.pi_unit_price,cpsd.pi_price) as pi_price,icp.pi_value,cpsd.import_qty as prev_imp_qty,cpsd.import_value as prev_imp_value,
@@ -1279,6 +1280,7 @@ class ChalanController extends Controller
                 $item->pi_no = $item_info->pi_no;
                 $item->pi_id = $item_info->cm_pi_master_id;
                 $item->fabric_qty = $item_info->fabric_qty;
+                $item->freight_charge = $item_info->freight_charge;
                 $item->final_pi_info = $m->groupBy('import_child_item_details_id')
                 ->map(function($q){
                     $item_info                          = $q->first();
@@ -1315,10 +1317,10 @@ class ChalanController extends Controller
                 $items = collect($item->final_pi_info);
                 
                 $item->pi_qty = number_format($items->sum('pi_qty'),2,'.','');
-                $item->pi_value = number_format($items->sum('pi_value'),2,'.','');
+                $item->pi_value = number_format($items->sum('pi_value')+$item->freight_charge,2,'.','');
                 $item->pi_price = $item->pi_qty > 0 ? number_format($item->pi_value / $item->pi_qty,2,'.','') : 0;
                 $item->imp_qty =  number_format($items->sum('imp_qty'),2,'.','');
-                $item->imp_value =  number_format($items->sum('imp_value'),2,'.','');
+                $item->imp_value =  number_format($items->sum('imp_value')+$item->freight_charge,2,'.','');
                 $item->imp_price = $item->imp_qty > 0 ? number_format($item->imp_value / $item->imp_qty,2,'.','') : 0;
                 $item->prev_imp_qty = number_format($items->sum('prev_imp_qty'),2,'.','');
                 $item->prev_imp_value = number_format($items->sum('prev_imp_value'),2,'.','');
@@ -2268,6 +2270,7 @@ class ChalanController extends Controller
                         'total_qty'       => $pi['imp_qty'],
                         'total_value'     => $pi['imp_value'],
                         'fabric_qty' => $pi['fabric_qty'] ?? null,
+                        'freight_charge' => $pi['freight_charge'] ?? null,
                         'created_by'      => auth()->id(),
                     ]);
                     
@@ -2310,7 +2313,11 @@ class ChalanController extends Controller
                         ]);
                         
                     }
-                    $new_import_child_item_details_ids[] = $import_child_item_details_id;
+                    if($pi_item['imp_qty'] > 0)
+                    {
+                         $new_import_child_item_details_ids[] = $import_child_item_details_id;
+                    }
+                   
                     foreach ($pi_item['details'] as $details) {
                         if($details['checked'] != true){
                             continue;

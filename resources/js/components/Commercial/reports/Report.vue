@@ -4665,7 +4665,7 @@ export default {
             }
         },
         reportName() {
-            return this.fields.report_type.replace(/(?:_)/g, " ");
+            return this.fields.report_type === 'po_wise_ex_bd' ? "PO Wise Vessel Sail (Ex-BD)" : this.fields.report_type.replace(/(?:_)/g, " ");
         },
     },
 

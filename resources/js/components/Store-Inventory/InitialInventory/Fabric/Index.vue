@@ -153,14 +153,16 @@
                                                         <div class="panel-heading p-1"><b>
                                                             <i @click="pishow = !pishow" :class="pishow ? 'fa fa-minus-square text-danger' : 'fa fa-plus-square text-success'"  style="font-size: 18px; margin-right: 20px; background: rgb(236, 236, 236);"></i>
                                                             PI Info</b></div>
-                                                        <div class="panel-body p-2" v-if="pishow" style="position: relative;">
-                                                            <table class="table table-sm table-bordered" style="width:auto;">
-                                                                <thead>
+                                                        <div class="panel-body p-2 table-responsive" v-if="pishow" style="position: relative;">
+                                                            <table class="table table-sm table-bordered mb-0" style="width:auto;">
+                                                                <thead class="table-info">
                                                                     <tr class="text-center">
-                                                                        <th>PI NO</th>
+                                                                        <th>Source</th>
+                                                                        <th>Ref NO</th>
                                                                         <th>Style</th>
                                                                         <th>Order</th>
                                                                         <th>Group Qty</th>
+                                                                        <th>Item</th>
                                                                         <th>Color</th>
                                                                         <th>Article</th>
                                                                         <th>Gmt Qty</th>
@@ -175,10 +177,12 @@
                                                                 <tbody>
                                                                     <template v-if="pi_info.length > 0">
                                                                         <tr v-for="(pi,i) in pi_info" :key="i" class="text-center">
-                                                                            <td>{{ pi.pi_no }}</td>
+                                                                            <td>{{ pi.source_point }}</td>
+                                                                            <td>{{ pi.ref_no }}</td>
                                                                             <td>{{ pi.stl_no }}</td>
                                                                             <td>{{ pi.order_code }}</td>
                                                                             <td>{{ pi.order_qty }}</td>
+                                                                            <td>{{ pi.item_name }}</td>
                                                                             <td>{{ pi.clr_combine_name }}</td>
                                                                             <td>{{ pi.art_name }}</td>
                                                                             <td>{{ pi.garment_qty }}</td>
@@ -210,7 +214,7 @@
                                                                             </template>
                                                                         </tr>
                                                                         <tr v-if="pi_info[0]?.uom_name != 'Yds'">
-                                                                            <td colspan="10">&nbsp;</td>
+                                                                            <td colspan="12">&nbsp;</td>
                                                                             <td class="text-right" style="color: green; font-weight: 700;">{{ numberFormat(totalYds, 2, '.', '') }}</td>
                                                                         </tr>
                                                                     </template>
@@ -227,86 +231,90 @@
                                                     </div>
 
                                                 </div>
-                                                <div class="col-9 py-0">
-                                                    <ul class="nav nav-pills mb-1 pl-0" id="pills-tab" role="tablist">
-
-                                                        <li class="nav-item" role="presentation">
-                                                            <button class="nav-link"
-                                                                :class="active_tab === 'package' ? 'active' : ''"
-                                                                id="pills-package-tab" data-toggle="pill"
-                                                                data-target="#pills-package" type="button" role="tab"
-                                                                aria-controls="pills-pi" aria-selected="true"
-                                                                @click="active_tab = 'package';package_rolls(fields.id)"><i
-                                                                    class="las la-box"></i> Package</button>
-                                                        </li>
-                                                        <li class="nav-item" role="presentation">
-                                                            <button class="nav-link"
-                                                                :class="active_tab === 'head_cut' ? 'active' : ''"
-                                                                id="pills-package-tab" data-toggle="pill"
-                                                                data-target="#pills-head_cut" type="button" role="tab"
-                                                                aria-controls="pills-pi" aria-selected="true"
-                                                                @click="active_tab = 'head_cut';package_rolls(fields.id)"><i
-                                                                    class="las la-cut"></i> Head Cut</button>
-                                                        </li>
-                                                    </ul>
+                                                <div class="col-12 py-0">
+                                                    <div class="row">
+                                                        <div class="col-3">
+                                                            <ul class="nav nav-pills mb-1 pl-0" id="pills-tab" role="tablist">
+                                                                <li class="nav-item" role="presentation">
+                                                                    <button class="nav-link"
+                                                                        :class="active_tab === 'package' ? 'active' : ''"
+                                                                        id="pills-package-tab" data-toggle="pill"
+                                                                        data-target="#pills-package" type="button" role="tab"
+                                                                        aria-controls="pills-pi" aria-selected="true"
+                                                                        @click="active_tab = 'package';package_rolls(fields.id)"><i
+                                                                            class="las la-box"></i> Package</button>
+                                                                </li>
+                                                                <li class="nav-item" role="presentation">
+                                                                    <button class="nav-link"
+                                                                        :class="active_tab === 'head_cut' ? 'active' : ''"
+                                                                        id="pills-package-tab" data-toggle="pill"
+                                                                        data-target="#pills-head_cut" type="button" role="tab"
+                                                                        aria-controls="pills-pi" aria-selected="true"
+                                                                        @click="active_tab = 'head_cut';package_rolls(fields.id)"><i
+                                                                            class="las la-cut"></i> Head Cut</button>
+                                                                </li>
+                                                            </ul>
+                                                        </div>
+                                                        <div class="col-9">
+                                                            <div class="row m-1" v-if="parseInt(fields.packing_status) == 2 && active_tab == 'head_cut'">
+                                                                <template v-if="canAny(['Add Dispo No'])">
+                                                                    <div class="col-sm-2 p-1">
+                                                                        <div class="form-group has-float-label">
+                                                                            <input
+                                                                                type="text"
+                                                                                class="form-control"
+                                                                                v-model="colors[color_index].dispo_no"
+                                                                                style="padding: 5px 10px; height: 30px; border-radius: 4px;"
+                                                                                name="dispo_no"
+                                                                                id="dispo_no"
+                                                                                placeholder="Dispo no.">
+                                                                        </div>
+                                                                    </div>
+                                                                    <div class="col-sm-1 p-1">
+                                                                        <button :disabled="dispoBtnLoader" type="button" class="btn btn-sm btn-outline-success" @click="setDispoNo(color_index)">
+                                                                            <i v-if="dispoBtnLoader" class="fa fa-spinner fa-spin"></i>
+                                                                            Save
+                                                                        </button>
+                                                                    </div>
+                                                                </template>
+                                                                <template v-if="warehouse_n_bin && canAny(['Bin Assign From Headcut'])">
+                                                                    <div class="col-sm-2 p-1">
+                                                                        <div class="form-group has-float-label">
+                                                                            <v-select
+                                                                                v-if="warehouse_n_bin.warehouses != undefined"
+                                                                                v-model="w_fields.warehouse_id"
+                                                                                :options="warehouse_n_bin.warehouses"
+                                                                                label="label"
+                                                                                :reduce="(item) => item.value"
+                                                                                placeholder="Choose a Warehouse"
+                                                                            ></v-select>
+                                                                        </div>
+                                                                    </div>
+                                                                    <div class="col-sm-2 p-1">
+                                                                        <div class="form-group has-float-label">
+                                                                            <v-select
+                                                                                v-if="warehouse_n_bin.bins != undefined && warehouse_n_bin.bins[w_fields.warehouse_id] != undefined"
+                                                                                v-model="w_fields.bin_id"
+                                                                                :options="warehouse_n_bin.bins[w_fields.warehouse_id]"
+                                                                                label="label"
+                                                                                :reduce="(item) => item.value"
+                                                                                placeholder="Choose a Bin"
+                                                                            ></v-select>
+                                                                        </div>
+                                                                    </div>
+                                                                    <div class="col-sm-2 p-1">
+                                                                        <button :disabled="binBtnLoader" type="button" class="btn btn-sm btn-success" @click="setBin(color_index)">
+                                                                            <i v-if="binBtnLoader" class="fa fa-spinner fa-spin"></i>
+                                                                            Set Bin
+                                                                        </button>
+                                                                    </div>
+                                                                </template>
+                                                            </div>  
+                                                        </div>
+                                                    </div>
                                                 </div>
 
                                                 <div class="col-md-12 pb-0" style="border-top: 1px solid #eee;"></div>
-
-                                                <div class="row m-1" style="max-height: 0px;" v-if="parseInt(fields.packing_status) == 2 && active_tab == 'head_cut'">
-                                                    <template v-if="canAny(['Add Dispo No'])">
-                                                        <div class="col-sm-2 p-1" style="position: absolute; top: 150px; right: 750px; z-index: 2000;">
-                                                            <div class="form-group has-float-label">
-                                                                <input
-                                                                    type="text"
-                                                                    class="form-control"
-                                                                    v-model="colors[color_index].dispo_no"
-                                                                    style="padding: 5px 10px; height: 30px; border-radius: 4px;"
-                                                                    name="dispo_no"
-                                                                    id="dispo_no"
-                                                                    placeholder="Dispo no.">
-                                                            </div>
-                                                        </div>
-                                                        <div class="col-sm-1 p-1" style="position: absolute; top: 150px; right: 600px; z-index: 2000;">
-                                                            <button :disabled="dispoBtnLoader" type="button" class="btn btn-sm btn-outline-success" @click="setDispoNo(color_index)">
-                                                                <i v-if="dispoBtnLoader" class="fa fa-spinner fa-spin"></i>
-                                                                Save
-                                                            </button>
-                                                        </div>
-                                                    </template>
-                                                    <template v-if="warehouse_n_bin && canAny(['Bin Assign From Headcut'])">
-                                                        <div class="col-sm-2 p-1" style="position: absolute; top: 150px; right: 350px; z-index: 2000;">
-                                                            <div class="form-group has-float-label">
-                                                                <v-select
-                                                                    v-if="warehouse_n_bin.warehouses != undefined"
-                                                                    v-model="w_fields.warehouse_id"
-                                                                    :options="warehouse_n_bin.warehouses"
-                                                                    label="label"
-                                                                    :reduce="(item) => item.value"
-                                                                    placeholder="Choose a Warehouse"
-                                                                ></v-select>
-                                                            </div>
-                                                        </div>
-                                                        <div class="col-sm-2 p-1" style="position: absolute; top: 150px; right: 100px; z-index: 2000;">
-                                                            <div class="form-group has-float-label">
-                                                                <v-select
-                                                                    v-if="warehouse_n_bin.bins != undefined && warehouse_n_bin.bins[w_fields.warehouse_id] != undefined"
-                                                                    v-model="w_fields.bin_id"
-                                                                    :options="warehouse_n_bin.bins[w_fields.warehouse_id]"
-                                                                    label="label"
-                                                                    :reduce="(item) => item.value"
-                                                                    placeholder="Choose a Bin"
-                                                                ></v-select>
-                                                            </div>
-                                                        </div>
-                                                        <div class="col-sm-2 p-1" style="position: absolute; top: 150px; right: -150px; z-index: 2000;">
-                                                            <button :disabled="binBtnLoader" type="button" class="btn btn-sm btn-success" @click="setBin(color_index)">
-                                                                <i v-if="binBtnLoader" class="fa fa-spinner fa-spin"></i>
-                                                                Set Bin
-                                                            </button>
-                                                        </div>
-                                                    </template>
-                                                </div>
 
                                                 <div class="col-12 pt-0 px-0">
                                                     <div class="tab-content" id="pills-tabContent">
@@ -370,7 +378,7 @@
                                                                                 class="tab-pane" :class="k === color_index ? ' in active' : ''">
                                                                                 <div class="panel-body p-0">
                                                                                     <div class="row sticky-top2" style="padding-top:10px;">
-                                                                                        <div class="col-md-3 col-sm-4 px-1 py-0 pb-3">
+                                                                                        <div class="col-md-3 col-sm-4 px-1 py-0">
                                                                                             <div
                                                                                                 class="form-group has-required has-float-label">
                                                                                                 <v-select v-model="color.clr_id"
@@ -383,7 +391,7 @@
                                                                                                 <label :for="`clr_id_${k}`">Color</label>
                                                                                             </div>
                                                                                         </div>
-                                                                                        <div class="col-md-3 col-sm-4 px-1 py-0 pb-3">
+                                                                                        <div class="col-md-3 col-sm-4 px-1 py-0">
                                                                                             <div
                                                                                                 class="form-group has-required has-float-label">
                                                                                                 <v-select v-model="color.art_id"
@@ -396,7 +404,7 @@
                                                                                                 <label :for="`art_id_${k}`">Article</label>
                                                                                             </div>
                                                                                         </div>
-                                                                                        <div class="col-md-3 col-sm-4 px-1 py-0 pb-3">
+                                                                                        <div class="col-md-3 col-sm-4 px-1 py-0">
                                                                                             <div
                                                                                                 class="form-group  has-float-label">
                                                                                                 <input v-model="color.total_roll"
@@ -407,7 +415,7 @@
                                                                                                 <label :for="`total_roll_${k}`">Total Roll</label>
                                                                                             </div>
                                                                                         </div>
-                                                                                        <div class="col-md-1 col-sm-2 px-1 py-0 pb-3">
+                                                                                        <div class="col-md-1 col-sm-2 px-1 py-0">
                                                                                             <div
                                                                                                 class="form-group has-float-label">
                                                                                                 <input v-model="color.width" @input="setWidth"
@@ -416,31 +424,33 @@
                                                                                                 <label :for="`width_${k}`">Width</label>
                                                                                             </div>
                                                                                         </div>
-                                                                                        <div class="col-md-1 col-sm-1 px-1 py-0 pb-3" v-if="color.claimed_roll_count > 0">
+                                                                                        <div class="col-md-1 col-sm-1 px-1 py-0" v-if="color.claimed_roll_count > 0">
                                                                                             <span class="badge border border-danger text-danger" style="line-height: 25px;"><b>Claimed Roll Count: {{ color.claimed_roll_count }}</b></span>
                                                                                         </div>
-                                                                                        <div class="col-md-1 col-sm-1 px-1 py-0 pb-3" v-if="color.deleted_roll_count > 0">
+                                                                                        <div class="col-md-1 col-sm-1 px-1 py-0" v-if="color.deleted_roll_count > 0">
                                                                                             <span class="badge border border-danger text-danger" style="line-height: 25px;"><b>Deleted Roll Count: {{ color.deleted_roll_count }}</b></span>
                                                                                         </div>
                                                                                     </div>
                                                                                     <div class="row" v-if="parseInt(fields.packing_status) !== 2">
-                                                                                        <div class="col-md-12">
+                                                                                        <div class="col-md-12 table-responsive">
                                                                                             <table class="table table-bordered table-sm" style="width:auto;margin: 0 auto;">
-                                                                                                <thead>
+                                                                                                <thead class="table-primary">
                                                                                                     <tr class="font-weight-bold text-center">
                                                                                                         <th colspan="5">Color</th>
-                                                                                                        <th colspan="7">Order</th>
+                                                                                                        <th colspan="9">Order</th>
                                                                                                     </tr>
-                                                                                                    <tr class="font-weight-bold text-center">
+                                                                                                    <tr class="font-weight-bold text-center table-success">
                                                                                                         <td>Check</td>
                                                                                                         <td>Import Qty</td>
                                                                                                         <td>Prev. Rcvd. Qty</td>
                                                                                                         <td>Remaining Qty <span v-if="pi_info[0]?.uom_name != 'Yds'" style="color: red;">({{ pi_info[0]?.uom_name }})</span></td>
                                                                                                         <td v-if="pi_info[0]?.uom_name != 'Yds'"><span style="color: green;">Remaining Quantity In Yds</span></td>
                                                                                                         <td>Color</td>
-                                                                                                        <td>PI No</td>
+                                                                                                        <td>Source</td>
+                                                                                                        <td>Ref No</td>
                                                                                                         <td>Style</td>
                                                                                                         <td>Order</td>
+                                                                                                        <td>Item</td>
                                                                                                         <td>PI Qty</td>
                                                                                                         <td>Import Qty</td>
                                                                                                         <td>Prev. Rcvd. Qty</td>
@@ -456,7 +466,7 @@
                                                                                                             <tr v-for="(order,j) in Object.values(pi_clr.orders)" :key="i+'_'+j">
                                                                                                                 <td v-if="j === 0" :rowspan="Object.values(pi_clr.orders).length">
                                                                                                                     <input type="checkbox" :id="`bci_id_${pi_clr.clr_id}`"
-                                                                                                                        :name="`inv_id_${pi_clr.clr_id}`" v-model="color.pi_colors" class="mx-3"
+                                                                                                                        :name="`inv_id_${pi_clr.clr_id}`" v-model="color.pi_colors" class="w-20"
                                                                                                                     :value="pi_clr" />
                                                                                                                     </td>
                                                                                                                 <td style="vertical-align: top;" v-if="j === 0" :rowspan="Object.values(pi_clr.orders).length">{{ pi_clr.import_qty }}</td>
@@ -466,9 +476,11 @@
                                                                                                                     <td style="vertical-align: top; font-weight: 700; color: green;" v-if="j === 0" :rowspan="Object.values(pi_clr.orders).length">{{ numberFormat(pi_clr.pi_qty_in_yds, 2, '.', '') }}</td>
                                                                                                                 </template>
                                                                                                                 <td style="vertical-align: top;" v-if="j === 0" :rowspan="Object.values(pi_clr.orders).length">{{ pi_clr.clr_name }}</td>
+                                                                                                                <td style="vertical-align: top;" class="text-center">{{ order.source_point }}</td>
                                                                                                                 <td style="vertical-align: top;" class="text-center">{{ order.pi_no }}</td>
                                                                                                                 <td style="vertical-align: top;" class="text-center">{{ order.stl_no }}</td>
                                                                                                                 <td style="vertical-align: top;" class="text-center">{{ order.order_code }}</td>
+                                                                                                                <td style="vertical-align: top;" class="text-center">{{ order.item_name }}</td>
                                                                                                                 <td style="vertical-align: top;" class="text-center">{{ order.pi_qty }}</td>
                                                                                                                 <td style="vertical-align: top;" class="text-center">{{ order.import_qty }}</td>
                                                                                                                 <td style="vertical-align: top;" class="text-center">{{ order.received_qty }}</td>
@@ -493,8 +505,7 @@
                                                                                             <thead>
                                                                                                 <tr class="sticky-top3">
                                                                                                     <th colspan="4" class="text-center vam">
-                                                                                                        <textarea rows="1" style="height: 30px;" v-model="supplier_roll" :disabled="parseInt(fields.packing_status) !== 2 ? false : true" @keydown.enter="setSupplierRoll(color)" type="text" name="filter"
-                                                                                                                                    id="setSupplierRoll" class="form-control styled-textarea bg-white" placeholder="Paste Excel Roll Column Data" autocomplete="off" ></textarea>
+                                                                                                        <textarea rows="1" style="height: 30px;" v-model="supplier_roll" :disabled="parseInt(fields.packing_status) !== 2 ? false : true" @keydown.enter="setSupplierRoll(color)" type="text" name="filter" id="setSupplierRoll" class="form-control styled-textarea bg-white" placeholder="Paste Excel Roll Column Data" autocomplete="off" ></textarea>
 
                                                                                                     </th>
                                                                                                     <th colspan="2" class="text-center vam">
@@ -516,7 +527,7 @@
                                                                                                     </th>
                                                                                                     <th scope="col"
                                                                                                         class="text-center vam">
-                                                                                                        Cutable Witdh
+                                                                                                        Cutable Width
                                                                                                     </th>
 
                                                                                                     <th scope="col"
@@ -525,8 +536,7 @@
                                                                                                     </th>
                                                                                                     <th scope="col"
                                                                                                         class="text-center vam">
-                                                                                                        <input v-model="filter_supplier_roll_no[k]" type="text" name="filter"
-                                                                                                                                    id="filter_supplier_roll_no" class="form-control bg-white" placeholder="Search Roll No" autocomplete="off" />
+                                                                                                        <input v-model="filter_supplier_roll_no[k]" type="text" name="filter" id="filter_supplier_roll_no" class="form-control bg-white" placeholder="Search Roll No" autocomplete="off" />
                                                                                                     </th>
                                                                                                     <th scope="col"
                                                                                                         class="text-center vam">
@@ -752,7 +762,7 @@
                                                                                                     <th scope="col" class="text-center vam" style="width:20px;"> Sl&nbsp;NO</th>
                                                                                                     <th scope="col" class="text-center vam" style="white-space: nowrap;">Factory Roll No.</th>
                                                                                                     <th scope="col" class="text-center vam" style="white-space: nowrap;">Article</th>
-                                                                                                    <th scope="col" class="text-center vam">Cutable Witdh</th>
+                                                                                                    <th scope="col" class="text-center vam">Cutable Width</th>
                                                                                                     <th scope="col" class="text-center vam">Supplier Width</th>
                                                                                                     <th scope="col" class="text-center vam">Actual Width</th>
                                                                                                     <th scope="col" class="text-center vam">
@@ -2173,5 +2183,9 @@ table tbody td .form-control{
     border-color: #80bdff;
     outline: none;
     box-shadow: 0 0 0 0.2rem rgba(0, 123, 255, 0.25); /* Match input focus style */
+}
+.w-20{
+    width: 20px;
+    height: 20px;
 }
 </style>

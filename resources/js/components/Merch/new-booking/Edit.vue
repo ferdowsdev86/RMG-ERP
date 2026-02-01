@@ -188,6 +188,7 @@ export default {
             activeFiles: [],
             activeItem: null,
             currentDate:null,
+            colors:[]
         }
     },
     computed:{
@@ -205,9 +206,19 @@ export default {
     created() {
         this.setDefaultData();
         this.loadAttributes();
+        this.colorList();
         this.currentDate = moment().format('YYYY-MM-DD');
     },
     methods: {
+        colorList(){
+            axios.get(`/merch/new-booking/color-list`)
+            .then((response) => {
+                this.colors = response.data ?? [];
+            })
+            .catch((error) => {
+                console.error(error);
+            });
+        },
         setDefaultData(){
             this.fields.unit_id               = this.booking_master.unit_id;
             this.fields.notify_unit_id        = this.booking_master.notify_unit_id;

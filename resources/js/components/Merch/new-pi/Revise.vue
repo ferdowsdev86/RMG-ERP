@@ -271,7 +271,8 @@ export default {
             sales_contracts: [],
             activeItem: null,
             currentDate:null,
-            url:'/merch/new-pi'
+            url:'/merch/new-pi',
+            colors:[]
         }
     },
     watch:{
@@ -298,10 +299,20 @@ export default {
     created() {
         this.setDefaultData();
         this.loadAttributes();
+        this.colorList();
         this.currentDate = moment().format('YYYY-MM-DD');
 
     },
     methods: {
+        colorList(){
+            axios.get(`/merch/new-booking/color-list`)
+            .then((response) => {
+                this.colors = response.data ?? [];
+            })
+            .catch((error) => {
+                console.error(error);
+            });
+        },
         setDefaultData(){
             this.fields.ref_pi_id             = this.pi_master.id;
             this.fields.unit_id               = this.pi_master.unit_id;

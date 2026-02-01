@@ -2536,3 +2536,47 @@ if (!function_exists('rdump')) {
         }
     }
 }
+
+if (!function_exists('collect_glue')) {
+    function collect_glue($collection, $key, $separator = ', ')
+    {
+        // Ensure we have a collection
+        if (!$collection instanceof \Illuminate\Support\Collection) {
+            $collection = collect($collection);
+        }
+
+        // Case 1: Single key → pluck and join unique values
+        if (is_string($key)) {
+            return $collection
+                ->pluck($key)
+                ->filter() // removes null/empty
+                ->unique()
+                ->implode($separator);
+        }
+
+        // Case 2: Array of two keys → combine as "value1 - value2"
+        if (is_array($key) && count($key) === 2) {
+            [$key1, $key2] = $key;
+
+            return $collection
+                ->map(function ($item) use ($key1, $key2) {
+                    $val1 = trim(data_get($item, $key1) ?? '');
+                    $val2 = trim(data_get($item, $key2) ?? '');
+
+                    // Skip if both are empty
+                    if ($val1 === '' && $val2 === '') {
+                        return null;
+                    }
+
+                    // Combine with " - " (or customizable later)
+                    return $val1 . ' - ' . $val2;
+                })
+                ->filter() // remove nulls
+                ->unique()
+                ->implode($separator);
+        }
+
+        // Fallback
+        return '';
+    }
+}

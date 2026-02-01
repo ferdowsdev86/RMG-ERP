@@ -4,7 +4,7 @@ namespace App\Http\Controllers\Merch\NewBooking;
 use Illuminate\Http\Request;
 use App\Http\Controllers\Controller;
 use App\Models\Merch\MrBookingMaster;
-use App\Services\Merch\newPIService;
+use App\Services\Merch\NewPIService;
 
 class NewPIController extends Controller
 {

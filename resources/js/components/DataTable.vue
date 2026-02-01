@@ -750,6 +750,8 @@
                         <div
                           class="dropdown-menu dropdown-button-menu"
                           :id="'open-dropdown-' + row_index"
+                          @click.stop
+                          @contextmenu.stop
                         >
                           <div
                             class="text-black"

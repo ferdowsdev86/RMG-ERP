@@ -2,27 +2,29 @@
 
 namespace App\Http\Controllers\Merch\ProformaInvoice;
 
-use App\Http\Controllers\Controller;
-use App\Http\Resources\QueryBuilderBaseDataTableCollection;
-use App\Models\Commercial\CmPiBom;
-use App\Models\Commercial\CmPiMaster;
-use App\Models\Commercial\PiForwardDetails;
+use PDF;
+use App\User;
 use App\Models\Hr\Unit;
 use App\Models\Merch\MrFile;
-use App\Models\Merch\OrderBomCostingBooking;
+use Illuminate\Http\Request;
+use App\Models\Merch\Supplier;
 use App\Models\Merch\PoBooking;
 use App\Models\Merch\PoBookingPi;
-use App\Models\Merch\Supplier;
-use App\Models\PmsModels\Suppliers as PmsSupplier;
-use App\Notifications\Commercial\PiReturn;
-use App\Notifications\Merch\NotifyWithEmail;
-use App\User;
-use DB, ACL, DataTables, Form, stdClass, Str;
-use Illuminate\Http\Request;
-use Illuminate\Support\Facades\Validator;
+use App\Models\Commercial\CmPiBom;
+use Illuminate\Support\Facades\DB;
+use App\Http\Controllers\Controller;
 use Illuminate\Support\Facades\File;
 use Rap2hpoutre\FastExcel\FastExcel;
-use PDF;
+use App\Models\Commercial\CmPiMaster;
+use ACL, DataTables, Form, stdClass, Str;
+use Illuminate\Support\Facades\Validator;
+use App\Notifications\Commercial\PiReturn;
+use App\Models\Commercial\PiForwardDetails;
+use App\Models\Merch\OrderBomCostingBooking;
+use App\Notifications\Merch\NotifyWithEmail;
+use App\Models\PmsModels\Suppliers as PmsSupplier;
+use App\Http\Resources\QueryBuilderBaseDataTableCollection;
+
 class ProformaInvoiceController extends Controller
 {
     private $replace_key = [
@@ -101,7 +103,7 @@ class ProformaInvoiceController extends Controller
                 "a.ship_mode",
                 "a.lc_amend_path",
                 "a.audit_status",
-                "mbm.mr_booking_id as booking_no",
+                DB::raw("COALESCE(mbm.mr_booking_id, a.booking_no) as booking_no"),
                 "a.tt_foc_type",
                 "a.tt_approval_status",
                 "a.tt_payment_type",
@@ -111,7 +113,8 @@ class ProformaInvoiceController extends Controller
                 "a.created_by",
                 "a.audited_by","a.new_pi","a.booking_no",
                 DB::raw("DATE_FORMAT(a.created_at, '%d %b, %Y %h:%i %p') as created_at"),
-                DB::raw("DATE_FORMAT(a.created_at, '%Y-%m-%d') as created_date")
+                DB::raw("DATE_FORMAT(a.created_at, '%Y-%m-%d') as created_date"),
+                "a.new_pi"
             )->leftJoin("mr_booking_masters as mbm", "a.booking_master_id", "mbm.id")
             ->leftJoin("cm_sales_contract as csc", "a.contract_id", "csc.id")
             ->orderBy("a.id", "DESC")
@@ -129,7 +132,7 @@ class ProformaInvoiceController extends Controller
 
                 $q->where('a.pi_no', 'like', "%{$value}%")
                 ->orWhere('csc.lc_contract_no', 'like', "%{$value}%")
-                ->orWhere('mbm.mr_booking_id', 'like', "%{$value}%")
+                ->orWhereRaw("COALESCE(mbm.mr_booking_id, a.booking_no) like ?", ["%{$value}%"])
                 ->orWhereIn('a.mr_buyer_b_id', $filteredBuyerIds)
                 ->orWhereIn('a.created_by', $filteredUserIds);
             })
@@ -147,7 +150,7 @@ class ProformaInvoiceController extends Controller
                                     $q->where('a.pi_no', 'like', "%{$value}%");
                                     break;
                                 case 'booking_no':
-                                    $q->where('mbm.mr_booking_id', 'like', "%{$value}%");
+                                    $q->whereRaw("COALESCE(mbm.mr_booking_id, a.booking_no) like ?", ["%{$value}%"]);
                                     break;
                                 case 'creator':
                                     $filteredUserIds = $users->filter(function ($shortname) use ($value) {
@@ -2738,6 +2741,7 @@ class ProformaInvoiceController extends Controller
                 'block_pi_info'
             )
         )->render();
+        // dd($reportType);
         switch ($reportType) {
             case "Fabric":
                 $reportDetails = view(
@@ -2886,6 +2890,372 @@ class ProformaInvoiceController extends Controller
                 "supplierTerms",
                 'carton_type',
                 'block_child_pi'
+            )
+        );
+    }
+
+    public function pIReportNew(Request $request, $pi_id)
+    {
+        $piMaster = DB::table("cm_pi_master as a")
+                        ->select([
+                            "a.*","nu.hr_unit_name as notify_unit",
+                            DB::raw("DATE_FORMAT(a.last_shipment_date,'%d-%b-%y') as last_shipment_date"),
+                            DB::raw("CASE WHEN a.pi_type ='5' THEN pmss.name ELSE b.sup_name END as sup_name"),
+                            DB::raw("CASE WHEN a.pi_type ='5' THEN pmss.id ELSE b.sup_id END as sup_id"),
+                            // "b.sup_id",
+                            // "b.sup_name",
+                            "mscpi.scp_details",
+                            "c.b_name",
+                            "d.hr_unit_name",
+                            "d.hr_unit_address",
+                            "d.hr_unit_telephone",
+                            "d.hr_unit_logo",
+                            DB::raw("COALESCE(f.ref_contract_no,f.lc_contract_no,elc.elc_no) as lc_contract_no"),
+                            DB::raw("COALESCE(g.file_no,efile.file_no) as file_no"),
+                        ])
+                        ->leftJoin("mr_supplier as b", "a.mr_supplier_sup_id", "b.sup_id")
+                        ->leftJoin("pms.suppliers as pmss", "a.mr_supplier_sup_id", "pmss.id")
+                        ->leftJoin(
+                            "mr_sup_contact_person_info as mscpi",
+                            "b.sup_id",
+                            "mscpi.sup_id"
+                        )
+                        ->leftJoin("mr_buyer as c", "a.mr_buyer_b_id", "c.b_id")
+                        ->leftJoin("hr_unit as d", "a.unit_id", "d.hr_unit_id")
+                        ->leftJoin("cm_sales_contract as f", "a.contract_id", "f.id")
+                        ->leftJoin("cm_file as g", "f.file_no_id", "g.id")
+                        ->leftJoin("mbmcomm.elc", "a.elc_id", "elc.id")
+                        ->leftJoin("cm_file as efile", "elc.file_id", "efile.id")
+                        ->leftJoin("hr_unit as nu", "a.notify_unit_id", "nu.hr_unit_id")
+                        ->where("a.id", $pi_id)
+                        ->get()->first();
+
+        $piDetailsMeta = DB::table("cm_pi_details as a")
+                        ->select("b.order_code", "b.order_delivery_date", "b.order_qty", "c.stl_no", 'd.se_name', 'a.delivery_date', 'i.item_name as item', 'ar.art_name as article', 'a.description', 'u.measurement_name as uom', 'a.pi_qty as qty', 'a.pi_unit_price as price', 'a.pi_value as value')
+                        ->leftJoin("mr_order_entry as b", "a.order_id", "b.order_id")
+                        ->leftJoin("mr_style as c", "b.mr_style_stl_id", "c.stl_id")
+                        ->leftJoin("mr_season as d", "c.mr_season_se_id", "d.se_id")
+                        ->leftJoin('mr_cat_item as i', 'i.id', 'a.mr_cat_item_id')
+                        ->leftJoin('mr_article as ar', 'a.art_id', 'ar.id')
+                        ->leftJoin('uom as u','a.uom','u.id')
+                        ->where("a.pi_id", $piMaster->id)
+                        ->get();
+
+        $piDetailsMetaFirst = $piDetailsMeta->first();
+
+        $_data[] = [];
+        $_data['zipper_data'] = [];
+
+        /** ZIPPER END  */
+        $zipperQuery = DB::table('cm_pi_master as pi')
+                            // ->join('cm_pi_details as cpd','cpd.pi_id','pi.id')
+                            ->leftJoin('cm_pi_details as cpd', function ($join) {
+                                $join->on('cpd.pi_id', '=', 'pi.id')->whereIn('cpd.mr_cat_item_id', [26, 189, 586, 636]);
+                            })
+                            ->leftJoin('cm_pi_size_details as cpsd','cpsd.cm_pi_details_id','cpd.id')
+                            ->join('mr_cat_item as i', 'cpd.mr_cat_item_id', 'i.id')
+                            ->leftJoin('mr_article as a', 'cpd.art_id', 'a.id')
+                            ->leftJoin('mr_purchase_order as po','cpsd.po_id','po.po_id')
+                            ->leftJoin('mr_material_color as clr','cpsd.clr_id','clr.clr_id')
+                            ->leftJoin('mr_country as cnt','cpsd.country_id','cnt.cnt_id')
+                            ->leftJoin('mr_tape_color as tc','cpsd.tape_id','tc.id')
+                            ->leftJoin('mr_supplier_shades as s','cpsd.shade_id','s.id')
+                            ->leftJoin('mr_thread_brand as b','cpsd.brand','b.id')
+                            ->leftJoin('mr_tex_count as t','cpsd.tex_id','t.id')
+                            ->leftJoin('uom as u','cpd.uom','u.id')
+                            ->leftJoin("mr_order_entry as o", "cpd.order_id", "o.order_id")
+                            ->leftJoin("mr_style as st", "st.stl_id", "o.mr_style_stl_id")
+                            ->leftJoin("mr_season as se", "se.se_id", "o.mr_season_se_id")
+                            ->where('pi.id', $piMaster->id)
+                            ->where('pi.new_pi', true)
+                            // ->whereIn('cpd.mr_cat_item_id', [26, 189, 586, 636])
+                            ->selectRaw("
+                                cpd.id as pi_details_id,
+                                SUM(cpsd.garment_qty) as garments_qty,
+                                CASE WHEN cpd.id IS NOT NULL THEN TRUE ELSE FALSE END as item_identifier,
+                                cpd.hs_code,
+                                cpd.description,
+                                pi.zipper_library_type,
+                                i.item_name as item,
+                                o.order_code,
+                                st.stl_no as style,
+                                se.se_name as season,
+                                CASE 
+                                    WHEN pi.zipper_library_type = 1 
+                                    THEN GROUP_CONCAT(DISTINCT po.po_no ORDER BY po.po_no SEPARATOR ', ')
+                                    WHEN pi.zipper_library_type = 2 
+                                    THEN GROUP_CONCAT(DISTINCT cpsd.po_no ORDER BY cpsd.po_no SEPARATOR ', ')
+                                    ELSE NULL 
+                                END AS po,
+                                a.art_name as article,
+                                cpd.consumption as consumption,
+                                clr.clr_name as color1,
+                                clr.clr_addt_name as color2,
+                                tc.tape_color,
+                                CASE WHEN pi.mr_buyer_b_id = 49 THEN cpsd.teeth_color_reference ELSE cpsd.teeth_color END as teeth_color,
+                                CASE WHEN pi.mr_buyer_b_id = 49 THEN cpsd.puller_color_reference ELSE cpsd.puller_color END as puller_color,
+                                CASE WHEN pi.mr_buyer_b_id = 49 THEN 'Reference' ELSE '' END as color_suffix,
+                                SUM(cpsd.pi_qty) as qty,
+                                cpsd.pi_price as price,
+                                SUM(cpsd.pi_value) as value,
+                                u.measurement_name as uom,
+                                cpsd.size_name,
+                                cpsd.mr_product_size_name,
+                                cpsd.size_length,
+                                
+                                CONCAT_WS('-',cpsd.clr_id, cpsd.tape_id, cpsd.size_length) as ct_key,
+                                CONCAT_WS('-', cpsd.po_id, cpsd.clr_id, cpsd.tape_id, cpsd.size_length) as pct_key"
+                            )
+                            ->when($piMaster->zipper_library_type == 1, function ($q) {
+                                return $q->groupBy(DB::raw("CONCAT_WS('-', cpsd.po_id, cpsd.clr_id, cpsd.tape_id, cpsd.size_length)"));
+                            })
+                            ->when($piMaster->zipper_library_type == 2, function ($q) {
+                                return $q->groupBy(DB::raw("CONCAT_WS('-', cpsd.clr_id, cpsd.tape_id, cpsd.size_length)"));
+                            })
+                            ->orderBy('cpd.mr_cat_item_id','asc');
+
+        $rawZipperData = $zipperQuery->get()->where('item_identifier', 1)->map(function ($item) {
+            $item->order = $item->order_code;
+            $sizeItm = explode(',', $item->mr_product_size_name);
+            // dd($sizeItm);
+
+            // Group by the part before 'x'
+            $grouped = [];
+            foreach ($sizeItm as $size) {
+                if (preg_match('/^(\d+)x(\d+)$/', $size, $matches)) {
+                    $base = $matches[1];  // e.g., "28"
+                    $length = $matches[2]; // e.g., "30"
+
+                    if (!isset($grouped[$base])) {
+                        $grouped[$base] = [];
+                    }
+                    $grouped[$base][] = (int)$length;
+                }
+            }
+
+            // Build the formatted strings
+            $result = [];
+            foreach ($grouped as $base => $lengths) {
+                // Remove duplicates, sort numerically
+                $uniqueLengths = array_unique($lengths);
+                sort($uniqueLengths, SORT_NUMERIC);
+
+                $result[] = $base . 'x(' . implode(',', $uniqueLengths) . ')';
+            }
+
+            // Sort by base size (optional, but looks nice)
+            sort($result, SORT_NATURAL);
+
+            $item->size = implode(', ', $result);
+
+            return $item;
+        });
+
+        $groupedData = collect();
+
+        $groupedData = $rawZipperData;
+
+        // Re-add serial numbers after grouping
+        $_data['zipper_data'] = $groupedData->map(function ($item, $index) {
+            $item->serial = $index + 1;
+            return $item;
+        });
+        
+        /** ZIPPER END  */
+
+        $_data['thread_data'] = [];
+        $_data['thread_data'] = DB::table('cm_pi_master as pi')
+                                    // ->join('cm_pi_details as cpd','cpd.pi_id','pi.id')
+                                    ->leftJoin('cm_pi_details as cpd', function ($join) {
+                                        $join->on('cpd.pi_id', '=', 'pi.id')->whereIn('cpd.mr_cat_item_id', [38,167,632]);
+                                    })
+                                    ->leftJoin('cm_pi_size_details as cpsd','cpsd.cm_pi_details_id','cpd.id')
+                                    ->join('mr_cat_item as i', 'cpd.mr_cat_item_id', 'i.id')
+                                    ->leftJoin('mr_article as a', 'cpd.art_id', 'a.id')
+                                    ->leftJoin('mr_purchase_order as po','cpsd.po_id','po.po_id')
+                                    ->leftJoin('mr_material_color as clr','cpsd.clr_id','clr.clr_id')
+                                    ->leftJoin('mr_country as cnt','cpsd.country_id','cnt.cnt_id')
+                                    ->leftJoin('mr_tape_color as tc','cpsd.tape_id','tc.id')
+                                    ->leftJoin('mr_supplier_shades as s','cpsd.shade_id','s.id')
+                                    ->leftJoin('mr_thread_brand as b','cpsd.brand','b.id')
+                                    ->leftJoin('mr_tex_count as t','cpsd.tex_id','t.id')
+                                    ->leftJoin('uom as u','cpd.uom','u.id')
+                                    ->leftJoin("mr_product_size as sz", "cpsd.size_id", "sz.id")
+                                    ->leftJoin("mr_order_entry as o", "cpd.order_id", "o.order_id")
+                                    ->leftJoin("mr_style as st", "st.stl_id", "o.mr_style_stl_id")
+                                    ->leftJoin("mr_season as se", "se.se_id", "o.mr_season_se_id")
+                                    ->where('pi.id', $piMaster->id)
+                                    ->where('pi.new_pi', true)
+                                    // ->whereIn('cpd.mr_cat_item_id', [38,167,632])
+                                    ->selectRaw("
+                                        cpd.id as pi_details_id,
+                                        CASE WHEN cpd.id IS NOT NULL THEN TRUE ELSE FALSE END as item_identifier,
+                                        cpd.description,
+                                        i.item_name as item,
+                                        cpsd.pi_qty as qty,
+                                        cpsd.pi_price as price,
+                                        cpsd.pi_value as value,
+                                        cpsd.remarks,
+                                        sz.mr_product_pallete_name as size,
+                                        cpsd.size_length,
+                                        po.po_no as po,
+                                        cnt.cnt_name as country,
+                                        clr.clr_name as color1, 
+                                        clr.clr_addt_name as color2, 
+                                        o.order_code,
+                                        st.stl_no as style,
+                                        se.se_name as season,
+                                        a.art_name as article,
+                                        a.construction,
+                                        a.composition,
+                                        u.measurement_name as uom,
+                                        s.shade_name,
+                                        t.tex_name,
+                                        b.name as brand_name
+                                    ")
+                                    ->orderBy('cpd.mr_cat_item_id','asc')
+                                    ->get()->where('item_identifier', 1)->map(function ($item) {
+                                        $item->order = $item->order_code;
+
+                                        return $item;
+                                    });
+        
+
+        $_data['custom_data'] = [];
+
+        $_data['other_data'] = [];
+        $_data['other_data'] = DB::table("cm_pi_details as a")
+                                    ->select(
+                                        'a.id as pi_details_id',
+                                        DB::raw("CASE WHEN a.id IS NOT NULL THEN TRUE ELSE FALSE END as item_identifier"),
+                                        DB::raw('ROW_NUMBER() OVER (ORDER BY c.id) as serial'),
+                                        'd.description',
+                                        'd.item_name as item',
+                                        'c.pi_qty as qty',
+                                        'c.pi_price as price',
+                                        'c.pi_value as value',
+                                        'a.garments_qty as garments_qty',
+                                        'e.mr_product_pallete_name as size',
+                                        DB::raw("CASE 
+                                            WHEN c.size_length REGEXP '^[0-9]+(\\.[0-9]+)?$' 
+                                            THEN CAST(c.size_length AS DECIMAL(10,2))
+                                            ELSE NULL 
+                                        END as size_length"),
+                                        'f.po_no as po',
+                                        'g.cnt_name as country',
+                                        'h.clr_name as color1',
+                                        'h.clr_addt_name as color2',
+                                        'i.order_code as order',
+                                        's.stl_no as style',
+                                        'se.se_name as season',
+                                        'ar.art_name as article',
+                                        'ar.construction',
+                                        'ar.composition',
+                                        'a.consumption',
+                                        'u.measurement_name as uom'
+                                    )
+                                    ->leftJoin("cm_pi_master as b", "a.pi_id", "b.id")
+                                    ->leftJoin("cm_pi_size_details as c", "a.id", "c.cm_pi_details_id")
+                                    ->leftJoin("mr_cat_item as d", "a.mr_cat_item_id", "d.id")
+                                    ->leftJoin("mr_product_size as e", "c.size_id", "e.id")
+                                    ->leftJoin("mr_purchase_order as f", "c.po_id", "f.po_id")
+                                    ->leftJoin("mr_country as g", "c.country_id", "g.cnt_id")
+                                    ->leftJoin("mr_material_color as h", "c.clr_id", "h.clr_id")
+                                    ->leftJoin("mr_order_entry as i", "a.order_id", "i.order_id")
+                                    ->leftJoin("mr_style as s", "s.stl_id", "i.mr_style_stl_id")
+                                    ->leftJoin("mr_season as se", "se.se_id", "i.mr_season_se_id")
+                                    ->leftJoin("mr_article as ar", "a.art_id", "ar.id")
+                                    ->leftJoin("uom as u", "a.uom", "u.id")
+                                    ->where("a.pi_id", $piMaster->id)
+                                    ->where("b.new_pi", true)
+                                    ->whereNotIn('a.mr_cat_item_id', [38,167,632, 26,189,586,636]) // other item ids
+                                    ->get()->where('item_identifier', 1);
+
+        $supplier_id = $piMaster->mr_supplier_sup_id;
+
+        if($piMaster->pi_type == 5){
+            $supplier_data = PmsSupplier::findOrFail($supplier_id);
+        } else {
+            $supplier_data = Supplier::findOrFail($supplier_id);
+        }
+
+        $supplier_bank = DB::table("supplier_bank_accounts as sb")
+                            ->select(
+                                "sb.*",
+                                "b.bank_name",
+                                "br.branch_name",
+                                "br.address",
+                                "br.swift_code"
+                            )
+                            ->join("bank as b", "sb.bank_id", "=", "b.id")
+                            ->join("bank_branch as br", "sb.bank_branch_id", "=", "br.id")
+                            ->where("sb.mr_supplier_id", $supplier_id)
+                            ->first();
+
+        $bank_name = $bank_address = $bank_branch = $swift_code = "";
+        $bank_name = $supplier_bank ? $supplier_bank->bank_name : "";
+        $bank_address = $supplier_bank ? $supplier_bank->address : "";
+        $bank_branch = $supplier_bank ? $supplier_bank->branch_name : "";
+        $swift_code = $supplier_bank ? $supplier_bank->swift_code : "";
+        $booking_date = $piMaster->created_at
+            ? date("d-M-y", strtotime($piMaster->created_at))
+            : "";
+
+        $delivery_date = isset($piDetailsMetaFirst->delivery_date) ? date("d-M-y", strtotime($piDetailsMetaFirst->delivery_date)) : "";
+
+        $replace_key_value = [
+            $booking_date,
+            $delivery_date,
+            $bank_name,
+            $bank_address,
+            $bank_branch,
+            $swift_code,
+        ];
+
+        $supplierTerms = $supplier_data
+        ? ($supplier_data->terms_conditions
+            ? str_replace(
+                $this->replace_key,
+                $replace_key_value,
+                $supplier_data->terms_conditions
+            )
+            : "")
+        : "";
+
+        unset($_data[0]);
+        // dd($_data);
+
+        if (request()->has("export") && request()->export == 'pdf') {
+
+        // return view(
+        //    "merch.pi.pi_report_new_pdf",
+        //         compact(
+        //             "piMaster",
+        //             "piDetailsMetaFirst",
+        //             "_data",
+        //             "supplierTerms"
+        //         )
+        // );
+            $pdf = PDF::loadView(
+                "merch.pi.pi_report_new_pdf",
+                compact(
+                    "piMaster",
+                    "piDetailsMetaFirst",
+                    "_data",
+                    "supplierTerms"
+                )
+            );
+
+            return $pdf->download("pi-report-" . $piMaster->pi_no . ".pdf");
+        }
+
+        return view(
+            "merch.pi.pi_report_new",
+            compact(
+                "piMaster",
+                "piDetailsMetaFirst",
+                "_data",
+                "supplierTerms",
             )
         );
     }

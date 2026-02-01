@@ -80,6 +80,7 @@
                                     <th>Garments Qty</th>
                                     <th>Required Qty</th>
                                     <th>Booked Qty</th>
+                                    <th>Balance Qty</th>
                                     <th>Unit Price ($)</th>
                                     <th>Sales Contract</th>
                                     <th>Order Type</th>
@@ -150,6 +151,7 @@
                                     <td class="font-weight-bold text-center text-black">{{ total_required_qty }}</td>
                                     <td></td>
                                     <td></td>
+                                    <td></td>
                                     <td>
                                         <input type="text" class="form-control form-control-sm" v-model="search.lc_contract_no"
                                             placeholder="Search...">
@@ -189,12 +191,13 @@
                                         <td>{{ item.order_qty }}</td>
                                         <td>{{ item.required_qty }}</td>
                                         <td>{{ item.item_booked_qty }}</td>
+                                        <td>{{ (Number(item.required_qty || 0) - Number(item.item_booked_qty ||0)).toFixed(2) }}</td>
                                         <td>{{ item.unit_price }}</td>
                                         <td>{{ item.lc_contract_no }}</td>
                                         <td><span :class="order_type_badge[item.order_type_data]">{{ item.order_type_data }}</span></td>
                                     </tr>
                                     <tr v-if="bookingItem.length == 0">
-                                        <td colspan="17" class="text-center"><h4>No data found!</h4></td>
+                                        <td colspan="18" class="text-center"><h4>No data found!</h4></td>
                                     </tr>
                                 </template>
                             </tbody>

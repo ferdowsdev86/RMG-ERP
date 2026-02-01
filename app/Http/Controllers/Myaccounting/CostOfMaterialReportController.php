@@ -563,7 +563,7 @@ class CostOfMaterialReportController extends Controller
                 'ex.mr_order_entry_order_id AS order_id',
             )
             ->leftJoin("mr_purchase_order as po", "po.po_id", "ex.mr_purchase_order_id")
-            ->whereIsNotNull('ex.export_master_id')
+            ->where('ex.export_master_id', '<>', NULL)
             ->whereIn('ex.mr_order_entry_order_id', $orderIds)
             ->groupBy('ex.mr_order_entry_order_id')
             ->get();

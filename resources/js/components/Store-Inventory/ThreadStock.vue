@@ -3,7 +3,7 @@
         <div class="row">
             <div class="panel-body">
                 <div class="col-md-12 text-right">
-                    <template v-if="!editData">
+                    <!-- <template v-if="!editData">
                         <button type="button" class="btn btn-sm btn-primary" @click="editData = !editData"><i
                                 class="fa fa-edit"></i>Edit</button>
                     </template>
@@ -12,7 +12,7 @@
                                 class="fa " :class="btnLoader ? 'fa-spinner fa-spin' : 'fa-save'"></i>Save</button>
                         <button type="button" class="btn btn-sm btn-danger" @click="editData = !editData"><i
                                 class="fa fa-times"></i>Cancel</button>
-                    </template>
+                    </template> -->
                     <button type="button" class="btn btn-sm btn-success" @click="exportExcel">
                         <i class="fa fa-file-excel-o"></i> Export Excel
                     </button>

@@ -2794,7 +2794,7 @@ class OrderController extends Controller
                     ->where('ex.export_master_id', '<>', NULL)
                     ->where('ex.mr_order_entry_order_id', $id)
                     ->groupBy('ex.mr_order_entry_order_id')
-                    ->get()->first()->weighted_fob;
+                    ->get()->first()->weighted_fob ?? 0;
 
             // dd($orderSailingFob);
 

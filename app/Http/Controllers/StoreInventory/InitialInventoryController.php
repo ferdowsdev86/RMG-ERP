@@ -61,7 +61,7 @@ class InitialInventoryController extends Controller
         ['key' => 'tape_id', 'value' => 'Tape Color'],
         ['key' => 'size_id', 'value' => 'Size'],
         ['key' => 'size_name', 'value' => 'Size'],
-        ['key' => 'size_length', 'value' => 'Measurement'],
+        ['key' => 'size_length', 'value' => 'Length'],
         ['key' => 'shade_id', 'value' => 'Shade'],
         ['key' => 'brand', 'value' => 'Brand'],
         ['key' => 'tex_id', 'value' => 'Tex'],
@@ -1291,7 +1291,7 @@ class InitialInventoryController extends Controller
         $direct_gate_in_child = DB::table(self::STORE_DB.'.direct_gate_in_child')->where('gate_in_id',$gate_in->id)->get();
         
         $booking_ids = $direct_gate_in_child->where("source_point","booking")->pluck('booking_id')->unique()->filter()->toArray();
-        $pi_ids = $direct_gate_in_child->where("source_point","pi")->pluck('pi_id')->unique()->filter()->toArray();
+        $pi_ids = $direct_gate_in_child->where("source_point","<>","booking")->pluck('pi_id')->unique()->filter()->toArray();
 
 
         $pi_data = collect([]);
@@ -1387,14 +1387,14 @@ class InitialInventoryController extends Controller
     {
         $pi_details = DB::table('cm_pi_master as pi')
             ->join('cm_pi_details as cpd','cpd.pi_id','pi.id')
-            ->join('mr_order_entry as o','icd.order_id','o.order_id')
+            ->join('mr_order_entry as o','cpd.order_id','o.order_id')
             ->join('mr_style as s','o.mr_style_stl_id','s.stl_id')
             ->join('mr_cat_item as i', 'cpd.mr_cat_item_id', 'i.id')
             ->whereIn('pi.id',$pi_ids)
             ->selectRaw("pi.id as cm_pi_master_id,cpd.id as cm_pi_details_id,null as import_child_id,null as import_child_details_id,cpd.mr_cat_item_id,i.item_name,
             i.ref_item,pi.pi_no,cpd.mr_order_bom_costing_booking_id as bom_id,cpd.pi_qty as total_pi_qty,cpd.pi_qty as total_receive_qty,cpd.uom,cpd.art_id,
             cpd.consumption,cpd.garments_qty,cpd.depends_on,o.order_id,o.order_code,s.stl_id,s.stl_no,
-            CONCAT('PI No: ',pi.pi_no,' | Order: ',o.order_code,' | Item: ',i.item_name) as filter_name,null as booking_master_id,null as booking_id
+            CONCAT('PI No: ',pi.pi_no,' | Order: ',o.order_code,' | Item: ',i.item_name) as filter_name,null as booking_master_id,null as booking_id,
              CONCAT_WS('_',pi.id,cpd.mr_order_bom_costing_booking_id) as filter_key
             ")
             ->orderBy('pi.id','asc')
@@ -1413,8 +1413,8 @@ class InitialInventoryController extends Controller
         ->selectRaw("cpd.id as cm_pi_details_id, cpsd.clr_id,cpsd.size_id,COALESCE(cpzd.qty,cpsd.garment_qty) as garments_qty,cpzd.size_length,cpsd.shade_id,cpsd.brand,cpsd.tex_id,cpzd.tape_id,
             COALESCE(cpzd.po_id,cpsd.po_id) as po_id,cpsd.country_id as cnt_id,cpsd.pi_unit_consumption as consumption,cpsd.size_name,
             COALESCE(cpzd.size_length,cpsd.size_length) as size_length,COALESCE(cpzd.mr_product_size_name,cpsd.mr_product_size_name) as mr_product_size_name,
-            COALESCE(cpzd.pi_qty,cpsd.pi_qty) as pi_qty,null as receive_qty,null as import_child_pi_id,cpsd.id as pi_size_details_id,
-            null as booking_details_id,null as booking_zipper_details_id
+            COALESCE(cpzd.pi_qty,cpsd.pi_qty,cpd.pi_qty) as pi_qty,null as receive_qty,null as import_child_pi_id,cpsd.id as pi_size_details_id,
+            null as booking_details_id,null as booking_zipper_details_id,
             cpzd.id as pi_zipper_details_id")
         ->orderBy('cpd.id','asc')
         ->get()

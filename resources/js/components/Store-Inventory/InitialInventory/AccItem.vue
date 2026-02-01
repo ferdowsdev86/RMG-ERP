@@ -104,7 +104,7 @@
                             <label for="bin_id">Bin</label>
                         </div>
                     </div>
-                    <div class="col-md-5 text-right">
+                    <div class="col-md-5 text-right" v-show="Number($parent.gate_in_packing_status)!==2">
                            
                          <b>PO Source</b>
                         <div class="pill-toggle mr-3" @click="accItem.po_source = Number(accItem.po_source) === 1 ? 2 : 1">
@@ -133,39 +133,39 @@
                                 <th v-if="Number($parent.gate_in_packing_status) !==2"></th>  
                                 <th></th>  
                                 <th v-for="(column,l) in accItem.columns" :key="l" v-show="column.visible">
-                                    <v-select v-if="column.key === 'po_id'" :disabled="Number($parent.gate_in_packing_status)===2" @input="setValueToDetails(column.key,i)" class="select-data" :id="`${column.key}_${l}`"
+                                    <v-select v-if="column.key === 'po_id'" :disabled="Number($parent.gate_in_packing_status)===2" @input="setValueToDetails(column.key,l)" class="select-data" :id="`${column.key}_${l}`"
                                     v-model="column.global_value" :options="(Number(accItem.po_source) === 1 ? $parent.order_wise_po[accItem.order_id] : Number(accItem.po_source) === 2 ? $parent.style_wise_po[accItem.stl_id] : [])"
                                     label="po_no" :reduce="(item) => item.po_id" >
                                     </v-select>
-                                    <v-select v-if="column.key === 'cnt_id'" :disabled="Number($parent.gate_in_packing_status)===2" @input="setValueToDetails(column.key,i)" class="select-data" :id="`${column.key}_${l}`" v-model="column.global_value" :options="$parent.countries"
+                                    <v-select v-if="column.key === 'cnt_id'" :disabled="Number($parent.gate_in_packing_status)===2" @input="setValueToDetails(column.key,l)" class="select-data" :id="`${column.key}_${l}`" v-model="column.global_value" :options="$parent.countries"
                                     label="name" :reduce="(item) => item.id" >
                                     </v-select>
                                 
-                                    <v-select v-if="column.key === 'clr_id'" :disabled="Number($parent.gate_in_packing_status)===2" @input="setValueToDetails(column.key,i)" class="select-data" :id="`${column.key}_${l}`" v-model="column.global_value" :options="Number(accItem.clr_source) === 1 ? $parent.colors : $parent.all_colors"
+                                    <v-select v-if="column.key === 'clr_id'" :disabled="Number($parent.gate_in_packing_status)===2" @input="setValueToDetails(column.key,l)" class="select-data" :id="`${column.key}_${l}`" v-model="column.global_value" :options="Number(accItem.clr_source) === 1 ? $parent.colors : $parent.all_colors"
                                     label="name" :reduce="(item) => item.id" >
                                     </v-select>
 
-                                    <v-select v-if="column.key === 'tape_id'" :disabled="Number($parent.gate_in_packing_status)===2" @input="setValueToDetails(column.key,i)" class="select-data" :id="`${column.key}_${l}`" v-model="column.global_value" :options="$parent.tape_colors"
+                                    <v-select v-if="column.key === 'tape_id'" :disabled="Number($parent.gate_in_packing_status)===2" @input="setValueToDetails(column.key,l)" class="select-data" :id="`${column.key}_${l}`" v-model="column.global_value" :options="$parent.tape_colors"
                                     label="name" :reduce="(item) => item.id" >
                                     </v-select>
                                 
-                                    <v-select  v-if="column.key === 'size_id'" :disabled="Number($parent.gate_in_packing_status)===2" @input="setValueToDetails(column.key,i)" class="select-data" :id="`${column.key}_${l}`" v-model="column.global_value" :options="$parent.sizes"
+                                    <v-select  v-if="column.key === 'size_id'" :disabled="Number($parent.gate_in_packing_status)===2" @input="setValueToDetails(column.key,l)" class="select-data" :id="`${column.key}_${l}`" v-model="column.global_value" :options="$parent.sizes"
                                     label="name" :reduce="(item) => item.id" >
                                     </v-select>
                                 
-                                    <input v-if="column.key === 'size_name'" :disabled="Number($parent.gate_in_packing_status)===2" @input="setValueToDetails(column.key,i)" type="text" :id="`${column.key}_${l}`" v-model="column.global_value" class="form-control text-center bg-white">
+                                    <input v-if="column.key === 'size_name'" :disabled="Number($parent.gate_in_packing_status)===2" @input="setValueToDetails(column.key,l)" type="text" :id="`${column.key}_${l}`" v-model="column.global_value" class="form-control text-center bg-white">
                                 
-                                    <input v-if="column.key === 'size_length'" :disabled="Number($parent.gate_in_packing_status)===2" @input="setValueToDetails(column.key,i)" type="text" :id="`${column.key}_${l}`" v-model="column.global_value" class="form-control text-center bg-white">
+                                    <input v-if="column.key === 'size_length'" :disabled="Number($parent.gate_in_packing_status)===2" @input="setValueToDetails(column.key,l)" type="text" :id="`${column.key}_${l}`" v-model="column.global_value" class="form-control text-center bg-white">
                                 
-                                    <v-select v-if="column.key === 'shade_id'" :disabled="Number($parent.gate_in_packing_status)===2" @input="setValueToDetails(column.key,i)" class="select-data" :id="`${column.key}_${l}`" v-model="column.global_value" :options="$parent.shades"
+                                    <v-select v-if="column.key === 'shade_id'" :disabled="Number($parent.gate_in_packing_status)===2" @input="setValueToDetails(column.key,l)" class="select-data" :id="`${column.key}_${l}`" v-model="column.global_value" :options="$parent.shades"
                                     label="name" :reduce="(item) => item.id" >
                                     </v-select>
                                 
-                                    <v-select v-if="column.key === 'brand'" :disabled="Number($parent.gate_in_packing_status)===2" @input="setValueToDetails(column.key,i)" class="select-data" :id="`${column.key}_${l}`" v-model="column.global_value" :options="$parent.brands"
+                                    <v-select v-if="column.key === 'brand'" :disabled="Number($parent.gate_in_packing_status)===2" @input="setValueToDetails(column.key,l)" class="select-data" :id="`${column.key}_${l}`" v-model="column.global_value" :options="$parent.brands"
                                     label="name" :reduce="(item) => item.id" >
                                     </v-select>
                                 
-                                    <v-select v-if="column.key === 'tex_id'" :disabled="Number($parent.gate_in_packing_status)===2" @input="setValueToDetails(column.key,i)" class="select-data" :id="`${column.key}_${l}`" v-model="column.global_value" :options="$parent.texes"
+                                    <v-select v-if="column.key === 'tex_id'" :disabled="Number($parent.gate_in_packing_status)===2" @input="setValueToDetails(column.key,l)" class="select-data" :id="`${column.key}_${l}`" v-model="column.global_value" :options="$parent.texes"
                                     label="name" :reduce="(item) => item.id" >
                                     </v-select>
                                 </th>
@@ -219,8 +219,8 @@
                                         </v-select>
                                     </td>
                                 </template>
-                                <td><input type="text" v-model="acc_item.pi_qty" class="form-control form-control-sm text-center"></td>
-                                <td><input type="text" v-model="acc_item.receive_qty" class="form-control form-control-sm text-center"></td>
+                                <td><input type="text" v-model="acc_item.pi_qty":disabled="Number($parent.gate_in_packing_status)===2" class="form-control form-control-sm text-center"></td>
+                                <td><input type="text" v-model="acc_item.receive_qty":disabled="Number($parent.gate_in_packing_status)===2" class="form-control form-control-sm text-center"></td>
                             </tr>
                         </tbody>
                         <tfoot>
@@ -295,18 +295,47 @@ export default {
         },
         setValueToDetails(key,index)
         {
+            const value = this.accItem.columns[index].global_value ?? null;
             this.accItem.size_details.forEach(sd => {
-                sd[key] = this.accItem.columns[key].global_value;
+                sd[key] = value;
             });
         },
         addMoreRow() {
-            const original = details.size_details[0];
-            const size_details = Object.fromEntries(
-                Object.entries(original).map(([key, value]) =>
-                    [key, (key === 'pi_id' || key === 'pi_details_id') ? value : null]
-                )
-            );
-            details.size_details.push(size_details);
+            if(this.accItem.size_details.length)
+            {
+                const original = this.accItem.size_details[0];
+                const size_details = Object.fromEntries(
+                    Object.entries(original).map(([key, value]) =>
+                        [key, null]
+                    )
+                );
+                this.accItem.size_details.push(size_details);
+            }else{
+                this.accItem.size_details.push({
+                    import_child_pi_id: null,
+                    import_child_item_details_id: null,
+                    pi_size_details_id: null,
+                    pi_zipper_details_id: null,
+                    tape_id: null,
+                    shade_id: null,
+                    brand: null,
+                    tex_id: null,
+                    clr_id: null,
+                    cnt_id: null,
+                    size_length:null,
+                    size_name: null,
+                    mr_product_size_name: null,
+                    pi_qty: null,
+                    receive_qty: null,
+                    garments_qty: null,
+                    consumption: null,
+                    po_id: null,
+                    size_id: null,
+                    booking_details_id: null,
+                    booking_zipper_details_id: null
+                });
+            }
+            
         },
         removeRow(index) {
             this.accItem.size_details.splice(index, 1);

@@ -2368,11 +2368,11 @@
                                     {{ selected_acc.order_code }} - {{ selected_acc.item_name }} Details
                                     </h5>
                                 </div>
-                                <div class="col-7 p-0 text-center">
+                                <div class="col-7 p-0 text-right">
                                    <button v-if="!acc_edit" type="button" class="btn btn-sm btn-primary" @click="acc_edit=!acc_edit"><i class="fa fa-edit"></i></button>
                                    
                                    <button v-if="acc_edit" type="button" class="btn btn-sm btn-danger" @click="acc_edit=false"><i class="fa fa-times"></i></button>
-                                   <button v-if="acc_edit" type="button" class="btn btn-sm btn-success ml-3"  @click="moveAccToStock()"><i class="fa fa-save"></i></button>
+                                   <button v-if="acc_edit" type="button" class="btn btn-sm btn-success ml-3" :disabled="acc_item_btn_loader"   @click="moveAccToStock()"><i :class=" acc_item_btn_loader ? 'fa fa-spinner fa-spin' : 'fa fa-save'"></i></button>
                                 </div>
                             </div>
                         </div>
@@ -2381,16 +2381,24 @@
                                 <table class="table table-bordered table-hover table-fixed table-head item-table-head" border="1" id="summary-roll-table">
                                     <thead>
                                         <tr>
-                                            <th class="bg-primary text-white" width="5%" v-show="acc_edit">
-                                                    <input
+                                            <th class="bg-primary text-white text-center" width="5%" v-show="acc_edit">
+                                                    <!-- <input
                                                     class="form-check-input"
                                                     type="checkbox"
                                                     id="check_all"
                                                     v-model="all_acc_checked"
                                                     @change="allAccChecked"
-                                                    >
+                                                    > -->
+
+                                                    <div class="checkboxes__item">
+                                                            <label class="checkbox style-c">
+                                                                <input type="checkbox" v-model="all_acc_checked" @change="allAccChecked"/>
+                                                                <div class="checkbox__checkmark"></div>
+                                                                <div class="checkbox__body"></div>
+                                                            </label>
+                                                        </div>
                                             </th>
-                                            <th class="bg-primary text-white" width="5%">SL</th>
+                                            <th class="bg-primary text-white text-center" width="5%">SL</th>
                                             <th class="bg-primary text-white text-center" style="vertical-align: middle;" width="10%">Order No. </th>
                                             <th class="bg-primary text-white text-center" style="vertical-align: middle;" width="10%">Style </th>
                                             <th class="bg-primary text-white text-center" style="vertical-align: middle;" width="10%">Acc Code </th>
@@ -2405,13 +2413,19 @@
                                         <template v-else>
                                             <tr v-for="(item, k) in acc_details_list" :key="k" class="text-center">
                                                 <td v-show="acc_edit">
-                                                   
-                                                    <input
+                                                    <div class="checkboxes__item">
+                                                            <label class="checkbox style-c">
+                                                                <input type="checkbox" :id="`${k}_checkbox`" v-model="item.checked"/>
+                                                                <div class="checkbox__checkmark"></div>
+                                                                <div class="checkbox__body"></div>
+                                                            </label>
+                                                        </div>
+                                                    <!-- <input
                                                     class="form-check-input"
                                                     type="checkbox"
                                                     :id="`${k}_checkbox`"
                                                     v-model="item.checked"
-                                                    >
+                                                    > -->
                                                 </td>
                                                 <td>{{ k +1}}</td>
                                                 <td>{{  selected_acc.order_code }}</td>
@@ -2736,7 +2750,8 @@
                 selectedType: "",
                 selectedCategory: "",
                 item_lists: [],
-                all_acc_checked:false
+                all_acc_checked:false,
+                acc_item_btn_loader:false
                 // display_with_remaining_checkbox: false,
                 // items: [{'value': 23, 'label': 'Shell'}]
             };
@@ -2885,9 +2900,10 @@
                 const items = this.acc_details_list.filter(item => item.checked);
                 if(items.length)
                 {
-                    await axios.post(`/store_inventory/move-acc-inv to-stock`,{
+                    await axios.post(`/store_inventory/move-acc-inv-to-stock`,{
                         acc_data:this.selected_acc,
-                        acc_items:items
+                        acc_items:items,
+                        unit_id: this.fields.unit
                     })
                     .then(res => {
                         this.acc_item_btn_loader = false;
@@ -4635,4 +4651,62 @@
     .change_order_modal{
         background: rgb(0 0 0 / 50%);
     }
+
+    .checkbox.style-c {
+  display: inline-block;
+  position: relative;
+  padding-left: 5px;
+  cursor: pointer;
+  -webkit-user-select: none;
+  -moz-user-select: none;
+  -ms-user-select: none;
+  user-select: none;
+}
+.checkbox.style-c input {
+  position: absolute;
+  opacity: 0;
+  cursor: pointer;
+  height: 0;
+  width: 0;
+}
+.checkbox.style-c input:checked ~ .checkbox__checkmark {
+  background-color: #f7cb15;
+}
+.checkbox.style-c input:checked ~ .checkbox__checkmark:after {
+  opacity: 1;
+}
+.checkbox.style-c:hover input ~ .checkbox__checkmark {
+  background-color: #eee;
+}
+.checkbox.style-c:hover input:checked ~ .checkbox__checkmark {
+  background-color: #f7cb15;
+}
+.checkbox.style-c .checkbox__checkmark {
+  position: absolute;
+  top: -5px;
+  left: -7px;
+  height: 20px;
+  width: 20px;
+  background-color: #eee;
+  transition: background-color 0.25s ease;
+  border-radius: 4px;
+}
+.checkbox.style-c .checkbox__checkmark:after {
+  content: "";
+  position: absolute;
+  left: 8px;
+  top: 4px;
+  width: 5px;
+  height: 10px;
+  border: solid #333;
+  border-width: 0 2px 2px 0;
+  transform: rotate(45deg);
+  opacity: 0;
+  transition: opacity 0.25s ease;
+}
+.checkbox.style-c .checkbox__body {
+  color: #333;
+  line-height: 1.4;
+  font-size: 16px;
+}
 </style>

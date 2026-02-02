@@ -494,12 +494,15 @@ class ChalanController extends Controller
                                 'cm_pi_zipper_details_id' => isset($details['cm_pi_zipper_details_id']) ? $details['cm_pi_zipper_details_id'] : null,
                                 'country_id' => $details['cnt_id'] ?? null,
                             ];
-
-                            $pi_import_data_update[] = [
-                                'id' => $details['cm_pi_size_details_id'],
-                                'import_qty' => $details['imp_qty'],
-                                'import_value' => $details['imp_value'],
-                            ];
+                            if(!empty($details['cm_pi_size_details_id']))
+                            {
+                                $pi_import_data_update[] = [
+                                    'id' => $details['cm_pi_size_details_id'],
+                                    'import_qty' => $details['imp_qty'],
+                                    'import_value' => $details['imp_value'],
+                                ];
+                            }
+                            
 
                         }
                     }
@@ -2275,6 +2278,7 @@ class ChalanController extends Controller
                     ]);
                     
                 }
+              
                 $new_import_child_ids[] =  $import_child_id;
                 foreach ($pi['final_pi_info'] as $pi_item) {
                     if(isset($pi_item['import_child_item_details_id']) && !empty($pi_item['import_child_item_details_id'])){
@@ -2313,11 +2317,12 @@ class ChalanController extends Controller
                         ]);
                         
                     }
+                    
                     if($pi_item['imp_qty'] > 0)
                     {
                          $new_import_child_item_details_ids[] = $import_child_item_details_id;
                     }
-                   
+                 
                     foreach ($pi_item['details'] as $details) {
                         if($details['checked'] != true){
                             continue;
@@ -2327,7 +2332,7 @@ class ChalanController extends Controller
                             $old = $old_import_child_pi[$details['import_child_pi_id']] ?? null;
                             $new_import_child_pi_ids[] = $details['import_child_pi_id'];
                         }
-
+              
                         if (!$old) {
 
                             $importChildPiId = DB::table('mbmcomm.import_child_pi')->insertGetId([
@@ -2365,10 +2370,14 @@ class ChalanController extends Controller
                                 'country_id' => $details['cnt_id'] ?? null,
                             ]);
                             $new_import_child_pi_ids[] = $importChildPiId;
-                            $sizeDetails = CmPiSizeDetail::find($details['cm_pi_size_details_id']);
-                            $sizeDetails->import_qty += $details['imp_qty'] ?? 0;
-                            $sizeDetails->import_value += $details['imp_value'] ?? 0;
-                            $sizeDetails->save();
+                            if(!empty($details['cm_pi_size_details_id']))
+                            {
+                                $sizeDetails = CmPiSizeDetail::find($details['cm_pi_size_details_id']);
+                                $sizeDetails->import_qty += $details['imp_qty'] ?? 0;
+                                $sizeDetails->import_value += $details['imp_value'] ?? 0;
+                                $sizeDetails->save();
+                            }
+                            
 
 
                         } else {
@@ -2379,11 +2388,14 @@ class ChalanController extends Controller
                                     'qty'       => $details['imp_qty'],
                                     'imp_value' => $details['imp_value'],
                                 ]);
-
-                            $sizeDetails = CmPiSizeDetail::find($details['cm_pi_size_details_id']);
-                            $sizeDetails->import_qty = ($sizeDetails->import_qty - ($old->qty ?? 0)) + $details['imp_qty'];
-                            $sizeDetails->import_value = ($sizeDetails->import_value - ($old->imp_value ?? 0)) + $details['imp_value'];
-                            $sizeDetails->save();
+                            if(!empty($details['cm_pi_size_details_id']))
+                            {
+                                 $sizeDetails = CmPiSizeDetail::find($details['cm_pi_size_details_id']);
+                                $sizeDetails->import_qty = ($sizeDetails->import_qty - ($old->qty ?? 0)) + $details['imp_qty'];
+                                $sizeDetails->import_value = ($sizeDetails->import_value - ($old->imp_value ?? 0)) + $details['imp_value'];
+                                $sizeDetails->save();
+                            }
+                           
                         }
                     }
                 }
@@ -2679,7 +2691,7 @@ class ChalanController extends Controller
                 $data["type"] = "success";
                 $data["message"] = "BL No. $inputField->transport_doc_no Successfully Updated";
             }
-    // dd('ok');
+ 
             DB::commit();
             $data['type'] = 'success';
             $data['message'] = 'Sucessfully Consignment Update';

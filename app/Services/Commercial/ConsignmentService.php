@@ -28,7 +28,6 @@ class ConsignmentService{
             $data['pi_data'] = [];
             $data['freight_charge'] = $btb_pi->freight_charge;
             $data['columns'] = [];
-            // dd($this->old_pi_data($pi_id));
             $pi_data = $btb_pi->new_pi == 1 ? $this->new_pi_data($pi_id) : $this->old_pi_data($pi_id);
             if($pi_data)
             {

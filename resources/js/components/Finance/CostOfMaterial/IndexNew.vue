@@ -124,16 +124,37 @@
                                                 <table class="table table-bordered table-hover table-sm custom-table" border="1" style="width:100%">
                                                     <thead>
                                                         <tr style="position: sticky; z-index: 999; top: 0;">
-                                                            <th style="background: white; color: inherit;" colspan="12">&nbsp;</th>
+                                                            <th style="background: white; color: inherit;" colspan="13">&nbsp;</th>
                                                             <th style="background: white; color: inherit;" class="bg-gray-light text-center">{{ report_data.total.order_qty }}</th>
                                                             <th style="background: white; color: inherit;" class="bg-gray-light">&nbsp;</th>
                                                             <th style="background: white; color: inherit;" class="bg-gray-light text-right">{{ report_data.total.order_value }}</th>
-                                                            <th style="background: white; color: inherit;" class="bg-skyblue-lighter text-center">{{ report_data.total.ship_qty }}</th>
+
+                                                            <template v-if="fields.criteria != 1">
+                                                                <th style="background: white; color: inherit;" class="bg-skyblue-lighter text-center">{{ report_data.total.ship_qty }}</th>
+                                                            </template>
+                                                            <template v-else>
+                                                                <th style="background: white; color: inherit;" class="bg-skyblue-lighter text-center">{{ report_data.total.prod_qty }}</th>
+                                                            </template>
+                                                            
                                                             <th style="background: white; color: inherit;" class="bg-skyblue-lighter">&nbsp;</th>
-                                                            <th style="background: white; color: inherit;" class="bg-skyblue-lighter text-right">{{ report_data.total.ship_value }}</th>
+
+                                                            <template v-if="fields.criteria != 1">
+                                                                <th style="background: white; color: inherit;" class="bg-skyblue-lighter text-right">{{ report_data.total.ship_value }}</th>
+                                                            </template>
+                                                            <template v-else>
+                                                                <th style="background: white; color: inherit;" class="bg-skyblue-lighter text-right">{{ report_data.total.prod_value }}</th>
+                                                            </template>
+                                                            <!-- <th style="background: white; color: inherit;" class="bg-skyblue-lighter text-right">{{ report_data.total.ship_value }}</th> -->
                                                             <th style="background: white; color: inherit;" class="bg-purple-light text-right">{{ report_data.total.pre_cm }}</th>
                                                             <th style="background: white; color: inherit;" class="bg-purple-light text-right">{{ report_data.total.pre_cm_order }}</th>
-                                                            <th style="background: white; color: inherit;" class="bg-purple-light text-right">{{ report_data.total.pre_cm_ship }}</th>
+
+                                                            <template v-if="fields.criteria != 1">
+                                                                <th style="background: white; color: inherit;" class="bg-purple-light text-right">{{ report_data.total.pre_cm_ship }}</th>
+                                                            </template>
+                                                            <template v-else>
+                                                                <th style="background: white; color: inherit;" class="bg-purple-light text-right">{{ report_data.total.pre_cm_production }}</th>
+                                                            </template>
+                                                            
                                                             <th style="background: white; color: inherit;" class="bg-skyblue-light text-right" :title="`Rate: ${report_data.total.post_fabric_unit_cost}`">{{ report_data.total.post_fabric_cost }}</th>
                                                             <th style="background: white; color: inherit;" class="bg-skyblue-light text-right" :title="`Rate: ${report_data.total.post_accessories_unit_cost}`">{{ report_data.total.post_accessories_cost }}</th>
                                                             <th style="background: white; color: inherit;" class="bg-skyblue-light text-right" :title="`Rate: ${report_data.total.value_added_cost}`">{{ report_data.total.value_added_cost_ship }}</th>
@@ -141,16 +162,34 @@
                                                             <th style="background: white; color: inherit;" class="bg-skyblue-light text-right" :title="`Rate: ${report_data.total.stone_cost}`">{{ report_data.total.stone_cost_ship }}</th>
                                                             <th style="background: white; color: inherit;" class="bg-skyblue-dark text-right">{{ report_data.total.total_materials_cost }}</th>
                                                             <th style="background: white; color: inherit;" class="bg-skyblue-dark text-right">{{ report_data.total.material_cost_per_unit_order }}</th>
-                                                            <th style="background: white; color: inherit;" class="bg-skyblue-dark text-right">{{ report_data.total.material_cost_per_unit_ship }}</th>
+                                                            
+                                                            <template v-if="fields.criteria != 1">
+                                                                <th style="background: white; color: inherit;" class="bg-skyblue-dark text-right">{{ report_data.total.material_cost_per_unit_ship }}</th>
+                                                            </template>
+                                                            <template v-else>
+                                                                <th style="background: white; color: inherit;" class="bg-skyblue-dark text-right">{{ report_data.total.material_cost_per_unit_production }}</th>
+                                                            </template>
+
+                                                            <!-- <th style="background: white; color: inherit;" class="bg-skyblue-dark text-right">{{ report_data.total.material_cost_per_unit_ship }}</th> -->
                                                             <th style="background: white; color: inherit;" class="bg-yellow-light text-right">{{ report_data.total.total_order_cm }}</th>
                                                             <th style="background: white; color: inherit;" class="bg-yellow-light text-right">{{ report_data.total.order_cm_per_unit }}</th>
-                                                            <th style="background: white; color: inherit;" class="bg-green-light text-right">{{ report_data.total.total_ship_cm }}</th>
-                                                            <th style="background: white; color: inherit;" class="bg-green-light text-right">{{ report_data.total.ship_cm_per_unit }}</th>
+
+                                                            <template v-if="fields.criteria != 1">
+                                                                <th style="background: white; color: inherit;" class="bg-green-light text-right">{{ report_data.total.total_ship_cm }}</th>
+                                                                <th style="background: white; color: inherit;" class="bg-green-light text-right">{{ report_data.total.ship_cm_per_unit }}</th>
+                                                            </template>
+                                                            <template v-else>
+                                                                <th style="background: white; color: inherit;" class="bg-green-light text-right">{{ report_data.total.total_production_cm }}</th>
+                                                                <th style="background: white; color: inherit;" class="bg-green-light text-right">{{ report_data.total.production_cm_per_unit }}</th>
+                                                            </template>
+
+                                                            <th style="background: inherit;">&nbsp;</th>
                                                         </tr>
                                                         <tr style="position: sticky; z-index: 999; top: 28px;">
                                                             <th>Serial</th>
                                                             <th>Contract Unit</th>
                                                             <th>Production Unit</th>
+                                                            <th>Factory</th>
                                                             <th>File No.</th>
                                                             <th>Contract No.</th>
                                                             <th>Buyer Name</th>
@@ -163,12 +202,19 @@
                                                             <th class="bg-gray-light">Order Qty. (Pcs.)</th>
                                                             <th class="bg-gray-light">Price/ Unit</th>
                                                             <th class="bg-gray-light">Order Value</th>
-                                                            <th class="bg-skyblue-lighter">Ship Qty. (Pcs.)</th>
-                                                            <th class="bg-skyblue-lighter">FOB/ Unit ($)</th>
-                                                            <th class="bg-skyblue-lighter">Ship Value ($)</th>
+                                                            <template v-if="fields.criteria != 1">
+                                                                <th class="bg-skyblue-lighter">Ship Qty. (Pcs.)</th>
+                                                                <th class="bg-skyblue-lighter">FOB/ Unit ($)</th>
+                                                                <th class="bg-skyblue-lighter">Ship Value ($)</th>
+                                                            </template>
+                                                            <template v-else>
+                                                                <th class="bg-skyblue-lighter">Production Qty. (Pcs.)</th>
+                                                                <th class="bg-skyblue-lighter">Unit ($)</th>
+                                                                <th class="bg-skyblue-lighter">Production Value ($)</th>
+                                                            </template>
                                                             <th class="bg-purple-light">Pre-CM/ Unit ($)</th>
                                                             <th class="bg-purple-light">Total Pre-CM ($) - Order</th>
-                                                            <th class="bg-purple-light">Total Pre-CM ($) - Ship</th>
+                                                            <th class="bg-purple-light">Total Pre-CM ($) - <template v-if="fields.criteria != 1">Ship</template><template v-else>Production</template></th>
                                                             <th class="bg-skyblue-light">Total Fabrics Cost ($)</th>
                                                             <th class="bg-skyblue-light">Total Accessories Cost ($)</th>
                                                             <th class="bg-skyblue-light">Total Value Added Cost ($)</th>
@@ -176,11 +222,12 @@
                                                             <th class="bg-skyblue-light">Stone Attachment Cost ($)</th>
                                                             <th class="bg-skyblue-dark">Total Material Cost ($)</th>
                                                             <th class="bg-skyblue-dark">Material Cost/ Unit-Order</th>
-                                                            <th class="bg-skyblue-dark">Material Cost/ Unit-Shipment</th>
+                                                            <th class="bg-skyblue-dark">Material Cost/ Unit-<template v-if="fields.criteria != 1">Shipment</template><template v-else>Production</template></th>
                                                             <th class="bg-yellow-light">Total Order CM ($)</th>
                                                             <th class="bg-yellow-light">Total Order CM/ Unit ($)</th>
-                                                            <th class="bg-green-light">Total Ship CM ($)</th>
-                                                            <th class="bg-green-light">Total Ship CM/ Unit ($)</th>
+                                                            <th class="bg-green-light">Total <template v-if="fields.criteria != 1">Ship</template><template v-else>Production</template> CM ($)</th>
+                                                            <th class="bg-green-light">Total <template v-if="fields.criteria != 1">Ship</template><template v-else>Production</template> CM/ Unit ($)</th>
+                                                            <th class="bg-dark text-center" style="background: inherit;">Status</th>
                                                         </tr>
                                                     </thead>
                                                     <tbody>
@@ -188,6 +235,7 @@
                                                             <td>{{ i + 1 }}</td>
                                                             <td>{{ item.unit }}</td>
                                                             <td>{{ item.area }}</td>
+                                                            <td>{{ item.factory??'-' }}</td>
                                                             <td>{{ item.lc_contract_no }}</td>
                                                             <td>{{ item.file_no }}</td>
                                                             <td>{{ item.buyer }}</td>
@@ -200,24 +248,51 @@
                                                             <td class="bg-gray-light text-center">{{ item.order_qty }}</td>
                                                             <td class="bg-gray-light text-right">{{ item.agent_fob }}</td>
                                                             <td class="bg-gray-light text-right">{{ numberFormat(item.order_value, 2, '.', ',') }}</td>
-                                                            <td class="bg-skyblue-lighter text-center">{{ item.ship_qty }}</td>
-                                                            <td class="bg-skyblue-lighter text-right">{{ item.ship_unit_price }}</td>
-                                                            <td class="bg-skyblue-lighter text-right">{{ item.ship_value }}</td>
+                                                            <template v-if="fields.criteria != 1">
+                                                                <td class="bg-skyblue-lighter text-center">{{ item.ship_qty }}</td>
+                                                                <td class="bg-skyblue-lighter text-right">{{ item.ship_unit_price }}</td>
+                                                                <td class="bg-skyblue-lighter text-right">{{ item.ship_value }}</td>
+                                                            </template>
+                                                            <template v-else>
+                                                                <td class="bg-skyblue-lighter text-center">{{ numberFormat(item.sewing_qty, 0, '.', ',') }}</td>
+                                                                <td class="bg-skyblue-lighter text-right">{{ item.agent_fob }}</td>
+                                                                <td class="bg-skyblue-lighter text-right">{{ numberFormat(item.prod_value, 4, '.', ',') }}</td>
+                                                            </template>
                                                             <td class="bg-purple-light text-right">{{ item.pre_cm }}</td>
                                                             <td class="bg-purple-light text-right">{{ numberFormat(item.pre_cm_order, 2, '.', ',') }}</td>
-                                                            <td class="bg-purple-light text-right">{{ numberFormat(item.pre_cm_ship, 2, '.', ',') }}</td>
-                                                            <td class="bg-skyblue-light text-right">{{ item.post_fabric_cost }}</td>
-                                                            <td class="bg-skyblue-light text-right">{{ item.post_accessories_cost }}</td>
+                                                            <template v-if="fields.criteria != 1">
+                                                                <td class="bg-purple-light text-right">{{ numberFormat(item.pre_cm_ship, 2, '.', ',') }}</td>
+                                                            </template>
+                                                            <template v-else>
+                                                                <td class="bg-purple-light text-right">{{ numberFormat(item.pre_cm_production, 2, '.', ',') }}</td>
+                                                            </template>
+                                                            
+                                                            <td class="bg-skyblue-light text-right">{{ numberFormat(item.post_fabric_cost, 2, '.', ',') }}</td>
+                                                            <td class="bg-skyblue-light text-right">{{ numberFormat(item.post_accessories_cost, 2, '.', ',') }}</td>
                                                             <td class="bg-skyblue-light text-right" :title="`Rate: ${item.value_added_cost}`">{{ numberFormat(item.value_added_cost_ship, 2, '.', ',') }}</td>
                                                             <td class="bg-skyblue-light text-right">{{ item.pre_wash_cost }}</td>
                                                             <td class="bg-skyblue-light text-right" :title="`Rate: ${item.stone_cost}`">{{ item.stone_cost_ship }}</td>
                                                             <td class="bg-skyblue-dark text-right">{{ item.total_materials_cost }}</td>
                                                             <td class="bg-skyblue-dark text-right">{{ numberFormat(item.material_cost_per_unit_order, 2, '.', ',') }}</td>
-                                                            <td class="bg-skyblue-dark text-right">{{ numberFormat(item.material_cost_per_unit_ship, 2, '.', ',') }}</td>
+                                                            <template v-if="fields.criteria != 1">
+                                                                <td class="bg-skyblue-dark text-right">{{ numberFormat(item.material_cost_per_unit_ship, 2, '.', ',') }}</td>
+                                                            </template>
+                                                            <template v-else>
+                                                                <td class="bg-skyblue-dark text-right">{{ numberFormat(item.material_cost_per_unit_production, 2, '.', ',') }}</td>
+                                                            </template>
+                                                            
                                                             <td class="bg-yellow-light text-right">{{ numberFormat(item.total_order_cm, 2, '.', ',') }}</td>
                                                             <td class="bg-yellow-light text-right">{{ numberFormat(item.order_cm_per_unit, 2, '.', ',') }}</td>
-                                                            <td class="bg-green-light text-right">{{ numberFormat(item.total_ship_cm, 2, '.', ',') }}</td>
-                                                            <td class="bg-green-light text-right">{{ numberFormat(item.ship_cm_per_unit, 2, '.', ',') }}</td>
+
+                                                            <template v-if="fields.criteria != 1">
+                                                                <td class="bg-green-light text-right">{{ numberFormat(item.total_ship_cm, 2, '.', ',') }}</td>
+                                                                <td class="bg-green-light text-right">{{ numberFormat(item.ship_cm_per_unit, 2, '.', ',') }}</td>
+                                                            </template>
+                                                            <template v-else>
+                                                                <td class="bg-green-light text-right">{{ numberFormat(item.total_production_cm, 2, '.', ',') }}</td>
+                                                                <td class="bg-green-light text-right">{{ numberFormat(item.production_cm_per_unit, 2, '.', ',') }}</td>
+                                                            </template>
+                                                            <td class="text-center">{{ item.order_status }}</td>
                                                         </tr>
                                                     </tbody>
                                                 </table>

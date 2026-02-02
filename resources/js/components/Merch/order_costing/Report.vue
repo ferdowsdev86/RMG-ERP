@@ -1,7 +1,7 @@
 <template>
 	<div>
-		<div class="panel">
-			<div class="panel-body pt-0">
+		<div class="panel mb-0" style="border-radius: 5px;">
+			<div class="panel-body pt-0 pb-0">
 	          <div class="pageload" v-if="loader==true">
 	          	<div class="panel w-100">
 		          <div class="panel-body">
@@ -10,19 +10,19 @@
 		        </div>
 	          </div>
 	          <div v-else class="price-quotation-section" id="price-quotation">
-	            <div class="iq-card">
-	                <div class="iq-card-header p-0 d-flex m-0 customize-header">
+	            <div class="iq-card-data">
+	                <div class="iq-card-data-header p-0 d-flex m-0 customize-header">
 	                   <div class="iq-header-title w-100">
-	                      	<a class="blue" @click="orderInfo"><h4 class="card-title capitalize inline">
-		                        {{ data.order_info.order_code }} - Order Costing
+	                      	<a class="blue text-blue" @click="orderInfo"><h4 class="card-title capitalize inline btn btn-outline-success btn-md">
+		                       <i class="fa fa-eye"></i> {{ data.order_info.order_code }}
 		                    </h4></a>
 	                   </div>
 	                </div>
-	                <div class="iq-card-body p-0">
+	                <div class="iq-card-data-body p-0 pt-1">
 	                	<div class="row" >
-	                    	<div class="col-8 br-1">
+	                    	<div class="col-8 br-1 p-1">
 	                    		<div class="cost_making">
-	                    			<table class="table table-bordered table-hover table-fixed table-head item-table-head">
+	                    			<table class="table table-bordered table-hover table-fixed table-head item-table-head main-item">
 	                            		<thead>
 		                                    <tr>
 		                                        <th style="vertical-align: middle;" width="2%"> &nbsp; &nbsp; </th>
@@ -30,14 +30,14 @@
 		                                        <th style="vertical-align: middle;" width="10%">Depends</th>
 		                                        <th style="vertical-align: middle;" width="20%">Supplier / Article</th>
 		                                        <th style="vertical-align: middle;" width="12%">
-		                                        	Width-Size /
+		                                        	<span class="nowrap">Width-Size /</span>
 			                                        <br>
-			                                        Color-Shade
+			                                        <span class="nowrap">Color-Shade</span>
 			                                    </th>
-		                                        <th style="vertical-align: middle;" width="10%">Consumption</th>
+		                                        <th style="vertical-align: middle;" width="10%">Cons.</th>
 		                                        <th style="vertical-align: middle;" width="8%">UOM</th>
-		                                        <th style="vertical-align: middle;" width="10%">Unit Price</th>
-		                                        <th style="vertical-align: middle;" width="8%">Total Price</th>
+		                                        <th style="vertical-align: middle;" width="10%" nowrap="">Unit Price</th>
+		                                        <th style="vertical-align: middle;" width="8%" nowrap="">Total Price</th>
 		                                    </tr>
 		                                </thead>
 		                                <tbody>
@@ -47,7 +47,7 @@
 		                                    	</td>
 		                                    	<td colspan="6">
 		                                    		<div class="add_item_new">
-		                                    			<button class="btn btn-sm btn-outline-success" @click="addItem('fabric')"><i class="ace-icon fa fa-plus f-16"></i> Add New Fabric</button>
+		                                    			<button class="btn btn-sm btn-outline-success" @click="itemModalShow('fabric')"><i class="ace-icon fa fa-plus f-16"></i> Add New Fabric</button>
 		                                    		</div>
 
 		                                    		<div class="check_section_item" v-if="area.fabric_check">
@@ -71,14 +71,24 @@
 		                                    		</div>
 		                                    	</td>
 		                                    	<td>
-		                                    		<a v-if="data.order.cost_ediable" data-toggle="tooltip" data-placement="top" title="" :data-original-title="fab.item_description"  class="blue" @click="updateItem(k, 'fabric')">{{ fab.item_name }}</a>
+		                                    		<a v-if="data.order.cost_ediable" data-toggle="tooltip" data-placement="top" title="" :data-original-title="fab.item_description"  class="blue" @click="itemModalShow('fabric', k)">{{ fab.item_name }}</a>
 		                                    		<a v-else>{{ fab.item_name }}</a>
 		                                    	</td>
 		                                    	<td v-html="dependsOn(fab)"></td>
 		                                    	<td> 
-		                                    		{{ fab.supplier !==null?fab.supplier.text:'' }}
+		                                    		{{ fab.supplier?.text
+													    ? (fab.supplier.text.length > 20 
+													        ? fab.supplier.text.slice(0, 20) + '...' 
+													        : fab.supplier.text)
+													    : '' 
+													}}
 		                                    		<br>
-		                                    		{{ fab.article !==null?fab.article.text:'' }}
+		                                    		{{ fab.article?.text
+													    ? (fab.article.text.length > 20 
+													        ? fab.article.text.slice(0, 20) + '...' 
+													        : fab.article.text)
+													    : '' 
+													}}
 		                                    	</td>
 		                                    	<td> 
 		                                    		{{ fab.size }}
@@ -98,7 +108,7 @@
 		                                    	</td>
 		                                    	<td colspan="6">
 		                                    		<div class="add_item_new">
-		                                    			<button class="btn btn-sm btn-outline-success" @click="addItem('trims')"><i class="ace-icon fa fa-plus f-16"></i> Add New Trims</button>
+		                                    			<button class="btn btn-sm btn-outline-success" @click="itemModalShow('trims')"><i class="ace-icon fa fa-plus f-16"></i> Add New Trims &nbsp;</button>
 		                                    		</div>
 
 		                                    		<div class="check_section_item" v-if="area.trims_check">
@@ -123,14 +133,24 @@
 		                                    		</div>
 		                                    	</td>
 		                                    	<td>
-		                                    		<a v-if="data.order.cost_ediable" data-toggle="tooltip" data-placement="top" title="" :data-original-title="trims.item_description" class="blue" @click="updateItem(k, 'trims')">{{ trims.item_name }}</a>
+		                                    		<a v-if="data.order.cost_ediable" data-toggle="tooltip" data-placement="top" title="" :data-original-title="trims.item_description" class="blue" @click="itemModalShow('trims', k)">{{ trims.item_name }}</a>
 		                                    		<a v-else>{{ trims.item_name }}</a>
 		                                    	</td>
 		                                    	<td v-html="dependsOn(trims)"></td>
 		                                    	<td> 
-		                                    		{{ trims.supplier !==null?trims.supplier.text:'' }}
+		                                    		{{ trims.supplier?.text
+													    ? (trims.supplier.text.length > 20 
+													        ? trims.supplier.text.slice(0, 20) + '...' 
+													        : trims.supplier.text)
+													    : '' 
+													}}
 		                                    		<br>
-		                                    		{{ trims.article !==null?trims.article.text:'' }}
+		                                    		{{ trims.article?.text
+													    ? (trims.article.text.length > 20 
+													        ? trims.article.text.slice(0, 20) + '...' 
+													        : trims.article.text)
+													    : '' 
+													}}
 		                                    	</td>
 		                                    	<td> 
 		                                    		{{ trims.size }}
@@ -146,16 +166,16 @@
 		                            </table>
 	                    		</div>
 	                    	</div>
-	                    	<div class="col-4">
+	                    	<div class="col-4 p-2">
 	                    		<div class="other_costing cost_making">
 	                    			<table class="table table-bordered table-hover table-fixed table-head table-costing table-info">
 	                            		<thead>
 		                                    <tr class="type-active">
 		                                        <th width="15%">Name</th>
-		                                        <th width="10%">Com.(%)</th>
+		                                        <th width="10%" nowrap="">Com.(%)</th>
 		                                        <th width="10%">UOM</th>
-		                                        <th width="10%">Unit Price</th>
-		                                        <th width="20%">Total Price</th>
+		                                        <th width="10%" nowrap>Unit Price</th>
+		                                        <th width="20%" nowrap>Total Price</th>
 		                                    </tr>
 		                                </thead>
 		                                <tbody>
@@ -314,20 +334,19 @@
 	          </div>
 	        </div>
 		</div>
-
-        <!-- add item modal -->
-        <div class="modal fade apps-modal apps-data-modal" id="addNewItemModal" tabindex="-1" role="dialog" aria-labelledby="appsModalLabel" aria-hidden="true" data-backdrop="static" data-keyboard="false">
+		<!-- item modal -->
+		<div class="modal fade apps-modal apps-data-modal" id="bomItemModal" tabindex="-1" role="dialog" aria-labelledby="appsModalLabel" aria-hidden="true" data-backdrop="static" data-keyboard="false">
             <div class="modal-dialog modal-dialog-centered" role="document">
                 <div class="modal-content" style="height:auto;width: 70%; border-radius: 10px;min-height: 400px;border:1px solid #ccc; box-shadow: 1px 1px 0px 0px #ccc;">
                     <button type="button" class="close" data-dismiss="modal" aria-label="Close"><i class="fa fa-times"></i></button>
                     <div class="content-area p-4">
-                        <h4 class="font-weight-bold text-center"> Add New Item for {{ bom_title }}</h4>
+                        <h4 class="font-weight-bold text-center"> {{ bom_title }}</h4>
                         <hr>
                         <div class="item_section">
 		                    <div class="row">
-		                    	<div class="col-2 br-1">
+		                    	<div class="col-3 br-1">
 		                    		<div class="form-group mb-2 report-section-fixed1">
-			                            <label for="" class="m-0 fwb"><h5>Optional Column </h5></label> 
+			                            <label for="" class="m-0 "><h5 class="fwb">Optional</h5></label> 
 			                            <hr class="mt-2"> 
 			                            <div v-if="data.order.cost_ediable" class="custom-control custom-checkbox custom-checkbox-color-check " v-for="column, k in availColumn">
 			                                <input type="checkbox" :value="k" :id="k" class="custom-control-input bg-primary" @change="avaiColumnChagne(k)"> 
@@ -336,17 +355,31 @@
 			                        </div>
 			                        <hr>
 			                        <div class="form-group mb-2 report-section-fixed1">
-			                            <label for="" class="m-0 fwb"><h5>Dependency </h5></label> 
-			                            <hr class="mt-2"> 
-			                            <div class="custom-control custom-radio custom-radio-color-check" v-for="column, k in dependencyColumn">
-			                                <input type="radio" :value="k" :id="'new'+k" class="custom-control-input bg-primary" name="new_dependent_on" v-model="newItem.depends_on"> 
-			                                <label :for="'new'+k" class="custom-control-label capitalize">{{ column }}</label>
-			                            </div>
-			                        </div>
+									    <label class="m-0 "><h5 class="fwb">Dependency</h5></label>
+									    <hr class="mt-2">
+									    <div
+									      class="custom-control custom-checkbox"
+									      v-for="item in dependencySetColumn"
+									      :key="item.key"
+									    >
+									      	<input
+											    type="checkbox"
+											    class="custom-control-input"
+											    :id="'dep' + item.key"
+											    :value="item.key"
+											    :checked="selectedDependencies.includes(item.key)"
+											    :disabled="dependencyReadonly || isDisabled(item.key)"
+											    @change="handleDependencyChange(item.key, $event)"
+											>
+									      <label :for="'dep' + item.key" class="custom-control-label capitalize">
+									        {{ item.value }}
+									      </label>
+									    </div>
+									</div>
 		                    	</div>
-		                    	<div class="col-10">
+		                    	<div class="col-9" style="position: relative">
 		                    		<div class="row">
-		                    			<div class="col">
+		                    			<div class="col pr-0">
 		                    				<div class="form-group has-float-label has-required">
 		                    					<vue-autosuggest
 		                                        v-model="newItem.item_name"
@@ -387,7 +420,7 @@
 		                    				</div>
 		                    				
 		                    			</div>
-		                    			<div class="col">
+		                    			<div class="col pr-0">
 		                    				<div class="form-group has-float-label">
 		                    					<v-select v-model="newItem.color" :options="data.getColor" label="text" placeholder="Choose..." id="item-color">
 			                                        <template slot="option.id" slot-scope="option">
@@ -484,7 +517,7 @@
 		                    						<input v-if="newItem.precost_fob > 0 || newItem.precost_lc > 0 || newItem.precost_freight > 0" type="text" class="form-control" v-model="newItem.precost_unit_price" required @input="calPerValue('newItem')" readonly>
 		                    						<input v-else type="text" class="form-control" v-model="newItem.precost_unit_price" required @input="calPerValue('newItem')">
 		                    					</div>
-		                    					<div v-else>
+		                     					<div v-else>
 		                    						<input type="text" class="form-control" v-model="newItem.precost_unit_price" required @input="calPerValue('newItem')" readonly>
 		                    					</div>
 
@@ -492,258 +525,86 @@
 		                    				</div>
 		                    			</div>
 		                    		</div>
-		                    	</div>
-		                    </div>
-		                </div> 
-		                <hr>
-		                <div class="row">
-		                    <div class="col-sm-3">
-		                    </div>
-		                    <div class="col-sm-6 pr-0">
-                                <div style="display: flex; justify-content: center;">
-                                	<div class="info-box1 has-float-text">
-
-                                		<!-- <p>Total Price</p>  -->
-                                		<a data-toggle="tooltip" data-placement="top" title="" data-original-title="Total Price"  class="number fwb">{{ newItem.total }}</a>
-                                		<p><b>Total Price</b></p>
-									</div>
-
-                                	<div class="info-box1 has-float-text">
-                                		<a v-if="newItem.item_name === 'Thread' && newItem.unit_of_measurement.measurement_name === 'Cone'" data-toggle="tooltip" data-placement="top" title="" :data-original-title="cone_requ" class="number">{{ newItem.required_qty }}</a>
-                                		<a v-else data-toggle="tooltip" data-placement="top" title="" data-original-title="Total Required Quantity"  class="number">{{ newItem.required_qty }}</a>
-
-                                		<p v-if="newItem.item_name === 'Thread' && newItem.unit_of_measurement.measurement_name === 'Cone'">Cone Qty</p>
-                                		<p v-else>Required Qty</p>
-									</div>
-                                	<div class="info-box1 has-float-text">
-
-                                		<!-- <p>Total Price</p>  -->
-                                		<a data-toggle="tooltip" data-placement="top" title="" data-original-title="Total Value Price"  class="number">{{ newItem.total_value }}</a>
-                                		<p>Total Value</p>
-									</div>
-								</div>
-		                    </div>
-		                    <div class="col-sm-3 pl-0">
-		                        <div class="submit-invoice invoice-save-btn pull-right">
-		                            <button type="button" class="btn btn-outline-success" @click="okModal"> <i class="fa fa-check"></i> OK &nbsp; </button> 
-		                        </div>
-		                    </div>
-		                </div>
-                    </div>
-                </div>
-            </div>
-        </div>
-
-        <!-- update item modal -->
-        <div class="modal fade apps-modal apps-data-modal" id="updateItemModal" tabindex="-1" role="dialog" aria-labelledby="appsModalLabel" aria-hidden="true" data-backdrop="false" >
-            <div class="modal-dialog modal-dialog-centered" role="document">
-                <div class="modal-content" style="height:auto;width: 70%; border-radius: 10px;min-height: 400px;border:1px solid #ccc; box-shadow: 1px 1px 0px 0px #ccc;">
-                    <button type="button" class="close" data-dismiss="modal" aria-label="Close"><i class="fa fa-times"></i></button>
-                    <div class="content-area p-4">
-                        <h4 class="font-weight-bold text-center"> Update Item for {{ bom_title }}</h4>
-                        <hr>
-                        <div class="item_section">
-		                    <div class="row">
-		                    	<div class="col-2 br-1">
-		                    		<div class="form-group mb-2 report-section-fixed1" v-if="upItem.booking_status=='0'">
-			                            <label for="" class="m-0 fwb"><h5>Optional Column </h5></label> 
-			                            <hr class="mt-2"> 
-			                            <div class="custom-control custom-checkbox custom-checkbox-color-check " v-for="column, k in availColumn">
-			                                <input type="checkbox" :value="'update'+k" :id="'update'+k" class="custom-control-input bg-primary" @change="avaiColumnChagne(k)"> 
-			                                <label :for="'update'+k" class="custom-control-label capitalize">{{ k }} Cost</label>
-			                            </div>
-			                        </div>
-			                        <hr>
-			                        <div class="form-group mb-2 report-section-fixed1">
-			                            <label for="" class="m-0 fwb"><h5>Dependency </h5></label> 
-			                            <hr class="mt-2"> 
-			                            <div class="custom-control custom-radio custom-radio-color-check" v-for="column, k in dependencyColumn">
-			                                <input type="radio" :value="k" :id="'update'+k" class="custom-control-input bg-primary" name="update_dependent_on" v-model="upItem.depends_on" :disabled="upItem.booking_status=='0' ? false : true" > 
-			                                <label :for="'update'+k" class="custom-control-label capitalize">{{ column }}</label>
-			                            </div>
-			                        </div>
-		                    	</div>
-		                    	<div class="col-10">
 		                    		<div class="row">
 		                    			<div class="col">
-		                    				<div class="form-group has-float-label has-required">
-		                    					<vue-autosuggest v-if="upItem.booking_status=='0'"
-		                                        v-model="upItem.item_name"
-		                                        :suggestions="filteredOptionsItem"
-		                                        @input="onItemChange('upItem')"
-		                                        @selected="onSelectedUpdate"
-		                                        :get-suggestion-value="getItemValue"
-		                                        :input-props="{id:'bom_item', placeholder:'Item Name', class:'form-control'}">
-		                                        <div slot-scope="{suggestion}" style="display: flex; align-items: center;">
-		                                          	<div style="{ display: 'flex', color: 'navyblue'}">{{suggestion.item.item_name}}</div>
-		                                        </div>
-		                                    	</vue-autosuggest> 
-		                                    	<input v-else type="text" v-model="upItem.item_name" readonly class="form-control">
-		                    					<label for="item">Item</label>
-		                    				</div>
-		                    				<div class="form-group has-float-label">
-		                    					<textarea id="remarks" v-model="upItem.item_description" rows="2" class="form-control" placeholder="Type Item Description... " :readonly="upItem.booking_status=='0' ? false : true"></textarea>
-		                    					<label for="description">Item Description</label>
-		                    				</div>
-		                    				<div class="form-group has-float-label has-required">
-		                    					<v-select v-model="upItem.supplier" :options="getSupplier" label="text" placeholder="Choose..." @input="onSupplierChange('upItem')" id="item-update-supplier">
-			                                        <template slot="option.id" slot-scope="option">
-			                                          <div style="display: flex; align-items: baseline">
-			                                            <p>{{ option.text }}</p>
-			                                          </div>
-			                                        </template>
-			                                    </v-select>
-		                    					<label for="supplier">Supplier</label>
-		                    				</div>
-		                    				<div class="form-group has-float-label">
-		                    					<v-select v-model="upItem.article" :options="getArticle" label="text" placeholder="Choose..." id="item-update-article">
-			                                        <template slot="option.id" slot-scope="option">
-			                                          <div style="display: flex; align-items: baseline">
-			                                            <p>{{ option.text }}</p>
-			                                          </div>
-			                                        </template>
-			                                    </v-select>
-		                    					<label for="article">Article</label>
-		                    				</div>
-		                    				
+		                    				<!-- Show selected dependencies -->
+										    <!-- <div class="mt-1">
+										      <strong>Item Dependencies:</strong>
+										      <span v-if="selectedDependencies.length">
+										        <span v-for="(dep, index) in selectedDependencyNames"
+										          :key="index"
+										        >
+										          <span class="badge badge-primary">{{ dep }}</span>
+										          <span style="font-weight: bold;" v-if="index < selectedDependencyNames.length - 1">→ </span>
+										          <span class="text-red" v-if="(dep).includes(2,3,5,6)">End</span>
+										        </span>
+										      </span>
+										      <span v-else class="text-red">No dependency selected</span>
+										    </div> -->
+										    <div class="mt-1">
+											  <strong>Item Dependencies:</strong>
+
+											  <span v-if="selectedDependencyNames.length">
+											    <span
+											      v-for="(dep, index) in selectedDependencyNames"
+											      :key="dep.key"
+											      class="mr-1"
+											    >
+											      <span class="badge badge-primary">{{ dep.value }}</span>
+
+											      <span v-if="dep.isEnd || dep.isExclusive" class="text-red ml-1">End</span>
+
+											      <span
+											        v-if="index < selectedDependencyNames.length - 1"
+											        style="font-weight: bold;"
+											      >
+											        → 
+											      </span>
+											    </span>
+											  </span>
+
+											  <span v-else class="text-red">No dependency selected</span>
+											</div>
 		                    			</div>
-		                    			<div class="col">
-		                    				<div class="form-group has-float-label">
-		                    					<v-select v-model="upItem.color" :options="data.getColor" label="text" placeholder="Choose..." :disabled="upItem.booking_status=='0' ? false : true" id="update-item-color">
-			                                        <template slot="option.id" slot-scope="option">
-			                                          <div style="display: flex; align-items: baseline">
-			                                            <p>{{ option.text }}</p>
-			                                          </div>
-			                                        </template>
-			                                    </v-select>
-		                    					<label for="update-item-color"> {{ categtoryType.category === '1'?'Color':'Shade' }}</label>
-		                    				</div>
-		                    				<div class="form-group has-float-label" v-if="upItem.item_name === 'Zipper'">
-		                    					<input type="text" class="form-control" v-model="upItem.garment_size" :readonly="upItem.booking_status=='0' ? false : true">
-		                    					<label for="update-garment-size">Garment Size</label>
-		                    				</div>
-		                    				<div class="form-group has-float-label" v-if="upItem.item_name === 'Thread'">
-		                    					<input type="text" class="form-control" id="update-tex-count" v-model="upItem.tex_count" :readonly="upItem.booking_status=='0' ? false : true">
-		                    					<label for="update-tex-count">Tex/Count</label>
-		                    				</div>
-		                    				<div class="form-group has-float-label">
-		                    					<input v-if="upItem.item_name === 'Thread'" id="update-length" type="text" class="form-control" v-model="upItem.size" @input="calPerValue('upItem')" :readonly="upItem.booking_status=='0' ? false : true">
-		                    					<input v-else type="text" class="form-control" v-model="upItem.size" :readonly="upItem.booking_status=='0' ? false : true">
-		                    					<label for="update-length">
-		                    						<span v-if="categtoryType.category === '1'">Width</span>
-		                    						<span v-else-if="upItem.item_name === 'Zipper'">Zipper Measurements</span>
-		                    						<span v-else-if="upItem.item_name === 'Thread'">Tex/Count Length(mtr)</span>
-		                    						<span v-else>Size</span>
-		                    					</label>
-		                    				</div>
-		                    				<div class="form-group has-float-label" v-if="categtoryType.category !== '1' && upItem.item_name === 'Thread'">
-		                    					<v-select v-model="upItem.thread_brand" :options="getThreadBrand" placeholder="Choose..." id="item-thread-brand" :disabled="upItem.booking_status=='0' ? false : true">
-			                                    </v-select>
-		                    					<label for="thread_brand">Thread Brand</label>
-		                    				</div>
-		                    				<div class="form-group has-float-label has-required" v-if="upItem.item_name === 'Zipper'">
-		                    					<v-select v-model="upItem.zipper_type" :options="zipperTypeColumn" placeholder="Choose..." label="key" :reduce="(report_type) => report_type.value" required id="update-zipper-type">
-			                                    </v-select>
-		                    					<label for="update-zipper-type">Zipper Type</label>
-		                    				</div>
-		                    				<div class="form-group has-float-label has-required">
-		                    					<v-select v-model="upItem.unit_of_measurement" :options="data.getUom" label="measurement_name" placeholder="Choose..." required id="item-update-uom" @input="calPerValue('upItem')" :disabled="upItem.booking_status=='0' ? false : true">
-			                                        <template slot="option.id" slot-scope="option">
-			                                          <div style="display: flex; align-items: baseline">
-			                                            <p>{{ option.measurement_name }}</p>
-			                                          </div>
-			                                        </template>
-			                                    </v-select>
-		                    					<label for="uom">UOM</label>
-		                    				</div>
-		                    				<div class="form-group has-float-label has-required">
-												<input type="text" class="form-control" id="update-consumption" v-model="upItem.consumption" @input="calPerValue('upItem')"
-													:readonly="upItem.booking_status=='0' ? false : true">
-		                    					<label for="update-consumption">Consumption</label>
-		                    				</div>
-		                    				<div class="form-group has-float-label has-required">
-		                    					<input type="text" class="form-control" v-model="upItem.extra_percent" @input="calPerValue('upItem')" :readonly="upItem.booking_status=='0' ? false : true">
-		                    					
-		                    					<label for="size">Extra (%)</label>
-		                    				</div>
-		                    			</div>
-		                    			<div class="col">
-		                    				<div class="form-group has-float-label has-required">
-		                    					<input type="text" class="form-control" v-model="upItem.extra_qty" readonly>
-		                    					<label for="extra_qty">Extra Quantity</label>
-		                    				</div>
-		                    				<div class="form-group has-float-label">
-		                    					<input type="text" class="form-control" v-model="upItem.unit_consumption" readonly>
-		                    					<label for="size">Unit Consumption</label>
-		                    				</div>
-		                    				<div class="form-group has-float-label has-required">
-		                    					<input type="number" class="form-control" v-model="upItem.garments_qty" @input="calPerValue('upItem')" id="update-garment-qty" required :readonly="upItem.booking_status=='0' ? false : true">
-		                    					<label for="update-garment-qty">Garments Qty</label>
-		                    				</div>
-		                    				<div class="form-group has-float-label">
-		                    					<v-select v-model="upItem.bom_term" :options="getTerms" placeholder="Choose..." :disabled="upItem.booking_status=='0' ? false : true">
-			                                    </v-select>
-		                    					<label for="color">Terms</label>
-		                    				</div>
-		                    				
-		                    				<div v-if="upItem.booking_status=='0'">
-		                    					<div class="form-group has-float-label" v-if="availColumn.fob || upItem.precost_fob > 0">
-			                    					<input type="text" class="form-control" v-model="upItem.precost_fob" @input="calPerValue('upItem')">
-			                    					<label for="size">FOB Price</label>
-			                    				</div>
-			                    				<div class="form-group has-float-label" v-if="availColumn.lc || upItem.precost_lc > 0">
-			                    					<input type="text" class="form-control" v-model="upItem.precost_lc" @input="calPerValue('upItem')">
-			                    					<label for="size">L/C Price</label>
-			                    				</div>
-			                    				<div class="form-group has-float-label" v-if="availColumn.freight || upItem.precost_freight > 0">
-			                    					<input type="text" class="form-control" v-model="upItem.precost_freight" @input="calPerValue('upItem')">
-			                    					<label for="size">Freight Price</label>
-			                    				</div>
-			                    				<div class="form-group has-float-label has-required">
-			                    					<input v-if="upItem.precost_fob > 0 || upItem.precost_lc > 0 || upItem.precost_freight > 0" type="text" class="form-control" v-model="upItem.precost_unit_price" required @input="calPerValue('upItem')" readonly>
-			                    					<input v-else type="text" class="form-control" v-model="upItem.precost_unit_price" required @input="calPerValue('upItem')" >
-			                    					<label for="size">Unit Price <span v-if="categtoryType.category !== '1' && upItem.item_name === 'Thread'">(Cone)</span></label>
-			                    				</div>
-		                    				</div>
-		                    				<div v-else>
-		                    					<input type="text" class="form-control" v-model="upItem.precost_unit_price" readonly>
-		                    				</div>
-		                    			</div>
+		                    		</div>
+		                    		<div>
+		                    			<hr>
+						                <div class="row">
+						                    <div class="col-sm-9 pr-0">
+				                                <div style="display: flex; justify-content: center;">
+				                                	<div class="info-box1 has-float-text">
+
+				                                		<!-- <p>Total Price</p>  -->
+				                                		<a data-toggle="tooltip" data-placement="top" title="" data-original-title="Total Price"  class="number fwb">{{ newItem.total }}</a>
+				                                		<p><b>Total Price</b></p>
+													</div>
+
+				                                	<div class="info-box1 has-float-text">
+				                                		<a v-if="newItem.item_name === 'Thread' && newItem.unit_of_measurement && newItem.unit_of_measurement.measurement_name === 'Cone'" data-toggle="tooltip" data-placement="top" title="" :data-original-title="cone_requ" class="number">{{ newItem.required_qty }}</a>
+				                                		<a v-else data-toggle="tooltip" data-placement="top" title="" data-original-title="Total Required Quantity"  class="number">{{ newItem.required_qty }}</a>
+
+				                                		<p v-if="newItem.item_name === 'Thread' && newItem.unit_of_measurement && newItem.unit_of_measurement.measurement_name === 'Cone'">Cone Qty</p>
+				                                		<p v-else>Required Qty</p>
+													</div>
+				                                	<div class="info-box1 has-float-text">
+
+				                                		<!-- <p>Total Price</p>  -->
+				                                		<a data-toggle="tooltip" data-placement="top" title="" data-original-title="Total Value Price"  class="number">{{ newItem.total_value }}</a>
+				                                		<p>Total Value</p>
+													</div>
+												</div>
+						                    </div>
+						                    <div class="col-sm-3 pl-0">
+						                        <div class="submit-invoice invoice-save-btn pull-right">
+						                            <button type="button" class="btn btn-outline-success" @click="okModal"> <i class="fa fa-check"></i> OK &nbsp; </button> 
+						                        </div>
+						                    </div>
+						                </div>
 		                    		</div>
 		                    	</div>
 		                    </div>
 		                </div> 
 		                
-		                <div class="row">
-		                	<div class="col-sm-3">
-		                    </div>
-		                    <div class="col-sm-6 pr-0">
-                                <div style="display: flex; justify-content: center;">
-                                	<div class="info-box1 has-float-text">
-                                		<a data-toggle="tooltip" data-placement="top" title="" data-original-title="Total Price"  class="number fwb">{{ upItem.total }}</a>
-                                		<p><b>Total Price</b></p>
-									</div>
-                                	<div class="info-box1 has-float-text">
-                                		<a v-if="upItem.item_name === 'Thread' && upItem.unit_of_measurement.measurement_name === 'Cone'" data-toggle="tooltip" data-placement="top" title="" :data-original-title="cone_requ" class="number">{{ upItem.required_qty }}</a>
-                                		<a v-else data-toggle="tooltip" data-placement="top" title="" data-original-title="Total Required Quantity"  class="number">{{ upItem.required_qty }}</a>
-                                		
-                                		<p v-if="upItem.item_name === 'Thread' && upItem.unit_of_measurement.measurement_name === 'Cone'">Cone Qty</p>
-                                		<p v-else>Required Qty</p>
-									</div>
-                                	
-                                	<div class="info-box1 has-float-text">
-                                		<a data-toggle="tooltip" data-placement="top" title="" data-original-title="Total Value Price"  class="number">{{ upItem.total_value }}</a>
-                                		<p>Total Value</p>
-									</div>
-								</div>
-		                    </div>
-		                    <div class="col-sm-3 pl-0">
-		                        <div class="submit-invoice invoice-save-btn pull-right">
-		                            <button type="button" class="btn btn-outline-success" @click="updateModal"> <i class="fa fa-check"></i> OK &nbsp; </button> 
-		                        </div>
-		                    </div>
-		                	
-		                </div>
                     </div>
                 </div>
             </div>
@@ -822,10 +683,10 @@
                 mr_cat_item_id: '',
                 clr_id: '',
                 size: '',
-                color: {},
-                supplier: {},
-                article: {},
-                unit_of_measurement: {},
+                color: null,
+                supplier: null,
+                article: null,
+                unit_of_measurement: null,
                 mr_supplier_sup_id: '',
                 mr_article_id: '',
                 uom: '',
@@ -881,14 +742,20 @@
                 { key: "1", value: "Color" },
                 { key: "2", value: "Size" },
                 { key: "3", value: "Color & Size" },
-                { key: "5", value: "PO" },
+                { key: "5", value: "PO & Color & Size" },
                 { key: "4", value: "Country" },
                 { key: "6", value: "Waist Wise" },
+                { key: "7", value: "PO" },
+                // { key: "8", value: "PO" },
+                { key: "9", value: "Custom" },
             ],
             dependencyFabricColumn: [
                 { key: "0", value: "None" },
                 { key: "1", value: "Color" },
             ],
+            dependencySetColumn: [],
+            selectedDependencies: [],
+            dependencyReadonly: false,
             zipperTypeColumn: [
                 { key: "Waist", value: "0" },
                 { key: "Insem", value: "1" },
@@ -933,7 +800,36 @@
 		    		return '<br><h5 class="text-danger">CPM is less then .04, top management approval needed!</h5><br>'
 		    	}
 		    	return '';
-		    }
+		    },
+		    /*selectedDependencyNames() {
+		      return this.selectedDependencies.map(key => {
+		        const dep = this.dependencySetColumn.find(d => d.key === key);
+		        return dep ? dep.value : "";
+		      });
+		    },*/
+		    selectedDependencyNames() {
+			    const END_KEYS = this.END_KEYS();
+			    const EXCLUSIVE_KEYS = this.EXCLUSIVE_KEYS();
+
+			    const deps = Array.isArray(this.selectedDependencies)
+			      ? this.selectedDependencies
+			      : [];
+
+			    const cols = Array.isArray(this.dependencySetColumn)
+			      ? this.dependencySetColumn
+			      : [];
+
+			    return deps.map(key => {
+			      const k = String(key);
+			      const dep = cols.find(d => String(d.key) === k);
+			      return {
+			        key: k,
+			        value: dep ? dep.value : "",
+			        isEnd: END_KEYS.includes(k),
+			        isExclusive: EXCLUSIVE_KEYS.includes(k),
+			      };
+			    });
+			},
 	    },
 	    created(){
 	    	if(this.data.order.costing_status === '1'){
@@ -987,24 +883,6 @@
               	})
 	            
             },
-            catetgoryAction(type){
-            	if(type === 'fabric'){
-            		this.bom_title = "Fabric Costing";
-	            	this.categtoryType.bom = 'fabric_bom';
-	            	this.categtoryType.cost = 'fabric_cost';
-	            	this.categtoryType.category = '1';
-	            	this.getCategorytems = this.fields.fabric_bom;
-            	}else if(type === 'trims'){
-            		this.bom_title = "Trims Costing";
-	            	this.categtoryType.bom = 'trims_bom';
-	            	this.categtoryType.cost = 'trims_cost';
-	            	this.categtoryType.category = '2,3';
-	            	this.getCategorytems = this.fields.trims_bom;
-            	}
-            	this.categtoryType.name = type;
-            	this.getTypeItems = [];
-            	$("#bomModal").modal('show')
-            },
             
 	        removeRow(field, bom) {
 
@@ -1040,23 +918,53 @@
 	                this.getTypeItems = [];
 	            }
 	        },
-	        onSelected(item) {
-	        	if(item !== null){
-	        		this.newItem.mr_cat_item_id = item.item.mr_cat_item_id;
-	        		this.newItem.mcat_id = item.item.mcat_id;
-	        		this.newItem.item_name = item.item.item_name;
-	        		this.newItem.depends_on = item.item.dependent_on;
-	        	}
-	        	
+	        
+		    onSelected(item) {
+			    if (!item) return;
+
+			    this.newItem.mr_cat_item_id = item.item.mr_cat_item_id;
+			    this.newItem.mcat_id = item.item.mcat_id;
+			    this.newItem.item_name = item.item.item_name;
+			    // set dependency
+			    this.setDependency(item.item.item_name, item.item.dependent_on);
+			    
+			},
+		    setDependency(itemName, dependentOn) {
+		    	// reset
+			    this.selectedDependencies = [];
+			    this.dependencyReadonly = false;
+
+			    const name = String(itemName).toLowerCase();
+
+			    // centralize special case locks (map itemName -> dependency array)
+			    const lockedDependencies = {
+			      'thread': ['1'],
+			      'sewing thread': ['1'],
+			      'zipper': ['3']
+			    };
+
+			    if (lockedDependencies[name]) {
+			      this.selectedDependencies = [...lockedDependencies[name]];
+			      this.dependencyReadonly = true;
+			      return;
+			    }
+
+			    // If dependentOn provided, accept array or comma-separated string
+			    if (dependentOn) {
+			      const deps = Array.isArray(dependentOn)
+			        ? dependentOn.map(String).map(s => s.trim()).filter(Boolean)
+			        : String(dependentOn).split(',').map(s => s.trim()).filter(Boolean);
+
+			      this.selectedDependencies = deps;
+			      this.dependencyReadonly = false;
+			      return;
+			    }
+
+			    // default: nothing selected, editable
+			    this.selectedDependencies = [];
+			    this.dependencyReadonly = false;
 		    },
-		    onSelectedUpdate(item) {
-	        	if(item !== null){
-	        		this.upItem.mr_cat_item_id = item.item.mr_cat_item_id;
-	        		this.upItem.mcat_id = item.item.mcat_id;
-	        		this.upItem.item_name = item.item.item_name;
-	        	}
-	        	
-		    },
+		    
 	        getItemValue(suggestion) {
 	            let k = this.selectedKey;
 	            let itemBom = this.categtoryType.bom;
@@ -1064,15 +972,19 @@
 	            // this.calculateTotal();
 	            return suggestion.item.item_name;
 	        },
-	        
+	        toNumber(value) {
+		      const n = parseFloat(value);
+		      return isNaN(n) ? 0 : n;
+		    },
+
 	        calPerValue(type){
-	        	let consumption = this[type].consumption??0;
-	        	let extraPercent = this[type].extra_percent??0;
-	        	let fob = this[type].precost_fob??0;
-	        	let lc = this[type].precost_lc??0;
-	        	let freight = this[type].precost_freight??0;
-	        	let price = this[type].precost_unit_price??0;
-	        	let garmentQty = this[type].garments_qty??0;
+	        	let consumption = this.toNumber(this[type].consumption)??0;
+	        	let extraPercent = this.toNumber(this[type].extra_percent)??0;
+	        	let fob = this.toNumber(this[type].precost_fob)??0;
+	        	let lc = this.toNumber(this[type].precost_lc)??0;
+	        	let freight = this.toNumber(this[type].precost_freight)??0;
+	        	let price = this.toNumber(this[type].precost_unit_price)??0;
+	        	let garmentQty = parseInt(this[type].garments_qty)??0;
 
 	            let extraConsum = parseFloat((consumption * extraPercent) / 100).toFixed(4);
 
@@ -1103,7 +1015,7 @@
 	            	this[type].required_qty = parseFloat(garmentQty * this[type].unit_consumption).toFixed(4);
 	            }
 	            this[type].total_value = parseFloat(totalPrice * this[type].required_qty).toFixed(4);
-	            if(type == 'upItem'){
+	            if(this.categtoryType.modal_type !== 'add'){
 	            	this.calculateCatTotal(this.categtoryType.bom);
 	            }
 	            // this.calculateTotal();
@@ -1135,7 +1047,6 @@
 	            this.calculateCatTotal(cat);
 	        },
 	        calculateCatTotal(itemBom){
-	        	
 	            let subTotal = 0;
 	            $.each(this.fields[itemBom], function(index, val){
 	                if(val.total !== ''){
@@ -1160,118 +1071,179 @@
 	            // this.caculateTotalFob();
 	            this.summaryChange()
 	        },
-	        okModal(){
-	        	let flag = 0;
-	        	if(this.newItem.mr_cat_item_id === ''){
-	        		$("#bom_item").notify('Item Not Found!', 'error');
-	        		flag = 1;
-	        	}
-	        	if(this.newItem.supplier === null || typeof this.newItem.supplier.text === 'undefined'){
-	        		$("#item-supplier").notify('Please Choose Supplier!', 'error');
-	        		flag = 1;
-	        	}
-	        	
-	        	if(this.newItem.unit_of_measurement === null || typeof this.newItem.unit_of_measurement.measurement_name === 'undefined'){
-	        		$("#item-uom").notify('Please Choose UOM!', 'error');
-	        		flag = 1;
-	        	}
-	        	if(this.newItem.garments_qty === '' || parseFloat(this.newItem.garments_qty) <= 0){
-	        		$("#garment-qty").notify('Garments Qty is grater than 0', 'error');
-	        		flag = 1;
-	        	}
+	        END_KEYS() {
+			    return ['2', '3', '5', '6'];
+			},
+			EXCLUSIVE_KEYS() {
+			    return ['0', '9']; // "None" and "Custom"
+			},
 
-	        	if(this.newItem.mcat_id === '1'){
-	        		if(this.newItem.depends_on === '0'){
-	        			if(this.newItem.color === null || typeof this.newItem.color.text === 'undefined'){
-		        			$("#item-color").notify('Please Choose Color!', 'error');
-		        			flag = 1;
-		        		}
-	        		}
-	        		if(this.newItem.article === null || typeof this.newItem.article.text === 'undefined'){
-	        			$("#item-article").notify('Please Choose Article!', 'error');
-	        			flag = 1;
-	        		}
-	        		
-	        	}
-	        	if(flag === 0 && this.newItem.item_name == 'Thread') {
-	        		if(this.newItem.unit_of_measurement.measurement_name === 'Cone' && Number(this.newItem.size) < 1){
-	        			$("#length").notify('Please type Tex/Count Length', 'error');
-	        			flag = 1;
-	        		}
-	        		if(this.newItem.unit_of_measurement.measurement_name === 'Meter' && parseInt(this.newItem.unit_consumption) < 30){
-	        			$("#consumption").notify('Please type valid consumption for meter, minimum 30 for garment', 'error');
-	        			flag = 1;
-	        		}
-	        	}
+			isEndKey(key) {
+			    return this.END_KEYS().includes(String(key));
+			},
 
-	        	if(flag === 0){
-	        		if(this.categtoryType.name === 'fabric'){
-	        			this.fields.fabric_bom.push(this.newItem);
-	        		}else{
-	        			this.fields.trims_bom.push(this.newItem);
-	        		}
-	        		this.newItem = JSON.parse(JSON.stringify(this.emptyItem));
-	        		this.calculateCatTotal(this.categtoryType.bom);
-	        		$('.close').click();
-	        		setTimeout(() => $('[data-toggle="tooltip"]').tooltip(), 500);
-	        	}
-	        }, 
-	        updateModal(){
-	        	let flag = 0;
-	        	if(this.upItem.mr_cat_item_id === ''){
-	        		$("#bom_item").notify('Item Not Found!', 'error');
-	        		flag = 1;
-	        	}
-	        	if(this.upItem.supplier === null || typeof this.upItem.supplier.text === 'undefined'){
-	        		$("#item-update-supplier").notify('Please Choose Supplier!', 'error');
-	        		flag = 1;
-	        	}
-	        	
-	        	if(this.upItem.unit_of_measurement === null || typeof this.upItem.unit_of_measurement.measurement_name === 'undefined'){
-	        		$("#item-update-uom").notify('Please Choose UOM!', 'error');
-	        		flag = 1;
-	        	}
+			isExclusiveKey(key) {
+			    return this.EXCLUSIVE_KEYS().includes(String(key));
+			},
+			handleDependencyChange(key, event) {
+			    key = String(key);
+			    const checked = !!event.target.checked;
+			    const endKeys = this.END_KEYS();
+			    const exclusive = this.EXCLUSIVE_KEYS();
 
-	        	if(this.upItem.garments_qty === '' || parseFloat(this.upItem.garments_qty) <= 0){
-	        		$("#update-garment-qty").notify('Garments Qty is grater than 0', 'error');
-	        		flag = 1;
-	        	}
-	        	// console.log(this.categtoryType.name)
-	        	// console.log(this.upItem)
-	        	if(this.upItem.mcat_id === '1'){
-	        		if(this.upItem.depends_on === '0'){
-	        			if(this.upItem.color === null || typeof this.upItem.color.text === 'undefined' || this.upItem.color.text === ''){
-		        			$("#update-item-color").notify('Please Choose Color!', 'error');
-		        			flag = 1;
-		        		}
-	        		}
-	        		if(this.upItem.article === null || typeof this.upItem.article.text === 'undefined'){
-	        			$("#item-update-article").notify('Please Choose Article!', 'error');
-	        			flag = 1;
-	        		}
-		        		
-	        	}
-	        	if(flag === 0 && this.upItem.item_name == 'Thread') {
-	        		if(this.upItem.unit_of_measurement.measurement_name === 'Cone' && Number(this.upItem.size) < 1){
-	        			$("#update-length").notify('Tex/Count length must be greater than 0 when UOM is Cone.', 'error');
-	        			flag = 1;
-	        		}
-	        		if(this.upItem.unit_of_measurement.measurement_name === 'Meter' && parseInt(this.upItem.unit_consumption) < 30){
-	        			$("#update-consumption").notify('Consumption must be at least 30 when UOM is Meter', 'error');
-	        			flag = 1;
-	        		}
-	        	}
+			    // --- Exclusive keys (0 or 8): selecting them clears everything
+			    if (exclusive.includes(key)) {
+			      if (checked) {
+			        this.selectedDependencies = [key];
+			      } else {
+			        this.selectedDependencies = this.selectedDependencies.filter(k => k !== key);
+			      }
+			      return;
+			    }
 
-	        	if(flag === 0){
-	        		let cat = this.categtoryType.bom;
+			    // --- End-key behaviour
+			    if (endKeys.includes(key)) {
+			      if (checked) {
+			        // Add the end-key (do not remove existing normal selections).
+			        // But remove any exclusive keys just in case.
+			        this.selectedDependencies = this.selectedDependencies.filter(k => !exclusive.includes(k));
+			        if (!this.selectedDependencies.includes(key)) {
+			          this.selectedDependencies.push(key);
+			        }
+			      } else {
+			        // Uncheck -> just remove it
+			        this.selectedDependencies = this.selectedDependencies.filter(k => k !== key);
+			      }
+			      return;
+			    }
+
+			    // --- Normal keys: simple add/remove, but remove any exclusive keys on add
+			    if (checked) {
+			      this.selectedDependencies = this.selectedDependencies.filter(k => !exclusive.includes(k));
+			      if (!this.selectedDependencies.includes(key)) {
+			        this.selectedDependencies.push(key);
+			      }
+			    } else {
+			      this.selectedDependencies = this.selectedDependencies.filter(k => k !== key);
+			    }
+			},
+
+			// disable logic
+			isDisabled(key) {
+			    key = String(key);
+			    const endKeys = this.END_KEYS();
+			    const exclusive = this.EXCLUSIVE_KEYS();
+
+			    const hasSelection = this.selectedDependencies.length > 0;
+			    const hasNone = this.selectedDependencies.includes('0');
+			    const hasCustom = this.selectedDependencies.includes('9');
+			    const hasEnd = this.selectedDependencies.some(k => endKeys.includes(k));
+			    const isSelected = this.selectedDependencies.includes(key);
+
+			    // nothing selected -> nothing disabled
+			    if (!hasSelection) return false;
+
+			    // None/Custom exclusive behavior
+			    if (hasNone) return key !== '0';
+			    if (hasCustom) return key !== '9';
+
+			    // If any end-key is selected:
+			    //   - permit toggling only the already-selected keys (so user can uncheck them)
+			    //   - disable any keys that are not selected (prevents new selections while an end-key is active)
+			    if (hasEnd) {
+			      return !isSelected; // disabled if not already selected
+			    }
+
+			    // Otherwise (no end-keys active, some normal selected):
+			    //   - disable only exclusive keys (0 and 8)
+			    if (exclusive.includes(key)) return true;
+
+			    // normal keys and end-keys stay enabled so user can add them
+			    return false;
+			},
+	        
+	        okModal() {
+			  	const notify = (id, msg) => $(`#${id}`).notify(msg, 'error');
+			  	const item = this.newItem;
+			  	let valid = true;
+
+			  	// === Base Validation ===
+			  	if (!item.mr_cat_item_id) {
+			    notify('bom_item', 'Item Not Found!');
+			    valid = false;
+			  	}
+			  	if (!item.supplier?.text) {
+			    	notify('item-supplier', 'Please Choose Supplier!');
+			    	valid = false;
+			  	}
+			  	if (!item.unit_of_measurement?.measurement_name) {
+			    	notify('item-uom', 'Please Choose UOM!');
+			    	valid = false;
+			  	}
+			  	if (!item.garments_qty || parseFloat(item.garments_qty) <= 0) {
+			    	notify('garment-qty', 'Garments Qty must be greater than 0');
+			    	valid = false;
+			  	}
+
+			  	// === Fabric-specific Validation ===
+			  	if (item.mcat_id === '1') {
+					// Check if selectedDependencies has exactly one item and it's "0" (None)
+					if (
+					    Array.isArray(this.selectedDependencies) &&
+					    this.selectedDependencies.length === 1 &&
+					    this.selectedDependencies[0] === '0' &&
+					    !item.color?.text
+					) {
+					    notify('item-color', 'Please Choose Color!');
+					    valid = false;
+					}
+
+					if (!item.article?.text) {
+					    notify('item-article', 'Please Choose Article!');
+					    valid = false;
+					}
+				}
+
+			  	// === Thread-specific Validation ===
+			  	if (item.item_name === 'Thread') {
+				    const uom = item.unit_of_measurement.measurement_name;
+				    if (uom === 'Cone' && Number(item.size) < 1) {
+				      notify('length', 'Please type Tex/Count Length');
+				      valid = false;
+				    }
+				    if (uom === 'Meter' && parseInt(item.unit_consumption) < 30) {
+				      notify('consumption', 'Please type valid consumption for meter, minimum 30 for garment');
+				      valid = false;
+				    }
+			  	}
+
+			  	// === Stop if validation failed ===
+			  	if (!valid) return;
+			  	item.depends_on = Array.isArray(this.selectedDependencies)
+				    ? this.selectedDependencies.join(',')
+				    : '';
+			  	// === Push new item only if modal_type == 'add' ===
+			  	if (this.categtoryType.modal_type === 'add') {
+				    const bomKey = this.categtoryType.name === 'fabric' ? 'fabric_bom' : 'trims_bom';
+
+					// Ensure the array exists
+					if (!Array.isArray(this.fields[bomKey])) {
+					  this.$set(this.fields, bomKey, []); // reactive array
+					}
+
+					this.fields[bomKey].push({ ...item });
+			  	}else {
+			  		let cat = this.categtoryType.bom;
 	        		let key = this.categtoryType.key;
-	        		this.fields[cat][key] = JSON.parse(JSON.stringify(this.upItem));
-	        		this.upItem = {};
-	        		this.calculateCatTotal(this.categtoryType.bom);
-	        		$('.close').click();
-	        		setTimeout(() => $('[data-toggle="tooltip"]').tooltip(), 500);
-	        	}
-	        }, 
+	        		this.fields[cat][key] = JSON.parse(JSON.stringify(item));
+			  	}
+
+			  	// === Reset, recalc, close modal ===
+			  	this.newItem = JSON.parse(JSON.stringify(this.emptyItem));
+			  	this.calculateCatTotal(this.categtoryType.bom);
+			  	$('.close').click();
+			  	setTimeout(() => $('[data-toggle="tooltip"]').tooltip(), 500);
+			},
 	        
 	        summaryChange(){
 	        	let fields = this.fields;
@@ -1356,53 +1328,60 @@
 		        	this.saveCosting();
 		        }
 	        },
-	        addItem(cat){
-	        	this.newItem = JSON.parse(JSON.stringify(this.emptyItem));
-	        	/*if(this.categtoryType.name !== cat){
-	        		this.newItem = JSON.parse(JSON.stringify(this.emptyItem));
-	        	}*/
-	        	this.getSupplier = [];
-	        	if(cat === 'fabric'){
-            		this.bom_title = "Fabric Costing";
-	            	this.categtoryType.bom = 'fabric_bom';
-	            	this.categtoryType.cost = 'fabric_cost';
-	            	this.categtoryType.category = '1';
-            	}else if(cat === 'trims'){
-            		this.bom_title = "Trims Costing";
-	            	this.categtoryType.bom = 'trims_bom';
-	            	this.categtoryType.cost = 'trims_cost';
-	            	this.categtoryType.category = '2,3';
-            	}
-            	this.categtoryType.name = cat;
-            	this.getTypeItems = [];
-            	
-	        	$("#addNewItemModal").modal('show');
-	        },
-	        updateItem(k, cat){
-	        	if(cat === 'fabric'){
-            		this.bom_title = "Fabric Costing";
-	            	this.categtoryType.bom = 'fabric_bom';
-	            	this.categtoryType.cost = 'fabric_cost';
-	            	this.categtoryType.category = '1';
-	            	this.getSupplier = this.data.getFabricSupplier;
-            	}else if(cat === 'trims'){
-            		this.bom_title = "Trims Costing";
-	            	this.categtoryType.bom = 'trims_bom';
-	            	this.categtoryType.cost = 'trims_cost';
-	            	this.categtoryType.category = '2,3';
-	            	this.getSupplier = this.data.getTrimsSupplier;
-            	}
-            	this.categtoryType.name = cat;
-            	this.categtoryType.key = k;
-            	let bomItem = this.fields[this.categtoryType.bom][k];
-            	this.upItem = {};
-            	// this.upItem = JSON.parse(JSON.stringify(bomItem));
-            	this.upItem = bomItem;
-            	// this.availColumn.fob = bomItem.precost_fob > 0?true:false;
-            	
-            	this.getTypeItems = [];
-	        	$("#updateItemModal").modal('show');
-	        },
+	        
+	        itemModalShow(cat, key = null) {
+			    // Determine modal type and headline
+			    const isEdit = key !== null;
+			    const headline = isEdit ? 'Update Item for' : 'Add New Item for';
+			    this.categtoryType.modal_type = isEdit ? 'edit' : 'add';
+			    this.selectedDependencies = [];
+
+			    // Set BOM type based on category
+			    const categoryConfig = {
+			        fabric: {
+			            bom: 'fabric_bom',
+			            cost: 'fabric_cost',
+			            category: '1',
+			            dependencyColumn: this.dependencyFabricColumn,
+			            supplierList: this.data?.getFabricSupplier || []
+			        },
+			        trims: {
+			            bom: 'trims_bom',
+			            cost: 'trims_cost',
+			            category: '2,3',
+			            dependencyColumn: this.dependencyTrimsColumn,
+			            supplierList: this.data?.getTrimsSupplier || []
+			        }
+			    };
+
+			    const config = categoryConfig[cat];
+			    if (!config) return console.warn('Unknown category:', cat);
+
+			    this.categtoryType.name = cat;
+			    this.categtoryType.bom = config.bom;
+			    this.categtoryType.cost = config.cost;
+			    this.categtoryType.category = config.category;
+			    this.dependencySetColumn = JSON.parse(JSON.stringify(config.dependencyColumn));
+			    this.getSupplier = [...config.supplierList];
+
+			    // Set newItem
+			    if (isEdit) {
+			        this.categtoryType.key = key;
+			        const bomItem = this.fields[config.bom][key];
+			        if (!bomItem) return console.warn('Item not found for edit:', key);
+			        // this.newItem = { ...bomItem };
+			        this.newItem = this.fields[config.bom][key];
+			        this.setDependency(bomItem.item_name, bomItem.depends_on);
+			    } else {
+			        this.newItem = JSON.parse(JSON.stringify(this.emptyItem));
+			    }
+
+			    this.bom_title = `${headline} ${cat.charAt(0).toUpperCase() + cat.slice(1)} Costing`;
+			    this.getTypeItems = [];
+
+			    $("#bomItemModal").modal('show');
+			},
+
 	        onSupplierChange(type){
 	        	this[type].article = null;
 	        	if(this[type].supplier !== null){
@@ -1467,27 +1446,20 @@
 				this.area[cat] = [];
 				this.area[cat+'_check'] = false;
             },
-            dependsOn(item){
-		    	if(typeof(item.depends_on) === 'undefined'){
-		    		return 'None';
-		    	}
-		    	if(item.depends_on === '1'){
-		    		return 'Color';
-		    	}else if(item.depends_on === '2'){
-		    		return 'Size';
-		    	}else if(item.depends_on === '3'){
-		    		return 'Color & Size';
-		    	}else if(item.depends_on === '4'){
-		    		return 'Country';
-		    	}else if(item.depends_on === '5'){
-		    		return 'PO';
-		    	}else if(item.depends_on === '6'){
-		    		return 'Waist Wise';
-		    	}else{
-		    		return 'None';
-		    	}
-		    }
-            
+            dependsOn(item) {
+			  if (!item.depends_on) return 'None';
+
+			  // Convert to array of keys
+			  const keys = item.depends_on.toString().split(',').map(k => k.trim());
+
+			  // Map keys to values using dependencyTrimsColumn
+			  const names = keys.map(k => {
+			    const dep = this.dependencyTrimsColumn.find(d => d.key === k);
+			    return dep ? dep.value : null;
+			  }).filter(Boolean); // remove nulls if key not found
+
+			  return names.length ? names.join(', ') : 'None';
+			},
         },
         mounted(){
        		this.loader = true;
@@ -1545,13 +1517,17 @@
     	overflow-y: auto !important;
     }
     .cost_making{
-    	height: calc(100vh - 305px);
+    	height: calc(100vh - 170px);
+    	overflow: auto;
+    }
+    .other_costing{
+    	height: calc(100vh - 210px);
     	overflow: auto;
     }
     .trims_cost_area tr td{
     	background: white;
 	    position: sticky;
-	    top: 50px;
+	    top: 45px;
 	    box-shadow: 0 2px 2px -1px rgb(0 0 0 / 40%);
 	    color: #000;
 	    z-index: 1;
@@ -1559,5 +1535,15 @@
     .table.item-table-head th {
     	background: #eaeaea;
     }
-
+    .dependency-min-height {
+    	min-height: 190px;
+    }
+    .customize-header {
+    	position: absolute;
+    	top: -45px;
+    	left: 30%;
+    }
+    .main-item tr th{
+    	padding: 1px;
+    }
 </style>

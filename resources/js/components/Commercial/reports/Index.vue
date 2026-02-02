@@ -528,11 +528,13 @@
                                 ></v-select>
                                 <label for="unit"> Unit </label>
                             </div>
+                            
                             <div class="form-group has-float-label has-required" v-if="['po_wise_ex_fty','po_wise_ex_bd'].includes(fields.report_type) && fields.unit.length">
                                 <label for="unit"> Unit Type</label>
                                 <div class="custom-input-div">
                                     <input type="radio" id="unit_type_1" class="custom-input" v-model="fields.unit_type" value="1" /> Contract Unit
                                     <input type="radio" id="unit_type_2" class="custom-input ml-3" v-model="fields.unit_type" value="2" /> Production Unit
+                                    <input type="radio" id="unit_type_2" class="custom-input ml-3" v-model="fields.unit_type" value="3" /> Factory Unit
                                 </div>
                             </div>
                             <div class="form-group has-float-label select-search-group"
@@ -1213,6 +1215,7 @@
                                 <div class="form-group has-float-label has-required" v-if="['po_wise_ex_fty','po_wise_ex_bd'].includes(fields.report_type)">
                                     <input type="radio" id="commercial" v-model="fields.factory_commercial" value="1" class="" /> Commercial
                                     <input type="radio" id="factory" v-model="fields.factory_commercial" value="2" class="ml-3" /> Factory
+                                    
                                 </div>
                                 <div class="column_section" v-if="columnSection">
                                     <hr class="mt-2" />
@@ -1662,7 +1665,7 @@ export default {
                 { key: "File Wise Export Monitoring", value: "file_wise_export_monitoring" },
                 { key: "Export EPP Charge", value: "export_epp_charge" },
                 { key: "PO Wise Ex-Fty", value: "po_wise_ex_fty" },
-                { key: "PO Wise Ex-BD", value: "po_wise_ex_bd" },
+                { key: "PO Wise Vessel Sail (Ex-BD)", value: "po_wise_ex_bd" },
                 { key: "Cash Incentive Monitoring", value: "cash_incentive_monitoring" },
                 { key: "Import & Export Performance ", value: "import_export_performance" },
                 { key: "Export Apparel Payment Monitoring ", value: "export_apparel_payment_monitoring" },
@@ -2729,39 +2732,40 @@ export default {
                 this.availableColumn = [
                         { sl: 1, name: "contract_unit" },
                         { sl: 2, name: "production_unit" },
-                        { sl: 3, name: "file_no" },
-                        { sl: 4, name: "buyer" },
-                        { sl: 5, name: "bank" },
-                        { sl: 6, name: "elc_no" },
-                        { sl: 7, name: "invoice_no" },
-                        { sl: 8, name: "gs_invoice_no" },
-                        { sl: 9, name: "actual_ex_fty" },
-                        { sl: 10, name: "ex_fty" },
-                        { sl: 11, name: "bl_date" },
-                        { sl: 12, name: "item" },
-                        { sl: 13, name: "style" },
-                        { sl: 14, name: "season" },
-                        { sl: 15, name: "brand" },
-                        { sl: 16, name: "pc9" },
-                        { sl: 17, name: "order_no" },
-                        { sl: 18, name: "po_no" },
-                        { sl: 19, name: "status" },
-                        { sl: 20, name: "post_cm" },
-                        { sl: 21, name: "ship_qty" },
-                        { sl: 22, name: "ship_value" },
-                        { sl: 23, name: "po_qty" },
-                        { sl: 24, name: "po_value" },
-                        { sl: 25, name: "excess_short" },
-                        { sl: 26, name: "excess_short_value" },
-                        { sl: 27, name: "destination" },
-                        { sl: 28, name: "actual_fob" },
-                        { sl: 29, name: "discount_fob" },
-                        { sl: 30, name: "gs_fob" },
-                        { sl: 31, name: "after_discount_ship_value" },
-                        { sl: 32, name: "gs_value" },
-                        { sl: 33, name: "fabric_description" },
-                        { sl: 34, name: "garment_description" },
-                        { sl: 35, name: "hs_code" }
+                        { sl: 3, name: "factory_unit" },
+                        { sl: 4, name: "file_no" },
+                        { sl: 5, name: "buyer" },
+                        { sl: 6, name: "bank" },
+                        { sl: 7, name: "elc_no" },
+                        { sl: 8, name: "invoice_no" },
+                        { sl: 9, name: "gs_invoice_no" },
+                        { sl: 10, name: "actual_ex_fty" },
+                        { sl: 11, name: "ex_fty" },
+                        { sl: 12, name: "vessel_sail" },
+                        { sl: 13, name: "item" },
+                        { sl: 14, name: "style" },
+                        { sl: 15, name: "season" },
+                        { sl: 16, name: "brand" },
+                        { sl: 17, name: "pc9" },
+                        { sl: 18, name: "order_no" },
+                        { sl: 19, name: "po_no" },
+                        { sl: 20, name: "status" },
+                        { sl: 21, name: "post_cm" },
+                        { sl: 22, name: "ship_qty" },
+                        { sl: 23, name: "ship_value" },
+                        { sl: 24, name: "po_qty" },
+                        { sl: 25, name: "po_value" },
+                        { sl: 26, name: "excess_short" },
+                        { sl: 27, name: "excess_short_value" },
+                        { sl: 28, name: "destination" },
+                        { sl: 29, name: "actual_fob" },
+                        { sl: 30, name: "discount_fob" },
+                        { sl: 31, name: "gs_fob" },
+                        { sl: 32, name: "after_discount_ship_value" },
+                        { sl: 33, name: "gs_value" },
+                        { sl: 34, name: "fabric_description" },
+                        { sl: 35, name: "garment_description" },
+                        { sl: 36, name: "hs_code" }
                     ];
                 this.fields.columns = this.availableColumn;
             }

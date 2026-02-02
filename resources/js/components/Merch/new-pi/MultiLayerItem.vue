@@ -256,6 +256,7 @@ export default {
         size.pi_qty = parseInt(garmentsQty * unitConsumption);
         const unitPrice = parseFloat(size.unit_price) || 0;
         size.pi_value = parseFloat(size.pi_qty * unitPrice).toFixed(2);
+        this.bookingItem.change_status = true;
         this.calculateAll();
       },
       calculateRowTotal(size) {
@@ -263,6 +264,7 @@ export default {
           const piQty = parseFloat(size.pi_qty||0);
           const unitPrice = parseFloat(size.unit_price||0);
           size.pi_value = parseFloat(piQty * unitPrice).toFixed(2);
+          this.bookingItem.change_status = true;
           this.calculateAll();
       },
       calculateRowPrice(size) {
@@ -270,6 +272,7 @@ export default {
           const piQty = parseFloat(size.pi_qty||0);
           const piValue = parseFloat(size.pi_value||0);
           size.unit_price = piQty > 0 && piValue > 0 ? (piValue/piQty).toFixed(4) : 0;
+          this.bookingItem.change_status = true;
           this.calculateAll();
       },
       calculateAll(){

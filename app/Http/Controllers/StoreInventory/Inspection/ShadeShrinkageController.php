@@ -1135,7 +1135,7 @@ class ShadeShrinkageController extends Controller
                     $data_shrinkage_group->where('stage', 'many');
                 }
 
-                if ($buyer_id == '68' && $shrinkage_sheet == '1') {
+                if (in_array($buyer_id, ['68', '44']) && $shrinkage_sheet == '1') {
                     $data_shrinkage_group->where('buyer_id', $buyer_id);
                 } else {
                     $data_shrinkage_group->where('buyer_id', 0);
@@ -1546,7 +1546,7 @@ class ShadeShrinkageController extends Controller
                     $data_shrinkage_group->where('stage', 'many');
                 }
 
-                if ($buyer_id == '68' && $shrinkage_sheet == '1') {
+                if (in_array($buyer_id, ['68', '44']) && $shrinkage_sheet == '1') {
                     $data_shrinkage_group->where('buyer_id', $buyer_id);
                 } else {
                     $data_shrinkage_group->where('buyer_id', 0);
@@ -1738,8 +1738,10 @@ class ShadeShrinkageController extends Controller
                 $excelData = Excel::raw(new ExportFabricInspectionCutMultiNew($data), ExcelFormat::XLSX);
 
                 // $tos = ["sabbir.ahmed@mbm.group", "major.sabbir@gmail.com"];
-                $tos = ["marker@cuttingedgebd.com", "shohel.rana@cuttingedgebd.com", "saiful.islam@cuttingedgebd.com", "neloy.mohanta@cuttingedgebd.com", "moyaj.siddique@cuttingedgebd.com"];
-                $ccs = ["ariful.islam@cuttingedgebd.com","gazi.kamruzzaman@cuttingedgebd.com","sium@cuttingedgebd.com","sukkur.mia@cuttingedgebd.com","hasnat.rana@cuttingedgebd.com","rana@cuttingedgebd.com","cutting.section@cuttingedgebd.com","firoz.kabir@cuttingedgebd.com","ashraf@cuttingedgebd.com","store@cuttingedgebd.com","store.inventory@cuttingedgebd.com","mahfuzur.rahman@cuttingedgebd.com","pre-production@cuttingedgebd.com","cad4.ceil@cuttingedgebd.com","cad2.ceil@cuttingedgebd.com","cad1.ceil@cuttingedgebd.com","cad3.ceil@cuttingedgebd.com","mis@mbm.group","rafez@cuttingedgebd.com","homayun.kabir@fcltdbd.com","shafikul.islam@cuttingedgebd.com","sample@cuttingedgebd.com","montagar_cad@cuttingedgebd.com","salam.cutting@cuttingedgebd.com","manik.hossain@cuttingedgebd.com","babul.store@cuttingedgebd.com","tibro.sarker@mbm.group","monir.hossain@cuttingedgebd.com","dipok.mondal@cuttingedgebd.com","store.import@cuttingedgebd.com","bayzid.hossain@fcltdbd.com","tushar.sarker@fcltdbd.com","shohel.rana@mbm.group","gpq.inditex@cuttingedgebd.com","ceil.store@cuttingedgebd.com"];
+                // $tos = ["marker@cuttingedgebd.com", "shohel.rana@cuttingedgebd.com", "saiful.islam@cuttingedgebd.com", "neloy.mohanta@cuttingedgebd.com", "moyaj.siddique@cuttingedgebd.com"];
+                $tos = ["marker@cuttingedgebd.com", "Shohel.Rana@cuttingedgebd.com", "saiful.islam@cuttingedgebd.com", "neloy.mohanta@cuttingedgebd.com", "Moyaj.Siddique@cuttingedgebd.com"];
+                // $ccs = ["ariful.islam@cuttingedgebd.com","gazi.kamruzzaman@cuttingedgebd.com","sium@cuttingedgebd.com","sukkur.mia@cuttingedgebd.com","hasnat.rana@cuttingedgebd.com","rana@cuttingedgebd.com","cutting.section@cuttingedgebd.com","firoz.kabir@cuttingedgebd.com","ashraf@cuttingedgebd.com","store@cuttingedgebd.com","store.inventory@cuttingedgebd.com","mahfuzur.rahman@cuttingedgebd.com","pre-production@cuttingedgebd.com","cad4.ceil@cuttingedgebd.com","cad2.ceil@cuttingedgebd.com","cad1.ceil@cuttingedgebd.com","cad3.ceil@cuttingedgebd.com","mis@mbm.group","rafez@cuttingedgebd.com","homayun.kabir@fcltdbd.com","shafikul.islam@cuttingedgebd.com","sample@cuttingedgebd.com","montagar_cad@cuttingedgebd.com","salam.cutting@cuttingedgebd.com","manik.hossain@cuttingedgebd.com","babul.store@cuttingedgebd.com","tibro.sarker@mbm.group","monir.hossain@cuttingedgebd.com","dipok.mondal@cuttingedgebd.com","store.import@cuttingedgebd.com","bayzid.hossain@fcltdbd.com","tushar.sarker@fcltdbd.com","shohel.rana@mbm.group","gpq.inditex@cuttingedgebd.com","ceil.store@cuttingedgebd.com"];
+                $ccs = ["ariful.islam@cuttingedgebd.com", "gazi.kamruzzaman@cuttingedgebd.com", "sium@cuttingedgebd.com", "sukkur.mia@cuttingedgebd.com", "hasnat.rana@cuttingedgebd.com", "rana@cuttingedgebd.com", "cutting.section@cuttingedgebd.com", "firoz.kabir@cuttingedgebd.com", "ashraf@cuttingedgebd.com", "store@cuttingedgebd.com", "store.inventory@cuttingedgebd.com", "mahfuzur.rahman@cuttingedgebd.com", "Pre-production@cuttingedgebd.com", "cad4.ceil@cuttingedgebd.com", "cad2.ceil@cuttingedgebd.com", "cad1.ceil@cuttingedgebd.com", "cad3.ceil@cuttingedgebd.com", "mis@mbm.group", "rafez@cuttingedgebd.com", "homayun.kabir@fcltdbd.com", "shafikul.islam@cuttingedgebd.com", "cad4.ceil@cuttingedgebd.com", "cad1.ceil@cuttingedgebd.com", "cad2.ceil@cuttingedgebd.com", "ashraf@cuttingedgebd.com", "sample@cuttingedgebd.com", "montagar_cad@cuttingedgebd.com", "salam.cutting@cuttingedgebd.com", "manik.hossain@cuttingedgebd.com", "babul.store@cuttingedgebd.com", "tibro.sarker@mbm.group", "monir.hossain@cuttingedgebd.com", "dipok.mondal@cuttingedgebd.com", "babul.store@cuttingedgebd.com", "store.import@cuttingedgebd.com", "bayzid.hossain@fcltdbd.com", "tushar.sarker@fcltdbd.com", "shohel.rana@mbm.group", "ceil.store@cuttingedgebd.com", "gpq.inditex@cuttingedgebd.com", "gpq.stv@cuttingedgebd.com", "rocky.rokibul@cuttingedgebd.com", "ahmed.merch@cuttingedgebd.com", "kaishar@mbmdhaka.com", "mostakim@cuttingedgebd.com", "mustafiz.merch@mbmdhaka.com", "mahbubur.rahman@mbm.group", "salam.cutting@cuttingedgebd.com", "ranzu.rahman@cuttingedgebd.com", "saikat.shah@cuttingedgebd.com", "alamin.mia@cuttingedgebd.com", "arif.lqmp@cuttingedgebd.com", "nqa.levis@cuttingedgebd.com", "salahuddin@mbmdhaka.com", "islam.mamun@mbmdhaka.com", "arafat@mbmdhaka.com", "sadaf.merch@cuttingedgebd.com", "mahamud.mia@mbmdhaka.com", "bashudeb.kundu@cuttingedgebd.com", "robiul@cuttingedgebd.com", "shibly.shadique@cuttingedgebd.com", "kaishar@mbmdhaka.com", "pallab.mallick@cuttingedgebd.com", "abir.basak@cuttingedgebd.com", "suraya.akter@cuttingedgebd.com", "noby.iftakhar@mbmdhaka.com", "mehedi.hassan@cuttingedgebd.com", "al.amin@cuttingedgebd.com", "Shahariyar.Shuvo@mbm.group", "gpq.gstar@cuttingedgebd.com", "disha@mbmdhaka.com", "yeasin.prodhan@cuttingedgebd.com", "mahbubur.rahman@mbm.group", "jcp_gpq@cuttingedgebd.com", "zakaria.saikat@cuttingedgebd.com", "Sabbir.Alam@cuttingedgebd.com", "rony.merch@cuttingedgebd.com", "gpq_1@cuttingedgebd.com", "gpq.ovs@cuttingedgebd.com", "arif.lqmp@cuttingedgebd.com", "nqa.levis@cuttingedgebd.com"];
                 try {
                     Mail::to($tos)                // Multiple emails in To:
                         ->cc($ccs)
@@ -2258,7 +2260,7 @@ class ShadeShrinkageController extends Controller
                     ->select('min_length_percentage', 'max_length_percentage', 'min_width_percentage', 'max_width_percentage', 'group')
                     ->whereIn('group', $shrinkage_group_id);
 
-                if ($buyer_id == '68' && $shrinkage_sheet == '1') {
+                if (in_array($buyer_id, ['68', '44']) && $shrinkage_sheet == '1') {
                     $data_shrinkage_group->where('buyer_id', $buyer_id);
                 } else {
                     $data_shrinkage_group->where('buyer_id', 0);

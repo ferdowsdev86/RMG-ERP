@@ -99,7 +99,7 @@
                             </th>
                             <th></th>
                             <th>
-                            <input type="number" class="form-control form-control-sm text-center font-weight-bold bg-white"
+                                <input type="number" class="form-control form-control-sm text-center font-weight-bold bg-white"
                                 v-model.number="global_pi_qty">
                             </th>
                             <th></th>
@@ -119,7 +119,7 @@
                                 <td class=" font-weight-bold text-primary"></td>
                                 <td><input type="text" v-model="bk_item.global_consumption" @input="first_layer_global_unit_consumption(bk_item)" class="form-control form-control-sm text-center font-weight-bold text-primary"></td>
                                 <td><input type="text" v-model="bk_item.global_price" @input="first_layer_global_unit_price(bk_item)" class="form-control form-control-sm text-center font-weight-bold text-primary"></td>
-                                <td class="font-weight-bold text-primary">{{ bk_item.total_price }}</td>
+
                                 <td></td>
                                 <td>
                                   <input type="number" class="form-control form-control-sm text-center font-weight-bold text-primary"
@@ -128,18 +128,18 @@
                                 <td></td>
                             </tr>
                             <tr v-for="(size,j) in bk_item.sizes" :key="`${i}_${j}`" class="text-center" v-show="bk_item.expand">
-                                <td style="vertical-align: top;" :rowspan="bk_item.sizes.length"  v-if="j === 0">
+                                <td style="vertical-align: top;white-space: nowrap;" :rowspan="bk_item.sizes.length"  v-if="j === 0">
                                     {{ bk_item.tape_color }}
                                 </td>
                                 <td><strong>{{ size.size_name }}</strong></td>
                                 <td><input type="text" v-model="size.size_length" class="form-control form-control-sm text-center"></td>
                                 <template v-if="Number($parent.fields.mr_buyer_b_id) === 49">
-                                    <td><input type="text" v-model="size.teeth_color_reference" class="form-control form-control-sm text-center"></td>
-                                    <td><input type="text" v-model="size.puller_color_reference" class="form-control form-control-sm text-center"></td>
+                                    <td><input type="text" v-model="size.teeth_color_reference" @input="bookingItem.change_status = true" class="form-control form-control-sm text-center"></td>
+                                    <td><input type="text" v-model="size.puller_color_reference" @input="bookingItem.change_status = true" class="form-control form-control-sm text-center"></td>
                                 </template>
                                 <template v-else>
-                                    <td><input type="text" v-model="size.teeth_color" class="form-control form-control-sm text-center"></td>
-                                    <td><input type="text" v-model="size.puller_color" class="form-control form-control-sm text-center"></td>
+                                    <td><input type="text" v-model="size.teeth_color" @input="bookingItem.change_status = true" class="form-control form-control-sm text-center"></td>
+                                    <td><input type="text" v-model="size.puller_color" @input="bookingItem.change_status = true" class="form-control form-control-sm text-center"></td>
                                 </template>
                                 <td>
                                
@@ -302,7 +302,7 @@ export default {
                     }
                 });
             });
-            
+            this.bookingItem.change_status = true;
         },
         setPullerColor() {
             this.bookingItem.pi_data.map(item => {
@@ -315,6 +315,7 @@ export default {
                     }
                 });
             });
+            this.bookingItem.change_status = true;
         },
 
         calculateRow(size) {
@@ -323,18 +324,21 @@ export default {
             size.pi_qty = parseInt(garmentsQty * unitConsumption);
             const unitPrice = parseFloat(size.unit_price) || 0;
             size.pi_value = parseFloat(size.pi_qty * unitPrice).toFixed(2);
+            this.bookingItem.change_status = true;
             this.calculateAll();
         },
         calculateRowTotal(size) {
             const piQty = parseFloat(size.pi_qty||0);
             const unitPrice = parseFloat(size.unit_price||0);
             size.pi_value = parseFloat(piQty * unitPrice).toFixed(2);
+            this.bookingItem.change_status = true;
             this.calculateAll();
         },
         calculateRowPrice(size) {
             const piQty = parseFloat(size.pi_qty||0);
             const piValue = parseFloat(size.pi_value||0);
             size.unit_price = piQty > 0 && piValue > 0 ? (piValue/piQty).toFixed(4) : 0;
+            this.bookingItem.change_status = true;
             this.calculateAll();
         },
         calculateAll(){

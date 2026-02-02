@@ -155,7 +155,13 @@
                                 <label for="buyer">Total PI Value</label>
                             </div>
                         </div>
-                        <div class='col-lg-6 col-md-6  col-sm-12 text-right d-flex justify-content-between'>
+                        <div class='col-lg-2 col-md-2  col-sm-12'>
+                            <div class="form-group has-float-label mb-0">
+                                <input type="number" v-model="fields.freight_charge" class="form-control text-right font-weight-bold" />
+                                <label for="freight_charge">Freight Charge</label>
+                            </div>
+                        </div>
+                        <div class='col-lg-4 col-md-4  col-sm-12 text-right d-flex justify-content-between'>
                             <div class="form-group d-flex justify-content-center align-items-center text-md-right">
                                 <button type="button" class="btn btn-outline-primary btn-sm" @click="showUploadModal = true" title="Upload File">
                                     <i class="fa fa-cloud-upload"></i>
@@ -227,7 +233,7 @@ export default {
                 mr_buyer_b_id:null,
                 mr_supplier_sup_id:null,
                 contract_id:null,
-                ac_amend_id:null,
+                sc_amend_id:null,
                 pi_no: '',
                 ship_mode: '2',
                 pi_date: '',
@@ -253,6 +259,11 @@ export default {
             activeItem: null,
             currentDate:null,
             url:'/merch/new-pi'
+        }
+    },
+    watch:{
+        "fields.contract_id"(newVal) {
+            this.fields.sc_amend_id = this.sales_contracts[newVal]?.sc_amend_id;
         }
     },
     computed:{

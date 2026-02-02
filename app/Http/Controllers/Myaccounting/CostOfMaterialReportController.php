@@ -437,8 +437,6 @@ class CostOfMaterialReportController extends Controller
                             ->get()
                             ->keyBy('mr_order_entry_order_id');
 
-        // dd($shippingData);
-
         $orderIds = $purchaseOrders->pluck('order_id')->unique()->all();
 
         $orderPreCmAndPostCm = DB::table('mr_order_entry as o')
@@ -459,6 +457,7 @@ class CostOfMaterialReportController extends Controller
                                         DB::raw("CAST(ROUND(o.order_qty * IFNULL(wash_cost.unit_price, 0), 2) AS CHAR) as pre_wash_value"),
                                         DB::raw("SUM(bom.testing_cost + bom.commercial_cost + bom.tc_cost + bom.inspection_cost + bom.freight_cost + bom.courier_cost + bom.certificate_cost + bom.common_ho_cost) as other_cost"),
                                     )
+                                    ->groupBy('o.order_id')
                                     ->get()
                                     ->keyBy('order_id');
 
@@ -491,6 +490,19 @@ class CostOfMaterialReportController extends Controller
                                         
         $bomIds = $orderBomCostingBooking->pluck('cat_id','bom_id')->toArray();
 
+        $fabBomIds = $orderBomCostingBooking->where('cat_id', 1)->pluck('bom_id');
+        $accBomIds = $orderBomCostingBooking->where('cat_id', '!=', 1)->pluck('bom_id');
+
+        $postCostWithoutBooking = DB::table("mr_order_bom_costing_booking as bom")
+            ->whereIn('bom.order_id', $orderIds)
+            ->where("bom.booking_status", 0)
+            ->select(
+                'bom.order_id',
+                DB::raw("CASE WHEN bom.mr_material_category_mcat_id = 1 THEN SUM(bom.post_value) ELSE 0 END as fabric"),
+                DB::raw("CASE WHEN bom.mr_material_category_mcat_id <> 1 THEN SUM(bom.post_value) ELSE 0 END as accessories")
+            )
+            ->groupBy('bom.order_id')
+            ->get()->keyBy('order_id');
         // dd($orderBomCostingBooking->groupBy('order_id'));
 
         $OrderWisePreCostingFabricAccessoriesUnitPrice = $orderBomCostingBooking->groupBy('order_id')->map(function($q){
@@ -503,25 +515,57 @@ class CostOfMaterialReportController extends Controller
             ];
         })->toArray();
 
-        $piBookingDetails = DB::table('cm_pi_details as cpd')
+        $fabPiBookingDetails = DB::table('cm_pi_details as cpd')
                                 ->join('cm_pi_master as cpm','cpd.pi_id','cpm.id')
                                 ->join('mr_order_entry as o','cpd.order_id','o.order_id')
                                 ->join('mr_order_bom_costing_booking as bom','cpd.mr_order_bom_costing_booking_id','bom.id')
-                                ->whereIn('cpd.mr_order_bom_costing_booking_id',array_keys($bomIds))
+                                ->whereIn('cpd.mr_order_bom_costing_booking_id', $fabBomIds)
                                 ->where('cpm.cancel_status','<>',1)
                                 ->selectRaw("cpm.id as pi_id,cpm.ref_pi_id,o.order_id,o.order_qty,bom.id as bom_id,cpd.mr_cat_item_mcat_id as cat_id,cpd.pi_value")
                                 ->get();
 
-        $refPiId = $piBookingDetails->pluck('ref_pi_id')->filter()->unique()->values()->all();
+        $fabRefPiId = $fabPiBookingDetails->pluck('ref_pi_id')->filter()->unique()->values()->all();
 
-        $OrderWisePostCostingFabricAccessoriesUnitPrice = $piBookingDetails->whereNotIn('pi_id',$refPiId)->groupBy('order_id')->map(function($q){
+        $OrderWisePostCostingFabricUnitPrice = $fabPiBookingDetails->whereNotIn('pi_id', $fabRefPiId)->groupBy('order_id')->map(function($q){
+            $order_qty = $q->first()->order_qty;
+
+            return [
+                'value' => $order_qty > 0 ? $q->sum('pi_value') : null,
+                'unit_by_order' => $order_qty > 0 ? $q->sum('pi_value')/$order_qty : null
+            ];
+        });
+
+        $accPiBookingDetails = DB::table('cm_pi_details as cpd')
+                                ->join('cm_pi_master as cpm','cpd.pi_id','cpm.id')
+                                ->join('mr_order_entry as o','cpd.order_id','o.order_id')
+                                ->join('mr_order_bom_costing_booking as bom','cpd.mr_order_bom_costing_booking_id','bom.id')
+                                ->whereIn('cpd.mr_order_bom_costing_booking_id', $accBomIds)
+                                ->where('cpm.cancel_status','<>',1)
+                                ->selectRaw("cpm.id as pi_id,cpm.ref_pi_id,o.order_id,o.order_qty,bom.id as bom_id,cpd.mr_cat_item_mcat_id as cat_id,cpd.pi_value")
+                                ->get();
+
+        $fabRefPiId = $accPiBookingDetails->pluck('ref_pi_id')->filter()->unique()->values()->all();
+
+        $OrderWisePostCostingAccessoriesUnitPrice = $accPiBookingDetails->whereNotIn('pi_id', $fabRefPiId)->groupBy('order_id')->map(function($q){
             $order_qty = $q->first()->order_qty;
             // dd($q->where("cat_id",1)->sum('pi_value')/$order_qty, $q->where("cat_id",'<>',1)->sum('pi_value')/$order_qty);
             return [
-                'fabric' => $order_qty > 0 ? $q->where("cat_id",1)->sum('pi_value')/$order_qty : null,
-                'accessories' => $order_qty > 0 ? $q->where("cat_id",'<>',1)->sum('pi_value')/$order_qty : null
+                'value' => $order_qty > 0 ? $q->sum('pi_value') : null,
+                'unit_by_order' => $order_qty > 0 ? $q->sum('pi_value')/$order_qty : null
             ];
         });
+
+        // Sailing FOB calculation
+        DB::table("mbmcomm.export_child_po_info as ex")
+            ->select(
+                DB::raw('SUM(po.selling_fob * ex.inv_qty) / SUM(ex.inv_qty) AS weighted_fob'),
+                'ex.mr_order_entry_order_id AS order_id',
+            )
+            ->leftJoin("mr_purchase_order as po", "po.po_id", "ex.mr_purchase_order_id")
+            ->where('ex.export_master_id', '<>', NULL)
+            ->whereIn('ex.mr_order_entry_order_id', $orderIds)
+            ->groupBy('ex.mr_order_entry_order_id')
+            ->get();
 
         $pt_sewing_line_target_ids =  collect($purchaseOrders)
                                         ->flatMap(function ($item) {
@@ -550,7 +594,7 @@ class CostOfMaterialReportController extends Controller
         $units = [1=>'MBM',2=>'CEIL',3=>'AQL'];
         $buyers = DB::table('mr_buyer')->pluck('b_name','b_id')->toArray();
         $report_data = collect($purchaseOrders)->map(function($q) use ($units,$buyers,$orderPreCmAndPostCm,$OrderWisePreCostingFabricAccessoriesUnitPrice,
-            $OrderWisePostCostingFabricAccessoriesUnitPrice,$shippingData,$productionSewingLineWiseManHour,$GSLOrders, $valueAddedCosts, $stoneOprCost){
+            $OrderWisePostCostingFabricUnitPrice, $OrderWisePostCostingAccessoriesUnitPrice, $shippingData,$productionSewingLineWiseManHour,$GSLOrders, $valueAddedCosts, $stoneOprCost, $postCostWithoutBooking){
 
             $q->order_value = $q->order_qty * $q->agent_fob;
 
@@ -594,7 +638,7 @@ class CostOfMaterialReportController extends Controller
             $q->buyer = $buyers[$q->buyer_id] ?? null;
             $q->total_pre_cost_cm = number_format(($orderPreCmAndPostCm[$order_id]->cm ?? 0) * $q->ship_qty,2,'.','');
 
-            $q->pre_cm = !empty($orderPreCmAndPostCm[$order_id]) ? $orderPreCmAndPostCm[$order_id]->cm : 0;
+            $q->pre_cm = !empty($orderPreCmAndPostCm[$order_id]) && !empty($orderPreCmAndPostCm[$order_id]->cm) ? $orderPreCmAndPostCm[$order_id]->cm : 0;
 
             $q->pre_cm_order = $q->pre_cm * $q->order_qty;
             $q->pre_cm_ship = $q->pre_cm * $q->ship_qty;
@@ -606,10 +650,18 @@ class CostOfMaterialReportController extends Controller
             $q->pre_accessories_unit_cost = ($OrderWisePreCostingFabricAccessoriesUnitPrice[$order_id]['accessories'] ?? 0);
             $q->pre_accessories_cost = number_format(($OrderWisePreCostingFabricAccessoriesUnitPrice[$order_id]['accessories'] ?? 0) * $q->ship_qty,2,'.','');
 
-            $q->post_fabric_unit_cost = ($OrderWisePostCostingFabricAccessoriesUnitPrice[$order_id]['fabric'] ?? 0);
-            $q->post_fabric_cost = number_format(($OrderWisePostCostingFabricAccessoriesUnitPrice[$order_id]['fabric'] ?? 0) * $q->ship_qty,2,'.','');
-            $q->post_accessories_unit_cost = ($OrderWisePostCostingFabricAccessoriesUnitPrice[$order_id]['accessories'] ?? 0);
-            $q->post_accessories_cost = number_format(($OrderWisePostCostingFabricAccessoriesUnitPrice[$order_id]['accessories'] ?? 0) * $q->ship_qty,2,'.','');
+            $q->post_fabric_unit_cost = !empty($OrderWisePostCostingFabricUnitPrice[$order_id]['value']) ? $OrderWisePostCostingFabricUnitPrice[$order_id]['value'] / $q->order_qty : 0;
+            // $q->post_fabric_cost = number_format($q->post_fabric_unit_cost * $q->ship_qty,2,'.','');
+            $q->post_fabric_cost = !empty($OrderWisePostCostingFabricUnitPrice[$order_id]) && !empty($OrderWisePostCostingFabricUnitPrice[$order_id]['value']) ? $OrderWisePostCostingFabricUnitPrice[$order_id]['value'] : 0;
+            if (!empty($postCostWithoutBooking[$order_id])) {
+                $q->post_fabric_cost += $postCostWithoutBooking[$order_id]->fabric;
+            }
+            $q->post_accessories_unit_cost = !empty($OrderWisePostCostingAccessoriesUnitPrice[$order_id]['value']) ? $OrderWisePostCostingAccessoriesUnitPrice[$order_id]['value'] / $q->order_qty : 0;
+            // $q->post_accessories_cost = number_format($q->post_accessories_unit_cost * $q->ship_qty,2,'.','');
+            $q->post_accessories_cost = !empty($OrderWisePostCostingAccessoriesUnitPrice[$order_id]) && !empty($OrderWisePostCostingAccessoriesUnitPrice[$order_id]['value']) ? $OrderWisePostCostingAccessoriesUnitPrice[$order_id]['value'] : 0; 
+            if (!empty($postCostWithoutBooking[$order_id])) {
+                $q->post_accessories_cost += $postCostWithoutBooking[$order_id]->accessories;
+            }
 
             $q->value_added_cost = !empty($valueAddedCosts[$order_id]) ? $valueAddedCosts[$order_id] : 0;
             $q->value_added_cost_ship = $q->value_added_cost * $q->ship_qty;

@@ -97,6 +97,41 @@
                 </div>
             </div>
         </div>
+        <div v-if="showCancelModal" class="modal fade show d-block" tabindex="-1">
+            <div class="modal-dialog modal-dialog-centered">
+                <div class="modal-content">
+                    <div class="modal-body text-center">
+                        <h4 class="font-weight-bold">
+                            Are you sure you want to cancel this PI?
+                        </h4>
+                        <h4 class="font-weight-bold text-primary">
+                            {{ cancelData?.pi_no }}
+                        </h4>
+                    </div>
+
+                    <div class="modal-footer justify-content-center">
+                        <button
+                            class="btn btn-danger btn-sm"
+                            @click="closeCancelModal"
+                            :disabled="cancelLoading"
+                        >
+                           <i class="fa fa-times" aria-hidden="true"></i> Cancel
+                        </button>
+
+                        <button
+                            class="btn btn-primary btn-sm ml-5"
+                            @click="proceedCancelPI"
+                            :disabled="cancelLoading"
+                        >
+                            <i v-if="cancelLoading" class="fa fa-spinner fa-spin mr-1"></i>
+                            <i v-else class="fa fa-check"></i>
+                            Proceed
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div v-if="showCancelModal" class="modal-backdrop fade show"></div>
     </div>
 </template>
 <script>
@@ -162,7 +197,20 @@ export default {
                     orderable: true,
                     textAlign: 'center',
                     width: '85px',
-                    render: row => `<a href="/merch/order_po_booking/booking_report/${row.booking_no}">${row.booking_no}</a>`
+                    render: row => {
+                            if (Number(row.new_pi) === 1) {
+                                return row.booking_no
+                                    .split(',')
+                                    .map(no => 
+                                        `<a href="/merch/order_po_booking/booking_report/${no.trim()}" target="_blank">${no.trim()}</a>`
+                                    )
+                                    .join('<br>'); // each on new line
+                            }
+
+                            return `<a href="/merch/order_po_booking/booking_report/${row.booking_no}">
+                                        ${row.booking_no}
+                                    </a>`;
+                        }
                 },
                 {
                     title: "Sales Contract No",
@@ -345,7 +393,7 @@ export default {
                         {
                             label: "View PI",
                             icon: "fa-eye",
-                            url: row => `merch/proforma_invoice/pi_report/${row.id}`,
+                            url: row => `merch/proforma_invoice/pi_report${row.new_pi == 1 ? '_new': ''}/${row.id}`,
                             disabled: row => false
                         },
                         {
@@ -369,7 +417,7 @@ export default {
                         {
                             label: "PI Edit",
                             icon: "fa-edit",
-                            url: row => `merch/pi-edit/${row.id}`,
+                            url: row => Number(row.new_pi) === 1 ? `merch/new-pi/${row.id}/edit` : `merch/pi-edit/${row.id}`,
                             disabled: row => {
                                 if (!['1', '3'].includes(row.status) || (row.status == '3' && row.create_status == '2')) {
                                     return this.attributes.edit_pi == true ? false : true;
@@ -392,9 +440,16 @@ export default {
                             disabled: row => (this.attributes.edit_block_pi == true && row.block_status == 1 && (row.approval == 2 || row.status == 2)) ? false : true
                         },
                         {
-                            label: "PI Reverse",
+                            label: "PI Revise",
                             icon: "fa-copy",
-                            url: row => `merch/pi-revise/${row.id}`,
+                            url: row =>  Number(row.new_pi) === 1 ? `merch/new-pi/revise/${row.id}` : `merch/pi-revise/${row.id}`,
+                            disabled: row => row.status == 1 ? false : true
+                        },
+                        {
+                            label: "PI Cancel",
+                            icon: "fa-ban",
+                            action: this.confirmCancelPI,
+                            // url: row => `merch/new-pi/cancel/${row.id}`,
                             disabled: row => row.status == 1 ? false : true
                         },
                         {
@@ -459,7 +514,10 @@ export default {
             unitList: [],
             viewMenu: false,
             top: '0px',
-            left: '0px'
+            left: '0px',
+            showCancelModal: false,
+            cancelData: null,
+            cancelLoading: false
         };
     },
     created() {
@@ -467,6 +525,38 @@ export default {
      },
     computed: { },
     methods: {
+        confirmCancelPI(data,k) {
+            this.cancelData = data;
+            this.showCancelModal = true;
+        },
+        closeCancelModal() {
+            if (this.cancelLoading) return;
+            this.showCancelModal = false;
+            this.cancelData = null;
+        },
+
+        proceedCancelPI() {
+            if (!this.cancelData) return;
+
+            this.cancelLoading = true;
+
+            axios.get(`/merch/new-pi/cancel/${this.cancelData.id}`)
+                .then(res => {
+                    this.cancelLoading = false;
+                    $.notify(res.data.message, res.data.status);
+
+                    if (res.data.status === 'success') {
+                        this.closeCancelModal(); 
+                        this.$refs.inside.getListData(); 
+                    }
+                })
+                .catch(() => {
+                    $.notify('Something went wrong', 'error');
+                })
+                .finally(() => {
+                    this.cancelLoading = false;
+                });
+        },
         backToMerchendiser(data, k)
         {
             if (confirm(`Are you sure you want to return PI "${data.pi_no}" to Merchendiser?`)) {

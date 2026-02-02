@@ -74,6 +74,7 @@ class ConsignmentService{
                     $item->checked                      = true;
                     return $item->imp_qty > 0 ? $item   : null;
                 })->filter()->values();
+
                 $data['status'] = 'success';
             }
         } catch (\Throwable $th) {
@@ -135,11 +136,11 @@ class ConsignmentService{
                     pi.id as cm_pi_master_id,cpd.id as cm_pi_details_id,cpsd.id as cm_pi_size_details_id,
                     pi.mr_buyer_b_id,cpd.mr_order_bom_costing_booking_id as bom_id,cpd.mr_cat_item_id,i.ref_item,
                     cpd.mr_cat_item_mcat_id,i.item_name as item,cpd.art_id,a.art_name,cpd.order_id,a.construction,
-                    cpsd.clr_id,cpsd.size_id,clr.clr_name,clr.clr_addt_name,cpd.depends_on,COALESCE(cpzd.qty,cpsd.garment_qty) as gamrent_qty,
+                    cpsd.clr_id,cpsd.size_id,clr.clr_name,clr.clr_addt_name,cpd.depends_on,COALESCE(cpzd.qty,cpsd.garment_qty) as garment_qty,
                     CONCAT(clr.clr_name,IFNULL(CONCAT(' | ', clr.clr_addt_name), '')) as color_text,tc.tape_color,s.shade_name,b.name as brand_name,CONCAT(t.tex_name,' (',t.length,'M)') as tex_name,
                     cpzd.size_length,cpsd.shade_id,cpsd.brand,cpsd.tex_id,cpzd.tape_id,
                     COALESCE(cpzd.po_id,cpsd.po_id) as po_id,cpsd.country_id as cnt_id,cpsd.po_no as zipper_po_no,po.po_no,
-                    cpsd.pi_unit_consumption,cpsd.size_name,cnt.cnt_name,cpzd.size_length,cpzd.mr_product_size_name,
+                    cpsd.pi_unit_consumption,cpsd.size_name,cnt.cnt_name,cpzd.mr_product_size_name,
                     COALESCE(cpzd.pi_qty,cpsd.pi_qty) as pi_qty,COALESCE(cpzd.pi_price,cpsd.pi_price) as pi_price,
                     COALESCE(cpzd.pi_value,cpsd.pi_value) as pi_value,COALESCE(cpzd.import_qty,cpsd.import_qty) as prev_imp_qty,
                     COALESCE(cpzd.import_value,cpsd.import_value) as prev_imp_value,

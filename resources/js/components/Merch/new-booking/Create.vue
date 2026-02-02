@@ -1,5 +1,12 @@
 <template>
     <div class="panel">
+        <div class="card">
+            <a class="style-notice-main active text-center" style="flex-grow: 1; text-align: center; padding-right: 20px;">
+                <strong class="style-notice text-danger">
+                <i class="las la-quote-left"></i> New version released of <b>Booking</b>. If you get any issue on this version <a :href="url+'/merch/order-booking/create'" class="text-primary" style="text-decoration: underline;" >click here</a> to show previous version <i class="las la-quote-right"></i>
+                </strong>
+            </a>
+        </div>
         <div class="card border-dashed"  v-if="pageLoader">
             <div class="row">
                 <div class="col">
@@ -35,7 +42,7 @@
                     </div>
                     <div class='col-lg-2 col-md-2  col-sm-12'>
                         <div class="form-group has-float-label has-required mb-0">
-                            <v-select v-model="fields.mr_buyer_b_id" :disabled="fields.items.length ? true : false" :options="Object.values(buyers)" label="name" :reduce="b_name=>b_name.id" placeholder="Choose Buyer..." id="buyer">
+                            <v-select v-model="fields.mr_buyer_b_id" :disabled="fields.items.length ? true : false" :options="Object.values(buyers)" @input="fetchBuyerItems()" label="name" :reduce="b_name=>b_name.id" placeholder="Choose Buyer..." id="buyer">
                             </v-select>
                             <label for="buyer">Buyer</label>
                         </div>
@@ -50,7 +57,7 @@
                     </div>
                     <div class='col-lg-3 col-md-3  col-sm-12' v-if="fields.mr_supplier_sup_id">
                         <div class="form-group has-float-label has-required mb-0">
-                            <v-select v-model="fields.booking_supplier_id" :disabled="fields.items.length ? true : false" :options="Object.values(suppliers)" label="name" :reduce="sup_name=>sup_name.id" 
+                            <v-select v-model="fields.booking_supplier_id" :disabled="fields.items.length ? true : false" :options="Object.values(suppliers)" @input="fetchSupplierArticles()" label="name" :reduce="sup_name=>sup_name.id" 
                                 placeholder="Choose Supplier..." id="supplier">
                             </v-select>
                             <label for="supplier">Booking Supplier </label>
@@ -59,9 +66,9 @@
                     <div class='col-lg-2 col-md-2  col-sm-12'>
                         <button type="button" class="btn btn-outline-success btn-md mr-3" @click="bookingFilter()"><i class="fa fa-search"></i> </button>
                         <button type="button" class="btn btn-outline-danger btn-md" @click="resetFilter()"><i class="fa fa-undo"></i> </button>
-                        <button type="button" class="btn btn-md btn-outline-black ml-3" v-if="fields.items.length" style="padding: 3px 5px !important;float: right;">
+                        <!-- <button type="button" class="btn btn-md btn-outline-black ml-3" v-if="fields.items.length" style="padding: 3px 5px !important;float: right;">
                             <i class="fa fa-th-list"></i> Stock 
-                        </button>
+                        </button> -->
                     </div>
                 </div>
             </div>
@@ -114,7 +121,7 @@
                         <Thread v-if="threadItemIds.includes(Number(item.mr_cat_item_id))" @open-upload="openUpload(item)" :index="i" :item="item"  @update:item="fields.items[i] = $event" @delete="removeItem(i)" />
                         <Zipper v-else-if="zipperItemIds.includes(Number(item.mr_cat_item_id))" @open-upload="openUpload(item)" :index="i" :item="item"  @update:item="fields.items[i] = $event" @delete="removeItem(i)" />
                         <CustomItem v-else-if="item.group_key === 'custom'" @open-upload="openUpload(item)" :index="i" :item="item" @update:item="fields.items[i] = $event" @delete="removeItem(i)" />
-                        <SingleLayerItem v-else-if="Number(item.layers) === 1" @open-upload="openUpload(item)" :index="i" :item="item" @update:item="fields.items[i] = $event" @delete="removeItem(i)" />
+                        <SingleLayerItem v-else-if="Number(item.layers) === 1" @open-upload="openUpload(item)" :index="i" :item="item" @update:item="fields.items[i] = $event" @delete="removeItem(i)" @open-stock="openStock(item)" />
                         <MultiLayerItem v-else-if="Number(item.layers) === 2" @open-upload="openUpload(item)" :index="i" :item="item" @update:item="fields.items[i] = $event" @delete="removeItem(i)" />
                     </div>
                 </template>
@@ -123,6 +130,8 @@
 
         <BookingItemModal v-if="itemModal" @hideModal="itemModal = false" />
         <FileUploadModal v-model="activeFiles" v-if="showUploadModal" @close="closeUpload" />
+        <ItemStockModal v-if="showStockModal" :items="getStockItem" @hideModal="showStockModal = false" />
+
     </div>
 </template>
 <script>
@@ -133,15 +142,17 @@ import CustomItem from './CustomItem';
 import MultiLayerItem from './MultiLayerItem';
 import SingleLayerItem from './SingleLayerItem';
 import FileUploadModal from "./FileUploadModal.vue";
+import ItemStockModal from "./ItemStockModal.vue";
 import moment from 'moment';
 export default {
     name:"CreateNewBooking",
     components:{
         BookingItemModal,Thread,Zipper,CustomItem,FileUploadModal,
-        MultiLayerItem, SingleLayerItem
+        MultiLayerItem, SingleLayerItem, ItemStockModal
     },
     data() {
         return {
+            url: window.location.origin,
             pageLoader:false,
             itemModal:false,
             btnLoader:false,
@@ -156,8 +167,10 @@ export default {
             shades:[],
             tape_colors:[],
             article_measurements:[],
-            zipper_booked_data:[],
+            zipper_booked_data:{},
+            other_items_booked_data:{},
             all_stock_data:[],
+            buyer_items:{},
             fields:{
                 category:'Assort',
                 unit_id:null,
@@ -180,6 +193,9 @@ export default {
             activeFiles: [],
             activeItem: null,
             currentDate:null,
+            getStockItem: null,
+            showStockModal: false,
+            colors:[]
         }
     },
     computed:{
@@ -196,9 +212,40 @@ export default {
     },
     created() {
         this.loadAttributes();
+        this.fetchBuyerItems();
+        this.colorList();
         this.currentDate = moment().format('YYYY-MM-DD');
     },
     methods: {
+        colorList(){
+            axios.get(`/merch/new-booking/color-list`)
+            .then((response) => {
+                this.colors = response.data ?? [];
+            })
+            .catch((error) => {
+                console.error(error);
+            });
+        },
+        fetchBuyerItems(){
+            if(!this.fields.mr_buyer_b_id) return;
+            axios.get(`/merch/new-booking/buyer-items/${this.fields.mr_buyer_b_id}`)
+            .then((response) => {
+                this.buyer_items = response.data ?? {};
+            })
+            .catch((error) => {
+                console.error(error);
+            });
+        },
+        fetchSupplierArticles(){
+            if(!this.fields.booking_supplier_id) return;
+            axios.get(`/merch/new-booking/supplier-articles/${this.fields.booking_supplier_id}`)
+            .then((response) => {
+                this.articles = response.data ?? [];
+            })
+            .catch((error) => {
+                console.error(error);
+            });
+        },
         openUpload(item) {
             this.activeItem = item;
             this.activeFiles = item.uploadedFiles || [];
@@ -217,6 +264,7 @@ export default {
         changeSupplier(){
             let supplierId = this.fields.mr_supplier_sup_id[0];
             this.fields.booking_supplier_id = supplierId;
+            this.fetchSupplierArticles();
         },
         removeItem(index) {
             const item = this.fields.items[index];
@@ -316,16 +364,16 @@ export default {
                     $.notify(`Total booking value is required for item ${item.item || ''} of order no ${item.order_code || '-'}`,"error");
                     error++;
                 }
-                if (parseFloat(item.total_booking_consumption) > parseFloat(item.unit_consumption)) {
-                    $.notify("Booking unit consumption must less than or equal to order unit consumption!","error");
+                if (parseFloat(item.total_booking_consumption) > parseFloat(item.unit_consumption)  && !this.threadItemIds.includes(Number(item.mr_cat_item_id))) {
+                    $.notify(`${item.item || ''} of order no ${item.order_code || '-'} booking unit consumption must less than or equal to order unit consumption!`,"error");
                     error++;
                 } 
                 if (parseFloat(item.total_garments_qty) > parseFloat(item.garments_qty)) {
-                    $.notify("Booking garments quantity must less than or equal to order garments quantity!","error");
+                    $.notify(`${item.item || ''} of order no ${item.order_code || '-'} booking garments quantity must less than or equal to order garments quantity!`,"error");
                     error++;
                 } 
-                if (parseFloat(item.total_booking_value) > parseFloat(item.remaining_value)) {
-                    $.notify("Booking value must less than or equal to remaining value!","error");
+                if (parseFloat(item.total_booking_value) > (parseFloat(item.remaining_value)+1)) {
+                    $.notify(`${item.item || ''} of order no ${item.order_code || '-'} booking value must less than or equal to remaining value!`,"error");
                     error++;
                 }
                 if(this.zipperItemIds.includes(Number(item.mr_cat_item_id)))
@@ -414,6 +462,11 @@ export default {
 
             return `${randomPart}-${dateTimePart}`;
         },
+        openStock(item) {
+            // console.log(item)
+            this.getStockItem = item;
+            this.showStockModal = true;
+        }
     },
 
 }

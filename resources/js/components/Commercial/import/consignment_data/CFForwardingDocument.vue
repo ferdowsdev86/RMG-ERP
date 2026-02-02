@@ -9,8 +9,9 @@
     >
         <div class="modal-dialog modal-lg right-modal-width" role="document">
             <div class="modal-content">
-                <div class="modal-header">
-                    <a
+                <div class="modal-header d-flex p-0">
+                    <div class="col-md-5 d-flex">
+                        <a
                         class="view prev_btn-job"
                         @click="$emit('hideModal')"
                         data-toggle="tooltip"
@@ -25,15 +26,20 @@
                         class="modal-title right-modal-title text-center capitalize"
                         id="modal-title-right"
                     ></h5>
+                    </div>
+                    <div class="col-md-7 text-right">
+
                     <button
                         type="button"
-                        class="close"
-                        @click="$emit('hideModal')"
-                        data-dismiss="modal"
-                        aria-label="Close"
+                        class="btn btn-primary btn-sm"
+                        @click="printFunction()"
+                        tabindex="0"
                     >
-                        <span aria-hidden="true">&times;</span>
+                        <i class="fa fa-print"></i> Print
                     </button>
+                    </div>
+                    
+                    
                 </div>
                 <div class="modal-body">
                     <div
@@ -44,9 +50,9 @@
                             <div class="panel-body">
                                 <div class="row" id="printAreaOdc">
                                     <div class="col-md-12 letter-container" :style="`background-image: url(${url}/assets/images/letterheads/${item.unit?.hr_unit_short_name}.png);background-repeat: no-repeat;background-position: top center;background-size: cover;height: 100vh;padding-top: 150px;margin-top: 0px;`">
-                                        <div class="row fixed-a4-height" style="width:80%;margin: 0 auto;">
+                                        <div class="row fixed-a4-height" style="width:90%;margin: 0 auto;">
                                             <div class="col">
-                                                <div v-if="item.import_master.orig_s_g" style="margin: 0 auto; width: 210px; outline: solid 4px black;">
+                                                <div v-if="item.import_master.orig_s_g" style="margin: 0 auto; width: 210px; outline: solid 2px black;">
                                                     <p style="text-align: center;">
                                                         <b style="font-size: large;">{{ item.import_master.orig_s_g==0?'SHIPPING&nbsp;GUARANTEE':'ORIGINAL' }}</b>
                                                     </p>
@@ -67,7 +73,7 @@
                                                         <tr style="border-bottom:1px solid #ddd;">
                                                             <td width="80px;padding:0;vertical-align: top;padding-bottom:15px !important;"><b>Subject: </b></td>
                                                             <td style="vertical-align: top;padding-bottom:15px !important;">
-                                                                <b>Forwarding of shipping documents for clearance of our Import consignment consisting of {{ item.import_master.package }} PKG ACC against Import {{ item.import_master.lc_number }} under Export L/C # {{ item.import_master.subject_sales_contract }}</b></td>
+                                                                <b>Forwarding of shipping documents for clearance of our Import consignment consisting of {{ item.import_master.package }} PKG {{ item.import_master.item }} against Import {{ item.import_master.lc_number }} under Export L/C # {{ item.import_master.subject_sales_contract }}</b></td>
                                                         </tr>
                                                     </tbody>
                                                 </table>
@@ -225,23 +231,7 @@
                         </div>
                     </div>
                 </div>
-                <div class="modal-footer">
-                    <a
-                        class="prev_btn btn btn-danger btn-sm"
-                        data-toggle="tooltip"
-                        data-dismiss="modal"
-                        @click="$emit('hideModal')"
-                        ><i class="las la-times"></i> Cancel
-                    </a>
-                    <button
-                        type="button"
-                        class="btn btn-primary btn-sm"
-                        @click="printFunction()"
-                        tabindex="0"
-                    >
-                        <i class="fa fa-print"></i> Print
-                    </button>
-                </div>
+               
             </div>
         </div>
     </div>

@@ -615,7 +615,7 @@
 
             <ul id="order_sync" class="iq-submenu collapse" data-parent="#iq-sidebar-toggle">
                <li class="@if($segment2=='sync-order') active @endif">
-                    <a href="{{ url('support/sync-order') }}">
+                    <a href="{{ url('store_inventory/support/sync-order') }}">
                         <i class="las la-sync"></i> Sync Order
                     </a>
                </li>

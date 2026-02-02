@@ -41,11 +41,11 @@ trait FileUpload
      * @param string $disk
      * @return true|false
      */
-    public function delete_file($filename,$folder,$disk = 'public')
+    public function delete_file($filename,$disk = 'public')
     {
-        if(Storage::exists($disk.'/'.$folder.$filename))
+        if(Storage::exists($disk.'/'.$filename))
         {
-            Storage::disk($disk)->delete($folder.$filename);
+            Storage::disk($disk)->delete($filename);
             return TRUE;
         }
         return false;

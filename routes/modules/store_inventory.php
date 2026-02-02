@@ -96,9 +96,11 @@ Route::group(['prefix' => 'store_inventory', 'namespace' => 'StoreInventory'], f
     Route::group(['prefix' => 'direct_gate_in'], function () {
         Route::resource('/', DirectGateInController::class);
         Route::get('/list', 'DirectGateInController@list');
+        Route::get('/{id}/edit', 'DirectGateInController@edit');
         Route::get('/show/{id}', 'DirectGateInController@show');
         Route::post('/update/{id}', 'DirectGateInController@update');
         Route::get('/get_supplier_wise_pi', 'DirectGateInController@getSupplierWisePiData');
+        Route::get('/get_supplier_wise_booking_pi', 'DirectGateInController@supplierBookingPiData');
         Route::get('/get_item_wise_pi_data/{pi_id}', 'DirectGateInController@getItemWisePiData');
     });
 
@@ -449,6 +451,8 @@ Route::group(['prefix' => 'store_inventory', 'namespace' => 'StoreInventory'], f
     Route::get('get-warehouse-n-bins', 'GateIn2InventoryController@getWarehouseNBins');
     Route::get('gate-in-to-inventory-attributes', 'GateIn2InventoryController@attributes');
     Route::get('gate-in-to-inventory-items', 'GateIn2InventoryController@items');
+    Route::get('get-acc-details', 'GateIn2InventoryController@accDetails');
+    Route::post('move-acc-inv-to-stock', 'GateIn2InventoryController@accMoveToStock');
     // Route::get('gate-in-to-inventory-report', 'GateIn2InventoryController@getReportOptimized');
     Route::get('gate-in-to-inventory-report', function () {
         $category = request()->query('category');
@@ -671,4 +675,13 @@ Route::group(['prefix' => 'store_inventory', 'namespace' => 'StoreInventory'], f
     Route::get('order-allocation-attributes', 'OrderAllocationController@attributes');
     Route::get('order-allocation-data', 'OrderAllocationController@getData');
     Route::post('order-allocation-filter', 'OrderAllocationController@filter');
+});
+
+// support
+Route::group(['prefix' => 'store_inventory/support', 'namespace' => 'StoreInventory'], function () {
+    Route::get('sync-order', function () {
+        return view('store_inventory.index');
+    });
+    Route::get('/sync-order-info', 'SupportController@getOrder');
+    Route::post('/sync-order-item', 'SupportController@syncItem');
 });

@@ -89,6 +89,8 @@ export default {
 				{ key: 'description', title: 'Description' },
 				{ key: 'size', title: 'Width' },
 				{ key: 'color', title: 'Color Code' },
+				{ key: 'consumption', title: 'Coonsumption' },
+				{ key: 'stock_booking_qty', title: 'Stock Booking Qty' },
 				{ key: 'qty', title: 'PI QTY' },
 				{ key: 'uom', title: 'UOM' },
 				{ key: 'price', title: 'PI Price' },

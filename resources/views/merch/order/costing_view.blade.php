@@ -1105,10 +1105,11 @@
 
                                                             $totalShipQty = $prodOrd->ship_qty == 0?1:$prodOrd->ship_qty;
                                                             $totalOrdQty = $order->order_qty == 0?1:$order->order_qty;
-
-                                                            $preCostCM = round(($totalFobValue - $matTotalValue)/$order->order_qty, 4);
-                                                            $piCostCM = round(($totalFobValue - $matPiTotalValue)/$order->order_qty, 4);
-                                                            $postCostCM = round(($totalFobValue - $matPostTotalValue)/$order->order_qty, 4);
+                                                            
+                                                            $orderQty = $order->order_qty > 0 ? $order->order_qty : 1;
+                                                            $preCostCM = round(($totalFobValue - $matTotalValue)/$orderQty, 4);
+                                                            $piCostCM = round(($totalFobValue - $matPiTotalValue)/$orderQty, 4);
+                                                            $postCostCM = round(($totalFobValue - $matPostTotalValue)/$orderQty, 4);
                                                             
                                                             $shipCostCM = $totalShipQty ? round(($totalFobShipValue - $matShipTotalValue)/$totalShipQty, 4) : 0;
                                             

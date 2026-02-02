@@ -74,6 +74,7 @@ class ConsignmentService{
                     $item->checked                      = true;
                     return $item->imp_qty > 0 ? $item   : null;
                 })->filter()->values();
+
                 $data['status'] = 'success';
             }
         } catch (\Throwable $th) {

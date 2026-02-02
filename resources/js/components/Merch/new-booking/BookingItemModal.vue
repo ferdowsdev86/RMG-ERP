@@ -374,6 +374,7 @@ export default {
             this.confirmBtnLoader = true;
             await axios.post('/merch/new-booking/generate-item-booking-data', {
                 items:new_items,
+                unit_id:this.$parent.fields.unit_id,
                 buyer_id:this.$parent.fields.mr_buyer_b_id,
                 supplier_id:this.$parent.fields.booking_supplier_id,
                 thread_library_type:this.$parent.fields.thread_library_type,

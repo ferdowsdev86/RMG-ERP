@@ -152,111 +152,175 @@ class DirectGateInController extends Controller
      */
     public function store(Request $request)
     {
-        $data['type'] = 'error';
-        if (DB::table('mbm_store_inventory.direct_gate_in_master')->where('challan_no', $request->challan_no)->exists()) {
-            $data['message'] = 'This challan number already exists!';
-        } else {
-            DB::beginTransaction();
-            try {
-                $mr_supplier_id = isset($request->pi[0]['mr_supplier_sup_id']) ? $request->pi[0]['mr_supplier_sup_id']: null;
-                $mr_buyer_b_id = isset($request->pi[0]['mr_buyer_b_id']) ? $request->pi[0]['mr_buyer_b_id']: null;
+        // dd($request->supplier_id);
+        $token = $request->unit_id.$request->token;
+        $validator = Validator::make($request->all(), [
+            'challan_no' => 'required',
+        ]);
 
-                $gate_in_code = date('ymdHis') . substr(number_format(time() * rand(), 0, '', ''), 0, 3);
-                $master_id = DB::table('mbm_store_inventory.direct_gate_in_master')->insertGetId([
-                    'gate_in_code' => $gate_in_code,
-                    'item' => $request->item,
-                    'challan_no' => $request->challan_no,
-                    'receive_date' => $request->receive_date ?? null,
-                    'mr_supplier_id' => $mr_supplier_id,
-                    'mr_buyer_b_id' => $mr_buyer_b_id,
-                    'unit_id' => isset($request->pi[0]['unit_id']) ? $request->pi[0]['unit_id']: null,
-                    'receiver_unit_id' => auth()->user()->unit_permissions()[0] ?? 1,
-                    'created_by' => auth()->user()->id,
-                ]);
-                $pi_type = 0;
-                $pi_types = isset($request->pi[0]['foc_type']) ? $request->pi[0]['foc_type']:0;
-                $request->supplier_id =  $pi_types = isset($request->pi[0]['foc_type']) ? $request->pi[0]['foc_type']:0;
-                if($pi_types == 1 || $pi_types == 2){
-                    $pi_type = 1;
-                }
+        $validator->after(function ($validator) use ($request) {
 
-                $gate_in = GateIn::create([
-                    'challan_no' => $request->challan_no,
-                    'gate_in_code' => $gate_in_code,
-                    'd_gate_in_master_id' => $master_id,
-                    'mr_cat_id' => $request->item,
-                    'mr_supplier_id' => $mr_supplier_id,
-                    'mr_buyer_b_id' => $mr_buyer_b_id,
-                    'unit_id' => isset($request->pi[0]['unit_id']) ? $request->pi[0]['unit_id']: null,
-                    'receiver_unit_id' => auth()->user()->unit_permissions()[0] ?? 1,
-                    'receive_date' => $request->receive_date,
-                    'status' => 1,
-                    'pi_type' => $pi_type,
-                    'direct_status' => 1,
-                    'received_by' => auth()->user()->id,
-                ]);
-
-                if ($master_id) {
-                    if (!empty($request->images)) {
-                        $folderPath = "assets/images/direct_gate_in/";
-                        foreach ($request->images as $key => $value) {
-                            $matches = explode(";base64,", $value);
-                            $imageData = base64_decode($matches[1]);
-                            $image = imagecreatefromstring($imageData);
-                            $img = Image::make($imageData);
-                            $filename = rand(1, 1000) . date('dmyhis') . ".jpg";
-                            $directory = $folderPath . date("Y") . '/' . date("m") . '/' . date("d") . '/';
-                            if (!is_dir($directory)) {
-                                mkdir($directory, 755, true);
-                            }
-
-                            $as_pic = '/' . $directory . $filename;
-
-                            $img->save(public_path($as_pic));
-
-                            DB::table('mbm_store_inventory.st_file')
-                                ->insert([
-                                    'subject_id' => $gate_in->id,
-                                    'subject_type' => 'gate_in',
-                                    'file' => $as_pic,
-                                    'created_by' => auth()->user()->id,
-                                ]);
-                        }
-                    }
-
-                    foreach ($request->pi as $key => $pi) {
-                        // if ($pi['check'] == false) {
-                        //     continue;
-                        // }
-                        $child_id = DB::table('mbm_store_inventory.direct_gate_in_child')->insertGetId([
-                            'd_gate_in_master_id' => $master_id,
-                            'gate_in_id' => $gate_in->id,
-                            'pi_id' => $pi['id'],
-                            'unit_id' => $pi['unit_id'] ?? null,
-                            'mr_buyer_b_id' => $pi['mr_buyer_b_id'] ?? null,
-                            'mr_supplier_sup_id' => $pi['mr_supplier_sup_id'] ?? null,
-                            'booking_master_id' => $pi['booking_master_id'] ?? null,
-                            'ship_mode_id' => $pi['ship_mode'] ?? null,
-                            'pi_type' => $pi['foc_type'],
-                        ]);
-                    }
-                }
-
-                DB::commit();
-                $data['type'] = 'success';
-                $data['message'] = 'Direct Gate in Has Been stored Successfully';
-
-                $data['value'] =  DB::table('mbm_store_inventory.direct_gate_in_master')->where('id', $master_id)->first();
-                $data['value']->buyer_name = collect($request->pi)->where('check', true)->first()['buyer_name'] ?? null;
-                $data['value']->sup_name = supplier_by_id()[$data['value']->mr_supplier_id]->sup_name ?? null;
-                $data['value']->unit_name = collect($request->pi)->where('check', true)->first()['unit_name']  ?? null;
-                $data['value']->item_name = $request->item == 1 ? "Fabric" : "Accessories";
-            } catch (\Exception $e) {
-                DB::rollback();
-                $data['message'] = $e->getMessage();
+            if (
+                DB::table('mbm_store_inventory.direct_gate_in_master')
+                    ->where('challan_no', $request->challan_no)
+                    ->exists()
+            ) {
+                $validator->errors()->add(
+                    'challan_no',
+                    'This challan number already exists in Direct Gate In!'
+                );
             }
+
+            if (
+                DB::table('mbm_store_inventory.gate_in')
+                    ->where('challan_no', $request->challan_no)
+                    ->exists()
+            ) {
+                $validator->errors()->add(
+                    'challan_no',
+                    'This challan number already exists in Gate In!'
+                );
+            }
+        });
+
+        if ($validator->fails()) {
+            return [
+                'type' => 'error',
+                'message' => $validator->errors()->first(),
+            ];
         }
-        return $data;
+
+        if ($validator->fails()) {
+            return [
+                'type' => 'error',
+                'message' => $validator->errors()->first(),
+            ];
+        }
+
+        $data['type'] = 'error';
+        
+        DB::beginTransaction();
+        try {
+
+            $gate_in_code = date('ymdHis') . substr(number_format(time() * rand(), 0, '', ''), 0, 3);
+            $master_id = DB::table('mbm_store_inventory.direct_gate_in_master')->insertGetId([
+                'gate_in_code' => $gate_in_code,
+                'item' => $request->item,
+                'challan_no' => $request->challan_no,
+                'receive_date' => $request->receive_date ?? null,
+                'mr_supplier_id' => $request->supplier_id,
+                'mr_buyer_b_id' => $request->mr_buyer_b_id,
+                'unit_id' => $request->unit_id,
+                'receiver_unit_id' => auth()->user()->unit_permissions()[0] ?? 1,
+                'created_by' => auth()->user()->id,
+                'created_at' => now()
+            ]);
+            $pi_type = 0;
+            $pi_types = isset($request->pi[0]['foc_type']) ? $request->pi[0]['foc_type']:0;
+            $pi_types = isset($request->pi[0]['foc_type']) ? $request->pi[0]['foc_type']:0;
+            if($pi_types == 1 || $pi_types == 2){
+                $pi_type = 1;
+            }
+
+            $gate_in = GateIn::create([
+                'challan_no' => $request->challan_no,
+                'gate_in_code' => $gate_in_code,
+                'd_gate_in_master_id' => $master_id,
+                'mr_cat_id' => $request->item,
+                'mr_supplier_id' => $request->supplier_id,
+                'mr_buyer_b_id' => $request->mr_buyer_b_id,
+                'unit_id' => $request->unit_id,
+                'receiver_unit_id' => auth()->user()->unit_permissions()[0] ?? 1,
+                'receive_date' => $request->receive_date,
+                'status' => 1,
+                'pi_type' => $pi_type,
+                'direct_status' => 1,
+                'received_by' => auth()->user()->id,
+                'created_at' => now()
+            ]);
+            
+            if ($master_id) {
+                if (!empty($request->images)) {
+                    $folderPath = "assets/images/direct_gate_in/";
+                    foreach ($request->images as $key => $value) {
+                        $matches = explode(";base64,", $value);
+                        $imageData = base64_decode($matches[1]);
+                        $image = imagecreatefromstring($imageData);
+                        $img = Image::make($imageData);
+                        $filename = rand(1, 1000) . date('dmyhis') . ".jpg";
+                        $directory = $folderPath . date("Y") . '/' . date("m") . '/' . date("d") . '/';
+                        if (!is_dir($directory)) {
+                            mkdir($directory, 755, true);
+                        }
+
+                        $as_pic = '/' . $directory . $filename;
+
+                        $img->save(public_path($as_pic));
+
+                        DB::table('mbm_store_inventory.st_file')
+                            ->insert([
+                                'subject_id' => $gate_in->id,
+                                'subject_type' => 'gate_in',
+                                'file' => $as_pic,
+                                'created_by' => auth()->user()->id,
+                            ]);
+                    }
+                }
+
+                foreach ($request->pi as $key => $pi) {
+                    $child_id = DB::table('mbm_store_inventory.direct_gate_in_child')->insertGetId([
+                        'd_gate_in_master_id' => $master_id,
+                        'gate_in_id' => $gate_in->id,
+                        'pi_id' => $pi['source_point'] == 'pi'?$pi['id']:null,
+                        'booking_id' => $pi['source_point'] == 'booking'?$pi['id']:null,
+                        'source_point' => $pi['source_point'],
+                        'unit_id' => $pi['unit_id'] ?? null,
+                        'mr_buyer_b_id' => $pi['mr_buyer_b_id'] ?? null,
+                        'mr_supplier_sup_id' => $pi['mr_supplier_sup_id'] ?? null,
+                        'booking_master_id' => $pi['booking_master_id'] ?? null,
+                        'ship_mode_id' => $pi['ship_mode'] ?? null,
+                        'pi_type' => $pi['foc_type']??0,
+                    ]);
+                }
+            }
+            // update booking/pi store receive status
+            $bookingId = collect($request->pi)->where('source_point', 'booking')->pluck('id')->unique();
+            if(!empty($bookingId)) {
+                DB::table('mr_booking_masters')->whereIn('id', $bookingId)
+                    ->update([
+                        'store_rcv_status' => 1
+                    ]);
+            }
+            $piId = collect($request->pi)->where('source_point', 'pi')->pluck('id')->unique();
+            if(!empty($piId)) {
+                DB::table('cm_pi_master')->whereIn('id', $piId)
+                    ->update([
+                        'store_rcv_status' => 1
+                    ]);
+            }
+            $firstPi = collect($request->pi)->first();
+            $master = DB::table('mbm_store_inventory.direct_gate_in_master')
+                ->where('id', $master_id)
+                ->first();
+
+            DB::commit();
+            return [
+                'type'    => 'success',
+                'message' => 'Direct Gate In has been stored successfully',
+                'value'   => array_merge((array) $master, [
+                    'buyer_name' => $firstPi['buyer_name'] ?? null,
+                    'sup_name'   => supplier_by_id()[$master->mr_supplier_id]->sup_name ?? null,
+                    'unit_name'  => $firstPi['unit_name'] ?? null,
+                    'item_name'  => $request->item == 1 ? 'Fabric' : 'Accessories',
+                ]),
+            ];
+        } catch (\Exception $e) {
+            DB::rollback();
+            return [
+                'type'    => 'error',
+                'message' => $e->getMessage(),
+            ];
+        }
     }
 
     /**
@@ -274,7 +338,7 @@ class DirectGateInController extends Controller
             ->leftJoin('users as e', 'e.id', 'a.created_by')
             ->select('a.*', 'b.b_name', 'c.sup_name', 'd.hr_unit_short_name', 'e.name as creator_name')
             ->where('a.id', $id)->first();
-        $master->child_data = DB::table('mbm_store_inventory.direct_gate_in_child as din')
+        /*$master->child_data = DB::table('mbm_store_inventory.direct_gate_in_child as din')
             ->join('cm_pi_master as a', 'a.id', 'din.pi_id')
             // ->leftJoin('mr_supplier as b', 'a.mr_supplier_sup_id', 'b.sup_id')
             ->leftJoin('mr_booking_masters as c', 'a.booking_master_id', 'c.id')
@@ -283,6 +347,90 @@ class DirectGateInController extends Controller
             ->select(['a.*',  'c.mr_booking_id as booking_no', 'd.shipping_mode_name', 'e.name as sender'])
             ->where('din.d_gate_in_master_id', $id)
             ->orderBy('a.id', 'DESC')
+            ->get();*/
+        $master->child_data = DB::table('mbm_store_inventory.direct_gate_in_child as din')
+
+            // PI join (source_point = 'pi' OR NULL)
+            ->leftJoin('cm_pi_master as pi', function ($join) {
+                $join->on('pi.id', '=', 'din.pi_id')
+                     ->where(function ($q) {
+                         $q->where('din.source_point', '=', 'pi')
+                           ->orWhereNull('din.source_point');
+                     });
+            })
+
+            // Booking join (ONLY booking)
+            ->leftJoin('mr_booking_masters as bm', function ($join) {
+                $join->on('bm.id', '=', 'din.booking_id')
+                     ->where('din.source_point', '=', 'booking');
+            })
+
+            // Booking from PI (for PI + NULL)
+            ->leftJoin('mr_booking_masters as pbm', function ($join) {
+                $join->on('pbm.id', '=', 'pi.booking_master_id')
+                     ->where(function ($q) {
+                         $q->where('din.source_point', '=', 'pi')
+                           ->orWhereNull('din.source_point');
+                     });
+            })
+
+            ->leftJoin('mbmcomm.setup_shipping_mode as sm', 'sm.id', '=', 'pi.ship_mode')
+
+            // Conditional sender (NULL-safe)
+            ->leftJoin('users as u', function ($join) {
+                $join->on('u.id', '=', DB::raw("
+                    CASE 
+                        WHEN din.source_point = 'booking' THEN bm.sent_by
+                        ELSE pi.sent_by
+                    END
+                "));
+            })
+
+            ->where('din.d_gate_in_master_id', $id)
+            ->orderByDesc('din.id')
+
+            ->select([
+                'din.id',
+                'din.unit_id',
+
+                DB::raw("
+                    CASE 
+                        WHEN din.source_point = 'booking' THEN NULL
+                        ELSE pi.pi_category
+                    END AS pi_category
+                "),
+
+                DB::raw("
+                    CASE 
+                        WHEN din.source_point = 'booking' THEN NULL
+                        ELSE pi.pi_no
+                    END AS pi_no
+                "),
+
+                DB::raw("
+                    CASE 
+                        WHEN (din.source_point IS NULL OR din.source_point = 'pi') AND pi.new_pi = 1 
+                            THEN pi.booking_no
+                        WHEN (din.source_point IS NULL OR din.source_point = 'pi') AND pi.new_pi = 0
+                            THEN pbm.mr_booking_id
+                        WHEN din.source_point = 'booking'
+                            THEN bm.mr_booking_id
+                        ELSE NULL
+                    END AS booking_no
+                "),
+
+                // CORRECT & NULL-SAFE source label
+                DB::raw("
+                    CASE 
+                        WHEN din.source_point = 'booking' THEN 'Booking'
+                        ELSE 'PI'
+                    END AS source_point
+                "),
+
+                'pi.foc_type',
+                'sm.shipping_mode_name',
+                'u.name as sender'
+            ])
             ->get();
         return response()->json($master);
     }
@@ -295,7 +443,28 @@ class DirectGateInController extends Controller
      */
     public function edit($id)
     {
-        //
+        $master = DB::table('mbm_store_inventory.direct_gate_in_master as a')
+            ->leftJoin('mr_supplier as c', 'c.sup_id', 'a.mr_supplier_id')
+            ->select('a.*', 'c.sup_name')
+            ->where('a.id', $id)->first();
+        $master->child_data = DB::table('mbm_store_inventory.direct_gate_in_child as din')
+            ->where('din.d_gate_in_master_id', $id)
+            ->select(
+                'din.id',
+                'din.source_point',
+                'din.pi_id',
+                'din.booking_id',
+                DB::raw("
+                    CASE
+                        WHEN din.source_point = 'booking'
+                            THEN CONCAT('booking-', din.booking_id)
+                        ELSE
+                            CONCAT('pi-', din.pi_id)
+                    END AS unique_key
+                ")
+            )
+            ->get();
+        return response()->json($master);
     }
 
     /**
@@ -307,6 +476,7 @@ class DirectGateInController extends Controller
      */
     public function update(Request $request, $id)
     {
+        // dd($id, $request->all());
         $validator = Validator::make($request->all(), [
             'challan_no' => 'required',
         ]);
@@ -323,14 +493,11 @@ class DirectGateInController extends Controller
             DB::table('mbm_store_inventory.direct_gate_in_master')
                 ->where('id', $id)
                 ->update([
-                    'gate_in_code' => $request->gate_in_code,
                     'item' => $request->item,
                     'challan_no' => $request->challan_no,
                     'receive_date' => $request->receive_date ?? null,
-                    'mr_supplier_id' => $request->supplier_id ?? null,
-                    'mr_buyer_b_id' => collect($request->pi)->where('check', true)->first()['mr_buyer_b_id'] ?? null,
-                    'unit_id' => collect($request->pi)->where('check', true)->first()['unit_id'] ?? null,
                     'updated_by' => auth()->user()->id,
+                    'updated_at' => null,
                 ]);
 
                 // dd(collect($request->pi)->where('check', true)->first()['mr_buyer_b_id']);
@@ -339,12 +506,8 @@ class DirectGateInController extends Controller
                 DB::table('mbm_store_inventory.gate_in')
                     ->where('id', $gate_in->id)
                     ->update([
-                        'challan_no' => $request->challan_no,
-                        'gate_in_code' => $request->gate_in_code,
                         'mr_cat_id' => $request->item,
-                        'mr_supplier_id' => $request->supplier_id ?? null,
-                        'mr_buyer_b_id' => collect($request->pi)->where('check', true)->first()['mr_buyer_b_id'] ?? null,
-                        'unit_id' => collect($request->pi)->where('check', true)->first()['unit_id'] ?? null,
+                        'challan_no' => $request->challan_no,
                         'receive_date' => $request->receive_date,
                         'status' => 1,
                         'direct_status' => 1,
@@ -353,10 +516,7 @@ class DirectGateInController extends Controller
             }
 
             if (!empty($gate_in) && !empty($request->images)) {
-
-
                 //update image by gate in id
-
                 $folderPath = "assets/images/direct_gate_in/";
                 foreach ($request->images as $key => $value) {
                     $matches = explode(";base64,", $value);
@@ -385,19 +545,34 @@ class DirectGateInController extends Controller
 
             DB::table('mbm_store_inventory.direct_gate_in_child')->where('d_gate_in_master_id', $id)->delete();
             foreach ($request->pi as $key => $pi) {
-                if (!$pi['check'] || in_array($pi['id'], $request->unSelectedIds)) {
-                    continue;
-                }
-                DB::table('mbm_store_inventory.direct_gate_in_child')->insert([
+                $child_id = DB::table('mbm_store_inventory.direct_gate_in_child')->insertGetId([
                     'd_gate_in_master_id' => $id,
-                    'gate_in_id' => $gate_in->id ?? 0,
-                    'pi_id' => $pi['id'],
+                    'gate_in_id' => $gate_in->id??0,
+                    'pi_id' => $pi['source_point'] == 'pi'?$pi['id']:null,
+                    'booking_id' => $pi['source_point'] == 'booking'?$pi['id']:null,
+                    'source_point' => $pi['source_point'],
                     'unit_id' => $pi['unit_id'] ?? null,
                     'mr_buyer_b_id' => $pi['mr_buyer_b_id'] ?? null,
                     'mr_supplier_sup_id' => $pi['mr_supplier_sup_id'] ?? null,
                     'booking_master_id' => $pi['booking_master_id'] ?? null,
                     'ship_mode_id' => $pi['ship_mode'] ?? null,
+                    'pi_type' => $pi['foc_type']??0,
                 ]);
+            }
+
+            $bookingId = collect($request->pi)->where('source_point', 'booking')->pluck('id')->unique();
+            if(!empty($bookingId)) {
+                DB::table('mr_booking_masters')->whereIn('id', $bookingId)
+                    ->update([
+                        'store_rcv_status' => 1
+                    ]);
+            }
+            $piId = collect($request->pi)->where('source_point', 'pi')->pluck('id')->unique();
+            if(!empty($piId)) {
+                DB::table('cm_pi_master')->whereIn('id', $piId)
+                    ->update([
+                        'store_rcv_status' => 1
+                    ]);
             }
 
             DB::commit();
@@ -608,6 +783,135 @@ class DirectGateInController extends Controller
             
             return $data;
         } catch (\Exception $e) {
+            return [];
+        }
+    }
+
+    public function supplierBookingPiData(Request $request)
+    {
+        // dd($request->all());
+        try {
+            $get_supplier = supplier_by_id();
+            $unit = unit_by_id();
+            $buyer = buyer_by_id();
+
+            $supplier_name = $request->supplier_name;
+            $supplierIds = [];
+            
+            if(!empty($supplier_name)){
+                $supplierIds = collect($get_supplier)
+                ->filter(function ($item) use ($supplier_name) {
+                    return stripos($item->sup_name, $supplier_name) !== false;
+                })
+                ->pluck('sup_id');
+            }
+            // dd($supplierIds);
+            $focId = [];
+            if(!empty($request->courier_no)){
+                $focId = DB::table('mr_foc')
+                    ->where('courier_no', 'LIKE', '%' . $request->courier_no . '%')
+                    ->pluck('cm_pi_master_id')
+                    ->toArray();
+            }
+
+            // get booking
+            $getBooking = DB::table('mr_booking_masters as bm')
+                ->select(
+                    'bm.id', 'bm.unit_id', 'bm.mr_booking_id as booking_no', 'bm.mr_buyer_b_id', 'bm.booking_supplier_id as mr_supplier_sup_id', 'bm.created_by', 'bm.sent_by', 'bm.total_booking_qty as total_qty',
+                    DB::raw("'booking' as source_point"),
+                    DB::raw("'Booking' as foc_type_name"),
+                    DB::raw("'' as pi_no"),
+                    DB::raw("'4' as ship_mode"),
+                )
+                ->where('bm.sent_status', 1)
+                ->whereIn('bm.pi_status', [0,2])
+                ->when($request->for_form == 'create', function ($query) {
+                    $query->whereIn('bm.store_rcv_status', [0,2]);
+                })
+                ->when(!empty($supplierIds), function ($query) use ($supplierIds) {
+                    if(count($supplierIds) > 0){
+                        $query->whereIn('bm.booking_supplier_id', $supplierIds);
+                    }
+                })
+                ->orderBy('bm.id', 'DESC')
+                ->get()
+                ->toArray();
+            // get pi
+            $getPi = DB::table('cm_pi_master as pm')
+                ->select(
+                    'pm.id', 'pm.pi_no', 'pm.booking_no', 'pm.new_pi', 'pm.booking_master_id', 'pm.mr_supplier_sup_id', 'pm.pi_category', 'pm.mr_buyer_b_id', 'pm.unit_id', 'pm.created_by', 'pm.sent_by', 'pm.total_pi_qty as total_qty', 'pm.ship_mode',
+                    DB::raw("'pi' as source_point"),
+                    DB::raw("
+                        CASE
+                            WHEN pm.foc_type = 0 THEN 'Bulk'
+                            WHEN pm.foc_type = 1 THEN 'FOC Bulk'
+                            WHEN pm.foc_type = 2 THEN 'Sample'
+                            WHEN pm.foc_type = 10 THEN 'Replenishment'
+                            WHEN pm.foc_type = 11 THEN 'Development'
+                            ELSE 'Unknown'
+                        END AS foc_type_name
+                    ")
+                )
+                ->whereIn('pm.status', [1,3,5])
+                ->when($request->for_form == 'create', function ($query) {
+                    $query->whereIn('pm.store_rcv_status', [0,2]);
+                })
+                ->when(!empty($supplierIds), function ($query) use ($supplierIds) {
+                    if(count($supplierIds) > 0){
+                        $query->whereIn('pm.mr_supplier_sup_id', $supplierIds);
+                    }
+                })
+                ->when(!empty($focId), function ($query) use ($focId) {
+                    if(count($focId) > 0){
+                        $query->whereIn('a.id', $focId);
+                    }
+
+                })
+                ->orderBy('pm.id', 'DESC')
+                ->get()
+                ->toArray();
+            
+            $pi = collect(array_merge($getPi, $getBooking))->values();
+            $bookingIds = collect($getPi)->where('new_pi', 0)->pluck('booking_master_id')->unique()->values();
+            // dd($bookingIds);
+            $getBookingNo = [];
+            if(!empty($bookingIds)) {
+                $getBookingNo = DB::table('mr_booking_masters')
+                    ->select('mr_booking_id', 'id')
+                    ->whereIn('id', $bookingIds)
+                    ->pluck('mr_booking_id', 'id');
+            }
+
+            $sendByIds = collect($pi)->pluck('sent_by')->unique()->values();
+            $getUser = [];
+            if(!empty($sendByIds)) {
+                $getUser = DB::table('users')
+                    ->select('id', 'name')
+                    ->whereIn('id', $sendByIds)
+                    ->pluck('name', 'id');
+            }
+            $data['pi'] = collect($pi)->map(function ($q) use ($get_supplier, $unit, $buyer, $getBookingNo, $getUser) {
+                $q->check = false;
+                $q->unit_name = $unit[$q->unit_id]['hr_unit_short_name'] ?? null;
+                $q->buyer_name = $buyer[$q->mr_buyer_b_id]->b_shortname ?? null;
+                $q->sup_id = $get_supplier[$q->mr_supplier_sup_id]->sup_id ?? null;
+                $q->sup_name = $get_supplier[$q->mr_supplier_sup_id]->sup_name ?? null;
+                if($q->source_point == 'booking') {
+                    $q->pi_category = $get_supplier[$q->mr_supplier_sup_id]->sup_type ?? null;
+                }
+                if($q->source_point == 'pi' && $q->new_pi == 0) {
+                    $q->booking_no = $getBookingNo[$q->booking_master_id]??null;
+                }
+                $q->unique_key = $q->source_point.'-'.$q->id;
+                $q->sender = $getUser[$q->sent_by]??null;
+                $styleNo = '';
+                $q->search_string = $q->unit_name. '-' . $q->buyer_name . '-' . $q->sup_name . '-' . $q->booking_no . '-'. $q->pi_no . '-' . $styleNo . '-' . $q->pi_category;
+                return $q;
+            });
+
+            return $data;
+        } catch (\Exception $e) {
+            // dd($e->getMessage());
             return [];
         }
     }

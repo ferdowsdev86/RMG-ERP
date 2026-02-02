@@ -871,6 +871,7 @@ Route::get('merch/proforma_invoice/getBookingItemPi', 'Merch\ProformaInvoice\Pro
 Route::get('merch/proforma_invoice/edit/{id}', 'Merch\ProformaInvoice\ProformaInvoiceController@edit');
 Route::get('merch/proforma_invoice/delete/{id}', 'Merch\ProformaInvoice\ProformaInvoiceController@delete');
 Route::get('merch/proforma_invoice/pi_report/{id}', 'Merch\ProformaInvoice\ProformaInvoiceController@pIReport');
+Route::get('merch/proforma_invoice/pi_report_new/{id}', 'Merch\ProformaInvoice\ProformaInvoiceController@pIReportNew');
 Route::post('merch/proforma_invoice/update', 'Merch\ProformaInvoice\ProformaInvoiceController@update');
 Route::get('merch/proforma_invoice/deleteFile/{id}', 'Merch\ProformaInvoice\ProformaInvoiceController@deleteFile');
 Route::post('merch/proforma_invoice/store', 'Merch\ProformaInvoice\ProformaInvoiceController@store');
@@ -978,11 +979,14 @@ Route::group(['prefix' => 'merch', 'namespace' => 'Merch'], function () {
     // item-wise-stock-check
     Route::get('item-wise-stock-check', 'OrderBookingController@getStock');
     Route::get('buyer-article-wise-stock', 'OrderBookingController@getArtStock');
+    Route::get('buyer-article-wise-inventory-stock', 'OrderBookingController@getArtInvStock');
+    Route::get('color-article-wise-stock', 'OrderBookingController@clrArtStock');
     Route::post('order-po-list', 'OrderBookingController@order_po_list');
 
     //New Booking
      Route::prefix('new-booking')->name('new_booking.')->group(function () {
         Route::get('attributes', 'NewBooking\NewBookingController@attributes')->name('attributes');
+        Route::get('color-list', 'NewBooking\NewBookingController@colorList')->name('color.list');
         Route::get('supplier-articles/{supplierId}', 'NewBooking\NewBookingController@supplierArticles')->name('supplier.articles');
         Route::get('buyer-items/{buyerId}', 'NewBooking\NewBookingController@buyerItems')->name('buyer.items');
         Route::get('order-wise-item-list', 'NewBooking\NewBookingController@orderWiseItemList')->name('order.wise.item.list');
@@ -1064,6 +1068,13 @@ Route::get("merch/order_po_booking_new", "Merch\OrderBooking\OrderPoBookingContr
 Route::get('merch/order_po_booking', function () {
     return view('merch.index');
 });
+
+Route::patch("merch/order_po_booking_new/{bookingMaster}/sent-to-store", "Merch\OrderBooking\OrderPoBookingController@sentToStore");
+Route::patch("merch/order_po_booking_new/{bookingMaster}/return-to-merch", "Merch\OrderBooking\OrderPoBookingController@returnToMerch");
+
+Route::get("merch/order_po_booking/download-files/{booking}", "Merch\NewBooking\NewBookingController@downloadFiles");
+Route::get("merch/order_po_booking/booking_report_new/{booking}", "Merch\NewBooking\NewBookingController@bookingReport");
+
 Route::get("merch/order-po-booking-list-attributes", "Merch\OrderBooking\OrderPoBookingController@listAttributes");
 Route::get("merch/order_po_booking/getPoOrderListDataNew", "Merch\OrderBooking\OrderPoBookingController@getPoOrderListDataNew");
 Route::get("merch/order_sample_tracking", "Merch\OrderBooking\OrderPoBookingController@showTrackingList");

@@ -393,7 +393,7 @@ export default {
                         {
                             label: "View PI",
                             icon: "fa-eye",
-                            url: row => `merch/proforma_invoice/pi_report/${row.id}`,
+                            url: row => `merch/proforma_invoice/pi_report${row.new_pi == 1 ? '_new': ''}/${row.id}`,
                             disabled: row => false
                         },
                         {

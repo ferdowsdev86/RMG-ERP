@@ -1,5 +1,12 @@
 <template>
     <div class="panel">
+        <div class="card">
+            <a class="style-notice-main active text-center" style="flex-grow: 1; text-align: center; padding-right: 20px;">
+                <strong class="style-notice text-danger">
+                <i class="las la-quote-left"></i> New version released of <b>Booking</b>. If you get any issue on this version <a :href="url+'/merch/order-booking/create'" class="text-primary" style="text-decoration: underline;" >click here</a> to show previous version <i class="las la-quote-right"></i>
+                </strong>
+            </a>
+        </div>
         <div class="card border-dashed"  v-if="pageLoader">
             <div class="row">
                 <div class="col">
@@ -114,7 +121,7 @@
                         <Thread v-if="threadItemIds.includes(Number(item.mr_cat_item_id))" @open-upload="openUpload(item)" :index="i" :item="item"  @update:item="fields.items[i] = $event" @delete="removeItem(i)" />
                         <Zipper v-else-if="zipperItemIds.includes(Number(item.mr_cat_item_id))" @open-upload="openUpload(item)" :index="i" :item="item"  @update:item="fields.items[i] = $event" @delete="removeItem(i)" />
                         <CustomItem v-else-if="item.group_key === 'custom'" @open-upload="openUpload(item)" :index="i" :item="item" @update:item="fields.items[i] = $event" @delete="removeItem(i)" />
-                        <SingleLayerItem v-else-if="Number(item.layers) === 1" @open-upload="openUpload(item)" :index="i" :item="item" @update:item="fields.items[i] = $event" @delete="removeItem(i)" />
+                        <SingleLayerItem v-else-if="Number(item.layers) === 1" @open-upload="openUpload(item)" :index="i" :item="item" @update:item="fields.items[i] = $event" @delete="removeItem(i)" @open-stock="openStock(item)" />
                         <MultiLayerItem v-else-if="Number(item.layers) === 2" @open-upload="openUpload(item)" :index="i" :item="item" @update:item="fields.items[i] = $event" @delete="removeItem(i)" />
                     </div>
                 </template>
@@ -123,6 +130,8 @@
 
         <BookingItemModal v-if="itemModal" @hideModal="itemModal = false" />
         <FileUploadModal v-model="activeFiles" v-if="showUploadModal" @close="closeUpload" />
+        <ItemStockModal v-if="showStockModal" :items="getStockItem" @hideModal="showStockModal = false" />
+
     </div>
 </template>
 <script>
@@ -133,15 +142,17 @@ import CustomItem from './CustomItem';
 import MultiLayerItem from './MultiLayerItem';
 import SingleLayerItem from './SingleLayerItem';
 import FileUploadModal from "./FileUploadModal.vue";
+import ItemStockModal from "./ItemStockModal.vue";
 import moment from 'moment';
 export default {
     name:"CreateNewBooking",
     components:{
         BookingItemModal,Thread,Zipper,CustomItem,FileUploadModal,
-        MultiLayerItem, SingleLayerItem
+        MultiLayerItem, SingleLayerItem, ItemStockModal
     },
     data() {
         return {
+            url: window.location.origin,
             pageLoader:false,
             itemModal:false,
             btnLoader:false,
@@ -182,6 +193,9 @@ export default {
             activeFiles: [],
             activeItem: null,
             currentDate:null,
+            getStockItem: null,
+            showStockModal: false,
+            colors:[]
         }
     },
     computed:{
@@ -199,10 +213,19 @@ export default {
     created() {
         this.loadAttributes();
         this.fetchBuyerItems();
-        
+        this.colorList();
         this.currentDate = moment().format('YYYY-MM-DD');
     },
     methods: {
+        colorList(){
+            axios.get(`/merch/new-booking/color-list`)
+            .then((response) => {
+                this.colors = response.data ?? [];
+            })
+            .catch((error) => {
+                console.error(error);
+            });
+        },
         fetchBuyerItems(){
             if(!this.fields.mr_buyer_b_id) return;
             axios.get(`/merch/new-booking/buyer-items/${this.fields.mr_buyer_b_id}`)
@@ -439,6 +462,11 @@ export default {
 
             return `${randomPart}-${dateTimePart}`;
         },
+        openStock(item) {
+            // console.log(item)
+            this.getStockItem = item;
+            this.showStockModal = true;
+        }
     },
 
 }

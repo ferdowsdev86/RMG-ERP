@@ -181,9 +181,13 @@ class NewBookingService
             $this->booking_items          = $request->items;
 
             $this->bookingPOColorData();//Get PO and Size Data
-            $this->bookingLibraryData();//Get Lobrary Data
+            $this->bookingLibraryData();//Get Library Data
             $this->bookingPreviousData();//Get Order Wise Previous Booking Data
-            
+
+            // fabric stock
+            $getFabArtids = collect($this->booking_items)->where('ref_item', 'fabric')->pluck('mr_article_id')->unique()->values();
+
+            $fabricStock = $this->fabricStockData(collect($request)->only(['unit_id', 'supplier_id']), $getFabArtids);
             //Set Library Data
             $data['uoms']                       = $this->uoms;
             $data['articles']                   = $this->articles;
@@ -196,8 +200,8 @@ class NewBookingService
             $data['other_items_booked_data']    = $this->otherItemsPreviousBookingData;
             $data['buyer_items']                = $this->buyer_items;
             // $articleIds = collect($this->articles)->pluck('id')->toArray();
-
             //Set Item Wise Booking Data
+
             foreach ($this->booking_items as &$item) {
                 $groupKey                   = implode('_',[$item['bom_id'],$item['order_id'],$item['bom_type'],$item['mr_cat_item_id']]);
                 $item['expand']             = true;
@@ -218,8 +222,7 @@ class NewBookingService
                 {
                     $booking_data = $this->zipperBookingData($item);//Get Zipper Booking Data
                 }else{
-
-                    $booking_data = $this->otherItemsBookingData($item);//Get Other Item Booking Data
+                    $booking_data = $this->otherItemsBookingData($item, $fabricStock);//Get Other Item Booking Data
                     // dd($booking_data);
                 }
                 if($booking_data['status'] == 'error'){
@@ -275,7 +278,7 @@ class NewBookingService
                 }
                 
             }
-        
+
             $data['items'] = collect($this->booking_items)->values()->toArray();
         } catch (\Exception $th) {
             $data['status'] = 'error';
@@ -283,6 +286,58 @@ class NewBookingService
             $data['message'] = $this->error_msg;
         }
         return $data;
+    }
+
+    public function fabricStockData($request, $artIds)
+    {
+        if(empty($artIds)) {
+            return [];
+        }
+        $getStock = DB::table('mbm_store_inventory.st_inventory as i')
+            ->selectRaw("
+                s.stl_no, o.order_code, i.order_id, i.unit_id, i.clr_id, i.art_id, i.roll,
+                CONCAT_WS('-', i.clr_id, i.art_id) as clr_art,
+                i.remaining_qty as qty
+
+            ")
+            ->leftJoin('mbm_store_inventory.gate_in as gi', 'i.gate_in_id', 'gi.id')
+            ->leftJoin('mr_order_entry as o', 'i.order_id', 'o.order_id')
+            ->leftJoin('mr_style as s', 'o.mr_style_stl_id', 's.stl_id')
+            ->leftJoin('mr_cat_item as item', 'i.item_id', 'item.id')
+            ->where('i.unit_id', $request['unit_id'])
+            ->where('gi.mr_supplier_id', $request['supplier_id'])
+            ->whereIn('i.art_id', $artIds)
+            ->whereNotNull('i.roll')
+            ->where('i.roll_stage', 2)
+            ->where('i.remaining_qty', '>', 0)
+            ->where('item.ref_item', 'fabric')
+            ->get();
+        $getArticles = collect(article_by_id())->pluck('art_name', 'id');
+        $getColor = collect(material_color_by_id())->pluck('clr_name', 'clr_id');
+        return collect($getStock)->groupBy('clr_art')
+            ->map(function($q)use($getArticles, $getColor){
+                $artClr = (object)[];
+                $artClr->total_yds = collect($q)->sum('qty')??0;
+                $artClr->data = collect($q)->groupBy('order_id', true)
+                    ->map(function($o) use($getArticles, $getColor) {
+                        $obj = $o->first();
+                        $ord = (object)[];
+                        $ord->total_yds = collect($o->sum('qty'))??0;
+                        $ord->order_code = $obj->order_code;
+                        $ord->stl_no = $obj->stl_no;
+                        $ord->clr_name = $getColor[$obj->clr_id]??null;
+                        $ord->art_name = $getArticles[$obj->art_id]??null;
+
+                        $ord->total_yds = collect($o)->sum('qty')??0;
+                        $ord->checked = false;
+                        $ord->qty_yds = 0;
+                        $ord->rolls = collect($o)->map(function($r){
+                            return collect($r)->only(['roll', 'qty', 'checked'])->merge(['checked'=>false]);
+                        });
+                        return $ord;
+                    })->values();
+                return $artClr;
+            });
     }
 
     private function bookingPreviousData(){
@@ -983,7 +1038,7 @@ class NewBookingService
         // if($item[''])
     }
 
-    private function otherItemsBookingData($item){
+    private function otherItemsBookingData($item, $fabricStock){
         $data = ['status' => 'success', 'values' => [],'message' => [],'group_key' => '','layers' => 1];
         $dependsOn = explode(',',$item['depends_on']);
         // dd($dependsOn);
@@ -1082,13 +1137,13 @@ class NewBookingService
                     }
                 }else{ //PO, Color, Country based grouping
                     if($poData->isNotEmpty()) {
-                        $data['values'] = $this->single_layer_booking_data($data['group_key'],$item, $poData);
+                        $data['values'] = $this->single_layer_booking_data($data['group_key'],$item, $poData, $fabricStock);
                         return $data;
                     }
 
                     $styleData = collect($this->styleWiseColorData[$item['stl_id']] ?? []);
                     if($styleData->isNotEmpty()) {
-                        $data['values'] = $this->single_layer_booking_data($data['group_key'],$item, $styleData);
+                        $data['values'] = $this->single_layer_booking_data($data['group_key'],$item, $styleData, $fabricStock);
                         return $data;
                     }
                 }
@@ -1170,9 +1225,10 @@ class NewBookingService
         ];
     }
 
-    private function single_layer_booking_data($groupKey, $item, $data){
-        // dd($groupKey, $item, $data);
-        return $data->groupBy($groupKey)->map(function($grp) use ($groupKey,$item) {
+    private function single_layer_booking_data($groupKey, $item, $data, $fabricStock=[]){
+        // dd($fabricStock, $groupKey, $item, $data);
+
+        return $data->groupBy($groupKey)->map(function($grp) use ($groupKey,$item, $fabricStock) {
             $grp_data                     = [];
             $grp_info                     = $grp->first();
             $grp_data['po_id']            = $grp_info->po_id ?? null;
@@ -1180,6 +1236,7 @@ class NewBookingService
             $grp_data['cnt_id']           = $grp_info->cnt_id ?? null;
             $grp_data['cnt_name']         = $grp_info->cnt_name ?? null;
             $grp_data['clr_id']           = $grp_info->clr_id ?? null;
+            $grp_data['mr_article_id']    = $item['mr_article_id'] ?? null;
             $grp_data['clr_name']         = $grp_info->clr_name ?? null;
             $grp_data['clr_addt_name']    = $grp_info->clr_addt_name ?? null;
             $grp_data['color_text']       = $grp_info->color_text ?? null;
@@ -1231,7 +1288,12 @@ class NewBookingService
             $grp_data['required_value']   = $grp_data['booking_value'];
             $grp_data['expand']           = true;
             $grp_data['percentage']       = null;
-            
+            // stock
+            $clrArt = $grp_data['clr_id'].'-'.$grp_data['mr_article_id'];
+            $adjustStock = $fabricStock[$clrArt]??[];
+            $grp_data['adjustment_qty']   = $adjustStock->total_yds??'-';
+            $grp_data['adjustment_yds']   = '-';
+            $grp_data['adjustment_stock'] = $adjustStock->data??[];
             return $grp_data;
         })->values()->toArray();
     }
@@ -1545,13 +1607,34 @@ class NewBookingService
     public function storeSingleLayerBookingDetails($item,$booking_master_data,$booking_data){
         $details_data = [];
         foreach ($item->booking_data as $data) {
-            if($data->booking_qty > 0)
+            $adjustmentQty = is_numeric($data->adjustment_yds ?? null)
+                ? (float) $data->adjustment_yds
+                : 0;
+            if($data->booking_qty > 0 || $adjustmentQty > 0)
             {
+                // check adjustment and stock stock_booking_qty, stock_data
+                // mbm_store_inventory.stock_bookings
+                $adjustmentInfo = [];
+
+                if ($adjustmentQty > 0 && !empty($data->adjustment_stock)) {
+                    foreach ($data->adjustment_stock as $stocks) {
+                        foreach ($stocks as $st_info) {
+                            if ($st_info->checked) {
+                                $adjustmentInfo[] = [
+                                    'roll' => $st_info->roll ?? null,
+                                    'qty'  => (float) ($st_info->qty ?? 0),
+                                ];
+                            }
+                        }
+                    }
+                }
+
                 $details_data[] = [
                     'booking_master_id' => $booking_master_data->id,
                     'booking_id' => $booking_data->id,
                     'po_id' => $data->po_id ?? null,
                     'country_id' => $data->cnt_id ?? null,
+                    'art_id' => $data->mr_article_id ?? null,
                     'clr_id' => $data->clr_id ?? null,
                     'size_id' => $data->size_id ?? null,
                     'size_length' => $data->size_length ?? null,
@@ -1567,6 +1650,8 @@ class NewBookingService
                     'percentage' => $data->percentage ?? null,
                     'extra_qty' => $data->extra_qty ?? null,
                     'po_details' => json_encode([]),
+                    'stock_booking_qty' => $adjustmentQty,
+                    'stock_data'        => !empty($adjustmentInfo) ? json_encode($adjustmentInfo) : null,
                 ];
             }
             

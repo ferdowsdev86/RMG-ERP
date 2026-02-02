@@ -32,5 +32,8 @@ class MrBookingMaster extends Model
         return $this->hasMany(MrBookingFile::class,'bm_id','id');
     }
 
-
+    public function files()
+    {
+        return $this->hasMany(MrBookingFile::class, 'bm_id', 'id');
+    }
 }

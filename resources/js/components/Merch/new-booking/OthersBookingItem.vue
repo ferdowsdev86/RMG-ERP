@@ -70,6 +70,7 @@ export default {
 				{ key: 'size', title: 'Size' },
 				{ key: 'size_length', title: 'Size/Width' },
 				{ key: 'color', title: 'Color' },
+				{ key: 'stock_booking_qty', title: 'Stock Booking qty' },
 				{ key: 'qty', title: 'Booking qty' },
 				{ key: 'uom', title: 'UOM' },
 				{ key: 'garment_qty', title: 'Garment qty' }

@@ -33,6 +33,7 @@ use App\Exports\StoreInventory\ErpStore\OrderWiseRollInfo;
 use App\Exports\StoreInventory\AccessoriesGateInToInventoryExport;
 use App\Exports\StoreInventory\ErpStore\GateInToInventoryFabricExcel;
 
+
 class GateIn2InventoryController extends Controller
 {
 
@@ -10721,7 +10722,7 @@ class GateIn2InventoryController extends Controller
             'inspection_type' => 'Accessories',
             'roll_stage' => 1
         ])
-        ->selectRaw("id,acc_code,remaining_qty,roll_stage,CONCAT_WS('-',order_id,
+        ->selectRaw("id,acc_code,remaining_qty,uom_id,roll_stage,bom_id,CONCAT_WS('-',order_id,
                             IFNULL(item_id,0),
                             IFNULL(art_id,0),
                             IFNULL(po_id,0),
@@ -10746,16 +10747,20 @@ class GateIn2InventoryController extends Controller
         $data['status'] = 'error';
         DB::beginTransaction();
         try {
+                            // dd($request->all());
             $st_inventory = StInventory::whereIn('id',collect($request->acc_items)->pluck('id')->toArray())->update([
                 'roll_stage' => 2
             ]);
             $total_qty = collect($request->acc_items)->sum('remaining_qty');
+            $uom_id = collect($request->acc_items)->first()['uom_id'] ?? null;
+            $bom_id = collect($request->acc_items)->first()['bom_id'] ?? null;
+
             if($st_inventory)
             {
                 $group_key = explode('-',$request->acc_data['grp_key']);
                 $order_id = $group_key[0];
                 $item_id  = $group_key[1];
-
+                $order_data = OrderEntry::findOrFail($order_id);
                 $existingStocks = StStocks::where(['order_id'=>$order_id,'item_id' => $item_id])
                     ->selectRaw(
                         "CONCAT_WS('-',order_id,
@@ -10771,19 +10776,52 @@ class GateIn2InventoryController extends Controller
                             IFNULL(shade_id,0),
                             IFNULL(tex_id,0),
                             IFNULL(thread_brand,0)
-                        ) as grp_keyid"
+                        ) as grp_key,id"
                     )->get()->keyBy('grp_key');
-                dd($existingStocks);
-                if(isset($existingStocks[$group_key]))
+
+                if(isset($existingStocks[$request->acc_data['grp_key']]))
                 {
-                    $stockId = $existingStocks[$group_key]->id;
+                    $stockId = $existingStocks[$request->acc_data['grp_key']]->id;
                     $stock = StStocks::findOrFail($stockId);
                     $stock->qty = max(0,$stock->qty - $total_qty);
                     $stock->stock = $stock->stock + $total_qty;
                     $stock->save();
                 }else{
-                    $stock = StStocks::create(array_merge($value, ['created_by' => $userId]));
+                    $item = [
+                        'order_id' => $group_key[0],
+                        'item_id' => $group_key[1],
+                        'art_id' => $group_key[2],
+                        'po_id' => $group_key[3],
+                        'cnt_id' => $group_key[4],
+                        'clr_id' => $group_key[5],
+                        'size_id' => $group_key[6],
+                        'tape_id' => $group_key[7],
+                        'size_name' => $group_key[8],
+                        'size_length' => $group_key[9],
+                        'shade_id' => $group_key[10],
+                        'tex_id' => $group_key[11],
+                        'thread_brand' => $group_key[12],
+                        'qty' => 0, 
+                        'uom_id' => $uom_id, 'item_type' => 2,  'unit_id' => $request->unit_id, 
+                        'created_by' => auth()->user()->id,  
+                        'created_at' => now(),  
+                        'order_qty' => $order_data->order_qty,
+                        'bom_id' =>$bom_id,
+                        'stock' => $total_qty, 
+                        'receive_stock' => $total_qty
+                    ];
+                    $stock = StStocks::create($item);
                 }
+
+                if($stock)
+                {
+                   $data['status'] = 'success'; 
+                   $data['message'] = 'Moved to stock successfully'; 
+                }else{
+                     $data['message'] = 'Failed to stock move'; 
+                }
+            }else{
+                $data['message'] = 'Failed to stock move'; 
             }
             DB::commit();
         } catch (\Exception $th) {

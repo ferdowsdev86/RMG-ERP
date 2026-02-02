@@ -285,19 +285,19 @@ class DirectGateInController extends Controller
             }
             // update booking/pi store receive status
             $bookingId = collect($request->pi)->where('source_point', 'booking')->pluck('id')->unique();
-            if(!empty($bookingId)) {
-                DB::table('mr_booking_masters')->whereIn('id', $bookingId)
-                    ->update([
-                        'store_rcv_status' => 1
-                    ]);
-            }
+            // if(!empty($bookingId)) {
+            //     DB::table('mr_booking_masters')->whereIn('id', $bookingId)
+            //         ->update([
+            //             'store_rcv_status' => 1
+            //         ]);
+            // }
             $piId = collect($request->pi)->where('source_point', 'pi')->pluck('id')->unique();
-            if(!empty($piId)) {
-                DB::table('cm_pi_master')->whereIn('id', $piId)
-                    ->update([
-                        'store_rcv_status' => 1
-                    ]);
-            }
+            // if(!empty($piId)) {
+            //     DB::table('cm_pi_master')->whereIn('id', $piId)
+            //         ->update([
+            //             'store_rcv_status' => 1
+            //         ]);
+            // }
             $firstPi = collect($request->pi)->first();
             $master = DB::table('mbm_store_inventory.direct_gate_in_master')
                 ->where('id', $master_id)
@@ -561,19 +561,19 @@ class DirectGateInController extends Controller
             }
 
             $bookingId = collect($request->pi)->where('source_point', 'booking')->pluck('id')->unique();
-            if(!empty($bookingId)) {
-                DB::table('mr_booking_masters')->whereIn('id', $bookingId)
-                    ->update([
-                        'store_rcv_status' => 1
-                    ]);
-            }
+            // if(!empty($bookingId)) {
+            //     DB::table('mr_booking_masters')->whereIn('id', $bookingId)
+            //         ->update([
+            //             'store_rcv_status' => 1
+            //         ]);
+            // }
             $piId = collect($request->pi)->where('source_point', 'pi')->pluck('id')->unique();
-            if(!empty($piId)) {
-                DB::table('cm_pi_master')->whereIn('id', $piId)
-                    ->update([
-                        'store_rcv_status' => 1
-                    ]);
-            }
+            // if(!empty($piId)) {
+            //     DB::table('cm_pi_master')->whereIn('id', $piId)
+            //         ->update([
+            //             'store_rcv_status' => 1
+            //         ]);
+            // }
 
             DB::commit();
             $data['type'] = 'success';

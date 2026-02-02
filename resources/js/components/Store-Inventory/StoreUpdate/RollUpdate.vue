@@ -1063,7 +1063,7 @@
                     this.style_clr_list = this.order_clr_info[ordId].stl_clr_info;
                 }
             },
-            onChangeClr() {
+            /*onChangeClr() {
                 // console.log(this.fields)
                 this.order_bom_list = [];
                 this.fields.ord_item = null;
@@ -1075,8 +1075,8 @@
                 const bomInfo = this.pi_info.find(
                   ({ order_id: oId, clr_id: cId }) => oId === order_id && cId === clrId
                 );
-
-                if (bomInfo) {
+                // console.log(bomInfo)
+                if (bomInfo && typeof bomInfo.item_id !== 'undefined' && typeof bomInfo.bom_id !== 'undefined') {
                   Object.assign(this.fields, {
                     auto_item: true,
                     item_id: bomInfo.item_id,
@@ -1110,6 +1110,73 @@
 
                 this.fields.auto_item = false;
 
+            },*/
+            onChangeClr() {
+              // Reset dependent state
+              this.order_bom_list = [];
+              this.fields.ord_item = null;
+
+              const { order_id, clr_id, stl_clr_id } = this.fields;
+              const clrId = clr_id ?? stl_clr_id;
+
+              if (!order_id || !clrId) {
+                this.fields.item_id = null;
+                this.fields.bom_id = null;
+                this.fields.auto_item = false;
+                return;
+              }
+
+              //  Try to auto-resolve from PI info
+              const bomInfo = this.pi_info?.find(
+                ({ order_id: oId, clr_id: cId }) => oId === order_id && cId === clrId
+              );
+
+              if (bomInfo?.item_id && bomInfo?.bom_id) {
+                Object.assign(this.fields, {
+                  auto_item: true,
+                  item_id: bomInfo.item_id,
+                  bom_id: bomInfo.bom_id,
+                  ord_item: {
+                    item_id: bomInfo.item_id,
+                    bom_id: bomInfo.bom_id,
+                    order_id: order_id,
+                    item_name: bomInfo.item_name ?? null,
+                  }
+                });
+                return;
+              }
+
+              //  Load BOM list from order → color info
+              const bomData = this.order_clr_info?.[order_id]?.bom_info;
+
+              this.order_bom_list = Array.isArray(bomData)
+                ? bomData
+                : bomData
+                  ? [bomData]
+                  : [];
+
+              // Auto-select if only one BOM exists
+              if (this.order_bom_list.length === 1) {
+                const [{ item_id, bom_id, item_name }] = this.order_bom_list;
+
+                Object.assign(this.fields, {
+                  item_id,
+                  bom_id,
+                  ord_item: {
+                    item_id,
+                    bom_id,
+                    order_id,
+                    item_name,
+                  },
+                  auto_item: false,
+                });
+              } else {
+                Object.assign(this.fields, {
+                  item_id: null,
+                  bom_id: null,
+                  auto_item: false,
+                });
+              }
             },
             onChangeItem() {
                 if(this.fields.ord_item) {

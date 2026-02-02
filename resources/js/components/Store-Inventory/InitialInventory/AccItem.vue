@@ -1,5 +1,5 @@
 <template>
-    <div class="card mb-5 booking-card border-dashed" :style="{ zIndex: Number(999) - Number(index) }">
+    <div class="card mb-5 booking-card border-dashed" :style="{ zIndex: Number(999)  }">
         <!-- Header Row -->
         <div class="card-header d-flex align-items-center justify-content-between flex-wrap border-bottom-dashed">
             <div class="d-flex align-items-center flex-wrap">
@@ -33,7 +33,7 @@
                         <i class="lar la-eye-slash"></i>
                     </button>
                     <div class="dropdown-menu hide-show-column" aria-labelledby="btnGroupDrop1"
-                        style="padding: 25px" @click.stop>
+                        style="padding: 25px;z-index: 9999;" @click.stop>
                         <div class="dropdown-item">
                             <h6 class="bold">
                                 Choose Required Columns
@@ -106,6 +106,12 @@
                     </div>
                     <div class="col-md-5 text-right" v-show="Number($parent.gate_in_packing_status)!==2">
                            
+                         <b>Color Source</b>
+                        <div class="pill-toggle mr-3" @click="accItem.clr_source = Number(accItem.clr_source) === 1 ? 2 : 1">
+                            <span :class="{ active: Number(accItem.clr_source) === 1 }">PO</span>
+                            <span :class="{ active: Number(accItem.clr_source) === 2 }">All</span>
+                        </div>
+
                          <b>PO Source</b>
                         <div class="pill-toggle mr-3" @click="accItem.po_source = Number(accItem.po_source) === 1 ? 2 : 1">
                             <span :class="{ active: Number(accItem.po_source) === 1 }">PO</span>
@@ -119,7 +125,7 @@
                     <li v-for="(msg,i) in error_msg" class="text-danger font-weight-bold"> {{ msg }}</li>
                   </ol>
                 </div>
-                <div class="col-md-12 my-scroll p-0" style="max-height: 450px;overflow: auto;">
+                <div class="col-md-12 my-scroll p-0" style="max-height: 400px;min-height:250px;overflow: auto;">
                     <table class="table table-sm table-bordered w-100 m-0">
                         <thead class="text-center sticky-head">
                             <tr class="bg-primary">
@@ -137,9 +143,14 @@
                                     v-model="column.global_value" :options="(Number(accItem.po_source) === 1 ? $parent.order_wise_po[accItem.order_id] : Number(accItem.po_source) === 2 ? $parent.style_wise_po[accItem.stl_id] : [])"
                                     label="po_no" :reduce="(item) => item.po_id" >
                                     </v-select>
+                                     <v-select v-if="column.key === 'art_id'" :disabled="Number($parent.gate_in_packing_status)===2" @input="setValueToDetails(column.key,l)" class="select-data" :id="`${column.key}_${l}`" v-model="column.global_value" :options="Object.values($parent.articles)"
+                                    label="name" :reduce="(item) => item.id" >
+                                    </v-select>
                                     <v-select v-if="column.key === 'cnt_id'" :disabled="Number($parent.gate_in_packing_status)===2" @input="setValueToDetails(column.key,l)" class="select-data" :id="`${column.key}_${l}`" v-model="column.global_value" :options="$parent.countries"
                                     label="name" :reduce="(item) => item.id" >
                                     </v-select>
+
+                                   
                                 
                                     <v-select v-if="column.key === 'clr_id'" :disabled="Number($parent.gate_in_packing_status)===2" @input="setValueToDetails(column.key,l)" class="select-data" :id="`${column.key}_${l}`" v-model="column.global_value" :options="Number(accItem.clr_source) === 1 ? $parent.colors : $parent.all_colors"
                                     label="name" :reduce="(item) => item.id" >
@@ -186,7 +197,11 @@
                                         label="po_no" :reduce="(item) => item.po_id" >
                                         </v-select>
                                 
-                                        <v-select v-if="column.key === 'cnt_id'" :disabled="Number($parent.gate_in_packing_status)===2" class="select-data" :id="`${column.key}_${i+'_'+l}`" v-model="acc_item.cnt_id" :options="$parent.countries"
+                                        <v-select v-if="column.key === 'art_id'" :disabled="Number($parent.gate_in_packing_status)===2" class="select-data" :id="`${column.key}_${i+'_'+l}`" v-model="acc_item.cnt_id" :options="$parent.countries"
+                                        label="name" :reduce="(item) => item.id" >
+                                        </v-select>
+
+                                        <v-select v-if="column.key === 'cnt_id'" :disabled="Number($parent.gate_in_packing_status)===2" class="select-data" :id="`${column.key}_${i+'_'+l}`" v-model="acc_item.art_id" :options="Object.values($parent.articles)"
                                         label="name" :reduce="(item) => item.id" >
                                         </v-select>
                                     
@@ -257,7 +272,7 @@ export default {
     data() {
         return {
             accItem: this.item,
-            global_fields:false,
+            global_fields:true,
             error_msg: [],
         }
     },

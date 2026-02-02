@@ -56,11 +56,12 @@ class InitialInventoryController extends Controller
 
     private const COLUMNS = [
         ['key' => 'po_id', 'value' => 'PO No.'],
+        ['key' => 'art_id', 'value' => 'Article'],
         ['key' => 'cnt_id', 'value' => 'Country'],
         ['key' => 'clr_id', 'value' => 'Color'],
         ['key' => 'tape_id', 'value' => 'Tape Color'],
         ['key' => 'size_id', 'value' => 'Size'],
-        ['key' => 'size_name', 'value' => 'Size'],
+        ['key' => 'size_name', 'value' => 'Size Name'],
         ['key' => 'size_length', 'value' => 'Length'],
         ['key' => 'shade_id', 'value' => 'Shade'],
         ['key' => 'brand', 'value' => 'Brand'],
@@ -616,7 +617,7 @@ class InitialInventoryController extends Controller
                                 'qty' => $value['pi_qty'],
                                 'receive_qty' => $value['receive_qty'], 
                                 'mr_cat_item_id' => $pi['mr_cat_item_id'],
-                                'art_id' =>  $pi['art_id']  > 0 ? $pi['art_id']  : null, 
+                                'art_id' =>  $value['art_id']  > 0 ? $value['art_id'] :  ($pi['art_id'] > 0 ? $pi['art_id']  : null), 
                                 'stl_id' => $orderStyleByPo[$value['po_id']]->stl_id ?? $pi['stl_id'], 
                                 'order_id' => $orderStyleByPo[$value['po_id']]->order_id ?? $pi['order_id'],  
                                 'gi_order_id' => $pi['order_id'],  
@@ -766,7 +767,7 @@ class InitialInventoryController extends Controller
                                             'qty' => $value['pi_qty'],
                                             'receive_qty' => $value['receive_qty'], 
                                             'mr_cat_item_id' => $pi['mr_cat_item_id'],
-                                            'art_id' =>  $pi['art_id']  > 0 ? $pi['art_id']  : null, 
+                                            'art_id' =>  $value['art_id']  > 0 ? $value['art_id'] :  ($pi['art_id'] > 0 ? $pi['art_id']  : null), 
                                             'stl_id' => $orderStyleByPo[$value['po_id']]->stl_id ?? $pi['stl_id'], 
                                             'order_id' => $orderStyleByPo[$value['po_id']]->order_id ?? $pi['order_id'],  
                                             'gi_order_id' => $pi['order_id'],  
@@ -797,7 +798,7 @@ class InitialInventoryController extends Controller
                                             'qty' => $value['pi_qty'],
                                             'receive_qty' => $value['receive_qty'], 
                                             'mr_cat_item_id' => $pi['mr_cat_item_id'],
-                                            'art_id' =>  $pi['art_id']  > 0 ? $pi['art_id']  : null, 
+                                             'art_id' =>  $value['art_id']  > 0 ? $value['art_id'] :  ($pi['art_id'] > 0 ? $pi['art_id']  : null), 
                                             'stl_id' => $orderStyleByPo[$value['po_id']]->stl_id ?? $pi['stl_id'], 
                                             'order_id' => $orderStyleByPo[$value['po_id']]->order_id ?? $pi['order_id'],  
                                             'gi_order_id' => $pi['order_id'],  
@@ -1238,7 +1239,7 @@ class InitialInventoryController extends Controller
         ->toArray();
 
         $pi_data =   $gate_in_details->map(function($q) use ($acc_details){
-            $q->expand = false;
+            $q->expand = true;
             $q->checked = true;
             $q->bin_id = $q->bin_id > 0 ? (int) $q->bin_id : null;
             $q->po_source = (int) $q->po_source;//1=Order Wise PO,2=Style Wise PO
@@ -1261,6 +1262,7 @@ class InitialInventoryController extends Controller
             $visibilityConditions = [
                 'po_id'       => $sizeDetailsCollection->where('po_id', '>', 0)->count() > 0,
                 'cnt_id'      => $sizeDetailsCollection->where('cnt_id', '>', 0)->count() > 0,
+                'art_id'      => $sizeDetailsCollection->where('art_id', '>', 0)->count() > 0,
                 'clr_id'      => $sizeDetailsCollection->where('clr_id', '>', 0)->count() > 0,
                 'tape_id'     => $sizeDetailsCollection->where('tape_id', '>', 0)->count() > 0,
                 'size_id'     => $sizeDetailsCollection->where('size_id', '>', 0)->count() > 0,
@@ -1337,18 +1339,18 @@ class InitialInventoryController extends Controller
         ->leftJoin('mr_booking_details as cpsd','cpsd.booking_id','cpd.id')
         ->leftJoin('mr_booking_size_details as cpzd','cpzd.booking_id','cpd.id')
         ->whereIn('cpd.id',$details_id)
-        ->selectRaw("cpd.id as booking_id,null as cm_pi_details_id, cpsd.clr_id,cpsd.size_id,COALESCE(cpzd.qty,cpsd.garment_qty) as garments_qty,cpzd.size_length,cpsd.shade_id,cpsd.brand,cpsd.tex_id,cpzd.tape_id,
+        ->selectRaw("cpd.id as booking_id,null as cm_pi_details_id, COALESCE(cpsd.clr_id,cpsd.crl_id,cpd.mr_material_color_id) as clr_id,cpsd.size_id,COALESCE(cpzd.qty,cpsd.garment_qty) as garments_qty,cpzd.size_length,cpsd.shade_id,cpsd.brand,cpsd.tex_id,cpzd.tape_id,
             COALESCE(cpzd.po_id,cpsd.po_id) as po_id,cpsd.country_id as cnt_id,cpsd.unit_consumption as consumption,cpsd.size_name,
             COALESCE(cpzd.size_length,cpsd.size_length) as size_length,COALESCE(cpzd.mr_product_size_name,cpsd.mr_product_size_name) as mr_product_size_name,
             COALESCE(cpzd.booking_qty,cpsd.qty) as pi_qty,null as receive_qty,null as import_child_pi_id,null as pi_size_details_id,
-            cpsd.id as booking_details_id,cpzd.id as booking_zipper_details_id,
+            cpsd.id as booking_details_id,cpzd.id as booking_zipper_details_id,cpd.art_id,
             null as pi_zipper_details_id")
         ->orderBy('cpd.id','asc')
         ->get()
         ->groupBy('booking_id');
 
         $pi_data =   $booking_details->map(function($q) use ($booking_size_details,$gate_in){
-            $q->expand = false;
+            $q->expand = true;
             $q->checked = $gate_in->packing_status > 0 ? false : true;
             $q->bin_id = null;
             $q->po_source = 1;//1=Order Wise PO,2=Style Wise PO
@@ -1357,9 +1359,10 @@ class InitialInventoryController extends Controller
             $q->uom = (int) $q->uom ?? null;
             $sizeDetailsCollection = collect($booking_size_details[$q->booking_id] ?? []);
             $visibilityConditions = [
-                'po_id'       => $sizeDetailsCollection->where('po_id', '>', 0)->count() > 0,
+                'po_id'       => true,
                 'cnt_id'      => $sizeDetailsCollection->where('cnt_id', '>', 0)->count() > 0,
-                'clr_id'      => $sizeDetailsCollection->where('clr_id', '>', 0)->count() > 0,
+                'art_id'      => false,
+                'clr_id'      => true,
                 'tape_id'     => $sizeDetailsCollection->where('tape_id', '>', 0)->count() > 0,
                 'size_id'     => $sizeDetailsCollection->where('size_id', '>', 0)->count() > 0,
                 'size_name'   => $sizeDetailsCollection->filter(fn($q) => (empty($q->size_id) || $q->size_id == 0) && !empty($q->size_name) )->count() > 0,
@@ -1410,18 +1413,18 @@ class InitialInventoryController extends Controller
         ->leftJoin('cm_pi_size_details as cpsd','cpsd.cm_pi_details_id','cpd.id')
         ->leftJoin('cm_pi_zipper_details as cpzd','cpzd.cm_pi_details_id','cpd.id')
         ->whereIn('cpd.id',$cm_pi_details_id)
-        ->selectRaw("cpd.id as cm_pi_details_id, cpsd.clr_id,cpsd.size_id,COALESCE(cpzd.qty,cpsd.garment_qty) as garments_qty,cpzd.size_length,cpsd.shade_id,cpsd.brand,cpsd.tex_id,cpzd.tape_id,
+        ->selectRaw("cpd.id as cm_pi_details_id, COALESCE(cpsd.clr_id,cpd.clr_id) as clr_id,cpsd.size_id,COALESCE(cpzd.qty,cpsd.garment_qty) as garments_qty,cpzd.size_length,cpsd.shade_id,cpsd.brand,cpsd.tex_id,cpzd.tape_id,
             COALESCE(cpzd.po_id,cpsd.po_id) as po_id,cpsd.country_id as cnt_id,cpsd.pi_unit_consumption as consumption,cpsd.size_name,
             COALESCE(cpzd.size_length,cpsd.size_length) as size_length,COALESCE(cpzd.mr_product_size_name,cpsd.mr_product_size_name) as mr_product_size_name,
             COALESCE(cpzd.pi_qty,cpsd.pi_qty,cpd.pi_qty) as pi_qty,null as receive_qty,null as import_child_pi_id,cpsd.id as pi_size_details_id,
-            null as booking_details_id,null as booking_zipper_details_id,
+            null as booking_details_id,null as booking_zipper_details_id,cpd.art_id,
             cpzd.id as pi_zipper_details_id")
         ->orderBy('cpd.id','asc')
         ->get()
         ->groupBy('cm_pi_details_id');
 
         $pi_data =   $pi_details->map(function($q) use ($pi_size_details,$gate_in){
-            $q->expand = false;
+            $q->expand = true;
             $q->checked = $gate_in->packing_status > 0 ? false : true;
             $q->bin_id = null;
             $q->po_source = 1;//1=Order Wise PO,2=Style Wise PO
@@ -1430,9 +1433,10 @@ class InitialInventoryController extends Controller
             $q->uom = (int) $q->uom ?? null;
             $sizeDetailsCollection = collect($pi_size_details[$q->cm_pi_details_id] ?? []);
             $visibilityConditions = [
-                'po_id'       => $sizeDetailsCollection->where('po_id', '>', 0)->count() > 0,
+                'po_id'       => true,
                 'cnt_id'      => $sizeDetailsCollection->where('cnt_id', '>', 0)->count() > 0,
-                'clr_id'      => $sizeDetailsCollection->where('clr_id', '>', 0)->count() > 0,
+                'art_id'      => false,
+                'clr_id'      => true,
                 'tape_id'     => $sizeDetailsCollection->where('tape_id', '>', 0)->count() > 0,
                 'size_id'     => $sizeDetailsCollection->where('size_id', '>', 0)->count() > 0,
                 'size_name'   => $sizeDetailsCollection->filter(fn($q) => (empty($q->size_id) || $q->size_id == 0) && !empty($q->size_name) )->count() > 0,
@@ -1487,7 +1491,7 @@ class InitialInventoryController extends Controller
             ->whereIn('icp.import_child_item_details_id',$import_child_detail_ids)
             ->selectRaw("icp.id as import_child_pi_id,icp.import_child_item_details_id,icp.cm_pi_size_details_id as pi_size_details_id,null as pi_zipper_details_id,cpsd.tape_id,cpsd.shade_id,cpsd.brand,cpsd.tex_id,icp.clr_id,
             icp.country_id as cnt_id,icp.size_length,cpsd.size_name,icp.mr_product_size_name,icp.qty as pi_qty,
-            null as receive_qty,icp.garment_qty as garments_qty,icp.consumption,icp.po_id,cpsd.size_id,
+            null as receive_qty,icp.garment_qty as garments_qty,icp.consumption,icp.po_id,cpsd.size_id,null as art_id,
             null as booking_details_id,null as booking_zipper_details_id")
             ->orderBy('icp.id','asc')
             ->get()
@@ -1495,7 +1499,7 @@ class InitialInventoryController extends Controller
    
 
         $pi_data = $import_child->map(function($q) use ($import_child_details,$gate_in){
-            $q->expand = false;
+            $q->expand = true;
             $q->checked = $gate_in->packing_status > 0 ? false : true;
             $q->bin_id = null;
             $q->po_source = 1;//1=Order Wise PO,2=Style Wise PO
@@ -1504,9 +1508,10 @@ class InitialInventoryController extends Controller
             $q->uom = (int) $q->uom ?? null;
             $sizeDetailsCollection = collect($import_child_details[$q->import_child_details_id] ?? []);
             $visibilityConditions = [
-                'po_id'       => $sizeDetailsCollection->where('po_id', '>', 0)->count() > 0,
+                'po_id'       => true,
                 'cnt_id'      => $sizeDetailsCollection->where('cnt_id', '>', 0)->count() > 0,
-                'clr_id'      => $sizeDetailsCollection->where('clr_id', '>', 0)->count() > 0,
+                'art_id'      => false,
+                'clr_id'      => true,
                 'tape_id'     => $sizeDetailsCollection->where('tape_id', '>', 0)->count() > 0,
                 'size_id'     => $sizeDetailsCollection->where('size_id', '>', 0)->count() > 0,
                 'size_name'   => $sizeDetailsCollection->filter(fn($q) => (empty($q->size_id) || $q->size_id == 0) && !empty($q->size_name) )->count() > 0,

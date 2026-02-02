@@ -3152,7 +3152,8 @@ class ProformaInvoiceController extends Controller
                                         'ar.construction',
                                         'ar.composition',
                                         'a.consumption',
-                                        'u.measurement_name as uom'
+                                        'u.measurement_name as uom',
+                                        DB::raw('COALESCE(c.stock_booking_qty, 0) AS stock_booking_qty')
                                     )
                                     ->leftJoin("cm_pi_master as b", "a.pi_id", "b.id")
                                     ->leftJoin("cm_pi_size_details as c", "a.id", "c.cm_pi_details_id")

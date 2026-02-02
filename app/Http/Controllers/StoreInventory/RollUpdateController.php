@@ -2511,7 +2511,7 @@ class RollUpdateController extends Controller
                 if ($input['order_id'] != null && $input['order_id'] != '') {
                     $p['order_id'] = $input['order_id'];
                     $gKey = $roll['gate_in_id'] . '-' . ($piIds??$bookingIds);
-                    $p['gi_details_id'] = $giChildDataKey[$gKey] ?? null;
+                    // $p['gi_details_id'] = $giChildDataKey[$gKey] ?? null;
                     $p['assign_bom_id'] = $input['bom_id'];
                     $p['item_id'] = $input['item_id'];
                 }
@@ -2535,7 +2535,17 @@ class RollUpdateController extends Controller
                 //     unset($p['item_id']);
                 // }
                 $p['act_width'] = $roll['act_width'];
-
+                // check in details
+                $gInDId = $giChildDataKey[$gKey] ?? null;
+                
+                if($gInDId != null && ($gInDId != $roll['gi_details_id'] || $p['gi_details_id'] == null)) {
+                    $p['gi_details_id'] = $gInDId;
+                    $roll['gi_details_id'] = $gInDId;
+                    // dd($gInDId);
+                }else {
+                    $p['gi_details_id'] = $roll['gi_details_id'];
+                }
+                
                 // $p['before_wash_width'] = $roll['before_wash_width'];
                 // update/create fabric
                 if ($fabId != '') {

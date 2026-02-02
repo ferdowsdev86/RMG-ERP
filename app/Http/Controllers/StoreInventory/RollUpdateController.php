@@ -1057,6 +1057,7 @@ class RollUpdateController extends Controller
             }
             // dd($dirGateInOrderInfo);
             // Fetch order information for consignment gate-ins
+            // dd($importMasterIds);
             if (!empty($importMasterIds)) {
                 $consignmentOrderInfo = DB::table('mbmcomm.import_child as ic')
                     ->leftJoin('mbmcomm.import_child_pi as pi', 'ic.id', 'pi.import_child_id')
@@ -1067,6 +1068,7 @@ class RollUpdateController extends Controller
                     ->toArray();
                 $orderInfo = array_merge($orderInfo, $consignmentOrderInfo);
             }
+ 
             // roll files
             $query = DB::table('mbm_store_inventory.cca_shade_shrinkage_files as f')
                 ->select('f.name as file_name', 'r.roll_no')
@@ -1217,8 +1219,9 @@ class RollUpdateController extends Controller
             // dd($getPiIds, $bookingIds, $itemIds);
             $getPi = [];
             $getBooking = [];
+
             if(count($getPiIds) > 0) {
-                $pi = DB::table('cm_pi_master as p')
+                $getPi = DB::table('cm_pi_master as p')
                     ->select(
                         'p.id as pi_id',
                         'p.pi_no',
@@ -1242,6 +1245,7 @@ class RollUpdateController extends Controller
                     ->whereIn('pd.order_id', $ordIds)
                     ->get()
                     ->toArray();
+      
             }
 
             if(count($bookingIds) > 0) {
@@ -1266,6 +1270,7 @@ class RollUpdateController extends Controller
                     ->get()
                     ->toArray();
             }
+            // dd($getBooking, $getPi);
             $pi = array_merge($getBooking, $getPi);
             // dd($pi);
             // get stock data

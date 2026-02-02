@@ -609,7 +609,6 @@ class BudgetController extends Controller
                 $rep_to = DB::table('hr_as_basic_info')->where('reporting_to', $ass_ids)->pluck('associate_id');
                 $uids = DB::table('users')->whereIn('associate_id', $rep_to)->pluck('id')->toArray();
                 array_push($uids, (string) auth()->user()->id);
-                // dd($uids);
                 $budgetData = CashBudgetTransfer::with([
                     'childs.coa',
                     'childs.childs',
@@ -623,7 +622,7 @@ class BudgetController extends Controller
                 ])
                 ->where(function ($q) use ($cc_qry3) {
                     $q->whereIn('cost_center_id', $cc_qry3);
-                    if (auth()->user()->canany(['Budget HOD Approve'])) {
+                    if (auth()->user()->can(['Budget HOD Approve'])) {
                         $q->orWhereIn('status', [1, 4]);
                     }
                 })
@@ -683,14 +682,13 @@ class BudgetController extends Controller
                 ->orderBy('status', 'asc')
                 ->orderBy('month', 'desc')
                 ->get();
-                // dd($req->budget_month);
             }
         }
+
         $data = [
             'budget_data' => $budgetData
         ];
-
-        // dd($data);
+        
         return $data;
     }
 

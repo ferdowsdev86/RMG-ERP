@@ -1203,7 +1203,9 @@ class NewBookingController extends Controller
                         'a.art_name as article',
                         'a.construction',
                         'a.composition',
-                        'u.measurement_name as uom'
+                        'u.measurement_name as uom',
+                        'd.unit_consumption as consumption',
+                        DB::raw('COALESCE(d.stock_booking_qty, 0) AS stock_booking_qty')
                     )
                     ->leftJoin("mr_booking as b", "b.booking_master_id", "m.id")
                     ->leftJoin("mr_booking_details as d", "d.booking_id", "b.id")

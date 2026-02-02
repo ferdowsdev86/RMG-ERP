@@ -92,8 +92,8 @@
                           <th>Month</th>
                           <th>Budget Amount</th>
                           <th>Approved Amount</th>
-                          <th>Created By</th>
-                          <th>Created At</th>
+                          <th>Budget Input By</th>
+                          <th>Budget Input At</th>
                           <th>Status</th>
                           <th>HOD Approved By </th>
                           <th>Finance Approved By</th>
@@ -110,10 +110,10 @@
                           <td class="text-right">{{ dt.budget_amount }}</td>
                           <td class="text-right">{{ dt.approved_amount }}</td>
                           <td nowrap>
-                            {{ dt.budget_input_by?.name }} ({{ dt.budget_input_by?.associate_id }})
+                            {{ dt.budget_input_by?.name }} {{ dt.budget_input_by ? `(${dt.budget_input_by.associate_id})` : '' }}
                           </td>
                           <td nowrap class="text-center">
-                            {{ formatDate(dt.created_at) }}
+                            {{ dt.budget_input_by ? formatDate(dt.updated_at) : '' }}
                           </td>
                           <td>
                             <span class="badge badge-warning" v-if="dt.status == 0">

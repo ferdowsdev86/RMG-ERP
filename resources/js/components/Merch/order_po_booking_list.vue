@@ -281,7 +281,13 @@ export default {
                             label: "Sent to Store",
                             icon: "las la-arrow-right",
                             action: this.sentToStore,
-                            disabled: row => !row.is_store_sent
+                            disabled: row => {
+                                if (row.sent_status == 1) {
+                                    return true;
+                                } else {
+                                    return false;
+                                }
+                            }
                         },
                         { 
                             label: "Download File",
@@ -387,8 +393,8 @@ export default {
         },
 
         renderStatus(row) {
-            const sent = row.is_store_sent === '1';
-            const returned = row.is_store_sent === '0' && row.return_by != null;
+            const sent = row.sent_status === '1';
+            const returned = row.sent_status === '0' && row.return_by != null;
 
             if (!sent && !returned) {
                 return 'N/A';

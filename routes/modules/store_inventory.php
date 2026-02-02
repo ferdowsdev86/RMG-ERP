@@ -449,6 +449,8 @@ Route::group(['prefix' => 'store_inventory', 'namespace' => 'StoreInventory'], f
     Route::get('get-warehouse-n-bins', 'GateIn2InventoryController@getWarehouseNBins');
     Route::get('gate-in-to-inventory-attributes', 'GateIn2InventoryController@attributes');
     Route::get('gate-in-to-inventory-items', 'GateIn2InventoryController@items');
+    Route::get('get-acc-details', 'GateIn2InventoryController@accDetails');
+    Route::post('move-acc-inv to-stock', 'GateIn2InventoryController@accMoveToStock');
     // Route::get('gate-in-to-inventory-report', 'GateIn2InventoryController@getReportOptimized');
     Route::get('gate-in-to-inventory-report', function () {
         $category = request()->query('category');

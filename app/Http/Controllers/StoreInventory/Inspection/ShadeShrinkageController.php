@@ -1135,7 +1135,7 @@ class ShadeShrinkageController extends Controller
                     $data_shrinkage_group->where('stage', 'many');
                 }
 
-                if ($buyer_id == '68' && $shrinkage_sheet == '1') {
+                if (in_array($buyer_id, ['68', '44']) && $shrinkage_sheet == '1') {
                     $data_shrinkage_group->where('buyer_id', $buyer_id);
                 } else {
                     $data_shrinkage_group->where('buyer_id', 0);
@@ -1546,7 +1546,7 @@ class ShadeShrinkageController extends Controller
                     $data_shrinkage_group->where('stage', 'many');
                 }
 
-                if ($buyer_id == '68' && $shrinkage_sheet == '1') {
+                if (in_array($buyer_id, ['68', '44']) && $shrinkage_sheet == '1') {
                     $data_shrinkage_group->where('buyer_id', $buyer_id);
                 } else {
                     $data_shrinkage_group->where('buyer_id', 0);
@@ -2260,7 +2260,7 @@ class ShadeShrinkageController extends Controller
                     ->select('min_length_percentage', 'max_length_percentage', 'min_width_percentage', 'max_width_percentage', 'group')
                     ->whereIn('group', $shrinkage_group_id);
 
-                if ($buyer_id == '68' && $shrinkage_sheet == '1') {
+                if (in_array($buyer_id, ['68', '44']) && $shrinkage_sheet == '1') {
                     $data_shrinkage_group->where('buyer_id', $buyer_id);
                 } else {
                     $data_shrinkage_group->where('buyer_id', 0);

@@ -498,7 +498,7 @@
                                                                         </th>
                                                                         <th class="text-right" v-if="(availableColumn[categoryName].find(({ name }) => name === 'Inventory')).isVisible">
                                                                             <template v-if="prev_request && prev_request.has_inventory == 'true'">
-                                                                                {{ numberFormat(parseFloat(summary.inventory_qty) + parseFloat(summary.booking_qty), 0, '.', ',') }}
+                                                                               {{ numberFormat(parseFloat(summary.inventory_qty) + parseFloat(summary.booking_qty), 0, '.', ',') }}
                                                                             </template>
                                                                         </th>
                                                                         <th class="text-right" v-if="(availableColumn[categoryName].find(({ name }) => name === 'Stock')).isVisible">
@@ -560,7 +560,7 @@
                                                                         </td>
                                                                         <td class="text-right" v-if="(availableColumn[categoryName].find(({ name }) => name === 'Inventory')).isVisible">
                                                                             <!-- @click="getRollInfo(data, '1', 'inventory')" -->
-                                                                            <a class="hover-text-primary">
+                                                                            <a class="hover-text-primary"  @click="showAccInvDetails(data)">
                                                                                 {{ numberFormat((data.inventory_qty + data.booking_qty), 2, '.', ',') }}
                                                                             </a>
                                                                         </td>
@@ -2353,6 +2353,91 @@
             </div>
             <!-- End of Summary modal Details -->
 
+            <!-- Summary modal Details -->
+            <div id="right_modal_item" v-if="accDetailsModal" role="dialog" aria-labelledby="right_modal_item" class="modal right fade show"
+        aria-modal="true" style="display: block;background:rgba(0,0,0,0.5);">
+        <div class="modal-dialog modal-lg right-modal-width" role="document" style="width:100% !important;">
+            <div class="modal-content" style="overflow: hidden;">
+                        <div class="modal-header">
+                            <div class="row w-100">
+                                <div class="col-md-4 d-flex">
+                                    <a class="view prev_btn-job" @click="accDetailsModal=false" data-toggle="tooltip" data-dismiss="modal" data-placement="top" title="" data-original-title="Back to Report">
+                                    <i class="las la-chevron-left"></i>
+                                    </a>
+                                    <h5 class="modal-title right-modal-title text-center capitalize" id="modal-title-common" style="font-weight: 700;">
+                                    {{ selected_acc.order_code }} - {{ selected_acc.item_name }} Details
+                                    </h5>
+                                </div>
+                                <div class="col-7 p-0 text-center">
+                                   <button v-if="!acc_edit" type="button" class="btn btn-sm btn-primary" @click="acc_edit=!acc_edit"><i class="fa fa-edit"></i></button>
+                                   
+                                   <button v-if="acc_edit" type="button" class="btn btn-sm btn-danger" @click="acc_edit=false"><i class="fa fa-times"></i></button>
+                                   <button v-if="acc_edit" type="button" class="btn btn-sm btn-success ml-3"  @click="moveAccToStock()"><i class="fa fa-save"></i></button>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="modal-body" style="padding-top: 0;">
+                            <div class="col-md-12">
+                                <table class="table table-bordered table-hover table-fixed table-head item-table-head" border="1" id="summary-roll-table">
+                                    <thead>
+                                        <tr>
+                                            <th class="bg-primary text-white" width="5%" v-show="acc_edit">
+                                                    <input
+                                                    class="form-check-input"
+                                                    type="checkbox"
+                                                    id="check_all"
+                                                    v-model="all_acc_checked"
+                                                    @change="allAccChecked"
+                                                    >
+                                            </th>
+                                            <th class="bg-primary text-white" width="5%">SL</th>
+                                            <th class="bg-primary text-white text-center" style="vertical-align: middle;" width="10%">Order No. </th>
+                                            <th class="bg-primary text-white text-center" style="vertical-align: middle;" width="10%">Style </th>
+                                            <th class="bg-primary text-white text-center" style="vertical-align: middle;" width="10%">Acc Code </th>
+                                            <th class="bg-primary text-white text-center" style="vertical-align: middle;" width="5%">Qty</th>
+
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        <template v-if="accDetailsLoader">
+                                            <i class="fa fa-spinner fa-spin"></i>
+                                        </template>
+                                        <template v-else>
+                                            <tr v-for="(item, k) in acc_details_list" :key="k" class="text-center">
+                                                <td v-show="acc_edit">
+                                                   
+                                                    <input
+                                                    class="form-check-input"
+                                                    type="checkbox"
+                                                    :id="`${k}_checkbox`"
+                                                    v-model="item.checked"
+                                                    >
+                                                </td>
+                                                <td>{{ k +1}}</td>
+                                                <td>{{  selected_acc.order_code }}</td>
+                                                <td>{{  selected_acc.stl_no }}</td>
+                                                <td>{{ item.acc_code }}</td>
+                                                <td>{{ item.remaining_qty }}</td>
+                                           
+                                            </tr>
+                                        </template>
+                                    </tbody>
+                                    <tfoot>
+                                        <tr>
+                                            <th :colspan="acc_edit ? 5 :4">Total</th>
+                                            <th class="text-center">{{ acc_details_list.reduce((total,{remaining_qty}) => Number(total)+Number(remaining_qty||0),0) }}</th>
+                                        </tr>
+                                    </tfoot>
+                                </table>
+                            </div>
+                                                        
+
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <!-- End of Summary modal Details -->
+
         </div>
     </div>
     <!-- /.page-content -->
@@ -2374,6 +2459,9 @@
                 orderChangeSubmitBtnDisabled: false,
                 warehouseNBins: null,
                 displayWarehouseNBin: false,
+                accDetailsModal:false,
+                accDetailsLoader:false,
+                acc_edit:false,
                 url: window.location.origin,
                 attributes:[],
                 isCollapsed: false,
@@ -2384,6 +2472,8 @@
                 viewType:'view',
                 warehouses: [],
                 binLists: [],
+                acc_details_list:[],
+                selected_acc:{},
                 disposal_info:{
                     loading: false,
                     data:[],
@@ -2646,6 +2736,7 @@
                 selectedType: "",
                 selectedCategory: "",
                 item_lists: [],
+                all_acc_checked:false
                 // display_with_remaining_checkbox: false,
                 // items: [{'value': 23, 'label': 'Shell'}]
             };
@@ -2756,6 +2847,63 @@
             },
         },
         methods: {
+            async showAccInvDetails(data)
+            {
+                this.selected_acc = data;
+                this.acc_details_list = [];
+                this.accDetailsModal = true;
+                this.accDetailsLoader = true;
+                    await http.get(`/store_inventory/get-acc-details?grp_key=${data.grp_key}`)
+                    .then(res => {
+                        this.accDetailsLoader = false;
+                        this.acc_details_list = res.data;
+                        if(this.acc_details_list.length)
+                        {
+                            this.acc_details_list.forEach(item => {
+                                item.checked = false;
+                            });
+                        }
+                    })
+                    .catch(err => {
+                        this.accDetailsLoader = false;
+                        console.log(err);
+                        
+                    });
+            },
+            allAccChecked()
+            {
+
+                this.acc_details_list.forEach(item => {
+                    item.checked = this.all_acc_checked;
+                });
+            },
+            async moveAccToStock()
+            {
+                if(this.acc_item_btn_loader) return;
+
+                this.acc_item_btn_loader = true;
+                const items = this.acc_details_list.filter(item => item.checked);
+                if(items.length)
+                {
+                    await axios.post(`/store_inventory/move-acc-inv to-stock`,{
+                        acc_data:this.selected_acc,
+                        acc_items:items
+                    })
+                    .then(res => {
+                        this.acc_item_btn_loader = false;
+                        if(res.data.status === 'success')
+                        {
+                            this.getReport('web', 1, true);
+                            this.accDetailsModal = false;
+                        }
+                    })
+                    .catch(err => {
+                        this.acc_item_btn_loader = false;
+                        console.log(err);
+                        
+                    });
+                }
+            },
             downloadSummaryRollRecord() {
                 var table = document.getElementById('summary-roll-table');
 

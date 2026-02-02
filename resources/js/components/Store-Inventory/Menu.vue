@@ -433,11 +433,10 @@
                     </a>
 
                     <ul id="order_sync" class="iq-submenu collapse" data-parent="#iq-sidebar-toggle">
-                        <li class="@if($segment2=='sync-order') active @endif">
-                            <a :href="`${url}/support/sync-order`">
-                                <i class="las la-sync"></i> Sync Order
-                            </a>
-                        </li>
+                        
+                        <router-link v-if="canAny(['Store Support'])" tag="li" :to="{ name: 'orderSync' }" :class="{ active: isActive('sync-order') }">
+                            <a class="iq-waves-effect"><i class="las la-sync"></i> Sync Order</a>
+                        </router-link>
                     </ul>
                 </li>
             </template>

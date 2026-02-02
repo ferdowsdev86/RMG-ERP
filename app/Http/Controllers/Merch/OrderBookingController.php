@@ -60,7 +60,7 @@ class OrderBookingController extends Controller
             $data['uom'] = DB::table('uom')->select('id', 'measurement_short_name')->get();
             $data['buyer'] = collect(buyer_by_id())->values();
             $suppliers = supplier_by_id();
-            $data['supplier'] = collect($suppliers)->values();
+            $data['supplier'] = collect($suppliers)->whereNotNull('sup_name')->where('sup_name', '!=', '')->values();
             $data['booking_supplier'] = collect($suppliers)->where('status', 1)->values();
             // $supItems = DB::table('mr_supplier_item_type')->get();
             // $data['supplier_items'] = collect($supItems)->groupBy('mr_supplier_sup_id', true)->map(function ($q) {
@@ -8260,6 +8260,71 @@ class OrderBookingController extends Controller
         return response()->json($data);
     }
 
+    public function getArtInvStock(Request $request)
+    {
+        $data['type'] = 'error';
+        try {
+            $units = DB::table('hr_unit')->pluck('hr_unit_short_name', 'hr_unit_id');
+            $ordStockQty = DB::table('mbm_store_inventory.st_inventory as i')
+                ->select(
+                    's.stl_no', 'i.unit_id', 'o.order_code', 'o.pcd', 'o.order_delivery_date', 'i.order_id', 'i.item_id', 'i.clr_id', 'i.art_id', 'i.roll', 'i.remaining_qty as qty', DB::raw("CONCAT_WS('-', i.unit_id,i.order_id,i.item_id,i.clr_id,i.art_id) as item_key"), DB::raw("CONCAT_WS('-', i.clr_id,i.art_id) as clr_art"),
+                    DB::raw("CASE WHEN i.roll_stage = 1 THEN i.remaining_qty ELSE 0 END as inv_qty"),
+                    DB::raw("CASE WHEN i.roll_stage = 2 THEN i.remaining_qty ELSE 0 END as qty"),
+                    DB::raw("CASE WHEN i.roll_stage = 3 THEN i.remaining_qty ELSE 0 END as leftover_qty"),
+                )
+                ->leftJoin('mr_order_entry as o', 'i.order_id', '=', 'o.order_id')
+                ->leftJoin('mr_style as s', 'o.mr_style_stl_id', '=', 's.stl_id')
+                ->whereIn('i.roll_stage', [1,2,3])
+                ->where('i.remaining_qty', '>', 0)
+                ->where('o.mr_buyer_b_id', $request->buyer_id)
+                ->where('i.art_id', $request->art_id)
+                // ->where('i.clr_id', $request->clr_id)
+                ->whereNotNull('i.roll')
+                ->get();
+
+            $totalQty = collect($ordStockQty)->sum('qty')??0;
+            $totalInvQty = collect($ordStockQty)->sum('inv_qty')??0;
+            $totalLeftoverQty = collect($ordStockQty)->sum('leftover_qty')??0;
+
+            $item = item_by_id();
+            $getColor = material_color_by_id();
+            $article = article_by_id();
+            $ordStockQty = collect($ordStockQty)->groupBy('item_key', true)
+                ->map(function($i)use($units, $getColor, $article, $item){
+                    $obj = collect($i)->first();
+                    $artClr = (object)[];
+                    $artClr->unit_name = $units[$obj->unit_id]??null;
+                    $artClr->stl_no = $obj->stl_no;
+                    $artClr->order_code = $obj->order_code;
+                    $artClr->pcd = $obj->pcd;
+                    $artClr->odd = $obj->order_delivery_date;
+                    $artClr->clr_name = ($getColor[$obj->clr_id]->clr_name??null).'-'.($getColor[$obj->clr_id]->clr_addt_name??null);
+                    $artClr->article_name = $article[$obj->art_id]->art_name??null;
+                    $artClr->total_stock = collect($i)->sum('qty')??0;
+                    $artClr->total_inv = collect($i)->sum('inv_qty')??0;
+                    $artClr->total_leftover = collect($i)->sum('leftover_qty')??0;
+                    // $artClr->checked = false;
+                    // $artClr->qty_yds = 0;
+                    // $artClr->rolls = collect($i)->map(function($r){
+                    //     return collect($r)->only(['roll', 'inv_qty', 'qty', 'checked'])->merge(['checked'=>false]);
+                    // });
+                    return $artClr;
+                })->values();
+            // dd($ordStockQty);
+            $data['type'] = 'success';
+            $data['value'] = [
+                'data' => count($ordStockQty) > 0?$ordStockQty:null,
+                'total_qty' => $totalQty,
+                'total_inv' => $totalInvQty,
+                'total_leftover' => $totalLeftoverQty,
+            ];
+
+        } catch (\Exception $e) {
+            $data['message'] = $e->getMessage();
+        }
+        return response()->json($data);
+    }
+
     public function getArtStock(Request $request)
     {
         $data['type'] = 'error';
@@ -8302,7 +8367,7 @@ class OrderBookingController extends Controller
                         return collect($r)->only(['roll', 'qty', 'checked'])->merge(['checked'=>false]);
                     });
                     return $artClr;
-                })->all();
+                })->values();
 
             $data['type'] = 'success';
             $data['value'] = [
@@ -8438,5 +8503,78 @@ class OrderBookingController extends Controller
         })->values()->toArray();
 
         return response()->json($po_list);
+    }
+
+    public function clrArtStock(Request $request)
+    {
+        // dd($request->all());
+        try {
+            if(empty($request->art_id)) {
+                return [
+                    'type' => 'error',
+                    'message' => 'No article select'
+                ];
+            }
+            $getStock = DB::table('mbm_store_inventory.st_inventory as i')
+                ->selectRaw("
+                    s.stl_no, o.order_code, i.order_id, i.unit_id, i.clr_id, i.art_id, i.roll,
+                    CONCAT_WS('-', i.clr_id, i.art_id) as clr_art,
+                    i.remaining_qty as qty
+                ")
+                ->leftJoin('mbm_store_inventory.gate_in as gi', 'i.gate_in_id', 'gi.id')
+                ->leftJoin('mr_order_entry as o', 'i.order_id', 'o.order_id')
+                ->leftJoin('mr_style as s', 'o.mr_style_stl_id', 's.stl_id')
+                ->leftJoin('mr_cat_item as item', 'i.item_id', 'item.id')
+                ->where('i.unit_id', $request->unit_id)
+                ->where('gi.mr_supplier_id', $request->supplier_id)
+                ->where('i.art_id', $request->art_id)
+                ->where('i.clr_id', $request->clr_id)
+                ->whereNotNull('i.roll')
+                ->where('i.roll_stage', 2)
+                ->where('i.remaining_qty', '>', 0)
+                ->where('item.ref_item', 'fabric')
+                ->get();
+
+            if($getStock == null) {
+                return [
+                    'type' => 'warning',
+                    'message' => 'No stock found!'
+                ];
+            }
+
+            $getArticles = collect(article_by_id())->pluck('art_name', 'id');
+            $getColor = collect(material_color_by_id())->pluck('clr_name', 'clr_id');
+
+            $artClr = (object)[];
+            $artClr->total_yds = collect($getStock)->sum('qty')??0;
+            $artClr->data = collect($getStock)->groupBy('order_id', true)
+                ->map(function($o) use($getArticles, $getColor) {
+                    $obj = $o->first();
+                    $ord = (object)[];
+                    $ord->total_yds = collect($o->sum('qty'))??0;
+                    $ord->order_code = $obj->order_code;
+                    $ord->stl_no = $obj->stl_no;
+                    $ord->clr_name = $getColor[$obj->clr_id]??null;
+                    $ord->art_name = $getArticles[$obj->art_id]??null;
+
+                    $ord->total_yds = collect($o)->sum('qty')??0;
+                    $ord->checked = false;
+                    $ord->qty_yds = 0;
+                    $ord->rolls = collect($o)->map(function($r){
+                        return collect($r)->only(['roll', 'qty', 'checked'])->merge(['checked'=>false]);
+                    });
+                    return $ord;
+                })->values();
+            return [
+                'type' => 'success',
+                'value' => $artClr
+            ];
+            
+        } catch (\Exception $e) {
+            return [
+                'type' => 'error',
+                'value' => $e->getMessage()
+            ];
+        }
     }
 }

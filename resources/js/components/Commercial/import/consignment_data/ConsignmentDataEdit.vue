@@ -531,10 +531,7 @@
                                 <thead>
                                     <tr>
                                         <th scope="col"></th>
-                                        <!-- <th scope="col">Inv. No.</th>
-                                                                <th scope="col">Inv. Date</th> -->
                                         <th scope="col">PI. No.</th>
-                                        <!-- <th scope="col">U. Price</th> -->
                                         <th scope="col">Qty</th>
                                         <th scope="col">Value</th>
                                     </tr>
@@ -551,48 +548,34 @@
                                             </button>
                                         </td>
 
-                                        <!-- <td>
-                                                                    <a
-                                                                        href="#"
-                                                                        @click="editPiInfo(pi_data, index)"
-                                                                    >
-                                                                        {{ pi_data.inv_no }}
-                                                                    </a>
-                                                                </td>
-                                                                <td>
-                                                                    {{ pi_data.inv_date }}
-                                                                </td> -->
                                         <td>
                                             <a href="#" @click="editPiInfo(pi_data, index)">
                                                 {{ pi_data.pi_no }}
                                             </a>
                                         </td>
-                                        <!-- <td>
-                                                                    {{ pi_data.u_price }}
-                                                                </td> -->
-
+ 
                                         <td>
-                                            {{ pi_data.f_qty }}
+                                            {{ pi_data.imp_qty }}
                                         </td>
 
                                         <td>
-                                            {{ pi_data.value }}
+                                            {{ pi_data.imp_value }}
                                         </td>
                                     </tr>
                                     <tr v-if="inputField.pi.length > 0">
                                         <td colspan="2">Total</td>
-                                        <td :style="totalPiInputedQtyCheck ? 'background: red;' : ''">
-                                            {{ totalPiQuantity }} (Fab)
+                                        <td :style="(Number(inputField.fab_qty || 0) < all_pi_fabric_imp_qty) ? 'background: red;' : ''">
+                                            {{ all_pi_fabric_imp_qty }} (Fab)
                                         </td>
-                                        <td :style="totalPiInputedValueCheck ? 'background: red;' : ''">
-                                            {{ totalPiValue }}
+                                        <td :style="(Number(inputField.pkg_value||0) < all_pi_imp_value) ? 'background: red;' : ''">
+                                            {{ all_pi_imp_value }}
                                         </td>
                                     </tr>
                                 </tbody>
                             </table>
                         </div>
                     </div>
-                    <div v-if="inputField.pi_type == 1">
+                    <!-- <div v-if="inputField.pi_type == 1">
                         <div class="row consignment-pi-table table-responsive" style="height: 340px; width: auto">
                             <table class="table table-hover table-sm table-bordered" style="text-align: center">
                                 <thead>
@@ -668,17 +651,17 @@
                                 </tbody>
                             </table>
                         </div>
-                    </div>
+                    </div> -->
                     <div class="row my-0" v-if="resultData.import_master.status == '0'">
                         <div class="col-sm-12 py-0">
                             <div class="submit-invoice invoice-save-btn pull-right">
-                                <button type="button" class="btn btn-outline-success" @click="update(1)">
-                                    <i class="fa fa-save"></i> Update & Confirm
+                                <button type="button" class="btn btn-outline-success" :disabled="btnLoader" @click="update(1)">
+                                    <i class="fa " :class="btnLoader && Number(btnType) === 1 ? 'fa-spinner fa-spin' : 'fa-save'"></i> Update & Confirm
                                 </button>
                             </div>
                             <div class="submit-invoice invoice-save-btn pull-right mr-1">
-                                <button type="button" class="btn btn-outline-success" @click="update(0)">
-                                    <i class="fa fa-save"></i> Update As Draft
+                                <button type="button" class="btn btn-outline-success" :disabled="btnLoader" @click="update(0)">
+                                    <i class="fa "  :class="btnLoader && Number(btnType) !== 1 ? 'fa-spinner fa-spin' : 'fa-save'"></i> Update As Draft
                                 </button>
                             </div>
                         </div>
@@ -763,7 +746,7 @@
             </v-dialog>
             <!-- container modal -->
             <!-- PI modal -->
-            <v-dialog v-model="pi_dialog" persistent max-width="80%">
+            <!-- <v-dialog v-model="pi_dialog" persistent max-width="80%">
                 <v-card>
                     <v-card-title class="modal-card-title">
                         <h6 class="font-weight-bold modal-h4 text-center">
@@ -772,23 +755,9 @@
                     </v-card-title>
 
                     <v-card-text class="card-padding">
-                        <!-- <v-container> -->
                         <div class="row mx-1" style="margin-top: 0px">
                             <div class="row" style="margin-top: 8px">
                                 <div class="col">
-                                    <!-- <div
-                                                                        class="form-group has-required has-float-label"
-                                                                    >
-                                                                        <input
-                                                                            type="text"
-                                                                            v-model="pi_input.inv_no"
-                                                                            class="form-control"
-                                                                            autocomplete="off"
-                                                                        />
-                                                                        <label for="inv_no"
-                                                                            >Invoice No.</label
-                                                                        >
-                                                                    </div> -->
 
                                     <div class="form-group has-required has-float-label">
                                         <vue-autosuggest v-model="pi_input.pi_no" :suggestions="filteredOptions"
@@ -807,17 +776,6 @@
                                     </div>
                                 </div>
                                 <div class="col">
-                                    <!-- <div class="form-group has-float-label">
-                                                                        <input
-                                                                            type="date"
-                                                                            v-model="pi_input.inv_date"
-                                                                            class="form-control"
-                                                                            autocomplete="off"
-                                                                        />
-                                                                        <label for="inv_date"
-                                                                            >Invoice Date</label
-                                                                        >
-                                                                    </div> -->
                                     <div class="form-group has-float-label">
                                         <input type="number" v-model="pi_input.f_qty" class="form-control"
                                             autocomplete="off" readonly />
@@ -888,9 +846,6 @@
                                             <th scope="col" style="width: 110px">
                                                 QTY
                                             </th>
-                                            <!-- <th scope="col" style="width: 80px">
-                                                                                UOM
-                                                                            </th> -->
                                         </tr>
                                     </thead>
 
@@ -976,21 +931,11 @@
                                                     :readonly="pi_info_data.check ? false : true"
                                                     :disabled='resultData.import_master.delivery != null' />
                                             </td>
-                                            <!-- <td>
-                                                                                <v-select class="select-data " v-model="pi_info_data.imp_uom"
-                                                                                    :options="resultData.uomList" label="measurement_short_name"
-                                                                                    :reduce="(measurement_short_name) => measurement_short_name.id"
-                                                                                    placeholder="UOM" @input="calculatePiInfo(pi_information)"
-                                                                                    :disabled="pi_info_data.check ? false : true"
-                                                                                    autocomplete="off">
-                                                                                </v-select>
-                                                                            </td> -->
                                         </tr>
                                     </tbody>
                                 </table>
                             </div>
                         </div>
-                        <!-- </v-container> -->
                     </v-card-text>
                     <v-card-actions class="mt-5">
                         <v-spacer></v-spacer>
@@ -1007,8 +952,140 @@
                         </v-btn>
                     </v-card-actions>
                 </v-card>
-            </v-dialog>
+            </v-dialog> -->
             <!-- PI modal -->
+
+            <div id="right_modal_item" v-if="pi_dialog" role="dialog" aria-labelledby="right_modal_item"
+                class="modal right fade show" aria-modal="true" style="display: block; background: rgba(0, 0, 0, 0.5)">
+                <div class="modal-dialog modal-lg right-modal-width" role="document" style="width: 100% !important;">
+                    <div class="modal-content">
+                        <div class="modal-header">
+                            <div class="row">
+                                <div class="col-md-5 d-flex pb-0">
+                                    <a class="view prev_btn-job" @click="pi_dialog = false" data-toggle="tooltip" data-dismiss="modal"
+                                        data-placement="top" title="" data-original-title="Back to BTB List">
+                                        <i class="las la-chevron-left"></i>
+                                    </a>
+                                    <h5 class="modal-title right-modal-title text-center capitalize" id="modal-title-right">
+                                        {{ pi_dialog_header_title }}
+                                    </h5>
+                                </div>
+                                <div class='col-md-7 pb-0 d-flex justify-content-end'>
+
+                                    <div class="col-md-3 col-sm-4 p-0">
+                                        <div class="form-group has-required has-float-label mb-0 mr-3">
+                                            <v-select v-model="pi_input.pi_id" :options="suggestions.data" label="pi_no" :disabled="pi_field_edit_index !== null ? true : false"
+                                                    :reduce="(file) =>file.id" id="pi_no" @input="getPiInformation()" placeholder="Search PI No. ... ...">
+                                            </v-select>
+                                            <label for="pi_no">PI No.</label>
+                                        </div>
+                                    </div>
+                                    <button type="buton" class="btn btn-sm btn-outline-success" @click="pi_field_edit_index !== null ? updatePiInfo() : savePiInfo()"><i class="fa fa-check-circle"></i>Confirm</button>
+                                </div>
+                            </div>
+
+                        </div>
+                        <div class="modal-body" style="padding-top: 0">
+                            <div class="col-md-12 my-scroll p-0" style="height: calc(100vh - 100px);">
+                                <table class="table table-sm table-bordered w-100 item-table">
+                                    <thead class="bg-primary">
+                                        <tr class="text-center">
+                                            <th>
+                                                <div class="checkboxes__item">
+                                                <label class="checkbox style-c">
+                                                    <input type="checkbox" v-model="check_all_item" @change="checkAllItem()"/>
+                                                    <div class="checkbox__checkmark"></div>
+                                                    <div class="checkbox__body"></div>
+                                                </label>
+                                                </div>
+                                            </th>
+                                            <th>Sl</th>
+                                            <template v-if="columns.length">
+                                                <th v-for="(column,index) in columns" :key="index" v-show="column.visible">{{ column.name }}</th>
+                                            </template>
+                                            <th>PI Qty</th>
+                                            <th>PI Price</th>
+                                            <th>PI Value</th>
+                                            <th>Prev. Imp. Qty</th>
+                                            <th>Prev. Imp. Value</th>
+                                            <th>Imp Qty</th>
+                                            <th>Imp Price</th>
+                                            <th>Imp Value</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        <template v-if="pi_information.length">
+                                            <template v-for="(item,i) in pi_information">
+                                                <tr>
+                                                    <td>
+                                                        <div class="checkboxes__item">
+                                                            <label class="checkbox style-c">
+                                                                <input type="checkbox" v-model="item.checked" @change="checkItemRecords(item)"/>
+                                                                <div class="checkbox__checkmark"></div>
+                                                                <div class="checkbox__body"></div>
+                                                            </label>
+                                                        </div>
+                                                    </td>
+                                                    <td :colspan="columns.filter(col => col.visible).length+9">
+                                                        <button type="button" class="btn btn-xs mr-2" style="padding: 3px 5px !important;"
+                                                            @click="item.expand = !item.expand"
+                                                            :class="item.expand ? 'btn-outline-danger' : 'btn-outline-success'">
+                                                            <i :class="item.expand ? 'fa fa-minus-square' : 'fa fa-plus-square'"></i>
+                                                        </button>
+                                                        <b>Item: {{ item.item_name }}&nbsp; UOM: {{ item.uom_name }}&nbsp; Construction: {{ item.construction }}</b>
+                                                    </td>
+                                                </tr>
+                                                <tr v-for="(record,j) in item.details" :key="`${i}_${j}_records`" class="text-center" v-show="item.expand">
+                                                    <td>
+                                                        <div class="checkboxes__item">
+                                                        <label class="checkbox style-c">
+                                                            <input type="checkbox" :id="`${i}_${j}_row_check`" v-model="record.checked"/>
+                                                            <div class="checkbox__checkmark"></div>
+                                                            <div class="checkbox__body"></div>
+                                                        </label>
+                                                        </div>
+                                                    </td>
+                                                    <td>{{ j+1 }}</td>
+                                                    <template v-if="columns.length">
+                                                        <td v-for="(column,index) in columns" :key="`${i}_${j}_${index}`" v-show="column.visible">{{ record[column.key] }}</td>
+                                                    </template>
+                                                    <td>{{ record.pi_qty }}</td>
+                                                    <td>{{ record.pi_price }}</td>
+                                                    <td>{{ record.pi_value }}</td>
+                                                    <td>{{ record.prev_imp_qty }}</td>
+                                                    <td>{{ record.prev_imp_value }}</td>
+                                                    <td class="table-success">
+                                                        <input type="text" :disabled="!record.checked" v-model.number="record.imp_qty" @input="recordRowCalculation(record,item,1)" :id="`${i}_${j}_imp_qty`" style="width: 80px !important;" class="form-control form-control-sm text-center bg-white">
+                                                    </td>
+                                                    <td class="table-info">
+                                                        <input type="text" :disabled="!record.checked" v-model.number="record.imp_price" @input="recordRowCalculation(record,item,1)" :id="`${i}_${j}_imp_price`" style="width: 80px !important;" class="form-control form-control-sm text-right bg-white">
+                                                    </td>
+                                                    <td class="table-primary">
+                                                        <input type="text" :disabled="!record.checked" v-model.number="record.imp_value" @input="recordRowCalculation(record,item,2)" :id="`${i}_${j}_imp_value`" style="width: 80px !important;" class="form-control form-control-sm text-right  bg-white">
+                                                    </td>
+                                                </tr>
+                                            </template>
+                                        </template>
+                                    </tbody>
+                                    <tfoot>
+                                        <tr class="text-center font-weight-bold sticky-footer">
+                                            <td :colspan="columns.filter(col => col.visible).length+2">Total</td>
+                                            <td>{{ total_pi_qty }}</td>
+                                            <td>{{ total_pi_price }}</td>
+                                            <td>{{ total_pi_value }}</td>
+                                            <td>{{ total_prev_imp_qty }}</td>
+                                            <td>{{ total_prev_imp_value }}</td>
+                                            <td>{{ total_imp_qty }}</td>
+                                            <td>{{ total_imp_price }}</td>
+                                            <td>{{ total_imp_value }}</td>
+                                        </tr>
+                                    </tfoot>
+                                </table>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
         </v-app>
     </div>
     <!-- /.page-content -->
@@ -1023,6 +1100,8 @@ export default {
             air_ship_mode: false,
             truck_ship_mode: false,
             road_ship_mode: false,
+            btnType: null,
+            btnLoader: false,
             doc_date: "B.L. Date",
             dialog: false,
             pi_dialog: false,
@@ -1090,14 +1169,17 @@ export default {
             },
             pi_input:
             {
-                // inv_no: "",
-                // inv_date: "",
+                pi_id: "",
                 pi_no: "",
-                u_price: "",
-                f_qty: "",
+                pi_price: "",
+                fabric_qty: "",
                 pi_qty: "",
-                value: "",
-                total_inv_value: "",
+                pi_value: "",
+                imp_qty: "",
+                imp_price:"",
+                imp_value: "",
+                prev_imp_qty: "",
+                prev_imp_value: "",
             },
 
             query: "",
@@ -1111,6 +1193,8 @@ export default {
             item_list: [],
             color_list: [],
             manual_pi: [],
+            columns:[],
+            check_all_item:true
         };
     },
 
@@ -1198,6 +1282,7 @@ export default {
         this.inputField.container = this.resultData.import_child_container;
 
         this.inputField.pi = this.resultData.import_child;
+        this.columns = this.resultData.columns;
         this.totalPiQty();
         this.shipModeWiseBlDateNameAndField();
         this.inputField.epz_id =
@@ -1225,10 +1310,10 @@ export default {
         this.inputField.doc_recv_date = this.resultData.import_master.doc_recv_date;
         this.inputField.delivery = this.resultData.import_master.delivery;
         this.inputField.comments = this.resultData.import_master.comments;
-        if (this.inputField.pi_type == 1) {
-            this.onInputPiTypeChange();
-            this.inputField.manual_pi = Object.values(this.resultData.import_child_manual_pi);
-        }
+        // if (this.inputField.pi_type == 1) {
+        //     this.onInputPiTypeChange();
+        //     this.inputField.manual_pi = Object.values(this.resultData.import_child_manual_pi);
+        // }
     },
     computed: {
         filteredOptions() {
@@ -1258,8 +1343,153 @@ export default {
             }
             return parseFloat(value);
         },
+        total_pi_qty()
+        {
+            const pi_qty  = this.pi_information.length ? this.pi_information.flatMap(item => item.details).filter(item => item.checked).reduce((total,{pi_qty}) => Number(total)+Number(pi_qty||0),0) : 0;
+            this.pi_input.pi_qty = Number(pi_qty).toFixed(2);
+            return this.pi_input.pi_qty;
+        },
+        total_pi_value()
+        {
+            const pi_value  = this.pi_information.length ? this.pi_information.flatMap(item => item.details).filter(item => item.checked).reduce((total,{pi_value}) => Number(total)+Number(pi_value||0),0) : 0;
+            this.pi_input.pi_value = Number(pi_value).toFixed(2);
+            return this.pi_input.pi_value;
+        },
+        total_pi_price()
+        {
+            const pi_price = Number(this.total_pi_value) > 0 && Number(this.total_pi_qty) > 0 ? Number(this.total_pi_value/this.total_pi_qty).toFixed(2) : 0;
+            this.pi_input.pi_price = pi_price;
+            return this.pi_input.pi_price;
+        },
+        total_prev_imp_qty()
+        {
+            const prev_imp_qty  = this.pi_information.length ? this.pi_information.flatMap(item => item.details).filter(item => item.checked).reduce((total,{prev_imp_qty}) => Number(total)+Number(prev_imp_qty||0),0) : 0;
+            this.pi_input.prev_imp_qty = Number(prev_imp_qty).toFixed(2);
+            return this.pi_input.prev_imp_qty;
+        },
+        total_prev_imp_value()
+        {
+            const prev_imp_value  = this.pi_information.length ? this.pi_information.flatMap(item => item.details).filter(item => item.checked).reduce((total,{prev_imp_value}) => Number(total)+Number(prev_imp_value||0),0) : 0;
+            this.pi_input.prev_imp_value = Number(prev_imp_value).toFixed(2);
+            return this.pi_input.prev_imp_value;
+        },
+        total_fabric_qty()
+        {
+            const fabric_qty  = this.pi_information.length ? this.pi_information.flatMap(item => item.details).filter(item => item.checked && Number(item.mr_cat_item_mcat_id) === 1).reduce((total,{imp_qty}) => Number(total)+Number(imp_qty||0),0) : 0;
+            this.pi_input.fabric_qty = Number(fabric_qty).toFixed(2);
+            return this.pi_input.fabric_qty;
+        },
+        total_imp_qty()
+        {
+            const imp_qty  = this.pi_information.length ? this.pi_information.flatMap(item => item.details).filter(item => item.checked).reduce((total,{imp_qty}) => Number(total)+Number(imp_qty||0),0) : 0;
+            this.pi_input.imp_qty = Number(imp_qty).toFixed(2);
+            return this.pi_input.imp_qty;
+        },
+        total_imp_value()
+        {
+            const imp_value  = this.pi_information.length ? this.pi_information.flatMap(item => item.details).filter(item => item.checked).reduce((total,{imp_value}) => Number(total)+Number(imp_value||0),0) : 0;
+            this.pi_input.imp_value = Number(imp_value).toFixed(2);
+            return this.pi_input.imp_value;
+        },
+        total_imp_price()
+        {
+            const imp_price = Number(this.total_imp_value) > 0 && Number(this.total_imp_qty) > 0 ? Number(this.total_imp_value/this.total_imp_qty).toFixed(2) : 0;
+            this.pi_input.imp_price = imp_price;
+            return this.pi_input.imp_price;
+        },
+        all_pi_fabric_imp_qty()
+        {
+            const fabric_qty  = this.inputField.pi.length ? this.inputField.pi.reduce((total,{fabric_qty}) => Number(total)+Number(fabric_qty||0),0) : 0;
+            return Number(fabric_qty).toFixed(2);
+        },
+        all_pi_imp_value()
+        {
+            const value  = this.inputField.pi.length ? this.inputField.pi.reduce((total,{imp_value}) => Number(total)+Number(imp_value||0),0) : 0;
+            return Number(value).toFixed(2);
+        },
     },
     methods: {
+         checkAllItem()
+        {
+            this.check_all_item = !this.check_all_item;
+            this.pi_information.forEach(item => {
+                item.checked = this.check_all_item;
+                let [pi_qty,pi_value,prev_imp_qty,prev_imp_value,imp_qty,imp_value] = [0,0,0,0,0,0];
+                item.details.forEach(record => {
+                    record.checked = item.checked;
+                    if(record.checked)
+                    {
+                        pi_qty          += Number(record.pi_qty||0);
+                        pi_value        += Number(record.pi_value||0);
+                        prev_imp_qty    += Number(record.prev_imp_qty||0);
+                        prev_imp_value  += Number(record.prev_imp_value||0);
+                        imp_qty         += Number(record.imp_qty||0);
+                        imp_value       += Number(record.imp_value||0);
+                    }
+                });
+                item.pi_qty         = pi_qty.toFixed(2);
+                item.pi_value       = pi_value.toFixed(2);
+                item.pi_price       = Number(item.pi_value) > 0 && Number(item.pi_qty) > 0 ? Number(item.pi_value/item.pi_qty).toFixed(2) : 0;
+                item.prev_imp_qty   = prev_imp_qty.toFixed(2);
+                item.prev_imp_value = prev_imp_value.toFixed(2);
+                item.imp_qty        = imp_qty.toFixed(2);
+                item.imp_value      = imp_value.toFixed(2);
+                item.imp_price      = Number(item.imp_value) > 0 && Number(item.imp_qty) > 0 ? Number(item.imp_value/item.imp_qty).toFixed(2) : 0;
+            });
+        },
+        checkItemRecords(item)
+        {
+            let [pi_qty,pi_value,prev_imp_qty,prev_imp_value,imp_qty,imp_value] = [0,0,0,0,0,0];
+            item.details.forEach(record => {
+                record.checked = item.checked;
+                if(record.checked)
+                {
+                    pi_qty          += Number(record.pi_qty||0);
+                    pi_value        += Number(record.pi_value||0);
+                    prev_imp_qty    += Number(record.prev_imp_qty||0);
+                    prev_imp_value  += Number(record.prev_imp_value||0);
+                    imp_qty         += Number(record.imp_qty||0);
+                    imp_value       += Number(record.imp_value||0);
+                }
+            });
+            item.pi_qty         = pi_qty.toFixed(2);
+            item.pi_value       = pi_value.toFixed(2);
+            item.pi_price       = Number(item.pi_value) > 0 && Number(item.pi_qty) > 0 ? Number(item.pi_value/item.pi_qty).toFixed(2) : 0;
+            item.prev_imp_qty   = prev_imp_qty.toFixed(2);
+            item.prev_imp_value = prev_imp_value.toFixed(2);
+            item.imp_qty        = imp_qty.toFixed(2);
+            item.imp_value      = imp_value.toFixed(2);
+            item.imp_price      = Number(item.imp_value) > 0 && Number(item.imp_qty) > 0 ? Number(item.imp_value/item.imp_qty).toFixed(2) : 0;
+        },
+        recordRowCalculation(record,item,type)
+        {
+            if(Number(type) === 1)
+            {
+                record.imp_value = (Number(record.imp_qty||0)*Number(record.imp_price||0)).toFixed(2);
+            }else{
+                record.imp_price = Number(record.imp_qty) > 0 && Number(record.imp_value) > 0 ? Number(record.imp_value/record.imp_qty).toFixed(2) : 0;
+            }
+            let [pi_qty,pi_value,prev_imp_qty,prev_imp_value,imp_qty,imp_value] = [0,0,0,0,0,0];
+            item.details.forEach(record => {
+                if(record.checked)
+                {
+                    pi_qty          += Number(record.pi_qty||0);
+                    pi_value        += Number(record.pi_value||0);
+                    prev_imp_qty    += Number(record.prev_imp_qty||0);
+                    prev_imp_value  += Number(record.prev_imp_value||0);
+                    imp_qty         += Number(record.imp_qty||0);
+                    imp_value       += Number(record.imp_value||0);
+                }
+            });
+            item.pi_qty         = pi_qty.toFixed(2);
+            item.pi_value       = pi_value.toFixed(2);
+            item.pi_price       = Number(item.pi_value) > 0 && Number(item.pi_qty) > 0 ? Number(item.pi_value/item.pi_qty).toFixed(2) : 0;
+            item.prev_imp_qty   = prev_imp_qty.toFixed(2);
+            item.prev_imp_value = prev_imp_value.toFixed(2);
+            item.imp_qty        = imp_qty.toFixed(2);
+            item.imp_value      = imp_value.toFixed(2);
+            item.imp_price      = Number(item.imp_value) > 0 && Number(item.imp_qty) > 0 ? Number(item.imp_value/item.imp_qty).toFixed(2) : 0;
+        },
         clickHandler(item) {
             // event fired when clicking on the input
             if (typeof this.inputField.ilc_nbr == "undefined") {
@@ -1314,15 +1544,22 @@ export default {
             }
         },
         addPiInfo() {
-            this.check_all_pi = false;
-            // this.pi_input.inv_no = "";
-            // this.pi_input.inv_date = "";
-            this.pi_input.pi_no = "";
-            this.pi_input.u_price = "";
-            this.pi_input.f_qty = "";
-            this.pi_input.pi_qty = "";
-            this.pi_input.value = "";
-            this.pi_input.total_inv_value = "";
+             this.pi_input = {
+                pi_id: "",
+                pi_no: "",
+                pi_price: "",
+                fabric_qty: "",
+                pi_qty: "",
+                pi_value: "",
+                imp_qty: "",
+                imp_price:"",
+                imp_value: "",
+                prev_imp_qty: "",
+                prev_imp_value: "",
+                freight_charge: "",
+            };
+            this.pi_field_edit_index = null;
+            this.check_all_item = false;
             this.pi_information = [];
             this.pi_freight_charge = 0;
             if (
@@ -1333,173 +1570,237 @@ export default {
                 $.notify("Please select ILC Nbr. First!", "error");
             } else {
                 this.pi_dialog_header_title = "Add New Item for PI";
-                this.pi_dialog_done_btn_for_add = true;
-                this.pi_dialog_done_btn_for_edit = false;
                 this.pi_dialog = true;
+                this.clickHandler();
             }
         },
         editPiInfo(pi_data, index) {
-            // this.pi_input.inv_no = pi_data.inv_no;
-            // this.pi_input.inv_date = pi_data.inv_date;
-            this.check_all_pi = true;
-            this.pi_input.pi_no = pi_data.pi_no;
-            this.pi_input.u_price = parseFloat(pi_data.u_price).toFixed(2);
-            this.pi_input.f_qty = parseFloat(pi_data.f_qty).toFixed(2);
-            this.pi_input.pi_qty = parseFloat(pi_data.pi_qty).toFixed(2);
-            this.pi_input.value = pi_data.value;
-            this.pi_input.total_inv_value = pi_data.total_inv_value;
+           this.clickHandler();
+            
+            this.pi_input = {
+                pi_id: pi_data.pi_id,
+                pi_no: pi_data.pi_no,
+                pi_price: pi_data.pi_price,
+                fabric_qty: pi_data.fabric_qty,
+                pi_qty: pi_data.pi_qty,
+                pi_value: pi_data.pi_value,
+                imp_qty:  pi_data.imp_qty,
+                imp_price: pi_data.imp_price,
+                imp_value: pi_data.imp_value,
+                prev_imp_qty: pi_data.prev_imp_qty,
+                prev_imp_value: pi_data.prev_imp_value,
+                freight_charge:pi_data.freight_charge
+            };
 
             this.pi_dialog_header_title = "Edit Item for PI";
-            this.pi_dialog_done_btn_for_add = false;
-            this.pi_dialog_done_btn_for_edit = true;
+            // this.pi_dialog_done_btn_for_add = false;
+            // this.pi_dialog_done_btn_for_edit = true;
             this.pi_field_edit_index = index;
             this.pi_information = pi_data.final_pi_info;
             this.pi_freight_charge = pi_data.freight_charge;
-            this.pi_input.total_inv_value = parseFloat(this.pi_input.total_inv_value) + parseFloat(this.pi_freight_charge);
-            console.log(this.pi_freight_charge);
+
+            const columnDefs = [
+                ['PO No.', 'po_no'],
+                ['Country', 'cnt_name'],
+                ['Color', 'color_text'],
+                ['Tape Color', 'tape_color'],
+                ['Size', 'size_name'],
+                ['Measurement (Inch)', 'size_length'],
+                ['Shade', 'shade_name'],
+                ['Brand', 'brand_name'],
+                ['Tex', 'tex_name'],
+            ];
+
+            const columns = columnDefs.map(([name, key]) => ({
+                name,
+                key,
+                visible: this.pi_information.flatMap(item => item.details).some(row => row[key] != null)
+            }));
+            this.columns = columns;
+            // this.pi_input.total_inv_value = parseFloat(this.pi_input.total_inv_value) + parseFloat(this.pi_freight_charge);
+            // console.log(this.pi_freight_charge);
             // this.getPiInformation(pi_data.pi_no);
             this.pi_dialog = true;
         },
-        savePiInfo(pi_information) {
-            if (
-                this.pi_input.pi_no.trim() != "" &&
-                this.pi_input.f_qty != ""
-            ) {
-                var totalQty = 0;
-                var totalValue = 0;
-                this.inputField.pi.forEach((val) => {
-                    Object.values(val.final_pi_info).forEach((val2) => {
-                        if (val2.check == true && val2.mr_cat_item_mcat_id == '1') {
-                            totalQty += val2.qty ? parseFloat(val2.qty) : 0;
-                        }
-                    });
-                    // totalQty += val.f_qty ? parseFloat(val.f_qty) : 0;
-                    totalValue += val.value ? parseFloat(val.value) : 0;
-                });
-                Object.values(pi_information).forEach((val) => {
-                    if (val.check == true && val.mr_cat_item_mcat_id == '1') {
-                        totalQty += val.qty ? parseFloat(val.qty) : 0;
-                    }
-                });
-                // totalQty += parseFloat(this.pi_input.f_qty);
-                totalValue += parseFloat(this.pi_input.value);
-                totalValue = parseFloat(totalValue).toFixed(2);
-                if (parseFloat(totalQty).toFixed(2) > this.total_inputed_qty) {
-                    $.notify(
-                        "Fab Quantity must be less than or equal total inputted Fabric Quantity!total Fab Qty=" +
-                        this.total_inputed_qty,
-                        "error"
-                    );
-                } else if (totalValue > this.total_inputed_value) {
-                    $.notify(
-                        "Value must be less than or equal total Consignment Value!total Value=" +
-                        this.total_inputed_value,
-                        "error"
-                    );
-                } else {
-                    var final_pi_info = [];
-                    var self = this;
+        savePiInfo() {
+            const pi_no = this.suggestions.data.find(pi => Number(pi.id) === Number(this.pi_input.pi_id))?.pi_no;
+            const exists = this.inputField.pi.some(
+                item => Number(item.pi_id) === Number(this.pi_input.pi_id)
+            );
 
-                    pi_information.forEach(function (val) {
-                        if (val.check) {
-                            final_pi_info.push(val);
-                        }
-                    });
-
-                    this.inputField.pi.push({
-                        // inv_no: this.pi_input.inv_no.trim(),
-                        // inv_date: this.pi_input.inv_date,
-                        pi_no: this.pi_input.pi_no,
-                        f_qty: parseFloat(this.pi_input.f_qty).toFixed(2),
-                        value: this.pi_input.value,
-                        total_inv_value: this.pi_input.total_inv_value,
-                        u_price: parseFloat(this.pi_input.u_price).toFixed(2),
-                        pi_qty: parseFloat(this.pi_input.pi_qty).toFixed(2),
-                        final_pi_info: final_pi_info,
-                    });
-                    this.totalPiQty();
-                    this.pi_dialog = false;
-                }
-            } else {
-                $.notify("Provide Inv. No. , PI. No. and Qty!", "error");
+            if (exists) {
+                $.notify("This PI No. already added!", "error");
+                return;
             }
+            this.inputField.pi.push({
+                pi_id: this.pi_input.pi_id,
+                pi_no: pi_no,
+                pi_price: this.pi_input.pi_price,
+                fabric_qty: this.total_fabric_qty,
+                pi_qty: this.pi_input.pi_qty,
+                pi_value: (Number(this.pi_input.pi_value||0)+Number(this.pi_freight_charge||0)).toFixed(2),
+                imp_qty: this.pi_input.imp_qty,
+                imp_price: this.pi_input.imp_price,
+                imp_value: (Number(this.pi_input.imp_value||0)+Number(this.pi_freight_charge||0)).toFixed(2),
+                prev_imp_qty: this.pi_input.prev_imp_qty,
+                prev_imp_value: this.pi_input.prev_imp_value,
+                final_pi_info: this.pi_information,
+                freight_charge: Number(this.pi_freight_charge||0)
+            });
+            this.pi_dialog = false;
+            // if (
+            //     this.pi_input.pi_no.trim() != "" &&
+            //     this.pi_input.f_qty != ""
+            // ) {
+            //     var totalQty = 0;
+            //     var totalValue = 0;
+            //     this.inputField.pi.forEach((val) => {
+            //         Object.values(val.final_pi_info).forEach((val2) => {
+            //             if (val2.check == true && val2.mr_cat_item_mcat_id == '1') {
+            //                 totalQty += val2.qty ? parseFloat(val2.qty) : 0;
+            //             }
+            //         });
+            //         // totalQty += val.f_qty ? parseFloat(val.f_qty) : 0;
+            //         totalValue += val.value ? parseFloat(val.value) : 0;
+            //     });
+            //     Object.values(pi_information).forEach((val) => {
+            //         if (val.check == true && val.mr_cat_item_mcat_id == '1') {
+            //             totalQty += val.qty ? parseFloat(val.qty) : 0;
+            //         }
+            //     });
+            //     // totalQty += parseFloat(this.pi_input.f_qty);
+            //     totalValue += parseFloat(this.pi_input.value);
+            //     totalValue = parseFloat(totalValue).toFixed(2);
+            //     if (parseFloat(totalQty).toFixed(2) > this.total_inputed_qty) {
+            //         $.notify(
+            //             "Fab Quantity must be less than or equal total inputted Fabric Quantity!total Fab Qty=" +
+            //             this.total_inputed_qty,
+            //             "error"
+            //         );
+            //     } else if (totalValue > this.total_inputed_value) {
+            //         $.notify(
+            //             "Value must be less than or equal total Consignment Value!total Value=" +
+            //             this.total_inputed_value,
+            //             "error"
+            //         );
+            //     } else {
+            //         var final_pi_info = [];
+            //         var self = this;
+
+            //         pi_information.forEach(function (val) {
+            //             if (val.check) {
+            //                 final_pi_info.push(val);
+            //             }
+            //         });
+
+            //         this.inputField.pi.push({
+            //             // inv_no: this.pi_input.inv_no.trim(),
+            //             // inv_date: this.pi_input.inv_date,
+            //             pi_no: this.pi_input.pi_no,
+            //             f_qty: parseFloat(this.pi_input.f_qty).toFixed(2),
+            //             value: this.pi_input.value,
+            //             total_inv_value: this.pi_input.total_inv_value,
+            //             u_price: parseFloat(this.pi_input.u_price).toFixed(2),
+            //             pi_qty: parseFloat(this.pi_input.pi_qty).toFixed(2),
+            //             final_pi_info: final_pi_info,
+            //         });
+            //         this.totalPiQty();
+            //         this.pi_dialog = false;
+            //     }
+            // } else {
+            //     $.notify("Provide Inv. No. , PI. No. and Qty!", "error");
+            // }
         },
-        updatePiInfo(pi_information) {
-            if (
-                this.pi_input.pi_no.trim() != "" &&
-                this.pi_input.f_qty != ""
-            ) {
-                var totalQty = 0;
-                var totalValue = 0;
-                var piFieldIndex = this.pi_field_edit_index;
-                this.inputField.pi.forEach(function callback(val, index) {
-                    if (index != piFieldIndex) {
-                        Object.values(val.final_pi_info).forEach((val2) => {
-                            if (val2.check == true && val2.mr_cat_item_mcat_id == '1') {
-                                totalQty += val2.qty ? parseFloat(val2.qty) : 0;
-                            }
-                        });
-                        // totalQty += val.f_qty ? parseFloat(val.f_qty) : 0;
-                        totalValue += val.value ? parseFloat(val.value) : 0;
-                    }
-                });
-                Object.values(pi_information).forEach((val) => {
-                    if (val.check == true && val.mr_cat_item_mcat_id == '1') {
-                        totalQty += val.qty ? parseFloat(val.qty) : 0;
-                    }
-                });
-                // totalQty += parseFloat(this.pi_input.f_qty);
-                totalValue += parseFloat(this.pi_input.value);
-                totalValue = parseFloat(totalValue).toFixed(2);
-                if (parseFloat(totalQty).toFixed(2) > this.total_inputed_qty) {
-                    $.notify(
-                        "Fab Quantity must be less than or equal total inputted Fab Quantity!total Fab Qty=" +
-                        this.total_inputed_qty,
-                        "error"
-                    );
-                } else if (totalValue > this.total_inputed_value) {
-                    $.notify(
-                        "Value must be less than or equal total Consignment Value!total Value=" +
-                        this.total_inputed_value,
-                        "error"
-                    );
-                } else {
-                    var final_pi_info = [];
-                    var self = this;
+        updatePiInfo() {
+            this.inputField.pi[this.pi_field_edit_index].pi_id            = this.pi_input.pi_id;
+            this.inputField.pi[this.pi_field_edit_index].pi_no            = this.pi_input.pi_no;
+            this.inputField.pi[this.pi_field_edit_index].pi_price         = this.pi_input.pi_price;
+            this.inputField.pi[this.pi_field_edit_index].fabric_qty       = this.total_fabric_qty;
+            this.inputField.pi[this.pi_field_edit_index].pi_qty           = this.pi_input.pi_qty;
+            this.inputField.pi[this.pi_field_edit_index].pi_value         = (Number(this.pi_input.pi_value||0)+Number( this.inputField.pi[this.pi_field_edit_index].freight_charge||0)).toFixed(2);
+            this.inputField.pi[this.pi_field_edit_index].imp_qty          = this.pi_input.imp_qty;
+            this.inputField.pi[this.pi_field_edit_index].imp_price        = this.pi_input.imp_price;
+            this.inputField.pi[this.pi_field_edit_index].imp_value        = (Number(this.pi_input.imp_value||0)+Number(this.inputField.pi[this.pi_field_edit_index].freight_charge||0)).toFixed(2);
+            this.inputField.pi[this.pi_field_edit_index].prev_imp_qty     = this.pi_input.prev_imp_qty;
+            this.inputField.pi[this.pi_field_edit_index].prev_imp_value   = this.pi_input.prev_imp_value;
+            this.inputField.pi[this.pi_field_edit_index].final_pi_info    = this.pi_information;
+            this.inputField.pi[this.pi_field_edit_index].is_dirty    = true;
+            this.pi_dialog = false;
+            // if (
+            //     this.pi_input.pi_no.trim() != "" &&
+            //     this.pi_input.f_qty != ""
+            // ) {
+            //     var totalQty = 0;
+            //     var totalValue = 0;
+            //     var piFieldIndex = this.pi_field_edit_index;
+            //     this.inputField.pi.forEach(function callback(val, index) {
+            //         if (index != piFieldIndex) {
+            //             Object.values(val.final_pi_info).forEach((val2) => {
+            //                 if (val2.check == true && val2.mr_cat_item_mcat_id == '1') {
+            //                     totalQty += val2.qty ? parseFloat(val2.qty) : 0;
+            //                 }
+            //             });
+            //             // totalQty += val.f_qty ? parseFloat(val.f_qty) : 0;
+            //             totalValue += val.value ? parseFloat(val.value) : 0;
+            //         }
+            //     });
+            //     Object.values(pi_information).forEach((val) => {
+            //         if (val.check == true && val.mr_cat_item_mcat_id == '1') {
+            //             totalQty += val.qty ? parseFloat(val.qty) : 0;
+            //         }
+            //     });
+            //     // totalQty += parseFloat(this.pi_input.f_qty);
+            //     totalValue += parseFloat(this.pi_input.value);
+            //     totalValue = parseFloat(totalValue).toFixed(2);
+            //     if (parseFloat(totalQty).toFixed(2) > this.total_inputed_qty) {
+            //         $.notify(
+            //             "Fab Quantity must be less than or equal total inputted Fab Quantity!total Fab Qty=" +
+            //             this.total_inputed_qty,
+            //             "error"
+            //         );
+            //     } else if (totalValue > this.total_inputed_value) {
+            //         $.notify(
+            //             "Value must be less than or equal total Consignment Value!total Value=" +
+            //             this.total_inputed_value,
+            //             "error"
+            //         );
+            //     } else {
+            //         var final_pi_info = [];
+            //         var self = this;
 
-                    Object.values(pi_information).forEach(function (val) {
-                        if (val.check) {
-                            final_pi_info.push(val);
-                        }
-                    });
+            //         Object.values(pi_information).forEach(function (val) {
+            //             if (val.check) {
+            //                 final_pi_info.push(val);
+            //             }
+            //         });
 
-                    // this.inputField.pi[this.pi_field_edit_index].inv_no =
-                    //     this.pi_input.inv_no.trim();
-                    // this.inputField.pi[this.pi_field_edit_index].inv_date =
-                    //     this.pi_input.inv_date;
-                    this.inputField.pi[this.pi_field_edit_index].pi_no =
-                        this.pi_input.pi_no;
-                    this.inputField.pi[this.pi_field_edit_index].f_qty =
-                        parseFloat(this.pi_input.f_qty).toFixed(2);
-                    this.inputField.pi[this.pi_field_edit_index].value =
-                        this.pi_input.value;
-                    this.inputField.pi[this.pi_field_edit_index].u_price =
-                        parseFloat(this.pi_input.u_price).toFixed(2);
-                    this.inputField.pi[this.pi_field_edit_index].pi_qty =
-                        parseFloat(this.pi_input.pi_qty).toFixed(2);
-                    this.inputField.pi[
-                        this.pi_field_edit_index
-                    ].total_inv_value = this.pi_input.total_inv_value;
+            //         // this.inputField.pi[this.pi_field_edit_index].inv_no =
+            //         //     this.pi_input.inv_no.trim();
+            //         // this.inputField.pi[this.pi_field_edit_index].inv_date =
+            //         //     this.pi_input.inv_date;
+            //         this.inputField.pi[this.pi_field_edit_index].pi_no =
+            //             this.pi_input.pi_no;
+            //         this.inputField.pi[this.pi_field_edit_index].f_qty =
+            //             parseFloat(this.pi_input.f_qty).toFixed(2);
+            //         this.inputField.pi[this.pi_field_edit_index].value =
+            //             this.pi_input.value;
+            //         this.inputField.pi[this.pi_field_edit_index].u_price =
+            //             parseFloat(this.pi_input.u_price).toFixed(2);
+            //         this.inputField.pi[this.pi_field_edit_index].pi_qty =
+            //             parseFloat(this.pi_input.pi_qty).toFixed(2);
+            //         this.inputField.pi[
+            //             this.pi_field_edit_index
+            //         ].total_inv_value = this.pi_input.total_inv_value;
 
-                    this.inputField.pi[this.pi_field_edit_index].final_pi_info =
-                        final_pi_info;
+            //         this.inputField.pi[this.pi_field_edit_index].final_pi_info =
+            //             final_pi_info;
 
-                    this.totalPiQty();
-                    this.pi_dialog = false;
-                }
-            } else {
-                $.notify("Provide Inv. No. , PI. No. and Qty!", "error");
-            }
+            //         this.totalPiQty();
+            //         this.pi_dialog = false;
+            //     }
+            // } else {
+            //     $.notify("Provide Inv. No. , PI. No. and Qty!", "error");
+            // }
         },
         totalPiQty() {
             var totalQty = 0;
@@ -1542,25 +1843,30 @@ export default {
             var result = confirm("Want to delete?");
             if (result) {
                 this.inputField.pi.splice(index, 1);
-                this.totalPiQty();
+                // this.totalPiQty();
             }
         },
-        getPiInformation(pi_no) {
-            this.check_all_pi = false;
+        getPiInformation() {
+            this.check_all_item = false;
             this.pi_freight_charge = 0;
+            this.columns = [];
+            this.pi_information = [];
             axios
                 .get("/commercial/import/local_chalan/getPiInformation", {
                     params: {
-                        pi_no: pi_no,
+                        pi_id: this.pi_input.pi_id,
                         btb_id: this.inputField.ilc_nbr,
                     },
                 })
                 .then((response) => {
-                    if (response.data.type === "success") {
-                        this.pi_information = response.data.value;
-                        this.pi_freight_charge = this.pi_information[0]?.freight_charge;
+                    if (response.data.status === "success") {
+                        this.check_all_item = true;
+                        this.pi_information = response.data.pi_data;
+                        this.columns = response.data.columns;
+                        // this.inputField.acc_uom = this.pi_information[0]?.uom;
+                        this.pi_freight_charge = response.data.freight_charge;
                     } else {
-                        this.pi_information = [];
+                        $.notify(response.data.message,response.data.status);
                     }
                 });
         },
@@ -1778,60 +2084,66 @@ export default {
             }
         },
         update(status) {
+            if(this.btnLoader) return;
+            this.btnType = status;
             try {
-                if (this.totalQtyCheck || this.totalPiInputedQtyCheck) {
+                if (Number(this.inputField.fab_qty) > 0 && Number(this.all_pi_fabric_imp_qty) > Number(this.inputField.fab_qty)) {
                     $.notify(
-                        "Quantity must be less than or equal total Inputed Quantity!",
+                        "Fabric quantity must be less than or equal total Inputed Quantity!",
                         "error"
                     );
-                } else if (
-                    this.totalValueCheck ||
-                    this.totalPiInputedValueCheck
-                ) {
+                    return;
+                }
+                if ((Number(this.inputField.pkg_value||0) < this.all_pi_imp_value)) {
                     $.notify(
                         "Value must be less than or equal total Consignment Value and Pre. Imp Con Value!",
                         "error"
                     );
-                } else {
-                    if(this.inputField.item.toLowerCase().includes('fab') && parseFloat(this.inputField.weight||0) <= 0)
-                    {
-                        $.notify("Weight is required", "error");
-                        return;
-                    }
-                    this.inputField.status = status;
-                    let formData = new FormData();
-                    formData.append("btmafile", this.inputField.btmafile);
-                    formData.append("mushokfile", this.inputField.mushokfile);
-                    formData.append(
-                        "inputField",
-                        JSON.stringify(this.inputField)
-                    );
-
-                    axios
-                        .post(
-                            "/commercial/import/local_chalan/edit/" +
-                            this.inputField.import_master_id,
-                            formData,
-                            {
-                                headers: {
-                                    "Content-Type": "multipart/form-data",
-                                },
-                            }
-                        )
-                        .then(function (response) {
-                            if (response.data.type === "success") {
-                                setTimeout(function () {
-                                    window.location.href =
-                                        window.location.origin +
-                                        "/commercial/import/local_chalan/view/" + response.data.id;
-
-                                }, 500);
-                            }
-
-                            $.notify(response.data.message, response.data.type);
-                        });
+                    return;
                 }
+                if(this.inputField.item.toLowerCase().includes('fab') && parseFloat(this.inputField.weight||0) <= 0)
+                {
+                    $.notify("Weight is required", "error");
+                    return;
+                }
+                this.inputField.status = status;
+                let formData = new FormData();
+                formData.append("btmafile", this.inputField.btmafile);
+                formData.append("mushokfile", this.inputField.mushokfile);
+                formData.append(
+                    "inputField",
+                    JSON.stringify(this.inputField)
+                );
+                this.btnLoader = true;
+                axios
+                    .post(
+                        "/commercial/import/local_chalan/edit/" +
+                        this.inputField.import_master_id,
+                        formData,
+                        {
+                            headers: {
+                                "Content-Type": "multipart/form-data",
+                            },
+                        }
+                    )
+                    .then((response) => {
+                        this.btnLoader = false;
+                        this.btnType = null;
+                        if (response.data.type === "success") {
+                            setTimeout(function () {
+                                window.location.href =
+                                    window.location.origin +
+                                    "/commercial/import/local_chalan/view/" + response.data.id;
+
+                            }, 500);
+                        }
+
+                        $.notify(response.data.message, response.data.type);
+                    });
+                
             } catch (e) {
+                 this.btnLoader = false;
+                this.btnType = null;
                 console.log(e);
             }
         },
@@ -2127,5 +2439,97 @@ input[type="number"] {
 .autosuggest__results ul {
     height: 200px;
     overflow: auto;
+}
+.my-scroll {
+  overflow: auto;
+  scrollbar-width: thin; /* Firefox */
+  scrollbar-color: #eeeeee transparent;
+}
+
+.my-scroll::-webkit-scrollbar {
+  width: 5px;
+}
+.checkbox.style-c {
+  display: inline-block;
+  position: relative;
+  padding-left: 5px;
+  cursor: pointer;
+  -webkit-user-select: none;
+  -moz-user-select: none;
+  -ms-user-select: none;
+  user-select: none;
+}
+.checkbox.style-c input {
+  position: absolute;
+  opacity: 0;
+  cursor: pointer;
+  height: 0;
+  width: 0;
+}
+.checkbox.style-c input:checked ~ .checkbox__checkmark {
+  background-color: #f7cb15;
+}
+.checkbox.style-c input:checked ~ .checkbox__checkmark:after {
+  opacity: 1;
+}
+.checkbox.style-c:hover input ~ .checkbox__checkmark {
+  background-color: #eee;
+}
+.checkbox.style-c:hover input:checked ~ .checkbox__checkmark {
+  background-color: #f7cb15;
+}
+.checkbox.style-c .checkbox__checkmark {
+  position: absolute;
+  top: -5px;
+  left: -7px;
+  height: 20px;
+  width: 20px;
+  background-color: #eee;
+  transition: background-color 0.25s ease;
+  border-radius: 4px;
+}
+.checkbox.style-c .checkbox__checkmark:after {
+  content: "";
+  position: absolute;
+  left: 8px;
+  top: 4px;
+  width: 5px;
+  height: 10px;
+  border: solid #333;
+  border-width: 0 2px 2px 0;
+  transform: rotate(45deg);
+  opacity: 0;
+  transition: opacity 0.25s ease;
+}
+.checkbox.style-c .checkbox__body {
+  color: #333;
+  line-height: 1.4;
+  font-size: 16px;
+}
+.item-table th, .item-table td {
+    white-space: nowrap;
+}
+.form-control-sm {
+    height: 30px !important;
+    line-height: 30px !important;
+}
+.sticky-footer{
+    position: sticky;
+    bottom: 0;
+    background: #fff;
+    color: black;
+    font-weight: bold;
+}
+.table-success{
+  background: #d7f3e3 !important;
+}
+.table-danger{
+  background: #FFEBEE !important;
+}
+.table-info{
+  background: #EDE7F6 !important;
+}
+.table-primary{
+  background: #E0F7FA !important;
 }
 </style>

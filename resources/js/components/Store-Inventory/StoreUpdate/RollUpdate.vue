@@ -90,15 +90,17 @@
                                                 <th>PI</th>
                                                 <th>Style</th>
                                                 <th>Order</th>
+                                                <th>Item</th>
                                                 <th>Color</th>
                                                 <th>Gmt Qty</th>
                                                 <th>Cons.</th>
                                                 <th>PI Yds</th>
                                             </tr>
                                             <tr v-for="(pi, k) in pi_info">
-                                                <td>{{ pi.pi_no }}</td>
+                                                <td>{{pi.source_point}}-{{ pi.pi_no }}</td>
                                                 <td>{{ pi.stl_no }}</td>
                                                 <td>{{ pi.order_no }}</td>
+                                                <td>{{ pi.item_name }}</td>
                                                 <td>
                                                     {{ pi.clr_name }} ({{ pi.addt_clr_name }})
                                                 </td>
@@ -469,7 +471,7 @@
                                     </div>
                                     <div class="col-sm-2 pr-0">
                                         <div class="form-group has-float-label">
-                                            <v-select v-model="fields.clr_id" :options="order_clr_list" label="clr_name" :reduce="(clr) =>clr.clr_id" id="filter-clr-id" placeholder="Select Color ..." append-to-body>
+                                            <v-select v-model="fields.clr_id" :options="order_clr_list" label="clr_name" :reduce="(clr) =>clr.clr_id" id="filter-clr-id" @input="onChangeClr" placeholder="Select Color ..." append-to-body>
                                                 <template slot="no-options">
                                                     Type to search color ...
                                                 </template>
@@ -479,7 +481,7 @@
                                     </div>
                                     <div class="col-sm-2 pr-0">
                                         <div class="form-group has-float-label">
-                                            <v-select v-model="fields.stl_clr_id" :options="style_clr_list" label="clr_name" :reduce="(clr) =>clr.clr_id" id="filter-stl-clr-id" placeholder="Select style Color ..." append-to-body>
+                                            <v-select v-model="fields.stl_clr_id" :options="style_clr_list" label="clr_name" :reduce="(clr) =>clr.clr_id"  @input="onChangeClr" id="filter-stl-clr-id" placeholder="Select style Color ..." append-to-body>
                                                 <template slot="no-options">
                                                     Type to search style color ...
                                                 </template>
@@ -487,7 +489,17 @@
                                             <label for="filter-stl-clr-id">Style Color </label>
                                         </div>
                                     </div>
-                                    <div class="col-sm-1 pr-0">
+                                    <div class="col-sm-2 pr-0">
+                                        <div v-if="!fields.auto_item" class="form-group has-float-label">
+                                            <v-select v-model="fields.ord_item" :options="order_bom_list" label="item_name" :reduce="(bom) =>bom"  @input="onChangeItem" id="filter-bom-item-id" placeholder="Select order item ..." append-to-body>
+                                                <template slot="no-options">
+                                                    Type to search order item ...
+                                                </template>
+                                            </v-select>
+                                            <label for="filter-bom-item-id">Item </label>
+                                        </div>
+                                    </div>
+                                    <!-- <div class="col-sm-1 pr-0">
                                         <div class="form-group has-float-label mb-0">
                                             <input type="text" class="form-control" id="group_name" placeholder="Group" v-model="fields.group" autocomplete="off">
                                             <label for="group_name"> Group</label>
@@ -498,7 +510,7 @@
                                             <input type="text" class="form-control" id="shrinkage_name" placeholder="Shrinkage" v-model="fields.shrinkage_group" autocomplete="off">
                                             <label for="shrinkage_name"> Shrinkage</label>
                                         </div>
-                                    </div>
+                                    </div> -->
                                     <div class="col-sm-1 pr-0">
                                         <div class="form-group has-float-label mb-0">
                                             <input type="text" class="form-control" id="shade_name" placeholder="Shade" v-model="fields.shade" autocomplete="off">
@@ -654,6 +666,10 @@
                     shade: null,
                     group: null,
                     remarks: null,
+                    bom_id: null,
+                    item_id: null,
+                    auto_item: false,
+                    ord_item: null
                 },
                 search: {
                     clr_art: [],
@@ -673,6 +689,7 @@
                 },
                 pi_info:[],
                 order_clr_list:[],
+                order_bom_list:[],
                 style_clr_list:[],
                 order_clr_info:[],
                 pi_order_clr_info:[],
@@ -1038,10 +1055,69 @@
             onChangeOrd(){
                 this.order_clr_list = [];
                 this.style_clr_list = [];
+                this.fields.clr_id = null;
+                this.fields.stl_clr_id = null;
                 if(this.fields.order_id != null){
                     let ordId = this.fields.order_id;
                     this.order_clr_list = this.order_clr_info[ordId].clr_info;
                     this.style_clr_list = this.order_clr_info[ordId].stl_clr_info;
+                }
+            },
+            onChangeClr() {
+                // console.log(this.fields)
+                this.order_bom_list = [];
+                this.fields.ord_item = null;
+                const { order_id, clr_id, stl_clr_id } = this.fields;
+                const clrId = clr_id ?? stl_clr_id;
+
+                if (!clrId) return;
+
+                const bomInfo = this.pi_info.find(
+                  ({ order_id: oId, clr_id: cId }) => oId === order_id && cId === clrId
+                );
+
+                if (bomInfo) {
+                  Object.assign(this.fields, {
+                    auto_item: true,
+                    item_id: bomInfo.item_id,
+                    bom_id: bomInfo.bom_id
+                  });
+                  return;
+                }
+
+                const bomData = this.order_clr_info?.[order_id]?.bom_info;
+
+                this.order_bom_list = Array.isArray(bomData)
+                  ? bomData
+                  : bomData
+                    ? [bomData]
+                    : [];
+
+                if (this.order_bom_list.length === 1) {
+                  const [{ item_id, bom_id, order_id, item_name }] = this.order_bom_list;
+                  this.fields.item_id = item_id;
+                  this.fields.bom_id = bom_id;
+                  this.fields.ord_item = {
+                    item_id: item_id,
+                    bom_id: bom_id,
+                    order_id: order_id,
+                    item_name: item_name,
+                  }
+                } else {
+                  this.fields.item_id = null;
+                  this.fields.bom_id = null;
+                }
+
+                this.fields.auto_item = false;
+
+            },
+            onChangeItem() {
+                if(this.fields.ord_item) {
+                    this.fields.item_id = this.fields.ord_item.item_id;
+                    this.fields.bom_id = this.fields.ord_item.bom_id;
+                } else {
+                    this.fields.item_id = null;
+                    this.fields.bom_id = null;
                 }
             },
             resetFilter(){

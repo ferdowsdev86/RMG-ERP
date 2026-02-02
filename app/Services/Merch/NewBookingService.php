@@ -1607,10 +1607,27 @@ class NewBookingService
     public function storeSingleLayerBookingDetails($item,$booking_master_data,$booking_data){
         $details_data = [];
         foreach ($item->booking_data as $data) {
-            if($data->booking_qty > 0)
+            $adjustmentQty = is_numeric($data->adjustment_yds ?? null)
+                ? (float) $data->adjustment_yds
+                : 0;
+            if($data->booking_qty > 0 || $adjustmentQty > 0)
             {
                 // check adjustment and stock stock_booking_qty, stock_data
                 // mbm_store_inventory.stock_bookings
+                $adjustmentInfo = [];
+
+                if ($adjustmentQty > 0 && !empty($data->adjustment_stock)) {
+                    foreach ($data->adjustment_stock as $stocks) {
+                        foreach ($stocks as $st_info) {
+                            if ($st_info->checked) {
+                                $adjustmentInfo[] = [
+                                    'roll' => $st_info->roll ?? null,
+                                    'qty'  => (float) ($st_info->qty ?? 0),
+                                ];
+                            }
+                        }
+                    }
+                }
 
                 $details_data[] = [
                     'booking_master_id' => $booking_master_data->id,
@@ -1633,6 +1650,8 @@ class NewBookingService
                     'percentage' => $data->percentage ?? null,
                     'extra_qty' => $data->extra_qty ?? null,
                     'po_details' => json_encode([]),
+                    'stock_booking_qty' => $adjustmentQty,
+                    'stock_data'        => !empty($adjustmentInfo) ? json_encode($adjustmentInfo) : null,
                 ];
             }
             

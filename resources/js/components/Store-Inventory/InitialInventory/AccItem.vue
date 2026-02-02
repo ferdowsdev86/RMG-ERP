@@ -197,11 +197,11 @@
                                         label="po_no" :reduce="(item) => item.po_id" >
                                         </v-select>
                                 
-                                        <v-select v-if="column.key === 'art_id'" :disabled="Number($parent.gate_in_packing_status)===2" class="select-data" :id="`${column.key}_${i+'_'+l}`" v-model="acc_item.cnt_id" :options="$parent.countries"
+                                        <v-select v-if="column.key === 'art_id'" :disabled="Number($parent.gate_in_packing_status)===2" class="select-data" :id="`${column.key}_${i+'_'+l}`" v-model="acc_item.cnt_id" :options="Object.values($parent.articles)"
                                         label="name" :reduce="(item) => item.id" >
                                         </v-select>
 
-                                        <v-select v-if="column.key === 'cnt_id'" :disabled="Number($parent.gate_in_packing_status)===2" class="select-data" :id="`${column.key}_${i+'_'+l}`" v-model="acc_item.art_id" :options="Object.values($parent.articles)"
+                                        <v-select v-if="column.key === 'cnt_id'" :disabled="Number($parent.gate_in_packing_status)===2" class="select-data" :id="`${column.key}_${i+'_'+l}`" v-model="acc_item.art_id" :options="$parent.countries"
                                         label="name" :reduce="(item) => item.id" >
                                         </v-select>
                                     

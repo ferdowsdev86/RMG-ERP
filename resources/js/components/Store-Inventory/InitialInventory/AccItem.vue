@@ -335,6 +335,7 @@ export default {
                     shade_id: null,
                     brand: null,
                     tex_id: null,
+                    art_id: null,
                     clr_id: null,
                     cnt_id: null,
                     size_length:null,
@@ -475,7 +476,7 @@ export default {
 .sticky-footer{
     position: sticky;
     bottom: 0;
-    z-index: 999;
+    z-index: 998;
     background: white;
 }
 /* dropdown toggle container */

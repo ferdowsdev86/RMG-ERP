@@ -111,7 +111,7 @@ class ProformaInvoiceController extends Controller
                 "a.audit_remarks",
                 "a.remarks",
                 "a.created_by",
-                "a.audited_by","a.new_pi","a.booking_no",
+                "a.audited_by","a.new_pi",
                 DB::raw("DATE_FORMAT(a.created_at, '%d %b, %Y %h:%i %p') as created_at"),
                 DB::raw("DATE_FORMAT(a.created_at, '%Y-%m-%d') as created_date"),
                 "a.new_pi"

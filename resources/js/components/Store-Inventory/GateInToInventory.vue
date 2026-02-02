@@ -2365,14 +2365,14 @@
                                     <i class="las la-chevron-left"></i>
                                     </a>
                                     <h5 class="modal-title right-modal-title text-center capitalize" id="modal-title-common" style="font-weight: 700;">
-                                    {{ selected_acc.order_code }} - {{ selected_acc.item_name }} Details
+                                    {{ selected_acc.order_code }} - {{ selected_acc.item_name }} Inventory Details
                                     </h5>
                                 </div>
                                 <div class="col-7 p-0 text-right">
-                                   <button v-if="!acc_edit" type="button" class="btn btn-sm btn-primary" @click="acc_edit=!acc_edit"><i class="fa fa-edit"></i></button>
+                                   <button v-if="!acc_edit" type="button" class="btn btn-sm btn-primary" @click="acc_edit=!acc_edit"><i class="fa fa-edit"></i> Edit</button>
                                    
-                                   <button v-if="acc_edit" type="button" class="btn btn-sm btn-danger" @click="acc_edit=false"><i class="fa fa-times"></i></button>
-                                   <button v-if="acc_edit" type="button" class="btn btn-sm btn-success ml-3" :disabled="acc_item_btn_loader"   @click="moveAccToStock()"><i :class=" acc_item_btn_loader ? 'fa fa-spinner fa-spin' : 'fa fa-save'"></i></button>
+                                   <button v-if="acc_edit" type="button" class="btn btn-sm btn-danger" @click="acc_edit=false"><i class="fa fa-times"></i> Cancel</button>
+                                   <button v-if="acc_edit" type="button" class="btn btn-sm btn-success ml-3" :disabled="acc_item_btn_loader"   @click="moveAccToStock()"><i :class=" acc_item_btn_loader ? 'fa fa-spinner fa-spin' : 'fa fa-save'"></i>Move To Stock</button>
                                 </div>
                             </div>
                         </div>
@@ -2918,6 +2918,8 @@
                         console.log(err);
                         
                     });
+                }else{
+                    $.notify("Please select item to move","warning");
                 }
             },
             downloadSummaryRollRecord() {

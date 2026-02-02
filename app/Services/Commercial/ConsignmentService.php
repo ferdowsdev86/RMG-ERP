@@ -28,6 +28,7 @@ class ConsignmentService{
             $data['pi_data'] = [];
             $data['freight_charge'] = $btb_pi->freight_charge;
             $data['columns'] = [];
+            // dd($this->old_pi_data($pi_id));
             $pi_data = $btb_pi->new_pi == 1 ? $this->new_pi_data($pi_id) : $this->old_pi_data($pi_id);
             if($pi_data)
             {
@@ -141,10 +142,11 @@ class ConsignmentService{
                     cpzd.size_length,cpsd.shade_id,cpsd.brand,cpsd.tex_id,cpzd.tape_id,
                     COALESCE(cpzd.po_id,cpsd.po_id) as po_id,cpsd.country_id as cnt_id,cpsd.po_no as zipper_po_no,po.po_no,
                     cpsd.pi_unit_consumption,cpsd.size_name,cnt.cnt_name,cpzd.mr_product_size_name,
-                    COALESCE(cpzd.pi_qty,cpsd.pi_qty) as pi_qty,COALESCE(cpzd.pi_price,cpsd.pi_price) as pi_price,
-                    COALESCE(cpzd.pi_value,cpsd.pi_value) as pi_value,COALESCE(cpzd.import_qty,cpsd.import_qty) as prev_imp_qty,
+                    COALESCE(cpzd.pi_qty,cpsd.pi_qty,cpd.pi_qty) as pi_qty,COALESCE(cpzd.pi_price,cpsd.pi_price,cpd.pi_unit_price) as pi_price,
+                    COALESCE(cpzd.pi_value,cpsd.pi_value,cpd.pi_value) as pi_value,COALESCE(cpzd.import_qty,cpsd.import_qty) as prev_imp_qty,
                     COALESCE(cpzd.import_value,cpsd.import_value) as prev_imp_value,
-                    cpd.uom,u.measurement_name as uom_name,(cpsd.pi_qty - IFNULL(cpsd.import_qty,0)) as imp_qty,(cpsd.pi_value - IFNULL(cpsd.import_value,0)) as imp_value,cpsd.pi_price as imp_price
+                    cpd.uom,u.measurement_name as uom_name,(COALESCE(cpzd.pi_qty,cpsd.pi_qty,cpd.pi_qty) - IFNULL(cpsd.import_qty,0)) as imp_qty,
+                    (COALESCE(cpzd.pi_value,cpsd.pi_value,cpd.pi_value) - IFNULL(cpsd.import_value,0)) as imp_value,COALESCE(cpzd.pi_price,cpsd.pi_price,cpd.pi_unit_price) as imp_price
                 ")
                 ->orderBy('cpd.mr_cat_item_id','asc')
                 ->get();

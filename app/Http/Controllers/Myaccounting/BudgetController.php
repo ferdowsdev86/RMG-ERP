@@ -608,7 +608,8 @@ class BudgetController extends Controller
                 $ass_ids = auth()->user()->employee->associate_id;
                 $rep_to = DB::table('hr_as_basic_info')->where('reporting_to', $ass_ids)->pluck('associate_id');
                 $uids = DB::table('users')->whereIn('associate_id', $rep_to)->pluck('id')->toArray();
-                array_push($uids, auth()->user()->id);
+                array_push($uids, (string) auth()->user()->id);
+                // dd($uids);
                 $budgetData = CashBudgetTransfer::with([
                     'childs.coa',
                     'childs.childs',
@@ -627,15 +628,15 @@ class BudgetController extends Controller
                     }
                 })
                 ->whereIn('unit_id', $unit_permissions)
-                ->when(auth()->user()->can(['Budget HOD Approve']), function($q) use ($uids){
-                    $q->where('budget_amount', '>', 0)
-                    ->whereIn('budget_input_by', $uids);
-                })
                 ->when(auth()->user()->can(['Budget Input']), function($q){
                     $q->where(function($r){
                         $r->where('budget_input_by', auth()->user()->id)
                         ->orWhereNull('budget_input_by');
                     });
+                })
+                ->when(auth()->user()->can(['Budget HOD Approve']), function($q) use ($uids){
+                    $q->where('budget_amount', '>', 0)
+                    ->whereIn('budget_input_by', $uids);
                 })
                 ->when($req->unit_id, function ($q) use ($req) {
                     $q->where('unit_id', $req->unit_id);

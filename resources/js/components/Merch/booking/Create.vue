@@ -11,6 +11,11 @@
             <div class="section-content">
                 <div class="panel">
                     <div class="panel-headline top-nav-btn top-nav-adjust">
+                        <a class="style-notice-main active text-center" style="flex-grow: 1; text-align: center; padding-right: 20px;">
+                            <strong class="style-notice text-danger">
+                            <i class="las la-quote-left"></i> New version released of <b>Booking</b>. If you want to get this version <a :href="url+'/merch/new-booking/create'" class="text-primary" style="text-decoration: underline;" >click here</a><i class="las la-quote-right"></i>
+                            </strong>
+                        </a>
                         <a data-toggle="tooltip" data-placement="top" title="" data-original-title="Booking Manual Guideline"  class="booking-manual btn btn-sm btn-success text-white" @click="bookingManual"><i class="las la-laptop-code"></i> Booking Guideline</a>
                         <router-link :to="{ name: 'bookingList' }">
                             <a data-toggle="tooltip" data-placement="top" title="" data-original-title="Booking List" class="btn btn-sm btn-primary text-white" ><i class="las la-list"></i> List</a>

@@ -53,45 +53,53 @@
                             <!-- <tr v-if="!epz_ship_mode"> -->
                             <tr>
                                 <th style="text-align: left; border: 1px solid #b7b5b5 !important;">NAME&nbsp;OF&nbsp;UNIT</th>
-                                <th style="text-align: left; border: 1px solid #b7b5b5 !important;" colspan="5">&nbsp;{{inputField.unit}}</th>
+                                <th style="text-align: left; border: 1px solid #b7b5b5 !important;" colspan="3">&nbsp;{{inputField.unit}}</th>
                             </tr>
                             <tr>
                                 <th style="text-align: left; border: 1px solid #b7b5b5 !important;">NAME&nbsp;OF&nbsp;SUPPLIER</th>
-                                <th style="text-align: left; border: 1px solid #b7b5b5 !important;" colspan="5">&nbsp;{{inputField.supplier}}</th>
+                                <th style="text-align: left; border: 1px solid #b7b5b5 !important;" colspan="3">&nbsp;{{inputField.supplier}}</th>
                             </tr>
 
                             <tr>
                                 <th style="text-align: left; border: 1px solid #b7b5b5 !important;">DOCUMENTS&nbsp;ENTRY&nbsp;DATE</th>
                                 <th style="text-align: left; border: 1px solid #b7b5b5 !important;">&nbsp;{{inputField.doc_entry_date}}</th>
                                 <th style="text-align: left; border: 1px solid #b7b5b5 !important;">LAST&nbsp;DATE&nbsp;OF&nbsp;SHIPMENT</th>
-                                <th style="text-align: left; border: 1px solid #b7b5b5 !important;" colspan="3">&nbsp;{{inputField.last_shipment_date}}</th>
-                            </tr>
-
-                            <tr>
-                                <th style="text-align: left; border: 1px solid #b7b5b5 !important;">TOTAL&nbsp;LC&nbsp;VALUE</th>
-                                <th style="text-align: left; border: 1px solid #b7b5b5 !important;">&nbsp;{{new Intl.NumberFormat('en-IN',{ minimumFractionDigits: 2 }).format(inputField.total_amend_value)}}</th>
-                                <th style="text-align: left; border: 1px solid #b7b5b5 !important;">CONSIGNMENT&nbsp;VALUE</th>
-                                <th style="text-align: left; border: 1px solid #b7b5b5 !important;" colspan="3">&nbsp;{{new Intl.NumberFormat('en-IN',{ minimumFractionDigits: 2 }).format(inputField.pkg_value) }}</th>
+                                <th style="text-align: left; border: 1px solid #b7b5b5 !important;">&nbsp;{{inputField.last_shipment_date}}</th>
                             </tr>
 
                             <tr>
                                 <th style="text-align: left; border: 1px solid #b7b5b5 !important;">HOUSE&nbsp;BL&nbsp;NO</th>
                                 <th style="text-align: left; border: 1px solid #b7b5b5 !important;">&nbsp;{{inputField.transport_doc_ref}}</th>
-                                <th style="text-align: left; border: 1px solid #b7b5b5 !important;">BL&nbsp;DATE</th>
-                                <th style="text-align: left; border: 1px solid #b7b5b5 !important;" colspan="3">&nbsp;{{inputField.transport_doc_date }}</th>
+                                <th style="text-align: left; border: 1px solid #b7b5b5 !important;">TOTAL&nbsp;CONTRACT&nbsp;VALUE</th>
+                                <th style="text-align: left; border: 1px solid #b7b5b5 !important;">&nbsp;{{new Intl.NumberFormat('en-IN',{ minimumFractionDigits: 2 }).format(data.contract_value)}}</th>
+                               
                             </tr>
                             <tr>
                                 <th style="text-align: left; border: 1px solid #b7b5b5 !important;">MASTER&nbsp;BL/HBL&nbsp;NO</th>
                                 <th style="text-align: left; border: 1px solid #b7b5b5 !important;">&nbsp;{{inputField.transport_doc_no}}</th>
-                                <th style="text-align: left; border: 1px solid #b7b5b5 !important;">PACKAGE&nbsp;QUANTITY</th>
-                                <th style="text-align: left; border: 1px solid #b7b5b5 !important;" colspan="3">&nbsp;{{inputField.package}}</th>
+                                <th style="text-align: left; border: 1px solid #b7b5b5 !important;">TOTAL&nbsp;LC&nbsp;VALUE</th>
+                                <th style="text-align: left; border: 1px solid #b7b5b5 !important;">&nbsp;{{new Intl.NumberFormat('en-IN',{ minimumFractionDigits: 2 }).format(inputField.total_amend_value)}}</th>
+                               
                             </tr>
                             <tr>
+                                <th style="text-align: left; border: 1px solid #b7b5b5 !important;">BL&nbsp;DATE</th>
+                                <th style="text-align: left; border: 1px solid #b7b5b5 !important;">&nbsp;{{inputField.transport_doc_date }}</th>
+                                <th style="text-align: left; border: 1px solid #b7b5b5 !important;">CONSIGNMENT&nbsp;VALUE</th>
+                                <th style="text-align: left; border: 1px solid #b7b5b5 !important;">&nbsp;{{new Intl.NumberFormat('en-IN',{ minimumFractionDigits: 2 }).format(inputField.pkg_value) }}</th>
+                            </tr>
+
+                            <tr>
+                                
+                                <th style="text-align: left; border: 1px solid #b7b5b5 !important;">PACKAGE&nbsp;QUANTITY</th>
+                                <th style="text-align: left; border: 1px solid #b7b5b5 !important;">&nbsp;{{inputField.package}}</th>
                                 <th style="text-align: left; border: 1px solid #b7b5b5 !important; width: 20%;">ACC/FAB&nbsp;QUANTITY</th>
                                 <th style="text-align: left; border: 1px solid #b7b5b5 !important; width: 35%;">&nbsp;{{inputField.acc_fab_qty }}</th>
+                            </tr>
+                            <tr>
+                                
                                 <th style="text-align: left; border: 1px solid #b7b5b5 !important; width: 15%;">GROSS&nbsp;WEIGHT</th>
                                 <th style="text-align: left; border: 1px solid #b7b5b5 !important; width: 15%;">&nbsp;{{inputField.weight}}</th>
-                                <th style="text-align: center; border: 1px solid #b7b5b5 !important; width: 7%;">CBM</th>
+                                <th style="text-align: left; border: 1px solid #b7b5b5 !important; width: 7%;">CBM</th>
                                 <th style="text-align: left; border: 1px solid #b7b5b5 !important; width: 7%;">&nbsp;{{inputField.cbm }}</th>
                             </tr>
                             <tr>

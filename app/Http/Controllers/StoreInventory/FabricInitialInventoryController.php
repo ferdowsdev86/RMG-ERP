@@ -24,7 +24,7 @@ use App\Models\StoreInventory\GateInGrn;
 use App\Services\Finance\FinanceService;
 use App\Models\Commercial\ImportCfCharge;
 use App\Models\StoreInventory\FabricColor;
-
+use App\Packages\QueryExtra\QueryExtra;
 use App\Exceptions\UserDisplayableException;
 use App\Models\StoreInventory\GateInDetails;
 use App\Models\StoreInventory\FabricColorRoll;
@@ -278,7 +278,7 @@ class FabricInitialInventoryController extends Controller
     public function package_roll_list(int $id)
     {
         $rolls = DB::table('mbm_store_inventory.fabric_color_rolls as f')
-            ->selectRaw("f.id, f.gi_id, f.fc_id, f.roll_no, f.sup_roll_no, f.cutable_width, f.inv_width, f.act_width, f.inv_yds, f.inv_mtr, f.lot_no, f.art_id, f.order_id, f.shrinkage_group, f.shade, CASE WHEN f.roll_type = 1 THEN 'Regular' WHEN f.roll_type = 2 THEN 'Claimed' WHEN f.roll_type = 3 THEN 'Replace' WHEN f.roll_type = 4 THEN 'Delete' END as roll_type_name, CASE WHEN roll_type = 1 THEN 'badge-success' WHEN roll_type = 2 THEN 'badge border border-danger text-danger' WHEN roll_type = 3 THEN 'badge-info' WHEN f.roll_type = 4 THEN 'badge-danger' END as roll_type_badge_color, f.roll_type, f.bin_id, b.name as bin_name, f.warehouse_id, w.name as warehouse_name")
+            ->selectRaw("f.id, f.gi_id, f.fc_id, f.roll_no, f.sup_roll_no, f.cutable_width, f.inv_width, f.act_width, f.inv_yds, f.inv_mtr, f.lot_no, f.art_id, f.order_id, f.gi_order_id, f.gi_booking_id, f.source_point, f.shrinkage_group, f.shade, CASE WHEN f.roll_type = 1 THEN 'Regular' WHEN f.roll_type = 2 THEN 'Claimed' WHEN f.roll_type = 3 THEN 'Replace' WHEN f.roll_type = 4 THEN 'Delete' END as roll_type_name, CASE WHEN roll_type = 1 THEN 'badge-success' WHEN roll_type = 2 THEN 'badge border border-danger text-danger' WHEN roll_type = 3 THEN 'badge-info' WHEN f.roll_type = 4 THEN 'badge-danger' END as roll_type_badge_color, f.roll_type, f.bin_id, b.name as bin_name, f.warehouse_id, w.name as warehouse_name")
             ->leftJoin("mbm_store_inventory.st_bin as b", "b.id", "f.bin_id")
             ->leftJoin("mbm_store_inventory.st_warehouse as w", "w.id", "f.warehouse_id")
             ->where('f.gi_id', $id)
@@ -320,7 +320,7 @@ class FabricInitialInventoryController extends Controller
     {
         $gate_in_data = DB::table('mbm_store_inventory.gate_in as gi')
             ->leftJoin('mbmcomm.import_master as im', 'gi.import_master_id', 'im.id')
-            ->leftJoin('mbmcomm.setup_shipping_mode as s', 'im.ship_mode_id', 's.id')
+            ->leftJoin('mbmcomm.setup_shipping_mode as sm', 'im.ship_mode_id', 'sm.id')
             ->leftJoin('mr_buyer as b', 'gi.mr_buyer_b_id', 'b.b_id')
             ->leftJoin('mr_supplier as s', 'gi.mr_supplier_id', 's.sup_id')
             ->leftJoin('hr_unit as h', 'gi.unit_id', 'h.hr_unit_id')
@@ -329,7 +329,7 @@ class FabricInitialInventoryController extends Controller
                 'gi.*',
                 'im.inv_no',
                 'im.transp_doc_no1',
-                's.shipping_mode_name',
+                'sm.shipping_mode_name',
                 'im.pkg_value',
                 'b.b_shortname',
                 's.sup_name',
@@ -342,6 +342,7 @@ class FabricInitialInventoryController extends Controller
             )
             ->where('gi.id', $id)
             ->first();
+        // dd($gate_in_data);
         $gate_in_data->color_source = (int) ($gate_in_data->color_source ?? 1);
 
         $piType = DB::table("mbm_store_inventory.direct_gate_in_master as m")
@@ -362,6 +363,520 @@ class FabricInitialInventoryController extends Controller
     public function color_list(Request $request)
     {
         $gateIn = GateIn::find($request->id);
+        $gateInId = $request->id;
+        // dd($gateIn);
+        if ($gateIn->import_master_id) {
+            // dd($gateIn->import_master_id);
+            $orders = DB::table('mbmcomm.import_child_pi as icp')
+                ->leftJoin('cm_pi_master as pi', 'icp.cm_pi_master_id', 'pi.id')
+                ->leftJoin('cm_pi_details as pid', 'pid.id', 'icp.cm_pi_details_id')
+                ->leftJoin('mr_article as a', 'a.id', 'pid.art_id')
+                ->leftJoin('mbmcomm.import_child as ic', 'icp.import_child_id', 'ic.id')
+                ->leftJoin('mr_order_entry as o', 'icp.order_id', 'o.order_id')
+                ->leftJoin('mr_style as s', 'o.mr_style_stl_id', 's.stl_id')
+                ->leftJoin('mr_material_color as c', 'icp.clr_id', 'c.clr_id')
+                ->where('ic.import_id',  $gateIn->import_master_id)
+                ->where('icp.mr_cat_item_mcat_id', 1)
+                ->select(
+                    'icp.id',
+                    'ic.import_id',
+                    'icp.cm_pi_details_id as details_id',
+                    'icp.order_id',
+                    'o.order_code',
+                    'o.order_qty',
+                    'ic.cm_pi_master_id as pi_id',
+                    'icp.clr_id',
+                    'icp.qty',
+                    'icp.pi_qty',
+                    'pi.pi_no',
+                    'pi.pi_no as ref_no',
+                    's.stl_no',
+                    'icp.garment_qty',
+                    'pid.mr_cat_item_id as item_id',
+                    'icp.consumption','pid.mr_order_bom_costing_booking_id as bom_id',
+                    DB::raw("CONCAT_WS('_',ic.cm_pi_master_id,icp.order_id,icp.clr_id,IFNULL(pid.art_id,0)) as order_color"),
+                    DB::raw("CONCAT_WS('_',ic.cm_pi_master_id,icp.order_id,icp.clr_id,IFNULL(pid.art_id,0),pid.mr_order_bom_costing_booking_id) as bom_order_color"),
+                    DB::raw("CONCAT_WS('_',ic.cm_pi_master_id,icp.order_id,pid.mr_order_bom_costing_booking_id) as order_pi"),
+                    DB::raw("CONCAT_WS(' | ',REPLACE(REPLACE(c.clr_name, ',', ''),'+',''),REPLACE(REPLACE(c.clr_addt_name, ',', ''),'+','')) as clr_combine_name"),
+                    'a.art_name',
+                    DB::raw("CASE WHEN pid.uom = 3 THEN 'Mtr' WHEN pid.uom = 6 THEN 'Yds' WHEN pid.uom = 11 THEN 'Kg' END as uom_name"),
+                    DB::raw("CASE WHEN pid.uom = 3 THEN ROUND(icp.qty * 1.09361, 2) WHEN pid.uom = 6 THEN icp.qty WHEN pid.uom = 11 THEN ROUND(((icp.qty * 1000)/pid.gsm) * (1/(COALESCE(pid.cw, 0) * 0.0254)) * 1.196, 2) END as pi_qty_in_yds"),
+                    'pid.uom', 'pid.cw', 'pid.gsm',
+                    DB::raw("ROUND(COALESCE(pid.cw, 0) * 0.0254, 2) as cw_mtr, 0 as cw_edit_mode, 0 as gsm_edit_mode"),
+                    DB::raw("'pi' as source_point"),
+                )
+                ->get();
+
+            // dd($orders);
+
+        } else {
+            
+            $orders = DB::table('mbm_store_inventory.direct_gate_in_child as dgi')
+
+                /* =========================
+                   PI joins (default case)
+                   ========================= */
+                ->leftJoin('cm_pi_master as pi', function ($join) {
+                    $join->on('pi.id', '=', 'dgi.pi_id')
+                         ->where(function ($q) {
+                             $q->whereNull('dgi.source_point')
+                               ->orWhere('dgi.source_point', '=', 'pi');
+                         });
+                })
+
+                ->leftJoin('cm_pi_details as pd', function ($join) {
+                    $join->on('pd.pi_id', '=', 'pi.id')
+                         ->where(function ($q) {
+                             $q->whereNull('dgi.source_point')
+                               ->orWhere('dgi.source_point', '=', 'pi');
+                         });
+                })
+
+                ->leftJoin('cm_pi_size_details as pdz', function ($join) {
+                    $join->on('pdz.cm_pi_details_id', '=', 'pd.id')
+                         ->where(function ($q) {
+                             $q->whereNull('dgi.source_point')
+                               ->orWhere('dgi.source_point', '=', 'pi');
+                         });
+                })
+
+                /* =========================
+                   BOOKING joins
+                   ========================= */
+                /*->leftJoin('mr_booking_masters as bm', function ($join) {
+                    $join->on('bm.id', '=', 'dgi.booking_id')
+                         ->where('dgi.source_point', '=', 'booking');
+                })*/
+
+                ->leftJoin('mr_booking as bd', function ($join) {
+                    $join->on('bd.booking_master_id', '=', 'dgi.booking_id')
+                         ->where('dgi.source_point', '=', 'booking');
+                })
+
+                ->leftJoin('mr_booking_details as bdz', function ($join) {
+                    $join->on('bdz.booking_id', '=', 'bd.id')
+                         ->where('dgi.source_point', '=', 'booking');
+                })
+
+                /* =========================
+                   COMMON joins
+                   ========================= */
+                ->leftJoin('mr_order_entry as o', function ($join) {
+                    $join->on('o.order_id', '=', DB::raw("
+                        CASE 
+                            WHEN dgi.source_point = 'booking' THEN bd.order_id
+                            ELSE pd.order_id
+                        END
+                    "));
+                })
+                ->leftJoin('mr_article as a', function ($join) {
+                    $join->on('a.id', '=', DB::raw("
+                        CASE 
+                            WHEN dgi.source_point = 'booking' THEN bd.art_id
+                            ELSE pd.art_id
+                        END
+                    "));
+                })
+
+                ->leftJoin('mr_cat_item as item', function ($join) {
+                    $join->on('item.id', '=', DB::raw("
+                        CASE WHEN dgi.source_point = 'booking'
+                            THEN bd.mr_cat_item_id
+                            ELSE pd.mr_cat_item_id END
+                    "));
+                })
+
+                ->leftJoin('mr_material_color as c', function ($join) {
+                    $join->on('c.clr_id', '=', DB::raw("
+                        CASE 
+                            WHEN dgi.source_point = 'booking'
+                                THEN COALESCE(bdz.crl_id, bd.mr_material_color_id)
+                            ELSE COALESCE(pdz.clr_id, pd.clr_id)
+                        END
+                    "));
+                })
+
+                ->leftJoin('mr_style as s', 'o.mr_style_stl_id', '=', 's.stl_id')
+
+                ->where('dgi.gate_in_id', $request->id)
+                ->where(DB::raw("
+                    CASE 
+                        WHEN dgi.source_point = 'booking' THEN bd.mr_cat_item_mcat_id
+                        ELSE pd.mr_cat_item_mcat_id
+                    END
+                "), 1)
+
+                ->selectRaw("
+                    dgi.booking_id,
+                    dgi.pi_id,
+                    dgi.source_point,
+                    item.item_name,
+                    item.id as item_id,
+                    /* identity */
+                    CASE WHEN dgi.source_point = 'booking' THEN bd.id ELSE pd.id END as id,
+                    a.art_name,
+                    pi.id as pi_id,
+
+                    /* order */
+                    CASE WHEN dgi.source_point = 'booking' THEN bd.order_id ELSE pd.order_id END as order_id,
+                    o.order_code,
+                    o.order_qty,
+                    o.order_delivery_date,
+
+                    /* color */
+                    CASE WHEN dgi.source_point = 'booking'
+                        THEN COALESCE(bdz.crl_id, bd.mr_material_color_id)
+                        ELSE COALESCE(pdz.clr_id, pd.clr_id)
+                    END as clr_id,
+
+                    /* qty */
+                    CASE WHEN dgi.source_point = 'booking' THEN COALESCE(bdz.qty, bd.booking_qty) ELSE COALESCE(pdz.pi_qty, pd.pi_qty) END as pi_qty,
+                    CASE WHEN dgi.source_point = 'booking' THEN COALESCE(bdz.qty, bd.booking_qty) ELSE COALESCE(pdz.pi_qty, pd.pi_qty) END as qty,
+
+                    /* ref */
+                    CASE WHEN dgi.source_point = 'booking' THEN bd.mr_booking_id ELSE pi.pi_no END as pi_no,
+                    s.stl_no,
+                    CASE 
+                        WHEN dgi.source_point = 'booking' THEN bd.mr_booking_id
+                        ELSE pi.pi_no
+                    END as ref_no,
+                    CASE 
+                        WHEN dgi.source_point = 'booking' THEN bd.booking_master_id
+                        ELSE pi.id
+                    END as ref_id,
+
+                    /* keys */
+                    CASE 
+                        WHEN dgi.source_point = 'booking' THEN bd.id
+                        ELSE pd.id
+                    END as details_id,
+                    CONCAT_WS('_',
+                        CASE WHEN dgi.source_point = 'booking' THEN bd.booking_master_id ELSE pi.id END,
+                        CASE WHEN dgi.source_point = 'booking' THEN bd.order_id ELSE pd.order_id END,
+                        CASE WHEN dgi.source_point = 'booking'
+                            THEN COALESCE(bdz.crl_id, bd.mr_material_color_id)
+                            ELSE COALESCE(pdz.clr_id, pd.clr_id)
+                        END,
+                        IFNULL(a.id,0)
+                    ) as order_color,
+                    CONCAT_WS('_',
+                        CASE WHEN dgi.source_point = 'booking' THEN bd.booking_master_id ELSE pi.id END,
+                        CASE WHEN dgi.source_point = 'booking' THEN bd.order_id ELSE pd.order_id END,
+                        CASE WHEN dgi.source_point = 'booking'
+                            THEN COALESCE(bdz.crl_id, bd.mr_material_color_id)
+                            ELSE COALESCE(pdz.clr_id, pd.clr_id)
+                        END,
+                        CASE WHEN dgi.source_point = 'booking'
+                            THEN bd.mr_order_bom_costing_booking_id
+                            ELSE pd.mr_order_bom_costing_booking_id
+                        END,
+                        IFNULL(a.id,0)
+                    ) as bom_order_color,
+                    CONCAT_WS('_',
+                        CASE WHEN dgi.source_point = 'booking' THEN bd.booking_master_id ELSE pi.id END,
+                        CASE WHEN dgi.source_point = 'booking' THEN bd.order_id ELSE pd.order_id END,
+                        CASE WHEN dgi.source_point = 'booking'
+                            THEN COALESCE(bdz.crl_id, bd.mr_material_color_id)
+                            ELSE COALESCE(pdz.clr_id, pd.clr_id)
+                        END
+                    ) as ord_clr,
+                    CONCAT_WS('_',
+                        CASE WHEN dgi.source_point = 'booking' THEN bd.booking_master_id ELSE pi.id END,
+                        CASE WHEN dgi.source_point = 'booking' THEN bd.order_id ELSE pd.order_id END,
+                        CASE WHEN dgi.source_point = 'booking'
+                            THEN COALESCE(bdz.crl_id, bd.mr_material_color_id)
+                            ELSE COALESCE(pdz.clr_id, pd.clr_id)
+                        END,
+                        CASE WHEN dgi.source_point = 'booking'
+                            THEN bd.mr_order_bom_costing_booking_id
+                            ELSE pd.mr_order_bom_costing_booking_id
+                        END
+                    ) as bom_ord_clr,
+
+                    CONCAT_WS('_',
+                        CASE WHEN dgi.source_point = 'booking' THEN bd.booking_master_id ELSE pi.id END,
+                        CASE WHEN dgi.source_point = 'booking' THEN bd.order_id ELSE pd.order_id END,
+                        CASE WHEN dgi.source_point = 'booking'
+                            THEN bd.mr_order_bom_costing_booking_id
+                            ELSE pd.mr_order_bom_costing_booking_id
+                        END
+                    ) as order_pi,
+
+                    /* bom */
+                    CASE WHEN dgi.source_point = 'booking'
+                        THEN bd.mr_order_bom_costing_booking_id
+                        ELSE pd.mr_order_bom_costing_booking_id
+                    END as bom_id,
+
+                    /* garment */
+                    CASE 
+                        WHEN dgi.source_point = 'booking' THEN COALESCE(bdz.garment_qty, bd.qty)
+                        ELSE COALESCE(pdz.garment_qty, pd.garments_qty)
+                    END as garment_qty,
+
+                    CASE 
+                        WHEN dgi.source_point = 'booking' THEN COALESCE(bdz.unit_consumption, bd.booking_consumption)
+                        ELSE COALESCE(pdz.pi_unit_consumption, pd.consumption)
+                    END as consumption,
+
+                    /* color name */
+                    CASE WHEN c.clr_id = 0 OR c.clr_id IS NULL THEN 'NO COLOR'
+                        ELSE CONCAT_WS(' | ',
+                            REPLACE(REPLACE(c.clr_name, ',', ''), '+',''),
+                            REPLACE(REPLACE(c.clr_addt_name, ',', ''), '+','')
+                        )
+                    END as clr_combine_name,
+
+                    /* uom */
+                    CASE 
+                        WHEN (CASE WHEN dgi.source_point = 'booking' THEN bd.uom ELSE pd.uom END) = 3 THEN 'Mtr'
+                        WHEN (CASE WHEN dgi.source_point = 'booking' THEN bd.uom ELSE pd.uom END) = 6 THEN 'Yds'
+                        WHEN (CASE WHEN dgi.source_point = 'booking' THEN bd.uom ELSE pd.uom END) = 11 THEN 'Kg'
+                    END as uom_name,
+                    CASE 
+                        WHEN dgi.source_point = 'booking' THEN bd.uom
+                        ELSE pd.uom
+                    END as uom,
+
+                    /* conversion */
+                    CASE 
+                        WHEN (CASE WHEN dgi.source_point = 'booking' THEN bd.uom ELSE pd.uom END) = 3
+                            THEN ROUND((CASE WHEN dgi.source_point = 'booking' THEN COALESCE(bdz.qty, bd.booking_qty) ELSE COALESCE(pdz.pi_qty, pd.pi_qty) END) * 1.09361, 2)
+                        WHEN (CASE WHEN dgi.source_point = 'booking' THEN bd.uom ELSE pd.uom END) = 6
+                            THEN (CASE WHEN dgi.source_point = 'booking' THEN COALESCE(bdz.qty, bd.booking_qty) ELSE COALESCE(pdz.pi_qty, pd.pi_qty) END)
+                        WHEN (CASE WHEN dgi.source_point = 'booking' THEN bd.uom ELSE pd.uom END) = 11
+                            THEN ROUND(((COALESCE(pdz.pi_qty, pd.pi_qty) * 1000)/pd.gsm) * (1/(COALESCE(pd.cw,0)*0.0254)) * 1.196, 2)
+                    END as pi_qty_in_yds,
+
+                    pd.cw,
+                    pd.gsm,
+                    ROUND(COALESCE(pd.cw,0) * 0.0254, 2) as cw_mtr,
+                    0 as gsm_edit_mode,
+                    0 as cw_edit_mode
+                ")
+                ->get();
+
+        }
+        // dd($orders);
+
+        // dd(collect($orders)->pluck('order_id')->unique()->toArray());
+
+        $piIds      = $orders->whereNotNull('pi_id')->pluck('pi_id')->unique()->toArray();
+        $bookingIds = $orders->whereNotNull('booking_id')->pluck('booking_id')->unique()->toArray();
+        $orderIds   = $orders->pluck('order_id')->unique()->toArray();
+        $detailIds  = $orders->pluck('details_id')->unique()->toArray();
+
+        if ($request->color_source == 2) {
+            $colors = collect(unique_material_color_by_id())
+                ->filter(fn($c) => !empty($c->clr_name))
+                ->unique('clr_name')
+                ->values();
+        } else {
+            if (empty($orderIds)) {
+                $colors = [];
+            } else {
+                $colors = DB::table('mr_purchase_order as po')
+                    ->join('mr_material_color as c', 'po.clr_id', 'c.clr_id')
+                    ->whereIn('po.mr_order_entry_order_id', $orderIds)
+                    ->select(
+                        'c.clr_id',
+                        DB::raw("REPLACE(REPLACE(c.clr_name, ',', ''),'+','') as clr_name"),
+                        DB::raw("REPLACE(REPLACE(c.clr_addt_name, ',', ''),'+','') as clr_addt_name"),
+                        DB::raw("CONCAT_WS(' | ',
+                            REPLACE(REPLACE(c.clr_name, ',', ''),'+',''),
+                            REPLACE(REPLACE(c.clr_addt_name, ',', ''),'+','')
+                        ) as clr_combine_name")
+                    )
+                    ->distinct()
+                    ->get()
+                    ->keyBy('clr_id');
+
+                $colors = $colors->values();
+            }
+        }
+
+        $data['colors'] = $colors;
+
+        $pi_wise_order_color = collect([]);
+
+        // dd($pi_clr_order);
+        $order_store_received = DB::table('mbm_store_inventory.fabric_color_rolls')
+            ->whereIn('gi_order_id', $orderIds)
+            ->whereNotIn('gi_id', [$gateInId])
+            ->selectRaw("
+                COALESCE(gi_pi_id, gi_booking_id) as ref_id,
+                gi_order_id,
+                gi_clr_id,
+                SUM(inv_yds) as qty,
+                CONCAT_WS('_',
+                    COALESCE(gi_pi_id, gi_booking_id),
+                    gi_order_id,
+                    gi_clr_id
+                ) as order_color,
+                CONCAT_WS('_',
+                    COALESCE(gi_pi_id, gi_booking_id),
+                    gi_order_id,
+                    gi_clr_id,
+                    bom_id
+                ) as bom_order_color
+            ")
+            ->groupBy('ref_id', 'gi_order_id', 'gi_clr_id')
+            ->get()
+            ->keyBy('bom_order_color');
+
+        $warehouseNBin = Cache::rememberForever('warehouseNBin',  function () {
+            return DB::table("mbm_store_inventory.st_warehouse as w")
+                ->select("w.unit_id", "w.name as warehouse_name", "w.id as warehouse_id", "b.name as bin_name", "b.id as bin_id")
+                ->leftJoin("mbm_store_inventory.st_bin as b", "b.warehouse_id", "w.id")
+                ->get();
+        });
+        $warehouseNBin = $warehouseNBin->whereIn("unit_id", auth()->user()->unit_permissions());
+
+        $warehouses = [];
+
+        collect($warehouseNBin)->map(function ($item) use (&$warehouses) {
+            $warehouses[$item->warehouse_id] = [
+                'label' => $item->warehouse_name,
+                'value' => $item->warehouse_id
+            ];
+            return $item;
+        });
+        // dd($warehouses);
+        $bins = [];
+        $warehouseNBin->map(function ($item) use (&$bins) {
+            if (!is_null($item->bin_id)) {
+                if (!isset($bins[$item->warehouse_id])) {
+                    $bins[$item->warehouse_id] = [];
+                }
+                $bins[$item->warehouse_id][] = [
+                    'label' => $item->bin_name,
+                    'value' => $item->bin_id
+                ];
+
+                return $item;
+            }
+
+        });
+
+        // dd($warehouses, $bins);
+        $warehouses = collect($warehouses)->values()->toArray();
+        $data['attributes'] = [
+            'warehouses' => $warehouses,
+            'bins' => $bins,
+        ];
+
+        // dd(empty($gateIn->import_master_id));
+        if (empty($gateIn->import_master_id)) { // Direct Gate in
+            $data['pi_clr_order'] = collect($orders)->groupBy('clr_id')->map(function ($q) use ($order_store_received) {
+                $clr = (object)[];
+                $clr->clr_id = $q->first()->clr_id;
+                $clr->clr_name = $q->first()->clr_combine_name;
+                $clr->orders = $q->groupBy('order_pi')->map(function ($o) use ($order_store_received) {
+                    $piOrder = $o->first();
+                    $order = (object)[];
+                    $order->source_point = $piOrder->source_point;
+                    $order->pi_id = $piOrder->source_point != 'booking'?$piOrder->pi_id:null;
+                    $order->booking_id = $piOrder->source_point == 'booking'?$piOrder->booking_id:null;
+                    $order->pi_no = $piOrder->pi_no;
+                    $order->stl_no = $piOrder->stl_no;
+                    $order->order_id = $piOrder->order_id;
+                    $order->order_code = $piOrder->order_code;
+                    $order->bom_id = $piOrder->bom_id;
+                    // $order->garment_qty = $piOrder->garment_qty;
+                    // $order->consumption = $piOrder->consumption;
+                    $order->item_id = $piOrder->item_id;
+                    $order->item_name = $piOrder->item_name;
+                    $order->pi_qty = $piOrder->pi_qty;
+                    $order->import_qty = $piOrder->pi_qty;
+                    $order->received_qty = isset($order_store_received[$piOrder->bom_ord_clr]) ? $order_store_received[$piOrder->bom_ord_clr]->qty : 0;
+                    $order->remaining_qty = $order->pi_qty - $order->received_qty > 0 ? ($order->pi_qty - $order->received_qty) : 0;
+                    $order->uom_name = $piOrder->uom_name;
+                    $order->pi_qty_in_yds = $piOrder->pi_qty_in_yds;
+                    $order->cw = $piOrder->cw;
+                    $order->gsm = $piOrder->gsm;
+
+                    return $order;
+                });
+                $clr->import_qty = collect($clr->orders)->sum('import_qty');
+                $clr->received_qty = collect($clr->orders)->sum('received_qty');
+                $clr->remaining_qty = collect($clr->orders)->sum('remaining_qty');
+                $clr->pi_qty_in_yds = collect($clr->orders)->sum('pi_qty_in_yds');
+                $clr->uom_name = collect($clr->orders)->first()->uom_name;
+
+                return $clr;
+            })->values();
+            // dd($data['pi_clr_order']);
+            $data['pi_info'] = collect($orders)
+                ->groupBy('bom_order_color')
+                ->map(function ($rows) {
+                    $r = $rows->first();
+                    $r->pi_qty = collect($rows)->sum('qty');
+                    $r->cw_mtr = $r->cw ? round($r->cw * 0.0254, 2) : null;
+                    $r->pi_qty_in_yds = $r->uom == 3
+                            ? round($r->qty * 1.09361, 2)
+                            : ($r->uom == 6
+                                ? $r->qty
+                                : ($r->uom == 12 && $r->gsm && $r->cw
+                                    ? round((($r->qty * 1000) / $r->gsm) * (1 / ($r->cw * 0.0254)) * 1.196, 2)
+                                    : null
+                                )
+                            );
+                    return $r;
+                })
+                ->values();
+            // dd($data['pi_info'],$data['pi_clr_order']);
+        } else {
+            $getItemIds = collect($orders)->pluck('item_id')->unique();
+            $getItem = collect(item_by_id())->whereIn('id', $getItemIds)->pluck('item_name', 'id');               
+            $pi_wise_order_color = collect($pi_wise_order_color)->merge($orders);
+            
+            $data['pi_info'] = collect($pi_wise_order_color)->groupBy('bom_order_color')->map(function ($q) {
+                $data = $q->first();
+                $data->pi_qty = $q->sum('pi_qty');
+                $data->qty = $q->sum('qty');
+                $data->pi_qty_in_yds = $q->sum('pi_qty_in_yds');
+                return $data;
+            })->values();
+            // dd($data['pi_info']);
+            $data['pi_clr_order']  = collect($pi_wise_order_color)->groupBy('clr_id')->map(function ($q) use ($order_store_received, $getItem) {
+                $clr = (object)[];
+                $clr->clr_id = $q->first()->clr_id;
+                $clr->clr_name = $q->first()->clr_combine_name;
+                $clr->orders = $q->groupBy('order_pi')->map(function ($o) use ($order_store_received, $getItem) {
+                    $piOrder = $o->first();
+                    $order = (object)[];
+                    $order->pi_id = $piOrder->pi_id;
+                    $order->booking_id = null;
+                    $order->source_point = 'pi';
+                    $order->pi_no = $piOrder->pi_no;
+                    $order->stl_no = $piOrder->stl_no;
+                    $order->order_id = $piOrder->order_id;
+                    $order->order_code = $piOrder->order_code;
+                    $order->bom_id = $piOrder->bom_id;
+                    $order->item_id = $piOrder->item_id;
+                    $order->item_name = $getItem[$piOrder->item_id]??null;
+                    $order->pi_qty = $piOrder->pi_qty;
+                    $order->import_qty = $piOrder->qty;
+                    $order->received_qty = isset($order_store_received[$piOrder->pi_id . '_' . $piOrder->order_id . '_' . $piOrder->clr_id]) ? $order_store_received[$piOrder->pi_id . '_' . $piOrder->order_id . '_' . $piOrder->clr_id]->qty : 0;
+                    $order->remaining_qty = $order->pi_qty - $order->received_qty > 0 ? ($order->pi_qty - $order->received_qty) : 0;
+                    $order->pi_qty_in_yds = $piOrder->pi_qty_in_yds;
+                    return $order;
+                });
+                $clr->import_qty = collect($clr->orders)->sum('import_qty');
+                $clr->received_qty = collect($clr->orders)->sum('received_qty');
+                $clr->pi_qty_in_yds = collect($clr->orders)->sum('pi_qty_in_yds');
+                $clr->remaining_qty = collect($clr->orders)->sum('remaining_qty');
+                return $clr;
+            })->values();
+        }
+
+        return response()->json($data);
+    }
+
+    public function color_listOld(Request $request)
+    {
+        $gateIn = GateIn::find($request->id);
+        // dd($gateIn);
         if ($gateIn->import_master_id) {
             // dd($gateIn->import_master_id);
             $orders = DB::table('mbmcomm.import_child_pi as icp')
@@ -403,7 +918,7 @@ class FabricInitialInventoryController extends Controller
             // dd($orders);
 
         } else {
-            $orders = DB::table('mbm_store_inventory.direct_gate_in_child as dgi')
+            /*$orders = DB::table('mbm_store_inventory.direct_gate_in_child as dgi')
                 ->leftJoin('cm_pi_master as pi', 'dgi.pi_id', 'pi.id')
                 ->leftJoin('cm_pi_details as pd', 'pi.id', 'pd.pi_id')
                 ->leftJoin('mr_order_entry as o', 'pd.order_id', 'o.order_id')
@@ -411,7 +926,7 @@ class FabricInitialInventoryController extends Controller
                 ->where('dgi.gate_in_id', $request->id)
                 ->where('pd.mr_cat_item_mcat_id', 1)
                 ->select(
-                    DB::raw("null as import_id"),/*  */
+                    DB::raw("null as import_id"),
                     'pd.id as details_id',
                     'pd.order_id',
                     'o.order_code',
@@ -429,13 +944,201 @@ class FabricInitialInventoryController extends Controller
                     DB::raw("CASE WHEN pd.uom = 3 THEN ROUND(pd.pi_qty * 1.09361, 2) WHEN pd.uom = 6 THEN pd.pi_qty WHEN pd.uom = 11 THEN ROUND(((pd.pi_qty * 1000)/pd.gsm) * (1/(COALESCE(pd.cw, 0) * 0.0254)) * 1.196, 2) END as pi_qty_in_yds"),
                     "pd.uom", "pd.cw", "pd.gsm",
                     DB::raw("ROUND(COALESCE(pd.cw, 0) * 0.0254, 2) as cw_mtr, 0 as cw_edit_mode, 0 as gsm_edit_mode")
-                )->get();
+                )->get();*/
+            $orders = DB::table('mbm_store_inventory.direct_gate_in_child as dgi')
+
+                /* =========================
+                   PI joins (default case)
+                   ========================= */
+                ->leftJoin('cm_pi_master as pi', function ($join) {
+                    $join->on('pi.id', '=', 'dgi.pi_id')
+                         ->where(function ($q) {
+                             $q->whereNull('dgi.source_point')
+                               ->orWhere('dgi.source_point', '=', 'pi');
+                         });
+                })
+
+                ->leftJoin('cm_pi_details as pd', function ($join) {
+                    $join->on('pd.pi_id', '=', 'pi.id')
+                         ->where(function ($q) {
+                             $q->whereNull('dgi.source_point')
+                               ->orWhere('dgi.source_point', '=', 'pi');
+                         });
+                })
+
+                ->leftJoin('cm_pi_size_details as pdz', function ($join) {
+                    $join->on('pdz.cm_pi_details_id', '=', 'pd.id')
+                         ->where(function ($q) {
+                             $q->whereNull('dgi.source_point')
+                               ->orWhere('dgi.source_point', '=', 'pi');
+                         });
+                })
+
+                /* =========================
+                   BOOKING joins
+                   ========================= */
+                // ->leftJoin('mr_booking_masters as bm', function ($join) {
+                //     $join->on('bm.id', '=', 'dgi.booking_id')
+                //          ->where('dgi.source_point', '=', 'booking');
+                // })
+
+                ->leftJoin('mr_booking as bd', function ($join) {
+                    $join->on('bd.booking_master_id', '=', 'dgi.booking_id')
+                         ->where('dgi.source_point', '=', 'booking');
+                })
+
+                ->leftJoin('mr_booking_details as bdz', function ($join) {
+                    $join->on('bdz.booking_id', '=', 'bd.id')
+                         ->where('dgi.source_point', '=', 'booking');
+                })
+
+                /* =========================
+                   COMMON joins
+                   ========================= */
+                ->leftJoin('mr_order_entry as o', function ($join) {
+                    $join->on('o.order_id', '=', DB::raw("
+                        CASE 
+                            WHEN dgi.source_point = 'booking' THEN bd.order_id
+                            ELSE pd.order_id
+                        END
+                    "));
+                })
+
+                ->leftJoin('mr_style as s', 'o.mr_style_stl_id', '=', 's.stl_id')
+
+                ->where('dgi.gate_in_id', $request->id)
+                ->where(DB::raw("
+                    CASE 
+                        WHEN dgi.source_point = 'booking' THEN bd.mr_cat_item_mcat_id
+                        ELSE pd.mr_cat_item_mcat_id
+                    END
+                "), '1')
+
+                ->select([
+                    'dgi.booking_id',
+                    'dgi.pi_id',
+                    'dgi.source_point',
+                    DB::raw("NULL as import_id"),
+                    'pd.mr_cat_item_mcat_id as p_cat',
+                    DB::raw("
+                        CASE 
+                            WHEN dgi.source_point = 'booking' THEN bd.mr_order_bom_costing_booking_id
+                            ELSE pd.mr_order_bom_costing_booking_id
+                        END as bom_id
+                    "),
+                    DB::raw("
+                        CASE 
+                            WHEN dgi.source_point = 'booking' THEN bd.id
+                            ELSE pd.id
+                        END as details_id
+                    "),
+
+                    DB::raw("
+                        CASE 
+                            WHEN dgi.source_point = 'booking' THEN bd.order_id
+                            ELSE pd.order_id
+                        END as order_id
+                    "),
+
+                    'o.order_code',
+                    'o.order_qty',
+
+                    DB::raw("
+                        CASE 
+                            WHEN dgi.source_point = 'booking' THEN bm.id
+                            ELSE pi.id
+                        END as ref_id
+                    "),
+
+                    DB::raw("
+                        CASE 
+                            WHEN dgi.source_point = 'booking' THEN COALESCE(bdz.crl_id, bd.mr_material_color_id)
+                            ELSE COALESCE(pdz.clr_id, pd.clr_id)
+                        END as clr_id
+                    "),
+
+                    DB::raw("
+                        CASE 
+                            WHEN dgi.source_point = 'booking' THEN COALESCE(bdz.art_id, bd.art_id)
+                            ELSE COALESCE(pdz.art_id, pd.art_id)
+                        END as art_id
+                    "),
+
+                    DB::raw("
+                        CASE 
+                            WHEN dgi.source_point = 'booking' THEN bd.qty
+                            ELSE pd.pi_qty
+                        END as qty
+                    "),
+
+                    DB::raw("
+                        CASE 
+                            WHEN dgi.source_point = 'booking' THEN bm.mr_booking_id
+                            ELSE pi.pi_no
+                        END as ref_no
+                    "),
+
+                    's.stl_no',
+                    DB::raw("
+                        CASE 
+                            WHEN dgi.source_point = 'booking' THEN bd.mr_order_bom_costing_booking_id
+                            ELSE pd.mr_order_bom_costing_booking_id
+                        END as bom_id
+                    "),
+
+                    DB::raw("
+                        CONCAT_WS(
+                            '_',
+                            dgi.id,
+                            CASE 
+                                WHEN dgi.source_point = 'booking' THEN bd.order_id
+                                ELSE pd.order_id
+                            END,
+                            CASE 
+                            WHEN dgi.source_point = 'booking' THEN COALESCE(bdz.crl_id, bd.mr_material_color_id)
+                                ELSE COALESCE(pdz.clr_id, pd.clr_id)
+                            END
+                        ) as order_color
+                    "),
+
+                    DB::raw("
+                        CASE 
+                            WHEN dgi.source_point = 'booking' THEN bd.uom
+                            ELSE pd.uom
+                        END as uom
+                    "),
+
+                    DB::raw("
+                        CASE 
+                            WHEN dgi.source_point = 'booking' THEN NULL
+                            ELSE pd.cw
+                        END as cw
+                    "),
+
+                    DB::raw("
+                        CASE 
+                            WHEN dgi.source_point = 'booking' THEN NULL
+                            ELSE pd.gsm
+                        END as gsm
+                    "),
+
+                    DB::raw("
+                        CASE 
+                            WHEN (CASE WHEN dgi.source_point = 'booking' THEN bd.uom ELSE pd.uom END) = 3 THEN 'Mtr'
+                            WHEN (CASE WHEN dgi.source_point = 'booking' THEN bd.uom ELSE pd.uom END) = 6 THEN 'Yds'
+                            WHEN (CASE WHEN dgi.source_point = 'booking' THEN bd.uom ELSE pd.uom END) = 12 THEN 'Kg'
+                        END as uom_name
+                    "),
+                ])
+                ->get();
+
         }
         // dd($orders);
 
         // dd(collect($orders)->pluck('order_id')->unique()->toArray());
 
         $piIds = collect($orders)->pluck('pi_id')->unique()->toArray();
+        $bookingIds = collect($orders)->pluck('booking_id')->unique()->toArray();
         $orderIds = collect($orders)->pluck('order_id')->unique()->toArray();
         $detailIds = collect($orders)->pluck('details_id')->unique()->toArray();
 
@@ -496,11 +1199,27 @@ class FabricInitialInventoryController extends Controller
 
         // dd($pi_clr_order);
 
-        $order_store_received = DB::table('mbm_store_inventory.fabric_color_rolls')
+        /*$order_store_received = DB::table('mbm_store_inventory.fabric_color_rolls')
             ->whereIn('gi_order_id', $orderIds)
             ->whereIn('gi_pi_id', $piIds)
             ->selectRaw("gi_pi_id,gi_order_id,gi_clr_id,SUM(inv_yds) as qty,CONCAT_WS('_',gi_pi_id,gi_order_id,gi_clr_id) as order_color")
             ->groupBy('gi_pi_id', 'gi_order_id', 'gi_clr_id')
+            ->get()
+            ->keyBy('order_color');*/
+        $order_store_received = DB::table('mbm_store_inventory.fabric_color_rolls')
+            ->whereIn('gi_order_id', $orderIds)
+            ->selectRaw("
+                COALESCE(gi_pi_id, gi_booking_id) as ref_id,
+                gi_order_id,
+                gi_clr_id,
+                SUM(inv_yds) as qty,
+                CONCAT_WS('_',
+                    COALESCE(gi_pi_id, gi_booking_id),
+                    gi_order_id,
+                    gi_clr_id
+                ) as order_color
+            ")
+            ->groupBy('ref_id', 'gi_order_id', 'gi_clr_id')
             ->get()
             ->keyBy('order_color');
 
@@ -729,6 +1448,290 @@ class FabricInitialInventoryController extends Controller
     }
 
     public function packingDataStore(Request $request)
+    {
+        // dd($request->all());
+        $data['status'] = 'error';
+        DB::beginTransaction();
+        try {
+
+            $total_color        = count($request->colors);
+            $count_color        = 0;
+            $gateIn             = GateIn::find($request->gi_id);
+            
+            $old_colors         = FabricColor::where('gi_id', $request->gi_id)->pluck('id')->toArray();
+            $color_old_rolls    = FabricColorRoll::where('gi_id', $request->gi_id)->pluck('id')->toArray();
+            $new_colors         = collect($request->colors)->pluck('id')->filter()->all();
+            $removed_colors     = array_diff($old_colors, $new_colors);
+            $user_id            = auth()->user()->id;
+            $color_new_rolls    = [];
+            $color_keys = [];
+            $supplier_rolls = [];
+            $createdBy = auth()->user()->id;
+
+            $fallBackItemId = null;
+            
+            $inspection_result_data = collect($request->colors)->map(function ($clr) {
+                return (object)[
+                    'gkey' => $clr['clr_id'] . '_' . $clr['art_id'],
+                    'clr_id' => $clr['clr_id'],
+                    'art_id' => $clr['art_id'],
+                ];
+            })->groupBy('gkey')->map(function ($q) {
+                return $q->first();
+            });
+
+
+            $inspection_result = [];
+            foreach ($inspection_result_data as $value) {
+                $inspectionData = InspectionResult::updateOrCreate([
+                    'gi_id' => $request->gi_id,
+                    'unit_id' => $gateIn->receiver_unit_id,
+                    'clr_id' => $value->clr_id,
+                    'art_id' => $value->art_id
+                ], [
+                    'gi_id' => $request->gi_id,
+                    'unit_id' => $gateIn->receiver_unit_id,
+                    'clr_id' => $value->clr_id,
+                    'art_id' => $value->art_id,
+                    'created_by' => $createdBy,
+                    'updated_by' => $createdBy,
+                ]);
+                if ($inspectionData) {
+                    $inspection_result[$inspectionData->unit_id][$value->clr_id . '_' . $value->art_id] = $inspectionData->id;
+                }
+            }
+            $colors = collect($request->colors)->all();
+            
+            $rollId = [];
+            $piWiseItem = [];
+            $unitId = (int) ($gateIn->receiver_unit_id ?: $gateIn->unit_id ?: auth()->user()->employee->as_unit_id ?? 0);
+
+            $rollMonthYear = date('ym');
+            $rollYear = date('y');
+            $last5GateInId = $unitId.str_pad(substr($request->gi_id, -5), 5, 00, STR_PAD_LEFT);
+            $rollStart = 1;
+            $insertRoll = [];
+            $updateRoll = [];
+
+            foreach ($colors as $key => $value) {
+                $rolls = collect($value['rolls']);
+
+                // auto-bin condition
+                $shouldStore = true;
+
+                if ($request->filled('auto_bin')) {
+                    $shouldStore = $rolls
+                        ->whereNull('id')
+                        ->where('inv_yds', '>', 0)
+                        ->isNotEmpty();
+                }
+
+                if ($shouldStore) {
+
+                    $totRoll = $rolls->count();
+                    $totInvYds = $rolls->sum('inv_yds');
+                    $totInvMtr = $rolls->sum('inv_mtr');
+
+                    $color = FabricColor::updateOrCreate(
+                        ['id' => $value['id']],
+                        [
+                            'gi_id'            => $request->gi_id,
+                            'art_id'           => $value['art_id'],
+                            'pm_clr_id'        => $value['clr_id'],
+                            'pm_clr_name'      => $value['clr_name'],
+                            'pm_clr_addt_name' => $value['clr_addt_name'],
+                            'pm_clr_code'      => $key,
+                            'total_roll'       => $totRoll,
+                            'total_inv_yds'    => $totInvYds,
+                            'total_inv_mtr'    => $totInvMtr,
+                            'order_color'      => json_encode($value['pi_colors']),
+                            'updated_by'       => $user_id,
+                            'created_by'       => $user_id,
+                        ]
+                    );
+                }
+
+                if ($color) {
+                    $rolls = collect($value['rolls'])->where('inv_yds', '>', 0)->values();
+                    $piColorDetails = collect($value['pi_colors']);
+                    $orderDataInfo = [];
+                    foreach ($piColorDetails as $key => $piClr) {
+                        $orderDataInfo[] = array_values($piClr['orders']);
+                    }
+                    $orderDataInfo = collect($orderDataInfo)->flatten(1);
+
+                    // dd($orderDataInfo);
+                    foreach ($rolls as $rollKey => $roll) {
+                        // dd($roll);
+                        $ordInfo = null;
+
+                        $orderDataInfo = $orderDataInfo->transform(function ($ordClrInfo) use ($roll, &$ordInfo) {
+                            $piQty = (float)$ordClrInfo['pi_qty_in_yds'];
+                            $invYds = (float)$roll['inv_yds'];
+                            if ($piQty > 0) {
+                                if ($piQty >= $invYds) {
+                                    $ordClrInfo['pi_qty_in_yds'] = $piQty - $invYds;
+                                } else {
+                                    $ordClrInfo['pi_qty_in_yds'] = 0;
+                                }
+                                $ordInfo = $ordClrInfo;
+                                // Only apply roll to one order, so stop further updates
+                                return $ordClrInfo; 
+                            }
+
+                            return $ordClrInfo;
+                        });
+
+                        if(!empty($roll['id'])) {
+                            $updateData = null;
+                            if (empty($roll['order_id']) && empty($roll['shrinkage_group']) && empty($roll['shade'])) {
+                                $updateData = [
+                                    'art_id' => $color->art_id,
+                                    'inspection_result_id' => $inspection_result[$gateIn->receiver_unit_id][$color->pm_clr_id . '_' . $color->art_id],
+                                    'aw_clr_id' => $color->pm_clr_id,
+                                    'aw_clr_name' => $color->pm_clr_name,
+                                    'aw_clr_addt_name' => $color->pm_clr_addt_name,
+                                    'aw_clr_code' => $color->pm_clr_code,
+                                    'gi_pi_id' => $ordInfo['pi_id'],
+                                    'gi_booking_id' => $ordInfo['booking_id'],
+                                    'source_point' => $ordInfo['source_point'],
+                                    'gi_order_id' => $ordInfo['order_id'],
+                                    'gi_clr_id' => $color->pm_clr_id,
+                                    'bom_id' => $ordInfo['bom_id'],
+                                    'item_id' => $ordInfo['item_id'],
+                                    'warehouse_id' => $gateIn->warehouse_id,
+                                ];
+
+                                if ($request->has('bin_id') && (int)$request->bin_id > 0) {
+                                    $updateData['bin_id'] = $request->bin_id;
+                                    $updateData['checked'] = true;
+                                    $updateData['checked_by'] = auth()->user()->id;
+                                    $updateData['checked_at'] = Carbon::now();
+                                }
+
+                                $updateData = collect($roll)->only(['cutable_width', 'inv_mtr', 'inv_width', 'inv_yds', 'lot_no', 'sup_roll_no'])->merge($updateData)->all();
+
+                            } else if((empty($roll['order_id']) && empty($roll['gi_order_id'])) || ($roll['item_id'] != $ordInfo['item_id'])) {
+                                $updateData = [
+                                    'gi_pi_id' => $ordInfo['pi_id'],
+                                    'gi_booking_id' => $ordInfo['booking_id'],
+                                    'source_point' => $ordInfo['source_point'],
+                                    'gi_order_id' => $ordInfo['order_id'],
+                                    'gi_clr_id' => $color->pm_clr_id,
+                                    'bom_id' => $ordInfo['bom_id'],
+                                    'item_id' => $ordInfo['item_id']
+                                ];
+                            }
+
+                            if (is_null($roll['warehouse_id'])) {
+                                $updateData['warehouse_id'] = $gateIn->warehouse_id;
+                            }
+                            if($updateData != null) {
+                                $updateData['updated_at'] = now();
+                                $updateRoll[] =
+                                [
+                                    'data' => $updateData,
+                                    'keyval' => $roll['id']
+                                ];
+                            }
+                        } else {
+                            // dd($roll);
+                            if($ordInfo == null) {
+                                DB::rollback();
+                                $data['message'] = 'Roll wise Order info not found';
+                                return response()->json($data);
+                            }
+                            // insert
+                            $newRollNo = $rollYear .$last5GateInId. str_pad($rollStart, 3, 00, STR_PAD_LEFT);
+                            $_data = [
+                                'gi_id' => $gateIn->id,
+                                'unit_id' => $gateIn->receiver_unit_id,
+                                'fc_id' => $color->id,
+                                'roll_no' => $newRollNo,
+                                'roll_no_year_month' => $rollMonthYear,
+                                'roll_no_unique' => $last5GateInId,
+                                'created_by' => $createdBy,
+                                'art_id' => $color->art_id,
+                                'inspection_result_id' => $inspection_result[$gateIn->receiver_unit_id][$color->pm_clr_id . '_' . $color->art_id],
+                                'aw_clr_id' => $color->pm_clr_id,
+                                'aw_clr_name' => $color->pm_clr_name,
+                                'aw_clr_addt_name' => $color->pm_clr_addt_name,
+                                'aw_clr_code' => $color->pm_clr_code,
+                                'gi_pi_id' => $ordInfo['pi_id'],
+                                'gi_booking_id' => $ordInfo['booking_id'],
+                                'source_point' => $ordInfo['source_point'],
+                                'gi_order_id' => $ordInfo['order_id'],
+                                'gi_clr_id' => $color->pm_clr_id,
+                                'bom_id' => $ordInfo['bom_id'],
+                                'item_id' => $ordInfo['item_id'],
+                                'created_at' => Carbon::now(),
+                                'warehouse_id' => $gateIn->warehouse_id,
+                            ];
+
+                            if ($request->has('bin_id') && (int)$request->bin_id > 0) {
+                                $_data['bin_id'] = $request->bin_id;
+                                $_data['checked'] = true;
+                                $_data['checked_by'] = auth()->user()->id;
+                                $_data['checked_at'] = Carbon::now();
+                            }
+
+                            $rollData = collect($roll)->only(['cutable_width', 'inv_mtr', 'inv_width', 'inv_yds', 'lot_no', 'sup_roll_no'])->merge($_data)->all();
+                            $insertRoll[] = $rollData;
+                        }
+                        $rollStart++;
+                    }
+                }
+            }
+            // dd($updateRoll, $insertRoll);
+            // insert
+            if(count($insertRoll) > 0){
+                $chunk = collect($insertRoll)->chunk(50);
+                foreach ($chunk as $key => $n) {        
+                    DB::table('mbm_store_inventory.fabric_color_rolls')->insertOrIgnore(collect($n)->toArray());
+                }
+            }
+
+            // update
+            if(count($updateRoll) > 0){
+                $chunkedUpdate = array_chunk($updateRoll, 50);
+                foreach ($chunkedUpdate as $key => $update) {
+                    if(count($update) > 0){
+                        (new QueryExtra)
+                        ->table('mbm_store_inventory.fabric_color_rolls')
+                        ->whereKey('id')
+                        ->bulkup($update);
+                    }
+                }
+            }
+            
+            if($gateIn->pi_type == 1 && $request->type == 1) {
+                $rollId = DB::table('mbm_store_inventory.fabric_color_rolls')
+                    ->where('gi_id', $gateIn->id)
+                    ->pluck('roll_no')
+                    ->unique();
+                if(!empty($rollId)) {
+                    $FOCGatInDataStore = $this->FOCGatInDataStore($request,  $gateIn, $rollId);
+                    if($FOCGatInDataStore['type'] == 'error'){
+                        DB::rollback();
+                        $data['message'] = $FOCGatInDataStore['message'];
+                        return response()->json($data);
+                    }
+                }
+            }
+
+            $gateIn->update(['package' => $request->package, 'pkg_uom_id' => $request->pkg_uom_id, 'packing_status' => ($request->type == 2 ? 1 : 2), 'color_source' => $request->color_source]);
+
+            DB::commit();
+            $data['status']  = 'success';
+            $data['message'] = $request->type == 2 ? 'Color rolls data drafted' : 'Color rolls data saved';
+        } catch (\Exception $e) {
+            DB::rollback();
+            $data['message'] = $e->getMessage();
+        }
+        return response()->json($data);
+    }
+
+    public function packingDataStoreOld(Request $request)
     {
         // dd($request->all());
         $data['status'] = 'error';
@@ -1285,7 +2288,6 @@ class FabricInitialInventoryController extends Controller
         }
         return response()->json($data);
     }
-
 
     public function FOCGatInDataStore(Request $request, $gateIn = null, $rollId = null)  /// this block only for Used FOC
     {

@@ -8,6 +8,7 @@ import GateInForeign from '../components/Store-Inventory/GateIn/Index.vue';
 import GateInLocal from '../components/Store-Inventory/DirectGateIn/Index.vue';
 import PendingOrderList from '../components/Store-Inventory/Issue/PendingOrderList.vue';
 import StockCheck from '../components/Store-Inventory/StockCheckReport.vue';
+import OrderSync from '../components/Store-Inventory/Support/SyncOrder.vue';
 
 const router = new VueRouter({
     mode: 'history',
@@ -189,6 +190,15 @@ const router = new VueRouter({
             component: () => import('../components/Store-Inventory/Issue/StoreIssueDisposalList'),
             meta: {
                 title: 'Issue Disposal List',
+            },
+            props: true
+        },
+        {
+            path: '/store_inventory/support/sync-order',
+            name: 'orderSync',
+            component: OrderSync,
+            meta: {
+                title: 'Order Sync',
             },
             props: true
         },

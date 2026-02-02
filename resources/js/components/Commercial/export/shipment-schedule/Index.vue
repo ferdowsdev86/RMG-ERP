@@ -41,8 +41,8 @@
                                         <!-- Start :: Style Select Box -->
                                         <div class="form-group mb-0 has-float-label select-search-group">
                                             <v-select v-model="style_items" multiple :options="Object.values(style_list)"
-                                                label="stl_no" @search="onStyleSearch" :filterable="true"
-                                                placeholder="Choose Style..." :close-on-select="false" clear-search-on-select></v-select>
+                                                label="stl_no" @search="onStyleSearch" :filterable="true" @close="style_list = style_items"
+                                                placeholder="Choose Style..." :close-on-select="true" clear-search-on-select></v-select>
                                             <label for="style">Style</label>
                                         </div>
                                         <!-- End :: Style Select Box -->
@@ -51,8 +51,8 @@
                                         <!-- Start :: Order Select Box -->
                                         <div class="form-group mb-0 has-float-label select-search-group">
                                             <v-select v-model="order_items" multiple :options="Object.values(order_list)" :filterable="true"
-                                                label="order_code" @search="onOrderSearch"
-                                                placeholder="Choose Order..." :close-on-select="false" clear-search-on-select></v-select>
+                                                label="order_code" @search="onOrderSearch"  @close="order_list = order_items"
+                                                placeholder="Choose Order..." :close-on-select="true" clear-search-on-select></v-select>
                                             <label for="order">Order</label>
                                         </div>
                                         <!-- End :: Order Select Box -->
@@ -61,8 +61,8 @@
                                         <!-- Start :: PO Number Input Box -->
                                         <div class="form-group mb-0 has-float-label select-search-group">
                                             <v-select v-model="po_items" multiple :options="Object.values(po_list)" :filterable="true"
-                                                label="po_text"  @search="onPOSearch"
-                                                placeholder="Choose PO..." :close-on-select="false" clear-search-on-select></v-select>
+                                                label="po_text"  @search="onPOSearch" @close="po_list = po_items"
+                                                placeholder="Choose PO..." :close-on-select="true" clear-search-on-select></v-select>
                                             <label for="po_id">PO No.</label>
                                         </div>
                                         <!-- End :: PO Number Input Box -->
@@ -552,8 +552,6 @@ export default {
                     loading(true);
                     axios.get(`/production/ind-style-list?search_text=${search}`)
                         .then((response) => {
-                            // this.style_list = response.data;
-
                             const selected = Array.isArray(this.style_items)
                                 ? this.style_items
                                 : [];
@@ -562,11 +560,12 @@ export default {
                                 ? response.data
                                 : Object.values(response.data); 
 
-                            this.style_list = [
-                                ...new Map(
-                                    [...selected, ...results].map(item => [item.stl_id, item])
-                                ).values()
-                            ];
+                            const map = new Map();
+
+                            selected.forEach(item => map.set(item.stl_id, item));
+                            results.forEach(item => map.set(item.stl_id, item));
+
+                            this.style_list = Array.from(map.values());
                         })
                         .catch((error) => {
                             console.log(error);
@@ -596,11 +595,12 @@ export default {
                                 ? response.data
                                 : Object.values(response.data);
 
-                            this.order_list = [
-                                ...new Map(
-                                    [...selected, ...results].map(item => [item.order_id, item])
-                                ).values()
-                            ];
+                            const map = new Map();
+
+                            selected.forEach(item => map.set(item.order_id, item));
+                            results.forEach(item => map.set(item.order_id, item));
+
+                            this.order_list = Array.from(map.values());
                         })
                         .catch((error) => {
                             console.log(error);
@@ -618,22 +618,37 @@ export default {
                 this.delayTimeout = setTimeout(() => {
                     loading(true);
                     // this.order_list = [];
-                    axios.get(`/production/newchallan/buyer-po-list?search_text=${search}&b_id=`)
+                    axios.get(`/production/newchallan/buyer-po-list?po_no=${search}&b_id=`)
                         .then((response) => {
                             // this.order_list = response.data;
-                             const selected = Array.isArray(this.po_items)
+                            //  const selected = Array.isArray(this.po_items)
+                            //     ? this.po_items
+                            //     : [];
+
+                            // const results = Array.isArray(response.data)
+                            //     ? response.data
+                            //     : Object.values(response.data); 
+
+                            // this.po_list = [
+                            //     ...new Map(
+                            //         [...selected, ...results].map(item => [item.po_id, item])
+                            //     ).values()
+                            // ];
+
+                            const selected = Array.isArray(this.po_items)
                                 ? this.po_items
                                 : [];
 
                             const results = Array.isArray(response.data)
                                 ? response.data
-                                : Object.values(response.data); 
+                                : Object.values(response.data);
 
-                            this.po_list = [
-                                ...new Map(
-                                    [...selected, ...results].map(item => [item.po_id, item])
-                                ).values()
-                            ];
+                            const map = new Map();
+
+                            selected.forEach(item => map.set(item.po_id, item));
+                            results.forEach(item => map.set(item.po_id, item));
+
+                            this.po_list = Array.from(map.values());
                         })
                         .catch((error) => {
                             console.log(error);

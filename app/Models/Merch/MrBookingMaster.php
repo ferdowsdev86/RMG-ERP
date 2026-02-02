@@ -3,6 +3,7 @@
 namespace App\Models\Merch;
 
 use App\Models\Merch\MrBooking;
+use App\Models\Merch\MrBookingFile;
 use Illuminate\Database\Eloquent\Model;
 use Spatie\Activitylog\Traits\LogsActivity;
 
@@ -26,5 +27,13 @@ class MrBookingMaster extends Model
         return $this->hasMany(MrBooking::class,'mr_booking_id','mr_booking_id');
     }
 
+    public function booking_files()
+    {
+        return $this->hasMany(MrBookingFile::class,'bm_id','id');
+    }
 
+    public function files()
+    {
+        return $this->hasMany(MrBookingFile::class, 'bm_id', 'id');
+    }
 }

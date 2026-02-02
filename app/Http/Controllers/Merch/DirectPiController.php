@@ -215,7 +215,7 @@ class DirectPiController extends Controller
                 }
             }
 
-            if (!empty($input->tt_foc_type) && $input->tt_foc_type > 0 && !in_array($input->pi_type,[2,3,6])) {
+            if (!empty($input->tt_foc_type) && $input->tt_foc_type > 0 && !in_array($input->pi_type,[2,3,4,6])) {
                 $this->ttApprovalProcess($pi_master_id, $input);
             }
             DB::commit();

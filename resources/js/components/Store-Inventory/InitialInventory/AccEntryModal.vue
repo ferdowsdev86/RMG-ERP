@@ -24,9 +24,9 @@
                             <button v-if="parseInt(gate_in_packing_status) !== 2" type="button" class="btn btn-primary btn-sm" :disabled="btnLoader" @click="save(2)">
                                 <i class="fa" :class="btnLoader && btn_type === 2 ? 'fa fa-spinner fa-spin' : 'fa-save'"></i> Save 
                             </button>
-                            <button v-if="parseInt(gate_in_packing_status) === 2 && parseInt(fields.bin_status) === 1" type="button" @click="backToDraft()" class="prev_btn btn btn-warning btn-sm">
+                            <!-- <button v-if="parseInt(gate_in_packing_status) === 2 && parseInt(fields.bin_status) === 1" type="button" @click="backToDraft()" class="prev_btn btn btn-warning btn-sm">
                                  <i class="fa" :class="draftBtnLoader ? 'fa fa-spinner fa-spin' : 'fa-arrow-circle-left'"></i>
-                                Back To Draft</button>
+                                Back To Draft</button> -->
                          </template>
                     </div>
                 </div>
@@ -93,7 +93,7 @@
                                                 <v-select :disabled="parseInt(gate_in_packing_status)===2" class="select-data" id="bin_id" v-model="global_bin_id" :options="bins"
                                                 label="name" :reduce="(item) => Number(item.id)" >
                                                 </v-select>
-                                                <label for="bin_id">Bin</label>
+                                                <label for="bin_id font0weight-bold">Global Bin <i class="fa fa-info-circle text-primary" title="By Selecting This It Will Set To ALl Checked Item Bin"></i></label>
                                             </div>
                                         </div>
                                         <div class="col-md-1 text-right" >
@@ -107,7 +107,7 @@
 
                                                 <!-- Select All -->
                                                 <div class="form-check text-left border-top-dashed pl-4">
-                                                    <input type="checkbox" class="form-check-input" id="selectAll" v-model="selectAll" @change="toggleSelectAll" />
+                                                    <input type="checkbox" class="form-check-input" id="selectAll" :checked="isAllSelected" @change="toggleSelectAll" />
                                                     <label class="form-check-label font-weight-bold text-dark" for="selectAll">Select All</label>
                                                 </div>
 
@@ -196,11 +196,13 @@ export default {
         this.fetchData();
     },
     watch: {
-        filteredItems() {
-          if (this.selectedItems.length !== this.filteredItems.length) {
-            this.selectAll = false;
-          }
-        },
+        // filteredItems() {
+        //   if (this.selectedItems.length !== this.filteredItems.length) {
+        //     this.selectAll = false;
+        //   }else{
+        //     this.selectAll = true;
+        //   }
+        // },
         global_bin_id(val)
         {
             this.fields.pi_data.forEach(pi => {
@@ -209,11 +211,19 @@ export default {
         }
     },
     computed:{
-      filteredItems() {
-        if((this.fields.pi_data ?? []).length === 0) return [];
-        const text = this.searchText.toLowerCase();
-        return this.fields?.pi_data.filter(bom => bom.filter_key && bom.filter_name.toLowerCase().includes(text));
-      }
+        filteredItems() {
+            if((this.fields.pi_data ?? []).length === 0) return [];
+            const text = this.searchText.toLowerCase();
+            return this.fields?.pi_data.filter(bom => bom.filter_key && bom.filter_name.toLowerCase().includes(text));
+        },
+        isAllSelected() {
+            return (
+                this.filteredItems.length > 0 &&
+                this.filteredItems.every(bom =>
+                    this.selectedItems.includes(bom.filter_key)
+                )
+            );
+        }
     },
     methods: {
         toggleFilterModal() {

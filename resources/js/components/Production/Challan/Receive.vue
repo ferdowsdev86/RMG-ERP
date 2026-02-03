@@ -7,7 +7,7 @@
                     <div class="panel-body">
                         <div class="row">
 
-                            <div class="col-sm-12 " :class="options.filter.from_date && options.filter.to_date ? 'col-md-7' : 'col-md-10'">
+                            <div class="col-sm-12 " :class="(options.filter.from_date && options.filter.to_date) || options.filter.po_no ? 'col-md-5' : 'col-md-8'">
                                 <div class="btn-group" role="group">
                                     <button id="per-page-dropdown" type="button" class="btn btn-outline-primary btn-sm dropdown-toggle" data-toggle="dropdown" aria-haspopup="true" aria-expanded="false">
                                         {{ checkPerPage !== '' ? checkPerPage : options.request.per_page }}
@@ -65,13 +65,19 @@
                                 <a class="btn btn-primary btn-sm" @click="create"> <i class="las la-plus-circle"></i> Add New </a>
                             </div> -->
 
-                            <div class="col-sm-12 col-md-3 text-center" v-if="options.filter.from_date && options.filter.to_date">
-                                <b>Total Qty: {{ options.responseData.reduce((total,item) => parseInt(total) + parseInt(item.shift_qty),0) }}</b>
+                            <div class="col-sm-12 col-md-3 text-center" v-if="(options.filter.from_date && options.filter.to_date) || options.filter.po_no">
+                                <b style="color:orange" class="mr-5">Total Qty: {{ options.responseData.reduce((total,item) => Number(total) + Number(item.shift_qty||0),0) }}</b>
+                                <b class="text-success">Total Received Qty: {{ options.responseData.reduce((total,item) => Number(total) + Number(item.received_qty||0),0) }}</b>
                             </div>
-                            <div class="col-sm-12 col-md-2">
+                            <div class="col-sm-12 col-md-4 d-flex">
+                                <div class="form-group has-search mr-3">
+                                    <span class="fa fa-search form-control-feedback"></span>
+                                    <input type="search" class="form-control border-primary search-input" v-model.lazy="options.filter.po_no" autofocus placeholder="Search By PO..." />
+                                    <!--<span class="fa fa-times form-control-clear"></span>-->
+                                </div>
                                 <div class="form-group has-search">
                                     <span class="fa fa-search form-control-feedback"></span>
-                                    <input type="search" class="form-control border-primary search-input" v-model.trim="options.request.search" autofocus placeholder="Type here to search..." />
+                                    <input type="search" class="form-control border-primary search-input" v-model.lazy="options.request.search" autofocus placeholder="Type here to search..." />
                                     <!--<span class="fa fa-times form-control-clear"></span>-->
                                 </div>
                             </div>
@@ -316,7 +322,7 @@
                 oldRowIndex: "",
                 challan_types:[{key:'Wash',value:1},{key:'Rewash',value:2},{key:'Reinstone',value:3},{key:'Return Production',value:4},{key:'Return Sewing',value:5}],
                 status:[{key:'Receive',value:1},{key:'Pending',value:2}],
-                showPerPage: [10, 20, 30, 50, 100, "All"],
+                showPerPage: [10, 15, 30, 50, 100, "All"],
                 dataUrl: window.location.origin + "/production/challan/receive-list-data",
 
                 options: {
@@ -441,7 +447,7 @@
                     meta: {},
                     links: {},
                     request: {
-                        per_page: 20,
+                        per_page: 15,
                         search: "",
                         orderBy: "",
                         orderDir: "",
@@ -459,7 +465,8 @@
                         from_unit: "",
                         to_unit: "",
                         wash_type:"",
-                        receive_status:""
+                        receive_status:"",
+                        po_no:""
                     },
                 },
                 tableData: [],
@@ -479,6 +486,10 @@
 
         watch: {
             "options.request.per_page": function () {
+                this.getListData();
+            },
+            "options.filter.po_no": function () {
+                this.options.request.per_page = this.options.filter.po_no ? 'All' : 15;
                 this.getListData();
             },
             "options.request.search": function () {

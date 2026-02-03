@@ -154,7 +154,7 @@
                                                             <!-- <input type="text" name="filter" id="filter_category" v-model="options.filter.to_unit" class="form-control" autocomplete="off" :placeholder="column.title" style="background: white;" /> -->
 
                                                         </template>
-                                                        <template v-else-if="column.orderable && index == 6">
+                                                        <template v-else-if="column.orderable && index == 7">
                                                             <v-select v-model="options.filter.wash_type"
                                                                 :options="challan_types"
                                                                 label="key"
@@ -368,6 +368,14 @@
                             title: "Total Qty",
                             type: "text",
                             key: "shift_qty",
+                            isVisible: true,
+                            orderable: true,
+                            textAlign: "center",
+                        },
+                        {
+                            title: "Total Received Qty",
+                            type: "text",
+                            key: "received_qty",
                             isVisible: true,
                             orderable: true,
                             textAlign: "center",

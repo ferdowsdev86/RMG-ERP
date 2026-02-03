@@ -3510,7 +3510,11 @@ class OrderController extends Controller
             }
 
             $summary['net_fob'] = number_format((float)($otherCosting->net_fob??0), 4, '.', '');
-            $summary['sp_costing'] = collect($data['special_operations'])->sum('unit_price')??0;
+            // $summary['sp_costing'] = collect($data['special_operations'])->sum('unit_price')??0;
+            $summary['sp_costing'] = collect($data['special_operations'])
+            ->sum(function ($row) {
+                return is_numeric($row->unit_price) ? (float)$row->unit_price : 0;
+            });
             $summary['extra_costing'] = collect($summary['extra']['pre_cost'])->sum()??0;
             $summary['buyer_comission_percent'] = $otherCosting->buyer_comission_percent??0;
             $summary['agent_comission_percent'] = $otherCosting->agent_comission_percent??0;

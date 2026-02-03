@@ -1363,7 +1363,7 @@ class InitialInventoryController extends Controller
             $visibilityConditions = [
                 'po_id'       => true,
                 'cnt_id'      => $sizeDetailsCollection->where('cnt_id', '>', 0)->count() > 0,
-                'art_id'      => true,
+                'art_id'      => false,
                 'clr_id'      => true,
                 'tape_id'     => $sizeDetailsCollection->where('tape_id', '>', 0)->count() > 0,
                 'size_id'     => $sizeDetailsCollection->where('size_id', '>', 0)->count() > 0,
@@ -1438,7 +1438,7 @@ class InitialInventoryController extends Controller
             $visibilityConditions = [
                 'po_id'       => true,
                 'cnt_id'      => $sizeDetailsCollection->where('cnt_id', '>', 0)->count() > 0,
-                'art_id'      => true,
+                'art_id'      => false,
                 'clr_id'      => true,
                 'tape_id'     => $sizeDetailsCollection->where('tape_id', '>', 0)->count() > 0,
                 'size_id'     => $sizeDetailsCollection->where('size_id', '>', 0)->count() > 0,
@@ -1514,7 +1514,7 @@ class InitialInventoryController extends Controller
             $visibilityConditions = [
                 'po_id'       => true,
                 'cnt_id'      => $sizeDetailsCollection->where('cnt_id', '>', 0)->count() > 0,
-                'art_id'      => true,
+                'art_id'      => false,
                 'clr_id'      => true,
                 'tape_id'     => $sizeDetailsCollection->where('tape_id', '>', 0)->count() > 0,
                 'size_id'     => $sizeDetailsCollection->where('size_id', '>', 0)->count() > 0,

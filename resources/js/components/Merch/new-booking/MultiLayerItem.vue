@@ -218,7 +218,7 @@
                             <th>{{ bookingItem.total_booking_required_qty }}</th>
                             <th>{{ bookingItem.total_booked_qty }}</th>
                             <th>{{ bookingItem.total_booking_qty }}</th>
-                            <th class="text-right" :class="Number(bookingItem.total_booking_value || 0) > Number(bookingItem.remaining_value || 0) ? 'text-danger' : ''">{{ bookingItem.total_booking_value }}</th>
+                            <th class="text-right">{{ bookingItem.total_booking_value }}</th>
                         </tr>
                     </tfoot>
                 </table>
@@ -262,48 +262,32 @@ export default {
          global_percentage(val) {
 
             this.bookingItem.booking_data.forEach(item => {
-                // item.percentage = val;
-                // this.calculateRow(item);
-                bk_item.sizes.forEach(size => {
-                  size.percentage = val;
-                  this.calculateRow(size);
-                });
+                item.percentage = val;
+                this.calculateRow(item);
             });
         },
 
          global_unit_consumption(val) {
 
             this.bookingItem.booking_data.forEach(bk_item => {
-                // bk_item.global_consumption = val;
-                // this.first_layer_global_unit_consumption(bk_item);
-                bk_item.sizes.forEach(size => {
-                  size.unit_consumption = val;
-                  this.calculateRow(size);
-                });
+                bk_item.global_consumption = val;
+                this.first_layer_global_unit_consumption(bk_item);
             });
         },
 
         global_unit_price(val) {
 
             this.bookingItem.booking_data.forEach(bk_item => {
-                // bk_item.global_unit_price = val;
-                // this.first_layer_global_unit_consumption(bk_item);
-                bk_item.sizes.forEach(size => {
-                  size.unit_price = val;
-                  this.calculateRowTotal(size);
-                });
+                bk_item.global_unit_price = val;
+                this.first_layer_global_unit_consumption(bk_item);
             });
         },
 
         global_booking_qty(val) {
 
             this.bookingItem.booking_data.forEach(bk_item => {
-                // bk_item.global_booking_qty = val;
-                // this.first_layer_global_booking_qty(bk_item);
-                bk_item.sizes.forEach(size => {
-                  size.booking_qty = val;
-                  this.calculateRowTotal(size);
-                });
+                bk_item.global_booking_qty = val;
+                this.first_layer_global_booking_qty(bk_item);
             });
         }
     },
@@ -337,7 +321,7 @@ export default {
 
       first_layer_global_unit_price(bk_item) {
         bk_item.sizes.forEach(size => {
-          size.unit_price = bk_item.global_price;
+          size.unit_price = bk_item.global_unit_price;
           this.calculateRowTotal(size);
         });
       },
@@ -393,8 +377,6 @@ export default {
         size.price_variation    = (parseFloat(size.unit_price||0) - parseFloat(this.bookingItem.total_price||0)).toFixed(4);
         size.required_value     = parseFloat(size.required_qty * unitPrice).toFixed(2);
         size.booking_value      = parseFloat(size.booking_qty * unitPrice).toFixed(2);
-        size.total_price = (unitPrice * Number(size.unit_consumption||0)).toFixed(4);
-        size.price_variation = (unitPrice - Number(size.total_price)).toFixed(4);
         this.bookingItem.change_status = true;
         this.calculateAll();
       },
@@ -404,8 +386,6 @@ export default {
           const unitPrice = parseFloat(size.unit_price||0);
           size.price_variation = (parseFloat(size.unit_price||0) - parseFloat(this.bookingItem.total_price||0)).toFixed(4);
           size.booking_value = parseFloat(bookingQty * unitPrice).toFixed(2);
-          size.total_price = (unitPrice * Number(size.unit_consumption||0)).toFixed(4);
-          size.price_variation = (unitPrice - Number(size.total_price)).toFixed(4);
           this.bookingItem.change_status = true;
           this.calculateAll();
       },
@@ -424,10 +404,9 @@ export default {
           bk_item.required_qty = parseInt(bk_item.sizes.reduce((sum, size) => sum + (parseFloat(size.required_qty) || 0), 0));
           bk_item.booking_qty = parseInt(bk_item.sizes.reduce((sum, size) => sum + (parseFloat(size.booking_qty) || 0), 0));
           bk_item.booking_value = parseInt(bk_item.sizes.reduce((sum, size) => sum + (parseFloat(size.booking_value) || 0), 0));
-          bk_item.unit_consumption = bk_item.sizes.length > 0 ? (parseInt(bk_item.sizes.reduce((sum, size) => sum + (parseFloat(size.unit_consumption) || 0), 0))/bk_item.sizes.length).toFixed(4) : 0;
+          bk_item.unit_consumption = bk_item.sizes.length > 0 ? parseInt(bk_item.sizes.reduce((sum, size) => sum + (parseFloat(size.unit_consumption) || 0), 0))/bk_item.sizes.length : 0;
           bk_item.unit_price = parseFloat(bk_item.booking_qty) > 0 ? parseFloat(bk_item.booking_value/bk_item.booking_qty).toFixed(4) : 0;
-          bk_item.total_price = (Number(bk_item.unit_consumption||0) * Number(bk_item.unit_price||0)).toFixed(4);
-          bk_item.price_variation = (parseFloat(bk_item.unit_price ||0) -  parseFloat(bk_item.total_price ||0)).toFixed(4);
+          bk_item.price_variation = (parseFloat(bk_item.unit_price ||0) -  parseFloat(this.bookingItem.total_price ||0)).toFixed(4);
         });
 
         this.bookingItem.total_garments_qty                   = parseInt(total_garments_qty);
@@ -435,11 +414,10 @@ export default {
         this.bookingItem.total_booking_qty                    = parseInt(total_booking_qty);
         this.bookingItem.total_booking_value                  = parseFloat(total_booking_value).toFixed(2);
         this.bookingItem.total_unit_price                     = parseInt(total_booking_qty) > 0 ? parseFloat(total_booking_value/total_booking_qty).toFixed(2) : 0;
-        const total_size                                      = this.bookingItem.booking_data.flatMap(item => item.sizes).filter(size => Number(size.booked_qty) > 0).length;
         this.bookingItem.total_booking_consumption            = Number(total_size) > 0 ? parseFloat(total_booking_consumption/total_size).toFixed(4) : 0;
         this.bookingItem.total_booking_price                  = (Number(this.bookingItem.total_booking_consumption||0) * Number(this.bookingItem.total_unit_price||0)).toFixed(4);
         this.bookingItem.total_booking_price_variation        = (parseFloat(this.bookingItem.total_unit_price ||0) -  parseFloat(this.bookingItem.total_booking_price ||0)).toFixed(4);
-        
+        const total_size                                      = this.bookingItem.booking_data.flatMap(item => item.sizes).filter(size => Number(size.booked_qty) > 0).length;
 
         this.error_msg = [];
         if (parseFloat(this.bookingItem.total_booking_consumption) > parseFloat(this.bookingItem.unit_consumption)) {

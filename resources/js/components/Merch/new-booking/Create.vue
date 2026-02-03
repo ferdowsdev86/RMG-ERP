@@ -124,14 +124,19 @@
                         <SingleLayerItem v-else-if="Number(item.layers) === 1" @open-upload="openUpload(item)" :index="i" :item="item" @update:item="fields.items[i] = $event" @delete="removeItem(i)" @open-stock="openStock(item)" />
                         <MultiLayerItem v-else-if="Number(item.layers) === 2" @open-upload="openUpload(item)" :index="i" :item="item" @update:item="fields.items[i] = $event" @delete="removeItem(i)" />
                     </div>
+
+                    <div class='col-lg-12 col-md-2  col-sm-12'>
+                        <div class="form-group has-float-label mb-0">
+                            <textarea :value="fields.remarks" class="form-control" style="height: 80px;"></textarea>
+                            <label for="buyer">Remarks</label>
+                        </div>
+                    </div>
                 </template>
             </div>
         </div>
-
         <BookingItemModal v-if="itemModal" @hideModal="itemModal = false" />
         <FileUploadModal v-model="activeFiles" v-if="showUploadModal" @close="closeUpload" />
         <ItemStockModal v-if="showStockModal" :items="getStockItem" @hideModal="showStockModal = false" />
-
     </div>
 </template>
 <script>
@@ -184,7 +189,8 @@ export default {
                 total_booking_qty:null,
                 total_booking_value:null,
                 delivery_date:null,
-                currency_id:null
+                currency_id:null,
+                remarks:null
             },
             threadItemIds:[38,167,632],
             zipperItemIds:[26,189,586,636],

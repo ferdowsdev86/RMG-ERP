@@ -132,7 +132,7 @@ class BillApprovalController extends Controller
         ->where('status', $sts)
         ->whereIn('approval_name',['cf_bill','bill_approval','tt_rtgs_bill','tt_bill','sub_contract_bill_approval'])
         ->whereIn('permission',['Cost and Freight Bill Approver','Bill Approval Approver',
-        'Cost and Freight Bill Reviewer','TT RTGS Level One','TT RTGS Level Two','TT RTGS Level Three','TT RTGS Level Four','TT Bill Submiitter','TT HOD','TT Next 2 HOD','TT Management Approval','TT Settlement','Courier Document Finance Approve','Sub Contract Bill CEO','Sub Contract Bill DMD','Sub Contract Bill Finance Head','Sub Contract Bill Bill Settle','Bill Approval Top Management']);
+        'Cost and Freight Bill Reviewer','TT RTGS Level One','TT RTGS Level Two','TT RTGS Level Three','TT RTGS Level Four','TT Bill Submiitter','TT HOD','TT Next 2 HOD','TT Management Approval','TT Settlement','Courier Document Finance Approve','Sub Contract Bill CEO','Sub Contract Bill DMD','Sub Contract Bill Finance Head','Sub Contract Bill Bill Settle','Bill Approval Top Management','Sub Contract Advance Bill Approver']);
         if(!auth()->user()->hasRole('Super Admin')){
             $query = $query->whereRaw("FIND_IN_SET(?, notified_id)", [auth()->user()->id]);
         }
@@ -607,6 +607,26 @@ class BillApprovalController extends Controller
                     ]);
                 }
 
+                // dd($billReceive);
+                if((int) $billReceive->gsl_unit === 1 && (int) $billReceive->bill_receive_type === 173 && (int) in_array($billReceive->status, [5, 7])){
+                    //replace last record in mr common approval table
+                    //Bill Approval Settlement
+                    $users = User::permission('Bill Approval Settlement')->pluck('id')->implode(',');
+                    DB::table('mr_common_approval')
+                    ->where('subject_id', $billReceive->id)
+                    ->where('approval_name', 'bill_approval')
+                    ->whereIn('permission', ['Bill Approval Audit', 'Bill Approval Audit Head'])
+                    ->update([
+                        'process_id' => 24,
+                        'status' => 0,
+                        'stage_status' => 7,
+                        'permission' => 'Bill Approval Settlement',
+                        'notified_id' => $users
+                    ]);
+                    DB::table('mbm_bt.bill_receive')->where('id', $billReceive->id)->update([
+                        'status' => 9
+                    ]);
+                }
                 // dd($billReceive->status);
                 if(in_array($billReceive->status,[1,5,7,9,16,17,19,21,22,51,52,53]))
                 {

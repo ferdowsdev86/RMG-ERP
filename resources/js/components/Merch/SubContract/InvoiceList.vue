@@ -581,6 +581,7 @@
                       :reduce="(unit) => unit.id"
                       id="unit_id"
                       placeholder="Select Please"
+                      @input="getAdvanceInvoices"
                     >
                     </v-select>
                     <label for="unit_id">From Unit</label>
@@ -622,7 +623,21 @@
                   </div>
                   <i class="fa fa-refresh generatebtn" @click="generateContractNo"></i>
                 </div>
-                <div class="col-lg-3">
+                <div class="col-lg-2">
+                  <div class="form-group has-float-label">
+                    <v-select
+                      v-model="fields.bill_receive_id_adv"
+                      :options="advanceInvoices"
+                      label="invoice_no"
+                      :reduce="(inv) => inv.id"
+                      id="bill_receive_id_adv"
+                      placeholder="Select Please"
+                    >
+                    </v-select>
+                    <label for="bill_receive_id_adv">Ref Invoice No</label>
+                  </div>
+                </div>
+                <div class="col-lg-2">
                   <div class="form-group has-float-label">
                     <v-select
                       v-model="fields.buyer_id"
@@ -640,7 +655,7 @@
                   </div>
                 </div>
 
-                <div class="col-lg-3">
+                <div class="col-lg-2">
                   <div class="form-group has-float-label has-required">
                     <input
                       type="date"
@@ -788,6 +803,7 @@
                       :reduce="(unit) => unit.id"
                       id="unit_id"
                       placeholder="Select Please"
+                      @input="getAdvanceInvoices"
                     >
                     </v-select>
                     <label for="unit_id">From Unit</label>
@@ -1072,6 +1088,7 @@ export default {
       orderLoader: false,
       orderData: [],
       modalData: [],
+      advanceInvoices: [],
       order_id: "",
       modalType: "Add",
       modalTitle: "",
@@ -1087,6 +1104,7 @@ export default {
         invoice_no: "",
         challan_no: "",
         invoice_date: "",
+        bill_receive_id_adv: "",
         buyer_id: "",
         order_code: "",
         from_date: "",
@@ -1327,6 +1345,18 @@ export default {
   },
 
   methods: {
+    getAdvanceInvoices(){
+      this.advanceInvoices = [];
+      console.log(this.fields.unit_id);
+      axios.get(`/merch/sub-contract-advance-invoices/`+this.fields.unit_id)
+      .then((rsp) => {
+        console.log(rsp);
+        this.advanceInvoices = rsp.data;
+      })
+      .catch((error) => {
+        console.log(error);
+      });
+    },
     statusChange() {
       if(this.invBtnDisable){
         return;
@@ -1503,6 +1533,7 @@ export default {
               hr_unit_id: "",
               style_no: "",
               invoice_no: "",
+              bill_receive_id_adv: "",
               challan_no: "",
               invoice_date: "",
               buyer_id: "",

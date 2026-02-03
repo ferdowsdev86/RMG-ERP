@@ -28,7 +28,7 @@
                 ></v-select>
                 <label for="bill_type">Bill Type</label>
               </div>
-              <label v-if="fields.bill_type == 'PO Bill'" class="mb-0">
+              <label v-if="(fields.bill_type == 'PO Bill' || fields.bill_type == 'Sub Contract')" class="mb-0">
                 <input type="checkbox" v-model="fields.adv_adj" @click="adv_adj" />
                 Advance Adjustment
               </label>
@@ -152,20 +152,6 @@
                                   Invoice No
                                 </th>
                                 <th
-                                  class="sticky-head bg-primary text-white"
-                                  style="text-align: center; white-space: nowrap"
-                                  v-if="fields.bill_type == 'Sub Contract'"
-                                >
-                                  Sub Contract Code
-                                </th>
-                                <th
-                                  class="sticky-head bg-primary text-white"
-                                  style="text-align: center; white-space: nowrap"
-                                  v-if="fields.bill_type == 'Sub Contract'"
-                                >
-                                  Order Code
-                                </th>
-                                <th
                                   width="125"
                                   class="sticky-head bg-primary text-white"
                                   style="text-align: center; white-space: nowrap"
@@ -219,18 +205,12 @@
                                     v-model="checked_bill"
                                     :value="payment.id"
                                     @change="checkBill()"
-                                    v-if="parseFloat(payment.status) != 16"
+                                    v-if="parseFloat(payment.status) != 16 || (fields.bill_type == 'Sub Contract' && parseFloat(payment.status) == 16)"
                                   />
                                 </td>
                                 <td class="text-center">{{ i + 1 }}</td>
                                 <td>{{ payment.unit }}</td>
                                 <td>{{ payment.invoice_no }}</td>
-                                <td v-if="fields.bill_type == 'Sub Contract'">
-                                  {{ payment.sub_contract_code }}
-                                </td>
-                                <td v-if="fields.bill_type == 'Sub Contract'">
-                                  {{ payment.order_codes }}
-                                </td>
                                 <td class="text-center">
                                   <label
                                     class="badge badge-success"
@@ -250,7 +230,6 @@
                                     v-model="payment.vat_amount"
                                     @input="setVatAmount(payment)"
                                     class="form-control text-right"
-                                    :disabled="parseFloat(payment.status) == 16"
                                   />
                                 </td>
                                 <td>
@@ -259,7 +238,6 @@
                                     @input="setTax(payment)"
                                     v-model="payment.tax_pct"
                                     class="form-control text-right"
-                                    :disabled="parseFloat(payment.status) == 16"
                                   />
                                 </td>
                                 <td>
@@ -268,7 +246,6 @@
                                     v-model="payment.tax_amount"
                                     @input="setTaxAmount(payment)"
                                     class="form-control text-right"
-                                    :disabled="parseFloat(payment.status) == 16"
                                   />
                                 </td>
                                 <td>
@@ -277,7 +254,6 @@
                                     v-model="payment.payable_amount"
                                     @input="calculateAll(payment, '', '')"
                                     class="form-control text-right"
-                                    disabled
                                   />
                                 </td>
                               </tr>
@@ -471,7 +447,7 @@
                                     @change="checkBill()"
                                     v-if="
                                       parseFloat(payment.due_amount) > 0 ||
-                                      (fields.bill_type == 'PO Bill' &&
+                                      ((fields.bill_type == 'PO Bill' || fields.bill_type == 'Sub Contract') &&
                                         fields.adv_adj == true)
                                     "
                                   />
@@ -790,7 +766,7 @@
                                 <td style="text-align: right; white-space: nowrap">
                                   <input
                                     v-if="
-                                      fields.bill_type == 'PO Bill' &&
+                                      (fields.bill_type == 'PO Bill' || fields.bill_type == 'Sub Contract') &&
                                       fields.adv_adj == true
                                     "
                                     type="number"
@@ -896,7 +872,7 @@
                       class="form-group has-float-label select-search-group has-required"
                     >
                       <v-select
-                        v-if="fields.bill_type == 'PO Bill' && fields.adv_adj == true"
+                        v-if="(fields.bill_type == 'PO Bill' || fields.bill_type == 'Sub Contract') && fields.adv_adj == true"
                         v-model="fields.payment_type"
                         :options="attributes.adv_payments_types"
                         placeholder="Select Please..."

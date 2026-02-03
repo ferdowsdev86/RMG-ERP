@@ -262,8 +262,6 @@ export default {
          global_percentage(val) {
 
             this.bookingItem.booking_data.forEach(item => {
-                // item.percentage = val;
-                // this.calculateRow(item);
                 bk_item.sizes.forEach(size => {
                   size.percentage = val;
                   this.calculateRow(size);
@@ -274,8 +272,6 @@ export default {
          global_unit_consumption(val) {
 
             this.bookingItem.booking_data.forEach(bk_item => {
-                // bk_item.global_consumption = val;
-                // this.first_layer_global_unit_consumption(bk_item);
                 bk_item.sizes.forEach(size => {
                   size.unit_consumption = val;
                   this.calculateRow(size);
@@ -286,8 +282,6 @@ export default {
         global_unit_price(val) {
 
             this.bookingItem.booking_data.forEach(bk_item => {
-                // bk_item.global_unit_price = val;
-                // this.first_layer_global_unit_consumption(bk_item);
                 bk_item.sizes.forEach(size => {
                   size.unit_price = val;
                   this.calculateRowTotal(size);
@@ -298,8 +292,6 @@ export default {
         global_booking_qty(val) {
 
             this.bookingItem.booking_data.forEach(bk_item => {
-                // bk_item.global_booking_qty = val;
-                // this.first_layer_global_booking_qty(bk_item);
                 bk_item.sizes.forEach(size => {
                   size.booking_qty = val;
                   this.calculateRowTotal(size);

@@ -241,13 +241,22 @@ export default {
         },
         //Select All PO
         toggleSelectAll() {
-            if (this.selectAll) {
-            this.selectedItems = this.filteredItems.map(bom => bom.filter_key);
-            this.selectAll = this.selectedItems.length !== this.filteredItems.length ? false : true;
+            if (this.isAllSelected) {
+                // Unselect all visible items
+                const keys = this.filteredItems.map(bom => bom.filter_key);
+                this.selectedItems = this.selectedItems.filter(
+                    key => !keys.includes(key)
+                );
             } else {
-            this.selectedItems = [];
+                // Select all visible items
+                const keys = this.filteredItems.map(bom => bom.filter_key);
+                this.selectedItems = Array.from(new Set([
+                    ...this.selectedItems,
+                    ...keys
+                ]));
             }
         },
+
         //Filter PO Wise Data
         applyFilter() {
             this.showFilterModal = false;
@@ -331,19 +340,18 @@ export default {
                 this.fields.pi_data.forEach(accItem => {
                     if(accItem.checked)
                     {
-                        if(!accItem.uom)
+                        if(!accItem.uom && Number(accItem.total_receive_qty) > 0)
                         {
                             $.notify(`${accItem.order_code} uom is required`,'error');
                             uom_count++;
                         }
                         if(Number(accItem.total_receive_qty) <= 0)
                         {
-                            $.notify(`${accItem.order_code} receive qty is required`,'error');
                             receive_qty++;
                         }
                         if(type === 2)
                         {
-                            if(!accItem.bin_id)
+                            if(!accItem.bin_id && Number(accItem.total_receive_qty) > 0)
                             {
                                 bin_count++;
                                 $.notify(`${accItem.order_code} bin is required`,'error');
@@ -357,8 +365,13 @@ export default {
                     return;
                 }
 
-                if(bin_count > 0 || uom_count > 0 || receive_qty > 0)
+                if(bin_count > 0 || uom_count > 0)
                 {
+                    return;
+                }
+                if(receive_qty === this.fields.pi_data.length)
+                {
+                    $.notify("Add at least one item receive qty",'error');
                     return;
                 }
                 this.fields.pi_data = this.fields.pi_data.filter(item => item.checked);

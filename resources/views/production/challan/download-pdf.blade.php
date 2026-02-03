@@ -87,7 +87,21 @@
                     {{ $data['master_data']->destination_address ?? '' }} <br>
                     {{ $data['master_data']->destination_telephone ?? '' }}
                 @elseif($data['master_data']->challan_type == 3)
-                    @if ((empty($data['master_data']->unit_id) || $data['master_data']->unit_id == null) && !empty($data['master_data']->to_unit_id))
+                    @if(($data['master_data']->unit_id == '' || $data['master_data']->unit_id == null) && $data['master_data']->to_unit_id)
+                        {{ $data['master_data']->destination_unit }}<br />
+                        {{ $data['master_data']->destination_address }}
+                    @elseif($data['master_data']->unit_id && (int) $data['master_data']->to_unit_id == 16 && $data['master_data']->os_unit_id)
+                        {{ $data['master_data'] && $data['master_data']->os_unit_info ? $data['master_data']->os_unit_id->unit_name : '' }}<br />
+                        {{ $data['master_data'] && $data['master_data']->os_unit_info ? $data['master_data']->os_unit_id->address : '' }}
+                    @elseif((int) $data['master_data']->os_unit_id != 16 && $data['master_data']->to_unit_id)
+                        {{ $data['master_data']->destination_unit }}<br />
+                        {{ $data['master_data']->destination_address }}
+                    @elseif($data['master_data']->os_unit_id)
+                        {{ $data['master_data']->os_unit_info->unit_name }}<br />
+                        {{ $data['master_data']->os_unit_info->address }}
+                    @endif
+                
+                    {{-- @if ((empty($data['master_data']->unit_id) || $data['master_data']->unit_id == null) && !empty($data['master_data']->to_unit_id))
                         {{ $data['master_data']->destination_unit ?? '' }} <br>
                         {{ $data['master_data']->destination_address ?? '' }}
                     @elseif(!empty($data['master_data']->os_unit_id))
@@ -96,9 +110,9 @@
                     @elseif(!empty($data['master_data']->unit_id) && !empty($data['master_data']->to_unit_id))
                         {{ $data['master_data']->destination_unit ?? '' }} <br>
                         {{ $data['master_data']->destination_address ?? '' }}
-                    @endif
+                    @endif --}}
                 @else
-                    @if ($data['master_data']->challan_type == 1 || $data['master_data']->challan_type == 3)
+                    @if ($data['master_data']->challan_type == 1)
                         @if ($data['master_data']->to_unit_id == -1)
                             {{ $data['master_data']->to_address ?? '' }}
                         @else

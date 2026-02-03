@@ -1,5 +1,5 @@
 <template>
-    <div class="card mb-5 booking-card border-dashed" :style="{ zIndex: Number(999)  }">
+    <div class="card mb-5 booking-card border-dashed" :style="{ zIndex: Number(999)   }">
         <!-- Header Row -->
         <div class="card-header d-flex align-items-center justify-content-between flex-wrap border-bottom-dashed">
             <div class="d-flex align-items-center flex-wrap">
@@ -30,10 +30,10 @@
                     <button id="per-page-dropdown" type="button"
                         class="btn btn-outline-warning btn-sm rounded-pill dropdown-toggle active"
                         data-toggle="dropdown" aria-haspopup="true" aria-expanded="false" style="border-radius:5px !important;">
-                        <i class="lar la-eye-slash"></i>
+                        <i class="lar la-eye-slash"></i> Column
                     </button>
                     <div class="dropdown-menu hide-show-column" aria-labelledby="btnGroupDrop1"
-                        style="padding: 25px;z-index: 9999;" @click.stop>
+                        style="padding: 25px;" @click.stop>
                         <div class="dropdown-item">
                             <h6 class="bold">
                                 Choose Required Columns
@@ -44,7 +44,7 @@
                             <div class="row pt-2">
                             <div class="col-12 d-flex justify-content-between"
                                         v-for="(column, column_index) in accItem.columns"
-                                        :key="column_index"
+                                        :key="column_index+'_'+index"
                                         style="padding-bottom: 0px; padding-top: 3px">
 
                                     <h6>{{ column.value }}</h6>
@@ -52,9 +52,9 @@
                                     <div class="custom-control custom-switch custom-switch-color custom-control-inline m-0">
                                         <input type="checkbox"
                                             class="custom-control-input bg-primary float-right"
-                                            :id="`${column.key+'_'+column_index}`"
+                                            :id="`${column.key+'_'+column_index+'_'+index}`"
                                             v-model="column.visible" @click.stop>
-                                        <label class="custom-control-label" style="min-width: 0px;" :for="`${column.key+'_'+column_index}`"></label>
+                                        <label class="custom-control-label" style="min-width: 0px;" :for="`${column.key+'_'+column_index+'_'+index}`"></label>
                                     </div>
                                 </div>
                             </div>
@@ -125,7 +125,7 @@
                     <li v-for="(msg,i) in error_msg" class="text-danger font-weight-bold"> {{ msg }}</li>
                   </ol>
                 </div>
-                <div class="col-md-12 my-scroll p-0" style="max-height: 400px;min-height:250px;overflow: auto;">
+                <div class="col-md-12 my-scroll p-0" style="max-height: 450px;min-height: 250px;overflow: auto;">
                     <table class="table table-sm table-bordered w-100 m-0">
                         <thead class="text-center sticky-head">
                             <tr class="bg-primary">
@@ -511,4 +511,5 @@ export default {
   background: #ff3632;
   color: #fff;
 }
+
 </style>

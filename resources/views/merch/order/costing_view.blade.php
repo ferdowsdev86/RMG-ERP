@@ -1230,11 +1230,13 @@
                                                                     {{ round($special_operation->unit_price,4) }}
                                                                 </th>
                                                                 <th>{{ $order->order_qty }}</th>
-                                                                <th class="sp_value_{{$special_operation->opr_name}}">{{ round(($special_operation->unit_price * $order->order_qty),2) }}</th>
+                                                                <th class="sp_value_{{$special_operation->opr_name}}">{{ round(((float)($special_operation->unit_price ?? 0) * (float)($order->order_qty ?? 0)), 2) }}</th>
                                                                 <td colspan="2"></td>
                                                                 <th class="sp_cost_{{$special_operation->opr_name}}">{{ round($special_operation->unit_price,4) }}</th>
                                                                 <td></td>
-                                                                <th class="sp_value_{{$special_operation->opr_name}}">{{ round(($special_operation->unit_price * $order->order_qty),2) }}</th>
+                                                                <th class="sp_value_{{ Str::slug($special_operation->opr_name) }} d-none toggle-visibility">
+                                                                    {{ round((float)$special_operation->unit_price * (float)($prodOrd->ship_qty ?? 0), 2) }}
+                                                                </th>
                                                                 <td></td>
                                                                 <th class="sp_cost_{{$special_operation->opr_name}}">{{ round($special_operation->post_price,4) }}</th>
                                                                 <td></td>
@@ -1252,7 +1254,7 @@
                                                                 @endphp
 
                                                                 <td colspan="3" class="d-none toggle-visibility"></td>
-                                                                <th class="sp_value_{{$special_operation->opr_name}} d-none toggle-visibility">{{ round(($special_operation->unit_price * ($prodOrd->ship_qty??0)),2) }}</th>
+                                                                <th class="sp_value_{{$special_operation->opr_name}} d-none toggle-visibility">{{ round((float)$special_operation->unit_price * (float)($prodOrd->ship_qty ?? 0), 2) }}</th>
                                                                 <td></td>
                                                             </tr>
                                                         @endforeach

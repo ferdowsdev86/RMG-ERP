@@ -3052,7 +3052,8 @@ class OrderController extends Controller
                     $q["unit_id"] = $supplier[$q["mr_supplier_sup_id"]]->unit_id ?? "";
                     $extraQty = ($q['consumption'] * $q['extra_percent'])/100;
                     $unit_consumption = number_format((float)$extraQty + $q['consumption'], 4, '.', '');
-                    $q['total_price'] = number_format((float)($unit_consumption * $q['precost_unit_price']), 4, '.', '');
+                    // $q['total_price'] = number_format((float)($unit_consumption * $q['precost_unit_price']), 4, '.', '');
+                    $q['total_price'] = (float)($unit_consumption * (float)$q['precost_unit_price']);
                     $q['precost_req_qty'] = round($unit_consumption * $order->order_qty, 2);
                     $q['precost_value'] = round($q['precost_req_qty'] * $q['precost_unit_price'], 2);
                     $q["art_name"] = $article[$q["mr_article_id"]]->art_name ?? "";
@@ -3111,7 +3112,8 @@ class OrderController extends Controller
                                 $q['pi_total_price'] = number_format($q['pi_unit_price'], 4, '.', '')??0;
                             }
                             if((int)collect($getPI[$q['id']])->pluck('uom')->first() == 16){
-                                $q['pi_total_price'] = number_format($q['pi_unit_price']/144, 4, '.', '')??0;
+                                // $q['pi_total_price'] = number_format($q['pi_unit_price']/144, 4, '.', '')??0;
+                                $q['pi_total_price'] = ($q['pi_unit_price'] ?? 0) / 144;
                             }
                             if($pi_uom == 8){
                                 if(isset($getConePiDetails[$q['id']])){
@@ -3141,7 +3143,9 @@ class OrderController extends Controller
                         $q['pi_bg_color'] = 'success';
                     }
                     if($q['item_name'] == 'Thread' && (int)$q['size'] > 0 && $q['uom'] == 'Cone' && is_numeric($q['size'])) {
-                        $q['precost_req_qty'] = $q['precost_req_qty']/$q['size'];
+                        // $q['precost_req_qty'] = $q['precost_req_qty']/$q['size'];
+                        $size = is_numeric($q['size']) ? (float)$q['size'] : 1;
+                        $q['precost_req_qty'] = $q['precost_req_qty'] / $size;
                         $q['precost_value'] = round($q['precost_req_qty'] * $q['precost_unit_price'], 2);
                         $q['total_price'] = number_format((float)(($unit_consumption/$q['size']) * $q['precost_unit_price']), 4, '.', '');
                     }
@@ -3244,7 +3248,11 @@ class OrderController extends Controller
             //     $summary['extra']['post_cost'][$postKey] = number_format((float)$finalVal, 4, '.', '');
             // }
             // dd($summary['extra']);
-            $summary['sp_costing'] = collect($special_operations)->sum('unit_price')??0;
+            // $summary['sp_costing'] = collect($special_operations)->sum('unit_price')??0;
+            $summary['sp_costing'] = collect($special_operations)
+            ->sum(function ($row) {
+                return is_numeric($row->unit_price) ? (float)$row->unit_price : 0;
+            });
             $summary['extra_costing'] = collect($summary['extra']['pre_cost'])->sum()??0;
             
             $other_cost->pi_cm = round((float)$other_cost->net_fob - ($totalPricePi + $summary['sp_costing'] + $summary['extra_costing']), 4);

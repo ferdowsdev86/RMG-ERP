@@ -863,7 +863,7 @@ class DirectGateInController extends Controller
                 })
                 ->when(!empty($focId), function ($query) use ($focId) {
                     if(count($focId) > 0){
-                        $query->whereIn('a.id', $focId);
+                        $query->whereIn('pm.id', $focId);
                     }
 
                 })

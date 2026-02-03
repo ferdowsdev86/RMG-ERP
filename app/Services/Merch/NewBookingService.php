@@ -1496,9 +1496,7 @@ class NewBookingService
                     return $data['message'] = 'Booking files upload failed!';
                 }
             }
-            
             DB::commit();
-            
             session()->forget('booking_random_code');
             $data['status'] = 'success';
             $data['message'] = 'New Booking '.$booking_master_data->mr_booking_id.' created successfully!';

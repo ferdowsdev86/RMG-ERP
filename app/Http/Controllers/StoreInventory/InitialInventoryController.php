@@ -1536,9 +1536,7 @@ class InitialInventoryController extends Controller
             }, self::COLUMNS);
             return $q->size_details->isNotEmpty() ? $q : null;
         })->filter()->values();
-        
         return $pi_data;
-
     }
 
     public function returnToDraftStage(int $id)

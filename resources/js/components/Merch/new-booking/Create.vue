@@ -134,11 +134,9 @@
                 </template>
             </div>
         </div>
-
         <BookingItemModal v-if="itemModal" @hideModal="itemModal = false" />
         <FileUploadModal v-model="activeFiles" v-if="showUploadModal" @close="closeUpload" />
         <ItemStockModal v-if="showStockModal" :items="getStockItem" @hideModal="showStockModal = false" />
-
     </div>
 </template>
 <script>

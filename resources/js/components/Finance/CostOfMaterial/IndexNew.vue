@@ -459,7 +459,7 @@ export default {
 
             // Row 1: Sticky Total Row (from report_data.total)
             data.push([
-                '', '', '', '', '', '', '', '', '', '', '', '', // 12 empty cells
+                '', '', '', '', '', '', '', '', '', '', '', '', '', // 12 empty cells
                 this.report_data.total.order_qty || 0,
                 '', // Price/Unit empty in total row
                 this.report_data.total.order_value || 0,
@@ -485,7 +485,7 @@ export default {
 
             // Row 2: Column Headers
             data.push([
-                'Serial', 'Contract Unit', 'Production Unit', 'File No.', 'Contract No.', 'Buyer Name', 'Brand',
+                'Serial', 'Contract Unit', 'Production Unit', 'Factory', 'File No.', 'Contract No.', 'Buyer Name', 'Brand',
                 'ERP Order No.', 'Style', 'Item Name', 'Costing SMV', 'Production SMV',
                 'Order Qty. (Pcs.)', 'Price/ Unit', 'Order Value',
                 'Ship Qty. (Pcs.)', 'FOB/ Unit ($)', 'Ship Value ($)',
@@ -503,6 +503,7 @@ export default {
                     index + 1,
                     item.unit || '',
                     item.area || '',
+                    item.factory || '',
                     item.lc_contract_no || '',
                     item.file_no || '',
                     item.buyer || '',

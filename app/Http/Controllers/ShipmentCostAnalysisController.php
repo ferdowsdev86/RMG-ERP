@@ -357,7 +357,7 @@ class ShipmentCostAnalysisController extends Controller
 
             $q->actual_unit_cost = $actualCosts[$q->order_id] ?? 0;
             // $q->actual_unit_cost += !empty($actualMaterialCosting[$q->order_id]) ? $actualMaterialCosting[$q->order_id]->actual_cost : 0;
-            $q->actual_cost = ($q->actual_unit_cost * $q->order_qty) + !empty($actualMaterialCosting[$q->order_id]) ? $actualMaterialCosting[$q->order_id]->actual_cost : 0;
+            $q->actual_cost = ($q->actual_unit_cost * $q->order_qty) + !empty($actualMaterialCosting[$q->order_id]) ? ($actualMaterialCosting[$q->order_id]->actual_cost??0) : 0;
             
             $q->pre_costing_cm = $q->order_value - $q->total_costing_value;
             $q->pi_cm = $q->order_value - $q->total_pi_value;

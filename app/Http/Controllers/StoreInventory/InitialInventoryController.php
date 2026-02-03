@@ -567,7 +567,7 @@ class InitialInventoryController extends Controller
                 'packing_status' => $request->packing_status,
                 'updated_by'     => $userId
             ]);
-            $pi_data = $request->pi_data;
+            $pi_data = collect($request->pi_data)->where('total_receive_qty','>',0)->all();
             $accesoriesDetails = [];
             if(count($pi_data) > 0)
             {
@@ -700,7 +700,7 @@ class InitialInventoryController extends Controller
             $old_details_id = GateInDetails::where('gate_in_id',$gateIn->id)->pluck('id')->toArray();
             $accesories_details_data = StAccessoriesDetail::where('gate_in_id',$gateIn->id)->select('id','barcode')->orderBy('id','asc')->get();
             $old_acc_details_id = $accesories_details_data ->pluck('id')->toArray();
-            $pi_data = $request->pi_data;
+            $pi_data = collect($request->pi_data)->where('total_receive_qty','>',0)->all();
             $new_details_id = [];
             $new_acc_details_id = [];
             if(count($pi_data) > 0)

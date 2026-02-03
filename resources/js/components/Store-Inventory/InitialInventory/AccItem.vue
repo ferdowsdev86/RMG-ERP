@@ -234,8 +234,20 @@
                                         </v-select>
                                     </td>
                                 </template>
-                                <td><input type="text" v-model="acc_item.pi_qty":disabled="Number($parent.gate_in_packing_status)===2" class="form-control form-control-sm text-center"></td>
-                                <td><input type="text" v-model="acc_item.receive_qty":disabled="Number($parent.gate_in_packing_status)===2" class="form-control form-control-sm text-center"></td>
+                                <td><input type="text" v-model="acc_item.pi_qty":disabled="Number($parent.gate_in_packing_status)===2" class="form-control form-control-sm text-center" :ref="`pi_${i}_${index}`"
+    @keydown.enter.prevent="focusNext('pi',i)"
+    @keydown.up.prevent="focusPrev('pi', i)"
+    @keydown.down.prevent="focusNext('pi', i)"
+    @keydown.left.prevent="focusSameRow('receive', i)"
+    @keydown.right.prevent="focusSameRow('receive', i)"
+    ></td>
+                                <td><input type="text" v-model="acc_item.receive_qty":disabled="Number($parent.gate_in_packing_status)===2"  class="form-control form-control-sm text-center" :ref="`receive_${i}_${index}`"
+    @keydown.enter.prevent="focusNext('receive',i)"
+    @keydown.up.prevent="focusPrev('receive', i)"
+    @keydown.down.prevent="focusNext('receive', i)"
+    @keydown.left.prevent="focusSameRow('pi', i)"
+    @keydown.right.prevent="focusSameRow('pi', i)"
+    ></td>
                             </tr>
                         </tbody>
                         <tfoot>
@@ -360,6 +372,34 @@ export default {
         {
             this.accItem.size_details.forEach(acc_item => {
                 acc_item.receive_qty = acc_item.pi_qty;
+            });
+        },
+        getRef(name) {
+            return Array.isArray(name) ? name[0] : name;
+        },
+
+        // ↓ or Enter → next row same column
+        focusNext(type, i) {
+            this.$nextTick(() => {
+            const el = this.$refs[`${type}_${i + 1}_${this.index}`];
+            if (el) this.getRef(el).focus();
+            });
+        },
+
+        // ↑ → previous row same column
+        focusPrev(type, i) {
+            if (i === 0) return;
+            this.$nextTick(() => {
+            const el = this.$refs[`${type}_${i - 1}_${this.index}`];
+            if (el) this.getRef(el).focus();
+            });
+        },
+
+        // ← or → same row other column
+        focusSameRow(type, i) {
+            this.$nextTick(() => {
+            const el = this.$refs[`${type}_${i}_${this.index}`];
+            if (el) this.getRef(el).focus();
             });
         }
 

@@ -412,6 +412,14 @@ class SubContractController extends Controller
         return response()->json($subContract);
     }
 
+    public function getAdvanceInvoiceList($req_sup_id){
+        $sup_id = OsUnit::find($req_sup_id);
+        $qry = BillReceive::where('bill_receive_type', 173)
+        ->where('supplier_id', $sup_id->mr_supplier_id)
+        ->get(['id', 'invoice_no']);
+        return $qry;
+    }
+
     public function update(int $id,Request $request)
     {
         $data['status'] = 'error';
@@ -578,7 +586,8 @@ class SubContractController extends Controller
                 'created_by' => auth()->user()->id,
                 'author_id' => auth()->user()->id,
                 'created_at' => now(),
-                'status' => 0
+                'status' => 0,
+                'sc_adv_bill_receive_id' => $e->bill_receive_id_adv
             ];
 
             $bill = BillReceive::insertGetId($billData);
@@ -605,7 +614,8 @@ class SubContractController extends Controller
                         'clr_id' => $order_list_ftc['clr_id'],
                         'order_id' => $order_list_ftc['order_id'],
                         'order_code' => $order_list_ftc['order_code'],
-                        'sc_order_id' => $order_list_ftc['order_id']
+                        'sc_order_id' => $order_list_ftc['order_id'],
+                        'bill_receive_id_adv' => $e->bill_receive_id_adv
                     ]);
 
                     $inv_qry = OsOrder::find($order_list_ftc['order_id']);

@@ -1413,6 +1413,7 @@ Route::group(['prefix' => 'merch', 'namespace' => 'Merch'], function () {
     Route::post('/sub-contract-bill-submit', 'SubContractController@billSubmit');
     Route::post('/bill-submit', 'SubContractController@billSubmit');
     Route::post('/sub-contract-invoice-store', 'SubContractController@invoiceStore');
+    Route::get('/sub-contract-advance-invoices/{id}', 'SubContractController@getAdvanceInvoiceList');
 });
 /*End :: Sub Contract*/
 

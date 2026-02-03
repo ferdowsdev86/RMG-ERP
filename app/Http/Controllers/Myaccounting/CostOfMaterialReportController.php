@@ -390,7 +390,7 @@ class CostOfMaterialReportController extends Controller
                                 ->leftJoin('mr_material_color as clr', 'd.clr_id', '=', 'clr.clr_id')
                                 // ->leftJoin('daily_productions as dp','d.po_id','dp.po_id')
                                 ->selectRaw("d.po_id,d.po_no,COALESCE(e.item, st.stl_description) as product_category,st.stl_no as style,o.order_id,o.order_qty,o.mr_buyer_b_id as buyer_id,o.unit_id,
-                                    o.prod_unit, o.order_status,
+                                    o.prod_unit, o.order_status, o.os_status, 
                                     DATE_FORMAT(STR_TO_DATE(CONCAT(o.order_year, '-', LPAD(o.order_month, 2, '0'), '-01'), '%Y-%m-%d'), '%M') AS month,
                                     o.order_id, o.order_code as mbm_order, o.order_qty, ct.agent_fob, sc.lc_contract_no, fl.file_no, br.br_name, d.po_qty, st.unit_wise_stl_smv, st.unit_wise_production_smv,
                                     REPLACE(FORMAT((d.po_qty * a.unit_price),2),',','') as po_value,c.cnt_name as country,
@@ -438,7 +438,26 @@ class CostOfMaterialReportController extends Controller
                                 ->groupBy('o.order_id')
                                 ->get();
 
-        // dd($purchaseOrders);
+        $osOrdIds = collect($purchaseOrders)->where('os_status', 1)->pluck('order_id')->unique();
+        $gslUnit = [];
+        if(count($osOrdIds) > 0) {
+            $gslUnit = DB::table('mbm_os.os_orders as oo')
+                ->select(
+                    'oo.mr_order_id',
+                    DB::raw("
+                        GROUP_CONCAT(
+                            DISTINCT TRIM(ou.shortcode)
+                            ORDER BY TRIM(ou.shortcode)
+                            SEPARATOR ', '
+                        ) as unit
+                    ")
+                )
+                ->leftJoin('mbm_os.os_units as ou', 'oo.os_unit_id', '=', 'ou.id')
+                ->whereIn('oo.mr_order_id', $osOrdIds)
+                ->groupBy('oo.mr_order_id')
+                ->get()
+                ->keyBy('mr_order_id');
+        }
 
         $poIds = $purchaseOrders->pluck('po_id')->unique()->toArray();
         $orderIds = $purchaseOrders->pluck('order_id')->unique()->toArray();
@@ -507,14 +526,19 @@ class CostOfMaterialReportController extends Controller
 
         $postCostWithoutBooking = DB::table("mr_order_bom_costing_booking as bom")
             ->whereIn('bom.order_id', $orderIds)
-            ->where("bom.booking_status", 0)
+            // ->where("bom.booking_status", 0)
             ->select(
                 'bom.order_id',
-                DB::raw("CASE WHEN bom.mr_material_category_mcat_id = 1 THEN SUM(bom.post_value) ELSE 0 END as fabric"),
-                DB::raw("CASE WHEN bom.mr_material_category_mcat_id <> 1 THEN SUM(bom.post_value) ELSE 0 END as accessories")
+                // DB::raw("CASE WHEN bom.mr_material_category_mcat_id = 1 THEN SUM(bom.post_value) ELSE 0 END as fabric"),
+                // DB::raw("CASE WHEN bom.mr_material_category_mcat_id <> 1 THEN SUM(bom.post_value) ELSE 0 END as accessories")
+                DB::raw("SUM(CASE WHEN bom.mr_material_category_mcat_id = 1 THEN bom.post_value ELSE 0 END) as fabric"),
+                DB::raw("SUM(CASE WHEN bom.mr_material_category_mcat_id <> 1 THEN bom.post_value ELSE 0 END) as accessories"),
+                DB::raw("SUM(CASE WHEN bom.mr_material_category_mcat_id = 1 THEN bom.post_price ELSE 0 END) as fabric_unit"),
+                DB::raw("SUM(CASE WHEN bom.mr_material_category_mcat_id <> 1 THEN bom.post_price ELSE 0 END) as accessories_unit")
             )
             ->groupBy('bom.order_id')
             ->get()->keyBy('order_id');
+        // dd($postCostWithoutBooking);
         // dd($orderBomCostingBooking->groupBy('order_id'));
 
         $OrderWisePreCostingFabricAccessoriesUnitPrice = $orderBomCostingBooking->groupBy('order_id')->map(function($q){
@@ -606,7 +630,7 @@ class CostOfMaterialReportController extends Controller
         $units = [1=>'MBM',2=>'CEIL',3=>'AQL'];
         $buyers = DB::table('mr_buyer')->pluck('b_name','b_id')->toArray();
         $report_data = collect($purchaseOrders)->map(function($q) use ($units,$buyers,$orderPreCmAndPostCm,$OrderWisePreCostingFabricAccessoriesUnitPrice,
-            $OrderWisePostCostingFabricUnitPrice, $OrderWisePostCostingAccessoriesUnitPrice, $shippingData,$productionSewingLineWiseManHour,$GSLOrders, $valueAddedCosts, $stoneOprCost, $postCostWithoutBooking, $request){
+            $OrderWisePostCostingFabricUnitPrice, $OrderWisePostCostingAccessoriesUnitPrice, $shippingData,$productionSewingLineWiseManHour,$GSLOrders, $valueAddedCosts, $stoneOprCost, $postCostWithoutBooking, $request, $gslUnit){
 
             $q->order_value = $q->order_qty * $q->agent_fob;
             $q->prod_value = $q->sewing_qty * $q->agent_fob;
@@ -669,13 +693,23 @@ class CostOfMaterialReportController extends Controller
             // $q->post_fabric_cost = number_format($q->post_fabric_unit_cost * $q->ship_qty,2,'.','');
             $q->post_fabric_cost = !empty($OrderWisePostCostingFabricUnitPrice[$order_id]) && !empty($OrderWisePostCostingFabricUnitPrice[$order_id]['value']) ? $OrderWisePostCostingFabricUnitPrice[$order_id]['value'] : 0;
             if (!empty($postCostWithoutBooking[$order_id])) {
-                $q->post_fabric_cost += $postCostWithoutBooking[$order_id]->fabric;
+                $q->post_fabric_cost = $postCostWithoutBooking[$order_id]->fabric;
             }
             $q->post_accessories_unit_cost = !empty($OrderWisePostCostingAccessoriesUnitPrice[$order_id]['value']) && $q->order_qty > 0 ? $OrderWisePostCostingAccessoriesUnitPrice[$order_id]['value'] / $q->order_qty : 0;
             // $q->post_accessories_cost = number_format($q->post_accessories_unit_cost * $q->ship_qty,2,'.','');
             $q->post_accessories_cost = !empty($OrderWisePostCostingAccessoriesUnitPrice[$order_id]) && !empty($OrderWisePostCostingAccessoriesUnitPrice[$order_id]['value']) ? $OrderWisePostCostingAccessoriesUnitPrice[$order_id]['value'] : 0; 
             if (!empty($postCostWithoutBooking[$order_id])) {
-                $q->post_accessories_cost += $postCostWithoutBooking[$order_id]->accessories;
+                $q->post_accessories_cost = $postCostWithoutBooking[$order_id]->accessories;
+            }
+            // if ship qty 90% <
+            if($q->ship_qty > 0) {
+                $shipPercent = round(($q->ship_qty / $q->order_qty) * 100, 2);
+                if($shipPercent < 90) {
+                    if (!empty($postCostWithoutBooking[$order_id])) {
+                        $q->post_fabric_cost = round(($postCostWithoutBooking[$order_id]->fabric_unit??0) * $q->ship_qty, 2);
+                        $q->post_accessories_cost = round(($postCostWithoutBooking[$order_id]->accessories_unit??0) * $q->ship_qty, 2);
+                    }
+                }
             }
 
             $q->value_added_cost = !empty($valueAddedCosts[$order_id]) ? $valueAddedCosts[$order_id] : 0;
@@ -754,6 +788,16 @@ class CostOfMaterialReportController extends Controller
             }
             if ($q->_unit_id == 3) {
                 $q->factory = 'AQL';
+            }
+            if($q->os_status > 0) {
+                $osUnit = $gslUnit[$q->order_id]??null;
+                if(in_array($gslUnit, ['MBM', 'CEIL', 'AQL'])) {
+                    $q->factory = $gslUnit;
+                }else{
+                    $q->factory = $units[$q->unit_id]??null;
+                }
+            } elseif($q->prod_unit == '16') {
+                $q->factory = '';
             }
 
             $q->total_order_cm = $q->order_value - $q->total_materials_cost;

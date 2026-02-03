@@ -65,8 +65,10 @@
                                                 <th class="bg-primary">Realization Date</th>
                                                 <th class="bg-primary">Shipment Date</th>
                                                 <th class="bg-primary">Net FOB Value ($)</th>
+                                                <th class="bg-primary">Tenor</th>
                                                 <th class="bg-primary">Cash Incentive %</th>
                                                 <th class="bg-primary">Incentive Amount ($)</th>
+                                               
                                             </tr>
                                         </thead>
                                         <tbody>
@@ -87,6 +89,7 @@
                                                 <td v-if="j===0" :rowspan="Object.values(record).length" style="text-align: center;" :style="Object.values(record).length > 1 ? 'vertical-align:top;':''">{{ inv.rdt }}</td>
                                                 <td v-if="j===0" :rowspan="Object.values(record).length" style="text-align: center;" :style="Object.values(record).length > 1 ? 'vertical-align:top;':''">{{ inv.vsl_sail }}</td>
                                                 <td v-if="j===0" :rowspan="Object.values(record).length" style="text-align: right;" :style="Object.values(record).length > 1 ? 'vertical-align:top;':''">{{ parseFloat(inv.net_fob_value).toFixed(2)  }}</td>
+                                                <td v-if="j===0" class="text-danger" :rowspan="Object.values(record).length" style="text-align: right;" :style="Object.values(record).length > 1 ? 'vertical-align:top;':''">{{ inv.tenor_days  }}</td>
                                             
                                                 <td style="text-align: center;">{{ inv.incentive_type }}</td>
                                                 <td style="text-align: right;">{{ parseFloat(inv.incentive_value).toFixed(2) }}</td>

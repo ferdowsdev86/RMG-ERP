@@ -972,7 +972,10 @@
                                     </tr>
 
                                     <tr v-if="item.decleration">
-                                        <td colspan="6" style="text-align:justify;padding:5px 5px 15px 5px;text-transform:uppercase; ">
+                                        <td colspan="6" v-if="[96,99,229].includes(Number(item.country_id))" style="text-align:justify;padding:5px 5px 15px 5px;text-transform:uppercase; ">
+                                            <b>EXPORTER DELARATION:<br>THE EXPORTER OF THE PRODUCTS  COVERED BY THIS DOCUMENT DECLARES THAT, EXCEPT WHERE OTHERWISE CLEARLY INDICATED, AND IN COMPLIANCE WITH THE RUNNING  RULES IN THE EUROPEAN COMMUNITY,THESE  PRODUCTS ARE OF BANGLADESH ORIGIN</b>
+                                        </td>
+                                        <td colspan="6" v-else style="text-align:justify;padding:5px 5px 15px 5px;text-transform:uppercase; ">
                                             <p v-if="parseInt(item.hr_unit_id) === 2">
                                                 <b>REX DECLARATION :<br>The Exporter "Cutting Edge Industries Ltd." having the REX number "{{ item.decleration_data.rex_no }}" dt. {{ item.decleration_data.rex_date }} of the products covered by
                                                 this documents declares that, except where otherwise clearly indicated these products are of Bangladesh preferential origin according
@@ -988,6 +991,11 @@
                                                 indicated these products are of Bangladesh preferential origin according to the rules of origin of the Generalized System of Preferences of European Union and that
                                                 the origin criterion in "W" {{ item.declaration_hscode }}</b>
                                             </p>
+                                        </td>
+                                    </tr>
+                                    <tr v-else>
+                                        <td colspan="6" v-if="[96,99,229].includes(Number(item.country_id))" style="text-align:justify;padding:5px 5px 15px 5px;text-transform:uppercase; ">
+                                            <b>EXPORTER DELARATION:<br>THE EXPORTER OF THE PRODUCTS  COVERED BY THIS DOCUMENT DECLARES THAT, EXCEPT WHERE OTHERWISE CLEARLY INDICATED, AND IN COMPLIANCE WITH THE RUNNING  RULES IN THE EUROPEAN COMMUNITY,THESE  PRODUCTS ARE OF BANGLADESH ORIGIN</b>
                                         </td>
                                     </tr>
                                 </tbody>

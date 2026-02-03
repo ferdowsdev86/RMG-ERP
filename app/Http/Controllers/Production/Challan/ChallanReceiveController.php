@@ -59,6 +59,14 @@ class ChallanReceiveController extends Controller
             ->when(isset($request->wash_type) && !empty($request->wash_type), function ($q) use ($request) {
                 $q->where('pcm.wash_type', $request->wash_type);
             })
+            ->when(isset($request->po_no) && !empty($request->po_no), function ($q) use ($request) {
+                $q->whereExists(function ($sub) use ($request) {
+                    $sub->select(DB::raw(1))
+                        ->from('mbm_production.pr_challan_child_general as pcg')
+                        ->whereColumn('pcg.pr_challan_master_id', 'pcm.id')
+                        ->where('pcg.po_no', 'like', '%' . $request->po_no . '%');
+                });
+            })
             ->when(isset($request->receive_status) && !empty($request->receive_status), function ($q) use ($request) {
                 if($request->receive_status == 1)
                 {

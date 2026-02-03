@@ -85,17 +85,9 @@ class SupplierPaymentService
             //return $payment_list;
         } 
         else if($bill_type = 'sub-contract'){
-            $adjustment = SubContractInvoice::selectRaw('sum(value - received_value) as amount')
-                ->where('supplier_id', $request->supplier_id)->whereNotNull('reversed_journal_id');
-
-            $payment_list = BillReceive::with([
-                    'subContractInv',
-                    'subContractInv.sc_order',
-                    'subContractInv.sc_order.order',
-                    'subContractInv.sc_order.sub_contract',
-                ])
-                ->where('bill_receive_type', 94)
-                ->where('status', 9)
+            $payment_list = BillReceive::with(['subContractInv'])
+                ->where('bill_receive_type', 173)
+                ->where('status', 16)
                 ->where('supplier_id', $request->supplier_id);
 
             if(count($request->invoice_no) > 0){
@@ -111,11 +103,11 @@ class SupplierPaymentService
             if(!$payment_list->isEmpty()){
                 foreach ($payment_list as $key => $item) {
                     $order_codes = "";
-                    if(count($item->subContractInv) > 0){
-                        foreach($item->subContractInv as $orderCode){
-                            $order_codes .= $orderCode->sc_order->order->order_code.', ';
-                        }
-                    }
+                    // if(count($item->subContractInv) > 0){
+                    //     foreach($item->subContractInv as $orderCode){
+                    //         $order_codes .= $orderCode->sc_order->order->order_code.', ';
+                    //     }
+                    // }
 
                     $bill = (Object)[];
                     $bill->id =  $item->id;
@@ -123,7 +115,8 @@ class SupplierPaymentService
                     $bill->unit_id =  $item->unit->hr_unit_id;
                     $bill->bill_type = 'Sub Contract';
                     $bill->cost_center_id =  $item->costcenter->id;
-                    $bill->invoice_no =  $item->invoice_no;
+                    $bill->invoice_no = $bill->bill_no = $item->invoice_no;
+                    $bill->po_no = "";
                     $bill->amount = $item->amount;
                     $bill->vat_amount = $item->vat_amount;
                     $bill->tax_amount = $item->tax_amount;
@@ -140,7 +133,7 @@ class SupplierPaymentService
                     $bill->paid_amount = 0;
                     $bill->compliance_status = $item->compliance_status;
                     $bill->vat_compliance = $item->vat_compliance;
-                    $bill->adjustment = $adjustment->exists() && $adjustment->first()->amount > 0 ? $adjustment->first()->amount : 0;
+                    $bill->adjustment = $item->amount - $item->advance_adjustment;
                     $data[] = $bill;
                 }
             }
@@ -375,10 +368,109 @@ class SupplierPaymentService
                     $key_txt = 'Invoice NO.';
                 }
 
-                if($request->payment_type == 'Advance Adjustment' && $bill_type == 'PO Bill'){
+                if($request->payment_type == 'Advance Adjustment'){
+                    //adjust sub contract bill
+                    if($bill_type == 'Sub Contract'){
+                        $adj_amount = collect($request->bills)->sum('payable_amount');
+                        $json_data = (object)[
+                            'source_point' => 'Sub Contract ADV ADJ',
+                            'show_json_data' => 1,
+                            'details' => [
+                                ['key'=> 'SUPPLIER','value'=> $supplier_name],
+                                ['key'=> 'BILL TYPE','value'=> $bill_type],
+                                ['key'=> 'BILL NO.','value'=> $bill_no],
+                                ['key'=> $key_txt,'value'=> $po_no],
+                                ['key'=> 'AMOUNT','value'=> 'BDT '.$request->sub_total_amount],
+                                ['key'=> 'DATE','value'=> date('d-M-Y h:i:s A')],
+                            ],
+                            'subject_id' => null,
+                            'subject_type' => 'sub-contract-advance-adjustment'
+                        ];
+
+                        $items[] = [
+                            'cost_centre_id' => $cost_center_id,
+                            'chart_of_account_id' => 181,
+                            'debit' => $adj_amount,
+                            'credit' => 0,
+                            'narration' => 'SUPPLIER ADV ADJ :: '. $supplier_name,
+                            'type' => 'advance-adjustment',
+                            'source' => null,
+                            'supplier_id' => $request->supplier_id,
+                            'supplier_type' => 1
+                        ];
+
+                        $items[] = [
+                            'cost_centre_id' => $cost_center_id,
+                            'chart_of_account_id' => 933,
+                            'debit' => 0,
+                            'credit' => $adj_amount,
+                            'narration' => 'SUPPLIER ADV ADJ :: '. $supplier_name,
+                            'type' => 'advance-adjustment',
+                            'source' => null,
+                            'supplier_id' => $request->supplier_id,
+                            'supplier_type' => 1
+                        ];
+                        // dd($items);
+
+                        foreach ($request->bills as $key => $bill){
+                            $bru = BillReceive::find($bill['id']);
+                            $bru->advance_adjustment = $bru->advance_adjustment + $bill['payable_amount'];
+                            $bru->update();
+                        }
+
+                        $journal = saveLedgerEntries(5, date('Y-m-d',strtotime($request->date_time)), 1, '', $request->notes, $items,  $exchangeRateId, 0, 0, 0, getCostCentreCompany($cost_center_id), $json_data);
+                        // dd($journal);
+
+                        if($journal['success'] == true){
+                            $data['entry'][] = $journal['entry']->id;
+                            $data['status'] = 'success';
+                            $data['message'] = 'Data has been saved successfully';
+                            $journal_ids[] = [
+                                'entry_id' => $journal['entry']->id,
+                                'code' => $journal['entry']->code
+                            ];
+
+                            $eitems = EntryItem::whereEntryId($journal['entry']->id)->get();
+                            // dd($items);
+                            foreach($eitems as $item){
+                                $supplier_ledger = SupplierLedgers::create([
+                                    'supplier_id' => $request->supplier_id,
+                                    'supplier_payment_id' => 0,
+                                    'date' => date('Y-m-d',strtotime($request->date_time)),
+                                    'exchange_rate_id' => $exchangeRateId,
+                                    'opening_balance' => 0,
+                                    'debit' => $item->debit_credit == 'D' ? $item->amount : 0,
+                                    'credit' => $item->debit_credit == 'C' ? $item->amount : 0,
+                                    'closing_balance' => 0,
+                                    'payment_type' => strtolower(str_replace(' & ','-',$request->payment_type)),
+                                    'payment_details' => 'Advance Adjustment',
+                                    'notes' => $request->notes,
+                                    'bank_account_id' => $request->bank_account_id ?? 0,
+                                    'supplier_type' => 1,
+                                    'entry_id' => $journal['entry']->id,
+                                    'created_by' => auth()->user()->id,
+                                    'created_at' => date('Y-m-d H:i:s'),
+                                    'coa_id' => $item->debit_credit == 'D' ? $item->chart_of_account_id : ($item->debit_credit == 'C' ? $item->chart_of_account_id : NULL)
+                                ]); 
+                                
+                                if(!$supplier_ledger){
+                                    DB::rollback();
+                                    $data['message'] = 'Failed to create supplier ledger';
+                                    return $data;
+                                }
+                            }
+
+                            DB::commit();
+                        } else {
+                            DB::rollback();
+                            $data['message'] = 'Failed to create journal. L-463';                        
+                        }
+                        
+                        return $data;
+                    }
+
                     //trade payable local Dr
                     //advance to supplier local/project Cr
-
                     $json_data = (object)[
                         'source_point' => 'SUPPLIER ADV ADJ',
                         'show_json_data' => 1,
@@ -403,7 +495,7 @@ class SupplierPaymentService
                         'type' => 'advance-adjustment',
                         'source' => null,
                         'supplier_id' => $request->supplier_id,
-                        'supplier_type' => 2
+                        'supplier_type' => 1
                     ];
 
                     $items[] = [
@@ -415,7 +507,7 @@ class SupplierPaymentService
                         'type' => 'advance-adjustment',
                         'source' => null,
                         'supplier_id' => $request->supplier_id,
-                        'supplier_type' => 2
+                        'supplier_type' => 1
                     ];
 
                     // $this->ait_provision_journal($request->bills, 'advance adjustment', $request->supplier_id, $exchangeRateId);
@@ -506,7 +598,7 @@ class SupplierPaymentService
                                 'payment_details' => 'Advance Adjustment',
                                 'notes' => $request->notes,
                                 'bank_account_id' => $request->bank_account_id ?? 0,
-                                'supplier_type' => 2,
+                                'supplier_type' => 1,
                                 'entry_id' => $journal['entry']->id,
                                 'created_by' => auth()->user()->id,
                                 'created_at' => date('Y-m-d H:i:s'),
@@ -762,7 +854,7 @@ class SupplierPaymentService
                                         'payment_details' => 'Supplier Payment',
                                         'notes' => $request->notes,
                                         'bank_account_id' => $request->bank_account_id ?? 0,
-                                        'supplier_type' => 2,
+                                        'supplier_type' => 1,
                                         'entry_id' => $vat_journal['entry']->id,
                                         'created_by' => auth()->user()->id,
                                         'created_at' => date('Y-m-d H:i:s'),
@@ -784,7 +876,7 @@ class SupplierPaymentService
                                         'payment_details' => 'VAT Payable',
                                         'notes' => $request->notes,
                                         'bank_account_id' => 0,
-                                        'supplier_type' => 2,
+                                        'supplier_type' => 1,
                                         'entry_id' => $vat_journal['entry']->id,
                                         'created_by' => auth()->user()->id,
                                         'created_at' => date('Y-m-d H:i:s'),
@@ -806,7 +898,7 @@ class SupplierPaymentService
                                         'payment_details' => 'Tax Payable',
                                         'notes' => $request->notes,
                                         'bank_account_id' => 0,
-                                        'supplier_type' => 2,
+                                        'supplier_type' => 1,
                                         'entry_id' => $vat_journal['entry']->id,
                                         'created_by' => auth()->user()->id,
                                         'created_at' => date('Y-m-d H:i:s'),
@@ -1055,7 +1147,7 @@ class SupplierPaymentService
                                             'payment_details' => 'Supplier Payment',
                                             'notes' => $request->notes,
                                             'bank_account_id' => $request->bank_account_id ?? 0,
-                                            'supplier_type' => 2,
+                                            'supplier_type' => 1,
                                             'entry_id' => $entry_id,
                                             'created_by' => auth()->user()->id,
                                             'created_at' => date('Y-m-d H:i:s'),
@@ -1089,7 +1181,7 @@ class SupplierPaymentService
                                         'payment_details' => 'Supplier Payment',
                                         'notes' => $request->notes,
                                         'bank_account_id' => $request->bank_account_id ?? 0,
-                                        'supplier_type' => 10,
+                                        'supplier_type' => 1,
                                         'entry_id' => $entry_id,
                                         'created_by' => auth()->user()->id,
                                         'created_at' => date('Y-m-d H:i:s'),
@@ -1338,7 +1430,7 @@ class SupplierPaymentService
                             'payment_details' => 'Advance AIT Provision',
                             'notes' => $journal['entry']->notes,
                             'bank_account_id' => 0,
-                            'supplier_type' => 2,
+                            'supplier_type' => 1,
                             'entry_id' => $journal['entry']->id,
                             'created_by' => auth()->user()->id,
                             'created_at' => date('Y-m-d H:i:s'),

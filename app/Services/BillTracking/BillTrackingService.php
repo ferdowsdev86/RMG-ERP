@@ -636,16 +636,17 @@ class BillTrackingService
                 $crr_name = '';
                 $payable_acc = 181;
                 $suptype = 4;
-                if($billReceive->suptype == 4){
+                // if($billReceive->suptype == 1){
                     $courier = MrSupplier::find($billReceive->supplier_id);
                     $crr_name = $courier->sup_name;
                     $payable_acc = $courier->payable_account_id;
-                } else if($billReceive->suptype == 5){
-                    $courier = MrSupplier::find($billReceive->supplier_id);
-                    $crr_name = $courier->sup_name;
-                    $payable_acc = $courier->payable_account_id;
-                    $suptype = 5;
-                }
+                // } 
+                // else if($billReceive->suptype == 5){
+                //     $courier = MrSupplier::find($billReceive->supplier_id);
+                //     $crr_name = $courier->sup_name;
+                //     $payable_acc = $courier->payable_account_id;
+                //     $suptype = 5;
+                // }
 
                 $json_data = (object)[
                     'source_point' => 'COURIER ('.$crr_name.') BILL PAYMENT',
@@ -916,6 +917,9 @@ class BillTrackingService
                 }
 
                 $debit_acc_id = $supplier['credit_account_id'];
+                if($billReceive->bill_receive_type == 173){
+                    $debit_acc_id = 933;
+                }
                 if(optional($billReceive->subject)->type == 'Internal')
                 {
                     $debit_acc_id = $default_coa['pro_lc_cha_acc_id'];

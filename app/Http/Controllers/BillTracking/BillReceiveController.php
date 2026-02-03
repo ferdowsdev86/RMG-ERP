@@ -136,6 +136,7 @@ class BillReceiveController extends Controller
      */
     public function index()
     {
+        // dd(User::permission('Budget HOD Approve')->pluck('id')->implode(','));
         $data['billType'] = [];
         if (auth()->user()->hasRole('Super Admin') || auth()->user()->hasRole('Developer')) {
             $data['billType'] = BillType::select('id', 'bill_type', 'supplier_type','coa_id','section_type','tt_rtgs')->get();
@@ -1009,6 +1010,11 @@ class BillReceiveController extends Controller
                         }
                     }
                     $approval['notified_id'] = implode(",",$notified_users);
+                    if((int) $billReceive->gsl_unit === 1 && (int) $billReceive->bill_receive_type === 173 && (int) $billReceive->status === 1){
+                        $approval['notified_id'] = User::permission('Sub Contract Advance Bill Approver')->pluck('id')->implode(',');
+                        $approval['permission'] = 'Sub Contract Advance Bill Approver';
+                    }
+                    
                     MrCommonApproval::insertOrIgnore($approval);
                     BillReceiveHistory::create([
                         'bill_recieve_id' =>  $billReceive->id,
@@ -1964,7 +1970,8 @@ class BillReceiveController extends Controller
                 'Courier Document Finance Settlement' => 'Document Finance Settlement',
                 'Courier Document Finance Bill Submission' => 'Courier Document Bill Submission',
                 'TT Next 2 HOD' => 'TT Next 2 HOD',
-                'Bill Approval Top Management' => 'Sent to Management for Approval'
+                'Bill Approval Top Management' => 'Sent to Management for Approval',
+                'Sub Contract Advance Bill Approver' => 'Sub Contract Advance Bill Approver'
             ];
 
             foreach ($bill_history as $value) {

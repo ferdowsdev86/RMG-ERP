@@ -4107,7 +4107,7 @@ class ReportBuilderController extends Controller
             DB::raw("DATE_FORMAT(d.po_ex_fty,'%d-%b-%y') as actual_ex_fty"),
             DB::raw("DATE_FORMAT(d.po_ex_fty,'%b-%Y') as po_delivery_month"),
             DB::raw("DATE_FORMAT(e.vessel_sail,'%d-%b-%y') as vessel_sail"),'e.item','st.stl_no as style','a.garment_description','bom.post_cm',
-            'o.order_code as order_no', 'o.os_status','o.order_status as status','o.mr_season_se_id','o.unit_id as contract_unit_id', 'o.prod_unit','o.order_id',
+            'o.order_code as order_no', 'o.os_status','o.order_status as status','o.mr_season_se_id','o.unit_id as contract_unit_id', 'o.prod_unit','o.order_id', 'o.order_qty',
             'd.po_no','a.inv_qty as ship_qty','a.value as ship_value','d.po_qty',
             DB::raw("REPLACE(FORMAT((d.po_qty * a.unit_price),2),',','') as po_value"),
             DB::raw("IFNULL((a.inv_qty - d.po_qty),0) as excess_short"),
@@ -4177,9 +4177,9 @@ class ReportBuilderController extends Controller
         ->orderBy('f.file_no','asc')
         ->orderBy('e.invoice_no','asc')
         ->get();
-        // dd($po_list);
+        // dd(collect($po_list)->sum('order_qty'));
         $osOrdIds = collect($po_list)->where('os_status', 1)->pluck('order_id')->unique();
-        // $gslUnit = [];
+        $gslUnit = [];
         if(count($osOrdIds) > 0) {
             $gslUnit = DB::table('mbm_os.os_orders as oo')
                 ->select(

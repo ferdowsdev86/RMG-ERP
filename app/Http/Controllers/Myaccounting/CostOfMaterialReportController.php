@@ -402,6 +402,9 @@ class CostOfMaterialReportController extends Controller
                     SUM(CASE WHEN dp.mr_operation_type_id = 9 AND dp.status = 'Out' THEN dp.prod_qty ELSE 0 END) as wash_qty,
                     SUM(CASE WHEN dp.mr_operation_type_id = 3 AND dp.status = 'Out' THEN dp.prod_qty ELSE 0 END) as finishing_qty,
                     GROUP_CONCAT(DISTINCT  CASE WHEN dp.mr_operation_type_id = 2 AND dp.status = 'Out' THEN dp.pt_daily_line_target_id END SEPARATOR ', ') as pt_daily_line_target_id,
+                    SUM(a.inv_qty) as ship_qty,
+                    SUM(a.value) as ship_value,
+                    ROUND(SUM(a.value)/SUM(a.inv_qty), 2) as ship_unit_price,
                     CASE WHEN o.factory_unit_id = 16 THEN o.unit_id WHEN o.factory_unit_id IN (1,2,3) THEN o.factory_unit_id ELSE o.prod_unit END as _unit_id
                 ")
                 // ->where('e.is_hub','<>',1)
@@ -457,6 +460,10 @@ class CostOfMaterialReportController extends Controller
                     '0' as wash_qty,
                     '0' as finishing_qty,
                     '0' as pt_daily_line_target_id,
+                    SUM(a.inv_qty) as ship_qty,
+                    SUM(a.value) as ship_value,
+                    ROUND(SUM(a.value)/SUM(a.inv_qty), 2) as ship_unit_price,
+
                     CASE WHEN o.factory_unit_id = 16 THEN o.unit_id WHEN o.factory_unit_id IN (1,2,3) THEN o.factory_unit_id ELSE o.prod_unit END as _unit_id
                 ")
                 
@@ -483,7 +490,7 @@ class CostOfMaterialReportController extends Controller
                 ->groupBy('o.order_id')
                 ->get();
         }
-        // dd($purchaseOrders);
+        // dd(collect($purchaseOrders)->sum('ship_qty'), collect($purchaseOrders)->sum('ship_value'));
 
         $osOrdIds = collect($purchaseOrders)->where('os_status', 1)->pluck('order_id')->unique();
         $gslUnit = [];
@@ -508,12 +515,13 @@ class CostOfMaterialReportController extends Controller
 
         $poIds = $purchaseOrders->pluck('po_id')->unique()->toArray();
         $orderIds = $purchaseOrders->pluck('order_id')->unique()->toArray();
-        $shippingData = DB::table('mbmcomm.export_child_po_info')
+        /*$shippingData = DB::table('mbmcomm.export_child_po_info')
                             ->whereIn('mr_order_entry_order_id',$orderIds)
                             ->selectRaw("mr_order_entry_order_id,SUM(inv_qty) as ship_qty,SUM(value) as ship_value, ROUND(SUM(value)/SUM(inv_qty), 2) as ship_unit_price")
                             ->groupBy('mr_order_entry_order_id')
                             ->get()
-                            ->keyBy('mr_order_entry_order_id');
+                            ->keyBy('mr_order_entry_order_id');*/
+        $shippingData = [];
 
         $orderIds = $purchaseOrders->pluck('order_id')->unique()->all();
 
@@ -639,16 +647,16 @@ class CostOfMaterialReportController extends Controller
         });
 
         // Sailing FOB calculation
-        DB::table("mbmcomm.export_child_po_info as ex")
-            ->select(
-                DB::raw('SUM(po.selling_fob * ex.inv_qty) / SUM(ex.inv_qty) AS weighted_fob'),
-                'ex.mr_order_entry_order_id AS order_id',
-            )
-            ->leftJoin("mr_purchase_order as po", "po.po_id", "ex.mr_purchase_order_id")
-            ->where('ex.export_master_id', '<>', NULL)
-            ->whereIn('ex.mr_order_entry_order_id', $orderIds)
-            ->groupBy('ex.mr_order_entry_order_id')
-            ->get();
+        // DB::table("mbmcomm.export_child_po_info as ex")
+        //     ->select(
+        //         DB::raw('SUM(po.selling_fob * ex.inv_qty) / SUM(ex.inv_qty) AS weighted_fob'),
+        //         'ex.mr_order_entry_order_id AS order_id',
+        //     )
+        //     ->leftJoin("mr_purchase_order as po", "po.po_id", "ex.mr_purchase_order_id")
+        //     ->where('ex.export_master_id', '<>', NULL)
+        //     ->whereIn('ex.mr_order_entry_order_id', $orderIds)
+        //     ->groupBy('ex.mr_order_entry_order_id')
+        //     ->get();
 
         $pt_sewing_line_target_ids =  collect($purchaseOrders)
                                         ->flatMap(function ($item) {
@@ -667,11 +675,12 @@ class CostOfMaterialReportController extends Controller
                                                 ->groupBy('dp.pt_daily_line_target_id')
                                                 ->get();
 
-       $GSLOrders = DB::table('mbm_os.os_orders')
+       /*$GSLOrders = DB::table('mbm_os.os_orders')
                         ->whereIn('mr_order_id', $orderIds)
                         ->distinct()
                         ->pluck('mr_order_id')
-                        ->toArray();
+                        ->toArray();*/
+        $GSLOrders = [];
 
 
         $units = [1=>'MBM',2=>'CEIL',3=>'AQL', 16=>'GSL'];
@@ -716,9 +725,10 @@ class CostOfMaterialReportController extends Controller
             // dd($q);
 
             $q->sewing_per_unit_price = $sewing_line_total_prod_qty > 0 && $sewing_line_total_man_hours > 0 ? number_format($sewing_line_total_prod_qty/$sewing_line_total_man_hours,2,'.','') : 0;
-            $q->ship_qty = !empty($shippingData[$order_id]) && !empty($shippingData[$order_id]->ship_qty) ? $shippingData[$order_id]->ship_qty : 0;
+
+            /*$q->ship_qty = !empty($shippingData[$order_id]) && !empty($shippingData[$order_id]->ship_qty) ? $shippingData[$order_id]->ship_qty : 0;
             $q->ship_value = !empty($shippingData[$order_id]) && !empty($shippingData[$order_id]->ship_value) ? number_format(($shippingData[$order_id]->ship_value ?? 0),2,'.','') : 0;
-            $q->ship_unit_price = !empty($shippingData[$order_id]) && !empty($shippingData[$order_id]->ship_unit_price) ? $shippingData[$order_id]->ship_unit_price : 0;
+            $q->ship_unit_price = !empty($shippingData[$order_id]) && !empty($shippingData[$order_id]->ship_unit_price) ? $shippingData[$order_id]->ship_unit_price : 0;*/
             $q->unit = $units[$q->unit_id] ?? null;
             $q->area = $units[$q->prod_unit] ?? null;
             $q->buyer = $buyers[$q->buyer_id] ?? null;

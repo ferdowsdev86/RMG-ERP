@@ -4249,8 +4249,8 @@ class ReportBuilderController extends Controller
             }
             if($q->os_status > 0) {
                 $osUnit = $gslUnit[$q->order_id]??null;
-                if(in_array($gslUnit, ['MBM', 'CEIL', 'AQL'])) {
-                    $q->factory_unit = $gslUnit;
+                if(in_array($osUnit, ['MBM', 'CEIL', 'AQL'])) {
+                    $q->factory_unit = $osUnit;
                 }else{
                     $q->factory_unit = $units[$q->contract_unit_id]??null;
                 }

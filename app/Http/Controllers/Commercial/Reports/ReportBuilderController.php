@@ -4195,8 +4195,7 @@ class ReportBuilderController extends Controller
                 ->leftJoin('mbm_os.os_units as ou', 'oo.os_unit_id', '=', 'ou.id')
                 ->whereIn('oo.mr_order_id', $osOrdIds)
                 ->groupBy('oo.mr_order_id')
-                ->get()
-                ->keyBy('mr_order_id');
+                ->pluck('unit', 'mr_order_id');
         }
         // dd($gslUnit);
         $ovs_po = collect($po_list)->where('buyer_id',51)->pluck('po_id')->all();
@@ -4249,8 +4248,8 @@ class ReportBuilderController extends Controller
             }
             if($q->os_status > 0) {
                 $osUnit = $gslUnit[$q->order_id]??null;
-                if(in_array($gslUnit, ['MBM', 'CEIL', 'AQL'])) {
-                    $q->factory_unit = $gslUnit;
+                if(in_array($osUnit, ['MBM', 'CEIL', 'AQL'])) {
+                    $q->factory_unit = $osUnit;
                 }else{
                     $q->factory_unit = $units[$q->contract_unit_id]??null;
                 }

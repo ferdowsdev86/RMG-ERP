@@ -694,9 +694,9 @@ class BenefitController extends Controller
                     $output = "<div class=\"btn-group\">
                         <a type=\"button\" href=".url('hr/payroll/promotion_edit/'.$data->id)." class=\"btn btn-xs btn-primary\" data-toggle=\"tooltip\" data-placement=\"top\" title=\"Edit\"><i class=\"fa fa-pencil\"></i></a> &nbsp;";
                     if($data->as_emp_type_id == 3){
-                        $output .="<button type=\"button\" onclick='printLetter(".json_encode($letter).")' class=\"btn btn-xs btn-danger\" data-toggle=\"tooltip\" data-placement=\"top\" title=\"Print\"><i class=\"fa fa-print\"></i></a></button"; 
+                        $output .="<button type=\"button\" onclick='printLetter1(".json_encode($letter).")' class=\"btn btn-xs btn-danger\" data-toggle=\"tooltip\" data-placement=\"top\" title=\"Print\"><i class=\"fa fa-print\"></i></a></button"; 
                     }else{
-                        $output .="<button type=\"button\" onclick='printEnLetter(".json_encode($letter).")' class=\"btn btn-xs btn-danger\" data-toggle=\"tooltip\" data-placement=\"top\" title=\"Print\"><i class=\"fa fa-print\"></i></a></button"; 
+                        $output .="<button type=\"button\" onclick='printEnLetter1(".json_encode($letter).")' class=\"btn btn-xs btn-danger\" data-toggle=\"tooltip\" data-placement=\"top\" title=\"Print\"><i class=\"fa fa-print\"></i></a></button"; 
                     }
                     $output .= "</div>";
                     return $output;

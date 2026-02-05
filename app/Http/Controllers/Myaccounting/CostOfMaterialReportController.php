@@ -509,8 +509,7 @@ class CostOfMaterialReportController extends Controller
                 ->leftJoin('mbm_os.os_units as ou', 'oo.os_unit_id', '=', 'ou.id')
                 ->whereIn('oo.mr_order_id', $osOrdIds)
                 ->groupBy('oo.mr_order_id')
-                ->get()
-                ->keyBy('mr_order_id');
+                ->pluck('unit', 'mr_order_id');
         }
 
         $poIds = $purchaseOrders->pluck('po_id')->unique()->toArray();
@@ -850,8 +849,8 @@ class CostOfMaterialReportController extends Controller
             }
             if($q->os_status > 0) {
                 $osUnit = $gslUnit[$q->order_id]??null;
-                if(in_array($gslUnit, ['MBM', 'CEIL', 'AQL'])) {
-                    $q->factory = $gslUnit;
+                if(in_array($osUnit, ['MBM', 'CEIL', 'AQL'])) {
+                    $q->factory = $osUnit;
                 }else{
                     $q->factory = $units[$q->unit_id]??null;
                 }

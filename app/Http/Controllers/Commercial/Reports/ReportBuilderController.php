@@ -4090,7 +4090,7 @@ class ReportBuilderController extends Controller
         ->join('mbmcomm.export_master as e', 'a.export_master_id', '=', 'e.id')
         ->join('cm_file as f', 'e.file_id', '=', 'f.id')
         ->leftJoin('hr_unit as funit','f.hr_unit','=','funit.hr_unit_id')
-        ->leftJoin('hr_unit as factory_unit','o.factory_unit_id','=','factory_unit.hr_unit_id')
+        // ->leftJoin('hr_unit as factory_unit','o.factory_unit_id','=','factory_unit.hr_unit_id')
         ->join('mr_buyer as byr', 'e.buyer_id', '=', 'byr.b_id')
 
         ->leftJoin('mr_country as c', 'e.country_id', '=', 'c.cnt_id')
@@ -4107,16 +4107,19 @@ class ReportBuilderController extends Controller
             DB::raw("DATE_FORMAT(d.po_ex_fty,'%d-%b-%y') as actual_ex_fty"),
             DB::raw("DATE_FORMAT(d.po_ex_fty,'%b-%Y') as po_delivery_month"),
             DB::raw("DATE_FORMAT(e.vessel_sail,'%d-%b-%y') as vessel_sail"),'e.item','st.stl_no as style','a.garment_description','bom.post_cm',
-            'o.order_code as order_no','o.order_status as status','o.mr_season_se_id','d.po_no','a.inv_qty as ship_qty','a.value as ship_value','d.po_qty',
+            'o.order_code as order_no', 'o.os_status','o.order_status as status','o.mr_season_se_id','o.unit_id as contract_unit_id', 'o.prod_unit','o.order_id', 'o.order_qty',
+            'd.po_no','a.inv_qty as ship_qty','a.value as ship_value','d.po_qty',
             DB::raw("REPLACE(FORMAT((d.po_qty * a.unit_price),2),',','') as po_value"),
             DB::raw("IFNULL((a.inv_qty - d.po_qty),0) as excess_short"),
             DB::raw("REPLACE(FORMAT(d.po_qty * a.unit_price,2),',','') as excess_short_value"),
             'c.cnt_name as destination','d.selling_fob as actual_fob','a.unit_price as discount_fob',
-            'unit.hr_unit_short_name as production_unit','factory_unit.hr_unit_short_name as factory_unit',
+            'unit.hr_unit_short_name as production_unit',
+            // 'factory_unit.hr_unit_short_name as factory_unit',
             DB::raw("(CASE WHEN d.po_type= 'regular' THEN clr.clr_name ELSE d.remarks END) as pc9"),
             'br.br_name as brand','a.fabric_description','a.garment_description',
             'e.inspection_charge','e.pli_discount','e.spl_discount','a.hs_code_id','a.gs_value','a.gs_unit_price as gs_fob',
-            'e.gs_invoice_no','e.transport_charge','e.total_discount_amount','e.total_invoice_value','e.invoice_value'
+            'e.gs_invoice_no','e.transport_charge','e.total_discount_amount','e.total_invoice_value','e.invoice_value',
+            DB::raw("CASE WHEN o.factory_unit_id = 16 THEN o.unit_id WHEN o.factory_unit_id IN (1,2,3) THEN o.factory_unit_id ELSE o.prod_unit END as _unit_id")
         )
         ->when(isset($input['file_no']) && count($input['file_no']) > 0,function($q) use ($input){
             $q->whereIn('e.file_id',$input['file_no']);
@@ -4174,7 +4177,28 @@ class ReportBuilderController extends Controller
         ->orderBy('f.file_no','asc')
         ->orderBy('e.invoice_no','asc')
         ->get();
-
+        // dd(collect($po_list)->sum('order_qty'));
+        $osOrdIds = collect($po_list)->where('os_status', 1)->pluck('order_id')->unique();
+        $gslUnit = [];
+        if(count($osOrdIds) > 0) {
+            $gslUnit = DB::table('mbm_os.os_orders as oo')
+                ->select(
+                    'oo.mr_order_id',
+                    DB::raw("
+                        GROUP_CONCAT(
+                            DISTINCT TRIM(ou.shortcode)
+                            ORDER BY TRIM(ou.shortcode)
+                            SEPARATOR ', '
+                        ) as unit
+                    ")
+                )
+                ->leftJoin('mbm_os.os_units as ou', 'oo.os_unit_id', '=', 'ou.id')
+                ->whereIn('oo.mr_order_id', $osOrdIds)
+                ->groupBy('oo.mr_order_id')
+                ->get()
+                ->keyBy('mr_order_id');
+        }
+        // dd($gslUnit);
         $ovs_po = collect($po_list)->where('buyer_id',51)->pluck('po_id')->all();
 
         $packing_info = collect(DB::table("mbm_production.pr_po_packing")->whereIn('po_id',$ovs_po)->selectRaw("po_id,gender")->get())->groupBy('po_id')->map(function($q){
@@ -4183,7 +4207,8 @@ class ReportBuilderController extends Controller
             })->values();
         })->all();
         $getSeason = season_by_id();
-        $po_list = collect($po_list)->map(function($q) use ($hs_codes,$packing_info, $getSeason){
+        $units = [1=>'MBM',2=>'CEIL',3=>'AQL', 16=>'GSL'];
+        $po_list = collect($po_list)->map(function($q) use ($hs_codes,$packing_info, $getSeason, $gslUnit, $units){
             if($q->buyer_id == 51)
             {
                 $q->garment_description = isset($packing_info[$q->po_id]) ? implode(', ',collect($packing_info[$q->po_id])->map(function($g) use ($q){
@@ -4213,6 +4238,27 @@ class ReportBuilderController extends Controller
             }
             $q->excess_short_value = number_format($q->ship_value - $q->excess_short_value,2,'.','');
             $q->season = $getSeason[$q->mr_season_se_id]->se_name??null;
+            if ($q->_unit_id == 1) {
+                $q->factory_unit = 'MBM';
+            }
+            if ($q->_unit_id == 2) {
+                $q->factory_unit = 'CEIL';
+            }
+            if ($q->_unit_id == 3) {
+                $q->factory_unit = 'AQL';
+            }
+            if($q->os_status > 0) {
+                $osUnit = $gslUnit[$q->order_id]??null;
+                if(in_array($gslUnit, ['MBM', 'CEIL', 'AQL'])) {
+                    $q->factory_unit = $gslUnit;
+                }else{
+                    $q->factory_unit = $units[$q->contract_unit_id]??null;
+                }
+            } elseif($q->prod_unit == '16') {
+                $q->factory_unit = '';
+            }
+            $q->contract_unit = $units[$q->contract_unit_id]??null;
+            $q->production_unit = $units[$q->prod_unit]??null;
             return $q;
         });
         return $po_list;

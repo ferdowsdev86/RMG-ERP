@@ -1500,6 +1500,7 @@ class FabricInitialInventoryController extends Controller
                     $inspection_result[$inspectionData->unit_id][$value->clr_id . '_' . $value->art_id] = $inspectionData->id;
                 }
             }
+            
             $colors = collect($request->colors)->all();
             
             $rollId = [];
@@ -1561,10 +1562,9 @@ class FabricInitialInventoryController extends Controller
                     $orderDataInfo = collect($orderDataInfo)->flatten(1);
 
                     // dd($orderDataInfo);
+                    $ordInfo = null;
                     foreach ($rolls as $rollKey => $roll) {
                         // dd($roll);
-                        $ordInfo = null;
-
                         $orderDataInfo = $orderDataInfo->transform(function ($ordClrInfo) use ($roll, &$ordInfo) {
                             $piQty = (float)$ordClrInfo['pi_qty_in_yds'];
                             $invYds = (float)$roll['inv_yds'];
@@ -1581,7 +1581,7 @@ class FabricInitialInventoryController extends Controller
 
                             return $ordClrInfo;
                         });
-
+                        // dd($ordInfo);
                         if(!empty($roll['id'])) {
                             $updateData = null;
                             if (empty($roll['order_id']) && empty($roll['shrinkage_group']) && empty($roll['shade'])) {

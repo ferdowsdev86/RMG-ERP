@@ -1211,22 +1211,174 @@ class ProfitLossReportController extends Controller
                     $other_charges_unit_ratio[$replace_month] = $april_month_charges_unit_ratio[$replace_month];
             }
         }else{
+            $removeInvoices = [
+                'AQL-436-250127',
+                'AQL-436-250128',
+                'AQL-442-250119',
+                'CEIL-562-253951',
+                'CEIL-562-254008',
+                'CEIL-564-253770',
+                'CEIL-568-254000',
+                'CEIL-568-254012',
+                'CEIL-570-253783',
+                'CEIL-571-253971',
+                'CEIL-571-253975',
+                'CEIL-571-253989',
+                'CEIL-571-253990',
+                'CEIL-571-253991',
+                'CEIL-571-253992',
+                'CEIL-571-253993',
+                'CEIL-571-253994',
+                'CEIL-571-254002',
+                'CEIL-571-254003',
+                'CEIL-571-254007',
+                'CEIL-571-254050',
+                'CEIL-571-254051',
+                'CEIL-575-253981',
+                'CEIL-575-253982',
+                'MBM-1011-251892',
+                'MBM-1012-251869',
+                'MBM-1013-251812',
+                'MBM-1013-251891',
+                'AQL-429-250131',
+                'AQL-445-250115',
+                'AQL-445-250132',
+                'CEIL-570-253967',
+                'CEIL-570-253969',
+                'CEIL-571-253973',
+                'CEIL-571-253976',
+                'CEIL-577-253968',
+                'CEIL-577-253970',
+                'MBM-1004-251889',
+                'MBM-1004-251893',
+                'MBM-1004-251908',
+                'MBM-1004-251911',
+                'MBM-1004-251912',
+                'CEIL-570-253962',
+                'CEIL-573-253934',
+                'CEIL-573-253995',
+                'CEIL-573-253996',
+                'CEIL-573-253997',
+                'CEIL-573-253998',
+                'CEIL-573-253999',
+                'MBM-1014-251887',
+                'AQL-445-250133',
+                'CEIL-568-253978',
+                'CEIL-571-253974',
+                'CEIL-575-254010',
+                'CEIL-575-254011',
+                'MBM-1013-251913',
+                'CEIL-562-253980',
+                'CEIL-562-254016',
+                'CEIL-562-254018',
+                'CEIL-562-254054',
+                'CEIL-568-253886',
+                'CEIL-571-254048',
+                'CEIL-571-254049',
+                'MBM-1011-251927',
+                'MBM-1012-251928',
+                'MBM-1013-251914',
+                'MBM-1013-251918',
+                'MBM-1013-251929',
+                'MBM-1013-251931',
+                'MBM-1013-260001',
+                'CEIL-575-254009',
+                'MBM-1004-251906',
+                'MBM-1004-251907',
+                'CEIL-564-254026',
+                'CEIL-564-254027',
+                'CEIL-566-254028',
+                'CEIL-566-254042',
+                'CEIL-567-254024',
+                'CEIL-575-254039',
+                'MBM-1013-251878',
+                'MBM-1013-251923',
+                'MBM-1013-251924',
+                'MBM-1013-251932',
+                'CEIL-564-253961',
+                'CEIL-566-254022',
+                'CEIL-570-253965',
+                'CEIL-575-254040',
+                'CEIL-575-254053',
+                'CEIL-575-260007',
+                'MBM-1011-251919',
+                'MBM-1011-251922',
+                'MBM-1012-251925',
+                'MBM-1012-251934',
+                'MBM-1013-251877',
+                'MBM-1013-251879',
+                'MBM-1013-251917',
+                'MBM-1013-251926',
+                'MBM-1013-251930',
+                'MBM-1013-251933',
+                'MBM-1011-251888',
+                'MBM-1014-251852',
+                'MBM-1014-251853',
+                'MBM-1014-251854',
+                'MBM-1014-251855',
+                'MBM-1014-251856',
+                'MBM-1014-251882',
+                'MBM-1014-251883',
+                'MBM-1014-251884',
+                'MBM-1014-251885',
+                'MBM-1014-251886',
+                'CEIL-570-254023',
+            ];
+
             $other_charges_unit_ratio = DB::table('mbmcomm.export_child_po_info as a')
-            ->leftJoin('mr_order_entry as o', 'a.mr_order_entry_order_id', '=', 'o.order_id')
+            ->join('mr_order_entry as o', 'a.mr_order_entry_order_id', '=', 'o.order_id')
             ->join('mbmcomm.export_master as e', 'a.export_master_id', '=', 'e.id')
-            ->leftJoin('cm_file as f','e.file_id','=','f.hr_unit')
+            ->join('cm_file as cf', 'e.file_id', '=', 'cf.id')
+            ->join('mr_purchase_order as po', 'a.mr_purchase_order_id', '=', 'po.po_id')
             ->where('e.is_hub','<>',1)
+            ->whereNotIn('e.invoice_no',$removeInvoices)
+            // ->whereIn('e.invoice_no',$aql_inv)
             ->whereBetween("e.vessel_sail", [$startDate, $endDate])
             ->selectRaw("DATE_FORMAT(e.vessel_sail, '%b-%y') as month_year,
-            CASE 
-                WHEN o.factory_unit_id IS NOT NULL AND o.factory_unit_id NOT IN (1,2,3) THEN f.hr_unit
-                WHEN o.factory_unit_id IS NOT NULL AND o.factory_unit_id IN (1,2,3) THEN o.factory_unit_id
-                ELSE a.production_unit_id 
-            END as unit_id,
-            a.value as ship_value,
+            o.prod_unit as unit_id,o.os_status,o.order_id,
+            a.value as ship_value,po.po_no,po.po_id,
+            e.file_id,cf.hr_unit as contract_unit_id,e.invoice_no,
             e.inspection_charge,e.pli_discount,e.spl_discount,e.transport_charge,e.total_discount_amount,e.buyer_id,a.inv_qty as ship_qty,e.invoice_value")
-            ->get()
-            ->map(function($q){
+            ->get();
+            $osOrdIds = collect($other_charges_unit_ratio)->where('os_status', 1)->pluck('order_id')->unique();
+            $gslUnit = [];
+            if(count($osOrdIds) > 0) {
+                $gslUnit = DB::table('mbm_os.os_orders as oo')
+                ->select(
+                    'oo.mr_order_id',
+                    DB::raw("
+                        GROUP_CONCAT(
+                            DISTINCT TRIM(ou.shortcode)
+                            ORDER BY TRIM(ou.shortcode)
+                            SEPARATOR ', '
+                        ) as unit
+                    ")
+                )
+                ->leftJoin('mbm_os.os_units as ou', 'oo.os_unit_id', '=', 'ou.id')
+                ->whereIn('oo.mr_order_id', $osOrdIds)
+                ->groupBy('oo.mr_order_id')
+                ->pluck('unit', 'mr_order_id');
+            }
+            $units = [1=>'MBM',2 =>'CEIL',3=>'AQL', 16=>'GSL'];
+            $units_by_name = ['MBM'=>1,'CEIL'=>2,'AQL'=>3, 'GSL'=>16];
+            $other_charges_unit_ratio = $other_charges_unit_ratio->map(function($q) use ($units,$units_by_name,$gslUnit){
+                if($q->os_status > 0) {
+                     $osUnit = $gslUnit[$q->order_id]??null;
+                  
+                    if($osUnit)
+                    {
+                        if(in_array($osUnit, ['MBM', 'CEIL', 'AQL'])) {
+                            $q->unit_id = $units_by_name[$osUnit] ?? null;
+
+                        }else{
+                            $q->unit_id = $q->contract_unit_id;
+                        }
+                    }
+                    
+                }elseif ($q->unit_id == 16) {
+                    $q->unit_id = $q->contract_unit_id;
+                }
+
                 if($q->buyer_id == 51)
                 {
                     $q->after_discount_ship_value = number_format($q->ship_value - ($q->inspection_charge/100 * $q->ship_value),2,'.','');
@@ -1240,8 +1392,7 @@ class ProfitLossReportController extends Controller
                     $q->after_discount_ship_value = $q->ship_value;
                 }
                 return $q;
-            })
-            ->groupBy('month_year')->map(function($m,$key){
+            })->groupBy('month_year')->map(function($m,$key){
                 if($key == 'Jan-25')
                 {
                     return [
@@ -1278,7 +1429,7 @@ class ProfitLossReportController extends Controller
                 }
             })->all();
         }
-    // dd($other_charges_unit_ratio);
+
         return $other_charges_unit_ratio;
     }
 

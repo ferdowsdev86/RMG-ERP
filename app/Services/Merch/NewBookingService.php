@@ -125,7 +125,7 @@ class NewBookingService
             )
             ->join('mr_order_entry as o', 'c.order_id', 'o.order_id')
             ->join('mr_style as s', 'o.mr_style_stl_id', 's.stl_id')
-            ->join('cm_sales_contract as sc', 'o.sales_contract_id', 'sc.id')
+            ->leftJoin('cm_sales_contract as sc', 'o.sales_contract_id', 'sc.id')
             ->join('mr_cat_item as i', 'c.mr_cat_item_id', 'i.id')
             ->leftJoin('mr_material_sub_cat as scat', 'i.mr_material_sub_cat_id', 'scat.msubcat_id')
             ->leftJoin('mr_article as a', 'c.mr_article_id', 'a.id')

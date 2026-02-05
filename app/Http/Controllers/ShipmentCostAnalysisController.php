@@ -171,47 +171,47 @@ class ShipmentCostAnalysisController extends Controller
         ->keyBy('order_id');
 
         $preCostingData = DB::table('mr_order_bom_costing_booking AS c')
-        ->join('mr_order_entry as o', 'c.order_id', 'o.order_id')
-        ->join('mr_cat_item as i', 'c.mr_cat_item_id', 'i.id')
+        ->leftJoin('mr_order_entry as o', 'c.order_id', 'o.order_id')
+        ->leftJoin('mr_cat_item as i', 'c.mr_cat_item_id', 'i.id')
         ->whereIn('c.order_id',$orderIds)
         ->select(
             'c.id as bom_id','c.order_id','c.mr_material_category_mcat_id as mr_cat_item_mcat_id','c.mr_cat_item_id','i.item_name as item','c.uom as costing_uom',
             DB::raw("CONCAT_WS('_',c.order_id,COALESCE(i.ref_item,'others')) as group_key"),
-            DB::raw("COALESCE(i.ref_item,'others') as ref_item"),
-            DB::raw("ROUND((c.consumption * IFNULL(c.extra_percent,1)) / 100, 4) as extra_qty"),
-            DB::raw("ROUND(((c.consumption * IFNULL(c.extra_percent,1)) / 100) + c.consumption, 4) as unit_consumption"),
+            DB::raw("COALESCE(i.ref_item,'others') as ref_item"),'c.extra_percent',
+            DB::raw("ROUND((c.consumption * IFNULL(c.extra_percent,0)) / 100, 4) as extra_qty"),
+            DB::raw("ROUND(((c.consumption * IFNULL(c.extra_percent,0)) / 100) + c.consumption, 4) as unit_consumption"),
             DB::raw("ROUND(
         CASE 
             WHEN i.ref_item = 'thread' AND c.size IS NOT NULL AND c.size > 0
                 THEN (
                     (
-                        (c.consumption * IFNULL(c.extra_percent, 1)) / 100
+                        (c.consumption * IFNULL(c.extra_percent, 0)) / 100
                     ) + c.consumption
                 ) / c.size  * o.order_qty
             ELSE
                 (
                     (
-                        (c.consumption * IFNULL(c.extra_percent, 1)) / 100
+                        (c.consumption * IFNULL(c.extra_percent, 0)) / 100
                     ) + c.consumption
                 ) * o.order_qty
         END
     ) AS costing_qty"),
-            DB::raw("ROUND((((c.consumption * IFNULL(c.extra_percent,1)) / 100) + c.consumption) * c.precost_unit_price, 4) as total_price"),
+            DB::raw("ROUND((((c.consumption * IFNULL(c.extra_percent,0)) / 100) + c.consumption) * c.precost_unit_price, 4) as total_price"),
             DB::raw("ROUND((CASE 
             WHEN i.ref_item = 'thread' AND c.size IS NOT NULL AND c.size > 0
                 THEN (
                     (
-                        (c.consumption * IFNULL(c.extra_percent, 1)) / 100
+                        (c.consumption * IFNULL(c.extra_percent, 0)) / 100
                     ) + c.consumption
                 ) / c.size  * o.order_qty
             ELSE
                 (
                     (
-                        (c.consumption * IFNULL(c.extra_percent, 1)) / 100
+                        (c.consumption * IFNULL(c.extra_percent, 0)) / 100
                     ) + c.consumption
                 ) * o.order_qty
         END)*c.precost_unit_price, 2) as costing_value"),
-        DB::raw("SUM(c.post_value) as actual_cost")
+        DB::raw("c.post_value as actual_cost")
         )
         ->get();
 
@@ -243,14 +243,15 @@ class ShipmentCostAnalysisController extends Controller
             return (Object)[
                 'order_id' => $order_info->order_id,
                 'item'     => $order_info->ref_item,
-                'costing_qty'     => $q->sum('costing_qty'),
-                'costing_value'     => $q->sum('costing_value'),
+                'costing_qty'     => $order_info->costing_qty,
+                'costing_value'     => $order_info->costing_value,
                 'costing_uom'     => $order_info->costing_uom,
                 'pi_qty'     => $q->sum('pi_qty'),
                 'pi_value'     => $q->sum('pi_value'),
                 'pi_uom'     => $order_info->pi_uom,
             ];
         });
+
 
         $order_data =  $orderData->where('order_qty','>',0)->map(function($q) use ($sales_contract_data,$order_item_data,$wash_and_value_added_cost,$shiopment_data, $valueAddedCosts, $stoneOprCost, $actualCosts, $actualMaterialCosting){
             if($this->date_type == 'production')

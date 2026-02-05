@@ -155,7 +155,7 @@ class NewBookingService
                     $q->garments_qty = max($q->garments_qty - $q->liability_qty, 0);
                 }
               
-                $q->extra_qty = number_format(($q->consumption * ($q->extra_percent ?? 1)) / 100,4,'.','');
+                $q->extra_qty = number_format(($q->consumption * ($q->extra_percent ?? 0)) / 100,4,'.','');
                 $q->unit_consumption = number_format(($q->consumption + $q->extra_qty),4,'.','');
                 if($q->ref_item == 'thread' && $q->size != null && $q->size > 0){
                     $q->required_qty = round(($q->unit_consumption / $q->size) * $q->garments_qty);

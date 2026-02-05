@@ -482,8 +482,17 @@ class ShippingController extends Controller
             // {
             //     $ex_fty_dt_status  = 1;
             // }
+                $vesselSail = date('Y-m-d', strtotime($request->vessel_sail));
 
-            $export_master->fill([
+                $today     = date('Y-m-d');
+                $minDate   = date('Y-m-d', strtotime('-2 days'));
+
+                if ($vesselSail > $today || $vesselSail < $minDate) {
+                    $data['type'] = 'error';
+                            $data['message'] = 'Vessel sail date must be today or up to 2 days before today';
+                            return $data;
+                }
+                $export_master->fill([
                 'shipping_company_id' => $request->shipping_co,
                 'voyage' => $request->voyage,
                 'staffing_date' => $request->staffing_dt,

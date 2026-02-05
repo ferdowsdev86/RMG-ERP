@@ -170,7 +170,7 @@
                                                             </v-select>
 
                                                         </template>
-                                                        <template v-else-if="column.orderable && index == 7">
+                                                        <template v-else-if="column.orderable && index == 8">
                                                             <v-select v-model="options.filter.receive_status"
                                                                 :options="status"
                                                                 label="key"

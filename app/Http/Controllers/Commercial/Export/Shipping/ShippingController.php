@@ -491,7 +491,7 @@ class ShippingController extends Controller
                 'vessel_berth' => $request->vsl_berth,
                 'mother_vessel' => $request->mother_vessel,
                 'feeder_vessel' => $request->feeder_vessel,
-                'vessel_sail' => $request->vessel_sail,
+                'vessel_sail' => $request->vessel_sail < date('Y-m-d') ? $export_master->vessel_sail  : null,
                 'forwarder_id' => $request->forwarder_id,
                 'hub_id' => $request->hub,
                 'etd_hub_date' => $request->etd_hub,

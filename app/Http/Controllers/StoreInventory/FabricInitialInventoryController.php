@@ -1500,7 +1500,7 @@ class FabricInitialInventoryController extends Controller
                     $inspection_result[$inspectionData->unit_id][$value->clr_id . '_' . $value->art_id] = $inspectionData->id;
                 }
             }
-            
+
             $colors = collect($request->colors)->all();
             
             $rollId = [];
@@ -1513,12 +1513,14 @@ class FabricInitialInventoryController extends Controller
             $rollStart = 1;
             $insertRoll = [];
             $updateRoll = [];
+            $currentRollIds = [];
 
             foreach ($colors as $key => $value) {
                 $rolls = collect($value['rolls']);
 
                 // auto-bin condition
                 $shouldStore = true;
+                $color = false;
 
                 if ($request->filled('auto_bin')) {
                     $shouldStore = $rolls
@@ -1526,7 +1528,7 @@ class FabricInitialInventoryController extends Controller
                         ->where('inv_yds', '>', 0)
                         ->isNotEmpty();
                 }
-
+                // dd($shouldStore);
                 if ($shouldStore) {
 
                     $totRoll = $rolls->count();
@@ -1564,10 +1566,16 @@ class FabricInitialInventoryController extends Controller
                     // dd($orderDataInfo);
                     $ordInfo = null;
                     foreach ($rolls as $rollKey => $roll) {
+                        if(!empty($roll['id'])) {
+                            $currentRollIds[] = $roll['id'];
+                        }
                         // dd($roll);
                         $orderDataInfo = $orderDataInfo->transform(function ($ordClrInfo) use ($roll, &$ordInfo) {
                             $piQty = (float)$ordClrInfo['pi_qty_in_yds'];
                             $invYds = (float)$roll['inv_yds'];
+                            if($ordClrInfo['pi_qty_in_yds'] == null && $ordClrInfo['pi_qty'] > 0) {
+                                $piQty = $ordClrInfo['pi_qty'];
+                            }
                             if ($piQty > 0) {
                                 if ($piQty >= $invYds) {
                                     $ordClrInfo['pi_qty_in_yds'] = $piQty - $invYds;
@@ -1581,7 +1589,7 @@ class FabricInitialInventoryController extends Controller
 
                             return $ordClrInfo;
                         });
-                        // dd($ordInfo);
+
                         if(!empty($roll['id'])) {
                             $updateData = null;
                             if (empty($roll['order_id']) && empty($roll['shrinkage_group']) && empty($roll['shade'])) {
@@ -1682,7 +1690,16 @@ class FabricInitialInventoryController extends Controller
                     }
                 }
             }
-            // dd($updateRoll, $insertRoll);
+            if(count($color_old_rolls) > 0) {
+                $rollIdsDiff = array_values(array_diff($color_old_rolls, $currentRollIds));
+                if(count($rollIdsDiff) > 0) {
+                    DB::table('mbm_store_inventory.fabric_color_rolls')
+                        ->whereIn('id', $rollIdsDiff)
+                        ->delete();
+                }
+            }
+            
+            // dd($color_old_rolls, $currentRollIds, $updateRoll, $insertRoll);
             // insert
             if(count($insertRoll) > 0){
                 $chunk = collect($insertRoll)->chunk(50);
@@ -1727,6 +1744,7 @@ class FabricInitialInventoryController extends Controller
         } catch (\Exception $e) {
             DB::rollback();
             $data['message'] = $e->getMessage();
+            // dd($data);
         }
         return response()->json($data);
     }

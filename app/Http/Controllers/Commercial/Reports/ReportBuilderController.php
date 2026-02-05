@@ -4195,8 +4195,7 @@ class ReportBuilderController extends Controller
                 ->leftJoin('mbm_os.os_units as ou', 'oo.os_unit_id', '=', 'ou.id')
                 ->whereIn('oo.mr_order_id', $osOrdIds)
                 ->groupBy('oo.mr_order_id')
-                ->get()
-                ->keyBy('mr_order_id');
+                ->pluck('unit', 'mr_order_id');
         }
         // dd($gslUnit);
         $ovs_po = collect($po_list)->where('buyer_id',51)->pluck('po_id')->all();

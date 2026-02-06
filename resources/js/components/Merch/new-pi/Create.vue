@@ -26,9 +26,9 @@
             
             <div class="card-header bg-white border-bottom-dashed">
                 <div class="row">
-                    <div class="offset-3 col-4 pb-0">
+                    <div class="offset-2 col-md-8 pb-0" style="min-height: 60px;">
                         <div class="form-group has-float-label has-required select-search-group mb-0 booking_no">
-                            <v-select multiple taggable v-model="booking_list" placeholder="Enter Booking No..." />
+                            <v-select ref="bookingSelect" class="auto-width-select" multiple taggable v-model="booking_list" placeholder="Enter Booking No..." @paste.native="handlePaste" />
                             <label for="booking-no font-weight-bold"> <b class="text-dark">Booking No</b> </label>
                         </div>
                     </div>
@@ -288,6 +288,22 @@ export default {
         }
     },
     methods: {
+    handlePaste(e) {
+            e.preventDefault();
+
+            const pastedText = (e.clipboardData || window.clipboardData).getData('text');
+
+            const values = pastedText
+                .split(/\r?\n|\t|,/)   // Excel row/column paste
+                .map(v => v.trim())
+                .filter(v => v);
+
+            values.forEach(val => {
+                if (!this.booking_list.includes(val)) {
+                    this.booking_list.push(val);
+                }
+            });
+        },
         async bookingSearch() {
             if(this.booking_list.length === 0)
             {
@@ -585,4 +601,9 @@ export default {
 ::v-deep .vs__dropdown-toggle {
     overflow: hidden;
 }
+
+.auto-width-select .vs__selected-options {
+    flex-wrap: wrap;
+}
+
 </style>

@@ -29,6 +29,9 @@
 
                     <span class="font-weight-bold mr-3">Contract No:</span>
                     <span class="mr-4 ">{{ bookingItem.lc_contract_no || '-' }}</span>
+
+                     <span class="font-weight-bold mr-3">Booking No:</span>
+                    <span class="mr-4 ">{{ bookingItem.mr_booking_id.join(', ') || '-' }}</span>
                 </div>
             </div>
             <div>

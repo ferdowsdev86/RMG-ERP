@@ -826,7 +826,7 @@ class DirectGateInController extends Controller
                     )
                     ->where('bm.sent_status', 1)
                     ->whereIn('bm.pi_status', [0,2])
-                    ->whereIn('bm.booking_supplier_id', $supplierIds);
+                    ->whereIn('bm.booking_supplier_id', $supplierIds)
                     ->when($request->for_form == 'create', function ($query) {
                         $query->whereIn('bm.store_rcv_status', [0,2]);
                     })

@@ -6,20 +6,10 @@
                     <div class="panel-body" id="report-section">
                         <div class="headline">
                             <div class="row">
-                                <div
-                                    class="col-sm-3"
-                                    style="width: 50%; float: left"
-                                >
-                                    <button
-                                        type="button"
-                                        class="btn btn-sm btn-primary hidden-print"
-                                        @click="printBookingReport()"
-                                        data-toggle="tooltip"
-                                        data-placement="top"
-                                        title=""
-                                        data-original-title="Print Report"
-                                        style="font-size: 14px"
-                                    >
+                                <div class="col-sm-3" style="width: 50%; float: left">
+                                    <button type="button" class="btn btn-sm btn-primary hidden-print"
+                                        @click="printBookingReport()" data-toggle="tooltip" data-placement="top"
+                                        title="" data-original-title="Print Report" style="font-size: 14px">
                                         <i class="las la-print"></i>
                                     </button>
                                     <button type="button" class="btn btn-sm btn-success hidden-print"
@@ -58,14 +48,22 @@
                                     </tr>
                                 </thead>
                                 <tbody>
-                                    <template v-if="bookingData.length === 0">
-                                        <tr><td colspan="13" class="text-center text-danger"><b>No Data Found</b></td></tr>
+                                    <!-- No Data -->
+                                    <template v-if="filteredBookingData.length === 0">
+                                        <tr>
+                                            <td colspan="13" class="text-center text-danger">
+                                                <b>No Data Found</b>
+                                            </td>
+                                        </tr>
                                     </template>
+
+                                    <!-- Data -->
                                     <template v-else>
-                                        <template v-for="(item,i) in bookingData">
+                                        <template v-for="(item, i) in filteredBookingData">
+
                                             <!-- Main Row -->
                                             <tr :key="`main-${i}`">
-                                                <td class="text-center">{{ i+1 }}</td>
+                                                <td class="text-center">{{ i + 1 }}</td>
                                                 <td class="text-center">{{ item.buyer_name }}</td>
                                                 <td class="text-center">{{ item.supplier_name }}</td>
                                                 <td class="text-center">{{ item.order_code }}</td>
@@ -76,56 +74,63 @@
                                                 <td class="text-center">{{ formatNumber(item.length) }}</td>
                                                 <td class="text-center">{{ formatNumber(item.total_stock) }}</td>
                                                 <td class="text-center">{{ formatNumber(item.total_booking_qty) }}</td>
-                                                <td class="text-center" :class="{'text-danger': getBalance(item) < 0, 'text-success': getBalance(item) > 0}">
+                                                <td class="text-center" :class="{
+                                                    'text-danger': getBalance(item) < 0,
+                                                    'text-success': getBalance(item) > 0
+                                                }">
                                                     {{ formatNumber(getBalance(item)) }}
                                                 </td>
                                                 <td class="text-center">
-                                                    <div v-if="item.booking_info && item.booking_info.length > 0">
-                                                        <button
-                                                            class="btn btn-sm"
-                                                            :class="expandedRows.includes(i) ? 'btn-warning' : 'btn-info'"
-                                                            @click="toggleBookingDetails(i)"
-                                                            data-toggle="tooltip"
-                                                            :title="expandedRows.includes(i) ? 'Hide Booking Details' : 'Show Booking Details'"
-                                                        >
-                                                            <i class="las" :class="expandedRows.includes(i) ? 'la-minus' : 'la-list'"></i>
-                                                            {{ expandedRows.includes(i) ? 'Hide' : 'Details' }} ({{ item.booking_info.length }})
-                                                        </button>
-                                                    </div>
-                                                    <span v-else class="text-muted">No Bookings</span>
+                                                <button
+                                                    v-if="item.booking_info && item.booking_info.length > 0"
+                                                    class="btn btn-sm"
+                                                    :class="expandedRows.includes(i) ? 'btn-warning' : 'btn-info'"
+                                                    @click="toggleBookingDetails(i)"
+                                                    data-toggle="tooltip"
+                                                    :title="expandedRows.includes(i) ? 'Hide Booking Details' : 'Show Booking Details'"
+                                                >
+                                                    <i class="las" :class="expandedRows.includes(i) ? 'la-minus' : 'la-list'"></i>
+                                                    {{ expandedRows.includes(i) ? 'Hide' : 'Details' }} ({{ item.booking_info.length }})
+                                                </button>
                                                 </td>
                                             </tr>
 
                                             <!-- Expanded Details Row -->
-                                            <tr v-if="expandedRows.includes(i) && item.booking_info && item.booking_info.length > 0" :key="`detail-${i}`" class="text-center">
-                                                <td colspan="13" style="padding: 0; border-top: 0;" class="text-center">
+                                            <tr v-if="expandedRows.includes(i)" :key="`detail-${i}`"
+                                                class="text-center">
+                                                <td colspan="13" style="padding: 0; border-top: 0;">
                                                     <div class="booking-details-expanded">
                                                         <div class="p-2 bg-light border-bottom">
                                                             <strong>Booking Details</strong>
                                                         </div>
+
                                                         <table class="table table-sm mb-0">
                                                             <thead class="bg-info text-white">
                                                                 <tr class="text-center">
-                                                                    <th class="text-center">SL</th>
-                                                                    <th class="text-center">MR Booking ID</th>
-                                                                    <th class="text-center">Order Code</th>
-                                                                    <th class="text-center">Booking Qty</th>
-                                                                    <th class="text-center">Created At</th>
-                                                                    <th class="text-center">Created By</th>
+                                                                    <th>SL</th>
+                                                                    <th>MR Booking ID</th>
+                                                                    <th>Order Code</th>
+                                                                    <th>Booking Qty</th>
+                                                                    <th>Created At</th>
+                                                                    <th>Created By</th>
                                                                 </tr>
                                                             </thead>
+
                                                             <tbody>
-                                                                <tr v-for="(booking, index) in item.booking_info" :key="booking.id" class="text-center">
-                                                                    <td class="text-center">{{ index + 1 }}</td>
-                                                                    <td class="text-center">{{ booking.mr_booking_id }}</td>
-                                                                    <td class="text-center">{{ booking.order_code }}</td>
-                                                                    <td class="text-center">{{ formatNumber(booking.booking_qty) }}</td>
-                                                                    <td class="text-center">{{ formatDate(booking.created_at) }}</td>
-                                                                    <td class="text-center">{{ booking.created_by }}</td>
+                                                                <tr v-for="(booking, index) in item.booking_info"
+                                                                    :key="booking.id" class="text-center">
+                                                                    <td>{{ index + 1 }}</td>
+                                                                    <td>{{ booking.mr_booking_id }}</td>
+                                                                    <td>{{ booking.order_code }}</td>
+                                                                    <td>{{ formatNumber(booking.booking_qty) }}</td>
+                                                                    <td>{{ formatDate(booking.created_at) }}</td>
+                                                                    <td>{{ booking.created_by }}</td>
                                                                 </tr>
-                                                                <tr class="bg-light text-center">
-                                                                    <td colspan="3" class="text-center"><strong>Total:</strong></td>
-                                                                    <td class="text-center"><strong>{{ formatNumber(item.total_booking_qty) }}</strong></td>
+
+                                                                <tr class="bg-light">
+                                                                    <td colspan="3"><strong>Total:</strong></td>
+                                                                    <td><strong>{{ formatNumber(item.total_booking_qty)
+                                                                            }}</strong></td>
                                                                     <td colspan="2"></td>
                                                                 </tr>
                                                             </tbody>
@@ -133,9 +138,12 @@
                                                     </div>
                                                 </td>
                                             </tr>
+
                                         </template>
                                     </template>
                                 </tbody>
+
+
                             </table>
                         </div>
                     </div>
@@ -172,6 +180,12 @@ export default {
         },
         totalRecords() {
             return this.bookingData.length;
+        },
+
+        filteredBookingData() {
+            return this.bookingData.filter(
+            item => item.booking_info && item.booking_info.length > 0
+            )
         }
     },
 
@@ -189,14 +203,14 @@ export default {
         },
 
         excelDownload() {
-            var myBlob = new Blob([$("#report-section").html()], {type:'application/vnd.ms-excel'});
+            var myBlob = new Blob([$("#report-section").html()], { type: 'application/vnd.ms-excel' });
             var url = window.URL.createObjectURL(myBlob);
             var a = document.createElement("a");
             document.body.appendChild(a);
             a.href = url;
             a.download = "erp-booking-report.xls";
             a.click();
-            setTimeout(function() {window.URL.revokeObjectURL(url);},0);
+            setTimeout(function () { window.URL.revokeObjectURL(url); }, 0);
         },
 
         toggleBookingDetails(index) {

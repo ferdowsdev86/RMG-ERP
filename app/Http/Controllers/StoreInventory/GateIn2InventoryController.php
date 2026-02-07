@@ -8985,6 +8985,7 @@ class GateIn2InventoryController extends Controller
 
     public function orderChange(Request $req)
     {
+        // dd($req->all());
         $data['type'] = 'error';
         DB::beginTransaction();
         try {
@@ -8994,6 +8995,15 @@ class GateIn2InventoryController extends Controller
             $leftover = $req->leftover;
             $data = $req->data;
             $clr_id = $data['clr_id'] ? $data['clr_id'] : $data['stl_clr_id'];
+            if($clr_id == null) {
+                $data['message'] = 'color not select!';
+                return $data;
+            }
+            $item = $data['item']??null;
+            if($item == null) {
+                $data['message'] = 'item not select!';
+                return $data;
+            }
             $order = $data['order'];
             $order_id = $order['order_id'];
             $combine_array = array_merge($inventory, $stock, $leftover);
@@ -9001,11 +9011,11 @@ class GateIn2InventoryController extends Controller
             $inventoryBeforeUpdate = DB::table('mbm_store_inventory.st_inventory')->whereIn('roll', $rolls)->get();
 
             $initialData = DB::table('mbm_store_inventory.st_inventory as i')
-                                ->select('i.*', 'f.aw_clr_id', 'f.is_liability', 'f.roll_type', 'f.roll_no', 'f.inv_yds', 'f.shade', 'f.shrinkage_group', 'o.mr_buyer_b_id')
-                                ->leftJoin('mr_order_entry as o', 'o.order_id', 'i.order_id')
-                                ->leftJoin('mbm_store_inventory.fabric_color_rolls as f', 'f.roll_no', 'i.roll')
-                                ->whereIn('i.roll', $rolls)
-                                ->get();
+                ->select('i.*', 'f.aw_clr_id', 'f.is_liability', 'f.roll_type', 'f.roll_no', 'f.inv_yds', 'f.shade', 'f.shrinkage_group', 'o.mr_buyer_b_id')
+                ->leftJoin('mr_order_entry as o', 'o.order_id', 'i.order_id')
+                ->leftJoin('mbm_store_inventory.fabric_color_rolls as f', 'f.roll_no', 'i.roll')
+                ->whereIn('i.roll', $rolls)
+                ->get();
 
             $fabricRollBeforeUpdate = DB::table('mbm_store_inventory.fabric_color_rolls')->whereIn('roll_no', $rolls)->get()->keyBy('roll_no');
             DB::table('mbm_store_inventory.fabric_color_rolls')->whereIn('roll_no', $rolls)->update([
@@ -9013,6 +9023,7 @@ class GateIn2InventoryController extends Controller
                 'aw_clr_id' => $clr_id['clr_id'],
                 'aw_clr_name' => $clr_id['color_name'],
                 'aw_clr_addt_name' => $clr_id['clr_addt_name'],
+                'assign_bom_id' => $item['bom_id'],
                 'updated_at' => now(),
                 'updated_by' => auth()->user()->id,
             ]);
@@ -9057,6 +9068,8 @@ class GateIn2InventoryController extends Controller
             DB::table('mbm_store_inventory.st_inventory')->whereIn('roll', $rolls)->update([
                 'order_id' => $order_id,
                 'clr_id' => $clr_id['clr_id'],
+                'item_id' => $item['item_id'],
+                'bom_id' => $item['bom_id'],
                 'updated_at' => now(),
                 'updated_by' => auth()->user()->id
             ]);
@@ -9121,11 +9134,11 @@ class GateIn2InventoryController extends Controller
             }
 
             $mutateData = DB::table('mbm_store_inventory.st_inventory as i')
-                                ->select('i.*', 'f.aw_clr_id', 'f.is_liability', 'f.roll_type', 'f.roll_no', 'f.inv_yds', 'f.shade', 'f.shrinkage_group', 'o.mr_buyer_b_id')
-                                ->leftJoin('mr_order_entry as o', 'o.order_id', 'i.order_id')
-                                ->leftJoin('mbm_store_inventory.fabric_color_rolls as f', 'f.roll_no', 'i.roll')
-                                ->whereIn('i.roll', $rolls)
-                                ->get();
+                ->select('i.*', 'f.aw_clr_id', 'f.is_liability', 'f.roll_type', 'f.roll_no', 'f.inv_yds', 'f.shade', 'f.shrinkage_group', 'o.mr_buyer_b_id')
+                ->leftJoin('mr_order_entry as o', 'o.order_id', 'i.order_id')
+                ->leftJoin('mbm_store_inventory.fabric_color_rolls as f', 'f.roll_no', 'i.roll')
+                ->whereIn('i.roll', $rolls)
+                ->get();
 
             $colors = material_color_by_id();
 

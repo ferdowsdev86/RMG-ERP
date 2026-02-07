@@ -296,6 +296,31 @@ class AjaxSearchController extends Controller
         return response()->json($data);
     }
 
+    public function ordBom(int $order_id){
+        try {
+            $getBom = DB::table('mr_order_bom_costing_booking as bom')
+                ->select(
+                    'bom.order_id', 'bom.id as bom_id', 'bom.mr_cat_item_id as item_id',
+                    'i.item_name',
+                )
+                ->leftJoin('mr_cat_item as i', 'bom.mr_cat_item_id', 'i.id')
+                ->where('bom.order_id', $order_id)
+                ->whereIn('i.ref_item', ['fabric', 'pocketing', 'interlining'])
+                // ->where('bom.mr_material_category_mcat_id', 1)
+                ->orderBy('i.id', 'asc')
+                ->get();
+            return response()->json([
+                'type' => 'success',
+                'value' => $getBom
+            ]);
+        } catch (\Exception $e) {
+            return response()->json([
+                'type' => 'error',
+                'message' => $e->getMessage()
+            ]);
+        }
+    }
+
     public function orderByrSearch(Request $request)
     {        
         $b_id = isset($request->b_id) ? (int) $request->b_id : '';

@@ -452,10 +452,10 @@
                                                 <div class="form-group has-float-label">
                                                     <template v-if="data.value.vessel_sail_approve_status !== 'approved'">
                                                         <input type="date" id="vessel_sail" :disabled="parseInt(data.value.vessel_sail_lock_status) === 1 ? true  : false" v-model="
-                                                        inputField.vessel_sail" class="form-control" autocomplete="off" />
+                                                        inputField.vessel_sail" :min="min_date" class="form-control" autocomplete="off" />
                                                     </template>
                                                     <template v-else>
-                                                        <input type="date" id="vessel_sail" disabled :value="inputField.vessel_sail" class="form-control" autocomplete="off" />
+                                                        <input type="date" id="vessel_sail" :min="min_date" disabled :value="inputField.vessel_sail" class="form-control" autocomplete="off" />
                                                     </template>
 
                                                     <label for="vessel_sail">Ship on Board (Vessel Sail)</label>
@@ -808,7 +808,8 @@ export default {
             },
             feeder_modes: ["Collect", "Prepaid"],
             import_fabric_from_epz: false,
-            bl_date_approve_status: ""
+            bl_date_approve_status: "",
+            min_date:null
         };
     },
     created() {
@@ -898,6 +899,7 @@ export default {
         this.inputField.weight_record_status = this.resultData.weight_record_status;
         this.inputField.po_list = this.resultData.po_list;
         this.loader = false;
+        this.min_date = moment().subtract(2, 'days').format("YYYY-MM-DD");
     },
     computed: {},
     methods: {

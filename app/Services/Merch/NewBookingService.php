@@ -125,7 +125,7 @@ class NewBookingService
             )
             ->join('mr_order_entry as o', 'c.order_id', 'o.order_id')
             ->join('mr_style as s', 'o.mr_style_stl_id', 's.stl_id')
-            ->join('cm_sales_contract as sc', 'o.sales_contract_id', 'sc.id')
+            ->leftJoin('cm_sales_contract as sc', 'o.sales_contract_id', 'sc.id')
             ->join('mr_cat_item as i', 'c.mr_cat_item_id', 'i.id')
             ->leftJoin('mr_material_sub_cat as scat', 'i.mr_material_sub_cat_id', 'scat.msubcat_id')
             ->leftJoin('mr_article as a', 'c.mr_article_id', 'a.id')
@@ -155,7 +155,7 @@ class NewBookingService
                     $q->garments_qty = max($q->garments_qty - $q->liability_qty, 0);
                 }
               
-                $q->extra_qty = number_format(($q->consumption * ($q->extra_percent ?? 1)) / 100,4,'.','');
+                $q->extra_qty = number_format(($q->consumption * ($q->extra_percent ?? 0)) / 100,4,'.','');
                 $q->unit_consumption = number_format(($q->consumption + $q->extra_qty),4,'.','');
                 if($q->ref_item == 'thread' && $q->size != null && $q->size > 0){
                     $q->required_qty = round(($q->unit_consumption / $q->size) * $q->garments_qty);

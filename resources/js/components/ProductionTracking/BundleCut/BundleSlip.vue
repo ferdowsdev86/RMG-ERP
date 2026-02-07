@@ -273,11 +273,24 @@
                                                                         <td class="td5" colspan="3" style="font-size: 7.3pt;padding-left: 2px; white-space: nowrap;" >Size</td>
                                                                         <td class="" colspan="7" style="font-size: 7.3pt; white-space: nowrap;">
                                                                             <b style="font-size: 7.3pt; white-space: nowrap;text-align: center;">{{ part.size }} ({{ part.size_group }})</b>
+                                                                            <!-- (C:{{ part.country?.substr(0, 10) || '' }}) -->, P:
+                                                                            <span v-if="part.po_bundle_category == 1" style="font-size: 9px;">
+                                                                                {{ part.po_no }}
+                                                                            </span>
+                                                                            <span v-else-if="part.po_bundle_category == 2 && parsedPoInfo(part.po_info).length" style="font-size: 9px;">
+                                                                              <template v-for="(p, ppi) in parsedPoInfo(part.po_info)">
+                                                                                {{ String(p.po_no).slice(-3) }} ({{ p.qty }})
+                                                                                <span v-if="ppi < parsedPoInfo(part.po_info).length - 1">, </span>
+                                                                              </template>
+                                                                            </span>
                                                                         </td>
                                                                      </tr>
                                                                     <tr>   
                                                                         <td class="td5" colspan="3" style="font-size: 7.3pt;padding-left: 1px; white-space: nowrap;">Buyer</td>
-                                                                        <td class="td5" colspan="7" style="padding-right: 2px; white-space: nowrap;"><b style="font-size: 7.3pt;">{{ part.buyer }}</b></td>
+                                                                        <td class="td5" colspan="7" style="padding-right: 2px; white-space: nowrap;">
+                                                                            <b style="font-size: 7.3pt;">{{ part.buyer }}</b>
+                                                                            <!-- (P:{{ part.po_no }}) -->
+                                                                        </td>
                                                                     </tr>
                                                                     <tr>
                                                                         <td class="td5" colspan="3" style="font-size: 7.3pt;padding-left: 2px; white-space: nowrap;vertical-align: top;">Body</td>
@@ -384,8 +397,20 @@
             {
                 return this.exists_item;
             }
+            
       },
       methods: {
+        parsedPoInfo(part) {
+                if (!part) return [];
+
+                try {
+                  return typeof part === 'string'
+                    ? JSON.parse(part)
+                    : part;
+                } catch (e) {
+                  return [];
+                }
+            },
             checkAll(event){
                 $('.app-loader').show();
                 this.selected_cnt = [];

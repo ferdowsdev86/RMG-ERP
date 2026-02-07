@@ -296,9 +296,33 @@ class AjaxSearchController extends Controller
         return response()->json($data);
     }
 
-    public function ordBom(int $order_id){
+    public function ordClrBom(Request $request){
+        // dd($request->all());
+        $order_id = $request->order_id;
+        $stl_id = $request->stl_id;
         try {
-            $getBom = DB::table('mr_order_bom_costing_booking as bom')
+            $data['po_colors'] = [];
+            $data['stl_colors'] = [];
+            $po_color = DB::table('mr_purchase_order as po')
+                ->join('mr_order_entry as o','po.mr_order_entry_order_id','o.order_id')
+                ->join('mr_material_color as c','po.clr_id','c.clr_id')
+                ->selectRaw("c.clr_id, clr_name as color_name, clr_addt_name, c.article, CONCAT_WS(' | ',REPLACE(REPLACE(clr_name, ',', ''),'+',''),REPLACE(REPLACE(clr_addt_name, ',', ''),'+',''), ' (PO Color)') as clr_name")
+                ->where('o.order_id',$order_id)
+                ->whereNotNull('c.clr_name')
+                ->groupBy('c.clr_id')
+                ->get();
+            if(count($po_color) > 0){
+                $data['po_colors'] = $po_color;
+            } else {
+                $data['stl_colors'] = DB::table('mr_style_color as sc')
+                ->join('mr_material_color as c','sc.clr_id','c.clr_id')
+                ->selectRaw("c.clr_id, clr_name as color_name, clr_addt_name, c.article, CONCAT_WS(' | ',REPLACE(REPLACE(clr_name, ',', ''),'+',''),REPLACE(REPLACE(clr_addt_name, ',', ''),'+',''), ' (Style Color)') as clr_name")
+                ->where('sc.stl_id',$stl_id)
+                ->whereNotNull('c.clr_name')
+                ->groupBy('c.clr_id')
+                ->get();
+            }
+            $data['order_bom'] = DB::table('mr_order_bom_costing_booking as bom')
                 ->select(
                     'bom.order_id', 'bom.id as bom_id', 'bom.mr_cat_item_id as item_id',
                     'i.item_name',
@@ -311,7 +335,7 @@ class AjaxSearchController extends Controller
                 ->get();
             return response()->json([
                 'type' => 'success',
-                'value' => $getBom
+                'value' => $data
             ]);
         } catch (\Exception $e) {
             return response()->json([

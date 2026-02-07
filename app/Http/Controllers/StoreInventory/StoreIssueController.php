@@ -2249,6 +2249,13 @@ class StoreIssueController extends Controller
                 ->where('sr.order_id', $request->order_id)
                  ->where('sr.unit_id', $request->unit_id)
                 ->get();
+            // get order po
+            $poClr = DB::table('mr_purchase_order')
+                ->where('mr_order_entry_order_id', $request->order_id)
+                ->distinct()
+                ->pluck('clr_id')
+                ->values()
+                ->toArray();
      
             $reqRolls = [];
             foreach ($requisitions as $key => $req) {
@@ -2277,12 +2284,12 @@ class StoreIssueController extends Controller
             ->where('fcr.unit_id', $request->unit_id)
             ->selectRaw("fcr.id,gi.package,fcr.shrinkage_group,CASE WHEN fcr.act_width > 0 THEN fcr.act_width ELSE fcr.inv_width END as fab_width,COALESCE(inv.item_id,fcr.item_id) as item_id,
             CASE WHEN fcr.act_yds > 0 THEN fcr.act_yds ELSE fcr.inv_yds END as fab_yds,inv.remaining_qty,inv.qty,inv.id as inv_id,COALESCE(si.item_name,i.item_name) as item_name,COALESCE(si.ref_item,i.ref_item) as ref_item,a.art_name,fcr.art_id,
-            CONCAT_WS('-',COALESCE(fcr.order_id,fcr.gi_order_id),COALESCE(inv.item_id,fcr.item_id),COALESCE(fcr.aw_clr_id,fcr.gi_clr_id),IFNULL(fcr.art_id,0)) as item_clr,COALESCE(fcr.aw_clr_id,fcr.gi_clr_id) as clr_id,
+            CONCAT_WS('-',COALESCE(fcr.order_id,fcr.gi_order_id),COALESCE(inv.item_id,fcr.item_id),COALESCE(inv.clr_id,fcr.aw_clr_id,fcr.gi_clr_id),IFNULL(fcr.art_id,0)) as item_clr,COALESCE(inv.clr_id,fcr.aw_clr_id,fcr.gi_clr_id) as clr_id,
             CONCAT(IFNULL(fcr.shrinkage_group, 0), '-', (CASE WHEN fcr.act_width > 0 THEN fcr.act_width ELSE fcr.inv_width END)) as shrinkage_width,inv.is_shade_approve,
-            inv.roll, fcr.shade, FALSE as checked,COALESCE(fcr.order_id,fcr.gi_order_id) as order_id,COALESCE(o1.order_qty,o2.order_qty) as order_qty,inv.issued_qty,inv.stock_qty,inv.roll_stage,
+            inv.roll, fcr.shade, FALSE as checked,COALESCE(fcr.order_id,fcr.gi_order_id) as order_id,COALESCE(o1.order_qty,o2.order_qty) as order_qty, o1.order_type,inv.issued_qty,inv.stock_qty,inv.roll_stage,
             COALESCE(ac.clr_name,gc.clr_name) as clr_name, COALESCE(ac.clr_addt_name,gc.clr_addt_name,'') as clr_addt_name,gid.cm_pi_details_id,gid.garment_qty,gid.consumption")
             ->get()
-            ->groupBy('item_clr')->map(function($q,$key) use ($reqRolls){
+            ->groupBy('item_clr')->map(function($q,$key) use ($reqRolls, $poClr){
                 $data = $q->first();
                 $fabric_data = (Object)[];
                 $fabric_data->group_key = $key;
@@ -2315,7 +2322,13 @@ class StoreIssueController extends Controller
                     $fabric_data->qc_non_bin_qty = 0;
                     $shrinkage_data = $q->where('roll_stage',1)->where('remaining_qty','>',0)->values() ?? [];
                 }
-                
+                $fabric_data->clr_checking = true;
+                // dd($fabric_data->clr_id, $data->order_type, $poClr);
+                if($fabric_data->ref_item_name == 'fabric' && in_array($data->order_type, [1,7]) && count($poClr) > 0) {
+                    if(!in_array($fabric_data->clr_id, $poClr)) {
+                        $fabric_data->clr_checking = false;
+                    }
+                }
 
                 if(count($shrinkage_data) > 0){
                     $shrinkage_width = collect($shrinkage_data)->sortBy('shrinkage_group')->groupBy('shrinkage_width', true)->map(function($s)use($reqRolls){

@@ -1548,11 +1548,13 @@ class FabricInitialInventoryController extends Controller
                     $totInvMtr = $rolls->sum('inv_mtr');
 
                     $color = FabricColor::updateOrCreate(
-                        ['id' => $value['id']],
                         [
+                            // 'id' => $value['id']
                             'gi_id'            => $request->gi_id,
                             'art_id'           => $value['art_id'],
                             'pm_clr_id'        => $value['clr_id'],
+                        ],
+                        [
                             'pm_clr_name'      => $value['clr_name'],
                             'pm_clr_addt_name' => $value['clr_addt_name'],
                             'pm_clr_code'      => $key,

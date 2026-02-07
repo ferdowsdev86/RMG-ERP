@@ -156,6 +156,11 @@ export default {
             }
 
             return false;
+        },
+        formUniqueToken() {
+          const timeBase36 = Date.now().toString(36);
+          const randomPart = Math.random().toString(36).substr(2, 6);
+          return `${timeBase36}${randomPart}`;
         }
     },
 

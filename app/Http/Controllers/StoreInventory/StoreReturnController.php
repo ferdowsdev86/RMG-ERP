@@ -1244,6 +1244,7 @@ class StoreReturnController extends Controller
 
     public function endBitRollReturn(Request $request)
     {
+        // dd($request->all());
         $data['type'] = 'error';
         $input = $request->fields;
         DB::beginTransaction();
@@ -1289,15 +1290,42 @@ class StoreReturnController extends Controller
             }else{
                 $rollStage = 1;
             }
+            // get inv
+            $getInvData = DB::table('mbm_store_inventory.st_inventory')
+                ->select('roll', 'qty', 'remaining_qty', 'issued_qty', 'laysheet_remaining_qty')
+                ->whereIn('roll', $getRolls)
+                ->get()
+                ->keyBy('roll');
+            // dd($getInvData);
             foreach ($requestRolls as $key => $roll) {
+                $invRoll = $getInvData[$roll['roll_no']]??null;
+                
+                if($invRoll == null) {
+                    DB::rollback();
+                    $data['message'] = $roll['roll_no'].' roll inv not found';
+                    return $data;
+                }
+                if(!is_array($invRoll)) {
+                    $invRoll = (array) $invRoll;
+                }
+                // dd($invRoll);
                 $requisitionRolls[] = [
                     'return_id' => $issueId,
                     'roll_no' => $roll['roll_no'],
-                    'qty' => $roll['qty']
+                    'qty' => $roll['qty'],
+                    'laysheet_qty' => $invRoll['laysheet_remaining_qty']??null
                 ];
                 // update inventory
+                $newRemainingQty = (float)$invRoll['remaining_qty']+(float)$roll['qty'];
+                $newIssuedQty = (float)$invRoll['issued_qty']-(float)$roll['qty'];
+                $newLaysheetQty = (float)$roll['qty'];
                 $updateInv[] = [
-                    'data' => ['remaining_qty' => $roll['qty'], 'roll_stage' => $rollStage],
+                    'data' => [
+                        'roll_stage' => $rollStage,
+                        'remaining_qty' => $newRemainingQty, 
+                        'issued_qty' => $newIssuedQty, 
+                        'laysheet_remaining_qty' => $newLaysheetQty,
+                    ],
                     'keyval' => $roll['inv_id'],
                 ];
             }

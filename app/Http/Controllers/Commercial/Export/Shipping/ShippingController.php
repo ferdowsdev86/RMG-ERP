@@ -468,29 +468,44 @@ class ShippingController extends Controller
             //     return $data;
             // }
 
-            if(isset($request->vessel_sail) && ($request->vessel_sail != '' || $request->vessel_sail != null)){
-                if($export_master->vessel_sail == null || $export_master->vessel_sail == ''){
-                    // $journalFlag = 1;
-                    $vessel_sail_approve_status = 'pending';
-                } else {
-                    $vessel_sail_approve_status = $export_master->vessel_sail_approve_status;
-                }
-            }
+           
 
             // $ex_fty_dt_status = 0;
             // if($export_master->ex_factory_date || $request->ex_factory_date)
             // {
             //     $ex_fty_dt_status  = 1;
             // }
-                $vesselSail = date('Y-m-d', strtotime($request->vessel_sail));
+                if($export_master->vessel_sail && empty($request->vessel_sail))
+                {
+                    $vesselMonth = date('Y-m', strtotime($export_master->vessel_sail));
+                    $previousMonth = date('Y-m', strtotime('first day of last month'));
 
-                $today     = date('Y-m-d');
-                $minDate   = date('Y-m-d', strtotime('-2 days'));
+                    if ($vesselMonth === $previousMonth && date('Y-m-d') > date('Y-m-02')) {
+                        $data['type'] = 'error';
+                        $data['message'] = "You cannot change the vessel sail date as it's previous month data. To change it contact with IT team.";
+                        return $data;
+                    }
+                }
+                if(!empty($request->vessel_sail))
+                {
+                    $vesselSail = date('Y-m-d', strtotime($request->vessel_sail));
 
-                if ($vesselSail > $today || $vesselSail < $minDate) {
-                    $data['type'] = 'error';
-                            $data['message'] = 'Vessel sail date must be today or up to 2 days before today';
-                            return $data;
+                    $today     = date('Y-m-d');
+                    $minDate   = date('Y-m-d', strtotime('-2 days'));
+
+                    if ($vesselSail > $today || $vesselSail < $minDate) {
+                        $data['type'] = 'error';
+                        $data['message'] = 'Vessel sail date must be today or up to 2 days before today';
+                        return $data;
+                    }
+                }
+                
+                if(isset($request->vessel_sail) && ($request->vessel_sail != '' || $request->vessel_sail != null)){
+                    if($export_master->vessel_sail == null || $export_master->vessel_sail == ''){
+                        $vessel_sail_approve_status = 'pending';
+                    } else {
+                        $vessel_sail_approve_status = $export_master->vessel_sail_approve_status;
+                    }
                 }
                 $export_master->fill([
                 'shipping_company_id' => $request->shipping_co,

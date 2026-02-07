@@ -1528,8 +1528,12 @@ class FabricInitialInventoryController extends Controller
             $currentRollIds = [];
 
             foreach ($colors as $key => $value) {
-                $rolls = collect($value['rolls']);
+                $rolls = collect($value['rolls'] ?? []);
 
+                $colorRollsId = $rolls->whereNotNull('id')->pluck('id')->unique()->values()->toArray();
+                if (!empty($colorRollsId)) {
+                    $currentRollIds = array_merge($currentRollIds, $colorRollsId);
+                }
                 // auto-bin condition
                 $shouldStore = true;
                 $color = false;
@@ -1580,9 +1584,6 @@ class FabricInitialInventoryController extends Controller
                     // dd($orderDataInfo);
                     $ordInfo = null;
                     foreach ($rolls as $rollKey => $roll) {
-                        if(!empty($roll['id'])) {
-                            $currentRollIds[] = $roll['id'];
-                        }
                         // dd($roll);
                         $orderDataInfo = $orderDataInfo->transform(function ($ordClrInfo) use ($roll, &$ordInfo) {
                             $piQty = (float)$ordClrInfo['pi_qty_in_yds'];
@@ -1706,6 +1707,7 @@ class FabricInitialInventoryController extends Controller
                     }
                 }
             }
+            // dd($color_old_rolls, $currentRollIds);
             if(count($color_old_rolls) > 0) {
                 $rollIdsDiff = array_values(array_diff($color_old_rolls, $currentRollIds));
                 if(count($rollIdsDiff) > 0) {
@@ -1715,7 +1717,6 @@ class FabricInitialInventoryController extends Controller
                 }
             }
             
-            // dd($updateRoll, $insertRoll);
             // insert
             if(count($insertRoll) > 0){
                 $chunk = collect($insertRoll)->chunk(50);

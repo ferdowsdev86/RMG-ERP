@@ -3960,7 +3960,7 @@
                 $('.app-loader').show();
                 let stl_id = this.orderChange.order?.mr_style_stl_id;
                 let order_id = this.orderChange.order?.order_id;
-                if (stl_id != undefined) {
+                /*if (stl_id != undefined) {
                     await axios.get('/merch/search/style-wise-color-info/'+stl_id).then((rsp) => {
                         //console.log(rsp);
                         if(rsp.data.po_colors.length > 0){
@@ -3972,19 +3972,40 @@
                     .catch((error) => {
                         console.log(error);
                     });
-                }
+                }*/
                 // order wise bom
                 if (order_id != undefined) {
-                    await axios.get('/merch/search/order-wise-bom/'+order_id).then((rsp) => {
-                        if(rsp.data.type == 'success') {
-                            this.order_bom = rsp.data.value
+                    try {
+                        const rsp = await axios.get('/merch/search/order-wise-color-bom', {
+                            params: {
+                              order_id,
+                              stl_id
+                            }
+                        });
+
+                        if (rsp.data?.type === 'success') {
+                            const { po_colors = [], stl_colors = [], order_bom = null } = rsp.data.value || {};
+
+                            if (po_colors.length > 0) {
+                              this.order_clr_list = po_colors;
+                              this.style_clr_list = [];
+                            } else if (stl_colors.length > 0) {
+                              this.style_clr_list = stl_colors;
+                              this.order_clr_list = [];
+                            } else {
+                              this.order_clr_list = [];
+                              this.style_clr_list = [];
+                            }
+
+                            this.order_bom = order_bom;
                         } else {
-                            $.notify(rsp.data.message, rsp.data.type)
+                            $.notify(rsp.data?.message || 'Something went wrong', rsp.data?.type || 'error');
                         }
-                    })
-                    .catch((error) => {
-                        console.log(error);
-                    });
+
+                    } catch (error) {
+                        console.error(error);
+                        $.notify('Failed to load order-wise color & BOM', 'error');
+                    }
                 }
                 $('.app-loader').hide();
             },

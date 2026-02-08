@@ -1323,7 +1323,11 @@ class ProfitLossReportController extends Controller
                 'MBM-1014-251885',
                 'MBM-1014-251886',
                 'CEIL-570-254023',
+                'CEIL-571-260273',
+                'CEIL-571-260274',
+                'CEIL-571-260275'
             ];
+
 
             $other_charges_unit_ratio = DB::table('mbmcomm.export_child_po_info as a')
             ->join('mr_order_entry as o', 'a.mr_order_entry_order_id', '=', 'o.order_id')

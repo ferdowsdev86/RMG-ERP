@@ -140,12 +140,12 @@
                           <tr v-show="global_fields" class="table-success">
                             <td colspan="2"></td>
                            
-                             <td></td>
+                            <td></td>
                             <td v-if="[68,196].includes(Number($parent.fields.mr_buyer_b_id))">
                               <input type="text" v-model="remarks" @input="setGlobalRemarks()" class="form-control text-left bg-white"></input>
                             </td>
                              <td class="text-center" style="background: #dfffdf;border-right: 1px solid white;">
-                              <v-select v-model="brand" :options="$parent.brands" label="name"
+                              <v-select v-model="brand" :options="Object.values($parent.brands)" label="name"
                                   :reduce="(brand) => Number(brand.id)" @input="setGlobalBrand()"
                                   placeholder="Choose Brand..."
                                   style="width:100px;background:white;">
@@ -620,7 +620,7 @@ export default {
         this.calculateAll();
       },
       setTexData(color,tex){
-        const texData = this.$parent.texes.find(tx => Number(tx.id) === Number(tex.tex_id));
+        const texData = Object.values(this.$parent.texes).find(tx => Number(tx.id) === Number(tex.tex_id));
         tex.unit_consumption = tex.unit_consumption ? tex.unit_consumption : '';
         tex.length = texData.length;
         tex.price = tex.price ? tex.price : (Number(this.bookingItem.mr_cat_item_id) == 632 ? parseFloat(texData.dcore_price||0) : parseFloat(texData.price||0));
@@ -635,6 +635,8 @@ export default {
       {
         let qty = parseFloat(color.garments_qty||0);
         const bk_qty = parseInt(tex.length) > 0 ? ((parseFloat(qty) * parseFloat(tex.unit_consumption||0)) / parseInt(tex.length)) : 0;
+        console.log(qty,tex.length,tex.unit_consumption);
+        
         tex.required_qty = Number(bk_qty) < 1 && Number(bk_qty) > 0 ? 1 : Math.round(bk_qty);
 
         if(Number(tex.percentage) > 0)

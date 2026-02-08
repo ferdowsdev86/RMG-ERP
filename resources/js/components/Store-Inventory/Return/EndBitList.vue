@@ -329,7 +329,7 @@
                                                 </div>
                                                 <div class="col-2 text-right pa-7">
                                                     <div v-if="roll_ids.length > 0" class="form-group has-float-label has-required mb-0" style="margin-top: 2px;">
-                                                        <input type="date" class="form-control" id="issueDate" placeholder="Issue Date" v-model="fields.return_date" required>
+                                                        <input type="date" class="form-control" id="issueDate" placeholder="Issue Date" v-model="fields.return_date" required readonly>
                                                         <label for="issueDate"> Return Date</label>
                                                     </div>
                                                 </div>
@@ -379,7 +379,10 @@
                                                                 <td class="text-center">{{ roll.shrinkage_group }}</td>
                                                                 <td class="text-center">{{ roll.shade }}</td>
                                                                 <td class="text-center">{{ roll.act_width }}</td>
-                                                                <td class="text-center">{{ roll.qty }}</td>
+                                                                <td class="text-center">
+                                                                    <!-- {{ roll.qty }} -->
+                                                                    <input type="number" step="any" v-model="roll.qty" class="form-control" style="width: 120px;">
+                                                                </td>
                                                                 <!-- <td class="text-center">{{ roll.inputBy }}</td> -->
                                                             </tr>
                                                         </template>

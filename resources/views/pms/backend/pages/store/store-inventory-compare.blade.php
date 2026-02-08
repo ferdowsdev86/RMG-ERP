@@ -88,6 +88,9 @@
                         $item_category = isset($item->mconTradingItems->category->name)?$item->mconTradingItems->category->name:'';
                         $uom = isset($item->mconTradingItems->unit) ? $item->mconTradingItems->unit : '';
                         $attributes = "";
+                    }elseif ($requisition->type == 3) {
+                        $item_name = isset($item->material->item_name)?$item->material->item_name:'';
+                        $item_category = isset($item->material->category)?$item->material->category->mcat_name:'';
                     }
 
                     $stockQty = isset($item->product->relInventoryDetails)? collect($item->product->relInventoryDetails)->when(isset(auth()->user()->employee->as_unit_id), function($query){

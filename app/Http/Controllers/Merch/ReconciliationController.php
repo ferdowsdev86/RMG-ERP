@@ -374,6 +374,9 @@ class ReconciliationController extends Controller
                 else{
                     $q->stl_img_link = '/assets/files/style/placeholder.png';
                 }
+                if($q->unit_post_cm == null) {
+                    $q->unit_post_cm = 0;
+                }
 
                 $button = '<a class="order-new dropdown-item btn btn-md iq-header popover-text" data-type="Order View" id="order-view-' . $q->order_id . '" data-orderid="' . $q->order_id . '" ><i class="las la-fighter-jet icon-action"></i> Order Quick View</a>';
                 $editClass = 'disabled-color';

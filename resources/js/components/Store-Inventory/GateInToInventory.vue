@@ -659,7 +659,7 @@
                                                                         placeholder="Select Order Type"
                                                                         @input="getReport('web', 1, true)"
                                                                     ></v-select>
-                                                                    Order Type
+                                                                    <span class="nowrap">Order Type</span>
                                                                 </th>
                                                                 <th class="vertical-align" rowspan="3" style="background: linear-gradient(to right, #089bab 0, #0db5c8 100%)" v-if="(availableColumn[categoryName].find(({ name }) => name === 'Color'))?.isVisible">
                                                                     <input type="text" v-model="search.color" @keyup.enter="getReport('web', 1, true)" class="form-control bg-white" placeholder="color" />
@@ -1619,7 +1619,7 @@
                         </div>
                         <div class="modal-body" style="height: 100px;">
                             <div class="row">
-                                <div class="col-lg-4">
+                                <div class="col-lg-3">
                                     <div class="form-group has-float-label has-required">
                                         <v-select
                                         v-model="orderChange.order"
@@ -1637,7 +1637,7 @@
                                     </div>
                                 </div>
 
-                                <div class="col-lg-4">
+                                <div class="col-lg-3">
                                     <div class="form-group has-float-label">
                                         <v-select
                                         v-model="orderChange.clr_id"
@@ -1656,7 +1656,7 @@
                                     </div>
                                 </div>
 
-                                <div class="col-lg-4">
+                                <div class="col-lg-3">
                                     <div class="form-group has-float-label">
                                         <v-select
                                         v-model="orderChange.stl_clr_id"
@@ -1672,6 +1672,24 @@
                                         </template>
                                         </v-select>
                                         <label for="filter-stl-clr-id">Style Color</label>
+                                    </div>
+                                </div>
+                                <div class="col-lg-3">
+                                    <div class="form-group has-required has-float-label">
+                                        <v-select
+                                        v-model="orderChange.item"
+                                        :options="order_bom"
+                                        :getOptionLabel="option => option.item_name || ''"
+                                        :reduce="item => item"
+                                        id="filter-item-id"
+                                        placeholder="Select Color ..."
+                                        append-to-body
+                                        >
+                                        <template slot="no-options">
+                                            Type to search item ...
+                                        </template>
+                                        </v-select>
+                                        <label for="filter-item-id">Order Item</label>
                                     </div>
                                 </div>
 
@@ -2743,8 +2761,10 @@
                     order: {},
                     clr_id: {},
                     stl_clr_id: {},
+                    item: null
                 },
                 order_clr_list: [],
+                order_bom: [],
                 style_clr_list: [],
                 selectedData: "",
                 selectedType: "",
@@ -3934,12 +3954,14 @@
                     });
             },
             
-            onChangeOrd(){
-                this.order_clr_list = [];
-                this.style_clr_list = [];
+            async onChangeOrd(){
+                this.resetOrderChange();
+
+                $('.app-loader').show();
                 let stl_id = this.orderChange.order?.mr_style_stl_id;
-                if (stl_id != undefined) {
-                    axios.get('/merch/search/style-wise-color-info/'+stl_id).then((rsp) => {
+                let order_id = this.orderChange.order?.order_id;
+                /*if (stl_id != undefined) {
+                    await axios.get('/merch/search/style-wise-color-info/'+stl_id).then((rsp) => {
                         //console.log(rsp);
                         if(rsp.data.po_colors.length > 0){
                             this.order_clr_list = rsp.data.po_colors;
@@ -3950,8 +3972,51 @@
                     .catch((error) => {
                         console.log(error);
                     });
+                }*/
+                // order wise bom
+                if (order_id != undefined) {
+                    try {
+                        const rsp = await axios.get('/merch/search/order-wise-color-bom', {
+                            params: {
+                              order_id,
+                              stl_id
+                            }
+                        });
+
+                        if (rsp.data?.type === 'success') {
+                            const { po_colors = [], stl_colors = [], order_bom = null } = rsp.data.value || {};
+
+                            if (po_colors.length > 0) {
+                              this.order_clr_list = po_colors;
+                              this.style_clr_list = [];
+                            } else if (stl_colors.length > 0) {
+                              this.style_clr_list = stl_colors;
+                              this.order_clr_list = [];
+                            } else {
+                              this.order_clr_list = [];
+                              this.style_clr_list = [];
+                            }
+
+                            this.order_bom = order_bom;
+                        } else {
+                            $.notify(rsp.data?.message || 'Something went wrong', rsp.data?.type || 'error');
+                        }
+
+                    } catch (error) {
+                        console.error(error);
+                        $.notify('Failed to load order-wise color & BOM', 'error');
+                    }
                 }
-                
+                $('.app-loader').hide();
+            },
+
+            resetOrderChange() {
+                this.order_clr_list = [];
+                this.order_bom = [];
+                this.style_clr_list = [];
+                this.orderChange.clr_id = null;
+                this.orderChange.stl_clr_id = null;
+                this.orderChange.item = null;
             },
 
             onOrderSearch(search, loading) { 
@@ -4193,6 +4258,7 @@
                 roll.roll = moment(today).format('YYmmss')+_.random(1000,9999);
             },
             async orderChangeSubmit(){
+
                 this.orderChangeSubmitBtnLoader = this.orderChangeSubmitBtnDisabled = true;
                 await axios.post(this.url+'/store_inventory/order-change', {
                     inventory: this.area_check.inventory.data,
@@ -4202,22 +4268,24 @@
                 })
                 .then(rsp => {
                     //console.log(rsp);
-                    this.orderChangeSubmitBtnLoader = this.orderChangeSubmitBtnDisabled = false;
-                    this.order_clr_list = [];
-                    this.style_clr_list = [];                    
-                    this.getRollInfo(this.selectedData, this.selectedType, this.selectedCategory);
-                    this.orderChange = {
-                        po_colors: [],
-                        stl_colors: [],
-                        order_list: [],
-                        order: {},
-                        clr_id: {},
-                        stl_clr_id: {},
-                    }
-
                     $.notify(rsp.data.message, rsp.data.type);
-                    $("#change-order-modal").modal("hide");
-                    this.getReport('web', 1, true);
+                    this.orderChangeSubmitBtnLoader = this.orderChangeSubmitBtnDisabled = false;
+                    if(rsp.data.type === 'success') {
+                        this.order_clr_list = [];
+                        this.style_clr_list = [];                    
+                        this.getRollInfo(this.selectedData, this.selectedType, this.selectedCategory);
+                        this.orderChange = {
+                            po_colors: [],
+                            stl_colors: [],
+                            order_list: [],
+                            order: {},
+                            clr_id: {},
+                            stl_clr_id: {},
+                            item: null
+                        }
+                        $("#change-order-modal").modal("hide");
+                        this.getReport('web', 1, true);
+                    }
                 })
                 .catch(err => {
                     console.log(err);

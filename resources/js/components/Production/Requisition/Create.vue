@@ -356,14 +356,17 @@
                                             <tr v-for="(item, f) in itemList" :key="f" class="text-center" style="white-space: nowrap;">
                                                 <td class="text-center">
                                                     <template >
-                                                        <div class="custom-control custom-checkbox custom-control-inline move-checkbox">
+                                                        <div v-if="item.clr_checking" class="custom-control custom-checkbox custom-control-inline move-checkbox">
                                                             <input type="checkbox" class="custom-control-input" :id="'item-'+f" v-model="selectedItems" :checked="selectedItems.map(fab => fab.group_key).includes(item.group_key) ? true : false" :value="item" :disabled="Number(item.qc_bin_qty) <= 0">
                                                             <label class="custom-control-label control-labelbox" :for="'item-'+f"></label>
                                                         </div>
                                                     </template>
                                                 </td>
                                                 <td> {{ item.item_name }}</td>
-                                                <td> {{ item.clr_name }}</td>
+                                                <td> 
+                                                    {{ item.clr_name }}
+                                                    <p v-if="!item.clr_checking" class="text-red">This color does not match the PO color, please contact the "MIS" team to sync it.</p>
+                                                </td>
                                                 <td> {{ item.art_name }}</td>
                                                 <td> {{ item.consumption }}</td>
                                                 <td> {{ item.uom_name }}</td>

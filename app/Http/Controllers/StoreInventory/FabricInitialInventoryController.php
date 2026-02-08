@@ -1460,6 +1460,7 @@ class FabricInitialInventoryController extends Controller
             
             $old_colors         = FabricColor::where('gi_id', $request->gi_id)->pluck('id')->toArray();
             $color_old_rolls    = FabricColorRoll::where('gi_id', $request->gi_id)->pluck('id')->toArray();
+            $maxRollNo          = FabricColorRoll::where('gi_id', $request->gi_id)->max('roll_no')??0;
             $new_colors         = collect($request->colors)->pluck('id')->filter()->all();
             $removed_colors     = array_diff($old_colors, $new_colors);
             $user_id            = auth()->user()->id;
@@ -1510,14 +1511,29 @@ class FabricInitialInventoryController extends Controller
             $rollMonthYear = date('ym');
             $rollYear = date('y');
             $last5GateInId = $unitId.str_pad(substr($request->gi_id, -5), 5, 00, STR_PAD_LEFT);
+            
             $rollStart = 1;
+            if(count($color_old_rolls) > 0) {
+                $lastRollNoPrefix = $rollYear .$last5GateInId;
+                if($maxRollNo > 0) {
+                    $rollStart = explode($last5GateInId, $maxRollNo);
+                    if(isset($rollStart[1])){
+                        $rollStart = (int)$rollStart[1]+1;
+                    }
+                }
+            }
+
             $insertRoll = [];
             $updateRoll = [];
             $currentRollIds = [];
 
             foreach ($colors as $key => $value) {
-                $rolls = collect($value['rolls']);
+                $rolls = collect($value['rolls'] ?? []);
 
+                $colorRollsId = $rolls->whereNotNull('id')->pluck('id')->unique()->values()->toArray();
+                if (!empty($colorRollsId)) {
+                    $currentRollIds = array_merge($currentRollIds, $colorRollsId);
+                }
                 // auto-bin condition
                 $shouldStore = true;
                 $color = false;
@@ -1536,11 +1552,13 @@ class FabricInitialInventoryController extends Controller
                     $totInvMtr = $rolls->sum('inv_mtr');
 
                     $color = FabricColor::updateOrCreate(
-                        ['id' => $value['id']],
                         [
+                            // 'id' => $value['id']
                             'gi_id'            => $request->gi_id,
                             'art_id'           => $value['art_id'],
                             'pm_clr_id'        => $value['clr_id'],
+                        ],
+                        [
                             'pm_clr_name'      => $value['clr_name'],
                             'pm_clr_addt_name' => $value['clr_addt_name'],
                             'pm_clr_code'      => $key,
@@ -1566,9 +1584,6 @@ class FabricInitialInventoryController extends Controller
                     // dd($orderDataInfo);
                     $ordInfo = null;
                     foreach ($rolls as $rollKey => $roll) {
-                        if(!empty($roll['id'])) {
-                            $currentRollIds[] = $roll['id'];
-                        }
                         // dd($roll);
                         $orderDataInfo = $orderDataInfo->transform(function ($ordClrInfo) use ($roll, &$ordInfo) {
                             $piQty = (float)$ordClrInfo['pi_qty_in_yds'];
@@ -1651,6 +1666,7 @@ class FabricInitialInventoryController extends Controller
                             }
                             // insert
                             $newRollNo = $rollYear .$last5GateInId. str_pad($rollStart, 3, 00, STR_PAD_LEFT);
+                            // dd($newRollNo, $rollStart, $rollYear, $last5GateInId);
                             $_data = [
                                 'gi_id' => $gateIn->id,
                                 'unit_id' => $gateIn->receiver_unit_id,
@@ -1685,11 +1701,13 @@ class FabricInitialInventoryController extends Controller
 
                             $rollData = collect($roll)->only(['cutable_width', 'inv_mtr', 'inv_width', 'inv_yds', 'lot_no', 'sup_roll_no'])->merge($_data)->all();
                             $insertRoll[] = $rollData;
+                            $rollStart++;
                         }
-                        $rollStart++;
+                        
                     }
                 }
             }
+            // dd($color_old_rolls, $currentRollIds);
             if(count($color_old_rolls) > 0) {
                 $rollIdsDiff = array_values(array_diff($color_old_rolls, $currentRollIds));
                 if(count($rollIdsDiff) > 0) {
@@ -1699,7 +1717,6 @@ class FabricInitialInventoryController extends Controller
                 }
             }
             
-            // dd($color_old_rolls, $currentRollIds, $updateRoll, $insertRoll);
             // insert
             if(count($insertRoll) > 0){
                 $chunk = collect($insertRoll)->chunk(50);

@@ -3500,7 +3500,7 @@ class ReportBuilderController extends Controller
                 )
                 ->leftJoin('mbm_store_inventory.gate_in as gi', 'fcr.gi_id', '=', 'gi.id')
                 ->leftJoin('mbm_store_inventory.st_bin as b', 'fcr.bin_id', '=', 'b.id')
-                ->leftJoin('mbm_store_inventory.st_warehouse as w', 'b.warehouse_id', '=', 'w.id')
+                ->leftJoin('mbm_store_inventory.st_warehouse as w', 'fcr.warehouse_id', '=', 'w.id')
                 ->when($from_date && $to_date, function ($q) use ($from_date, $to_date) {
                     $q->whereBetween('gi.receive_date', [$from_date, $to_date]);
                 })
@@ -3540,7 +3540,7 @@ class ReportBuilderController extends Controller
             ->join('mbm_store_inventory.fabric_color_rolls as fcr','sir.roll_no','fcr.roll_no')
             ->leftJoin('mbm_store_inventory.gate_in as gi', 'fcr.gi_id', '=', 'gi.id')
             ->leftJoin('mbm_store_inventory.st_bin as b', 'fcr.bin_id', '=', 'b.id')
-            ->leftJoin('mbm_store_inventory.st_warehouse as w', 'b.warehouse_id', '=', 'w.id')
+            ->leftJoin('mbm_store_inventory.st_warehouse as w', 'fcr.warehouse_id', '=', 'w.id')
             ->selectRaw(
                 // "s.stl_no, o.order_code, o.order_qty,
                 "gi.receive_date,
@@ -4782,9 +4782,9 @@ class ReportBuilderController extends Controller
         $rollReceived = DB::table('mbm_store_inventory.fabric_color_rolls as fcr')
                 ->selectRaw(
                     "gi.mr_buyer_b_id as buyer_id,
-                    b.warehouse_id,
+                    b.id as warehouse_id,
                     SUM(CASE WHEN fcr.ref_act_yds IS NOT NULL THEN fcr.ref_act_yds ELSE fcr.inv_yds END) as total_qty,
-                   CONCAT_WS('_',IFNULL(b.warehouse_id,0),gi.mr_buyer_b_id) as wb_key,
+                   CONCAT_WS('_',IFNULL(b.id,0),gi.mr_buyer_b_id) as wb_key,
                    -- FABRIC
                     GROUP_CONCAT(CASE WHEN fcr.item_id IN (".implode(',', $fabrics).") THEN fcr.roll_no END SEPARATOR ', ') AS fabric_roll_no,
                     SUM(CASE WHEN fcr.item_id IN (".implode(',', $fabrics).") AND fcr.act_yds > 0 THEN fcr.act_yds ELSE 0 END)
@@ -4804,7 +4804,8 @@ class ReportBuilderController extends Controller
                     COUNT(CASE WHEN fcr.item_id IN (".implode(',', $interlinings).") THEN 1 END) AS interlining_roll_count
                 ")
                 ->leftJoin('mbm_store_inventory.gate_in as gi', 'fcr.gi_id', '=', 'gi.id')
-                ->leftJoin('mbm_store_inventory.st_bin as b', 'fcr.bin_id', '=', 'b.id')
+                // ->leftJoin('mbm_store_inventory.st_bin as b', 'fcr.bin_id', '=', 'b.id')
+                ->leftJoin('mbm_store_inventory.st_warehouse as b', 'fcr.warehouse_id', '=', 'b.id')
                 ->whereBetween('gi.receive_date', [$fromDate, $toDate])
                 // ->when(isset($input['unit']) && in_array(2,$input['unit']), function($q) {
                 //     $q->where("fcr.checked", 1);
@@ -4814,7 +4815,7 @@ class ReportBuilderController extends Controller
                     $q->whereIn('fcr.unit_id', $input['unit']);
                 })
                 ->when(isset($input['warehouse_id']) && !empty($input['warehouse_id']), function ($q) use ($input) {
-                    $q->where('b.warehouse_id', $input['warehouse_id']);
+                    $q->where('b.id', $input['warehouse_id']);
                 })
                 ->when(isset($input['buyers']) && count($input['buyers']), function ($q) use ($input) {
                     $q->whereIn('gi.mr_buyer_b_id', $input['buyers']);
@@ -5937,7 +5938,7 @@ class ReportBuilderController extends Controller
 
         $inprocess = DB::table('mbm_store_inventory.fabric_color_rolls as fcr')
             ->leftJoin('mbm_store_inventory.st_bin as b', 'fcr.bin_id', '=', 'b.id')
-            ->leftJoin('mbm_store_inventory.st_warehouse as w', 'b.warehouse_id', '=', 'w.id')
+            ->leftJoin('mbm_store_inventory.st_warehouse as w', 'fcr.warehouse_id', '=', 'w.id')
             ->leftJoin('mbm_store_inventory.gate_in as gi', 'gi.id', '=', 'fcr.gi_id')
             ->leftJoin('mr_order_entry as o1', 'o1.order_id', '=', 'fcr.order_id')
             ->leftJoin('mr_order_entry as o2', 'o2.order_id', '=', 'fcr.gi_order_id')
@@ -6000,7 +6001,7 @@ class ReportBuilderController extends Controller
         $inventory = DB::table('mbm_store_inventory.fabric_color_rolls as fcr')
             ->join('mbm_store_inventory.st_inventory as invs', 'invs.roll', '=', 'fcr.roll_no') // INNER JOIN
             ->leftJoin('mbm_store_inventory.st_bin as bin', 'fcr.bin_id', '=', 'bin.id')
-            ->leftJoin('mbm_store_inventory.st_warehouse as w', 'bin.warehouse_id', '=', 'w.id')
+            ->leftJoin('mbm_store_inventory.st_warehouse as w', 'fcr.warehouse_id', '=', 'w.id')
             ->leftJoin('mbm_store_inventory.gate_in as gi', 'gi.id', '=', 'fcr.gi_id')
             ->leftJoin('mr_order_entry as o', 'o.order_id', '=', 'invs.order_id')
             ->select([
@@ -6246,7 +6247,7 @@ class ReportBuilderController extends Controller
             return response()->json([
                 "execution_time" => 'getRollInformations executed in ' . $executionTime . ' ms', 
                 "status" => "success",
-                "message" => "Opening rolls retrive successfully!",
+                "message" => "Opening rolls retrieve successfully!",
                 "data" => [
                     "title" => "Opening Rolls",
                     "details" => $opening->map(function ($item) {
@@ -6276,7 +6277,7 @@ class ReportBuilderController extends Controller
             // receive
             $inprocessRcv = DB::table('mbm_store_inventory.fabric_color_rolls as fcr')
                 ->leftJoin('mbm_store_inventory.st_bin as b', 'fcr.bin_id', '=', 'b.id')
-                ->leftJoin('mbm_store_inventory.st_warehouse as w', 'b.warehouse_id', '=', 'w.id')
+                ->leftJoin('mbm_store_inventory.st_warehouse as w', 'fcr.warehouse_id', '=', 'w.id')
                 ->leftJoin('mbm_store_inventory.gate_in as gi', 'gi.id', '=', 'fcr.gi_id')
                 ->leftJoin('mr_order_entry as o1', 'o1.order_id', '=', 'fcr.order_id')
                 ->leftJoin('mr_order_entry as o2', 'o2.order_id', '=', 'fcr.gi_order_id')
@@ -6338,7 +6339,7 @@ class ReportBuilderController extends Controller
             $inventoryRcv = DB::table('mbm_store_inventory.fabric_color_rolls as fcr')
                 ->join('mbm_store_inventory.st_inventory as invs', 'invs.roll', '=', 'fcr.roll_no') // INNER JOIN
                 ->leftJoin('mbm_store_inventory.st_bin as bin', 'fcr.bin_id', '=', 'bin.id')
-                ->leftJoin('mbm_store_inventory.st_warehouse as w', 'bin.warehouse_id', '=', 'w.id')
+                ->leftJoin('mbm_store_inventory.st_warehouse as w', 'fcr.warehouse_id', '=', 'w.id')
                 ->leftJoin('mbm_store_inventory.gate_in as gi', 'gi.id', '=', 'fcr.gi_id')
                 ->leftJoin('mr_order_entry as o', 'o.order_id', '=', 'invs.order_id')
                 ->select([
@@ -6430,7 +6431,7 @@ class ReportBuilderController extends Controller
                 ->join('mbm_store_inventory.st_inventory as sinv','sir.roll_no','sinv.roll')
                 ->join('mbm_store_inventory.fabric_color_rolls as fcr','sir.roll_no','fcr.roll_no')
                 ->leftJoin('mbm_store_inventory.st_bin as bin', 'fcr.bin_id', '=', 'bin.id')
-                ->leftJoin('mbm_store_inventory.st_warehouse as w', 'bin.warehouse_id', '=', 'w.id')
+                ->leftJoin('mbm_store_inventory.st_warehouse as w', 'fcr.warehouse_id', '=', 'w.id')
                 ->leftJoin('mbm_store_inventory.gate_in as gi', 'fcr.gi_id', '=', 'gi.id')
                 ->leftJoin('mbm_store_inventory.st_bin as b', 'fcr.bin_id', '=', 'b.id')
                 ->leftJoin('mr_order_entry as o', 'o.order_id', '=', 'sinv.order_id')
@@ -6682,7 +6683,7 @@ class ReportBuilderController extends Controller
             return response()->json([
                 "execution_time" => 'getRollInformations executed in ' . $executionTime . ' ms', 
                 "status" => "success",
-                "message" => "Opening rolls retrive successfully!",
+                "message" => "Opening rolls retrieve successfully!",
                 "data" => [
                     "title" => "Opening Rolls",
                     "details" => $closing->map(function ($item) {

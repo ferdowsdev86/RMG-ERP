@@ -813,29 +813,28 @@ class DirectGateInController extends Controller
                     ->pluck('cm_pi_master_id')
                     ->toArray();
             }
-
+            $getBooking = [];
             // get booking
-            $getBooking = DB::table('mr_booking_masters as bm')
-                ->select(
-                    'bm.id', 'bm.unit_id', 'bm.mr_booking_id as booking_no', 'bm.mr_buyer_b_id', 'bm.booking_supplier_id as mr_supplier_sup_id', 'bm.created_by', 'bm.sent_by', 'bm.total_booking_qty as total_qty',
-                    DB::raw("'booking' as source_point"),
-                    DB::raw("'Booking' as foc_type_name"),
-                    DB::raw("'' as pi_no"),
-                    DB::raw("'4' as ship_mode"),
-                )
-                ->where('bm.sent_status', 1)
-                ->whereIn('bm.pi_status', [0,2])
-                ->when($request->for_form == 'create', function ($query) {
-                    $query->whereIn('bm.store_rcv_status', [0,2]);
-                })
-                ->when(!empty($supplierIds), function ($query) use ($supplierIds) {
-                    if(count($supplierIds) > 0){
-                        $query->whereIn('bm.booking_supplier_id', $supplierIds);
-                    }
-                })
-                ->orderBy('bm.id', 'DESC')
-                ->get()
-                ->toArray();
+            if(count($supplierIds) > 0) {
+                $getBooking = DB::table('mr_booking_masters as bm')
+                    ->select(
+                        'bm.id', 'bm.unit_id', 'bm.mr_booking_id as booking_no', 'bm.mr_buyer_b_id', 'bm.booking_supplier_id as mr_supplier_sup_id', 'bm.created_by', 'bm.sent_by', 'bm.total_booking_qty as total_qty',
+                        DB::raw("'booking' as source_point"),
+                        DB::raw("'Booking' as foc_type_name"),
+                        DB::raw("'' as pi_no"),
+                        DB::raw("'4' as ship_mode"),
+                    )
+                    ->where('bm.sent_status', 1)
+                    ->whereIn('bm.pi_status', [0,2])
+                    ->whereIn('bm.booking_supplier_id', $supplierIds)
+                    ->when($request->for_form == 'create', function ($query) {
+                        $query->whereIn('bm.store_rcv_status', [0,2]);
+                    })
+                    ->orderBy('bm.id', 'DESC')
+                    ->get()
+                    ->toArray();
+            }
+            
             // get pi
             $getPi = DB::table('cm_pi_master as pm')
                 ->select(

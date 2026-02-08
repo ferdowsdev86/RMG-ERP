@@ -136,7 +136,7 @@ class NewBookingService
             ->where('c.booking_status', '<>', 1)//IS NOT FULL
             ->where('c.booking_status', '<>', 4)
             ->where("o.order_qty",">",0)
-            // ->where('o.order_id',22510)
+            // ->where('o.order_id',23036)
             ->whereIn('o.order_type',[1,2,3,5])
             ->whereIn('c.mr_supplier_sup_id', $request->mr_supplier_sup_id)
             ->get();
@@ -148,6 +148,7 @@ class NewBookingService
                     ->groupBy('order_id')
                     ->pluck('liability_qty', 'order_id');
             $query = $query->map(function($q) use ($ordLiabilityQty){
+
                 $q->liability_qty = 0;
                 if($q->ref_item == 'fabric')
                 {
@@ -157,8 +158,8 @@ class NewBookingService
               
                 $q->extra_qty = number_format(($q->consumption * ($q->extra_percent ?? 0)) / 100,4,'.','');
                 $q->unit_consumption = number_format(($q->consumption + $q->extra_qty),4,'.','');
-                if($q->ref_item == 'thread' && $q->size != null && $q->size > 0){
-                    $q->required_qty = round(($q->unit_consumption / $q->size) * $q->garments_qty);
+                if($q->ref_item == 'thread' && $q->size != null && $q->size > 0 && $q->costing_uom != 'Meter'){
+                    $q->required_qty = round(($q->unit_consumption / $q->size) * $q->garments_qty,2);
                 }else{
                     $q->required_qty = round($q->unit_consumption * $q->garments_qty);
                 }
@@ -201,7 +202,7 @@ class NewBookingService
             $data['buyer_items']                = $this->buyer_items;
             // $articleIds = collect($this->articles)->pluck('id')->toArray();
             //Set Item Wise Booking Data
-
+// dd($this->booking_items);
             foreach ($this->booking_items as &$item) {
                 $groupKey                   = implode('_',[$item['bom_id'],$item['order_id'],$item['bom_type'],$item['mr_cat_item_id']]);
                 $item['expand']             = true;
@@ -1885,11 +1886,11 @@ class NewBookingService
     private function editBooking()
     {
         $booking = DB::table('mr_booking as mb')
-            ->join('mr_order_bom_costing_booking AS c', 'mb.mr_order_bom_costing_booking_id', 'c.id')
-            ->join('mr_order_entry as o', 'mb.order_id', 'o.order_id')
-            ->join('mr_style as s', 'o.mr_style_stl_id', 's.stl_id')
-            ->join('cm_sales_contract as sc', 'o.sales_contract_id', 'sc.id')
-            ->join('mr_cat_item as i', 'mb.mr_cat_item_id', 'i.id')
+            ->leftJoin('mr_order_bom_costing_booking AS c', 'mb.mr_order_bom_costing_booking_id', 'c.id')
+            ->leftJoin('mr_order_entry as o', 'mb.order_id', 'o.order_id')
+            ->leftJoin('mr_style as s', 'o.mr_style_stl_id', 's.stl_id')
+            ->leftJoin('cm_sales_contract as sc', 'o.sales_contract_id', 'sc.id')
+            ->leftJoin('mr_cat_item as i', 'mb.mr_cat_item_id', 'i.id')
             ->leftJoin('mr_article as a', 'mb.art_id', 'a.id')
             ->leftJoin('mr_material_sub_cat as scat', 'i.mr_material_sub_cat_id', 'scat.msubcat_id')
             ->where('mb.booking_master_id',$this->booking_master_id)

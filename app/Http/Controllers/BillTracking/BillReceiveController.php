@@ -719,6 +719,7 @@ class BillReceiveController extends Controller
                 'code' => 'BL'.date('ymdHis'),
                 'invoice_no' => $input->invoice_no,
                 'bill_receive_type' => $input->bill_receive_type,
+                'gsl_unit' => (int) $input->bill_receive_type === 173 ? 1 : 0,
                 'transport_bill_type' => $input->transport_bill_type,
                 'service_support_bill_type' => $input->service_support_bill_type,
                 'department_id' => $departmentId,

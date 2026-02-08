@@ -899,7 +899,7 @@ export default {
         this.inputField.weight_record_status = this.resultData.weight_record_status;
         this.inputField.po_list = this.resultData.po_list;
         this.loader = false;
-        this.min_date = moment().subtract(2, 'days').format("YYYY-MM-DD");
+        this.min_date = moment().subtract(3, 'days').format("YYYY-MM-DD");
     },
     computed: {},
     methods: {

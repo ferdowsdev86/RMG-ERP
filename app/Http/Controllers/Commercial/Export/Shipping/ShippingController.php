@@ -486,16 +486,15 @@ class ShippingController extends Controller
                         return $data;
                     }
                 }
-                if(!empty($request->vessel_sail))
+                if(!empty($request->vessel_sail) && ($export_master->vessel_sail != $request->vessel_sail))
                 {
                     $vesselSail = date('Y-m-d', strtotime($request->vessel_sail));
+                    $today      = date('Y-m-d');
+                    $minDate    = date('Y-m-d', strtotime('-3 days'));
 
-                    $today     = date('Y-m-d');
-                    $minDate   = date('Y-m-d', strtotime('-2 days'));
-
-                    if ($vesselSail > $today || $vesselSail < $minDate) {
+                    if ($vesselSail < $minDate) {
                         $data['type'] = 'error';
-                        $data['message'] = 'Vessel sail date must be today or up to 2 days before today';
+                        $data['message'] = 'Vessel sail date cannot be earlier than 3 days from today';
                         return $data;
                     }
                 }

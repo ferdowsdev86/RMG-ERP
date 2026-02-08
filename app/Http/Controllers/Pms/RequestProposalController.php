@@ -1351,8 +1351,10 @@ class RequestProposalController extends Controller
                 'request_status' => 'rfp',
             ]);
 
+            // dd($requisitionIds);
+
             $requisition = RequisitionItem::with([
-                'requisition','product','material',
+                'requisition','product','material.item_uom',
                 'product.productUnit',
                 'product.attributes.attributeOption.attribute'
             ])
@@ -1365,17 +1367,23 @@ class RequestProposalController extends Controller
             ->where('requisition_id',$req_id)
             ->get();
 
+            // dd($requisition);
+
             $getProductIds=[];
             foreach($requisition as $data){
                 array_push($getProductIds,$data->product_id);
             }
+
+            // dd($getProductIds);
 
             $countProductDoesntHaveCoa = 0;
             foreach ($requisition as $key => $item) {
                 $account_id = '';
                 $coa_type = '';
                 if($req->type == 3){
+                    // dd($req->type);
                     $account_id= $item->material->inventory_account_id;
+                    // dd($account_id);
                     $coa_type = 1;
                 }else{
                     $account_id = $item->product->inventory_account_id > 0  ? $item->product->inventory_account_id : ($item->product->cwip_asset_account_id > 0 ? $item->product->cwip_asset_account_id : ($item->product->expense_account_id > 0 ? $item->product->expense_account_id : NULL));
@@ -1392,10 +1400,14 @@ class RequestProposalController extends Controller
 
             }
 
+            // dd($countProductDoesntHaveCoa);
+
             $selectSupplierIds=DB::table('pms.products_supplier')
             ->whereIn('product_id',$getProductIds)
             ->groupBy('supplier_id')
             ->get(['supplier_id']);
+
+            // dd($selectSupplierIds);
 
             $getSupplierIds=[];
             foreach($selectSupplierIds as $data){

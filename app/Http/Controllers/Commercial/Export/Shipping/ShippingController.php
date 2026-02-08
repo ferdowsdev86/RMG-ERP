@@ -490,11 +490,11 @@ class ShippingController extends Controller
                 {
                     $vesselSail = date('Y-m-d', strtotime($request->vessel_sail));
                     $today      = date('Y-m-d');
-                    $minDate    = date('Y-m-d', strtotime('-2 days'));
+                    $minDate    = date('Y-m-d', strtotime('-3 days'));
 
                     if ($vesselSail < $minDate) {
                         $data['type'] = 'error';
-                        $data['message'] = 'Vessel sail date cannot be earlier than 2 days from today';
+                        $data['message'] = 'Vessel sail date cannot be earlier than 3 days from today';
                         return $data;
                     }
                 }

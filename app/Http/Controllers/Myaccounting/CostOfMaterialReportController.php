@@ -847,7 +847,7 @@ class CostOfMaterialReportController extends Controller
             if ($q->_unit_id == 3) {
                 $q->factory = 'AQL';
             }
-            if($q->os_status > 0) {
+            if($q->prod_unit == '16' && $q->os_status > 0) {
                 $osUnit = $gslUnit[$q->order_id]??null;
                 if(in_array($osUnit, ['MBM', 'CEIL', 'AQL'])) {
                     $q->factory = $osUnit;
@@ -1424,7 +1424,7 @@ class CostOfMaterialReportController extends Controller
             if ($q->_unit_id == 3) {
                 $q->factory = 'AQL';
             }
-            if($q->os_status > 0) {
+            if($q->prod_unit == '16' && $q->os_status > 0) {
                 $osUnit = $gslUnit[$q->order_id]??null;
                 if(in_array($gslUnit, ['MBM', 'CEIL', 'AQL'])) {
                     $q->factory = $gslUnit;

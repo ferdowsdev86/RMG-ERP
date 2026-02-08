@@ -131,7 +131,7 @@ class CustomController extends Controller{
         // try {
             $sl = 1;
             $hr_units = DB::table('hr_unit')->select('hr_unit_id','hr_unit_short_name')->get()->keyBy('hr_unit_id');
-            $qry1 = DB::table('pms.fixed_asset_batches_dummy')
+            $qry1 = DB::table('pms.fixed_asset_batches_dummy_mbm')
             ->where('is_converted', 0)
             ->select(
                 '*',
@@ -243,7 +243,7 @@ class CustomController extends Controller{
                     $fabi->save();    
                 }
 
-                DB::table('pms.fixed_asset_batches_dummy')
+                DB::table('pms.fixed_asset_batches_dummy_mbm')
                 ->where([
                     'unit_id' => $row->unit_id, 
                     'product_id' => $row->product_id, 

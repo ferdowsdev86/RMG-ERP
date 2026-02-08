@@ -179,12 +179,12 @@
                                 </v-select>       
                             </td>
                             <td>
-                                <template v-if="(bookingItem.group_key === 'none' || bookingItem.po_exists) && Number(bookingItem.liability_qty) === 0">
+                                <!-- <template v-if="(bookingItem.group_key === 'none' || bookingItem.po_exists) && Number(bookingItem.liability_qty) === 0">
                                     {{ bk_item.garments_qty }}
                                 </template>
-                                <template v-else>
+                                <template v-else> -->
                                     <input type="text" v-model="bk_item.garments_qty" :id="`${i}_garments_qty`" @input="calculateRow(bk_item)" class="form-control form-control-sm text-center">
-                                </template>
+                                <!-- </template> -->
                             </td>
                             <td><input type="text" v-model="bk_item.unit_consumption" :id="`${i}_unit_consumption`" @input="calculateRow(bk_item)" class="form-control form-control-sm text-center"></td>
                             <td><input type="text" v-model="bk_item.unit_price" :id="`${i}_unit_price`"  @input="calculateRowTotal(bk_item)" class="form-control form-control-sm text-center"></td>

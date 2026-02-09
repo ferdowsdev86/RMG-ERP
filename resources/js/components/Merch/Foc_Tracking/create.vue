@@ -621,12 +621,24 @@ export default {
             style_item.items.splice(index, 1);
         },
         itemSet(item) {
-            let item_mcat_id = null;
+            /*let item_mcat_id = null;
             this.items.forEach(val => {
                 if (val.id == item.item_id) {
-                    item_mcat_id = val.mcat_id;
+                    if(val.ref_item === 'fabric') {
+                        item_mcat_id = 1;
+                    }else{
+                        item_mcat_id = 2;
+                    }
                 }
-            });
+            });*/
+            let item_mcat_id = null;
+
+            // find the item once
+            const foundItem = this.items.find(val => val.id === item.item_id);
+
+            if (foundItem) {
+                item_mcat_id = foundItem.ref_item === 'fabric' ? 1 : 2;
+            }
             if (item_mcat_id == '1') {
                 this.uom.forEach(val => {
                     if (val.measurement_short_name == 'yd.') {

@@ -280,7 +280,13 @@ class FocTrackingController extends Controller
 
                 $bookingID = $request->pi_no;
             } else {
-                $bookingID = uniqid(rand(0, 10000)) . date('ymd') . $request->supplier;
+                // $bookingID = uniqid(rand(0, 10000)) . date('ymd') . $request->supplier;
+                // $bookingID = ($request->unit??0).uniqid(rand(10000, 99999)) . date('ymd') . $request->supplier;
+                $bookingID =
+                    ($request->unit ?? 0) .
+                    substr(uniqid('', true), -5) .
+                    date('ymd') .
+                    ($request->supplier ?? '');
             }
 
             $booking_master_id = DB::table('mr_booking_masters')->insertGetId([

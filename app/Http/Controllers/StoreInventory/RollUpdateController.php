@@ -1289,8 +1289,9 @@ class RollUpdateController extends Controller
             
             $orderWisePi = collect($pi)->groupBy('order_id', true);
             // get bom/item
-            $getBom = DB::table('mr_order_bom_costing_booking as bom')
+            /*$getBom = DB::table('mr_order_bom_costing_booking as bom')
                 ->select(
+                    'bom.precost_unit_price as price',
                     'bom.order_id', 'bom.id as bom_id', 'bom.mr_cat_item_id as item_id',
                     'i.item_name',
                     // DB::raw("CONCAT_WS('-', i.item_name, i.ref_item) as item_name")
@@ -1298,11 +1299,34 @@ class RollUpdateController extends Controller
                 ->leftJoin('mr_cat_item as i', 'bom.mr_cat_item_id', 'i.id')
                 ->whereIn('bom.order_id', $ordIds)
                 ->whereIn('i.ref_item', ['fabric', 'pocketing', 'interlining'])
-                ->where('bom.precost_unit_price', '>', 0)
+                // ->where('bom.precost_unit_price', '>', 0)
                 // ->where('bom.mr_material_category_mcat_id', 1)
                 ->orderBy('i.id', 'asc')
                 ->get()
-                ->groupBy('order_id');
+                ->groupBy('order_id')
+                ->map(function($q){
+                    return collect($q)->orderByDesc('price')->unique('item_id');
+                });*/
+            $getBom = DB::table('mr_order_bom_costing_booking as bom')
+                ->select(
+                    'bom.precost_unit_price as price',
+                    'bom.order_id',
+                    'bom.id as bom_id',
+                    'bom.mr_cat_item_id as item_id',
+                    'i.item_name',
+                )
+                ->leftJoin('mr_cat_item as i', 'bom.mr_cat_item_id', '=', 'i.id')
+                ->whereIn('bom.order_id', $ordIds)
+                ->whereIn('i.ref_item', ['fabric', 'pocketing', 'interlining'])
+                ->orderBy('i.id', 'asc')
+                ->get()
+                ->groupBy('order_id')
+                ->map(function ($q) {
+                    return $q
+                        ->sortByDesc('price')
+                        ->unique('item_id')
+                        ->values();
+                });
 
             $orderPoData = collect($getOrder)->map(function ($order) use ($getPO, $orderWisePi, $getColor, $pi, $stlColors, $ordStock, $getBom) {
                 $poData = $getPO[$order->order_id] ?? '';

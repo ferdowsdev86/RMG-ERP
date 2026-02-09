@@ -422,91 +422,94 @@ class ChalanController extends Controller
                 // dd($inputField->pi);
                 $new_import_child_pi = [];
                 $pi_import_data_update = [];
-                foreach ($inputField->pi as $pi) {
-                    $import_child_id = DB::table('mbmcomm.import_child')->insertGetId([
-                        'import_id' => $import_master_id,
-                        'cm_pi_master_id' => $pi['pi_id'],
-                        'total_qty' => $pi['imp_qty'] ?? null,
-                        'total_value' => $pi['imp_value'] ?? null,
-                        'fabric_qty' => $pi['fabric_qty'] ?? null,
-                        'freight_charge' => $pi['freight_charge'] ?? null,
-                        'created_by' => auth()->user()->id,
-                    ]);
-
-                    foreach ($pi['final_pi_info'] as $pi_item) {
-      
-                        $import_child_item_details_id = DB::table('mbmcomm.import_child_item_details')->insertGetId([
-                            'mr_cat_item_id' => $pi_item['mr_cat_item_id'] ?? null,
-                            'mr_cat_item_mcat_id' => $pi_item['mr_cat_item_mcat_id'] ?? null,
-                            'import_id' => $import_master_id ?? null,
-                            'import_child_id' => $import_child_id ?? null,
-                            'cm_pi_master_id' => $pi_item['cm_pi_master_id'] ?? null,
-                            'cm_pi_details_id' => $pi_item['cm_pi_details_id'] ?? null,
-                            'order_id' => $pi_item['order_id'] ?? null,
-                            'uom' => $pi_item['uom'] ?? null,
-                            'pi_qty' => $pi_item['pi_qty'] ?? null,
-                            'pi_value' => $pi_item['pi_value'] ?? null,
-                            'prev_imp_qty' => $pi_item['prev_imp_qty'] ?? null,
-                            'prev_imp_value' => $pi_item['prev_imp_value'] ?? null,
-                            'qty' => $pi_item['imp_qty'] ?? null,
-                            'imp_value' => $pi_item['imp_value'] ?? null,
-                            'imp_price' => ($pi_item['imp_value']) > 0 && ($pi_item['imp_qty'] > 0) ? number_format(($pi_item['imp_value'] / $pi_item['imp_qty']),2,'.','') : 0,
-                            'depends_on' => $pi_item['depends_on'] ?? null,
-                            'art_id' => $pi_item['art_id'] ?? null,
+                if(count($inputField->pi) > 0)
+                {
+                    foreach ($inputField->pi as $pi) {
+                        $import_child_id = DB::table('mbmcomm.import_child')->insertGetId([
+                            'import_id' => $import_master_id,
+                            'cm_pi_master_id' => $pi['pi_id'],
+                            'total_qty' => $pi['imp_qty'] ?? null,
+                            'total_value' => $pi['imp_value'] ?? null,
+                            'fabric_qty' => $pi['fabric_qty'] ?? null,
+                            'freight_charge' => $pi['freight_charge'] ?? null,
+                            'created_by' => auth()->user()->id,
                         ]);
 
-                        foreach ($pi_item['details'] as $details) {
-                            if($details['checked'] != true){
-                                continue;
-                            }
-     
-                            $new_import_child_pi[] = [
-                                'import_child_item_details_id' => $import_child_item_details_id,
-                                'import_child_id' => $import_child_id,
-                                'import_id' => $import_master_id ?? null,
-                                'cm_pi_master_id' => $pi_item['cm_pi_master_id'] ?? null,
-                                'cm_pi_details_id' => $pi_item['cm_pi_details_id'] ?? null,
-                                'cm_pi_size_details_id' => $details['cm_pi_size_details_id'] ?? null,
+                        foreach ($pi['final_pi_info'] as $pi_item) {
+        
+                            $import_child_item_details_id = DB::table('mbmcomm.import_child_item_details')->insertGetId([
                                 'mr_cat_item_id' => $pi_item['mr_cat_item_id'] ?? null,
                                 'mr_cat_item_mcat_id' => $pi_item['mr_cat_item_mcat_id'] ?? null,
-                                'clr_id' => $details['clr_id'] ?? null,
-                                'po_id' => $details['po_id'] ?? null,
-                                'mr_product_size_id' => $details['size_id'] ?? null,
-                                'mr_product_size_name' => $details['mr_product_size_name'] ?? null,
-                                'tape_id' => $details['tape_id'] ?? null,
-                                'size_length' => $details['size_length'] ?? null,
-                                'pc_nine' => $details['clr_addt_name'] ?? null,
-                                'shade_id' => $details['shade_id'] ?? null,
-                                'brand_id' => $details['brand'] ?? null,
-                                'tex_id' => $details['tex_id'] ?? null,
-                                'pi_qty' => $details['pi_qty'] ?? null,
-                                'pi_value' => $details['pi_value'] ?? null,
-                                'pi_unit_price' => $details['pi_price'] ?? null,
-                                'qty' => $details['imp_qty'] ?? null,
-                                'imp_value' => $details['imp_value'] ?? null,
-                                'imp_price' => $details['imp_price'] ?? null,
-                                'uom' => $details['uom'] ?? null,
-                                'imp_uom' => $details['uom'] ?? null,
-                                'depends_on' => $details['depends_on'] ?? null,
-                                'order_id' => $details['order_id'] ?? null,
-                                'consumption' => $details['pi_unit_consumption'] ?? null,
-                                'garment_qty' => $details['garment_qty'] ?? null,
-                                'cm_pi_zipper_details_id' => isset($details['cm_pi_zipper_details_id']) ? $details['cm_pi_zipper_details_id'] : null,
-                                'country_id' => $details['cnt_id'] ?? null,
-                            ];
-                            if(!empty($details['cm_pi_size_details_id']))
-                            {
-                                $pi_import_data_update[] = [
-                                    'id' => $details['cm_pi_size_details_id'],
-                                    'import_qty' => $details['imp_qty'],
-                                    'import_value' => $details['imp_value'],
-                                ];
-                            }
-                            
+                                'import_id' => $import_master_id ?? null,
+                                'import_child_id' => $import_child_id ?? null,
+                                'cm_pi_master_id' => $pi_item['cm_pi_master_id'] ?? null,
+                                'cm_pi_details_id' => $pi_item['cm_pi_details_id'] ?? null,
+                                'order_id' => $pi_item['order_id'] ?? null,
+                                'uom' => $pi_item['uom'] ?? null,
+                                'pi_qty' => $pi_item['pi_qty'] ?? null,
+                                'pi_value' => $pi_item['pi_value'] ?? null,
+                                'prev_imp_qty' => $pi_item['prev_imp_qty'] ?? null,
+                                'prev_imp_value' => $pi_item['prev_imp_value'] ?? null,
+                                'qty' => $pi_item['imp_qty'] ?? null,
+                                'imp_value' => $pi_item['imp_value'] ?? null,
+                                'imp_price' => ($pi_item['imp_value']) > 0 && ($pi_item['imp_qty'] > 0) ? number_format(($pi_item['imp_value'] / $pi_item['imp_qty']),2,'.','') : 0,
+                                'depends_on' => $pi_item['depends_on'] ?? null,
+                                'art_id' => $pi_item['art_id'] ?? null,
+                            ]);
 
+                            foreach ($pi_item['details'] as $details) {
+                                if($details['checked'] != true){
+                                    continue;
+                                }
+        
+                                $new_import_child_pi[] = [
+                                    'import_child_item_details_id' => $import_child_item_details_id,
+                                    'import_child_id' => $import_child_id,
+                                    'import_id' => $import_master_id ?? null,
+                                    'cm_pi_master_id' => $pi_item['cm_pi_master_id'] ?? null,
+                                    'cm_pi_details_id' => $pi_item['cm_pi_details_id'] ?? null,
+                                    'cm_pi_size_details_id' => $details['cm_pi_size_details_id'] ?? null,
+                                    'mr_cat_item_id' => $pi_item['mr_cat_item_id'] ?? null,
+                                    'mr_cat_item_mcat_id' => $pi_item['mr_cat_item_mcat_id'] ?? null,
+                                    'clr_id' => $details['clr_id'] ?? null,
+                                    'po_id' => $details['po_id'] ?? null,
+                                    'mr_product_size_id' => $details['size_id'] ?? null,
+                                    'mr_product_size_name' => $details['mr_product_size_name'] ?? null,
+                                    'tape_id' => $details['tape_id'] ?? null,
+                                    'size_length' => $details['size_length'] ?? null,
+                                    'pc_nine' => $details['clr_addt_name'] ?? null,
+                                    'shade_id' => $details['shade_id'] ?? null,
+                                    'brand_id' => $details['brand'] ?? null,
+                                    'tex_id' => $details['tex_id'] ?? null,
+                                    'pi_qty' => $details['pi_qty'] ?? null,
+                                    'pi_value' => $details['pi_value'] ?? null,
+                                    'pi_unit_price' => $details['pi_price'] ?? null,
+                                    'qty' => $details['imp_qty'] ?? null,
+                                    'imp_value' => $details['imp_value'] ?? null,
+                                    'imp_price' => $details['imp_price'] ?? null,
+                                    'uom' => $details['uom'] ?? null,
+                                    'imp_uom' => $details['uom'] ?? null,
+                                    'depends_on' => $details['depends_on'] ?? null,
+                                    'order_id' => $details['order_id'] ?? null,
+                                    'consumption' => $details['pi_unit_consumption'] ?? null,
+                                    'garment_qty' => $details['garment_qty'] ?? null,
+                                    'cm_pi_zipper_details_id' => isset($details['cm_pi_zipper_details_id']) ? $details['cm_pi_zipper_details_id'] : null,
+                                    'country_id' => $details['cnt_id'] ?? null,
+                                ];
+                                if(!empty($details['cm_pi_size_details_id']))
+                                {
+                                    $pi_import_data_update[] = [
+                                        'id' => $details['cm_pi_size_details_id'],
+                                        'import_qty' => $details['imp_qty'],
+                                        'import_value' => $details['imp_value'],
+                                    ];
+                                }
+                                
+
+                            }
                         }
+                        
                     }
-                    
                 }
 
                 if (!empty($new_import_child_pi)) {
@@ -514,9 +517,13 @@ class ChalanController extends Controller
                     if($inserted && !empty($pi_import_data_update)){
                         foreach($pi_import_data_update as $pi_update){
                             $sizeDetails = CmPiSizeDetail::find($pi_update['id']);
-                            $sizeDetails->import_qty += $pi_update['import_qty'] ?? 0;
-                            $sizeDetails->import_value += $pi_update['import_value'] ?? 0;
-                            $sizeDetails->save();
+                            if($sizeDetails)
+                            {
+                                $sizeDetails->import_qty += $pi_update['import_qty'] ?? 0;
+                                $sizeDetails->import_value += $pi_update['import_value'] ?? 0;
+                                $sizeDetails->save();
+                            }
+                            
                         }
                     }
                 }
@@ -2246,45 +2253,67 @@ class ChalanController extends Controller
             $new_import_child_pi_ids = [];
             $new_import_child_item_details_ids = [];
 
-            foreach ($inputField->pi as $pi) {
+            if(count($inputField->pi) > 0)
+            {
+                foreach ($inputField->pi as $pi) {
 
-                // if (isset($pi['is_dirty']) && $pi['is_dirty'] == false) {
-                //     $new_import_child_ids[] = $pi['import_child_id'];
-                //     continue;
-                // }
+                    // if (isset($pi['is_dirty']) && $pi['is_dirty'] == false) {
+                    //     $new_import_child_ids[] = $pi['import_child_id'];
+                    //     continue;
+                    // }
 
-                if (isset($pi['import_child_id']) && !empty($pi['import_child_id'])) {
-                    // UPDATE import_child
-                    DB::table('mbmcomm.import_child')
-                        ->where('id', $pi['import_child_id'])
-                        ->update([
-                            'total_qty'   => $pi['imp_qty'],
-                            'total_value' => $pi['imp_value'],
-                            'fabric_qty' => $pi['fabric_qty'] ?? null,
-                            'updated_by'  => auth()->id(),
-                        ]);
-
-                    $import_child_id = $pi['import_child_id'];
-                } else {
-                    // INSERT import_child
-                    $import_child_id = DB::table('mbmcomm.import_child')->insertGetId([
-                        'import_id'        => $import_master_id,
-                        'cm_pi_master_id' => $pi['pi_id'],
-                        'total_qty'       => $pi['imp_qty'],
-                        'total_value'     => $pi['imp_value'],
-                        'fabric_qty' => $pi['fabric_qty'] ?? null,
-                        'freight_charge' => $pi['freight_charge'] ?? null,
-                        'created_by'      => auth()->id(),
-                    ]);
-                    
-                }
-              
-                $new_import_child_ids[] =  $import_child_id;
-                foreach ($pi['final_pi_info'] as $pi_item) {
-                    if(isset($pi_item['import_child_item_details_id']) && !empty($pi_item['import_child_item_details_id'])){
-                        DB::table('mbmcomm.import_child_item_details')
-                            ->where('id', $pi_item['import_child_item_details_id'])
+                    if (isset($pi['import_child_id']) && !empty($pi['import_child_id'])) {
+                        // UPDATE import_child
+                        DB::table('mbmcomm.import_child')
+                            ->where('id', $pi['import_child_id'])
                             ->update([
+                                'total_qty'   => $pi['imp_qty'],
+                                'total_value' => $pi['imp_value'],
+                                'fabric_qty' => $pi['fabric_qty'] ?? null,
+                                'updated_by'  => auth()->id(),
+                            ]);
+
+                        $import_child_id = $pi['import_child_id'];
+                    } else {
+                        // INSERT import_child
+                        $import_child_id = DB::table('mbmcomm.import_child')->insertGetId([
+                            'import_id'        => $import_master_id,
+                            'cm_pi_master_id' => $pi['pi_id'],
+                            'total_qty'       => $pi['imp_qty'],
+                            'total_value'     => $pi['imp_value'],
+                            'fabric_qty' => $pi['fabric_qty'] ?? null,
+                            'freight_charge' => $pi['freight_charge'] ?? null,
+                            'created_by'      => auth()->id(),
+                        ]);
+                        
+                    }
+                
+                    $new_import_child_ids[] =  $import_child_id;
+                    foreach ($pi['final_pi_info'] as $pi_item) {
+                        if(isset($pi_item['import_child_item_details_id']) && !empty($pi_item['import_child_item_details_id'])){
+                            DB::table('mbmcomm.import_child_item_details')
+                                ->where('id', $pi_item['import_child_item_details_id'])
+                                ->update([
+                                    'pi_qty' => $pi_item['pi_qty'] ?? null,
+                                    'pi_value' => $pi_item['pi_value'] ?? null,
+                                    'prev_imp_qty' => $pi_item['prev_imp_qty'] ?? null,
+                                    'prev_imp_value' => $pi_item['prev_imp_value'] ?? null,
+                                    'qty' => $pi_item['imp_qty'] ?? null,
+                                    'imp_value' => $pi_item['imp_value'] ?? null,
+                                    'imp_price' => ($pi_item['imp_value']) > 0 && ($pi_item['imp_qty'] > 0) ? number_format(($pi_item['imp_value'] / $pi_item['imp_qty']),2,'.','') : 0,
+                                    // 'updated_by' => auth()->id(),
+                                ]);
+                            $import_child_item_details_id = $pi_item['import_child_item_details_id'];
+                        } else {
+                            $import_child_item_details_id = DB::table('mbmcomm.import_child_item_details')->insertGetId([
+                                'mr_cat_item_id' => $pi_item['mr_cat_item_id'] ?? null,
+                                'mr_cat_item_mcat_id' => $pi_item['mr_cat_item_mcat_id'] ?? null,
+                                'import_id' => $import_master_id ?? null,
+                                'import_child_id' => $import_child_id ?? null,
+                                'cm_pi_master_id' => $pi_item['cm_pi_master_id'] ?? null,
+                                'cm_pi_details_id' => $pi_item['cm_pi_details_id'] ?? null,
+                                'order_id' => $pi_item['order_id'] ?? null,
+                                'uom' => $pi_item['uom'] ?? null,
                                 'pi_qty' => $pi_item['pi_qty'] ?? null,
                                 'pi_value' => $pi_item['pi_value'] ?? null,
                                 'prev_imp_qty' => $pi_item['prev_imp_qty'] ?? null,
@@ -2292,115 +2321,96 @@ class ChalanController extends Controller
                                 'qty' => $pi_item['imp_qty'] ?? null,
                                 'imp_value' => $pi_item['imp_value'] ?? null,
                                 'imp_price' => ($pi_item['imp_value']) > 0 && ($pi_item['imp_qty'] > 0) ? number_format(($pi_item['imp_value'] / $pi_item['imp_qty']),2,'.','') : 0,
-                                // 'updated_by' => auth()->id(),
+                                'depends_on' => $pi_item['depends_on'] ?? null,
+                                'art_id' => $pi_item['art_id'] ?? null,
                             ]);
-                        $import_child_item_details_id = $pi_item['import_child_item_details_id'];
-                    } else {
-                        $import_child_item_details_id = DB::table('mbmcomm.import_child_item_details')->insertGetId([
-                            'mr_cat_item_id' => $pi_item['mr_cat_item_id'] ?? null,
-                            'mr_cat_item_mcat_id' => $pi_item['mr_cat_item_mcat_id'] ?? null,
-                            'import_id' => $import_master_id ?? null,
-                            'import_child_id' => $import_child_id ?? null,
-                            'cm_pi_master_id' => $pi_item['cm_pi_master_id'] ?? null,
-                            'cm_pi_details_id' => $pi_item['cm_pi_details_id'] ?? null,
-                            'order_id' => $pi_item['order_id'] ?? null,
-                            'uom' => $pi_item['uom'] ?? null,
-                            'pi_qty' => $pi_item['pi_qty'] ?? null,
-                            'pi_value' => $pi_item['pi_value'] ?? null,
-                            'prev_imp_qty' => $pi_item['prev_imp_qty'] ?? null,
-                            'prev_imp_value' => $pi_item['prev_imp_value'] ?? null,
-                            'qty' => $pi_item['imp_qty'] ?? null,
-                            'imp_value' => $pi_item['imp_value'] ?? null,
-                            'imp_price' => ($pi_item['imp_value']) > 0 && ($pi_item['imp_qty'] > 0) ? number_format(($pi_item['imp_value'] / $pi_item['imp_qty']),2,'.','') : 0,
-                            'depends_on' => $pi_item['depends_on'] ?? null,
-                            'art_id' => $pi_item['art_id'] ?? null,
-                        ]);
-                        
-                    }
-                    
-                    if($pi_item['imp_qty'] > 0)
-                    {
-                         $new_import_child_item_details_ids[] = $import_child_item_details_id;
-                    }
-                 
-                    foreach ($pi_item['details'] as $details) {
-                        if($details['checked'] != true){
-                            continue;
-                        }
-                        $old = null;
-                        if (isset($details['import_child_pi_id']) && !empty($details['import_child_pi_id'])) {
-                            $old = $old_import_child_pi[$details['import_child_pi_id']] ?? null;
-                            $new_import_child_pi_ids[] = $details['import_child_pi_id'];
-                        }
-              
-                        if (!$old) {
-
-                            $importChildPiId = DB::table('mbmcomm.import_child_pi')->insertGetId([
-                               'import_child_item_details_id' => $import_child_item_details_id,
-                                'import_child_id' => $import_child_id,
-                                'import_id' => $import_master_id ?? null,
-                                'cm_pi_master_id' => $pi_item['cm_pi_master_id'] ?? null,
-                                'cm_pi_details_id' => $pi_item['cm_pi_details_id'] ?? null,
-                                'cm_pi_size_details_id' => $details['cm_pi_size_details_id'] ?? null,
-                                'mr_cat_item_id' => $pi_item['mr_cat_item_id'] ?? null,
-                                'mr_cat_item_mcat_id' => $pi_item['mr_cat_item_mcat_id'] ?? null,
-                                'clr_id' => $details['clr_id'] ?? null,
-                                'po_id' => $details['po_id'] ?? null,
-                                'mr_product_size_id' => $details['size_id'] ?? null,
-                                'mr_product_size_name' => $details['mr_product_size_name'] ?? null,
-                                'tape_id' => $details['tape_id'] ?? null,
-                                'size_length' => $details['size_length'] ?? null,
-                                'pc_nine' => $details['clr_addt_name'] ?? null,
-                                'shade_id' => $details['shade_id'] ?? null,
-                                'brand_id' => $details['brand'] ?? null,
-                                'tex_id' => $details['tex_id'] ?? null,
-                                'pi_qty' => $details['pi_qty'] ?? null,
-                                'pi_value' => $details['pi_value'] ?? null,
-                                'pi_unit_price' => $details['pi_price'] ?? null,
-                                'qty' => $details['imp_qty'] ?? null,
-                                'imp_value' => $details['imp_value'] ?? null,
-                                'imp_price' => $details['imp_price'] ?? null,
-                                'uom' => $details['uom'] ?? null,
-                                'imp_uom' => $details['uom'] ?? null,
-                                'depends_on' => $details['depends_on'] ?? null,
-                                'order_id' => $details['order_id'] ?? null,
-                                'consumption' => $details['pi_unit_consumption'] ?? null,
-                                'garment_qty' => $details['garment_qty'] ?? null,
-                                'cm_pi_zipper_details_id' => isset($details['cm_pi_zipper_details_id']) ? $details['cm_pi_zipper_details_id'] : null,
-                                'country_id' => $details['cnt_id'] ?? null,
-                            ]);
-                            $new_import_child_pi_ids[] = $importChildPiId;
-                            if(!empty($details['cm_pi_size_details_id']))
-                            {
-                                $sizeDetails = CmPiSizeDetail::find($details['cm_pi_size_details_id']);
-                                $sizeDetails->import_qty += $details['imp_qty'] ?? 0;
-                                $sizeDetails->import_value += $details['imp_value'] ?? 0;
-                                $sizeDetails->save();
-                            }
                             
-
-
-                        } else {
-
-                            DB::table('mbmcomm.import_child_pi')
-                                ->where('id', $old->id)
-                                ->update([
-                                    'qty'       => $details['imp_qty'],
-                                    'imp_value' => $details['imp_value'],
-                                ]);
-                            if(!empty($details['cm_pi_size_details_id']))
-                            {
-                                 $sizeDetails = CmPiSizeDetail::find($details['cm_pi_size_details_id']);
-                                $sizeDetails->import_qty = ($sizeDetails->import_qty - ($old->qty ?? 0)) + $details['imp_qty'];
-                                $sizeDetails->import_value = ($sizeDetails->import_value - ($old->imp_value ?? 0)) + $details['imp_value'];
-                                $sizeDetails->save();
+                        }
+                        
+                        if($pi_item['imp_qty'] > 0)
+                        {
+                            $new_import_child_item_details_ids[] = $import_child_item_details_id;
+                        }
+                    
+                        foreach ($pi_item['details'] as $details) {
+                            if($details['checked'] != true){
+                                continue;
                             }
-                           
+                            $old = null;
+                            if (isset($details['import_child_pi_id']) && !empty($details['import_child_pi_id'])) {
+                                $old = $old_import_child_pi[$details['import_child_pi_id']] ?? null;
+                                $new_import_child_pi_ids[] = $details['import_child_pi_id'];
+                            }
+                
+                            if (!$old) {
+
+                                $importChildPiId = DB::table('mbmcomm.import_child_pi')->insertGetId([
+                                'import_child_item_details_id' => $import_child_item_details_id,
+                                    'import_child_id' => $import_child_id,
+                                    'import_id' => $import_master_id ?? null,
+                                    'cm_pi_master_id' => $pi_item['cm_pi_master_id'] ?? null,
+                                    'cm_pi_details_id' => $pi_item['cm_pi_details_id'] ?? null,
+                                    'cm_pi_size_details_id' => $details['cm_pi_size_details_id'] ?? null,
+                                    'mr_cat_item_id' => $pi_item['mr_cat_item_id'] ?? null,
+                                    'mr_cat_item_mcat_id' => $pi_item['mr_cat_item_mcat_id'] ?? null,
+                                    'clr_id' => $details['clr_id'] ?? null,
+                                    'po_id' => $details['po_id'] ?? null,
+                                    'mr_product_size_id' => $details['size_id'] ?? null,
+                                    'mr_product_size_name' => $details['mr_product_size_name'] ?? null,
+                                    'tape_id' => $details['tape_id'] ?? null,
+                                    'size_length' => $details['size_length'] ?? null,
+                                    'pc_nine' => $details['clr_addt_name'] ?? null,
+                                    'shade_id' => $details['shade_id'] ?? null,
+                                    'brand_id' => $details['brand'] ?? null,
+                                    'tex_id' => $details['tex_id'] ?? null,
+                                    'pi_qty' => $details['pi_qty'] ?? null,
+                                    'pi_value' => $details['pi_value'] ?? null,
+                                    'pi_unit_price' => $details['pi_price'] ?? null,
+                                    'qty' => $details['imp_qty'] ?? null,
+                                    'imp_value' => $details['imp_value'] ?? null,
+                                    'imp_price' => $details['imp_price'] ?? null,
+                                    'uom' => $details['uom'] ?? null,
+                                    'imp_uom' => $details['uom'] ?? null,
+                                    'depends_on' => $details['depends_on'] ?? null,
+                                    'order_id' => $details['order_id'] ?? null,
+                                    'consumption' => $details['pi_unit_consumption'] ?? null,
+                                    'garment_qty' => $details['garment_qty'] ?? null,
+                                    'cm_pi_zipper_details_id' => isset($details['cm_pi_zipper_details_id']) ? $details['cm_pi_zipper_details_id'] : null,
+                                    'country_id' => $details['cnt_id'] ?? null,
+                                ]);
+                                $new_import_child_pi_ids[] = $importChildPiId;
+                                if(!empty($details['cm_pi_size_details_id']))
+                                {
+                                    $sizeDetails = CmPiSizeDetail::find($details['cm_pi_size_details_id']);
+                                    $sizeDetails->import_qty += $details['imp_qty'] ?? 0;
+                                    $sizeDetails->import_value += $details['imp_value'] ?? 0;
+                                    $sizeDetails->save();
+                                }
+                                
+
+
+                            } else {
+
+                                DB::table('mbmcomm.import_child_pi')
+                                    ->where('id', $old->id)
+                                    ->update([
+                                        'qty'       => $details['imp_qty'],
+                                        'imp_value' => $details['imp_value'],
+                                    ]);
+                                if(!empty($details['cm_pi_size_details_id']))
+                                {
+                                    $sizeDetails = CmPiSizeDetail::find($details['cm_pi_size_details_id']);
+                                    $sizeDetails->import_qty = ($sizeDetails->import_qty - ($old->qty ?? 0)) + $details['imp_qty'];
+                                    $sizeDetails->import_value = ($sizeDetails->import_value - ($old->imp_value ?? 0)) + $details['imp_value'];
+                                    $sizeDetails->save();
+                                }
+                            
+                            }
                         }
                     }
                 }
             }
-
+            
             $removed = array_diff(array_keys($old_import_child_pi->toArray()), $new_import_child_pi_ids);
 
             if(count($removed) > 0)
@@ -2408,9 +2418,13 @@ class ChalanController extends Controller
                 foreach ($removed as $removed_id) {
                     $old = $old_import_child_pi[$removed_id];
                     $sizeDetails = CmPiSizeDetail::find($old->cm_pi_size_details_id);
-                    $sizeDetails->import_qty -= $old->qty ?? 0 ;
-                    $sizeDetails->import_value -= $old->imp_value ?? 0;
-                    $sizeDetails->save();
+                    if($sizeDetails)
+                    {
+                        $sizeDetails->import_qty = $sizeDetails->import_qty > 0 ? ($sizeDetails->import_qty - ($old->qty ?? 0)) : 0;
+                        $sizeDetails->import_value = $sizeDetails->import_value > 0 ? ($sizeDetails->import_value - ($old->imp_value ?? 0)) : 0;
+                        $sizeDetails->save();
+                    }
+                    
                     DB::table('mbmcomm.import_child_pi')
                         ->where('id', $removed_id)
                         ->delete();
@@ -2429,9 +2443,13 @@ class ChalanController extends Controller
                     ->get();
                 foreach ($import_childs as $import_child) {
                     $sizeDetails = CmPiSizeDetail::find($import_child->cm_pi_size_details_id);
-                    $sizeDetails->import_qty = $sizeDetails->import_qty > 0 ? $sizeDetails->import_qty - ($import_child->qty ?? 0) : 0;
-                    $sizeDetails->import_value = $sizeDetails->import_value > 0 ? $sizeDetails->import_value - ($import_child->imp_value ?? 0) : 0;
-                    $sizeDetails->save();
+                    if( $sizeDetails)
+                    {
+                         $sizeDetails->import_qty = $sizeDetails->import_qty > 0 ? $sizeDetails->import_qty - ($import_child->qty ?? 0) : 0;
+                        $sizeDetails->import_value = $sizeDetails->import_value > 0 ? $sizeDetails->import_value - ($import_child->imp_value ?? 0) : 0;
+                        $sizeDetails->save();
+                    }
+                   
                 }
                DB::table('mbmcomm.import_child_pi')
                     ->whereIn('import_child_item_details_id', $removed_item_details_ids)
@@ -2452,9 +2470,13 @@ class ChalanController extends Controller
                     ->get();
                 foreach ($import_childs as $import_child) {
                     $sizeDetails = CmPiSizeDetail::find($import_child->cm_pi_size_details_id);
-                    $sizeDetails->import_qty = $sizeDetails->import_qty > 0 ? $sizeDetails->import_qty - ($import_child->qty ?? 0) : 0;
-                    $sizeDetails->import_value = $sizeDetails->import_value > 0 ? $sizeDetails->import_value - ($import_child->imp_value ?? 0) : 0;
-                    $sizeDetails->save();
+                    if($sizeDetails)
+                    {
+                        $sizeDetails->import_qty = $sizeDetails->import_qty > 0 ? $sizeDetails->import_qty - ($import_child->qty ?? 0) : 0;
+                        $sizeDetails->import_value = $sizeDetails->import_value > 0 ? $sizeDetails->import_value - ($import_child->imp_value ?? 0) : 0;
+                        $sizeDetails->save();
+                    }
+                    
 
                     $import_child->delete();
                 }
@@ -2691,7 +2713,7 @@ class ChalanController extends Controller
                 $data["type"] = "success";
                 $data["message"] = "BL No. $inputField->transport_doc_no Successfully Updated";
             }
- 
+
             DB::commit();
             $data['type'] = 'success';
             $data['message'] = 'Sucessfully Consignment Update';

@@ -2785,7 +2785,7 @@ class OrderController extends Controller
                 ->get();
             // dd($poBomNCosting);
 
-            $orderSailingFob = DB::table("mbmcomm.export_child_po_info as ex")
+            $orderSellingFob = DB::table("mbmcomm.export_child_po_info as ex")
                     ->select(
                         DB::raw('ROUND(SUM(po.selling_fob * ex.inv_qty) / SUM(ex.inv_qty), 4) AS weighted_fob'),
                         'ex.mr_order_entry_order_id AS order_id',
@@ -2796,7 +2796,7 @@ class OrderController extends Controller
                     ->groupBy('ex.mr_order_entry_order_id')
                     ->get()->first()->weighted_fob ?? 0;
 
-            // dd($orderSailingFob);
+            // dd($orderSellingFob);
 
             // pi
             $getPiData = DB::table('cm_pi_details as pd')
@@ -3275,7 +3275,7 @@ class OrderController extends Controller
                 'prodOrd' => $prodOrd,
                 'orderBomCost' => $orderBomCost,
                 'summary' => $summary,
-                'sailing_fob' => $orderSailingFob
+                'selling_fob' => $orderSellingFob
             ];
         } catch (\Exception $e) {
             $data['message'] = $e->getMessage();
@@ -3295,7 +3295,29 @@ class OrderController extends Controller
             $poBomNCosting = DB::table("mr_order_bom_costing_booking as bom")
                 ->where("order_id", $ordId)
                 ->get();
-
+            // po price
+            /*$sellingFob = DB::table('mr_purchase_order')
+                ->where('mr_order_entry_order_id', $ordId)
+                ->selectRaw('
+                    CASE 
+                        WHEN SUM(po_qty) = 0 THEN 0
+                        ELSE ROUND(SUM(selling_fob * po_qty) / SUM(po_qty), 2)
+                    END as weighted_avg_selling_fob
+                ')
+                ->value('weighted_avg_selling_fob')??0;*/
+            $sellingFob = DB::table('mbmcomm.export_child_po_info as ex')
+                ->leftJoin('mr_purchase_order as po', 'po.po_id', '=', 'ex.mr_purchase_order_id')
+                ->whereNotNull('ex.export_master_id')
+                ->where('ex.mr_order_entry_order_id', $ordId)
+                ->groupBy('ex.mr_order_entry_order_id')
+                ->selectRaw('
+                    CASE 
+                        WHEN SUM(ex.inv_qty) = 0 THEN 0
+                        ELSE ROUND(SUM(po.selling_fob * ex.inv_qty) / SUM(ex.inv_qty), 4)
+                    END AS weighted_fob
+                ')
+                ->first()
+                ->weighted_fob ?? 0;
             // pi
             $getPiData = DB::table('cm_pi_details as pd')
                 ->select('pd.id as pi_details_id', 'pd.pi_qty', 'pd.pi_value', 'pd.mr_order_bom_costing_booking_id as bom_id', 'pd.consumption', 'pd.uom', 'pm.pi_no', 'pm.id', 'pm.ref_pi_id', 'pd.garments_qty')
@@ -3521,6 +3543,7 @@ class OrderController extends Controller
             $summary['agent_fob'] = number_format((float)($otherCosting->agent_fob??0), 2, '.', '');
             $summary['buyer_fob'] = number_format((float)($otherCosting->buyer_fob??0), 4, '.', '');
             $summary['total_fob'] = $summary['agent_fob'];
+            $summary['selling_fob'] = $sellingFob;
             $data['summary'] = $summary;
             $data["type"] = "success";
             $data['values'] = $poBomNCosting->values();

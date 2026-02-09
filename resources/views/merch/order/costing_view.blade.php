@@ -1233,7 +1233,7 @@
                                                                 <th class="sp_value_{{$special_operation->opr_name}}">{{ round(((float)($special_operation->unit_price ?? 0) * (float)($order->order_qty ?? 0)), 2) }}</th>
                                                                 <td colspan="2"></td>
                                                                 <th class="sp_cost_{{$special_operation->opr_name}}">{{ round($special_operation->unit_price,4) }}</th>
-                                                                <td></td>
+                                                                <td colspan="2"></td>
                                                                 <th class="sp_value_{{ Str::slug($special_operation->opr_name) }} d-none toggle-visibility">
                                                                     {{ round((float)$special_operation->unit_price * (float)($prodOrd->ship_qty ?? 0), 2) }}
                                                                 </th>
@@ -1370,16 +1370,22 @@
                                                                 <b class="{{ $postCostCM < 0?'text-red':'text-success' }}">{{ $order->order_status == 'Completed'?$other_cost->post_cm:0 }}</b>
                                                             </td>
                                                             <td></td>
-                                                            <th class="cm_value">{{ round($postCostCM * $order->order_qty, 4) }}</th>
+                                                            <th class="cm_value">{{ round(($other_cost->post_cm??0) * $order->order_qty, 4) }}</th>
                                                             @php
                                                                 $calPostCM = collect($poBomNCosting)->sum('price_diff')??0;
                                                             @endphp
 
                                                             <td>&nbsp;</td>
                                                                                                                                                     
-                                                            <td class="cm_column text-success" style="font-weight: 700; font-size: 12px !important;">{{ $prodOrd->ship_qty > 0 ? number_format((($sailing_fob * $prodOrd->ship_qty) - $totalMaterialCostByShip) / $prodOrd->ship_qty, 2, '.', '') : 0 }}</td>
+                                                            <td class="cm_column text-success" style="font-weight: 700; font-size: 12px !important;">
+                                                                <!-- {{ $prodOrd->ship_qty > 0 ? number_format((($selling_fob * $prodOrd->ship_qty) - $totalMaterialCostByShip) / $prodOrd->ship_qty, 2, '.', '') : 0 }} -->
+                                                                {{ $order->order_status == 'Completed'?$other_cost->post_cm:0 }}
+                                                            </td>
                                                             <td>&nbsp;</td>
-                                                            <td style="font-weight: 700" title="fob:{{$totalFobShipValue}} - cost: {{$totalMaterialCostByShip}}">{{ number_format(($sailing_fob * $prodOrd->ship_qty) - $totalMaterialCostByShip, 2, '.', '') }}</td>
+                                                            <td style="font-weight: 700" title="fob:{{$totalFobShipValue}} - cost: {{$totalMaterialCostByShip}}">
+                                                                <!-- {{ number_format(($selling_fob * $prodOrd->ship_qty) - $totalMaterialCostByShip, 2, '.', '') }} -->
+                                                                {{ round(($other_cost->post_cm??0) * $prodOrd->ship_qty, 4) }}
+                                                            </td>
 
                                                             <td class="d-none toggle-visibility">
                                                                 <b class="{{ $calPostCM < 0?'text-red':'text-success' }}">{{ round($calPostCM,4) }}</b>
@@ -1561,13 +1567,13 @@
                                                                 {{ $totalFobValue }}
                                                             </th>
 
-                                                            <th>Sailing FOB:</th>
+                                                            <th>Selling FOB</th>
                                                             <th class="total_fob">
-                                                                {{ $sailing_fob }}
+                                                                {{ $selling_fob }}
                                                             </th>
                                                             <td></td>
                                                             @php
-                                                                $totalFobValue = $sailing_fob * $prodOrd->ship_qty;
+                                                                $totalFobValue = $selling_fob * $prodOrd->ship_qty;
                                                             @endphp
                                                             <th class="total_fob_value">
                                                                 {{ $totalFobValue }}

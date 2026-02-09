@@ -1298,6 +1298,7 @@ class RollUpdateController extends Controller
                 ->leftJoin('mr_cat_item as i', 'bom.mr_cat_item_id', 'i.id')
                 ->whereIn('bom.order_id', $ordIds)
                 ->whereIn('i.ref_item', ['fabric', 'pocketing', 'interlining'])
+                ->where('bom.precost_unit_price', '>', 0)
                 // ->where('bom.mr_material_category_mcat_id', 1)
                 ->orderBy('i.id', 'asc')
                 ->get()
@@ -2539,7 +2540,7 @@ class RollUpdateController extends Controller
                 // check in details
                 $gInDId = $giChildDataKey[$gKey] ?? null;
                 
-                if($gInDId != null && ($gInDId != $roll['gi_details_id'] || $p['gi_details_id'] == null)) {
+                if(!isset($roll['gi_details_id']) || ($gInDId != null && (isset($roll['gi_details_id']) && $gInDId != $roll['gi_details_id']) || empty($p['gi_details_id']))) {
                     $p['gi_details_id'] = $gInDId;
                     $roll['gi_details_id'] = $gInDId;
                     // dd($gInDId);

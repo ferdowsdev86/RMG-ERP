@@ -104,12 +104,8 @@ class TrialBalanceController extends Controller
             ->when(!empty($unit_id) && !in_array(-1, $unit_id), function ($q) use ($unit_id) {
                 $q->whereIn('e.unit_id', $unit_id);
             })
-            // ->where('ei.chart_of_account_id', 177)
             // ->selectRaw(
-            //     'COALESCE(IF(ei.debit_credit = "D", ei.amount, 0), 0) as op_bal_d'
-            // )
-            // ->selectRaw(
-            //     'COALESCE(IF(ei.debit_credit = "C", ei.amount, 0), 0) as op_bal_c'
+            //     'COALESCE(IF(ei.debit_credit = "D", ei.amount, -ei.amount), 0) as op_bal',
             // )
             ->groupBy('coa.id', 'coa.name', 'coa.code')
             ->get()

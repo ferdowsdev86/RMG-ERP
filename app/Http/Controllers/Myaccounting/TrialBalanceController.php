@@ -111,12 +111,12 @@ class TrialBalanceController extends Controller
             ->keyBy('id');
             
         $opBals = [];
-        foreach($openingBalances2 as $op_ftc){
+        foreach($openingBalances as $op_ftc){
             $opBals[$op_ftc->id] = [
                 'id' => $op_ftc->id,
                 'name' => $op_ftc->name,
                 'code' => $op_ftc->code,
-                'opening_balance' => isset($openingBalances[$op_ftc->id]) ? $openingBalances[$op_ftc->id]->op_bal + $op_ftc->op_bal : $op_ftc->op_bal,
+                'opening_balance' => isset($openingBalances2[$op_ftc->id]) ? $openingBalances2[$op_ftc->id]->op_bal + $op_ftc->op_bal : $op_ftc->op_bal,
             ];
         }
 

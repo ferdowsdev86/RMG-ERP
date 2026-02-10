@@ -80,33 +80,42 @@ class TrialBalanceController extends Controller
             ->select(
                 'coa.id', 'coa.name', 'coa.code', 'cob.coa_id',
                 DB::raw("sum(case when cob.balance_type = 'D' then cob.amount else -cob.amount end) as op_bal")
+                // DB::raw("sum(case when cob.balance_type = 'C' then cob.amount else 0 end) as op_bal_c")
             )
             ->when($unit_id, function ($q) use ($unit_id) {
                 $q->whereIn('cob.unit_id', $unit_id);
             })
             ->where('cob.amount', '>', 0)
+            // ->where('cob.coa_id', 177)
             ->groupBy('cob.coa_id')
             ->get()
             ->keyBy('id');
-        
+
         $openingBalances2 = DB::table('pms.chart_of_accounts as coa')
-            ->select('coa.id', 'coa.name', 'coa.code')
+            ->select(
+                'coa.id', 'coa.name', 'coa.code',
+                DB::raw("sum(case when ei.debit_credit = 'D' then ei.amount else -ei.amount end) as op_bal")
+            )
             ->leftJoin('pms.entry_items as ei', 'coa.id', '=', 'ei.chart_of_account_id')
             ->leftJoin('pms.entries as e','ei.entry_id', 'e.id')
             // ->leftJoin('pms.cost_centres as cc', 'ei.cost_centre_id', '=', 'cc.id')
-            ->where('e.date', '<', $startDate)
             ->where('e.date', '>', $openingDate)
-            ->whereNotNull('coa.code')
+            ->where('e.date', '<', $startDate)
             ->when(!empty($unit_id) && !in_array(-1, $unit_id), function ($q) use ($unit_id) {
                 $q->whereIn('e.unit_id', $unit_id);
             })
-            ->selectRaw(
-                'COALESCE(IF(ei.debit_credit = "D", ei.amount, -ei.amount), 0) as op_bal',
-            )
+            // ->where('ei.chart_of_account_id', 177)
+            // ->selectRaw(
+            //     'COALESCE(IF(ei.debit_credit = "D", ei.amount, 0), 0) as op_bal_d'
+            // )
+            // ->selectRaw(
+            //     'COALESCE(IF(ei.debit_credit = "C", ei.amount, 0), 0) as op_bal_c'
+            // )
             ->groupBy('coa.id', 'coa.name', 'coa.code')
             ->get()
             ->keyBy('id');
             
+        // dd($openingBalances, $openingBalances2, $startDate, $openingDate, $unit_id);
         $opBals = [];
         foreach($openingBalances2 as $op_ftc){
             $opBals[$op_ftc->id] = [

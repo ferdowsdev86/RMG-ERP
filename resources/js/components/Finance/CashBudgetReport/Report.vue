@@ -54,6 +54,9 @@
               <button class="btn btn-success btn-sm" @click="excelDownload">
                 <i class="fa fa-file-excel-o"></i> Export Excel
               </button>
+              <button class="btn btn-info btn-sm" @click="pdfDownload">
+                <i class="fa fa-file-pdf-o"></i>
+              </button>
             </div>
           </div>
 
@@ -238,6 +241,11 @@ export default {
   },
 
   methods: {
+    pdfDownload(){
+      let unit_ids = this.filter.unit_id;
+      unit_ids = unit_ids.join(",");
+      window.location = '/accounting/budget/report-data-pdf?unit_ids='+unit_ids+'&bm='+this.filter.budget_month+'&cc='+this.filter.cost_center_id;
+    },
     async getData() {
       this.dept_budget_loader = true;
       this.budget_data = [];

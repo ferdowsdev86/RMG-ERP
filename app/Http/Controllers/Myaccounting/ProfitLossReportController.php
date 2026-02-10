@@ -1323,7 +1323,11 @@ class ProfitLossReportController extends Controller
                 'MBM-1014-251885',
                 'MBM-1014-251886',
                 'CEIL-570-254023',
+                'CEIL-571-260273',
+                'CEIL-571-260274',
+                'CEIL-571-260275'
             ];
+
 
             $other_charges_unit_ratio = DB::table('mbmcomm.export_child_po_info as a')
             ->join('mr_order_entry as o', 'a.mr_order_entry_order_id', '=', 'o.order_id')
@@ -1362,7 +1366,7 @@ class ProfitLossReportController extends Controller
             $units = [1=>'MBM',2 =>'CEIL',3=>'AQL', 16=>'GSL'];
             $units_by_name = ['MBM'=>1,'CEIL'=>2,'AQL'=>3, 'GSL'=>16];
             $other_charges_unit_ratio = $other_charges_unit_ratio->map(function($q) use ($units,$units_by_name,$gslUnit){
-                if($q->os_status > 0) {
+                if($q->unit_id == 16 && $q->os_status > 0) {
                      $osUnit = $gslUnit[$q->order_id]??null;
                   
                     if($osUnit)

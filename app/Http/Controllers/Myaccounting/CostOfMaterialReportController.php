@@ -525,42 +525,42 @@ class CostOfMaterialReportController extends Controller
         $orderIds = $purchaseOrders->pluck('order_id')->unique()->all();
 
         $orderPreCmAndPostCm = DB::table('mr_order_entry as o')
-                                    ->leftJoin('mr_order_bom_other_costing as bom', 'bom.mr_order_entry_order_id', '=', 'o.order_id')
-                                    ->leftJoin('mr_order_operation_n_cost as wash_cost', function ($join) {
-                                        $join->on('wash_cost.mr_order_entry_order_id', '=', 'o.order_id')
-                                            ->where('wash_cost.mr_operation_opr_id', '=', 9); //Wash Operation
-                                    })
-                                    ->whereIn('o.order_id', $orderIds)
-                                    ->select(
-                                        'o.order_id',
-                                        'o.order_qty',
-                                        'bom.cm',
-                                        'bom.post_cm',
-                                        DB::raw("IFNULL(wash_cost.unit_price,0) as wash_unit_price"),
-                                        DB::raw("CAST(ROUND(o.order_qty * IFNULL(bom.cm, 0), 2) AS CHAR) as pre_cost_cm_value"),
-                                        DB::raw("CAST(ROUND(o.order_qty * IFNULL(bom.post_cm, 0), 2) AS CHAR) as post_cost_cm_value"),
-                                        DB::raw("CAST(ROUND(o.order_qty * IFNULL(wash_cost.unit_price, 0), 2) AS CHAR) as pre_wash_value"),
-                                        DB::raw("SUM(bom.testing_cost + bom.commercial_cost + bom.tc_cost + bom.inspection_cost + bom.freight_cost + bom.courier_cost + bom.certificate_cost + bom.common_ho_cost) as other_cost"),
-                                    )
-                                    ->groupBy('o.order_id')
-                                    ->get()
-                                    ->keyBy('order_id');
+            ->leftJoin('mr_order_bom_other_costing as bom', 'bom.mr_order_entry_order_id', '=', 'o.order_id')
+            ->leftJoin('mr_order_operation_n_cost as wash_cost', function ($join) {
+                $join->on('wash_cost.mr_order_entry_order_id', '=', 'o.order_id')
+                    ->where('wash_cost.mr_operation_opr_id', '=', 9); //Wash Operation
+            })
+            ->whereIn('o.order_id', $orderIds)
+            ->select(
+                'o.order_id',
+                'o.order_qty',
+                'bom.cm',
+                'bom.post_cm',
+                DB::raw("IFNULL(wash_cost.unit_price,0) as wash_unit_price"),
+                DB::raw("CAST(ROUND(o.order_qty * IFNULL(bom.cm, 0), 2) AS CHAR) as pre_cost_cm_value"),
+                DB::raw("CAST(ROUND(o.order_qty * IFNULL(bom.post_cm, 0), 2) AS CHAR) as post_cost_cm_value"),
+                DB::raw("CAST(ROUND(o.order_qty * IFNULL(wash_cost.unit_price, 0), 2) AS CHAR) as pre_wash_value"),
+                DB::raw("SUM(bom.testing_cost + bom.commercial_cost + bom.tc_cost + bom.inspection_cost + bom.freight_cost + bom.courier_cost + bom.certificate_cost + bom.common_ho_cost) as other_cost"),
+            )
+            ->groupBy('o.order_id')
+            ->get()
+            ->keyBy('order_id');
 
         $withoutWashAndStoneNewOprCost = DB::table("mr_order_operation_n_cost")
-                                            ->select("mr_order_entry_order_id as order_id", DB::raw("SUM(unit_price) as price"))
-                                            ->whereIn('mr_order_entry_order_id', $orderIds)
-                                            ->where('opr_type', 2)
-                                            ->whereNotIn('mr_operation_opr_id', [9, 16, 17])
-                                            ->get()
-                                            ->keyBy('order_id');
+            ->select("mr_order_entry_order_id as order_id", DB::raw("SUM(unit_price) as price"))
+            ->whereIn('mr_order_entry_order_id', $orderIds)
+            ->where('opr_type', 2)
+            ->whereNotIn('mr_operation_opr_id', [9, 16, 17])
+            ->get()
+            ->keyBy('order_id');
                                         
         $stoneOprCost = DB::table("mr_order_operation_n_cost")
-                                ->select("mr_order_entry_order_id as order_id", DB::raw("SUM(unit_price) as price"))
-                                ->whereIn('mr_order_entry_order_id', $orderIds)
-                                ->where('opr_type', 2)
-                                ->whereIn('mr_operation_opr_id', [16])
-                                ->get()
-                                ->keyBy('order_id');
+                ->select("mr_order_entry_order_id as order_id", DB::raw("SUM(unit_price) as price"))
+                ->whereIn('mr_order_entry_order_id', $orderIds)
+                ->where('opr_type', 2)
+                ->whereIn('mr_operation_opr_id', [16])
+                ->get()
+                ->keyBy('order_id');
 
         $valueAddedCosts = [];
         foreach ($orderIds as $orderId) {
@@ -568,10 +568,10 @@ class CostOfMaterialReportController extends Controller
         }
 
         $orderBomCostingBooking = DB::table('mr_order_entry as o')
-                                        ->join('mr_order_bom_costing_booking as bom','bom.order_id','o.order_id')
-                                        ->whereIn('o.order_id', $orderIds)
-                                        ->selectRaw("o.order_id,o.order_qty,bom.id as bom_id,bom.precost_value,bom.mr_material_category_mcat_id as cat_id")
-                                        ->get();
+            ->join('mr_order_bom_costing_booking as bom','bom.order_id','o.order_id')
+            ->whereIn('o.order_id', $orderIds)
+            ->selectRaw("o.order_id,o.order_qty,bom.id as bom_id,bom.precost_value,bom.mr_material_category_mcat_id as cat_id")
+            ->get();
                                         
         $bomIds = $orderBomCostingBooking->pluck('cat_id','bom_id')->toArray();
 
@@ -606,13 +606,13 @@ class CostOfMaterialReportController extends Controller
         })->toArray();
 
         $fabPiBookingDetails = DB::table('cm_pi_details as cpd')
-                                ->join('cm_pi_master as cpm','cpd.pi_id','cpm.id')
-                                ->join('mr_order_entry as o','cpd.order_id','o.order_id')
-                                ->join('mr_order_bom_costing_booking as bom','cpd.mr_order_bom_costing_booking_id','bom.id')
-                                ->whereIn('cpd.mr_order_bom_costing_booking_id', $fabBomIds)
-                                ->where('cpm.cancel_status','<>',1)
-                                ->selectRaw("cpm.id as pi_id,cpm.ref_pi_id,o.order_id,o.order_qty,bom.id as bom_id,cpd.mr_cat_item_mcat_id as cat_id,cpd.pi_value")
-                                ->get();
+            ->join('cm_pi_master as cpm','cpd.pi_id','cpm.id')
+            ->join('mr_order_entry as o','cpd.order_id','o.order_id')
+            ->join('mr_order_bom_costing_booking as bom','cpd.mr_order_bom_costing_booking_id','bom.id')
+            ->whereIn('cpd.mr_order_bom_costing_booking_id', $fabBomIds)
+            ->where('cpm.cancel_status','<>',1)
+            ->selectRaw("cpm.id as pi_id,cpm.ref_pi_id,o.order_id,o.order_qty,bom.id as bom_id,cpd.mr_cat_item_mcat_id as cat_id,cpd.pi_value")
+            ->get();
 
         $fabRefPiId = $fabPiBookingDetails->pluck('ref_pi_id')->filter()->unique()->values()->all();
 
@@ -626,13 +626,13 @@ class CostOfMaterialReportController extends Controller
         });
 
         $accPiBookingDetails = DB::table('cm_pi_details as cpd')
-                                ->join('cm_pi_master as cpm','cpd.pi_id','cpm.id')
-                                ->join('mr_order_entry as o','cpd.order_id','o.order_id')
-                                ->join('mr_order_bom_costing_booking as bom','cpd.mr_order_bom_costing_booking_id','bom.id')
-                                ->whereIn('cpd.mr_order_bom_costing_booking_id', $accBomIds)
-                                ->where('cpm.cancel_status','<>',1)
-                                ->selectRaw("cpm.id as pi_id,cpm.ref_pi_id,o.order_id,o.order_qty,bom.id as bom_id,cpd.mr_cat_item_mcat_id as cat_id,cpd.pi_value")
-                                ->get();
+            ->join('cm_pi_master as cpm','cpd.pi_id','cpm.id')
+            ->join('mr_order_entry as o','cpd.order_id','o.order_id')
+            ->join('mr_order_bom_costing_booking as bom','cpd.mr_order_bom_costing_booking_id','bom.id')
+            ->whereIn('cpd.mr_order_bom_costing_booking_id', $accBomIds)
+            ->where('cpm.cancel_status','<>',1)
+            ->selectRaw("cpm.id as pi_id,cpm.ref_pi_id,o.order_id,o.order_qty,bom.id as bom_id,cpd.mr_cat_item_mcat_id as cat_id,cpd.pi_value")
+            ->get();
 
         $fabRefPiId = $accPiBookingDetails->pluck('ref_pi_id')->filter()->unique()->values()->all();
 
@@ -658,21 +658,21 @@ class CostOfMaterialReportController extends Controller
         //     ->get();
 
         $pt_sewing_line_target_ids =  collect($purchaseOrders)
-                                        ->flatMap(function ($item) {
-                                            return explode(',', $item->pt_daily_line_target_id);
-                                        })
-                                        ->map(function ($pt_daily_line_target_id) {
-                                            return trim($pt_daily_line_target_id); // remove spaces if any
-                                        })
-                                        ->unique()->values()->all();
+            ->flatMap(function ($item) {
+                return explode(',', $item->pt_daily_line_target_id);
+            })
+            ->map(function ($pt_daily_line_target_id) {
+                return trim($pt_daily_line_target_id); // remove spaces if any
+            })
+            ->unique()->values()->all();
 
         $productionSewingLineWiseManHour = DB::table('pt_sewing_daily_line_targets as t')
-                                                ->join('daily_productions as dp','dp.pt_daily_line_target_id','t.id')
-                                                ->selectRaw("t.id,SUM(dp.prod_qty) as sewing_qty,t.total_man_hrs")
-                                                ->whereIn('t.id',$pt_sewing_line_target_ids)
-                                                ->where([['dp.mr_operation_type_id',2],['dp.status','Out']])
-                                                ->groupBy('dp.pt_daily_line_target_id')
-                                                ->get();
+            ->join('daily_productions as dp','dp.pt_daily_line_target_id','t.id')
+            ->selectRaw("t.id,SUM(dp.prod_qty) as sewing_qty,t.total_man_hrs")
+            ->whereIn('t.id',$pt_sewing_line_target_ids)
+            ->where([['dp.mr_operation_type_id',2],['dp.status','Out']])
+            ->groupBy('dp.pt_daily_line_target_id')
+            ->get();
 
        /*$GSLOrders = DB::table('mbm_os.os_orders')
                         ->whereIn('mr_order_id', $orderIds)
@@ -734,6 +734,7 @@ class CostOfMaterialReportController extends Controller
             $q->total_pre_cost_cm = number_format(($orderPreCmAndPostCm[$order_id]->cm ?? 0) * $q->ship_qty,2,'.','');
 
             $q->pre_cm = !empty($orderPreCmAndPostCm[$order_id]) && !empty($orderPreCmAndPostCm[$order_id]->cm) ? $orderPreCmAndPostCm[$order_id]->cm : 0;
+            $q->post_cm = !empty($orderPreCmAndPostCm[$order_id]) && !empty($orderPreCmAndPostCm[$order_id]->post_cm) ? $orderPreCmAndPostCm[$order_id]->post_cm : 0;
 
             $q->pre_cm_order = $q->pre_cm * $q->order_qty;
             $q->pre_cm_ship = $q->pre_cm * $q->ship_qty;
@@ -847,7 +848,7 @@ class CostOfMaterialReportController extends Controller
             if ($q->_unit_id == 3) {
                 $q->factory = 'AQL';
             }
-            if($q->os_status > 0) {
+            if($q->prod_unit == '16' && $q->os_status > 0) {
                 $osUnit = $gslUnit[$q->order_id]??null;
                 if(in_array($osUnit, ['MBM', 'CEIL', 'AQL'])) {
                     $q->factory = $osUnit;
@@ -857,12 +858,16 @@ class CostOfMaterialReportController extends Controller
             } elseif($q->prod_unit == '16') {
                 $q->factory = '';
             }
+            // dd($q);
+            $q->order_cm_per_unit = $q->post_cm;
+            $q->total_order_cm = $q->order_cm_per_unit * $q->order_qty;
+            $q->ship_cm_per_unit = $q->post_cm;
+            $q->total_ship_cm = $q->ship_cm_per_unit*$q->ship_qty;
+            // $q->total_order_cm = $q->order_value - $q->total_materials_cost;
+            // $q->order_cm_per_unit = $q->order_qty > 0 ? $q->total_order_cm / $q->order_qty : 0;
 
-            $q->total_order_cm = $q->order_value - $q->total_materials_cost;
-            $q->order_cm_per_unit = $q->order_qty > 0 ? $q->total_order_cm / $q->order_qty : 0;
-
-            $q->total_ship_cm = $q->ship_value - $q->total_materials_cost;
-            $q->ship_cm_per_unit = $request->criteria != 1 && $q->ship_qty > 0 ? $q->total_ship_cm / $q->ship_qty : 0;
+            /*$q->total_ship_cm = $q->ship_value - $q->total_materials_cost;
+            $q->ship_cm_per_unit = $request->criteria != 1 && $q->ship_qty > 0 ? $q->total_ship_cm / $q->ship_qty : 0;*/
 
             $q->total_production_cm = $q->prod_value - $q->total_materials_cost;
             $q->production_cm_per_unit = $request->criteria == 1 && $q->sewing_qty > 0 ? $q->total_production_cm / $q->sewing_qty : 0;
@@ -1424,7 +1429,7 @@ class CostOfMaterialReportController extends Controller
             if ($q->_unit_id == 3) {
                 $q->factory = 'AQL';
             }
-            if($q->os_status > 0) {
+            if($q->prod_unit == '16' && $q->os_status > 0) {
                 $osUnit = $gslUnit[$q->order_id]??null;
                 if(in_array($gslUnit, ['MBM', 'CEIL', 'AQL'])) {
                     $q->factory = $gslUnit;

@@ -9,6 +9,7 @@ use Illuminate\Database\Eloquent\Model;
 use App\Models\BillTracking\BillReceive;
 use App\Models\Commercial\Setup\CnfAgent;
 use App\Models\Commercial\CFImportBillChild;
+use App\Models\Merch\Supplier;
 
 class CFImportBillMaster extends Model
 {
@@ -37,7 +38,7 @@ class CFImportBillMaster extends Model
     }
     public function cnf_agent()
     {
-        return $this->belongsTo(CnfAgent::class,'cnf_agent_id','id');
+        return $this->belongsTo(Supplier::class,'cnf_agent_id','sup_id');
     }
     public function epz()
     {

@@ -52,7 +52,10 @@
                 <i class="fa fa-refresh"></i>
               </button>
               <button class="btn btn-success btn-sm" @click="excelDownload">
-                <i class="fa fa-file-excel-o"></i> Export Excel
+                <i class="fa fa-file-excel-o"></i>
+              </button>
+              <button class="btn btn-info btn-sm" @click="pdfDownload">
+                <i class="fa fa-file-pdf-o"></i>
               </button>
             </div>
           </div>
@@ -126,6 +129,7 @@
 <script>
 import * as XLSX from "xlsx";
 import moment from "moment";
+
 export default {
   name: "CashBudgetReport",
   data() {
@@ -238,6 +242,11 @@ export default {
   },
 
   methods: {
+    pdfDownload(){
+      let unit_ids = this.filter.unit_id;
+      unit_ids = unit_ids.join(",");
+      window.location = '/accounting/budget/report-data-pdf?unit_ids='+unit_ids+'&bm='+this.filter.budget_month+'&cc='+this.filter.cost_center_id;
+    },
     async getData() {
       this.dept_budget_loader = true;
       this.budget_data = [];

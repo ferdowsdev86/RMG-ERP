@@ -623,14 +623,20 @@
 			},
 
 			toggleSelectAll(key, event) {
-			  if (!this.filterTemp[key]) return;
+			  // ENSURE TEMP FILTER EXISTS
+			  if (!this.filterTemp[key]) {
+			    this.filterTemp[key] = {
+			      search: this.filters[key]?.search || "",
+			      selected: [...(this.filters[key]?.selected || [])],
+			    };
+			  }
 
 			  const checked = event.target.checked;
 			  const allValues = this.getAllFilterValues(key).map(String);
 
-			  this.filterTempp[key].selected = checked ? [...allValues] : [];
+			  this.filterTemp[key].selected = checked ? [...allValues] : [];
 
-			  // APPLY FILTER IMMEDIATELY
+			  // APPLY IMMEDIATELY
 			  this.filters[key] = {
 			    search: this.filterTemp[key].search,
 			    selected: [...this.filterTemp[key].selected],

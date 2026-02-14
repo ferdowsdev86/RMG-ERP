@@ -244,16 +244,7 @@
                                             </td>
                                             <td colspan="4"></td>
                                         </tr>
-                                        <tr class="sticky-bottom-sec">
-                                            <td class="sticky-left-col" colspan="2"><b>CM Cost</b></td>
-                                            <td colspan="4"></td>
-                                            <td class="text-right"><b>{{ summary.cm }}</b></td>
-                                            <td></td>
-                                            <td></td>
-                                            <td colspan="3"></td>
-                                            <td class="text-right"><b>{{ post_cm }}</b></td>
-                                            <td colspan="4"></td>
-                                        </tr>
+                                        
                                         <!-- extra -->
                                         <tr v-for="(value, key) in summary.extra.pre_cost" :key="key" v-if="parseFloat(value) > 0">
                                             <td class="sticky-left-col" colspan="2"><b>{{ formatKey(key) }}</b></td>
@@ -265,6 +256,16 @@
                                             <td class="text-right">
                                                 <input type="text" v-model="summary.extra.post_cost[`post_${key}`]" style="text-align: right;">
                                             </td>
+                                            <td colspan="4"></td>
+                                        </tr>
+                                        <tr class="sticky-bottom-sec">
+                                            <td class="sticky-left-col" colspan="2"><b>CM Cost</b></td>
+                                            <td colspan="4"></td>
+                                            <td class="text-right"><b>{{ summary.cm }}</b></td>
+                                            <td></td>
+                                            <td></td>
+                                            <td colspan="3"></td>
+                                            <td class="text-right"><b>{{ post_cm }}</b></td>
                                             <td colspan="4"></td>
                                         </tr>
                                         <tr>
@@ -329,13 +330,18 @@
                                 <div class="col-sm-6 pr-0">
                                     <div style="display: flex; justify-content: center;">
                                         <div class="info-box1 has-float-text">
+                                            <a data-toggle="tooltip" data-placement="top" title="" data-original-title="Selling FOB"  class="number fwb">{{ summary.selling_fob }}</a>
+                                            <p><b>Selling FOB</b></p>
+                                        </div>
+                                        <div class="info-box1 has-float-text">
                                             <a data-toggle="tooltip" data-placement="top" title="" data-original-title="Order CM"  class="number fwb">{{ order.cm }}</a>
                                             <p><b>Pre CM</b></p>
                                         </div>
                                         <div class="info-box1 has-float-text">
-                                            <a data-toggle="tooltip" data-placement="top" title="" data-original-title="Booking CM"  class="number fwb">{{ post_cm }}</a>
-                                            <p><b>Booking CM</b></p>
+                                            <a data-toggle="tooltip" data-placement="top" title="" data-original-title="Post CM" class="number fwb">{{ post_cm }}</a>
+                                            <p><b>Post CM</b></p>
                                         </div>
+
                                     </div>
                                 </div>
                                 <div class="col-sm-3 pl-0">
@@ -408,7 +414,7 @@
             },
 
             extraCosting(newVal, oldVal) {
-                console.log('extraCosting changed →', newVal);
+                // console.log('extraCosting changed →', newVal);
                 this.postCmCalculator();
             }
         },
@@ -517,13 +523,13 @@
                 const cm = parseFloat(this.order.cm) || 0;
                 const spCosting = parseFloat(this.spCosting) || 0;
                 const extraCosting = parseFloat(this.extraCosting) || 0;
-                console.log("Extra: "+extraCosting)
+                // console.log("Extra: "+extraCosting)
                 const buyerPercent = parseFloat(this.summary.buyer_comission_percent) || 0;
                 const agentPercent = parseFloat(this.summary.agent_comission_percent) || 0;
 
                 const postCmTotal = cm + postCM;
                 const netFob = fabricCost + trimsCost + postCmTotal + spCosting + extraCosting;
-
+                
                 // console.log("netFob: "+netFob, "fab: "+ fabricCost, "trims: "+ trimsCost, "Cm: "+cm, "postCm: "+ postCM, "spCost: "+ spCosting, "extraCost: "+ extraCosting)
                 // let postCalCM = this.summary.agent_fob - (fabricCost + trimsCost + spCosting + extraCosting);
                 // console.log("cm: "+postCalCM)
@@ -531,13 +537,31 @@
                 const matPostTotalValue = parseFloat(totalValue + parseFloat(spCosting * orderQty) + parseFloat(extraCosting* orderQty)); 
                 const totalFobValue = this.summary.agent_fob * orderQty; 
                 const postCalCM = parseFloat((totalFobValue-matPostTotalValue)/orderQty).toFixed(4);
-                
+                // 
+                const materialFob = fabricCost + trimsCost + spCosting + extraCosting;
+                let sellingFob = Number(this.summary.selling_fob || 0);
+                // Buyer commission
+                let sellBuyerCommission = 0;
+                if (sellingFob > 0 && buyerPercent > 0) {
+                  sellBuyerCommission = Math.round(sellingFob * (buyerPercent / 100));
+                  sellingFob -= sellBuyerCommission;
+                }
+
+                // Agent commission
+                let sellAgentCommission = 0;
+                if (sellingFob > 0 && agentPercent > 0) {
+                  sellAgentCommission = Math.round(sellingFob * (agentPercent / 100));
+                  sellingFob -= sellAgentCommission;
+                }
+
+                // Post CM
+                this.post_cm = (sellingFob - materialFob).toFixed(4);
 
                 // Build pi_summary
                 this.pi_summary.fabric_cost = fabricCost.toFixed(4);
                 this.pi_summary.trims_cost = trimsCost.toFixed(4);
                 // this.post_cm = postCmTotal.toFixed(2);
-                this.post_cm = postCalCM;
+                // this.post_cm = postCalCM;
                 this.pi_summary.net_fob = netFob.toFixed(4);
 
                 // Buyer commission

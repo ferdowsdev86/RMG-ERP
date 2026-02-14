@@ -231,7 +231,7 @@
                                         <td style="text-align: center;vertical-align: top;" v-if="j==0" :rowspan="challan_master.no_of_data">{{ $parent.data.unit[parseInt(challan_master.to_unit_id)].hr_unit_short_name }}</td>
                                         <td style="text-align: center;">{{ j+1 }}</td>
                                         <td style="text-align: center;">{{ child_data.po_no }}</td>
-                                        <td style="text-align: center;">{{ $parent.data.buyer[parseInt(child_data.b_id)].b_name }}</td>
+                                        <td style="text-align: center;">{{ $parent?.data?.buyer?.[parseInt(child_data.b_id)]?.b_name || '' }}</td>
                                         <td style="text-align: center;white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 150px;">{{ child_data.stl_no }}</td>
                                         <td style="text-align: center;">{{ child_data.order_code }}</td>
                                         <td style="text-align: center;white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 150px;">{{ child_data.clr_name }}</td>

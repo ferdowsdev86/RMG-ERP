@@ -25,6 +25,7 @@ Route::prefix('/accounting')->as('accounting.')->group(function (){
     Route::get('budget/approve', 'Myaccounting\BudgetController@budgetInput');
     Route::get('budget/report', 'Myaccounting\BudgetController@budgetReport');
     Route::get('budget/report-data', 'Myaccounting\BudgetController@budgetReportData');
+    Route::get('budget/report-data-pdf', 'Myaccounting\BudgetController@budgetReportDataPdf');
     Route::get('cash-budget', 'Myaccounting\BudgetController@index');
     Route::get('cash-budget-data', 'Myaccounting\BudgetController@getData');
     Route::get('cash-budget-data/{coa_id}', 'Myaccounting\BudgetController@getDataDetails');

@@ -90,7 +90,10 @@ class TrialBalanceController extends Controller
             ->keyBy('id');
         
         $openingBalances2 = DB::table('pms.chart_of_accounts as coa')
-            ->select('coa.id', 'coa.name', 'coa.code')
+            ->select(
+                'coa.id', 'coa.name', 'coa.code',
+                DB::raw("sum(case when ei.debit_credit = 'D' then ei.amount else -ei.amount end) as op_bal")
+            )
             ->leftJoin('pms.entry_items as ei', 'coa.id', '=', 'ei.chart_of_account_id')
             ->leftJoin('pms.entries as e','ei.entry_id', 'e.id')
             ->leftJoin('pms.cost_centres as cc', 'ei.cost_centre_id', '=', 'cc.id')
@@ -100,9 +103,9 @@ class TrialBalanceController extends Controller
             ->when(!empty($unit_id) && !in_array(-1, $unit_id), function ($q) use ($unit_id) {
                 $q->whereIn('e.unit_id', $unit_id);
             })
-            ->selectRaw(
-                'COALESCE(IF(ei.debit_credit = "D", ei.amount, -ei.amount), 0) as op_bal',
-            )
+            // ->selectRaw(
+            //     'COALESCE(IF(ei.debit_credit = "D", ei.amount, -ei.amount), 0) as op_bal',
+            // )
             ->groupBy('coa.id', 'coa.name', 'coa.code')
             ->get()
             ->keyBy('id');

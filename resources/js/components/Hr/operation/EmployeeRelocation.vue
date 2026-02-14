@@ -118,7 +118,13 @@
                        			<th class="resizable-th nowrap"
 				                  style="position: sticky; top: 0; background: #089bab; z-index: 2; color:white; padding:5px;" 
 				                  >
-				                  	<input type="checkbox" id="check_all" v-model="isCheckAll" style="width:20px; height: 20px;" @click="checkAll($event)">
+				                  	<!-- <input type="checkbox" id="check_all" v-model="isCheckAll" style="width:20px; height: 20px;" @click="checkAll($event)"> -->
+				                  	<input
+									  type="checkbox"
+									  :checked="isAllVisibleChecked"
+									  @change="toggleCheckAll($event)"
+									  style="width:20px;height:20px"
+									/>
 				                </th>
                                 <th v-for="col in visibleColumns" :key="col.key" 
 				                  class="resizable-th- text-center"
@@ -397,6 +403,17 @@
 		        (f?.search && f.search.trim().length >= 1)
 		      );
 		    },
+		    isAllVisibleChecked() {
+			  const source = this.hasActiveFilters
+			    ? this.filteredRecords   // ALL filtered rows
+			    : this.allRecords;       // ALL rows
+
+			  if (!source.length) return false;
+
+			  return source.every(r =>
+			    this.employee_ids.includes(r.as_id)
+			  );
+			},
         },
         mounted() {
 		    this.onFilterSearch = this.debounce(this.onFilterSearch, 300);
@@ -504,13 +521,34 @@
 		    /* =====================
 		       CHECKBOX
 		    ====================== */
-		    checkAll() {
+		    /*checkAll() {
 		    	this.$nextTick(() => {
 				    this.employee_ids = this.isCheckAll
 				        ? this.filteredTableData.map(r => r.as_id)
 				        : [];
 				});
-		    },
+		    },*/
+		    toggleCheckAll(event) {
+			  const checked = event.target.checked;
+
+			  const source = this.hasActiveFilters
+			    ? this.filteredRecords   // ALL filtered rows
+			    : this.allRecords;       // ALL rows
+
+			  const ids = source.map(r => r.as_id);
+
+			  if (checked) {
+			    // select all (filtered or all)
+			    this.employee_ids = Array.from(
+			      new Set([...this.employee_ids, ...ids])
+			    );
+			  } else {
+			    // unselect only current scope
+			    this.employee_ids = this.employee_ids.filter(
+			      id => !ids.includes(id)
+			    );
+			  }
+			},
 
 		    /* =====================
 		       FILTER CORE

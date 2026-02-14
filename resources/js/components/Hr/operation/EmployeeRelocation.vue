@@ -84,9 +84,9 @@
                         <div class="col-2 pr-0 text-center">
                             <b class="text-success">Total Employees: {{ allRecords.length }}</b>
                             <br>
-                             <b class="text-red">Selected Employee: {{ employee_ids.length }}</b>
+                             <b class="text-red">Selected Employee: {{ selectedCount }}</b>
                         </div>
-                        <template v-if="employee_ids.length > 0">
+                        <template>
 	                        <div class="col-sm-3 pr-0 pb-2">
 		                        <div class="form-group has-float-label">
 		                            <v-select v-model="fields.set_department_id" :options="attributes.new_department" label="hr_department_name" :reduce="(department) => department.hr_department_id" placeholder="Choose Department..." id="set_department_id" @input="onChange('set_department_id', 'set_section_new')"></v-select>
@@ -106,7 +106,7 @@
 		                        </div>
 		                    </div>
 	                        <div class="col-2 pa-7">
-	                            <button type="button" class="btn btn-sm btn-outline-success pull-right" @click="updateEmployee"> <i class="fa fa-save"></i>Update</button>
+	                            <button v-if="fields?.set_department_id?.length > 0" type="button" class="btn btn-sm btn-outline-success pull-right" @click="updateEmployee"> <i class="fa fa-save"></i>Update</button>
 	                        </div>
 	                    </template>
                     </div>
@@ -256,16 +256,24 @@
                             </tr>
                             <tr v-for="(row, rIndex) in filteredTableData" :key="row.id ?? rIndex">
                             	<td>
-                            		<input
+                            		<!-- <input
 									  type="checkbox"
 									  :value="row.as_id"
 									  v-model="employee_ids"
 									  :id="'checkbox_' + row.as_id"
 									  style="width:20px; height:20px"
+									/> -->
+									<input
+									  type="checkbox"
+									  v-model="row.checked"
+									  :id="'checkbox_' + row.as_id"
+									  style="width:20px; height:20px"
 									/>
                             	</td>
-				                <td v-for="col in visibleColumns" :key="col.key">
-				                  <span class="fz-12">{{ row[col.key] }}</span>
+				                <td v-for="col in visibleColumns" :class="cellClass(row, col.key)" :key="col.key">
+				                  	<span class="fz-12">
+				                  		{{ row[col.key] }}
+				                  	</span>
 				                </td>
 				              </tr>
                         </table>
@@ -382,12 +390,26 @@
             }
         },
         watch: {
-		  employee_ids(newVal) {
+		  /*employee_ids(newVal) {
 		    const visibleIds = this.filteredTableData.map(r => r.as_id);
 		    this.isCheckAll =
 		      visibleIds.length > 0 &&
 		      visibleIds.every(id => newVal.includes(id));
-		  },
+		  },*/
+        	'fields.set_department_id'(val) {
+			    if (!val) return;
+			    this.applyToCheckedRows('department', val);
+			},
+
+			'fields.set_section_id'(val) {
+			    if (!val) return;
+			    this.applyToCheckedRows('section', val);
+			},
+
+			'fields.set_subsection_id'(val) {
+			    if (!val) return;
+			    this.applyToCheckedRows('subsection', val);
+			},
 		},
         computed: {
             filteredTableData() {
@@ -403,7 +425,7 @@
 		        (f?.search && f.search.trim().length >= 1)
 		      );
 		    },
-		    isAllVisibleChecked() {
+		    /*isAllVisibleChecked() {
 			  const source = this.hasActiveFilters
 			    ? this.filteredRecords   // ALL filtered rows
 			    : this.allRecords;       // ALL rows
@@ -413,6 +435,18 @@
 			  return source.every(r =>
 			    this.employee_ids.includes(r.as_id)
 			  );
+			},*/
+			isAllVisibleChecked() {
+			    const source = this.hasActiveFilters
+			      ? this.filteredRecords
+			      : this.allRecords;
+
+			    if (!source.length) return false;
+
+			    return source.every(r => r.checked === true);
+			},
+			selectedCount() {
+			    return this.allRecords.filter(r => r.checked).length;
 			},
         },
         mounted() {
@@ -485,7 +519,46 @@
 		      this.currentIndex = 0;
 		      this.isLoading = false;
 		    },
+		    applyToCheckedRows(type, value) {
+			    this.allRecords.forEach(row => {
+			      	if (!row.checked) return;
 
+				    if (type === 'department') {
+				        row.set_department_id = value;
+				        row._hl_new_department = true;
+				        row.new_department =
+						    value != null
+						      ? this.attributes?.newDepartmentByKey?.[value] ?? null
+						      : null;
+				    }
+
+				    if (type === 'section') {
+				        row.set_section_id = value;
+				        row._hl_new_section = true;
+				        row.new_section =
+						    value != null
+						      ? this.attributes?.newSectionByKey?.[value] ?? null
+						      : null;
+				    }
+
+				    if (type === 'subsection') {
+				        row.set_subsection_id = value;
+				        row._hl_new_subsection = true;
+				        row.new_subsection =
+						    value != null
+						      ? this.attributes?.newSubSectionByKey?.[value] ?? null
+						      : null;
+				    }
+			    });
+			},
+			cellClass(row, colKey) {
+			    return {
+			      'cell-highlight':
+			        (colKey === 'new_department' && row._hl_new_department) ||
+			        (colKey === 'new_section' && row._hl_new_section) ||
+			        (colKey === 'new_subsection' && row._hl_new_subsection)
+			    };
+			},
 		    /* =====================
 		       INFINITE SCROLL
 		    ====================== */
@@ -528,7 +601,7 @@
 				        : [];
 				});
 		    },*/
-		    toggleCheckAll(event) {
+		    /*toggleCheckAll(event) {
 			  const checked = event.target.checked;
 
 			  const source = this.hasActiveFilters
@@ -548,6 +621,17 @@
 			      id => !ids.includes(id)
 			    );
 			  }
+			},*/
+			toggleCheckAll(event) {
+			  const checked = event.target.checked;
+
+			  const source = this.hasActiveFilters
+			    ? this.filteredRecords
+			    : this.allRecords;
+
+			  source.forEach(row => {
+			    row.checked = checked;
+			  });
 			},
 
 		    /* =====================
@@ -754,40 +838,7 @@
 		    /* =====================
 		       FILTER VALUES (GENERIC)
 		    ====================== */
-		    /*filteredColumnValueObjects(key) {
-			  const col = this.main_columns.find(c => c.key === key);
-			  if (!col || !col.filter) return [];
-
-			  const valueKey = col.valueKey || key;
-			  const displayKey = col.key;
-
-			  const search = (this.filterTemp[key]?.search || "").toLowerCase();
-			  const rows = this.getRowsExcludingFilter(key);
-
-			  const map = {};
-
-			  rows.forEach(r => {
-			    const value = r[valueKey];
-			    const display = r[displayKey];
-			    if (value == null || display == null) return;
-
-			    if (!map[value]) {
-			      map[value] = { value, display, count: 1 };
-			    } else {
-			      map[value].count++;
-			    }
-			  });
-
-			  let list = Object.values(map);
-
-			  if (search) {
-			    list = list.filter(o =>
-			      String(o.display).toLowerCase().includes(search)
-			    );
-			  }
-
-			  return list;
-			},*/
+		    
 			filteredColumnValueObjects(key) {
 			  const col = this.main_columns.find(c => c.key === key);
 			  if (!col || !col.filter) return [];
@@ -857,23 +908,48 @@
 		    onEsc(e) {
 		      if (e.key === "Escape") this.showFilterFor = null;
 		    },
+		    // resize
+		    startResize(e, col) {
+			  this.resizingCol = col;
+			  this.startX = e.clientX;
+			  this.startWidth = col.width;
+
+			  document.addEventListener("mousemove", this.onResizeMove);
+			  document.addEventListener("mouseup", this.stopResize);
+			},
+
+			onResizeMove(e) {
+			  if (!this.resizingCol) return;
+			  const diff = e.clientX - this.startX;
+			  this.resizingCol.width = Math.max(50, this.startWidth + diff);
+			},
+
+			stopResize() {
+			  document.removeEventListener("mousemove", this.onResizeMove);
+			  document.removeEventListener("mouseup", this.stopResize);
+			  this.resizingCol = null;
+			},
+
+			autoFit(col) {
+			  col.width = 150;
+			},
 		    async updateEmployee() {
-				if (!this.employee_ids.length) {
-				    $.notify("Please select at least one employee", "warning");
-				    return;
-				}
+				// if (!this.employee_ids.length) {
+				//     $.notify("Please select at least one employee", "warning");
+				//     return;
+				// }
 				if (!this.fields.set_department_id.length) {
 				    $.notify("Please select at least one department", "warning");
 				    return;
 				}
-				if (!this.fields.set_section_id.length) {
+				/*if (!this.fields.set_section_id.length) {
 				    $.notify("Please select at least one section", "warning");
 				    return;
 				}
 				if (!this.fields.set_subsection_id.length) {
 				    $.notify("Please select at least one subsection", "warning");
 				    return;
-				}
+				}*/
 
 				$('.app-loader').show();
 
@@ -881,7 +957,7 @@
 				    const rsp = await axios.post(
 				      this.base_url + "/hr/operation/employee-relocation-save",
 				      {
-				        as_ids: this.employee_ids,
+				        employees: this.allRecords,
 				        fields: this.fields
 				      }
 				    );
@@ -1296,5 +1372,9 @@
 	}
 	.check-box-position {
 		margin-top: -0.3rem !important;
+	}
+	.cell-highlight {
+	  background-color: #eee6c4;
+	  box-shadow: inset 0 0 0 1px #ffc107;
 	}
 </style>

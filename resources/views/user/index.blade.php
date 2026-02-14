@@ -745,6 +745,9 @@
                                               <li>
                                                   <a href="{{ url('hr/reports/employee-summary') }}">Employee Summary</a>
                                               </li>
+                                              <li>
+                                                  <a href="{{ url('hr/operation/employee-relocation') }}">Employee Relocation</a>
+                                              </li>
                                           </ul>
                                         </div>
                                         <div class="module-card finance">

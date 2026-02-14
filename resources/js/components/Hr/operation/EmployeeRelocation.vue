@@ -190,7 +190,7 @@
 				                      </label>
 				                      <div class="ef-summary">
 				                        <span v-if="(filters[col.key]?.selected || []).length === 0">All</span>
-				                        <span v-else-if="(filters[col.key]?.selected || []).length === filteredColumnValueObjects(col.key).length">All selected</span>
+				                        <span v-else-if="(filters[col.key]?.selected || []).length === getAllFilterValues(col.key).length">All selected</span>
 				                        <span v-else>{{ (filters[col.key]?.selected || []).length }} selected</span>
 				                      </div>
 				                    </div>
@@ -554,24 +554,64 @@
 		       FILTER CORE
 		    ====================== */
 		    toggleFilter(key) {
-		      if (!this.filterTemp[key]) {
-		        this.filterTemp[key] = { search: "", selected: [] };
-		      }
-		      if (!this.filters[key]) {
-		        this.filters[key] = { search: "", selected: [] };
-		      }
-		      this.showFilterFor = this.showFilterFor === key ? null : key;
-		    },
+			  if (!this.filters[key]) {
+			    this.filters[key] = { search: "", selected: [] };
+			  }
+
+			  // SYNC temp state from applied state
+			  this.filterTemp[key] = {
+			    search: this.filters[key].search || "",
+			    selected: [...(this.filters[key].selected || [])],
+			  };
+
+			  this.showFilterFor = this.showFilterFor === key ? null : key;
+			},
 		    isAllSelected(key) {
 			  const temp = this.filterTemp[key];
-			  if (!temp || !Array.isArray(temp.selected)) return false;
+			  if (!temp) return false;
 
-			  const allValues = this.filteredColumnValueObjects(key).map(v => v.value);
+			  const allValues = this.getAllFilterValues(key).map(String);
 
 			  return (
 			    allValues.length > 0 &&
 			    allValues.every(v => temp.selected.includes(v))
 			  );
+			},
+			/*getAllFilterValues(key) {
+			  const col = this.main_columns.find(c => c.key === key);
+			  if (!col) return [];
+
+			  const valueKey = col.valueKey || key;
+			  const displayKey = col.key;
+
+			  const rows = this.getRowsExcludingFilter(key);
+			  const map = {};
+
+			  rows.forEach(r => {
+			    if (r[valueKey] == null) return;
+			    if (!map[r[valueKey]]) {
+			      map[r[valueKey]] = r[displayKey];
+			    }
+			  });
+
+			  // return Object.keys(map).map(Number);
+			  return Object.keys(map);
+			},*/
+			getAllFilterValues(key) {
+			  const col = this.main_columns.find(c => c.key === key);
+			  if (!col) return [];
+
+			  const valueKey = col.valueKey || key;
+			  const rows = this.getRowsExcludingFilter(key);
+			  const set = new Set();
+
+			  rows.forEach(r => {
+			    if (r[valueKey] != null) {
+			      set.add(String(r[valueKey]));
+			    }
+			  });
+
+			  return Array.from(set);
 			},
 			uniqueColumnValues(key) {
 			  return this.filteredColumnValueObjects(key).map(v => v.value);
@@ -586,11 +626,17 @@
 			  if (!this.filterTemp[key]) return;
 
 			  const checked = event.target.checked;
+			  const allValues = this.getAllFilterValues(key).map(String);
 
-			  // get current visible filter values (respect search)
-			  const values = this.filteredColumnValueObjects(key).map(v => v.value);
+			  this.filterTempp[key].selected = checked ? [...allValues] : [];
 
-			  this.filterTemp[key].selected = checked ? [...values] : [];
+			  // APPLY FILTER IMMEDIATELY
+			  this.filters[key] = {
+			    search: this.filterTemp[key].search,
+			    selected: [...this.filterTemp[key].selected],
+			  };
+
+			  this.applyAllFilters();
 			},
 
 			clearFilter(key) {
@@ -624,7 +670,7 @@
 		      this.applyAllFilters();
 		    },
 
-		    applyAllFilters() {
+		    /*applyAllFilters() {
 			  let rows = [...this.allRecords];
 
 			  for (const key in this.filters) {
@@ -644,17 +690,65 @@
 			  this.currentIndex = 0;
 			  this.displayedRecords = [];
 			  this.loadChunk();
+			},*/
+			applyAllFilters() {
+			  let rows = [...this.allRecords];
+
+			  for (const key in this.filters) {
+			    const filter = this.filters[key];
+			    const col = this.main_columns.find(c => c.key === key);
+			    if (!col) continue;
+
+			    const valueKey = col.valueKey || key;
+
+			    // 🔹 TEXT FILTER (Employee ID, Name)
+			    if (this.isTextFilter(key)) {
+			      const search = (filter.search || "").trim().toLowerCase();
+			      if (search.length < 3) continue;
+
+			      rows = rows.filter(row =>
+			        String(row[valueKey] || "")
+			          .toLowerCase()
+			          .includes(search)
+			      );
+			    }
+
+			    // 🔹 MULTI SELECT FILTER
+			    else {
+			      const selected = (filter.selected || []).map(String);
+			      if (!selected.length) continue;
+
+			      rows = rows.filter(row =>
+			        selected.includes(String(row[valueKey]))
+			      );
+			    }
+			  }
+
+			  this.filteredRecords = rows;
+			  this.currentIndex = 0;
+			  this.displayedRecords = [];
+			  this.loadChunk();
 			},
 
-		    onFilterSearch() {
-		      // live update filter list
-		      this.$forceUpdate();
-		    },
+		    onFilterSearch(key) {
+			  if (!this.filterTemp[key]) return;
+
+			  // remove values that are no longer visible
+			  const visibleValues = this.filteredColumnValueObjects(key).map(v =>
+			    String(v.value)
+			  );
+
+			  this.filterTemp[key].selected = this.filterTemp[key].selected.filter(v =>
+			    visibleValues.includes(String(v))
+			  );
+
+			  this.$forceUpdate();
+			},
 
 		    /* =====================
 		       FILTER VALUES (GENERIC)
 		    ====================== */
-		    filteredColumnValueObjects(key) {
+		    /*filteredColumnValueObjects(key) {
 			  const col = this.main_columns.find(c => c.key === key);
 			  if (!col || !col.filter) return [];
 
@@ -687,27 +781,61 @@
 			  }
 
 			  return list;
+			},*/
+			filteredColumnValueObjects(key) {
+			  const col = this.main_columns.find(c => c.key === key);
+			  if (!col || !col.filter) return [];
+
+			  const valueKey = col.valueKey || key;
+			  const displayKey = col.key;
+			  const search = (this.filterTemp[key]?.search || "").toLowerCase();
+
+			  const rows = this.getRowsExcludingFilter(key);
+			  const map = {};
+
+			  rows.forEach(r => {
+			    const value = r[valueKey];
+			    const display = r[displayKey];
+
+			    if (value == null || display == null) return;
+
+			    if (!map[value]) {
+			      map[value] = { value, display, count: 1 };
+			    } else {
+			      map[value].count++;
+			    }
+			  });
+
+			  let list = Object.values(map);
+
+			  if (search) {
+			    list = list.filter(o =>
+			      String(o.display).toLowerCase().includes(search)
+			    );
+			  }
+
+			  return list;
 			},
 
 		    getRowsExcludingFilter(skipKey) {
-		      let rows = [...this.allRecords];
+			  let rows = [...this.allRecords];
 
-		      for (const key in this.filters) {
-		        if (key === skipKey) continue;
+			  for (const key in this.filters) {
+			    if (key === skipKey) continue;
 
-		        const selected = this.filters[key]?.selected || [];
-		        if (!selected.length) continue;
+			    const selected = (this.filters[key]?.selected || []).map(String);
+			    if (!selected.length) continue;
 
-		        const col = this.main_columns.find(c => c.key === key);
-		        const valueKey = col?.valueKey || key;
+			    const col = this.main_columns.find(c => c.key === key);
+			    const valueKey = col?.valueKey || key;
 
-		        rows = rows.filter(r =>
-		          selected.includes(r[valueKey])
-		        );
-		      }
+			    rows = rows.filter(r =>
+			      selected.includes(String(r[valueKey]))
+			    );
+			  }
 
-		      return rows;
-		    },
+			  return rows;
+			},
 
 		    /* =====================
 		       UTILS

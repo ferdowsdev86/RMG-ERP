@@ -26,6 +26,7 @@ class EmployeeRelocationController extends Controller
             ->select('hr_department_id', 'hr_department_name')
             ->whereNoTNull('hr_department_name')
             ->where('hr_department_name', '!=', '')
+            ->orderBy('sequence', 'asc')
             ->get()->toArray();
         $data['new_section'] = DB::table('hr_section_new')
             ->select('hr_section_id', 'hr_section_name')
@@ -326,9 +327,9 @@ class EmployeeRelocationController extends Controller
             'fields' => 'required|array',
 
             // ONLY allowed update fields
-            'fields.set_department_id'   => 'nullable|integer|exists:hr_department_new,hr_department_id',
-            'fields.set_section_id'      => 'nullable|integer|exists:hr_section_new,hr_section_id',
-            'fields.set_subsection_id'   => 'nullable|integer|exists:hr_subsection_new,hr_subsection_id',
+            'fields.set_department_id' => 'nullable|integer|exists:hr_department_new,hr_department_id',
+            'fields.set_section_id'    => 'nullable|integer|exists:hr_section_new,hr_section_id',
+            'fields.set_subsection_id' => 'nullable|integer|exists:hr_subsection_new,hr_subsection_id',
         ]);
 
         if ($validator->fails()) {

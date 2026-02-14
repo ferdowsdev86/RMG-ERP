@@ -3,10 +3,11 @@
 namespace App\Http\Controllers\Hr\Operation;
 
 use App\Http\Controllers\Controller;
-use Illuminate\Http\Request;
-use DB, Validator;
+use App\Packages\QueryExtra\QueryExtra;
 use Carbon\Carbon;
 use Carbon\CarbonPeriod;
+use DB, Validator;
+use Illuminate\Http\Request;
 
 class EmployeeRelocationController extends Controller
 {
@@ -38,6 +39,9 @@ class EmployeeRelocationController extends Controller
             ->whereNoTNull('hr_subsection_name')
             ->where('hr_subsection_name', '!=', '')
             ->get()->toArray();
+        $data['newDepartmentByKey'] = collect($data['new_department'])->pluck('hr_department_name', 'hr_department_id');
+        $data['newSectionByKey'] = collect($data['new_section'])->pluck('hr_section_name', 'hr_section_id');
+        $data['newSubSectionByKey'] = collect($data['new_subsection'])->pluck('hr_subsection_name', 'hr_subsection_id');
         // dd($data);
         return view('hr.operation.employee_relocation', compact('data'));
     }
@@ -137,6 +141,10 @@ class EmployeeRelocationController extends Controller
             $dGradeSeqNo = 0;
             $accessIds = [183, 84, 18];
             $secondAccessIds = [85,183, 84, 18];
+            $topManagement = config('base.top_management_salary');
+            $overallSalaryAccess = auth()->user()->can('Salary Report');
+            $managementSalaryAccess = auth()->user()->can('Management Salary Access');
+            // dd($overallSalaryAccess, $topManagement, $managementSalaryAccess);
             // department, section, subsection new
             $newDepartment = DB::table('hr_department_new')
                 ->where('hr_department_name', '!=', '')
@@ -233,7 +241,7 @@ class EmployeeRelocationController extends Controller
                 $query->whereIn('b.as_status', [1,6]);
             }
             
-            $employees = $query->get()->map(function($q)use($getGrade, $getDesignation, $getDepartment, $getSection, $getSubSection, $getUnit, $getLocation, $getLine, $getFloor, $getArea, $getEmpType, $newDepartment, $newSection, $newSubSection, $accessIds, $secondAccessIds){
+            $employees = $query->get()->map(function($q)use($getGrade, $getDesignation, $getDepartment, $getSection, $getSubSection, $getUnit, $getLocation, $getLine, $getFloor, $getArea, $getEmpType, $newDepartment, $newSection, $newSubSection, $accessIds, $secondAccessIds, $topManagement, $overallSalaryAccess, $managementSalaryAccess){
                 $designationGrade = $getDesignation[$q->as_designation_id]['grade_id']??'';
                 $gradeSequence = $getDesignation[$q->as_designation_id]['grade_sequence']??0;
                 if($designationGrade == ''){
@@ -281,6 +289,7 @@ class EmployeeRelocationController extends Controller
                     $q->service_length = Carbon::createFromFormat('Y-m-d', $doj)->diff(Carbon::now())->format('%y years, %m months, %d days');
                     $q->service_count = Carbon::createFromFormat('Y-m-d', $doj)->diff(Carbon::now())->format('%y.%M%D');
                 }
+                $q->actual_salary = $q->salary;
 
                 $q->grade_sequence = $gradeSequence;
                 $q->grade_name = $gradeName;
@@ -293,13 +302,30 @@ class EmployeeRelocationController extends Controller
                         $q->salary = 0;
                     }
                 }
+
+                // salary restriction
+                $isTopManagement = in_array($q->id, $topManagement);
+
+                if (
+                    ($isTopManagement && !$managementSalaryAccess) ||
+                    !$overallSalaryAccess
+                ) {
+                    $q->salary = 0;
+                }
                 $q->new_department = $newDepartment[$q->new_department_id]??null;
                 $q->new_section = $newSection[$q->new_section_id]??null;
                 $q->new_subsection = $newSubSection[$q->new_subsection_id]??null;
+                $q->checked = false;
+                $q->_hl_new_department = false;
+                $q->_hl_new_section = false;
+                $q->_hl_new_subsection = false;
+                $q->set_department_id = null;
+                $q->set_section_id = null;
+                $q->set_subsection_id = null;
                 return $q;
             });
             $employees = $employees
-                ->sortByDesc(fn ($e) => $e->grade_sequence . $e->salary)
+                ->sortByDesc(fn ($e) => $e->grade_sequence . $e->actual_salary)
                 ->values();
             // dd($employees);
             return response()->json([
@@ -317,19 +343,16 @@ class EmployeeRelocationController extends Controller
     public function save(Request $request)
     {
         // dd($request->all());
-        /* =========================
-           VALIDATION
-        ========================== */
         $validator = Validator::make($request->all(), [
-            'as_ids' => 'required|array|min:1',
-            'as_ids.*' => 'required|string',
+            // 'as_ids' => 'required|array|min:1',
+            // 'as_ids.*' => 'required|string',
 
             'fields' => 'required|array',
 
             // ONLY allowed update fields
             'fields.set_department_id' => 'nullable|integer|exists:hr_department_new,hr_department_id',
-            'fields.set_section_id'    => 'nullable|integer|exists:hr_section_new,hr_section_id',
-            'fields.set_subsection_id' => 'nullable|integer|exists:hr_subsection_new,hr_subsection_id',
+            // 'fields.set_section_id'    => 'nullable|integer|exists:hr_section_new,hr_section_id',
+            // 'fields.set_subsection_id' => 'nullable|integer|exists:hr_subsection_new,hr_subsection_id',
         ]);
 
         if ($validator->fails()) {
@@ -340,7 +363,34 @@ class EmployeeRelocationController extends Controller
             ], 422);
         }
 
-        $asIds = $request->input('as_ids');
+        $updatedRecords = collect($request->employees)->filter(function ($row) {
+            return !empty($row['_hl_new_department'])
+                || !empty($row['_hl_new_section'])
+                || !empty($row['_hl_new_subsection']);
+        });
+        $updateData = [];
+        foreach ($updatedRecords as $key => $emp) {
+            if(!is_array($emp)){
+                $emp = (array)$emp;
+            }
+            $upRecord = [];
+            if($emp['_hl_new_department']) {
+                $upRecord['new_department_id'] = $emp['set_department_id']??null;
+            }
+            if($emp['_hl_new_section']) {
+                $upRecord['new_section_id'] = $emp['set_section_id']??null;
+            }
+            if($emp['_hl_new_subsection']) {
+                $upRecord['new_subsection_id'] = $emp['set_subsection_id']??null;
+            }
+            $updateData[] =
+            [
+                'data' => $upRecord,
+                'keyval' => $emp['as_id']
+            ];
+        }
+        // dd($updateData);
+        /*$asIds = $request->input('as_ids');
 
         $fieldMap = [
             'set_department_id' => 'new_department_id',
@@ -354,8 +404,7 @@ class EmployeeRelocationController extends Controller
                 return [$fieldMap[$key] => $value];
             })
             ->filter(fn ($v) => !is_null($v))
-            ->toArray();
-        // dd($updateData);
+            ->toArray();*/
         if (empty($updateData)) {
             return response()->json([
                 'success' => false,
@@ -367,9 +416,18 @@ class EmployeeRelocationController extends Controller
         DB::beginTransaction();
 
         try {
-            DB::table('hr_as_basic_info')
+            /*DB::table('hr_as_basic_info')
                 ->whereIn('as_id', $asIds)
-                ->update($updateData);
+                ->update($updateData);*/
+            $chunkUpdate = array_chunk($updateData, 60);
+            foreach ($chunkUpdate as $key => $update) {
+                if(count($update) > 0){
+                    (new QueryExtra)
+                    ->table('hr_as_basic_info')
+                    ->whereKey('as_id')
+                    ->bulkup($update);
+                }
+            }
 
             DB::commit();
 

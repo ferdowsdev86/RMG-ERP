@@ -22,14 +22,8 @@
                     <span class="font-weight-bold mr-3">Style:</span>
                     <span class="mr-4 ">{{ bookingItem.stl_no || '-' }}</span>
 
-                     <span class="font-weight-bold mr-3">Article:</span>
-                    <span class="mr-4 ">{{ bookingItem.art_name || '-' }}</span>
-
-                    <span class="font-weight-bold mr-3">UOM:</span>
-                    <span class="mr-4 ">{{ $parent.uoms[bookingItem.uom]?.name || '-' }}</span>
-
-                    <span class="font-weight-bold mr-3">Contract No:</span>
-                    <span class="mr-4 ">{{ bookingItem.lc_contract_no || '-' }}</span>
+                    <span class="font-weight-bold mr-3">Booking No:</span>
+                    <span class="mr-4 ">{{ bookingItem.mr_booking_id.join(', ') || '-' }}</span>
                 </div>
             </div>
 
@@ -70,7 +64,24 @@
         </div>
         <transition name="fade">
             <div v-show="bookingItem.expand" class="card-body pt-3 pb-2">
+                <div class="form-row">
+                    <!-- UOM -->
+                    <div class="form-group col-md-2 col-12 has-float-label mb-3">
+                        <input type="text" class="form-control" :value="$parent.uoms[bookingItem.uom]?.name || '-'" readonly>
+                        <label for="uom">UOM</label>
+                    </div>
+                    <!-- UOM -->
+                    <div class="form-group col-md-2 col-12 has-float-label mb-3">
+                        <input type="text" class="form-control" :value="bookingItem.art_name || '-'" readonly>
+                        <label for="uom">Article</label>
+                    </div>
+                    <!-- UOM -->
+                    <div class="form-group col-md-2 col-12 has-float-label mb-3">
+                        <input type="text" class="form-control" :value="bookingItem.lc_contract_no || '-'" readonly>
+                        <label for="uom">Contract No.</label>
+                    </div>
 
+                  </div>
                 <div class="col-md-12" v-if="error_msg.length">
                   <ol class="pl-4">
                     <li v-for="(msg,i) in error_msg" class="text-danger font-weight-bold"> {{ msg }}</li>

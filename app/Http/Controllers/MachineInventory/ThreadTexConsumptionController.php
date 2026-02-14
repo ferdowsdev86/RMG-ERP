@@ -188,7 +188,7 @@ class ThreadTexConsumptionController extends Controller
         try {
             $counter = 0;
             $new_tsws_id = [];
-
+        
             foreach ($request->stl_data as $supplier) {
                 if(isset($supplier['id']) && !empty($supplier['id']))
                 {
@@ -197,7 +197,7 @@ class ThreadTexConsumptionController extends Controller
                         $tsws = ThreadStyleWiseSupplier::findOrFail($supplier['id']);
                         if($tsws)
                         {
-                            $tsws->update([ 'updated_by' => auth()->user()->id]);
+                            $tsws->update([ 'supplier_id' => $supplier['sup_id'],'updated_by' => auth()->user()->id]);
                             $new_tsws_id[] = $tsws->id;
                             $counter++;
                             $color_data = [];

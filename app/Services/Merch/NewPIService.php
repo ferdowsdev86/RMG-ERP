@@ -1,19 +1,23 @@
 <?php
 namespace App\Services\Merch;
 
-use App\Traits\FileUpload;
-use App\Models\Merch\MrFile;
-use App\Models\Merch\MrBooking;
-use App\Models\Merch\CmPiDetail;
-use Illuminate\Support\Facades\DB;
-use App\Models\Merch\CmPiSizeDetail;
 use App\Models\Commercial\CmPiMaster;
 use App\Models\Inventory\MrCatItem;
+use App\Models\Inventory\MrOrderBomCostingBooking;
+use App\Models\Merch\CmPiDetail;
+use App\Models\Merch\CmPiSizeDetail;
+use App\Models\Merch\CmPiZipperDetail;
+use App\Models\Merch\MrBooking;
 use App\Models\Merch\MrBookingDetail;
 use App\Models\Merch\MrBookingMaster;
+use App\Models\Merch\MrCommonApproval;
+use App\Models\Merch\MrFile;
+use App\Notifications\Merch\PITTPaymentApprovalNotification;
 use App\Services\Merch\NewBookingService;
-use App\Models\Inventory\MrOrderBomCostingBooking;
-use App\Models\Merch\CmPiZipperDetail;
+use App\Traits\FileUpload;
+use App\User;
+use Illuminate\Support\Facades\Cache;
+use Illuminate\Support\Facades\DB;
 
 class NewPIService
 {
@@ -577,8 +581,6 @@ class NewPIService
             ->groupBy('mr_order_bom_costing_booking_id')        
             ->pluck('pi_qty','mr_order_bom_costing_booking_id');
 
-           
-
             foreach ($form_data->items as $i => $item) {
                 $pi_details_info = $this->store_pi_detail_data($item,$pi_master_data);
                 $pi_details_data = CmPiDetail::create($pi_details_info);
@@ -656,6 +658,14 @@ class NewPIService
                 MrBookingMaster::whereIn('id',$bookingMasterIDs)
                 ->update(['status' => 1]);
             }
+            if($form_data->tt_foc_type > 0)
+            {
+                $approval = $this->ttApprovalProcess($pi_master_data);
+                if(!$approval)
+                {
+                    return ['message' => 'Failed to send for approval', 'status' => 'error'];
+                }
+            }
             // dd('ok');
             DB::commit();
             $data['status'] = 'success';
@@ -669,6 +679,74 @@ class NewPIService
         }
         return $data; 
     }
+
+    private function ttApprovalProcess($pi_master)
+    {
+        $getProcess = CmPiMaster::getTTProcess();
+        $flag = 1;
+        $approval_id = false;
+        if($getProcess != null && count($getProcess->active_process) > 0){
+            $firstStage = $getProcess->active_process[0];
+            $users = User::permission($firstStage->permission)->get();
+            $userIds = array_column($users->toArray(), 'id');
+            // dd($userIds);
+            if(count($users) == 0 || in_array(auth()->user()->id, $userIds)){
+                if(isset($getProcess->active_process[1])){
+                    $firstStage = $getProcess->active_process[1];
+                }else{
+                    $flag = 0;
+                }
+            }
+            // dd($firstStage);
+            if($flag == 0){
+                return 'no data found!';
+            }
+            $approval = [
+                'process_id' => $firstStage->id,
+                'approval_name' => 'pi_tt_payment',
+                'description' => 'PI TT Payment Approval',
+                'subject_type' => 'App\Models\Commercial\CmPiMaster',
+                'subject_id' => $pi_master->id,
+                'causer_type' => 'App\User',
+                'position' => 1,
+                'stage_status' => $firstStage->serial,
+                'permission' => $firstStage->permission,
+                'created_by' => auth()->user()->id,
+                'created_at' => date('Y-m-d H:i:s')
+            ];
+
+            $mail_notification_data = $approval;
+            $mail_notification_data['notifiable_type'] = 'pi_tt_payment';
+            $mail_notification_data['mail_subject'] = $pi_master->pi_no.' TT Payment Approval Notification';
+            $mail_notification_data['mail_body'] = 'This is to inform you that PI No.: <b>"'.$pi_master->pi_no.'"</b> is
+            pending for TT payment approval process. Please kindly click the below button to complete the approval process.';
+
+            $notified_users = [];
+
+            $users = User::permission($firstStage->permission)->get();
+            if(!$users->isEmpty())
+            {
+                foreach ($users as $user) {
+                    array_push($notified_users,$user->id);
+                    $mail_notification_data['btn_link'] = url('verify-pi-tt-payment-approval-url?email='.$user->email.'&&_token='.base64_encode('pi_tt_payment'));
+                    $user->notify((new PITTPaymentApprovalNotification($mail_notification_data))->delay(now()->addSeconds(2)));
+                }
+            }
+            $approval['notified_id'] = implode(",",$notified_users);
+            if(!MrCommonApproval::where([['subject_id', $pi_master->id],['approval_name', 'pi_tt_payment'],['status','0']])->exists())
+            {
+                $approval_data = MrCommonApproval::create($approval);
+                $approval_id = $approval_data  ? true : false;
+                Cache::forget('typewise_approval_count');
+
+            }else{
+                $approval_id = true;
+            }
+        }
+        return $approval_id;
+    }
+
+
 
     private function store_pi_detail_data($item,$pi_master_data)
     {
@@ -1215,6 +1293,7 @@ class NewPIService
                 DB::rollBack();
                 return $data['message'] = 'PI master data not found!';
             }
+            $old_tt_foc_type = $pi_master_data->tt_foc_type;
             $pi_master_data->update(collect($form_data)->only([
                 'pi_no', 'pi_date', 'pi_category', 'pi_last_date', 'ship_mode', 
                 'total_pi_value', 'total_pi_qty',  'unit_id',  'pi_type', 'last_shipment_date', 
@@ -1334,6 +1413,15 @@ class NewPIService
                         $bom_data->save();
                     }
                     $value->delete();
+                }
+            }
+
+            if($form_data->tt_foc_type > 0 && $old_tt_foc_type == 0)
+            {
+                $approval = $this->ttApprovalProcess($pi_master_data);
+                if(!$approval)
+                {
+                    return ['message' => 'Failed to send for approval', 'status' => 'error'];
                 }
             }
             // dd('ok');
@@ -1797,6 +1885,7 @@ class NewPIService
             'po_details' => json_encode([])
         ];
     }
+
     private function booking_data_to_pi_details_for_revise($item,$pi_master_data, $booking_info)
     {
         return [

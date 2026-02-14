@@ -187,9 +187,9 @@ class WashColorAssignController extends Controller
             $piKeyBy = collect($piInfo)->pluck('pi_no', 'pi_id');
             // dd($piKeyBy);
             $poColorData = [];
-
+            // dd($getPO);
             foreach ($getOrder as $key => $ord) {
-                $po = $getPO[$ord->order_id] ?? '';
+                $po = $getPO[$ord->order_id] ?? [];
                 foreach ($po as $item) {
                     $pi = $orderKeyList[$ord->order_id]->pi_id ?? null;
                     $poColorData[] = [

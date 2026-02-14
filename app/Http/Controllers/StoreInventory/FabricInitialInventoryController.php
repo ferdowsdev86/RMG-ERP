@@ -1581,7 +1581,7 @@ class FabricInitialInventoryController extends Controller
                     }
                     $orderDataInfo = collect($orderDataInfo)->flatten(1);
 
-                    // dd($orderDataInfo);
+                    // dd($rolls);
                     $ordInfo = null;
                     foreach ($rolls as $rollKey => $roll) {
                         // dd($roll);
@@ -1634,7 +1634,7 @@ class FabricInitialInventoryController extends Controller
 
                                 $updateData = collect($roll)->only(['cutable_width', 'inv_mtr', 'inv_width', 'inv_yds', 'lot_no', 'sup_roll_no'])->merge($updateData)->all();
 
-                            } else if((empty($roll['order_id']) && empty($roll['gi_order_id'])) || ($roll['item_id'] != $ordInfo['item_id'])) {
+                            } else if((empty($roll['order_id']) && empty($roll['gi_order_id'])) || empty($roll['item_id']) || ($roll['item_id'] != $ordInfo['item_id'])) {
                                 $updateData = [
                                     'gi_pi_id' => $ordInfo['pi_id'],
                                     'gi_booking_id' => $ordInfo['booking_id'],
@@ -1707,7 +1707,7 @@ class FabricInitialInventoryController extends Controller
                     }
                 }
             }
-            // dd($color_old_rolls, $currentRollIds);
+            // dd($color_old_rolls, $currentRollIds, $insertRoll, $updateRoll);
             if(count($color_old_rolls) > 0) {
                 $rollIdsDiff = array_values(array_diff($color_old_rolls, $currentRollIds));
                 if(count($rollIdsDiff) > 0) {

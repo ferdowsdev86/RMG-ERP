@@ -140,21 +140,40 @@ class BankAcceptanceEntryController extends Controller
 
             if($bank_acceptance)
             {
+
                 if(!empty($request->acceptance_date) && $bank_acceptance->exchange_rate > 0)
                 {
-                    $ledger = $this->ledger_data($bank_acceptance,$request);
-                    if($ledger['status'] != true)
+                    $today = date('Y-m-d');
+                    $start = date('Y-m-01');
+                    $end   = date('Y-m-03');
+                    $lastMonthStart = date('Y-m-01', strtotime('first day of last month'));
+                    if($request->acceptance_date >= $lastMonthStart)
                     {
-                        DB::rollBack();
-                        $data['message'] = $ledger['message'];
-                        return response()->json($data);
-                    }
-                    $loan_ledger = $this->loan_ledger_data($bank_acceptance,$request);
+                        if(date('Y-m',strtotime($request->acceptance_date)) == date('Y-m',strtotime($today)) || ($today >= $start && $today <= $end))
+                        {
+                            $ledger = $this->ledger_data($bank_acceptance,$request);
+                            if($ledger['status'] != true)
+                            {
+                                DB::rollBack();
+                                $data['message'] = $ledger['message'];
+                                return response()->json($data);
+                            }
+                            $loan_ledger = $this->loan_ledger_data($bank_acceptance,$request);
 
-                    if($loan_ledger['status'] != true)
-                    {
+                            if($loan_ledger['status'] != true)
+                            {
+                                DB::rollBack();
+                                $data['message'] = $loan_ledger['message'];
+                                return response()->json($data);
+                            }
+                        }else{
+                            DB::rollBack();
+                            $data['message'] = "After ".date('Y-m-03')." cannot add previous month data";
+                            return response()->json($data);
+                        }
+                    }else{
                         DB::rollBack();
-                        $data['message'] = $loan_ledger['message'];
+                        $data['message'] = 'Cannot add old month data';
                         return response()->json($data);
                     }
                 }
@@ -399,333 +418,351 @@ class BankAcceptanceEntryController extends Controller
             ->where('acc.id', $request->id)->first();
             if($cm_bank_acpt->dad_status != 1)
             {
-                $import_master = implode(', ',DB::table('mbmcomm.import_master')->where('cm_bank_acpt_id',$request->id)->pluck('transp_doc_no1')->toArray());
-
-                $cost_center = $this->financeService->cost_center_by_unit_dept($cm_bank_acpt->hr_unit_id,56);//56=Commercial Department
-
-                DB::table('mbmcomm.cm_dad')
-                ->updateOrInsert( ['bank_acceptance_id' => $request->id],
-                [
-                    'transaction_date' => $request->date,
-                    'days_of_int' => $request->days_of_int,
-                    'amount' => -$request->dad_amount,
-                    'currency_id' => $request->currency_id,
-                    'int_rate' => $request->interest_rate,
-                    'ex_rate' =>$request->ex_rate,
-                    'particular' =>$cm_bank_acpt->file_no.' '.$cm_bank_acpt->lc_number.' [IBPV '.$request->value.' + Int '.($request->interest_amount ?? 0.00).' for days '.$request->days_of_int.' @ '.($request->interest_rate ?? 0).']',
-                    'file_id' => $cm_bank_acpt->file_id??null,
-                    'bank_id' => $cm_bank_acpt->bank_id??null,
-                    'invoice_id' => $request->id,
-                    'invoice_type'=>1,
-                    'created_at' => date('Y-m-d H:i:s')
-                ]);
-                $currency_name = DB::table('currencies')->where('id',$request->currency_id)->value('currency_name');
-                $exchange_rate = $this->financeService->current_exchange_rate('USD',$request->date);
-                $buyingRate = $exchange_rate->buying_rate;
-                DB::table('mbmcomm.cm_bank_acceptance_imp')->where('id', $request->id)->update([
-                    'dad_date'=>$request->date,
-                    'days_of_int'=>$request->days_of_int,
-                    'interest_rate'=>$request->interest_rate,
-                    'interest_amount'=> $currency_name == 'BDT' ? number_format($buyingRate*$request->interest_amount,2,'.','') : $request->interest_amount,
-                    'dad_amount'=> $currency_name == 'BDT' ? number_format($buyingRate*$request->dad_amount,2,'.','') : $request->dad_amount,
-                    'currency_id' => $request->currency_id,
-                    'dad_status'=>1,
-                    'dad_erq'=> $request->dad_erq,
-                    'reimbursement_charge'=> $request->reimbursement_charge,
-                    'updated_at' => date('Y-m-d H:i:s'),
-                    'dad_time' => date('Y-m-d H:i:s'),
-                    'dad_user_id' =>  auth()->user()->id,
-                    'accounts' => json_encode($request->accounts)
-                ]);
-
-                $bank_coa =  $this->financeService->bank_coa($cm_bank_acpt->bank_id,$cm_bank_acpt->hr_unit_id);
-                $upas_interest_account_id = $bank_coa ? $bank_coa->upas_int_acc_id : null;//UPAS ACCOUNT
-                $upas_interest_payable_account_id = $bank_coa ? $bank_coa->upas_int_payable_acc_id : null;;//UPAS INTEREST ACCOUNT
-
-                // $bank_accounts =  $this->financeService->bank_accounts($cm_bank_acpt->bank_id);
-                //1	= CD, 2=ERQ, 3=DAD,4=FCY,5=FDR,6=CD-NONDEG,6=NONE
-                // $bank_accounts = !$bank_accounts->isEmpty() ? collect($bank_accounts)->where('unit_id',$cm_bank_acpt->hr_unit_id)->sortBy('bat_id')->groupBy('bat_id')->map(function($q){
-                //     return collect($q)->first();
-                // }) : [];
-                // $bank_coa_account = isset($bank_accounts[$request->dad_erq]) ? $bank_accounts[$request->dad_erq]->chart_of_account_id : null;//HSBC
-                $upas_coa_account = $bank_coa ? $bank_coa->upas_acc_id : null;//HSBC UPAS
-                // $upas_expense_coa_account = $bank_coa ? $bank_coa->upas_expense_acc_id : null;//UPAS Expense
-
-                $default_coa = accountDefaultSettings();
-
-
-                $total_amount = number_format($request->dad_amount * ($currency_name == 'BDT' ? 1 : $buyingRate),2,'.','');
-                $interest_amount = number_format($request->interest_amount * ($currency_name == 'BDT' ? 1 : $buyingRate),2,'.','');
-                $acceptance_value = number_format($total_amount - ($interest_amount ?? 0),2,'.','');
-                $paidAmount = number_format($total_amount,2,'.','');
-                // dd($total_amount,$interest_amount,$acceptance_value);
-                $journal_entries = Entry::where('subject_id',$cm_bank_acpt->id)->whereIn('subject_type',['supplier_payment_loan_creation',
-                'interest_charging','git_bank_acceptane_imp'])->get();
-                $supplier_payment_loan_amount = collect($journal_entries)->where('subject_type','supplier_payment_loan_creation')->sum('debit');
-
-                $json_data = (object)[
-                    'source_point' => 'LOAN SETTLEMENT',
-                    'show_json_data' => 1,
-                    'details' => [
-                        ['key'=> 'UNIT','value'=> $cm_bank_acpt->hr_unit_short_name],
-                        ['key'=> 'BANK','value'=> $cm_bank_acpt->bank_name],
-                        ['key'=> 'FILE NO.','value'=> $cm_bank_acpt->file_no],
-                        ['key'=> 'L/C NO.','value'=> $cm_bank_acpt->lc_number],
-                        ['key'=> 'FOREIGN/LOCAL','value'=> $cm_bank_acpt->lc_status],
-                        ['key'=> 'TYPE','value'=> $cm_bank_acpt->lc_type_name],
-                        ['key'=> 'B/L NO.','value'=> $import_master],
-                        ['key'=> 'DOCUMENT VALUE','value'=> $currency_name.' '.$cm_bank_acpt->value],
-                        ['key'=> 'INTEREST RATE (%)','value'=> $request->interest_rate],
-                        ['key'=> 'INTEREST VALUE','value'=> $currency_name.' '.$request->interest_amount],
-                        // ['key'=>  ($request->dad_erq == 2 ? 'ERQ' : 'DAD').' VALUE','value'=> $cm_bank_acpt->currency_name.' '.$request->dad_amount],
-
-                    ],
-                    'subject_id' => $cm_bank_acpt->id,
-                    'subject_type' => 'loan_settlement',
-                    'unit_id'=>$cm_bank_acpt->hr_unit_id
-                ];
-
-                $item_data = [];
-
-                $provision_interest_amount =  number_format(collect($journal_entries)->where('subject_type','interest_charging')->sum('debit'),2,'.','');
-
-                $totalSum = 0;
-                if($upas_interest_payable_account_id && $provision_interest_amount > 0)
+                $today = date('Y-m-d');
+                $start = date('Y-m-01');
+                $end   = date('Y-m-03');
+                $lastMonthStart = date('Y-m-01', strtotime('first day of last month'));
+                if($request->date >= $lastMonthStart)
                 {
-                    array_push($item_data, [
-                        'cost_centre_id' => $cost_center ? $cost_center->id : null,
-                        'chart_of_account_id' => $upas_interest_payable_account_id,
-                        'debit' => (float) $provision_interest_amount,
-                        'credit' => 0,
-                        'narration' => "Interest Payable :: ILC No. $cm_bank_acpt->lc_number ($cm_bank_acpt->lc_type_name) and B/L NO.:: $import_master",
-                        'type' => 'loan_settlement',
-                        'source' => $cm_bank_acpt->id
-                    ]);
-                    $totalSum += $provision_interest_amount;
-
-                }
-                if($upas_interest_account_id && $interest_amount > 0)
-                {
-                    array_push($item_data, [
-                        'cost_centre_id' => $cost_center ? $cost_center->id : null,
-                        'chart_of_account_id' => $upas_interest_account_id,
-                        'debit' => $interest_amount > $provision_interest_amount ? (float)number_format($interest_amount - $provision_interest_amount,2,'.','') : 0,
-                        'credit' => $interest_amount < $provision_interest_amount ? (float)number_format($provision_interest_amount - $interest_amount,2,'.','') : 0,
-                        'narration' => "Interest on upas loan :: ILC No. $cm_bank_acpt->lc_number ($cm_bank_acpt->lc_type_name) and B/L NO.:: $import_master",
-                        'type' => 'loan_settlement',
-                        'source' => $cm_bank_acpt->id
-                    ]);
-                    $totalSum += $interest_amount > $provision_interest_amount ? number_format($interest_amount - $provision_interest_amount,2,'.','') : 0;
-                }else{
-                    if ($provision_interest_amount > 0) {
-                        array_push($item_data, [
-                            'cost_centre_id' => $cost_center ? $cost_center->id : null,
-                            'chart_of_account_id' => $upas_interest_account_id,
-                            'debit' => 0,
-                            'credit' => $provision_interest_amount,
-                            'narration' => "Interest on upas loan :: ILC No. $cm_bank_acpt->lc_number ($cm_bank_acpt->lc_type_name) and B/L NO.:: $import_master",
-                            'type' => 'loan_settlement',
-                            'source' => $cm_bank_acpt->id
-                        ]);
-                    }
-                }
-
-                $supplier_paid_amount = 0;
-                $supplier_payable_amount = collect($journal_entries)->where('subject_type','git_bank_acceptane_imp')->sum('credit');
-                $payableRate = number_format($supplier_payable_amount/$cm_bank_acpt->value,2,'.','');
-                $loanRate = 0;
-
-                if(in_array($cm_bank_acpt->lc_type_id,[2,3,6]))
-                {
-                    if($upas_coa_account && $supplier_payment_loan_amount > 0)
+                    if(date('Y-m',strtotime($request->date)) == date('Y-m',strtotime($today)) || ($today >= $start && $today <= $end))
                     {
-                        $loanRate = number_format($supplier_payment_loan_amount/$cm_bank_acpt->value,2,'.','');
-                        array_push($item_data, [
-                            'cost_centre_id' => $cost_center ? $cost_center->id : null,
-                            'chart_of_account_id' => $upas_coa_account,
-                            'debit' => (float) $supplier_payment_loan_amount,
-                            'credit' => 0,
-                            'narration' => "Settlement Payable :: ILC No. $cm_bank_acpt->lc_number ($cm_bank_acpt->lc_type_name) and B/L NO.:: $import_master",
-                            'type' => 'loan_settlement',
-                            'source' =>$cm_bank_acpt->id
+                        $import_master = implode(', ',DB::table('mbmcomm.import_master')->where('cm_bank_acpt_id',$request->id)->pluck('transp_doc_no1')->toArray());
+
+                        $cost_center = $this->financeService->cost_center_by_unit_dept($cm_bank_acpt->hr_unit_id,56);//56=Commercial Department
+
+                        DB::table('mbmcomm.cm_dad')
+                        ->updateOrInsert( ['bank_acceptance_id' => $request->id],
+                        [
+                            'transaction_date' => $request->date,
+                            'days_of_int' => $request->days_of_int,
+                            'amount' => -$request->dad_amount,
+                            'currency_id' => $request->currency_id,
+                            'int_rate' => $request->interest_rate,
+                            'ex_rate' =>$request->ex_rate,
+                            'particular' =>$cm_bank_acpt->file_no.' '.$cm_bank_acpt->lc_number.' [IBPV '.$request->value.' + Int '.($request->interest_amount ?? 0.00).' for days '.$request->days_of_int.' @ '.($request->interest_rate ?? 0).']',
+                            'file_id' => $cm_bank_acpt->file_id??null,
+                            'bank_id' => $cm_bank_acpt->bank_id??null,
+                            'invoice_id' => $request->id,
+                            'invoice_type'=>1,
+                            'created_at' => date('Y-m-d H:i:s')
                         ]);
-                        $totalSum += $supplier_payment_loan_amount;
-                        $supplier_paid_amount = $supplier_payment_loan_amount;
-                    }else{
-                        if($supplier_payable_amount <= 0)
+                        $currency_name = DB::table('currencies')->where('id',$request->currency_id)->value('currency_name');
+                        $exchange_rate = $this->financeService->current_exchange_rate('USD',$request->date);
+                        $buyingRate = $exchange_rate->buying_rate;
+                        DB::table('mbmcomm.cm_bank_acceptance_imp')->where('id', $request->id)->update([
+                            'dad_date'=>$request->date,
+                            'days_of_int'=>$request->days_of_int,
+                            'interest_rate'=>$request->interest_rate,
+                            'interest_amount'=> $currency_name == 'BDT' ? number_format($buyingRate*$request->interest_amount,2,'.','') : $request->interest_amount,
+                            'dad_amount'=> $currency_name == 'BDT' ? number_format($buyingRate*$request->dad_amount,2,'.','') : $request->dad_amount,
+                            'currency_id' => $request->currency_id,
+                            'dad_status'=>1,
+                            'dad_erq'=> $request->dad_erq,
+                            'reimbursement_charge'=> $request->reimbursement_charge,
+                            'updated_at' => date('Y-m-d H:i:s'),
+                            'dad_time' => date('Y-m-d H:i:s'),
+                            'dad_user_id' =>  auth()->user()->id,
+                            'accounts' => json_encode($request->accounts)
+                        ]);
+
+                        $bank_coa =  $this->financeService->bank_coa($cm_bank_acpt->bank_id,$cm_bank_acpt->hr_unit_id);
+                        $upas_interest_account_id = $bank_coa ? $bank_coa->upas_int_acc_id : null;//UPAS ACCOUNT
+                        $upas_interest_payable_account_id = $bank_coa ? $bank_coa->upas_int_payable_acc_id : null;;//UPAS INTEREST ACCOUNT
+
+                        // $bank_accounts =  $this->financeService->bank_accounts($cm_bank_acpt->bank_id);
+                        //1	= CD, 2=ERQ, 3=DAD,4=FCY,5=FDR,6=CD-NONDEG,6=NONE
+                        // $bank_accounts = !$bank_accounts->isEmpty() ? collect($bank_accounts)->where('unit_id',$cm_bank_acpt->hr_unit_id)->sortBy('bat_id')->groupBy('bat_id')->map(function($q){
+                        //     return collect($q)->first();
+                        // }) : [];
+                        // $bank_coa_account = isset($bank_accounts[$request->dad_erq]) ? $bank_accounts[$request->dad_erq]->chart_of_account_id : null;//HSBC
+                        $upas_coa_account = $bank_coa ? $bank_coa->upas_acc_id : null;//HSBC UPAS
+                        // $upas_expense_coa_account = $bank_coa ? $bank_coa->upas_expense_acc_id : null;//UPAS Expense
+
+                        $default_coa = accountDefaultSettings();
+
+
+                        $total_amount = number_format($request->dad_amount * ($currency_name == 'BDT' ? 1 : $buyingRate),2,'.','');
+                        $interest_amount = number_format($request->interest_amount * ($currency_name == 'BDT' ? 1 : $buyingRate),2,'.','');
+                        $acceptance_value = number_format($total_amount - ($interest_amount ?? 0),2,'.','');
+                        $paidAmount = number_format($total_amount,2,'.','');
+                        // dd($total_amount,$interest_amount,$acceptance_value);
+                        $journal_entries = Entry::where('subject_id',$cm_bank_acpt->id)->whereIn('subject_type',['supplier_payment_loan_creation',
+                        'interest_charging','git_bank_acceptane_imp'])->get();
+                        $supplier_payment_loan_amount = collect($journal_entries)->where('subject_type','supplier_payment_loan_creation')->sum('debit');
+
+                        $json_data = (object)[
+                            'source_point' => 'LOAN SETTLEMENT',
+                            'show_json_data' => 1,
+                            'details' => [
+                                ['key'=> 'UNIT','value'=> $cm_bank_acpt->hr_unit_short_name],
+                                ['key'=> 'BANK','value'=> $cm_bank_acpt->bank_name],
+                                ['key'=> 'FILE NO.','value'=> $cm_bank_acpt->file_no],
+                                ['key'=> 'L/C NO.','value'=> $cm_bank_acpt->lc_number],
+                                ['key'=> 'FOREIGN/LOCAL','value'=> $cm_bank_acpt->lc_status],
+                                ['key'=> 'TYPE','value'=> $cm_bank_acpt->lc_type_name],
+                                ['key'=> 'B/L NO.','value'=> $import_master],
+                                ['key'=> 'DOCUMENT VALUE','value'=> $currency_name.' '.$cm_bank_acpt->value],
+                                ['key'=> 'INTEREST RATE (%)','value'=> $request->interest_rate],
+                                ['key'=> 'INTEREST VALUE','value'=> $currency_name.' '.$request->interest_amount],
+                                // ['key'=>  ($request->dad_erq == 2 ? 'ERQ' : 'DAD').' VALUE','value'=> $cm_bank_acpt->currency_name.' '.$request->dad_amount],
+
+                            ],
+                            'subject_id' => $cm_bank_acpt->id,
+                            'subject_type' => 'loan_settlement',
+                            'unit_id'=>$cm_bank_acpt->hr_unit_id
+                        ];
+
+                        $item_data = [];
+
+                        $provision_interest_amount =  number_format(collect($journal_entries)->where('subject_type','interest_charging')->sum('debit'),2,'.','');
+
+                        $totalSum = 0;
+                        if($upas_interest_payable_account_id && $provision_interest_amount > 0)
                         {
-                            $data['message'] = 'Acceptance payable journal missing';
-                            return $data;
-                        }
-                        array_push($item_data, [
-                            'cost_centre_id' => $cost_center ? $cost_center->id : null,
-                            'chart_of_account_id' => $cm_bank_acpt->payable_account_id,
-                            'debit' => (float) $supplier_payable_amount,
-                            'credit' => 0,
-                            'narration' => "Settlement Payable :: $cm_bank_acpt->sup_name ($cm_bank_acpt->sup_code) ILC No. $cm_bank_acpt->lc_number ($cm_bank_acpt->lc_type_name) and B/L NO.: $import_master Material Value",
-                            'type' => 'loan_settlement',
-                            'source' => $cm_bank_acpt->id
-                        ]);
-                        $totalSum += $supplier_payable_amount;
-                        $supplier_paid_amount = $supplier_payable_amount;
-                    }
-                }else{
-                    if($supplier_payable_amount <= 0)
-                    {
-                        $data['message'] = 'Acceptance payable journal missing';
-                        return $data;
-                    }
-                    array_push($item_data, [
-                        'cost_centre_id' => $cost_center ? $cost_center->id : null,
-                        'chart_of_account_id' => $cm_bank_acpt->payable_account_id,
-                        'debit' => (float) $supplier_payable_amount,
-                        'credit' => 0,
-                        'narration' => "Settlement Payable :: $cm_bank_acpt->sup_name ($cm_bank_acpt->sup_code) ILC No. $cm_bank_acpt->lc_number ($cm_bank_acpt->lc_type_name) and B/L NO.: $import_master Material Value",
-                        'type' => 'loan_settlement',
-                        'source' => $cm_bank_acpt->id
-                    ]);
-                    $totalSum += $supplier_payable_amount;
-                    $supplier_paid_amount = $supplier_payable_amount;
-                }
-                $reimbursement_items = [];
-                if($request->reimbursement_charge > 0)
-                {
-                    $json_data->details[] = ['key'=> 'REIMBURSEMENT CHARGE','value'=> 'USD '.$request->reimbursement_charge];
-                    
-                }
-                $paidAmount = 0;
-                foreach ($request->accounts as $index => $account) {
-                    $bank_paid_amount = number_format($account['dad_amount'] * ($currency_name == 'BDT' ? 1 : $buyingRate),2,'.','');
-                    array_push($item_data, [
-                        'cost_centre_id' => $cost_center ? $cost_center->id : null,
-                        'chart_of_account_id' => $account['coa_id'],
-                        'debit' => 0,
-                        'credit' => (float) $bank_paid_amount,
-                        'narration' => "Settlement Payment :: ILC No. $cm_bank_acpt->lc_number ($cm_bank_acpt->lc_type_name) and B/L NO.:: $import_master",
-                        'type' => 'loan_settlement',
-                        'source' => $cm_bank_acpt->id,
-                    ]);
-                    $paidAmount += $bank_paid_amount;
-                    $json_data->details[] = ['key'=> ($account['type'] == 1 ? 'CD' : ($account['type'] == 2 ? 'ERQ' : 'DAD')).' VALUE','value'=> $cm_bank_acpt->currency_name.' '.$account['dad_amount']];
-                    if($request->reimbursement_charge > 0 && $index == 0)
-                    {
-                        $reimbursement_amount = number_format($request->reimbursement_charge * ($currency_name == 'BDT' ? 1 : $buyingRate),2,'.','');
-                         array_push($reimbursement_items, [
-                            'cost_centre_id' => $cost_center ? $cost_center->id : null,
-                            'chart_of_account_id' => $default_coa['bci_acc_id'],
-                            'debit' => (float) $reimbursement_amount,
-                            'credit' => 0,
-                            'narration' => "Reimbursement Charge :: ILC No. $cm_bank_acpt->lc_number ($cm_bank_acpt->lc_type_name) and B/L NO.:: $import_master (".$request->reimbursement_charge." * ".($currency_name == 'BDT' ? 1 : $buyingRate).")",
-                            'type' => 'bank_reimbursement_charge',
-                            'source' => $cm_bank_acpt->id,
-                        ]);
-                        array_push($reimbursement_items, [
-                            'cost_centre_id' => $cost_center ? $cost_center->id : null,
-                            'chart_of_account_id' => $account['coa_id'],
-                            'debit' => 0,
-                            'credit' => (float) $reimbursement_amount,
-                            'narration' => "Reimbursement Charge :: ILC No. $cm_bank_acpt->lc_number ($cm_bank_acpt->lc_type_name) and B/L NO.:: $import_master (".$request->reimbursement_charge." * ".($currency_name == 'BDT' ? 1 : $buyingRate).")",
-                            'type' => 'bank_reimbursement_charge',
-                            'source' => $cm_bank_acpt->id,
-                        ]);
-                        
-                    }
-                
-                }
-
-                
-                $gain = $loss = 0;
-                if($supplier_payment_loan_amount > 0)
-                {
-                    if($supplier_payment_loan_amount > $acceptance_value)
-                    {
-                        $gain = number_format($supplier_payment_loan_amount - $acceptance_value,2,'.','');
-                    }elseif($supplier_payment_loan_amount < $acceptance_value){
-                        $loss = number_format($acceptance_value - $supplier_payment_loan_amount ,2,'.','');
-                    }
-                }else{
-                    $supplier_payable_amount = collect($journal_entries)->where('subject_type','git_bank_acceptane_imp')->sum('credit');
-                    if($supplier_payable_amount > $acceptance_value)
-                    {
-                        $gain = number_format($supplier_payable_amount - $acceptance_value,2,'.','');
-                    }elseif($supplier_payable_amount < $acceptance_value){
-                        $loss = number_format($acceptance_value - $supplier_payable_amount ,2,'.','');
-                    }
-                }
-
-                if($default_coa['currency_gain_loss_account'] && ($gain > 0 || $loss > 0))
-                {
-                    array_push($item_data, [
-                        'cost_centre_id' => $cost_center ? $cost_center->id : null,
-                        'chart_of_account_id' => $default_coa['currency_gain_loss_account'],
-                        'debit' => $loss > 0 ? (float) $loss : 0,
-                        'credit' => $gain > 0 ? (float) $gain : 0,
-                        'narration' => "Settlement ".($gain > 0 ? 'Gain' : 'Loss')." :: ILC No. $cm_bank_acpt->lc_number ($cm_bank_acpt->lc_type_name) and B/L NO.:: $import_master",
-                        'type' => 'loan_settlement',
-                        'source' =>$cm_bank_acpt->id,
-                    ]);
-                }
-
-                $json_data->details[] = ['key'=> 'PAYABLE CREATION EXCHANGE RATE','value'=> 'BDT '.$payableRate ];
-                if($loanRate > 0)
-                {
-                    $json_data->details[] = ['key'=> 'LOAN CREATION EXCHANGE RATE','value'=> 'BDT '.$loanRate ];
-                }
-                if($currency_name != 'BDT')
-                {
-                    $json_data->details[] = ['key'=> 'SETTLEMENT EXCHANGE RATE','value'=> 'BDT '.number_format($buyingRate,2,'.','')];
-                }
-
-                $json_data->details[] = ['key'=> 'DATE','value'=> date('d-M-y',strtotime($request->date))];
-
-
-                if((float) number_format(collect($item_data)->sum('debit'),2,'.','') == (float) number_format(collect($item_data)->sum('credit'),2,'.',''))
-                {
-                    $journal = $this->financeService->saveLedgerEntries(5, date('Y-m-d H:i:s',strtotime($request->date)), 1, '', (in_array($cm_bank_acpt->lc_type_id,[2,3]) ? 'LC Loan Settlement' : 'LC Supplier Payment'), $item_data, $exchange_rate->id, 0, 0, 0, ($cost_center ? $cost_center->company_id : 0), $json_data);//LS = Loan Settlement
-                    if($journal['success'] == true)
-                    {
-                        if($cm_bank_acpt->loan_journal_status != 1)
-                        {
-
-                            $supplier_ledger = (object)[
-                                'supplier_id' => $cm_bank_acpt->sup_id,
-                                'date' => $request->date,
-                                'debit' => $supplier_paid_amount,
+                            array_push($item_data, [
+                                'cost_centre_id' => $cost_center ? $cost_center->id : null,
+                                'chart_of_account_id' => $upas_interest_payable_account_id,
+                                'debit' => (float) $provision_interest_amount,
                                 'credit' => 0,
-                                'payment_type' => 'bank-transfer',
-                                'payment_details' => 'Supplier Payment',
-                                'notes' =>  'Supplier Payment ::'.$cm_bank_acpt->lc_number.' B/L NO :: '. $import_master,
-                                'bank_account_id' => 0,
-                                'supplier_payment_id' => 0,
-                                'exchange_rate_id' =>  $exchange_rate->id,
-                                'supplier_type' => 1,
-                                'entry_id' => $journal['entry']->id
-                            ];
-                            $supplier_ledger_data =  $this->financeService->saveSupplierLedger($supplier_ledger,1);
+                                'narration' => "Interest Payable :: ILC No. $cm_bank_acpt->lc_number ($cm_bank_acpt->lc_type_name) and B/L NO.:: $import_master",
+                                'type' => 'loan_settlement',
+                                'source' => $cm_bank_acpt->id
+                            ]);
+                            $totalSum += $provision_interest_amount;
 
-                            if(count($reimbursement_items) > 0)
-                            {
-                                $reimbursement_journal = $this->financeService->saveLedgerEntries(5, date('Y-m-d H:i:s',strtotime($request->date)), 1, '','Reimbursement Charge', $reimbursement_items, $exchange_rate->id, 0, 0, 0, ($cost_center ? $cost_center->company_id : 0), $json_data);
-                                if($reimbursement_journal['success'] == false)
-                                {
-                                    DB::rollback();
-                                    $data['message'] = 'Failed to create reimbursement charge journal';
-                                    return $data;
-                                }
+                        }
+                        if($upas_interest_account_id && $interest_amount > 0)
+                        {
+                            array_push($item_data, [
+                                'cost_centre_id' => $cost_center ? $cost_center->id : null,
+                                'chart_of_account_id' => $upas_interest_account_id,
+                                'debit' => $interest_amount > $provision_interest_amount ? (float)number_format($interest_amount - $provision_interest_amount,2,'.','') : 0,
+                                'credit' => $interest_amount < $provision_interest_amount ? (float)number_format($provision_interest_amount - $interest_amount,2,'.','') : 0,
+                                'narration' => "Interest on upas loan :: ILC No. $cm_bank_acpt->lc_number ($cm_bank_acpt->lc_type_name) and B/L NO.:: $import_master",
+                                'type' => 'loan_settlement',
+                                'source' => $cm_bank_acpt->id
+                            ]);
+                            $totalSum += $interest_amount > $provision_interest_amount ? number_format($interest_amount - $provision_interest_amount,2,'.','') : 0;
+                        }else{
+                            if ($provision_interest_amount > 0) {
+                                array_push($item_data, [
+                                    'cost_centre_id' => $cost_center ? $cost_center->id : null,
+                                    'chart_of_account_id' => $upas_interest_account_id,
+                                    'debit' => 0,
+                                    'credit' => $provision_interest_amount,
+                                    'narration' => "Interest on upas loan :: ILC No. $cm_bank_acpt->lc_number ($cm_bank_acpt->lc_type_name) and B/L NO.:: $import_master",
+                                    'type' => 'loan_settlement',
+                                    'source' => $cm_bank_acpt->id
+                                ]);
                             }
                         }
-                        DB::commit();
-                        $data['type']    = 'success';
-                        $data['message'] = 'Sucessfully payment bill stored.';
+
+                        $supplier_paid_amount = 0;
+                        $supplier_payable_amount = collect($journal_entries)->where('subject_type','git_bank_acceptane_imp')->sum('credit');
+                        $payableRate = number_format($supplier_payable_amount/$cm_bank_acpt->value,2,'.','');
+                        $loanRate = 0;
+
+                        if(in_array($cm_bank_acpt->lc_type_id,[2,3,6]))
+                        {
+                            if($upas_coa_account && $supplier_payment_loan_amount > 0)
+                            {
+                                $loanRate = number_format($supplier_payment_loan_amount/$cm_bank_acpt->value,2,'.','');
+                                array_push($item_data, [
+                                    'cost_centre_id' => $cost_center ? $cost_center->id : null,
+                                    'chart_of_account_id' => $upas_coa_account,
+                                    'debit' => (float) $supplier_payment_loan_amount,
+                                    'credit' => 0,
+                                    'narration' => "Settlement Payable :: ILC No. $cm_bank_acpt->lc_number ($cm_bank_acpt->lc_type_name) and B/L NO.:: $import_master",
+                                    'type' => 'loan_settlement',
+                                    'source' =>$cm_bank_acpt->id
+                                ]);
+                                $totalSum += $supplier_payment_loan_amount;
+                                $supplier_paid_amount = $supplier_payment_loan_amount;
+                            }else{
+                                if($supplier_payable_amount <= 0)
+                                {
+                                    $data['message'] = 'Acceptance payable journal missing';
+                                    return $data;
+                                }
+                                array_push($item_data, [
+                                    'cost_centre_id' => $cost_center ? $cost_center->id : null,
+                                    'chart_of_account_id' => $cm_bank_acpt->payable_account_id,
+                                    'debit' => (float) $supplier_payable_amount,
+                                    'credit' => 0,
+                                    'narration' => "Settlement Payable :: $cm_bank_acpt->sup_name ($cm_bank_acpt->sup_code) ILC No. $cm_bank_acpt->lc_number ($cm_bank_acpt->lc_type_name) and B/L NO.: $import_master Material Value",
+                                    'type' => 'loan_settlement',
+                                    'source' => $cm_bank_acpt->id
+                                ]);
+                                $totalSum += $supplier_payable_amount;
+                                $supplier_paid_amount = $supplier_payable_amount;
+                            }
+                        }else{
+                            if($supplier_payable_amount <= 0)
+                            {
+                                $data['message'] = 'Acceptance payable journal missing';
+                                return $data;
+                            }
+                            array_push($item_data, [
+                                'cost_centre_id' => $cost_center ? $cost_center->id : null,
+                                'chart_of_account_id' => $cm_bank_acpt->payable_account_id,
+                                'debit' => (float) $supplier_payable_amount,
+                                'credit' => 0,
+                                'narration' => "Settlement Payable :: $cm_bank_acpt->sup_name ($cm_bank_acpt->sup_code) ILC No. $cm_bank_acpt->lc_number ($cm_bank_acpt->lc_type_name) and B/L NO.: $import_master Material Value",
+                                'type' => 'loan_settlement',
+                                'source' => $cm_bank_acpt->id
+                            ]);
+                            $totalSum += $supplier_payable_amount;
+                            $supplier_paid_amount = $supplier_payable_amount;
+                        }
+                        $reimbursement_items = [];
+                        if($request->reimbursement_charge > 0)
+                        {
+                            $json_data->details[] = ['key'=> 'REIMBURSEMENT CHARGE','value'=> 'USD '.$request->reimbursement_charge];
+                            
+                        }
+                        $paidAmount = 0;
+                        foreach ($request->accounts as $index => $account) {
+                            $bank_paid_amount = number_format($account['dad_amount'] * ($currency_name == 'BDT' ? 1 : $buyingRate),2,'.','');
+                            array_push($item_data, [
+                                'cost_centre_id' => $cost_center ? $cost_center->id : null,
+                                'chart_of_account_id' => $account['coa_id'],
+                                'debit' => 0,
+                                'credit' => (float) $bank_paid_amount,
+                                'narration' => "Settlement Payment :: ILC No. $cm_bank_acpt->lc_number ($cm_bank_acpt->lc_type_name) and B/L NO.:: $import_master",
+                                'type' => 'loan_settlement',
+                                'source' => $cm_bank_acpt->id,
+                            ]);
+                            $paidAmount += $bank_paid_amount;
+                            $json_data->details[] = ['key'=> ($account['type'] == 1 ? 'CD' : ($account['type'] == 2 ? 'ERQ' : 'DAD')).' VALUE','value'=> $cm_bank_acpt->currency_name.' '.$account['dad_amount']];
+                            if($request->reimbursement_charge > 0 && $index == 0)
+                            {
+                                $reimbursement_amount = number_format($request->reimbursement_charge * ($currency_name == 'BDT' ? 1 : $buyingRate),2,'.','');
+                                array_push($reimbursement_items, [
+                                    'cost_centre_id' => $cost_center ? $cost_center->id : null,
+                                    'chart_of_account_id' => $default_coa['bci_acc_id'],
+                                    'debit' => (float) $reimbursement_amount,
+                                    'credit' => 0,
+                                    'narration' => "Reimbursement Charge :: ILC No. $cm_bank_acpt->lc_number ($cm_bank_acpt->lc_type_name) and B/L NO.:: $import_master (".$request->reimbursement_charge." * ".($currency_name == 'BDT' ? 1 : $buyingRate).")",
+                                    'type' => 'bank_reimbursement_charge',
+                                    'source' => $cm_bank_acpt->id,
+                                ]);
+                                array_push($reimbursement_items, [
+                                    'cost_centre_id' => $cost_center ? $cost_center->id : null,
+                                    'chart_of_account_id' => $account['coa_id'],
+                                    'debit' => 0,
+                                    'credit' => (float) $reimbursement_amount,
+                                    'narration' => "Reimbursement Charge :: ILC No. $cm_bank_acpt->lc_number ($cm_bank_acpt->lc_type_name) and B/L NO.:: $import_master (".$request->reimbursement_charge." * ".($currency_name == 'BDT' ? 1 : $buyingRate).")",
+                                    'type' => 'bank_reimbursement_charge',
+                                    'source' => $cm_bank_acpt->id,
+                                ]);
+                                
+                            }
+                        
+                        }
+
+                        
+                        $gain = $loss = 0;
+                        if($supplier_payment_loan_amount > 0)
+                        {
+                            if($supplier_payment_loan_amount > $acceptance_value)
+                            {
+                                $gain = number_format($supplier_payment_loan_amount - $acceptance_value,2,'.','');
+                            }elseif($supplier_payment_loan_amount < $acceptance_value){
+                                $loss = number_format($acceptance_value - $supplier_payment_loan_amount ,2,'.','');
+                            }
+                        }else{
+                            $supplier_payable_amount = collect($journal_entries)->where('subject_type','git_bank_acceptane_imp')->sum('credit');
+                            if($supplier_payable_amount > $acceptance_value)
+                            {
+                                $gain = number_format($supplier_payable_amount - $acceptance_value,2,'.','');
+                            }elseif($supplier_payable_amount < $acceptance_value){
+                                $loss = number_format($acceptance_value - $supplier_payable_amount ,2,'.','');
+                            }
+                        }
+
+                        if($default_coa['currency_gain_loss_account'] && ($gain > 0 || $loss > 0))
+                        {
+                            array_push($item_data, [
+                                'cost_centre_id' => $cost_center ? $cost_center->id : null,
+                                'chart_of_account_id' => $default_coa['currency_gain_loss_account'],
+                                'debit' => $loss > 0 ? (float) $loss : 0,
+                                'credit' => $gain > 0 ? (float) $gain : 0,
+                                'narration' => "Settlement ".($gain > 0 ? 'Gain' : 'Loss')." :: ILC No. $cm_bank_acpt->lc_number ($cm_bank_acpt->lc_type_name) and B/L NO.:: $import_master",
+                                'type' => 'loan_settlement',
+                                'source' =>$cm_bank_acpt->id,
+                            ]);
+                        }
+
+                        $json_data->details[] = ['key'=> 'PAYABLE CREATION EXCHANGE RATE','value'=> 'BDT '.$payableRate ];
+                        if($loanRate > 0)
+                        {
+                            $json_data->details[] = ['key'=> 'LOAN CREATION EXCHANGE RATE','value'=> 'BDT '.$loanRate ];
+                        }
+                        if($currency_name != 'BDT')
+                        {
+                            $json_data->details[] = ['key'=> 'SETTLEMENT EXCHANGE RATE','value'=> 'BDT '.number_format($buyingRate,2,'.','')];
+                        }
+
+                        $json_data->details[] = ['key'=> 'DATE','value'=> date('d-M-y',strtotime($request->date))];
+
+
+                        if((float) number_format(collect($item_data)->sum('debit'),2,'.','') == (float) number_format(collect($item_data)->sum('credit'),2,'.',''))
+                        {
+                            $journal = $this->financeService->saveLedgerEntries(5, date('Y-m-d H:i:s',strtotime($request->date)), 1, '', (in_array($cm_bank_acpt->lc_type_id,[2,3]) ? 'LC Loan Settlement' : 'LC Supplier Payment'), $item_data, $exchange_rate->id, 0, 0, 0, ($cost_center ? $cost_center->company_id : 0), $json_data);//LS = Loan Settlement
+                            if($journal['success'] == true)
+                            {
+                                if($cm_bank_acpt->loan_journal_status != 1)
+                                {
+
+                                    $supplier_ledger = (object)[
+                                        'supplier_id' => $cm_bank_acpt->sup_id,
+                                        'date' => $request->date,
+                                        'debit' => $supplier_paid_amount,
+                                        'credit' => 0,
+                                        'payment_type' => 'bank-transfer',
+                                        'payment_details' => 'Supplier Payment',
+                                        'notes' =>  'Supplier Payment ::'.$cm_bank_acpt->lc_number.' B/L NO :: '. $import_master,
+                                        'bank_account_id' => 0,
+                                        'supplier_payment_id' => 0,
+                                        'exchange_rate_id' =>  $exchange_rate->id,
+                                        'supplier_type' => 1,
+                                        'entry_id' => $journal['entry']->id
+                                    ];
+                                    $supplier_ledger_data =  $this->financeService->saveSupplierLedger($supplier_ledger,1);
+
+                                    if(count($reimbursement_items) > 0)
+                                    {
+                                        $reimbursement_journal = $this->financeService->saveLedgerEntries(5, date('Y-m-d H:i:s',strtotime($request->date)), 1, '','Reimbursement Charge', $reimbursement_items, $exchange_rate->id, 0, 0, 0, ($cost_center ? $cost_center->company_id : 0), $json_data);
+                                        if($reimbursement_journal['success'] == false)
+                                        {
+                                            DB::rollback();
+                                            $data['message'] = 'Failed to create reimbursement charge journal';
+                                            return $data;
+                                        }
+                                    }
+                                }
+                                DB::commit();
+                                $data['type']    = 'success';
+                                $data['message'] = 'Sucessfully payment bill stored.';
+                            }else{
+                                DB::rollback();
+                                $data['message'] = 'Failed to create payment journal';
+                                return $data;
+                            }
+                        }else{
+                            DB::rollback();
+                            $data['message'] = 'Journal debit and credit balance mismatch';
+                            return $data;
+                        }
                     }else{
-                        DB::rollback();
-                        $data['message'] = 'Failed to create payment journal';
-                        return $data;
+                        DB::rollBack();
+                        $data['message'] = "After ".date('Y-m-03')." cannot add previous month data";
+                        return response()->json($data);
                     }
                 }else{
-                    DB::rollback();
-                    $data['message'] = 'Journal debit and credit balance mismatch';
-                    return $data;
+                    DB::rollBack();
+                    $data['message'] = 'Cannot add old month data';
+                    return response()->json($data);
                 }
             }else{
                 DB::rollback();

@@ -56,6 +56,7 @@
                                                 <th class="bg-primary">File No.</th>
                                                 <th class="bg-primary">Buyer</th>
                                                 <th class="bg-primary">Exp No.</th>
+                                                <th class="bg-primary">Contract No.</th>
                                                 <th class="bg-primary">Country</th>
                                                 <th class="bg-primary">Invoice No.</th>
                                                 <th class="bg-primary">Invoice Value ($)</th>
@@ -80,6 +81,7 @@
                                                 <td v-if="j===0" :rowspan="Object.values(record).length" style="text-align: center;" :style="Object.values(record).length > 1 ? 'vertical-align:top;':''">{{ inv.file_no }}</td>
                                                 <td v-if="j===0" :rowspan="Object.values(record).length" style="text-align: center;" :style="Object.values(record).length > 1 ? 'vertical-align:top;':''">{{ inv.buyer }}</td>
                                                 <td v-if="j===0" :rowspan="Object.values(record).length" style="text-align: center;" :style="Object.values(record).length > 1 ? 'vertical-align:top;':''">{{ inv.exp_no }}</td>
+                                                <td v-if="j===0" :rowspan="Object.values(record).length" style="text-align: center;" :style="Object.values(record).length > 1 ? 'vertical-align:top;':''">{{ inv.elc_no }}</td>
                                                 <td v-if="j===0" :rowspan="Object.values(record).length" style="text-align: center;" :style="Object.values(record).length > 1 ? 'vertical-align:top;':''">{{ inv.country }}</td>
                                                 <td v-if="j===0" :rowspan="Object.values(record).length" style="text-align: center;" :style="Object.values(record).length > 1 ? 'vertical-align:top;':''">{{ inv.invoice_no }}</td>
                                                 <td v-if="j===0" :rowspan="Object.values(record).length" style="text-align: right;" :style="Object.values(record).length > 1 ? 'vertical-align:top;':''">{{ inv.invoice_value }}</td>
@@ -133,9 +135,9 @@ export default {
             const wb = XLSX.utils.book_new();
 
             const header = [
-                "SL","Unit","Bank","File No","Buyer","Exp No","Country","Invoice No",
+                "SL","Unit","Bank","File No","Buyer","Exp No","Contract No.","Country","Invoice No",
                 "Invoice Value","Realization Value","Freight","Insurance",
-                "Realization Date","Shipment Date","Net FOB","Incentive %","Incentive Amount"
+                "Realization Date","Shipment Date","Net FOB","Tenor","Incentive %","Incentive Amount"
             ];
 
             const headerStyle = {
@@ -164,6 +166,7 @@ export default {
                     inv.file_no,
                     inv.buyer,
                     inv.exp_no,
+                    inv.elc_no,
                     inv.country,
                     inv.invoice_no,
                     inv.invoice_value,
@@ -173,6 +176,7 @@ export default {
                     inv.rdt,
                     inv.vsl_sail,
                     Number(inv.net_fob_value).toFixed(2),
+                    inv.tenor_days,
                     inv.incentive_type,
                     Number(inv.incentive_value).toFixed(2)
                     ]);
@@ -229,6 +233,7 @@ export default {
 
 .tabs-scroll {
   display: flex;
+  justify-content: space-between;
   overflow-x: auto;
   white-space: nowrap;
   scrollbar-width: none;

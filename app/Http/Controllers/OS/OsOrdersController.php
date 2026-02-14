@@ -1081,12 +1081,14 @@ class OsOrdersController extends Controller
         } catch (\Exception $e) {
             $data['message'] = $e->getMessage();
         }
+        
         return response()->json($data);
     }
 
     public function modifyStringRandomly($input)
     {
         // Convert input to array of characters
+        $input = preg_replace('/[^A-Za-z0-9]/', '', $input);
         $chars = str_split($input);
 
         // Shuffle the array

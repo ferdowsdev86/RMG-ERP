@@ -13,13 +13,13 @@
                 <li class="active">Accounts</li>
                 <li class="active">{{ $data['title'] }}</li>
                 <li class="top-nav-btn">
-                    @can('entry-create')
+                    {{-- @can('entry-create')
                         @if(isset($data['entryTypes'][0]))
                         @foreach($data['entryTypes'] as $key => $entryType)
                             <a class="btn btn-sm btn-success pull-right ml-2" style="float: right" data-toggle="modal" data-target="#companyModal" onclick="$('#type').val('{{ $entryType->label }}')"><i class="las la-plus-circle"></i>&nbsp;{{ $entryType->name }}</a>
                         @endforeach
                         @endif
-                    @endcan
+                    @endcan --}}
                 </li>
             </ul>
         </div>

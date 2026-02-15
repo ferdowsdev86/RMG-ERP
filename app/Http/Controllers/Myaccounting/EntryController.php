@@ -52,6 +52,7 @@ use App\Models\Commercial\Setup\ExportForwarder;
 use App\Models\Commercial\MrBuyer;
 use App\Models\PmsModels\CoaOb;
 use App\Http\Resources\QueryBuilderBaseDataTableCollection;
+use App\Models\Merch\Supplier;
 class EntryController extends Controller
 {
     public $financeService;
@@ -205,11 +206,25 @@ class EntryController extends Controller
 
     public function new_index(){
         $this->unit2entries();
+        $coa_ids = DB::table('pms.chart_of_accounts')
+        ->select(
+            'id',
+            DB::raw("CONCAT(code, ' - ', name) as name")
+        )
+        ->orderBy('code', 'asc')
+        ->get();
         $data['data'] = [
             'title' => 'Entries',
             'entryTypes' => EntryType::all(),
             'units' => Unit::where('hr_unit_id', '<>', 5)->get(),
-            'entry_edit' => auth()->user()->can('Voucher Edit')
+            'entry_edit' => auth()->user()->can('Voucher Edit'),
+            'cost_centers' => CostCentre::orderBy('name', 'asc')->get(),
+            'coa_ids' => $coa_ids,
+            'supplier_ledger_selection_coa_ids' => ChartOfAccount::where('supplier_ledger_selection', 1)->pluck('id'),
+            'suppliers' => Supplier::orderBy('sup_name', 'asc')->where('status', 1)->get(['sup_id', 'sup_name']),
+            'vehicle_selection_coa_ids' => ChartOfAccount::where('vehicle_selection', 1)->pluck('id'),
+            'vehicles' => TrVehicle::select('id','vehicle_no', DB::raw("'7' as supplier_type"))->get(),
+            'employees' => User::orderBy('name', 'asc')->whereNotNull('name')->get(['id', 'name', 'associate_id'])
         ];
         return view('accounting.backend.pages.entries.index-new', $data);
     }
@@ -552,22 +567,10 @@ class EntryController extends Controller
         // return $data;
 
         $supType00 = User::select('id', 'name', 'associate_id', DB::raw("'0' AS supplier_type"), DB::raw("'Employee' AS stype"))->get()->toArray();
-        $supType01 = MrSupplier::select('sup_id as id', 'sup_name as name', DB::raw("'1' AS supplier_type"), DB::raw("'Merchandising' AS stype"))->get()->toArray();
-        $supType02 = Suppliers::select('id', 'name', DB::raw("'2' AS supplier_type"), DB::raw("'PMS' AS stype"))->get()->toArray();
-        $supType03 = TrSupplier::select('id', 'name', DB::raw("'3' AS supplier_type"), DB::raw("'Transport' AS stype"))->get()->toArray();
-        $supType04 = ShippingCompany::select('id', 'short_name as name', DB::raw("'4' AS supplier_type"), DB::raw("'Shipping Comp.' AS stype"))->get()->toArray();
-        $supType05 = ExportForwarder::select('id', 'name', DB::raw("'5' AS supplier_type"), DB::raw("'Export Forwarder' AS stype"))->get()->toArray();
-        $supType06 = InsuranceCompany::select('id', 'company_name as name', DB::raw("'6' AS supplier_type"), DB::raw("'Insurance Comp.' AS stype"))->get()->toArray();
+        $supType01 = MrSupplier::select('sup_id as id', 'sup_name as name', DB::raw("'1' AS supplier_type"), DB::raw("'Merchandising' AS stype"))->where('status', 1)->orderBy('sup_name', 'asc')->get()->toArray();
         $supType07 = TrVehicle::select('id','vehicle_no as name', DB::raw("'7' as supplier_type"), DB::raw("'Vehicle' AS stype"))->get()->toArray();
-        $supType08 = CnfAgent::select('id', 'agent_name as name', DB::raw("'8' AS supplier_type"), DB::raw("'C & F Agent' AS stype"))->get()->toArray();
         $supType09 = MrBuyer::select('b_id as id', 'b_name as name', DB::raw("'9' AS supplier_type"), DB::raw("'MR Buyer' AS stype"))->get()->toArray();
-        $supType10 = SubContractSupplier::select('id', 'sup_name as name', DB::raw("'10' AS supplier_type"), DB::raw("'Sub Contract' AS stype"))->get()->toArray();
-        $supType11 = FCLCustomer::select('id', 'name', DB::raw("'11' AS supplier_type"), DB::raw("'FCL' AS stype"))->get()->toArray();
-        $supType12 = Utilities::select('id', 'name', DB::raw("'12' AS supplier_type"), DB::raw("'Utilities' AS stype"))->get()->toArray();
-        $supType13 = OfficeFactoryRentSupplier::select('id', 'name', DB::raw("'13' AS supplier_type"), DB::raw("'Office & Factory Rent' AS stype"))->get()->toArray();
-        $supType15 = LicenseRenewalSupplier::select('id','name', DB::raw("'15' as supplier_type"), DB::raw("'License Renewal' AS stype"))->get()->toArray();
-
-        $all_sups = array_merge($supType00, $supType01, $supType02, $supType03, $supType04, $supType05, $supType06, $supType07, $supType08, $supType09, $supType10, $supType11, $supType12, $supType13, $supType15);
+        $all_sups = array_merge($supType00, $supType01, $supType07, $supType09);
         $suppliers = [];
         foreach($all_sups as $k => $ftc){
             $suppliers[] = (object) [
@@ -584,12 +587,8 @@ class EntryController extends Controller
         });
 
         $entry = Entry::with(['items', 'supplierLedgers', 'employeeLedger'])->findOrFail($id);
-        // return $entry;
-        // $fcl_customers = FCLCustomer::all();
-        // $utilities = Utilities::all();
         $get_unit_id = request()->has('unit') ? request()->unit : $entry->items[0]->costCentre->hr_unit_id;
         $unit = Unit::where('hr_unit_id', $get_unit_id)->first();
-        // $vehicles = TrVehicle::select('id','vehicle_no')->get();
         $employees = User::orderBy('name', 'asc')->get(['id', 'name', 'associate_id']);
         $cc = CostCentre::where('hr_unit_id', $unit->hr_unit_id)->whereNotNull('account_group_id')->get(['id', 'name', 'code']);
 
@@ -599,15 +598,11 @@ class EntryController extends Controller
             'fiscalYear' => getActiveFiscalYear($entry->items[0]->costCentre->company_id),
             'chartOfAccountsOptions' => chartOfAccountsOptions([], 0, 0, getAllGroupAndLedgers()),
             'entry' => $entry,
-            //'unit' => $entry->items[0]->costCentre->unit,
             'costCentres' => getUnitCostCentres(false, $unit->hr_unit_id, 'yes'),
             'mdSirCostCentres' => getMDSirCostCentres(),
             'subCostCentres' => $cc,
             'mdSirCoa' => Entry::MD_SIR_COA,
             'unit' => $unit,
-            // 'vehicles' => $vehicles,
-            // 'fcl_customers' => $fcl_customers,
-            // 'utilities' => $utilities,
             'employees' => $employees,
             'suppliers' => $suppliers,
             'units' => Unit::where('hr_unit_id','<>',5)->get(),
@@ -664,29 +659,29 @@ class EntryController extends Controller
         }
 
         try{
-            $mr_suppliers = MrSupplier::select('sup_id as id', 'sup_code as code', 'sup_name as name')->selectRaw("'1' AS supplier_type")->get()->toArray();
-            $pms_suppliers = Suppliers::where('status', 'Active')->whereIn('approved_by',['purchase-approved','management-approved'])->select('id', 'name', 'code')->selectRaw("'2' AS supplier_type")->get()->toArray();
-            $transport_supplier = TrSupplier::where('status', 1)->select('id', 'name', 'code')->selectRaw("'3' AS supplier_type")->get()->toArray();
-            $shipping_supplier = ShippingCompany::select('id', 'short_name as name', DB::raw("null as code"))->selectRaw("'4' AS supplier_type")->get()->toArray();
-            $export_forwarder = ExportForwarder::select('id', DB::raw("null as code"), 'name')->selectRaw("'5' AS supplier_type")->get()->toArray();
-            $insurance_company = InsuranceCompany::select('id', 'company_name as name', DB::raw("null as code"))->selectRaw("'6' AS supplier_type")->get()->toArray();
-            $vehicles = TrVehicle::select('id','vehicle_no as name', DB::raw("'7' as supplier_type"))->get()->toArray();
-            $cnf_agent = CnfAgent::select('id', 'agent_name as name', DB::raw("'8' as supplier_type"))->get()->toArray();
-            $mr_buyer = MrBuyer::select('b_id as id', 'b_name as name', DB::raw("'9' as supplier_type"))->get()->toArray();            
-            $subContractSuppliers1 = SubContractSupplier::select('id', 'sup_name as name', DB::raw("'10' as supplier_type"))->selectRaw("'10' AS supplier_type")->orderBy('sup_name', 'asc')->get()->toArray();
-            $combine_suppliers1 = FCLCustomer::select('id', 'name', DB::raw("'11' as supplier_type"))->get()->toArray();
-            $OfficeFactoryRentSupplier1 = OfficeFactoryRentSupplier::select('id', 'name', DB::raw("'13' as supplier_type"))->get()->toArray();
-            $LicenseRenewalSupplier = LicenseRenewalSupplier::select('id','name', DB::raw("'15' as supplier_type"))->orderBy('name', 'asc')->get()->toArray();
+            $general_suppliers = MrSupplier::select('sup_id as id', 'sup_code as code', 'sup_name as name')->selectRaw("'1' AS supplier_type")->where('status', 1)->orderBy('sup_name', 'asc')->get();
+            // $pms_suppliers = Suppliers::where('status', 'Active')->whereIn('approved_by',['purchase-approved','management-approved'])->select('id', 'name', 'code')->selectRaw("'2' AS supplier_type")->get()->toArray();
+            // $transport_supplier = TrSupplier::where('status', 1)->select('id', 'name', 'code')->selectRaw("'3' AS supplier_type")->get()->toArray();
+            // $shipping_supplier = ShippingCompany::select('id', 'short_name as name', DB::raw("null as code"))->selectRaw("'4' AS supplier_type")->get()->toArray();
+            // $export_forwarder = ExportForwarder::select('id', DB::raw("null as code"), 'name')->selectRaw("'5' AS supplier_type")->get()->toArray();
+            // $insurance_company = InsuranceCompany::select('id', 'company_name as name', DB::raw("null as code"))->selectRaw("'6' AS supplier_type")->get()->toArray();
+            // $vehicles = TrVehicle::select('id','vehicle_no as name', DB::raw("'7' as supplier_type"))->get()->toArray();
+            // $cnf_agent = CnfAgent::select('id', 'agent_name as name', DB::raw("'8' as supplier_type"))->get()->toArray();
+            // $mr_buyer = MrBuyer::select('b_id as id', 'b_name as name', DB::raw("'9' as supplier_type"))->get()->toArray();            
+            // $subContractSuppliers1 = SubContractSupplier::select('id', 'sup_name as name', DB::raw("'10' as supplier_type"))->selectRaw("'10' AS supplier_type")->orderBy('sup_name', 'asc')->get()->toArray();
+            // $combine_suppliers1 = FCLCustomer::select('id', 'name', DB::raw("'11' as supplier_type"))->get()->toArray();
+            // $OfficeFactoryRentSupplier1 = OfficeFactoryRentSupplier::select('id', 'name', DB::raw("'13' as supplier_type"))->get()->toArray();
+            // $LicenseRenewalSupplier = LicenseRenewalSupplier::select('id','name', DB::raw("'15' as supplier_type"))->orderBy('name', 'asc')->get()->toArray();
 
-            $general_suppliers = array_merge($mr_suppliers, $pms_suppliers, $transport_supplier, $shipping_supplier, $export_forwarder, $insurance_company, $cnf_agent, $mr_buyer, $OfficeFactoryRentSupplier1, $subContractSuppliers1, $combine_suppliers1);
+            // $general_suppliers = array_merge($mr_suppliers, $pms_suppliers, $transport_supplier, $shipping_supplier, $export_forwarder, $insurance_company, $cnf_agent, $mr_buyer, $OfficeFactoryRentSupplier1, $subContractSuppliers1, $combine_suppliers1);
             //return $general_suppliers;
 
-            $OfficeFactoryRentSupplier = OfficeFactoryRentSupplier::select('id', 'name', DB::raw("null as code"))->selectRaw("'13' AS supplier_type")->get();
-            $subContractSuppliers = SubContractSupplier::select('id', 'sup_name as name', DB::raw("null as code"))->selectRaw("'10' AS supplier_type")->orderBy('sup_name', 'asc')->get();
-            $combine_suppliers = FCLCustomer::select('id', 'name')->selectRaw("'11' AS supplier_type")->orderBy('name', 'asc')->get();
+            // $OfficeFactoryRentSupplier = OfficeFactoryRentSupplier::select('id', 'name', DB::raw("null as code"))->selectRaw("'13' AS supplier_type")->get();
+            // $subContractSuppliers = SubContractSupplier::select('id', 'sup_name as name', DB::raw("null as code"))->selectRaw("'10' AS supplier_type")->orderBy('sup_name', 'asc')->get();
+            // $combine_suppliers = FCLCustomer::select('id', 'name')->selectRaw("'11' AS supplier_type")->orderBy('name', 'asc')->get();
             //$rcv_lcl_sups = ReceivableLocalSupplier::select('id', 'name', 'code')->selectRaw("'14' AS supplier_type")->orderBy('name', 'asc')->get()->toArray();
             //$combine_suppliers = array_merge($fcl_customers, $rcv_lcl_sups);
-            $utilities = Utilities::all();
+            // $utilities = Utilities::all();
 
             $unit = Unit::where('hr_unit_id', $hr_unit_id)->first();
             $cash_point = ChartOfAccount::whereIn('account_group_id', [221,222])->where('unit_id', $unit->hr_unit_id);
@@ -721,10 +716,10 @@ class EntryController extends Controller
             $cc = CostCentre::where('hr_unit_id', $unit->hr_unit_id)->whereNotNull('account_group_id')->get(['id', 'name', 'code']);
             $data = [
                 'title' => 'New '.$entryType->name.' Entry',
-                'suppliers' => Suppliers::has('relQuotations.relPurchaseOrder')
+                'suppliers' => Supplier::has('relQuotations.relPurchaseOrder')
                 ->where([
                     'approved_by' => 'management-approved',
-                    'status' => 'Active'
+                    'status' => 1
                 ])->get(),
                 'accountDefaultSettings' => $accountDefaultSettings,
                 'systemCurrency' => systemCurrency($accountDefaultSettings['currency_id'], $accountDefaultSettings),
@@ -735,7 +730,7 @@ class EntryController extends Controller
                 'vehicles' => $vehicles,
                 //'fcl_customers' => $fcl_customers,
                 'general_suppliers' => $general_suppliers,
-                'utilities' => $utilities,
+                'utilities' => $general_suppliers,
                 'employees' => $employees,
                 'tags' => Tag::all(),
                 'fiscalYear' => getActiveFiscalYear($company->id),
@@ -751,10 +746,10 @@ class EntryController extends Controller
                 //     return $query->whereIn('id', isset($purchaseOrders[0]) ? $purchaseOrders->pluck('id')->toArray() : []);
                 // })->get(),
                 'advanceCategories' => AdvanceCategory::all(),
-                'OfficeFactoryRentSuppliers' => $OfficeFactoryRentSupplier,
-                'subContractSuppliers' => $subContractSuppliers,
-                'combine_suppliers' => $combine_suppliers,
-                'combine_suppliers2' => $combine_suppliers2,
+                'OfficeFactoryRentSuppliers' => $general_suppliers,
+                'subContractSuppliers' => $general_suppliers,
+                'combine_suppliers' => $general_suppliers,
+                'combine_suppliers2' => $general_suppliers,
                 'cash_point_id' => $cash_point_id
             ];
 
@@ -900,6 +895,121 @@ class EntryController extends Controller
     //         return $this->backWithError($th->getMessage());
     //     }
     // }
+
+    public function entrySave(Request $req){
+        // dd($req->entries);
+        // $req->validate([
+        //     'unit_id' => 'required',
+        //     'journal_type' => 'required',
+        // ]);
+
+        $data['status'] = 'error';
+        $data['ids'] = '';
+        DB::beginTransaction();
+        try{
+            $dr_amount = collect($req->entries)->sum('debit');
+            $cr_amount = collect($req->entries)->sum('credit');
+            if($dr_amount <> $cr_amount){
+                $data['message'] = 'Debit and Credit Balance Mismatch!';
+                return $data;
+            }
+
+            $prefix = 'JNL';
+            if($req->journal_type == 4){
+                $prefix = 'PAY';
+            } else if($req->journal_type == 3){
+                $prefix = 'RPT';
+            }
+
+            $random_code = auth()->user()->id . '-'. date('ymdHis') . '-'. rand(100000, 999999) . '-'. uniqid();
+            $entry_check = Entry::whereRandomCode($random_code)->exists();
+            if($entry_check){
+                DB::rollback();
+                $data['message'] = 'Please re-submit.';
+                return $data;
+            }
+
+            $code = entryUniqueCode(strlen($prefix)+12, $prefix.'-'.date('ymd', strtotime($req->date)).'-', 'pms.entries', 'code');
+            if(DB::table('pms.entries')->where('code',$code )->exists()){
+                $code = entryUniqueCode(strlen($prefix)+12, $prefix.'-'.date('ymd', strtotime($req->date)).'-', 'pms.entries', 'code');
+            }
+
+            $entry = new Entry;
+            $entry->unit_id = $req->unit_id;
+            $entry->debit = $dr_amount;
+            $entry->credit = $cr_amount;
+            $entry->code = $code;
+            $entry->number = $code;
+            $entry->entry_type_id = $req->journal_type;
+            $entry->notes = $req->notes;
+            $entry->tag_id = 1;
+            $entry->date = $req->date;
+            $entry->time = date('H:i:s');
+            $entry->created_by = auth()->user()->id;
+            $entry->prepared_by = auth()->user()->id;
+            $entry->reviewed_by = auth()->user()->id;
+            $entry->assessed_by = auth()->user()->id;
+            $entry->approved_by = auth()->user()->id;
+            $entry->is_manual = 1;
+            $entry->fiscal_year_id = 7;
+            $entry->random_code = $req->random_code;
+            if($entry->save()){
+                $data['ids'] = $entry->id;
+                $items = $req->entries;
+                // dd($items);
+                foreach($items as $ftc){
+                    if(isset($ftc['cost_center_id']) && isset($ftc['coa_id'])){
+                        $item = new EntryItem;
+                        $item->unit_id = $req->unit_id;
+                        $item->cost_centre_id = $ftc['cost_center_id'];
+                        $item->entry_id = $entry->id;
+                        $item->chart_of_account_id = $ftc['coa_id'];
+                        $item->amount = isset($ftc['debit']) && $ftc['debit'] > 0 ? $ftc['debit'] : $ftc['credit'];
+                        $item->debit_credit = isset($ftc['debit']) && $ftc['debit'] > 0 ? 'D' : 'C';
+                        $item->save();
+                        
+                        //hit on supplier
+                        if(isset($ftc['supplier_id'])){
+                            $qry = new SupplierLedgers;
+                            $qry->supplier_id = (int) $ftc['supplier_id'];
+                            $qry->supplier_payment_id = 0;
+                            $qry->date = $req->date;
+                            $qry->exchange_rate_id = 3;
+                            $qry->payment_type = 'cash';
+                            $qry->payment_details = '';
+                            $qry->bank_account_id = 0;
+                            $qry->supplier_type = 1;
+                            $qry->entry_id = $entry->id;
+                            if(isset($ftc['debit']) && $ftc['debit'] > 0){
+                                $qry->debit = $ftc['debit'];
+                            } else if(isset($ftc['credit']) && $ftc['credit'] > 0){
+                                $qry->credit = $ftc['credit'];
+                            } 
+                            $qry->notes = $req->notes;
+                            $qry->coa_id = $ftc['coa_id'];
+                            $qry->save();
+                        }
+                    } else {
+                        DB::rollback();
+                        $data['message'] = 'Please check Cost Center and Chart of Account is available in every row';
+                        return $data;
+                    }                    
+                }
+
+                DB::commit();
+                $data['status'] = 'success';
+                $data['message'] = 'Data Successfully Saved';
+            } else {
+                DB::rollback();
+                $data['message'] = 'Unable to save data';
+            }
+        } catch (\Throwable $th){
+            DB::rollback();
+            $data['message'] = $th->getMessage();
+        }
+        
+        return $data;
+    }
 
     public function store(Request $request)
     {

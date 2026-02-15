@@ -2,9 +2,9 @@
 
 namespace App\Models\Merch;
 
+use App\Observers\ThreadTexConsumptionChildObserver;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\SoftDeletes;
-
 
 class ThreadTexConsumptionChild extends Model
 {
@@ -23,6 +23,11 @@ class ThreadTexConsumptionChild extends Model
     public function getThreadBrandIdAttribute()
     {
         return (int)$this->brand_id;
+    }
+
+    protected static function booted(): void
+    {
+        static::observe(ThreadTexConsumptionChildObserver::class);
     }
 
 }

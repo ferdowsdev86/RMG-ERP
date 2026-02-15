@@ -1874,7 +1874,7 @@ class SampleCourierController extends Controller{
                         'mr_sample_courier_id' => $qry->id,
                         'sample_courier_qty' => $e->order_qty[$p]
                     ]);
-                }                
+                }
             }
             
             if($qry->payment_receive_from_buyer && $e->payment_receive_bank_id){

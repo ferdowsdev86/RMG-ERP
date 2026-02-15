@@ -117,7 +117,7 @@ class SupportController extends Controller
                 ->where('order_id', $request->order_id)
                 ->where('mr_cat_item_id', $request->item_id)
                 ->get();
-            if(empty($getBom)) {
+            if(empty($getBom) || count($getBom) == 0) {
                 $data['message'] = 'Order Costing item not found!';
                 return $data;
             }

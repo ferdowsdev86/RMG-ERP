@@ -137,7 +137,7 @@ class ThreadTexConsumptionController extends Controller
                 $thread_tex_consumption_master->shade_id = $common['shade_id'] ?? null;
                 $thread_tex_consumption_master->remarks = $common['remarks'] ?? null;
                 $thread_tex_consumption_master->type = 1;
-                $thread_tex_consumption_master->created_by = auth()->id();
+                $thread_tex_consumption_master->created_by = auth()->user()->id;
                 $thread_tex_consumption_master->save();
 
                 foreach ($common['tex_and_consumptions'] as $t_a_c) {
@@ -159,7 +159,7 @@ class ThreadTexConsumptionController extends Controller
                 $thread_tex_consumption_master->shade_id = $additional['shade_id'] ?? null;
                 $thread_tex_consumption_master->remarks = $additional['remarks'] ?? null;
                 $thread_tex_consumption_master->type = 2;
-                $thread_tex_consumption_master->created_by = auth()->id();
+                $thread_tex_consumption_master->created_by = auth()->user()->id;
                 $thread_tex_consumption_master->save();
 
                 foreach ($additional['tex_and_consumptions'] as $t_a_c) {
@@ -224,8 +224,8 @@ class ThreadTexConsumptionController extends Controller
             $old_master_ids = explode(',', $request->ids);
             $new_master_ids = array_merge(collect($request->commons)->pluck('id')->toArray(),collect($request->additional)->pluck('id')->toArray());
             $deleted_master_ids = array_diff($old_master_ids, $new_master_ids);
-            ThreadTexConsumptionChild::whereIn('t_t_c_master_id', $deleted_master_ids)->delete();
-            ThreadTexConsumptionMaster::whereIn('id', $deleted_master_ids)->delete();
+            ThreadTexConsumptionChild::whereIn('t_t_c_master_id', $deleted_master_ids)->get()->each->delete();
+            ThreadTexConsumptionMaster::whereIn('id', $deleted_master_ids)->get()->each->delete();
 
             $oldChildIds = ThreadTexConsumptionChild::whereIn('t_t_c_master_id',$old_master_ids)->pluck("id")->toArray();
             $newChildIds = [];
@@ -240,7 +240,7 @@ class ThreadTexConsumptionController extends Controller
                             'mr_supplier_id' => $request->mr_supplier_id ?? null,
                             'remarks' => $common['remarks'] ?? null,
                             'type' => 1,
-                            'updated_by' => auth()->id(),
+                            'updated_by' => auth()->user()->id,
                         ]
                     );
                     foreach ($common['tex_and_consumptions'] as $t_a_c) {
@@ -257,6 +257,8 @@ class ThreadTexConsumptionController extends Controller
                         {
                             $newChildIds[] = $t_a_c['id'];
                         }
+
+
                         
                     }
                 }
@@ -296,7 +298,7 @@ class ThreadTexConsumptionController extends Controller
             $removeChildIds = array_diff($oldChildIds,$newChildIds);
             if(count($removeChildIds) > 0)
             {
-                ThreadTexConsumptionChild::whereIn('id',$removeChildIds)->delete();
+                ThreadTexConsumptionChild::whereIn('id',$removeChildIds)->get()->each->delete();
             }
             DB::commit();
             $data["status"] = 'success';

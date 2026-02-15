@@ -1855,6 +1855,7 @@ class SampleCourierController extends Controller{
         // dd($qry);
         
         if($qry->save()){
+            $e_order_id = $e->order_id;
             if(isset($e->order_id) && count($e->order_id) > 0){
                 for($m = 0; $m < count($e->order_id); $m++){
                     MrOrderEntry::where('order_id', $e->order_id[$m])
@@ -1871,7 +1872,7 @@ class SampleCourierController extends Controller{
                     ->update([
                         'sample_courier_document' => 1,
                         'mr_sample_courier_id' => $qry->id,
-                        'sample_courier_qty' => $e->order_qty[$m]
+                        'sample_courier_qty' => $e->order_qty[$p]
                     ]);
                 }                
             }

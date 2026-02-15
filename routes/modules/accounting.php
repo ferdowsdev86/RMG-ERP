@@ -3,6 +3,8 @@
 use Illuminate\Support\Facades\Route;
 
 Route::prefix('/accounting')->as('accounting.')->group(function (){
+    //manual journal entry - new codes as per vue js
+    Route::post('entry-save', 'Myaccounting\EntryController@entrySave');
     //service bill audit for AIT provision
     Route::get('service-bill-audit', 'BillTracking\BillTrackingController@sc_bill_audit');
     Route::get('service-bill-audited', 'BillTracking\BillTrackingController@sc_bill_audited');

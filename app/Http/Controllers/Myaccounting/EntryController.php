@@ -224,6 +224,7 @@ class EntryController extends Controller
             'suppliers' => Supplier::orderBy('sup_name', 'asc')->where('status', 1)->get(['sup_id', 'sup_name']),
             'vehicle_selection_coa_ids' => ChartOfAccount::where('vehicle_selection', 1)->pluck('id'),
             'vehicles' => TrVehicle::select('id','vehicle_no', DB::raw("'7' as supplier_type"))->get(),
+            'employees' => User::orderBy('name', 'asc')->whereNotNull('name')->get(['id', 'name', 'associate_id'])
         ];
         return view('accounting.backend.pages.entries.index-new', $data);
     }
@@ -658,7 +659,7 @@ class EntryController extends Controller
         }
 
         try{
-            $general_suppliers = MrSupplier::select('sup_id as id', 'sup_code as code', 'sup_name as name')->selectRaw("'1' AS supplier_type")->where('satus', 1)->orderBy('sup_name', 'asc')->get();
+            $general_suppliers = MrSupplier::select('sup_id as id', 'sup_code as code', 'sup_name as name')->selectRaw("'1' AS supplier_type")->where('status', 1)->orderBy('sup_name', 'asc')->get();
             // $pms_suppliers = Suppliers::where('status', 'Active')->whereIn('approved_by',['purchase-approved','management-approved'])->select('id', 'name', 'code')->selectRaw("'2' AS supplier_type")->get()->toArray();
             // $transport_supplier = TrSupplier::where('status', 1)->select('id', 'name', 'code')->selectRaw("'3' AS supplier_type")->get()->toArray();
             // $shipping_supplier = ShippingCompany::select('id', 'short_name as name', DB::raw("null as code"))->selectRaw("'4' AS supplier_type")->get()->toArray();
@@ -708,7 +709,7 @@ class EntryController extends Controller
 
             $accountDefaultSettings = accountDefaultSettings();
             $vehicles = TrVehicle::select('id','vehicle_no as name', DB::raw("'7' as supplier_type"))->get()->toArray();
-            // $LicenseRenewalSupplier = LicenseRenewalSupplier::select('id','name', DB::raw("'15' as supplier_type"))->orderBy('name', 'asc')->get()->toArray();
+            $LicenseRenewalSupplier = LicenseRenewalSupplier::select('id','name', DB::raw("'15' as supplier_type"))->orderBy('name', 'asc')->get()->toArray();
             $combine_suppliers2 = array_merge($LicenseRenewalSupplier, $vehicles);
             $employees = User::orderBy('name', 'asc')->get(['id', 'name', 'associate_id']);
 
@@ -894,6 +895,121 @@ class EntryController extends Controller
     //         return $this->backWithError($th->getMessage());
     //     }
     // }
+
+    public function entrySave(Request $req){
+        // dd($req->entries);
+        // $req->validate([
+        //     'unit_id' => 'required',
+        //     'journal_type' => 'required',
+        // ]);
+
+        $data['status'] = 'error';
+        $data['ids'] = '';
+        DB::beginTransaction();
+        try{
+            $dr_amount = collect($req->entries)->sum('debit');
+            $cr_amount = collect($req->entries)->sum('credit');
+            if($dr_amount <> $cr_amount){
+                $data['message'] = 'Debit and Credit Balance Mismatch!';
+                return $data;
+            }
+
+            $prefix = 'JNL';
+            if($req->journal_type == 4){
+                $prefix = 'PAY';
+            } else if($req->journal_type == 3){
+                $prefix = 'RPT';
+            }
+
+            $random_code = auth()->user()->id . '-'. date('ymdHis') . '-'. rand(100000, 999999) . '-'. uniqid();
+            $entry_check = Entry::whereRandomCode($random_code)->exists();
+            if($entry_check){
+                DB::rollback();
+                $data['message'] = 'Please re-submit.';
+                return $data;
+            }
+
+            $code = entryUniqueCode(strlen($prefix)+12, $prefix.'-'.date('ymd', strtotime($req->date)).'-', 'pms.entries', 'code');
+            if(DB::table('pms.entries')->where('code',$code )->exists()){
+                $code = entryUniqueCode(strlen($prefix)+12, $prefix.'-'.date('ymd', strtotime($req->date)).'-', 'pms.entries', 'code');
+            }
+
+            $entry = new Entry;
+            $entry->unit_id = $req->unit_id;
+            $entry->debit = $dr_amount;
+            $entry->credit = $cr_amount;
+            $entry->code = $code;
+            $entry->number = $code;
+            $entry->entry_type_id = $req->journal_type;
+            $entry->notes = $req->notes;
+            $entry->tag_id = 1;
+            $entry->date = $req->date;
+            $entry->time = date('H:i:s');
+            $entry->created_by = auth()->user()->id;
+            $entry->prepared_by = auth()->user()->id;
+            $entry->reviewed_by = auth()->user()->id;
+            $entry->assessed_by = auth()->user()->id;
+            $entry->approved_by = auth()->user()->id;
+            $entry->is_manual = 1;
+            $entry->fiscal_year_id = 7;
+            $entry->random_code = $req->random_code;
+            if($entry->save()){
+                $data['ids'] = $entry->id;
+                $items = $req->entries;
+                // dd($items);
+                foreach($items as $ftc){
+                    if(isset($ftc['cost_center_id']) && isset($ftc['coa_id'])){
+                        $item = new EntryItem;
+                        $item->unit_id = $req->unit_id;
+                        $item->cost_centre_id = $ftc['cost_center_id'];
+                        $item->entry_id = $entry->id;
+                        $item->chart_of_account_id = $ftc['coa_id'];
+                        $item->amount = isset($ftc['debit']) && $ftc['debit'] > 0 ? $ftc['debit'] : $ftc['credit'];
+                        $item->debit_credit = isset($ftc['debit']) && $ftc['debit'] > 0 ? 'D' : 'C';
+                        $item->save();
+                        
+                        //hit on supplier
+                        if(isset($ftc['supplier_id'])){
+                            $qry = new SupplierLedgers;
+                            $qry->supplier_id = (int) $ftc['supplier_id'];
+                            $qry->supplier_payment_id = 0;
+                            $qry->date = $req->date;
+                            $qry->exchange_rate_id = 3;
+                            $qry->payment_type = 'cash';
+                            $qry->payment_details = '';
+                            $qry->bank_account_id = 0;
+                            $qry->supplier_type = 1;
+                            $qry->entry_id = $entry->id;
+                            if(isset($ftc['debit']) && $ftc['debit'] > 0){
+                                $qry->debit = $ftc['debit'];
+                            } else if(isset($ftc['credit']) && $ftc['credit'] > 0){
+                                $qry->credit = $ftc['credit'];
+                            } 
+                            $qry->notes = $req->notes;
+                            $qry->coa_id = $ftc['coa_id'];
+                            $qry->save();
+                        }
+                    } else {
+                        DB::rollback();
+                        $data['message'] = 'Please check Cost Center and Chart of Account is available in every row';
+                        return $data;
+                    }                    
+                }
+
+                DB::commit();
+                $data['status'] = 'success';
+                $data['message'] = 'Data Successfully Saved';
+            } else {
+                DB::rollback();
+                $data['message'] = 'Unable to save data';
+            }
+        } catch (\Throwable $th){
+            DB::rollback();
+            $data['message'] = $th->getMessage();
+        }
+        
+        return $data;
+    }
 
     public function store(Request $request)
     {

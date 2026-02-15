@@ -528,25 +528,30 @@ export default {
                 return $.notify("Credit value must be greater than 0", "error");
             }
             if (
-                this.totalDebit > 0 &&
-                this.totalCredit > 0 &&
-                this.totalDebit != this.totalCredit
+                parseInt(this.totalDebit) > 0 &&
+                parseInt(this.totalCredit) > 0 &&
+                parseInt(this.totalDebit) != parseInt(this.totalCredit)
             ) {
                 return $.notify("Debit and Credit value not same", "error");
             }
             this.dataSubmitLoader = true;
-            await axios .post("/audit/entry-save", this.fields).then((rsp) => {
+            await axios .post("/accounting/entry-save", this.fields).then((rsp) => {
                 console.log(rsp);
                 if (rsp.data.status === "success") {
                     this.dataSubmitLoader = false;
-                    // this.createVoucherModal = false;
+                    this.createVoucherModal = false;
+                    console.log(rsp.data.ids);
                     this.getEntryList();
+                    this.journalView(rsp.data.ids);
                     this.fields = {
-                    unit_id: "",
-                    notes: "",
-                    journal_type: "",
-                    date: this.today,
-                    entries: [{ label: "test-1", supplier_show_hide: false, vehicle_show_hide: false }, { label: "test-2", supplier_show_hide: false, vehicle_show_hide: false }],
+                        unit_id: "",
+                        notes: "",
+                        journal_type: "",
+                        date: this.today,
+                        entries: [
+                            { label: "test-1", supplier_show_hide: false, vehicle_show_hide: false },
+                            { label: "test-2", supplier_show_hide: false, vehicle_show_hide: false }
+                        ],
                     };
                 } else {
                     $.notify(rsp.data.message, "error");

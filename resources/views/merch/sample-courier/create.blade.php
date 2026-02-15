@@ -585,8 +585,8 @@ $(document).on("change", "#order_code", function(){
         var cont = '<tr>\
             <td class="order_code_check">'+ idn.text() +'</td>\
             <td>'+ stl_no +'</td>\
-            <td class="single-qty text-center">'+ order_qty +'</td>\
-            <td class="text-center"><a href="javascript:" class="btn btn-sm btn-danger remove-parent-tr"><i class="fa fa-times-circle"></i></a><input type="hidden" value="'+ order_qty +'" name="order_qty[]"><input type="hidden" value="'+ idn.val() +'" name="order_id[]"><span class="buyer_id d-none">'+buyer_id+'</span></td>\
+            <td class="single-qty text-center"><input type="number" value="'+ order_qty +'" name="order_qty[]"></td>\
+            <td class="text-center"><a href="javascript:" class="btn btn-sm btn-danger remove-parent-tr"><i class="fa fa-times-circle"></i></a><input type="hidden" value="'+ idn.val() +'" name="order_id[]"><span class="buyer_id d-none">'+buyer_id+'</span></td>\
         </tr>';
         $(".order-data").removeClass("d-none").find("tbody").append(cont);
         total_qty_calc();
@@ -662,8 +662,8 @@ $(document).on("click", ".order-code-selection", function(){
                 <td class="text-center">'+ order_code +'</td>\
                 <td>'+ po_no +'</td>\
                 <td>'+ stl_no +'</td>\
-                <td class="text-center">'+ order_qty +'\
-                    <input type="hidden" name="order_qty[]" value="'+ parseFloat(order_qty) +'">\
+                <td class="text-center">\
+                    <input type="number" name="order_qty[]" value="'+ parseFloat(order_qty) +'">\
                     <input type="hidden" name="stl_no[]" value="'+ stl_no +'">\
                     <input type="hidden" name="order_id[]" value="'+ $(this).val() +'">\
                     <input type="hidden" name="order_code[]" value="'+ order_code +'">\
@@ -725,8 +725,8 @@ function getBuyerOrders(val){
                         <td class="text-center order_code">'+ ts.order_code +'</td>\
                         <td class="text-center po-nos">'+ this.po_no +'</td>\
                         <td class="stl_no">'+ ts.stl_no +'</td>\
-                        <td class="text-center order_qty">'+ this.po_qty +'\
-                            <input type="hidden" value="'+ this.po_qty +'" class="single-qty" name="order_qty[]">\
+                        <td class="text-center order_qty">\
+                            <input type="number" value="'+ this.po_qty +'" class="single-qty" name="order_qty[]">\
                         </td>\
                     </tr>';
                 });
@@ -786,8 +786,8 @@ $(document).on("change", "#receiver_id", function(){
                     <td class="text-center order_code">'+ this.order_code +'</td>\
                     <td class="text-center po-nos">'+ (this.po_no ?? '') +'</td>\
                     <td class="stl_no">'+ this.stl_no +'</td>\
-                    <td class="text-center order_qty">'+ (this.po_qty ?? this.order_qty) +'\
-                        <input type="hidden" value="'+ (this.po_qty ?? this.order_qty) +'" class="single-qty" name="order_qty[]">\
+                    <td class="text-center order_qty">\
+                        <input type="number" value="'+ (this.po_qty ?? this.order_qty) +'" class="single-qty" name="order_qty[]">\
                     </td>\
                 </tr>';
             });

@@ -977,7 +977,7 @@ class BillingMasterController extends BaseController
                                         $service_account_id = $product_info->expense_account_id;
                                     }
                                 }
-
+                                //CEL-FD/2025/C-36/37478
                                 if($service_account_id == 0 || $service_account_id == '' || $service_account_id == null){
                                     DB::rollback();
                                     $data['status'] = 'error';
@@ -987,7 +987,7 @@ class BillingMasterController extends BaseController
                                 $po_append = PurchaseOrderAppend::where('po_id', $product->po_id)->first();
                                 $entry_data[] = [
                                     'cost_centre_id' => $po->cost_centre_id,
-                                    'chart_of_account_id' => $product->service_account_id,
+                                    'chart_of_account_id' => $service_account_id,
                                     'debit' => $po_append ? $po_append->amount : $product->total_price,
                                     'credit' => 0,
                                     'narration' => 'Bill Approval :: Service Debit',

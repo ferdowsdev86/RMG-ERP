@@ -39,6 +39,7 @@ class CFImportBillMaster extends Model
     public function cnf_agent()
     {
         return $this->belongsTo(Supplier::class,'cnf_agent_id','sup_id');
+        return $this->belongsTo(CnfAgent::class,'cnf_agent_id','id');
     }
     public function epz()
     {

@@ -590,6 +590,7 @@
 						      ? this.attributes?.newSubSectionByKey?.[value] ?? null
 						      : null;
 				    }
+				    row.checked = false;
 			    });
 			},
 			cellClass(row, colKey) {

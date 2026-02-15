@@ -476,6 +476,9 @@
             @if($user->can('Announcement'))
               <li class="@if($segment3 == 'announcement') active @endif"><a href="{{ url('hr/operation/announcement') }}"><i class="las la-comment-alt"></i>Announcement</a></li>
             @endif
+            @if($user->can('Employee Relocation'))
+              <li class="@if($segment3 == 'employee-relocation') active @endif"><a href="{{ url('hr/operation/employee-relocation') }}"><i class="las la-users-cog"></i>Employee Relocation</a></li>
+            @endif
          </ul>
       </li>
       @endif

@@ -221,51 +221,62 @@ class ReportBuilderController extends Controller
                 }
             }
 
-            $query = DB::table('hr_as_basic_info')
-                ->select('as_id', 'associate_id as id', 'as_name as name', 'as_status AS emp_status', 'as_status_date', 'as_ot AS ot_status', 'as_gender as gender', 'as_pic', 'as_emp_type_id', 'as_designation_id', 'as_department_id', 'as_section_id', 'as_subsection_id', 'as_oracle_code', 'as_doj', 'as_line_id', 'as_floor_id', 'temp_id', 'as_oracle_sl', 'as_area_id', 'as_unit_id', 'as_location', 'as_rfid_code as rfid', 'as_shift_id as shift', 'as_contact as phone', 'shift_roaster_status as roster_status', 'as_dob as dob')
-                ->whereIn('as_unit_id', $input['unit'])
-                ->whereIn('as_location', $input['location'])
-                ->whereIn('as_status', $input['emp_status']);
+            $query = DB::table('hr_as_basic_info as b')
+                ->select('b.as_id', 'b.associate_id as id', 'b.as_name as name', 'b.as_status AS emp_status', 'b.as_status_date', 'b.as_ot AS ot_status', 'b.as_gender as gender', 'b.as_pic', 'b.as_emp_type_id', 'b.as_designation_id', 'b.as_department_id', 'b.as_section_id', 'b.as_subsection_id', 'b.as_oracle_code', 'b.as_doj', 'b.as_line_id', 'b.as_floor_id', 'b.temp_id', 'b.as_oracle_sl', 'b.as_area_id', 'b.as_unit_id', 'b.as_location', 'b.as_rfid_code as rfid', 'b.as_shift_id as shift', 'b.as_contact as phone', 'b.shift_roaster_status as roster_status', 'b.as_dob as dob',
+                    'ben.ben_as_id', 'ben.ben_current_salary as salary', 'ben.bank_no', 'ben.bank_name', 'ben.ben_cash_amount as cash_payable', 'ben.ben_bank_amount as bank_payable', 'ben.ben_tds_amount'
+                )
+                ->whereIn('b.as_unit_id', $input['unit'])
+                ->whereIn('b.as_location', $input['location'])
+                ->whereIn('b.as_status', $input['emp_status'])
+                ->leftJoin('hr_benefits as ben', 'b.associate_id', 'ben.ben_as_id');
             if(isset($request->department) && count($request->department) > 0){
-                $query->whereIn('as_department_id', $request->department);
+                $query->whereIn('b.as_department_id', $request->department);
             }
 
             if(isset($request->section) && count($request->section) > 0){
-                $query->whereIn('as_section_id', $request->section);
+                $query->whereIn('b.as_section_id', $request->section);
             }
 
             if(isset($request->emp_type) && count($request->emp_type) > 0){
-                $query->whereIn('as_emp_type_id', $request->emp_type);
+                $query->whereIn('b.as_emp_type_id', $request->emp_type);
             }
 
             if(isset($request->otnonot) && count($request->otnonot) > 0){
-                $query->whereIn('as_ot', $request->otnonot);
+                $query->whereIn('b.as_ot', $request->otnonot);
             }
 
             if(isset($request->emp_status) && count($request->emp_status) > 0){
-                $query->whereIn('as_status', $request->emp_status);
+                $query->whereIn('b.as_status', $request->emp_status);
             }
             
             $getEmployees = $query->get();
             // dd($getEmployees);
 
-            $getBenefit = DB::table('hr_benefits')
+            /*$getBenefit = DB::table('hr_benefits')
                 ->select('ben_as_id', 'ben_current_salary', 'bank_no', 'bank_name', 'ben_cash_amount', 'ben_bank_amount', 'ben_tds_amount')
                 ->get()
-                ->keyBy('ben_as_id');
+                ->keyBy('ben_as_id');*/
+            $associateIds = collect($getEmployees)->pluck('associate_id')->unique();
+            $getBenefit = [];
             if($input['report_type'] == 'employee'){
                 $advData = DB::table('hr_as_adv_info')
-                ->select('emp_adv_info_as_id', 'emp_adv_info_per_vill', 'emp_adv_info_per_po', 'emp_adv_info_pres_house_no', 'emp_adv_info_pres_road', 'emp_adv_info_pres_po', 'emp_adv_info_per_dist', 'emp_adv_info_per_upz', 'emp_adv_info_spouse', 'emp_adv_info_nid', 'emp_adv_info_fathers_name', 'emp_adv_info_mothers_name', 'emp_adv_info_religion')
-                ->get()
-                ->keyBy('emp_adv_info_as_id');
+                    ->select('emp_adv_info_as_id', 'emp_adv_info_per_vill', 'emp_adv_info_per_po', 'emp_adv_info_pres_house_no', 'emp_adv_info_pres_road', 'emp_adv_info_pres_po', 'emp_adv_info_per_dist', 'emp_adv_info_per_upz', 'emp_adv_info_spouse', 'emp_adv_info_nid', 'emp_adv_info_fathers_name', 'emp_adv_info_mothers_name', 'emp_adv_info_religion')
+                    ->when(!empty($associateIds), function ($query) use ($associateIds) {
+                        return $query->whereIn('emp_adv_info_as_id', $associateIds);
+                    })
+                    ->get()
+                    ->keyBy('emp_adv_info_as_id');
 
                 $medicalData = DB::table('hr_med_info')
-                ->select('med_blood_group', 'med_as_id')
-                ->pluck('med_blood_group', 'med_as_id');
+                    ->select('med_blood_group', 'med_as_id')
+                    ->when(!empty($associateIds), function ($query) use ($associateIds) {
+                        return $query->whereIn('med_as_id', $associateIds);
+                    })
+                    ->pluck('med_blood_group', 'med_as_id');
                 // education
                 $educationDegree = DB::table('hr_education_degree_title')
-                ->select('education_degree_title', 'id')
-                ->pluck('education_degree_title', 'id');
+                    ->select('education_degree_title', 'id')
+                    ->pluck('education_degree_title', 'id');
                 $educations = DB::table('hr_education AS e')
                     ->select('education_degree_id_1', 'education_as_id')
                     ->orderBy('education_passing_year', 'desc')
@@ -297,8 +308,8 @@ class ReportBuilderController extends Controller
 
             $employees = collect($getEmployees)->map(function($q) use ($getGrade, $getDesignation, $getDepartment, $getSection, $getUnit, $getBenefit, $getLocation, $getSubSection, $getLine, $getFloor, $getEmpType, $advData, $medicalData, $educationDegree, $educations, $getDist, $getUpa, $accessIds, $secondAccessIds) {
 
-                $benefit = $getBenefit[$q->id]??'';
-                if($benefit != ''){
+                // $benefit = $getBenefit[$q->id]??'';
+                if(!empty($q->salary)){
                     $designationGrade = $getDesignation[$q->as_designation_id]['grade_id']??'';
                     $gradeSequence = $getDesignation[$q->as_designation_id]['grade_sequence']??0;
                     if($designationGrade == ''){
@@ -350,11 +361,11 @@ class ReportBuilderController extends Controller
                     $q->grade_sequence = $gradeSequence;
                     $q->grade_name = $gradeName;
 
-                    $q->bank_no = $benefit->bank_no??'';
+                    /*$q->bank_no = $benefit->bank_no??'';
                     $q->bank_name = $benefit->bank_name??'';
                     $q->cash_payable = $benefit->ben_cash_amount??0;
                     $q->bank_payable = $benefit->ben_bank_amount??0;
-                    $q->salary = $benefit->ben_current_salary??0;
+                    $q->salary = $benefit->ben_current_salary??0;*/
                     if(in_array($q->id, ['96F010023B', '15G999901Q'])){
                         if(in_array(auth()->user()->id, $accessIds) && $q->id == '96F010023B'){
                             $q->salary = 850000;

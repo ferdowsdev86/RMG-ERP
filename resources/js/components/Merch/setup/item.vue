@@ -78,7 +78,7 @@
                         </div>                        
                         <div class="row">
                             <div class="col-6 pb-0">
-                                <div class="has-float-label select-search-group mb-10">
+                                <div class="has-required has-float-label select-search-group mb-10">
                                     <v-select
                                         v-model="fields.uom"
                                         :options="uom" @input="articlesList"

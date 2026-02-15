@@ -328,7 +328,7 @@ export default {
                 this.fields.notify_unit_id        = response.data.notify_unit_id;
                 this.fields.mr_buyer_b_id         = response.data.buyer_id;
                 this.fields.mr_supplier_sup_id    = response.data.supplier_id;
-                this.fields.currency_id           = response.data.currency_id;
+                this.fields.currency_id           = response.data.currency_id ? Number(response.data.currency_id) : 1;
                 this.sales_contracts              = response.data.sales_contracts;
                 this.fields.contract_id           = this.sales_contracts.hasOwnProperty(response.data.default_contract_id) ? response.data.default_contract_id : null;
                 this.fields.pi_category           = this.suppliers[this.fields.mr_supplier_sup_id]?.sup_type ?? 'Foreign';

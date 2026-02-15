@@ -57,6 +57,9 @@
               <button class="btn btn-info btn-sm" @click="pdfDownload">
                 <i class="fa fa-file-pdf-o"></i>
               </button>
+              <button class="btn btn-info btn-sm" @click="pdfDownload">
+                <i class="fa fa-file-pdf-o"></i>
+              </button>
             </div>
           </div>
 

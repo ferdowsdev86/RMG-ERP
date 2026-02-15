@@ -1400,9 +1400,10 @@ class SampleCourierController extends Controller{
             $arr = MrOrderEntry::with(['purchaseOrder', 'style'])
             ->where('mr_buyer_b_id', $id)
             ->where('order_status', 'Active')
-            ->where('sample_courier_document', 0)
+            // ->where('sample_courier_document', 0)
             ->whereHas('purchaseOrder', function($q){
-                $q->where('sample_courier_document', 0)->where('export_status', 3);
+                // $q->where('sample_courier_document', 0)->where('export_status', 3);
+                $q->where('export_status', 3);
             })
             ->where('order_type', '<>', 6)
             ->get();
@@ -1438,17 +1439,19 @@ class SampleCourierController extends Controller{
                 'moe.order_code',
                 'mst.stl_no',
                 'moe.order_qty',
+                'moe.sample_courier_qty as moe_sample_courier_qty',
                 'po.po_id',
                 'po.po_no',
-                'po.po_qty'
+                'po.po_qty',
+                'po.sample_courier_qty as po_sample_courier_qty'
             )
             ->where('moe.mr_buyer_b_id', $id)
             ->where('moe.order_status', 'Active')
             ->whereIn('moe.order_type', [2, 6])
-            ->where('moe.sample_courier_document', 0)
+            // ->where('moe.sample_courier_document', 0)
             ->where(function($q){
-                $q->where('po.po_qty', '>', 0)
-                ->orWhere('moe.order_qty', '>', 0);
+                $q->whereRaw('(po.po_qty - po.sample_courier_qty) > 0')
+                ->orWhereRaw('(moe.order_qty - moe.sample_courier_qty) > 0');
             })
             ->get();
             //dd($orders);
@@ -1852,17 +1855,26 @@ class SampleCourierController extends Controller{
         // dd($qry);
         
         if($qry->save()){
+            $e_order_id = $e->order_id;
             if(isset($e->order_id) && count($e->order_id) > 0){
-                MrOrderEntry::whereIn('order_id', $e->order_id)->update([
-                    'sample_courier_document' => 1
-                ]);
+                for($m = 0; $m < count($e->order_id); $m++){
+                    MrOrderEntry::where('order_id', $e->order_id[$m])
+                    ->update([
+                        'sample_courier_document' => 1,
+                        'sample_courier_qty' => $e->order_qty[$m]
+                    ]);
+                }
             }
             
             if(isset($e->po_id) && count($e->po_id)){
-                MrPurchaseOrder::whereIn('po_id', $e->po_id)->update([
-                    'sample_courier_document' => 1,
-                    'mr_sample_courier_id' => $qry->id
-                ]);
+                for($p = 0; $p < count($e->po_id); $p++){
+                    MrPurchaseOrder::where('po_id', $e->po_id)
+                    ->update([
+                        'sample_courier_document' => 1,
+                        'mr_sample_courier_id' => $qry->id,
+                        'sample_courier_qty' => $e->order_qty[$p]
+                    ]);
+                }
             }
             
             if($qry->payment_receive_from_buyer && $e->payment_receive_bank_id){

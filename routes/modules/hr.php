@@ -1901,6 +1901,12 @@ Route::group(['prefix' => 'hr/operation', 'namespace' => 'Hr\Operation'], functi
 	Route::post('attendance-re-generate-show', 'AttModifyProcessController@show');
 	Route::post('attendance-re-generate-initiate', 'AttModifyProcessController@initiate');
 	Route::post('attendance-re-generate-process', 'AttModifyProcessController@process');
+
+	// employee relocation
+	Route::get('employee-relocation', 'EmployeeRelocationController@index');
+	Route::get('get-next-section', 'EmployeeRelocationController@sectionLoad');
+	Route::get('get-load-employee', 'EmployeeRelocationController@employeeLoad');
+	Route::post('employee-relocation-save', 'EmployeeRelocationController@save');
 });
 
 // manual absent process

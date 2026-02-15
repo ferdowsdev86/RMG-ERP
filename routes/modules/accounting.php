@@ -3,6 +3,8 @@
 use Illuminate\Support\Facades\Route;
 
 Route::prefix('/accounting')->as('accounting.')->group(function (){
+    //manual journal entry - new codes as per vue js
+    Route::post('entry-save', 'Myaccounting\EntryController@entrySave');
     //service bill audit for AIT provision
     Route::get('service-bill-audit', 'BillTracking\BillTrackingController@sc_bill_audit');
     Route::get('service-bill-audited', 'BillTracking\BillTrackingController@sc_bill_audited');
@@ -87,42 +89,27 @@ Route::prefix('/accounting')->as('accounting.')->group(function (){
     Route::get('get-cash-balance-summary', 'Myaccounting\DashboardController@getCashBalanceSummary');
     Route::get('get-bank-balance-summary', 'Myaccounting\DashboardController@getBankBalanceSummary');
     Route::post('approval','Myaccounting\DashboardController@approval');
-
     Route::resource('po-closing-activities','Myaccounting\POClosingActivitiesController');//->middleware('permission:po-closing-activities');
-
     Route::resource('asset-costing-entries','Myaccounting\FixedAssets\AssetCostingEntriesController');//->middleware('permission:asset-costing-entries');
 
-
-
     //->middleware('permission:cwip-to-asset');
-
     //--------Chart of accounts Start-------//
     Route::resource('companies','Myaccounting\CompanyController');//->middleware('permission:companies|company-create|company-edit|company-delete');
-
     Route::resource('cost-centres','Myaccounting\CostCentreController');//->middleware('permission:cost-centres|cost-centre-create|cost-centre-edit|cost-centre-delete');
     Route::get('cost-centres/check-unit-department/{company_id}/{unit_id}/{department_id}','Myaccounting\CostCentreController@checkUnitDepartment');
-
     Route::get('cost-centres-store','Myaccounting\CostCentreController@dataEntryStore');
-
     Route::resource('account-groups','Myaccounting\AccountGroupsController');//->middleware('permission:account-groupss|account-groups-create|account-groups-edit|account-groups-delete');
     Route::resource('chart-of-accounts','Myaccounting\ChartOfAccountsController');//->middleware('permission:chart-of-accounts|chart-of-accounts-create|chart-of-accounts-edit|chart-of-accounts-delete');
-
     Route::post('chart-of-accounts-upload','Myaccounting\ChartOfAccountsController@upload')->name('chart-of-accounts.upload');
     //--------Chart of accounts Start-------//
 
     //--------Settings Start-------//
     Route::resource('entry-types','Myaccounting\EntryTypesController');//->middleware('permission:entry-types|entry-type-create|entry-type-edit|entry-type-delete');
-
     Route::resource('tags','Myaccounting\TagsController');//->middleware('permission:tags|tag-create|tag-edit|tag-delete');
-
     Route::resource('bank-accounts','Myaccounting\BankAccountsController');//->middleware('permission:bank-accounts|bank-account-create|bank-account-edit|bank-account-delete');
-
     Route::resource('fiscal-years','Myaccounting\FiscalYearsController');//->middleware('permission:fiscal-years|fiscal-year-create|fiscal-year-edit|fiscal-year-delete');
-
     Route::resource('fiscal-year-closings','Myaccounting\FiscalYearClosingsController');//->middleware('permission:fiscal-year-closings|fiscal-year-closing-run');
-
     Route::resource('accounts-default-settings','Myaccounting\DefaultSettingsController');//->middleware('permission:reconciliation');
-
     Route::resource('advance-categories','Myaccounting\AdvanceCategoryController');//->middleware('permission:advance-categories|advance-category-create|advance-category-edit|advance-category-delete');
     //--------Settings End-------//
 

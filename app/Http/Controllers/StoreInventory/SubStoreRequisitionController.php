@@ -95,6 +95,12 @@ class SubStoreRequisitionController extends Controller
         return response()->json($requisitionables);
     }
 
+    public function getOtherInfo(Request $request)
+    {
+        $data = $this->service->getOtherInfoData($request->all());
+        return response()->json($data);
+    }
+
     /**
      * Store a newly created resource in storage.
      *

@@ -136,12 +136,12 @@ class BillingAdjustmentController extends BaseController
 
 
                 $row[] = $no;
-                $row[] = optional($value->ijo->unit)->hr_unit_short_name;
+                $row[] = isset($value->ijo) ? optional($value->ijo->unit)->hr_unit_short_name : "N//a";
                 $row[] = '<a href="javascript:void(0)" onclick="billDetails('.$value->id.')"  class="font-weight-bold text-success font-weight-bold">'.$value->bill_no.'</a>';
                 $row[] = $value->bill_date ? date('d-M-y', strtotime($value->bill_date)) : '';
                 $row[] =  '<a href="javascript:void(0)" onclick="purchaseOrderDetails($(this))" class="font-weight-bold text-primary"
                 data-src="'.url('/pms/purchase/order-list/'.$value->po_id.'/show').($value->po_amend_id ? '?amend_id='.$value->po_amend_id : '').'">'.optional($value->ijo)->reference_no.($value->po_amend_id ? ' Amend-'.optional($value->po_amend)->amend_no : '').'</a>';
-                $row[] = optional($value->ijo->iou)->iou_code;
+                $row[] = isset($value->ijo) ? optional($value->ijo->iou)->iou_code : '';
 
                 $row[] = $value->bill_amount;
                 $row[] = $value->creator->name;
@@ -175,7 +175,7 @@ class BillingAdjustmentController extends BaseController
                         $row[] = "<span class='btn btn-sm btn-outline-success' data-id='" . $value->id . "' data-bill='".$value->bill_no."'>Rejected</span>";
                     }
                 }
-                $row[] = $value->ijo->type == 1 ? "<span class='btn btn-sm btn-outline-primary'>Regular</span>" : "<span class='btn btn-sm btn-outline-warning'>Service</span>";
+                $row[] = isset($value->ijo) && $value->ijo->type == 1 ? "<span class='btn btn-sm btn-outline-primary'>Regular</span>" : "<span class='btn btn-sm btn-outline-warning'>Service</span>";
                 $row[] = $value->payment_status == 0 ? "<span class='btn btn-sm btn-outline-danger'>Not Adjusted</span>" : ($value->payment_status == 1 ? "<span class='btn btn-sm btn-outline-warning'>Partially Adjusted</span>" : "<span class='btn btn-sm btn-outline-success'>Adjusted</span>");
                 $data[] = $row;
             }

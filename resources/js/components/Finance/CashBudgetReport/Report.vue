@@ -52,7 +52,10 @@
                 <i class="fa fa-refresh"></i>
               </button>
               <button class="btn btn-success btn-sm" @click="excelDownload">
-                <i class="fa fa-file-excel-o"></i> Export Excel
+                <i class="fa fa-file-excel-o"></i>
+              </button>
+              <button class="btn btn-info btn-sm" @click="pdfDownload">
+                <i class="fa fa-file-pdf-o"></i>
               </button>
               <button class="btn btn-info btn-sm" @click="pdfDownload">
                 <i class="fa fa-file-pdf-o"></i>
@@ -129,6 +132,7 @@
 <script>
 import * as XLSX from "xlsx";
 import moment from "moment";
+
 export default {
   name: "CashBudgetReport",
   data() {

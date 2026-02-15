@@ -127,8 +127,9 @@ class CustomController extends Controller{
     }
 
     public function index(){
-        // DB::beginTransaction();
-        // try {
+        return 3;
+        DB::beginTransaction();
+        try {
             $sl = 1;
             $hr_units = DB::table('hr_unit')->select('hr_unit_id','hr_unit_short_name')->get()->keyBy('hr_unit_id');
             $qry1 = DB::table('pms.fixed_asset_batches_dummy_mbm')
@@ -253,9 +254,9 @@ class CustomController extends Controller{
                     'is_converted' => 1
                 ]);
             }
-        // } catch (\Throwable $th){
-        //     return $th->getMessage();
-        // }
+        } catch (\Throwable $th){
+            return $th->getMessage();
+        }
         
         dd(3);
 

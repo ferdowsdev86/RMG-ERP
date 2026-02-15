@@ -2,8 +2,11 @@
     <div class="row">
         <div class="col-md-12">
             <div class="card card-info">
-                <div class="card-header">
+                <div class="card-header d-flex justify-content-between align-items-center">
                     <h4 class="font-weight-bold">Entry Items</h4>
+                    <button class="btn btn-primary" @click="newVoucherCreate">
+                        <i class="fa fa-plus"></i>
+                    </button>
                 </div>
                 <div class="card-body">
                     <div class="row filter-form-custom-container">
@@ -157,6 +160,228 @@
             </div>
         </div>
         <PaymentJournal v-if="journalModal" :item="journal_data" :entry_ids="entry_ids" :vat_tax="vat_tax_journal_data" @hideModal="journalModal = false" />
+
+        <div
+            v-if="createVoucherModal"
+            id="right_modal_item"
+            role="dialog"
+            aria-labelledby="right_modal_item"
+            class="modal right fade show"
+            aria-modal="true"
+            style="display: block; background: rgba(0, 0, 0, 0.5)"
+        >
+            <div class="modal-dialog modal-xl right-modal-width" role="document">
+                <div class="modal-content">
+                    <div class="modal-header align-items-center">
+                        <h5 class="modal-title capitalize" id="modal-title-right">
+                        <i class="fa fa-edit"></i> Create Voucher
+                        </h5>
+                        <a @click="createVoucherModal = false">
+                        <i class="fa fa-times-circle text-danger fa-2x"></i>
+                        </a>
+                    </div>
+                    <div class="modal-body pt-0">
+                        <div class="modal-content-result content-result" id="body_result_section">
+                            <div class="row" v-if="createVoucherModalLoader">
+                                <div class="col">
+                                    <div class="panel">
+                                        <div class="panel-body pt-5">
+                                            <div class="pageload report-section-fixed">
+                                                <div class="animationLoading">
+                                                    <div id="container-loader">
+                                                        <div id="one"></div>
+                                                        <div id="two"></div>
+                                                        <div id="three"></div>
+                                                    </div>
+                                                    <div id="four"></div>
+                                                    <div id="five"></div>
+                                                    <div id="six"></div>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                            <template v-else>
+                                <div class="row mt-4">
+                                    <div class="col-md-2">
+                                        <div class="form-group has-float-label">
+                                            <v-select
+                                                :options="journalTypes"
+                                                label="label"
+                                                placeholder="Select Please"
+                                                :reduce="(dt) => dt.value"
+                                                v-model="fields.journal_type"
+                                            ></v-select>
+                                            <label>Type</label>
+                                        </div>
+                                    </div>
+                                    <div class="col-md-2">
+                                        <div class="form-group has-float-label">
+                                            <v-select
+                                                :options="attributes.units"
+                                                label="hr_unit_short_name"
+                                                placeholder="Select Please"
+                                                id="fields_unit_id"
+                                                :reduce="(unit) => unit.hr_unit_id"
+                                                @input="getUnitCostCenter"
+                                                v-model="fields.unit_id"
+                                            ></v-select>
+                                            <label for="fields_unit_id">Unit</label>
+                                        </div>
+                                    </div>
+                                    <div class="col-md-2">
+                                        <div class="form-group has-float-label">
+                                            <label>Reference No</label>
+                                            <input
+                                                class="form-control"
+                                                placeholder="Reference No"
+                                                type="text"
+                                                v-model="fields.number"
+                                            />
+                                        </div>
+                                    </div>
+                                    <div class="col-md-2">
+                                        <div class="form-group has-float-label">
+                                            <label>Date</label>
+                                            <input
+                                                class="form-control"
+                                                :max="fields.date"
+                                                placeholder="Date"
+                                                type="date"
+                                                v-model="fields.date"
+                                            />
+                                        </div>
+                                    </div>                    
+                                </div>
+                                <template v-if="parseFloat(fields.entries.length) > 0">
+                                    <table class="table table-bordered">
+                                        <thead>
+                                            <tr class="text-center">
+                                                <th class="py-1">#</th>
+                                                <th class="py-1">Cost Center</th>
+                                                <th class="py-1">Ledger</th>
+                                                <th class="py-1">Supplier</th>
+                                                <th class="py-1">Vehicle</th>
+                                                <th class="py-1">Debit</th>
+                                                <th class="py-1">Credit</th>
+                                            </tr>
+                                        </thead>
+                                        <tbody>
+                                            <tr v-for="(row, i) in fields.entries" :key="i">
+                                                <td class="text-center" width="65">
+                                                    <a @click="removeEntryItem(i)">
+                                                        <i class="fa fa-times-circle fa-2x text-danger"></i>
+                                                    </a>
+                                                </td>
+                                                <td width="250">
+                                                    <v-select
+                                                        v-model="row.cost_center_id"
+                                                        placeholder="Choose Cost Center..."
+                                                        :options="unit_cost_centers"
+                                                        label="name"
+                                                        :reduce="(cc) => cc.id"
+                                                    ></v-select>
+                                                </td>
+                                                <td>
+                                                    <v-select
+                                                        :options="attributes.coa_ids"
+                                                        label="name"
+                                                        placeholder="Select Please"
+                                                        :reduce="(coa) => coa.id"
+                                                        v-model="row.coa_id"
+                                                        @input="toggle_supplier(row)"
+                                                    ></v-select>
+                                                </td>
+                                                <td>
+                                                    <v-select v-if="row.supplier_show_hide"
+                                                        :options="attributes.suppliers"
+                                                        label="sup_name"
+                                                        placeholder="Select Please"
+                                                        :reduce="(sp) => sp.sup_id"
+                                                        v-model="row.supplier_id"
+                                                    ></v-select>
+                                                </td>
+                                                <td>
+                                                    <v-select v-if="row.vehicle_show_hide"
+                                                        :options="attributes.vehicles"
+                                                        label="vehicle_no"
+                                                        placeholder="Select Please"
+                                                        :reduce="(v) => v.id"
+                                                        v-model="row.vehicle_id"
+                                                    ></v-select>
+                                                </td>
+                                                <td width="150">
+                                                    <input
+                                                        v-model="row.debit"
+                                                        type="number"
+                                                        class="form-control text-right px-0"
+                                                    />
+                                                </td>
+                                                <td width="150">
+                                                    <input
+                                                        v-model="row.credit"
+                                                        type="number"
+                                                        class="form-control text-right px-0"
+                                                    />
+                                                </td>
+                                            </tr>
+                                            <tr>
+                                                <td class="text-center">
+                                                    <a @click="addMoreEntryItem">
+                                                        <i class="fa fa-plus-circle fa-2x text-primary"></i>
+                                                    </a>
+                                                </td>
+                                                <td colspan="4" class="text-right">Total</td>
+                                                <td>
+                                                    <input
+                                                    v-model="totalDebit"
+                                                    readonly
+                                                    disabled
+                                                    class="form-control font-weight-bold text-right"
+                                                    />
+                                                </td>
+                                                <td>
+                                                    <input
+                                                    v-model="totalCredit"
+                                                    readonly
+                                                    disabled
+                                                    class="form-control font-weight-bold text-right"
+                                                    />
+                                                </td>
+                                            </tr>
+                                            <tr>
+                                                <td colspan="6">
+                                                    <div class="form-group has-float-label mb-0">
+                                                        <label>Narration</label>
+                                                        <input
+                                                            class="form-control"
+                                                            placeholder="Narration"
+                                                            type="text"
+                                                            v-model="fields.notes"
+                                                        />
+                                                    </div>
+                                                </td>
+                                                <td>
+                                                    <button
+                                                        class="btn btn-primary btn-sm btn-block"
+                                                        :disabled="dataSubmitLoader"
+                                                        @click="dataSubmit"
+                                                    >
+                                                        <i class="fa fa-spin fa-spinner" v-if="dataSubmitLoader"></i>
+                                                        Submit
+                                                    </button>
+                                                </td>
+                                            </tr>
+                                        </tbody>
+                                    </table>
+                                </template>
+                            </template>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
     </div>
 </template>
 
@@ -166,9 +391,28 @@ export default {
     name: "AssetCategory",
     components:{PaymentJournal},
     data() {
+        const today = new Date().toISOString().split("T")[0];
         return {
             journalModal:false,
             dataLoading: false,
+            createVoucherModal: false,
+            createVoucherModalLoader: false,
+            dataSubmitLoader: false,
+            unit_cost_centers: [],
+            toggle_sup: [],
+            toggle_vehicle: [],
+            journalTypes: [
+                { label: "Journal", value: 5 },
+                { label: "Payment", value: 4 },
+                { label: "Receipt", value: 3 },
+            ],
+            fields: {
+                unit_id: "",
+                notes: "",
+                journal_type: "",
+                date: today,
+                entries: [{ label: "test-1", supplier_show_hide: false, vehicle_show_hide: false }, { label: "test-2", supplier_show_hide: false, vehicle_show_hide: false }],
+            },
             entryData: [],
             checkPerPage: "",
             showPerPage: [10, 20, 30, 50, 100, "All"],
@@ -194,6 +438,8 @@ export default {
     },
     props: ['attributes'],
     created() {
+        this.toggle_sup = this.attributes.supplier_ledger_selection_coa_ids;
+        this.toggle_vehicle = this.attributes.vehicle_selection_coa_ids;
         this.getEntryList();
     },
     watch: {
@@ -228,7 +474,100 @@ export default {
             this.getEntryList();
         },
     },
+    computed: {
+        totalDebit() {
+            return this.fields.entries
+            .reduce((sum, row) => {
+                return sum + (parseFloat(row.debit) || 0);
+            }, 0)
+            .toFixed(2);
+        },
+
+        // Grand total across all rows and all cost centers
+        totalCredit() {
+            return this.fields.entries
+            .reduce((sum, row) => {
+                return sum + (parseFloat(row.credit) || 0);
+            }, 0)
+            .toFixed(2);
+        },
+    },
     methods: {
+        toggle_supplier(row){
+            console.log(row.coa_id);
+            if(this.toggle_sup.includes(parseInt(row.coa_id))){
+                row.supplier_show_hide = true;
+            } else {
+                row.supplier_show_hide = false
+            }
+
+            if(this.toggle_vehicle.includes(parseInt(row.coa_id))){
+                row.vehicle_show_hide = true;
+            } else {
+                row.vehicle_show_hide = false
+            }
+        },
+        async newVoucherCreate() {
+            this.createVoucherModal = true;
+        },
+        async dataSubmit() {
+            let flag = 0;
+            if (this.fields.journal_type == "") {
+                return $.notify("Voucher Type is required", "error");
+            }
+            if (this.fields.unit_id == "") {
+                return $.notify("Unit is required", "error");
+            }
+            if (this.fields.date == "") {
+                return $.notify("Date is required", "error");
+            }
+            if (this.totalDebit == 0) {
+                return $.notify("Debit value must be greater than 0", "error");
+            }
+            if (this.totalCredit == 0) {
+                return $.notify("Credit value must be greater than 0", "error");
+            }
+            if (
+                this.totalDebit > 0 &&
+                this.totalCredit > 0 &&
+                this.totalDebit != this.totalCredit
+            ) {
+                return $.notify("Debit and Credit value not same", "error");
+            }
+            this.dataSubmitLoader = true;
+            await axios .post("/audit/entry-save", this.fields).then((rsp) => {
+                console.log(rsp);
+                if (rsp.data.status === "success") {
+                    this.dataSubmitLoader = false;
+                    // this.createVoucherModal = false;
+                    this.getEntryList();
+                    this.fields = {
+                    unit_id: "",
+                    notes: "",
+                    journal_type: "",
+                    date: this.today,
+                    entries: [{ label: "test-1", supplier_show_hide: false, vehicle_show_hide: false }, { label: "test-2", supplier_show_hide: false, vehicle_show_hide: false }],
+                    };
+                } else {
+                    $.notify(rsp.data.message, "error");
+                    this.dataSubmitLoader = false;
+                }
+            }).catch((err) => {
+                this.dataSubmitLoader = false;
+                console.log(err);
+            });
+        },
+        addMoreEntryItem() {
+            this.fields.entries.push({ label: "test", supplier_show_hide: false, vehicle_show_hide: false });
+        },
+        removeEntryItem(index) {
+            this.fields.entries.splice(index, 1);
+        },
+        getUnitCostCenter() {
+            this.unit_cost_centers = this.attributes.cost_centers.filter(
+                (item) => parseInt(item.hr_unit_id) === parseInt(this.fields.unit_id)
+            );
+        },
         async getEntryList(url){
             this.dataLoading = true;
             this.entryData = [];
@@ -281,3 +620,24 @@ export default {
     }
 }
 </script>
+<style scoped>
+.form-control, .btn{
+    border-radius: 0 !important;
+    height: 33px !important;
+    overflow: hidden !important;
+}
+.right-modal-width{
+    width: 100% !important;
+}
+:deep(.v-select .vs__selected){
+    flex: 0 0 auto;
+    width: max-content;
+    white-space: nowrap;
+    padding: 3px 5px;
+}
+:deep(.vs__dropdown-toggle){
+    border-radius: 0 !important;
+    overflow: hidden !important;
+    height: 33px !important;
+}
+</style>

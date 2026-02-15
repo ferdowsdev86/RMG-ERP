@@ -80,13 +80,11 @@ class TrialBalanceController extends Controller
             ->select(
                 'coa.id', 'coa.name', 'coa.code', 'cob.coa_id',
                 DB::raw("sum(case when cob.balance_type = 'D' then cob.amount else -cob.amount end) as op_bal")
-                // DB::raw("sum(case when cob.balance_type = 'C' then cob.amount else 0 end) as op_bal_c")
             )
             ->when($unit_id, function ($q) use ($unit_id) {
                 $q->whereIn('cob.unit_id', $unit_id);
             })
             ->where('cob.amount', '>', 0)
-            // ->where('cob.coa_id', 177)
             ->groupBy('cob.coa_id')
             ->get()
             ->keyBy('id');
@@ -105,7 +103,7 @@ class TrialBalanceController extends Controller
                 $q->whereIn('e.unit_id', $unit_id);
             })
             // ->selectRaw(
-            //     'COALESCE(IF(ei.debit_credit = "D", ei.amount, -ei.amount), 0) as op_bal',
+            //     "COALESCE(IF(ei.debit_credit = 'D', ei.amount, -ei.amount), 0) as op_bal",
             // )
             ->groupBy('coa.id', 'coa.name', 'coa.code')
             ->get()
@@ -113,12 +111,12 @@ class TrialBalanceController extends Controller
             
         // dd($openingBalances, $openingBalances2, $startDate, $openingDate, $unit_id);
         $opBals = [];
-        foreach($openingBalances2 as $op_ftc){
+        foreach($openingBalances as $op_ftc){
             $opBals[$op_ftc->id] = [
                 'id' => $op_ftc->id,
                 'name' => $op_ftc->name,
                 'code' => $op_ftc->code,
-                'opening_balance' => isset($openingBalances[$op_ftc->id]) ? $openingBalances[$op_ftc->id]->op_bal + $op_ftc->op_bal : $op_ftc->op_bal,
+                'opening_balance' => isset($openingBalances2[$op_ftc->id]) ? $openingBalances2[$op_ftc->id]->op_bal + $op_ftc->op_bal : $op_ftc->op_bal,
             ];
         }
 

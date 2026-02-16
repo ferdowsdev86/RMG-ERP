@@ -60,8 +60,8 @@
                     <div class="row">
                         <div class="col-7 p-1">
                             <div class="panel border-1 p-1 m-0 mb-1">
-                                <div class="panel-heading p-1"><b><i style="font-size: 18px;margin-right: 20px;background:#ececec;" class="fa" @click="pi_expand = !pi_expand" :class="pi_expand ? 'fa-minus-square text-danger' : 'fa-plus-square text-success'"></i>PI Info</b></div>
-                                <div class="panel-body p-0" v-if="pi_expand">
+                                <div class="panel-heading p-1"><b><i style="font-size: 18px;margin-right: 20px;background:#ececec;" class="fa" @click="summary_expand = !summary_expand" :class="summary_expand ? 'fa-minus-square text-danger' : 'fa-plus-square text-success'"></i>Summary Info</b></div>
+                                <div class="panel-body p-0" v-if="summary_expand">
                                     <table class="table table-bordered table-sm mb-0" id="app-table" >
                                         
                                         
@@ -82,9 +82,13 @@
                             Details
                         </div> -->
                         <div class="col-2 pr-0 text-center">
-                            <b class="text-success">Total Employees: {{ allRecords.length }}</b>
+                        	<a @click="excelDownload()" data-toggle="tooltip" data-placement="top" title="Excel Download" data-original-title="Excel Download" class="btn btn-success"><i class="fa fa-file-excel-o"></i></a> &nbsp;
+                            <b class="text-success">Total Employees: 
+                            	<!-- {{ allRecords.length }} -->
+                            	{{ hasActiveFilters ? filteredRecords.length : allRecords.length }}
+                            </b>
                             <br>
-                             <b class="text-red">Selected Employee: {{ selectedCount }}</b>
+                            <b class="text-red">Selected Employee: {{ selectedCount }}</b>
                         </div>
                         <template>
 	                        <div class="col-sm-3 pr-0 pb-2">
@@ -106,18 +110,22 @@
 		                        </div>
 		                    </div>
 	                        <div class="col-2 pa-7">
+	                        	<button type="button" class="btn btn-sm btn-outline-danger pull-left" @click="loadEmployees"> <i class="fa fa-times"></i>Reset</button>
+	                        	&nbsp;
 	                            <button v-if="fields?.set_department_id?.length > 0" type="button" class="btn btn-sm btn-outline-success pull-right" @click="updateEmployee"> <i class="fa fa-save"></i>Update</button>
 	                        </div>
 	                    </template>
                     </div>
+                    <p class="text-red text-center">{{ eff_message }}</p>
                 </div>
                 <div class="panel-body pa-5"> 
                     <div class="report-section-fixed">
                         <table class="table table-bordered table-hover table-fixed table-head table-fiexed-section excel-table" id="itemList">
                        		<tr class="table-info">
-                       			<th class="resizable-th nowrap"
+                       			<!-- <th class="resizable-th nowrap"
 				                  style="position: sticky; top: 0; background: #089bab; z-index: 2; color:white; padding:5px;" 
-				                  >
+				                  > -->
+				                <th class="sticky-col sticky-header" style="top:0; background:#089bab; color:white; padding:5px;">
 				                  	<!-- <input type="checkbox" id="check_all" v-model="isCheckAll" style="width:20px; height: 20px;" @click="checkAll($event)"> -->
 				                  	<input
 									  type="checkbox"
@@ -255,7 +263,7 @@
 				                </th>
                             </tr>
                             <tr v-for="(row, rIndex) in filteredTableData" :key="row.id ?? rIndex">
-                            	<td>
+                            	<td class="sticky-col sticky-body">
                             		<!-- <input
 									  type="checkbox"
 									  :value="row.as_id"
@@ -263,13 +271,13 @@
 									  :id="'checkbox_' + row.as_id"
 									  style="width:20px; height:20px"
 									/> -->
-									<input
-									  type="checkbox"
-									  v-model="row.checked"
-									  :id="'checkbox_' + row.as_id"
-									  style="width:20px; height:20px"
-									/>
-                            	</td>
+								  	<input
+									    type="checkbox"
+									    v-model="row.checked"
+									    :id="'checkbox_' + row.as_id"
+									    style="width:20px; height:20px"
+								  	/>
+								</td>
 				                <td v-for="col in visibleColumns" :class="cellClass(row, col.key)" :key="col.key">
 				                  	<span class="fz-12">
 				                  		{{ row[col.key] }}
@@ -293,6 +301,7 @@
     </div>
 </template>
 <script>
+	import * as XLSX from "xlsx-js-style";
     export default {
         name: "EmployeeRelocation",
         components: { 
@@ -320,6 +329,7 @@
 			        { key: "line", label: "Line", visible: false, filter: false, type: 'multi-select', width: 80 },
 			        
 			    ],
+			    eff_message: null,
 			    isCheckAll: false,
 			    tableLoader: false,
       			showColumnMenu: false,
@@ -458,7 +468,42 @@
 		    window.removeEventListener("keydown", this.onEsc);
 		},
         methods: {
-        	async onChange(current_section, next_section) {
+        	async onChange(current_section, next_section, dependent_section=null) {
+        		const value = this.fields[current_section];
+
+				const isEmpty =
+				    value === null ||
+				    value === undefined ||
+				    (Array.isArray(value) && value.length === 0);
+
+				if (isEmpty) {
+				    const resetMap = {
+				      as_department_id: ['as_section_id', 'as_subsection_id'],
+				      as_section_id: ['as_subsection_id'],
+				      set_department_id: ['set_section_id', 'set_subsection_id'],
+				      set_section_id: ['set_subsection_id'],
+				      new_department_id: ['new_section_id', 'new_subsection_id'],
+				      new_section_id: ['new_subsection_id'],
+				    };
+
+				    (resetMap[current_section] || []).forEach(f => {
+				      this.fields[f] = null;
+				    });
+				    // pre loading
+				    if (current_section === 'new_department_id') {
+					  // reset both section & subsection options
+					  this.attr.hr_section_new    = this.attributes.new_section || [];
+					  this.attr.hr_subsection_new = this.attributes.new_subsection || [];
+					}
+
+					if (current_section === 'new_section_id') {
+					  // reset only subsection options
+					  this.attr.hr_subsection_new = this.attributes.new_subsection || [];
+					}
+
+				    return;
+				}
+        		
             	this.field_loading[next_section] = true;
             	axios.get(this.base_url+'/hr/operation/get-next-section',{
             		params:{
@@ -489,7 +534,7 @@
 		    async loadEmployees() {
 		      this.tableLoader = true;
 		      this.resultFlag = false;
-
+		      this.eff_message = null;
 		      try {
 		        const res = await axios.get(
 		          this.base_url + "/hr/operation/get-load-employee",
@@ -520,6 +565,7 @@
 		      this.isLoading = false;
 		    },
 		    applyToCheckedRows(type, value) {
+		    	let totalSelected = this.selectedCount;
 			    this.allRecords.forEach(row => {
 			      	if (!row.checked) return;
 
@@ -549,7 +595,9 @@
 						      ? this.attributes?.newSubSectionByKey?.[value] ?? null
 						      : null;
 				    }
+				    row.checked = false;
 			    });
+			    this.eff_message = totalSelected+' Employees transferred to New '+type;
 			},
 			cellClass(row, colKey) {
 			    return {
@@ -984,8 +1032,116 @@
 				} finally {
 				    $('.app-loader').hide();
 				}
-			}
+			},
 
+			excelDownload() {
+			  const rows = this.hasActiveFilters
+			    ? this.filteredRecords
+			    : this.allRecords;
+
+			  if (!rows.length) {
+			    $.notify("No data to export", "error");
+			    return;
+			  }
+
+			  const excelData = [];
+
+			  /* =========================
+			     HEADER
+			  ========================== */
+			  excelData.push([
+			    'Unit',
+			    'Location',
+			    'Employee ID',
+			    'Employee Name',
+			    'Designation',
+			    'Existing Department',
+			    'Existing Section',
+			    'Existing SubSection',
+			    'New Department',
+			    'New Section',
+			    'New SubSection',
+			    'Salary'
+			  ]);
+
+			  /* =========================
+			     DATA ROWS
+			  ========================== */
+			  rows.forEach(row => {
+			    excelData.push([
+			      row.unit || '',
+			      row.location || '',
+			      row.id || '',
+			      row.name || '',
+			      row.designation || '',
+			      row.department || '',
+			      row.section || '',
+			      row.sub_section || '',
+			      row.new_department || '',
+			      row.new_section || '',
+			      row.new_subsection || '',
+			      row.salary || ''
+			    ]);
+			  });
+
+			  /* =========================
+			     TOTAL ROW
+			  ========================== */
+			  excelData.push([]);
+			  excelData.push([
+			    'Total Employees:',
+			    rows.length,
+			    '', '', '', '', '', '', '', '', '', ''
+			  ]);
+
+			  /* =========================
+			     CREATE SHEET
+			  ========================== */
+			  const ws = XLSX.utils.aoa_to_sheet(excelData);
+
+			  /* =========================
+			     HEADER STYLE
+			  ========================== */
+			  const headerRow = 0;
+			  const headerCols = 12;
+
+			  for (let c = 0; c < headerCols; c++) {
+			    const cell = XLSX.utils.encode_cell({ r: headerRow, c });
+			    if (ws[cell]) {
+			      ws[cell].s = {
+			        fill: {
+			          patternType: "solid",
+			          fgColor: { rgb: "28A745" } // green
+			        },
+			        font: {
+			          bold: true,
+			          color: { rgb: "FFFFFF" }
+			        },
+			        alignment: {
+			          vertical: "center",
+			          horizontal: "center"
+			        }
+			      };
+			    }
+			  }
+
+			  /* =========================
+			     TOTAL ROW STYLE
+			  ========================== */
+			  const totalRowIndex = excelData.length - 1;
+			  const totalCell = XLSX.utils.encode_cell({ r: totalRowIndex, c: 0 });
+
+			  if (ws[totalCell]) {
+			    ws[totalCell].s = { font: { bold: true } };
+			  }
+
+			  /* =========================
+			     EXPORT
+			  ========================== */
+			  const wb = XLSX.utils.book_new();
+			  XLSX.utils.book_append_sheet(wb, ws, "Employee Relocation");
+			  XLSX.writeFile(wb, "employee-relocation-data.xlsx");
+			},
 		}
         
     };
@@ -1376,5 +1532,35 @@
 	.cell-highlight {
 	  background-color: #eee6c4;
 	  box-shadow: inset 0 0 0 1px #ffc107;
+	}
+
+	/* Header cell */
+	.sticky-header {
+	  position: sticky;
+	  left: 0;
+	  z-index: 5;           /* above other headers */
+	}
+
+	/* Body cells */
+	.sticky-body {
+	  position: sticky;
+	  left: 0;
+	  z-index: 3;           /* above normal cells */
+	  background: #e6e6e6; /* #dedede; */
+	}
+
+	/* Optional: border fix when scrolling */
+	.sticky-col {
+	  box-shadow: 2px 0 2px -1px rgba(0,0,0,0.1);
+	}
+
+	/* Ensure table allows horizontal scroll */
+	.report-section-fixed {
+	  overflow: auto;
+	}
+
+	/* Prevent table from shrinking */
+	.excel-table {
+	  min-width: max-content;
 	}
 </style>

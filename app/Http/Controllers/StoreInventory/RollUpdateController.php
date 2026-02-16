@@ -2471,7 +2471,15 @@ class RollUpdateController extends Controller
 
                 $getPiInfo->stl_id = $ordInfo['stl_id']??null;
                 
-                $getEmptyGiChild = collect($requestRolls)->whereNull('gi_details_id')->pluck('gate_in_id')->unique()->values();
+                /*$getEmptyGiChild = collect($requestRolls)->whereNull('gi_details_id')->orWhere('gi_details_id', 0)->pluck('gate_in_id')->unique()->values();*/
+                $getEmptyGiChild = collect($requestRolls)
+                    ->filter(function ($item) {
+                        return empty($item['gi_details_id']);
+                    })
+                    ->pluck('gate_in_id')
+                    ->unique()
+                    ->values();
+                // dd($getEmptyGiChild);
                 $giChildData = [];
 
                 if (count($getEmptyGiChild) > 0) {

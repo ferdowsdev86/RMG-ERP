@@ -261,7 +261,7 @@
                                             </button>
                                         </div>
                                     </div>
-                                     <fieldset class="col-md-12 mt-3 bg-white" style="z-index: 99999;">    	
+                                     <fieldset class="col-md-12 mt-3 bg-white" style="z-index: 99;">    	
                                         <legend @click="common_toggle=!common_toggle"><h6 class="font-weight-bold text-white text-center">
                                             <i class="fa" :class="!common_toggle ? 'fa-plus-square-o' : 'fa-minus-square-o'"></i> Common</h6></legend>
                                         <div class="col-md-12 bg-white" v-show="common_toggle">
@@ -364,7 +364,7 @@
                                         
                                     </fieldset>
                                     <br/>
-                                     <fieldset class="col-md-12 mt-3 bg-white">    	
+                                     <fieldset class="col-md-12 mt-3 bg-white"  style="z-index: 98;">    	
                                         <legend @click="additional_toggle=!additional_toggle"><h6 class="font-weight-bold text-white text-center"><i class="fa" :class="!additional_toggle ? 'fa-plus-square-o' : 'fa-minus-square-o'"></i>  Additional</h6></legend>
                                         <div class="col-md-12 bg-white" v-show="additional_toggle">
                                             <div class="card border mb-3" v-for="(a_item, a_index) in fields.additional" :key="a_index">

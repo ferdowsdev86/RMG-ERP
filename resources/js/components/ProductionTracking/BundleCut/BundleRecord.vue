@@ -151,7 +151,7 @@
                                                         <td>
                                                             {{ _row.size }} ({{ _row.size_group }}) 
                                                             <span v-if="_row.bundle_category == 1">
-                                                                ({{ _row.ref_po_no != null?_row.ref_po_no:_row.po_no }})
+                                                                ({{ _row.ref_po_no != null?_row.ref_po_no:_row.po_no }}) - {{ _row.country_name }}
                                                             </span>
                                                             
                                                         </td>

@@ -596,7 +596,7 @@ class InitialInventoryController extends Controller
                     if(!$gateInDetails)
                     {   
                         $data['message'] = "Failed to save details data of order no ". $pi['order_code']." and item is ".$pi['item_name'];
-                        return;
+                         return response()->json($data);
                     }
                   
                     $poIds = collect($pi['size_details'])->pluck('po_id')->unique()->filter()->values()->toArray();
@@ -609,6 +609,22 @@ class InitialInventoryController extends Controller
                     foreach ($pi['size_details'] as $sd_key => $value) {
                         if($value['receive_qty'] > 0)
                         {
+                            if(in_array($pi['mr_cat_item_id'],[38,167,632]))//38=Sewing Thread,167=Thread,632=D-CORE
+                            {
+                                if(empty($value['clr_id'] ) || empty($value['shade_id']) || empty($value['tex_id']) || empty($value['brand']))
+                                {
+                                    $data['message'] = "Sewing Thread, Thread and D-CORE item color, shade, tex and brand is mandatory";
+                                     return response()->json($data);
+                                }
+                            }
+                            if(in_array($pi['mr_cat_item_id'],[26,189,586,636]))//38=Sewing Thread,167=Thread,632=D-CORE
+                            {
+                                if(empty($value['clr_id'] ) || empty($value['tape_id']) || empty($value['size_length']))
+                                {
+                                    $data['message'] = "Zipper,Drawcord,Hidden Zipper and Draw Cord item color, tape color and size length is mandatory";
+                                     return response()->json($data);
+                                }
+                            }
                             $accesoriesDetails[] = [
                                 'gate_in_id'=> $gateIn->id, 
                                 'gate_in_details_id' => $gateInDetails->id, 
@@ -751,6 +767,22 @@ class InitialInventoryController extends Controller
                             foreach ($pi['size_details'] as $sd_key => $value) {
                                 if($value['receive_qty'] > 0)
                                 {
+                                    if(in_array($pi['mr_cat_item_id'],[38,167,632]))//38=Sewing Thread,167=Thread,632=D-CORE
+                                    {
+                                        if(empty($value['clr_id'] ) || empty($value['shade_id']) || empty($value['tex_id']) || empty($value['brand']))
+                                        {
+                                            $data['message'] = "Sewing Thread, Thread and D-CORE item color, shade, tex and brand is mandatory";
+                                            return response()->json($data);
+                                        }
+                                    }
+                                    if(in_array($pi['mr_cat_item_id'],[26,189,586,636]))//38=Sewing Thread,167=Thread,632=D-CORE
+                                    {
+                                        if(empty($value['clr_id'] ) || empty($value['tape_id']) || empty($value['size_length']))
+                                        {
+                                            $data['message'] = "Zipper,Drawcord,Hidden Zipper and Draw Cord item color, tape color and size length is mandatory";
+                                            return response()->json($data);
+                                        }
+                                    }
                                     $poIds = collect($pi['size_details'])->pluck('po_id')->unique()->filter()->values()->toArray();
                                     $orderStyleByPo = DB::table("mr_purchase_order as p")
                                         ->select('o.order_id', 's.stl_id', 'p.po_id')

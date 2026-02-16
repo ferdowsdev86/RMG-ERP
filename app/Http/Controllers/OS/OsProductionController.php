@@ -541,18 +541,13 @@ class OsProductionController extends Controller
                             $availableByStage = $sourceValue + $prevQty - $existingQty;
 
                             // Row remaining capacity (cannot exceed clr_qty)
-                            $usedQty = array_sum([
-                                $row['cutting_qty'] ?? 0,
-                                $row['sewing_qty'] ?? 0,
-                                $row['wash_send'] ?? 0,
-                                $row['wash_qty'] ?? 0,
-                                $row['finish_qty'] ?? 0,
-                                $row['packing_qty'] ?? 0,
-                                $row['ship_qty'] ?? 0,
-                            ]);
-                            $remainingRowCapacity = $row['clr_qty'] - $usedQty;
+                            if ($step === 'cutting_qty') {
+                                $available = $row['clr_qty'] - ($row['cutting_qty'] ?? 0) - ($prevProdGroup[$prodKey]->cutting_qty ?? 0);
+                            } else {
+                                [$totalField, $todayField] = $stageValidation[$step];
 
-                            $available = min($availableByStage, $remainingRowCapacity);
+                                $available = ($row[$totalField] ?? 0) + ($row[$todayField] ?? 0) - ($row[$step] ?? 0) - ($prevProdGroup[$prodKey]->$step ?? 0);
+                            }
 
                             if ($available <= 0) continue;
 

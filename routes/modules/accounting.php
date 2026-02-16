@@ -7,6 +7,8 @@ Route::prefix('/accounting')->as('accounting.')->group(function (){
     Route::get('cash-flow-items', 'Pms\Accounts\CashFlowItemController@index');
     Route::get('cash-flow-item-data', 'Pms\Accounts\CashFlowItemController@data');
     Route::post('cash-flow-item-store', 'Pms\Accounts\CashFlowItemController@store');
+    Route::get('cash-flow-working-report', 'Pms\Accounts\CashFlowItemController@cash_flow_working_report');
+    Route::get('cash-flow-working-report-data', 'Pms\Accounts\CashFlowItemController@cash_flow_working_report_data');
     //manual journal entry - new codes as per vue js
     Route::post('entry-save', 'Myaccounting\EntryController@entrySave');
     //service bill audit for AIT provision

@@ -48,6 +48,7 @@ Vue.component('cost-of-material-report', require('./../components/Finance/CostOf
 Vue.component('cost-of-material-report-new', require('./../components/Finance/CostOfMaterial/IndexNew.vue').default);
 Vue.component('get-data-backup', require('./../components/Finance/GetDataBackup.vue').default);
 Vue.component('cash-flow-items', require('./../components/Finance/CashFlowItem.vue').default);
+Vue.component('cash-flow-working-report', require('./../components/Finance/CashFlowWorkingReport.vue').default);
 Vue.component('income-statement', require('./../components/Finance/IncomeStatement/Index.vue').default);
 Vue.component('bank-fund-flow-summary', require('./../components/Finance/BankingInformation/FundFlowSummary.vue').default); 
 Vue.component('po-audit', require('./../components/Finance/PO/Audit.vue').default); 

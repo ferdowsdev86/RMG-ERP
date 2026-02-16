@@ -576,26 +576,54 @@ class StyleController extends Controller
             ])
             ->get();
 
-        $mr_cat_items = MrMaterialSubCategory::with(['items'])->where('mcat_id', 6)->get();
-        $arr = [];
-        foreach($mr_cat_items as $mr_cat_item){
-            $items = [];
-            if(count($mr_cat_item->items) > 0){
-                foreach($mr_cat_item->items as $item){
-                    $items[] = [
-                        'id' => $item->id,
-                        'name' => $item->item_name,
+        $stone_types = DB::table('mr_cat_item as i')
+        ->join('mr_material_sub_cat as sc', 'i.mr_material_sub_cat_id', '=', 'sc.msubcat_id')
+        ->leftJoin('size_attributes as sa', 'i.size_attribute_id', '=', 'sa.id')
+        ->leftJoin('color_attributes as ca', 'i.color_attribute_id', '=', 'ca.id')
+        ->where('i.mcat_id', 6)
+        ->where('i.active_status', 1)
+        ->select([
+            'i.id',
+            DB::raw("CONCAT_WS(' ', sc.msubcat_name, i.item_name, sa.name, ca.name) as name"),
+            'i.stock_uom_id as uom_id',
+            'i.has_uom_conversion',
+            'sc.msubcat_id',
+            'sc.msubcat_name'
+        ])
+        ->get()->groupBy('msubcat_id')->map(function($q){
+            $subCat = $q->first();
+            return [
+                'sub_cat_id' => $subCat->msubcat_id,
+                'sub_cat' => $subCat->msubcat_name,
+                'items' => $q->map(function($i){
+                    return [
+                        'id' => $i->id,
+                        'name' => $i->name
                     ];
-                }
-                $arr[] = [
-                    'sub_cat_id' => $mr_cat_item->msubcat_id,
-                    'sub_cat' => $mr_cat_item->msubcat_name,
-                    'items' => $items
-                ];
-            }
-        }
+                })
+            ];
+        });
 
-        $stone_types = $arr;
+        // $mr_cat_items = MrMaterialSubCategory::with(['items'])->where('mcat_id', 6)->get();
+        // $arr = [];
+        // foreach($mr_cat_items as $mr_cat_item){
+        //     $items = [];
+        //     if(count($mr_cat_item->items) > 0){
+        //         foreach($mr_cat_item->items as $item){
+        //             $items[] = [
+        //                 'id' => $item->id,
+        //                 'name' => $item->item_name,
+        //             ];
+        //         }
+        //         $arr[] = [
+        //             'sub_cat_id' => $mr_cat_item->msubcat_id,
+        //             'sub_cat' => $mr_cat_item->msubcat_name,
+        //             'items' => $items
+        //         ];
+        //     }
+        // }
+
+        // $stone_types = $arr;
         return view(
             "merch.style.style-edit",
             compact(

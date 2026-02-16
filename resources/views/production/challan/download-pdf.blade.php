@@ -64,18 +64,20 @@
                     GSL <br>
                     East Sadarpur, Ashulia, Savar, Dhaka
                 @elseif($data['master_data']->challan_type == 3 && $data['master_data']->to_unit_id !== 16)
-                    @if (!empty($data['master_data']->os_unit_id))
-                        {{ $data['master_data']->os_unit_info->unit_name }}
+                    @if (!empty($data['master_data']->os_unit_info))
+                        {{ $data['master_data']->os_unit_info->unit_name ?? '' }}
                         <br>{{ $data['master_data']->os_unit_info->address ?? '' }}
-                    @elseif(!empty($data['master_data']->unit_id))
+                    @elseif(!empty($data['master_data']->factory_information))
                         {{ $data['master_data']->factory_information['hr_unit_name'] ?? '' }}<br>
                         {{ $data['master_data']->factory_information['hr_unit_address'] ?? '' }}<br>
                         {{ $data['master_data']->factory_information['hr_unit_telephone'] ?? '' }}
                     @endif
                 @else
-                    {{ $data['master_data']->factory_information['hr_unit_name'] ?? '' }}<br>
-                    {{ $data['master_data']->factory_information['hr_unit_address'] ?? '' }}<br>
-                    {{ $data['master_data']->factory_information['hr_unit_telephone'] ?? '' }}
+                    @if(!empty($data['master_data']->factory_information))
+                        {{ $data['master_data']->factory_information['hr_unit_name'] ?? '' }}<br>
+                        {{ $data['master_data']->factory_information['hr_unit_address'] ?? '' }}<br>
+                        {{ $data['master_data']->factory_information['hr_unit_telephone'] ?? '' }}
+                    @endif
                 @endif
             </td>
 
@@ -87,30 +89,19 @@
                     {{ $data['master_data']->destination_address ?? '' }} <br>
                     {{ $data['master_data']->destination_telephone ?? '' }}
                 @elseif($data['master_data']->challan_type == 3)
-                    @if(($data['master_data']->unit_id == '' || $data['master_data']->unit_id == null) && $data['master_data']->to_unit_id)
-                        {{ $data['master_data']->destination_unit }}<br />
-                        {{ $data['master_data']->destination_address }}
-                    @elseif($data['master_data']->unit_id && (int) $data['master_data']->to_unit_id == 16 && $data['master_data']->os_unit_id)
-                        {{ $data['master_data'] && $data['master_data']->os_unit_info ? $data['master_data']->os_unit_id->unit_name : '' }}<br />
-                        {{ $data['master_data'] && $data['master_data']->os_unit_info ? $data['master_data']->os_unit_id->address : '' }}
-                    @elseif((int) $data['master_data']->os_unit_id != 16 && $data['master_data']->to_unit_id)
-                        {{ $data['master_data']->destination_unit }}<br />
-                        {{ $data['master_data']->destination_address }}
-                    @elseif($data['master_data']->os_unit_id)
-                        {{ $data['master_data']->os_unit_info->unit_name }}<br />
-                        {{ $data['master_data']->os_unit_info->address }}
-                    @endif
-                
-                    {{-- @if ((empty($data['master_data']->unit_id) || $data['master_data']->unit_id == null) && !empty($data['master_data']->to_unit_id))
-                        {{ $data['master_data']->destination_unit ?? '' }} <br>
+                    @if((empty($data['master_data']->unit_id) || $data['master_data']->unit_id == null) && !empty($data['master_data']->to_unit_id))
+                        {{ $data['master_data']->destination_unit ?? '' }}<br />
                         {{ $data['master_data']->destination_address ?? '' }}
-                    @elseif(!empty($data['master_data']->os_unit_id))
-                        {{ $data['master_data']->os_unit_info->unit_name }} <br>
+                    @elseif(!empty($data['master_data']->unit_id) && (int) $data['master_data']->to_unit_id == 16 && !empty($data['master_data']->os_unit_info))
+                        {{ $data['master_data']->os_unit_info->unit_name ?? '' }}<br />
                         {{ $data['master_data']->os_unit_info->address ?? '' }}
-                    @elseif(!empty($data['master_data']->unit_id) && !empty($data['master_data']->to_unit_id))
-                        {{ $data['master_data']->destination_unit ?? '' }} <br>
+                    @elseif((int) $data['master_data']->to_unit_id != 16 && !empty($data['master_data']->destination_unit))
+                        {{ $data['master_data']->destination_unit ?? '' }}<br />
                         {{ $data['master_data']->destination_address ?? '' }}
-                    @endif --}}
+                    @elseif(!empty($data['master_data']->os_unit_info))
+                        {{ $data['master_data']->os_unit_info->unit_name ?? '' }}<br />
+                        {{ $data['master_data']->os_unit_info->address ?? '' }}
+                    @endif
                 @else
                     @if ($data['master_data']->challan_type == 1)
                         @if ($data['master_data']->to_unit_id == -1)
@@ -669,18 +660,18 @@
                             <td style="text-align: center;">{{ $roll->shade }}</td>
                             <td style="text-align: center;">{{ $roll->shrinkage_group }}</td>
                             <td style="text-align: center;">{{ $roll->package }}</td>
-                            <td style="text-align: center;">{{ $roll->transfer_qty }}</td>
+                            <td style="text-align: center;">{{ number_format($roll->transfer_qty, 2) }}</td>
                         </tr>
                     @endforeach
                     <tr>
-                        <td colspan="6" style="text-align: right;"><b>Total</b></td>
+                        <td colspan="7" style="text-align: right;"><b>Total</b></td>
                         <td style="text-align: center;">
-                            <b>{{ $data['child_general_data']->sum('transfer_qty') }}</b>
+                            <b>{{ number_format($data['child_general_data']->sum('transfer_qty'), 2) }}</b>
                         </td>
                     </tr>
                 @else
                     <tr>
-                        <td colspan="7" class="text-center text-danger font-weight-bold">No Data Available</td>
+                        <td colspan="8" class="text-center text-danger font-weight-bold">No Data Available</td>
                     </tr>
                 @endif
             </tbody>
@@ -719,7 +710,7 @@
                         </tr>
                     @endforeach
                     <tr>
-                        <td colspan="6" style="text-align: right;"><b>Total</b></td>
+                        <td colspan="7" style="text-align: right;"><b>Total</b></td>
                         <td style="text-align: center;">
                             <b>{{ $data['child_general_data']->sum('inv_yds') }}</b>
                             {{-- or use master_data total --}}
@@ -728,7 +719,7 @@
                     </tr>
                 @else
                     <tr>
-                        <td colspan="7" class="text-center text-danger font-weight-bold">No Data Available</td>
+                        <td colspan="8" class="text-center text-danger font-weight-bold">No Data Available</td>
                     </tr>
                 @endif
             </tbody>

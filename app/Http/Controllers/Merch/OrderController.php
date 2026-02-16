@@ -89,7 +89,7 @@ class OrderController extends Controller
         try {
             $data['unit_select_list'] = DB::table('hr_unit')->select('hr_unit_name', 'hr_unit_short_name', 'hr_unit_id')->get();
             $data['unit_list'] = collect($data['unit_select_list'])->pluck('hr_unit_short_name', 'hr_unit_id');
-            $data['prod_unit_list'] = collect($data['unit_select_list'])->whereIn('hr_unit_id', [1,2,3,8,16,17])->values();
+            $data['prod_unit_list'] = collect($data['unit_select_list'])->whereIn('hr_unit_id', [1,2,3,8,10,16,17])->values();
             // dd($prod_unit_list);
             $data['buyer_list'] = collect(buyer_by_id())->pluck('b_shortname', 'b_id');
             $data['brand_list'] = collect(brand_by_id())->pluck('br_name', 'br_id');

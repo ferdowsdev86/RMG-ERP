@@ -1371,7 +1371,7 @@ class InitialInventoryController extends Controller
         ->leftJoin('mr_booking_details as cpsd','cpsd.booking_id','cpd.id')
         ->leftJoin('mr_booking_size_details as cpzd','cpzd.booking_id','cpd.id')
         ->whereIn('cpd.id',$details_id)
-        ->selectRaw("cpd.id as booking_id,null as cm_pi_details_id, COALESCE(cpsd.clr_id,cpsd.crl_id,cpd.mr_material_color_id) as clr_id,cpsd.size_id,COALESCE(cpzd.qty,cpsd.garment_qty) as garments_qty,
+        ->selectRaw("cpd.id as booking_id,null as cm_pi_details_id, COALESCE(cpsd.clr_id,cpsd.crl_id,cpzd.clr_id,cpd.mr_material_color_id) as clr_id,cpsd.size_id,COALESCE(cpzd.qty,cpsd.garment_qty) as garments_qty,
             cpsd.shade_id,cpsd.brand,cpsd.tex_id,
             COALESCE(cpzd.tape_id,cpsd.tape_id) as tape_id,
             COALESCE(cpzd.po_id,cpsd.po_id) as po_id,cpsd.country_id as cnt_id,cpsd.unit_consumption as consumption,cpsd.size_name,
@@ -1447,7 +1447,7 @@ class InitialInventoryController extends Controller
         ->leftJoin('cm_pi_size_details as cpsd','cpsd.cm_pi_details_id','cpd.id')
         ->leftJoin('cm_pi_zipper_details as cpzd','cpzd.cm_pi_details_id','cpd.id')
         ->whereIn('cpd.id',$cm_pi_details_id)
-        ->selectRaw("cpd.id as cm_pi_details_id, COALESCE(cpsd.clr_id,cpd.clr_id) as clr_id,cpsd.size_id,COALESCE(cpzd.qty,cpsd.garment_qty) as garments_qty,
+        ->selectRaw("cpd.id as cm_pi_details_id, COALESCE(cpsd.clr_id,cpzd.clr_id,cpd.clr_id) as clr_id,cpsd.size_id,COALESCE(cpzd.qty,cpsd.garment_qty) as garments_qty,
             cpsd.shade_id,cpsd.brand,cpsd.tex_id,COALESCE(cpzd.tape_id,cpsd.tape_id) as tape_id,
             COALESCE(cpzd.po_id,cpsd.po_id) as po_id,cpsd.country_id as cnt_id,cpsd.pi_unit_consumption as consumption,cpsd.size_name,
             COALESCE(cpzd.size_length,cpsd.size_length) as size_length,COALESCE(cpzd.mr_product_size_name,cpsd.mr_product_size_name) as mr_product_size_name,

@@ -1008,6 +1008,9 @@ class MaterialController extends Controller
                 "mmc.clr_id as id",
                 "mtc.tape_color",
                 "ma.art_name",
+                "mmc.fabric_composition",
+                "mmc.description_of_goods",
+                "mmc.hs_code",
                 "mmca.*"
             )
             ->leftJoin('mr_tape_color as mtc', 'mmc.tape_clr_id', 'mtc.id')
@@ -1022,7 +1025,10 @@ class MaterialController extends Controller
                         ->orWhere('mmc.clr_code', 'like', $searchValue)
                         ->orWhere('mmc.clr_addt_name', 'like', $searchValue)
                         ->orWhere('mtc.tape_color', 'like', $searchValue)
-                        ->orWhere('ma.art_name', 'like', $searchValue);
+                        ->orWhere('ma.art_name', 'like', $searchValue)
+                        ->orWhere('mmc.fabric_composition', 'like', $searchValue)
+                        ->orWhere('mmc.description_of_goods', 'like', $searchValue)
+                        ->orWhere('mmc.hs_code', 'like', $searchValue);
                 });
             })
 
@@ -1089,7 +1095,12 @@ class MaterialController extends Controller
                 $data->clr_addt_name = $request->march_additional_name;
                 $data->article = $request->art_name;
                 $data->tape_clr_id = $request->tape_color;
+                $data->fabric_composition = $request->fabric_composition;
+                $data->description_of_goods = $request->description_of_goods;
+                $data->hs_code = $request->hs_code;
                 $data->created_by = auth()->user()->id;
+
+                // dd($data);
 
                 $data->save();
 
@@ -1211,6 +1222,9 @@ class MaterialController extends Controller
                     'clr_addt_name' => $request->march_additional_name,
                     'article' => $request->art_name,
                     'tape_clr_id' => $request->tape_color,
+                    'fabric_composition' => $request->fabric_composition,
+                    'description_of_goods' => $request->description_of_goods,
+                    'hs_code' => $request->hs_code,
 
                     'updated_by' => auth()->user()->id,
                 ];

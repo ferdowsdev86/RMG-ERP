@@ -98,18 +98,22 @@
                                 </div>
                             </div>
                             <div class="col-lg-2">
-                                <div class="w-50 float-left">
-                                    <div class="form-group has-float-label">
-                                        <input type="number" step="0.1" class="form-control" placeholder="Fright Charge" v-model="fields.freight_charge">
-                                        <label for="">Fright Charge</label>
-                                    </div>
+                                <div class="form-group has-float-label">
+                                    <input type="number" step="0.1" class="form-control" placeholder="Fright Charge" v-model="fields.freight_charge">
+                                    <label for="">Fright Charge</label>
                                 </div>
-                                <div class="w-50 float-left">
-                                    <div class="form-group has-float-label">
-                                        <v-select id="currency_id" v-model="fields.freight_charge_currency_id" :options="currencies" label="currency_name" :reduce="(dt) => dt.id"></v-select>
-                                        <label for="currency_id">Currency</label>
-                                    </div>
-                                </div>                                
+                            </div>
+                            <div class="col-lg-2">
+                                <div class="form-group has-float-label">
+                                    <v-select id="currency_id" v-model="fields.freight_charge_currency_id" :options="currencies" label="currency_name" :reduce="(dt) => dt.id"></v-select>
+                                    <label for="currency_id">Currency</label>
+                                </div>
+                            </div>
+                            <div class="col-lg-2">
+                                <div class="form-group has-float-label">
+                                    <input type="number" step="0.1" class="form-control" placeholder="Conversion Rate" v-model="fields.conversion_rate">
+                                    <label for="">Conversion Rate</label>
+                                </div>
                             </div>
                             <div class="col-lg-2">
                                 <div class="form-group has-float-label mb-0">
@@ -166,7 +170,11 @@
                                     <tr v-for="(dt, i) in fields.bookings" :key="i">
                                         <td width="100" class="text-center">{{ i+1 }}</td>
                                         <td>{{ dt.item?.mr_material_sub_category?.msubcat_name }}</td>
-                                        <td>{{ dt.item?.item_name }}</td>
+                                        <td>
+                                            {{ dt.item?.item_name }} 
+                                            {{ dt.item?.size_attr?.name }} 
+                                            {{ dt.item?.color_attr?.name }}
+                                        </td>
                                         <td>
                                             <input type="text" class="form-control" v-model="dt.hs_code" @input="getCalc(dt)" placeholder="HS Code">
                                         </td>
@@ -204,9 +212,6 @@
                                         <th class="py-1 bg-primary" colspan="3">PI</th>
                                     </tr>
                                     <tr class="text-center bg-aliceblue">
-                                        <!-- <th class="py-1" width="100">Qty</th>
-                                        <th class="py-1" width="100">Unit Price</th>
-                                        <th class="py-1" width="150">Value</th> -->
                                         <th class="py-1" width="100">Qty</th>
                                         <th class="py-1" width="100">Unit Price</th>
                                         <th class="py-1" width="150">Value</th>
@@ -219,11 +224,13 @@
                                         <td class="text-center">{{ dt.order_qty }}</td>
                                         <td>{{ dt.order?.order_code }}</td>
                                         <td>{{ dt.item?.mr_material_sub_category?.msubcat_name }}</td>
-                                        <td>{{ dt.item?.item_name }}</td>
+                                        <td>
+                                            {{ dt.item?.item_name }}
+                                            {{ dt.item?.size_attr?.name }} 
+                                            {{ dt.item?.color_attr?.name }}
+                                        </td>
                                         <td>{{ dt.hs_code }}</td>
                                         <td width="100" class="text-center">{{ dt.qty }}</td>
-                                        <!-- <td width="100" class="text-right">{{ dt.unit_price }}</td>
-                                        <td width="150" class="text-right">{{ dt.qty * dt.unit_price }}</td> -->
                                         <td width="100" class="text-center">{{ dt.pi_qty }}</td>
                                         <td width="100" class="text-right">{{ dt.pi_unit_price }}</td>
                                         <td width="150" class="text-right">{{ parseFloat(dt.pi_qty * dt.pi_unit_price).toFixed(2) }}</td>
@@ -285,7 +292,8 @@ export default {
                 contract_no: '',
                 bookings: [],
                 booking_details: [],
-                remarks: ''
+                remarks: '',
+                conversion_rate: ''
             },
             files:[],
             oldFiles: [],
@@ -311,7 +319,8 @@ export default {
                 freight_charge_currency_id: info.freight_charge_currency_id,
                 contract_no: info.sales_contract?.lc_contract_no,
                 tt_payment_type: parseFloat(info.tt_payment_type),
-                remarks: info.remarks
+                remarks: info.remarks,
+                conversion_rate: info.conversion_rate
             };    
             this.oldFiles = info.mr_files;
             console.log(this.oldFiles);
@@ -377,7 +386,8 @@ export default {
                         last_shipment_date: '',
                         hs_code: '',
                         tt_payment_type: '',
-                        remarks: ''
+                        remarks: '',
+                        conversion_rate: ''
                     };
                     this.files = [];
                     this.oldFiles = [];

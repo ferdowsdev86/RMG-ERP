@@ -8,6 +8,8 @@ use Illuminate\Database\Eloquent\Model;
 use Spatie\Activitylog\Traits\LogsActivity;
 use App\Models\PmsModels\Accounts\ChartOfAccount;
 use App\Models\Merch\MrMaterialSubCategory;
+use App\Models\Merch\ColorAttribute;
+use App\Models\Merch\SizeAttribute;
 use DB;
 
 class McatItem extends Model 
@@ -42,12 +44,12 @@ class McatItem extends Model
 		return $this->belongsTo('App\Models\Merch\ItemPlacement', 'item_id', 'id');
 	}	
 
-	public function sizeAttr(){
-		return $this->belongsTo(ChartOfAccount::class, 'size_attribute_id', 'id');
+	public function size_attr(){
+		return $this->belongsTo(SizeAttribute::class, 'size_attribute_id', 'id');
 	}
 
-	public function colorAttr(){
-		return $this->belongsTo(ChartOfAccount::class, 'color_attribute_id', 'id');
+	public function color_attr(){
+		return $this->belongsTo(ColorAttribute::class, 'color_attribute_id', 'id');
 	}
 		
 	public function inventoryAccount()

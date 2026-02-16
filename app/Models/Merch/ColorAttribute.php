@@ -6,7 +6,7 @@ use Illuminate\Database\Eloquent\Model;
 
 class ColorAttribute extends Model
 {
-	protected $table = 'color_attriburtes';
+	protected $table = 'color_attributes';
 	protected $primaryKey = 'id';
     protected $guarded = [];
 

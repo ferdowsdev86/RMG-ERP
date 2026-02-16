@@ -121,16 +121,17 @@ class BookingController extends Controller{
 
     public function create(Request $req){
         if($req && $req->req_data){
+            // dd($req->all());
             $booking_status = $req->booking_status;
             $qry = DB::table('mr_order_operation_n_cost as moc')
-            ->join('mr_order_entry as moe', 'moe.order_id', 'moc.mr_order_entry_order_id')
-            ->join('mr_style as stl', 'stl.stl_id', 'moe.mr_style_stl_id')
-            ->join('mr_operation as opr', 'opr.opr_id', 'moc.mr_operation_opr_id')
-            ->join('mr_season as szn', 'szn.se_id', 'moe.mr_season_se_id')
-            ->join('mr_stl_stone_type as stlstn', 'stlstn.mr_style_stl_id', 'stl.stl_id')
-            ->join('hr_unit as unit', 'unit.hr_unit_id', 'moe.unit_id')            
-            ->join('mr_buyer as buyer', 'buyer.b_id', 'moe.mr_buyer_b_id')
-            ->join('mr_brand as brand', 'brand.br_id', 'moe.mr_brand_br_id')
+            ->leftJoin('mr_order_entry as moe', 'moe.order_id', 'moc.mr_order_entry_order_id')
+            ->leftJoin('mr_style as stl', 'stl.stl_id', 'moe.mr_style_stl_id')
+            ->leftJoin('mr_operation as opr', 'opr.opr_id', 'moc.mr_operation_opr_id')
+            ->leftJoin('mr_season as szn', 'szn.se_id', 'moe.mr_season_se_id')
+            ->leftJoin('mr_stl_stone_type as stlstn', 'stlstn.mr_style_stl_id', 'stl.stl_id')
+            ->leftJoin('hr_unit as unit', 'unit.hr_unit_id', 'moe.unit_id')            
+            ->leftJoin('mr_buyer as buyer', 'buyer.b_id', 'moe.mr_buyer_b_id')
+            ->leftJoin('mr_brand as brand', 'brand.br_id', 'moe.mr_brand_br_id')
             ->when($req->unit_id, function($q) use($req){
                 $q->where('moe.unit_id', $req->unit_id);
             })
@@ -430,13 +431,20 @@ class BookingController extends Controller{
         $qry = DB::table('mr_stl_stone_type as msst')
         ->join('mr_cat_item as mst', 'mst.id', 'msst.mr_cat_item_id')
         ->join('mr_material_sub_cat as scat', 'scat.msubcat_id', 'mst.mr_material_sub_cat_id')
+        ->leftJoin('size_attributes as sa', 'mst.size_attribute_id', '=', 'sa.id')
+        ->leftJoin('color_attributes as ca', 'mst.color_attribute_id', '=', 'ca.id')
         ->select(
-            'mst.item_name as stone_name', 
+            // 'mst.item_name as stone_name', 
             'msst.mr_style_stl_id',
             'mst.id', 
             'msst.mr_cat_item_id',
-            'scat.msubcat_name as sub_cat'
+            'scat.msubcat_name as sub_cat',
+            DB::raw("CONCAT_WS(' ', scat.msubcat_name, mst.item_name, sa.name, ca.name) as stone_name"),
+            'mst.stock_uom_id as uom_id',
+            'mst.has_uom_conversion',
         )
+        ->where('mst.mcat_id', 6)
+        ->where('mst.active_status', 1)
         ->whereIn('msst.mr_style_stl_id', $stl_ids)
         ->get();
         $arr = [];
@@ -461,6 +469,8 @@ class BookingController extends Controller{
                             "stone_name" => $ftc->stone_name,
                             "stone_id" => $ftc->id,
                             "stone_type_id" => $ftc->mr_cat_item_id,
+                            "uom_id" => $ftc->uom_id,
+                            "has_uom_conversion" => $ftc->has_uom_conversion
                         ];     
                     }
                 }

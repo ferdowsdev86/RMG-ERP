@@ -585,8 +585,8 @@ $(document).on("change", "#order_code", function(){
         var cont = '<tr>\
             <td class="order_code_check">'+ idn.text() +'</td>\
             <td>'+ stl_no +'</td>\
-            <td class="single-qty text-center">'+ order_qty +'</td>\
-            <td class="text-center"><a href="javascript:" class="btn btn-sm btn-danger remove-parent-tr"><i class="fa fa-times-circle"></i></a><input type="hidden" value="'+ order_qty +'" name="order_qty[]"><input type="hidden" value="'+ idn.val() +'" name="order_id[]"><span class="buyer_id d-none">'+buyer_id+'</span></td>\
+            <td class="single-qty text-center"><input type="number" class="text-center" value="'+ order_qty +'" name="order_qty[]"></td>\
+            <td class="text-center"><a href="javascript:" class="btn btn-sm btn-danger remove-parent-tr"><i class="fa fa-times-circle"></i></a><input type="hidden" value="'+ idn.val() +'" name="order_id[]"><span class="buyer_id d-none">'+buyer_id+'</span></td>\
         </tr>';
         $(".order-data").removeClass("d-none").find("tbody").append(cont);
         total_qty_calc();
@@ -650,9 +650,11 @@ $(document).on("click", ".order-code-selection", function(){
     let carts_count = "<?= $info && $cartsable_count ? $cartsable_count : '';?>";
     $('.single-order-code:checked').each(function(){
         var idn = $(this).parents('tr');
+        console.log(idn);
         var order_code = idn.find('.order_code').text();
         var stl_no = idn.find('.stl_no').text();
-        var order_qty = idn.find('.order_qty').text();
+        var order_qty = idn.find('.new-order-qty').val();
+        console.log(order_qty);
         var po_no = idn.find('.po-nos').text();
         var po_id = idn.find('.po_id').val();
         pono += po_no;
@@ -662,8 +664,8 @@ $(document).on("click", ".order-code-selection", function(){
                 <td class="text-center">'+ order_code +'</td>\
                 <td>'+ po_no +'</td>\
                 <td>'+ stl_no +'</td>\
-                <td class="text-center">'+ order_qty +'\
-                    <input type="hidden" name="order_qty[]" value="'+ parseFloat(order_qty) +'">\
+                <td class="text-center">\
+                    <input type="number" class="text-center" name="order_qty[]" value="'+ parseFloat(order_qty) +'">\
                     <input type="hidden" name="stl_no[]" value="'+ stl_no +'">\
                     <input type="hidden" name="order_id[]" value="'+ $(this).val() +'">\
                     <input type="hidden" name="order_code[]" value="'+ order_code +'">\
@@ -712,6 +714,14 @@ function getBuyerOrders(val){
             var cont = "";
             $(rsp.orders).each(function(){
                 var ts = this;
+                var orderQty = 0;
+                console.log('PO Qt: '+parseFloat(this.po_qty)+', Order Qty: '+parseFloat(this.order_qty));
+                if(parseFloat(this.po_qty) > 0){
+                    orderQty = parseFloat(this.po_qty) - parseFloat(this.po_sample_courier_qty);
+                } else if(parseFloat(this.order_qty) > 0){
+                    orderQty = parseFloat(this.order_qty) - parseFloat(this.moe_sample_courier_qty);
+                }
+
                 $(this.pos).each(function(){
                     cont += 
                     '<tr>\
@@ -725,8 +735,8 @@ function getBuyerOrders(val){
                         <td class="text-center order_code">'+ ts.order_code +'</td>\
                         <td class="text-center po-nos">'+ this.po_no +'</td>\
                         <td class="stl_no">'+ ts.stl_no +'</td>\
-                        <td class="text-center order_qty">'+ this.po_qty +'\
-                            <input type="hidden" value="'+ this.po_qty +'" class="single-qty" name="order_qty[]">\
+                        <td class="text-center order_qty">\
+                            <input type="number" value="'+ orderQty +'" class="single-qty new-order-qty form-control text-center" name="order_qty[]">\
                         </td>\
                     </tr>';
                 });
@@ -774,6 +784,14 @@ $(document).on("change", "#receiver_id", function(){
             console.log(rsp);
             var cont = "";
             $(rsp.orders).each(function(){
+                var orderQty = 0;
+                console.log('PO Qt: '+parseFloat(this.po_qty)+', Order Qty: '+parseFloat(this.order_qty));
+                if(parseFloat(this.po_qty) > 0){
+                    orderQty = parseFloat(this.po_qty) - parseFloat(this.po_sample_courier_qty);
+                } else if(parseFloat(this.order_qty) > 0){
+                    orderQty = parseFloat(this.order_qty) - parseFloat(this.moe_sample_courier_qty);
+                }
+
                 cont += 
                 '<tr>\
                     <td class="single-qty text-center">\
@@ -786,8 +804,8 @@ $(document).on("change", "#receiver_id", function(){
                     <td class="text-center order_code">'+ this.order_code +'</td>\
                     <td class="text-center po-nos">'+ (this.po_no ?? '') +'</td>\
                     <td class="stl_no">'+ this.stl_no +'</td>\
-                    <td class="text-center order_qty">'+ (this.po_qty ?? this.order_qty) +'\
-                        <input type="hidden" value="'+ (this.po_qty ?? this.order_qty) +'" class="single-qty" name="order_qty[]">\
+                    <td class="text-center order_qty">\
+                        <input type="number" value="'+ orderQty +'" class="single-qty new-order-qty form-control text-center" name="order_qty[]">\
                     </td>\
                 </tr>';
             });

@@ -1318,6 +1318,7 @@ class RollUpdateController extends Controller
                 ->leftJoin('mr_cat_item as i', 'bom.mr_cat_item_id', '=', 'i.id')
                 ->whereIn('bom.order_id', $ordIds)
                 ->whereIn('i.ref_item', ['fabric', 'pocketing', 'interlining'])
+                ->orWhere('bom.mr_material_category_mcat_id', 1)
                 ->orderBy('i.id', 'asc')
                 ->get()
                 ->groupBy('order_id')
@@ -2471,7 +2472,15 @@ class RollUpdateController extends Controller
 
                 $getPiInfo->stl_id = $ordInfo['stl_id']??null;
                 
-                $getEmptyGiChild = collect($requestRolls)->whereNull('gi_details_id')->pluck('gate_in_id')->unique()->values();
+                /*$getEmptyGiChild = collect($requestRolls)->whereNull('gi_details_id')->orWhere('gi_details_id', 0)->pluck('gate_in_id')->unique()->values();*/
+                $getEmptyGiChild = collect($requestRolls)
+                    ->filter(function ($item) {
+                        return empty($item['gi_details_id']);
+                    })
+                    ->pluck('gate_in_id')
+                    ->unique()
+                    ->values();
+                // dd($getEmptyGiChild);
                 $giChildData = [];
 
                 if (count($getEmptyGiChild) > 0) {
@@ -2495,7 +2504,7 @@ class RollUpdateController extends Controller
                 }
             }
 
-            // dd($giChildData);
+            // dd($requestRolls, $getEmptyGiChild);
             // check gate in child
 
             $getInv = DB::table('mbm_store_inventory.st_inventory')
@@ -2564,13 +2573,25 @@ class RollUpdateController extends Controller
                 // check in details
                 $gInDId = $giChildDataKey[$gKey] ?? null;
                 
-                if(!isset($roll['gi_details_id']) || ($gInDId != null && (isset($roll['gi_details_id']) && $gInDId != $roll['gi_details_id']) || empty($p['gi_details_id']))) {
+                /*if(!isset($roll['gi_details_id']) || ($gInDId != null && (isset($roll['gi_details_id']) && $gInDId != $roll['gi_details_id']) || (empty($p['gi_details_id']) && $gInDId != null))) {
                     $p['gi_details_id'] = $gInDId;
                     $roll['gi_details_id'] = $gInDId;
-                    // dd($gInDId);
                 }else {
                     $p['gi_details_id'] = $roll['gi_details_id'];
+                }*/
+                if (
+                    !isset($roll['gi_details_id']) ||
+                    ($gInDId !== null && (
+                        $gInDId != ($roll['gi_details_id'] ?? null) ||
+                        empty($p['gi_details_id'])
+                    ))
+                ) {
+                    $p['gi_details_id'] = $gInDId;
+                    $roll['gi_details_id'] = $gInDId;
+                } else {
+                    $p['gi_details_id'] = $roll['gi_details_id'];
                 }
+
                 
                 // $p['before_wash_width'] = $roll['before_wash_width'];
                 // update/create fabric
@@ -2731,7 +2752,13 @@ class RollUpdateController extends Controller
                     ]);
                 }
                 
-                $pi_details_info = $gateDetails[$row['gi_details_id']];
+                $pi_details_info = $gateDetails[$row['gi_details_id']]??null;
+                if($pi_details_info == null) {
+                    return response()->json([
+                        'type'    => 'error',
+                        'message' => $row['roll_no'].' PI information not found, please this roll update again!',
+                    ]);
+                }
                 $pi_consumption = $pi_details_info->consumption;
                 $pi_details_id = $pi_details_info->cm_pi_details_id??null;
                 $booking_details_id = $pi_details_info->booking_details_id??null;

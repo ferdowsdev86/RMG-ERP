@@ -120,12 +120,53 @@ class TransferInventoryController extends Controller
             })
             ->orderBy('c.id', 'desc');
 
+        // if (request()->has('action') && request()->action == 'excel') {
+        //     if (request()->has('action') && request()->action == 'excel') {
+        //         $data = $data->get();
+        //         return Excel::download(new RawMaterialTransferExport($data), 'raw_material_transfer.xlsx');
+        //     }
+        // }
+
         if (request()->has('action') && request()->action == 'excel') {
-            if (request()->has('action') && request()->action == 'excel') {
-                $data = $data->get();
-                return Excel::download(new RawMaterialTransferExport($data), 'raw_material_transfer.xlsx');
-            }
+
+            $excelData = (clone $data)
+                ->select([
+                    'c.challan_no',
+                    'c.challan_date',
+                    DB::raw("
+                        CASE
+                            WHEN c.unit_id = 1 THEN 'MBM'
+                            WHEN c.unit_id = 2 THEN 'CEIL'
+                            WHEN c.unit_id = 3 THEN 'AQL'
+                        END AS from_unit
+                    "),
+                    DB::raw("
+                        CASE
+                            WHEN c.to_unit_id = 1 THEN 'MBM'
+                            WHEN c.to_unit_id = 2 THEN 'CEIL'
+                            WHEN c.to_unit_id = 3 THEN 'AQL'
+                        END AS to_unit
+                    "),
+                    'g.challan_no as gate_in_challan_no',
+                    'g.package',
+                    'c.total_roll_qty',
+                    'c.total_rolls',
+                    DB::raw("
+                        CASE
+                            WHEN c.material_type = 1 THEN 'Fabric'
+                            WHEN c.material_type = 2 THEN 'Accessories'
+                        END AS raw_material_type
+                    "),
+                    'c.created_at'
+                ])
+                ->get();
+
+            return Excel::download(
+                new RawMaterialTransferExport($excelData),
+                'raw_material_transfer.xlsx'
+            );
         }
+
 
         $data = $data->paginate(10);
         

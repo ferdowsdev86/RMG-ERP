@@ -11,6 +11,8 @@ use App\Models\Hr\Unit;
 use App\User;
 use App\Models\GlobalSetting\Bank;
 use App\Models\GlobalSetting\Branch;
+use App\Models\Inventory\MrSupplier;
+
 class MrSampleCourier extends Model
 {
 	protected $table = 'mr_sample_courier';
@@ -78,7 +80,7 @@ class MrSampleCourier extends Model
     }
 
     public function courier(){
-        return $this->belongsTo(ShippingCompany::class, 'courier_company_id', 'id');
+        return $this->belongsTo(MrSupplier::class, 'courier_company_id', 'sup_id');
     }
 
     public function mr_prc_orders(){

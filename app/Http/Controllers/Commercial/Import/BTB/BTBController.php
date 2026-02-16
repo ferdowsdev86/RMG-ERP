@@ -23,6 +23,7 @@ use App\Models\Commercial\cmSalesContractOrder;
 use App\Http\Requests\Commercial\BTBFormRequest;
 use App\Models\Commercial\Setup\InsuranceCompanyName;
 use App\Http\Resources\QueryBuilderBaseDataTableCollection;
+use App\Models\Inventory\MrSupplier;
 
 class BTBController extends Controller
 {
@@ -38,7 +39,7 @@ class BTBController extends Controller
         $data['btb_from_dates'] = DB::table('mbmcomm.setup_btb_from_date')->select('id','name')->where('status','A')->get();
         $data['currencies'] = DB::table('currencies')->select('id','currency_name')->where('status',1)->get();
         $data['lc_charge'] = DB::table('mbmcomm.lc_charge')->first();
-        $data['insurance_companies'] = InsuranceCompanyName::select('id','company_name')->get();
+        $data['insurance_companies'] = MrSupplier::select('sup_id as id','sup_name as company_name')->whereJsonContains('suptypes', 6)->get();
         $data['port_list'] = DB::table('mr_port as a')->leftJoin('mr_country as b', 'a.cnt_id', 'b.cnt_id')->select(
             DB::raw("CONCAT(a.port_name,'/',b.cnt_name)  AS port_address"),
             'a.id'
@@ -130,7 +131,7 @@ class BTBController extends Controller
                 $currency_code = DB::table('currencies')->where('id',$btb_master->lc_currency)->value('currency_name');
                 if($btb_master)
                 {
-                    $insurance_company = $btb_master->insurance_company_id ? InsuranceCompanyName::findOrFail($btb_master->insurance_company_id) : [];
+                    $insurance_company = $btb_master->insurance_company_id ? MrSupplier::findOrFail($btb_master->insurance_company_id) : [];
 
                     if($request->has('btb_child'))
                     {
@@ -417,7 +418,7 @@ class BTBController extends Controller
                         DB::table('cm_pi_master')->whereIn('id',collect($btb_child_old_pi)->pluck('cm_pi_master_id')->all())->update(['btb_status'=>'0']);
                     }
 
-                    $insurance_company = $btb_master->insurance_company_id ? InsuranceCompanyName::findOrFail($btb_master->insurance_company_id) : [];//Fetch Insurance Compoany Info
+                    $insurance_company = $btb_master->insurance_company_id ? MrSupplier::findOrFail($btb_master->insurance_company_id) : [];//Fetch Insurance Compoany Info
                     $default_coa = accountDefaultSettings();
                     $exchange_rate = $this->financeService->current_exchange_rate($currency_code);
                     $file_info = $this->financeService->file_info($btb_master->file_id);
@@ -501,7 +502,7 @@ class BTBController extends Controller
                                                             'supplier_name' => null,
                                                             'season' => null,
                                                             'status' => 1,
-                                                            'supplier_type' => 'App\Models\Commercial\Setup\InsuranceCompanyName',
+                                                            'supplier_type' => 'App\Models\Merch\Supplier',
                                                             'bill_of_date' => $insurance['marine_cover_date'],
                                                             'created_by' => auth()->user()->id,
                                                             'author_id' => auth()->user()->id,
@@ -805,7 +806,7 @@ class BTBController extends Controller
                                                             'supplier_name' => null,
                                                             'season' => null,
                                                             'status' => 1,
-                                                            'supplier_type' => 'App\Models\Commercial\Setup\InsuranceCompanyName',
+                                                            'supplier_type' => 'App\Models\Merch\Supplier',
                                                             'bill_of_date' => $insurance['marine_cover_date'],
                                                             'created_by' => auth()->user()->id,
                                                             'author_id' => auth()->user()->id,

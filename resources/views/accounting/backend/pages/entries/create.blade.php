@@ -236,11 +236,11 @@
 @section('page-script')
 <script type="text/javascript">
     var cash_point_id = parseFloat("{{ $cash_point_id }}");
-    var utilities = <?=$utilities;?>;
-    var _utilities = "<option value=''>Select</option>";
-    $(utilities).each(function(){
-        _utilities += "<option value='"+this.id+"' utype='"+this.utility_type+"'>"+this.name+' ['+this.meter_no+']</option>';
-    });
+    // var utilities = < ?=$utilities;?>;
+    // var _utilities = "<option value=''>Select</option>";
+    // $(utilities).each(function(){
+    //     _utilities += "<option value='"+this.id+"' utype='"+this.utility_type+"'>"+this.name+' ['+this.meter_no+']</option>';
+    // });
 
     var combine_suppliers = <?=$combine_suppliers;?>;
     var combine_suppliers_data = "<option value=''>Select</option>";
@@ -254,11 +254,11 @@
         employees_data += "<option value='"+this.id+"'>"+this.name+' ['+ this.associate_id +"]</option>";
     });
 
-    var OfficeFactoryRentSuppliers = <?=$OfficeFactoryRentSuppliers;?>;
-    var office_factory_rent_suppliers_data = "<option value=''>Select</option>";
-    $(OfficeFactoryRentSuppliers).each(function(){
-        office_factory_rent_suppliers_data += "<option value='"+this.id+"'>"+this.name+"</option>";
-    });
+    // var OfficeFactoryRentSuppliers = < ?=$OfficeFactoryRentSuppliers;?>;
+    // var office_factory_rent_suppliers_data = "<option value=''>Select</option>";
+    // $(OfficeFactoryRentSuppliers).each(function(){
+    //     office_factory_rent_suppliers_data += "<option value='"+this.id+"'>"+this.name+"</option>";
+    // });
 
     var subContractSuppliers = <?=$subContractSuppliers;?>;
     var subContractSuppliersData = "<option value=''>Select</option>";
@@ -272,17 +272,34 @@
         general_suppliers_data += "<option value='"+this.id+"' supplier_type='"+this.supplier_type+"'>"+this.name+"</option>";
     });
 
-    var vehicles = <?=json_encode($combine_suppliers2);?>;
-    var vehicleData = "<option value=''>Select</option>";
-    $(vehicles).each(function(){
-        vehicleData += "<option value='"+this.id+"' supplier_type='"+this.supplier_type+"'>"+this.name+"</option>";
-    });
+    // var vehicles = < ?=json_encode($combine_suppliers2);?>;
+    // var vehicleData = "<option value=''>Select</option>";
+    // $(vehicles).each(function(){
+    //     vehicleData += "<option value='"+this.id+"' supplier_type='"+this.supplier_type+"'>"+this.name+"</option>";
+    // });
 
     var ccs = <?=$subCostCentres;?>;
     var ccsData = "<option value=''>Select</option>";
     $(ccs).each(function(){
         ccsData += "<option value='"+this.id+"'>["+this.code+"] "+this.name+"</option>";
     });
+
+    // <div class='office-factory-rent-supplier-data d-none p-rel all-data-hide'>
+    //     <select name="office_factory_rent_supplier_id[]" class="form-control select2">`+office_factory_rent_suppliers_data+`</select>
+    //     <label class='p-abs t--10 l-12 bg-white'>Office & Factory Rent</label>
+    // </div>
+
+    // <div class='utilities_cls d-none p-rel all-data-hide'>
+    //     <select name='utilities_supplier_id[]' class="form-control select2">`+_utilities+`</select>
+    //     <label class='p-abs t--10 l-12 bg-white'>Select</label>
+    // </div>
+
+    // <div class='vehicle-data d-none p-rel all-data-hide'>
+    //     <select name="vehicle_id[]" class="form-control vehicles select2 supplier_type_detection">`+vehicleData+`</select>
+    //     <input type="hidden" name="combine_supplier_type2[]" class="get_supplier_type">
+    //     <input type="hidden" name="combine_supplier_name2[]" class="general_supplier_name">
+    //     <label class='p-abs t--10 l-12 bg-white'>Supplier/Vehicle No<span class='text-red'>*</span></label>
+    // </div>
 
     add();
     add();
@@ -300,26 +317,12 @@
                     <select name="chart_of_account_id[]" class="form-control chart_of_account_id select2" onchange="Entries()" data-target-cost-centre-index="${index}">{!! $chartOfAccountsOptions !!}</select>
                 </td>
                 <td width="200">
-                    <div class='vehicle-data d-none p-rel all-data-hide'>
-                        <select name="vehicle_id[]" class="form-control vehicles select2 supplier_type_detection">`+vehicleData+`</select>
-                        <input type="hidden" name="combine_supplier_type2[]" class="get_supplier_type">
-                        <input type="hidden" name="combine_supplier_name2[]" class="general_supplier_name">
-                        <label class='p-abs t--10 l-12 bg-white'>Supplier/Vehicle No<span class='text-red'>*</span></label>
-                    </div>
-                    <div class='utilities_cls d-none p-rel all-data-hide'>
-                        <select name='utilities_supplier_id[]' class="form-control select2">`+_utilities+`</select>
-                        <label class='p-abs t--10 l-12 bg-white'>Select</label>
-                    </div>
                     <div class='fcl-customer-data d-none p-rel all-data-hide'>
                         <select name="combine_supplier_id[]" class="form-control select2 supplier_type_detection">`+combine_suppliers_data+`</select>
                         <input type="hidden" name="combine_supplier_type[]" class="get_supplier_type">
                         <input type="hidden" name="combine_supplier_name[]" class="general_supplier_name">
                         <label class='p-abs t--10 l-12 bg-white'>Suppliers/Customers</label>
-                    </div>
-                    <div class='office-factory-rent-supplier-data d-none p-rel all-data-hide'>
-                        <select name="office_factory_rent_supplier_id[]" class="form-control select2">`+office_factory_rent_suppliers_data+`</select>
-                        <label class='p-abs t--10 l-12 bg-white'>Office & Factory Rent</label>
-                    </div>
+                    </div>                    
                     <div class='sub-contract-supplier-data d-none p-rel all-data-hide'>
                         <select name="sub_contract_supplier_id[]" class="form-control select2">`+subContractSuppliersData+`</select>
                         <label class='p-abs t--10 l-12 bg-white'>Sub Contract Suppliers</label>
@@ -512,51 +515,51 @@
 
     $(document).on("change", ".chart_of_account_id", function(){
         //var vids = [362, 363, 364, 449, 494];
-        var _utilities_ = [394,467,396,460,395,465,361,448];
-        var utilities_cls = $(this).parents('tr').find('.utilities_cls');
+        // var _utilities_ = [394,467,396,460,395,465,361,448];
+        // var utilities_cls = $(this).parents('tr').find('.utilities_cls');
 
-        var trade_receivable_local = [931];
-        var trade_payable_local = [181, 182, 225, 226, 584, 585, 586];//trade payable local, trade payable project, account payable, Advance payment to Suppliers-Project
-        var ofc_fct_rent_coa = [584, 224];
-        var vids = [244,328,329,330,349,354,362,363,364,382,383,384,390,418,439,444,449,459,486,494,498,927,990];
+        // var trade_receivable_local = [931];
+        var trade_payable_local = [181,182,224,225,226,394,467,396,460,395,465,361,448,584,585,586,931,244,328,329,330,349,354,362,363,364,382,383,384,390,418,439,444,449,459,486,494,498,927,990];
+        // var ofc_fct_rent_coa = [584, 224];
+        // var vids = [244,328,329,330,349,354,362,363,364,382,383,384,390,418,439,444,449,459,486,494,498,927,990];
         var req_f = [354,444];
         var employee_coa = [229, 946];
         var sub_contract_suppliers_coa = [933]; //Advance Against Subcontract
-        var license_renewal_fees_coa = [354, 444];//990
+        var license_renewal_fees_coa = [354,444];//990
 
         var val = parseFloat($("option:selected", this).val());
         var idn = $(this).parents('tr').find('.vehicles');
-        var idn2 = $(this).parents('tr').find('.vehicle-data');
+        // var idn2 = $(this).parents('tr').find('.vehicle-data');
         var idn3 = $(this).parents('tr').find('.fcl-customer-data');
-        var idn4 = $(this).parents('tr').find('.general-supplier-data');
+        var jv_general_supplier = $(this).parents('tr').find('.general-supplier-data');
 
         var global_idn = $(this).parents('tr').find('.all-data-hide'); 
         var employee_idn = $(this).parents('tr').find('.employee-data');
-        var ofc_fct_rent_spl = $(this).parents('tr').find('.office-factory-rent-supplier-data');
+        // var ofc_fct_rent_spl = $(this).parents('tr').find('.office-factory-rent-supplier-data');
         var sub_contract_suppliers_idn = $(this).parents('tr').find('.sub-contract-supplier-data');
 
         global_idn.find('select').val("").change();
 
-        if(vids.includes(val)){
-            if(req_f.includes(val)){
-                idn.prop('required', false);
-            } else {
-                idn.prop('required', true);
-            }
+        // if(vids.includes(val)){
+        //     if(req_f.includes(val)){
+        //         idn.prop('required', false);
+        //     } else {
+        //         idn.prop('required', true);
+        //     }
 
-            global_idn.addClass('d-none');
-            idn2.removeClass('d-none');
-        } 
+        //     global_idn.addClass('d-none');
+        //     idn2.removeClass('d-none');
+        // } 
         
-        else if(trade_receivable_local.includes(val)){
-            global_idn.addClass('d-none');
-            idn3.removeClass('d-none');
-        } 
+        // else if(trade_receivable_local.includes(val)){
+        //     global_idn.addClass('d-none');
+        //     idn3.removeClass('d-none');
+        // } 
 
-        else if(ofc_fct_rent_coa.includes(val)){
-            global_idn.addClass('d-none');
-            ofc_fct_rent_spl.removeClass('d-none');
-        }
+        // else if(ofc_fct_rent_coa.includes(val)){
+        //     global_idn.addClass('d-none');
+        //     ofc_fct_rent_spl.removeClass('d-none');
+        // }
 
         else if(sub_contract_suppliers_coa.includes(val)){
             global_idn.addClass('d-none');
@@ -565,13 +568,13 @@
         
         else if(trade_payable_local.includes(val)){
             global_idn.addClass('d-none');
-            idn4.removeClass('d-none');
+            jv_general_supplier.removeClass('d-none');
         }
 
-        else if(_utilities_.includes(val)){
-            global_idn.addClass('d-none');
-            utilities_cls.removeClass('d-none');
-        }
+        // else if(_utilities_.includes(val)){
+        //     global_idn.addClass('d-none');
+        //     utilities_cls.removeClass('d-none');
+        // }
 
         else if(employee_coa.includes(val)){
             global_idn.addClass('d-none');

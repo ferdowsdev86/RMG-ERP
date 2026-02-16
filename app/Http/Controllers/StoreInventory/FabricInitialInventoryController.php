@@ -375,6 +375,7 @@ class FabricInitialInventoryController extends Controller
                 ->leftJoin('mr_order_entry as o', 'icp.order_id', 'o.order_id')
                 ->leftJoin('mr_style as s', 'o.mr_style_stl_id', 's.stl_id')
                 ->leftJoin('mr_material_color as c', 'icp.clr_id', 'c.clr_id')
+                ->leftJoin('mr_cat_item as item', 'pid.mr_cat_item_id', 'item.id')
                 ->where('ic.import_id',  $gateIn->import_master_id)
                 ->where('icp.mr_cat_item_mcat_id', 1)
                 ->select(
@@ -393,6 +394,7 @@ class FabricInitialInventoryController extends Controller
                     's.stl_no',
                     'icp.garment_qty',
                     'pid.mr_cat_item_id as item_id',
+                    'item.item_name',
                     'icp.consumption','pid.mr_order_bom_costing_booking_id as bom_id',
                     DB::raw("CONCAT_WS('_',ic.cm_pi_master_id,icp.order_id,icp.clr_id,IFNULL(pid.art_id,0)) as order_color"),
                     DB::raw("CONCAT_WS('_',ic.cm_pi_master_id,icp.order_id,icp.clr_id,IFNULL(pid.art_id,0),pid.mr_order_bom_costing_booking_id) as bom_order_color"),
@@ -869,7 +871,7 @@ class FabricInitialInventoryController extends Controller
                 return $clr;
             })->values();
         }
-
+        // dd($data['pi_info']);
         return response()->json($data);
     }
 

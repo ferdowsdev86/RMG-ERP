@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Pms\Accounts;
 use App\Http\Controllers\Controller;
 use Illuminate\Http\Request;
 use App\Models\PmsModels\Accounts\CashFlowItem;
+use App\Models\PmsModels\Accounts\ChartOfAccount;
 use App\Models\PmsModels\Accounts\EntryItem;
 use DB, Auth, App, DataTables;
 
@@ -53,23 +54,23 @@ class CashFlowItemController extends Controller{
         });
 
         $arr = [];
+        $cash_bank_coa_ids = ChartOfAccount::whereIn('account_group_id', [156,157,221,222])->pluck('id');
         foreach($qry as $ftc){
             $item = [];
             $tamount = 0;
             foreach($ftc['items'] as $item_ftc){
                 $entry_ids = EntryItem::where('chart_of_account_id', $item_ftc->coa_id)->pluck('entry_id');
-                $bank_ids = [231,317,472,506,507,508,509,551,552,553,555,556,557,561,563,565,566,567,568,571,574,575,579,582,583,591,595,599,601,602,606,608,609,616,619,623,628,631,633,638,640,641,644,650,651,717,788,824,825,954,975,980,988,995,1025,1026,1034,1051,1067,1155,1161,1167,1168,1169];
-                $cash_ids = [243,299,326,425,430,647,913,914,915,916,919,920,921,936,937,1011,1012,1016,1115,1164,1176];
-
                 $amount = DB::table('pms.entry_items as ei')
                     ->join('pms.entries as e', 'e.id', 'ei.entry_id')
-                    ->when($from && $to, function($q) use ($from, $to){
+                    ->when($from && $to, fn($q) =>
                         $q->whereBetween('e.date', [$from, $to])
-                        ->where('e.date', '>', '2024-10-31');
-                    })
-                    ->whereIn('ei.entry_id', $entry_ids)
-                    ->whereIn('ei.chart_of_account_id', $bank_ids)
-                    ->where('ei.debit_credit', ($ftc['sort'] == 0 ? 'C' : 'D'))
+                    )
+                    ->where('e.date', '>', '2024-10-31')
+                    ->when(!empty($entry_ids), fn($q) =>
+                        $q->whereIn('ei.entry_id', $entry_ids)
+                    )
+                    ->whereIn('ei.chart_of_account_id', $cash_bank_coa_ids)
+                    ->where('ei.debit_credit', $ftc['sort'] == 0 ? 'C' : 'D')
                     ->sum('ei.amount');
                 $tamount += $amount;
                 $item[] = [

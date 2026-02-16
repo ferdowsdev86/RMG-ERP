@@ -193,7 +193,7 @@
                                                   </div>
                                                   <div class="col-md-4 py-0 pb-3">
                                                         <div class="form-group has-float-label" :class="fields.lc_status === 'Foreign' && fields.epz_status === 2 ? 'has-required' : ''">
-                                                            <v-select v-model="fields.insurance_company_id" :options="insurance_companies" label="company_name" :reduce="company=>company.id" id="insurance_company_id">
+                                                            <v-select v-model="fields.insurance_company_id" :options="insurance_companies" label="company_name" :reduce="company=>Number(company.id)" id="insurance_company_id">
                                                             </v-select>
                                                             <label for="insurance_company_id" >Insurance Company</label>
                                                             <small v-if="errors.insurance_company_id" class="text-danger">{{ errors.insurance_company_id[0] }}</small>

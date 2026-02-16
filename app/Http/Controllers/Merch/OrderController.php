@@ -3069,7 +3069,17 @@ class OrderController extends Controller
                     $q['pi_value'] = isset($getPI[$q['id']])?$getPI[$q['id']]->sum('pi_value'):0;
                     
                     $q['pi_qty'] = isset($getPI[$q['id']])?round($getPI[$q['id']]->sum('pi_qty'),2):0;
-                    $q['pi_consumption'] = isset($getPI[$q['id']])?$getPI[$q['id']]->avg('consumption'):0;
+                    $q['pi_consumption'] = 0;
+                    if(isset($getPI[$q['id']])) {
+                        $piItems = $getPI[$q['id']] ?? null;
+                        $q['pi_consumption'] = $piItems 
+                            ? (count($piItems) > 1 && $order->order_qty > 0 
+                                ? $q['pi_qty'] / $order->order_qty 
+                                : $piItems->avg('consumption')) 
+                            : 0;
+                    }
+
+                    // $q['pi_consumption'] = isset($getPI[$q['id']])?$getPI[$q['id']]->avg('consumption'):0;
 
                     // $q['garments_qty'] = isset($getPiGmt[$q['id']])?($getPiGmt[$q['id']]['garment_qty']??0):0;
                     $q['pi_unit_price'] = 0;

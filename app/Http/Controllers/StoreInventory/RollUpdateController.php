@@ -1317,8 +1317,10 @@ class RollUpdateController extends Controller
                 )
                 ->leftJoin('mr_cat_item as i', 'bom.mr_cat_item_id', '=', 'i.id')
                 ->whereIn('bom.order_id', $ordIds)
-                ->whereIn('i.ref_item', ['fabric', 'pocketing', 'interlining'])
-                ->orWhere('bom.mr_material_category_mcat_id', 1)
+                ->where(function ($q) {
+                    $q->whereIn('i.ref_item', ['fabric', 'pocketing', 'interlining'])
+                        ->orWhere('bom.mr_material_category_mcat_id', 1);
+                })
                 ->orderBy('i.id', 'asc')
                 ->get()
                 ->groupBy('order_id')

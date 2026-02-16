@@ -2780,10 +2780,10 @@ class OrderController extends Controller
             // bom and costing information;
             $poBomNCosting = DB::table("mr_order_bom_costing_booking as bom")
                 // ->select('bom.*', DB::raw('(bom.precost_unit_price * ((bom.consumption*bom.extra_percent)/100 + bom.consumption)) AS total_price'))
-                ->select('bom.*', 'bom.pi_qty as post_pi_qty', 'bom.pi_consumption as post_pi_consumption')
+                ->select('bom.*', 'bom.pi_qty as post_pi_qty', 'bom.pi_consumption as post_pi_consumption', DB::raw(' ((bom.consumption*bom.extra_percent)/100 + bom.consumption) AS total_consumption'))
                 ->where("order_id", $id)
                 ->get();
-            // dd($poBomNCosting);
+            $bomByIdData = collect($poBomNCosting)->keyBy('id');
 
             $orderSellingFob = DB::table("mbmcomm.export_child_po_info as ex")
                     ->select(
@@ -2823,8 +2823,9 @@ class OrderController extends Controller
                     ->selectRaw("cps.pi_unit_consumption,cps.pi_price,t.length,cps.cm_pi_details_id,cps.pi_qty,cps.pi_value,cps.clr_id,pd.mr_order_bom_costing_booking_id as bom_id")
                     ->orderBy('cps.id','asc')
                     ->get();
+                // dd($pi_details);
                 $count_color = $pi_details->pluck('clr_id')->unique()->filter()->count();
-                if($count_color > 0)
+                /*if($count_color > 0)
                 {
                     $first_clr_id = $pi_details->first()->clr_id;
                     $pi_details = $pi_details->filter(fn($item) => $item->clr_id == $first_clr_id || empty($item->clr_id))->map(function($q){
@@ -2836,18 +2837,40 @@ class OrderController extends Controller
                 }else{
                     $pi_details = $pi_details->map(function($q){
                         $q->per_unit_price = $q->pi_price && $q->length?(($q->pi_price/$q->length)??0):0;
-                        $q->per_garment_price = $q->length ? ($q->pi_unit_consumption * $q->pi_price)/$q->length:0;
+                        $q->per_garment_price = $q->length?($q->pi_unit_consumption * $q->pi_price)/$q->length:0;
                         $q->per_consumption = $q->length?$q->pi_unit_consumption/$q->length:0;
                         return $q;
                     });
+                }*/
+
+                if ($count_color > 0) {
+                    $first_clr_id = $pi_details
+                                    ->groupBy('clr_id')
+                                    ->map(fn($group) => $group->count())
+                                    ->sortDesc()
+                                    ->keys()
+                                    ->first();  
+                    $pi_details = $pi_details->filter(fn($item) => $item->clr_id == $first_clr_id || empty($item->clr_id));
                 }
                 // dd($pi_details);
-                $getConePiDetails = $pi_details->groupBy('bom_id')->map(function($q){
+                // Map to calculate prices and consumption
+                $pi_details = $pi_details->map(function ($q) {
+                    $q->per_unit_price = ($q->pi_price && $q->length) ? ($q->pi_price / $q->length) : 0;
+                    $q->per_garment_price = ($q->pi_unit_consumption * $q->per_unit_price);
+                    $q->per_consumption = $q->length ? $q->pi_unit_consumption / $q->length : 0;
+                    return $q;
+                });
+                // dd($pi_details);
+                $getConePiDetails = $pi_details->groupBy('bom_id')->map(function($q, $bomId){
+                        $piCon = $q->avg('pi_unit_consumption');
+                        $piPUnit = $q->sum('per_unit_price');
+                        $piPGmt = $q->avg('pi_unit_consumption');
                         return [
-                            'consumption' => $q->sum('per_consumption'),
-                            'unit_price' => number_format($q->sum('per_unit_price'),3,'.',''),
-                            'qty' => $q->sum('pi_qty'),
-                            'total_price' => number_format($q->sum('per_garment_price'),3,'.',''),
+                            'consumption'  => number_format($q->avg('pi_unit_consumption') ?? 0, 6, '.', ''),
+                            'unit_price'   => number_format($piPUnit ?? 0, 6, '.', ''),
+                            'qty'          => $q->sum('pi_qty') ?? 0,
+                            // 'total_price'  => number_format($piPUnit*$piPGmt ?? 0, 6, '.', ''),
+                            'total_price'  => number_format($q->sum('per_garment_price') ?? 0, 6, '.', ''),
                         ];
                     });
                 // dd($getConePiDetails);
@@ -3129,6 +3152,11 @@ class OrderController extends Controller
                                 if(isset($getConePiDetails[$q['id']])){
                                     $q['pi_unit_price'] = number_format($getConePiDetails[$q['id']]['unit_price']??0, 4, '.', '')??0;
                                     $q['pi_total_price'] = number_format($getConePiDetails[$q['id']]['total_price']??0, 4, '.', '')??0;
+                                    if($q['pi_total_price'] == 0) {
+                                        if ($pi->pi_value > 0 && $pi->pi_qty > 0) {
+                                            $q['pi_total_price'] = number_format($pi->pi_value / $pi->pi_qty, 4, '.', '');
+                                        }
+                                    }
                                 }
                             }
                         }

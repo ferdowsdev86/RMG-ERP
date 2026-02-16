@@ -1,6 +1,6 @@
 <template>
     <div id="right_modal_item" role="dialog" aria-labelledby="right_modal_item" class="modal right fade show"
-        aria-modal="true" style="display: block;background: rgba(0,0,0,0.5);">
+        aria-modal="true" style="display: block;background: rgba(0,0,0,0.5); z-index: 9999 !important;">
         <div class="modal-dialog modal-lg right-modal-width" role="document">
             <div class="modal-content">
                 <div class="modal-header">

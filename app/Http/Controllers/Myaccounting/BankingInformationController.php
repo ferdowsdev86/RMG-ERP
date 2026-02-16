@@ -43,6 +43,7 @@ class BankingInformationController extends BaseController{
         }
         $from_date = request()->has('from_date') ? request()->from_date : '';
         $to_date = request()->has('to_date') ? request()->to_date : '';
+        $type = request()->has('type') ? request()->type : '';
         
         $qry = DB::table('pms.bank_accounts')
             ->when($unit_id, function($q) use($unit_id){
@@ -58,7 +59,6 @@ class BankingInformationController extends BaseController{
             ->get()
             ->keyBy('coa_id');
         $current_account_coa_ids = $qry->where('acc_type',1)->pluck('coa_id')->unique()->filter()->toArray();
-            
         $uniqueCoaIds = $qry->pluck('coa_id')->unique()->filter()->toArray();
 
         $entries = Entry::with('items.chartOfAccount')

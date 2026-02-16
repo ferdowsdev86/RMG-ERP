@@ -921,11 +921,11 @@ class EntryController extends Controller
                 $prefix = 'RPT';
             }
 
-            $random_code = auth()->user()->id . '-'. date('ymdHis') . '-'. rand(100000, 999999) . '-'. uniqid();
+            $random_code = auth()->user()->id . '-'. date('ymdHis') . '-'. rand(100000, 999999) . '-'. uniqid().'-'.time();
             $entry_check = Entry::whereRandomCode($random_code)->exists();
             if($entry_check){
                 DB::rollback();
-                $data['message'] = 'Please re-submit.';
+                $data['message'] = 'Please re-submit. RC-'.$random_code;
                 return $data;
             }
 

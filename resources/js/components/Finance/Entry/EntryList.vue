@@ -163,9 +163,9 @@
 
         <div
             v-if="createVoucherModal"
-            id="right_modal_item"
+            id="right_modal_item_2"
             role="dialog"
-            aria-labelledby="right_modal_item"
+            aria-labelledby="right_modal_item_2"
             class="modal right fade show"
             aria-modal="true"
             style="display: block; background: rgba(0, 0, 0, 0.5)"
@@ -258,22 +258,17 @@
                                     <table class="table table-bordered">
                                         <thead>
                                             <tr class="text-center">
-                                                <th class="py-1">#</th>
                                                 <th class="py-1">Cost Center</th>
                                                 <th class="py-1">Ledger</th>
                                                 <th class="py-1">Supplier</th>
                                                 <th class="py-1">Vehicle</th>
                                                 <th class="py-1">Debit</th>
                                                 <th class="py-1">Credit</th>
+                                                <th class="py-1">#</th>
                                             </tr>
                                         </thead>
                                         <tbody>
                                             <tr v-for="(row, i) in fields.entries" :key="i">
-                                                <td class="text-center" width="65">
-                                                    <a @click="removeEntryItem(i)">
-                                                        <i class="fa fa-times-circle fa-2x text-danger"></i>
-                                                    </a>
-                                                </td>
                                                 <td width="250">
                                                     <v-select
                                                         v-model="row.cost_center_id"
@@ -325,13 +320,13 @@
                                                         class="form-control text-right px-0"
                                                     />
                                                 </td>
-                                            </tr>
-                                            <tr>
-                                                <td class="text-center">
-                                                    <a @click="addMoreEntryItem">
-                                                        <i class="fa fa-plus-circle fa-2x text-primary"></i>
+                                                <td class="text-center" width="65">
+                                                    <a @click="removeEntryItem(i)">
+                                                        <i class="fa fa-times-circle fa-2x text-danger"></i>
                                                     </a>
                                                 </td>
+                                            </tr>
+                                            <tr>
                                                 <td colspan="4" class="text-right">Total</td>
                                                 <td>
                                                     <input
@@ -349,20 +344,20 @@
                                                     class="form-control font-weight-bold text-right"
                                                     />
                                                 </td>
+                                                <td class="text-center">
+                                                    <a @click="addMoreEntryItem">
+                                                        <i class="fa fa-plus-circle fa-2x text-primary"></i>
+                                                    </a>
+                                                </td>
                                             </tr>
                                             <tr>
-                                                <td colspan="6">
+                                                <td colspan="4">
                                                     <div class="form-group has-float-label mb-0">
                                                         <label>Narration</label>
-                                                        <input
-                                                            class="form-control"
-                                                            placeholder="Narration"
-                                                            type="text"
-                                                            v-model="fields.notes"
-                                                        />
+                                                        <textarea v-model="fields.notes" class="form-control h-100"></textarea>
                                                     </div>
                                                 </td>
-                                                <td>
+                                                <td colspan="3">
                                                     <button
                                                         class="btn btn-primary btn-sm btn-block"
                                                         :disabled="dataSubmitLoader"
@@ -393,6 +388,7 @@ export default {
     data() {
         const today = new Date().toISOString().split("T")[0];
         return {
+            today: today,
             journalModal:false,
             dataLoading: false,
             createVoucherModal: false,
@@ -411,7 +407,11 @@ export default {
                 notes: "",
                 journal_type: "",
                 date: today,
-                entries: [{ label: "test-1", supplier_show_hide: false, vehicle_show_hide: false }, { label: "test-2", supplier_show_hide: false, vehicle_show_hide: false }],
+                number: "",
+                entries: [
+                    { label: "test-1", supplier_show_hide: false, vehicle_show_hide: false }, 
+                    { label: "test-2", supplier_show_hide: false, vehicle_show_hide: false }
+                ],
             },
             entryData: [],
             checkPerPage: "",
@@ -509,6 +509,18 @@ export default {
         },
         async newVoucherCreate() {
             this.createVoucherModal = true;
+            console.log(this.today);
+            this.fields = {
+                unit_id: "",
+                journal_type: "",
+                date: this.today,
+                notes: "",
+                number: "",
+                entries: [
+                    { label: "test-1", supplier_show_hide: false, vehicle_show_hide: false },
+                    { label: "test-2", supplier_show_hide: false, vehicle_show_hide: false }
+                ],
+            };
         },
         async dataSubmit() {
             let flag = 0;
@@ -539,15 +551,16 @@ export default {
                 console.log(rsp);
                 if (rsp.data.status === "success") {
                     this.dataSubmitLoader = false;
-                    this.createVoucherModal = false;
+                    // this.createVoucherModal = false;
                     console.log(rsp.data.ids);
                     this.getEntryList();
                     this.journalView(rsp.data.ids);
                     this.fields = {
-                        unit_id: "",
-                        notes: "",
-                        journal_type: "",
+                        unit_id: this.fields.unit_id,
+                        journal_type: this.fields.journal_type,
                         date: this.today,
+                        notes: "",
+                        number: "",
                         entries: [
                             { label: "test-1", supplier_show_hide: false, vehicle_show_hide: false },
                             { label: "test-2", supplier_show_hide: false, vehicle_show_hide: false }
@@ -645,4 +658,5 @@ export default {
     overflow: hidden !important;
     height: 33px !important;
 }
+.h-100{height: 100px !important;}
 </style>

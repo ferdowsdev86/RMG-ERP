@@ -156,8 +156,6 @@
                                     </tr>
                                     <tr class="text-center bg-aliceblue">                                        
                                         <th class="py-1" width="150">Qty</th>
-                                        <!-- <th class="py-1" width="150">Price</th>
-                                        <th class="py-1" width="150">Value</th> -->
                                         <th class="py-1" width="200">UOM</th>
                                         <th class="py-1" width="150">Qty</th>
                                         <th class="py-1" width="150">Price</th>
@@ -173,8 +171,6 @@
                                             <input type="text" class="form-control" v-model="dt.hs_code" @input="getCalc(dt)" placeholder="HS Code">
                                         </td>
                                         <td width="150" class="text-center">{{ dt.qty }}</td>
-                                        <!-- <td width="150" class="text-right">{{ dt.unit_price }}</td>
-                                        <td width="150" class="text-right">{{ dt.qty * dt.unit_price }}</td> -->
                                         <td width="200" class="text-center">
                                             <v-select v-model="dt.uom_id" :options="uoms" label="measurement_short_name" :reduce="uom=>uom.id" placeholder="Choose UoM..." id="uom_id">
                                             </v-select>

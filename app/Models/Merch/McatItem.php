@@ -41,6 +41,14 @@ class McatItem extends Model
 	{
 		return $this->belongsTo('App\Models\Merch\ItemPlacement', 'item_id', 'id');
 	}	
+
+	public function sizeAttr(){
+		return $this->belongsTo(ChartOfAccount::class, 'size_attribute_id', 'id');
+	}
+
+	public function colorAttr(){
+		return $this->belongsTo(ChartOfAccount::class, 'color_attribute_id', 'id');
+	}
 		
 	public function inventoryAccount()
 	{

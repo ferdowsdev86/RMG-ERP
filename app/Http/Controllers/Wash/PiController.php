@@ -101,7 +101,7 @@ class PiController extends Controller{
         $unit = unit_by_id();
         unset($unit[4], $unit[5]);
         $data['unit'] = $unit->values();
-        $data['uoms'] = DB::table('uom')->select('id', 'measurement_short_name')->get();
+        $data['uoms'] = DB::table('uom')->select('id', 'measurement_short_name', 'rhinestone_uom')->get();
         return view ('wash.pi.create', compact('data'));
     }
 

@@ -4,7 +4,7 @@
             <div class="panel panel-info">
                 <div class="panel-body">
                     <div class="row">
-                        <div class="col-md-4">
+                        <div class="col-md-3">
                             <div class="form-group has-float-label">
                                 <v-select multiple :options="getUnits"
                                     label="hr_unit_short_name" placeholder="Select Please"
@@ -12,6 +12,15 @@
                                     v-model="filter.unit_id"
                                 ></v-select>
                                 <label for="unit_id">Unit</label>
+                            </div>
+                        </div>
+                        <div class="col-md-2">
+                            <div class="form-group has-float-label">
+                                <v-select :options="getTypes"
+                                    label="key" placeholder="Select Please" :reduce="(tp) => tp.id"
+                                    v-model="filter.type"
+                                ></v-select>
+                                <label>Type</label>
                             </div>
                         </div>
 
@@ -30,8 +39,8 @@
                         <div class="col-lg-1">
                             <button @click="getListData" class="btn btn-primary"><i class="fa fa-search"></i></button>
                         </div>
-                        <div class="col-lg-3 text-right">
-                            <button @click="downloadExcel" class="btn btn-primary">Download Excel</button>
+                        <div class="col-lg-2 text-right">
+                            <button @click="downloadExcel" class="btn btn-primary">Download</button>
                         </div>
                     </div>
 
@@ -151,11 +160,17 @@ export default {
             loader: false,
             getUnits: [],
             rspData: [],
+            getTypes: [
+                {key: 'Bank', id: 1},
+                {key: 'Cash', id: 2},
+                {key: 'Bank & Cash', id: 3}
+            ],
             period: "",
             selectedUnit: "",
             dataUrl: window.location.origin + "/accounting/bank-fund-flow-summary-data",
             filter: {
                 unit_id: [],
+                type: '',
                 from_date: '',
                 to_date: ''
             },

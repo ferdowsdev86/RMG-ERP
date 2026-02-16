@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Pms\Accounts;
 use App\Http\Controllers\Controller;
 use Illuminate\Http\Request;
 use App\Models\PmsModels\Accounts\CashFlowItem;
+use App\Models\PmsModels\Accounts\ChartOfAccount;
 use App\Models\PmsModels\Accounts\EntryItem;
 use DB, Auth, App, DataTables;
 
@@ -53,7 +54,7 @@ class CashFlowItemController extends Controller{
         });
 
         $arr = [];
-        $cash_bank = [156,157,221,222];
+        $cash_bank_coa_ids = ChartOfAccount::whereIn('account_group_id', [156,157,221,222])->pluck('id');
         foreach($qry as $ftc){
             $item = [];
             $tamount = 0;
@@ -61,13 +62,15 @@ class CashFlowItemController extends Controller{
                 $entry_ids = EntryItem::where('chart_of_account_id', $item_ftc->coa_id)->pluck('entry_id');
                 $amount = DB::table('pms.entry_items as ei')
                     ->join('pms.entries as e', 'e.id', 'ei.entry_id')
-                    ->when($from && $to, function($q) use ($from, $to){
+                    ->when($from && $to, fn($q) =>
                         $q->whereBetween('e.date', [$from, $to])
-                        ->where('e.date', '>', '2024-10-31');
-                    })
-                    ->whereIn('ei.entry_id', $entry_ids)
-                    ->whereIn('ei.chart_of_account_id', $cash_bank)
-                    ->where('ei.debit_credit', ($ftc['sort'] == 0 ? 'C' : 'D'))
+                    )
+                    ->where('e.date', '>', '2024-10-31')
+                    ->when(!empty($entry_ids), fn($q) =>
+                        $q->whereIn('ei.entry_id', $entry_ids)
+                    )
+                    ->whereIn('ei.chart_of_account_id', $cash_bank_coa_ids)
+                    ->where('ei.debit_credit', $ftc['sort'] == 0 ? 'C' : 'D')
                     ->sum('ei.amount');
                 $tamount += $amount;
                 $item[] = [

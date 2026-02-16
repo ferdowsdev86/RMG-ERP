@@ -60,8 +60,8 @@
                     <div class="row">
                         <div class="col-7 p-1">
                             <div class="panel border-1 p-1 m-0 mb-1">
-                                <div class="panel-heading p-1"><b><i style="font-size: 18px;margin-right: 20px;background:#ececec;" class="fa" @click="pi_expand = !pi_expand" :class="pi_expand ? 'fa-minus-square text-danger' : 'fa-plus-square text-success'"></i>PI Info</b></div>
-                                <div class="panel-body p-0" v-if="pi_expand">
+                                <div class="panel-heading p-1"><b><i style="font-size: 18px;margin-right: 20px;background:#ececec;" class="fa" @click="summary_expand = !summary_expand" :class="summary_expand ? 'fa-minus-square text-danger' : 'fa-plus-square text-success'"></i>Summary Info</b></div>
+                                <div class="panel-body p-0" v-if="summary_expand">
                                     <table class="table table-bordered table-sm mb-0" id="app-table" >
                                         
                                         
@@ -88,7 +88,7 @@
                             	{{ hasActiveFilters ? filteredRecords.length : allRecords.length }}
                             </b>
                             <br>
-                             <b class="text-red">Selected Employee: {{ selectedCount }}</b>
+                            <b class="text-red">Selected Employee: {{ selectedCount }}</b>
                         </div>
                         <template>
 	                        <div class="col-sm-3 pr-0 pb-2">
@@ -110,10 +110,13 @@
 		                        </div>
 		                    </div>
 	                        <div class="col-2 pa-7">
+	                        	<button type="button" class="btn btn-sm btn-outline-danger pull-left" @click="loadEmployees"> <i class="fa fa-times"></i>Reset</button>
+	                        	&nbsp;
 	                            <button v-if="fields?.set_department_id?.length > 0" type="button" class="btn btn-sm btn-outline-success pull-right" @click="updateEmployee"> <i class="fa fa-save"></i>Update</button>
 	                        </div>
 	                    </template>
                     </div>
+                    <p class="text-red text-center">{{ eff_message }}</p>
                 </div>
                 <div class="panel-body pa-5"> 
                     <div class="report-section-fixed">
@@ -326,6 +329,7 @@
 			        { key: "line", label: "Line", visible: false, filter: false, type: 'multi-select', width: 80 },
 			        
 			    ],
+			    eff_message: null,
 			    isCheckAll: false,
 			    tableLoader: false,
       			showColumnMenu: false,
@@ -530,7 +534,7 @@
 		    async loadEmployees() {
 		      this.tableLoader = true;
 		      this.resultFlag = false;
-
+		      this.eff_message = null;
 		      try {
 		        const res = await axios.get(
 		          this.base_url + "/hr/operation/get-load-employee",
@@ -561,6 +565,7 @@
 		      this.isLoading = false;
 		    },
 		    applyToCheckedRows(type, value) {
+		    	let totalSelected = this.selectedCount;
 			    this.allRecords.forEach(row => {
 			      	if (!row.checked) return;
 
@@ -592,6 +597,7 @@
 				    }
 				    row.checked = false;
 			    });
+			    this.eff_message = totalSelected+' Employees transferred to New '+type;
 			},
 			cellClass(row, colKey) {
 			    return {
@@ -1540,7 +1546,7 @@
 	  position: sticky;
 	  left: 0;
 	  z-index: 3;           /* above normal cells */
-	  background: #dedede;
+	  background: #e6e6e6; /* #dedede; */
 	}
 
 	/* Optional: border fix when scrolling */

@@ -91,7 +91,7 @@ class BTBMaster extends Model
     }
     public function ins_comp()
     {
-        return $this->belongsTo(InsuranceCompany::class,'insurance_company_id','id');
+        return $this->belongsTo(Supplier::class,'insurance_company_id','sup_id');
     }
     public function supplier()
     {

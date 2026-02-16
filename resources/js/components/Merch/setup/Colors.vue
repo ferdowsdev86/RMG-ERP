@@ -50,6 +50,30 @@
                                     <label for="march_article_id">Article</label>
                                 </div>
 
+                                <!-- Omee -->
+
+                                <div class="form-group has-float-label">
+                                    <input type="text" id="fabric_composition"
+                                            value="" v-model="fields.fabric_composition" name="fabric_composition"
+                                            placeholder="" class="form-control"
+                                            autocomplete="off"/>
+                                    <label for="fabric_composition">Fabric Composition</label>
+                                </div>
+                                <div class="form-group has-float-label">
+                                    <input type="text" id="description_of_goods"
+                                            value="" v-model="fields.description_of_goods" name="description_of_goods"
+                                            placeholder="" class="form-control"
+                                            autocomplete="off"/>
+                                    <label for="description_of_goods">Description of Goods</label>
+                                </div>
+                                <div class="form-group has-float-label">
+                                    <input type="text" id="hs_code"
+                                            value="" v-model="fields.hs_code" name="hs_code"
+                                            placeholder="" class="form-control"
+                                            autocomplete="off"/>
+                                    <label for="hs_code">HS Code</label>
+                                </div>
+
                                 <div class="row mt-3 pl-3">
                                     <div class="form-group  mr-3">
                                         <button class="btn btn-outline-danger" type="button" @click="clearForm()">
@@ -156,6 +180,33 @@ export default {
                     textAlign: 'center',
                 },
                 {
+                    title: "Fabric Composition",
+                    type: "text",
+                    key: "fabric_composition",
+                    isVisible: true,
+                    isFilter: false,
+                    orderable: true,
+                    textAlign: 'left',
+                },
+                {
+                    title: "Description of Goods",
+                    type: "text",
+                    key: "description_of_goods",
+                    isVisible: true,
+                    isFilter: false,
+                    orderable: true,
+                    textAlign: 'left',
+                },
+                {
+                    title: "HS Code",
+                    type: "text",
+                    key: "hs_code",
+                    isVisible: true,
+                    isFilter: false,
+                    orderable: true,
+                    textAlign: 'left',
+                },
+                {
                     title: "Action",
                     type: "custom-link",
                     key: "actions",
@@ -185,7 +236,10 @@ export default {
                 secondReference: "",
                 additionalReference: "",
                 tapeColor: null,
-                article: null
+                article: null,
+                fabricComposition: "",
+                descriptionOfGoods: "",
+                hsCode: "",
             },
 
             tapeColors: [],
@@ -199,7 +253,6 @@ export default {
     methods: {
 
         dataListGet(){
-
             let url = '/merch/setup/color-index';
             axios.get(url)
             .then(res => {
@@ -236,7 +289,10 @@ export default {
                 second_reference: this.fields.secondReference,
                 additional_reference: this.fields.additionalReference,
                 tape_color: this.fields.tapeColor,
-                march_article: this.fields.article
+                march_article: this.fields.article,
+                fabric_composition: this.fields.fabricComposition,
+                description_of_goods: this.fields.descriptionOfGoods,
+                hs_code: this.fields.hsCode
             })
             .then(response => {
                 $.notify(response.data.msg, response.data.type);
@@ -290,6 +346,9 @@ export default {
                 march_additional_name:data.clr_addt_name,
                 tape_color:parseInt(data.tape_clr_id),
                 art_name:parseInt(data.article),
+                fabric_composition:data.fabric_composition,
+                description_of_goods:data.description_of_goods,
+                hs_code:data.hs_code
             };
             this.dialog = true;
             this.buttonType = 'Edit';
@@ -300,7 +359,10 @@ export default {
                 march_color_code:"",
                 march_additional_name:"",
                 tape_color_id:"",
-                article_id:""
+                article_id:"",
+                fabric_composition:"",
+                description_of_goods:"",
+                hs_code:""
             };
             this.buttonType = 'Add';
         }

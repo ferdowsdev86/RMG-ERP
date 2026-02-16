@@ -3,6 +3,10 @@
 use Illuminate\Support\Facades\Route;
 
 Route::prefix('/accounting')->as('accounting.')->group(function (){
+    //cash flow working report items
+    Route::get('cash-flow-items', 'Pms\Accounts\CashFlowItemController@index');
+    Route::get('cash-flow-item-data', 'Pms\Accounts\CashFlowItemController@data');
+    Route::post('cash-flow-item-store', 'Pms\Accounts\CashFlowItemController@store');
     //manual journal entry - new codes as per vue js
     Route::post('entry-save', 'Myaccounting\EntryController@entrySave');
     //service bill audit for AIT provision

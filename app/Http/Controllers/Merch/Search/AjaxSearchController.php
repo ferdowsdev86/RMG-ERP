@@ -335,10 +335,13 @@ class AjaxSearchController extends Controller
                 )
                 ->leftJoin('mr_cat_item as i', 'bom.mr_cat_item_id', 'i.id')
                 ->where('bom.order_id', $order_id)
-                ->whereIn('i.ref_item', ['fabric', 'pocketing', 'interlining'])
-                // ->where('bom.mr_material_category_mcat_id', 1)
+                ->where(function ($q) {
+                    $q->whereIn('i.ref_item', ['fabric', 'pocketing', 'interlining'])
+                        ->orWhere('bom.mr_material_category_mcat_id', 1);
+                })
                 ->orderBy('i.id', 'asc')
                 ->get();
+            // dd($data['order_bom']);
             return response()->json([
                 'type' => 'success',
                 'value' => $data

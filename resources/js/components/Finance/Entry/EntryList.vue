@@ -246,7 +246,7 @@
                                             <label>Date</label>
                                             <input
                                                 class="form-control"
-                                                :max="fields.date"
+                                                :max="fields.max_date"
                                                 placeholder="Date"
                                                 type="date"
                                                 v-model="fields.date"
@@ -408,6 +408,7 @@ export default {
                 notes: "",
                 journal_type: "",
                 date: today,
+                max_date: today,
                 number: "",
                 entries: [
                     { label: "test-1", supplier_show_hide: false, vehicle_show_hide: false }, 
@@ -516,6 +517,7 @@ export default {
                 unit_id: "",
                 journal_type: "",
                 date: this.today,
+                max_date: this.today,
                 notes: "",
                 number: "",
                 entries: [
@@ -568,13 +570,10 @@ export default {
                         unit_id: this.fields.unit_id,
                         journal_type: this.fields.journal_type,
                         date: this.today,
-                        // notes: "",
+                        max_date: this.today,
+                        notes: this.fields.notes,
                         number: "",
                         entries: this.fields.entries
-                        /*entries: [
-                            { label: "test-1", supplier_show_hide: false, vehicle_show_hide: false },
-                            { label: "test-2", supplier_show_hide: false, vehicle_show_hide: false }
-                        ],*/
                     };
                 } else {
                     $.notify(rsp.data.message, "error");

@@ -57,7 +57,7 @@ class OrderBookingController extends Controller
             $unit = unit_by_id();
             unset($unit[4], $unit[5]);
             $data['unit'] = $unit->values();
-            $data['uom'] = DB::table('uom')->select('id', 'measurement_short_name')->get();
+            $data['uom'] = DB::table('uom')->select('id', 'measurement_short_name', 'rhinestone_uom')->get();
             $data['buyer'] = collect(buyer_by_id())->values();
             $suppliers = supplier_by_id();
             $data['supplier'] = collect($suppliers)->whereNotNull('sup_name')->where('sup_name', '!=', '')->values();

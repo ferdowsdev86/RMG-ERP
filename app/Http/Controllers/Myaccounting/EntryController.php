@@ -213,12 +213,16 @@ class EntryController extends Controller
         )
         ->orderBy('code', 'asc')
         ->get();
+
+        $cost_centers = CostCentre::orderBy('name', 'asc')->get();
+        $md_sir_cost_centers = CostCentre::whereIn('id', Entry::$md_sir_cost_centre)->orderBy('name', 'asc')->get();
         $data['data'] = [
             'title' => 'Entries',
             'entryTypes' => EntryType::all(),
             'units' => Unit::where('hr_unit_id', '<>', 5)->get(),
             'entry_edit' => auth()->user()->can('Voucher Edit'),
-            'cost_centers' => CostCentre::orderBy('name', 'asc')->get(),
+            'cost_centers' => $cost_centers,
+            'md_sir_cost_centers' => $md_sir_cost_centers,
             'coa_ids' => $coa_ids,
             'supplier_ledger_selection_coa_ids' => ChartOfAccount::where('supplier_ledger_selection', 1)->pluck('id'),
             'suppliers' => Supplier::orderBy('sup_name', 'asc')->where('status', 1)->get(['sup_id', 'sup_name']),

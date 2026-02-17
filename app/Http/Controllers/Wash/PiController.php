@@ -51,6 +51,9 @@ class PiController extends Controller{
             'supplier.sup_name as supplier',
         )
         ->whereIn('pm.pi_type', [4, 6])
+        ->when($req->from && $req->to, function($q) use($req){
+            $q->whereBetween('pm.pi_date', [$req->from, $req->to]);
+        })
         ->when($req->unit_id, function($q) use($req){
             $q->where('pm.unit_id', $req->unit_id);
         })
@@ -81,7 +84,7 @@ class PiController extends Controller{
             'status' => 0
         ];
         $data['info'] = '';
-        $data['qry'] = $id ? BookingMaster::with(['bookings.item.mr_material_sub_category', 'bookings.uom', 'booking_details.order.style', 'booking_details.item.mr_material_sub_category'])->find($id) : null;
+        $data['qry'] = $id ? BookingMaster::with(['bookings.item.mr_material_sub_category', 'bookings.item.size_attr','bookings.item.color_attr','bookings.uom', 'booking_details.order.style', 'booking_details.item.mr_material_sub_category', 'booking_details.item.size_attr', 'booking_details.item.color_attr'])->find($id) : null;
         // return $data['qry'];
         $collection = collect($data['qry']['booking_details']);
         // Group by stone_type_id and sum the order_qty (as integer)
@@ -101,7 +104,7 @@ class PiController extends Controller{
         $unit = unit_by_id();
         unset($unit[4], $unit[5]);
         $data['unit'] = $unit->values();
-        $data['uoms'] = DB::table('uom')->select('id', 'measurement_short_name')->get();
+        $data['uoms'] = DB::table('uom')->select('id', 'measurement_short_name', 'rhinestone_uom')->get();
         return view ('wash.pi.create', compact('data'));
     }
 
@@ -118,7 +121,16 @@ class PiController extends Controller{
             'status' => 1
         ];
         $data['info'] = CmPiMaster::with(['pi_details.item.mr_material_sub_category', 'sales_contract', 'mr_files'])->find($id);
-        $qry = BookingMaster::with(['bookings.item.mr_material_sub_category', 'bookings.uom', 'booking_details.order.style', 'booking_details.item.mr_material_sub_category'])->where('cm_pi_master_id', $id)->first();
+        $qry = BookingMaster::with([
+            'bookings.item.mr_material_sub_category', 
+            'bookings.item.size_attr', 
+            'bookings.item.color_attr',
+            'bookings.uom', 
+            'booking_details.order.style', 
+            'booking_details.item.mr_material_sub_category',
+            'booking_details.item.size_attr', 
+            'booking_details.item.color_attr',
+        ])->where('cm_pi_master_id', $id)->first();
         $data['qry'] = $qry ?? null;
         $collection = collect($data['qry']['booking_details']);
         // Group by stone_type_id and sum the order_qty (as integer)
@@ -194,6 +206,7 @@ class PiController extends Controller{
                 $pim->freight_charge        = $req['freight_charge'] ?? 0;
                 $pim->freight_charge_currency_id    = $req['freight_charge_currency_id'];
                 $pim->remarks               = $req['remarks'];
+                $pim->conversion_rate       = $req['conversion_rate'];
                 if(isset($req['contract_info'])){
                     $pim->contract_id           = $req['contract_info']->id;
                 }

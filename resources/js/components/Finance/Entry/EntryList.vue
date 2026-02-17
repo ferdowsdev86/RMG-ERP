@@ -395,6 +395,7 @@ export default {
             createVoucherModalLoader: false,
             dataSubmitLoader: false,
             unit_cost_centers: [],
+            md_sir_cost_centers: [],
             toggle_sup: [],
             toggle_vehicle: [],
             journalTypes: [
@@ -440,6 +441,7 @@ export default {
     created() {
         this.toggle_sup = this.attributes.supplier_ledger_selection_coa_ids;
         this.toggle_vehicle = this.attributes.vehicle_selection_coa_ids;
+        this.md_sir_cost_centers = this.attributes.md_sir_cost_centers;
         this.getEntryList();
     },
     watch: {
@@ -555,16 +557,24 @@ export default {
                     console.log(rsp.data.ids);
                     this.getEntryList();
                     this.journalView(rsp.data.ids);
+                    console.log(this.fields.entries);
+                    this.fields.entries = this.fields.entries.map(item => ({
+                        ...item,
+                        debit: "",
+                        credit: ""
+                    }));
+
                     this.fields = {
                         unit_id: this.fields.unit_id,
                         journal_type: this.fields.journal_type,
                         date: this.today,
-                        notes: "",
+                        // notes: "",
                         number: "",
-                        entries: [
+                        entries: this.fields.entries
+                        /*entries: [
                             { label: "test-1", supplier_show_hide: false, vehicle_show_hide: false },
                             { label: "test-2", supplier_show_hide: false, vehicle_show_hide: false }
-                        ],
+                        ],*/
                     };
                 } else {
                     $.notify(rsp.data.message, "error");
@@ -585,6 +595,11 @@ export default {
             this.unit_cost_centers = this.attributes.cost_centers.filter(
                 (item) => parseInt(item.hr_unit_id) === parseInt(this.fields.unit_id)
             );
+
+            if(parseInt(this.fields.unit_id) > 1){
+                const extra = this.md_sir_cost_centers.slice(0, 5);
+                this.unit_cost_centers.push(...extra);
+            }
         },
         async getEntryList(url){
             this.dataLoading = true;

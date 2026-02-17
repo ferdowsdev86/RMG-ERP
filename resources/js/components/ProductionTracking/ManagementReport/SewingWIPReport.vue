@@ -63,7 +63,7 @@
                 <table class="table table-bordered table-fixed table-head table-sm" id="reportTable" border="1">
                     <thead>
                         <tr class="sticky-head">
-                            <th class="bg-primary text-white" style="vertical-align: middle; text-align: center;">LINE</th>
+                            <th class="bg-primary text-white" style="vertical-align: middle; text-align: center; max-width: 30px;">LINE</th>
                             <th class="bg-primary text-white" style="vertical-align: middle; text-align: center;">BUYER</th>
                             <th class="bg-primary text-white" style="vertical-align: middle; text-align: center;">STYLE</th>
                             <th class="bg-primary text-white" style="vertical-align: middle; text-align: center;">ORDER</th>
@@ -88,9 +88,9 @@
                         <template v-for="(floor,i) in tableData.report_data">
                             <template v-for="(line, j) in floor.lines">
                                 <tr v-for="(po,k) in line.po_list" :key="`${i}_${j}_${k}`" v-show="line.expand">
-                                    <td>{{ line.name }}</td>
+                                    <td style="max-width: 80px;">{{ line.name }}</td>
                                     <td  style="white-space: nowrap;overflow: hidden;text-overflow: ellipsis;max-width: 150px;">{{ po.os_order_no ? 'GSL' : po.b_name }}</td>
-                                    <td  style="white-space: nowrap;overflow: hidden;text-overflow: ellipsis;max-width: 150px;">{{ po.os_style ? po.os_style : po.stl_no }}</td>
+                                    <td  style="white-space: nowrap;">{{ po.os_style ? po.os_style : po.stl_no }}</td>
                                     <td style="text-align: center;">{{ po.os_order_no ? po.os_order_no : po.order_no  }}</td>
                                     <td style="text-align: center;white-space: nowrap;">{{ po.po_no }}</td>
                                     <td style="text-align: center;white-space: nowrap;">{{ po.po_ex_fty }}</td>
@@ -105,7 +105,7 @@
 
                                 </tr>
                                 <tr :key="`${i}_${j}`">
-                                    <td :style="line.expand ? 'background:#d5ffc2;' : ''" style="white-space: nowrap;"><b><i class="fa hidden-print cursor-pointer fs-18 mr-3"
+                                    <td :style="line.expand ? 'background:#d5ffc2;' : ''" style="white-space: nowrap; max-width: 80px;"><b><i class="fa hidden-print cursor-pointer fs-18 mr-3"
                                                                         :class="line.expand ? 'fa-minus-square text-danger' : 'fa-plus-square text-success'"
                                                                         @click="line.expand = !line.expand"></i> Line: {{ line.name }}</b></td>
                                     <td :style="line.expand ? 'background:#d5ffc2;' : ''" style="text-align: center;"><b>{{ line.total_buyer }}</b></td>
@@ -125,7 +125,7 @@
                                 </tr>
                             </template>
                             <tr :key="`${i}`">
-                                <td style="white-space: nowrap;background:#d7f9ff;"><b>Floor: {{ floor.name }}</b></td>
+                                <td style="white-space: nowrap;background:#d7f9ff; max-width: 80px;"><b>Floor: {{ floor.name }}</b></td>
                                 <td style="text-align: center;background:#d7f9ff;"></td>
                                 <td style="text-align: center;background:#d7f9ff;"></td>
                                 <td style="text-align: center;background:#d7f9ff;"></td>
@@ -143,7 +143,7 @@
                             </tr>
                         </template>
                          <tr class="sticky-footer">
-                            <td style="background:#fffbd7;white-space: nowrap;"><b>Grand Total</b></td>
+                            <td style="background:#fffbd7;white-space: nowrap; max-width: 80px;"><b>Grand Total</b></td>
                             <td style="text-align: center;background:#fffbd7;"></td>
                             <td style="text-align: center;background:#fffbd7;"></td>
                             <td style="text-align: center;background:#fffbd7;"></td>

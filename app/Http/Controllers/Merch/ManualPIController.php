@@ -912,6 +912,7 @@ class ManualPIController extends Controller
 
                             $id = DB::table('mr_booking')
                             ->insertGetId([
+                                "booking_master_id" => $booking_master->id,
                                 'mr_booking_id' => $bookingID,
                                 'mr_order_bom_costing_booking_id' => $bookingdetail['id'],
                                 'mr_cat_item_id' => $bookingdetail['mr_cat_item_id'],
@@ -1012,6 +1013,7 @@ class ManualPIController extends Controller
                                                         $poids[] = $po['po_id'];
                                                         DB::table('mr_booking_details')
                                                         ->insert([
+                                                            "booking_master_id" => $booking_master->id,
                                                             'booking_id' => $id,
                                                             'po_id' => $po['po_id'],
                                                             'crl_id' => $po['clr_id'],
@@ -1067,6 +1069,7 @@ class ManualPIController extends Controller
                                             $poids[] = $po['po_id'];
                                             DB::table('mr_booking_size_details')
                                             ->insert([
+                                                "booking_master_id" => $booking_master->id,
                                                 'booking_id' => $id,
                                                 'po_id' => $po['po_id'],
                                                 'clr_id' => $po['clr_id'],
@@ -1374,6 +1377,7 @@ class ManualPIController extends Controller
                             // dd($input->data, $bookingdetail, $booking_status);
                             $id = DB::table('mr_booking')
                             ->insertGetId([
+                                "booking_master_id" => $booking_master->id,
                                 'mr_booking_id' => $bookingID,
                                 'mr_order_bom_costing_booking_id' => $bookingdetail->id,
                                 'mr_cat_item_id' => $bookingdetail->mr_cat_item_id,
@@ -1452,6 +1456,7 @@ class ManualPIController extends Controller
                                         }
                                         DB::table('mr_booking_details')
                                         ->insert([
+                                            "booking_master_id" => $booking_master->id,
                                             'booking_id' => $id,
                                             'po_id' => $po->po_id,
                                             'crl_id' => $po->clr_id,
@@ -1468,6 +1473,7 @@ class ManualPIController extends Controller
 
                                         DB::table('cm_pi_size_details')
                                         ->insert([
+                                            "booking_master_id" => $booking_master->id,
                                             'cm_pi_master_id'=>$pi_master_id,
                                             'cm_pi_details_id'=>$pi_details_id,
                                             'garment_qty' => $po->qty,
@@ -1495,6 +1501,7 @@ class ManualPIController extends Controller
                                     $reqQty = $po->booking_max_qty??$po->req_qty;
                                     DB::table('mr_booking_details')
                                         ->insert([
+                                            "booking_master_id" => $booking_master->id,
                                             'booking_id' => $id,
                                             'po_id' => $po->po_id,
                                             'size_id' => $po->mr_product_size_id,
@@ -1532,6 +1539,7 @@ class ManualPIController extends Controller
                                             $reqQty = $value->booking_max_qty??$value->req_qty;
                                             DB::table('mr_booking_details')
                                             ->insert([
+                                                "booking_master_id" => $booking_master->id,
                                                 'booking_id' => $id,
                                                 'po_id' => $value->po_id,
                                                 'crl_id' => $po->clr_id,
@@ -1573,6 +1581,7 @@ class ManualPIController extends Controller
                                         $reqQty = $po->booking_max_qty??$po->req_qty;
                                         DB::table('mr_booking_details')
                                         ->insert([
+                                            "booking_master_id" => $booking_master->id,
                                             'booking_id' => $id,
                                             'po_id' => $po->po_id,
                                             'crl_id' => $po->clr_id,

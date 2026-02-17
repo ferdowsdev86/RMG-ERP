@@ -629,7 +629,12 @@ class OsProductionController extends Controller
                         }));
                         if ($isNew) {
                             if($checkTotalQty > 0) {
-                                $insertProd[] = $common + $quantities;
+                                $sectionQty = [];
+
+                                foreach ($qtyKeys as $key) {
+                                    $sectionQty[$key] = $rowPo[$key] ?? 0;
+                                }
+                                $insertProd[] = $common + $sectionQty; // $quantities;
                             }
                         } else {
                             $updateProd[] = ['data' => $quantities, 'keyval' => $rowPo['id']];

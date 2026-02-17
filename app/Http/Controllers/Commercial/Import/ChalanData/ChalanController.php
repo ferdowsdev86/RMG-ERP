@@ -2247,8 +2247,8 @@ class ChalanController extends Controller
             }
 
             $old_import_child_ids = DB::table('mbmcomm.import_child')->where('import_id', $import_master_id)->pluck('id');
-            $old_import_child_item_details_ids = DB::table('mbmcomm.import_child_item_details')->where('import_child_id', $old_import_child_ids)->pluck('id');
-            $old_import_child_pi = DB::table('mbmcomm.import_child_pi')->where('import_child_id', $old_import_child_ids)->get()->keyBy('id');
+            $old_import_child_item_details_ids = DB::table('mbmcomm.import_child_item_details')->whereIn('import_child_id', $old_import_child_ids)->pluck('id');
+            $old_import_child_pi = DB::table('mbmcomm.import_child_pi')->whereIn('import_child_id', $old_import_child_ids)->get()->keyBy('id');
 
             $new_import_child_ids = [];
             $new_import_child_pi_ids = [];

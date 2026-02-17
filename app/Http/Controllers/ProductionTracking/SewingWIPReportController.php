@@ -948,7 +948,7 @@ class SewingWIPReportController extends Controller
                                 'order' => $status->first()->order_code,
                                 'po_id' => $po_id,
                                 'po' => $status->first()->po_no,
-                                'po_ex_fty' => date('d-m-y',strtotime($status->first()->po_ex_fty)),
+                                'po_ex_fty' => date('Y-m-d',strtotime($status->first()->po_ex_fty)),
                                 'tolarance_date' => $tolarance,
                                 'clr' => $status->first()->clr_name,
                                 'clr_qty' => $status->first()->po_qty,

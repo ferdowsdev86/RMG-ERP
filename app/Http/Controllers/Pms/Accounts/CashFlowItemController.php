@@ -32,15 +32,14 @@ class CashFlowItemController extends Controller{
         $from = $e->from ? $e->from : date('Y-m-01');
         $to = $e->to ? $e->to : date('Y-m-d');
         $qry = DB::table('pms.cash_flow_working_report_items as cfwri')
-        ->join('pms.chart_of_accounts as coa', 'coa.id', 'cfwri.coa_id')
         ->select(
-            'cfwri.id', 
+            'cfwri.id',
             'cfwri.coa_id', 
+            'cfwri.coa_ids', 
             'cfwri.item_head', 
             'cfwri.status', 
             'cfwri.section',
             'cfwri.sort',
-            'coa.code as coa_code'
         )
         ->orderBy('cfwri.sort', 'asc')
         ->get()
@@ -59,7 +58,8 @@ class CashFlowItemController extends Controller{
             $item = [];
             $tamount = 0;
             foreach($ftc['items'] as $item_ftc){
-                $entry_ids = EntryItem::where('chart_of_account_id', $item_ftc->coa_id)->pluck('entry_id');
+                $entry_ids = EntryItem::where('chart_of_account_id', json_decode($item_ftc->coa_ids))->pluck('entry_id');
+                $coa_codes = ChartOfAccount::whereIn("id", json_decode($item_ftc->coa_ids))->pluck("code")->implode(", ");
                 $amount = DB::table('pms.entry_items as ei')
                     ->join('pms.entries as e', 'e.id', 'ei.entry_id')
                     ->when($from && $to, fn($q) =>
@@ -78,7 +78,7 @@ class CashFlowItemController extends Controller{
                     'coa_id' => $item_ftc->coa_id,
                     'section' => $item_ftc->section,
                     'item_head' => $item_ftc->item_head,
-                    'coa_code' => $item_ftc->coa_code,
+                    'coa_code' => $coa_codes,
                     'status' => $item_ftc->status,
                     'sort' => $item_ftc->sort,
                     'amount' => $amount,
@@ -96,14 +96,13 @@ class CashFlowItemController extends Controller{
 
     public function data(){
         $qry = DB::table('pms.cash_flow_working_report_items as cfwri')
-        ->join('pms.chart_of_accounts as coa', 'coa.id', 'cfwri.coa_id')
         ->select(
             'cfwri.id', 
-            'cfwri.coa_id', 
             'cfwri.item_head', 
             'cfwri.status', 
             'cfwri.section',
-            'coa.code as coa_code'
+            'cfwri.coa_id',
+            'cfwri.coa_ids'
         )
         ->get()
         ->groupBy('section')
@@ -118,12 +117,13 @@ class CashFlowItemController extends Controller{
         foreach($qry as $ftc){
             $item = [];
             foreach($ftc['items'] as $item_ftc){
+                $coa_codes = ChartOfAccount::whereIn("id", json_decode($item_ftc->coa_ids))->pluck("code")->implode(", ");
                 $item[] = [
                     'id' => $item_ftc->id,
                     'coa_id' => $item_ftc->coa_id,
                     'section' => $item_ftc->section,
                     'item_head' => $item_ftc->item_head,
-                    'coa_code' => $item_ftc->coa_code,
+                    'coa_code' => $coa_codes,
                     'status' => $item_ftc->status,
                 ];
             }
@@ -138,10 +138,12 @@ class CashFlowItemController extends Controller{
     public function store(Request $e){
         $data['status'] = 'error';
         DB::beginTransaction();
+        // dd((int) $e->coa_id[0]);
         try{
             $qry = $e->id ? CashFlowItem::find($e->id) : new CashFlowItem;
             $qry->section = $e->section;
-            $qry->coa_id = $e->coa_id;
+            $qry->coa_id = (int) $e->coa_id[0];
+            $qry->coa_ids = json_encode($e->coa_id);
             $qry->item_head = $e->item_head;
             if($qry->save()){
                 DB::commit();

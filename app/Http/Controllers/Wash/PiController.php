@@ -51,6 +51,9 @@ class PiController extends Controller{
             'supplier.sup_name as supplier',
         )
         ->whereIn('pm.pi_type', [4, 6])
+        ->when($req->from && $req->to, function($q) use($req){
+            $q->whereBetween('pm.pi_date', [$req->from, $req->to]);
+        })
         ->when($req->unit_id, function($q) use($req){
             $q->where('pm.unit_id', $req->unit_id);
         })

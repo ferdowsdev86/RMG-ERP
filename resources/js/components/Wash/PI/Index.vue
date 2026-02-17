@@ -41,7 +41,7 @@
                 <label for="buyer">Buyer </label>
               </div>
             </div>
-            <div class="col-lg-3 text-right">
+            <div class="col-lg-2">
               <div class="form-group has-float-label has-required mb-0">
                 <v-select
                   v-model="filter.supplier_id"
@@ -55,7 +55,22 @@
                 <label for="supplier">Supplier</label>
               </div>
             </div>
-            <div class="col-lg-5 text-right">
+            <div class="col-lg-2">
+              <div class="form-group has-float-label">
+                <input type="date" class="form-control" v-model="filter.from">
+                <label for="">From Date</label>
+              </div>
+            </div>
+            <div class="col-lg-2">
+              <div class="form-group has-float-label">
+                <input type="date" class="form-control" v-model="filter.to">
+                <label for="">To Date</label>
+              </div>
+            </div>
+            <div class="col-lg-1">
+              <button class="btn btn-primary" @click="getData()"><i class="fa fa-search"></i></button>
+            </div>
+            <div class="col-lg-1 text-right">
               <div class="btn-group" role="group">
                 <button
                   id="per-page-dropdown"
@@ -119,6 +134,20 @@
                     </tr>
                   </thead>
                   <tbody>
+                    <tr class="bg-aliceblue">
+                      <th class="text-right py-1" colspan="10">Total</th>
+                      <th class="text-center py-1">{{ total_qty }}</th>
+                      <th class="text-center py-1">
+                        {{ parseFloat(total_pi_value).toFixed(2) }}
+                      </th>
+                      <th class="text-right py-1">
+                        {{ parseFloat(total_freight).toFixed(2) }}
+                      </th>
+                      <th class="text-right py-1">
+                        {{ parseFloat(total_value).toFixed(2) }}
+                      </th>
+                      <th></th>
+                    </tr>
                     <tr v-for="(dt, i) in rspData" :key="i">
                       <td class="text-center">
                         {{
@@ -310,6 +339,8 @@ export default {
         unit_id: "",
         buyer_id: "",
         supplier_id: "",
+        from: "",
+        to: ""
       },
     };
   },
@@ -321,15 +352,21 @@ export default {
     // "options.request.per_page": function () {
     //     this.getData();
     // },
-    "filter.unit_id": function () {
-      this.getData();
-    },
-    "filter.buyer_id": function () {
-      this.getData();
-    },
-    "filter.supplier_id": function () {
-      this.getData();
-    },
+    // "filter.unit_id": function () {
+    //   this.getData();
+    // },
+    // "filter.buyer_id": function () {
+    //   this.getData();
+    // },
+    // "filter.supplier_id": function () {
+    //   this.getData();
+    // },
+    // "filter.from": function () {
+    //   this.getData();
+    // },
+    // "filter.to": function () {
+    //   this.getData();
+    // },
   },
   methods: {
     getData(url) {
@@ -345,7 +382,7 @@ export default {
           this.rspData = rsp.data.data;
           this.options.links = rsp.data.links;
           this.options.meta = rsp.data.meta;
-          // console.log(rsp.data);
+          console.log(rsp.data);
 
           const totals = this.rspData.reduce(
             (acc, item) => {

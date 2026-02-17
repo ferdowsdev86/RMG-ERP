@@ -568,13 +568,9 @@ export default {
                         unit_id: this.fields.unit_id,
                         journal_type: this.fields.journal_type,
                         date: this.today,
-                        // notes: "",
+                        notes: this.fields.notes,
                         number: "",
                         entries: this.fields.entries
-                        /*entries: [
-                            { label: "test-1", supplier_show_hide: false, vehicle_show_hide: false },
-                            { label: "test-2", supplier_show_hide: false, vehicle_show_hide: false }
-                        ],*/
                     };
                 } else {
                     $.notify(rsp.data.message, "error");

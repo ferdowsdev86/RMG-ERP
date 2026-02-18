@@ -5,6 +5,7 @@ use Illuminate\Support\Facades\Route;
 Route::prefix('/accounting')->as('accounting.')->group(function (){
     //cash flow working report items
     Route::get('cash-flow-items', 'Pms\Accounts\CashFlowItemController@index');
+    Route::get('cash-flow-item-trash/{id}', 'Pms\Accounts\CashFlowItemController@item_trash');
     Route::get('cash-flow-item-data', 'Pms\Accounts\CashFlowItemController@data');
     Route::post('cash-flow-item-store', 'Pms\Accounts\CashFlowItemController@store');
     Route::get('cash-flow-working-report', 'Pms\Accounts\CashFlowItemController@cash_flow_working_report');

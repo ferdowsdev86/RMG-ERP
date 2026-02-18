@@ -2171,7 +2171,7 @@
                                                 <th style="white-space:nowrap;font-size:11px;">Contract Unit</th>
                                                 <th style="white-space:nowrap;font-size:11px;">Production Unit</th>
                                             <th style="white-space:nowrap;font-size:11px;">Order No</th>
-                                            <!-- <th style="white-space:nowrap;font-size:11px;">Priority Label</th> -->
+                                            <th style="white-space:nowrap;font-size:11px;">Priority Label</th>
                                             <th style="white-space:nowrap;font-size:11px;">Order Type</th>
                                             <th style="white-space:nowrap;font-size:11px;">File No</th>
                                             <th style="white-space:nowrap;font-size:11px;">Sales Contract No</th>
@@ -2231,12 +2231,12 @@
                                                                 <td style="text-align:center;vertical-align:top;white-space:nowrap;font-size:11px;">
                                                                     {{ item.production_unit }}
                                                                 </td>
-                                                                <td style="text-align:center;vertical-align:top;white-space:nowrap;font-size:11px;" :class="item.priority_label == 'High'?'bg-gray':''">
+                                                                <td style="text-align:center;vertical-align:top;white-space:nowrap;font-size:11px;" :class="item.priority_label == 'Regular'?'':'bg-gray'">
                                                                     {{ item.order_no }}
                                                                 </td>
-                                                                <!-- <td style="text-align:center;vertical-align:top;white-space:nowrap;font-size:11px;">
+                                                                <td style="text-align:center;vertical-align:top;white-space:nowrap;font-size:11px;">
                                                                     {{ item.priority_label }}
-                                                                </td> -->
+                                                                </td>
                                                                 <td style="text-align:center;vertical-align:top;white-space:nowrap;font-size:11px;">
                                                                     {{ item.order_type }}
                                                                 </td>
@@ -2256,7 +2256,7 @@
                                                                 <td style="text-align:center;vertical-align:top;white-space:nowrap;font-size:11px;">
                                                                     {{ item.brand }}
                                                                 </td>
-                                                                <td style="vertical-align:top;white-space:nowrap;font-size:11px;" :class="item.priority_label == 'High'?'text-underline':''">
+                                                                <td style="vertical-align:top;white-space:nowrap;font-size:11px;" :class="item.priority_label == 'Regular'?'':'text-underline'">
                                                                     {{ item.style }}
                                                                 </td>
                                                                 <td style="vertical-align:top;white-space:nowrap;font-size:11px;">
@@ -2342,8 +2342,11 @@
                                                                 <td style="text-align:center;vertical-align:top;white-space:nowrap;font-size:11px;" v-if="index == 0" :rowspan="item.poList.length > 0 ? item.poList.length : 1">
                                                                     {{ item.production_unit }}
                                                                 </td>
-                                                                <td  style="text-align:center;vertical-align:top;white-space:nowrap;font-size:11px;" v-if="index == 0" :rowspan="item.poList.length > 0 ? item.poList.length : 1">
+                                                                <td  style="text-align:center;vertical-align:top;white-space:nowrap;font-size:11px;" v-if="index == 0" :rowspan="item.poList.length > 0 ? item.poList.length : 1" :class="item.priority_label == 'Regular'?'':'bg-gray'">
                                                                     {{ item.order_no }}
+                                                                </td>
+                                                                <td  style="text-align:center;vertical-align:top;white-space:nowrap;font-size:11px;" v-if="index == 0" :rowspan="item.poList.length > 0 ? item.poList.length : 1">
+                                                                    {{ item.priority_label }}
                                                                 </td>
                                                                 <td  style="text-align:center;vertical-align:top;white-space:nowrap;font-size:11px;" v-if="index == 0" :rowspan="item.poList.length > 0 ? item.poList.length : 1">
                                                                     {{ item.order_type }}
@@ -2408,6 +2411,7 @@
                                                                 </td>
                                                                 <td
                                                                     style="vertical-align:top;white-space:nowrap;font-size:11px;" v-if="index == 0"
+                                                                     :class="item.priority_label == 'Regular'?'':'text-underline'"
                                                                     :rowspan="
                                                                         item.poList
                                                                             .length > 0

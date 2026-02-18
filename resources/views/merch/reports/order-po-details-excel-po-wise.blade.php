@@ -78,7 +78,7 @@
                 @foreach ($item->poList as $po)
                 <tr>
                     <td style="font-size:11px;border:1px solid black;"> {{ $item->unit ?? ''}}</td>
-                    <td style="font-size:11px;border:1px solid black; {{ $item->priority_label === 'High' ? 'background-color:#808080; color: #fff; font-weight: bold;' : '' }}"> {{ $item->order_no ?? ''}}</td>
+                    <td style="font-size:11px;border:1px solid black; {{ $item->priority_label !== 'Regular' ? 'background-color:#808080; color: #fff; font-weight: bold;' : '' }}"> {{ $item->order_no ?? ''}}</td>
                     <td style="font-size:11px;border:1px solid black;"> {{ $item->priority_label ?? ''}}</td>
                     <td style="font-size:11px;border:1px solid black;"> {{ $item->order_type ?? ''}}</td>
                     <td style="font-size:11px;border:1px solid black;"> {{ $item->file_no ?? '' }}</td>
@@ -87,7 +87,7 @@
                     <td style="font-size:11px;border:1px solid black;"> {{ $item->year ?? '' }}</td>
                     <td style="font-size:11px;border:1px solid black;"> {{ $item->buyer ?? '' }}</td>
                     <td style="font-size:11px;border:1px solid black;"> {{ $item->brand ?? '' }}</td>
-                    <td style="font-size:11px;border:1px solid black; {{ $item->priority_label === 'High' ? 'text-decoration: underline; font-weight: bold;' : '' }}"> {{ $item->style ?? '' }}</td>
+                    <td style="font-size:11px;border:1px solid black; {{ $item->priority_label !== 'Regular' ? 'text-decoration: underline; font-weight: bold;' : '' }}"> {{ $item->style ?? '' }}</td>
                     <td style="font-size:11px;border:1px solid black;"> {{ $item->mill ?? '' }}</td>
                     <td style="font-size:11px;border:1px solid black;"> {{ $item->season ?? '' }}</td>
                     <td style="font-size:11px;border:1px solid black;"> {{ $item->order_qty ?? '0' }}</td>

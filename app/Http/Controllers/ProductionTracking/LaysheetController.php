@@ -64,7 +64,7 @@ class LaysheetController extends Controller
         try {
             $laysheet = Laysheet::where('id', $id)
                         ->lockForUpdate()
-                        ->firstOrFail();
+                        ->first();
             $is_approved = $laysheet->status == 2 ? true : false;
             $laysheet->status = $type == 1 ? 1 : 0;
             $history = $laysheet->history ?? [];
@@ -764,7 +764,7 @@ class LaysheetController extends Controller
         try {
             $laysheet = Laysheet::where('id', $id)
                         ->lockForUpdate()
-                        ->firstOrFail();
+                        ->first();
 
             $cutPlanMaster = CutPlanMaster::find($laysheet->cpm_id);
             $os_order_ids = collect($cutPlanMaster->order_data)->pluck('os_order_id')->unique()->filter()->values()->all();
@@ -850,7 +850,7 @@ class LaysheetController extends Controller
                         'opr_id' => 1 //1=Cutting
                     ])
                     ->lockForUpdate()
-                    ->firstOrFail();
+                    ->first();
 
                     if(!$line_target)
                     {

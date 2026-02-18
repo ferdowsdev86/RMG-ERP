@@ -19,7 +19,7 @@
                     <span class="mr-4 ">{{ bookingItem.order_code || '-' }}</span>
 
                     <span class="font-weight-bold mr-3">Style:</span>
-                    <span class="mr-4 ">{{ bookingItem.stl_no || '-' }}</span>
+                    <span class="mr-4 style_text" :title="bookingItem.stl_no || '-'">{{ bookingItem.stl_no || '-' }}</span>
 
                     <span class="font-weight-bold mr-3">Costing UOM:</span>
                     <span class="mr-4 ">{{ bookingItem.costing_uom || '-' }}</span>
@@ -73,7 +73,7 @@
                             placeholder="Enter Remarks...">
                         <label for="remarks">Remarks</label>
                     </div>
-                    <div class='col-xs-12 col-sm-1 pr-0'>
+                    <div class='col-xs-12 col-sm-1 pr-0' v-if="['fabric'].includes(bookingItem.ref_item)">
                         <a @click="$emit('open-stock', bookingItem)" data-toggle="tooltip" data-placement="top" title="" data-original-title="Check Stock" class="btn view no-padding"><i class="las la-warehouse"></i></a>
                     </div>
 
@@ -718,5 +718,11 @@ export default {
 
 .my-scroll::-webkit-scrollbar {
   width: 5px;
+}
+.style_text{
+    overflow: hidden;
+    text-overflow: ellipsis;
+    max-width: 125px;
+    white-space: nowrap;
 }
 </style>

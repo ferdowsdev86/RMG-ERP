@@ -1632,10 +1632,10 @@ class FabricInitialInventoryController extends Controller
                                     $updateData['checked_at'] = Carbon::now();
                                 }
 
-                                $updateData = collect($roll)->only(['cutable_width', 'inv_mtr', 'inv_width', 'inv_yds', 'lot_no', 'sup_roll_no'])->merge($updateData)->all();
+                                $updateData = collect($roll)->only(['cutable_width', 'inv_mtr', 'inv_width', 'inv_yds', 'lot_no', 'sup_roll_no', 'warehouse_id', 'bin_id', 'roll_type', 'shrinkage_group', 'shade'])->merge($updateData)->all();
 
                             } else if((empty($roll['order_id']) && empty($roll['gi_order_id'])) || empty($roll['item_id']) || ($roll['item_id'] != $ordInfo['item_id'])) {
-                                $updateData = $roll;
+                                $updateData['art_id'] = $color->art_id;
                                 $updateData['gi_pi_id'] = $ordInfo['pi_id'];
                                 $updateData['gi_booking_id'] = $ordInfo['booking_id'];
                                 $updateData['source_point'] = $ordInfo['source_point'];
@@ -1643,6 +1643,7 @@ class FabricInitialInventoryController extends Controller
                                 $updateData['gi_clr_id'] = $color->pm_clr_id;
                                 $updateData['bom_id'] = $ordInfo['bom_id'];
                                 $updateData['item_id'] = $ordInfo['item_id'];
+                                $updateData = collect($roll)->only(['cutable_width', 'inv_mtr', 'inv_width', 'inv_yds', 'lot_no', 'sup_roll_no', 'inspection_result_id', 'aw_clr_id', 'aw_clr_name', 'aw_clr_addt_name', 'aw_clr_code', 'warehouse_id', 'bin_id', 'roll_type', 'shrinkage_group', 'shade'])->merge($updateData)->all();
                             }
 
                             if (is_null($roll['warehouse_id'])) {

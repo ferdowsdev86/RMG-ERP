@@ -1,35 +1,36 @@
 <?php
 namespace App\Http\Controllers\Merch\Salescontract;
 
-use Auth;
-use File;
-use App\User;
-use Validator;
-use DataTables;
-use App\Models\Hr\Unit;
-use App\Models\Merch\Buyer;
-use App\Models\Merch\MrFile;
-use Illuminate\Http\Request;
-use App\Models\Merch\Country;
-use App\Models\Commercial\Bank;
-use App\Models\Merch\MrTnaAction;
-use Barryvdh\DomPDF\Facade as PDF;
-use Illuminate\Support\Facades\DB;
 use App\Http\Controllers\Controller;
-use Rap2hpoutre\FastExcel\FastExcel;
-use Illuminate\Support\Facades\Cache;
-use App\Models\Inventory\MrOrderEntry;
-use App\Models\Merch\MrCommonApproval;
-use App\Packages\QueryExtra\QueryExtra;
-use App\Models\Commercial\SalesContract;
-use App\Jobs\SendEmailToBuyerWithAttachment;
-use App\Models\Commercial\SalesContractAmend;
-use App\Models\Commercial\SalesContractOrder;
-use App\Notifications\SendEmailWithAttachment;
-use App\Models\Commercial\SalesContractHistory;
-use App\Notifications\Merch\NotifyEmailWithAttachment;
 use App\Http\Resources\QueryBuilderBaseDataTableCollection;
+use App\Jobs\SendEmailToBuyerWithAttachment;
+use App\Models\Commercial\Bank;
+use App\Models\Commercial\SalesContract;
+use App\Models\Commercial\SalesContractAmend;
+use App\Models\Commercial\SalesContractHistory;
+use App\Models\Commercial\SalesContractOrder;
+use App\Models\Hr\Unit;
+use App\Models\Inventory\MrOrderEntry;
+use App\Models\Merch\Buyer;
+use App\Models\Merch\Country;
+use App\Models\Merch\MrCommonApproval;
+use App\Models\Merch\MrFile;
+use App\Models\Merch\MrTnaAction;
+use App\Notifications\Merch\NotifyEmailWithAttachment;
 use App\Notifications\Merch\SalesContractApprovalNotification;
+use App\Notifications\SendEmailWithAttachment;
+use App\Packages\QueryExtra\QueryExtra;
+use App\User;
+use Auth;
+use Barryvdh\DomPDF\Facade as PDF;
+use DataTables;
+use File;
+use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Cache;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Str;
+use Rap2hpoutre\FastExcel\FastExcel;
+use Validator;
 
 
 class SalesContractController extends Controller
@@ -6652,6 +6653,127 @@ class SalesContractController extends Controller
             $pdf = PDF::loadView('merch.salescontract.iac_lsa_pdf', compact('data'))
                 ->setPaper('A4', 'portrait');
         }
+        $dompdf = $pdf->getDomPDF();
+        $dompdf->set_option('enable_php', true);
+        $pdf->render();
+        $canvas = $dompdf->getCanvas();
+        $canvas->page_text(512, 820, "Page {PAGE_NUM} of {PAGE_COUNT}", null, 9, [0,0,0]);
+
+        return $pdf->stream('sales_contract' . $salesContract->first()->lc_contract_no . '.pdf');
+    }
+
+    public function downloadBor($contract)
+    {
+        $salesContract = DB::table('cm_sales_contract as s')
+            ->leftJoin('cm_sales_contract_amend as a', function ($join) {
+                $join->on('a.cm_sales_contract_id', '=', 's.id')
+                    ->whereRaw('a.amend_no = (
+                        SELECT MAX(a2.amend_no)
+                        FROM cm_sales_contract_amend a2
+                        WHERE a2.cm_sales_contract_id = s.id
+                    )');
+            })
+            ->leftJoin("hr_unit as u", "u.hr_unit_id", "s.hr_unit_id")
+            ->leftJoin('cm_sales_contract_order as o', 'o.cm_sales_contract_amend_id', '=', 'a.id')
+            ->leftJoin('mr_purchase_order as p', 'p.mr_order_entry_order_id', 'o.mr_order_entry_order_id')
+            ->leftJoin('mr_material_color as c', 'c.clr_id', 'p.clr_id')
+            ->leftJoin('mr_style as st', 'st.stl_id', 'o.stl_id')
+            ->leftJoin('mr_garment_type as g', 'g.gmt_id', 'st.gmt_id')
+            ->leftJoin('mr_country as cn', 'cn.cnt_id', 'p.po_delivery_country')
+            ->where('s.id', $contract)
+            ->select('s.lc_contract_no', 
+                's.ref_contract_no', 
+                DB::raw("DATE_FORMAT(s.contract_issue_date, '%d/%m/%Y') AS contract_issue_date"), 
+                's.lsd', 
+                's.close_date', 
+                DB::raw("DATE_FORMAT(s.apparel_issue_date, '%d/%m/%Y') AS apparel_issue_date"), 
+                's.lsa_status',
+                'a.*', 
+                'o.*', 
+                'u.hr_unit_name', 
+                'u.hr_unit_address', 
+                'st.stl_product_name', 
+                'g.gmt_name', 
+                'p.po_no', 
+                DB::raw("CASE WHEN p.po_no IS NOT NULL THEN p.po_no ELSE 'TBA' END as po_no"),
+                'p.po_qty', 
+                DB::raw("CASE WHEN p.po_no IS NOT NULL THEN p.po_qty ELSE o.order_qty END as qty"),
+                'p.po_ex_fty', 
+                DB::raw("CASE WHEN p.po_no IS NOT NULL THEN p.po_ex_fty ELSE o.order_exfactory_date END as ex_factory_date"),
+                'p.selling_fob', 
+                DB::raw("CASE WHEN p.po_no IS NOT NULL THEN p.selling_fob ELSE o.order_fob END as fob"),
+                'p.ship_mode',
+                DB::raw("COALESCE(NULLIF(TRIM(p.others), ''), 0) + 0  as other_price"),
+                'c.clr_name', 
+                'c.clr_addt_name', DB::raw("CASE WHEN cn.cnt_name IS NOT NULL THEN cn.cnt_name ELSE 'TBA' END as cnt_name"), DB::raw("CASE WHEN cn.cnt_code IS NOT NULL THEN cn.cnt_code ELSE 'TBA' END as cnt_code"),
+                's.hs_code',
+                'st.stl_no'
+            )
+            ->get();
+            
+        // dd($salesContract);
+
+
+        $hsCodeString = $salesContract->first()->hs_code;  // Your value from database or variable
+
+        $hsCodeId = is_array($decoded = json_decode($hsCodeString)) 
+            ? array_map('intval', $decoded)
+            : array_map('intval', array_filter(explode(',', str_replace(['[', ']', '"', "'", ' '], '', $hsCodeString))));
+
+        $hsCode = implode(', ', DB::table("mbmcomm.garment_hs_code")->select('hs_code')->whereIn('id', $hsCodeId)->pluck('hs_code')->toArray());
+        
+        $salesContract = $salesContract->map(function ($item) use ($hsCode) {
+            $item->hs_code = $hsCode;
+
+            return $item;
+        });
+        // return $salesContract;
+
+        $garments = implode(', ', null_clean_array($salesContract->pluck('gmt_name')->unique()->toArray()));
+
+        $data = [
+            'amend_no' => $salesContract->first()->amend_no,
+            'sales_contract' => $salesContract->first()->lc_contract_no,
+            'ref_contract' => $salesContract->first()->ref_contract_no,
+            'contract_issue_date' => $salesContract->first()->contract_issue_date,
+            'apparel_issue_date' => $salesContract->first()->apparel_issue_date,
+            'last_shipment_date' => $salesContract->first()->lsd,
+            'expire_date' => $salesContract->first()->close_date,
+            'lsa_status' => $salesContract->first()->lsa_status,
+            'garments' => $garments,
+            'unit' => [
+                'name' => $salesContract->first()->hr_unit_name, 
+                'address' => $salesContract->first()->hr_unit_address
+            ],
+            'details' => $salesContract->groupBy('lc_contract_no')->first(),
+            'ship_modes' => implode('/', $salesContract->pluck('ship_mode')->map(function($item) {
+                if (strlen($item) > 0) {
+                    return Str::upper($item);
+                } else {
+                    return false;
+                }
+                
+            })->filter()->unique()->toArray()),
+            'num_to_word' => function ($num) {
+                return convert_number_to_words($num, 'USD');
+            },
+        ];
+
+        // dd($salesContract->pluck('ship_mode')->map(function($item) {
+        //         if (strlen($item) > 0) {
+        //             return Str::upper($item);
+        //         } else {
+        //             return false;
+        //         }
+        //     })->filter()->unique());
+
+        // return view('merch.salescontract.borch.pdf', compact('data'));
+        $pdf = PDF::loadView('merch.salescontract.borch.pdf', compact('data'))
+                ->setPaper('A4', 'portrait');
+        // if (request()->has('lsa') && request()->lsa == 1) {
+        //     $pdf = PDF::loadView('merch.salescontract.iac_lsa_pdf', compact('data'))
+        //         ->setPaper('A4', 'portrait');
+        // }
         $dompdf = $pdf->getDomPDF();
         $dompdf->set_option('enable_php', true);
         $pdf->render();

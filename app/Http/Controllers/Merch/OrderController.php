@@ -1702,6 +1702,13 @@ class OrderController extends Controller
                     }
                 }
             });
+        if(!empty($request->order_delivery_date_from) && !empty($request->order_delivery_date_to)) {
+            $query->whereBetween('moe.order_delivery_date', [$request->order_delivery_date_from, $request->order_delivery_date_to]);
+        }
+
+        if(!empty($request->pcd_from) && !empty($request->pcd_to)) {
+            $query->whereBetween('moe.pcd', [$request->pcd_from, $request->pcd_to]);
+        }
 
         if ($request->export == 'excel') {
             return $this->exportToExcel($query);

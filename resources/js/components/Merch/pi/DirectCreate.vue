@@ -471,8 +471,12 @@ export default {
         },
         itemChoose(item){
             let item_bom = item.item_bom;
+
             if(item_bom !== null){
-                // item.uom_id = item_bom.uom_id;
+                const uom_id = this.otherItems.find(itm => Number(itm.mr_cat_item_id) === Number(item_bom.mr_cat_item_id))?.stock_uom_id;
+                console.log(`uom: ${uom_id}`);
+                
+                item.uom_id = uom_id;
                 item.price = item_bom.precost_unit_price??0;
                 item.garments_qty = item_bom.garments_qty??0;
                 item.qty = 0;

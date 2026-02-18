@@ -1635,15 +1635,14 @@ class FabricInitialInventoryController extends Controller
                                 $updateData = collect($roll)->only(['cutable_width', 'inv_mtr', 'inv_width', 'inv_yds', 'lot_no', 'sup_roll_no'])->merge($updateData)->all();
 
                             } else if((empty($roll['order_id']) && empty($roll['gi_order_id'])) || empty($roll['item_id']) || ($roll['item_id'] != $ordInfo['item_id'])) {
-                                $updateData = [
-                                    'gi_pi_id' => $ordInfo['pi_id'],
-                                    'gi_booking_id' => $ordInfo['booking_id'],
-                                    'source_point' => $ordInfo['source_point'],
-                                    'gi_order_id' => $ordInfo['order_id'],
-                                    'gi_clr_id' => $color->pm_clr_id,
-                                    'bom_id' => $ordInfo['bom_id'],
-                                    'item_id' => $ordInfo['item_id']
-                                ];
+                                $updateData = $roll;
+                                $updateData['gi_pi_id'] = $ordInfo['pi_id'];
+                                $updateData['gi_booking_id'] = $ordInfo['booking_id'];
+                                $updateData['source_point'] = $ordInfo['source_point'];
+                                $updateData['gi_order_id'] = $ordInfo['order_id'];
+                                $updateData['gi_clr_id'] = $color->pm_clr_id;
+                                $updateData['bom_id'] = $ordInfo['bom_id'];
+                                $updateData['item_id'] = $ordInfo['item_id'];
                             }
 
                             if (is_null($roll['warehouse_id'])) {

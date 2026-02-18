@@ -1647,7 +1647,13 @@ class ReportBuilderController extends Controller
                     'a.lsa_status',
                     'a.created_at',
                     'a.created_by',
-                    DB::raw("CASE WHEN a.high_priority = 'Y' THEN 'High' ELSE 'Regular' END AS priority_label"),
+                    DB::raw("
+                        CASE 
+                            WHEN COALESCE(NULLIF(a.high_priority, ''), 'N') = 'N'
+                            THEN 'Regular'
+                            ELSE a.high_priority
+                        END AS priority_label
+                    "),
                     // DB::raw('0 as cm '),
                     'a.pcd as pcd_date',
                     DB::raw('substring(a.order_year,3,2) as year'),
@@ -3029,7 +3035,13 @@ class ReportBuilderController extends Controller
                     'a.pcd as pcd_date',
                     'a.created_at',
                     'a.created_by',
-                    DB::raw("CASE WHEN a.high_priority = 'Y' THEN 'High' ELSE 'Regular' END AS priority_label"),
+                    DB::raw("
+                        CASE 
+                            WHEN COALESCE(NULLIF(a.high_priority, ''), 'N') = 'N'
+                            THEN 'Regular'
+                            ELSE a.high_priority
+                        END AS priority_label
+                    "),
                     DB::raw('substring(a.order_year,3,2) as year'),
                     \DB::raw('(CASE
                     WHEN a.order_month = "1" THEN "Jan"
@@ -3127,7 +3139,13 @@ class ReportBuilderController extends Controller
                     'a.pcd as pcd_date',
                     'a.created_at',
                     'a.created_by',
-                    DB::raw("CASE WHEN a.high_priority = 'Y' THEN 'High' ELSE 'Regular' END AS priority_label"),
+                    DB::raw("
+                        CASE 
+                            WHEN COALESCE(NULLIF(a.high_priority, ''), 'N') = 'N'
+                            THEN 'Regular'
+                            ELSE a.high_priority
+                        END AS priority_label
+                    "),
                     DB::raw('substring(a.order_year,3,2) as year'),
                     \DB::raw('(CASE
                     WHEN a.order_month = "1" THEN "Jan"

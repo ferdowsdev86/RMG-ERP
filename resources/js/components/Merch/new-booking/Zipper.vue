@@ -19,7 +19,7 @@
                     <span class="mr-4 ">{{ bookingItem.order_code || '-' }}</span>
 
                     <span class="font-weight-bold mr-3">Style:</span>
-                    <span class="mr-4 ">{{ bookingItem.stl_no || '-' }}</span>
+                    <span class="mr-4 style_text" :title="bookingItem.stl_no || '-'">{{ bookingItem.stl_no || '-' }}</span>
 
                     <span class="font-weight-bold mr-3">Costing UOM:</span>
                     <span class="mr-4 ">{{ bookingItem.costing_uom || '-' }}</span>
@@ -841,5 +841,11 @@ export default {
 
 .my-scroll::-webkit-scrollbar {
   width: 5px;
+}
+.style_text{
+    overflow: hidden;
+    text-overflow: ellipsis;
+    max-width: 125px;
+    white-space: nowrap;
 }
 </style>

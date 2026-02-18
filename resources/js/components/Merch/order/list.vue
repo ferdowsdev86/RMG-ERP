@@ -1069,7 +1069,7 @@ export default {
                 },
                 {
                     title: "ODD",
-                    type: "text",
+                    type: "column-daterange",
                     key: "order_delivery_date",
                     isVisible: true,
                     isFilter: true,
@@ -1079,7 +1079,7 @@ export default {
                 },
                 {
                     title: "PCD",
-                    type: "text",
+                    type: "column-daterange",
                     key: "pcd",
                     isVisible: true,
                     isFilter: true,

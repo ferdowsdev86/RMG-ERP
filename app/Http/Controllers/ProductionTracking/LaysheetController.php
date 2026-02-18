@@ -62,7 +62,9 @@ class LaysheetController extends Controller
         $data['status'] = 'error';
         DB::beginTransaction();
         try {
-            $laysheet = Laysheet::findOrFail($id);
+            $laysheet = Laysheet::where('id', $id)
+                        ->lockForUpdate()
+                        ->firstOrFail();
             $is_approved = $laysheet->status == 2 ? true : false;
             $laysheet->status = $type == 1 ? 1 : 0;
             $history = $laysheet->history ?? [];
@@ -79,7 +81,7 @@ class LaysheetController extends Controller
             {
                 if($type != 1)
                 {
-                    $rolls = LaysheetRoll::where('ls_id',$id)->selectRaw("roll_no,qty,remaining_qty")->get();
+                    $rolls = LaysheetRoll::where('ls_id',$id)->selectRaw("roll_no,qty,remaining_qty")->lockForUpdate()->get();
                     $uniqueRolls = $rolls->pluck('roll_no')->unique()->filter()->values()->toArray();
                     $laysheetRollPrevData = DB::table('mbm_production.laysheet_rolls as lr')
                     ->join('mbm_production.laysheet as l','lr.ls_id','l.id')
@@ -88,6 +90,7 @@ class LaysheetController extends Controller
                     ->whereIn('lr.roll_no',$uniqueRolls)
                     ->selectRaw('lr.roll_no, lr.remaining_qty')
                     ->orderBy('lr.id','asc')
+                    ->lockForUpdate()
                     ->get()
                     ->groupBy('roll_no')->map(function($q){
                         return $q->last()->remaining_qty;
@@ -96,7 +99,7 @@ class LaysheetController extends Controller
                         return $laysheetRollPrevData[$roll_no] ?? $q->first()->qty;
                     });
                  
-                    $st_inv_roll = StInventory::whereIn('roll',$uniqueRolls)->selectRaw('id,roll,qty,remaining_qty,laysheet_status,laysheet_remaining_qty')->get();
+                    $st_inv_roll = StInventory::whereIn('roll',$uniqueRolls)->selectRaw('id,roll,qty,remaining_qty,laysheet_status,laysheet_remaining_qty')->lockForUpdate()->get();
                     foreach ($st_inv_roll as $inv) {
                         $remaining = $rolls[$inv->roll] ?? 0;
                         // $remaining = $inv->qty - $used;
@@ -122,18 +125,24 @@ class LaysheetController extends Controller
                     if(!$bundle_cut_size->isEmpty())
                     {
                         foreach ($bundle_cut_size as $key => $value) {
-                            $production = DailyProduction::where(['po_id'=>$value->po_id,'prod_unit_id' => $laysheet->unit_id, 'mr_operation_type_id' => 1 ,'prod_date' => $laysheet->laysheet_date])->first();
+                            $production = DailyProduction::where([
+                                'po_id'=>$value->po_id,
+                                'prod_unit_id' => $laysheet->unit_id,
+                                 'mr_operation_type_id' => 1 ,
+                                 'prod_date' => $laysheet->laysheet_date])
+                                 ->lockForUpdate()
+                                 ->first();
                             if($production)
                             {
                                 if($production->prod_qty >= $value->cut_qty)
                                 {
-                                    $production->prod_qty = $production->prod_qty -  $value->cut_qty;
+                                    $production->prod_qty = max(0,$production->prod_qty -  $value->cut_qty);
                                     $production->update();
                                 }
                             }
                         }
                     }else{
-                        $bundleCutMaster = BundleCutMaster::where('st_marker_id',$laysheet->cpms_id)->first();
+                        $bundleCutMaster = BundleCutMaster::where('st_marker_id',$laysheet->cpms_id)->lockForUpdate()->first();
                         if($bundleCutMaster)
                         {
                             $bundle_cut_size_shade = DB::table("mbm_production.bundle_cut_size_shade")
@@ -147,12 +156,18 @@ class LaysheetController extends Controller
                             ->flatMap(fn($group) => $group)
                             ->values();  
                             foreach ($bundle_cut_size_shade as $key => $value) {
-                                $production = DailyProduction::where(['po_id'=>$value['po_id'],'prod_unit_id' => $laysheet->unit_id, 'mr_operation_type_id' => 1 ,'prod_date' => $laysheet->laysheet_date])->first();
+                                $production = DailyProduction::where([
+                                    'po_id'=>$value['po_id'],
+                                    'prod_unit_id' => $laysheet->unit_id, 
+                                    'mr_operation_type_id' => 1 ,
+                                    'prod_date' => $laysheet->laysheet_date])
+                                    ->lockForUpdate()
+                                    ->first();
                                 if($production)
                                 {
                                     if($production->prod_qty >= $value['qty'])
                                     {
-                                        $production->prod_qty = $production->prod_qty -  $value['qty'];
+                                        $production->prod_qty = max(0,$production->prod_qty -  $value['qty']);
                                         $production->update();
                                     }
                                 }
@@ -747,7 +762,9 @@ class LaysheetController extends Controller
         $data['status'] = 'error';
         DB::beginTransaction();
         try {
-            $laysheet = Laysheet::findOrFail($id);
+            $laysheet = Laysheet::where('id', $id)
+                        ->lockForUpdate()
+                        ->firstOrFail();
 
             $cutPlanMaster = CutPlanMaster::find($laysheet->cpm_id);
             $os_order_ids = collect($cutPlanMaster->order_data)->pluck('os_order_id')->unique()->filter()->values()->all();
@@ -762,8 +779,6 @@ class LaysheetController extends Controller
                 if($bundleMaster->bundle_category == 1)
                 {
                     $bundle_data = DB::table('mbm_production.bundle_cut_size')
-                    // ->join('mbm_production.bundle_cut_master as bcm','bcs.bcm_id','bcm.id')
-                    // ->where('bcm.st_marker_id',$laysheet->cpms_id)
                     ->where('bcm_id',$bundleMaster->id)
                     ->selectRaw("SUM(bundle_qty) as qty,size_no,po_id,CONCAT_WS('_',po_id,size_no) as gkey")
                     ->groupBy('size_no','po_id')
@@ -797,7 +812,7 @@ class LaysheetController extends Controller
                 $laysheet->history = $history;
                 $laysheet->save();
 
-                if($status == 2)
+                if($laysheet->status == 2)
                 {
                     //Fetch PO Order,Style,Color Information
                     if(count($os_order_ids) > 0)
@@ -825,16 +840,6 @@ class LaysheetController extends Controller
                         ->keyBy('po_id');
                     }
 
-                    //Fetch PO Size List
-                    // $po_size_list = collect(DB::table('mr_po_size_qty as psq')
-                    // ->join('mr_product_size as ps','psq.mr_product_size_id','ps.id')
-                    // ->whereIn('psq.po_id',$po_ids)
-                    // ->where('psq.qty', '>', 0)
-                    // ->selectRaw("psq.po_id,ps.id as size_id,REPLACE(ps.mr_product_pallete_name,'/P','') as size_no")
-                    // ->get())->groupBy('po_id')->map(function($q){
-                    //     return $q->pluck('size_id','size_no')->all();
-                    // })->all();
-
                     $prod_unit_id = $laysheet->unit_id;
                     $prod_date    = $laysheet->laysheet_date;
 
@@ -843,7 +848,9 @@ class LaysheetController extends Controller
                         'hr_unit_id' => $prod_unit_id,
                         'production_date' => $prod_date,
                         'opr_id' => 1 //1=Cutting
-                    ])->first();
+                    ])
+                    ->lockForUpdate()
+                    ->firstOrFail();
 
                     if(!$line_target)
                     {
@@ -898,7 +905,7 @@ class LaysheetController extends Controller
                             'clr_id' => $clr_id,
                             'status' =>  'Out',
                             'prod_date' => $prod_date
-                        ])->first();
+                        ])->lockForUpdate()->first();
                         $cut_qty = $po->sum('qty');
 
                         if($dproduction)
@@ -974,31 +981,6 @@ class LaysheetController extends Controller
                             }
                         }
 
-                        //Daily Production PO Size wise Data Insert/Update
-                        // foreach ($po as $size) {
-                        //     $size_id = $po_size_list[$po_id][$size->size_no] ?? null;
-                        //     if($size_id)
-                        //     {
-                        //         $productionSize = DailyProductionSize::where([
-                        //             'production_id' => $dproduction->id,
-                        //             'po_id' => $po_id,
-                        //             'size_id' => $size_id,
-                        //         ])->first();
-                        //         if($productionSize)
-                        //         {
-                        //             $productionSize->qty = $productionSize->qty + ($size->cut_qty ?? 0);
-                        //             $productionSize->update();
-                        //         }else{
-                        //             $productionSize = DailyProductionSize::create([
-                        //                 'production_id' => $dproduction->id,
-                        //                 'po_id' => $po_id,
-                        //                 'size_id' => $size_id,
-                        //                 'po_qty' => $po_qty,
-                        //                 'qty' => ($size->cut_qty ?? 0)
-                        //             ]);
-                        //         }
-                        //     }
-                        // }
                     }
 
                     if((int) $total_production_qty == (int) $laysheet->total_fabric_cutting_qty)
@@ -1043,7 +1025,7 @@ class LaysheetController extends Controller
                     $data['message'] = 'Failed to update status';
                 }
             }else{
-                $data['message'] = 'Double btn clicked';
+                $data['message'] = 'Laysheet already approved';
             }
 
         } catch (\Throwable $th) {

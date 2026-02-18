@@ -32,6 +32,7 @@ use App\Models\Commercial\Import\ImportChildItemDetail;
 use App\Http\Resources\QueryBuilderBaseDataTableCollection;
 use App\Http\Resources\Commercial\ConsignmentListDataTableCollectionEloquent;
 use App\Models\Commercial\CmPiMaster;
+use App\Models\Commercial\Import\ImportChildPi;
 use Dotenv\Result\Success;
 use App\Models\MconTrading\ConsignmentDispatch;
 use App\Models\MconTrading\ChallanItems;
@@ -2246,9 +2247,9 @@ class ChalanController extends Controller
             }
 
             $old_import_child_ids = DB::table('mbmcomm.import_child')->where('import_id', $import_master_id)->pluck('id');
-            $old_import_child_item_details_ids = DB::table('mbmcomm.import_child_item_details')->where('import_id', $import_master_id)->pluck('id');
-            $old_import_child_pi = DB::table('mbmcomm.import_child_pi')->where('import_id', $import_master_id)->get()->keyBy('id');
-            
+            $old_import_child_item_details_ids = DB::table('mbmcomm.import_child_item_details')->whereIn('import_child_id', $old_import_child_ids)->pluck('id');
+            $old_import_child_pi = DB::table('mbmcomm.import_child_pi')->whereIn('import_child_id', $old_import_child_ids)->get()->keyBy('id');
+
             $new_import_child_ids = [];
             $new_import_child_pi_ids = [];
             $new_import_child_item_details_ids = [];
@@ -2289,6 +2290,7 @@ class ChalanController extends Controller
                     }
                 
                     $new_import_child_ids[] =  $import_child_id;
+      
                     foreach ($pi['final_pi_info'] as $pi_item) {
                         if(isset($pi_item['import_child_item_details_id']) && !empty($pi_item['import_child_item_details_id'])){
                             DB::table('mbmcomm.import_child_item_details')
@@ -2416,6 +2418,7 @@ class ChalanController extends Controller
             if(count($removed) > 0)
             {
                 foreach ($removed as $removed_id) {
+                   
                     $old = $old_import_child_pi[$removed_id];
                     $sizeDetails = CmPiSizeDetail::find($old->cm_pi_size_details_id);
                     if($sizeDetails)
@@ -2424,10 +2427,8 @@ class ChalanController extends Controller
                         $sizeDetails->import_value = $sizeDetails->import_value > 0 ? ($sizeDetails->import_value - ($old->imp_value ?? 0)) : 0;
                         $sizeDetails->save();
                     }
-                    
-                    DB::table('mbmcomm.import_child_pi')
-                        ->where('id', $removed_id)
-                        ->delete();
+                    $delete = ImportChildPi::findOrFail($removed_id)->delete();
+                   
                 }
             }
             

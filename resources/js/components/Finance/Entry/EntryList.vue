@@ -246,7 +246,7 @@
                                             <label>Date</label>
                                             <input
                                                 class="form-control"
-                                                :max="fields.date"
+                                                :max="fields.max_date"
                                                 placeholder="Date"
                                                 type="date"
                                                 v-model="fields.date"
@@ -260,8 +260,8 @@
                                             <tr class="text-center">
                                                 <th class="py-1">Cost Center</th>
                                                 <th class="py-1">Ledger</th>
-                                                <th class="py-1">Supplier</th>
-                                                <th class="py-1">Vehicle</th>
+                                                <th class="py-1"></th>
+                                                <th class="py-1"></th>
                                                 <th class="py-1">Debit</th>
                                                 <th class="py-1">Credit</th>
                                                 <th class="py-1">#</th>
@@ -296,6 +296,13 @@
                                                         :reduce="(sp) => sp.sup_id"
                                                         v-model="row.supplier_id"
                                                     ></v-select>
+                                                    <v-select v-if="row.employee_show_hide"
+                                                        :options="attributes.employees"
+                                                        label="name"
+                                                        placeholder="Select Please"
+                                                        :reduce="(emp) => emp.id"
+                                                        v-model="row.employee_id"
+                                                    ></v-select>
                                                 </td>
                                                 <td>
                                                     <v-select v-if="row.vehicle_show_hide"
@@ -327,13 +334,17 @@
                                                 </td>
                                             </tr>
                                             <tr>
-                                                <td colspan="4" class="text-right">Total</td>
+                                                <td colspan="4" class="text-right font-weight-bold">Total</td>
                                                 <td>
                                                     <input
                                                     v-model="totalDebit"
                                                     readonly
                                                     disabled
                                                     class="form-control font-weight-bold text-right"
+                                                    :class="{
+                                                        'bg-danger': parseFloat(totalDebit) != parseFloat(totalCredit),
+                                                        'bg-success': parseFloat(totalDebit) == parseFloat(totalCredit)
+                                                    }"
                                                     />
                                                 </td>
                                                 <td>
@@ -342,6 +353,10 @@
                                                     readonly
                                                     disabled
                                                     class="form-control font-weight-bold text-right"
+                                                    :class="{
+                                                        'bg-danger': parseFloat(totalDebit) != parseFloat(totalCredit),
+                                                        'bg-success': parseFloat(totalDebit) == parseFloat(totalCredit)
+                                                    }"
                                                     />
                                                 </td>
                                                 <td class="text-center">
@@ -349,6 +364,16 @@
                                                         <i class="fa fa-plus-circle fa-2x text-primary"></i>
                                                     </a>
                                                 </td>
+                                            </tr>
+                                            <tr>
+                                                <td colspan="4" class="text-right font-weight-bold">Different</td>
+                                                <td class="text-right">
+                                                    {{ totalCredit - totalDebit > 0 ? totalCredit - totalDebit : '' }}
+                                                </td>
+                                                <td class="text-right">
+                                                    {{ totalDebit - totalCredit > 0 ? totalDebit - totalCredit : '' }}
+                                                </td>
+                                                <td class="text-center"></td>
                                             </tr>
                                             <tr>
                                                 <td colspan="4">
@@ -395,8 +420,10 @@ export default {
             createVoucherModalLoader: false,
             dataSubmitLoader: false,
             unit_cost_centers: [],
+            md_sir_cost_centers: [],
             toggle_sup: [],
             toggle_vehicle: [],
+            toggle_employee: [],
             journalTypes: [
                 { label: "Journal", value: 5 },
                 { label: "Payment", value: 4 },
@@ -407,10 +434,11 @@ export default {
                 notes: "",
                 journal_type: "",
                 date: today,
+                max_date: today,
                 number: "",
                 entries: [
-                    { label: "test-1", supplier_show_hide: false, vehicle_show_hide: false }, 
-                    { label: "test-2", supplier_show_hide: false, vehicle_show_hide: false }
+                    { label: "test-1", supplier_show_hide: false, vehicle_show_hide: false, employee_show_hide: false }, 
+                    { label: "test-2", supplier_show_hide: false, vehicle_show_hide: false, employee_show_hide: false }
                 ],
             },
             entryData: [],
@@ -440,6 +468,8 @@ export default {
     created() {
         this.toggle_sup = this.attributes.supplier_ledger_selection_coa_ids;
         this.toggle_vehicle = this.attributes.vehicle_selection_coa_ids;
+        this.toggle_employee = this.attributes.employee_selection_coa_ids;
+        this.md_sir_cost_centers = this.attributes.md_sir_cost_centers;
         this.getEntryList();
     },
     watch: {
@@ -506,6 +536,12 @@ export default {
             } else {
                 row.vehicle_show_hide = false
             }
+
+            if(this.toggle_employee.includes(parseInt(row.coa_id))){
+                row.employee_show_hide = true;
+            } else {
+                row.employee_show_hide = false
+            }
         },
         async newVoucherCreate() {
             this.createVoucherModal = true;
@@ -514,11 +550,12 @@ export default {
                 unit_id: "",
                 journal_type: "",
                 date: this.today,
+                max_date: this.today,
                 notes: "",
                 number: "",
                 entries: [
-                    { label: "test-1", supplier_show_hide: false, vehicle_show_hide: false },
-                    { label: "test-2", supplier_show_hide: false, vehicle_show_hide: false }
+                    { label: "test-1", supplier_show_hide: false, vehicle_show_hide: false, employee_show_hide: false },
+                    { label: "test-2", supplier_show_hide: false, vehicle_show_hide: false, employee_show_hide: false }
                 ],
             };
         },
@@ -555,16 +592,21 @@ export default {
                     console.log(rsp.data.ids);
                     this.getEntryList();
                     this.journalView(rsp.data.ids);
+                    console.log(this.fields.entries);
+                    this.fields.entries = this.fields.entries.map(item => ({
+                        ...item,
+                        debit: "",
+                        credit: ""
+                    }));
+
                     this.fields = {
                         unit_id: this.fields.unit_id,
                         journal_type: this.fields.journal_type,
                         date: this.today,
-                        notes: "",
+                        max_date: this.today,
+                        notes: this.fields.notes,
                         number: "",
-                        entries: [
-                            { label: "test-1", supplier_show_hide: false, vehicle_show_hide: false },
-                            { label: "test-2", supplier_show_hide: false, vehicle_show_hide: false }
-                        ],
+                        entries: this.fields.entries
                     };
                 } else {
                     $.notify(rsp.data.message, "error");
@@ -576,7 +618,7 @@ export default {
             });
         },
         addMoreEntryItem() {
-            this.fields.entries.push({ label: "test", supplier_show_hide: false, vehicle_show_hide: false });
+            this.fields.entries.push({ label: "test", supplier_show_hide: false, vehicle_show_hide: false, employee_show_hide: false });
         },
         removeEntryItem(index) {
             this.fields.entries.splice(index, 1);
@@ -585,6 +627,11 @@ export default {
             this.unit_cost_centers = this.attributes.cost_centers.filter(
                 (item) => parseInt(item.hr_unit_id) === parseInt(this.fields.unit_id)
             );
+
+            if(parseInt(this.fields.unit_id) > 1){
+                const extra = this.md_sir_cost_centers.slice(0, 5);
+                this.unit_cost_centers.push(...extra);
+            }
         },
         async getEntryList(url){
             this.dataLoading = true;

@@ -691,6 +691,7 @@
                                     <button type="submit" data-toggle="tooltip" data-placement="top" title="Download Levi's To APPAREL Contract Report" class="btn btn-sm btn-danger mr-3"><i class="las la-file-pdf"></i> Levi's</button>
                                   
                                   <button type="submit" data-toggle="tooltip" data-placement="top" title="Download Levi's To APPAREL Contract Report" class="btn btn-sm btn-danger mr-3"><i class="las la-file-pdf"></i> Levi's</button>
+                                  
                                   @else
                                   <button type="submit" data-toggle="tooltip" data-placement="top" title="Download Merch Contract Report" class="btn btn-sm btn-danger mr-3"><i class="las la-file-pdf"></i></button>
                                   @endif --}}
@@ -744,6 +745,15 @@
                                               title="Download IAC To APPAREL Contract Report"
                                               class="btn btn-sm btn-danger mr-3">
                                           <i class="las la-file-pdf"></i> IAC
+                                      </button>
+
+                                  @elseif ($sales->mr_buyer_b_id == 72)
+                                    <button type="button"
+                                              onClick="downloadBor()"
+                                              data-toggle="tooltip" data-placement="top"
+                                              title="Download Borch Contract Report"
+                                              class="btn btn-sm btn-danger mr-3">
+                                          <i class="las la-file-pdf"></i> Borch
                                       </button>
                                   @else
                                       <button type="submit"
@@ -1752,6 +1762,11 @@ function downloadIacLsa() {
 
 function downloadIac() {
     const url = '{{ route('sales-contract.iac-pdf', $sales->id) }}';
+    window.open(url, '_blank');
+}
+
+function downloadBor() {
+    const url = '{{ route('sales-contract.bor-pdf', $sales->id) }}';
     window.open(url, '_blank');
 }
 </script>

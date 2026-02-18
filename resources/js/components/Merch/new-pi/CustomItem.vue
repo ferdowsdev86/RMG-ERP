@@ -42,22 +42,22 @@
         <transition name="fade">
             <div v-show="bookingItem.expand" class="card-body pt-3 pb-2">
                 <div class="form-row">
-                    <!-- UOM -->
                     <div class="form-group col-md-2 col-12 has-float-label mb-3">
                         <input type="text" class="form-control" :value="$parent.uoms[bookingItem.uom]?.name || '-'" readonly>
                         <label for="uom">UOM</label>
                     </div>
-                    <!-- UOM -->
                     <div class="form-group col-md-2 col-12 has-float-label mb-3">
                         <input type="text" class="form-control" :value="bookingItem.art_name || '-'" readonly>
                         <label for="uom">Article</label>
                     </div>
-                    <!-- UOM -->
                     <div class="form-group col-md-2 col-12 has-float-label mb-3">
                         <input type="text" class="form-control" :value="bookingItem.lc_contract_no || '-'" readonly>
                         <label for="uom">Contract No.</label>
                     </div>
-
+                    <div class="form-group col-md-2 col-12 has-float-label mb-3">
+                        <input type="text" class="form-control" v-model="bookingItem.hs_code">
+                        <label for="uom">H.S. Code</label>
+                    </div>
                   </div>
                 
                 <div class="col-md-12" v-if="error_msg.length">

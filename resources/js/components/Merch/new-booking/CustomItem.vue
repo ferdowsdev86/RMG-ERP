@@ -19,7 +19,7 @@
                     <span class="mr-4 ">{{ bookingItem.order_code || '-' }}</span>
 
                     <span class="font-weight-bold mr-3">Style:</span>
-                    <span class="mr-4 ">{{ bookingItem.stl_no || '-' }}</span>
+                    <span class="mr-4 style_text" :title="bookingItem.stl_no || '-'">{{ bookingItem.stl_no || '-' }}</span>
 
                     <span class="font-weight-bold mr-3">Costing UOM:</span>
                     <span class="mr-4 ">{{ bookingItem.costing_uom || '-' }}</span>
@@ -51,7 +51,7 @@
                             <div class="row pt-2">
                             <div class="col-12 d-flex justify-content-between"
                                         v-for="(column, column_index) in columns"
-                                        :key="column_index"
+                                        :key="column_index+'_'+index"
                                         style="padding-bottom: 0px; padding-top: 3px">
 
                                     <h6>{{ column.value }}</h6>
@@ -59,9 +59,9 @@
                                     <div class="custom-control custom-switch custom-switch-color custom-control-inline m-0">
                                         <input type="checkbox"
                                             class="custom-control-input bg-primary float-right"
-                                            :id="`${column.key+'_'+column_index}`"
+                                            :id="`${column.key+'_'+column_index+'_'+index}`"
                                             v-model="column.visible" @click.stop>
-                                        <label class="custom-control-label" style="min-width: 0px;" :for="`${column.key+'_'+column_index}`"></label>
+                                        <label class="custom-control-label" style="min-width: 0px;" :for="`${column.key+'_'+column_index+'_'+index}`"></label>
                                     </div>
                                 </div>
                             </div>
@@ -560,5 +560,11 @@ export default {
 .pill-toggle span.active {
   background: #38c172;
   color: #fff;
+}
+.style_text{
+    overflow: hidden;
+    text-overflow: ellipsis;
+    max-width: 125px;
+    white-space: nowrap;
 }
 </style>

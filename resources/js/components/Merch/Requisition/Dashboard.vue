@@ -230,6 +230,10 @@
                         <!-- {{this.modalData.reduce((sum, item) => sum + (Number(item.sewing_qty) || 0),0)}} -->
                         {{ filteredTotalProdQty() }}
                         |
+                        Lag Panel Qty:
+                        <!-- {{this.modalData.reduce((sum, item) => sum + (Number(item.sewing_qty) || 0),0)}} -->
+                        {{ filteredTotalProdLagQty() }}
+                        |
                         Delivery Qty: {{this.modalData.reduce((sum, item) => sum + (Number(item.delivery_qty) || 0),
                             0)}}
                     </div>
@@ -260,6 +264,7 @@
                                 <th class="bg-primary text-center text-white nowrap">Required Date</th>
                                 <th class="bg-primary text-center text-white nowrap">Production Date</th>
                                 <th class="bg-primary text-center text-white nowrap">Production Qty</th>
+                                <th class="bg-primary text-center text-white nowrap">Lag Panel Qty</th>
                                 <th class="bg-primary text-center text-white nowrap">Delivery Qty</th>
                                 <th class="bg-primary text-center text-white nowrap">Delivery Date</th>
                             </tr>
@@ -280,7 +285,8 @@
                                 <td class="text-center nowrap">{{ r.requisition_date ? r.requisition_date : '-' }}</td>
                                 <td class="text-center nowrap">{{ r.required_date ? r.required_date : '-' }}</td>
                                 <td class="text-center nowrap">{{ r.action_date ? r.action_date : '-' }}</td>
-                                <td class="text-center nowrap">{{ r.sewing_qty ? r.sewing_qty : '-' }}</td>
+                                <td class="text-center nowrap">{{ r.sewing_qty ? (r.exclude_status == 0?r.sewing_qty:0) : '-' }}</td>
+                                <td class="text-center nowrap">{{ (r.exclude_status == 1?r.sewing_qty:'-') }}</td>
                                 <td class="text-center nowrap">{{ r.delivery_qty ? r.delivery_qty : '-' }}</td>
                                 <td class="text-center nowrap">{{ r.sample_delevary_date ? r.sample_delevary_date : '-'
                                     }}</td>
@@ -812,7 +818,44 @@ export default {
 
                     return false;
                 })
-                .reduce((sum, item) => sum + (Number(item.sewing_qty) || 0), 0);
+                .reduce((sum, item) => {
+                    if (item.exclude_status != 0) return sum;
+                    return sum + (Number(item.sewing_qty) || 0);
+                }, 0);
+        },
+
+        filteredTotalProdLagQty() {
+            if (!this.modalData || !this.filterContext.mode) return 0;
+
+            return this.modalData
+                .filter(item => {
+                    const date = item.action_date?.toString().slice(0, 10);
+                    if (!date) return false;
+
+                    // DAY FILTER
+                    if (this.filterContext.mode === "day") {
+                        return date === this.filterContext.date;
+                    }
+
+                    // WEEK FILTER
+                    if (this.filterContext.mode === "week") {
+                        return (
+                            date >= this.filterContext.weekRange.start &&
+                            date <= this.filterContext.weekRange.end
+                        );
+                    }
+
+                    // MONTH FILTER
+                    if (this.filterContext.mode === "month") {
+                        return date.startsWith(this.filterContext.monthPrefix);
+                    }
+
+                    return false;
+                })
+                .reduce((sum, item) => {
+                    if (item.exclude_status != 1) return sum;
+                    return sum + (Number(item.sewing_qty) || 0);
+                }, 0);
         },
 
         async openDayDetails(unit_id, buyer, day, type = 'normal') {
@@ -1164,6 +1207,7 @@ export default {
                 'Requisition Date',
                 'Required Date',
                 'Sewing Qty',
+                'Lag Panel Qty',
                 'Delivery Qty',
                 'Delivery Date'
             ];
@@ -1184,7 +1228,9 @@ export default {
                     item.quantity || 0,
                     item.requisition_date || '-',
                     item.required_date || '-',
-                    item.sewing_qty || 0,
+                    // item.sewing_qty || 0,
+                    (item.exclude_status == 0?item.sewing_qty:0),
+                    (item.exclude_status == 1?item.sewing_qty:0),
                     item.delivery_qty || 0,
                     item.sample_delevary_date || '-'
                 ];
@@ -1195,10 +1241,15 @@ export default {
             excelData.push([]);
             const totalReq = this.modalData.reduce((sum, item) => sum + (Number(item.quantity) || 0), 0);
             const totalSew = this.modalData.reduce((sum, item) => sum + (Number(item.sewing_qty) || 0), 0);
+            const totalLagSew = this.modalData.reduce(
+                (sum, item) =>
+                    sum + (Number((item.exclude_status == 1 ? item.sewing_qty : 0)) || 0),
+                0
+            );
             const totalDel = this.modalData.reduce((sum, item) => sum + (Number(item.delivery_qty) || 0), 0);
             const pending = totalReq - totalDel;
 
-            excelData.push(['SUMMARY', '', '', '', '', '', '', '', '', this.filteredTotalQty(), '', '', totalSew, totalDel, '']);
+            excelData.push(['SUMMARY', '', '', '', '', '', '', '', '', this.filteredTotalQty(), '', '', this.filteredTotalProdQty(), totalLagSew, totalDel, '']);
 
             const ws = XLSX.utils.aoa_to_sheet(excelData);
 

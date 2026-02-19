@@ -252,6 +252,7 @@ class sampleRequisitionController extends Controller
         $sewingSub = DB::table('mr_sample_requisition_stage')
             ->select(
                 'requisition_id',
+                'exclude_status',
                 DB::raw('SUM(qty) as sewing_qty'),
                 DB::raw("MAX(action_date) as action_date")
             )
@@ -266,6 +267,7 @@ class sampleRequisitionController extends Controller
                 'mb.b_shortname',
                 'mst.sample_name',
                 'ms.stl_no',
+                'srs.exclude_status',
                 'srs.sewing_qty',
                 'srs.action_date'
             )

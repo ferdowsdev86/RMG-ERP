@@ -350,7 +350,7 @@
                                 <td class="text-center nowrap">{{ m.date ?? '-' }}</td>
                                 <td class="text-center nowrap">{{ m.required_qty ?? '-' }}</td>
                                 <td class="text-center nowrap">{{ m.target ?? '-' }}</td>
-                                <td class="text-center nowrap">{{ m.achievement ?? '-' }}</td>
+                                <td class="text-center nowrap">{{ m.achievement ?? '-' }}({{ m.total_achievement ?? '-' }})</td>
                                 <td class="text-center nowrap">{{ m.avg_smv ?? '-' }}</td>
                                 <td class="text-center nowrap">{{ m.mp ?? '-' }}</td>
                                 <td class="text-center nowrap">{{ m.mp > 0 ? (m.achievement / m.mp).toFixed(2) : '-' }}
@@ -717,6 +717,7 @@ export default {
                 sum_required_qty: sum("required_qty"),
                 sum_target: sum("target"),
                 sum_achievement: sum("achievement"),
+                sum_total_achievement: sum("total_achievement"),
 
                 sum_mp: avg("mp"),
                 sum_wh: avg("wh"),
@@ -1249,6 +1250,7 @@ export default {
                 "Date",
                 "Required Qty",
                 "Target",
+                "Achievement With Leg Panel",
                 "Achievement",
                 "AVG SMV",
                 "MP",
@@ -1266,6 +1268,7 @@ export default {
                 "TOTAL",
                 t.sum_required_qty,
                 t.sum_target,
+                t.sum_total_achievement,
                 t.sum_achievement,
                 t.avg_smv,
                 t.sum_mp,
@@ -1281,6 +1284,7 @@ export default {
                     row.date ?? "-",
                     row.required_qty ?? "-",
                     row.target ?? "-",
+                    row.total_achievement ?? "-",
                     row.achievement ?? "-",
                     row.avg_smv ?? "-",
                     row.mp ?? "-",

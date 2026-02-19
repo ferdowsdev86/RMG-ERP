@@ -1156,6 +1156,7 @@ export default {
                 'Unit',
                 'Buyer',
                 'Style',
+                'SMV',
                 'Color',
                 'Size',
                 'Requisition Qty',
@@ -1176,6 +1177,7 @@ export default {
                     item.hr_unit_short_name || '-',
                     item.b_shortname || '-',
                     item.stl_no || '-',
+                    item.stl_smv || '-',
                     item.color || '-',
                     item.size || '-',
                     item.quantity || 0,
@@ -1195,7 +1197,7 @@ export default {
             const totalDel = this.modalData.reduce((sum, item) => sum + (Number(item.delivery_qty) || 0), 0);
             const pending = totalReq - totalDel;
 
-            excelData.push(['SUMMARY', '', '', '', '', '', '', '', totalReq, '', '', totalSew, totalDel, '']);
+            excelData.push(['SUMMARY', '', '', '', '', '', '', '', '', this.filteredTotalQty(), '', '', totalSew, totalDel, '']);
 
             const ws = XLSX.utils.aoa_to_sheet(excelData);
 

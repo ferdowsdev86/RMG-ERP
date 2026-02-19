@@ -628,7 +628,7 @@ export default {
                             icon: "fa-pencil",
                             url: row => `merch/po-modify/${row.po_id}`,
                             disabled: row => {
-                                if(row.sent_commercial == 1) {
+                                if(row.sent_commercial == 1 || row.cutting_status == 1) {
                                     return true;
                                 } else {
                                     if(this.attributes.edit_po){

@@ -26,7 +26,7 @@
       aria-labelledby="right_modal_item"
       aria-modal="true"
     >
-      <div class="modal-dialog" style="max-width: 600px;">
+      <div class="modal-dialog" style="max-width: 700px;">
         <div class="modal-content">
           <div class="modal-header">
             <h3 class="font-weight-bold"><strong>Update Status</strong></h3>
@@ -76,6 +76,7 @@
                       <th class="vertical-align">Remarks </th>
                       <th class="vertical-align" nowrap>Total Prod Qty</th>
                       <th class="vertical-align" nowrap>Total Reject Qty</th>
+                      <th class="vertical-align" nowrap>Status</th>
                     </tr>
                   </thead>
                   <tbody class="xyz-body">
@@ -110,6 +111,12 @@
                         </td>
                         <td nowrap>
                           {{ item.total_reject_qty }}
+                        </td>
+                        <td nowrap>
+                          <template v-if="item.stage == 'Sewing Completed'">
+                            <input type="checkbox" class="bg-success" v-model="item.exclude_status" style="width: 20px; height: 20px;" />
+                          </template>
+                          <template v-else></template>
                         </td>
                       </tr>
                     </template>
@@ -869,6 +876,7 @@ export default {
         delivery_date: null,
         stages: [],
         req_id: null,
+        exclude_status: null,
       },
       checkAll: false,
       // dataUrl: "requisition",
@@ -1382,6 +1390,7 @@ export default {
         delivery_date: null,
         stages: [],
         req_id: dt.req_id,
+        exclude_status: 0
       };
       // this.updateField.req_id = dt.req_id;
     },
@@ -1403,6 +1412,7 @@ export default {
               delivery_date: null,
               stages: [],
               req_id: null,
+              exclude_status: 0
             };
           }
           

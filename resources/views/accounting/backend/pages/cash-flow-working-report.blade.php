@@ -21,7 +21,7 @@
                 <li><a href="#">Cash Flow Working Report</a></li>
             </ul>
         </div>
-        <cash-flow-working-report :attrs="{{ json_encode($data) }}"></cash-flow-working-report>
+        <cash-flow-working-report></cash-flow-working-report>
     </div>
 </div>
 @endsection

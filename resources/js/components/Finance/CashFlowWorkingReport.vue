@@ -55,9 +55,6 @@
                                     <tr class="text-center bg-aliceblue">
                                         <th class="py-1">Item Head</th>
                                         <th class="py-1">Amount</th>
-                                        <th class="py-1">Projection {{ attrs.projection_1 }}</th>
-                                        <th class="py-1">Projection {{ attrs.projection_2 }}</th>
-                                        <th class="py-1">Projection {{ attrs.projection_3 }}</th>
                                     </tr>
                                 </thead>
                                 <tbody>
@@ -66,9 +63,6 @@
                                         <tr v-for="(dt, i) in Object.values(item.items)" :key="i">
                                             <td class="py-1">{{ dt.item_head }}</td>
                                             <td class="py-1 text-right">{{ dt.amount }}</td>
-                                            <td class="py-1 text-right">{{ dt.projection_1 }}</td>
-                                            <td class="py-1 text-right">{{ dt.projection_2 }}</td>
-                                            <td class="py-1 text-right">{{ dt.projection_3 }}</td>
                                         </tr>
                                         <!-- Section Row -->
                                         <tr :key="'section-'+s">
@@ -76,9 +70,6 @@
                                                 Total {{ item.section }}
                                             </td>
                                             <td class="font-weight-bold text-right">{{ item.amount }}</td>
-                                            <td></td>
-                                            <td></td>
-                                            <td></td>
                                         </tr>
                                         <tr v-if="parseInt(item.sort) === 1">
                                             <td class="font-weight-bold text-right">
@@ -103,7 +94,7 @@
 <script>
 export default {
     name: "CashFlowWorkingReport",
-    props: ['attrs'],
+    props: [],
     data() {
         return {
             pageLoader: false,

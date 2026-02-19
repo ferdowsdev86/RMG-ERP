@@ -36,7 +36,8 @@
                             <thead>
                                 <tr class="text-center bg-aliceblue">
                                     <th class="py-1">Item Head</th>
-                                    <th class="py-1">Code</th>
+                                    <th class="py-1">Ledger Codes</th>
+                                    <th class="py-1">Group Codes</th>
                                     <th class="py-1">Status</th>
                                     <th class="py-1"></th>
                                 </tr>
@@ -54,6 +55,7 @@
                                     <tr v-for="(dt, i) in Object.values(item.items)" :key="i">
                                         <td class="py-1">{{ dt.item_head }}</td>
                                         <td class="py-1 text-center">{{ dt.coa_code }}</td>
+                                        <td class="py-1 text-center">{{ dt.group_codes }}</td>
                                         <td class="py-1 text-center">
                                             {{ dt.status == 1 ? 'Active' : 'Not Active' }}
                                         </td>
@@ -133,43 +135,26 @@
                                             />
                                         </div>
                                     </div>
-                                    <!-- <div class="col-md-2">
-                                        <div class="form-group has-float-label">
-                                            <label>Projection for {{ attrs.projection_1 }}</label>
-                                            <input
-                                                class="form-control"
-                                                type="number"
-                                                v-model="fields.projection_1"
-                                            />
-                                        </div>
-                                    </div>
-                                    <div class="col-md-2">
-                                        <div class="form-group has-float-label">
-                                            <label>Projection for {{ attrs.projection_2 }}</label>
-                                            <input
-                                                class="form-control"
-                                                type="number"
-                                                v-model="fields.projection_2"
-                                            />
-                                        </div>
-                                    </div>
-                                    <div class="col-md-2">
-                                        <div class="form-group has-float-label">
-                                            <label>Projection for {{ attrs.projection_3 }}</label>
-                                            <input
-                                                class="form-control"
-                                                type="number"
-                                                v-model="fields.projection_3"
-                                            />
-                                        </div>
-                                    </div> -->
                                 </div>
                                 <template>
                                     <div class="row mb-2" v-for="(dt, i) in multipleCoas" :key="i">
-                                        <div class="col-md-7">
+                                        <div class="col-md-4">
                                             <div class="form-group has-float-label mb-1">
                                                 <v-select
-                                                    :options="attrs.coa_ids"
+                                                    :options="attrs.group_ids"
+                                                    label="name"
+                                                    placeholder="Select Please"
+                                                    :reduce="(gcd) => gcd.id"
+                                                    v-model="dt.group_id"
+                                                    @input="getLedgerIds(dt)"
+                                                ></v-select>
+                                                <label>Group Code</label>
+                                            </div>
+                                        </div>
+                                        <div class="col-md-4">
+                                            <div class="form-group has-float-label mb-1">
+                                                <v-select
+                                                    :options="dt.coa_ids"
                                                     label="name"
                                                     placeholder="Select Please"
                                                     :reduce="(coa) => coa.id"
@@ -178,7 +163,7 @@
                                                 <label>Ledger Code</label>
                                             </div>
                                         </div>
-                                        <div class="col-md-4">
+                                        <div class="col-md-3">
                                             <div class="form-group has-float-label mb-1">
                                                 <v-select
                                                     :options="types"
@@ -272,7 +257,7 @@ export default {
                 {label : 'Credit', key: 'Cr'}
             ],
             multipleCoas: [
-                {coa_id: '', dr_cr: ''}
+                {group_id: '', coa_id: '', dr_cr: ''}
             ],
             projections: [
                 {month: '', amount: ''}
@@ -282,10 +267,7 @@ export default {
                 section: '',
                 item_head: '',
                 status: '',
-                projections: [],
-                projection_1: '',
-                projection_2: '',
-                projection_3: '',
+                projections: []
             },
             filter: {
                 section: ''
@@ -296,9 +278,12 @@ export default {
         this.getData();
     },
     methods:{
+        getLedgerIds(dt){
+            dt.coa_ids = dt.group_id ? this.attrs.coa_ids.filter(el => el.account_group_id == dt.group_id) : this.attrs.coa_ids;
+        },
         moreCoas(){
             this.multipleCoas.push(
-                {coa_id: '', dr_cr: ''}
+                {group_id: '', coa_id: '', dr_cr: '', coa_ids: this.attrs.coa_ids}
             );
         },
         removeCoas(index) {
@@ -316,10 +301,22 @@ export default {
             console.log(dt);
             this.createModal = true;
             if(dt){
-                this.multipleCoas = dt.coa_id.map(el => ({
-                    coa_id: el.coa_id,
-                    dr_cr: el.dr_cr
-                })); 
+                
+                this.multipleCoas = [
+                    ...dt.group_ids.map(el => ({
+                        group_id: el.group_id,
+                        coa_id: '',
+                        dr_cr: el.dr_cr,
+                        coa_ids: this.attrs.coa_ids
+                    })),
+
+                    ...dt.coa_id.map(el => ({
+                        group_id: '',
+                        coa_id: el.coa_id,
+                        dr_cr: el.dr_cr,
+                        coa_ids: this.attrs.coa_ids
+                    }))
+                ];
                 
                 this.projections = dt.projections.map(el => ({
                     month: el.month,
@@ -327,7 +324,7 @@ export default {
                 })); 
             } else {
                 this.multipleCoas = [
-                    {coa_id: '', dr_cr: ''}
+                    {group_id: '', coa_id: '', dr_cr: '', coa_ids: this.attrs.coa_ids}
                 ];
 
                 this.projections = [
@@ -340,10 +337,7 @@ export default {
                 section: section ? section : (dt ? dt.section : ''),
                 item_head: dt ? dt.item_head : '',
                 status: dt ? dt.status : '',
-                projections: [],
-                projection_1: dt ? dt.projection_1 : '',
-                projection_2: dt ? dt.projection_2 : '',
-                projection_3: dt ? dt.projection_3 : '',
+                projections: []
             };
             console.log(this.fields);
         },

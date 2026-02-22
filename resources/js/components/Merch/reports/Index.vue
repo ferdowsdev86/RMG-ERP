@@ -588,6 +588,28 @@
                                     </div>
                                 </div>
                             </div>
+                            
+                            <div v-if="fields.report_type === 'order_po_details'">
+                                Priority Order : &nbsp; 
+                                <div class="form-inline mb-3 d-inline">
+                                    <div class="custom-control custom-checkbox custom-control-inline">
+                                        <input type="checkbox" id="priority_regular" class=" custom-control-input" v-model="fields.priority_label" value="N" />
+                                        <label class="custom-control-label cursor-pointer" for="priority_regular"> Regular</label>
+                                    </div>
+                                    <div class="custom-control custom-checkbox custom-control-inline" >
+                                        <input type="checkbox" id="priority_hv" class=" custom-control-input" v-model="fields.priority_label" value="HV"/>
+                                        <label class="custom-control-label cursor-pointer" for="priority_hv"> HV</label>
+                                    </div>
+                                    <div class="custom-control custom-checkbox custom-control-inline">
+                                        <input type="checkbox" id="priority_regular_sl" class=" custom-control-input" v-model="fields.priority_label" value="SL" />
+                                        <label class="custom-control-label cursor-pointer" for="priority_regular_sl"> SL</label>
+                                    </div>
+                                    <div class="custom-control custom-checkbox custom-control-inline" >
+                                        <input type="checkbox" id="priority_hv_sl" class=" custom-control-input" v-model="fields.priority_label" value="HV_SL"/>
+                                        <label class="custom-control-label cursor-pointer" for="priority_hv_sl"> HV_SL</label>
+                                    </div>
+                                </div>
+                            </div>
                             <div v-if="fields.report_type === 'order_po_details'">
                                 Category : &nbsp; 
                                 <div class="form-inline mb-3 d-inline">
@@ -1149,6 +1171,7 @@ export default {
                 ex_factory_category: 'order_po',
                 unit_category: 'production',
                 export_search_dates:[],
+                priority_label: [],
                 columns: [
                     { sl: 1, name: "buyer" },
                     { sl: 2, name: "style" },
@@ -1254,6 +1277,13 @@ export default {
                                 this.fields.order_id = this.$route.query.order_id;
                             }
                             this.filter();
+                        } else if(this.fields.report_type === 'order_po_details'){
+                            if(this.$route.query.priority_label) {
+                                this.fields.ex_factory_from = this.$route.query.ex_factory_from;
+                                this.fields.ex_factory_to = this.$route.query.ex_factory_to;
+                                this.fields.priority_label = this.$route.query.priority_label;
+                                this.filter();
+                            }
                         }
 
                     } else {

@@ -822,6 +822,13 @@
                                                     <a href="{{ url('merch/reports/builder?report_type=capacity_utilization_prod_unit_base') }}">Capacity Utilization</a>
                                                 </li>
                                                 <li>
+                                                    @php
+                                                        $fromMonth = date('Y-m-01');
+                                                        $toMonth = date('Y-m-t', strtotime('+6 month'));
+                                                    @endphp
+                                                    <a href='{{ url("merch/reports/builder?report_type=order_po_details&ex_factory_from=$fromMonth&ex_factory_to=$toMonth&priority_label=SL&priority_label=HV&priority_label=HV_SL") }}'>Priority Order</a>
+                                                </li>
+                                                <li>
                                                     <a href="{{ url('/order-reconciliaion-report') }}">Order Reconciliation Report</a>
                                                 </li>
                                                  <li>

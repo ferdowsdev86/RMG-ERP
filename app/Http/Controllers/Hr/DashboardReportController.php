@@ -110,7 +110,7 @@ class DashboardReportController extends Controller
             $subSections = DB::table('hr_subsection_new')
                 ->pluck('hr_subsection_name', 'hr_subsection_id');
             $getLocation = collect(location_by_id())->pluck('hr_location_name', 'hr_location_id');
-            // dd($newDepartment, $newSection, $newSubSection);
+            // dd($departments);
             $employees->transform(function ($emp) use (
                     $attendance,
                     $leave,
@@ -147,8 +147,7 @@ class DashboardReportController extends Controller
                     $emp->ot_amount = $emp->ot_hour
                         ? $emp->ot_hour * (($emp->basic / 208) * 2)
                         : 0;
-
-                    $emp->department = isset($departments[$emp->new_department_id])?($departments[$emp->new_department_id]->hr_designation_name ?? '(Blank)'):'(Blank)';
+                    $emp->department = isset($departments[$emp->new_department_id])?($departments[$emp->new_department_id]->hr_department_name ?? '(Blank)'):'(Blank)';
                     $emp->section    = $sections[$emp->new_section_id] ?? null;
                     $emp->subsection = $subSections[$emp->new_subsection_id] ?? null;
                     $emp->location   = $getLocation[$emp->as_location] ?? null;

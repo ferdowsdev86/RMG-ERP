@@ -10,6 +10,23 @@
                 </div>
             </div>
             <div class="card-body">
+                <div class="row w-75 m-auto">
+                    <div class="col-lg-4">
+                        <div class="form-group has-float-label">
+                            <input type="date" v-model="filter.from" class="form-control">
+                            <label>From</label>
+                        </div>
+                    </div>
+                    <div class="col-lg-4">
+                        <div class="form-group has-float-label">
+                            <input type="date" v-model="filter.to" class="form-control">
+                            <label>To</label>
+                        </div>
+                    </div>
+                    <div class="col-lg-4">
+                        <button class="btn btn-primary btn-block" @click="getData">Search</button>
+                    </div>
+                </div>
                 <div class="row" v-if="pageLoader">
                     <div class="col">
                         <div class="panel">
@@ -32,53 +49,77 @@
                 </div>
                 <template v-else>
                     <div class="row w-75 m-auto">
-                        <div class="col-lg-4">
-                            <div class="form-group has-float-label">
-                                <input type="date" v-model="filter.from" class="form-control">
-                                <label>From</label>
-                            </div>
-                        </div>
-                        <div class="col-lg-4">
-                            <div class="form-group has-float-label">
-                                <input type="date" v-model="filter.to" class="form-control">
-                                <label>To</label>
-                            </div>
-                        </div>
-                        <div class="col-lg-4">
-                            <button class="btn btn-primary btn-block" @click="getData">Search</button>
-                        </div>
-                    </div>
-                    <div class="row w-75 m-auto">
                         <div class="col-lg-12">
                             <table class="table table-bordered">
                                 <thead>
                                     <tr class="text-center bg-aliceblue">
-                                        <th class="py-1">Item Head</th>
+                                        <th class="py-1" rowspan="2">Item Head</th>
+                                        <th class="py-1">
+                                            Cash Flow Actual <br>
+                                            {{ filter.from }} to {{ filter.to }}
+                                        </th>
+                                    </tr>
+                                    <tr class="text-center bg-aliceblue">
                                         <th class="py-1">Amount</th>
                                     </tr>
                                 </thead>
                                 <tbody>
+                                    <tr>
+                                        <td class="font-weight-bold text-right">
+                                            Opening Cash & Cash Equivalent
+                                        </td>
+                                        <td class="font-weight-bold text-right">0</td>
+                                    </tr>
                                     <template v-for="(item, s) in rspData">
                                         <!-- Items Row -->
                                         <tr v-for="(dt, i) in Object.values(item.items)" :key="i">
                                             <td class="py-1">{{ dt.item_head }}</td>
-                                            <td class="py-1 text-right">{{ dt.amount }}</td>
+                                            <td class="py-1 text-right">
+                                                {{ Number(dt.amount).toFixed(2) }}
+                                            </td>
                                         </tr>
                                         <!-- Section Row -->
                                         <tr :key="'section-'+s">
                                             <td class="font-weight-bold text-right">
                                                 Total {{ item.section }}
                                             </td>
-                                            <td class="font-weight-bold text-right">{{ item.amount }}</td>
+                                            <td class="font-weight-bold text-right">
+                                                {{ Number(item.amount).toFixed(2) }}
+                                            </td>
                                         </tr>
                                         <tr v-if="parseInt(item.sort) === 1">
                                             <td class="font-weight-bold text-right">
                                                 Operating Profit
                                             </td>
-                                            <td class="font-weight-bold text-right">{{ rspData[0].amount - rspData[1].amount }}</td>
-                                            <td></td>
-                                            <td></td>
-                                            <td></td>
+                                            <td class="font-weight-bold text-right">
+                                                {{ Number(rspData[0].amount - rspData[1].amount).toFixed(2) }}
+                                            </td>
+                                        </tr>
+                                        <tr v-if="parseInt(item.sort) === 3">
+                                            <td class="font-weight-bold text-right">
+                                                NET PROFIT
+                                            </td>
+                                            <td class="font-weight-bold text-right">
+                                                {{ Number(rspData[0].amount - rspData[1].amount + rspData[2].amount - rspData[3].amount).toFixed(2) }}
+                                            </td>
+                                        </tr>
+                                    </template>
+                                    <template>
+                                        <tr>
+                                            <td class="font-weight-bold text-right">
+                                                Net Cash Inflow/(Outflow)
+                                            </td>
+                                            <td class="font-weight-bold text-right">
+                                                {{ Number(rspData[0].amount - rspData[1].amount + rspData[2].amount - rspData[3].amount + rspData[4].amount - rspData[5].amount).toFixed(2) }}
+                                            </td>
+                                        </tr>
+                                        <tr>
+                                            <td class="font-weight-bold text-right">
+                                                Closing Cash & Cash Equivalent
+                                            </td>
+                                            <td class="font-weight-bold text-right">
+                                                {{ Number(rspData[0].amount - rspData[1].amount + rspData[2].amount - rspData[3].amount + rspData[4].amount - rspData[5].amount).toFixed(2) }}
+                                            </td>
                                         </tr>
                                     </template>
                                 </tbody>
@@ -94,7 +135,7 @@
 <script>
 export default {
     name: "CashFlowWorkingReport",
-    props: [],
+    props: ['attrs'],
     data() {
         return {
             pageLoader: false,
@@ -105,7 +146,13 @@ export default {
             }
         }
     },
-    created() {
+    created() {        
+        console.log(this.attrs);
+        this.filter = {
+            from: this.attrs.from,
+            to: this.attrs.to
+        };
+        console.log(this.filter);
         this.getData();
     },
     methods:{

@@ -252,6 +252,7 @@ class sampleRequisitionController extends Controller
         $sewingSub = DB::table('mr_sample_requisition_stage')
             ->select(
                 'requisition_id',
+                'exclude_status',
                 DB::raw('SUM(qty) as sewing_qty'),
                 DB::raw("MAX(action_date) as action_date")
             )
@@ -266,6 +267,7 @@ class sampleRequisitionController extends Controller
                 'mb.b_shortname',
                 'mst.sample_name',
                 'ms.stl_no',
+                'srs.exclude_status',
                 'srs.sewing_qty',
                 'srs.action_date'
             )
@@ -600,7 +602,9 @@ class sampleRequisitionController extends Controller
                 'msrs.requisition_id',
                 'msrs.action_date',
                 'msrs.qty',
-                'msr.stl_smv'
+                'msrs.exclude_status',
+                'msr.stl_smv',
+                DB::raw("msr.stl_smv*msrs.qty as produce_minute")
             )
             ->leftJoin('mr_sample_requisition as msr', 'msr.req_id', '=', 'msrs.requisition_id')
             ->whereBetween('msrs.action_date', [$startDate, $endDate])
@@ -643,6 +647,7 @@ class sampleRequisitionController extends Controller
         $achievementByDate = $msrsRecords->groupBy(function ($item) {
             return date('Y-m-d', strtotime($item->action_date));
         });
+        // dd($achievementByDate);
 
         $targetByDate = $targetRecords->groupBy(function ($item) {
             return date('Y-m-d', strtotime($item->target_date));
@@ -661,17 +666,22 @@ class sampleRequisitionController extends Controller
             
             // Get achievement data for this date
             $achievementItems = $achievementByDate->get($date, collect());
-
+            
             // Calculate average SMV
             // $filteredSmv = $smvItems->pluck('stl_smv')->filter(fn($v) => $v > 0);
             // $avgSmv = $filteredSmv->count() > 0 ? round($filteredSmv->avg(), 2) : 0;
             $filteredSmv = $achievementItems->where('stl_smv', '>', 0)->pluck('stl_smv');
-            $avgSmv = $filteredSmv->count() > 0 ? round($filteredSmv->avg(), 2) : 0;
+            // $avgSmv = $filteredSmv->count() > 0 ? round($filteredSmv->avg(), 2) : 0;
             // dd($filteredSmv);
             // Calculate average achievement (qty)
             $filteredQty = $achievementItems->pluck('qty')->filter(fn($v) => $v > 0);
-            $achievement = $filteredQty->count() > 0 ? round($filteredQty->sum(), 2) : 0;
-
+            $achievement = $filteredQty->count() > 0 ? round($achievementItems->where('exclude_status', 0)->sum('qty'), 2) : 0;
+            $total_achievement = $filteredQty->count() > 0 ? round($filteredQty->sum(), 2) : 0;
+            $totalProduceMinute = $achievementItems->sum('produce_minute')??0;
+            $avgSmv = 0;
+            if($achievement > 0 && $totalProduceMinute > 0) {
+                $avgSmv = round($totalProduceMinute/$achievement, 2);
+            }
             // Calculate average target (qty)
             $filteredTarget = $targetByDate->get($date, collect())->pluck('target')->filter(fn($v) => $v > 0);
             $target = $filteredTarget->count() > 0 ? round($filteredTarget->sum(), 2) : 0;
@@ -697,7 +707,9 @@ class sampleRequisitionController extends Controller
                 'date'          => date('d-M', strtotime($date)),
                 'required_qty'  => $requiredQty,
                 'target'        => $target,
+                'total_achievement'   => $total_achievement,
                 'achievement'   => $achievement,
+                'avg_smv'       => $avgSmv,
                 'avg_smv'       => $avgSmv,
                 'mp'            => $mp,
                 'wh'            => $wh,
@@ -1210,6 +1222,7 @@ class sampleRequisitionController extends Controller
             $getStage = DB::table('mr_sample_requisition_stage')
                 ->select(
                     'stage',
+                    'exclude_status',
                     DB::raw('SUM(qty) as total_qty'),
                     DB::raw('SUM(reject_qty) as total_reject_qty')
                 )
@@ -1263,7 +1276,7 @@ class sampleRequisitionController extends Controller
                 ]);
             }*/
 
-
+            // dd($req->stages);
             foreach ($req->stages as $stage) {
                 if($stage['stage'] == 'PCD Failed' && $req->pcd_failed == true) {
                     DB::table('mr_sample_requisition_stage')->updateOrInsert(
@@ -1283,18 +1296,21 @@ class sampleRequisitionController extends Controller
                     );
                 } else if($stage['stage'] != 'PCD Failed') {
                     $rowStage = $getStage->get($stage['stage']);
-
+                    // dd($getStage);
                     $currentQty      = (int) ($rowStage->total_qty ?? 0);
                     $totalRejectQty  = (int) ($rowStage->total_reject_qty ?? 0);
 
                     $newQty    = (int) ($stage['qty'] ?? 0);
                     $rejectQty = (int) ($stage['reject_qty'] ?? 0);
+                    $excludeStatus = isset($stage['exclude_status']) && $stage['exclude_status'] == true?1: 0;
+                    $oldExcludeStatus = $rowStage->exclude_status??0;
 
                     if (
                         $newQty > 0 ||
                         $currentQty > 0 ||
                         $rejectQty > 0 ||
-                        $totalRejectQty > 0
+                        $totalRejectQty > 0 ||
+                        $oldExcludeStatus != $excludeStatus
                     ) {
 
                         $stageTotalQty = $currentQty + $newQty;
@@ -1309,6 +1325,7 @@ class sampleRequisitionController extends Controller
                                 'qty'             => $newQty,
                                 'reject_qty'      => $rejectQty,
                                 'remarks'         => $stage['remarks'] ?? null,
+                                'exclude_status'  => isset($stage['exclude_status']) && $stage['exclude_status'] == true?1: 0,
                                 'delivery_status' => $sampleReq->quantity >= $stageTotalQty ? 1 : 0,
                                 'created_by'      => auth()->id(),
                                 'updated_at'      => now(),
@@ -6422,6 +6439,13 @@ class sampleRequisitionController extends Controller
                     DB::raw("SUM(s.qty) as total_qty"),
                     DB::raw("SUM(s.reject_qty) as total_reject_qty"),
                     DB::raw("
+                        CASE 
+                            WHEN s.action_date = '{$request->delivery_date}' 
+                            THEN s.exclude_status
+                            ELSE 0 
+                        END as exclude_status
+                    "),
+                    DB::raw("
                         SUM(
                             CASE 
                                 WHEN s.action_date = '{$request->delivery_date}' 
@@ -6447,15 +6471,27 @@ class sampleRequisitionController extends Controller
                             END
                         ) as remarks
                     ")
-                )
+                ) 
+                ->selectRaw("
+                    MAX(CASE WHEN s.action_date = ? THEN s.exclude_status ELSE 0 END) as exclude_status
+                ", [
+                    $request->delivery_date
+                ])
                 ->where('s.requisition_id', $request->req_id)
                 ->groupBy('s.stage')
                 ->get()
                 ->keyBy('stage');
+            // dd($getStage);
             $stages = [];
             foreach ($stageData as $key => $value) {
                 if(isset($getStage[$value])) {
                     $stage = $getStage[$value];
+
+                    if($stage->exclude_status == '0') {
+                        $stage->exclude_status = false;
+                    } else {
+                        $stage->exclude_status = true;
+                    }
                 }else{
                     $stage = [
                         'stage' => $value,
@@ -6464,12 +6500,13 @@ class sampleRequisitionController extends Controller
                         'reject_qty' => null,
                         'total_qty' => null,
                         'total_reject_qty' => null,
+                        'exclude_status' => 0
                     ];
                 }
                 $stages[] = $stage;
 
             }
-
+            // dd($stages);
             $data['type'] = 'success';
             $data['stages'] = $stages;
             $data['sample_start'] = 0;

@@ -180,17 +180,17 @@
                                         <tr>
                                             <td class="text-center">On-Roll</td>
                                             <td class="text-center">{{ load_data?.summary?.employees || 0 }}</td>
-                                            <td class="text-center">{{ load_data?.summary?.total_salary || 0 }}</td>
+                                            <td class="text-center">{{ numberFormat(load_data?.summary?.total_salary) || 0 }}</td>
                                         </tr>
                                         <tr>
                                             <td class="text-center">Present</td>
                                             <td class="text-center">{{ load_data?.summary?.present || 0 }}</td>
-                                            <td class="text-center">{{ load_data?.summary?.present_salary || 0 }}</td>
+                                            <td class="text-center">{{ numberFormat(load_data?.summary?.present_salary) || 0 }}</td>
                                         </tr>
-                                        <tr>
+                                        <tr class="table-danger">
                                             <td class="text-center">Absent</td>
                                             <td class="text-center">{{ load_data?.summary?.absent || 0 }}</td>
-                                            <td class="text-center">{{ load_data?.summary?.absent_salary || 0 }}</td>
+                                            <td class="text-center">{{ numberFormat(load_data?.summary?.absent_salary) || 0 }}</td>
                                         </tr>
                                     </tbody>
                                 </table>    

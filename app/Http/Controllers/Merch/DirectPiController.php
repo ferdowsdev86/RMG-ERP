@@ -55,7 +55,7 @@ class DirectPiController extends Controller
         $data['ship_modes'] = DB::table('mbmcomm.setup_shipping_mode')->get();
         $data['date'] = date('Y-m-d');
         $otherItems = DB::table('mr_cat_item')
-            ->select('id as mr_cat_item_id', 'item_name', 'mcat_id as item_cat_id')
+            ->select('id as mr_cat_item_id', 'item_name', 'mcat_id as item_cat_id','active_status','stock_uom_id')
             // ->whereIn('mcat_id', [4,5,6])
             ->get()
             ->toArray();
@@ -64,7 +64,7 @@ class DirectPiController extends Controller
             ->select('id as mr_cat_item_id', 'name as item_name', 'category_id as item_cat_id')
             ->get()
             ->toArray();
-        $chemicalItems = collect($otherItems)->where('item_cat_id', 5)->toArray();
+        $chemicalItems = collect($otherItems)->where('item_cat_id', 5)->where('active_status',1)->toArray();
         $data['chemical_items'] = array_values($chemicalItems);
         $data['machine_items'] = collect($otherItems)->where('item_cat_id', 4)->all();
         $data['other_items'] = collect($otherItems)->all();

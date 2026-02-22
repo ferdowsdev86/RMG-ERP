@@ -666,6 +666,7 @@ class IncomeStatementReportController extends Controller
             ->orderBy('code','asc')
             ->get()
             ->keyBy('id');
+
         $ledgerIds = $exceptFinancialGroupChartOfAccounts->pluck('id')->all();
 
         $financialGroups = DB::table('pms.account_groups')
@@ -1593,6 +1594,11 @@ class IncomeStatementReportController extends Controller
                     'months' => $incomeGroups['interest_expenses']['months'],
                     'total_amount' => $incomeGroups['interest_expenses']['total_expense']
                 ],
+                'performance_bonus' => [
+                    'name' => $incomeGroups['performance_bonus']['name'],
+                    'months' => $incomeGroups['performance_bonus']['months'],
+                    'total_amount' => $incomeGroups['performance_bonus']['total_expense']
+                ],
                 'bank_charge_and_fees' => [
                     'name' => $incomeGroups['bank_charge_and_fees']['name'],
                     'months' => $incomeGroups['bank_charge_and_fees']['months'],
@@ -1605,7 +1611,7 @@ class IncomeStatementReportController extends Controller
                 ],
             ],
             'months' => [],
-            'total_amount' => $incomeGroups['interest_expenses']['total_expense'] + $incomeGroups['bank_charge_and_fees']['total_expense'] + $incomeGroups['advance_income_tax_&_cf']['total_expense']
+            'total_amount' => $incomeGroups['interest_expenses']['total_expense'] + $incomeGroups['performance_bonus']['total_expense'] + $incomeGroups['bank_charge_and_fees']['total_expense'] + $incomeGroups['advance_income_tax_&_cf']['total_expense']
         ];
 
         $other_expense_data['months'] = array_reduce(

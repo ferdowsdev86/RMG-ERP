@@ -168,9 +168,6 @@ class CashFlowItemController extends Controller{
             $qry->item_head = $e->item_head;
             $qry->coa_ids = $coa_ids;
             $qry->group_codes = $group_codes;
-            $qry->projection_1 = $e->projection_1;
-            $qry->projection_2 = $e->projection_2;
-            $qry->projection_3 = $e->projection_3;            
             if($qry->save()){
                 if(count($e->coa_id)){
                     $ex_ids = CashFlowItemCoa::where('cfwri_id', $qry->id)->pluck('id');

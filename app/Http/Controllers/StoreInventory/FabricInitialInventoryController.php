@@ -1581,14 +1581,14 @@ class FabricInitialInventoryController extends Controller
                     }
                     $orderDataInfo = collect($orderDataInfo)->flatten(1);
 
-                    // dd($rolls);
+                    // dd($orderDataInfo);
                     $ordInfo = null;
                     foreach ($rolls as $rollKey => $roll) {
                         // dd($roll);
                         $orderDataInfo = $orderDataInfo->transform(function ($ordClrInfo) use ($roll, &$ordInfo) {
-                            $piQty = (float)$ordClrInfo['pi_qty_in_yds'];
+                            $piQty = (float)($ordClrInfo['pi_qty_in_yds']??$ordClrInfo['pi_qty']);
                             $invYds = (float)$roll['inv_yds'];
-                            if($ordClrInfo['pi_qty_in_yds'] == null && $ordClrInfo['pi_qty'] > 0) {
+                            if(empty($ordClrInfo['pi_qty_in_yds']) && $ordClrInfo['pi_qty'] > 0) {
                                 $piQty = $ordClrInfo['pi_qty'];
                             }
                             if ($piQty > 0) {

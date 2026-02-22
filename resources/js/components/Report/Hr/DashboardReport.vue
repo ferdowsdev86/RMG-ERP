@@ -313,6 +313,15 @@
                                             <th class="center">Section</th>
                                             <th class="center">Sub-Section</th>
                                             <th class="center">Employee</th>
+
+                                            <th class="center">OT</th>
+                                            <th class="center">Non OT</th>
+                                            <th class="center">Salary</th>
+                                            <th class="center">Present</th>
+                                            <th class="center">Absent</th>
+                                            <th class="center">Holidy/Leave</th>
+                                            <th class="center">Absent%</th>
+                                            <th class="center">Salary-Absent</th>
                                         </tr>
                                     </thead>
 
@@ -371,12 +380,36 @@
                                                   {{ sub.employee }}
                                                 </td>
 
+                                                <td class="text-center">{{ sub.ot }}</td>
+                                                <td class="text-center">{{ sub.nonot }}</td>
+                                                <td class="text-right">{{ sub.salary }}</td>
+                                                <td class="text-center">{{ sub.present }}</td>
+                                                <td class="text-center">{{ sub.absent }}</td>
+                                                <td class="text-center">{{ sub.holiday_leave }}</td>
+                                                <td class="text-center">{{ sub.absent_pct }}</td>
+                                                <td class="text-right text-danger">{{ sub.absent_salary }}</td>
+
                                               </tr>
                                             </template>
                                           </template>
                                         </template>
                                       </template>
                                     </tbody>
+                                    <tfoot class="table-info">
+                                        <tr>
+                                            <th class="text-center" colspan="5">Total</th>
+                                            <th class="text-center"></th>
+                                            <th class="text-center"></th>
+                                            <th class="text-right">{{ total_salary }}</th>
+                                            <th class="text-center"></th>
+                                            <th class="text-center"></th>
+                                            <th class="text-center"></th>
+                                            <th class="text-center"></th>
+                                            <th class="text-right text-danger">
+                                                {{ total_salary_absent }}
+                                            </th>
+                                        </tr>
+                                    </tfoot>
                                 </table>
                             </div>        
                         </div>
@@ -528,7 +561,25 @@ export default {
               name,
               value
             }));
-        }  
+        },
+        total_salary(){
+            this.fields.unit.forEach(unit => {
+                const unitDept = this.load_data.data?.unitWiseDepartment?.[unit];
+                if (!unitDept) return;
+                console.log(unitDept);
+
+                // Object.values(unitDept).forEach(d => {
+                //     d.sec.forEach(c => {
+                //         c.sub.forEach((sum, item) => {
+                //             return sum + Number(item.ot || 0);
+                //         });
+                //     });
+                // });
+            });
+        },
+        total_salary_absent(){
+
+        },
     },
     methods: {
         urlEncode(){

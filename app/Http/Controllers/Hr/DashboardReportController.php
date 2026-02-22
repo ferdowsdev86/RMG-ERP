@@ -264,15 +264,34 @@ class DashboardReportController extends Controller
                                 $subSectionData = $secRows
                                     ->groupBy('new_subsection_id')
                                     ->map(function ($subRows, $subId) use ($subSections) {
-
+                                        // dd($subRows, $subId, $subSections);
                                         $count = $subRows->count();
 
+                                        $subRowsCollect = collect($subRows);
+                                        $ot = $subRowsCollect->where('as_ot', 1)->count();
+                                        $non_ot = $subRowsCollect->where('as_ot', '!=', 1)->count();
+                                        $present = $subRowsCollect->where('att_status', 'p')->count();
+                                        $absent = $subRowsCollect->where('att_status', 'a')->count();
+                                        $leave = $subRowsCollect->where('att_status', 'l')->count();
+                                        $salary = $subRowsCollect->sum('gross');
+                                        $absent_salary = $subRowsCollect->where('att_status', 'a')->sum('gross');
+                                        $absent_pct = ($absent*100)/$count;
                                         return (object)[
                                             'subsection_id'   => $subId,
                                             'subsection_name' =>
                                                 ($subSections[$subId] ?? '(Blank)') . " ({$count})",
                                             'employee'        => $count,
-                                            'rowspan'         => 1
+                                            'rowspan'         => 1,
+
+                                            //new 
+                                            'ot' => $ot,
+                                            'nonot' => $non_ot,
+                                            'salary' => $salary,
+                                            'present' => $present,
+                                            'absent' => $absent,
+                                            'holiday_leave' => $leave,
+                                            'absent_pct' => number_format($absent_pct, 2),
+                                            'absent_salary' => $absent_salary
                                         ];
                                     })
                                     ->values();

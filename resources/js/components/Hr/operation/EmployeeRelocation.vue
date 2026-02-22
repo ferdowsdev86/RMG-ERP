@@ -5,11 +5,17 @@
                 <div class="row">
                     <div class="col-sm-2 pr-0 pb-2">
                         <div class="form-group has-float-label">
-                            <v-select v-model="fields.unit_id" :options="attributes.unitList" label="hr_unit_short_name" :reduce="(unit) => unit.hr_unit_id" placeholder="Choose unit..." id="unit"></v-select>
+                            <v-select v-model="fields.unit_id" :options="attributes.unitList" label="hr_unit_short_name" :reduce="(unit) => unit.hr_unit_id" placeholder="Choose unit..." id="unit" @input="onChange('unit_id', 'hr_line')"></v-select>
                             <label for="unit">Unit</label>
                         </div>
                     </div>
-                    <div class="col-sm-4 pr-0 pb-2">
+                    <div class="col-sm-2 pr-0 pb-2">
+                        <div class="form-group has-float-label">
+                            <v-select v-model="fields.as_line_id" :options="attr.hr_line" label="hr_line_name" :reduce="(line) => line.hr_line_id" placeholder="Choose line..." id="line" :disabled="field_loading.hr_line || !fields.unit_id" :loading="field_loading.hr_line"></v-select>
+                            <label for="line">Existing Line</label>
+                        </div>
+                    </div>
+                    <div class="col-sm-3 pr-0 pb-2">
                         <div class="form-group has-float-label">
                             <v-select v-model="fields.as_department_id" :options="attributes.department" label="hr_department_name" :reduce="(department) => department.hr_department_id" placeholder="Choose Department..." id="hr_department_id" @input="onChange('as_department_id', 'hr_section')"></v-select>
                             <label for="hr_department_id">Existing Department</label>
@@ -21,7 +27,7 @@
                             <label for="hr_section_id">Existing Section</label>
                         </div>
                     </div>
-                    <div class="col-sm-3 pr-0 pb-2">
+                    <div class="col-sm-2 pr-0 pb-2">
                         <div class="form-group has-float-label">
                             <v-select v-model="fields.as_subsection_id" :options="attr.hr_subsection" label="hr_subsec_name" :reduce="(subsec) => subsec.hr_subsec_id" placeholder="Choose subsection..." id="subsec" :disabled="field_loading.hr_subsection || !fields.as_section_id" :loading="field_loading.hr_subsection"></v-select>
                             <label for="subsec">Existing SubSection</label>
@@ -301,6 +307,7 @@
     </div>
 </template>
 <script>
+	const BLANK_VALUE = "__BLANK__";
 	import * as XLSX from "xlsx-js-style";
     export default {
         name: "EmployeeRelocation",
@@ -338,6 +345,7 @@
                 resultFlag: false,
                 fields: {
                     unit_id:null,
+                    as_line_id:null,
                     as_department_id: null,
                     as_section_id: null,
                     as_subsection_id: null,
@@ -356,6 +364,7 @@
                     new_subsection_id: null,
                 },
                 field_loading: {
+                    hr_line: false,
                     hr_section: false,
                     hr_subsection: false,
                     hr_section_new: false,
@@ -365,6 +374,7 @@
                 },
                 attr: {
                     hr_section: [],
+                    hr_line: [],
                     hr_subsection: [],
                     hr_section_new: [],
                     hr_subsection_new: [],
@@ -480,12 +490,12 @@
 				    const resetMap = {
 				      as_department_id: ['as_section_id', 'as_subsection_id'],
 				      as_section_id: ['as_subsection_id'],
+				      unit_id: ['as_line_id'],
 				      set_department_id: ['set_section_id', 'set_subsection_id'],
 				      set_section_id: ['set_subsection_id'],
 				      new_department_id: ['new_section_id', 'new_subsection_id'],
 				      new_section_id: ['new_subsection_id'],
 				    };
-
 				    (resetMap[current_section] || []).forEach(f => {
 				      this.fields[f] = null;
 				    });
@@ -516,6 +526,14 @@
                     if(response.data.type == 'success') {
                     	this.attr[next_section] = response.data.values;
                     	this.field_loading[next_section] = false;
+                    	if (current_section === 'new_department_id') {
+						  this.attr.set_section_new    = response.data.values;
+						  this.attr.set_subsection_new = [];
+						}
+
+						if (current_section === 'new_section_id') {
+						  this.attr.set_subsection_new    = response.data.values;
+						}
                     } else{
                     	$.notify(response.data.message, response.data.type)
                     }

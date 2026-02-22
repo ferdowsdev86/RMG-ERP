@@ -99,7 +99,8 @@ class HeadCut
             ->select([
                 DB::raw("GROUP_CONCAT(DISTINCT f.id SEPARATOR ', ') as fcr_ids"),
                 DB::raw('DATE(f.headcut_date) as headcutdate'), // Only date part: YYYY-MM-DD
-                'f.time_slot',
+                // 'f.time_slot',
+                DB::raw("CASE WHEN f.headcut_date BETWEEN '2026-02-18' AND '2026-03-20' AND f.time_slot = '6 AM - 7 AM' THEN '8 AM - 9 AM' WHEN f.headcut_date BETWEEN '2026-02-18' AND '2026-03-20' AND f.time_slot = '7 AM - 8 AM' THEN '9 AM - 10 AM' ELSE f.time_slot END as time_slot"),
                 // 'gi.mr_supplier_id',
                 DB::raw("GROUP_CONCAT(DISTINCT gi.mr_supplier_id SEPARATOR ', ') as mr_supplier_id"),
                 // 'gi.mr_buyer_b_id',
@@ -136,7 +137,8 @@ class HeadCut
 
             $summaries = (clone $baseQuery)->groupBy(
                 DB::raw('DATE(f.headcut_date)'), 
-                'f.time_slot', 
+                // 'f.time_slot',
+                DB::raw("CASE WHEN f.headcut_date BETWEEN '2026-02-18' AND '2026-03-20' AND f.time_slot = '6 AM - 7 AM' THEN '8 AM - 9 AM' WHEN f.headcut_date BETWEEN '2026-02-18' AND '2026-03-20' AND f.time_slot = '7 AM - 8 AM' THEN '9 AM - 10 AM' ELSE f.time_slot END") 
                 // 'gi.mr_buyer_b_id', 
                 // 'gi.mr_supplier_id', 
                 // 'f.art_id', 
@@ -251,7 +253,8 @@ class HeadCut
 
         $summariesForMtd = (clone $baseQuery)->groupBy(
                 DB::raw('DATE(f.headcut_date)'), 
-                'f.time_slot', 
+                // 'time_slot', 
+                DB::raw("CASE WHEN f.headcut_date BETWEEN '2026-02-18' AND '2026-03-20' AND f.time_slot = '6 AM - 7 AM' THEN '8 AM - 9 AM' WHEN f.headcut_date BETWEEN '2026-02-18' AND '2026-03-20' AND f.time_slot = '7 AM - 8 AM' THEN '9 AM - 10 AM' ELSE f.time_slot END"),
                 'gi.mr_buyer_b_id', 
                 // 'gi.mr_supplier_id', 
                 // 'f.art_id', 

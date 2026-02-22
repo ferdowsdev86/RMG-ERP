@@ -309,7 +309,7 @@ class DashboardReportController extends Controller
                                         $present = $subRowsCollect->where('att_status', 'p')->count();
                                         $absent = $subRowsCollect->where('att_status', 'a')->count();
                                         $nightAbsent = $subRowsCollect->where('att_status', 'n')->count();
-                                        $leave = $subRowsCollect->where('att_status', 'l')->count();
+                                        $leave = $subRowsCollect->whereIn('att_status', ['l', 'h'])->count();
                                         $salary = $subRowsCollect->sum('gross');
                                         $absent_salary = $subRowsCollect->where('att_status', 'a')->sum('gross');
                                         $absent_pct = ($absent*100)/$count;

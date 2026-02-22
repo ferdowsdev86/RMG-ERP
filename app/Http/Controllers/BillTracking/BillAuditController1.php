@@ -206,8 +206,8 @@ class BillAuditController extends Controller
                             $supplier_type = '';
                             if($qry->supplier_type == 'App\Models\Transport\TrSupplier'){
                                 $supplier_type = 3;
-                            } else if($qry->supplier_type == 'App\Models\PmsModels\Suppliers'){
-                                $supplier_type = 2;
+                            } else if($qry->supplier_type == 'App\Models\Merch\Supplier'){
+                                $supplier_type = 1;
                             }
 
                             //store in supplier ledger

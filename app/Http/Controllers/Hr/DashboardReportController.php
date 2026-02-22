@@ -101,14 +101,17 @@ class DashboardReportController extends Controller
             // dd($attendance);
             $getUnit = collect(unit_by_id())->pluck('hr_unit_short_name', 'hr_unit_id');
             $departments = DB::table('hr_department_new')
-                ->pluck('hr_department_name', 'hr_department_id');
+                ->select('sequence', 'hr_department_name', 'hr_department_id')
+                ->get()
+                ->keyBy('hr_department_id');
+                // ->pluck('hr_department_name', 'hr_department_id');
             $sections = DB::table('hr_section_new')
                 ->pluck('hr_section_name', 'hr_section_id');
             $subSections = DB::table('hr_subsection_new')
                 ->pluck('hr_subsection_name', 'hr_subsection_id');
             $getLocation = collect(location_by_id())->pluck('hr_location_name', 'hr_location_id');
             // dd($newDepartment, $newSection, $newSubSection);
-             $employees->transform(function ($emp) use (
+            $employees->transform(function ($emp) use (
                     $attendance,
                     $leave,
                     $holidayOT,
@@ -145,7 +148,7 @@ class DashboardReportController extends Controller
                         ? $emp->ot_hour * (($emp->basic / 208) * 2)
                         : 0;
 
-                    $emp->department = $departments[$emp->new_department_id] ?? '(Blank)';
+                    $emp->department = isset($departments[$emp->new_department_id])?($departments[$emp->new_department_id]->hr_designation_name ?? '(Blank)'):'(Blank)';
                     $emp->section    = $sections[$emp->new_section_id] ?? null;
                     $emp->subsection = $subSections[$emp->new_subsection_id] ?? null;
                     $emp->location   = $getLocation[$emp->as_location] ?? null;
@@ -292,17 +295,18 @@ class DashboardReportController extends Controller
 
                         $departmentCount = $deptRows->count();
                         $unitRowspan    += $deptRowspan;
-
+                        $newDepartmentName = isset($departments[$deptId])?($departments[$deptId]->hr_department_name ?? '(Blank)'):'(Blank)';
                         return (object)[
                             'department_id'   => $deptId,
                             'department_name' =>
-                                ($departments[$deptId] ?? '(Blank)') . " ({$departmentCount})",
+                                $newDepartmentName . " ({$departmentCount})",
                             'rowspan'         => $deptRowspan,
                             'employee'        => $departmentCount,
-                            'data'            => $sectionData
+                            'data'            => $sectionData,
+                            'serial'          => isset($departments[$deptId])?($departments[$deptId]->sequence ?? 100):100
                         ];
                     })
-                    ->values();
+                    ->sortBy('serial')->values();
 
                 $unitCount = $unitRows->count();
 

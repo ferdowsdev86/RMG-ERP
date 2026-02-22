@@ -40,7 +40,7 @@
                             <button @click="getListData" class="btn btn-primary"><i class="fa fa-search"></i></button>
                         </div>
                         <div class="col-lg-2 text-right">
-                            <button @click="downloadExcel" class="btn btn-primary">Download</button>
+                            <button @click="exportExcel" class="btn btn-primary">Download</button>
                         </div>
                     </div>
 
@@ -66,7 +66,7 @@
                             </div>
                         </div>
                     </template>
-                    <template v-else-if="parseFloat(rspData.length) > 0">
+                    <template v-else-if="(parseInt(filter.type) === 1 || parseInt(filter.type) === 3) && parseFloat(Object.values(rspData).length) > 0">
                         <div class="row">
                             <div class="col-lg-12 text-center">
                                 <h2 v-html="selectedUnit"></h2>
@@ -76,7 +76,7 @@
                         </div>
                         <div class="row">
                             <div class="col-lg-12">
-                                <table class="table table-bordered">
+                                <table class="table table-bordered" id="myTable">
                                     <thead>
                                         <tr class="text-center bg-aliceblue">
                                             <th rowspan="2" class="py-1">Account Type</th>
@@ -144,6 +144,80 @@
                             </div>
                         </div>
                     </template>
+                    <template v-else-if="(parseInt(filter.type) === 2 || parseInt(filter.type) === 3) && parseFloat(Object.values(cash_qry).length) > 0">
+                        <div class="row">
+                            <div class="col-lg-12 text-center">
+                                <h2 v-html="selectedUnit"></h2>
+                                <h4>Cash Inflow & Outflow Summary Details</h4>
+                                <span v-html="period"></span>
+                            </div>
+                        </div>
+                        <div class="row">
+                            <div class="col-lg-12">
+                                <table class="table table-bordered" id="myTable">
+                                    <thead>
+                                        <tr class="text-center bg-aliceblue">
+                                            <th rowspan="2" class="py-1">Cash Ledger</th>
+                                            <th rowspan="2" class="py-1">Sl</th>
+                                            <th colspan="3" class="py-1">Fund OutFlow (Dr Balance)</th>
+                                            <th colspan="3" class="py-1">Fund InFlow (Cr Balance)</th>
+                                        </tr>
+                                        <tr class="text-center bg-lightblue">
+                                            <th class="py-1">Code</th>
+                                            <th class="py-1">Head</th>
+                                            <th class="py-1">Amount</th>
+                                            <th class="py-1">Code</th>
+                                            <th class="py-1">Head</th>
+                                            <th class="py-1">Amount</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        <template v-for="(dt, i) in cash_qry">
+                                            <tr v-for="(dt2, j) in dt" :key="`${i}-${j}`">
+                                                <!-- Only show these cells on the first row of each group -->
+                                                <template v-if="j === 0">
+                                                    <td :rowspan="parseInt(dt.length)">{{ i }}</td>
+                                                </template>
+                                                <td class="text-center">{{ j + 1 }}</td>
+
+                                                <td>{{ dt2.debit_credit == 'D' ? dt2.code : '' }}</td>
+                                                <td>{{ dt2.debit_credit == 'D' ? dt2.name : '' }}</td>
+                                                <td class="text-right">
+                                                    {{ dt2.debit_credit == 'D' ? formatNumber(dt2.amount) : '' }}
+                                                </td>
+                                                
+                                                <td>{{ dt2.debit_credit == 'C' ? dt2.code : '' }}</td>
+                                                <td>{{ dt2.debit_credit == 'C' ? dt2.name : '' }}</td>
+                                                <td class="text-right">
+                                                    {{ dt2.debit_credit == 'C' ? formatNumber(dt2.amount) : '' }}
+                                                </td>
+                                            </tr>
+                                            <tr :key="`${i}`">
+                                                <td></td>
+                                                <td></td>
+                                                <td></td>
+                                                <td class="text-right font-weight-bold">Total</td>
+                                                <td class="text-right font-weight-bold">{{ formatNumber(calculateTotals(dt).debit) }}</td>
+                                                <td></td>
+                                                <td class="text-right font-weight-bold">Total</td>
+                                                <td class="text-right font-weight-bold">{{ formatNumber(calculateTotals(dt).credit) }}</td>
+                                            </tr>
+                                        </template>
+                                        <tr>
+                                            <td></td>
+                                            <td></td>
+                                            <td></td>
+                                            <td class="text-right font-weight-bold">Grand Total</td>
+                                            <td class="text-right double-underline font-weight-bold">{{ formatNumber(cash_total_debit) }}</td>
+                                            <td></td>
+                                            <td></td>
+                                            <td class="text-right double-underline font-weight-bold">{{ formatNumber(cash_total_credit) }}</td>
+                                        </tr>
+                                    </tbody>
+                                </table>
+                            </div>
+                        </div>
+                    </template>
                 </div>
             </div>
         </div>
@@ -160,10 +234,11 @@ export default {
             loader: false,
             getUnits: [],
             rspData: [],
+            cash_qry: [],
             getTypes: [
                 {key: 'Bank', id: 1},
-                {key: 'Cash', id: 2},
-                {key: 'Bank & Cash', id: 3}
+                {key: 'Cash', id: 2}//,
+                // {key: 'Bank & Cash', id: 3}
             ],
             period: "",
             selectedUnit: "",
@@ -176,6 +251,8 @@ export default {
             },
             total_debit: 0,
             total_credit: 0,
+            cash_total_debit: 0,
+            cash_total_credit: 0,
             //pagination related data
             showPerPage: [50, 150, 300, 500, 1000, "All"],
             meta: {},
@@ -207,6 +284,21 @@ export default {
         this.getUnits = this.attrs.units;
     },
     methods: {
+        calculateTotals(dt){
+            console.log(dt);
+            let result = {
+                debit: 0,
+                credit: 0
+            };
+            dt.forEach(item => {
+                if(item.debit_credit === 'D')
+                    result.debit += parseFloat(item.amount);
+                if(item.debit_credit === 'C')
+                    result.credit += parseFloat(item.amount);
+            });
+
+            return result;
+        },
         async getListData() {
             this.loader = true;
             this.rspData = [];
@@ -215,10 +307,16 @@ export default {
             await axios
                 .get(this.dataUrl, { params: Object.assign(this.request, this.filter) })
                 .then((rsp) => {
+                    console.log(rsp);
                     this.rspData = rsp.data.qry;
-                    console.log(this.rspData);
+                    this.cash_qry = rsp.data.cash_qry;
                     this.total_debit = rsp.data.total_debit;
                     this.total_credit = rsp.data.total_credit;
+                    this.cash_total_debit = rsp.data.cash_total_debit;
+                    this.cash_total_credit = rsp.data.cash_total_credit;
+                    // console.log(this.rspData);
+                    // console.log(Object.values(this.rspData));
+                    // console.log(parseInt(this.filter.type));
                     // this.links = rsp.data.links;
                     // this.meta = rsp.data.meta;
                     this.loader = false;
@@ -238,6 +336,18 @@ export default {
                 minimumFractionDigits: 2,
                 maximumFractionDigits: 2
             });
+        },
+        exportExcel() {
+            const table = document.getElementById("myTable");
+            const workbook = XLSX.utils.table_to_book(table, {
+                sheet: "Sheet1"
+            });
+
+            let filename = this.filter.type == 1 ? 'bankflow' : 'cashflow';
+
+            // This line downloads file automatically
+            XLSX.writeFile(workbook, filename+".xlsx");
+
         },
         downloadExcel() {
             const rows = [];

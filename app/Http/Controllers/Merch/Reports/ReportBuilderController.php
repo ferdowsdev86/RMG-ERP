@@ -2975,6 +2975,7 @@ class ReportBuilderController extends Controller
 
     protected function orderPODetailsReportData($input)
     {
+        // dd($input);
         // $oracleDB = oracle_db();
         $wash_types = $this->style_wash_types();
         $unit = [];
@@ -3089,6 +3090,12 @@ class ReportBuilderController extends Controller
                 ->when(count($unit) > 0, function ($q) use ($unit) {
                     $q->whereIn('e.hr_unit_short_name', $unit);
                 })
+                ->when(isset($input['priority_label']) && count($input['priority_label']) > 0, function ($q) use ($input) {
+                    $q->whereIn('a.high_priority', $input['priority_label']);
+                    if(in_array($input['priority_label'], ['N'])) {
+                        $q->orWhereNull('a.high_priority');
+                    }
+                })
                 ->when(isset($input['buyer']) && count($input['buyer']) > 0, function ($q) use ($input) {
                     $q->whereIn('d.b_id', $input['buyer']);
                 })
@@ -3192,6 +3199,12 @@ class ReportBuilderController extends Controller
                 ->where('a.order_qty', '>', 0)
                 ->when(count($unit) > 0, function ($q) use ($unit) {
                     $q->whereIn('e.hr_unit_short_name', $unit);
+                })
+                ->when(isset($input['priority_label']) && count($input['priority_label']) > 0, function ($q) use ($input) {
+                    $q->whereIn('a.high_priority', $input['priority_label']);
+                    if(in_array($input['priority_label'], ['N'])) {
+                        $q->orWhereNull('a.high_priority');
+                    }
                 })
                 ->when(isset($input['buyer']) && count($input['buyer']) > 0, function ($q) use ($input) {
                     $q->whereIn('d.b_id', $input['buyer']);
@@ -3514,6 +3527,7 @@ class ReportBuilderController extends Controller
             }
 
         })->filter();
+        // dd($monthlyOrder);
         // dd($monthlyOrder->sum('total_po_value'), $monthlyOrder->sum('total_order_fob'), $monthlyOrder->where('count_po', '=', 0)->sum('total_order_fob'), $monthlyOrder->where('count_po', '=', 0)->count(), $monthlyOrder->where('count_po', '=', 0)->pluck('order_no'));
         // po size
         $getPoSize = [];
@@ -3542,7 +3556,16 @@ class ReportBuilderController extends Controller
         }
         // dd($getSize, $getPoSize);
         $data = [
-            'buyer_wise_data' => $monthlyOrder->sortBy('buyer')->groupBy('buyer'),
+            /*'buyer_wise_data' => $monthlyOrder->sortBy('buyer')->groupBy('buyer')
+                ->map(function($b){
+                    return $b->sortBy('ex_factory_date');
+                }),*/
+            'buyer_wise_data' => $monthlyOrder
+                ->sortBy('buyer')
+                ->groupBy('buyer')
+                ->map(function ($buyerGroup) {
+                    return $buyerGroup->sortBy('ex_factory_date')->values();
+                }),
             'unit_wise_data' => $monthlyOrder->sortBy('unit_sort')->groupBy('unit')->map(function($u,$ukey){
                 $unit = (Object)[];
                 $unit->name = $ukey;

@@ -10,7 +10,7 @@
                         </div> -->
 
                         <!-- Unit -->
-                        <div class="col-3 pb-0 pr-0">
+                        <div class="col-2 pb-0 pr-0">
                             <div class="form-group has-float-label select-search-group">
                                 <v-select v-model="fields.unit_id" :options="attributes.unit" label="hr_unit_short_name"
                                     :reduce="(unit) => unit.hr_unit_id" id="hr_unit_id" placeholder="Select Please">
@@ -20,7 +20,7 @@
                         </div>
 
                         <!-- Buyer -->
-                        <div class="col-3 pb-0">
+                        <div class="col-2 pb-0 pr-0">
                             <div class="form-group has-float-label select-search-group">
                                 <v-select v-model="fields.b_id" :options="attributes.buyer" label="b_shortname"
                                     :reduce="(buyer) => buyer.b_id" id="buyer_id" placeholder="Select Please">
@@ -28,8 +28,14 @@
                                 <label for="buyer_id">Buyer</label>
                             </div>
                         </div>
+                        <div class="col-2 pb-0 pr-0">
+                            <div class="form-group has-float-label select-search-group">
+                                <input type="text" v-model="fields.style" class="form-control" placeholder="Search style ...">
+                                <label for="buyer_id">Style</label>
+                            </div>
+                        </div>
                         <!-- Buyer -->
-                        <div class="col-3 pb-0 pr-0 pl-0">
+                        <div class="col-3 pb-0 pr-0">
                             <div class="form-group mb-0 has-float-label">
                               <v-select v-model="fields.requisition_type" :options="requistionType" placeholder="Choose..." label="key" :reduce="(type) => type.value" required id="requisition_type">
                               </v-select>
@@ -47,6 +53,21 @@
                                     placeholder="Choose Requisition..." 
                                 ></v-select>
                                 <label for="req_id">Requisition No.</label>
+                            </div>
+                        </div>
+                        <!-- From Date -->
+                        <div class="col-2 pb-0 pr-0">
+                            <div class="form-group has-float-label">
+                                <input type="date" v-model="fields.from_srf" class="form-control" id="from_date">
+                                <label for="from_date">From SRF Dt</label>
+                            </div>
+                        </div>
+
+                        <!-- To Date -->
+                        <div class="col-2 pb-0">
+                            <div class="form-group has-float-label">
+                                <input type="date" v-model="fields.to_srf" class="form-control" id="to_date">
+                                <label for="to_date">To SRF Dt</label>
                             </div>
                         </div>
                         <!-- From Date -->
@@ -79,26 +100,25 @@
                                 <label for="to_pcd">To PCD</label>
                             </div>
                         </div>
-
-                        <!-- Search Button -->
-                        <div class="pb-0 pl-0">
-                            <div class="form-group text-center pull-right">
-                                <button type="button" class="btn btn-success" @click="searchDataHistory">
-                                    <i class="fa fa-search"></i>
-                                </button>
-
-                            </div>
-                        </div>
-                        <!-- Export Button -->
-                        <div class="pb-0 ml-1 align-items-end"
-                            v-if="prodData.length > 0">
-                            <button type="button" class="btn btn-md btn-primary pull-right" @click="exportExcel">
-                                <i class="fa fa-file-excel-o"></i> Export Excel
-                            </button>
-                        </div>
-                        
                     </div>
                     </p>
+                    <div class="row">
+                        <!-- Search Button -->
+                        <div class="col text-right">
+                            <div class="pb-0 pl-0">
+                                <div class="form-group">
+                                    <button type="button" class="btn btn-success" @click="searchDataHistory">
+                                        <i class="fa fa-search"></i>
+                                    </button>
+                                    &nbsp;
+                                    <button v-if="prodData.length > 0" type="button" class="btn btn-md btn-primary" @click="exportExcel">
+                                        <i class="fa fa-file-excel-o"></i> Export Excel
+                                    </button>
+
+                                </div>
+                            </div>
+                        </div>
+                    </div>
                 </div>
             </div>
             <hr>
@@ -138,6 +158,7 @@
                                             <th class="nowrap">Sewing</th>
                                             <th class="nowrap">Wash Send</th>
                                             <th class="nowrap">Wash Receive</th>
+                                            <th class="nowrap">Wash Balance</th>
                                             <th class="nowrap">Finishing</th>
                                             <th class="nowrap">Buyer Submission</th>
                                             <!-- <th>Submission Date</th> -->
@@ -166,6 +187,7 @@
                                             <td class="font-weight-bold">{{ totalSummary.totalProductionQty }}</td>
                                             <td class="font-weight-bold">{{ totalSummary.totalWashSendQty }}</td>
                                             <td class="font-weight-bold">{{ totalSummary.totalWashReceivedQty }}</td>
+                                            <td class="font-weight-bold">{{ totalSummary.totalWashSendQty - totalSummary.totalWashReceivedQty }}</td>
                                             <td class="font-weight-bold">{{ totalSummary.totalFinishingQty }}</td>
                                             <td class="font-weight-bold">{{ totalSummary.totalSubmission }}</td>
                                             <td class="font-weight-bold">{{ totalSummary.totalReject }}</td>
@@ -190,7 +212,10 @@
                                             <td class="nowrap">{{ data.pcd ? data.pcd : '-' }}</td>
                                             <td class="nowrap">{{ data.required_date ? data.required_date : '-' }}</td>
                                             <td class="nowrap">{{ data.sample_start_date ? data.sample_start_date : '-' }}</td>
-                                            <td class="nowrap">{{ data.quantity ? data.quantity : '-' }}</td>
+                                            <td class="nowrap">
+                                                <a data-toggle="tooltip" data-placement="top" title="TNA" data-original-title="TNA" @click="tnaData(data)" class="text-primary">{{ data.quantity ? data.quantity : '-' }}</a>
+                                                
+                                            </td>
                                             <!-- <td class="nowrap">{{ data.cutting_qty ? data.cutting_qty : '-' }}</td>
                                             <td class="nowrap">{{ data.production_qty ? data.production_qty : '-' }}</td>
                                             <td class="nowrap">{{ data.wash_send_qty ? data.wash_send_qty : '-' }}</td>
@@ -218,6 +243,10 @@
                                             <td class="nowrap clickable"
                                                 @click="openStageModal('Wash Receive', data.wash_receive_stage_details)">
                                                 {{ data.wash_receive_qty || '-' }}
+                                            </td>
+                                            <td class="nowrap clickable"
+                                                @click="openStageModal('Wash Balance', data)">
+                                                {{ (data.wash_send_qty - data.wash_receive_qty) || '-' }}
                                             </td>
 
                                             <!-- Finishing -->
@@ -272,7 +301,7 @@
                     </div>
 
                     <div class="modal-body">
-                        <table class="table table-bordered table-sm">
+                        <table v-if="stageModal.title !== 'Wash Balance'" class="table table-bordered table-sm">
                             <thead>
                                 <tr>
                                     <th class="text-center">Stage</th>
@@ -292,17 +321,45 @@
                                 </tr>
                             </tbody>
                         </table>
+                        <table v-else class="table table-bordered table-sm">
+                            <thead>
+                                <tr>
+                                    <th class="text-center">SL</th>
+                                    <th class="text-center">Sent Date</th>
+                                    <th class="text-center">Sent Qty</th>
+                                    <th class="text-center">Receive Date</th>
+                                    <th class="text-center">Receive Qty</th>
+                                    <th class="text-center">Remaining Qty</th>
+                                    <th class="text-center">Pending Days</th>
+                                    <th class="text-center">Sent By</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr v-for="(row, index) in stageModal.data" :key="index">
+                                    <td class="text-center">{{ index + 1 }}</td>
+                                    <td class="text-center">{{ row.sent_date }}</td>
+                                    <td class="text-center">{{ row.sent_qty }}</td>
+                                    <td class="text-center">{{ row.receive_date || '-' }}</td>
+                                    <td class="text-center">{{ row.receive_qty }}</td>
+                                    <td class="text-center text-danger">{{ row.remaining_qty }}</td>
+                                    <td class="text-center">{{ row.pending_days }}</td>
+                                    <td class="text-center">{{ row.sent_user }}</td>
+                                </tr>
+                            </tbody>
+                        </table>
                     </div>
 
                 </div>
             </div>
         </div>
+        <!-- tna -->
+        <TnaModal v-if="tnaModal" :req="tna_data" @hideModal="tnaModal = false" />
     </div>
 </template>
 
 <script>
 import * as XLSX from "xlsx";
-
+import TnaModal from './TnaModal'
 export default {
     name: "SampleTrackingReport",
     data() {
@@ -316,8 +373,13 @@ export default {
                 to_date: null,
                 from_pcd: null,
                 to_pcd: null,
+                from_srf: null,
+                to_srf: null,
+                style: null,
                 selectedReq: null
             },
+            tna_data:{},
+            tnaModal:false,
             prodData: [],
             reqList: [],
             stageModal: {
@@ -343,6 +405,12 @@ export default {
         }
     },
     props: ['attributes'],
+    components: {
+        TnaModal
+    },
+    computed: {
+        //
+    },
     methods: {
         searchDataHistory() {
            /* if (!this.fields.unit_id) {
@@ -373,16 +441,7 @@ export default {
                 totalFinishingQty: 0
             };
 
-            axios.post(`${this.url}/merch/sample/sample_tracking_report_data`, {
-                unit_id: this.fields.unit_id,
-                b_id: this.fields.b_id,
-                requisition_type: this.fields.requisition_type,
-                from_date: this.fields.from_date,
-                to_date: this.fields.to_date,
-                from_pcd: this.fields.from_pcd,
-                to_pcd: this.fields.to_pcd,
-                selectedReq: this.fields.selectedReq
-            })
+            axios.post(`${this.url}/merch/sample/sample_tracking_report_data`, this.fields)
                 .then(res => {
                     this.loading = false;
                     this.prodData = res.data.data || [];
@@ -638,28 +697,67 @@ export default {
         },
 
         openStageModal(title, stageDetails) {
-            // If empty or "[]" → do nothing
-            if (!stageDetails || stageDetails === '[]') {
-                return;
-            }
-
-            let parsedData = [];
-
-            try {
-                parsedData = typeof stageDetails === 'string'
-                    ? JSON.parse(stageDetails)
-                    : stageDetails;
-            } catch (e) {
-                return;
-            }
-
-            if (!parsedData.length) return;
-
             this.stageModal.title = title;
-            this.stageModal.data = parsedData;
+            if (title === 'Wash Balance') {
+
+                const sendData = JSON.parse(stageDetails.wash_send_stage_details || "[]");
+                const receiveData = JSON.parse(stageDetails.wash_receive_stage_details || "[]");
+
+                const today = new Date();
+
+                this.stageModal.data = sendData.map((send, index) => {
+
+                    const receive = receiveData[index] || null;
+
+                    const sentQty = Number(send.qty) || 0;
+                    const receiveQty = receive ? Number(receive.qty) : 0;
+                    const remainingQty = sentQty - receiveQty;
+
+                    let pendingDays = '-';
+
+                    if (remainingQty > 0) {
+                        const sentDate = new Date(send.action_date);
+                        const diffTime = today - sentDate;
+                        pendingDays = Math.floor(diffTime / (1000 * 60 * 60 * 24));
+                    }
+
+                    return {
+                        sent_date: send.action_date,
+                        sent_qty: sentQty,
+                        receive_date: receive ? receive.action_date : null,
+                        receive_qty: receiveQty,
+                        remaining_qty: remainingQty,
+                        pending_days: pendingDays,
+                        sent_user: send.user || '-'
+                    };
+                });
+
+            }else {
+                if (!stageDetails || stageDetails === '[]') {
+                    return;
+                }
+
+                let parsedData = [];
+
+                try {
+                    parsedData = typeof stageDetails === 'string'
+                        ? JSON.parse(stageDetails)
+                        : stageDetails;
+                } catch (e) {
+                    return;
+                }
+
+                if (!parsedData.length) return;
+                this.stageModal.data = parsedData;
+            }
 
             $('#stageModal').modal('show');
-        }
+        },
+        tnaData(req) {
+          this.tna_data = req;
+          this.tnaModal = true;
+        },
+        
     },
 
     watch: {

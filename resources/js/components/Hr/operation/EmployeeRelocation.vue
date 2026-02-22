@@ -286,7 +286,7 @@
 								</td>
 				                <td v-for="col in visibleColumns" :class="cellClass(row, col.key)" :key="col.key">
 				                  	<span class="fz-12">
-				                  		{{ row[col.key] }}
+				                  		{{ row[col.key] || '' }}
 				                  	</span>
 				                </td>
 				              </tr>
@@ -727,27 +727,8 @@
 			    allValues.every(v => temp.selected.includes(v))
 			  );
 			},
+			
 			/*getAllFilterValues(key) {
-			  const col = this.main_columns.find(c => c.key === key);
-			  if (!col) return [];
-
-			  const valueKey = col.valueKey || key;
-			  const displayKey = col.key;
-
-			  const rows = this.getRowsExcludingFilter(key);
-			  const map = {};
-
-			  rows.forEach(r => {
-			    if (r[valueKey] == null) return;
-			    if (!map[r[valueKey]]) {
-			      map[r[valueKey]] = r[displayKey];
-			    }
-			  });
-
-			  // return Object.keys(map).map(Number);
-			  return Object.keys(map);
-			},*/
-			getAllFilterValues(key) {
 			  const col = this.main_columns.find(c => c.key === key);
 			  if (!col) return [];
 
@@ -758,6 +739,30 @@
 			  rows.forEach(r => {
 			    if (r[valueKey] != null) {
 			      set.add(String(r[valueKey]));
+			    }
+			  });
+
+			  return Array.from(set);
+			},*/
+			getAllFilterValues(key) {
+			  const col = this.main_columns.find(c => c.key === key);
+			  if (!col) return [];
+
+			  const valueKey = col.valueKey || key;
+			  const rows = this.getRowsExcludingFilter(key);
+			  const set = new Set();
+
+			  rows.forEach(row => {
+			    let value = row[valueKey];
+
+			    if (
+			      value === null ||
+			      value === undefined ||
+			      value === ""
+			    ) {
+			      set.add(BLANK_VALUE);
+			    } else {
+			      set.add(String(value));
 			    }
 			  });
 
@@ -871,12 +876,25 @@
 
 			    // 🔹 MULTI SELECT FILTER
 			    else {
-			      const selected = (filter.selected || []).map(String);
-			      if (!selected.length) continue;
+			      	const selected = (filter.selected || []).map(String);
+			      	if (!selected.length) continue;
 
-			      rows = rows.filter(row =>
-			        selected.includes(String(row[valueKey]))
-			      );
+			      	/*rows = rows.filter(row =>
+			        	selected.includes(String(row[valueKey]))
+			      	);*/
+			      	rows = rows.filter(row => {
+					  const value = row[valueKey];
+
+					  // BLANK MATCH
+					  if (
+					    (value === null || value === undefined || value === "") &&
+					    selected.includes(BLANK_VALUE)
+					  ) {
+					    return true;
+					  }
+
+					  return selected.includes(String(value));
+					});
 			    }
 			  }
 
@@ -905,7 +923,7 @@
 		       FILTER VALUES (GENERIC)
 		    ====================== */
 		    
-			filteredColumnValueObjects(key) {
+			/*filteredColumnValueObjects(key) {
 			  const col = this.main_columns.find(c => c.key === key);
 			  if (!col || !col.filter) return [];
 
@@ -936,6 +954,60 @@
 			      String(o.display).toLowerCase().includes(search)
 			    );
 			  }
+
+			  return list;
+			},*/
+			filteredColumnValueObjects(key) {
+			  const col = this.main_columns.find(c => c.key === key);
+			  if (!col || !col.filter) return [];
+
+			  const valueKey = col.valueKey || key;
+			  const displayKey = col.key;
+			  const search = (this.filterTemp[key]?.search || "").toLowerCase();
+
+			  const rows = this.getRowsExcludingFilter(key);
+			  const map = {};
+
+			  rows.forEach(row => {
+			    let value = row[valueKey];
+			    let display = row[displayKey];
+
+			    // HANDLE BLANK VALUES
+			    if (
+			      value === null ||
+			      value === undefined ||
+			      value === ""
+			    ) {
+			      value = BLANK_VALUE;
+			      display = "(Blank)";
+			    }
+
+			    if (!map[value]) {
+			      map[value] = {
+			        value,
+			        display,
+			        count: 1
+			      };
+			    } else {
+			      map[value].count++;
+			    }
+			  });
+
+			  let list = Object.values(map);
+
+			  // SEARCH SUPPORT
+			  if (search) {
+			    list = list.filter(item =>
+			      String(item.display).toLowerCase().includes(search)
+			    );
+			  }
+
+			  // KEEP BLANK ON TOP
+			  list.sort((a, b) => {
+			    if (a.value === BLANK_VALUE) return -1;
+			    if (b.value === BLANK_VALUE) return 1;
+			    return String(a.display).localeCompare(String(b.display));
+			  });
 
 			  return list;
 			},

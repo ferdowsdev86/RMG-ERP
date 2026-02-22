@@ -65,6 +65,10 @@ class EmployeeRelocationController extends Controller
                 $field = 'hr_subsec_section_id';
                 $status = 'hr_subsec_status';
                 $directFlag = 1;
+            } else if($request->next_section == 'hr_line') {
+                $field = 'hr_line_unit_id';
+                $status = 'hr_line_status';
+                $directFlag = 1;
             }
             if($directFlag == 1) {
                 $getData = DB::table($table)
@@ -206,6 +210,9 @@ class EmployeeRelocationController extends Controller
                 ->leftJoin('hr_benefits as ben', 'b.associate_id', 'ben.ben_as_id');
             if(!empty($request->unit_id)){
                 $query->where('b.as_unit_id', $request->unit_id);
+            }
+            if(!empty($request->as_line_id)){
+                $query->where('b.as_line_id', $request->as_line_id);
             }
             if(!empty($request->as_department_id)){
                 $query->where('b.as_department_id', $request->as_department_id);

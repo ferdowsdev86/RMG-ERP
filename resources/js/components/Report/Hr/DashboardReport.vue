@@ -98,8 +98,16 @@
                             <div class="d-flex align-items-center justify-content-between">
                                 <div class="rounded-circle card-icon bg-danger"><i class="las la-user-times"></i>
                                 </div>
+                                <div v-if="load_data?.summary?.night_absent > 0" class="text-center text-danger" style="border-right: 1px solid #ae6d6d; padding-right: 4px;">
+                                    <h3 class="mb-0 text-danger">
+                                        {{ load_data?.summary?.night_absent || 0 }}
+                                    </h3>
+                                    <h5 class="text-danger nowrap"> Night Shift</h5>
+                                </div>
                                 <div class="text-end text-danger">
-                                    <h3 class="mb-0 text-danger">{{ load_data?.summary?.absent || 0 }}</h3>
+                                    <h3 class="mb-0 text-danger">
+                                        {{ load_data?.summary?.absent || 0 }}
+                                    </h3>
                                     <h5 class="text-danger"> Absent</h5>
                                 </div>
                             </div>
@@ -308,20 +316,21 @@
                                 <table class="table table-bordered" id="main-summary-table">
                                     <thead class="table-info">
                                         <tr>
-                                            <th class="center">Unit</th>
-                                            <th class="center">Department</th>
-                                            <th class="center">Section</th>
-                                            <th class="center">Sub-Section</th>
-                                            <th class="center">Employee</th>
+                                            <th class="center vertical-align">Unit</th>
+                                            <th class="center vertical-align">Department</th>
+                                            <th class="center vertical-align">Section</th>
+                                            <th class="center vertical-align">Sub-Section</th>
+                                            <th class="center vertical-align">Employee</th>
 
-                                            <th class="center">OT</th>
-                                            <th class="center">Non OT</th>
-                                            <th class="center">Salary</th>
-                                            <th class="center">Present</th>
-                                            <th class="center">Absent</th>
-                                            <th class="center">Holidy/Leave</th>
-                                            <th class="center">Absent%</th>
-                                            <th class="center">Salary-Absent</th>
+                                            <th class="center vertical-align">OT</th>
+                                            <th class="center vertical-align">Non OT</th>
+                                            <th class="center vertical-align">Salary</th>
+                                            <th class="center vertical-align">Present</th>
+                                            <th class="center vertical-align">Absent</th>
+                                            <th v-if="nightAllow" class="center vertical-align">Night Shift</th>
+                                            <th class="center vertical-align nowrap">Holiday & Leave</th>
+                                            <th class="center vertical-align">Absent%</th>
+                                            <th class="center vertical-align nowrap">Salary Absent</th>
                                         </tr>
                                     </thead>
 
@@ -382,12 +391,13 @@
 
                                                 <td class="text-center">{{ sub.ot }}</td>
                                                 <td class="text-center">{{ sub.nonot }}</td>
-                                                <td class="text-right">{{ sub.salary }}</td>
+                                                <td class="text-right">{{ numberFormat(sub.salary) }}</td>
                                                 <td class="text-center">{{ sub.present }}</td>
                                                 <td class="text-center">{{ sub.absent }}</td>
+                                                <td v-if="nightAllow" class="text-center">{{ sub.night_absent }}</td>
                                                 <td class="text-center">{{ sub.holiday_leave }}</td>
                                                 <td class="text-center">{{ sub.absent_pct }}</td>
-                                                <td class="text-right text-danger">{{ sub.absent_salary }}</td>
+                                                <td class="text-right text-danger">{{ numberFormat(sub.absent_salary) }}</td>
 
                                               </tr>
                                             </template>
@@ -397,16 +407,18 @@
                                     </tbody>
                                     <tfoot class="table-info">
                                         <tr>
-                                            <th class="text-center" colspan="5">Total</th>
-                                            <th class="text-center"></th>
-                                            <th class="text-center"></th>
-                                            <th class="text-right">{{ total_salary }}</th>
-                                            <th class="text-center"></th>
-                                            <th class="text-center"></th>
-                                            <th class="text-center"></th>
-                                            <th class="text-center"></th>
+                                            <th class="text-center" colspan="4">Total</th>
+                                            <th class="text-center">{{ load_data?.summary?.employees || 0 }}</th>
+                                            <th class="text-center">{{ otStats.ot.count }}</th>
+                                            <th class="text-center">{{ otStats.non_ot.count }}</th>
+                                            <th class="text-right">{{ numberFormat(load_data?.summary?.total_salary) || 0 }}</th>
+                                            <th class="text-center">{{ load_data?.summary?.present || 0 }}</th>
+                                            <th class="text-center">{{ load_data?.summary?.absent || 0 }}</th>
+                                            <th v-if="nightAllow" class="text-center">{{ load_data?.summary?.night_absent || 0 }}</th>
+                                            <th class="text-center">{{ load_data?.summary?.leave_holiday || 0 }}</th>
+                                            <th class="text-center">{{ load_data?.summary?.absent_percent || 0 }}</th>
                                             <th class="text-right text-danger">
-                                                {{ total_salary_absent }}
+                                                {{ numberFormat(load_data?.summary?.absent_salary) || 0 }}
                                             </th>
                                         </tr>
                                     </tfoot>
@@ -577,9 +589,13 @@ export default {
                 // });
             });
         },
-        total_salary_absent(){
+        nightAllow() {
+          const today = new Date()
+          const currentDate = today.toISOString().split('T')[0]
+          const currentHour = today.getHours()
 
-        },
+          return this.fields.report_date === currentDate && currentHour < 22
+        }
     },
     methods: {
         urlEncode(){
@@ -620,6 +636,8 @@ export default {
                     absent_salary: 0,
                     present: 0,
                     absent: 0,
+                    total_absent: 0,
+                    night_absent: 0,
                     leave_holiday: 0,
                     absent_percent: 0,
                     // other
@@ -644,6 +662,8 @@ export default {
                     summary.absent_salary  += u.absent_salary || 0;
                     summary.present        += u.present || 0;
                     summary.absent         += u.absent || 0;
+                    summary.total_absent   += u.total_absent || 0;
+                    summary.night_absent   += u.night_absent || 0;
                     summary.leave_holiday  += u.leave_holiday || 0;
                     /* ------------------------------
                      | Gender summary

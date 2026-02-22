@@ -126,6 +126,13 @@ class DashboardReportController extends Controller
                 ->get()
                 ->keyBy('as_id');
 
+            $today = date('Y-m-d');
+            $hour = date('H');
+            $nightAllow = 0;
+            if($date == $today && $hour < '22') {
+                $nightAllow = 1;
+            }
+
             $employees->transform(function ($emp) use (
                     $attendance,
                     $leave,
@@ -133,7 +140,7 @@ class DashboardReportController extends Controller
                     $departments,
                     $sections,
                     $subSections,
-                    $getLocation,$roasterShift, $getShift
+                    $getLocation,$roasterShift, $getShift, $nightAllow
                 ) {
 
                     $att = $attendance[$emp->as_id] ?? null;
@@ -147,6 +154,9 @@ class DashboardReportController extends Controller
                     }
                     // dd($getShift);
                     $emp->shift_flag = $getShift[$emp->shift]??0;
+                    if($nightAllow == 0) {
+                        $emp->shift_flag = 0;
+                    }
                     if ($att) {
                         $emp->att_status    = 'p';
                         $emp->ot_hour       = $att->ot_hour ?? 0;
@@ -164,7 +174,7 @@ class DashboardReportController extends Controller
                         $emp->working_hour = 0;
                     } else {
                         if($emp->shift_flag == 0) {
-                            $emp->att_status = 'a'; 
+                            $emp->att_status = 'a';
                         }
                     }
 
@@ -218,16 +228,17 @@ class DashboardReportController extends Controller
                 $absent = $u->where('att_status','a')->count();
                 $total = $u->count();
                 return [
-                    'employees'     => $total,
-                    'budget'        => $getBudget[$uk]?$getBudget[$uk]->total_emp:0,
-                    'total_salary'  => $u->sum('gross'),
-                    'present_salary'=> $u->where('att_status','!=','a')->sum('gross'),
-                    'absent_salary' => $u->where('att_status','a')->sum('gross'),
-                    'present'       => $u->where('att_status','p')->count(),
-                    'total_absent'  => $u->whereIn('att_status',['a', 'n'])->count(),
-                    'absent'        => $absent,
-                    'leave_holiday' => $u->whereIn('att_status',['l', 'h'])->count(),
-                    'absent_percent'=> round(($absent / $total) * 100, 2),
+                    'employees'       => $total,
+                    'budget'          => $getBudget[$uk]?$getBudget[$uk]->total_emp:0,
+                    'total_salary'    => $u->sum('gross'),
+                    'present_salary'  => $u->where('att_status','!=','a')->sum('gross'),
+                    'absent_salary'   => $u->where('att_status','a')->sum('gross'),
+                    'present'         => $u->where('att_status','p')->count(),
+                    'total_absent'    => $u->whereIn('att_status',['a', 'n'])->count(),
+                    'night_absent'    => $u->whereIn('att_status',['n'])->count(),
+                    'absent'          => $absent,
+                    'leave_holiday'   => $u->whereIn('att_status',['l', 'h'])->count(),
+                    'absent_percent'  => round(($absent / $total) * 100, 2),
                 ];
             });
 
@@ -297,6 +308,7 @@ class DashboardReportController extends Controller
                                         $non_ot = $subRowsCollect->where('as_ot', '!=', 1)->count();
                                         $present = $subRowsCollect->where('att_status', 'p')->count();
                                         $absent = $subRowsCollect->where('att_status', 'a')->count();
+                                        $nightAbsent = $subRowsCollect->where('att_status', 'n')->count();
                                         $leave = $subRowsCollect->where('att_status', 'l')->count();
                                         $salary = $subRowsCollect->sum('gross');
                                         $absent_salary = $subRowsCollect->where('att_status', 'a')->sum('gross');
@@ -314,6 +326,7 @@ class DashboardReportController extends Controller
                                             'salary' => $salary,
                                             'present' => $present,
                                             'absent' => $absent,
+                                            'night_absent' => $nightAbsent,
                                             'holiday_leave' => $leave,
                                             'absent_pct' => number_format($absent_pct, 2),
                                             'absent_salary' => $absent_salary

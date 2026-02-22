@@ -48,6 +48,7 @@ class DashboardReportController extends Controller
                     'b.new_section_id',
                     'b.new_subsection_id',
                     'b.as_location',
+                    'b.as_shift_id',
                     DB::raw("CASE WHEN b.as_unit_id IN (1,4,5) THEN 1 ELSE b.as_unit_id END as unit_id"),
                     DB::raw('COALESCE(ben.ben_current_salary,0) as gross'),
                     DB::raw('COALESCE(ben.ben_basic,0) as basic'),
@@ -110,7 +111,21 @@ class DashboardReportController extends Controller
             $subSections = DB::table('hr_subsection_new')
                 ->pluck('hr_subsection_name', 'hr_subsection_id');
             $getLocation = collect(location_by_id())->pluck('hr_location_name', 'hr_location_id');
-            // dd($departments);
+            // get Shift
+            $getShift = DB::table('hr_shift')
+                ->pluck('hr_shift_night_flag', 'hr_shift_name');
+            $day = date('j', strtotime($date));
+            $month = date('n', strtotime($date));
+            $year = date('Y', strtotime($date));
+            // dd($day);
+            $roasterShift = DB::table('hr_shift_roaster')
+                ->select('shift_roaster_user_id as as_id', 'day_'.$day.' as shift')
+                ->whereNoTNull('day_'.$day)
+                ->where('shift_roaster_year', $year)
+                ->where('shift_roaster_month', $month)
+                ->get()
+                ->keyBy('as_id');
+
             $employees->transform(function ($emp) use (
                     $attendance,
                     $leave,
@@ -118,11 +133,20 @@ class DashboardReportController extends Controller
                     $departments,
                     $sections,
                     $subSections,
-                    $getLocation
+                    $getLocation,$roasterShift, $getShift
                 ) {
 
                     $att = $attendance[$emp->as_id] ?? null;
-
+                    $emp->att_status = 'n';
+                    $emp->ot_hour = 0;
+                    $emp->working_hour = 0;
+                    // shift
+                    $emp->shift = $emp->as_shift_id;
+                    if(isset($roasterShift[$emp->as_id]) && !empty($roasterShift[$emp->as_id]->shift)) {
+                        $emp->shift = $roasterShift[$emp->as_id]->shift;
+                    }
+                    // dd($getShift);
+                    $emp->shift_flag = $getShift[$emp->shift]??0;
                     if ($att) {
                         $emp->att_status    = 'p';
                         $emp->ot_hour       = $att->ot_hour ?? 0;
@@ -139,9 +163,9 @@ class DashboardReportController extends Controller
                         $emp->ot_hour = 0;
                         $emp->working_hour = 0;
                     } else {
-                        $emp->att_status = 'a';
-                        $emp->ot_hour = 0;
-                        $emp->working_hour = 0;
+                        if($emp->shift_flag == 0) {
+                            $emp->att_status = 'a'; 
+                        }
                     }
 
                     $emp->ot_amount = $emp->ot_hour
@@ -200,6 +224,7 @@ class DashboardReportController extends Controller
                     'present_salary'=> $u->where('att_status','!=','a')->sum('gross'),
                     'absent_salary' => $u->where('att_status','a')->sum('gross'),
                     'present'       => $u->where('att_status','p')->count(),
+                    'total_absent'  => $u->whereIn('att_status',['a', 'n'])->count(),
                     'absent'        => $absent,
                     'leave_holiday' => $u->whereIn('att_status',['l', 'h'])->count(),
                     'absent_percent'=> round(($absent / $total) * 100, 2),

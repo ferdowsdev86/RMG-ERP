@@ -566,7 +566,7 @@ export default {
             this.fields.unit.forEach(unit => {
                 const unitDept = this.load_data.data?.unitWiseDepartment?.[unit];
                 if (!unitDept) return;
-                console.log(unitDept);
+                // console.log(unitDept);
 
                 // Object.values(unitDept).forEach(d => {
                 //     d.sec.forEach(c => {

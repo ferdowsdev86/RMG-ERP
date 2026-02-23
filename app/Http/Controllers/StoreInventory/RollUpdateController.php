@@ -1204,7 +1204,8 @@ class RollUpdateController extends Controller
                 ->select('o.order_code', 'o.order_id', 'o.mr_style_stl_id as stl_id', 's.stl_no', 'o.order_qty', 'o.order_delivery_date', 's.mr_season_se_id as se_id')
                 ->get()
                 ->keyBy('order_id');
-
+            $data['order_list'] = collect($getOrder)->values();
+            // dd($data['order_list']);
             $getPiIds = collect($rolls)->pluck('gi_pi_id')->filter()->unique()->values();
             $bookingIds = collect($rolls)->pluck('gi_booking_id')->filter()->unique()->values();
             $getBomIds = collect($rolls)->pluck('bom_id')->filter()->unique()->values();
@@ -1414,7 +1415,6 @@ class RollUpdateController extends Controller
                 $order->bom_info = $getBom[$order->order_id]??[];
                 return $order;
             })->keyBy('order_id');
-            // dd($orderPoData);
             // Retrieve order IDs and related data
             $getOrdIds = null_clean_array($rolls->pluck('order_id')->unique()->toArray());
             // dd($getOrdIds);

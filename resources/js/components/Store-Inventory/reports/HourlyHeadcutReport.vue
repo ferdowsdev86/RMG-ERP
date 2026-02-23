@@ -1133,7 +1133,7 @@ export default {
             } else {
               aoa.push([
                 serial,
-                '-', '-', '-', '-', '-','-',
+                '-', '-', '-', '-', '-',
                 expectedSlot,
                 0, 0, 0, '-'
               ]);

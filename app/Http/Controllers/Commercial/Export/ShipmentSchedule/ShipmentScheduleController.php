@@ -32,7 +32,11 @@ class ShipmentScheduleController extends Controller
         //                             ->select('order_id','order_code')
         //                             ->get();
         // $data['po_list'] = DB::table('mr_purchase_order')->select('po_id', 'po_no', 'sent_by')->whereNotNull('po_no')->whereNotNull('po_qty')->where('sent_commercial',1)->get();
-        // $data['sender_list']=User::whereIn('id',$data['po_list']->pluck('sent_by')->unique())->get();
+        $data['sender_list']=DB::table('users as u')
+        ->join('hr_as_basic_info as hr', 'u.associate_id', 'hr.associate_id')
+        ->where('hr.as_department_id',53)
+        ->select('u.id', 'u.name')
+        ->get();
         $data['country_list'] = country_by_id();
         return view('commercial.export.shipment_schedule.index', compact('data'));
     }

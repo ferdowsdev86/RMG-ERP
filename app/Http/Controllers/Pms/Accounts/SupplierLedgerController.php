@@ -1582,6 +1582,7 @@ class SupplierLedgerController extends Controller{
         ->havingRaw('total > 0')
         ->groupBy('br.id')
         ->get();
+        // dd($brcv);
 
         $arr = [];
         foreach($brcv as $brcv_ftc){
@@ -1629,7 +1630,7 @@ class SupplierLedgerController extends Controller{
             $arr = [];
         }
         
-        if($suptype == 2){
+        // if($suptype == 2){
             $rslt = DB::table('pms.billing_master as bm')
             ->join('pms.entries as e', 'e.subject_id', 'bm.id')            
             ->join('pms.purchase_orders as po', 'po.id', 'bm.po_id')
@@ -1714,7 +1715,7 @@ class SupplierLedgerController extends Controller{
                     'amount' => $dueAmount > 0 ? $dueAmount : 0,
                 ];
             }
-        }
+        // }
 
         usort($arr, function ($a, $b) {
             return strcmp($a['date'], $b['date']);

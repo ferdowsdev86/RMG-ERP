@@ -465,7 +465,7 @@
                                 <div class='row'>
                                     <div class="col-md-2 pr-0">
                                         <div class="form-group has-float-label">
-                                            <v-select v-model="fields.order_id" :options="base_result.orderData" label="order_code" :reduce="order=>order.order_id" @input="onChangeOrd" placeholder="Select Order" id="order_name" append-to-body> </v-select>
+                                            <v-select v-model="fields.order_id" :options="order_list" label="order_code" :reduce="order=>order.order_id" @input="onChangeOrd" placeholder="Select Order" id="order_name" append-to-body> </v-select>
                                             <label for="order_name">Order </label>
                                         </div>
                                     </div>
@@ -693,6 +693,7 @@
                 style_clr_list:[],
                 order_clr_info:[],
                 pi_order_clr_info:[],
+                order_list:[],
                 rolls: [],
                 roll_ids: [],
                 roll_mail_checked: [],
@@ -886,6 +887,7 @@
                             this.pi_info = response.data.pi_info;
                             this.order_clr_info = response.data.order_clr_info;
                             this.pi_order_clr_info = response.data.pi_order_clr_info;
+                            this.order_list = response.data.order_list;
                             this.result = JSON.parse(JSON.stringify(this.base_result));
                             this.onChangeSearch();
                             this.itemLoading = false;

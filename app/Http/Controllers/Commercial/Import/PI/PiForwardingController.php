@@ -871,7 +871,7 @@ class PiForwardingController extends Controller
     $zip      = new ZipArchive;
     if ($zip->open(public_path($fileName), ZipArchive::CREATE) === TRUE) {
       foreach ($piFiles as $key => $piFile) {
-        $filepath = public_path($piFile->file);
+        $filepath = public_path($piFile->path ? $piFile->path . '/' . $piFile->file : $piFile->file);
         if (File::exists($filepath)) {
           $zip->addFile($filepath, ($key + 1) . '-' . last(explode("/", $filepath)));
         }

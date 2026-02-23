@@ -148,11 +148,16 @@ class AssetController extends Controller
                 ->groupBy('fab.unit_id')
                 ->get()
                 ->toArray();
-            // DB::table('hr_unit')->select('hr_unit_id','hr_unit_name','hr_unit_short_name')->orderBy('hr_unit_id','asc')->get()->toArray();
             array_unshift($data['units'], (object) ["hr_unit_id" => -1, "hr_unit_name" => "All", "hr_unit_short_name" => "All"]);
             $data['default_unit_id'] = -1;
         }else{
-            $data['units'] = collect(DB::table('hr_unit')->whereIn('hr_unit_id',auth()->user()->unit_permissions())->select('hr_unit_id','hr_unit_name','hr_unit_short_name')->orderBy('hr_unit_id','asc')->get())->whereIn('hr_unit_id',[1,2,3])->toArray();
+            $data['units'] = DB::table('pms.fixed_asset_batches as fab')
+                ->join('hr_unit as u', 'u.hr_unit_id', 'fab.unit_id')
+                ->select('u.hr_unit_id','u.hr_unit_name','u.hr_unit_short_name')
+                ->groupBy('fab.unit_id')
+                ->get()
+                ->toArray();
+            array_unshift($data['units'], (object) ["hr_unit_id" => -1, "hr_unit_name" => "All", "hr_unit_short_name" => "All"]);
             $data['default_unit_id'] = count($data['units']) > 0 ? collect($data['units'])->first()->hr_unit_id : null;
         }
         $data['floors'] = floor_by_id();

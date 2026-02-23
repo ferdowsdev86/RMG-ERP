@@ -752,7 +752,10 @@ class sampleRequisitionController extends Controller
         $fromPcd = $request->from_pcd;
         $toPcd   = $request->to_pcd;
         $requisition_type = $request->requisition_type;
-        $reqId = data_get($request->selectedReq, 'req_id');
+        $fromSRF = $request->from_srf;
+        $toSRF   = $request->to_srf;
+        $style   = $request->style;
+        $reqId   = data_get($request->selectedReq, 'req_id');
 
         // dd($reqId);
         // dd($request->all(), $requisition_type);
@@ -784,25 +787,25 @@ class sampleRequisitionController extends Controller
         // =============================
 
         $cuttingSub = DB::table('mr_sample_requisition_stage as s')
-        ->leftJoin('users as u', 'u.id', '=', 's.created_by')
-        ->select(
-            's.requisition_id',
-            DB::raw('SUM(s.qty) AS total_cutting_qty'),
-            DB::raw("
-                JSON_ARRAYAGG(
-                    JSON_OBJECT(
-                        'stage', s.stage,
-                        'qty', s.qty,
-                        'reject_qty', s.reject_qty,
-                        'action_date', s.action_date,
-                        'remarks', remarks,
-                        'user', u.name
-                    )
-                ) AS stage_details
-            ")
-        )
-        ->where('s.stage', 'Cutting')
-        ->groupBy('s.requisition_id');
+            ->leftJoin('users as u', 'u.id', '=', 's.created_by')
+            ->select(
+                's.requisition_id',
+                DB::raw('SUM(s.qty) AS total_cutting_qty'),
+                DB::raw("
+                    JSON_ARRAYAGG(
+                        JSON_OBJECT(
+                            'stage', s.stage,
+                            'qty', s.qty,
+                            'reject_qty', s.reject_qty,
+                            'action_date', s.action_date,
+                            'remarks', remarks,
+                            'user', u.name
+                        )
+                    ) AS stage_details
+                ")
+            )
+            ->where('s.stage', 'Cutting')
+            ->groupBy('s.requisition_id');
 
         // =============================
         // SUBQUERY: Wash Send
@@ -998,6 +1001,8 @@ class sampleRequisitionController extends Controller
                                 WHEN 'Wash Receive' THEN 6
                                 WHEN 'Finishing' THEN 7
                                 WHEN 'Buyer Submission' THEN 8
+                                WHEN 'Sample Cancel' THEN 9
+                                WHEN 'Sample Close' THEN 10
                                 ELSE 0
                             END DESC
                     ) AS rn
@@ -1061,6 +1066,16 @@ class sampleRequisitionController extends Controller
         $query->when($unitId, function ($q) use ($unitId) {
             $q->where('msr.hr_unit_id', $unitId);
         });
+        // SRF
+        $query->when($fromSRF && $toSRF, function ($q) use ($fromSRF, $toSRF) {
+            $q->whereBetween('msr.requisition_date', [$fromSRF, $toSRF]);
+        });
+        $query->when($fromSRF && !$toSRF, function ($q) use ($fromSRF) {
+            $q->whereDate('msr.requisition_date', '>=', $fromSRF);
+        });
+        $query->when(!$fromSRF && $toSRF, function ($q) use ($toSRF) {
+            $q->whereDate('msr.requisition_date', '<=', $toSRF);
+        });
         // PCD
         $query->when($fromPcd && $toPcd, function ($q) use ($fromPcd, $toPcd) {
             $q->whereBetween('msr.pcd', [$fromPcd, $toPcd]);
@@ -1089,6 +1104,10 @@ class sampleRequisitionController extends Controller
         });
         $query->when($reqId, function ($q) use ($reqId) {
             $q->where('msr.req_id', $reqId);
+        });
+        // style
+        $query->when($style, function ($q) use ($style) {
+            $q->where('ms.stl_no', 'LIKE', '%'.$style.'%');
         });
 
         // SELECT FINAL DATA (NO DUPLICATES)
@@ -1275,6 +1294,48 @@ class sampleRequisitionController extends Controller
                     'total_reject_qty'  => 0,
                 ]);
             }*/
+            // sample cancel
+            if (!empty($req->sample_cancel) && !isset($getStage['Sample Cancel'])) {
+                DB::table('mr_sample_requisition_stage')->insert([
+                    'requisition_id' => $req->req_id,
+                    'stage'          => 'Sample Cancel',
+                    'action_date'    => $req->delivery_date,
+                    'qty'            => 0,
+                    'remarks'        => 'The sample has been canceled',
+                    'delivery_status'=> 1,
+                    'created_by'     => auth()->id(),
+                    'created_at'     => now(),
+                    'updated_at'     => now()
+                ]);
+
+                // update local cache
+                $getStage->put('Sample Cancel', (object)[
+                    'stage'             => 'Sample Cancel',
+                    'total_qty'         => 0,
+                    'total_reject_qty'  => 0,
+                ]);
+            }
+            // sample close
+            if (!empty($req->sample_close) && !isset($getStage['Sample Close'])) {
+                DB::table('mr_sample_requisition_stage')->insert([
+                    'requisition_id' => $req->req_id,
+                    'stage'          => 'Sample Close',
+                    'action_date'    => $req->delivery_date,
+                    'qty'            => 0,
+                    'remarks'        => 'The sample has been Close',
+                    'delivery_status'=> 1,
+                    'created_by'     => auth()->id(),
+                    'created_at'     => now(),
+                    'updated_at'     => now()
+                ]);
+
+                // update local cache
+                $getStage->put('Sample Close', (object)[
+                    'stage'             => 'Sample Close',
+                    'total_qty'         => 0,
+                    'total_reject_qty'  => 0,
+                ]);
+            }
 
             // dd($req->stages);
             foreach ($req->stages as $stage) {
@@ -4107,16 +4168,17 @@ class sampleRequisitionController extends Controller
                             WHEN 'Wash Receive' THEN 6
                             WHEN 'Finishing' THEN 7
                             WHEN 'Buyer Submission' THEN 8
+                            WHEN 'Sample Cancel' THEN 9
+                            WHEN 'Sample Close' THEN 10
                             ELSE 0
                         END DESC
                     ) AS rn
                 FROM mr_sample_requisition_stage
-                WHERE (qty > 0 OR stage = 'Sample Start')
+                WHERE (qty > 0 OR stage = 'Sample Start' OR stage = 'Sample Cancel' OR stage = 'Sample Close')
             ) AS t
         "))
         ->select('requisition_id','stage')
         ->where('rn', 1);
-
 
         $baseQry = DB::table("mr_sample_requisition as a")
             ->leftJoin("mr_style as c", "a.style", "c.stl_id")
@@ -4352,6 +4414,7 @@ class sampleRequisitionController extends Controller
         }
 
         $qry = $baseQry->paginate($per_page);
+        // dd($baseQry->get());
         $issueOrdIds = collect($qry->items())->pluck('parent_order_id')->unique()->filter()->toArray();
         $getIssueOrds = [];
         if(count($issueOrdIds) > 0) {
@@ -4384,7 +4447,9 @@ class sampleRequisitionController extends Controller
             //     $q->color = Str::limit($q->color, 20); 
             // }
             // dd($q);
-            if(isset($q->last_stage) && $q->last_stage != 'Pending') {
+            if(isset($q->last_stage) && in_array($q->last_stage, ['Sample Cancel', 'Sample Close'])) {
+                $q->last_status_class = 'badge badge-danger text-white';
+            }elseif(isset($q->last_stage) && $q->last_stage != 'Pending') {
                 $q->last_status_class = 'badge badge-success text-white';
             }else{
                 $q->last_status_class = 'badge badge-warning text-white';
@@ -5935,6 +6000,8 @@ class sampleRequisitionController extends Controller
                         WHEN 'Wash Receive' THEN 6
                         WHEN 'Finishing' THEN 7
                         WHEN 'Buyer Submission' THEN 8
+                        WHEN 'Sample Cancel' THEN 9
+                        WHEN 'Sample Close' THEN 10
                         ELSE 0
                     END as status_position
                 "),
@@ -6423,6 +6490,8 @@ class sampleRequisitionController extends Controller
             $stageData = [
                 // 'Sample Start',
                 'PCD Failed',
+                // 'Sample Cancel',
+                // 'Sample Close',
                 'Cutting',
                 'Sewing In',
                 'Sewing Completed',

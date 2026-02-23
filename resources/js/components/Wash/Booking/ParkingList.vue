@@ -230,13 +230,7 @@
                                             <td width="100" class="text-center">{{ i+1 }}</td>
                                             <td>{{ dt.sub_cat }}</td>
                                             <td>{{ dt.stone_name }}</td>
-                                            <!-- <td width="200" class="text-center">
-                                                <v-select v-model="dt.uom_id" :options="attributes.uom" label="measurement_short_name" :reduce="name=>name.id" placeholder="Choose UoM..." id="uom_id">
-                                                </v-select>
-                                            </td> -->
-                                            <td width="150">
-                                                <!-- <input type="number" class="form-control text-center" v-model="dt.qty" @input="getCalc(dt)" placeholder="Qty"> -->
-                                            </td>
+                                            <td width="150"></td>
                                         </tr>
                                     </tbody>
                                 </table>
@@ -286,7 +280,7 @@
                                                     <input type="number" class="form-control text-center" v-model="dt.qty" @input="getCalc(dt)" placeholder="Qty">
                                                 </td>
                                                 <td class="text-center">
-                                                    <v-select v-model="dt.uom_id" :options="attributes.uom" label="measurement_short_name" :reduce="name=>name.id" placeholder="Choose UoM..." id="uom_id" @input="getCalc(dt)">
+                                                    <v-select :disabled="Number(dt.has_uom_conversion) === 1 ? true : false" v-model="dt.uom_id" :options="uoms" label="measurement_short_name" :reduce="name=>name.id" placeholder="Choose UoM..." id="uom_id" @input="getCalc(dt)">
                                                     </v-select>
                                                 </td>
                                             </tr>
@@ -463,6 +457,7 @@ export default {
             bookingHistoryModalLoader: false,
             url: window.location.origin,
             attributes:[],
+            uoms: [],
             rspData: [],
             brands: [],
             bookingStatus:[
@@ -636,6 +631,9 @@ export default {
                 }else{
                     $.notify(rsp.data.message, rsp.data.type);
                 }
+
+                this.uoms = this.attributes.uom.filter(item => (Number(item.rhinestone_uom) === 1));
+                console.log(this.uoms);
             })
             .catch((error) => {
                 console.log(error);

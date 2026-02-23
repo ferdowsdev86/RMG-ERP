@@ -1398,7 +1398,7 @@
                                                                 </template>
                                                                 <tr>
                                                                     <td>
-                                                                        <button v-show="poList.length > 0" type="button"
+                                                                        <button v-show="poList.length > 0 && !ex_fty_dt_status" type="button"
                                                                             class="btn btn-sm btn-success"
                                                                             title="Show PO List" @click="
                                                                                 showSelectLCPOList
@@ -3735,6 +3735,8 @@ export default {
 
         },
         editItem(data, k) {
+
+        
             this.transferPo = [];
             this.export_invoices = [];
             this.transerInvoiceToggle=false;
@@ -3820,6 +3822,8 @@ export default {
                 transport_value:data.transport_value,
                 is_hub:parseInt(data.is_hub) === 1 ? true : false
             };
+            console.log(data.total_discount_amount,parseFloat(data.total_discount_amount).toFixed(2),this.fields);
+            
             this.ex_fty = data.ex_factory_date;
             this.invoice_stage = data.invoice_stage;
             this.setLoadingPorts();
@@ -4435,7 +4439,7 @@ export default {
             this.fields.total_invoice_qty = total_invoice_qty;
             this.fields.pli_discount_amount = (parseFloat(this.fields.invoice_value) * parseFloat(pli_discount)).toFixed(2);
             this.fields.spl_discount_amount = (parseFloat(this.fields.invoice_value) * parseFloat(spl_discount)).toFixed(2);
-            this.fields.total_discount_amount = (parseFloat(this.fields.pli_discount_amount||0) + parseFloat(this.fields.spl_discount_amount||0)).toFixed(2);
+            this.fields.total_discount_amount = parseFloat(this.fields.pli_discount_amount) > 0 || parseFloat(this.fields.spl_discount_amount) > 0 ? (parseFloat(this.fields.pli_discount_amount||0) + parseFloat(this.fields.spl_discount_amount||0)).toFixed(2) : this.fields.total_discount_amount;
             if(parseInt(this.fields.buyer_id) === 171)
             {
                 this.fields.discount_remarks = "Less 5.0% Bonus";

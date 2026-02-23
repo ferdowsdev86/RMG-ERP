@@ -124,7 +124,7 @@ class POController extends Controller
     public function newData(Request $request)
     {
         $query = DB::table("mr_purchase_order as po")
-            ->select("po.po_no", 'po.ref_po_no', "po.po_qty", "po.remarks", "po.po_ex_fty", "po.po_delivery_country", "po.priority_flag","po.others",
+            ->select("po.po_no", 'po.ref_po_no', "po.po_qty", "po.remarks", "po.po_ex_fty", "po.po_delivery_country", "po.priority_flag","po.others", 'po.cutting_status',
             "po.country_fob", "po.clr_id", "po.po_id", "po.sent_commercial", "po.po_status", "po.port_id","po.rfid_requirement",
             "po.selling_fob","o.order_code","o.unit_id","o.prod_unit", "o.mr_buyer_b_id", "o.order_qty", "o.lsa_status", "po.hanger_status", "po.vendor_code","po.ship_priority_flag",
             DB::raw("CONCAT(s.stl_no,'-', ms.se_name) AS stl_no"), "ms.se_name", "po.mr_order_entry_order_id as order_id")

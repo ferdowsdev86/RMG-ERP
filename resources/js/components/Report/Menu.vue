@@ -4,6 +4,12 @@
             <li>
                 <a :href="url+'/'" class="iq-waves-effect"><i class="las la-home"></i><span>Dashboard</span></a>
             </li>
+            <li :class="{ active: isActive('overall-group-status') }">
+                <router-link @click.native="closeSidebarOnClick" :to="{ name: 'group-dashboard' }" class="iq-waves-effect"><i class="las la-calendar-alt"></i><span>Group Status</span></router-link>
+            </li>
+            <li :class="{ active: isActive('dashboard-report') }">
+                <router-link @click.native="closeSidebarOnClick" :to="{ name: 'hr-report' }" class="iq-waves-effect"><i class="las la-calendar-alt"></i><span>HR Report</span></router-link>
+            </li>
         </ul>
     </nav>
 </template>
@@ -38,14 +44,15 @@ export default {
         isSubMenuVisible(subMenu) {
             return this.activeSubMenu === subMenu;
         },
-        closeSidebarOnMobile() {
-          if (window.innerWidth <= 479) {
-            const wrapper = document.querySelector('.sidebar-main-menu');
-            if (wrapper && wrapper.classList.contains('sidebar-main')) {
-              wrapper.classList.remove('sidebar-main');
-                $('.iq-menu-bt-sidebar').click();
+        closeSidebarOnClick() {
+          // if (window.innerWidth <= 479) {
+            const wrapper = document.querySelector('.iq-sidebar');
+            if (wrapper && wrapper.classList.contains('sidebar-none')) {
+              wrapper.classList.remove('sidebar-none');
+              $(".iq-sidebar").addClass('hide');
+                // $('.iq-menu-bt-sidebar').click();
             }
-          }
+          // }
         }
     },
     computed: {

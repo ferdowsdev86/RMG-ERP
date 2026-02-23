@@ -452,7 +452,7 @@ class OsProductionController extends Controller
                         ->keyBy('ord_clr');
 
                     // Distribute each production step qty across POs
-                    foreach ($qtyKeys as $step) {
+                    /*foreach ($qtyKeys as $step) {
                         $remainingQty = $value[$step] ?? 0;
                         // if ($remainingQty <= 0) continue;
 
@@ -463,19 +463,7 @@ class OsProductionController extends Controller
                             $row[$step] = 0;
                             $checkQty = $row['clr_qty'];
                             // check step wise
-                            /*if($step == 'sewing_qty' && $row['total_cutting'] > 0) {
-                                $checkQty = $row['total_cutting'];
-                            } elseif($step == 'wash_send' && $row['total_sewing'] > 0) {
-                                $checkQty = $row['total_sewing'];
-                            } elseif($step == 'wash_qty' && $row['total_wash_send'] > 0) {
-                                $checkQty = $row['total_wash_send'];
-                            } elseif($step == 'finish_qty' && $row['total_wash_prod'] > 0) {
-                                $checkQty = $row['total_wash_prod'];
-                            } elseif($step == 'packing_qty' && $row['total_finish'] > 0) {
-                                $checkQty = $row['total_finish'];
-                            } elseif($step == 'ship_qty' && $row['total_packing'] > 0) {
-                                $checkQty = $row['total_packing'];
-                            }*/
+                            
                             if($row['total_cutting'] > 0 && $step != 'cutting_qty') {
                                 $checkQty = $row['total_cutting'];
                             }
@@ -515,8 +503,96 @@ class OsProductionController extends Controller
                             }
                         }
 
-                    }
+                    }*/
+                    // Stage dependency (capacity source)
+                    $stageSource = [
+                        'cutting_qty' => 'clr_qty',
+                        'sewing_qty'  => 'total_cutting',
+                        'wash_send'   => 'total_sewing',
+                        'wash_qty'    => 'total_wash_send',
+                        'finish_qty'  => 'total_wash_prod',
+                        'packing_qty' => 'total_finish',
+                        'ship_qty'    => 'total_packing',
+                    ];
 
+                    // Stage validation mapping
+                    $stageValidation = [
+                        'sewing_qty'  => ['total_cutting', 'cutting_qty'],
+                        'wash_send'   => ['total_sewing', 'sewing_qty'],
+                        'wash_qty'    => ['total_wash_send', 'wash_send'],
+                        'finish_qty'  => ['total_wash_prod', 'wash_qty'],
+                        'packing_qty' => ['total_finish', 'finish_qty'],
+                        'ship_qty'    => ['total_packing', 'packing_qty'],
+                    ];
+                    
+                    foreach ($qtyKeys as $step) {
+                        $remainingQty = $value[$step] ?? 0;
+
+                        foreach ($getData as &$row) {
+                            $row = (array)$row;
+                            $prodKey = $row['ord_clr'];
+                            $prevQty = $prevProdGroup[$prodKey]->$step ?? 0;
+                            $existingQty = $row[$step] ?? 0;
+
+                            // Step source (previous stage) for validation
+                            $sourceValue = $row[$stageSource[$step]] ?? 0;
+
+                            // Stage-dependent available qty
+                            $availableByStage = $sourceValue + $prevQty - $existingQty;
+
+                            // Row remaining capacity (cannot exceed clr_qty)
+                            if ($step === 'cutting_qty') {
+                                $available = $row['clr_qty'] - ($row['cutting_qty'] ?? 0) - ($prevProdGroup[$prodKey]->cutting_qty ?? 0);
+                            } else {
+                                [$totalField, $todayField] = $stageValidation[$step];
+
+                                $available = ($row[$totalField] ?? 0) + ($row[$todayField] ?? 0) - ($row[$step] ?? 0) - ($prevProdGroup[$prodKey]->$step ?? 0);
+                            }
+
+                            if ($available <= 0) continue;
+
+                            $toFill = min($available, $remainingQty);
+
+                            // Step validation (previous stage must have enough)
+                            if (isset($stageValidation[$step])) {
+                                [$totalField, $todayField] = $stageValidation[$step];
+                                $availableFromPrevStage = ($row[$totalField] ?? 0) + ($row[$todayField] ?? 0);
+
+                                if ($availableFromPrevStage < $toFill) continue;
+                            }
+
+                            // Allocate quantity
+                            $row[$step] = ($row[$step] ?? 0) + $toFill;
+                            $remainingQty -= $toFill;
+
+                            // Assign today's production ID if exists
+                            $row['id'] = $dailyProdGroup[$prodKey]->id ?? null;
+                        }
+
+                        // If still remaining, distribute proportionally
+                        if ($remainingQty > 0) {
+                            $getData = array_values($getData);
+                            $totalWeight = array_sum(array_column($getData, 'clr_qty'));
+
+                            if ($totalWeight > 0) {
+                                $allocatedTotal = 0;
+                                $lastIndex = count($getData) - 1;
+
+                                foreach ($getData as $i => &$row) {
+                                    $row = (array)$row;
+
+                                    $share = ($row['clr_qty'] / $totalWeight) * $remainingQty;
+
+                                    $addQty = ($i === $lastIndex)
+                                        ? $remainingQty - $allocatedTotal
+                                        : round($share);
+
+                                    $row[$step] = ($row[$step] ?? 0) + $addQty;
+                                    $allocatedTotal += $addQty;
+                                }
+                            }
+                        }
+                    }
                     $getData = array_values($getData);
                     // Now convert $getData into insert/update arrays
                     foreach ($getData as $rowPo) {
@@ -553,7 +629,12 @@ class OsProductionController extends Controller
                         }));
                         if ($isNew) {
                             if($checkTotalQty > 0) {
-                                $insertProd[] = $common + $quantities;
+                                $sectionQty = [];
+
+                                foreach ($qtyKeys as $key) {
+                                    $sectionQty[$key] = $rowPo[$key] ?? 0;
+                                }
+                                $insertProd[] = $common + $sectionQty; // $quantities;
                             }
                         } else {
                             $updateProd[] = ['data' => $quantities, 'keyval' => $rowPo['id']];

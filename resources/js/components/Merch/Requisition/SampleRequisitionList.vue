@@ -26,7 +26,7 @@
       aria-labelledby="right_modal_item"
       aria-modal="true"
     >
-      <div class="modal-dialog" style="max-width: 600px;">
+      <div class="modal-dialog" style="max-width: 700px;">
         <div class="modal-content">
           <div class="modal-header">
             <h3 class="font-weight-bold"><strong>Update Status</strong></h3>
@@ -48,22 +48,22 @@
                   <label for="delivery_date"> Date</label>
                 </div>
               </div>
-              <!-- <div v-if="updateField.delivery_date != null" class="col-6">
-                <div v-if="updateField.sample_start_date != null">
+              <div v-if="updateField.delivery_date != null" class="col-6">
+                <!-- <div v-if="updateField.sample_start_date != null">
                   Sample Date: {{ updateField.sample_start_date }}
+                </div> -->
+                <div class="custom-control custom-checkbox custom-checkbox-color-check custom-control-inline">
+                  <input type="checkbox" class="custom-control-input bg-success me-1" id="sample-cancel"
+                    v-model="updateField.sample_cancel" />
+                  <label class="custom-control-label" for="sample-cancel">Sample Cancel</label>
                 </div>
-                <div v-else class="custom-control custom-checkbox custom-checkbox-color-check custom-control-inline">
-                  <input type="checkbox" class="custom-control-input bg-success me-1" id="sample-start"
-                    v-model="updateField.sample_start" />
-                  <label class="custom-control-label" for="sample-start">Sample Start</label>
-                </div>
-                <div v-if="updateField.sample_start_date == null" class="custom-control custom-checkbox custom-checkbox-color-check custom-control-inline">
-                  <input type="checkbox" class="custom-control-input bg-success me-1" id="pcd-failed"
-                    v-model="updateField.pcd_failed" />
-                  <label class="custom-control-label" for="pcd-failed">PCD Failed</label>
+                <div class="custom-control custom-checkbox custom-checkbox-color-check custom-control-inline">
+                  <input type="checkbox" class="custom-control-input bg-success me-1" id="sample-close"
+                    v-model="updateField.sample_close" />
+                  <label class="custom-control-label" for="sample-close">Sample Close</label>
                 </div>
 
-              </div> -->
+              </div>
             </div>
             <template v-if="updateField.delivery_date != null">
               <div class="item_section quick-bom-table">
@@ -76,6 +76,7 @@
                       <th class="vertical-align">Remarks </th>
                       <th class="vertical-align" nowrap>Total Prod Qty</th>
                       <th class="vertical-align" nowrap>Total Reject Qty</th>
+                      <th class="vertical-align" nowrap>Status</th>
                     </tr>
                   </thead>
                   <tbody class="xyz-body">
@@ -110,6 +111,12 @@
                         </td>
                         <td nowrap>
                           {{ item.total_reject_qty }}
+                        </td>
+                        <td nowrap>
+                          <template v-if="item.stage == 'Sewing Completed'">
+                            <input type="checkbox" class="bg-success" v-model="item.exclude_status" style="width: 20px; height: 20px;" />
+                          </template>
+                          <template v-else></template>
                         </td>
                       </tr>
                     </template>
@@ -532,194 +539,9 @@
             </div>
         </div>
     </div>
-    <div id="right_modal_item" v-if="tnaModal" role="dialog" aria-labelledby="right_modal_item"
-            class="modal right fade show" aria-modal="true" style="display: block; background: rgba(0, 0, 0, 0.5)">
-            <div class="modal-dialog modal-lg right-modal-width" role="document" style="width: 100% !important;">
-            <div class="modal-content">
-                <div class="modal-header">
-                    <h3 class="font-weight-bold">
-                        <strong>TNA <span v-html="req_no"></span> </strong>
-                    </h3>
-                    <i class="fa fa-times-circle text-danger fa-2x" @click="tnaModal = false"></i>
-                </div>
-                <div class="modal-body">
-                    <div v-if="tnaLoader" class="panel">
-                        <div class="panel-body pt-5">
-                            <div class="pageload report-section-fixed">
-                                <div class="animationLoading">
-                                    <div id="container-loader">
-                                        <div id="one"></div>
-                                        <div id="two"></div>
-                                        <div id="three"></div>
-                                    </div>
-                                    <div id="four"></div>
-                                    <div id="five"></div>
-                                    <div id="six"></div>
-                                </div>
-                            </div>
-                        </div>
-                    </div>
-                    <template v-else>
-                      <div class="row">
-                        <div class="col-2"></div>
-                        <div class="col-8">
-                          <div class="row">
-                            <div class="col-lg-12 text-center" v-if="stagesArray.length">
-                                
-                              <h3  class="font-weight-bold text-center">{{ req_no }} - TNA</h3>
-                              <h4 class="font-weight-bold text-center">Quantity - {{ tna_data?.quantity }}</h4>
-                              <table class="table table-bordered table-sm w-100">
-                                <thead class="bg-primary">
-                                  <tr class="text-center">
-                                    <!-- <th>SL</th> -->
-                                    <th>Stage</th>
-                                    <th>Last Updated</th>
-                                    <th>Prod Qty</th>
-                                    <th>Reject Qty</th>
-                                    <th>Action By</th>
-                                    <th>Details</th>
-                                  </tr>
-                                </thead>
-                                <tbody>
-                                  <template  v-for="(stage, idx) in stagesArray">
-                                  <tr :key="stage.key"  class="text-center">
-                                    <!-- <td class="font-weight-bold text-center">{{ idx+1 }}</td> -->
-                                    <td class="font-weight-bold text-left">{{ stage.name === 'Goods Collection' ? 'Material Collection' : stage.name }}</td>
-                                    <td class="font-weight-bold text-center">{{ stage.date || '-' }}</td>
-                                    <td class="font-weight-bold text-center">
-                                      <a class="text-primary" v-if="parseInt(stage.qty) > 0 && stage.name != 'Invoice'" @click="showHistory(stage)">{{ stage.qty || 0 }}</a>
-                                      <span v-else>{{ stage.qty || 0 }}</span>
-                                    </td>
-                                    <td class="font-weight-bold text-center">
-                                      <a class="text-primary" v-if="parseInt(stage.reject_qty) > 0 && stage.name != 'Invoice'" @click="showHistory(stage)">{{ stage.reject_qty || 0 }}</a>
-                                      <span v-else>{{ stage.reject_qty || null }}</span>
-                                    </td>
-                                    <td class="font-weight-bold text-center">{{ stage.created_by ? stage.created_by : (stage?.created_by || '-') }}</td>
-                                    <td class="font-weight-bold text-center">
-                                      <template v-if="stage.value !== null && stage.value !== undefined" class="row">
-                                        {{stage.name === 'Invoice' ? 'Invoice No.'+':'+stage.value : (stage.qty > 0 ? 'Quantity:'+stage.qty : '-')}}
-                                      </template>
-                                    </td>
-                                  </tr>
-                                  </template>
-                                </tbody>
-                              </table>
-                            </div>
-                            
-                            <div class="timeline">
-                              <div
-                                v-for="(row,i) in tna_data.logs"
-                                :key="i"
-                                class="timeline-item"
-                                :class="i % 2 === 0 ? 'left' : 'right'"
-                              >
-
-                                <div class="card-box">
-
-                                  <div class="top">
-                                    <h4>{{ row.name }}</h4>
-
-                                    <span
-                                      class="badge"
-                                      :class="getStatusClass(row)"
-                                    >
-                                      {{ (row.created_at) }}
-                                    </span>
-                                  </div>
-                                  <div class="row">
-                                    <div v-if="row.remarks" class="col mt-1 br-1">
-                                      <p v-if="row.name !== 'Sample Start' && row.remarks != null">
-                                        <!-- <b>Remark:</b> {{ row.remarks || null }} -->
-                                        <q class="remark text-red fwb"
-                                          :class="i % 2 === 0 ? 'remark-left' : 'remark-right'"
-                                        >
-                                          {{ row.remarks }}
-                                        </q>
-                                      </p>
-                                    </div>
-                                    <div class="col">
-                                      <p><b>Date:</b> {{ formatDate(row.date) }}</p>
-
-                                      <p v-if="row.name !== 'Sample Start' && row.name !== 'PCD Failed'">
-                                        <b>Production Qty:</b> {{ row.qty || 0 }}
-                                      </p>
-                                      <p v-if="row.name !== 'Sample Start' && row.name !== 'PCD Failed'">
-                                        <b>Reject Qty:</b> {{ row.reject_qty || 0 }}
-                                      </p>
-                                      
-                                      <p><b>By:</b> {{ row.created_by || '-' }}</p>
-
-                                      <p v-if="row.value">
-                                        <b>Invoice:</b> {{ row.value }}
-                                      </p>
-                                    </div>
-                                  </div>
-
-                                </div>
-
-                              </div>
-                            </div>
-
-                          </div>
-                        </div>
-                        <div class="col-2"></div>
-                      </div>
-                    </template>
-                </div>
-            </div>
-        </div>
-    </div>
-    <!-- tna history -->
-    <div
-      v-if="logModalView"
-      class="modal fade show d-block"
-      tabindex="-1"
-      aria-labelledby="right_modal_item"
-      aria-modal="true"
-    >
-      <div class="modal-dialog" style="max-width: 550px;">
-        <div class="modal-content">
-          <div class="modal-header">
-            <h3 class="font-weight-bold"><strong> {{ log_history.label }} Logs</strong></h3>
-            <i
-              class="fa fa-times-circle text-danger fa-2x"
-              @click="logModalView = false"
-            ></i>
-          </div>
-          <div class="modal-body">
-            <table class="table table-bordered table-sm w-100">
-              <thead class="bg-success">
-                <tr class="text-center">
-                  <th>Stage</th>
-                  <th>Date</th>
-                  <th nowrap>Prod Qty</th>
-                  <th nowrap>Reject Qty</th>
-                  <th>Remark</th>
-                  <th>Action By</th>
-                </tr>
-              </thead>
-              <tbody>
-                <template  v-for="(stage, idx) in log_history.data">
-                <tr :key="stage.key"  class="text-center">
-                  <!-- <td class="font-weight-bold text-center">{{ idx+1 }}</td> -->
-                  <td class="font-weight-bold text-left">{{ stage.name }}</td>
-                  <td class="font-weight-bold text-center" nowrap>{{ stage.date || '-' }}</td>
-                  <td class="font-weight-bold text-center">
-                    <span >{{ stage.qty || 0 }}</span>
-                  </td>
-                  <td class="font-weight-bold text-center">
-                    <span >{{ stage.reject_qty || null }}</span>
-                  </td>
-                  <td class="font-weight-bold text-left">{{ stage.remarks }}</td>
-                  <td class="font-weight-bold text-center" nowrap>{{ stage.created_by ? stage.created_by : (stage?.created_by || '-') }}</td>
-                </tr>
-                </template>
-              </tbody>
-            </table>
-          </div>
-        </div>
-      </div>
-    </div>
+    <!-- tna modal -->
+    <TnaModal v-if="tnaModal" :req="tna_data" @hideModal="tnaModal = false" />
+    
     <!-- bom modal -->
     <div class="modal fade apps-modal" id="bomListModal" tabindex="-1" role="dialog" aria-labelledby="appsModalLabel" aria-hidden="true"  data-backdrop="static" data-keyboard="false" >
       <div class="modal-dialog modal-dialog-centered" role="document">
@@ -779,6 +601,8 @@
 <script>
 import * as XLSX from "xlsx-js-style";
 import DataTable from '../../DataTable.vue';
+import TnaModal from './TnaModal'
+
 export default {
   name: "SampleRequisitionList",
   props: ["attributes"],
@@ -802,14 +626,9 @@ export default {
       rspData: [],
       tna_data:{},
       tnaModal:false,
-      tnaLoader:false,
       isSmall: false,
       input: {
         req_no: null,
-      },
-      log_history:{
-        label: null,
-        data: []
       },
       stages: [
         // "Goods Collection",
@@ -834,6 +653,9 @@ export default {
       },*/
       stage_status: {
         "Pending" : 'Pending',
+        "Sample_Start" : 'Sample Start',
+        "Sample_Cancel" : 'Sample Cancel',
+        "Sample_Close" : 'Sample Close',
         "Sample_Start" : 'Sample Start',
         "Cutting" : 'Cutting',
         "Sewing_In" : 'Sewing In',
@@ -869,6 +691,7 @@ export default {
         delivery_date: null,
         stages: [],
         req_id: null,
+        exclude_status: null,
       },
       checkAll: false,
       // dataUrl: "requisition",
@@ -1219,7 +1042,7 @@ export default {
     };
   },
   components: {
-    DataTable,
+    DataTable, TnaModal
   },
   created() {
     this.units = this.attributes.units;
@@ -1230,45 +1053,9 @@ export default {
   },
   computed: {
     // convert  object to ordered array with key preserved
-   stagesArray() {
-      let obj = this.tna_data.history;
-      if (typeof obj === 'string') {
-        try { obj = JSON.parse(obj); } catch (e) { obj = {}; }
-      }
-      // if array already, map to objects preserving order/index
-      if (Array.isArray(obj)) {
-        return obj.map((s, i) => Object.assign({ key: s.key || i }, s));
-      }
-      // object: preserve insertion order of keys
-      return Object.keys(obj || {}).map((k, i) => Object.assign({ key: k }, obj[k] || {}));
-    }
   },
 
   methods: {
-    requiredQty() {
-      return Number(this.tna_data?.quantity || 0);
-    },
-
-    getStatusClass(row){
-      if(row.name === 'Sample Start') return 'success';
-
-      return Number(row.qty) >= this.requiredQty()
-        ? 'success'
-        : 'pending';
-    },
-
-    getStatusLabel(row){
-      if(row.name === 'Sample Start') return 'Completed';
-
-      return Number(row.qty) >= this.requiredQty()
-        ? 'Completed'
-        : 'Pending';
-    },
-
-    formatDate(date){
-      if(!date) return '-';
-      return new Date(date).toLocaleDateString();
-    },
     loadHeaderItem(){
       const unitOptions = Object.keys(this.attributes.units).map(key => ({ value: key, label: this.attributes.units[key] }));
       const unitColumn = this.columns.find(column => column.key === 'hr_unit_id');
@@ -1347,25 +1134,17 @@ export default {
           });
       }
     },
-    isCompleted(stage) {
-      // completed if date exists (customize as needed)
-      return !!(stage && stage.date && String(stage.date).trim() !== '');
-    },
-    statusShort(stage) {
-      return this.isCompleted(stage) ? 'Done' : 'Pending';
-    },
-    statusLabel(stage) {
-      return this.isCompleted(stage) ? 'Completed' : 'Not completed';
-    },
     tnaData(req) {
-      this.req_no = req.req_no;
+      this.tna_data = req;
+      this.tnaModal = true;
+      /*this.req_no = req.req_no;
       this.tnaModal = this.tnaLoader = true;
       this.tna_data = {};
       axios.get(`/merch/sample/tna_data/` + req.req_id).then((rsp) => {
         // console.log(rsp);
         this.tna_data = rsp.data;
         this.tnaLoader = false;
-      });
+      });*/
     },
     statusUpdate(dt) {
       this.modalView = true;
@@ -1382,6 +1161,7 @@ export default {
         delivery_date: null,
         stages: [],
         req_id: dt.req_id,
+        exclude_status: 0
       };
       // this.updateField.req_id = dt.req_id;
     },
@@ -1403,6 +1183,7 @@ export default {
               delivery_date: null,
               stages: [],
               req_id: null,
+              exclude_status: 0
             };
           }
           
@@ -1506,29 +1287,6 @@ export default {
           $('.app-loader').hide();
         });
     },
-    showHistory(stage) {
-      this.log_history.label = stage.name;
-      this.log_history.data = stage.history;
-      this.logModalView = true;
-    }
-    /*onChangeDateQty(updateField) {
-      if(['Sewing Completed', 'Buyer Submission'].includes(updateField.stage)) {
-        $('.app-loader').show();
-        axios
-        .get(`/merch/sample/sample-requisition-date-history`, {
-          params: updateField,
-        })
-        .then((rsp) => {
-          // console.log(rsp);
-          if(rsp.data.type == 'success') {
-            updateField.delivery_qty = rsp.data.value
-          }else {
-            $.notify(rsp.data.message, rsp.data.type);
-          }
-          $('.app-loader').hide();
-        });
-      }
-    }*/
   },
 };
 </script>
@@ -1553,58 +1311,6 @@ export default {
     right: 35%;
     z-index: 1;
 }
-.timeline{
-  position:relative;
-  width:900px;
-  margin:40px auto;
-}
-
-/* Center Line */
-.timeline::before{
-  content:"";
-  position:absolute;
-  left:50%;
-  top:0;
-  bottom:0;
-  width:3px;
-  background:#ddd;
-  transform:translateX(-50%);
-}
-
-/* Item Block */
-.timeline-item{
-  position:relative;
-  width:50%;
-  padding:5px 0;
-}
-
-/* Left Side */
-.timeline-item.left{
-  left:0;
-  text-align:right;
-}
-
-/* Right Side */
-.timeline-item.right{
-  left:50%;
-}
-
-/* Dot */
-.timeline-item::before{
-  content:"";
-  position:absolute;
-  top:38px;
-  width:14px;
-  height:14px;
-  border-radius:50%;
-  background:#28a745;
-  border:3px solid white;
-  box-shadow:0 0 0 3px #28a745;
-}
-
-.timeline-item.left::before{ right:-9px; }
-.timeline-item.right::before{ left:-9px; }
-
 /* Card */
 .card-box{
   width:340px;

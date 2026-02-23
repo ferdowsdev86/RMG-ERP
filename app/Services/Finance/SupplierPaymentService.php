@@ -288,8 +288,7 @@ class SupplierPaymentService
         return $data;
     }
 
-    public function store($request)
-    {
+    public function store($request){
         // dd($request->all());
         $request['supplier_id']     = $request->supplier_id['id'];
         if(in_array($request->payment_type, ['Cheque', 'Cash & Cheque','TT-RTGS','TT-RTGS-CASH'])){

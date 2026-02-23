@@ -1430,25 +1430,31 @@ class PIController extends Controller
         DB::beginTransaction();
         try {
             $pi = CmPiMaster::findOrFail($id);
-            // booking update
-            DB::table('mr_booking_masters')
+            if($pi->new_pi == 1)
+            {
+                    DB::table('mr_booking_masters')
+                ->whereIn('id', explode(',', $pi->booking_master_ids))
+                ->update(['status' => 0]);
+            }else{
+                    DB::table('mr_booking_masters')
                 ->where('id', $pi->booking_master_id)
                 ->update(['status' => 0]);
-            //
+            }
+
             DB::table('cm_pi_zipper_details')
                 ->where('cm_pi_master_id', $id)
                 ->delete();
-            //
+        
             DB::table('cm_pi_size_details')
                 ->where('cm_pi_master_id', $id)
                 ->delete();
-            //
+        
             MrCommonApproval::where('subject_id', $id)->where('approval_name', 'pi_tt_payment')->delete();
-            //
+ 
             DB::table('cm_pi_details')
                 ->where('pi_id', $id)
                 ->delete();
-            //
+      
             $pi->delete();
             DB::commit();
             $data['type'] = 'success';

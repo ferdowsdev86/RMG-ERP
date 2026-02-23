@@ -2,17 +2,27 @@ import Vue from 'vue';
 import VueRouter from 'vue-router';
 
 Vue.use(VueRouter);
-import Dashboard from '../components/Report/Dashboard';
+import GroupDashboard from '../components/Report/Dashboard';
+import HrReport from '../components/Report/Hr/DashboardReport';
 
 const router = new VueRouter({
     mode: 'history',
     routes: [
         {
             path: '/production/overall-group-status',
-            name: 'dashboard',
-            component: Dashboard,
+            name: 'group-dashboard',
+            component: GroupDashboard,
             meta:{
-                title: 'Dashboard',
+                title: 'Group Dashboard',
+            },
+            props: true
+        },
+        {
+            path: '/hr/dashboard-report',
+            name: 'hr-report',
+            component: HrReport,
+            meta:{
+                title: 'HR Report',
             },
             props: true
         },

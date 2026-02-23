@@ -368,6 +368,10 @@ Route::get('/production/target-shipment-details', 'Production\GroupStatusControl
 Route::get('/production/production-report', 'Production\ProductionReportController@index');
 Route::get('global-hourly-production-status', 'ProductionTracking\HourlyProductionStatusController@getHourlyProductionData');
 
+// hr dashboard report
+Route::get('/hr/dashboard-report', 'Production\GroupStatusController@index');
+Route::get('/hr/hr-all-summary-data', 'Hr\DashboardReportController@summaryData');
+
 Route::get('ind_eng/top_sheet_data', 'MachineInventory\TopSheetController@getTopSheetData');
 Route::get('ind_eng/top_sheet_pdf_download', 'MachineInventory\TopSheetController@pdfDownload');
 Route::post('ind_eng/top_sheet_pdf_download', 'MachineInventory\TopSheetController@pdfDownload');

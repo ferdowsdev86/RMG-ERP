@@ -1,0 +1,359 @@
+<?php
+
+namespace App\Http\Controllers\Pms\Accounts;
+
+use App\Http\Controllers\Controller;
+use App\Models\PmsModels\Accounts\AccountGroup;
+use Illuminate\Http\Request;
+use App\Models\PmsModels\Accounts\CashFlowItem;
+use App\Models\PmsModels\Accounts\CashFlowItemCoa;
+use App\Models\PmsModels\Accounts\CashFlowItemGroup;
+use App\Models\PmsModels\Accounts\CashFlowItemProjection;
+use App\Models\PmsModels\Accounts\ChartOfAccount;
+use App\Models\PmsModels\Accounts\EntryItem;
+use DB, Auth, App, DataTables;
+
+class CashFlowItemController extends Controller{
+    public function index(){
+        $coa_ids = DB::table('pms.chart_of_accounts')
+        ->select(
+            'id',
+            'account_group_id',
+            DB::raw("CONCAT(code, ' - ', name) as name")
+        )
+        ->orderBy('name', 'asc');
+        $group_id_pluck = $coa_ids->pluck('account_group_id')->unique()->values();
+        $group_ids = DB::table('pms.account_groups')
+        ->select(
+            'id',
+            DB::raw("CONCAT(code, ' - ', name) as name")
+        )
+        ->whereIn('id', $group_id_pluck)
+        ->orderBy('name', 'asc')
+        ->get();
+        $data['data'] = [
+            'coa_ids' => $coa_ids->get(),
+            'group_ids' => $group_ids
+        ];
+        return view('accounting.backend.pages.cash-flow-items', $data);
+    }
+
+    public function cash_flow_working_report(){
+        $data['data'] = [
+            'from' => date('Y-m-01'),
+            'to' => date('Y-m-d')
+        ];
+        
+        return view('accounting.backend.pages.cash-flow-working-report', $data);
+    }
+
+    public function cash_flow_working_report_data(Request $e){
+        $from = $e->from ? $e->from : date('Y-m-01');
+        $to = $e->to ? $e->to : date('Y-m-d');
+        $qry = DB::table('pms.cash_flow_working_report_items as cfwri')
+        ->select(
+            'cfwri.id',
+            'cfwri.coa_ids', 
+            'cfwri.item_head', 
+            'cfwri.status', 
+            'cfwri.section',
+            'cfwri.sort'
+        )
+        ->where('cfwri.is_deleted', 0)
+        ->orderBy('cfwri.sort', 'asc')
+        ->get()
+        ->groupBy('section')
+        ->map(function ($items, $section) {
+            return [
+                'section' => $section,
+                'sort' => $items[0]->sort,
+                'items' => $items
+            ];
+        });
+        // dd($qry);
+
+        $arr = [];
+        $cash_bank_coa_ids = ChartOfAccount::whereIn('account_group_id', [156,157,221,222])->pluck('id');
+        foreach($qry as $ftc){
+            $item = [];
+            $tamount = 0;
+            foreach($ftc['items'] as $item_ftc){
+                $empty_coa_ids = CashFlowItemCoa::where('cfwri_id', $item_ftc->id)->whereNull('dr_cr')->pluck('coa_id');
+                if(count($empty_coa_ids) > 0){
+                    $empty_entry_ids = EntryItem::whereIn('chart_of_account_id', $empty_coa_ids)->pluck('entry_id');
+                    $empty_coa_codes = ChartOfAccount::whereIn("id", $empty_coa_ids)->pluck("code")->implode(", ");
+                    $empty_dr_amount = DB::table('pms.entry_items as ei')
+                        ->join('pms.entries as e', 'e.id', 'ei.entry_id')
+                        ->when($from && $to, fn($q) =>
+                            $q->whereBetween('e.date', [$from, $to])
+                        )
+                        ->where('e.date', '>', '2024-10-31')
+                        ->when(!empty($empty_entry_ids), fn($q) =>
+                            $q->whereIn('ei.entry_id', $empty_entry_ids)
+                        )
+                        ->whereIn('ei.chart_of_account_id', $cash_bank_coa_ids)
+                        ->where('ei.debit_credit', 'D')
+                        ->sum('ei.amount');
+                    $empty_cr_amount = DB::table('pms.entry_items as ei')
+                        ->join('pms.entries as e', 'e.id', 'ei.entry_id')
+                        ->when($from && $to, fn($q) =>
+                            $q->whereBetween('e.date', [$from, $to])
+                        )
+                        ->where('e.date', '>', '2024-10-31')
+                        ->when(!empty($empty_entry_ids), fn($q) =>
+                            $q->whereIn('ei.entry_id', $empty_entry_ids)
+                        )
+                        ->whereIn('ei.chart_of_account_id', $cash_bank_coa_ids)
+                        ->where('ei.debit_credit', 'C')
+                        ->sum('ei.amount');
+                    $empty_amount = $empty_dr_amount - $empty_cr_amount;
+                    $tamount += $empty_amount;
+                    $item[] = [
+                        'id' => $item_ftc->id,
+                        'section' => $item_ftc->section,
+                        'item_head' => $item_ftc->item_head,
+                        'coa_code' => $empty_coa_codes,
+                        'status' => $item_ftc->status,
+                        'sort' => $item_ftc->sort,
+                        'amount' => $empty_amount,
+                    ];    
+                } 
+                
+                $cr_coa_ids = CashFlowItemCoa::where('cfwri_id', $item_ftc->id)->where('dr_cr', 'Cr')->pluck('coa_id');
+                if(count($cr_coa_ids) > 0){
+                    $cr_entry_ids = EntryItem::whereIn('chart_of_account_id', $cr_coa_ids)->pluck('entry_id');
+                    $cr_coa_codes = ChartOfAccount::whereIn("id", $cr_coa_ids)->pluck("code")->implode(", ");
+                    $cr_amount = DB::table('pms.entry_items as ei')
+                        ->join('pms.entries as e', 'e.id', 'ei.entry_id')
+                        ->when($from && $to, fn($q) =>
+                            $q->whereBetween('e.date', [$from, $to])
+                        )
+                        ->where('e.date', '>', '2024-10-31')
+                        ->when(!empty($cr_entry_ids), fn($q) =>
+                            $q->whereIn('ei.entry_id', $cr_entry_ids)
+                        )
+                        ->whereIn('ei.chart_of_account_id', $cash_bank_coa_ids)
+                        ->where('ei.debit_credit', 'C')
+                        ->sum('ei.amount');
+                    $tamount += $cr_amount;
+                    $item[] = [
+                        'id' => $item_ftc->id,
+                        'section' => $item_ftc->section,
+                        'item_head' => $item_ftc->item_head,
+                        'coa_code' => $cr_coa_codes,
+                        'status' => $item_ftc->status,
+                        'sort' => $item_ftc->sort,
+                        'amount' => $cr_amount,
+                    ];    
+                } 
+
+                $dr_coa_ids = CashFlowItemCoa::where('cfwri_id', $item_ftc->id)->where('dr_cr', 'Dr')->pluck('coa_id');
+                if(count($dr_coa_ids) > 0){
+                    $dr_entry_ids = EntryItem::whereIn('chart_of_account_id', $dr_coa_ids)->pluck('entry_id');
+                    $dr_coa_codes = ChartOfAccount::whereIn("id", $dr_coa_ids)->pluck("code")->implode(", ");
+                    $dr_amount = DB::table('pms.entry_items as ei')
+                        ->join('pms.entries as e', 'e.id', 'ei.entry_id')
+                        ->when($from && $to, fn($q) =>
+                            $q->whereBetween('e.date', [$from, $to])
+                        )
+                        ->where('e.date', '>', '2024-10-31')
+                        ->when(!empty($dr_entry_ids), fn($q) =>
+                            $q->whereIn('ei.entry_id', $dr_entry_ids)
+                        )
+                        ->whereIn('ei.chart_of_account_id', $cash_bank_coa_ids)
+                        ->where('ei.debit_credit', 'D')
+                        ->sum('ei.amount');
+                    $tamount += $dr_amount;
+                    $item[] = [
+                        'id' => $item_ftc->id,
+                        'section' => $item_ftc->section,
+                        'item_head' => $item_ftc->item_head,
+                        'coa_code' => $dr_coa_codes,
+                        'status' => $item_ftc->status,
+                        'sort' => $item_ftc->sort,
+                        'amount' => $dr_amount,
+                    ];    
+                }
+            }
+            $arr[] = [
+                'section' => $ftc['section'],
+                'sort' => $ftc['sort'],
+                'amount' => $tamount,
+                'items' => $item
+            ];
+        }
+        return $arr;
+    }
+
+    public function data(){
+        $qry = DB::table('pms.cash_flow_working_report_items as cfwri')
+        ->select(
+            'cfwri.id', 
+            'cfwri.item_head', 
+            'cfwri.status', 
+            'cfwri.section',
+            'cfwri.coa_ids',
+            'cfwri.group_codes'
+        )
+        ->where('cfwri.is_deleted', 0)
+        ->get()
+        ->groupBy('section')
+        ->map(function ($items, $section) {
+            return [
+                'section' => $section,
+                'items' => $items
+            ];
+        });
+
+        $arr = [];
+        foreach($qry as $ftc){
+            $item = [];
+            foreach($ftc['items'] as $item_ftc){
+                $coa_ids = CashFlowItemCoa::where("cfwri_id", $item_ftc->id)->whereNull('group_id')->get();
+                $coa_codes = ChartOfAccount::whereIn("id", json_decode($item_ftc->coa_ids))->pluck("code")->implode(", ");
+                $group_ids = CashFlowItemGroup::where("cfwri_id", $item_ftc->id)->get();
+                $group_codes = $item_ftc->group_codes ? AccountGroup::whereIn("id", json_decode($item_ftc->group_codes))->pluck("code")->implode(", ") : "";
+                $projections = CashFlowItemProjection::where("cfwri_id", $item_ftc->id)->get();
+                $item[] = [
+                    'id' => $item_ftc->id,
+                    'section' => $item_ftc->section,
+                    'item_head' => $item_ftc->item_head,
+                    'status' => $item_ftc->status,
+                    'coa_id' => $coa_ids,
+                    'coa_code' => $coa_codes,
+                    'group_ids' => $group_ids,
+                    'group_codes' => $group_codes,
+                    'projections' => $projections
+                ];
+            }
+            $arr[] = [
+                'section' => $ftc['section'],
+                'items' => $item
+            ];
+        }
+        return $arr;
+    }
+
+    public function store(Request $e){
+        $data['status'] = 'error';
+        DB::beginTransaction();
+        // dd(count($e->coa_id));
+        try{
+            $coa_ids = collect($e->coa_id)->pluck('coa_id');
+            $group_codes = collect($e->coa_id)->pluck('group_id');
+            $qry = $e->id ? CashFlowItem::find($e->id) : new CashFlowItem;
+            $qry->section = $e->section;
+            $qry->item_head = $e->item_head;
+            $qry->coa_ids = $coa_ids;
+            $qry->group_codes = $group_codes;
+            if($qry->save()){
+                if(count($e->coa_id)){
+                    $ex_ids = CashFlowItemCoa::where('cfwri_id', $qry->id)->pluck('id');
+                    $ex_grp_id_dlt = CashFlowItemGroup::where('cfwri_id', $qry->id)->pluck('id');
+                    foreach($e->coa_id as $coa_id){
+                        if(isset($coa_id['group_id']) && $coa_id['group_id'] > 0){
+                            //group section
+                            $group_coas = ChartOfAccount::where('account_group_id', $coa_id['group_id'])->pluck('id');
+                            $ex_grp_ids = CashFlowItemCoa::where('group_id', $coa_id['group_id'])->pluck('id');
+                            for($gc = 0; $gc < count($group_coas); $gc++){
+                                $cqry = new CashFlowItemCoa;
+                                $cqry->cfwri_id = $qry->id;
+                                $cqry->group_id = $coa_id['group_id'];
+                                $cqry->coa_id = $group_coas[$gc];
+                                $cqry->dr_cr = $coa_id['dr_cr'];
+                                if(!$cqry->save()){
+                                    DB::rollback();
+                                    $data['message'] = 'Unable to save data';
+                                    return $data;
+                                }
+                            }
+                            CashFlowItemCoa::whereIn('id', $ex_grp_ids)->delete();
+                            
+                            $cqry = new CashFlowItemGroup;
+                            $cqry->cfwri_id = $qry->id;
+                            $cqry->group_id = $coa_id['group_id'];
+                            $cqry->dr_cr = $coa_id['dr_cr'];
+                            if(!$cqry->save()){
+                                DB::rollback();
+                                $data['message'] = 'Unable to save data';
+                                return $data;
+                            }
+                        } else {
+                            //coa section
+                            $cqry = new CashFlowItemCoa;
+                            $cqry->cfwri_id = $qry->id;
+                            $cqry->coa_id = $coa_id['coa_id'];
+                            $cqry->dr_cr = $coa_id['dr_cr'];
+                            if(!$cqry->save()){
+                                DB::rollback();
+                                $data['message'] = 'Unable to save data';
+                                return $data;
+                            }    
+                        }
+                    }
+
+                    CashFlowItemCoa::whereIn('id', $ex_ids)->delete();
+                    CashFlowItemGroup::whereIn('id', $ex_grp_id_dlt)->delete();
+                }
+
+                if(count($e->projections)){
+                    $ex_ids = CashFlowItemProjection::where('cfwri_id', $qry->id)->pluck('id');
+                    foreach($e->projections as $projection){
+                        $cqry = new CashFlowItemProjection;
+                        $cqry->cfwri_id = $qry->id;
+                        $cqry->month = $projection['month'];
+                        $cqry->amount = $projection['amount'];
+                        if(!$cqry->save()){
+                            DB::rollback();
+                            $data['message'] = 'Unable to save data';
+                            return $data;
+                        }
+                    }
+
+                    CashFlowItemProjection::whereIn('id', $ex_ids)->delete();
+                }
+                
+                DB::commit();
+                $data['status'] = 'success';
+                $data['message'] = 'Data Successfully Saved';
+            } else {
+                DB::rollback();
+                $data['message'] = 'Unable to save data';
+            }
+        } catch (\Throwable $th){
+            DB::rollback();
+            $data['message'] = $th->getMessage();
+        }
+        
+        return $data;
+    }
+
+    public function item_trash($id){
+        $data['status'] = 'error';
+        DB::beginTransaction();
+        try{
+            $qry = CashFlowItem::find($id);
+            $action_log = $qry->action_log ? json_decode($qry->action_log) : [];
+            $action_log[] = [
+                'action' => 'Deleted',
+                'time' => now(),
+                'user' => '['.auth()->user()->employee->associate_id.'] '.auth()->user()->name
+            ];
+            $qry->is_deleted = 1;
+            $qry->action_log = json_encode($action_log);
+            if($qry->save()){
+                DB::commit();
+                $data['status'] = 'success';
+                $data['message'] = 'Data Successfully Saved';
+            } else {
+                DB::rollback();
+                $data['message'] = 'Unable to save data';
+            }
+        } catch (\Throwable $th){
+            DB::rollback();
+            $data['message'] = $th->getMessage();
+        }
+        
+        return $data;
+    }
+}

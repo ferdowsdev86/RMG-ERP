@@ -57,7 +57,7 @@ class OrderBookingController extends Controller
             $unit = unit_by_id();
             unset($unit[4], $unit[5]);
             $data['unit'] = $unit->values();
-            $data['uom'] = DB::table('uom')->select('id', 'measurement_short_name')->get();
+            $data['uom'] = DB::table('uom')->select('id', 'measurement_short_name', 'rhinestone_uom')->get();
             $data['buyer'] = collect(buyer_by_id())->values();
             $suppliers = supplier_by_id();
             $data['supplier'] = collect($suppliers)->whereNotNull('sup_name')->where('sup_name', '!=', '')->values();
@@ -201,6 +201,7 @@ class OrderBookingController extends Controller
                         }
                         $id = DB::table('mr_booking')
                             ->insertGetId([
+                                'booking_master_id' => $bookingInsertId,
                                 'mr_booking_id' => $bookingID,
                                 'mr_order_bom_costing_booking_id' => $bookingdetail['id'],
                                 'mr_cat_item_id' => $bookingdetail['mr_cat_item_id'],
@@ -373,6 +374,7 @@ class OrderBookingController extends Controller
                                                         }
                                                         // dd('ok');
                                                         $booking_details = MrBookingDetail::create([
+                                                            'booking_master_id' => $bookingInsertId,
                                                             'booking_id' => $id,
                                                             'po_id' => $po['po_id'],
                                                             'crl_id' => $po['clr_id'],
@@ -475,6 +477,7 @@ class OrderBookingController extends Controller
                                                 $poids[] = $po['po_id'];
                                                 DB::table('mr_booking_details')
                                                     ->insert([
+                                                        'booking_master_id' => $bookingInsertId,
                                                         'booking_id' => $id,
                                                         'po_id' => $po['po_id'],
                                                         'crl_id' => $po['clr_id'],
@@ -568,6 +571,7 @@ class OrderBookingController extends Controller
                                                         }
 
                                                         $booking_details = MrBookingDetail::create([
+                                                            'booking_master_id' => $bookingInsertId,
                                                             'booking_id' => $id,
                                                             'po_id' => $po['po_id'],
                                                             'crl_id' => $po['clr_id'],
@@ -4529,8 +4533,8 @@ class OrderBookingController extends Controller
             $bookingId = $request->booking_supplier_id . $request->booking_category . $request->booking_supplier_id . rand(0, 10000);
             $costingSupplier = is_array($request->supplier_id) ? implode(",", $request->supplier_id) : $request->supplier_id;
 
-            $booking_master = DB::table('mr_booking_masters')
-                ->insert([
+            $bookingInsertId = DB::table('mr_booking_masters')
+                ->insertGetId([
                     'category' => $request->booking_category,
                     'mr_booking_id' => $bookingId,
                     'mr_buyer_b_id' => $request->buyer_id,
@@ -4549,6 +4553,7 @@ class OrderBookingController extends Controller
                 if ($bookingdetail['booking_qty'] > 0) {
                     $id = DB::table('mr_booking')
                         ->insertGetId([
+                            'booking_master_id' => $bookingInsertId,
                             'mr_booking_id' => $bookingId,
                             'booking_type' => 'order_costing',
                             'mr_order_bom_costing_booking_id' => $bookingdetail['id'],
@@ -4845,6 +4850,7 @@ class OrderBookingController extends Controller
                         // dd($bookingdetail, $bookItemdetails);
                         $id = DB::table('mr_booking')
                             ->insertGetId([
+                                 "booking_master_id" => $bookingInsertId,
                                 'mr_booking_id' => $bookingID,
                                 'mr_order_bom_costing_booking_id' => $bookingdetail['id'],
                                 'mr_cat_item_id' => $bookingdetail['mr_cat_item_id'],
@@ -4948,6 +4954,7 @@ class OrderBookingController extends Controller
                                 $reqQtyBook = $reqQty-($po['adjustment_qty']??0);
                                 $detailsId = DB::table('mr_booking_details')
                                     ->insertGetId([
+                                         "booking_master_id" => $bookingInsertId,
                                         'booking_id' => $id,
                                         'po_id' => $po['po_id'],
                                         'crl_id' => $po['clr_id'],
@@ -5014,6 +5021,7 @@ class OrderBookingController extends Controller
                                 $reqQty = $po['booking_max_qty']??$po['req_qty'];
                                 DB::table('mr_booking_details')
                                     ->insert([
+                                         "booking_master_id" => $bookingInsertId,
                                         'booking_id' => $id,
                                         'po_id' => $po['po_id'],
                                         'size_id' => $po['mr_product_size_id'],
@@ -5053,6 +5061,7 @@ class OrderBookingController extends Controller
                                     $reqQty = $value['booking_max_qty']??$value['req_qty'];
                                     DB::table('mr_booking_details')
                                         ->insert([
+                                             "booking_master_id" => $bookingInsertId,
                                             'booking_id' => $id,
                                             'po_id' => $value['po_id'],
                                             'crl_id' => $po['clr_id'],
@@ -5096,6 +5105,7 @@ class OrderBookingController extends Controller
                                 $reqQty = $po['booking_max_qty']??$po['req_qty'];
                                 DB::table('mr_booking_details')
                                     ->insert([
+                                         "booking_master_id" => $bookingInsertId,
                                         'booking_id' => $id,
                                         'po_id' => $po['po_id'],
                                         'crl_id' => $po['clr_id'],
@@ -5295,6 +5305,7 @@ class OrderBookingController extends Controller
                         } else {
                             $id = DB::table('mr_booking')
                                 ->insertGetId([
+                                    "booking_master_id" => $booking_master->id,
                                     'mr_booking_id' => $booking_master->mr_booking_id,
                                     'mr_order_bom_costing_booking_id' => $bookingdetail['id'],
                                     'mr_cat_item_id' => $bookingdetail['mr_cat_item_id'],
@@ -5331,6 +5342,7 @@ class OrderBookingController extends Controller
                                 if(isset($po['details_id']) && $po['details_id'] != ''){
                                     MrBookingDetail::where('id', $po['details_id'])
                                     ->update([
+                                        "booking_master_id" => $booking_master->id,
                                         'booking_id' => $id,
                                         'po_id' => $po['po_id'],
                                         'crl_id' => $po['clr_id'],
@@ -5347,6 +5359,7 @@ class OrderBookingController extends Controller
                                         'booking_id' => $id,
                                         'crl_id' => $po['clr_id'],
                                     ], [
+                                        "booking_master_id" => $booking_master->id,
                                         'booking_id' => $id,
                                         'po_id' => $po['po_id'],
                                         'crl_id' => $po['clr_id'],
@@ -5366,6 +5379,7 @@ class OrderBookingController extends Controller
                                 if(isset($po['details_id']) && $po['details_id'] != ''){
                                     MrBookingDetail::where('id', $po['details_id'])
                                     ->update([
+                                        "booking_master_id" => $booking_master->id,
                                         'booking_id' => $id,
                                         'po_id' => $po['po_id'],
                                         'size_id' => $po['mr_product_size_id'],
@@ -5380,6 +5394,7 @@ class OrderBookingController extends Controller
                                         'booking_id' => $id,
                                         'size_id' => $po['mr_product_size_id'],
                                     ], [
+                                        "booking_master_id" => $booking_master->id,
                                         'booking_id' => $id,
                                         'po_id' => $po['po_id'],
                                         'size_id' => $po['mr_product_size_id'],
@@ -5402,6 +5417,7 @@ class OrderBookingController extends Controller
                                             'size_id' => $value['mr_product_size_id'],
                                             'po_id' => $value['po_id'],
                                         ], [
+                                            "booking_master_id" => $booking_master->id,
                                             'size_length' => $value['size_length'],
                                             'unit_consumption' => $value['booking_consumption'],
                                             'qty' => $value['booking_qty'],
@@ -5415,6 +5431,7 @@ class OrderBookingController extends Controller
                                             'crl_id' => $po['clr_id'],
                                             'size_id' => $value['mr_product_size_id'],
                                         ], [
+                                            "booking_master_id" => $booking_master->id,
                                             'booking_id' => $id,
                                             'po_id' => $value['po_id'],
                                             'size_length' => $value['size_length'],
@@ -5434,6 +5451,7 @@ class OrderBookingController extends Controller
                                 if(isset($po['details_id']) && $po['details_id'] != ''){
                                     MrBookingDetail::where('id', $po['details_id'])
                                     ->update([
+                                        "booking_master_id" => $booking_master->id,
                                         'booking_id' => $id,
                                         'po_id' => $po['po_id'],
                                         'crl_id' => $po['clr_id'],
@@ -5449,6 +5467,7 @@ class OrderBookingController extends Controller
                                         'booking_id' => $id,
                                         'country_id' => $po['po_delivery_country_id'],
                                     ], [
+                                        "booking_master_id" => $booking_master->id,
                                         'booking_id' => $id,
                                         'po_id' => $po['po_id'],
                                         'crl_id' => $po['clr_id'],
@@ -5592,6 +5611,7 @@ class OrderBookingController extends Controller
                     if ($mr_booking) {
 
                         $mr_booking->update([
+                            "booking_master_id" => $booking_master->id,
                             'size' => $bookingdetail['size'],
                             'qty' => $mr_booking->booking_status == 4 ? $mr_booking->qty : $bookingdetail['garments_qty'],
                             'req_qty' => $bookingdetail['total_booking_require_qty'],
@@ -5726,6 +5746,7 @@ class OrderBookingController extends Controller
                                                         }
 
                                                         $bookingDetails->update([
+                                                            "booking_master_id" => $booking_master->id,
                                                             'booking_id' => $id,
                                                             'po_id' => $po['po_id'],
                                                             'crl_id' => $po['clr_id'],
@@ -5936,6 +5957,7 @@ class OrderBookingController extends Controller
                                                             }
                                                         }
                                                         $bookingDetails = MrBookingDetail::create([
+                                                            "booking_master_id" => $booking_master->id,
                                                             'booking_id' => $id,
                                                             'po_id' => $po['po_id'],
                                                             'crl_id' => $po['clr_id'],
@@ -6042,6 +6064,7 @@ class OrderBookingController extends Controller
                                         if (isset($value['details_id']) && !empty($value['details_id'])) {
                                             $updated_details_id[] = $value['details_id'];
                                             MrBookingDetail::findOrFail($value['details_id'])->update([
+                                                "booking_master_id" => $booking_master->id,
                                                 'booking_id' => $id,
                                                 'po_id' => $po['po_id'],
                                                 'crl_id' => $po['clr_id'],
@@ -6059,6 +6082,7 @@ class OrderBookingController extends Controller
                                         } else {
                                             if (!empty($value['unit_consumption']) && !empty($value['price']) && !empty($value['req_qty'])) {
                                                 MrBookingDetail::create([
+                                                    "booking_master_id" => $booking_master->id,
                                                     'booking_id' => $id,
                                                     'po_id' => $po['po_id'],
                                                     'crl_id' => $po['clr_id'],
@@ -6131,6 +6155,7 @@ class OrderBookingController extends Controller
                                                             }
                                                         }
                                                         $bookingDetails->update([
+                                                            "booking_master_id" => $booking_master->id,
                                                             'shade_id' => $shade['shade_id'],
                                                             'unit_consumption' => $value['unit_consumption'],
                                                             'tex_id' => $value['tex_id'],
@@ -6229,6 +6254,7 @@ class OrderBookingController extends Controller
                                                             }
                                                         }
                                                         $booking_details = MrBookingDetail::create([
+                                                            "booking_master_id" => $booking_master->id,
                                                             'booking_id' => $id,
                                                             'po_id' => $po['po_id'],
                                                             'crl_id' => $po['clr_id'],
@@ -6313,6 +6339,7 @@ class OrderBookingController extends Controller
                                         if (!empty($value['id'])) {
                                             DB::table('mr_booking_size_details')->where('id', $value['id'])
                                                 ->update([
+                                                    "booking_master_id" => $booking_master->id,
                                                     'tape_id' => $po['tape_id'],
                                                     'unit_consumption' => $value['unit_consumption'],
                                                     'booking_price' => $value['booking_price'],
@@ -6333,6 +6360,7 @@ class OrderBookingController extends Controller
                                         } else {
                                             DB::table('mr_booking_size_details')
                                                 ->insert([
+                                                    "booking_master_id" => $booking_master->id,
                                                     'booking_id' => $id,
                                                     'po_id' => $po['po_id'],
                                                     'clr_id' => $po['clr_id'],

@@ -27,7 +27,7 @@ class MrFile extends Model
                 $fileExtension = explode(".",$cfile->file);
                 $fileData = [
                     'id' => $cfile->id,
-                    'url' => $cfile->file,
+                    'url' => $cfile->path ? $cfile->path . '/' . $cfile->file : $cfile->file,
                     'name' => end($file),
                     'extension' => end($fileExtension)
                 ];

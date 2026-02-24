@@ -159,7 +159,7 @@
                                 <label for="type">Type</label>
                             </div>
 
-                            <div v-if="['order_status', 'challan_monitoring','fabric_return'].includes(fields.report_type)" class="form-group has-float-label select-search-group capitalize" :class="fields.report_type !== 'fabric_return' ? 'has-required' : ''">
+                            <div v-if="['order_status', 'challan_monitoring','fabric_return', 'booking_report'].includes(fields.report_type)" class="form-group has-float-label select-search-group capitalize" :class="fields.report_type !== 'fabric_return' ? 'has-required' : ''">
                                 <v-select v-model="fields.order_id"
                                     :options="orderList"
                                     :filterable="false"

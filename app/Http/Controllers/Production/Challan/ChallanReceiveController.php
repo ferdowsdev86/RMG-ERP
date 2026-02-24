@@ -182,7 +182,7 @@ class ChallanReceiveController extends Controller
                             ->orderBy('po.po_ex_fty', 'asc')
                             ->orderBy('po.po_id','asc')
                             ->get();
-                        $orderData = OrderEntry::find($order['order_id']);
+                        $orderData = OrderEntry::where('order_id', $order['order_id'])->lockForUpdate()->firstOrFail();
                         $transferQty = (float) ($order['received_qty'] ?? 0);
                         if(in_array($challanMaster->to_unit_id,[8,17])){
                             $orderData->wash_receive_qty = ($orderData->wash_receive_qty ?? 0) +  $transferQty;
@@ -200,7 +200,7 @@ class ChallanReceiveController extends Controller
                             if($availableQty <= 0) continue;
                             $deductQty = $availableQty >= $transferQty ? $transferQty : $availableQty;
                             
-                            $po = PurchaseOrder::findOrFail($po->po_id);
+                            $po = PurchaseOrder::where('po_id', $po->po_id)->lockForUpdate()->firstOrFail();
                             if(in_array($challanMaster->to_unit_id,[8,17])){
                                 $po->wash_receive_qty = ($po->wash_receive_qty ?? 0) +  $deductQty;
                             }else{
@@ -259,7 +259,7 @@ class ChallanReceiveController extends Controller
                             ->orderBy('po.po_ex_fty', 'asc')
                             ->orderBy('po.po_id','asc')
                             ->get();
-                        $orderData = OrderEntry::find($order['order_id']);
+                        $orderData = OrderEntry::where('order_id', $order['order_id'])->lockForUpdate()->firstOrFail();
                         $transferQty = (float) ($order['received_qty'] ?? 0);
                         if(in_array($challanMaster->to_unit_id,[8,17])){
                             $orderData->rewash_receive_qty = ($orderData->rewash_receive_qty ?? 0) +  $transferQty;
@@ -277,7 +277,7 @@ class ChallanReceiveController extends Controller
                             if($availableQty <= 0) continue;
                             $deductQty = $availableQty >= $transferQty ? $transferQty : $availableQty;
                             
-                            $po = PurchaseOrder::findOrFail($po->po_id);
+                            $po = PurchaseOrder::where('po_id', $po->po_id)->lockForUpdate()->firstOrFail();
                             if(in_array($challanMaster->to_unit_id,[8,17])){
                                 $po->rewash_receive_qty = ($po->rewash_receive_qty ?? 0) +  $deductQty;
                             }else{
@@ -328,7 +328,7 @@ class ChallanReceiveController extends Controller
                             ->orderBy('po.po_ex_fty', 'asc')
                             ->orderBy('po.po_id','asc')
                             ->get();
-                        $orderData = OrderEntry::find($order['order_id']);
+                        $orderData = OrderEntry::where('order_id', $order['order_id'])->lockForUpdate()->firstOrFail();
                         $transferQty = (float) ($order['received_qty'] ?? 0);
                         if(in_array($challanMaster->to_unit_id,[8,17])){
                             $orderData->reinstone_receive_qty = ($orderData->reinstone_receive_qty ?? 0) +  $transferQty;
@@ -346,7 +346,7 @@ class ChallanReceiveController extends Controller
                             if($availableQty <= 0) continue;
                             $deductQty = $availableQty >= $transferQty ? $transferQty : $availableQty;
                             
-                            $po = PurchaseOrder::findOrFail($po->po_id);
+                            $po = PurchaseOrder::where('po_id', $po->po_id)->lockForUpdate()->firstOrFail();
                             if(in_array($challanMaster->to_unit_id,[8,17])){
                                 $po->reinstone_receive_qty = ($po->reinstone_receive_qty ?? 0) +  $deductQty;
                             }else{
@@ -396,7 +396,7 @@ class ChallanReceiveController extends Controller
                         ->orderBy('po_ex_fty', 'desc')
                         ->orderBy('po_id', 'desc')
                         ->get();
-                        $orderData = OrderEntry::find($order['order_id']);
+                        $orderData = OrderEntry::where('order_id', $order['order_id'])->lockForUpdate()->firstOrFail();
                         $transferQty = (float) ($order['received_qty'] ?? 0);
                         if($challanMaster->wash_return_type == 1)
                         {
@@ -412,7 +412,7 @@ class ChallanReceiveController extends Controller
                             if($availableQty <= 0) continue;
                             $deductQty = $availableQty >= $transferQty ? $transferQty : $availableQty;
                             
-                            $po = PurchaseOrder::findOrFail($po->po_id);
+                            $po = PurchaseOrder::where('po_id', $po->po_id)->lockForUpdate()->firstOrFail();
                             if($challanMaster->wash_return_type == 1)
                             {
                                 $po->wash_delivery_qty = ($po->wash_delivery_qty ?? 0) -  $deductQty;
@@ -459,7 +459,7 @@ class ChallanReceiveController extends Controller
                         ->orderBy('po_ex_fty', 'desc')
                         ->orderBy('po_id', 'desc')
                         ->get();
-                        $orderData = OrderEntry::find($order['order_id']);
+                        $orderData = OrderEntry::where('order_id', $order['order_id'])->lockForUpdate()->firstOrFail();
                         $transferQty = (float) ($order['received_qty'] ?? 0);
                         if($challanMaster->wash_return_type == 1)
                         {
@@ -475,7 +475,7 @@ class ChallanReceiveController extends Controller
                             if($availableQty <= 0) continue;
                             $deductQty = $availableQty >= $transferQty ? $transferQty : $availableQty;
                             
-                            $po = PurchaseOrder::findOrFail($po->po_id);
+                            $po = PurchaseOrder::where('po_id', $po->po_id)->lockForUpdate()->firstOrFail();
                             if($challanMaster->wash_return_type == 1)
                             {
                                 $po->wash_receive_qty = ($po->wash_receive_qty ?? 0) -  $deductQty;
@@ -522,7 +522,7 @@ class ChallanReceiveController extends Controller
                                 'received_qty' => $value['received_qty']
                             ]);
 
-                            $po = PurchaseOrder::findOrFail($value['po_id']);
+                            $po = PurchaseOrder::where('po_id', $value['po_id'])->lockForUpdate()->firstOrFail();
                             if(in_array($challanMaster->unit_id,[8,17]))
                             {
                                 $po->wash_delivery_qty = (($po->wash_delivery_qty ?? 0) - $value['shift_qty']) + $value['received_qty'];
@@ -533,7 +533,7 @@ class ChallanReceiveController extends Controller
                             
                             $po->update();
 
-                            $orderData = OrderEntry::find($value['order_id']);
+                            $orderData = OrderEntry::where('order_id', $value['order_id'])->lockForUpdate()->firstOrFail();
                             if(in_array($challanMaster->unit_id,[8,17]))
                             {
                                 $orderData->wash_delivery_qty = ($orderData->wash_delivery_qty ?? 0) + $value['received_qty'];
@@ -578,7 +578,7 @@ class ChallanReceiveController extends Controller
                                 'received_qty' => $value['received_qty']
                             ]);
 
-                            $po = PurchaseOrder::findOrFail($value['po_id']);
+                            $po = PurchaseOrder::where('po_id', $value['po_id'])->lockForUpdate()->firstOrFail();
                             if(in_array($challanMaster->unit_id,[8,17]))
                             {
                                 $po->rewash_delivery_qty = ($po->rewash_delivery_qty ?? 0) + $value['received_qty'];
@@ -589,7 +589,7 @@ class ChallanReceiveController extends Controller
                             
                             $po->update();
 
-                            $orderData = OrderEntry::find($value['order_id']);
+                            $orderData = OrderEntry::where('order_id', $value['order_id'])->lockForUpdate()->firstOrFail();
                             if(in_array($challanMaster->unit_id,[8,17]))
                             {
                                 $orderData->rewash_delivery_qty = ($orderData->rewash_delivery_qty ?? 0) + $value['received_qty'];
@@ -627,7 +627,7 @@ class ChallanReceiveController extends Controller
                                 'received_qty' => $value['received_qty']
                             ]);
 
-                            $po = PurchaseOrder::findOrFail($value['po_id']);
+                            $po = PurchaseOrder::where('po_id', $value['po_id'])->lockForUpdate()->firstOrFail();
                             if(in_array($challanMaster->unit_id,[8,17]))
                             {
                                 $po->reinstone_delivery_qty = (($po->reinstone_delivery_qty ?? 0) - $value['shift_qty']) + $value['received_qty'];
@@ -638,7 +638,7 @@ class ChallanReceiveController extends Controller
                             
                             $po->update();
 
-                            $orderData = OrderEntry::find($value['order_id']);
+                            $orderData = OrderEntry::where('order_id', $value['order_id'])->lockForUpdate()->firstOrFail();
                             if(in_array($challanMaster->unit_id,[8,17]))
                             {
                                 $orderData->reinstone_delivery_qty = ($orderData->reinstone_delivery_qty ?? 0) + $value['received_qty'];
@@ -683,8 +683,8 @@ class ChallanReceiveController extends Controller
                                 'received_qty' => $value['received_qty']
                             ]);
 
-                            $po = PurchaseOrder::findOrFail($value['po_id']);
-                            $orderData = OrderEntry::find($value['order_id']);
+                            $po = PurchaseOrder::where('po_id', $value['po_id'])->lockForUpdate()->firstOrFail();
+                            $orderData = OrderEntry::where('order_id', $value['order_id'])->lockForUpdate()->firstOrFail();
                             if($challanMaster->wash_return_type == 1)
                             {
                                 $po->wash_delivery_qty = ($po->wash_delivery_qty ?? 0) - $value['received_qty'];
@@ -729,8 +729,8 @@ class ChallanReceiveController extends Controller
                                 'received_qty' => $value['received_qty']
                             ]);
 
-                            $po        = PurchaseOrder::findOrFail($value['po_id']);
-                            $orderData = OrderEntry::find($value['order_id']);
+                            $po        = PurchaseOrder::where('po_id', $value['po_id'])->lockForUpdate()->firstOrFail();
+                            $orderData = OrderEntry::where('order_id', $value['order_id'])->lockForUpdate()->firstOrFail();
                             if($challanMaster->wash_return_type == 1)
                             {
                                 $po->wash_receive_qty = ($po->wash_receive_qty ?? 0) - $value['received_qty'];
@@ -779,12 +779,13 @@ class ChallanReceiveController extends Controller
 
     private function adjustProduction($unitId, $poId, $qty, $type,$operation_type)
     {
+
         $productions = DailyProduction::where([
             'prod_unit_id' => $unitId,
             'po_id' => $poId,
             'mr_operation_type_id' => $operation_type,
             'status' => $type,
-        ])->where('prod_qty', '>', 0)->orderByDesc('id')->get();
+        ])->where('prod_qty', '>', 0)->orderByDesc('id')->lockForUpdate()->get();
 
         foreach ($productions as $prod) {
             if ($qty <= 0) break;
@@ -885,7 +886,7 @@ class ChallanReceiveController extends Controller
                 'clr_id' => $po->clr_id,
                 'status' => in_array($challanMaster->unit_id,[8,17]) ? 'Out' : 'In',
                 'prod_date' => $challanMaster->challan_date
-            ])->first();
+            ])->lockForUpdate()->first();
 
             if($from_unit_daily_production)
             {
@@ -946,7 +947,7 @@ class ChallanReceiveController extends Controller
                 'clr_id' => $po->clr_id,
                 'status' => !in_array($challanMaster->to_unit_id,[8,17]) ? 'Out' : 'In',
                 'prod_date' => $challanMaster->challan_date
-            ])->first();
+            ])->lockForUpdate()->first();
 
             if($to_unit_daily_production)
             {

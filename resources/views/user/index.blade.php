@@ -516,7 +516,7 @@
                                   </a>
                                 </div>
                               @endif
-                              @if(auth()->user()->module_permission('PMS'))
+                              @if(auth()->user()->module_permission('MCon Trading'))
                                 <div class="col-md-3 col-xs-4 col-mobile-6 pr-0">
                                   <a href="{{ url('mcontrading') }}">
                                     <div class="bg-white feature-effect-box wow fadeInUp" data-wow-duration="0.6s">

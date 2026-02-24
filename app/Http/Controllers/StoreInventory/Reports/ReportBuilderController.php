@@ -7033,7 +7033,7 @@ class ReportBuilderController extends Controller
         $from_date = $input['from_date'] ?? '';
         $to_date   = $input['to_date'] ?? '';
         $unit      = $input['unit'] ?? '';
-        $orders    = $input['orders'] ?? '';
+        $order_id   = $input['order_id'] ?? '';
 
         $query = DB::table('mbm_store_inventory.st_stocks as ss')
             ->join('mbm_store_inventory.st_inventory as si', function ($join) {
@@ -7126,6 +7126,11 @@ class ReportBuilderController extends Controller
                 ->when(!empty($from_date) && !empty($to_date), function ($q) use ($from_date, $to_date) {
                     $q->whereDate('sb.created_at', '>=', $from_date)
                     ->whereDate('sb.created_at', '<=', $to_date);
+                })
+
+                // Apply order_id filter to booking details
+                ->when(!empty($order_id), function ($q) use ($order_id) {
+                    return $q->where('sb.order_id', $order_id);
                 })
 
                 ->select([

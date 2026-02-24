@@ -25,6 +25,7 @@ use Illuminate\Http\Resources\Json\JsonResource;
 use App\Packages\Loan\CreateInterestQuarterNMonth;
 use App\Packages\Loan\VerifiesInputForShortTermLoan;
 use App\Packages\Loan\CreateInstallmentQuarterJournal;
+use App\Models\PmsModels\Accounts\LoanPayment;
 
 class LoanController extends Controller
 {
@@ -363,8 +364,8 @@ class LoanController extends Controller
             throw new UserDisplayableException('Please provide a loan.');
         }
 
-        $loan = Loan::with(['interests'])->where('id', $request->loan)->first()->toArray();
-
+        $loan = Loan::with(['interests', 'bankAccount'])->where('id', $request->loan)->first()->toArray();
+        $loan['partial_payments'] = LoanPayment::where('loan_id', $request->loan)->get();
         $loan['interests'] = collect($loan['interests'])->groupBy('cycle')->toArray();
 
         return response()->json($loan);
@@ -928,10 +929,17 @@ class LoanController extends Controller
         //     array_push($data['loan_types'], ['name' => $t, 'value' => $k]);
         // });
 
-        $data['stls'] = Loan::select('id as value', DB::raw("CONCAT_WS(' | ', code, name) as label"))->type(Loan::TYPE_SHORT_TERM)->get()->toArray();
+        $data['stls'] = DB::table('pms.loans as ln')
+        ->join('pms.bank_accounts as ba', 'ba.id', 'ln.bank_account_id')
+        ->select(
+            'ln.id as value', 
+            DB::raw("CONCAT_WS(' | ', ba.bank_name, ba.number, ln.name) as label")
+        )
+        ->where('type', Loan::TYPE_SHORT_TERM)
+        ->get()
+        ->toArray();
 
         $title = 'Process Quarterly Loan Interest';
-
         return view('accounting.backend.pages.loans.loan.quarterly-process-index', compact(['title', 'data']));
     }
 

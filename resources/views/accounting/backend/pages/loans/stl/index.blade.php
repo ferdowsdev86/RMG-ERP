@@ -32,7 +32,7 @@
             </ul>
             <div style="position: absolute; right: 10px; top: 7px;">
                 <a class="btn btn-sm btn-success pull-right ml-2" href="{{ url('accounting/stl/create') }}" style="float: right"><i class="la la-plus"></i>&nbsp;New Loan</a>
-                <button class="btn btn-sm btn-warning pull-right ml-2" onClick="openInterestProcessModal()" style="float: right"><i class="la la-plus"></i>&nbsp;Process Interest</button>
+                {{-- <button class="btn btn-sm btn-warning pull-right ml-2" onClick="openInterestProcessModal()" style="float: right"><i class="la la-plus"></i>&nbsp;Process Interest</button> --}}
                 <a class="btn btn-sm btn-primary pull-right ml-2" href="{{ route('accounting.loan.quarterly.interest.n.settlement.process') }}">&nbsp;Process Interests and Settlement</a>
                 {{-- <a class="btn btn-sm btn-info pull-right ml-2" href="{{ route('accounting.loan.settlement') }}">&nbsp;Loan Settlement</a> --}}
             </div>
@@ -308,24 +308,24 @@
                 $("#modal-title").html(data.loan.loan_type);
                 let table;
                 table = "<table class='table table-bordered'>"+
-                                "<thead>"+
-                                    "<tr>"+"<th colspan='6' class='text-center'>Loan Information</ht>"+"</tr>"
-                                +"</thead>"
-                                +"<tbody>"+
-                                    "<tr>"+
-                                        "<th>Name</th><td colspan='2'>"+data.loan.name+"</td><th>Code</th><td colspan='2'>"+data.loan.code+"</td>"
-                                    +"</tr><tr>"+
-                                        "<th>Benificiary Name</th><td colspan='2'>"+data.loan.benificiary_name+"</td><th>Draw Date</th><td colspan='2'>"+data.loan.draw_date+"</td>"
-                                    +"</tr><tr>"+
-                                        "<th>A/C ID# </th><td colspan='2'>"+data.loan.ac_no+"</td><th>Maturity Date </th><td colspan='2'>"+data.loan.maturity_date+"</td>"
-                                    +"</tr><tr>"+
-                                        "<th>Bank Name: </th><td colspan='2'>"+data.loan.bank_name+"</td><th>Satelment Date: </th><td colspan='2'>"+data.loan.satelment_date+"</td>"
-                                    +"</tr><tr>"+
-                                        "<th>Currency: </th><td colspan='2'>"+data.loan.currency+"</td><th>Principal Amount: </th><td colspan='2'>"+currencyFormat(data.loan.principal, data.loan.currency)+"</td>"
-                                    +"</tr><tr>"+
-                                        "<th>Interest Rate: </th><td colspan='2'>"+data.loan.interest_rate+"%</td><th>Total Interest Amount: </th><td colspan='2'>"+currencyFormat(data.loan.interest_amount, data.loan.currency)+"</td>"
-                                    +"</tr><tr><tr><th>Daily Interest Amount: </th><td colspan='2'>"+currencyFormat(data.loan.daily_interest_rate, data.loan.currency)+"</td><th>Tenure: </th><td colspan='2'>"+data.loan.method_actual+"</td></tr>"+
-                                        "<th>Purpose: </th><td colspan='5'>"+data.loan.purpose+"</td>";
+                "<thead>"+
+                    "<tr>"+"<th colspan='6' class='text-center'>Loan Information</ht>"+"</tr>"
+                +"</thead>"
+                +"<tbody>"+
+                    "<tr>"+
+                        "<th class='py-1'>Loan Ref</th><td colspan='2' class='py-1'>"+data.loan.name+"</td><th class='py-1'>Code</th><td colspan='2' class='py-1'>"+data.loan.code+"</td>"
+                    +"</tr><tr>"+
+                        "<th>Benificiary Name</th><td colspan='2'>"+data.loan.benificiary_name+"</td><th>Draw Date</th><td colspan='2'>"+data.loan.draw_date+"</td>"
+                    +"</tr><tr>"+
+                        "<th>A/C ID# </th><td colspan='2'>"+data.loan.ac_no+"</td><th>Maturity Date </th><td colspan='2'>"+data.loan.maturity_date+"</td>"
+                    +"</tr><tr>"+
+                        "<th>Bank Name: </th><td colspan='2'>"+data.loan.bank_name+"</td><th>Satelment Date: </th><td colspan='2'>"+data.loan.satelment_date+"</td>"
+                    +"</tr><tr>"+
+                        "<th>Currency: </th><td colspan='2'>"+data.loan.currency+"</td><th>Principal Amount: </th><td colspan='2'>"+currencyFormat(data.loan.principal, data.loan.currency)+"</td>"
+                    +"</tr><tr>"+
+                        "<th>Interest Rate: </th><td colspan='2'>"+data.loan.interest_rate+"%</td><th>Total Interest Amount: </th><td colspan='2'>"+currencyFormat(data.loan.interest_amount, data.loan.currency)+"</td>"
+                    +"</tr><tr><tr><th>Daily Interest Amount: </th><td colspan='2'>"+currencyFormat(data.loan.daily_interest_rate, data.loan.currency)+"</td><th>Tenure: </th><td colspan='2'>"+data.loan.method_actual+"</td></tr>"+
+                        "<th>Purpose: </th><td colspan='5'>"+data.loan.purpose+"</td>";
 
                                     
                 if (data.loan.interest_installments['quarterly'] != undefined) {
@@ -373,7 +373,7 @@
                 }
                 
                 
-                table += "</tbody></table>";
+                table += "</tbody></table><table class='w-100 mt-5 text-center'><tr><td><hr class='mx-auto w-75 mb-1'>Prepared by</td><td><hr class='mx-auto w-75 mb-1'>Updated by</td><td><hr class='mx-auto w-75 mb-1'>Checked by</td><td><hr class='mx-auto w-75 mb-1'>Received by</td></tr></table>";
 
                 $("#content-area").html(table);
 

@@ -518,7 +518,8 @@ class ChallanReceiveController extends Controller
                         if($value['received_qty'] >= 0)
                         {
                             $groupKey = $value['order_id'].'-'.$value['clr_id'];
-                            PrChallanChildGeneral::findOrFail($value['id'])->update([
+                            $prChallanChild = PrChallanChildGeneral::where('id',$value['id'])->lockForUpdate()->firstOrFail();
+                            $prChallanChild->update([
                                 'received_qty' => $value['received_qty']
                             ]);
 
@@ -574,7 +575,8 @@ class ChallanReceiveController extends Controller
                         if($value['received_qty'] > 0)
                         {
                             $groupKey = $value['order_id'].'-'.$value['clr_id'];
-                            PrChallanChildGeneral::findOrFail($value['id'])->update([
+                            $prChallanChild = PrChallanChildGeneral::where('id',$value['id'])->lockForUpdate()->firstOrFail();
+                            $prChallanChild->update([
                                 'received_qty' => $value['received_qty']
                             ]);
 
@@ -623,7 +625,8 @@ class ChallanReceiveController extends Controller
                         if($value['received_qty'] > 0)
                         {
                             $groupKey = $value['order_id'].'-'.$value['clr_id'];
-                            PrChallanChildGeneral::findOrFail($value['id'])->update([
+                            $prChallanChild = PrChallanChildGeneral::where('id',$value['id'])->lockForUpdate()->firstOrFail();
+                            $prChallanChild->update([
                                 'received_qty' => $value['received_qty']
                             ]);
 
@@ -679,7 +682,8 @@ class ChallanReceiveController extends Controller
                         if($value['received_qty'] > 0)
                         {
                             $groupKey = $value['order_id'].'-'.$value['clr_id'];
-                            PrChallanChildGeneral::findOrFail($value['id'])->update([
+                            $prChallanChild = PrChallanChildGeneral::where('id',$value['id'])->lockForUpdate()->firstOrFail();
+                            $prChallanChild->update([
                                 'received_qty' => $value['received_qty']
                             ]);
 
@@ -725,7 +729,8 @@ class ChallanReceiveController extends Controller
                         if($value['received_qty'] > 0)
                         {
                             $groupKey = $value['order_id'].'-'.$value['clr_id'];
-                            PrChallanChildGeneral::findOrFail($value['id'])->update([
+                            $prChallanChild = PrChallanChildGeneral::where('id',$value['id'])->lockForUpdate()->firstOrFail();
+                            $prChallanChild->update([
                                 'received_qty' => $value['received_qty']
                             ]);
 

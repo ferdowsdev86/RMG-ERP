@@ -642,7 +642,8 @@ class NewPIService
                     $file_names[] = [
                         'file'       => $this->upload_file($file,$folder_name),
                         'subject_id'      => $pi_master_data->id,
-                        'subject_type'      => 'PI'
+                        'subject_type'      => 'PI',
+                        'path'      => 'storage',
                     ];
                 }
             }
@@ -1381,7 +1382,8 @@ class NewPIService
                     $file_names[] = [
                         'file'          => $this->upload_file($file,$folder_name),
                         'subject_id'    => $pi_master_data->id,
-                        'subject_type'  => 'PI'
+                        'subject_type'  => 'PI',
+                        'path'      => 'storage',
                     ];
                 }
             }
@@ -1824,7 +1826,8 @@ class NewPIService
                     $file_names[] = [
                         'file'       => $this->upload_file($file,$folder_name),
                         'subject_id'      => $pi_master_data->id,
-                        'subject_type'      => 'PI'
+                        'subject_type'      => 'PI',
+                        'path'      => 'storage',
                     ];
                 }
             }

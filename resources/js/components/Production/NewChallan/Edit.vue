@@ -1607,7 +1607,7 @@ export default {
                         const available_qty = parseFloat(po.wash_receive_qty || 0) - parseFloat(po.wash_delivery_qty || 0);
                         if(parseFloat(po.transfer_qty || 0) > parseFloat(available_qty))
                         {
-                            $.notify("Transfer quantity cannot be greater than receive quantity.","error");
+                            $.notify("Transfer quantity cannot be greater than balance quantity.","error");
                             po.transfer_qty = 0;
                         }
                     }else{

@@ -674,7 +674,7 @@ class HourlyProductionStatusController extends Controller
                             $main[$lk]['style_name'] = $lk;
                             $main[$lk]['line_serial'] = (int)$hQ->first()->line_serial;
                             $main[$lk]['hours'][$hk] = $hQ->sum('prod_qty');
-                            $main[$lk]['production_hours'] = (int)$hQ->first()->production_hrs;
+                            $main[$lk]['production_hours'] = (float)$hQ->first()->production_hrs;
                             $main[$lk]['target_quantity'] = (int)$hQ->first()->target_qty;
                             $maxNthHrOnThisItr = $hQ->max('nth_hour');
                             if ($largestNthHour < $maxNthHrOnThisItr) {
@@ -784,7 +784,7 @@ class HourlyProductionStatusController extends Controller
                                 $main[$fk][$lk]['line_id'] = $lk;
                                 $main[$fk][$lk]['line_serial'] = (int)$hQ->first()->line_serial;
                                 $main[$fk][$lk]['hours'][$hk] = $hQ->sum('prod_qty');
-                                $main[$fk][$lk]['production_hours'] = (int)$hQ->first()->production_hrs;
+                                $main[$fk][$lk]['production_hours'] = (float)$hQ->first()->production_hrs;
                                 $main[$fk][$lk]['target_quantity'] = (int)$hQ->first()->target_qty;
                                 $maxNthHrOnThisItr = $hQ->max('nth_hour');
                                 if ($largestNthHour < $maxNthHrOnThisItr) {

@@ -168,9 +168,9 @@
 
                                     <tbody>
                                         <tr v-for="(unit, u) in unitList">
-                                            <td class="text-center"><a @click="unitChangeBtn(unit.id)" :class="['nav-year', { 'nav-year-active': fields.unit.includes(unit.id) && fields.unit.length !== unitList.length }]">{{ unit.name || null }}</a></td>
-                                            <td class="text-center">{{ load_data?.data?.unitWiseEmp[unit.id]?.budget || 0 }}</td>
-                                            <td class="text-center">{{ load_data?.data?.unitWiseEmp[unit.id]?.employees || 0 }}</td>
+                                            <td class="text-center td-padding"><a @click="unitChangeBtn(unit.id)" :class="['nav-year', { 'nav-year-active': fields.unit.includes(unit.id) && fields.unit.length !== unitList.length }]">{{ unit.name || null }}</a></td>
+                                            <td class="text-center td-padding">{{ load_data?.data?.unitWiseEmp[unit.id]?.budget || 0 }}</td>
+                                            <td class="text-center td-padding">{{ load_data?.data?.unitWiseEmp[unit.id]?.employees || 0 }}</td>
                                         </tr>
                                     </tbody>
                                 </table>
@@ -504,7 +504,7 @@
         <!-- department chart modal -->
         <div class="modal fade apps-modal" id="chartDetailsModal" tabindex="-1" role="dialog" aria-labelledby="appsModalLabel" aria-hidden="true">
             <div class="modal-dialog modal-dialog-centered" role="document">
-                <div class="modal-content" style="height:auto;width: 100%;left: 0%;top: 50px;background: #fff;box-shadow: rgb(71 70 70) 0px 0px 5px 2px;border-radius: 10px;min-height: 100px;margin-bottom: 50px;">
+                <div class="modal-content" style="height:auto;width: 100%;left: 0%;top: 20px;background: #fff;box-shadow: rgb(71 70 70) 0px 0px 5px 2px;border-radius: 10px;min-height: 100px;margin-bottom: 20px;">
                     <button type="button" class="close" data-dismiss="modal" aria-label="Close"><i class="fa fa-times"></i></button>
                     <div class="content-area p-4">
                         <h4 class="font-weight-bold text-center">Department - {{ department_chart_modal?.row?.name || '' }} Breakdown</h4>
@@ -519,7 +519,7 @@
                             ref="sunburstChart"
                             style="width:100%;height:100%"  style="width: 70%; height: 450px; margin: 0 auto;"
                           ></div> -->
-                          <div ref="pieNest" style="width: 1000px; height: 520px; margin: 0 auto; min-width: 800px;"></div>
+                          <div ref="pieNest" style="width: 1000px; height: 600px; margin: 0 auto; min-width: 800px;"></div>
                         </div>
                     </div>
                 </div>
@@ -1529,41 +1529,61 @@ export default {
               //   left: 'center',
               //   top: 10
               // },
-
-              /*tooltip: {
-                trigger: 'item',
-                formatter: ({ name, value, percent }) =>
-                  `${name}<br/>Employees: ${value}<br/>${percent}%`
-              },*/
                 tooltip: {
                   trigger: 'item',
                   formatter: (p) => {
                     const salary = Number(p.data.salary || 0);
-                    const salaryPercent = totalSalary
-                      ? ((salary / totalSalary) * 100).toFixed(2)
-                      : '0.00';
                     const emp = Number(p.data.value || 0);
+
+                    let salaryPercent = 0;
+
+                    if (p.seriesName === 'Section') {
+                      // SECTION % of TOTAL department
+                      salaryPercent = totalSalary
+                        ? (salary / totalSalary) * 100
+                        : 0;
+                    } else {
+                      // SUB-SECTION % of TOTAL subsections
+                      salaryPercent = totalSubSectionSalary
+                        ? (salary / totalSubSectionSalary) * 100
+                        : 0;
+                    }
+
                     const empPercent = totalEmp
                       ? ((emp / totalEmp) * 100).toFixed(2)
                       : '0.00';
 
                     return `
-                      <b>${p.name}</b><br/>
-                      Employees: ${p.value}<br/>
+                        <b>${p.name}</b><br/>
+                        Employees: ${emp}<br/>
                         Employee %: ${empPercent}%<br/>
-                      Salary: ৳${salary.toLocaleString()}<br/>
-                      Salary %: ${salaryPercent}%
+                        Salary: ৳${salary.toLocaleString()}<br/>
+                        Salary %: ${salaryPercent.toFixed(2)}%
                     `;
                   }
                 },
-
+                legend: {
+                  type: 'scroll',
+                  orient: 'horizontal',
+                  top: 0,
+                  left: -1,
+                  left: 'left',
+                  width: '90%',
+                  itemWidth: 18,
+                  itemHeight: 12,
+                  itemGap: 14,
+                  pageIconSize: 12,
+                  textStyle: {
+                    fontSize: 13
+                  }
+                },
               series: [
                 // INNER PIE (SECTION)
                 {
                   name: 'Section',
                   type: 'pie',
                   radius: [0, '42%'],
-                  center: ['50%', '55%'],
+                  center: ['50%', '45%'],
                   selectedMode: 'single',
                   label: {
                     position: 'inner',
@@ -1580,7 +1600,7 @@ export default {
                   name: 'Sub Section',
                   type: 'pie',
                   radius: ['48%', '68%'],
-                  center: ['50%', '55%'],
+                  center: ['50%', '45%'],
                   avoidLabelOverlap: true,
 
                   labelLine: {
@@ -1590,41 +1610,6 @@ export default {
                     smooth: false
                   },
 
-                  /*label: {
-                    alignTo: 'edge',
-                    edgeDistance: 20,
-                    formatter:
-                      '{title|Sub Section}\n{hr|}\n{b|{b}} : {c}  {per|{d}%}',
-                    backgroundColor: '#F6F8FC',
-                    borderColor: '#8C8D8E',
-                    borderWidth: 1,
-                    borderRadius: 4,
-                    padding: [6, 8],
-                    rich: {
-                      title: {
-                        color: '#6E7079',
-                        lineHeight: 22,
-                        align: 'center'
-                      },
-                      hr: {
-                        borderColor: '#8C8D8E',
-                        width: '100%',
-                        borderWidth: 1,
-                        height: 0
-                      },
-                      b: {
-                        fontSize: 13,
-                        fontWeight: 'bold',
-                        lineHeight: 22
-                      },
-                      per: {
-                        backgroundColor: '#4C5058',
-                        color: '#fff',
-                        padding: [2, 4],
-                        borderRadius: 4
-                      }
-                    }
-                  },*/
                   label: {
                       alignTo: 'edge',
                       edgeDistance: 20,
@@ -2296,5 +2281,8 @@ export default {
     .modal-open .apps-modal .modal-dialog {
         max-width: 89%;
         left: 89px;
+    }
+    .td-padding {
+        padding: 7px 10px !important;
     }
 </style>

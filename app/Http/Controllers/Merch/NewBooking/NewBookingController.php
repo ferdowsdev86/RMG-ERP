@@ -336,11 +336,11 @@ class NewBookingController extends Controller
                 $getDetails[$single_booking_info->id] = $query
                     ->groupBy("crl_id")
                     ->map(function ($q, $key) {
-                        $colorGroup = new stdClass();
+                        $colorGroup = new \stdClass();
                         $colorGroup->colors = collect($q)
                             ->groupBy("shade_id")
                             ->map(function ($i) {
-                                $shadeGroup = new stdClass();
+                                $shadeGroup = new \stdClass();
                                 $shadeGroup->shades = collect($i);
                                 $shadeGroup->shadeRowSpan = collect($i)->count();
                                 return $shadeGroup;

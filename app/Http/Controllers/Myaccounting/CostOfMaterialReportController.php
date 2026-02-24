@@ -540,7 +540,7 @@ class CostOfMaterialReportController extends Controller
                 DB::raw("CAST(ROUND(o.order_qty * IFNULL(bom.cm, 0), 2) AS CHAR) as pre_cost_cm_value"),
                 DB::raw("CAST(ROUND(o.order_qty * IFNULL(bom.post_cm, 0), 2) AS CHAR) as post_cost_cm_value"),
                 DB::raw("CAST(ROUND(o.order_qty * IFNULL(wash_cost.unit_price, 0), 2) AS CHAR) as pre_wash_value"),
-                DB::raw("SUM(bom.testing_cost + bom.commercial_cost + bom.tc_cost + bom.inspection_cost + bom.freight_cost + bom.courier_cost + bom.certificate_cost + bom.common_ho_cost) as other_cost"),
+                DB::raw("SUM(bom.testing_cost + bom.commercial_cost + bom.buyer_comission_percent + bom.agent_comission_percent + bom.tc_cost + bom.inspection_cost + bom.freight_cost + bom.courier_cost + bom.certificate_cost + bom.common_ho_cost) as other_cost"),
             )
             ->groupBy('o.order_id')
             ->get()
@@ -562,9 +562,11 @@ class CostOfMaterialReportController extends Controller
                 ->get()
                 ->keyBy('order_id');
 
+        $otherCosts = [];
         $valueAddedCosts = [];
         foreach ($orderIds as $orderId) {
-            $valueAddedCosts[$orderId] = (!empty($orderPreCmAndPostCm[$orderId]) ? $orderPreCmAndPostCm[$orderId]->other_cost : 0) + (!empty($withoutWashNewOprCost[$orderId]) ? $withoutWashAndStoneNewOprCost[$orderId]->price : 0);
+            $otherCosts[$orderId] = (!empty($orderPreCmAndPostCm[$orderId]) ? $orderPreCmAndPostCm[$orderId]->other_cost : 0);
+            $valueAddedCosts[$orderId] = (!empty($withoutWashAndStoneNewOprCost[$orderId]) ? $withoutWashAndStoneNewOprCost[$orderId]->price : 0);
         }
 
         $orderBomCostingBooking = DB::table('mr_order_entry as o')
@@ -685,7 +687,7 @@ class CostOfMaterialReportController extends Controller
         $units = [1=>'MBM',2=>'CEIL',3=>'AQL', 16=>'GSL'];
         $buyers = DB::table('mr_buyer')->pluck('b_name','b_id')->toArray();
         $report_data = collect($purchaseOrders)->map(function($q) use ($units,$buyers,$orderPreCmAndPostCm,$OrderWisePreCostingFabricAccessoriesUnitPrice,
-            $OrderWisePostCostingFabricUnitPrice, $OrderWisePostCostingAccessoriesUnitPrice, $shippingData,$productionSewingLineWiseManHour,$GSLOrders, $valueAddedCosts, $stoneOprCost, $postCostWithoutBooking, $request, $gslUnit){
+            $OrderWisePostCostingFabricUnitPrice, $OrderWisePostCostingAccessoriesUnitPrice, $shippingData,$productionSewingLineWiseManHour,$GSLOrders,$otherCosts, $valueAddedCosts, $stoneOprCost, $postCostWithoutBooking, $request, $gslUnit){
 
             $q->order_value = $q->order_qty * $q->agent_fob;
             $q->prod_value = $q->sewing_qty * $q->agent_fob;
@@ -773,10 +775,12 @@ class CostOfMaterialReportController extends Controller
 
             $q->value_added_cost = !empty($valueAddedCosts[$order_id]) ? $valueAddedCosts[$order_id] : 0;
             $q->value_added_cost_ship = $q->value_added_cost * $q->ship_qty;
+            $q->other_cost = !empty($otherCosts[$order_id]) ? $otherCosts[$order_id] : 0;
+            $q->other_cost_ship = $q->other_cost * $q->ship_qty;
             $q->post_wash_cost = 0;
             $q->stone_cost = !empty($stoneOprCost[$order_id]) ? $stoneOprCost[$order_id]->price : 0;
             $q->stone_cost_ship = $q->stone_cost * $q->ship_qty;
-            $q->total_materials_cost = number_format(($q->post_fabric_cost + $q->post_accessories_cost + $q->value_added_cost_ship + $q->pre_wash_cost + $q->stone_cost_ship),2,'.','');
+            $q->total_materials_cost = number_format(($q->post_fabric_cost + $q->post_accessories_cost + $q->value_added_cost_ship + $q->other_cost_ship + $q->pre_wash_cost + $q->stone_cost_ship),2,'.','');
 
             $q->material_cost_per_unit_order = $q->order_qty > 0 ? $q->total_materials_cost / $q->order_qty : 0;
             // if (request()->criteria != 1)
@@ -787,6 +791,7 @@ class CostOfMaterialReportController extends Controller
                 $q->post_fabric_cost = 0;
                 $q->post_accessories_cost = 0;
                 $q->value_added_cost_ship = 0;
+                $q->other_cost_ship = 0;
                 $q->pre_wash_cost = 0;
                 $q->stone_cost_ship = 0;
                 $q->total_materials_cost = 0;
@@ -904,6 +909,8 @@ class CostOfMaterialReportController extends Controller
         $post_accessories_unit_cost = number_format($report_data->sum('post_accessories_unit_cost'),2,'.','');
         $value_added_cost =number_format($report_data->sum('value_added_cost'),2,'.','');
         $value_added_cost_ship =number_format($report_data->sum('value_added_cost_ship'),2,'.','');
+        $other_cost =number_format($report_data->sum('other_cost'),2,'.','');
+        $other_cost_ship =number_format($report_data->sum('other_cost_ship'),2,'.','');
         $post_wash_cost = number_format($report_data->sum('post_wash_cost'),2,'.','');
         $stone_cost = number_format($report_data->sum('stone_cost'), 2, '.', ',');
         $stone_cost_ship = number_format($report_data->sum('stone_cost_ship'), 2, '.', ',');

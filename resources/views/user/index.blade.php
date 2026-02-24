@@ -366,7 +366,8 @@
                                   </a>
                                 </div>
                               @endif
-                              @if(auth()->user()->module_permission('Production') || auth()->user()->module_permission('Production-Tracking'))
+                              {{-- @if(auth()->user()->module_permission('Production') || auth()->user()->module_permission('Production-Tracking')) --}}
+                              @if($user->canany(['Production Dashboard']))
                                 <div class="col-md-3 col-xs-4 col-mobile-6 pr-0">
                                   <a href="{{ url('/production') }}">
                                     <div class="bg-white feature-effect-box wow fadeInUp" data-wow-duration="0.6s">
@@ -1985,7 +1986,8 @@
                           </div>
                         @endif
 
-                        @if($user->canany(['Sewing WIP Report','Cutting Production Report','Daily Production List', 'Wash Production Report', 'Finishing Production Report','Production Management Report','Import & Export Weight Report','Export Challan & Invoice Tracking Report','PO Short Cutting Monitoring', 'Production Scan Sewing', 'Production Challan Gate', 'Production Challan List']))
+                        <!--  -->
+                        @if($user->canany(['Production Management Report', 'Daily Production Report', 'Po Size Breakdown Reconciliation Report', 'PO Short Cutting Monitoring', 'Import & Export Weight Report', 'Export Challan & Invoice Tracking Report', 'Production Management Report', 'Cutting Production Report', 'Sewing WIP Report', 'Daily Production List', 'Wash Production Report', 'Production Challan List', 'Finishing Production Report', 'Production Scan Sewing', 'Production Challan Gate']))
                           <div class="col-lg-12">
                            <div class="iq-card iq-accordion-block m-2">
                               <div class="iq-card-header d-flex justify-content-between p-0 bg-white m-0">
@@ -2300,7 +2302,7 @@
                            </div>
                           </div>
 
-                        @else
+                        @elseif($user->canany(['Production Scan Sewing', 'Production Scan Wash', 'Production Scan Finishing', 'Production Scan Finishing']))
                         <div class="col-lg-12">
                            <div class="iq-card iq-accordion-block m-2">
                               <div class="iq-card-header d-flex justify-content-between p-0 bg-white m-0">

@@ -270,6 +270,7 @@ Route::prefix('/accounting')->as('accounting.')->group(function (){
     Route::post('get-quarterly-interests', 'Myaccounting\Loan\LoanController@getQuarterlyInterests');
     Route::post('stl-quarterly-interest-payment', 'Myaccounting\Loan\STLController@quarterlyInterestPayment');
     Route::post('early-sattlement', 'Myaccounting\Loan\STLController@earlySattlement');
+    Route::post('partial-payment', 'Myaccounting\Loan\STLController@partialPayment');
 
     //FDR Routes
     Route::resource('fdr','Myaccounting\Loan\FDRController');

@@ -1106,8 +1106,8 @@ class EntryController extends Controller
                                 EmployeeLedger::create([
                                     'employee_id' => $ftc['employee_id'],
                                     'date' => $req->date,
-                                    'debit' => $ftc['debit'] ?? 0,
-                                    'credit' => $ftc['credit'] ?? 0,
+                                    'debit' => isset($ftc['debit']) ? $ftc['debit'] : 0,
+                                    'credit' => isset($ftc['credit']) ? $ftc['credit'] : 0,
                                     'payment_type' => 'cash',
                                     'payment_details' => $iou_txt.' '.$iou_txt2,
                                     'notes' => $iou_txt." :: $iouData ".$iou_txt2,

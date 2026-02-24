@@ -2,35 +2,36 @@
 
 namespace App\Http\Controllers\StoreInventory;
 
-use Exception, Validator;
-use Carbon\Carbon;
-use TableActivityLog;
-use Illuminate\Support\Str;
-use Illuminate\Http\Request;
-use Barryvdh\DomPDF\Facade as PDF;
-use Illuminate\Support\Facades\DB;
-use App\Http\Controllers\Controller;
-use Illuminate\Support\Facades\Mail;
-use Maatwebsite\Excel\Facades\Excel;
-use Illuminate\Support\Facades\Cache;
-use App\Mail\ShadeShrinkageReportMail;
-use App\Services\Common\CommonService;
-use App\Models\StoreInventory\StStocks;
-use App\Packages\QueryExtra\QueryExtra;
-use Illuminate\Support\Facades\Storage;
-use App\Exports\StoreInventory\RollExcel;
-use App\Models\StoreInventory\StInventory;
-use Maatwebsite\Excel\Excel as ExcelFormat;
 use App\Exceptions\UserDisplayableException;
-use App\Models\StoreInventory\GateInDetails;
-use App\Models\StoreInventory\FabricColorRoll;
-use Illuminate\Pagination\LengthAwarePaginator;
-use App\Models\StoreInventory\WarehouseInventory;
-use App\Models\StoreInventory\FabricWashShrinkage;
-use App\Http\Resources\QueryBuilderBaseDataTableCollection;
-use App\Exports\StoreInventory\WarehouseInventoryReportExport;
-use App\Exports\StoreInventory\ExportFabricInspectionCutMultiNew;
 use App\Exports\StoreInventory\ExportExcelForShadeShrinkageAttachmentMail;
+use App\Exports\StoreInventory\ExportFabricInspectionCutMultiNew;
+use App\Exports\StoreInventory\RollExcel;
+use App\Exports\StoreInventory\WarehouseInventoryReportExport;
+use App\Http\Controllers\Controller;
+use App\Http\Resources\QueryBuilderBaseDataTableCollection;
+use App\Mail\ShadeShrinkageReportMail;
+use App\Models\StoreInventory\FabricColorRoll;
+use App\Models\StoreInventory\FabricWashShrinkage;
+use App\Models\StoreInventory\GateInDetails;
+use App\Models\StoreInventory\StInventory;
+use App\Models\StoreInventory\StStocks;
+use App\Models\StoreInventory\WarehouseInventory;
+use App\Packages\QueryExtra\QueryExtra;
+use App\Services\Common\CommonService;
+use Barryvdh\DomPDF\Facade as PDF;
+use Carbon\Carbon;
+use Validator;
+use Exception;
+use Illuminate\Http\Request;
+use Illuminate\Pagination\LengthAwarePaginator;
+use Illuminate\Support\Facades\Cache;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Mail;
+use Illuminate\Support\Facades\Storage;
+use Illuminate\Support\Str;
+use Maatwebsite\Excel\Excel as ExcelFormat;
+use Maatwebsite\Excel\Facades\Excel;
+use TableActivityLog;
 
 class RollUpdateController extends Controller
 {
@@ -3889,12 +3890,103 @@ class RollUpdateController extends Controller
                 // $excelData = Excel::raw(new ExportFabricInspectionCutMultiNew($data), ExcelFormat::XLSX);
 
                 // $tos = ["sabbir.ahmed@mbm.group", "major.sabbir@gmail.com"];
-                $tos = ["marker@cuttingedgebd.com", "shohel.rana@cuttingedgebd.com", "saiful.islam@cuttingedgebd.com", "neloy.mohanta@cuttingedgebd.com", "moyaj.siddique@cuttingedgebd.com"];
-                $ccs = ["ariful.islam@cuttingedgebd.com","gazi.kamruzzaman@cuttingedgebd.com","sium@cuttingedgebd.com","sukkur.mia@cuttingedgebd.com","hasnat.rana@cuttingedgebd.com","rana@cuttingedgebd.com","cutting.section@cuttingedgebd.com","firoz.kabir@cuttingedgebd.com","ashraf@cuttingedgebd.com","store@cuttingedgebd.com","store.inventory@cuttingedgebd.com","mahfuzur.rahman@cuttingedgebd.com","pre-production@cuttingedgebd.com","cad4.ceil@cuttingedgebd.com","cad2.ceil@cuttingedgebd.com","cad1.ceil@cuttingedgebd.com","cad3.ceil@cuttingedgebd.com","mis@mbm.group","rafez@cuttingedgebd.com","homayun.kabir@fcltdbd.com","shafikul.islam@cuttingedgebd.com","sample@cuttingedgebd.com","montagar_cad@cuttingedgebd.com","salam.cutting@cuttingedgebd.com","manik.hossain@cuttingedgebd.com","babul.store@cuttingedgebd.com","tibro.sarker@mbm.group","monir.hossain@cuttingedgebd.com","dipok.mondal@cuttingedgebd.com","store.import@cuttingedgebd.com","bayzid.hossain@fcltdbd.com","tushar.sarker@fcltdbd.com","shohel.rana@mbm.group","gpq.inditex@cuttingedgebd.com","ceil.store@cuttingedgebd.com"];
+                // $tos = ["marker@cuttingedgebd.com", "shohel.rana@cuttingedgebd.com", "saiful.islam@cuttingedgebd.com", "neloy.mohanta@cuttingedgebd.com", "moyaj.siddique@cuttingedgebd.com"];
+                // $ccs = ["ariful.islam@cuttingedgebd.com","gazi.kamruzzaman@cuttingedgebd.com","sium@cuttingedgebd.com","sukkur.mia@cuttingedgebd.com","hasnat.rana@cuttingedgebd.com","rana@cuttingedgebd.com","cutting.section@cuttingedgebd.com","firoz.kabir@cuttingedgebd.com","ashraf@cuttingedgebd.com","store@cuttingedgebd.com","store.inventory@cuttingedgebd.com","mahfuzur.rahman@cuttingedgebd.com","pre-production@cuttingedgebd.com","cad4.ceil@cuttingedgebd.com","cad2.ceil@cuttingedgebd.com","cad1.ceil@cuttingedgebd.com","cad3.ceil@cuttingedgebd.com","mis@mbm.group","rafez@cuttingedgebd.com","homayun.kabir@fcltdbd.com","shafikul.islam@cuttingedgebd.com","sample@cuttingedgebd.com","montagar_cad@cuttingedgebd.com","salam.cutting@cuttingedgebd.com","manik.hossain@cuttingedgebd.com","babul.store@cuttingedgebd.com","tibro.sarker@mbm.group","monir.hossain@cuttingedgebd.com","dipok.mondal@cuttingedgebd.com","store.import@cuttingedgebd.com","bayzid.hossain@fcltdbd.com","tushar.sarker@fcltdbd.com","shohel.rana@mbm.group","gpq.inditex@cuttingedgebd.com","ceil.store@cuttingedgebd.com"];
+                $tos = [
+                    "marker@cuttingedgebd.com",
+                    "shohel.Rana@cuttingedgebd.com",
+                    "saiful.islam@cuttingedgebd.com",
+                    "neloy.mohanta@cuttingedgebd.com",
+                    "moyaj.Siddique@cuttingedgebd.com"
+                ];
+                
+                $ccs = [
+                    "ariful.islam@cuttingedgebd.com",
+                    "gazi.kamruzzaman@cuttingedgebd.com",
+                    "sium@cuttingedgebd.com",
+                    "sukkur.mia@cuttingedgebd.com",
+                    "hasnat.rana@cuttingedgebd.com",
+                    "rana@cuttingedgebd.com",
+                    "cutting.section@cuttingedgebd.com",
+                    "firoz.kabir@cuttingedgebd.com",
+                    "ashraf@cuttingedgebd.com",
+                    "store@cuttingedgebd.com",
+                    "store.inventory@cuttingedgebd.com",
+                    "mahfuzur.rahman@cuttingedgebd.com",
+                    "Pre-production@cuttingedgebd.com",
+                    "cad4.ceil@cuttingedgebd.com",
+                    "cad2.ceil@cuttingedgebd.com",
+                    "cad1.ceil@cuttingedgebd.com",
+                    "cad3.ceil@cuttingedgebd.com",
+                    "mis@mbm.group",
+                    "rafez@cuttingedgebd.com",
+                    "homayun.kabir@fcltdbd.com",
+                    "shafikul.islam@cuttingedgebd.com",
+                    "cad4.ceil@cuttingedgebd.com",
+                    "cad1.ceil@cuttingedgebd.com",
+                    "cad2.ceil@cuttingedgebd.com",
+                    "ashraf@cuttingedgebd.com",
+                    "sample@cuttingedgebd.com",
+                    "montagar_cad@cuttingedgebd.com",
+                    "salam.cutting@cuttingedgebd.com",
+                    "manik.hossain@cuttingedgebd.com",
+                    "babul.store@cuttingedgebd.com",
+                    "tibro.sarker@mbm.group",
+                    "monir.hossain@cuttingedgebd.com",
+                    "dipok.mondal@cuttingedgebd.com",
+                    "babul.store@cuttingedgebd.com",
+                    "store.import@cuttingedgebd.com",
+                    "bayzid.hossain@fcltdbd.com",
+                    "tushar.sarker@fcltdbd.com",
+                    "shohel.rana@mbm.group",
+                    "ceil.store@cuttingedgebd.com",
+                    "gpq.inditex@cuttingedgebd.com",
+                    "gpq.stv@cuttingedgebd.com",
+                    "rocky.rokibul@cuttingedgebd.com",
+                    "ahmed.merch@cuttingedgebd.com",
+                    "kaishar@mbmdhaka.com",
+                    "mostakim@cuttingedgebd.com",
+                    "mustafiz.merch@mbmdhaka.com",
+                    "mahbubur.rahman@mbm.group",
+                    "salam.cutting@cuttingedgebd.com",
+                    "ranzu.rahman@cuttingedgebd.com",
+                    "saikat.shah@cuttingedgebd.com",
+                    "alamin.mia@cuttingedgebd.com",
+                    // "arif.lqmp@cuttingedgebd.com",
+                    // "nqa.levis@cuttingedgebd.com",
+                    "salahuddin@mbmdhaka.com",
+                    "islam.mamun@mbmdhaka.com",
+                    "arafat@mbmdhaka.com",
+                    "sadaf.merch@cuttingedgebd.com",
+                    "mahamud.mia@mbmdhaka.com",
+                    "bashudeb.kundu@cuttingedgebd.com",
+                    "robiul@cuttingedgebd.com",
+                    "shibly.shadique@cuttingedgebd.com",
+                    "kaishar@mbmdhaka.com",
+                    "pallab.mallick@cuttingedgebd.com",
+                    "abir.basak@cuttingedgebd.com",
+                    "suraya.akter@cuttingedgebd.com",
+                    "noby.iftakhar@mbmdhaka.com",
+                    "mehedi.hassan@cuttingedgebd.com",
+                    "al.amin@cuttingedgebd.com",
+                    "Shahariyar.Shuvo@mbm.group",
+                    "gpq.gstar@cuttingedgebd.com",
+                    "disha@mbmdhaka.com",
+                    "yeasin.prodhan@cuttingedgebd.com",
+                    "mahbubur.rahman@mbm.group",
+                    "jcp_gpq@cuttingedgebd.com",
+                    "zakaria.saikat@cuttingedgebd.com",
+                    "Sabbir.Alam@cuttingedgebd.com",
+                    "rony.merch@cuttingedgebd.com",
+                    "gpq_1@cuttingedgebd.com",
+                    "gpq.ovs@cuttingedgebd.com",
+                    "arif.lqmp@cuttingedgebd.com",
+                    "nqa.levis@cuttingedgebd.com"
+                ];
                 try {
                     Mail::to($tos)                // Multiple emails in To:
                         ->cc($ccs)
-                        ->bcc(["sabbir.ahmed@mbm.group"])
+                        // ->bcc(["sabbir.ahmed@mbm.group"])
                         ->send(new ShadeShrinkageReportMail($excelData, $filename, $subject, $data));
 
                     DB::table("mbm_store_inventory.shade_shrinkage_email_dispatch")->where('id', $dispatchId)->update(['status' => 2]);

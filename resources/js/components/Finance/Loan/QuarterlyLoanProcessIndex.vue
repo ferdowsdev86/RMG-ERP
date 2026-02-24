@@ -6,24 +6,9 @@
             </div>
         </div>
         <div class="row">
-            <!-- <div class="col">
-                <label for="loan-type">Loan Type</label>
-                
-                <v-select
-                    v-model="fields.loan_type"
-                    label="name"
-                    :reduce="item => item.value"
-                    :options="attributes.loan_types"
-                    id="loan_type"
-                    placeholder="Type to search Loan Type"
-                    @input="loanTypeChanged"
-                >
-                </v-select>
-            </div> -->
             <div class="col-md-4"></div>
             <div class="col-md-4">
-                <label for="loan-type"><strong>Loan</strong></label>
-                
+                <label for="loan-type"><strong>Loan</strong></label>                
                 <v-select
                     v-model="fields.loan"
                     label="label"
@@ -61,7 +46,13 @@
                             </th>
                         </tr>
                         <tr>
-                            <th>Name</th>
+                            <th>Bank</th>
+                            <td>: {{ loan.bank_account?.bank_name }}</td>
+                            <th>Acc</th>
+                            <td>: {{ loan.bank_account?.number }}</td>
+                        </tr>
+                        <tr>
+                            <th>Loan Ref</th>
                             <td>: {{ loan.name }}</td>
                             <th>Code</th>
                             <td>: {{ loan.code }}</td>
@@ -125,6 +116,34 @@
                         </template>
                     </tbody>
                 </table>
+                
+                <table class="table table-sm table-bordered" v-if="loan != null">
+                    <thead>
+                        <tr>
+                            <th colspan="2"><h3>Partial Payment <a class="text-primary" @click="confirmPartialPayment"><i class="fa fa-plus-circle"></i> New Payment</a></h3></th>
+                        </tr>
+                        <tr>
+                            <th>Date</th>
+                            <th>Amount</th>
+                            <th>Previous Principal</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <template v-if="parseFloat(partial_payments.length) > 0">
+                            <tr v-for="(dt, i) in partial_payments" :key="i">
+                                <td>{{ dt.payment_date }}</td>
+                                <td>{{ dt.amount }}</td>
+                                <td>{{ dt.current_principal_amount }}</td>
+                            </tr>
+                        </template>
+                        <template v-else>
+                            <tr>
+                                <td colspan="3" class="text-danger text-center">No Records Found</td>
+                            </tr>
+                        </template>
+                    </tbody>
+                </table>
+
                 <table class="table table-sm table-bordered">
                     <thead>
                         <tr>
@@ -163,6 +182,39 @@
                         </template>
                     </tbody>
                 </table>
+            </div>
+        </div>
+
+        <div class="modal fade apps-modal apps-data-modal" id="partialPaymentConfirmationModal" tabindex="-1" role="dialog" aria-labelledby="appsModalLabel" aria-hidden="true" data-backdrop="static" data-keyboard="false">
+            <div class="modal-dialog modal-dialog-centered" role="document">
+                <div class="modal-content" style="height:auto;width: 50%; left: 17%; border-radius: 10px;min-height: 200px;border:1px solid #ccc; box-shadow: 1px 1px 0px 0px #ccc;">
+                    <div class="content-area p-4" id="printable-area">
+                        <h4 class="font-weight-bold text-center">Partial Payment</h4>
+                        <hr>
+                        <div id="loaded-content">
+                            <div class="item_section">
+                                <div class="row mt-3">
+                                    <div class="col-md-4">
+                                        <label class="mb-0"><strong>Date</strong></label>
+                                        <input type="date" class="form-control" v-model="partial.date">
+                                    </div>
+                                    <div class="col-md-4">
+                                        <label class="mb-0"><strong>Amount</strong></label>
+                                        <input type="number" class="form-control" v-model="partial.amount">
+                                    </div>
+                                    <div class="col-md-4">
+                                        <br>
+                                        <button class="btn btn-danger btn-sm mr-3" @click="partialPaymentCancelConfirmation">Cancel</button>
+                                        <button class="btn btn-success btn-sm" @click="partialPaymentConfirmation" :disabled="partialPaymentSubmitBtn">
+                                            <i class="fa fa-spin fa-spinner" v-if="partialPaymentSubmitBtn"></i>
+                                            Confirm
+                                        </button>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
             </div>
         </div>
 
@@ -271,7 +323,7 @@
                             </th>
                         </tr>
                         <tr>
-                            <th>Name</th>
+                            <th>Loan Ref</th>
                             <th>Code</th>
                             <th>Principal Amount</th>
                             <th>Action</th>
@@ -300,13 +352,23 @@ export default {
     data() {
         return {
             base_url: window.location.origin,
+            partialPaymentSubmitBtn: false,
             fields: {
                 loan_type: null,
                 loan: null,
                 settlementDate: null,
                 exciseDuty: null,
             },
+            partial: {
+                loan_id: null,
+                principal: 0,
+                daily_interest_rate: 0,
+                interest_amount: 0,
+                date: null,
+                amount: null
+            },
             loans: [],
+            partial_payments: [],
             loan: null,
             loading: false,
             modalLoading: false,
@@ -349,6 +411,13 @@ export default {
                 axios.post('/accounting/get-quarterly-interests', { loan: this.fields.loan })
                     .then(response => {
                         this.loan = response.data;
+                        this.partial_payments = this.loan.partial_payments;
+                        this.partial.loan_id = this.loan.id;
+                        this.partial.principal = this.loan.principal;
+                        this.partial.daily_interest_rate = this.loan.daily_interest_rate;
+                        this.partial.interest_amount = this.loan.interest_amount;
+
+                        console.log(this.loan);
                         this.monthlyProvisions = this.loan.interests.monthly != undefined ? this.loan.interests.monthly : [];
                         this.quarterlyInterests = this.loan.interests.quarterly != undefined ? this.loan.interests.quarterly : [];
 
@@ -366,8 +435,48 @@ export default {
             this.bankPaymentAmount = interest.interest_amount
             this.$nextTick(() => {
                 $("#paymentConfirmationModal").modal('show');
+            });            
+        },
+        confirmPartialPayment(){
+            this.partial.loan_id = this.loan.id;
+            this.partial.principal = this.loan.principal;
+            this.partial.daily_interest_rate = this.loan.daily_interest_rate;
+            this.partial.interest_amount = this.loan.interest_amount;
+            this.$nextTick(() => {
+                $("#partialPaymentConfirmationModal").modal('show');
             });
-            
+        },
+        partialPaymentCancelConfirmation() {
+            this.partial = {
+                loan_id: null,
+                principal: 0,
+                daily_interest_rate: 0,
+                interest_amount: 0,
+                date: null,
+                amount: null,
+            };
+            $("#partialPaymentConfirmationModal").modal('hide');
+        },
+        partialPaymentConfirmation(){
+            this.partialPaymentSubmitBtn = true;
+            axios.post('/accounting/partial-payment', this.partial)
+            .then(response => {
+                console.log(response.data);
+                if (response.data.type == 'success') {                    
+                    // console.log(response.data.message, response.data.type)
+                    this.loanChanged();
+                    $("#partialPaymentConfirmationModal").modal('hide');
+                    $.notify(response.data.message, response.data.type);
+                    this.partialPaymentSubmitBtn = false;
+                }
+            })
+            .catch(error => {
+                // console.log(error.response.data.message)
+                this.partialPaymentSubmitBtn = false;
+                if (error.response && error.response.data && error.response.data.message) {
+                    $.notify(error.response.data.message, "error");
+                }
+            });
         },
         acceptConfirmation() {
             this.modalLoading = true;

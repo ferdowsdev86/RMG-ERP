@@ -1478,18 +1478,117 @@ class RequestProposalController extends Controller
                                     ->havingRaw('parent_item.requisition_qty = COALESCE(SUM(child_item.purchase_qty), 0)')
                                     ->pluck('product_id');
 
-            $requisitionItems = RequisitionItem::whereNotIn('product_id', $matchedProductIds)->with([
-                'requisition',
-                'product.productUnit',
-                'product.attributes.attributeOption.attribute'
-            ])
-            ->whereHas('requisition', function($query) use($requisitionIds){
-                return $query->whereIn('id',$requisitionIds);
-            })
-            ->where('is_send','no')
-            ->where('po_generate','no')
-            ->where('requisition_id',$req_id)
-            ->get();
+            // dd($matchedProductIds);
+
+            // $x = DB::table('pms.requisitions as r')
+            //     ->select(
+            //         'ri.id',
+            //         DB::raw("CASE WHEN r.parent_id IS NULL THEN 1 ELSE 0 END as is_parent"),
+            //         'ri.product_id',
+            //         'ri.qty',
+            //         'poi.product_id as po_product_id',
+            //         DB::raw('SUM(poi.qty) as po_qty')
+            //         // 'poi.qty as po_qty'
+            //         // 'poi.send_to_gate_in'
+            //     )
+            //     ->leftJoin('pms.requisition_items as ri', 'ri.requisition_id', 'r.id')
+            //     ->leftJoin('pms.request_proposal_requisitions as rpr', 'rpr.requisition_id', 'r.id')
+            //     ->leftJoin('pms.quotations as q', 'q.request_proposal_id', 'rpr.request_proposal_id')
+            //     ->leftJoin('pms.purchase_orders as po', 'po.quotation_id', 'q.id')
+            //     // ->leftJoin('pms.purchase_order_items as poi', 'poi.po_id', 'po.id')
+            //     ->leftJoin('pms.purchase_order_items as poi', function($join){
+            //         $join->on('poi.po_id', '=', 'po.id')
+            //             ->whereColumn('poi.product_id', 'ri.product_id');
+            //     })
+            //     ->where(function($query) use($req_id){
+            //         $query->where('r.id', $req_id)
+            //         ->orWhere('r.parent_id', $req_id);
+            //     })
+            //     ->where('poi.send_to_gate_in', 1)
+            //     ->groupBy('ri.product_id', 'r.parent_id')
+            //     // ->where('ri.product_id', 1375)
+            //     ->get()->map(function($item) {
+            //         $item->product_id = (int)$item->product_id;
+            //         $item->po_product_id = (int)$item->po_product_id;
+            //         $item->is_parent = (bool)$item->is_parent;
+            //         $item->qty = (int)$item->qty;
+            //         $item->po_qty = (int)$item->po_qty;
+            //         // $item->send_to_gate_in = (bool)$item->send_to_gate_in;
+
+            //         return $item;
+            //     })
+            //     ->filter(function($item) {
+            //         return ($item->product_id == $item->po_product_id) && ($item->qty == $item->po_qty);
+            //     });
+
+            // if ($x->pluck('is_parent')->contains(false)) { // has child req
+            //     $x = $x->where('is_parent', false);
+            // }
+            // // dump($x);
+            // $completeGateInItems = $x->pluck('product_id');
+
+            // $completeGateInItems = [];
+
+            // dd($completeGateInItems);
+
+            $x = DB::table('pms.requisitions as r')
+                        ->select(
+                            'ri.product_id',
+
+                            // Parent qty
+                            DB::raw('SUM(CASE WHEN r.parent_id IS NULL THEN ri.qty ELSE 0 END) as parent_qty'),
+
+                            // Child qty
+                            DB::raw('SUM(CASE WHEN r.parent_id IS NOT NULL THEN ri.qty ELSE 0 END) as child_qty'),
+
+                            // PO qty
+                            DB::raw('SUM(poi.qty) as po_qty')
+                        )
+                        ->leftJoin('pms.requisition_items as ri', 'ri.requisition_id', 'r.id')
+                        ->leftJoin('pms.request_proposal_requisitions as rpr', 'rpr.requisition_id', 'r.id')
+                        ->leftJoin('pms.quotations as q', 'q.request_proposal_id', 'rpr.request_proposal_id')
+                        ->leftJoin('pms.purchase_orders as po', 'po.quotation_id', 'q.id')
+                        ->leftJoin('pms.purchase_order_items as poi', function($join){
+                            $join->on('poi.po_id', '=', 'po.id')
+                                ->whereColumn('poi.product_id', 'ri.product_id');
+                        })
+                        ->where(function($query) use($req_id){
+                            $query->where('r.id', $req_id)
+                                ->orWhere('r.parent_id', $req_id);
+                        })
+                        ->where('poi.send_to_gate_in', 1)
+                        ->groupBy('ri.product_id')
+                        ->get()->filter(function($item) {
+                            // If child exists → compare child vs PO
+                            if ($item->child_qty > 0) {
+                                return $item->child_qty == $item->po_qty;
+                            }
+
+                            // Otherwise → compare parent vs PO
+                            return $item->parent_qty == $item->po_qty;
+                        });
+
+            $completeGateInItems = $x->pluck('product_id');
+
+            // dd($completeGateInItems);
+
+
+            $requisitionItems = RequisitionItem::whereNotIn('product_id', $completeGateInItems)
+                ->with([
+                    'requisition',
+                    'product.productUnit',
+                    'product.attributes.attributeOption.attribute'
+                ])
+                ->whereHas('requisition', function($query) use($requisitionIds){
+                    return $query->whereIn('id',$requisitionIds);
+                })
+                // ->where('is_send','no')
+                // ->where('po_generate','no')
+                ->where('requisition_id',$req_id)
+                ->get();
+
+            
+            // dd($requisitionItems->count());
 
             if ($requisitionItems->count() > 0) {
                 return view('pms.backend.pages.store.revised-requisition', compact('req','title','requisitionItems'));

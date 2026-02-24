@@ -34,6 +34,8 @@ class DashboardReportController extends Controller
         $data['type'] = 'error';
         try {
             $date = date('Y-m-d', strtotime($request->report_date));
+            $salaryMonth = date('m', strtotime($request->report_date));
+            $year = date('Y', strtotime($request->report_date));
             $startDate = date('Y-m-01', strtotime($request->report_date));
             $endDate = $date;
             $params['unit'] = $request->unit;
@@ -202,14 +204,18 @@ class DashboardReportController extends Controller
             });
             
             $unitWiseDepartment = $unitWise->map(function ($u) {
-                return $u->groupBy('new_department_id')->map(function ($d) {
+                return $u->groupBy('new_department_id')->map(function ($d, $dk) {
                     return [
+                        'id' => $dk??0,
                         'name'  => $d->first()->department??'(Blank)',
-                        'count'=> $d->count()
+                        'count'=> $d->count(),
+                        'salary' => $d->sum('gross'),
+                        'ot_count' => $d->where('as_ot', 1)->count(),
+                        'non_ot_count' => $d->where('as_ot', 0)->count(),
                     ];
                 });
             });
-
+            // dd($unitWiseDepartment);
             $getBudget = DB::table('hr_budget_master as bm')
                 ->selectRaw('
                     bm.unit_id,
@@ -226,60 +232,54 @@ class DashboardReportController extends Controller
 
             $unitWiseEmp = $unitWise->map(function($u, $uk)use($getBudget){
                 $absent = $u->where('att_status','a')->count();
+                $operatorAbsent = $u->where('new_section_id', 16)->where('att_status','a')->count(); // 16 operator
+                $totalOperator = $u->where('new_section_id', 16)->count();
+                $totalPresent = $u->where('att_status','p')->count();
                 $total = $u->count();
                 return [
                     'employees'       => $total,
+                    'operator'        => $totalOperator,
                     'budget'          => $getBudget[$uk]?$getBudget[$uk]->total_emp:0,
                     'total_salary'    => $u->sum('gross'),
                     'present_salary'  => $u->where('att_status','!=','a')->sum('gross'),
                     'absent_salary'   => $u->where('att_status','a')->sum('gross'),
-                    'present'         => $u->where('att_status','p')->count(),
+                    'present'         => $totalPresent,
                     'total_absent'    => $u->whereIn('att_status',['a', 'n'])->count(),
                     'night_absent'    => $u->whereIn('att_status',['n'])->count(),
                     'absent'          => $absent,
+                    'operator_absent' => $operatorAbsent,
                     'leave_holiday'   => $u->whereIn('att_status',['l', 'h'])->count(),
-                    'absent_percent'  => round(($absent / $total) * 100, 2),
+                    'absent_percent'  => $absent > 0 & $total > 0?round(($absent / $total) * 100, 2):0,
+                    'onroll_mmr'      => $totalOperator > 0 & $total > 0?round($total/$totalOperator, 2):0,
+                    'present_mmr'     => $totalPresent > 0 & $totalOperator > 0?round($totalPresent/$totalOperator, 2):0,
+                    'operator_absent_percent'  => $operatorAbsent > 0 & $total > 0?round(($operatorAbsent / $total) * 100, 2):0,
                 ];
             });
 
-            
-            /*$getDepartmentSummary = $unitWise
-                ->map(function ($unitRows, $unitId) use ($getUnit, $departments, $sections, $subSections) {
-
-                    return (object)[
-                        'unit_name'  => $getUnit[$unitId] ?? null,
-                        'unit_count' => $unitRows->count(),
-
-                        'data' => $unitRows->sortBy('new_department_id')->groupBy('new_department_id')
-                            ->map(function ($deptRows, $deptId) use ($departments, $sections, $subSections) {
-                                return (object)[
-                                    'department_name'  => $departments[$deptId] ?? null,
-                                    'department_count' => $deptRows->count(),
-                                    'department_id'    => $deptId,
-
-                                    'data' => $deptRows->sortBy('new_section_id')->groupBy('new_section_id')
-                                        ->map(function ($secRows, $secId) use ($sections, $subSections) {
-                                            return (object)[
-                                                'section_name'  => $sections[$secId] ?? null,
-                                                'section_count' => $secRows->count(),
-                                                'section_id'    => $secId,
-
-                                                'data' => $secRows->sortBy('new_subsection_id')->groupBy('new_subsection_id')
-                                                    ->map(function ($secRows, $secId) use ($subSections) {
-                                                        return (object)[
-                                                            'subsection_name'  => $subSections[$secId] ?? null,
-                                                            'subsection_count' => $secRows->count(),
-                                                            'subsection_id'    => $secId,
-                                                        ];
-                                                    }),
-                                            ];
-                                        }),
-                                ];
-                            }),
-                        'count' => $unitRows->groupBy('new_department_id')
+            // salary part
+            $getSalary = DB::table('hr_monthly_salary as s')
+                ->select('as_id', 'unit_id', 'gross', 'total_payable', 'tiffin_adjust', 'dinner_adjust', 'iftar_adjust', 'night_adjust', 'attendance_bonus', 'incentive_adjust', 'salary_payable',
+                    DB::raw('round(ot_hour * ot_rate,2) AS ot_amount'),
+                    DB::raw('round(tiffin_adjust+dinner_adjust+iftar_adjust+night_adjust) AS other_amount'),
+                )
+                // ->leftJoin('hr_salary_add_deduct as d', 's.as_id', 'd.associate_id')
+                ->whereIn('s.unit_id', $units)
+                ->where('s.month', $salaryMonth)
+                ->where('s.year', $year)
+                ->where('s.emp_status', 1)
+                ->get();
+            $getSalary = collect($getSalary)->groupBy('unit_id', true)
+                ->map(function($q){
+                    return [
+                        'total_payable' => $q->sum('total_payable'),
+                        'salary_payable' => $q->sum('salary_payable'),
+                        'attendance_bonus' => $q->sum('attendance_bonus'),
+                        'incentive_adjust' => $q->sum('incentive_adjust'),
+                        'ot_amount' => $q->sum('ot_amount'),
+                        'other_amount' => $q->sum('other_amount'),
                     ];
-                });*/
-
+                });
+            
             $getDepartmentSummary = $unitWise->map(function ($unitRows, $unitId)
                 use ($getUnit, $departments, $sections, $subSections) {
 
@@ -383,6 +383,7 @@ class DashboardReportController extends Controller
                 'unitWiseOtNonOt'    => $unitWiseOtNonOt,
                 'unitWiseGender'     => $unitWiseGender,
                 'unitWiseLocation'   => $unitWiseLocation,
+                'getSalary'          => $getSalary,
                 'getDepartmentSummary'   => $getDepartmentSummary,
             ];
             
@@ -394,7 +395,6 @@ class DashboardReportController extends Controller
 
     public function getAttendanceData($tableName, $startDate, $date, $unitId)
     {
-
         $att = DB::table($tableName.' as m')
             ->select('m.as_id', 'ot_hour', 'b.as_subsection_id', 'b.as_department_id', 'b.as_location', DB::raw('ROUND(((TIMESTAMPDIFF(MINUTE, in_time, out_time) - break_minute) / 60), 2) as working_hour'))
             ->leftJoin('hr_as_basic_info as b', 'm.as_id', 'b.as_id')
@@ -458,5 +458,221 @@ class DashboardReportController extends Controller
             ->whereIn('as_id', $associate)
             ->get()
             ->keyBy('as_id');
+    }
+
+    function random_color_part() {
+        return str_pad( dechex( mt_rand( 0, 255 ) ), 2, '0', STR_PAD_LEFT);
+    }
+
+    function random_color() {
+        return $this->random_color_part() . $this->random_color_part() . $this->random_color_part();
+    }
+
+    private array $sectionColors = [
+        '#F87171', // red pastel
+        '#FB923C', // orange pastel
+        '#FACC15', // yellow pastel
+        '#4ADE80', // green pastel
+        '#60A5FA', // blue pastel
+        '#A78BFA', // purple pastel
+        '#F472B6', // pink pastel
+        '#34D399', // teal pastel
+    ];
+
+    private function lightenColor(string $hex, float $percent = 0.25): string
+    {
+        $hex = ltrim($hex, '#');
+
+        $r = hexdec(substr($hex, 0, 2));
+        $g = hexdec(substr($hex, 2, 2));
+        $b = hexdec(substr($hex, 4, 2));
+
+        $r = (int)($r + (255 - $r) * $percent);
+        $g = (int)($g + (255 - $g) * $percent);
+        $b = (int)($b + (255 - $b) * $percent);
+
+        return sprintf('#%02X%02X%02X', $r, $g, $b);
+    }
+
+    public function departmentBreakdown(Request $request)
+    {
+        // dd($request->all());
+        try {
+            $date  = date('Y-m-d', strtotime($request->report_date));
+            $units = $request->units;
+
+            $employees = DB::table('hr_as_basic_info as b')
+                ->select([
+                    DB::raw("IFNULL(s.hr_section_name, '(Blank)') as section"),
+                    DB::raw("IFNULL(sub.hr_subsection_name, '(Blank)') as sub_section"),
+                    DB::raw("COUNT(*) as total"),
+                    DB::raw("SUM(ben.ben_current_salary) as total_salary")
+                ])
+                ->leftJoin('hr_section_new as s', 'b.new_section_id', '=', 's.hr_section_id')
+                ->leftJoin('hr_subsection_new as sub', 'b.new_subsection_id', '=', 'sub.hr_subsection_id')
+                ->leftJoin('hr_benefits as ben', 'b.associate_id', '=', 'ben.ben_as_id')
+                ->whereIn('b.as_unit_id', $units)
+                ->where('b.new_department_id', $request->department_id)
+                ->where('b.as_doj', '<=', $date)
+                ->where(function ($q) use ($date) {
+                    $q->where('b.as_status', 1)
+                      ->orWhere(function ($q) use ($date) {
+                          $q->whereIn('b.as_status', [2,3,4,5,6,7,8])
+                            ->where('b.as_status_date', '>', $date);
+                      });
+                })
+                ->groupBy('section', 'sub_section')
+                ->get();
+            // dd($employees);
+            // for pie chart
+            $resultSection = [];
+            $resultSub = [];
+
+            foreach ($employees as $row) {
+                // dd($row);
+                $section = ucfirst(strtolower($row->section)) ?? '(Blank)';
+                
+                $sub = ucfirst(strtolower($row->sub_section)) ?? '(Blank)';
+                $count = (int) $row->total;
+
+                // Section (inner pie)
+                if (!isset($resultSection[$section])) {
+                    $resultSection[$section] = [
+                        'name' => $section,
+                        'value' => 0,
+                        'salary' => $row->total_salary
+                    ];
+                }
+                $resultSection[$section]['value'] += $count;
+
+                // Sub-section (outer pie)
+                $resultSub[] = [
+                    'name' => $sub,
+                    'value' => $count,
+                    'section' => $section,
+                    'salary' => $row->total_salary
+                ];
+            }
+
+            return response()->json([
+                'type' => 'success',
+                'sections' => array_values($resultSection),
+                'subsections' => $resultSub
+            ]);
+
+            /*$result = [];
+            $sectionIndex = 0;
+
+            foreach ($employees as $row) {
+                $section = $row->section ?? '(Blank)';
+                $sub = $row->sub_section ?? '(Blank)';
+                $count = (int) $row->total;
+
+                // Create section if not exists
+                if (!isset($result[$section])) {
+                    $baseColor = $this->sectionColors[$sectionIndex % count($this->sectionColors)];
+
+                    $result[$section] = [
+                        'name' => $section,
+                        'itemStyle' => [
+                            'color' => $baseColor
+                        ],
+                        'children' => []
+                    ];
+
+                    $sectionIndex++;
+                }
+
+                // Sub-section color (lighter shade of section)
+                $subColor = $this->lightenColor(
+                    $result[$section]['itemStyle']['color'],
+                    0.30
+                );
+
+                $result[$section]['children'][] = [
+                    'name' => $sub,
+                    'value' => $count,
+                    'total' => $count,
+                    'itemStyle' => [
+                        'color' => $subColor
+                    ]
+                ];
+            }
+
+            $sunburstData = array_values($result);*/
+            /*$result = [];
+            $sectionIndex = 0;
+
+            foreach ($employees as $row) {
+                $section = $row->section ?? '(Blank)';
+                $sub = $row->sub_section ?? '(Blank)';
+                $count = (int) $row->total;
+
+                // Create section if not exists
+                if (!isset($result[$section])) {
+                    $baseColor = $this->sectionColors[$sectionIndex % count($this->sectionColors)];
+
+                    $result[$section] = [
+                        'name' => $section,
+                        'itemStyle' => [
+                            'color' => $baseColor
+                        ],
+                        'children' => [],
+                        '_total' => 0 
+                    ];
+
+                    $sectionIndex++;
+                }
+
+                // Accumulate section total
+                $result[$section]['_total'] += $count;
+
+                // Merge same sub-section names
+                if (!isset($result[$section]['children'][$sub])) {
+                    $subColor = $this->lightenColor(
+                        $result[$section]['itemStyle']['color'],
+                        0.30
+                    );
+
+                    $result[$section]['children'][$sub] = [
+                        'name' => $sub,
+                        'value' => 0,
+                        'total' => 0,
+                        'itemStyle' => [
+                            'color' => $subColor
+                        ]
+                    ];
+                }
+
+                $result[$section]['children'][$sub]['value'] += $count;
+                $result[$section]['children'][$sub]['total'] += $count;
+            }
+
+            foreach ($result as &$section) {
+                foreach ($section['children'] as &$child) {
+                    $child['percent'] = $section['_total'] > 0
+                        ? round(($child['total'] / $section['_total']) * 100, 2)
+                        : 0;
+                }
+
+                // Sunburst requires array, not keyed object
+                $section['children'] = array_values($section['children']);
+
+                unset($section['_total']);
+            }
+
+            $sunburstData = array_values($result);*/
+
+            /*return response()->json([
+                'type' => 'success',
+                'data' => $sunburstData
+            ]);*/
+
+        } catch (\Exception $e) {
+            return response()->json([
+                'type' => 'error', 
+                'message' => $e->getMessage()
+            ]);
+        }
     }
 }

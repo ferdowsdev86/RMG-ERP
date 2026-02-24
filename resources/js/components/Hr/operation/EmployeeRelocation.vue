@@ -485,20 +485,20 @@
 				    value === null ||
 				    value === undefined ||
 				    (Array.isArray(value) && value.length === 0);
-
+				const resetMap = {
+			      as_department_id: ['as_section_id', 'as_subsection_id'],
+			      as_section_id: ['as_subsection_id'],
+			      unit_id: ['as_line_id'],
+			      set_department_id: ['set_section_id', 'set_subsection_id'],
+			      set_section_id: ['set_subsection_id'],
+			      new_department_id: ['new_section_id', 'new_subsection_id'],
+			      new_section_id: ['new_subsection_id'],
+			    };
+			    (resetMap[current_section] || []).forEach(f => {
+			      this.fields[f] = null;
+			    });
 				if (isEmpty) {
-				    const resetMap = {
-				      as_department_id: ['as_section_id', 'as_subsection_id'],
-				      as_section_id: ['as_subsection_id'],
-				      unit_id: ['as_line_id'],
-				      set_department_id: ['set_section_id', 'set_subsection_id'],
-				      set_section_id: ['set_subsection_id'],
-				      new_department_id: ['new_section_id', 'new_subsection_id'],
-				      new_section_id: ['new_subsection_id'],
-				    };
-				    (resetMap[current_section] || []).forEach(f => {
-				      this.fields[f] = null;
-				    });
+				    
 				    // pre loading
 				    if (current_section === 'new_department_id') {
 					  // reset both section & subsection options
@@ -512,6 +512,15 @@
 					}
 
 				    return;
+				} else {
+					if (current_section === 'new_department_id') {
+					  this.attr.hr_section_new    = [];
+					  this.attr.hr_subsection_new = [];
+					}
+
+					if (current_section === 'new_section_id') {
+					  this.attr.hr_subsection_new = [];
+					}
 				}
         		
             	this.field_loading[next_section] = true;

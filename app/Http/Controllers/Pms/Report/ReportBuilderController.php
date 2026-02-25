@@ -373,7 +373,7 @@ class ReportBuilderController extends Controller
                 'bm.bill_date',
                 'grn.created_at as grn_created_at',
                 'p.name as product_name',
-                's.name as sup_name',
+                's.sup_name as sup_name',
                 'pu.unit_name as uom',
                 'grisi.unit_amount',
                 'grisi.received_qty',

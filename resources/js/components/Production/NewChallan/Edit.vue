@@ -1170,11 +1170,11 @@
                                                             </td>
                                                             <td style="white-space: nowrap;" class="text-center" v-if="inputField.challan_type && ![2,3].includes(parseInt(inputField.challan_type))">{{ order_item.prod_unit }}</td>
                                                             <td style="white-space: nowrap;" class="text-center" v-if="inputField.challan_type && [2,3].includes(parseInt(inputField.challan_type))">{{ order_item.b_name }}</td>
-                                                            <td style="white-space: nowrap;" class="text-center" v-if="inputField.challan_type && [2,3].includes(parseInt(inputField.challan_type))">{{ order_item.br_name }}</td>
-                                                            <td style="white-space: nowrap;" class="text-center" v-if="parseInt(inputField.challan_type) !== 2">{{ order_item.po_no }}</td>
+                                                            <td style="white-space: nowrap;" class="text-center" v-if="inputField.challan_type && [3].includes(parseInt(inputField.challan_type))">{{ order_item.br_name }}</td>
+                                                            <td style="white-space: nowrap;" class="text-center" v-if="Number(inputField.challan_type) === 2 && Number(inputField.unit) !== 1 && Number(inputField.to_unit) !== 1">{{ order_item.po_no }}</td>
                                                             <td style="white-space: nowrap;" class="text-center">{{ order_item.order_code }}</td>
                                                             <td style="white-space: nowrap;" class="text-center">{{ order_item.stl_no }}</td>
-                                                            <td style="white-space: nowrap;" class="text-center" v-if="parseInt(inputField.challan_type) !== 2 && !inputField.os_unit_id">{{ order_item.cnt_name }}</td>
+                                                            <td style="white-space: nowrap;" class="text-center" v-if="!inputField.os_unit_id">{{ order_item.cnt_name }}</td>
                                                             <td style="white-space: nowrap;" class="text-center">{{ order_item.po_ex_fty }}</td>
                                                             <td style="white-space: nowrap;" class="text-center" v-if="inputField.challan_type && ![2,3].includes(parseInt(inputField.challan_type))">{{ order_item.stl_description }}</td>
                                                             <td style="white-space: nowrap;" class="text-center">{{ order_item.clr_name }}</td>
@@ -1712,7 +1712,7 @@ export default {
                     if (this.search_po_no.length > 0 || this.search_clr.length > 0 || this.search_style_no.length > 0 || this.search_order_no.length > 0) {
                         this.orderLoader = true;
                         data = { params: { 'po_no': this.search_po_no,'order_code' : this.search_order_no,'stl_no' : this.search_style_no,'clr_name':this.search_clr,
-                        'challan_type':this.inputField.challan_type, 'challan_date': this.inputField.challan_date,'wash_return_type':this.inputField.wash_return_type } }
+                        'challan_type':this.inputField.challan_type,'wash_type':this.inputField.wash_type, 'from_unit' : this.inputField.unit, 'challan_date': this.inputField.challan_date,'wash_return_type':this.inputField.wash_return_type } }
                         const unit_id = [8,17].includes(this.inputField.unit) ? this.inputField.to_unit : this.inputField.unit;
                         axios.get(`/production/newchallan/wash-transfer-po-list/${unit_id}`, data)
                         .then((response) => {

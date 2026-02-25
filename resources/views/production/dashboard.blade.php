@@ -2,6 +2,7 @@
 @section('title', 'Production Dashboard')
 @section('main-content')
     <div class="main-content">
+        @if(auth()->user()->canany(['Production Dashboard']))
         <div class="main-content-inner">
             <production-dashboard-main
                 :daily_block="{{ json_encode($dailyBlock) }}"
@@ -18,6 +19,7 @@
                 :buyers="{{ json_encode($buyers) }}"
             />
         </div>
+        @endif
     </div>
    @push('js')
 

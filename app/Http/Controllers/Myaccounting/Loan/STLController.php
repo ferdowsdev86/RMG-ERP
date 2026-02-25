@@ -23,7 +23,7 @@ use App\Models\PmsModels\Accounts\LoanInterest;
 use Illuminate\Http\Resources\Json\JsonResource;
 use App\Packages\Loan\CreateInterestQuarterNMonth;
 use App\Packages\Loan\VerifiesInputForShortTermLoan;
-
+use App\Models\PmsModels\Accounts\LoanPayment;
 class STLController extends Controller
 {
 
@@ -44,8 +44,8 @@ class STLController extends Controller
             ['loan_type', 'loan_type_id'],
             ['bank_account', 'bank_account_id'],
             ['code', 'code', 'text-center'],
-            ['name', 'name'],
-            ['cycle', 'cycle'],
+            ['loan_ref', 'name', 'text-center'],
+            ['cycle', 'cycle', 'text-center'],
             ['principal', 'principal', 'text-center'],
             ['interest_rate', 'interest_rate', 'text-center'],
             ['number_of_installments', 'number_of_installments', 'text-center'],
@@ -62,6 +62,9 @@ class STLController extends Controller
                     ->addIndexColumn()
                     ->addColumn('loan_type', function($loan){
                         return $loan->loanType ? $loan->loanType->name : '';
+                    })
+                    ->editColumn('loan_ref', function($loan){
+                        return $loan->name;
                     })
                     ->addColumn('bank_account', function($loan){
                         return $loan->bankAccount ? $loan->bankAccount->name.' ('.$loan->bankAccount->number.')' : '';
@@ -784,6 +787,76 @@ class STLController extends Controller
                                             $json_data);
     }
 
+    public function partialPayment(Request $e){
+        // dd($e->all());
+        
+        DB::beginTransaction();
+        try {
+            $qry = new LoanPayment;
+            $qry->loan_id = $e->loan_id;
+            $qry->payment_date = $e->date;
+            $qry->payment_type = 3;
+            $qry->amount = $e->amount;
+            $qry->current_principal_amount = $e->principal;
+            $qry->due_amount = $e->principal - $e->amount;
+            $qry->current_daily_interest_amount = $e->daily_interest_rate;
+            $qry->current_total_interest_amount = $e->interest_amount;
+            if($qry->save()){
+                //apply on master table                
+                $loan = Loan::find($e->loan_id);
+                $due_amount = $loan->principal - $e->amount;
+                $daily_interest_old = $loan->daily_interest_rate;
+                $loan->principal = $due_amount;
+                $loan->daily_interest_rate = ($due_amount * ($loan->interest_rate/100)) / 360;
+                $loan->interest_amount = ($due_amount * ($loan->interest_rate/100) / 360) * $loan->method_actual;
+                if($loan->save()){
+                    //apply on loan interest table
+                    $loan_int_prev = LoanInterest::where('loan_id', $e->loan_id)->whereDate('installment_at', '<', $e->date)->orderBy('installment_at', 'desc')->first(['installment_at']);
+                    $last_inst_date = $loan_int_prev->installment_at;
+                    $days = Carbon::parse($last_inst_date)->diffInDays($e->date);
+
+                    $loan_int_next = LoanInterest::where('loan_id', $e->loan_id)->whereDate('installment_at', '>', $e->date)->orderBy('installment_at', 'asc')->get();
+                    foreach($loan_int_next as $k => $loan_int_next_ftc){
+                        $number_of_days = $loan_int_next_ftc->num_of_days;
+                        if($k == 0){
+                            $rem_days = $number_of_days - $days;
+                            $interest_amount = $days * $daily_interest_old + $rem_days * $loan->daily_interest_rate;
+                        } else {
+                            $interest_amount = $loan->daily_interest_rate * $number_of_days;
+                        }
+                        $loan_int = LoanInterest::find($loan_int_next_ftc->id);
+                        $loan_int->interest_amount = $interest_amount;
+                        $loan_int->save();
+                    }
+                    // dd(LoanInterest::where('loan_id', $e->loan_id)->get());
+                    DB::commit();
+                    return response()->json([
+                        'type' => 'success', 
+                        'message' => 'Partial Payment Operation Successfully Done'
+                    ]);    
+                } else {
+                    DB::rollback();
+                    return response()->json([
+                        'type' => 'error', 
+                        'message' => 'Unable to save loan data'
+                    ], 400);
+                }                
+            } else {
+                DB::rollback();
+                return response()->json([
+                    'type' => 'error', 
+                    'message' => 'Unable to save payment data'
+                ], 400);
+            }
+        } catch (\Exception $ex) {
+            DB::rollback();
+            return response()->json([
+                'type' => 'error', 
+                'message' => $ex->getMessage()
+            ], 400);
+        }
+    }
+
     public function earlySattlement(Request $request)
     {
         DB::beginTransaction();
@@ -954,7 +1027,15 @@ class STLController extends Controller
         //     array_push($data['loan_types'], ['name' => $t, 'value' => $k]);
         // });
 
-        $data['stls'] = Loan::select('id as value', DB::raw("CONCAT_WS(' | ', code, name) as label"))->type(Loan::TYPE_SHORT_TERM)->get()->toArray();
+        $data['stls'] = DB::table('pms.loans as l')
+        ->join('pms.bank_accounts as ba', 'b.id', 'l.bank_account_id')
+        ->select(
+            'l.id as value', 
+            DB::raw("CONCAT_WS(' | ', b.number, l.name) as label")
+        )
+        ->type(Loan::TYPE_SHORT_TERM)
+        ->get()
+        ->toArray();
 
         $title = 'Process Quarterly Loan Interest';
 

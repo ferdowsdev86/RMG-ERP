@@ -158,6 +158,7 @@
                                                             <th style="background: white; color: inherit;" class="bg-skyblue-light text-right" :title="`Rate: ${report_data.total.post_fabric_unit_cost}`">{{ report_data.total.post_fabric_cost }}</th>
                                                             <th style="background: white; color: inherit;" class="bg-skyblue-light text-right" :title="`Rate: ${report_data.total.post_accessories_unit_cost}`">{{ report_data.total.post_accessories_cost }}</th>
                                                             <th style="background: white; color: inherit;" class="bg-skyblue-light text-right" :title="`Rate: ${report_data.total.value_added_cost}`">{{ report_data.total.value_added_cost_ship }}</th>
+                                                            <th style="background: white; color: inherit;" class="bg-skyblue-light text-right" :title="`Rate: ${report_data.total.value_added_cost}`">{{ report_data.total.other_cost_ship }}</th>
                                                             <th style="background: white; color: inherit;" class="bg-skyblue-light text-right">{{ report_data.total.pre_wash_cost }}</th>
                                                             <th style="background: white; color: inherit;" class="bg-skyblue-light text-right" :title="`Rate: ${report_data.total.stone_cost}`">{{ report_data.total.stone_cost_ship }}</th>
                                                             <th style="background: white; color: inherit;" class="bg-skyblue-dark text-right">{{ report_data.total.total_materials_cost }}</th>
@@ -218,6 +219,7 @@
                                                             <th class="bg-skyblue-light">Total Fabrics Cost ($)</th>
                                                             <th class="bg-skyblue-light">Total Accessories Cost ($)</th>
                                                             <th class="bg-skyblue-light">Total Value Added Cost ($)</th>
+                                                            <th class="bg-skyblue-light">Total Other Cost ($)</th>
                                                             <th class="bg-skyblue-light">Total Wash Cost ($)</th>
                                                             <th class="bg-skyblue-light">Stone Attachment Cost ($)</th>
                                                             <th class="bg-skyblue-dark">Total Material Cost ($)</th>
@@ -270,6 +272,7 @@
                                                             <td class="bg-skyblue-light text-right">{{ numberFormat(item.post_fabric_cost, 2, '.', ',') }}</td>
                                                             <td class="bg-skyblue-light text-right">{{ numberFormat(item.post_accessories_cost, 2, '.', ',') }}</td>
                                                             <td class="bg-skyblue-light text-right" :title="`Rate: ${item.value_added_cost}`">{{ numberFormat(item.value_added_cost_ship, 2, '.', ',') }}</td>
+                                                            <td class="bg-skyblue-light text-right" :title="`Rate: ${item.other_cost}`">{{ numberFormat(item.other_cost_ship, 2, '.', ',') }}</td>
                                                             <td class="bg-skyblue-light text-right">{{ item.pre_wash_cost }}</td>
                                                             <td class="bg-skyblue-light text-right" :title="`Rate: ${item.stone_cost}`">{{ item.stone_cost_ship }}</td>
                                                             <td class="bg-skyblue-dark text-right">{{ item.total_materials_cost }}</td>
@@ -472,6 +475,7 @@ export default {
                 this.report_data.total.post_fabric_cost || 0,
                 this.report_data.total.post_accessories_cost || 0,
                 this.report_data.total.value_added_cost_ship || 0,
+                this.report_data.total.other_cost_ship || 0,
                 this.report_data.total.pre_wash_cost || 0,
                 this.report_data.total.stone_cost_ship || 0,
                 this.report_data.total.total_materials_cost || 0,
@@ -490,7 +494,7 @@ export default {
                 'Order Qty. (Pcs.)', 'Price/ Unit', 'Order Value',
                 'Ship Qty. (Pcs.)', 'FOB/ Unit ($)', 'Ship Value ($)',
                 'Pre-CM/ Unit ($)', 'Total Pre-CM ($) - Order', 'Total Pre-CM ($) - Ship',
-                'Total Fabrics Cost ($)', 'Total Accessories Cost ($)', 'Total Value Added Cost ($)',
+                'Total Fabrics Cost ($)', 'Total Accessories Cost ($)', 'Total Value Added Cost ($)','Total Other Cost ($)',
                 'Total Wash Cost ($)', 'Stone Attachment Cost ($)',
                 'Total Material Cost ($)', 'Material Cost/ Unit-Order', 'Material Cost/ Unit-Shipment',
                 'Total Order CM ($)', 'Total Order CM/ Unit ($)',
@@ -525,6 +529,7 @@ export default {
                     item.post_fabric_cost || 0,
                     item.post_accessories_cost || 0,
                     this.numberFormat(item.value_added_cost_ship || 0, 2),
+                    this.numberFormat(item.other_cost_ship || 0, 2),
                     item.pre_wash_cost || 0,
                     item.stone_cost_ship || 0,
                     item.total_materials_cost || 0,

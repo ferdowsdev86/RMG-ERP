@@ -1629,6 +1629,7 @@ class NewPIService
                 }
                 $pi_details_info = $this->store_revise_pi_detail_data($item,$pi_master_data);
                 $pi_details_data = CmPiDetail::create($pi_details_info);
+              
                 if(!$pi_details_data){
                     DB::rollBack();
                     return $data['message'] ='Order No. '.$item->order_code.' item '.$item->item.' booking creation failed!';
@@ -1650,6 +1651,7 @@ class NewPIService
                     $details_info = $this->storeThreadPIDetails($item,$pi_master_data,$pi_details_data);
                 }elseif(in_array($item->mr_cat_item_id,[26,189,586,636]))//26=Zipper,189=Drawcord,586=Hidden Zipper,636=Draw Cord
                 {
+                    
                     $details_info = $this->storeDoubleLayerPIDetails($item,$pi_master_data,$pi_details_data);
                 }else{
                     $multi_layer_booking = false;
@@ -1877,8 +1879,8 @@ class NewPIService
             'req_qty' => null, 
             'booking_qty' => $item->booking_qty, 
             'pi_qty' => $item->pi_qty, 
-            'booking_ids' => $item->booking_ids, 
-            'booking_master_ids' => $item->booking_master_ids, 
+            'booking_ids' => is_array($item->booking_ids) && count($item->booking_ids) > 0 ? implode(',',$item->booking_ids) : $item->booking_ids,
+            'booking_master_ids' => is_array($item->booking_master_ids) && count($item->booking_master_ids) > 0 ? implode(',',$item->booking_master_ids) : $item->booking_master_ids,
             'pi_id' => $pi_master_data->id, 
             'bk_unit_price' => $item->total_price, 
             'pi_unit_price' => $item->unit_price,

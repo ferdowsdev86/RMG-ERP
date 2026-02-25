@@ -1291,6 +1291,7 @@ Route::group(['prefix' => 'merch/sample', 'namespace' => 'Merch\Sample'], functi
     Route::get('/week-wise-details', 'sampleRequisitionController@weekWiseDetails');
     Route::get('/month-wise-details', 'sampleRequisitionController@monthWiseDetails');
     Route::get('/daily-sample-production', 'sampleRequisitionController@dailySampleProduction');
+    Route::get('/unit-wise-daily-sample-production', 'sampleRequisitionController@unitDailySampleProduction');
     Route::get('/sample_tracking_report', 'sampleRequisitionController@sampleTrackingReport');
     Route::post('/sample_tracking_report_data', 'sampleRequisitionController@sampleTrackingReportData');
     Route::get('/sample-requisition', 'sampleRequisitionController@report_sample_req');

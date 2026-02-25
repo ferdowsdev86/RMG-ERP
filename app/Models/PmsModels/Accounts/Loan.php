@@ -28,6 +28,7 @@ class Loan extends Model
         'desc',
         'cycle',
         'principal',
+        'principal_paid',
         'interest_rate',
         'number_of_installments',
         'installment_amount',
@@ -95,6 +96,11 @@ class Loan extends Model
     public function bankAccount()
     {
         return $this->belongsTo(BankAccount::class);
+    }
+
+    public function partialPayments()
+    {
+        return $this->hasMany(LoanPayment::class);
     }
 
     public function schedules()

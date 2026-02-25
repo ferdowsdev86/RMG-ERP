@@ -3395,6 +3395,7 @@ class NewChallanController extends Controller
 
     public function wash_trasnsfer_po_list(int $unit_id,Request $request)
     {
+       
         $data               = [];
         $purchase_orders    = [];
         $from_unit          = $request->from_unit;
@@ -3577,6 +3578,7 @@ class NewChallanController extends Controller
                     }
                     
                 }else{
+                    
                     if($wash_type == 2){
                         $balance =($q->wash_delivery_qty - $q->rewash_receive_qty);
                     }elseif($wash_type == 3){

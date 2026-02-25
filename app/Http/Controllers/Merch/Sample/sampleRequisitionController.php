@@ -727,6 +727,122 @@ class sampleRequisitionController extends Controller
         ]);
     }
 
+    public function unitDailySampleProduction(Request $request)
+    {
+        $unitId = Unit::whereIn('hr_unit_id', [1, 2, 3, 10])->get();
+
+        $unitIds = $unitId->pluck('hr_unit_id')->toArray();
+
+        // dd($unitIds);
+        $monthYear = $request->month;
+
+        if (!$monthYear) {
+            return response()->json(['message' => 'month required'], 422);
+        }
+
+        $startDate = $monthYear . '-01';
+        $endDate   = date("Y-m-t", strtotime($startDate));
+
+        // ---- Generate all dates of the month ----
+        $allDates = [];
+        $current = new DateTime($startDate);
+        $end = new DateTime($endDate);
+
+        while ($current <= $end) {
+            $allDates[] = $current->format('Y-m-d');
+            $current->modify('+1 day');
+        }
+
+        $finalData = [];
+
+        foreach ($unitIds as $unitId) {
+
+            // ---- Required Qty ----
+            $msrQtyRecords = DB::table('mr_sample_requisition as msr')
+                ->select('msr.required_date','msr.quantity')
+                ->whereBetween('msr.required_date', [$startDate, $endDate])
+                ->where('msr.hr_unit_id', $unitId)
+                ->where('msr.quantity', '>', 0)
+                ->get()
+                ->groupBy(fn($item) => date('Y-m-d', strtotime($item->required_date)));
+
+            // ---- Achievement ----
+            $msrsRecords = DB::table('mr_sample_requisition_stage as msrs')
+                ->select(
+                    'msrs.action_date',
+                    'msrs.qty',
+                    'msrs.exclude_status',
+                    'msr.stl_smv',
+                    DB::raw("msr.stl_smv*msrs.qty as produce_minute")
+                )
+                ->leftJoin('mr_sample_requisition as msr', 'msr.req_id', '=', 'msrs.requisition_id')
+                ->whereBetween('msrs.action_date', [$startDate, $endDate])
+                ->where('msr.hr_unit_id', $unitId)
+                ->where('msrs.stage', "Sewing Completed")
+                ->where('msrs.qty', '>', 0)
+                ->get()
+                ->groupBy(fn($item) => date('Y-m-d', strtotime($item->action_date)));
+
+            // ---- Target ----
+            $targetRecords = DB::table('mr_sample_daily_targets as msdt')
+                ->whereBetween('msdt.target_date', [$startDate, $endDate])
+                ->where('msdt.unit_id', $unitId)
+                ->get()
+                ->groupBy(fn($item) => date('Y-m-d', strtotime($item->target_date)));
+
+            // ---- Build Date Wise Data ----
+            $unitData = collect($allDates)->map(function ($date) use ($msrQtyRecords, $msrsRecords, $targetRecords) {
+
+                $achievementItems = $msrsRecords->get($date, collect());
+
+                $filteredQty = $achievementItems->pluck('qty')->filter(fn($v) => $v > 0);
+
+                $achievement = $achievementItems->where('exclude_status', 0)->sum('qty');
+                $total_achievement = $filteredQty->sum();
+
+                $totalProduceMinute = $achievementItems->sum('produce_minute');
+                $avgSmv = ($achievement > 0 && $totalProduceMinute > 0)
+                    ? round($totalProduceMinute / $achievement, 2)
+                    : 0;
+
+                $target = $targetRecords->get($date, collect())->sum('target');
+                $mp = $targetRecords->get($date, collect())->sum('manpower');
+                $wh = $targetRecords->get($date, collect())->sum('working_hr');
+                $requiredQty = $msrQtyRecords->get($date, collect())->sum('quantity');
+
+                $statusBg = '';
+                if($achievement > 0 || ($achievement == 0 && date('Y-m-d') >= $date)) {
+                    if($achievement == 0 || $target == 0 || $mp == 0 || $wh == 0 || $avgSmv == 0) {
+                        $statusBg = 'table-warning';
+                    }
+                }
+
+                return [
+                    'date'              => date('d-M', strtotime($date)),
+                    'required_qty'      => round($requiredQty,2),
+                    'target'            => round($target,2),
+                    'total_achievement' => round($total_achievement,2),
+                    'achievement'       => round($achievement,2),
+                    'avg_smv'           => $avgSmv,
+                    'mp'                => round($mp,2),
+                    'wh'                => round($wh,2),
+                    'bg_color'          => $statusBg,
+                    'remarks'           => null
+                ];
+            });
+
+            $finalData[] = [
+                'unit_id' => (string) $unitId,
+                'data'    => $unitData
+            ];
+        }
+
+        return response()->json([
+            'month' => $monthYear,
+            'units' => $finalData
+        ]);
+    }
+
     public function sampleTrackingReport(Request $request){
         $data['unit'] = Unit::whereIn('hr_unit_id', [1, 2, 3, 10])->get();
         $data['buyer'] = Buyer::all();

@@ -44,7 +44,11 @@
                     <thead>
                         <!-- ===== ROW 1 : FIXED COLUMNS + WEEK GROUPS ===== -->
                         <tr>
-                            <th class="sticky-col col-1 text-center bg-primary" rowspan="3">
+                            <th 
+                                class="sticky-col col-1 text-center bg-primary cursor-pointer" 
+                                rowspan="3"
+                                @click="openUnitSampleProductionDetails(fields.month_year)"
+                            >
                                 Unit
                             </th>
                             <th class="sticky-col col-2 text-center bg-primary" rowspan="3">Buyer</th>
@@ -384,6 +388,103 @@
             </div>
         </div>
 
+        <!-- production unit wise popup for details -->
+        <div v-if="showUnitSampleProductionPopup" class="popup-layer">
+            <div class="popup-box unit-production-popup">
+                <div class="flex items-center justify-between mb-3">
+                    <div class="text-left">
+                        <h4>{{ popupTitle }} - Unit Wise Daily Production</h4>
+                        <div class="popup-subtitle" v-if="popupSubtitle">
+                            {{ popupSubtitle }}
+                        </div>
+                    </div>
+
+                    <div class="ml-auto text-right">
+                        <button class="btn btn-success me-2" @click="exportUnitProductionPopupToExcel"
+                            :disabled="!modalUnitSampleProduction || modalUnitSampleProduction.length === 0">
+                            <i class="fas fa-file-excel"></i> Export Excel
+                        </button>
+                    </div>
+                </div>
+
+                <div class="unit-production-wrapper" ref="unitProductionWrapper">
+                    <!-- Units Container with Horizontal Scroll -->
+                    <div class="units-container" v-if="modalUnitSampleProduction && modalUnitSampleProduction.length > 0">
+                        <div v-for="(unit, unitIndex) in modalUnitSampleProduction" :key="unitIndex" class="unit-card">
+                            <!-- Unit Header -->
+                            <div class="unit-header">
+                                <h5>Unit: {{ getUnitName(unit.unit_id) }}</h5>
+                            </div>
+
+                            <!-- Unit Table -->
+                            <div class="unit-table-container">
+                                <table class="table table-bordered unit-production-table">
+                                    <thead>
+                                        <tr>
+                                            <th class="bg-primary text-center text-white nowrap">Date</th>
+                                            <th class="bg-primary text-center text-white nowrap">Required<br>Qty</th>
+                                            <th class="bg-primary text-center text-white nowrap">Target</th>
+                                            <th class="bg-primary text-center text-white nowrap">Achievement<br>(w/Lag Panel)</th>
+                                            <th class="bg-primary text-center text-white nowrap">Achievement</th>
+                                            <th class="bg-primary text-center text-white nowrap">AVG<br>SMV</th>
+                                            <th class="bg-primary text-center text-white nowrap">MP</th>
+                                            <th class="bg-primary text-center text-white nowrap">Output/<br>Person</th>
+                                            <th class="bg-primary text-center text-white nowrap">WH</th>
+                                            <th class="bg-primary text-center text-white nowrap">Effi(%)</th>
+                                            <th class="bg-primary text-center text-white nowrap">Remarks</th>
+                                        </tr>
+
+                                        <!-- Unit Total Row -->
+                                        <tr class="bg-light fw-bold unit-total-row">
+                                            <td class="text-center nowrap">TOTAL</td>
+                                            <td class="text-center nowrap">{{ getUnitTotal(unit, 'required_qty') }}</td>
+                                            <td class="text-center nowrap">{{ getUnitTotal(unit, 'target') }}</td>
+                                            <td class="text-center nowrap">{{ getUnitTotal(unit, 'total_achievement') }}</td>
+                                            <td class="text-center nowrap">{{ getUnitTotal(unit, 'achievement') }}</td>
+                                            <td class="text-center nowrap">{{ getUnitAvg(unit, 'avg_smv') }}</td>
+                                            <td class="text-center nowrap">{{ getUnitAvg(unit, 'mp') }}</td>
+                                            <td class="text-center nowrap">{{ getUnitAvgOutputPerson(unit) }}</td>
+                                            <td class="text-center nowrap">{{ getUnitAvg(unit, 'wh') }}</td>
+                                            <td class="text-center nowrap">{{ getUnitAvgEffi(unit) }}</td>
+                                            <td class="text-center nowrap">-</td>
+                                        </tr>
+                                    </thead>
+
+                                    <tbody>
+                                        <tr v-for="(row, rowIndex) in unit.data" :key="rowIndex" :class="row.bg_color">
+                                            <td class="text-center nowrap">{{ row.date ?? '-' }}</td>
+                                            <td class="text-center nowrap">{{ row.required_qty ?? '-' }}</td>
+                                            <td class="text-center nowrap">{{ row.target ?? '-' }}</td>
+                                            <td class="text-center nowrap">{{ row.total_achievement ?? '-' }}</td>
+                                            <td class="text-center nowrap">{{ row.achievement ?? '-' }}</td>
+                                            <td class="text-center nowrap">{{ row.avg_smv ?? '-' }}</td>
+                                            <td class="text-center nowrap">{{ row.mp ?? '-' }}</td>
+                                            <td class="text-center nowrap">{{ row.mp > 0 ? (row.achievement / row.mp).toFixed(2) : '-' }}</td>
+                                            <td class="text-center nowrap">{{ row.wh ?? '-' }}</td>
+                                            <td class="text-center nowrap">{{ calculateEfficiency(row) }}</td>
+                                            <td class="text-center nowrap">{{ row.remarks ?? '-' }}</td>
+                                        </tr>
+                                    </tbody>
+                                </table>
+                            </div>
+                            
+                            <!-- Gap between units (only if not last unit) -->
+                            <div v-if="unitIndex < modalUnitSampleProduction.length - 1" class="unit-gap"></div>
+                        </div>
+                    </div>
+
+                    <!-- No Data Message -->
+                    <div v-else class="text-center text-muted py-5">
+                        No production data available for any unit.
+                    </div>
+                </div>
+
+                <div class="text-end mt-3">
+                    <button class="btn btn-danger" @click="closeUnitSampleProductionPopup">Close</button>
+                </div>
+            </div>
+        </div>
+
     </div>
 </template>
 
@@ -402,8 +503,10 @@ export default {
             todayDay: new Date().getDate(),
             showPopup: false,
             showSampleProductionPopup: false,
+            showUnitSampleProductionPopup: false,
             modalData: [],
             modalSampleProduction: [],
+            modalUnitSampleProduction: [],
             popupTitle: '',
             popupSubtitle: '',
             popupType: '', // 'day', 'week', 'summary', 'grand'
@@ -1040,6 +1143,22 @@ export default {
 
         },
 
+        async openUnitSampleProductionDetails(month) {
+            this.popupTitle = `Daily Sample Production`;
+
+            try {
+                const res = await axios.get(
+                    this.url + "/merch/sample/unit-wise-daily-sample-production",
+                    { params: { month } }
+                );
+                this.modalUnitSampleProduction = res.data.units;
+                this.showUnitSampleProductionPopup = true;
+            } catch (error) {
+                console.error("Error fetching unit details:", error);
+                alert("Failed to load unit details");
+            }
+        },
+
         getUnitName(unitId) {
             const unit = this.groupedByUnit.find(u => u.unit_id === unitId);
             return unit ? unit.unit_name : 'Unknown Unit';
@@ -1390,7 +1509,216 @@ export default {
 
             // Save Excel file
             XLSX.writeFile(wb, "Daily_Sample_Production.xlsx");
+        },
+         closeUnitSampleProductionPopup() {
+        this.showUnitSampleProductionPopup = false;
+        this.modalUnitSampleProduction = [];
+        this.popupTitle = '';
+        this.popupSubtitle = '';
+    },
+
+    // Helper methods for unit totals
+    getUnitTotal(unit, field) {
+        if (!unit.data || unit.data.length === 0) return 0;
+        
+        const total = unit.data.reduce((sum, row) => {
+            return sum + (parseFloat(row[field]) || 0);
+        }, 0);
+        
+        return parseFloat(total.toFixed(2));
+    },
+
+    getUnitAvg(unit, field) {
+        if (!unit.data || unit.data.length === 0) return 0;
+        
+        const validValues = unit.data
+            .map(row => parseFloat(row[field]))
+            .filter(val => !isNaN(val) && val > 0);
+        
+        if (validValues.length === 0) return 0;
+        
+        const avg = validValues.reduce((a, b) => a + b, 0) / validValues.length;
+        return parseFloat(avg.toFixed(2));
+    },
+
+    getUnitAvgOutputPerson(unit) {
+        if (!unit.data || unit.data.length === 0) return 0;
+        
+        const validValues = unit.data
+            .map(row => row.mp > 0 ? row.achievement / row.mp : null)
+            .filter(v => v !== null && !isNaN(v));
+        
+        if (validValues.length === 0) return 0;
+        
+        const avg = validValues.reduce((a, b) => a + b, 0) / validValues.length;
+        return parseFloat(avg.toFixed(2));
+    },
+
+    getUnitAvgEffi(unit) {
+        if (!unit.data || unit.data.length === 0) return 0;
+        
+        const validValues = unit.data
+            .map(row => this.calculateEfficiency(row, true))
+            .filter(v => v !== null && !isNaN(v));
+        
+        if (validValues.length === 0) return 0;
+        
+        const avg = validValues.reduce((a, b) => a + b, 0) / validValues.length;
+        return parseFloat(avg.toFixed(2));
+    },
+
+    calculateEfficiency(row, returnNull = false) {
+        if (row.wh > 0 && row.mp > 0 && row.avg_smv > 0 && row.achievement > 0) {
+            const effi = ((row.avg_smv * row.achievement) / ((row.wh * row.mp) * 60)) * 100;
+            return parseFloat(effi.toFixed(2));
         }
+        return returnNull ? null : '-';
+    },
+
+    scrollToTodayInUnitPopup() {
+        // This is a placeholder - you can implement scrolling to today's date
+        // if you want to highlight the current day in the unit popup
+    },
+
+    exportUnitProductionPopupToExcel() {
+        if (!this.modalUnitSampleProduction || this.modalUnitSampleProduction.length === 0) {
+            alert("No data to export");
+            return;
+        }
+
+        const wb = XLSX.utils.book_new();
+        const excelData = [];
+
+        // Title
+        excelData.push([`${this.popupTitle} - ${this.popupSubtitle}`]);
+        excelData.push([]);
+
+        // Create header rows (similar to popup display)
+        
+        // Row 1: Unit Names (merged across all their columns)
+        const headerRow1 = [];
+        this.modalUnitSampleProduction.forEach(unit => {
+            const unitName = this.getUnitName(unit.unit_id);
+            // Add unit name with colspan 11
+            headerRow1.push(unitName);
+            // Add 10 empty cells to complete the colspan
+            for (let i = 0; i < 10; i++) {
+                headerRow1.push('');
+            }
+        });
+        excelData.push(headerRow1);
+
+        // Row 2: Main column headers
+        const headerRow2 = [];
+        this.modalUnitSampleProduction.forEach(() => {
+            // Add all 11 column headers for each unit
+            headerRow2.push(
+                'Date',
+                'Required Qty',
+                'Target',
+                'Achievement (w/Lag)',
+                'Achievement',
+                'AVG SMV',
+                'MP',
+                'Output/Person',
+                'WH',
+                'Efficiency(%)',
+                'Remarks'
+            );
+        });
+        excelData.push(headerRow2);
+
+        // Get number of rows from first unit (assuming all units have same number of rows)
+        const rowCount = this.modalUnitSampleProduction[0]?.data.length || 0;
+
+        // Create data rows
+        for (let rowIndex = 0; rowIndex < rowCount; rowIndex++) {
+            const dataRow = [];
+            
+            // Add data for each unit
+            this.modalUnitSampleProduction.forEach(unit => {
+                const dayData = unit.data[rowIndex] || {};
+                
+                dataRow.push(
+                    dayData.date ?? '-',                                // Date
+                    dayData.required_qty ?? 0,                          // Required Qty
+                    dayData.target ?? 0,                                 // Target
+                    dayData.total_achievement ?? 0,                      // Achievement (w/Lag)
+                    dayData.achievement ?? 0,                            // Achievement
+                    dayData.avg_smv ?? 0,                                // AVG SMV
+                    dayData.mp ?? 0,                                     // MP
+                    dayData.mp > 0 ? (dayData.achievement / dayData.mp).toFixed(2) : 0,  // Output/Person
+                    dayData.wh ?? 0,                                     // WH
+                    this.calculateEfficiency(dayData) !== '-' ? this.calculateEfficiency(dayData) : 0,  // Efficiency
+                    dayData.remarks ?? '-'                               // Remarks
+                );
+            });
+            
+            excelData.push(dataRow);
+        }
+
+        // Add empty row before totals
+        excelData.push([]);
+
+        // Create totals row
+        const totalsRow = [];
+        this.modalUnitSampleProduction.forEach(unit => {
+            totalsRow.push(
+                'TOTAL',                                                // Date column shows TOTAL
+                this.getUnitTotal(unit, 'required_qty'),                // Required Qty
+                this.getUnitTotal(unit, 'target'),                      // Target
+                this.getUnitTotal(unit, 'total_achievement'),           // Achievement (w/Lag)
+                this.getUnitTotal(unit, 'achievement'),                 // Achievement
+                this.getUnitAvg(unit, 'avg_smv'),                       // AVG SMV
+                this.getUnitAvg(unit, 'mp'),                            // MP
+                this.getUnitAvgOutputPerson(unit),                      // Output/Person
+                this.getUnitAvg(unit, 'wh'),                            // WH
+                this.getUnitAvgEffi(unit),                              // Efficiency
+                '-'                                                      // Remarks
+            );
+        });
+        
+        excelData.push(totalsRow);
+
+        const ws = XLSX.utils.aoa_to_sheet(excelData);
+
+        // Calculate column widths
+        const colWidths = [];
+        this.modalUnitSampleProduction.forEach(() => {
+            // Add widths for each unit's 11 columns
+            colWidths.push(
+                { wch: 12 }, // Date
+                { wch: 12 }, // Required Qty
+                { wch: 10 }, // Target
+                { wch: 18 }, // Achievement (w/Lag)
+                { wch: 15 }, // Achievement
+                { wch: 10 }, // AVG SMV
+                { wch: 8 },  // MP
+                { wch: 15 }, // Output/Person
+                { wch: 8 },  // WH
+                { wch: 12 }, // Efficiency
+                { wch: 20 }  // Remarks
+            );
+        });
+        
+        ws['!cols'] = colWidths;
+
+        // Add merges for unit names (first row)
+        const merges = [];
+        let startCol = 0;
+        this.modalUnitSampleProduction.forEach((_, index) => {
+            const endCol = startCol + 10; // 11 columns - 1 (0-based)
+            merges.push({
+                s: { r: 1, c: startCol },  // Row 1, start column
+                e: { r: 1, c: endCol }      // Row 1, end column
+            });
+            startCol = endCol + 1;
+        });
+        ws['!merges'] = merges;
+
+        XLSX.utils.book_append_sheet(wb, ws, "Unit Wise Production");
+        XLSX.writeFile(wb, `Unit_Wise_Production_${this.fields.month_year}.xlsx`);
+    }
 
     }
 };
@@ -1678,5 +2006,137 @@ export default {
 
 .sample-table td {
     padding: 5px 12px;
+}
+/* Unit Production Popup Styles */
+.unit-production-popup {
+    max-width: 95vw !important;
+    width: 95% !important;
+}
+
+.unit-production-wrapper {
+    overflow-x: auto;
+    overflow-y: auto;
+    max-height: 70vh;
+    border: 1px solid #dee2e6;
+    border-radius: 4px;
+    background: #f8f9fa;
+}
+
+.units-container {
+    display: flex;
+    flex-direction: row;
+    padding: 15px;
+    min-width: min-content;
+}
+
+.unit-card {
+    flex: 0 0 auto;
+    width: 900px; /* Fixed width for each unit table */
+    background: white;
+    border-radius: 6px;
+    box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+    overflow: hidden;
+}
+
+.unit-gap {
+    flex: 0 0 auto;
+    width: 30px; /* Gap between units */
+}
+
+.unit-header {
+    background: #e9ecef;
+    padding: 12px 15px;
+    border-bottom: 2px solid #0796a5;
+}
+
+.unit-header h5 {
+    margin: 0;
+    color: #0796a5;
+    font-weight: 600;
+}
+
+.unit-table-container {
+    overflow-x: auto;
+    max-width: 100%;
+}
+
+.unit-production-table {
+    width: 100%;
+    margin-bottom: 0;
+    font-size: 12px;
+    border-collapse: collapse;
+}
+
+.unit-production-table th {
+    white-space: nowrap;
+    padding: 8px 6px;
+    font-size: 11px;
+    text-align: center;
+    vertical-align: middle;
+    background-color: #0796a5 !important;
+    color: white;
+}
+
+.unit-production-table td {
+    padding: 6px 4px;
+    white-space: nowrap;
+    text-align: center;
+    vertical-align: middle;
+}
+
+.unit-total-row {
+    background-color: #e2f0e8 !important;
+}
+
+.unit-total-row td {
+    font-weight: 700;
+    color: #0d3b3a;
+}
+
+/* Responsive adjustments */
+@media (max-width: 1600px) {
+    .unit-card {
+        width: 800px;
+    }
+}
+
+@media (max-width: 1400px) {
+    .unit-card {
+        width: 750px;
+    }
+}
+
+/* Sticky header inside unit tables */
+.unit-production-table thead {
+    position: sticky;
+    top: 0;
+    z-index: 5;
+}
+
+.unit-production-table thead th {
+    position: sticky;
+    top: 0;
+    background: #0796a5 !important;
+    z-index: 10;
+}
+
+/* Today highlight if needed */
+.today-highlight-unit {
+    background-color: #FFF7CC !important;
+    font-weight: 600;
+}
+
+/* Alternate row coloring for better readability */
+.unit-production-table tbody tr:nth-child(even) {
+    background-color: #f9f9f9;
+}
+
+.unit-production-table tbody tr:hover {
+    background-color: #f1f9ff;
+}
+
+/* Warning background for rows with issues */
+.table-warning {
+    background-color: #fff3cd !important;
 }
 </style>

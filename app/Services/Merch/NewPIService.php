@@ -930,6 +930,7 @@ class NewPIService
         try {
             $this->pi_master_id         = $id;
             $pi_details                 = $this->editPiDetails();
+            
             $pi_size_details            = $this->editPiSizeDetails();
             $data['sales_contracts']    = DB::table('cm_sales_contract_amend as a')
                     ->join('cm_sales_contract as s','a.cm_sales_contract_id','s.id')
@@ -994,10 +995,15 @@ class NewPIService
                 cpd.garments_qty as pi_garments_qty,cpd.booking_garments_qty,cpd.booking_qty,cpd.pi_qty,cpd.bk_unit_price as total_price,
                 cpd.pi_unit_price as unit_price,cpd.bk_value as booking_value,cpd.pi_value,cpd.depends_on,
                 cpd.hs_code,cpd.zipper_library_type,cpd.thread_library_type,cpd.group_key,cpd.uom,u.measurement_name as uom_name,sc.lc_contract_no,
-                cpd.booking_master_ids,cpd.booking_ids,cpd.booking_qty,cpd.pi_qty,cpd.bk_consumption as booking_unit_consumption,cpd.consumption as pi_unit_consumption
+                cpd.booking_master_ids,pi.booking_no,cpd.booking_ids,cpd.booking_qty,cpd.pi_qty,cpd.bk_consumption as booking_unit_consumption,cpd.consumption as pi_unit_consumption
             ")
             ->orderBy('cpd.mr_cat_item_id','asc')
-            ->get();
+            ->get()->map(function($item){
+                $item->booking_master_ids = explode(',',$item->booking_master_ids);
+                $item->mr_booking_id = explode(',',$item->booking_no);
+                $item->booking_ids = explode(',',$item->booking_ids);
+                return $item;
+            });
     }
 
     private function editPiSizeDetails()
@@ -1069,7 +1075,7 @@ class NewPIService
 
     private function threadPIEditData($firstGroupKey,$secondGroupKey,$pi_child,$item)
     {
-        $pi_child->groupBy($firstGroupKey)->map(function($grp) use ($item,$secondGroupKey) {
+        return $pi_child->groupBy($firstGroupKey)->map(function($grp) use ($item,$secondGroupKey) {
             $group_data                                   = (Object)[];
             $grp_info                                     = $grp->first();
             $group_data->po_id                            = $grp_info->po_id ?? null;
@@ -1596,7 +1602,7 @@ class NewPIService
                 "thread_library_type" => collect($form_data->items)->first()->thread_library_type,
                 'booking_master_ids'    => $ref_pi_data->booking_master_ids
             ])->toArray());
-          
+
             $previousPIDetails = CmPiDetail::whereIn('mr_order_bom_costing_booking_id',array_keys($new_pi_items->toArray()))
             ->selectRaw('mr_order_bom_costing_booking_id, SUM(pi_qty) as pi_qty')
             ->groupBy('mr_order_bom_costing_booking_id')        

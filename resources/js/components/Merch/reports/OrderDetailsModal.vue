@@ -254,6 +254,11 @@
                             <tr class="border">
                               <td class="py-1 table-active font-weight-bold">Total Wash</td>
                               <th class="border-right py-1 fwn">{{ getData.total_wash }}</th>
+                              <td class="py-1 table-active font-weight-bold">Priority Order Qty</td> 
+                              <th class="border-right py-1 fwn"> 
+                                {{ getData.priority_order_qty }}
+                                ({{ (getData?.priority_percent ?? 0).toFixed(2) }}%)
+                              </th>
                             </tr>
                           </table>
                           
@@ -347,14 +352,14 @@
                       </div>
 
                       <div class="col-md-12" style="width:100%;">
-                         <div class="report-section-fixed" style="width:100%;">
+                         <div class="report-section-fixed table-responsive" style="width:100%; max-height: calc(100vh - 160px)">
 
                             <!-- <groupWiseDetails :serach_params="serach_params" :resultdata="resData" :keydata="k" ></groupWiseDetails> -->
                               <table  class="table table-bordered table-hover table-head"
                                   style=" width: 100%;border: 0 !important; margin-bottom: 0;font-size: 14px;text-align: left;" border="1" cellpadding="5">
                                   <thead>
-                                      <tr class="sticky-heading">
-                                          <th v-for="(col, key) in columnSequence" :key="key" class="capitalize cursor-pointer text-center bg-primary text-white" :class="col.name === 'pcd_date' || col.name === 'ex_factory_date'?'width_date':''">
+                                      <tr class="sticky-top">
+                                          <th nowrap v-for="(col, key) in columnSequence" :key="key" class="capitalize cursor-pointer text-center bg-primary text-white" :class="col.name === 'pcd_date' || col.name === 'ex_factory_date'?'width_date':''">
                                               <span v-if="col.name === 'pcd_date' || col.name === 'ex_factory_date' || col.name === 'order_qty'" v-html="columnName(col)" @click="sortBy(col.name)"></span>
                                               <span v-else v-html="columnName(col)"></span>
                                               <span v-if="col.name === 'pcd_date' || col.name === 'ex_factory_date' || col.name === 'order_qty'" class="dataTables_filter" @click="sortBy(col.name)">
@@ -396,14 +401,22 @@
                                             <p v-if="col.name === 'order_no'" style="cursor:pointer;" class="fwb nowrap">
                                                 {{ ymK }}
                                             </p>
+                                            <p v-else-if="col.name === 'priority_label'" style="cursor:pointer;" class="fwb nowrap">
+                                                {{
+                                                  (ymData?.summary?.priority_order_qty ?? 0)
+                                                }}
+                                                ({{ (ymData?.summary?.priority_percent ?? 0).toFixed(2) }}%)
+                                            </p>
                                             <p v-else class="fwb">
                                                 {{ ymData.summary[col.name] }}
                                             </p>
 
                                           </td>
                                         </tr>
-                                        <tr v-for="(d, key) in ymData.data" :key="key" :class="d.order_qty != d.po_qty?'highlight':''">
-                                          <td v-for="(col, key2) in columnSequence" :key="key2">
+                                        <tr v-for="(d, key) in ymData.data" :key="key" :class="d.priority_label !== 'Regular'
+                                            ? 'table-success'
+                                            : ((d.order_qty != d.po_qty) ? 'highlight' : '')">
+                                          <td nowrap v-for="(col, key2) in columnSequence" :key="key2">
 
                                                 <p v-if="col.name === 'order_no'" @click="showOrderCosting(d)" style="cursor:pointer;" class="text-primary nowrap">
                                                       {{ d[col.name] }}
@@ -430,6 +443,12 @@
                                           <p v-if="col.name === 'order_no'" style="cursor:pointer;" class="fwb">
                                               Total:
                                           </p>
+                                          <p v-else-if="col.name === 'priority_label'" style="cursor:pointer;" class="fwb nowrap">
+                                                {{
+                                                  (resultda?.summary?.priority_order_qty ?? 0)
+                                                }}
+                                                ({{ (resultda?.summary?.priority_percent ?? 0).toFixed(2) }}%)
+                                            </p>
                                           <p v-else class="fwb">
                                               {{ resultda.summary[col.name] }}
                                           </p>
@@ -783,21 +802,21 @@ export default {
       }else if(text.name === 'pcd_date'){
         return 'PCD';
       }else if(text.name === 'ex_factory_date'){
-        return 'Ex_factory';
+        return 'Ex factory';
       }else if(text.name === 'wash_cm'){
-        return 'Wash_CM';
+        return 'Wash CM';
       }else if(text.name === 'wash_type'){
-        return 'Wash_Type';
+        return 'Wash Type';
       }else if(text.name === 'month_year'){
         return 'mon_yr';
       }else if(text.name === 'order_qty'){
         return 'QTY';
       }else if(text.name === 'lead_time'){
-        return 'Lead_Time';
+        return 'Lead Time';
       }else if(text.name === 'po_qty'){
-        return 'PO_QTY';
+        return 'PO QTY';
       }else if(text.name === 'total_fob'){
-        return 'Total_FOB';
+        return 'Total FOB';
       }else{
         return text.name.replace(/(?:_)/g, " ");
       }
@@ -931,7 +950,8 @@ export default {
       this.fields.columns = [
       { sl: 2, name: "order_no" },
       { sl: 8, name: "style" },
-      { sl: 10, name: "order_qty" },
+      { sl: 10, name: "priority_label" },
+      { sl: 11, name: "order_qty" },
       { sl: 12, name: "ex_factory_date" },
       { sl: 14, name: "po_qty" },
       { sl: 15, name: "smv" },

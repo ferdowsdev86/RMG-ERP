@@ -86,19 +86,22 @@
                                             </td>
                                             <td class="text-right" v-for="(proj, i) in attrs.projections" :key="i">
                                                 <template v-if="dt.id == 3">
-                                                    {{ Number(dt.rawmp[proj.raw_month]?.amount).toFixed(2) }}
+                                                    {{ Number(dt.rawmp[proj.raw_month]?.amount ?? 0).toFixed(2) }}
                                                 </template>
                                                 <template v-else-if="dt.id == 12">
-                                                    {{ Number(dt.bank_crg_exp_imp[proj.raw_month]?.amount).toFixed(2) }}
+                                                    {{ Number(dt.bank_crg_exp_imp[proj.raw_month]?.amount ?? 0).toFixed(2) }}
                                                 </template>
                                                 <template v-else-if="dt.id == 14">
-                                                    {{ Number(dt.bank_charge_gen[proj.raw_month]?.amount).toFixed(2) }}
+                                                    {{ Number(dt.bank_charge_gen[proj.raw_month]?.amount ?? 0).toFixed(2) }}
                                                 </template>
                                                 <template v-else-if="dt.id == 10 || dt.id == 31">
-                                                    {{ Number(dt.stl_drawdown[proj.raw_month]?.amount).toFixed(2) }}
+                                                    {{ Number(dt.stl_drawdown[proj.raw_month]?.amount ?? 0).toFixed(2) }}
+                                                </template>
+                                                <template v-else-if="dt.id == 20">
+                                                    {{ Number(dt.stl_interest[proj.raw_month]?.amount ?? 0).toFixed(2) }}
                                                 </template>
                                                 <template>
-                                                    {{ dt.inp_proj[proj.raw_month]?.amount }}
+                                                    {{ dt.inp_proj[proj.raw_month]?.amount ?? 0 }}
                                                 </template>
                                             </td>
                                         </tr>

@@ -166,8 +166,21 @@ class CashFlowItemController extends Controller{
                 DATE_FORMAT(satelment_date, '%Y-%m') as month,
                 SUM(principal) as amount
             ")
+            ->where('loan_type_id', 1)
             ->whereBetween('satelment_date', [$from, $to])
             ->groupByRaw("DATE_FORMAT(satelment_date, '%Y-%m')")
+            ->orderBy('month')
+            ->get()
+            ->keyBy('month');
+
+        //STL Interest
+        $stl_interest = DB::table('pms.loan_interests')
+            ->selectRaw("
+                DATE_FORMAT(installment_at, '%Y-%m') as month,
+                SUM(interest_amount) as amount
+            ")
+            ->whereBetween('installment_at', [$from, $to])
+            ->groupByRaw("DATE_FORMAT(installment_at, '%Y-%m')")
             ->orderBy('month')
             ->get()
             ->keyBy('month');
@@ -224,6 +237,7 @@ class CashFlowItemController extends Controller{
                         'rawmp' => $item_ftc->id == 3 ? $rawmp : [],
                         'bank_crg_exp_imp' => $item_ftc->id == 12 ? $bank_charge_arr : [],
                         'bank_charge_gen' => $item_ftc->id == 14 ? $bank_charge_gen : [],
+                        'stl_interest' => $item_ftc->id == 20 ? $stl_interest : [],
                         'stl_drawdown' => in_array($item_ftc->id, [10, 31]) ? $stl_drawdown : [],
                     ];    
                 } 
@@ -257,6 +271,7 @@ class CashFlowItemController extends Controller{
                         'rawmp' => $item_ftc->id == 3 ? $rawmp : [],
                         'bank_crg_exp_imp' => $item_ftc->id == 12 ? $bank_charge_arr : [],
                         'bank_charge_gen' => $item_ftc->id == 14 ? $bank_charge_gen : [],
+                        'stl_interest' => $item_ftc->id == 20 ? $stl_interest : [],
                         'stl_drawdown' => in_array($item_ftc->id, [10, 31]) ? $stl_drawdown : [],
                     ];    
                 } 
@@ -290,6 +305,7 @@ class CashFlowItemController extends Controller{
                         'rawmp' => $item_ftc->id == 3 ? $rawmp : [],
                         'bank_crg_exp_imp' => $item_ftc->id == 12 ? $bank_charge_arr : [],
                         'bank_charge_gen' => $item_ftc->id == 14 ? $bank_charge_gen : [],
+                        'stl_interest' => $item_ftc->id == 20 ? $stl_interest : [],
                         'stl_drawdown' => in_array($item_ftc->id, [10, 31]) ? $stl_drawdown : [],
                     ];    
                 }

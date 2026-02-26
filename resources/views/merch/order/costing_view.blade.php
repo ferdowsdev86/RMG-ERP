@@ -727,7 +727,18 @@
                                                         <tr class="border">
                                                             <td  class="border-0 py-1 table-active font-weight-bold">Order&nbsp;No&nbsp;</td>
                                                             <th id="order_code" class="border-right py-1">
-                                                                {{ !empty($order->order_code) ? $order->order_code : null }}</th>
+                                                                {{ !empty($order->order_code) ? $order->order_code : null }}
+                                                                @if(!empty($order->master_order))
+                                                                    <p class="text-red">
+                                                                    Master - 
+                                                                    @foreach($order->master_order as $ord)
+                                                                    @if($ord->lib_qty > 0)
+                                                                        {{ $ord->order_code }} ({{ $ord->lib_qty }}), 
+                                                                    @endif
+                                                                    @endforeach
+                                                                    </p>
+                                                                @endif
+                                                            </th>
                                                             <td class="py-1 table-active font-weight-bold">Delivery Date&nbsp;</td>
                                                             <th class="border-right py-1">{{ custom_date_format($order->order_delivery_date) }}</th>
 

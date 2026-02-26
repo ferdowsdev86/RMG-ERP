@@ -2776,6 +2776,17 @@ class OrderController extends Controller
                 ->get()
                 ->keyBy('user_id');
             $order->prepared_by = $user_information[$order->created_by]??[];
+            // master order
+            $masterOrder = DB::table('mr_order_ref_liability as l')
+                ->select('o.order_id', 'o.order_code', DB::raw("SUM(CASE WHEN l.order_id = $id THEN l.qty ELSE 0 END) as lib_qty"))
+                ->leftJoin('mr_order_entry as o', 'l.master_order_id', 'o.order_id')
+                ->where('l.order_id', $id)
+                ->groupBy('l.master_order_id')
+                ->get();
+            $order->master_order = [];
+            if(count($masterOrder) > 0) {
+                $order->master_order = $masterOrder;
+            }
 
             if ($order->costing_status == 1) {
                 $order->checked_by = $user_information[$order->review_by]??[];;

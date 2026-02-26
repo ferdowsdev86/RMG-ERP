@@ -1002,8 +1002,10 @@
                                                                     <td class="gmt_qty_{{$poCatMcat['id']}}">
                                                                         {{ $poCatMcat['post_pi_qty'] }}
                                                                     </td>
+                                                                    {{-- $poCatMcat['post_value'] --}}
                                                                     <td class="t_value_{{$poCatMcat['id']}} text-right" title="PI value: {{ $poCatMcat['pi_value'] }}" style="{{ (float)$poCatMcat['pi_value'] != (float)$poCatMcat['post_value'] ? 'background-color: #fffd91;' : '' }}">
-                                                                        {{ $poCatMcat['post_value'] }}
+                                                                        
+                                                                        {{ round($poCatMcat['post_price'] * $prodOrd->ship_qty, 4) }}
                                                                     </td>
                                                                     <!-- End of: For calculation with shippting qty -->
 
@@ -1070,7 +1072,7 @@
                                                                 <th>{{ round($bomCollection->sum('post_price')??0,4) }}</th>
                                                                 <th>{{ round($bomCollection->sum('post_pi_qty')??0,2) }}</th>
                                                                 <th class="text-right">
-                                                                    {{ round($bomCollection->sum('post_value')??0,2) }}
+                                                                    {{ round(($bomCollection->sum('post_price')??0)*$prodOrd->ship_qty,2) }}
                                                                 </th>
 
                                                                 <!-- post part -->
@@ -1162,8 +1164,9 @@
                                                             <th class="fab_gmt_price">{{ round($fabricData->sum('post_price')??0,4) }}</th>
                                                             <th class="fab_req_qty">{{ round($fabricData->sum('post_pi_qty')??0,2) }}</th>
 
+                                                                {{-- $totalFabricValue = $fabricData->sum('post_value'); --}}
                                                             @php
-                                                                $totalFabricValue = $fabricData->sum('post_value');
+                                                                $totalFabricValue = (($fabricData->sum('post_price')??0) * $prodOrd->ship_qty);
                                                             @endphp
                                                             <th class="fab_total_value">{{ round($totalFabricValue??0,2) }}</th>
                                                             @php
@@ -1203,11 +1206,14 @@
                                                             <th></th>
                                                             <th class="trims_gmt_price">{{ round($trimsData->sum('post_price')??0,4) }}</th>
                                                             <th class="trims_req_qty">{{ round($trimsData->sum('post_pi_qty')??0,2) }}</th>
-
+                                                            {{-- $trimsTotalValue = $trimsData->sum('post_value'); --}}
                                                             @php
-                                                                $trimsTotalValue = $trimsData->sum('post_value');
+                                                                
+                                                                $trimsTotalValue = (($trimsData->sum('post_price')??0) * $prodOrd->ship_qty);
                                                             @endphp
-                                                            <th class="trims_total_value">{{ round($trimsTotalValue??0,2) }}</th>
+                                                            <th class="trims_total_value">
+                                                                {{ round($trimsTotalValue??0,2) }}
+                                                            </th>
                                                             @php
                                                                 $totalMaterialCostByShip += $trimsTotalValue;
                                                             @endphp

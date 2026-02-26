@@ -486,31 +486,40 @@ export default {
             const washBalance = (data.wash_send_qty - data.wash_receive_qty) || 0;
             const buyerSubmission = Number(data.delivery_qty) || 0;
             const buyerSubmissionDate = data.required_date;
-            
-            // Check if conditions are met (Wash Balance > 0 and Buyer Submission = 0)
-            if (washBalance > 0 && buyerSubmission === 0) {
-                // Check if Buyer Submission Date exists and is passed
+
+            // Only apply rule when wash balance > 0 AND buyer submission = 0
+            if (washBalance > 0 || buyerSubmission === 0) {
+
                 if (buyerSubmissionDate) {
                     const today = new Date();
                     const submissionDate = new Date(buyerSubmissionDate);
-                    
-                    // Set time to midnight for date-only comparison
+
+                    // Reset time for accurate date comparison
                     today.setHours(0, 0, 0, 0);
                     submissionDate.setHours(0, 0, 0, 0);
-                    
-                    // If Buyer Submission Date has passed
-                    if (submissionDate < today) {
-                        return 'row-danger'; // Red for passed date
-                    } else {
-                        return 'row-warning'; // Yellow for future date
+
+                    const diffTime = submissionDate - today;
+                    const diffDays = diffTime / (1000 * 60 * 60 * 24);
+
+                    // If date already passed
+                    if (diffDays < 0) {
+                        return 'row-danger';
                     }
+
+                    // If date is within next 2 days (0, 1, or 2 days)
+                    if (diffDays <= 2) {
+                        return 'row-warning';
+                    }
+
+                    // More than 2 days → no color
+                    return '';
                 } else {
-                    // If no submission date, treat as warning (yellow)
+                    // No submission date → warning
                     return 'row-warning';
                 }
             }
-            
-            return ''; // No special class
+
+            return '';
         },
 
         // New method to determine Wash Balance cell class

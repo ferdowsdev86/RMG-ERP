@@ -3057,11 +3057,14 @@ class OrderController extends Controller
                 ->groupBy('a.mr_order_entry_order_id')
                 ->first();
 
+            $shipQty = DB::table('mbmcomm.export_child_po_info')->where('mr_order_entry_order_id', $id)->whereNull('hub_export_master_id')->sum('inv_qty');
+     
             if($prodOrd != null) {
                 $prodOrd->cut_to_ship_ratio = 0;
                 if($prodOrd->cutting > 0 && $prodOrd->ship_qty > 0) {
                     $prodOrd->cut_to_ship_ratio = round(($prodOrd->ship_qty / $prodOrd->cutting) * 100, 2);
                 } 
+                $prodOrd->ship_qty = $shipQty;
             }else {
                 $prodOrd = collect([]);
                 $prodOrd->ship_qty = 0;

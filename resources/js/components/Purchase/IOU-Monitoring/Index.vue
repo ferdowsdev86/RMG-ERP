@@ -115,7 +115,9 @@
                                                 </template>
 
                                             </td>
+                                            
                                             <td class="text-primary" style="text-align:right;cursor: pointer;" @click="parseInt(employee.iou_amount) > 0 ? showIOUList(employee.id) : null">{{ numberFormat(employee.iou_amount) }}</td>
+
                                             <td class="text-primary" style="text-align:right;cursor: pointer;" @click="parseInt(employee.ijo_list_sent_to_gate_in) > 0 ? showIjoList(employee.id,1) : null">{{ numberFormat(employee.ijo_list_sent_to_gate_in) }}</td>
                                             <td class="text-primary" style="text-align:right;cursor: pointer;" @click="parseInt(employee.ijo_list_has_gate_in) > 0 ? showIjoList(employee.id,2) : null">{{ numberFormat(employee.ijo_list_has_gate_in) }}</td>
                                             <td  class="text-primary" style="text-align:right;cursor: pointer;" @click="parseInt(employee.initial_stage_amount) > 0 ? showbillStageList(employee.initial_stage_records,1) : null">{{ numberFormat(employee.initial_stage_amount) }}</td>

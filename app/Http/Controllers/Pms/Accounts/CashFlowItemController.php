@@ -1,7 +1,7 @@
 <?php
 
 namespace App\Http\Controllers\Pms\Accounts;
-
+use Carbon\Carbon;
 use App\Http\Controllers\Controller;
 use App\Models\PmsModels\Accounts\AccountGroup;
 use Illuminate\Http\Request;
@@ -12,6 +12,7 @@ use App\Models\PmsModels\Accounts\CashFlowItemProjection;
 use App\Models\PmsModels\Accounts\ChartOfAccount;
 use App\Models\PmsModels\Accounts\EntryItem;
 use DB, Auth, App, DataTables;
+use \App\Models\PmsModels\Accounts\Loan;
 
 class CashFlowItemController extends Controller{
     public function index(){
@@ -39,17 +40,25 @@ class CashFlowItemController extends Controller{
     }
 
     public function cash_flow_working_report(){
+        $projections = CashFlowItemProjection::groupBy('month')
+        ->get(['month'])
+        ->map(function ($item) {
+            return [
+                'month' => Carbon::createFromFormat('Y-m', $item->month)->format('F Y'),
+                'raw_month' => $item->month
+            ];
+        });
+        
         $data['data'] = [
             'from' => date('Y-m-01'),
-            'to' => date('Y-m-d')
+            'to' => date('Y-m-d'),
+            'projections' => $projections
         ];
         
         return view('accounting.backend.pages.cash-flow-working-report', $data);
     }
 
     public function cash_flow_working_report_data(Request $e){
-        $from = $e->from ? $e->from : date('Y-m-01');
-        $to = $e->to ? $e->to : date('Y-m-d');
         $qry = DB::table('pms.cash_flow_working_report_items as cfwri')
         ->select(
             'cfwri.id',
@@ -72,12 +81,120 @@ class CashFlowItemController extends Controller{
         });
         // dd($qry);
 
+        //Loan
+        $prj = CashFlowItemProjection::groupBy('month')->get();
+        $from = $prj->first()->month.'-01';
+        $to = $prj->last()->month.'-01';
+        // $loan = Loan::whereBetween('draw_date', [$from, $to])->get();
+        // dd($loan);
+        $rawmp = DB::table('mbmcomm.cm_bank_acceptance_imp')
+            ->selectRaw("
+                DATE_FORMAT(due_date, '%Y-%m') as month,
+                SUM(value) as amount
+            ")
+            ->whereNull('dad_status')
+            ->whereBetween('due_date', [$from, $to])
+            ->groupByRaw("DATE_FORMAT(due_date, '%Y-%m')")
+            ->orderBy('month')
+            ->get()
+            ->keyBy('month');
+            
+        // $upasint_qry = DB::table('mbmcomm.cm_bank_acceptance_imp')
+        //     ->selectRaw(
+        //         "value, interest_rate, due_date, supplier_due_date, DATE_FORMAT(due_date, '%Y-%m') as month"
+        //     )
+        //     ->whereNull('dad_status')
+        //     ->whereBetween('due_date', [$from, $to])
+        //     ->groupByRaw("DATE_FORMAT(due_date, '%Y-%m')")
+        //     ->orderBy('month')
+        //     ->get()
+        //     ->keyBy('month');
+
+        // $upasint = [];
+        // foreach($upasint_qry as $k => $rawmp_ftc){
+        //     $val = $rawmp_ftc->value;
+        //     $rate = $rawmp_ftc->interest_rate;
+        //     $ddt = $rawmp_ftc->due_date;
+        //     $sddt = $rawmp_ftc->supplier_due_date;
+        //     $amount = $val * ($rawmp_ftc->interest_rate/100);
+        //     $upasint[$k] = [
+
+        //     ];
+        // }
+
+        //get last 6 months data of 317 & 472 (Bank Charge Import & Export)
+        $from1 = Carbon::now()->subMonths(5)->startOfMonth();
+        $to1   = Carbon::now()->endOfMonth();
+        $bank_charges = DB::table('pms.entry_items as ei')
+        ->join('pms.entries as e', 'ei.entry_id', 'e.id')
+        ->whereIn('ei.chart_of_account_id', [317, 472])
+        ->whereBetween('e.date', [$from1, $to1])
+        ->select(
+            DB::raw("sum(case when debit_credit = 'D' then amount else -amount end) as amount")
+        )
+        ->groupBy('ei.chart_of_account_id')
+        ->first();
+        $bank_charge_avg = $bank_charges->amount / count($prj);
+        $bank_charge_arr = [];
+        foreach($prj->keyBy('month') as $k => $prj_ftc){
+            $bank_charge_arr[$k] = [
+                'amount' => (int) $bank_charge_avg
+            ];
+        }
+
+        //general bank charge
+        $bank_charges = DB::table('pms.entry_items as ei')
+        ->join('pms.entries as e', 'ei.entry_id', 'e.id')
+        ->whereIn('ei.chart_of_account_id', [717])
+        ->whereBetween('e.date', [$from1, $to1])
+        ->select(
+            DB::raw("sum(case when debit_credit = 'D' then amount else -amount end) as amount")
+        )
+        ->groupBy('ei.chart_of_account_id')
+        ->first();
+        $bank_charge_avg = $bank_charges->amount / count($prj);
+        $bank_charge_gen = [];
+        foreach($prj->keyBy('month') as $k => $prj_ftc){
+            $bank_charge_gen[$k] = [
+                'amount' => (int) $bank_charge_avg
+            ];
+        }
+
+        //stl drawdown
+        $stl_drawdown = DB::table('pms.loans')
+            ->selectRaw("
+                DATE_FORMAT(satelment_date, '%Y-%m') as month,
+                SUM(principal) as amount
+            ")
+            ->where('loan_type_id', 1)
+            ->whereBetween('satelment_date', [$from, $to])
+            ->groupByRaw("DATE_FORMAT(satelment_date, '%Y-%m')")
+            ->orderBy('month')
+            ->get()
+            ->keyBy('month');
+
+        //STL Interest
+        $stl_interest = DB::table('pms.loan_interests')
+            ->selectRaw("
+                DATE_FORMAT(installment_at, '%Y-%m') as month,
+                SUM(interest_amount) as amount
+            ")
+            ->whereBetween('installment_at', [$from, $to])
+            ->groupByRaw("DATE_FORMAT(installment_at, '%Y-%m')")
+            ->orderBy('month')
+            ->get()
+            ->keyBy('month');
+
         $arr = [];
         $cash_bank_coa_ids = ChartOfAccount::whereIn('account_group_id', [156,157,221,222])->pluck('id');
+        $from = $e->from ? $e->from : date('Y-m-01');
+        $to = $e->to ? $e->to : date('Y-m-d');
         foreach($qry as $ftc){
             $item = [];
             $tamount = 0;
             foreach($ftc['items'] as $item_ftc){
+                //projections
+                $proj = CashFlowItemProjection::where('cfwri_id', $item_ftc->id)->where('amount', '>', 0)->get()->keyBy('month');
                 $empty_coa_ids = CashFlowItemCoa::where('cfwri_id', $item_ftc->id)->whereNull('dr_cr')->pluck('coa_id');
                 if(count($empty_coa_ids) > 0){
                     $empty_entry_ids = EntryItem::whereIn('chart_of_account_id', $empty_coa_ids)->pluck('entry_id');
@@ -116,6 +233,12 @@ class CashFlowItemController extends Controller{
                         'status' => $item_ftc->status,
                         'sort' => $item_ftc->sort,
                         'amount' => $empty_amount,
+                        'inp_proj' => $proj,
+                        'rawmp' => $item_ftc->id == 3 ? $rawmp : [],
+                        'bank_crg_exp_imp' => $item_ftc->id == 12 ? $bank_charge_arr : [],
+                        'bank_charge_gen' => $item_ftc->id == 14 ? $bank_charge_gen : [],
+                        'stl_interest' => $item_ftc->id == 20 ? $stl_interest : [],
+                        'stl_drawdown' => in_array($item_ftc->id, [10, 31]) ? $stl_drawdown : [],
                     ];    
                 } 
                 
@@ -144,6 +267,12 @@ class CashFlowItemController extends Controller{
                         'status' => $item_ftc->status,
                         'sort' => $item_ftc->sort,
                         'amount' => $cr_amount,
+                        'inp_proj' => $proj,
+                        'rawmp' => $item_ftc->id == 3 ? $rawmp : [],
+                        'bank_crg_exp_imp' => $item_ftc->id == 12 ? $bank_charge_arr : [],
+                        'bank_charge_gen' => $item_ftc->id == 14 ? $bank_charge_gen : [],
+                        'stl_interest' => $item_ftc->id == 20 ? $stl_interest : [],
+                        'stl_drawdown' => in_array($item_ftc->id, [10, 31]) ? $stl_drawdown : [],
                     ];    
                 } 
 
@@ -172,6 +301,12 @@ class CashFlowItemController extends Controller{
                         'status' => $item_ftc->status,
                         'sort' => $item_ftc->sort,
                         'amount' => $dr_amount,
+                        'inp_proj' => $proj,
+                        'rawmp' => $item_ftc->id == 3 ? $rawmp : [],
+                        'bank_crg_exp_imp' => $item_ftc->id == 12 ? $bank_charge_arr : [],
+                        'bank_charge_gen' => $item_ftc->id == 14 ? $bank_charge_gen : [],
+                        'stl_interest' => $item_ftc->id == 20 ? $stl_interest : [],
+                        'stl_drawdown' => in_array($item_ftc->id, [10, 31]) ? $stl_drawdown : [],
                     ];    
                 }
             }

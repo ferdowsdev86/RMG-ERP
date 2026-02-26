@@ -59,8 +59,6 @@ class CashFlowItemController extends Controller{
     }
 
     public function cash_flow_working_report_data(Request $e){
-        $from = $e->from ? $e->from : date('Y-m-01');
-        $to = $e->to ? $e->to : date('Y-m-d');
         $qry = DB::table('pms.cash_flow_working_report_items as cfwri')
         ->select(
             'cfwri.id',
@@ -176,6 +174,8 @@ class CashFlowItemController extends Controller{
 
         $arr = [];
         $cash_bank_coa_ids = ChartOfAccount::whereIn('account_group_id', [156,157,221,222])->pluck('id');
+        $from = $e->from ? $e->from : date('Y-m-01');
+        $to = $e->to ? $e->to : date('Y-m-d');
         foreach($qry as $ftc){
             $item = [];
             $tamount = 0;

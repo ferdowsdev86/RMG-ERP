@@ -43,7 +43,7 @@
                     </div>
                     <div class="col-xs-12 col-sm-2">
                         <div class="form-group has-float-label has-required">
-                            <input type="date" class="form-control" id="piDate" placeholder="PI Date" :disabled="true"
+                            <input type="date" class="form-control" id="piDate" placeholder="PI Date" 
                                 v-model="fields.pi_date" required/>
                             <label for="piDate">PI Date</label>
                         </div>

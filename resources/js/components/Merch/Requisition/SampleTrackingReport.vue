@@ -5,10 +5,6 @@
                 <div class="container-fluid">
                     <p class="accordion-title">
                     <div class="row">
-                        <!-- <div class="col-2 pb-0 pr-0">
-                            <span class="header-title"> Sample Tracking Report </span>
-                        </div> -->
-
                         <!-- Unit -->
                         <div class="col-2 pb-0 pr-0">
                             <div class="form-group has-float-label select-search-group">
@@ -114,7 +110,6 @@
                                     <button v-if="prodData.length > 0" type="button" class="btn btn-md btn-primary" @click="exportExcel">
                                         <i class="fa fa-file-excel-o"></i> Export Excel
                                     </button>
-
                                 </div>
                             </div>
                         </div>
@@ -138,20 +133,18 @@
                     </div>
                     <div v-else class="panel-body pt-0">
                         <div v-if="prodData.length > 0" class="text-center my-2">
-                            <div class="cost_making table-scroll">
-                                <table class="table table-bordered table-sm">
+                            <div class="table-container">
+                                <table class="table table-bordered table-sm sticky-table">
                                     <thead>
-                                        <tr class="text-center sticky-head bg-primary">
+                                        <tr class="text-center bg-primary">
                                             <th class="nowrap">Unit</th>
                                             <th class="nowrap">Buyer</th>
                                             <th class="nowrap">Style</th>
                                             <th class="nowrap">Requisition Category</th>
                                             <th class="nowrap">Requisition no</th>
-                                            <!-- <th>Requisition Date</th> -->
                                             <th class="nowrap">SRF Date</th>
                                             <th class="nowrap">PCD</th>
                                             <th class="nowrap">Buyer Submission Date</th>
-                                            <!-- <th>Production Start Date</th> -->
                                             <th class="nowrap">Start Date</th>
                                             <th class="nowrap">Quantity</th>
                                             <th class="nowrap">Cutting</th>
@@ -161,49 +154,38 @@
                                             <th class="nowrap">Wash Balance</th>
                                             <th class="nowrap">Finishing</th>
                                             <th class="nowrap">Buyer Submission</th>
-                                            <!-- <th>Submission Date</th> -->
-                                            <!-- <th>Production Qty</th> -->
-                                            <th>Total Reject</th>
+                                            <th class="nowrap">Total Reject</th>
                                             <th class="nowrap">Balance</th>
                                             <th class="nowrap">Creator</th>
-                                            <th>Status</th>
+                                            <th class="nowrap">Status</th>
                                             <th class="nowrap">Remarks</th>
                                         </tr>
                                     </thead>
-                                    <!-- Total Summary Row -->
-                                    <tbody v-if="totalSummary.totalQuantity > 0"
-                                        class="text-center bg-light summary-row">
-                                        <tr>
-                                            <td colspan="9" class="text-right font-weight-bold">Total:</td>
-                                            <!-- <td class="font-weight-bold">{{ totalSummary.totalQuantity }}</td>
-                                            <td class="font-weight-bold">{{ totalSummary.totalProductionQty }}</td>
-                                            <td class="font-weight-bold">{{ totalSummary.totalSubmission }}</td>
-                                            <td :class="totalSummary.totalBalance < 0 ? 'negative-balance' : ''"
+                                    <!-- Total Summary Row - Now part of thead for better stickiness -->
+                                    <thead v-if="totalSummary.totalQuantity > 0" class="summary-header">
+                                        <tr class="text-center bg-light summary-row">
+                                            <th colspan="9" class="text-right font-weight-bold">Total:</th>
+                                            <th class="font-weight-bold">{{ totalSummary.totalQuantity }}</th>
+                                            <th class="font-weight-bold">{{ totalSummary.totalCuttingQty }}</th>
+                                            <th class="font-weight-bold">{{ totalSummary.totalProductionQty }}</th>
+                                            <th class="font-weight-bold">{{ totalSummary.totalWashSendQty }}</th>
+                                            <th class="font-weight-bold">{{ totalSummary.totalWashReceivedQty }}</th>
+                                            <th class="font-weight-bold">{{ totalSummary.totalWashSendQty - totalSummary.totalWashReceivedQty }}</th>
+                                            <th class="font-weight-bold">{{ totalSummary.totalFinishingQty }}</th>
+                                            <th class="font-weight-bold">{{ totalSummary.totalSubmission }}</th>
+                                            <th class="font-weight-bold">{{ totalSummary.totalReject }}</th>
+                                            <th :class="totalSummary.totalBalance < 0 ? 'negative-balance' : ''"
                                                 class="font-weight-bold">
                                                 {{ totalSummary.totalBalance }}
-                                            </td> -->
-                                            <td class="font-weight-bold">{{ totalSummary.totalQuantity }}</td>
-                                            <td class="font-weight-bold">{{ totalSummary.totalCuttingQty }}</td>
-                                            <td class="font-weight-bold">{{ totalSummary.totalProductionQty }}</td>
-                                            <td class="font-weight-bold">{{ totalSummary.totalWashSendQty }}</td>
-                                            <td class="font-weight-bold">{{ totalSummary.totalWashReceivedQty }}</td>
-                                            <td class="font-weight-bold">{{ totalSummary.totalWashSendQty - totalSummary.totalWashReceivedQty }}</td>
-                                            <td class="font-weight-bold">{{ totalSummary.totalFinishingQty }}</td>
-                                            <td class="font-weight-bold">{{ totalSummary.totalSubmission }}</td>
-                                            <td class="font-weight-bold">{{ totalSummary.totalReject }}</td>
-                                            <td :class="totalSummary.totalBalance < 0 ? 'negative-balance' : ''"
-                                                class="font-weight-bold">
-                                                {{ totalSummary.totalBalance }}
-                                            </td>
-                                            <td></td>
-                                            <td></td>
-                                            <td></td>
+                                            </th>
+                                            <th></th>
+                                            <th></th>
+                                            <th></th>
                                         </tr>
-                                    </tbody>
-                                    <tbody class="text-center">
-                                        <tr v-for="(data, i) in prodData" :key="i">
+                                    </thead>
+                                    <tbody class="scrollable-body">
+                                        <tr v-for="(data, i) in prodData" :key="i" :class="getRowClass(data)">
                                             <td class="nowrap">{{ data.unit ? data.unit : '-' }}</td>
-                                            
                                             <td class="nowrap">{{ data.buyer ? data.buyer : '-' }}</td>
                                             <td class="nowrap">{{ data.style_no ? data.style_no : '-' }}</td>
                                             <td class="nowrap">{{ data.requisition_type ? data.requisition_type : '-' }}</td>
@@ -214,55 +196,34 @@
                                             <td class="nowrap">{{ data.sample_start_date ? data.sample_start_date : '-' }}</td>
                                             <td class="nowrap">
                                                 <a data-toggle="tooltip" data-placement="top" title="TNA" data-original-title="TNA" @click="tnaData(data)" class="text-primary">{{ data.quantity ? data.quantity : '-' }}</a>
-                                                
                                             </td>
-                                            <!-- <td class="nowrap">{{ data.cutting_qty ? data.cutting_qty : '-' }}</td>
-                                            <td class="nowrap">{{ data.production_qty ? data.production_qty : '-' }}</td>
-                                            <td class="nowrap">{{ data.wash_send_qty ? data.wash_send_qty : '-' }}</td>
-                                            <td class="nowrap">{{ data.wash_receive_qty ? data.wash_receive_qty : '-' }}</td>
-                                            <td class="nowrap">{{ data.finishing_qty ? data.finishing_qty : '-' }}</td> -->
-                                            <!-- Cutting -->
                                             <td class="nowrap clickable"
                                                 @click="openStageModal('Cutting', data.cutting_stage_details)">
                                                 {{ data.cutting_qty || '-' }}
                                             </td>
-
-                                            <!-- Sewing -->
                                             <td class="nowrap clickable"
                                                 @click="openStageModal('Sewing', data.sew_complete_stage_details)">
                                                 {{ data.production_qty || '-' }}
                                             </td>
-
-                                            <!-- Wash Send -->
                                             <td class="nowrap clickable"
                                                 @click="openStageModal('Wash Send', data.wash_send_stage_details)">
                                                 {{ data.wash_send_qty || '-' }}
                                             </td>
-
-                                            <!-- Wash Receive -->
                                             <td class="nowrap clickable"
                                                 @click="openStageModal('Wash Receive', data.wash_receive_stage_details)">
                                                 {{ data.wash_receive_qty || '-' }}
                                             </td>
-                                            <td class="nowrap clickable"
+                                            <td :class="getWashBalanceClass(data)"
+                                                class="nowrap clickable"
                                                 @click="openStageModal('Wash Balance', data)">
                                                 {{ (data.wash_send_qty - data.wash_receive_qty) || '-' }}
                                             </td>
-
-                                            <!-- Finishing -->
                                             <td class="nowrap clickable"
                                                 @click="openStageModal('Finishing', data.finishing_stage_details)">
                                                 {{ data.finishing_qty || '-' }}
                                             </td>
-
                                             <td class="nowrap">{{ data.delivery_qty ? data.delivery_qty : '-' }}</td>
-                                            <!-- <td>{{ data.required_date ? data.required_date : '-' }}</td> -->
-                                            <!-- <td>{{ data.production_start_date ? data.production_start_date : '-' }}</td> -->
-                                            <!-- <td>{{ data.sample_submission_date ? data.sample_submission_date : '-' }}
-                                            </td> -->
-                                            <!-- <td>{{ data.quantity ? data.quantity : '-' }}</td> -->
                                             <td>{{ data.reject_qty || '-' }}</td>
-                                            
                                             <td :class="balanceClass(data)">
                                                 {{
                                                     (Number(data.quantity) || 0) -
@@ -292,14 +253,12 @@
         <div class="modal fade" id="stageModal" tabindex="-1">
             <div class="modal-dialog modal-lg">
                 <div class="modal-content">
-
                     <div class="modal-header bg-primary text-white">
                         <h5 class="modal-title">{{ stageModal.title }} Details</h5>
                         <button type="button" class="close text-white" data-dismiss="modal">
                             ×
                         </button>
                     </div>
-
                     <div class="modal-body">
                         <table v-if="stageModal.title !== 'Wash Balance'" class="table table-bordered table-sm">
                             <thead>
@@ -341,14 +300,17 @@
                                     <td class="text-center">{{ row.sent_qty }}</td>
                                     <td class="text-center">{{ row.receive_date || '-' }}</td>
                                     <td class="text-center">{{ row.receive_qty }}</td>
-                                    <td class="text-center text-danger">{{ row.remaining_qty }}</td>
-                                    <td class="text-center">{{ row.pending_days }}</td>
+                                    <td :class="row.remaining_qty === 0 ? '' : 'text-danger font-weight-bold'">
+                                        {{ row.remaining_qty }}
+                                    </td>
+                                    <td :class="row.pending_days > 2 && row.remaining_qty > 0 ? 'text-danger font-weight-bold' : ''">
+                                        {{ row.pending_days }}
+                                    </td>
                                     <td class="text-center">{{ row.sent_user }}</td>
                                 </tr>
                             </tbody>
                         </table>
                     </div>
-
                 </div>
             </div>
         </div>
@@ -488,8 +450,6 @@ export default {
                 const rejectQty = parseFloat(row.reject_qty) || 0;
                 const balance = quantity - deliveryQty;
 
-
-
                 totalQuantity += quantity;
                 totalProductionQty += prodQty;
                 totalSubmission += deliveryQty;
@@ -520,6 +480,78 @@ export default {
             const balance = row.quantity - (row.delivery_qty + row.reject_qty);
             return balance < 0 ? 'negative-balance' : '';
         },
+
+        // New method to determine row class based on conditions
+        getRowClass(data) {
+            const washBalance = (data.wash_send_qty - data.wash_receive_qty) || 0;
+            const buyerSubmission = Number(data.delivery_qty) || 0;
+            const buyerSubmissionDate = data.required_date;
+            
+            // Check if conditions are met (Wash Balance > 0 and Buyer Submission = 0)
+            if (washBalance > 0 && buyerSubmission === 0) {
+                // Check if Buyer Submission Date exists and is passed
+                if (buyerSubmissionDate) {
+                    const today = new Date();
+                    const submissionDate = new Date(buyerSubmissionDate);
+                    
+                    // Set time to midnight for date-only comparison
+                    today.setHours(0, 0, 0, 0);
+                    submissionDate.setHours(0, 0, 0, 0);
+                    
+                    // If Buyer Submission Date has passed
+                    if (submissionDate < today) {
+                        return 'row-danger'; // Red for passed date
+                    } else {
+                        return 'row-warning'; // Yellow for future date
+                    }
+                } else {
+                    // If no submission date, treat as warning (yellow)
+                    return 'row-warning';
+                }
+            }
+            
+            return ''; // No special class
+        },
+
+        // New method to determine Wash Balance cell class
+        getWashBalanceClass(data) {
+            const washBalance = (data.wash_send_qty - data.wash_receive_qty) || 0;
+            
+            // If wash balance is 0, no warning needed
+            if (washBalance === 0) {
+                return '';
+            }
+
+            // Parse wash send stage details to check pending days
+            try {
+                const sendData = JSON.parse(data.wash_send_stage_details || "[]");
+                const receiveData = JSON.parse(data.wash_receive_stage_details || "[]");
+                const today = new Date();
+
+                // Check if any wash send has pending days > 2 and remaining qty > 0
+                const hasWarning = sendData.some((send, index) => {
+                    const receive = receiveData[index] || null;
+                    const sentQty = Number(send.qty) || 0;
+                    const receiveQty = receive ? Number(receive.qty) : 0;
+                    const remainingQty = sentQty - receiveQty;
+
+                    if (remainingQty > 0) {
+                        const sentDate = new Date(send.action_date);
+                        const diffTime = today - sentDate;
+                        const pendingDays = Math.floor(diffTime / (1000 * 60 * 60 * 24));
+                        
+                        return pendingDays > 2;
+                    }
+                    return false;
+                });
+
+                return hasWarning ? 'wash-balance-warning' : '';
+            } catch (e) {
+                console.error('Error parsing wash stage details:', e);
+                return '';
+            }
+        },
+
         exportExcel() {
             if (!this.prodData.length) {
                 $.notify("No data to export", "error");
@@ -537,27 +569,24 @@ export default {
                 'Style',
                 'Requisition Category',
                 'Requisition No',
-                // 'Requisition Date',
                 'SRF Date',
                 'PCD',
                 'Buyer Submission Date',
-                // 'Production Start Date',
                 'Start Date',
                 'Quantity',
                 'Cutting',
                 'Sewing',
                 'Wash Send',
                 'Wash Receive',
+                'Wash Balance',
                 'Finishing',
                 'Buyer Submission',
-                // 'Sample Submission Date',
-                
-                // 'Production Qty',
                 'Reject',
                 'Balance',
                 'Creator',
                 'Status',
                 'Remarks',
+                'Alert Status' // New column for Excel
             ]);
 
             // ========================================
@@ -566,6 +595,28 @@ export default {
             this.prodData.forEach(row => {
                 const balance = (Number(row.quantity) || 0) -
                     ((Number(row.delivery_qty) || 0) + (Number(row.reject_qty) || 0));
+                
+                // Determine alert status for Excel
+                const washBalance = (row.wash_send_qty - row.wash_receive_qty) || 0;
+                const buyerSubmission = Number(row.delivery_qty) || 0;
+                let alertStatus = '';
+                
+                if (washBalance > 0 && buyerSubmission === 0) {
+                    if (row.required_date) {
+                        const today = new Date();
+                        const submissionDate = new Date(row.required_date);
+                        today.setHours(0, 0, 0, 0);
+                        submissionDate.setHours(0, 0, 0, 0);
+                        
+                        if (submissionDate < today) {
+                            alertStatus = 'Overdue - Red';
+                        } else {
+                            alertStatus = 'Pending - Yellow';
+                        }
+                    } else {
+                        alertStatus = 'Pending - Yellow';
+                    }
+                }
 
                 excelData.push([
                     row.unit || '',
@@ -579,22 +630,18 @@ export default {
                     row.sample_start_date || '',
                     row.quantity || '',
                     row.cutting_qty || '',
-                    row.totalProductionQty || '',
+                    row.production_qty || '',
                     row.wash_send_qty || '',
                     row.wash_receive_qty || '',
+                    (row.wash_send_qty - row.wash_receive_qty) || '',
                     row.finishing_qty || '',
                     row.delivery_qty || '',
                     row.reject_qty || '',
-                    // row.production_start_date || '',
-                    // row.sample_submission_date || '',
-
-                    // { v: Number(row.quantity || 0), t: "n" },
-                    // { v: Number(row.production_qty || 0), t: "n" },
-                    // { v: Number(row.delivery_qty || 0), t: "n" },
                     { v: Number(balance), t: "n" },
                     row.employee || '',
                     row.pcd_failed || '',
-                    row.latest_remark || ''
+                    row.latest_remark || '',
+                    alertStatus
                 ]);
             });
 
@@ -607,16 +654,15 @@ export default {
                 '', '', '', '', '',
                 '', '', '', 'Total:',
                 this.totalSummary.totalQuantity,
-                // this.totalSummary.totalProductionQty,
-                // this.totalSummary.totalSubmission,
                 this.totalSummary.totalCuttingQty,
                 this.totalSummary.totalProductionQty,
                 this.totalSummary.totalWashSendQty,
                 this.totalSummary.totalWashReceivedQty,
+                this.totalSummary.totalWashSendQty - this.totalSummary.totalWashReceivedQty,
                 this.totalSummary.totalFinishingQty,
                 this.totalSummary.totalSubmission,
                 this.totalSummary.totalReject,
-                this.totalSummary.totalBalance, '','', ''
+                this.totalSummary.totalBalance, '','', '', ''
             ]);
 
             // ========================================
@@ -629,7 +675,7 @@ export default {
             // APPLY HEADER STYLING (bg-success + white text)
             // ========================================
             const headerRowIndex = 0;
-            const headerLength = 13;
+            const headerLength = excelData[0].length;
 
             for (let col = 0; col < headerLength; col++) {
                 const cellRef = XLSX.utils.encode_cell({ r: headerRowIndex, c: col });
@@ -657,7 +703,7 @@ export default {
                 const balance = Number(row.quantity) - Number(row.delivery_qty);
 
                 if (balance < 0) {
-                    const cellRef = XLSX.utils.encode_cell({ r: excelRowIndex, c: 12 });
+                    const cellRef = XLSX.utils.encode_cell({ r: excelRowIndex, c: 18 }); // Balance column index
 
                     if (ws[cellRef]) {
                         ws[cellRef].s = {
@@ -674,7 +720,7 @@ export default {
             // TOTAL ROW BOLD + RED IF NEGATIVE
             // ========================================
             const totalRowIndex = excelData.length - 1;
-            const totalCols = [9, 10, 11, 12];
+            const totalCols = [9, 10, 11, 12, 13, 14, 15, 16, 17, 18];
 
             totalCols.forEach(col => {
                 const cellRef = XLSX.utils.encode_cell({ r: totalRowIndex, c: col });
@@ -682,7 +728,7 @@ export default {
                 if (ws[cellRef]) {
                     ws[cellRef].s = { font: { bold: true } };
 
-                    if (col === 12 && Number(this.totalSummary.totalBalance) < 0) {
+                    if (col === 18 && Number(this.totalSummary.totalBalance) < 0) {
                         ws[cellRef].s.font.color = { rgb: "FF0000" };
                     }
                 }
@@ -732,7 +778,7 @@ export default {
                     };
                 });
 
-            }else {
+            } else {
                 if (!stageDetails || stageDetails === '[]') {
                     return;
                 }
@@ -781,29 +827,81 @@ export default {
     font-weight: bold;
 }
 
-.sticky-head {
+/* New class for Wash Balance warning */
+.wash-balance-warning {
+    color: #dc3545;
+    font-weight: bold;
+    background-color: rgba(220, 53, 69, 0.1);
+}
+
+.wash-balance-warning:hover {
+    background-color: rgba(220, 53, 69, 0.2);
+}
+
+/* Row color classes */
+.row-danger {
+    background-color: #f8d7da !important;  /* Light red */
+}
+
+.row-danger td {
+    background-color: #f8d7da !important;
+}
+
+.row-warning {
+    background-color: #fff3cd !important;  /* Light yellow */
+}
+
+.row-warning td {
+    background-color: #fff3cd !important;
+}
+
+.row-danger .clickable:hover,
+.row-warning .clickable:hover {
+    background-color: inherit !important;
+    opacity: 0.9;
+}
+
+.table-container {
+    position: relative;
+    height: calc(100vh - 320px); /* Adjust this value based on your header height */
+    overflow: auto;
+    border: 1px solid #dee2e6;
+}
+
+.sticky-table {
+    width: 100%;
+    border-collapse: separate;
+    border-spacing: 0;
+}
+
+.sticky-table thead {
     position: sticky;
     top: 0;
-    left: 0;
-    color: #fff;
-    z-index: 10;
+    z-index: 20;
 }
 
-.summary-row {
+.sticky-table thead tr:first-child th {
     position: sticky;
-    /* Adjust based on your header height */
+    top: 0;
+    z-index: 21;
+    border-bottom: 1px solid #dee2e6;
+}
+
+.sticky-table thead.summary-header {
+    top: 41px; /* Height of the first header row */
+}
+
+.sticky-table thead.summary-header th {
+    position: sticky;
+    top: 41px; /* Height of the first header row */
     background-color: #f8f9fa !important;
-    z-index: 5;
+    z-index: 19;
+    border-bottom: 1px solid #dee2e6;
+    padding: 8px;
 }
 
-.summary-row td {
-    font-weight: bold;
-    border-bottom: 2px solid #dee2e6 !important;
-}
-
-.table-scroll {
-    /* height: calc(100vh - 260px);  */
-    overflow-y: auto;
+.sticky-table tbody.scrollable-body {
+    /* Body content will scroll naturally */
 }
 
 .clickable {
@@ -814,5 +912,43 @@ export default {
 .clickable:hover {
     text-decoration: underline;
     color: #007bff;
+}
+
+.nowrap {
+    white-space: nowrap;
+}
+
+/* Ensure table cells have proper borders */
+.sticky-table th,
+.sticky-table td {
+    border: 1px solid #dee2e6;
+    padding: 8px;
+    vertical-align: middle;
+}
+
+/* Make sure the summary row stays visible when scrolling */
+.summary-row th {
+    background-color: #f8f9fa !important;
+    font-weight: bold;
+    color: #212529;
+}
+
+/* Optional: Add shadow to indicate scrollable area */
+.table-container::-webkit-scrollbar {
+    width: 8px;
+    height: 8px;
+}
+
+.table-container::-webkit-scrollbar-track {
+    background: #f1f1f1;
+}
+
+.table-container::-webkit-scrollbar-thumb {
+    background: #888;
+    border-radius: 1px;
+}
+
+.table-container::-webkit-scrollbar-thumb:hover {
+    background: #555;
 }
 </style>

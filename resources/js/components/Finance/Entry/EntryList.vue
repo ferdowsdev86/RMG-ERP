@@ -528,19 +528,22 @@ export default {
             if(this.toggle_sup.includes(parseInt(row.coa_id))){
                 row.supplier_show_hide = true;
             } else {
-                row.supplier_show_hide = false
+                row.supplier_show_hide = false;
+                row.supplier_id = null;
             }
 
             if(this.toggle_vehicle.includes(parseInt(row.coa_id))){
                 row.vehicle_show_hide = true;
             } else {
-                row.vehicle_show_hide = false
+                row.vehicle_show_hide = false;
+                row.vehicle_id = null;
             }
 
             if(this.toggle_employee.includes(parseInt(row.coa_id))){
                 row.employee_show_hide = true;
             } else {
-                row.employee_show_hide = false
+                row.employee_show_hide = false;
+                row.employee_id = null;
             }
         },
         async newVoucherCreate() {

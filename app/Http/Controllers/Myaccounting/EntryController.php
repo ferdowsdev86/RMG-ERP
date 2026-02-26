@@ -1067,56 +1067,57 @@ class EntryController extends Controller
                             } else if(isset($ftc['debit']) && $ftc['debit'] > 0){
                                 if($req->journal_type == 4){
                                     $iou_txt = 'ADV';
+                                    $iou_qry = new IOU;
+                                    $iou_qry->hr_unit_id = $req->unit_id;
+                                    $iou_qry->iou_date = $req->date;
+                                    $iou_qry->cost_center_id = $ftc['cost_center_id'];
+                                    $iou_qry->created_by = $ftc['employee_id'];
+                                    $iou_qry->employee_id = $ftc['employee_id'];
+                                    $iou_qry->iou_category = 0;
+                                    $iou_qry->status = 1;
+                                    $iou_qry->finance_sent_dt = now();
+                                    $iou_qry->iou_approval_status = 1;
+                                    $iou_qry->iou_approved_by = auth()->user()->id;
+                                    $iou_qry->approval_status = 1;
+                                    $iou_qry->approved_date = date('Y-m-d');
+                                    $iou_qry->total_amount = $ftc['debit'] ?? 0;
+                                    $iou_qry->paid_amount = $ftc['debit'] ?? 0;
+                                    $iou_qry->paid_status = 2;
+                                    $iou_qry->is_service = 0;
+                                    $iou_qry->paid_by = auth()->user()->id;
+                                    $iou_qry->paid_date = $req->date;
+                                    $iou_qry->remarks = 'Manual Journal Entry';
+                                    $iou_qry->entry_id = $entry->id;
+                                    $iou_qry->save();
+
+                                    IOU::where('id', $iou_qry->id)->update([
+                                        'iou_code' => 'adv-'.date('y').'-'.$iou_qry->id
+                                    ]);
+
+                                    $d = Entry::find($entry->id);
+                                    $d->notes = $d->notes ? $d->notes.", ".$iou_txt." :: $iouData Advance. ". ($uInfo ? $uInfo->name.' ('.$uInfo->associate_id.')' : '') : $d->notes;
+                                    $d->save();
+
+                                    $iou_txt2 = 'Advance';    
                                 }
-
-                                $iou_qry = new IOU;
-                                $iou_qry->hr_unit_id = $req->unit_id;
-                                $iou_qry->iou_date = $req->date;
-                                $iou_qry->cost_center_id = $ftc['cost_center_id'];
-                                $iou_qry->created_by = $ftc['employee_id'];
-                                $iou_qry->employee_id = $ftc['employee_id'];
-                                $iou_qry->iou_category = 0;
-                                $iou_qry->status = 1;
-                                $iou_qry->finance_sent_dt = now();
-                                $iou_qry->iou_approval_status = 1;
-                                $iou_qry->iou_approved_by = auth()->user()->id;
-                                $iou_qry->approval_status = 1;
-                                $iou_qry->approved_date = date('Y-m-d');
-                                $iou_qry->total_amount = $ftc['debit'] ?? 0;
-                                $iou_qry->paid_amount = $ftc['debit'] ?? 0;
-                                $iou_qry->paid_status = 2;
-                                $iou_qry->is_service = 0;
-                                $iou_qry->paid_by = auth()->user()->id;
-                                $iou_qry->paid_date = $req->date;
-                                $iou_qry->remarks = 'Manual Journal Entry';
-                                $iou_qry->entry_id = $entry->id;
-                                $iou_qry->save();
-
-                                IOU::where('id', $iou_qry->id)->update([
-                                    'iou_code' => 'adv-'.date('y').'-'.$iou_qry->id
-                                ]);
-
-                                $d = Entry::find($entry->id);
-                                $d->notes = $d->notes ? $d->notes.", ".$iou_txt." :: $iouData Advance. ". ($uInfo ? $uInfo->name.' ('.$uInfo->associate_id.')' : '') : $d->notes;
-                                $d->save();
-
-                                $iou_txt2 = 'Advance';
                             }
 
-                            EmployeeLedger::create([
-                                'employee_id' => $ftc['employee_id'],
-                                'date' => $req->date,
-                                'debit' => $ftc['debit'] ?? 0,
-                                'credit' => $ftc['credit'] ?? 0,
-                                'payment_type' => 'cash',
-                                'payment_details' => $iou_txt.' '.$iou_txt2,
-                                'notes' => $iou_txt." :: $iouData ".$iou_txt2,
-                                'bank_account_id' => 0,
-                                'exchange_rate_id' => 194,
-                                'subject_type' => 'App\Models\PmsModels\Accounts\Entry',
-                                'subject_id' => '',
-                                'entry_id' => $entry->id
-                            ]);
+                            if(in_array($req->journal_type, [3, 4])){
+                                EmployeeLedger::create([
+                                    'employee_id' => $ftc['employee_id'],
+                                    'date' => $req->date,
+                                    'debit' => isset($ftc['debit']) ? $ftc['debit'] : 0,
+                                    'credit' => isset($ftc['credit']) ? $ftc['credit'] : 0,
+                                    'payment_type' => 'cash',
+                                    'payment_details' => $iou_txt.' '.$iou_txt2,
+                                    'notes' => $iou_txt." :: $iouData ".$iou_txt2,
+                                    'bank_account_id' => 0,
+                                    'exchange_rate_id' => 194,
+                                    'subject_type' => 'App\Models\PmsModels\Accounts\Entry',
+                                    'subject_id' => '',
+                                    'entry_id' => $entry->id
+                                ]);    
+                            }
                         }
                     } else {
                         DB::rollback();

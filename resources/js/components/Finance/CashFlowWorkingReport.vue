@@ -58,9 +58,13 @@
                                             Cash Flow Actual <br>
                                             {{ filter.from }} to {{ filter.to }}
                                         </th>
+                                        <th colspan="3">Projections</th>
                                     </tr>
                                     <tr class="text-center bg-aliceblue">
                                         <th class="py-1">Amount</th>
+                                        <th v-for="(dt, i) in attrs.projections" :key="i">
+                                            {{ dt.month }}
+                                        </th>
                                     </tr>
                                 </thead>
                                 <tbody>
@@ -69,6 +73,9 @@
                                             Opening Cash & Cash Equivalent
                                         </td>
                                         <td class="font-weight-bold text-right">0</td>
+                                        <th v-for="(dt, i) in attrs.projections" :key="i">
+                                            
+                                        </th>
                                     </tr>
                                     <template v-for="(item, s) in rspData">
                                         <!-- Items Row -->
@@ -76,6 +83,14 @@
                                             <td class="py-1">{{ dt.item_head }}</td>
                                             <td class="py-1 text-right">
                                                 {{ Number(dt.amount).toFixed(2) }}
+                                            </td>
+                                            <td class="text-right" v-for="(proj, i) in attrs.projections" :key="i">
+                                                <template v-if="dt.id == 3">
+                                                    {{ Number(dt.rawmp[proj.raw_month]?.amount).toFixed(2) }}
+                                                </template>
+                                                <template>
+                                                    {{ dt.inp_proj[proj.raw_month]?.amount }}
+                                                </template>
                                             </td>
                                         </tr>
                                         <!-- Section Row -->
@@ -86,6 +101,9 @@
                                             <td class="font-weight-bold text-right">
                                                 {{ Number(item.amount).toFixed(2) }}
                                             </td>
+                                            <th v-for="(dt, i) in attrs.projections" :key="i">
+                                                
+                                            </th>
                                         </tr>
                                         <tr v-if="parseInt(item.sort) === 1">
                                             <td class="font-weight-bold text-right">
@@ -94,6 +112,9 @@
                                             <td class="font-weight-bold text-right">
                                                 {{ Number(rspData[0].amount - rspData[1].amount).toFixed(2) }}
                                             </td>
+                                            <th v-for="(dt, i) in attrs.projections" :key="i">
+                                                
+                                            </th>
                                         </tr>
                                         <tr v-if="parseInt(item.sort) === 3">
                                             <td class="font-weight-bold text-right">
@@ -102,6 +123,9 @@
                                             <td class="font-weight-bold text-right">
                                                 {{ Number(rspData[0].amount - rspData[1].amount + rspData[2].amount - rspData[3].amount).toFixed(2) }}
                                             </td>
+                                            <th v-for="(dt, i) in attrs.projections" :key="i">
+                                                
+                                            </th>
                                         </tr>
                                     </template>
                                     <template>
@@ -112,6 +136,9 @@
                                             <td class="font-weight-bold text-right">
                                                 {{ Number(rspData[0].amount - rspData[1].amount + rspData[2].amount - rspData[3].amount + rspData[4].amount - rspData[5].amount).toFixed(2) }}
                                             </td>
+                                            <th v-for="(dt, i) in attrs.projections" :key="i">
+                                                
+                                            </th>
                                         </tr>
                                         <tr>
                                             <td class="font-weight-bold text-right">
@@ -120,6 +147,9 @@
                                             <td class="font-weight-bold text-right">
                                                 {{ Number(rspData[0].amount - rspData[1].amount + rspData[2].amount - rspData[3].amount + rspData[4].amount - rspData[5].amount).toFixed(2) }}
                                             </td>
+                                            <th v-for="(dt, i) in attrs.projections" :key="i">
+                                                
+                                            </th>
                                         </tr>
                                     </template>
                                 </tbody>

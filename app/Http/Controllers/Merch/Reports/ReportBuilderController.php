@@ -6210,6 +6210,21 @@ class ReportBuilderController extends Controller
                     // 'e.hr_unit_short_name as unit',
                     'a.order_code as order_no',
                     'a.order_qty',
+                    'a.high_priority',
+                    DB::raw("
+                        CASE 
+                            WHEN COALESCE(NULLIF(a.high_priority, ''), 'N') = 'N'
+                            THEN 'Regular'
+                            ELSE a.high_priority
+                        END AS priority_label
+                    "),
+                    DB::raw("
+                        CASE 
+                            WHEN COALESCE(NULLIF(a.high_priority, ''), 'N') = 'N'
+                            THEN 0
+                            ELSE a.order_qty
+                        END AS priority_order_qty
+                    "),
                     'a.order_delivery_date as ex_factory_date',
                     'a.mr_season_se_id as se_id',
                     // 'b.se_name as season',
@@ -6271,7 +6286,7 @@ class ReportBuilderController extends Controller
                 $queryOrders->orderBy($sortable->field, $typeBy);
             }
             $erpOrders = $queryOrders->get();
-
+            // dd($erpOrders);
             // $oracle_orders = collect($MonthlyOracleOrders)->whereNull('erp_id');
 
             // $oracleOrdersFile = collect($MonthlyOracleOrders)->whereNotNull('erp_id')->pluck('file_no', 'erp_id')->all();
@@ -6324,6 +6339,7 @@ class ReportBuilderController extends Controller
             }
             $report_data = collect($monthlyOrder)->map(function ($q) use ($styleFob, $orderFob, $washCost, $wash_types, $input, $purchaseOrder, $season, $brand, $buyer, $productType, $garmentType, $orderHistory, $users, $units) {
                 // $q->cm =  isset($q->cm) ? $q->cm : ($styleFob[$q->stl_id]->styleCM ?? 0);
+                $q->style = Str::limit($q->style, 15);
                 $q->unit = $units[$q->unit_id]['hr_unit_short_name']??'';
                 $ordMonth = date('M', mktime(0, 0, 0, $q->order_month, 10));
                 $q->month = $ordMonth;
@@ -6454,6 +6470,8 @@ class ReportBuilderController extends Controller
                         $ym->modify_status = ($m->sum('order_old_qty') - $m->sum('order_qty')) == 0?0:1;
                         $ym->summary = [
                             'order_qty' => bn_money($m->sum('order_qty')??0),
+                            'priority_order_qty' => bn_money($m->sum('priority_order_qty')??0),
+                            'priority_percent' => ($m->sum('priority_order_qty')??0 > 0 && $m->sum('order_qty')??0 > 0) ?($m->sum('priority_order_qty')/$m->sum('order_qty'))*100:0,
                             'cm' => bn_money(round($m->sum('t_order_cm')))??0,
                             'cm_smv' => number_format((float)$m->sum('cm_smv')??0, 2, '.', ''),
                             'wash_cm' => number_format((float)$m->where('wash_cm', '!=', 'Non Wash')->sum('wash_cm')??0, 2, '.', ''),
@@ -6466,6 +6484,8 @@ class ReportBuilderController extends Controller
                 $p->modify_status = ($q->sum('order_old_qty') - $q->sum('order_qty')) == 0?0:1;
                 $p->summary = [
                     'order_qty' => bn_money($q->sum('order_qty')??0),
+                    'priority_order_qty' => bn_money($q->sum('priority_order_qty')??0),
+                    'priority_percent' => ($q->sum('priority_order_qty')??0 > 0 && $q->sum('order_qty')??0 > 0) ?($q->sum('priority_order_qty')/$q->sum('order_qty'))*100:0,
                     'cm' => bn_money(round($q->sum('t_order_cm')))??0,
                     'cm_smv' => number_format((float)$q->sum('cm_smv')??0, 2, '.', ''),
                     'wash_cm' => number_format((float)$q->where('wash_cm', '!=', 'Non Wash')->sum('wash_cm')??0, 2, '.', ''),
@@ -6490,6 +6510,8 @@ class ReportBuilderController extends Controller
 
             $totalQty = $report_data->sum('order_qty')??0;
             $data->total_qty = bn_money($totalQty);
+            $data->priority_order_qty = bn_money($report_data->sum('priority_order_qty')??0);
+            $data->priority_percent = ($report_data->sum('priority_order_qty')??0 > 0 && $report_data->sum('order_qty')??0 > 0) ?($report_data->sum('priority_order_qty')/$report_data->sum('order_qty'))*100:0;
             $data->unit = str_replace(', CEG','',rtrim(implode(', ',$unit),','));
             $data->total_sah = bn_money(round($report_data->sum('sah'))??0);
             $data->total_cm = bn_money(round($report_data->sum('t_order_cm')));

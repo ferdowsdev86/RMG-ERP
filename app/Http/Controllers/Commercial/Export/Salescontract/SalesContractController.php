@@ -1095,6 +1095,7 @@ class SalesContractController extends Controller
             }else{
                 $sales_contract->contract_value = number_format($sales_contract->contract_value,2,'.','');
             }
+            // dd($sales_contract->contract_value);
 
             //added by Md. Niamat Ullah Khan 28/07/2025
             if ($sales_contract->mr_buyer_b_id == 68) {
@@ -1107,6 +1108,7 @@ class SalesContractController extends Controller
                 ->where("co.cm_sales_contract_amend_id", $sales_contract->sca_id)
                 ->whereIn("co.order_type", [1,3,5])
                 ->get();
+                
                 $new_total_value = 0;
                 foreach ($sales_order as $new_item){
                     if(isset($new_item->lsa_status) && $new_item->lsa_status == 'LSA'){
@@ -1120,6 +1122,7 @@ class SalesContractController extends Controller
                     $new_total_value += (float)($new_contractFob * $new_item->order_qty);
                 }
                 $sales_contract->contract_value = $new_total_value;
+                // dd($sales_contract->contract_value);
             }
             // $sales_contract->amend_no      = $sales_contract_amend->amend_no;
 

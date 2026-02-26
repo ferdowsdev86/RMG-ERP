@@ -109,7 +109,7 @@
                                                         <tr>
                                                             <td :colspan="columns.length+1" style="text-align: center;padding: 0;">
                                                                 <h6 class="date_range"
-                                                                    style="font-weight:bold;margin: 0 0 5px 0;">Date:
+                                                                    style="font-weight:bold;margin: 0 0 5px 0;" v-if="report_data.from_date && report_data.to_date">Date:
                                                                     {{ report_data.from_date }} To {{ report_data.to_date }}</h6>
                                                             </td>
                                                         </tr>

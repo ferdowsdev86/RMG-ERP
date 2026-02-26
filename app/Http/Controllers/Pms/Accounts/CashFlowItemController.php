@@ -101,6 +101,67 @@ class CashFlowItemController extends Controller{
             ->get()
             ->keyBy('month');
 
+        // $upasint_qry = DB::table('mbmcomm.cm_bank_acceptance_imp')
+        //     ->selectRaw(
+        //         "value, interest_rate, due_date, supplier_due_date, DATE_FORMAT(due_date, '%Y-%m') as month"
+        //     )
+        //     ->whereNull('dad_status')
+        //     ->whereBetween('due_date', [$from, $to])
+        //     ->groupByRaw("DATE_FORMAT(due_date, '%Y-%m')")
+        //     ->orderBy('month')
+        //     ->get()
+        //     ->keyBy('month');
+
+        // $upasint = [];
+        // foreach($upasint_qry as $k => $rawmp_ftc){
+        //     $val = $rawmp_ftc->value;
+        //     $rate = $rawmp_ftc->interest_rate;
+        //     $ddt = $rawmp_ftc->due_date;
+        //     $sddt = $rawmp_ftc->supplier_due_date;
+        //     $amount = $val * ($rawmp_ftc->interest_rate/100);
+        //     $upasint[$k] = [
+
+        //     ];
+        // }
+
+        //get last 6 months data of 317 & 472 (Bank Charge Import & Export)
+        $from1 = Carbon::now()->subMonths(5)->startOfMonth();
+        $to1   = Carbon::now()->endOfMonth();
+        $bank_charges = DB::table('pms.entry_items as ei')
+        ->join('pms.entries as e', 'ei.entry_id', 'e.id')
+        ->whereIn('ei.chart_of_account_id', [317, 472])
+        ->whereBetween('e.date', [$from1, $to1])
+        ->select(
+            DB::raw("sum(case when debit_credit = 'D' then amount else -amount end) as amount")
+        )
+        ->groupBy('ei.chart_of_account_id')
+        ->first();
+        $bank_charge_avg = $bank_charges->amount / count($prj);
+        $bank_charge_arr = [];
+        foreach($prj->keyBy('month') as $k => $prj_ftc){
+            $bank_charge_arr[$k] = [
+                'amount' => (int) $bank_charge_avg
+            ];
+        }
+
+        //general bank charge
+        $bank_charges = DB::table('pms.entry_items as ei')
+        ->join('pms.entries as e', 'ei.entry_id', 'e.id')
+        ->whereIn('ei.chart_of_account_id', [717])
+        ->whereBetween('e.date', [$from1, $to1])
+        ->select(
+            DB::raw("sum(case when debit_credit = 'D' then amount else -amount end) as amount")
+        )
+        ->groupBy('ei.chart_of_account_id')
+        ->first();
+        $bank_charge_avg = $bank_charges->amount / count($prj);
+        $bank_charge_gen = [];
+        foreach($prj->keyBy('month') as $k => $prj_ftc){
+            $bank_charge_gen[$k] = [
+                'amount' => (int) $bank_charge_avg
+            ];
+        }
+
         $arr = [];
         $cash_bank_coa_ids = ChartOfAccount::whereIn('account_group_id', [156,157,221,222])->pluck('id');
         foreach($qry as $ftc){
@@ -148,7 +209,9 @@ class CashFlowItemController extends Controller{
                         'sort' => $item_ftc->sort,
                         'amount' => $empty_amount,
                         'inp_proj' => $proj,
-                        'rawmp' => $item_ftc->id == 3 ? $rawmp : []
+                        'rawmp' => $item_ftc->id == 3 ? $rawmp : [],
+                        'bank_crg_exp_imp' => $item_ftc->id == 12 ? $bank_charge_arr : [],
+                        'bank_charge_gen' => $item_ftc->id == 14 ? $bank_charge_gen : [],
                     ];    
                 } 
                 
@@ -178,7 +241,9 @@ class CashFlowItemController extends Controller{
                         'sort' => $item_ftc->sort,
                         'amount' => $cr_amount,
                         'inp_proj' => $proj,
-                        'rawmp' => $item_ftc->id == 3 ? $rawmp : []
+                        'rawmp' => $item_ftc->id == 3 ? $rawmp : [],
+                        'bank_crg_exp_imp' => $item_ftc->id == 12 ? $bank_charge_arr : [],
+                        'bank_charge_gen' => $item_ftc->id == 14 ? $bank_charge_gen : [],
                     ];    
                 } 
 
@@ -208,7 +273,9 @@ class CashFlowItemController extends Controller{
                         'sort' => $item_ftc->sort,
                         'amount' => $dr_amount,
                         'inp_proj' => $proj,
-                        'rawmp' => $item_ftc->id == 3 ? $rawmp : []
+                        'rawmp' => $item_ftc->id == 3 ? $rawmp : [],
+                        'bank_crg_exp_imp' => $item_ftc->id == 12 ? $bank_charge_arr : [],
+                        'bank_charge_gen' => $item_ftc->id == 14 ? $bank_charge_gen : [],
                     ];    
                 }
             }

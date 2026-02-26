@@ -489,7 +489,7 @@
 </template>
 
 <script>
-import * as XLSX from 'xlsx';
+import * as XLSX from "xlsx-js-style";
 
 export default {
     name: "SampleDashboard",
@@ -1581,6 +1581,7 @@ export default {
     },
 
     exportUnitProductionPopupToExcel() {
+
         if (!this.modalUnitSampleProduction || this.modalUnitSampleProduction.length === 0) {
             alert("No data to export");
             return;
@@ -1589,29 +1590,22 @@ export default {
         const wb = XLSX.utils.book_new();
         const excelData = [];
 
-        // Title
+        // ===== TITLE =====
         excelData.push([`${this.popupTitle} - ${this.popupSubtitle}`]);
         excelData.push([]);
 
-        // Create header rows (similar to popup display)
-        
-        // Row 1: Unit Names (merged across all their columns)
+        // ===== UNIT HEADER ROW (Row index 2) =====
         const headerRow1 = [];
         this.modalUnitSampleProduction.forEach(unit => {
             const unitName = this.getUnitName(unit.unit_id);
-            // Add unit name with colspan 11
             headerRow1.push(unitName);
-            // Add 10 empty cells to complete the colspan
-            for (let i = 0; i < 10; i++) {
-                headerRow1.push('');
-            }
+            for (let i = 0; i < 10; i++) headerRow1.push('');
         });
         excelData.push(headerRow1);
 
-        // Row 2: Main column headers
+        // ===== COLUMN HEADER ROW (Row index 3) =====
         const headerRow2 = [];
         this.modalUnitSampleProduction.forEach(() => {
-            // Add all 11 column headers for each unit
             headerRow2.push(
                 'Date',
                 'Required Qty',
@@ -1622,105 +1616,148 @@ export default {
                 'MP',
                 'Output/Person',
                 'WH',
-                'Efficiency(%)',
+                'Efficiency (%)',
                 'Remarks'
             );
         });
         excelData.push(headerRow2);
 
-        // Get number of rows from first unit (assuming all units have same number of rows)
+        // ===== DATA ROWS =====
         const rowCount = this.modalUnitSampleProduction[0]?.data.length || 0;
 
-        // Create data rows
         for (let rowIndex = 0; rowIndex < rowCount; rowIndex++) {
-            const dataRow = [];
-            
-            // Add data for each unit
+            const row = [];
+
             this.modalUnitSampleProduction.forEach(unit => {
-                const dayData = unit.data[rowIndex] || {};
-                
-                dataRow.push(
-                    dayData.date ?? '-',                                // Date
-                    dayData.required_qty ?? 0,                          // Required Qty
-                    dayData.target ?? 0,                                 // Target
-                    dayData.total_achievement ?? 0,                      // Achievement (w/Lag)
-                    dayData.achievement ?? 0,                            // Achievement
-                    dayData.avg_smv ?? 0,                                // AVG SMV
-                    dayData.mp ?? 0,                                     // MP
-                    dayData.mp > 0 ? (dayData.achievement / dayData.mp).toFixed(2) : 0,  // Output/Person
-                    dayData.wh ?? 0,                                     // WH
-                    this.calculateEfficiency(dayData) !== '-' ? this.calculateEfficiency(dayData) : 0,  // Efficiency
-                    dayData.remarks ?? '-'                               // Remarks
+                const d = unit.data[rowIndex] || {};
+
+                row.push(
+                    d.date ?? '-',
+                    d.required_qty ?? 0,
+                    d.target ?? 0,
+                    d.total_achievement ?? 0,
+                    d.achievement ?? 0,
+                    d.avg_smv ?? 0,
+                    d.mp ?? 0,
+                    d.mp > 0 ? (d.achievement / d.mp).toFixed(2) : 0,
+                    d.wh ?? 0,
+                    this.calculateEfficiency(d) !== '-' ? this.calculateEfficiency(d) : 0,
+                    d.remarks ?? '-'
                 );
             });
-            
-            excelData.push(dataRow);
+
+            excelData.push(row);
         }
 
-        // Add empty row before totals
+        // ===== EMPTY ROW =====
         excelData.push([]);
 
-        // Create totals row
+        // ===== TOTAL ROW =====
         const totalsRow = [];
+
         this.modalUnitSampleProduction.forEach(unit => {
             totalsRow.push(
-                'TOTAL',                                                // Date column shows TOTAL
-                this.getUnitTotal(unit, 'required_qty'),                // Required Qty
-                this.getUnitTotal(unit, 'target'),                      // Target
-                this.getUnitTotal(unit, 'total_achievement'),           // Achievement (w/Lag)
-                this.getUnitTotal(unit, 'achievement'),                 // Achievement
-                this.getUnitAvg(unit, 'avg_smv'),                       // AVG SMV
-                this.getUnitAvg(unit, 'mp'),                            // MP
-                this.getUnitAvgOutputPerson(unit),                      // Output/Person
-                this.getUnitAvg(unit, 'wh'),                            // WH
-                this.getUnitAvgEffi(unit),                              // Efficiency
-                '-'                                                      // Remarks
+                'TOTAL',
+                this.getUnitTotal(unit, 'required_qty'),
+                this.getUnitTotal(unit, 'target'),
+                this.getUnitTotal(unit, 'total_achievement'),
+                this.getUnitTotal(unit, 'achievement'),
+                this.getUnitAvg(unit, 'avg_smv'),
+                this.getUnitAvg(unit, 'mp'),
+                this.getUnitAvgOutputPerson(unit),
+                this.getUnitAvg(unit, 'wh'),
+                this.getUnitAvgEffi(unit),
+                '-'
             );
         });
-        
+
         excelData.push(totalsRow);
 
+        // ===== CREATE SHEET =====
         const ws = XLSX.utils.aoa_to_sheet(excelData);
 
-        // Calculate column widths
-        const colWidths = [];
-        this.modalUnitSampleProduction.forEach(() => {
-            // Add widths for each unit's 11 columns
-            colWidths.push(
-                { wch: 12 }, // Date
-                { wch: 12 }, // Required Qty
-                { wch: 10 }, // Target
-                { wch: 18 }, // Achievement (w/Lag)
-                { wch: 15 }, // Achievement
-                { wch: 10 }, // AVG SMV
-                { wch: 8 },  // MP
-                { wch: 15 }, // Output/Person
-                { wch: 8 },  // WH
-                { wch: 12 }, // Efficiency
-                { wch: 20 }  // Remarks
-            );
-        });
-        
-        ws['!cols'] = colWidths;
+        const totalColumns = this.modalUnitSampleProduction.length * 11;
+        const totalRows = excelData.length;
 
-        // Add merges for unit names (first row)
+        // ===== MERGE UNIT HEADER ROW =====
         const merges = [];
-        let startCol = 0;
-        this.modalUnitSampleProduction.forEach((_, index) => {
-            const endCol = startCol + 10; // 11 columns - 1 (0-based)
+        let mergeStartCol = 0;
+
+        this.modalUnitSampleProduction.forEach(() => {
             merges.push({
-                s: { r: 1, c: startCol },  // Row 1, start column
-                e: { r: 1, c: endCol }      // Row 1, end column
+                s: { r: 2, c: mergeStartCol },
+                e: { r: 2, c: mergeStartCol + 10 }
             });
-            startCol = endCol + 1;
+            mergeStartCol += 11;
         });
+
         ws['!merges'] = merges;
 
+        // ===== COLUMN WIDTH =====
+        ws['!cols'] = Array(totalColumns).fill({ wch: 14 });
+
+        // ===== UNIT COLORS (Only for Unit Name Row) =====
+        const unitColors = {
+            'MBM': 'FFF4B084',   // Orange
+            'CEIL': 'FF92D050',  // Green
+            'AQL': 'FF9DC3E6',   // Blue
+            'FCL-2': 'FFFFC000'  // Yellow
+        };
+
+        // ===== APPLY DEFAULT STYLE TO ALL CELLS =====
+        for (let r = 0; r < totalRows; r++) {
+            for (let c = 0; c < totalColumns; c++) {
+
+                const cellRef = XLSX.utils.encode_cell({ r, c });
+                if (!ws[cellRef]) continue;
+
+                ws[cellRef].s = {
+                    font: {
+                        bold: r === 3 || r === totalRows - 1 // column header + total row
+                    },
+                    alignment: {
+                        vertical: "center",
+                        horizontal: "center",
+                        wrapText: true
+                    },
+                    border: {
+                        top: { style: "thin" },
+                        bottom: { style: "thin" },
+                        left: { style: "thin" },
+                        right: { style: "thin" }
+                    }
+                };
+            }
+        }
+
+        // ===== COLOR ONLY UNIT HEADER ROW (Row 2) =====
+        let startCol = 0;
+
+        this.modalUnitSampleProduction.forEach(unit => {
+
+            const unitName = this.getUnitName(unit.unit_id);
+            const bgColor = unitColors[unitName] || 'FFFFFFFF';
+
+            for (let c = startCol; c < startCol + 11; c++) {
+
+                const cellRef = XLSX.utils.encode_cell({ r: 2, c });
+                if (!ws[cellRef]) continue;
+
+                ws[cellRef].s.fill = {
+                    fgColor: { rgb: bgColor }
+                };
+
+                ws[cellRef].s.font.bold = true;
+            }
+
+            startCol += 11;
+        });
+
         XLSX.utils.book_append_sheet(wb, ws, "Unit Wise Production");
+
         XLSX.writeFile(wb, `Unit_Wise_Production_${this.fields.month_year}.xlsx`);
     }
-
-    }
+}
 };
 </script>
 
@@ -2025,6 +2062,7 @@ export default {
 .units-container {
     display: flex;
     flex-direction: row;
+    gap: 20px;
     padding: 15px;
     min-width: min-content;
 }

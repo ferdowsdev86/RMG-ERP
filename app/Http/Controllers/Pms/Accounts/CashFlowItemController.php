@@ -224,7 +224,7 @@ class CashFlowItemController extends Controller{
                         'rawmp' => $item_ftc->id == 3 ? $rawmp : [],
                         'bank_crg_exp_imp' => $item_ftc->id == 12 ? $bank_charge_arr : [],
                         'bank_charge_gen' => $item_ftc->id == 14 ? $bank_charge_gen : [],
-                        'stl_drawdown' => $item_ftc->id == 10 ? $stl_drawdown : [],
+                        'stl_drawdown' => in_array($item_ftc->id, [10, 31]) ? $stl_drawdown : [],
                     ];    
                 } 
                 
@@ -257,7 +257,7 @@ class CashFlowItemController extends Controller{
                         'rawmp' => $item_ftc->id == 3 ? $rawmp : [],
                         'bank_crg_exp_imp' => $item_ftc->id == 12 ? $bank_charge_arr : [],
                         'bank_charge_gen' => $item_ftc->id == 14 ? $bank_charge_gen : [],
-                        'stl_drawdown' => $item_ftc->id == 10 ? $stl_drawdown : [],
+                        'stl_drawdown' => in_array($item_ftc->id, [10, 31]) ? $stl_drawdown : [],
                     ];    
                 } 
 
@@ -290,7 +290,7 @@ class CashFlowItemController extends Controller{
                         'rawmp' => $item_ftc->id == 3 ? $rawmp : [],
                         'bank_crg_exp_imp' => $item_ftc->id == 12 ? $bank_charge_arr : [],
                         'bank_charge_gen' => $item_ftc->id == 14 ? $bank_charge_gen : [],
-                        'stl_drawdown' => $item_ftc->id == 10 ? $stl_drawdown : [],
+                        'stl_drawdown' => in_array($item_ftc->id, [10, 31]) ? $stl_drawdown : [],
                     ];    
                 }
             }

@@ -94,7 +94,7 @@
                                                 <template v-else-if="dt.id == 14">
                                                     {{ Number(dt.bank_charge_gen[proj.raw_month]?.amount).toFixed(2) }}
                                                 </template>
-                                                <template v-else-if="dt.id == 10">
+                                                <template v-else-if="dt.id == 10 || dt.id == 31">
                                                     {{ Number(dt.stl_drawdown[proj.raw_month]?.amount).toFixed(2) }}
                                                 </template>
                                                 <template>

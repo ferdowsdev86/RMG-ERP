@@ -461,14 +461,14 @@ class CostOfMaterialReportController extends Controller
                     '0' as finishing_qty,
                     '0' as pt_daily_line_target_id,
                     SUM(a.inv_qty) as ship_qty,
-                    SUM(a.value) as ship_value,
+                    ROUND(SUM(a.value),2) as ship_value,
                     ROUND(SUM(a.value)/SUM(a.inv_qty), 2) as ship_unit_price,
 
                     CASE WHEN o.factory_unit_id = 16 THEN o.unit_id WHEN o.factory_unit_id IN (1,2,3) THEN o.factory_unit_id ELSE o.prod_unit END as _unit_id
                 ")
-                
+                ->whereNull('a.hub_export_master_id')
                 ->when($request->criteria == 2 && $from_date && $to_date,function($q) use ($from_date,$to_date){
-                    $q->whereBetween('e.ex_factory_date',[$from_date,$to_date]);
+                    $q->whereRaw('COALESCE(e.ex_factory_date,e.hub_ex_factory_date) BETWEEN ? AND ?',[$from_date,$to_date]);
                 })
                 ->when($request->criteria == 3 && $from_date && $to_date,function($q) use ($from_date,$to_date){
                     $q->whereBetween('e.vessel_sail',[$from_date,$to_date]);

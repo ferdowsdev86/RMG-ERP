@@ -748,7 +748,7 @@ class BudgetController extends Controller
                     'budget_input_by',
                     'budget_approved_by'
                 ])
-                ->where('budget_amount', '>', 0)
+                // ->where('budget_amount', '>', 0)
                 ->when(!$auth_check, function ($q) use ($user_unit_id) {
                     $q->where('unit_id', $user_unit_id);
                 })
@@ -769,6 +769,7 @@ class BudgetController extends Controller
                 ->orderBy('month', 'desc')
                 ->get();
             }
+            // dd($budgetData);
         }
 
         $data = [

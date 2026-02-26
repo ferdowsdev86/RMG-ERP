@@ -100,7 +100,7 @@ class CashFlowItemController extends Controller{
             ->orderBy('month')
             ->get()
             ->keyBy('month');
-
+            
         // $upasint_qry = DB::table('mbmcomm.cm_bank_acceptance_imp')
         //     ->selectRaw(
         //         "value, interest_rate, due_date, supplier_due_date, DATE_FORMAT(due_date, '%Y-%m') as month"
@@ -162,6 +162,18 @@ class CashFlowItemController extends Controller{
             ];
         }
 
+        //stl drawdown
+        $stl_drawdown = DB::table('pms.loans')
+            ->selectRaw("
+                DATE_FORMAT(satelment_date, '%Y-%m') as month,
+                SUM(principal) as amount
+            ")
+            ->whereBetween('satelment_date', [$from, $to])
+            ->groupByRaw("DATE_FORMAT(satelment_date, '%Y-%m')")
+            ->orderBy('month')
+            ->get()
+            ->keyBy('month');
+
         $arr = [];
         $cash_bank_coa_ids = ChartOfAccount::whereIn('account_group_id', [156,157,221,222])->pluck('id');
         foreach($qry as $ftc){
@@ -212,6 +224,7 @@ class CashFlowItemController extends Controller{
                         'rawmp' => $item_ftc->id == 3 ? $rawmp : [],
                         'bank_crg_exp_imp' => $item_ftc->id == 12 ? $bank_charge_arr : [],
                         'bank_charge_gen' => $item_ftc->id == 14 ? $bank_charge_gen : [],
+                        'stl_drawdown' => $item_ftc->id == 10 ? $stl_drawdown : [],
                     ];    
                 } 
                 
@@ -244,6 +257,7 @@ class CashFlowItemController extends Controller{
                         'rawmp' => $item_ftc->id == 3 ? $rawmp : [],
                         'bank_crg_exp_imp' => $item_ftc->id == 12 ? $bank_charge_arr : [],
                         'bank_charge_gen' => $item_ftc->id == 14 ? $bank_charge_gen : [],
+                        'stl_drawdown' => $item_ftc->id == 10 ? $stl_drawdown : [],
                     ];    
                 } 
 
@@ -276,6 +290,7 @@ class CashFlowItemController extends Controller{
                         'rawmp' => $item_ftc->id == 3 ? $rawmp : [],
                         'bank_crg_exp_imp' => $item_ftc->id == 12 ? $bank_charge_arr : [],
                         'bank_charge_gen' => $item_ftc->id == 14 ? $bank_charge_gen : [],
+                        'stl_drawdown' => $item_ftc->id == 10 ? $stl_drawdown : [],
                     ];    
                 }
             }

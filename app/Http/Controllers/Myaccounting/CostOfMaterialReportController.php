@@ -364,8 +364,8 @@ class CostOfMaterialReportController extends Controller
     public function reportDataNew(Request $request)
     {
         list($from_date, $to_date, $unit_ids, $buyer_ids, $order_id, $po_id) = [
-            $request->from_date,
-            $request->to_date,
+            $request->from_date ?? null,
+            $request->to_date ?? null,
             $request->unit_ids ?? [],
             $request->buyer_ids ?? [],
             $request->order_id,
@@ -1002,8 +1002,8 @@ class CostOfMaterialReportController extends Controller
 
         $data['generated_at']   = date('d F, Y h:i: A');
         $data['generated_by']   = auth()->user()->name;
-        $data['from_date']      = date('d-M-Y',strtotime($from_date));
-        $data['to_date']        = date('d-M-Y',strtotime($to_date));
+        $data['from_date']      = $from_date ? date('d-M-Y',strtotime($from_date)) : null;
+        $data['to_date']        = $to_date ? date('d-M-Y',strtotime($to_date)) : null;
 
         return response()->json($data);
     }

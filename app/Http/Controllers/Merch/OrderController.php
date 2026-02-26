@@ -3046,7 +3046,7 @@ class OrderController extends Controller
                 ->groupBy('a.mr_order_entry_order_id')
                 ->first();
 
-            $shipQty = DB::table('mbmcomm.export_child_po_info')->where('mr_order_entry_order_id', $id)->sum('inv_qty');
+            $shipQty = DB::table('mbmcomm.export_child_po_info')->where('mr_order_entry_order_id', $id)->whereNull('hub_export_master_id')->sum('inv_qty');
      
             if($prodOrd != null) {
                 $prodOrd->cut_to_ship_ratio = 0;

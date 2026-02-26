@@ -25,7 +25,37 @@ class DashboardReportController extends Controller
 
     public function index(Request $request)
     {
-        dd("HI");
+        // dd($request->all());
+        $data['request'] = $request->all();
+        if(isset($request->unit) && $request->unit != null) {
+            $unitList = explode(',', $request->unit);
+        }else {
+            $unitList = [1,2,3,8,10,19];
+        }
+        $data['request']['hourly_report'] = false;
+        if(isset($request->hourly_report) && $request->hourly_report == 'yes'){
+            $data['request']['hourly_report'] = true;
+        }
+        
+        $query = DB::table('hr_unit')
+            ->select(
+                'hr_unit_id as id', 
+                // 'hr_unit_short_name as name'
+                DB::raw("CASE WHEN hr_unit_short_name = 'CEW-1' THEN 'CEW' ELSE hr_unit_short_name END as name")
+            )
+            ->whereIn('hr_unit_id', $unitList);
+
+        if (!isset($request->source) || $request->source !== 'mail') {
+            // check use login
+            if (!auth()->check()) {
+                return redirect()->guest(route('login'));
+            }
+            $query->whereIn('hr_unit_id', auth()->user()->unit_permissions());
+            $data['request']['hourly_report'] = auth()->user()->can('Group Hourly Production');
+        }
+        $data['request']['unit_list'] = $query->get();
+        // dd($data);
+        return view('reports.index', $data);
     }
 
     public function summaryData(Request $request)
@@ -98,6 +128,11 @@ class DashboardReportController extends Controller
             if (in_array(8, $units)) {
                 $attendance = $attendance->merge(
                     $this->getAttendanceData('hr_attendance_cew', $startDate, $date, 8)['att'] ?? []
+                );
+            }
+            if (in_array(10, $units)) {
+                $attendance = $attendance->merge(
+                    $this->getAttendanceData('hr_attendance', $startDate, $date, 10)['att'] ?? []
                 );
             }
             $attendance = $attendance->keyBy('as_id');
@@ -207,7 +242,7 @@ class DashboardReportController extends Controller
                 return $u->groupBy('new_department_id')->map(function ($d, $dk) {
                     return [
                         'id' => $dk??0,
-                        'name'  => $d->first()->department??'(Blank)',
+                        'name'  => ucfirst(strtolower($d->first()->department??'(Blank)')),
                         'count'=> $d->count(),
                         'salary' => $d->sum('gross'),
                         'ot_count' => $d->where('as_ot', 1)->count(),
@@ -239,7 +274,7 @@ class DashboardReportController extends Controller
                 return [
                     'employees'       => $total,
                     'operator'        => $totalOperator,
-                    'budget'          => $getBudget[$uk]?$getBudget[$uk]->total_emp:0,
+                    'budget'          => isset($getBudget[$uk])?$getBudget[$uk]->total_emp:0,
                     'total_salary'    => $u->sum('gross'),
                     'present_salary'  => $u->where('att_status','!=','a')->sum('gross'),
                     'absent_salary'   => $u->where('att_status','a')->sum('gross'),
@@ -503,6 +538,7 @@ class DashboardReportController extends Controller
 
             $employees = DB::table('hr_as_basic_info as b')
                 ->select([
+                    'b.new_section_id', 'b.new_subsection_id',
                     DB::raw("IFNULL(s.hr_section_name, '(Blank)') as section"),
                     DB::raw("IFNULL(sub.hr_subsection_name, '(Blank)') as sub_section"),
                     DB::raw("COUNT(*) as total"),
@@ -538,6 +574,7 @@ class DashboardReportController extends Controller
                 // Section (inner pie)
                 if (!isset($resultSection[$section])) {
                     $resultSection[$section] = [
+                        'id' => $row->new_section_id,
                         'name' => $section,
                         'value' => 0,
                         'salary' => $row->total_salary
@@ -547,6 +584,7 @@ class DashboardReportController extends Controller
 
                 // Sub-section (outer pie)
                 $resultSub[] = [
+                    'id' => $row->new_subsection_id,
                     'name' => $sub,
                     'value' => $count,
                     'section' => $section,
@@ -671,6 +709,70 @@ class DashboardReportController extends Controller
         } catch (\Exception $e) {
             return response()->json([
                 'type' => 'error', 
+                'message' => $e->getMessage()
+            ]);
+        }
+    }
+
+    public function employees(Request $request)
+    {
+        // dd($request->all());
+        try {
+            $date  = date('Y-m-d', strtotime($request->report_date));
+            $units = $request->unit;
+            $employees = DB::table('hr_as_basic_info as b')
+                ->select([
+                    'b.as_unit_id',
+                    'b.as_location',
+                    'b.associate_id',
+                    'b.as_name',
+                    'b.as_ot',
+                    'b.associate_id',
+                    'b.as_gender as gender',
+                    // 'b.new_department_id',
+                    // 'b.new_section_id',
+                    // 'b.new_subsection_id',
+                    // 'b.as_location',
+                    // 'b.as_shift_id',
+                    'u.hr_unit_short_name as unit',
+                    'l.hr_location_name as location',
+                    'd.hr_department_name',
+                    's.hr_section_name',
+                    'sub.hr_subsection_name',
+                    'deg.hr_designation_name',
+                    DB::raw("CASE WHEN b.as_ot = 1 THEN 'OT' ELSE 'Non-OT' END as ot_status"),
+                    DB::raw("CASE WHEN b.as_unit_id IN (1,4,5) THEN 1 ELSE b.as_unit_id END as unit_id"),
+                    DB::raw('COALESCE(ben.ben_current_salary,0) as gross'),
+                    DB::raw('COALESCE(ben.ben_basic,0) as basic'),
+                ])
+                ->leftJoin('hr_benefits as ben', 'b.associate_id', '=', 'ben.ben_as_id')
+                ->leftJoin('hr_unit as u', 'b.as_unit_id', '=', 'u.hr_unit_id')
+                ->leftJoin('hr_designation as deg', 'b.as_designation_id', '=', 'deg.hr_designation_id')
+                ->leftJoin('hr_location as l', 'b.as_location', '=', 'l.hr_location_id')
+                ->leftJoin('hr_department_new as d', 'b.new_department_id', '=', 'd.hr_department_id')
+                ->leftJoin('hr_section_new as s', 'b.new_section_id', '=', 's.hr_section_id')
+                ->leftJoin('hr_subsection_new as sub', 'b.new_subsection_id', '=', 'sub.hr_subsection_id')
+                ->whereIn('b.as_unit_id', $units)
+                ->where('b.as_doj', '<=', $date)
+                ->where('b.new_department_id', $request->department)
+                ->where('b.new_section_id', $request->section)
+                ->where('b.new_subsection_id', $request->subsection)
+                ->where(function ($q) use ($date) {
+                    $q->where('b.as_status', 1)
+                      ->orWhere(function ($q) use ($date) {
+                          $q->whereIn('b.as_status',[2,3,4,5,6,7,8])
+                            ->where('b.as_status_date', '>', $date);
+                      });
+                })
+                ->orderBy('b.as_unit_id', 'asc')
+                ->get();
+            return response()->json([
+                'type' => 'success',
+                'data' => $employees
+            ]);
+        } catch (\Exception $e) {
+            return response()->json([
+                'type' => 'error',
                 'message' => $e->getMessage()
             ]);
         }

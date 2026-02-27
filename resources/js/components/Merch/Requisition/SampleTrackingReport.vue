@@ -174,7 +174,7 @@
                                             <th class="font-weight-bold">{{ totalSummary.totalFinishingQty }}</th>
                                             <th class="font-weight-bold">{{ totalSummary.totalSubmission }}</th>
                                             <th class="font-weight-bold">{{ totalSummary.totalReject }}</th>
-                                            <th :class="totalSummary.totalBalance < 0 ? 'negative-balance' : ''"
+                                            <th :class="totalSummary.totalBalance < 0 ? 'text-danger' : ''"
                                                 class="font-weight-bold">
                                                 {{ totalSummary.totalBalance }}
                                             </th>
@@ -184,15 +184,17 @@
                                         </tr>
                                     </thead>
                                     <tbody class="scrollable-body">
-                                        <tr v-for="(data, i) in prodData" :key="i" :class="getRowClass(data)">
+                                        <tr v-for="(data, i) in prodData" :key="i">
                                             <td class="nowrap">{{ data.unit ? data.unit : '-' }}</td>
                                             <td class="nowrap">{{ data.buyer ? data.buyer : '-' }}</td>
-                                            <td class="nowrap">{{ data.style_no ? data.style_no : '-' }}</td>
+                                            <td class="nowrap style-cell" :title="data.style_no ? data.style_no : ''">
+                                                {{ data.style_no ? truncateText(data.style_no, 15) : '-' }}
+                                            </td>
                                             <td class="nowrap">{{ data.requisition_type ? data.requisition_type : '-' }}</td>
                                             <td class="nowrap">{{ data.req_no ? data.req_no : '-' }}</td>
                                             <td class="nowrap">{{ data.requisition_date ? data.requisition_date : '-' }}</td>
                                             <td class="nowrap">{{ data.pcd ? data.pcd : '-' }}</td>
-                                            <td class="nowrap">{{ data.required_date ? data.required_date : '-' }}</td>
+                                            <td class="nowrap" :class="getRowClass(data)">{{ data.required_date ? data.required_date : '-' }}</td>
                                             <td class="nowrap">{{ data.sample_start_date ? data.sample_start_date : '-' }}</td>
                                             <td class="nowrap">
                                                 <a data-toggle="tooltip" data-placement="top" title="TNA" data-original-title="TNA" @click="tnaData(data)" class="text-primary">{{ data.quantity ? data.quantity : '-' }}</a>
@@ -474,11 +476,16 @@ export default {
             };
         },
 
+        truncateText(text, length) {
+            if (!text) return '';
+            return text.length > length ? text.substring(0, length) + '...' : text;
+        },
+
         balanceClass(row) {
             if (!row.quantity || !row.delivery_qty) return '';
 
             const balance = row.quantity - (row.delivery_qty + row.reject_qty);
-            return balance < 0 ? 'negative-balance' : '';
+            return balance;
         },
 
         // New method to determine row class based on conditions
@@ -487,7 +494,7 @@ export default {
             const buyerSubmission = Number(data.delivery_qty) || 0;
             const buyerSubmissionDate = data.required_date;
 
-            // Only apply rule when wash balance > 0 AND buyer submission = 0
+            // Only apply rule when wash balance > 0 or buyer submission = 0
             if (washBalance > 0 || buyerSubmission === 0) {
 
                 if (buyerSubmissionDate) {
@@ -503,19 +510,19 @@ export default {
 
                     // If date already passed
                     if (diffDays < 0) {
-                        return 'row-danger';
+                        return 'bg-danger text-black';
                     }
 
                     // If date is within next 2 days (0, 1, or 2 days)
                     if (diffDays <= 2) {
-                        return 'row-warning';
+                        return 'bg-warning text-black';
                     }
 
                     // More than 2 days → no color
                     return '';
                 } else {
                     // No submission date → warning
-                    return 'row-warning';
+                    return 'bg-warning text-black';
                 }
             }
 
@@ -554,7 +561,7 @@ export default {
                     return false;
                 });
 
-                return hasWarning ? 'wash-balance-warning' : '';
+                return hasWarning ? 'bg-danger' : '';
             } catch (e) {
                 console.error('Error parsing wash stage details:', e);
                 return '';
@@ -831,45 +838,6 @@ export default {
 </script>
 
 <style scoped>
-.negative-balance {
-    color: red;
-    font-weight: bold;
-}
-
-/* New class for Wash Balance warning */
-.wash-balance-warning {
-    color: #dc3545;
-    font-weight: bold;
-    background-color: rgba(220, 53, 69, 0.1);
-}
-
-.wash-balance-warning:hover {
-    background-color: rgba(220, 53, 69, 0.2);
-}
-
-/* Row color classes */
-.row-danger {
-    background-color: #f8d7da !important;  /* Light red */
-}
-
-.row-danger td {
-    background-color: #f8d7da !important;
-}
-
-.row-warning {
-    background-color: #fff3cd !important;  /* Light yellow */
-}
-
-.row-warning td {
-    background-color: #fff3cd !important;
-}
-
-.row-danger .clickable:hover,
-.row-warning .clickable:hover {
-    background-color: inherit !important;
-    opacity: 0.9;
-}
-
 .table-container {
     position: relative;
     height: calc(100vh - 320px); /* Adjust this value based on your header height */
@@ -959,5 +927,12 @@ export default {
 
 .table-container::-webkit-scrollbar-thumb:hover {
     background: #555;
+}
+.style-cell {
+    max-width: 150px;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    cursor: default;
 }
 </style>

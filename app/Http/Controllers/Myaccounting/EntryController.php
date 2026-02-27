@@ -1011,58 +1011,66 @@ class EntryController extends Controller
 
                             $iou_txt = 'IOU';
                             $iou_txt2 = 'Adjustment';
-
+                            $iou_adjusted = 0;
                             if(isset($ftc['credit']) && $ftc['credit'] > 0){
-                                //cash amount receive against LOAN
-                                $iou_category = 0;
+                                //cash amount adjust against IOU/LOAN
                                 if($req->journal_type == 3){
                                     $iou_category = 1;
                                     $iou_txt = 'LOAN';
+                                } else {
+                                    $iou_category = 0;
+                                    $iou_txt = 'IOU';
+                                }
 
-                                    $iou_list = IOUAdjustment::with('debit_coa','employee')
-                                    ->where('iou_category', $iou_category)
-                                    ->where([['employee_id', $ftc['employee_id']],['aj_status','<>',2]])
-                                    ->whereNotNull('paid_by')
-                                    ->orderBy('id','asc')
-                                    ->get();
+                                $billAmount = $ftc['credit'];
 
-                                    if(!$iou_list->isEmpty()){
-                                        $iouAmount = collect($iou_list)->map(function($i){
-                                            return $i->total_amount - ($i->total_rcvd_amount ?? 0);
-                                        })->sum();
+                                $iou_list = IOUAdjustment::with('debit_coa','employee')
+                                ->where('iou_category', $iou_category)
+                                ->where([
+                                    ['employee_id', $ftc['employee_id']],
+                                    ['aj_status', '<>', 2]
+                                ])
+                                ->whereNotNull('paid_by')
+                                ->orderBy('id','asc')
+                                ->get();
 
-                                        if(($iouAmount) >= $billAmount)
-                                        {
-                                            $total_aj_amount = 0;
-                                            foreach ($iou_list as $key => $iou) {
-                                                if($billAmount > 0){
-                                                    $iou_data = IOUAdjustment::find($iou->id);
-                                                    $iou_total_aj_amount = 0;
-                                                    $iou_due_amount = $iou_data->total_amount - ($iou_data->total_rcvd_amount ?? 0);
-                                                    $adjusted_amount = $iou_due_amount == $billAmount ? $billAmount : ($iou_due_amount > $billAmount ? $billAmount : $iou_due_amount);
-                                                    $billAmount -= $adjusted_amount;
-                                                    $iou_data->total_rcvd_amount += $adjusted_amount;
-                                                    $iou_total_aj_amount += $adjusted_amount;
-                                                    $total_aj_amount += $adjusted_amount;
-                                                    $iou_data->aj_status = $iou_data->total_rcvd_amount == $iou_data->total_amount ? 2 : 1;//1=Partial,2=Full
-                                                    $iou_data->update();
-                                                    $iouData .= $iou_data->iou_code.', ';
-                                                }
+                                if(!$iou_list->isEmpty()){
+                                    $iouAmount = collect($iou_list)->map(function($i){
+                                        return $i->total_amount - ($i->total_rcvd_amount ?? 0);
+                                    })->sum();
+
+                                    if(($iouAmount) >= $billAmount)
+                                    {
+                                        $total_aj_amount = 0;
+                                        foreach ($iou_list as $key => $iou) {
+                                            if($billAmount > 0){
+                                                $iou_data = IOUAdjustment::find($iou->id);
+                                                $iou_total_aj_amount = 0;
+                                                $iou_due_amount = $iou_data->total_amount - ($iou_data->total_rcvd_amount ?? 0);
+                                                $adjusted_amount = $iou_due_amount == $billAmount ? $billAmount : ($iou_due_amount > $billAmount ? $billAmount : $iou_due_amount);
+                                                $billAmount -= $adjusted_amount;
+                                                $iou_data->total_rcvd_amount += $adjusted_amount;
+                                                $iou_total_aj_amount += $adjusted_amount;
+                                                $total_aj_amount += $adjusted_amount;
+                                                $iou_data->aj_status = $iou_data->total_rcvd_amount == $iou_data->total_amount ? 2 : 1;//1=Partial,2=Full
+                                                $iou_data->update();
+                                                $iouData .= $iou_data->iou_code.', ';
+                                                $iou_adjusted = 1;
                                             }
-                                        }else{
-                                            $data['message'] = $iou_txt." amount $iouAmount not enough to adjust bill!";
-                                            return $data;
                                         }
-                                    } else {
-                                        $data['message'] = 'No '.$iou_txt.' Data Found to Adjust!';
+                                    }else{
+                                        $data['message'] = $iou_txt." amount $iouAmount not enough to adjust bill!";
                                         return $data;
                                     }
+                                } else {
+                                    $data['message'] = 'No '.$iou_txt.' Data Found to Adjust!';
+                                    return $data;
+                                }
 
-                                    if($iouData){
-                                        $d = Entry::find($entry->id);
-                                        $d->notes = $d->notes ? $d->notes.", ".$iou_txt." :: $iouData Adjustment. ". ($uInfo ? $uInfo->name.' ('.$uInfo->associate_id.')' : '') : $d->notes;
-                                        $d->save();
-                                    }
+                                if($iouData){
+                                    $d = Entry::find($entry->id);
+                                    $d->notes = $d->notes ? $d->notes.", ".$iou_txt." :: $iouData Adjustment. ". ($uInfo ? $uInfo->name.' ('.$uInfo->associate_id.')' : '') : $d->notes;
+                                    $d->save();
                                 }
                             } else if(isset($ftc['debit']) && $ftc['debit'] > 0){
                                 if($req->journal_type == 4){
@@ -1078,6 +1086,7 @@ class EntryController extends Controller
                                     $iou_qry->finance_sent_dt = now();
                                     $iou_qry->iou_approval_status = 1;
                                     $iou_qry->iou_approved_by = auth()->user()->id;
+                                    $iou_qry->approved_by = auth()->user()->id;
                                     $iou_qry->approval_status = 1;
                                     $iou_qry->approved_date = date('Y-m-d');
                                     $iou_qry->total_amount = $ftc['debit'] ?? 0;
@@ -1101,23 +1110,23 @@ class EntryController extends Controller
                                     $iou_txt2 = 'Advance';    
                                 }
                             }
-
-                            if(in_array($req->journal_type, [3, 4])){
-                                EmployeeLedger::create([
-                                    'employee_id' => $ftc['employee_id'],
-                                    'date' => $req->date,
-                                    'debit' => isset($ftc['debit']) ? $ftc['debit'] : 0,
-                                    'credit' => isset($ftc['credit']) ? $ftc['credit'] : 0,
-                                    'payment_type' => 'cash',
-                                    'payment_details' => $iou_txt.' '.$iou_txt2,
-                                    'notes' => $iou_txt." :: $iouData ".$iou_txt2,
-                                    'bank_account_id' => 0,
-                                    'exchange_rate_id' => 194,
-                                    'subject_type' => 'App\Models\PmsModels\Accounts\Entry',
-                                    'subject_id' => '',
-                                    'entry_id' => $entry->id
-                                ]);    
-                            }
+                            
+                            EmployeeLedger::create([
+                                'employee_id' => $ftc['employee_id'],
+                                'date' => $req->date,
+                                'debit' => isset($ftc['debit']) ? $ftc['debit'] : 0,
+                                'credit' => isset($ftc['credit']) ? $ftc['credit'] : 0,
+                                'payment_type' => 'cash',
+                                'payment_details' => $iou_txt.' '.$iou_txt2,
+                                'notes' => $iou_txt." :: $iouData ".$iou_txt2,
+                                'bank_account_id' => 0,
+                                'exchange_rate_id' => 194,
+                                'subject_type' => 'App\Models\PmsModels\Accounts\Entry',
+                                'subject_id' => '',
+                                'entry_id' => $entry->id,
+                                'created_by' => auth()->user()->id,
+                                'iou_adjusted' => $iou_adjusted
+                            ]);
                         }
                     } else {
                         DB::rollback();

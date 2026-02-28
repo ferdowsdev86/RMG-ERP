@@ -6676,6 +6676,7 @@ class SalesContractController extends Controller
             ->leftJoin("hr_unit as u", "u.hr_unit_id", "s.hr_unit_id")
             ->leftJoin('cm_sales_contract_order as o', 'o.cm_sales_contract_amend_id', '=', 'a.id')
             ->leftJoin('mr_purchase_order as p', 'p.mr_order_entry_order_id', 'o.mr_order_entry_order_id')
+            // ->leftJoin('mr_order_entry as ord', 'odr.order_id', 'o.mr_order_entry_order_id')
             ->leftJoin('mr_material_color as c', 'c.clr_id', 'p.clr_id')
             ->leftJoin('mr_style as st', 'st.stl_id', 'o.stl_id')
             ->leftJoin('mr_garment_type as g', 'g.gmt_id', 'st.gmt_id')
@@ -6688,6 +6689,9 @@ class SalesContractController extends Controller
                 's.close_date', 
                 DB::raw("DATE_FORMAT(s.apparel_issue_date, '%d/%m/%Y') AS apparel_issue_date"), 
                 's.lsa_status',
+                'a.id as amendment_id',
+                'a.contract_qty as amendment_contract_qty',
+                'a.contract_value as amendment_contract_value',
                 'a.*', 
                 'o.*', 
                 'u.hr_unit_name', 
@@ -6710,7 +6714,7 @@ class SalesContractController extends Controller
                 'st.stl_no'
             )
             ->get();
-            
+
         // dd($salesContract);
 
 

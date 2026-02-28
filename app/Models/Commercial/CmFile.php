@@ -60,6 +60,10 @@ class CmFile extends Model
     {
         return $this->belongsTo(MainBank::class, 'bank_id', 'id');
     }
+    public function buyer()
+    {
+        return $this->belongsTo(MrBuyer::class, 'buyer_id', 'b_id');
+    }
 
     // public function getTotalInvoiceQtyAttribute()
     // {

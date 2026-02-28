@@ -6,7 +6,7 @@ use Illuminate\Database\Eloquent\Model;
 
 class FromDate extends Model
 {
-	protected $table = "cm_from_date";
+	protected $table = "mbmcomm.setup_btb_from_date";
 
     public $timestamps = false;  
 }

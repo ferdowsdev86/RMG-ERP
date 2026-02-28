@@ -1794,6 +1794,18 @@
                                                 </div>
                                               </a>
                                             </div>
+                                            <div class="col-sm-25 ml-4 mr-0">
+                                              <a href="{{ url('accounting/cash-flow-working-report') }}">
+                                                <div class="feature-effect-box wow fadeInUp" data-wow-duration="0.4s">
+                                                  <div class="feature-i-small iq-bg-primary d-block mauto">
+                                                    <i class="fa fa-book"></i>
+                                                  </div>
+                                                  <div class="feature-icon-small">
+                                                      <h5>Cash Flow Working Report</h5>
+                                                  </div>
+                                                </div>
+                                              </a>
+                                            </div>
                                         </div>
                                       </div>
                                   </section>

@@ -412,9 +412,11 @@
             <tr>
                 <td style="padding: 5px 0px; text-align: center;" colspan="2">&nbsp;</td>
                 <th style="padding: 5px 0px; text-align: center;">TOTAL:</th>
-                <th style="padding: 5px 0px; text-align: center;">{{ number_format($totalQty, 0, '.', ',') }}</th>
+                <th style="padding: 5px 0px; text-align: center;">{{ number_format($data['details']->first()->amendment_contract_qty, 0, '.', ',') }}</th>
+                <!-- <th style="padding: 5px 0px; text-align: center;">{{ number_format($totalQty, 0, '.', ',') }}</th> -->
                 <td style="padding: 5px 0px; text-align: center;">&nbsp;</td>
-                <th style="padding: 5px 0px; text-align: center;">${{ number_format($totalValue, 2, '.', ',') }}</th>
+                <th style="padding: 5px 0px; text-align: center;">${{ number_format($data['details']->first()->amendment_contract_value, 2, '.', ',') }}</th>
+                <!-- <th style="padding: 5px 0px; text-align: center;">${{ number_format($totalValue, 2, '.', ',') }}</th> -->
                 <td style="padding: 5px 0px; text-align: center;">&nbsp;</td>
                 <th style="padding: 5px 0px; text-align: center;">${{ number_format($totalOtherValue, 2, '.', ',') }}</th>
                 <!-- <td style="padding: 5px 5px 5px 0px; text-align: right;">&nbsp;</td> -->

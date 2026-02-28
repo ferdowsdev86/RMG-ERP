@@ -204,10 +204,11 @@
                         <div class="panel-body">
                             <div class="row">
                                 <div class="col">
-                                    <h4 class="text-center text-primary fwb"><i class="fa fa-users"></i> Employees</h4>
+                                    <h4 class="text-right text-primary fwb"><i class="fa fa-users"></i> Employees</h4>
                                 </div>
+
                                 <div class="col">
-                                    <h4 class="text-center text-primary fwb">৳ Salary</h4>
+                                    <h4 class="text-left text-primary fwb" style="margin-left: 75px;">৳ Salary</h4>
                                 </div>
                             </div>
                             <div class="order-table table-responsive" style="max-height: 280px;  overflow: auto">
@@ -529,10 +530,18 @@
                 <div class="modal-header">
                     <div class="row w-100">
                         <div class="col-md-8 d-flex">
-                            <a class="view prev_btn-job" data-toggle="tooltip" @click="closeModal('chartDetailsModal')" data-placement="top" title="" data-original-title="Back to Report">
-                            <i class="las la-chevron-left"></i>
-                            </a>
-                            <h5 class="modal-title right-modal-title text-center capitalize" id="modal-title-common"> Department - {{ department_chart_modal?.row?.name || '' }} Breakdown </h5>
+                            <template v-if="viewMode === 'subsection'">
+                                <a class="view prev_btn-job" data-placement="top" @click="backToSection()" title="Back to Department" data-original-title="Back to Department">
+                                <i class="las la-chevron-left"></i>
+                                </a>
+                                <h5 class="text-center right-modal-title capitalize"> Section - {{ viewModeName || '' }} Breakdown </h5>
+                            </template>
+                            <template v-else>
+                                <a class="view prev_btn-job" data-toggle="tooltip" @click="closeModal('chartDetailsModal')" data-placement="top" title="" data-original-title="Back to Report">
+                                <i class="las la-chevron-left"></i>
+                                </a>
+                                <h5 class="modal-title right-modal-title text-center capitalize" id="modal-title-common"> Department - {{ department_chart_modal?.row?.name || '' }} Breakdown </h5>
+                            </template>
                         </div>
                         <div class="col-md-4 d-flex justify-content-end">
                             <div>
@@ -690,6 +699,7 @@ export default {
             subsections: [],
             pieChart: null,
             viewMode: 'section',
+            viewModeName: '',
             filteredSubsections: [],
             selectedDepartment: null,
             selectedSection: null,
@@ -1040,760 +1050,7 @@ export default {
 
           return lines.join('\n');
         },
-        /*renderDepartmentChart() {
-            const chart = echarts.init(this.$refs.departmentChart);
-            const COLORS = [
-              '#b5c86b', // olive
-              '#6db57f', // green
-              '#8dbc6f', // light green
-              '#ffc94a', // yellow
-              '#ff8a5b', // orange
-              '#f2d046', // gold
-              '#ffa64d', // orange soft
-              '#ffd24a', // yellow soft
-              '#ff8c5a'
-            ];
-          const departments = this.departmentSummary.map(d => ({
-            name: d.name && d.name.trim() !== '' ? d.name : '(Blank)',
-            value: d.count || 0
-          }));
-
-          const names = departments.map(d => d.name);
-          const values = departments.map(d => d.value);
-
-          chart.setOption({
-            grid: {
-              left: 220,
-              right: 50,
-              top: 20,
-              bottom: 20
-            },
-
-            tooltip: {
-              trigger: 'item',
-              formatter: ({ name, value }) =>
-                `<b>${name}</b><br/>Employees: ${value}`
-            },
-
-            xAxis: {
-              type: 'value',
-              splitLine: {
-                show: true,
-                lineStyle: {
-                  color: '#e5e7eb'
-                }
-              },
-              axisLabel: {
-                // formatter: v => v.toLocaleString()
-                show: false
-              }
-            },
-
-            yAxis: {
-              type: 'category',
-              inverse: true,
-              data: names,
-              axisTick: { show: false },
-              axisLine: { show: false },
-
-              axisLabel: {
-                align: 'right',
-                width: 210,
-                lineHeight: 18,
-                overflow: 'truncate',
-                formatter: v => v && v.trim() ? v : '(Blank)',
-                color: '#6b7280',
-                fontSize: 13
-              }
-            },
-
-            series: [{
-              type: 'bar',
-              barHeight: 10,
-
-              data: values.map((v, i) => ({
-                value: v,
-                itemStyle: {
-                  // use COLORS array + hide tiny bars
-                  color: v <= 1 ? 'transparent' : COLORS[i % COLORS.length]
-                }
-              })),
-
-              label: {
-                show: true,
-                position: 'right',
-                formatter: p => p.value.toLocaleString(),
-                fontWeight: 'bold',
-                color: '#374151'
-              },
-
-              itemStyle: {
-                borderRadius: [0, 6, 6, 0]
-              }
-            }]
-          });
-
-          // Resize safety
-          window.addEventListener('resize', () => {
-            chart.resize();
-          });
-        },*/
-        /*renderDepartmentChart() {
-          const chart = echarts.init(this.$refs.departmentChart);
-          const COLORS = [
-              '#b5c86b', // olive
-              '#6db57f', // green
-              '#8dbc6f', // light green
-              '#ffc94a', // yellow
-              '#ff8a5b', // orange
-              '#f2d046', // gold
-              '#ffa64d', // orange soft
-              '#ffd24a', // yellow soft
-              '#ff8c5a'
-            ];
-          const rows = this.departmentSummary.map(d => ({
-            name: d.name && d.name.trim() ? d.name : '(Blank)',
-            emp: d.employee_count || 0,
-            salary: d.salary || 0
-          }));
-
-          const names = rows.map(r => r.name);
-
-          const totalEmp = rows.reduce((s, r) => s + r.emp, 0);
-          const totalSalary = rows.reduce((s, r) => s + r.salary, 0);
-
-          chart.setOption({
-            backgroundColor: '#ffffff',
-
-            grid: {
-              left: 220,
-              right: 220,
-              top: 30,
-              bottom: 20
-            },
-
-            tooltip: {
-              trigger: 'axis',
-              axisPointer: { type: 'shadow' },
-              formatter: params => {
-                const r = rows[params[0].dataIndex];
-                return `
-                  <b>${r.name}</b><br/>
-                  Employees: ${r.emp.toLocaleString()}<br/>
-                  Salary: ৳${r.salary.toLocaleString()}
-                `;
-              }
-            },
-
-            xAxis: {
-              type: 'value',
-              axisLabel: {
-                formatter: v => Math.abs(v)
-              },
-              splitLine: {
-                show: true,
-                lineStyle: {
-                  color: '#e5e7eb',
-                  type: 'dashed'
-                }
-              }
-            },
-
-            yAxis: {
-              type: 'category',
-              inverse: true,
-              data: names,
-              axisLine: { show: false },
-              axisTick: { show: false },
-              axisLabel: {
-                color: '#374151',
-                fontSize: 14
-              }
-            },
-
-            series: [
-              {
-                name: 'Employees',
-                type: 'bar',
-                barHeight: 24,
-                data: rows.map(r => -(r.emp / totalEmp * 100)),
-                itemStyle: {
-                  color: '#f5c542',
-                  borderRadius: [6, 0, 0, 6],
-                  decal: {
-                    symbol: 'rect',
-                    dashArrayX: [6, 2]
-                  }
-                },
-                label: {
-                  show: true,
-                  position: 'insideLeft',
-                  formatter: p => `${Math.abs(p.value).toFixed(1)}%`,
-                  color: '#1f2937',
-                  fontWeight: 'bold'
-                }
-              },
-
-              {
-                name: 'Salary',
-                type: 'bar',
-                barHeight: 24,
-                data: rows.map(r => (r.salary / totalSalary * 100)),
-                itemStyle: {
-                  color: '#ffd166',
-                  borderRadius: [0, 6, 6, 0],
-                  decal: {
-                    symbol: 'rect',
-                    dashArrayX: [6, 2]
-                  }
-                },
-                label: {
-                  show: true,
-                  position: 'insideRight',
-                  formatter: p => `(${p.value.toFixed(1)}%)`,
-                  color: '#1f2937',
-                  fontWeight: 'bold'
-                }
-              }
-            ]
-          });
-
-          window.addEventListener('resize', () => chart.resize());
-        },*/
-        // renderDepartmentChart() {
-        //     const chart = echarts.init(this.$refs.departmentChart);
-            
-        //     const formatMoneyShort = (value) => {
-        //       if (value >= 1000) {
-        //         return (value / 1000).toFixed(1).replace(/\.0$/, '') + 'K';
-        //       }
-        //       return value.toString();
-        //     };
-        //     const makeGradient = (color1, color2, isLeft = false) => {
-        //       return new echarts.graphic.LinearGradient(
-        //         isLeft ? 1 : 0, 0,
-        //         isLeft ? 0 : 1, 0,
-        //         [
-        //           { offset: 0, color: color1 },
-        //           { offset: 1, color: color2 }
-        //         ]
-        //       );
-        //     };
-        //     const GRADIENTS = [
-        //       ['#73efb6', '#29c27b'],
-        //       ['#6d91ff', '#8ca7fb'],
-        //       ['#f7a277', '#ff8b5c'],
-        //       ['#f4cf7d', '#fac858'],
-        //       ['#f6a57a', '#ff8a5b'],
-        //       ['#4edded', '#0796a6'],
-        //       ['#b48ead', '#9f7aea'],
-        //       ['#a3d9a5', '#5dbb63'],
-        //       ['#fbc531', '#e1a800']
-        //     ];
-        //     const COLORS = [
-        //         '#b5c86b', // olive
-        //         '#6db57f', // green
-        //         '#8dbc6f', // light green
-        //         '#ffc94a', // yellow
-        //         '#ff8a5b', // orange
-        //         '#f2d046', // gold
-        //         '#ffa64d', // orange soft
-        //         '#ffd24a', // yellow soft
-        //         '#ff8c5a'
-        //     ];
-            
-        //     const rows = this.departmentSummary.map(d => ({
-        //       name: d.name && d.name.trim() ? d.name : '(Blank)',
-        //       id: d.id || 0,
-        //       emp: d.employee_count || 0,
-        //       ot: d.ot_count || 0,
-        //       nonOt: d.non_ot_count || 0,
-        //       salary: d.salary || 0
-        //     }));
-        //     // console.log(rows)
-        //     const names = rows.map(r => r.name);
-
-        //     const totalEmp = rows.reduce((s, r) => s + r.emp, 0);
-        //     const totalSalary = rows.reduce((s, r) => s + r.salary, 0);
-            
-        //     const salaryPercents = rows.map(r =>
-        //       totalSalary ? (r.salary / totalSalary) * 100 : 0
-        //     );
-
-        //     const maxPercent = Math.max(...salaryPercents, 0);
-        //     // employee
-        //     const empPercents = rows.map(r =>
-        //       totalEmp ? (r.emp / totalEmp) * 100 : 0
-        //     );
-
-        //     const maxEmpPercent = Math.max(...empPercents, 0);
-
-        //     const normalizePercent = (p, maxP) => {
-        //       if (maxP === 0) return 30; // safe fallback
-
-        //       const MIN = 30;
-        //       const MAX = 80;
-
-        //       return MIN + (p / maxP) * (MAX - MIN);
-        //     };
-        //     const empDisplayPercents = empPercents.map(p =>
-        //       normalizePercent(p, maxEmpPercent)
-        //     );
-        //     // chart start 
-        //     let hoveredIndex = null;
-        //     chart.setOption({
-        //         backgroundColor: '#ffffff',
-        //         axisPointer: {
-        //           link: [{ yAxisIndex: 'all' }]
-        //         },
-        //         grid: {
-        //           left: 250,
-        //           right: 120,
-        //           top: 15,
-        //           bottom: 20
-        //         },
-
-        //         tooltip: {
-        //           trigger: 'axis',
-        //           axisPointer: { type: 'shadow' },
-        //           formatter: params => {
-        //             const r = rows[params[0].dataIndex];
-        //             return `
-        //                 <b>${r.name}</b><br/>
-        //                 Employees: ${r.emp.toLocaleString()}<br/>
-        //                 Salary: ৳${r.salary.toLocaleString()}<br/>
-        //                 OT: ${r.ot.toLocaleString()}<br/>
-        //                 Non-OT: ${r.nonOt.toLocaleString()}<br/>
-        //             `;
-        //           }
-        //         },
-
-        //         xAxis: {
-        //           type: 'value',
-        //           min: -100,
-        //           max: 100,
-        //           axisLabel: {
-        //             formatter: v => Math.abs(v) + '%'
-        //           },
-
-        //           axisTick: { show: false },
-        //           splitLine: {
-        //             show: true,
-        //             lineStyle: {
-        //               color: '#e5e7eb',
-        //               type: 'dashed'
-        //             }
-        //           }
-        //         },
-
-        //         yAxis: {
-        //           type: 'category',
-        //           inverse: true,
-        //           data: names,
-        //           axisLine: { show: false },
-        //           axisTick: { show: false },
-
-        //           axisLabel: {
-        //             margin: 18,
-        //             fontSize: 14,
-        //             formatter: (value, index) => {
-        //               if (index === hoveredIndex) {
-        //                 return `{active|${value}}`;
-        //               }
-        //               return value;
-        //             },
-        //             rich: {
-        //               active: {
-        //                 fontWeight: 'bold',
-        //                 color: '#111827'
-        //               }
-        //             }
-        //           }
-        //         },
-
-        //         series: [
-        //           // ================= EMPLOYEES (LEFT) ================= 
-        //             {
-        //               name: 'Employees',
-        //               show: true,
-        //               type: 'bar',
-        //               /*emphasis: {
-        //                   focus: 'series',
-        //                   scale: true,
-        //                   scaleSize: 6,
-        //                   itemStyle: {
-        //                     shadowBlur: 18,
-        //                     shadowOffsetX: 0,
-        //                     shadowOffsetY: 4,
-        //                     shadowColor: 'rgba(0,0,0,0.35)',
-        //                     opacity: 1
-        //                   }
-        //                 },
-        //                 blur: {
-        //                   itemStyle: {
-        //                     opacity: 1
-        //                   }
-        //                 },*/
-        //               emphasis: { itemStyle: { opacity: 1, shadowBlur: 14, shadowColor: 'rgba(0,0,0,0.25)' } }, 
-        //               blur: { itemStyle: { opacity: 0.3 } },
-        //               barHeight: 24,
-        //               barWidth: 22,
-        //               stack: 'total',
-        //               barCategoryGap: '50%',
-
-        //               data: rows.map((r, i) => {
-        //                 const realPercent = empPercents[i];
-        //                 const displayPercent = normalizePercent(realPercent, maxEmpPercent);
-
-        //                 return {
-        //                     value: -displayPercent,
-        //                     percent: realPercent,
-        //                     emp: r.emp,
-        //                     /*itemStyle: {
-        //                         color: COLORS[i % COLORS.length],
-        //                         borderRadius: [6, 0, 0, 6]
-        //                     }*/
-        //                     itemStyle: {
-        //                       color: makeGradient(
-        //                         GRADIENTS[i % GRADIENTS.length][0],
-        //                         GRADIENTS[i % GRADIENTS.length][1],
-        //                         true // LEFT direction
-        //                       ),
-        //                       borderRadius: [6, 0, 0, 6]
-        //                     }
-        //                 };
-        //               }),
-
-        //               label: {
-        //                 show: true,
-        //                 position: 'left',
-        //                 distance: 6,
-        //                 formatter: p =>
-        //                   `${p.data.emp.toLocaleString()} (${p.data.percent.toFixed(1)}%)`,
-        //                 fontSize: 11,
-        //                 fontWeight: 600,
-        //                 color: '#1f2937'
-        //               }
-        //             },
-        //           // ================= SALARY (RIGHT) ================= 
-        //             {
-        //               name: 'Salary',
-        //               type: 'bar',
-        //               /*emphasis: {
-        //                   focus: 'series',
-        //                   scale: true,
-        //                   scaleSize: 6,
-        //                   itemStyle: {
-        //                     shadowBlur: 18,
-        //                     shadowOffsetX: 0,
-        //                     shadowOffsetY: 4,
-        //                     shadowColor: 'rgba(0,0,0,0.35)',
-        //                     opacity: 1
-        //                   }
-        //                 },
-        //                 blur: {
-        //                   itemStyle: {
-        //                     opacity: 1
-        //                   }
-        //                 },*/
-        //               emphasis: { itemStyle: { opacity: 1, shadowBlur: 14, shadowColor: 'rgba(0,0,0,0.25)' } }, 
-        //               blur: { itemStyle: { opacity: 0.3 } },
-        //               barHeight: 24,
-        //               barWidth: 22,
-        //               barMinWidth: 12,
-        //               barCategoryGap: '50%',
-        //               stack: 'total',
-        //               data: rows.map((r, i) => {
-        //                   const realPercent = salaryPercents[i];
-        //                   const displayPercent = normalizePercent(realPercent, maxPercent);
-
-        //                   return {
-        //                     value: displayPercent,     // bar width (0–100)
-        //                     percent: realPercent,      // real %
-        //                     salary: r.salary,
-        //                     /*itemStyle: {
-        //                       color: COLORS[i % COLORS.length],
-        //                       borderRadius: [0, 6, 6, 0]
-        //                     }*/
-        //                     itemStyle: {
-        //                       color: makeGradient(
-        //                         GRADIENTS[i % GRADIENTS.length][1],
-        //                         GRADIENTS[i % GRADIENTS.length][0],
-        //                         false // RIGHT direction
-        //                       ),
-        //                       borderRadius: [0, 6, 6, 0]
-        //                     }
-        //                   };
-        //                 }),
-
-        //               label: {
-        //                 show: true,
-        //                 position: 'right',
-        //                 distance: 6,
-        //                 formatter: p => {
-        //                   return `৳${formatMoneyShort(p.data.salary)} (${p.data.percent.toFixed(1)}%)`;
-        //                 },
-        //                 fontSize: 11,
-        //                 fontWeight: 600,
-        //                 color: '#1f2937'
-        //               }
-        //             },
-
-        //             {
-        //               name: 'OT-NonOT-Text',
-        //               type: 'custom',
-        //               emphasis: { itemStyle: { opacity: 1, shadowBlur: 10, shadowColor: 'rgba(0,0,0,0.25)' } }, 
-        //               blur: { itemStyle: { opacity: 0.3 } },
-        //               z: 100,
-
-        //               renderItem: (params, api) => {
-        //                 const i = params.dataIndex;
-        //                 const r = rows[i];
-
-        //                 const displayPercent = empDisplayPercents[i];
-
-        //                 // hide if bar is very small visually
-        //                 if (displayPercent < 30) return;
-
-        //                 const y = api.coord([0, i])[1];
-
-        //                 // anchor INSIDE employee bar using SAME fake percent
-        //                 const x = api.coord(
-        //                   [-displayPercent + 3, i]
-        //                 )[0];
-
-        //                 return {
-        //                   type: 'text',
-        //                   style: {
-        //                     text: `OT: ${r.ot} | Non-OT: ${r.nonOt}`,
-        //                     x,
-        //                     y,
-        //                     fill: '#000',
-        //                     font: '700 10px sans-serif',
-        //                     textAlign: 'left',
-        //                     textVerticalAlign: 'middle'
-        //                   }
-        //                 };
-        //               },
-
-        //               data: rows.map((_, i) => i)
-        //             }
-        //         ]
-        //     });
-            
-        //     let activeIndex = null;
-
-        //     const grid = chart.getOption().grid[0];
-        //     const gridTop = grid.top;
-        //     const gridBottom = grid.bottom;
-        //     const gridHeight = chart.getHeight() - gridTop - gridBottom;
-        //     const rowHeight = gridHeight / rows.length;
-        //     /* ================= FULL ROW HOVER ================= */
-
-        //     chart.getZr().on('mousemove', e => {
-        //       const { offsetX: x, offsetY: y } = e;
-        //       chart.getDom().style.cursor = 'default';
-
-        //       // LABEL COLUMN ONLY
-        //       if (x <= 250 && y >= gridTop && y <= gridTop + gridHeight) {
-        //         const index = Math.floor((y - gridTop) / rowHeight);
-
-        //         if (index >= 0 && index < rows.length) {
-        //           chart.getDom().style.cursor = 'pointer';
-
-        //           if (activeIndex !== index) {
-        //             // downplay previous bar
-        //             if (activeIndex !== null) {
-        //               chart.dispatchAction({
-        //                 type: 'downplay',
-        //                 seriesIndex: [0, 1],
-        //                 dataIndex: activeIndex
-        //               });
-        //             }
-
-        //             // highlight new bar
-        //             chart.dispatchAction({
-        //               type: 'highlight',
-        //               seriesIndex: [0, 1],
-        //               dataIndex: index
-        //             });
-
-        //             hoveredIndex = index;
-        //             activeIndex = index;
-
-        //             drawLabelHover(index);
-        //             chart.setOption({ yAxis: {} });
-        //           }
-        //           return;
-        //         }
-        //       }
-
-        //       // LEAVE LABEL AREA
-        //       if (activeIndex !== null) {
-        //         chart.dispatchAction({
-        //           type: 'downplay',
-        //           seriesIndex: [0, 1],
-        //           dataIndex: activeIndex
-        //         });
-
-        //         hoveredIndex = null;
-        //         activeIndex = null;
-
-        //         clearLabelHover();
-        //         chart.setOption({ yAxis: {} });
-        //       }
-        //     });
-
-        //     const drawRowHover = index => {
-        //         chart.setOption({
-        //           graphic: [{
-        //             id: 'row-hover',
-        //             type: 'rect',
-        //             silent: true,
-        //             z: 1,
-        //             shape: {
-        //               x: 0,
-        //               y: gridTop + index * rowHeight,
-        //               width: chart.getWidth(),
-        //               height: rowHeight
-        //             },
-        //             style: { fill: 'rgba(59,130,246,0.06)' }
-        //           }]
-        //         });
-        //     };
-
-        //     const clearRowHover = () => {
-        //         chart.setOption({
-        //           graphic: [{ id: 'row-hover', $action: 'remove' }]
-        //         });
-        //     };
-
-        //     const drawLabelHover = index => {
-        //       chart.setOption({
-        //         graphic: [{
-        //           id: 'label-row-hover',
-        //           type: 'rect',
-        //           silent: true,
-        //           z: 1, // behind bars
-        //           shape: {
-        //             x: 0,
-        //             y: gridTop + index * rowHeight,
-        //             width: chart.getWidth(),
-        //             height: rowHeight
-        //           },
-        //           style: {
-        //             fill: 'rgba(59,130,246,0.08)' // 'rgba(59,130,246,0.08)' // background color
-        //           }
-        //         }]
-        //       });
-        //     };
-
-        //     const clearLabelHover = () => {
-        //       chart.setOption({
-        //         graphic: [{ id: 'label-row-hover', $action: 'remove' }]
-        //       });
-        //     };
-
-        //     chart.getZr().on('mousemove', e => {
-        //       const { offsetX: x, offsetY: y } = e;
-
-        //       chart.getDom().style.cursor = 'default';
-
-        //       // left label zone only
-        //       if (x <= 250 && y >= gridTop && y <= gridTop + gridHeight) {
-        //         const index = Math.floor((y - gridTop) / rowHeight);
-
-        //         if (index >= 0 && index < rows.length) {
-        //           chart.getDom().style.cursor = 'pointer';
-
-        //           if (activeIndex !== index) {
-        //             if (activeIndex !== null) {
-        //               chart.dispatchAction({
-        //                 type: 'downplay',
-        //                 seriesIndex: [0, 1],
-        //                 dataIndex: activeIndex
-        //               });
-        //             }
-
-        //             chart.dispatchAction({
-        //               type: 'highlight',
-        //               seriesIndex: [0, 1],
-        //               dataIndex: index
-        //             });
-
-        //             drawLabelHover(index);
-        //             activeIndex = index;
-        //           }
-        //           return;
-        //         }
-        //       }
-
-        //       // leave
-        //       if (activeIndex !== null) {
-        //         chart.dispatchAction({
-        //           type: 'downplay',
-        //           seriesIndex: [0, 1],
-        //           dataIndex: activeIndex
-        //         });
-        //         clearLabelHover();
-        //         activeIndex = null;
-        //       }
-        //     });
-        //     chart.getZr().on('click', e => {
-        //       const { offsetX: x, offsetY: y } = e;
-
-        //       // label area only
-        //       if (x <= 250 && y >= gridTop && y <= gridTop + gridHeight) {
-        //         const index = Math.floor((y - gridTop) / rowHeight);
-
-        //         if (index >= 0 && index < rows.length) {
-        //           this.openSunburstModal(rows[index]);
-        //         }
-        //       }
-        //     });
-
-        //     const drawCenterLine = () => {
-        //       const xPixel = chart.convertToPixel({ xAxisIndex: 0 }, 0);
-
-        //       chart.setOption({
-        //         graphic: [{
-        //             id: 'center-line',
-        //             type: 'line',
-        //             silent: true,
-        //             zlevel: 10,
-        //             z: 10,  
-        //             shape: {
-        //                 x1: xPixel,
-        //                 y1: chart.getHeight() * 0.08,
-        //                 x2: xPixel,
-        //                 y2: chart.getHeight() * 0.92
-        //             },
-        //             style: {
-        //                 stroke: '#dfe8e9',
-        //                 lineWidth: 2,
-        //                 lineDash: [6, 4]
-        //             }
-        //         }]
-        //       });
-        //     };
-
-        //     drawCenterLine();
-        //     chart.on('resize', drawCenterLine);
-
-        //     chart.off('click');
-
-        //     chart.on('click', params => {
-        //       // bar OR custom text
-        //       if (
-        //         params.seriesType === 'bar' ||
-        //         params.seriesType === 'custom'
-        //       ) {
-        //         const row = rows[params.dataIndex];
-        //         this.openSunburstModal(row);
-        //       }
-        //     });
-        //     // window.addEventListener('resize', () => chart.resize());
-        // },
+        
         renderDepartmentChart() {
             const chart = echarts.init(this.$refs.departmentChart);
             
@@ -1836,15 +1093,15 @@ export default {
               ['#fbc531', '#e1a800']
             ];
             const COLORS = [
-                '#b5c86b', // olive
-                '#6db57f', // green
-                '#8dbc6f', // light green
-                '#ffc94a', // yellow
-                '#ff8a5b', // orange
-                '#f2d046', // gold
-                '#ffa64d', // orange soft
-                '#ffd24a', // yellow soft
-                '#ff8c5a'
+                '#26da21', // green
+                '#ffaa30', // orange
+                '#045fd8', // deep blue
+                '#0796a6', // blue
+                '#e3302f', // red
+                '#9C27B0', // Deep Purple
+                '#8abf06', // lime green
+                '#03A9F4', // light blue
+                '#779aba' // light grey
             ];
             
             const rows = this.departmentSummary.map(d => ({
@@ -1979,13 +1236,13 @@ export default {
                             opacity: 1
                           }
                         },*/
-                      emphasis: {
+                      /*emphasis: {
                           itemStyle: {
                             shadowBlur: 16,
                             shadowColor: 'rgba(0,0,0,0.35)'
                           }
-                        },
-                      // emphasis: { itemStyle: { opacity: 1, shadowBlur: 14, shadowColor: 'rgba(0,0,0,0.25)' } }, 
+                        },*/
+                      emphasis: { itemStyle: { opacity: 1, shadowBlur: 14, shadowColor: 'rgba(0,0,0,0.25)' } }, 
                       blur: { itemStyle: { opacity: 0.3 } },
                       barHeight: 24,
                       barWidth: 22,
@@ -2000,10 +1257,10 @@ export default {
                             value: -displayPercent,
                             percent: realPercent,
                             emp: r.emp,
-                            /*itemStyle: {
+                            itemStyle: {
                                 color: COLORS[i % COLORS.length],
                                 borderRadius: [6, 0, 0, 6]
-                            }*/
+                            }
                             /*itemStyle: {
                               color: makeGradient(
                                 GRADIENTS[i % GRADIENTS.length][0],
@@ -2012,7 +1269,7 @@ export default {
                               ),
                               borderRadius: [6, 0, 0, 6]
                             }*/
-                            itemStyle: {
+                            /*itemStyle: {
                               color: make3DGradient(
                                 GRADIENTS[i % GRADIENTS.length][0], // deep
                                 GRADIENTS[i % GRADIENTS.length][1], // light
@@ -2022,7 +1279,7 @@ export default {
                               shadowBlur: 8,
                               shadowOffsetX: -4,
                               shadowColor: 'rgba(0,0,0,0.25)'
-                            }
+                            }*/
                         };
                       }),
 
@@ -2058,13 +1315,13 @@ export default {
                             opacity: 1
                           }
                         },*/
-                      emphasis: {
+                      /*emphasis: {
                           itemStyle: {
                             shadowBlur: 16,
                             shadowColor: 'rgba(0,0,0,0.35)'
                           }
-                        },
-                      // emphasis: { itemStyle: { opacity: 1, shadowBlur: 14, shadowColor: 'rgba(0,0,0,0.25)' } }, 
+                        },*/
+                      emphasis: { itemStyle: { opacity: 1, shadowBlur: 14, shadowColor: 'rgba(0,0,0,0.25)' } }, 
                       blur: { itemStyle: { opacity: 0.3 } },
                       barHeight: 24,
                       barWidth: 22,
@@ -2079,10 +1336,10 @@ export default {
                             value: displayPercent,     // bar width (0–100)
                             percent: realPercent,      // real %
                             salary: r.salary,
-                            /*itemStyle: {
+                            itemStyle: {
                               color: COLORS[i % COLORS.length],
                               borderRadius: [0, 6, 6, 0]
-                            }*/
+                            }
                             /*itemStyle: {
                               color: makeGradient(
                                 GRADIENTS[i % GRADIENTS.length][1],
@@ -2091,7 +1348,7 @@ export default {
                               ),
                               borderRadius: [0, 6, 6, 0]
                             }*/
-                            itemStyle: {
+                            /*itemStyle: {
                               color: make3DGradient(
                                 GRADIENTS[i % GRADIENTS.length][0], // deep
                                 GRADIENTS[i % GRADIENTS.length][1], // light
@@ -2101,7 +1358,7 @@ export default {
                               shadowBlur: 8,
                               shadowOffsetX: 4,
                               shadowColor: 'rgba(0,0,0,0.25)'
-                            }
+                            }*/
                           };
                         }),
 
@@ -2147,7 +1404,7 @@ export default {
                             text: `OT: ${r.ot} | Non-OT: ${r.nonOt}`,
                             x,
                             y,
-                            fill: '#000',
+                            fill: '#fff',
                             font: '700 10px sans-serif',
                             textAlign: 'left',
                             textVerticalAlign: 'middle'
@@ -2253,7 +1510,7 @@ export default {
                   id: 'label-row-hover',
                   type: 'rect',
                   silent: true,
-                  z: 1, // behind bars
+                  z: -10, // behind bars
                   shape: {
                     x: 0,
                     y: gridTop + index * rowHeight,
@@ -2261,7 +1518,7 @@ export default {
                     height: rowHeight
                   },
                   style: {
-                    fill: 'rgba(59,130,246,0.08)' // 'rgba(59,130,246,0.08)' // background color
+                    fill: 'rgba(206,235,238,1)' // 'rgba(59,130,246,0.08)' // background color
                   }
                 }]
               });
@@ -2458,6 +1715,7 @@ export default {
             })
             .modal('show');
         },
+
         async loadPieNest(row) {
           const res = await axios.get(this.url + '/hr/department-breakdown-data', {
             params: {
@@ -2472,6 +1730,7 @@ export default {
             this.subsections = res.data.subsections;
             // this.renderPieNest(row.name);
             this.viewMode = 'section';
+            this.viewModeName = row.name;
             this.selectedSection = null;
             this.selectedSubSection = null;
             this.selectedDepartment = {
@@ -2482,12 +1741,203 @@ export default {
 
           }
         },
+        // renderSectionPie(department) {
+        //   this.$nextTick(() => {
+        //     if (!this.pieChart) {
+        //       this.pieChart = echarts.init(this.$refs.pieNest);
+        //       this.bindPieClick(); // important
+        //     }
+        //     const totalSalary = this.sections.reduce(
+        //       (sum, i) => sum + Number(i.salary || 0),
+        //       0
+        //     );
+
+        //     const totalEmp = this.sections.reduce(
+        //       (sum, i) => sum + Number(i.value || 0),
+        //       0
+        //     );
+
+        //     const option = {
+        //         title: {
+        //           text: 'Department',
+        //           subtext: department.name,
+        //           left: '50%',
+        //           top: '55%',
+        //           textAlign: 'center',
+        //           textVerticalAlign: 'middle',
+
+        //           textStyle: {
+        //             fontSize: 14,
+        //             fontWeight: 'bold',
+        //             color: '#ffffff'
+        //           },
+        //           subtextStyle: {
+        //             fontSize: 18,
+        //             fontWeight: 'bold',
+        //             color: '#ffffff'
+        //           }
+        //         },
+        //         graphic: [
+        //           {
+        //             type: 'text',
+        //             left: 'center',
+        //             top: 30,
+        //             style: {
+        //               text: `Section – ${this.sections.length}`,
+        //               fontSize: 15,
+        //               fontWeight: 'bold',
+        //               fill: '#2f3b52'
+        //             }
+        //           }
+        //         ],
+        //         animation: true,
+        //         animationDuration: 600,
+        //         animationEasing: 'cubicOut',
+        //         tooltip: {
+        //             trigger: 'item',
+        //             formatter: (p) => {
+        //                 const salary = Number(p.data.salary || 0);
+        //                 const emp = Number(p.data.value || 0);
+        //                 const percent = totalSalary
+        //                     ? ((salary / totalSalary) * 100).toFixed(2)
+        //                     : '0.00';
+        //                 const emp_percent = p.value
+        //                       ? ((emp / totalEmp) * 100).toFixed(2)
+        //                       : '0.0';
+
+        //               return `
+        //                 <b>${p.name}</b><br/>
+        //                 Employees: ${p.value}<br/>
+        //                 Employees %: ${emp_percent}<br/>
+        //                 Salary: ৳${salary.toLocaleString()}<br/>
+        //                 Salary %: ${percent}%
+        //               `;
+        //             }
+        //         },
+
+        //         legend: {
+        //             type: 'scroll',
+        //             orient: 'horizontal',
+        //             top: 0,
+        //             left: 'center'
+        //         },
+
+        //         series: [
+        //             // INNER RING — Department
+        //             {
+        //                 id: 'department',
+        //                 name: 'Department',
+        //                 type: 'pie',
+        //                 radius: [0, '34%'],
+        //                 center: ['50%', '55%'],
+        //                 universalTransition: true,
+        //                 /*label: {
+        //                   show: true,
+        //                   position: 'inner',
+        //                   formatter: '{b}',
+        //                   fontSize: 14,
+        //                   color: '#fff'
+        //                 },*/
+        //                 label: { show: false },
+        //                 labelLine: { show: false },
+        //                 data: [{
+        //                     name: department.name,
+        //                     value: totalEmp,
+        //                     salary: totalSalary
+        //                 }]
+        //             },
+        //             // section
+        //             {
+        //                 id: 'section',
+        //                 name: 'Section',
+        //                 type: 'pie',
+        //                 radius: ['40%', '70%'],
+        //                 center: ['50%', '55%'],
+                      
+        //                 label: {
+                            
+        //                     alignTo: 'edge',
+        //                     edgeDistance: 20,
+        //                     formatter: (p) => {
+        //                         const salary = Number(p.data.salary || 0);
+        //                         const emp = Number(p.data.value || 0);
+        //                         const percent = totalSalary
+        //                           ? ((salary / totalSalary) * 100).toFixed(2)
+        //                           : '0.0';
+        //                         const emp_percent = p.value
+        //                           ? ((emp / totalEmp) * 100).toFixed(2)
+        //                           : '0.0';
+
+        //                         return (
+        //                           `{b|${p.name}}\n` +
+        //                           `{c|Emp: ${p.value}} {per|${emp_percent}%}\n` +
+        //                           `{s|৳${salary.toLocaleString()}}  {per|${percent}%}`
+        //                         );
+        //                     },
+
+        //                     // backgroundColor: '#F6F8FC',
+        //                     backgroundColor: params => {
+        //                       return params.color;
+        //                     },
+        //                     borderColor: '#8C8D8E',
+        //                     borderWidth: 1,
+        //                     borderRadius: 4,
+        //                     padding: [6, 8],
+
+        //                     /*rich: {
+        //                         b: {
+        //                           fontSize: 13,
+        //                           fontWeight: 'bold',
+        //                           lineHeight: 20
+        //                         },
+        //                         c: {
+        //                           fontSize: 12,
+        //                           color: '#555',
+        //                           lineHeight: 18
+        //                         },
+        //                         s: {
+        //                           fontSize: 12,
+        //                           color: '#111'
+        //                         },
+        //                         per: {
+        //                           backgroundColor: '#4C5058',
+        //                           color: '#fff',
+        //                           padding: [2, 4],
+        //                           borderRadius: 4
+        //                         }
+        //                     }*/
+        //                     rich: {
+        //                       b: { fontSize: 13, fontWeight: 'bold', color: '#fff' },
+        //                       c: { fontSize: 12, color: '#fff' },
+        //                       s: { fontSize: 12, color: '#fff' },
+        //                       per: {
+        //                         backgroundColor: 'rgba(0,0,0,0.35)',
+        //                         color: '#fff',
+        //                         padding: [2, 4],
+        //                         borderRadius: 4
+        //                       }
+        //                     }
+        //                 },
+        //                 labelLayout: {
+        //                     hideOverlap: true
+        //                 },
+        //                 data: this.sections
+        //             }
+        //         ]
+        //     };
+
+        //     this.pieChart.setOption(option, true);
+        //     this.pieChart.resize();
+        //     this.department_chart_modal.loader = false;
+        //   });
+        // },
         renderSectionPie(department) {
           this.$nextTick(() => {
             if (!this.pieChart) {
               this.pieChart = echarts.init(this.$refs.pieNest);
-              this.bindPieClick(); // important
+              this.bindPieClick();
             }
+
             const totalSalary = this.sections.reduce(
               (sum, i) => sum + Number(i.salary || 0),
               0
@@ -2498,132 +1948,217 @@ export default {
               0
             );
 
+            const totalOtEmp = this.sections.reduce(
+              (sum, i) => sum + Number(i.ot_employees || 0),
+              0
+            );
+            const totalNonOtEmp = this.sections.reduce(
+              (sum, i) => sum + Number(i.non_ot_employees || 0),
+              0
+            );
+
             const option = {
-                animation: true,
-                animationDuration: 600,
-                animationEasing: 'cubicOut',
-                tooltip: {
-                    trigger: 'item',
-                    formatter: (p) => {
-                        const salary = Number(p.data.salary || 0);
-                        const emp = Number(p.data.value || 0);
-                        const percent = totalSalary
-                            ? ((salary / totalSalary) * 100).toFixed(2)
-                            : '0.00';
-                        const emp_percent = p.value
-                              ? ((emp / totalEmp) * 100).toFixed(2)
-                              : '0.0';
+              animation: true,
+              animationDuration: 600,
+              animationEasing: 'cubicOut',
 
-                      return `
-                        <b>${p.name}</b><br/>
-                        Employees: ${p.value}<br/>
-                        Employees %: ${emp_percent}<br/>
-                        Salary: ৳${salary.toLocaleString()}<br/>
-                        Salary %: ${percent}%
-                      `;
-                    }
+              /* ================= CENTER TEXT ================= */
+              title: {
+                text: 'Department',
+                subtext: department.name,
+                left: '50%',
+                top: '50%',                 // EXACT pie center
+                textAlign: 'center',
+                textVerticalAlign: 'middle',
+                textStyle: {
+                  fontSize: 14,
+                  fontWeight: 'bold',
+                  color: '#ffffff'
                 },
+                subtextStyle: {
+                  fontSize: 18,
+                  fontWeight: 'bold',
+                  color: '#ffffff'
+                }
+              },
 
-                legend: {
-                    type: 'scroll',
-                    orient: 'horizontal',
-                    top: 0,
-                    left: 'center'
-                },
+              /* ================= TOP STATIC TEXT ================= */
+              graphic: [
+                {
+                  type: 'text',
+                  left: 'center',
+                  top: 40,
+                  style: {
+                    text: `No of Section – ${this.sections.length}`,
+                    fontSize: 16,
+                    fontWeight: 'bold',
+                    fill: '#2f3b52'
+                  }
+                }
+              ],
 
-                series: [
-                    // INNER RING — Department
+              tooltip: {
+                trigger: 'item',
+                formatter: p => {
+                  const salary = Number(p.data.salary || 0);
+                  const emp = Number(p.data.value || 0);
+                  const otEmp = Number(p.data.ot_employees || 0);
+                  const nonOtEmp = Number(p.data.non_ot_employees || 0);
+                  const salP = totalSalary
+                    ? ((salary / totalSalary) * 100).toFixed(2)
+                    : '0.00';
+                  const empP = totalEmp
+                    ? ((emp / totalEmp) * 100).toFixed(2)
+                    : '0.00';
+                  const otPercent = totalEmp
+                    ? ((otEmp / totalEmp) * 100).toFixed(2)
+                    : '0.00';
+                  const nonOtPercent = totalEmp
+                    ? ((nonOtEmp / totalEmp) * 100).toFixed(2)
+                    : '0.00';
+
+                  return `
+                    <b>${p.name}</b><br/>
+                    Employees: ${emp}<br/>
+                    Employees %: ${empP}%<br/>
+                    Salary: ৳${salary.toLocaleString()}<br/>
+                    Salary %: ${salP}%<br/>
+                    OT Emp: ${otEmp} (${otPercent}%)<br/>
+                    Non-OT Emp: ${nonOtEmp} (${nonOtPercent}%)
+                  `;
+                }
+              },
+
+              legend: {
+                type: 'scroll',
+                orient: 'horizontal',
+                top: 0,
+                left: 'center'
+              },
+
+              series: [
+                /* ================= INNER PIE ================= */
+                {
+                  id: 'department',
+                  name: 'Department',
+                  type: 'pie',
+                  radius: [0, '34%'],
+                  center: ['50%', '55%'],
+                  silent: false,
+                  cursor: 'pointer',
+                  label: { show: false },
+                  labelLine: { show: false },
+                  data: [
                     {
-                        id: 'department',
-                        name: 'Department',
-                        type: 'pie',
-                        radius: [0, '34%'],
-                        center: ['50%', '55%'],
-                        universalTransition: true,
-                        label: {
-                          show: true,
-                          position: 'inner',
-                          formatter: '{b}',
-                          fontSize: 14,
-                          color: '#fff'
-                        },
-                        labelLine: { show: false },
-                        data: [{
-                            name: department.name,
-                            value: totalEmp,
-                            salary: totalSalary
-                        }]
+                      name: department.name,
+                      value: totalEmp,
+                      salary: totalSalary,
+                      ot_employees: totalOtEmp,
+                      non_ot_employees: totalNonOtEmp,
+                    }
+                  ]
+                },
+
+                /* ================= OUTER PIE (SECTIONS) ================= */
+                {
+                  id: 'section',
+                  name: 'Section',
+                  type: 'pie',
+                  radius: ['40%', '70%'],
+                  center: ['50%', '55%'],
+
+                  label: {
+                    show: true,
+                    alignTo: 'edge',
+                    edgeDistance: 20,
+
+                    /* ALWAYS SHOW SLICE COLOR */
+                    backgroundColor: '#F6F8FC',
+                    borderWidth: 1,
+                    borderColor: '#8C8D8E',
+                    // backgroundColor: p => p.color,
+                    borderRadius: 6,
+                    padding: [6, 8],
+
+                    formatter: p => {
+                      const salary = Number(p.data.salary || 0);
+                      const emp = Number(p.data.value || 0);
+                      const empP = totalEmp
+                        ? ((emp / totalEmp) * 100).toFixed(2)
+                        : '0.00';
+                      const salP = totalSalary
+                        ? ((salary / totalSalary) * 100).toFixed(2)
+                        : '0.00';
+                      const otPercent = totalEmp
+                        ? ((p.data.ot_employees / totalEmp) * 100).toFixed(2)
+                        : '0.00';
+                      const nonOtPercent = totalEmp
+                        ? ((p.data.non_ot_employees / totalEmp) * 100).toFixed(2)
+                        : '0.00';
+
+                      return (
+                        `{b|${p.name}}\n` +
+                        `{c|Emp: ${emp}} {per|${empP}%}\n` +
+                        `{s|৳${salary.toLocaleString()}} {per|${salP}%}\n` +
+                        `{o|OT Emp: ${p.data.ot_employees}} {per|${otPercent}%}\n` +
+                        `{non|Non-OT Emp: ${p.data.non_ot_employees}} {per|${nonOtPercent}%}`
+                      );
                     },
-                    // section
-                    {
-                        id: 'section',
-                        name: 'Section',
-                        type: 'pie',
-                        radius: ['40%', '70%'],
-                        center: ['50%', '55%'],
-                      
-                        label: {
-                            
-                            alignTo: 'edge',
-                            edgeDistance: 20,
-                            formatter: (p) => {
-                                const salary = Number(p.data.salary || 0);
-                                const emp = Number(p.data.value || 0);
-                                const percent = totalSalary
-                                  ? ((salary / totalSalary) * 100).toFixed(2)
-                                  : '0.0';
-                                const emp_percent = p.value
-                                  ? ((emp / totalEmp) * 100).toFixed(2)
-                                  : '0.0';
 
-                                return (
-                                  `{b|${p.name}}\n` +
-                                  `{c|Emp: ${p.value}} {per|${emp_percent}%}\n` +
-                                  `{s|৳${salary.toLocaleString()}}  {per|${percent}%}`
-                                );
-                            },
-
-                            backgroundColor: '#F6F8FC',
-                            borderColor: '#8C8D8E',
-                            borderWidth: 1,
-                            borderRadius: 4,
-                            padding: [6, 8],
-
-                            rich: {
-                                b: {
-                                  fontSize: 13,
-                                  fontWeight: 'bold',
-                                  lineHeight: 20
-                                },
-                                c: {
-                                  fontSize: 12,
-                                  color: '#555',
-                                  lineHeight: 18
-                                },
-                                s: {
-                                  fontSize: 12,
-                                  color: '#111'
-                                },
-                                per: {
-                                  backgroundColor: '#4C5058',
-                                  color: '#fff',
-                                  padding: [2, 4],
-                                  borderRadius: 4
-                                }
-                            }
-                        },
-                        labelLayout: {
-                            hideOverlap: true
-                        },
-                        data: this.sections
+                    rich: {
+                      b: {
+                        fontSize: 13,
+                        fontWeight: 'bold',
+                        color: '#000',
+                        lineHeight: 20
+                      },
+                      c: {
+                        fontSize: 12,
+                        color: '#000',
+                        lineHeight: 18
+                      },
+                      s: {
+                        fontSize: 12,
+                        color: '#000'
+                      },
+                      per: {
+                        backgroundColor: 'rgba(0,0,0,0.35)',
+                        color: '#fff',
+                        padding: [2, 4],
+                        borderRadius: 4
+                      }
                     }
-                ]
+                  },
+
+                  /* KEEP SAME COLOR ON HOVER */
+                  emphasis: {
+                    label: {
+                      backgroundColor: p => p.color,
+                      shadowBlur: 10,
+                      shadowColor: 'rgba(0,0,0,0.3)'
+                    }
+                  },
+
+                  labelLayout: {
+                    hideOverlap: true
+                  },
+
+                  data: this.sections
+                }
+              ]
             };
 
             this.pieChart.setOption(option, true);
             this.pieChart.resize();
             this.department_chart_modal.loader = false;
           });
+        },
+        backToSection(){
+            this.viewMode = 'section';
+            this.viewModeName = '';
+            this.selectedSection = null;
+            this.selectedSubSection = null;
+            this.renderSectionPie(this.selectedDepartment);
         },
         bindPieClick() {
           if (!this.pieChart) return;
@@ -2632,12 +2167,27 @@ export default {
           this.pieChart.off('click');
 
           this.pieChart.on('click', (params) => {
-            // Section → Subsection
+            // console.log(params.event);
+            // department click
+            if (params.seriesName === 'Department') {
+              this.openEmployeeTable();
+              return;
+            }
+            
+            // Section → Subsection/list
             if (this.viewMode === 'section') {
                 this.selectedSubSection = null;
                 this.selectedSection = {
                     id: params.data.id,
                     name: params.name
+                }
+                const target = params.event && params.event.target;
+                // console.log(target?.type)
+                // section and box click
+                if ((target?.type == 'rect' || target?.type == 'tspan')) {
+                  // clicked label box
+                  this.openEmployeeTable();
+                  return;
                 }
                 this.openSubSection(params.name);
                 return;
@@ -2648,10 +2198,13 @@ export default {
               this.viewMode === 'subsection' &&
               params.seriesName === 'Section'
             ) {
-                this.viewMode = 'section';
+                this.selectedSubSection = null;
+                this.openEmployeeTable();
+                /*this.viewMode = 'section';
+                this.viewModeName = '';
                 this.selectedSection = null;
                 this.selectedSubSection = null;
-                this.renderSectionPie(this.selectedDepartment);
+                this.renderSectionPie(this.selectedDepartment);*/
             }
             if (
               this.viewMode === 'subsection' &&
@@ -2661,21 +2214,32 @@ export default {
                     id: params.data.id,
                     name: params.name
                 }
-              this.openSubSectionEmployeeTable(this.selectedSubSection);
+              this.openEmployeeTable();
             }
           });
         },
-        async openSubSectionEmployeeTable() {
+        async openEmployeeTable() {
             const payload = {
                 unit: this.fields.unit,
                 department: this.selectedDepartment.id,
-                section: this.selectedSection.id,
-                subsection: this.selectedSubSection.id,
+                section: this.selectedSection?.id || null,
+                subsection: this.selectedSubSection?.id || null,
                 report_date: this.fields.report_date
             };
             $('#employeeModal').modal('show');
             this.employeeModal.loading = true;
-            this.employeeModal.title = `${this.selectedDepartment.name} > ${this.selectedSection.name} > ${this.selectedSubSection.name}`;
+            if (this.selectedSubSection?.name) {
+              this.employeeModal.title =
+                `${this.selectedDepartment?.name} > ${this.selectedSection?.name} > ${this.selectedSubSection.name}`;
+
+            } else if (this.selectedSection?.name) {
+              this.employeeModal.title =
+                `${this.selectedDepartment?.name} > ${this.selectedSection.name}`;
+
+            } else {
+              this.employeeModal.title =
+                `${this.selectedDepartment?.name}`;
+            }
             this.employeeModal.data = null;
             try {
                 const res = await axios.get(
@@ -2698,6 +2262,7 @@ export default {
         },
         openSubSection(sectionName) {
           this.viewMode = 'subsection';
+          this.viewModeName = sectionName;
           // this.selectedSection = sectionName;
 
           this.filteredSubsections = this.subsections.filter(
@@ -2722,13 +2287,54 @@ export default {
             const totalSubEmp = subs.reduce(
               (s, i) => s + Number(i.value || 0), 0
             );
+            const totalOtEmp = subs.reduce(
+              (sum, i) => sum + Number(i.ot_employees || 0),
+              0
+            );
+            const totalNonOtEmp = subs.reduce(
+              (sum, i) => sum + Number(i.non_ot_employees || 0),
+              0
+            );
 
             const option = {
-              title: {
+              /*title: {
                 text: section,
                 left: 'center',
                 top: 10
+              },*/
+              title: {
+                text: 'Section',
+                subtext: section,
+                left: '50%',
+                top: '50%',                 // EXACT pie center
+                textAlign: 'center',
+                textVerticalAlign: 'middle',
+                textStyle: {
+                  fontSize: 14,
+                  fontWeight: 'bold',
+                  color: '#ffffff'
+                },
+                subtextStyle: {
+                  fontSize: 18,
+                  fontWeight: 'bold',
+                  color: '#ffffff'
+                }
               },
+
+              /* ================= TOP STATIC TEXT ================= */
+              graphic: [
+                {
+                  type: 'text',
+                  left: 'center',
+                  top: 40,
+                  style: {
+                    text: `No of SubSection – ${subs.length}`,
+                    fontSize: 16,
+                    fontWeight: 'bold',
+                    fill: '#2f3b52'
+                  }
+                }
+              ],
               animation: true,
               animationDuration: 600,
               animationEasing: 'cubicOut',
@@ -2741,12 +2347,24 @@ export default {
                     p.seriesName === 'Sub Section'
                       ? (salary / totalSubSalary) * 100
                       : 100;
-
+                  const otEmp = Number(p.data.ot_employees || 0);
+                  const nonOtEmp = Number(p.data.non_ot_employees || 0);
+                  const empPercent = totalSubEmp
+                    ? ((emp / totalSubEmp) * 100).toFixed(2)
+                    : '0.00';
+                  const otPercent = totalSubEmp
+                    ? ((otEmp / totalSubEmp) * 100).toFixed(2)
+                    : '0.00';
+                  const nonOtPercent = totalSubEmp
+                    ? ((nonOtEmp / totalSubEmp) * 100).toFixed(2)
+                    : '0.00';
                   return `
                     <b>${p.name}</b><br/>
-                    Employees: ${emp}<br/>
+                    Employees: ${emp} (${empPercent}%)<br/>
                     Salary: ৳${salary.toLocaleString()}<br/>
-                    Salary %: ${percent.toFixed(2)}%
+                    Salary %: ${percent.toFixed(2)}%<br/>
+                    OT Emp: ${otEmp} (${otPercent}%)<br/>
+                    Non-OT Emp: ${nonOtEmp} (${nonOtPercent}%)
                   `;
                 }
               },
@@ -2774,18 +2392,21 @@ export default {
                     radius: [0, '37%'],
                     center: ['50%', '55%'],
                     universalTransition: true,
-                    label: {
+                    /*label: {
                       show: true,
                       position: 'inner',
                       formatter: '{b}',
                       fontSize: 14,
                       color: '#fff'
-                    },
+                    },*/
+                    label: { show: false },
                     labelLine: { show: false },
                     data: [{
                         name: section,
                         value: totalSubEmp,
-                        salary: totalSubSalary
+                        salary: totalSubSalary,
+                        ot_employees: totalOtEmp,
+                        non_ot_employees: totalNonOtEmp,
                     }]
                 },
 
@@ -2803,14 +2424,25 @@ export default {
                         formatter: (p) => {
                           const salary = Number(p.data.salary || 0);
                           const emp = Number(p.data.value || 0);
+                          const empPercent = totalSubEmp
+                            ? ((emp / totalSubEmp) * 100).toFixed(2)
+                            : '0.00';
+                          const otPercent = totalSubEmp
+                            ? ((p.data.ot_employees / totalSubEmp) * 100).toFixed(2)
+                            : '0.00';
+                          const nonOtPercent = totalSubEmp
+                            ? ((p.data.non_ot_employees / totalSubEmp) * 100).toFixed(2)
+                            : '0.00';
                           const percent = totalSubSalary
                             ? ((salary / totalSubSalary) * 100).toFixed(2)
                             : '0.0';
-
+                          
                           return (
                             `{b|${p.name}}\n` +
-                            `{c|Emp: ${emp}}\n` +
-                            `{s|৳${salary.toLocaleString()}} {per|${percent}%}`
+                            `{c|Emp: ${emp}} {per|${empPercent}%}\n` +
+                            `{s|৳${salary.toLocaleString()}} {per|${percent}%}\n` +
+                            `{o|OT Emp: ${p.data.ot_employees}} {per|${otPercent}%}\n` +
+                            `{non|Non-OT Emp: ${p.data.non_ot_employees}} {per|${nonOtPercent}%}`
                           );
                         },
                         backgroundColor: '#F6F8FC',

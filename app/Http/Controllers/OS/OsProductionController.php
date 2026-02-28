@@ -951,36 +951,30 @@ class OsProductionController extends Controller
     {
         $data['type'] = 'error';
         try {
-            /*$getProd = DB::table('mbm_os.os_productions as prod')
+            $query = DB::table('mbm_os.os_daily_productions as prod')
                 ->whereBetween('prod.prod_date', [$request->from_date, $request->to_date])
-                ->where([
-                    ['prod.os_unit_id', '=', $request->unit_id],
-                    ['prod.opr_id', '=', $request->opr_id],
-                ])
-                ->leftJoin('mbm_os.os_orders as ord', 'prod.os_order_id', '=', 'ord.id')
-                ->leftJoin('mbm_os.os_order_color as ordClr', function($join)
-                {
-                    $join->on('prod.os_order_id', '=', 'ordClr.os_order_id');
-                    $join->on('prod.clr_id', '=', 'ordClr.clr_id');
-                })
-                ->select(
-                    'ord.mr_order_code', 'ord.style', 'ord.order_qty',
-                    'prod.id', 'prod.clr_id', 'prod.clr_qty', 'prod.prod_qty', 'prod.prod_date', 'prod.created_by',
-                    'ordClr.id as ord_clr_id', 'ordClr.cutting_qty', 'ordClr.sewing_qty', 'ordClr.wash_qty', 'ordClr.finish_qty', 'ordClr.packing_qty', 'ordClr.ship_qty', 'ordClr.os_unit_id', 'ordClr.os_order_id', 'ordClr.mr_order_id',
-                    DB::raw("CONCAT_WS('-', prod.os_order_id, prod.clr_id) as ord_clr")
-                )
-                ->orderBy('prod_date', 'asc')
-                ->get();*/
-            $getProd = DB::table('mbm_os.os_daily_productions as prod')
-                ->whereBetween('prod.prod_date', [$request->from_date, $request->to_date])
-                ->where([
-                    ['prod.os_unit_id', '=', $request->unit_id]
-                ])
                 ->leftJoin('mbm_os.os_orders as ord', 'prod.os_order_id', '=', 'ord.id')
                 ->select(
-                    'ord.os_order_code as mr_order_code', 'ord.style', 'ord.order_qty', 'ord.mr_buyer_id',
-                    'prod.id', 'prod.clr_id', 'prod.po_id', 'prod.clr_qty', 'prod.prod_date', 'prod.cutting_qty', 'prod.sewing_qty', 'prod.wash_send', 'prod.wash_qty', 'prod.finish_qty', 'prod.packing_qty', 'prod.ship_qty', 'prod.os_unit_id', 'prod.os_order_id', 'prod.mr_order_id','prod.po_no',
-                    // DB::raw("CONCAT(prod.os_order_id, '-', prod.clr_id, '-', prod.po_id) as ord_clr")
+                    'ord.os_order_code as mr_order_code', 
+                    'ord.style', 
+                    'ord.order_qty', 
+                    'ord.mr_buyer_id',
+                    'prod.id', 
+                    'prod.clr_id', 
+                    'prod.po_id', 
+                    'prod.clr_qty', 
+                    'prod.prod_date', 
+                    'prod.cutting_qty', 
+                    'prod.sewing_qty', 
+                    'prod.wash_send', 
+                    'prod.wash_qty', 
+                    'prod.finish_qty', 
+                    'prod.packing_qty', 
+                    'prod.ship_qty', 
+                    'prod.os_unit_id', 
+                    'prod.os_order_id', 
+                    'prod.mr_order_id',
+                    'prod.po_no',
                     DB::raw("
                         CASE 
                             WHEN ord.mr_buyer_id = 157 
@@ -997,9 +991,15 @@ class OsProductionController extends Controller
                     COALESCE(prod.finish_qty, 0) +
                     COALESCE(prod.packing_qty, 0) +
                     COALESCE(prod.ship_qty, 0)
-                 '), '>', 0)
-                ->orderBy('prod_date', 'asc')
-                ->get();    
+                '), '>', 0);
+
+            // Apply unit filter only if a specific unit is selected (not null)
+            if ($request->unit_id !== null && $request->unit_id !== '') {
+                $query->where('prod.os_unit_id', '=', $request->unit_id);
+            }
+            // If unit_id is null, don't apply any unit filter (fetch all units)
+
+            $getProd = $query->orderBy('prod_date', 'asc')->get();
 
             $getProd = collect($getProd)->groupBy('ord_clr')
                 ->map(function ($q) {
@@ -1018,6 +1018,7 @@ class OsProductionController extends Controller
                     }
                     return $p;
                 })->values();
+                
             $collection = collect($getProd);
             $summary = [
                 'total_cutting'   => $collection->sum('cutting_qty'),
@@ -1034,7 +1035,6 @@ class OsProductionController extends Controller
                 'summary' => $summary,
             ];
 
-            // dd($data);
             $data['type'] = 'success';
         } catch (\Exception $e) {
             $data['message'] = $e->getMessage();

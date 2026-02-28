@@ -391,17 +391,15 @@
                                                                         class="dropdown-item btn btn-sm btn-secondary hidden-print">
                                                                         <i
                                                                             class="text-warning fa fa-file bigger-120"></i>
-                                                                        <span class="text-black">Sales Contract
-                                                                            (Commercial)</span>
+                                                                        <span class="text-black">Sales Contract (Commercial)</span>
                                                                     </a>
-                                                                    <a v-if="row.mr_buyer_b_id == 68 && row.lsa_status == 1"
+                                                                    <a v-if="row.mr_buyer_b_id == 68"
                                                                         :href="url + '/merch/sales_contract/report_pdf_download/' + row.id + '?type=lsa_sales_contract'"
                                                                         type="button" target="_blank"
                                                                         class="dropdown-item btn btn-sm btn-secondary hidden-print">
                                                                         <i
                                                                             class="text-warning fa fa-file bigger-120"></i>
-                                                                        <span class="text-black">Sales Contract
-                                                                            (Commercial)</span>
+                                                                        <span class="text-black">Sales Contract (Commercial)</span>
                                                                     </a>
                                                                     <a :href="url + '/merch/sales_contract/report_pdf_download/' + row.id"
                                                                         type="button" target="_blank"

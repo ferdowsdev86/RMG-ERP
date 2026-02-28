@@ -1930,6 +1930,10 @@ class SupportController extends Controller
                     ->orWhere(function ($q) {
                         $q->where('m.shift_start', 'like', '%20:00:00')
                           ->where('m.out_time', '>', DB::raw("DATE_ADD(m.in_date, INTERVAL '28:44:59' HOUR_SECOND)"));
+                    })
+                    ->orWhere(function ($q) {
+                        $q->where('m.shift_start', 'like', '%19:00:00')
+                          ->where('m.out_time', '>', DB::raw("DATE_ADD(m.in_date, INTERVAL '27:44:59' HOUR_SECOND)"));
                     });
                 })
                 ->get()

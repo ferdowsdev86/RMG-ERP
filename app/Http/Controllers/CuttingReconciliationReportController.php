@@ -441,20 +441,28 @@ class CuttingReconciliationReportController extends Controller
             // $q->issue_qty = $order_color_issue[$q->order_color]->issue_qty ?? 0;
             $q->total_panel = $q->total_cutting_qty * 4;
             $q->defect_panel = $rolls->defect_panel ?? 0;
-            $q->defect_pct = $q->total_cutting_qty > 0 ? number_format(($q->defect_panel/$q->total_cutting_qty)*100,3,'.','') : 0;
+            $q->defect_pct = $q->total_panel > 0 ? number_format(($q->defect_panel/$q->total_panel)*100,3,'.','') : 0;
             $q->fabric_used_qty = $rolls->total_fabric_used_qty ?? 0;
             $q->fabric_actual_qty = $rolls->total_actual_roll_qty ?? 0;
             $q->replaced_qty = $q->part_replaced_qty > 0 ? $q->part_replaced_qty : ($rolls->replaced_qty ?? 0);
             $q->cut_qty_with_pct = $q->total_plan_cut_qty > 0 && $q->total_cutting_qty > 0 ?   number_format(($q->total_cutting_qty/$q->clr_qty)*100,2,'.','') : 0;
             $q->unused_end_bits = ($enbBitrolls->where('remaining_qty','<',$q->consumption)->sum('remaining_qty') ?? 0) + ($enbBitExtrarolls->where('remaining_qty','<',$q->consumption)->sum('remaining_qty') ?? 0);
             $q->end_bit = ($enbBitrolls->where('remaining_qty','>=',$q->consumption)->sum('remaining_qty') ?? 0) + ($enbBitExtrarolls->where('remaining_qty','>=',$q->consumption)->sum('remaining_qty') ?? 0);
+            // $q->end_bit = $q->end_bit +$q->unused_rolls_qty;
+            $q->total_used_qty = $q->fabric_used_qty + $q->replaced_qty;
             $q->total_fabric_used_qty = $q->fabric_used_qty + $q->replaced_qty + $q->unused_end_bits;
-
-            $q->achieve_consumption = $q->clr_qty > 0 ? number_format($q->total_fabric_used_qty/$q->clr_qty,2,'.','') : 0;
-            // $q->achieve_consumption = $q->total_cutting_qty > 0 ? number_format($q->total_fabric_used_qty/$q->total_cutting_qty,2,'.','') : 0;
+            $q->total_fabric_qty = $q->total_fabric_used_qty + $q->end_bit; 
+            $q->acual_vs_used_diff = $q->fabric_actual_qty - ($q->total_fabric_used_qty +  $q->end_bit);
+            // $q->achieve_consumption = $q->clr_qty > 0 ? number_format($q->total_fabric_used_qty/$q->clr_qty,2,'.','') : 0;
+            $q->achieve_consumption = $q->total_cutting_qty > 0 ? number_format($q->total_fabric_used_qty/$q->total_cutting_qty,2,'.','') : 0;
             $q->total_fabric_length = $q->fabric_actual_qty + $q->unused_rolls_qty;
-            $q->access_short = $q->total_fabric_length - ($q->total_fabric_used_qty + $q->end_bit + $q->unused_rolls_qty);
-            // dd($q->total_fabric_length,$q->total_fabric_used_qty,$q->end_bit,$q->unused_rolls_qty);
+
+            $access_short = number_format(((($q->total_plan_cut_qty ?? 0 )-($q->total_cutting_qty ?? 0))*$q->achieve_consumption) - $q->end_bit,2,'.','');
+            $q->access_short = $access_short > 0 ? -$access_short : $access_short;
+
+            $q->total_fabric_length - $q->total_fabric_qty;
+            // $q->access_short = $q->total_fabric_length - ($q->total_fabric_used_qty + $q->end_bit + $q->unused_rolls_qty);
+
             $q->update_colse_date = null;
             $q->update_replaced_qty = $q->replaced_qty;
 

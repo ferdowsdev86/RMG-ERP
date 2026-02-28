@@ -185,13 +185,13 @@
                                 </div> -->
                                 <div class="text-center text-warning" style="border-right: 1px solid #0796a6; padding-right: 40px;">
                                     <h5 class="fwb text-primary f-14 nowrap"> On-roll</h5>
-                                    <h3 class="mb-0 text-female">
-                                        {{ load_data?.summary?.onroll_mmr || 0 }}
+                                    <h3 class="mb-0 text-female" data-toggle="tooltip" data-placement="top" :title="load_data?.summary?.operator" :data-original-title="load_data?.summary?.operator">
+                                       {{ load_data?.summary?.onroll_mmr || 0 }}
                                     </h3>
                                 </div>
                                 <div class="text-end">
                                     <h5 class="fwb text-primary f-14"> Present</h5>
-                                    <h3 class="mb-0 text-female">{{ load_data?.summary?.present_mmr || 0 }}</h3>
+                                    <h3 class="mb-0 text-female" data-toggle="tooltip" data-placement="top" :title="load_data?.summary?.present_operator" :data-original-title="load_data?.summary?.present_operator">{{ load_data?.summary?.present_mmr || 0 }}</h3>
                                 </div>
                             </div>   
                         </div>
@@ -200,20 +200,41 @@
                 </div>
                 <div class="col-10 pr-0">
                     <div class="panel panel-info">
-                        <div class="panel-heading"><h4>Employee by Business Unit</h4></div>
-                        <div class="panel-body">
+                        <div class="panel-heading">
                             <div class="row">
                                 <div class="col">
-                                    <h4 class="text-right text-primary fwb"><i class="fa fa-users"></i> Employees</h4>
+                                    <h4>Employee by Business Unit</h4>
                                 </div>
-
-                                <div class="col">
-                                    <h4 class="text-left text-primary fwb" style="margin-left: 75px;">৳ Salary</h4>
+                                <div class="col text-right">
+                                    <a @click="openModalLineChart" class="btn btn-sm btn-outline-success"><i class="fa fa-line-chart" aria-hidden="true"></i> Floor Wise</a>
                                 </div>
+                                <!-- <div class="col text-right">
+                                    <a v-if="loadBusinessMode == 'department'" @click="loadBusinessChart('floor')" class="btn btn-sm btn-outline-success"><i class="fa fa-line-chart" aria-hidden="true"></i> Floor Wise</a>
+                                    <a v-if="loadBusinessMode == 'floor'" @click="loadBusinessChart('department')" class="btn btn-sm btn-outline-success"><i class="fa fa-line-chart" aria-hidden="true"></i> Department Wise</a>
+                                </div> -->
                             </div>
-                            <div class="order-table table-responsive" style="max-height: 280px;  overflow: auto">
-                                <div ref="departmentChart" class="department-chart-wrapper" style="height: 500px; width: 100%;"></div>    
-                            </div>        
+                        </div>
+                        <div class="panel-body">
+                            <div v-if="loadBusinessMode == 'department'">
+                                <div class="row">
+                                    <div class="col">
+                                        <h4 class="text-right text-primary fwb"><i class="fa fa-users"></i> Employees</h4>
+                                    </div>
+
+                                    <div class="col">
+                                        <h4 class="text-left text-primary fwb" style="margin-left: 75px;">৳ Salary</h4>
+                                    </div>
+                                </div>
+                                <div class="order-table table-responsive" style="max-height: 280px;  overflow: auto">
+                                    <div ref="departmentChart" class="department-chart-wrapper" style="height: 500px; width: 100%;"></div>    
+                                </div>  
+                            </div>
+                            <!-- <div v-if="loadBusinessMode == 'floor'">
+                                <div class="order-table table-responsive" style="height: 300px;">
+                                  <div ref="floorChart" style="height: 500px; width: 100%;"></div>
+                                </div>  
+                            </div> -->
+                                      
                         </div>
                     </div>
                 </div>
@@ -574,7 +595,42 @@
             </div>
           </div>
         </div>
+        <!-- line chart -->
+        <div class="modal right fade" id="lineChartDetailsModal" tabindex="-1" role="dialog" aria-labelledby="chartDetailsModal">
+          <div class="modal-dialog modal-lg right-modal-width" role="document" >
+            <div class="modal-content">
+                <div class="modal-header">
+                    <div class="row w-100">
+                        <div class="col-md-8 d-flex">
+                            <template>
+                                <a class="view prev_btn-job" data-toggle="tooltip" @click="closeModal('lineChartDetailsModal')" data-placement="top" title="" data-original-title="Back to Report">
+                                <i class="las la-chevron-left"></i>
+                                </a>
+                                <h5 class="modal-title right-modal-title text-center capitalize" id="modal-title-common"> Line Breakdown </h5>
+                            </template>
+                        </div>
+                        <div class="col-md-4 d-flex justify-content-end">
+                            <div>
+                                <button type="button" class="close" data-dismiss="modal" aria-label="Close">
+                                <span aria-hidden="true">&times;</span>
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="modal-body" style="padding-top: 0;">
+                    <div class="h-min-400">
+                        <div class="modal-content-result" id="content-result-common">
+                            <div class="sunburst-modal">
+                              <div ref="floorChart" style="width: 1000px; height: 600px; margin: 0 auto; min-width: 800px;"></div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
 
+            </div>
+          </div>
+        </div>
         <!-- department -> section -> subsection employee modal -->
         <div class="modal right fade" id="employeeModal" tabindex="-1" role="dialog" aria-labelledby="employeeModal">
           <div class="modal-dialog modal-lg right-modal-width" role="document" >
@@ -657,11 +713,11 @@
 <script>
 import moment from 'moment';
 import * as echarts from 'echarts/core';
-import { BarChart, PieChart, LineChart, CustomChart, SunburstChart } from 'echarts/charts';
+import { BarChart, PieChart, LineChart, CustomChart, SunburstChart, TreeChart } from 'echarts/charts';
 import { TooltipComponent, GridComponent, TitleComponent, LegendComponent, DataZoomComponent, ToolboxComponent, VisualMapComponent } from 'echarts/components';
 import { CanvasRenderer } from 'echarts/renderers';
 import { GraphicComponent } from 'echarts/components';
-echarts.use([BarChart, PieChart, LineChart, CustomChart, SunburstChart, TooltipComponent, GridComponent, CanvasRenderer, TitleComponent, LegendComponent, DataZoomComponent, ToolboxComponent, VisualMapComponent, GraphicComponent ]);
+echarts.use([BarChart, PieChart, LineChart, CustomChart, SunburstChart, TreeChart, TooltipComponent, GridComponent, CanvasRenderer, TitleComponent, LegendComponent, DataZoomComponent, ToolboxComponent, VisualMapComponent, GraphicComponent ]);
 
 export default {
     name: "HrDashboardReport",
@@ -700,6 +756,7 @@ export default {
             pieChart: null,
             viewMode: 'section',
             viewModeName: '',
+            loadBusinessMode: 'department',
             filteredSubsections: [],
             selectedDepartment: null,
             selectedSection: null,
@@ -852,6 +909,21 @@ export default {
                 // });
             });
         },
+        floorChartData() {
+            const children = [];
+
+            this.fields.unit.forEach(unitId => {
+              const unitNode = this.load_data?.data?.tree?.children?.[unitId];
+              if (unitNode) {
+                children.push(unitNode);
+              }
+            });
+
+            return {
+              name: 'All Units',
+              children
+            };
+        },
         nightAllow() {
           const today = new Date()
           const currentDate = today.toISOString().split('T')[0]
@@ -900,6 +972,7 @@ export default {
                     absent_salary: 0,
                     present: 0,
                     operator: 0,
+                    present_operator: 0,
                     absent: 0,
                     operator_absent: 0,
                     total_absent: 0,
@@ -939,18 +1012,19 @@ export default {
                     const u = this.load_data.data?.unitWiseEmp[unit];
                     if (!u) return;
 
-                    summary.employees       += u.employees || 0;
-                    summary.budget          += parseInt(u.budget) || 0;
-                    summary.total_salary    += u.total_salary || 0;
-                    summary.present_salary  += u.present_salary || 0;
-                    summary.absent_salary   += u.absent_salary || 0;
-                    summary.present         += u.present || 0;
-                    summary.operator        += u.operator || 0;
-                    summary.absent          += u.absent || 0;
-                    summary.operator_absent += u.operator_absent || 0;
-                    summary.total_absent    += u.total_absent || 0;
-                    summary.night_absent    += u.night_absent || 0;
-                    summary.leave_holiday   += u.leave_holiday || 0;
+                    summary.employees        += u.employees || 0;
+                    summary.budget           += parseInt(u.budget) || 0;
+                    summary.total_salary     += u.total_salary || 0;
+                    summary.present_salary   += u.present_salary || 0;
+                    summary.absent_salary    += u.absent_salary || 0;
+                    summary.present          += u.present || 0;
+                    summary.operator         += u.operator || 0;
+                    summary.present_operator += u.present_operator || 0;
+                    summary.absent           += u.absent || 0;
+                    summary.operator_absent  += u.operator_absent || 0;
+                    summary.total_absent     += u.total_absent || 0;
+                    summary.night_absent     += u.night_absent || 0;
+                    summary.leave_holiday    += u.leave_holiday || 0;
                     // salary
                     const s = this.load_data.data?.getSalary?.[unit];
 
@@ -993,8 +1067,8 @@ export default {
                 summary.onroll_mmr = summary.employees > 0 & summary.operator > 0
                     ? ((summary.employees / summary.operator)).toFixed(2)
                     : 0;
-                summary.present_mmr = summary.present > 0 & summary.operator > 0
-                    ? ((summary.present / summary.operator)).toFixed(2)
+                summary.present_mmr = summary.present > 0 & summary.present_operator > 0
+                    ? ((summary.present / summary.present_operator)).toFixed(2)
                     : 0;
                 // salary percent
                 summary.salary.total_payable_percent = 100;
@@ -1025,11 +1099,34 @@ export default {
             this.$nextTick(() => {
               this.renderDepartmentChart();
             });
+            this.$nextTick(() => {
+              this.renderFloorChart();
+            });
             // 
             this.$nextTick(() => {
               this.renderLocationChart();
             });
         },
+        openModalLineChart() {
+            $('#lineChartDetailsModal')
+            .off('shown.bs.modal')
+            .on('shown.bs.modal', () => {
+                this.renderFloorChart(row);
+            })
+            .modal('show');
+        },
+        /*loadBusinessChart(name) {
+            this.loadBusinessMode = name;
+            if(name == 'department') {
+                this.$nextTick(() => {
+                  this.renderDepartmentChart();
+                });
+            } else if(name == 'floor') {
+                this.$nextTick(() => {
+                  this.renderFloorChart();
+                });
+            }
+        },*/
         wrapLabel(text, maxLineLength = 16) {
           if (!text) return '';
 
@@ -1630,6 +1727,80 @@ export default {
             });
             // window.addEventListener('resize', () => chart.resize());
         },
+
+        renderFloorChart() {
+            const el = this.$refs.floorChart;
+            if (!el) return;
+
+            // dispose if already exists
+            let chart = echarts.getInstanceByDom(el);
+            if (chart) {
+                chart.dispose();
+            }
+
+            chart = echarts.init(el);
+            chart.showLoading();
+
+            const treeData = this.floorChartData;
+            // console.log(treeData)
+            if (!treeData || !treeData.children) {
+                chart.hideLoading();
+                return;
+            }
+
+            /*treeData.children.forEach((u, i) => {
+                if (i % 2 === 0) u.collapsed = true;
+            });*/
+            treeData.children.forEach(u => {
+              u.collapsed = true;
+            });
+
+            chart.hideLoading();
+
+            chart.setOption({
+                tooltip: {
+                  trigger: 'item',
+                  triggerOn: 'mousemove'
+                },
+                series: [
+                  {
+                    type: 'tree',
+                    data: [treeData],
+                    top: '1%',
+                    left: '7%',
+                    bottom: '1%',
+                    right: '20%',
+                    symbolSize: 7,
+                    lineStyle: {
+                        width: 4,
+                        color: '#bfc5cc',
+                        curveness: 0.45
+                    },
+                    label: {
+                      position: 'left',
+                      verticalAlign: 'middle',
+                      align: 'right',
+                      fontSize: 13
+                    },
+                    leaves: {
+                      label: {
+                        position: 'right',
+                        verticalAlign: 'middle',
+                        align: 'left'
+                      }
+                    },
+                    expandAndCollapse: true,
+                    emphasis: {
+                      focus: 'descendant'
+                    },
+                    animationDuration: 550,
+                    animationDurationUpdate: 750
+                  }
+                ]
+            });
+
+          window.addEventListener('resize', () => chart.resize());
+        },
         
         renderLocationChart() {
           const chart = echarts.init(this.$refs.locationChart);
@@ -1741,196 +1912,7 @@ export default {
 
           }
         },
-        // renderSectionPie(department) {
-        //   this.$nextTick(() => {
-        //     if (!this.pieChart) {
-        //       this.pieChart = echarts.init(this.$refs.pieNest);
-        //       this.bindPieClick(); // important
-        //     }
-        //     const totalSalary = this.sections.reduce(
-        //       (sum, i) => sum + Number(i.salary || 0),
-        //       0
-        //     );
-
-        //     const totalEmp = this.sections.reduce(
-        //       (sum, i) => sum + Number(i.value || 0),
-        //       0
-        //     );
-
-        //     const option = {
-        //         title: {
-        //           text: 'Department',
-        //           subtext: department.name,
-        //           left: '50%',
-        //           top: '55%',
-        //           textAlign: 'center',
-        //           textVerticalAlign: 'middle',
-
-        //           textStyle: {
-        //             fontSize: 14,
-        //             fontWeight: 'bold',
-        //             color: '#ffffff'
-        //           },
-        //           subtextStyle: {
-        //             fontSize: 18,
-        //             fontWeight: 'bold',
-        //             color: '#ffffff'
-        //           }
-        //         },
-        //         graphic: [
-        //           {
-        //             type: 'text',
-        //             left: 'center',
-        //             top: 30,
-        //             style: {
-        //               text: `Section – ${this.sections.length}`,
-        //               fontSize: 15,
-        //               fontWeight: 'bold',
-        //               fill: '#2f3b52'
-        //             }
-        //           }
-        //         ],
-        //         animation: true,
-        //         animationDuration: 600,
-        //         animationEasing: 'cubicOut',
-        //         tooltip: {
-        //             trigger: 'item',
-        //             formatter: (p) => {
-        //                 const salary = Number(p.data.salary || 0);
-        //                 const emp = Number(p.data.value || 0);
-        //                 const percent = totalSalary
-        //                     ? ((salary / totalSalary) * 100).toFixed(2)
-        //                     : '0.00';
-        //                 const emp_percent = p.value
-        //                       ? ((emp / totalEmp) * 100).toFixed(2)
-        //                       : '0.0';
-
-        //               return `
-        //                 <b>${p.name}</b><br/>
-        //                 Employees: ${p.value}<br/>
-        //                 Employees %: ${emp_percent}<br/>
-        //                 Salary: ৳${salary.toLocaleString()}<br/>
-        //                 Salary %: ${percent}%
-        //               `;
-        //             }
-        //         },
-
-        //         legend: {
-        //             type: 'scroll',
-        //             orient: 'horizontal',
-        //             top: 0,
-        //             left: 'center'
-        //         },
-
-        //         series: [
-        //             // INNER RING — Department
-        //             {
-        //                 id: 'department',
-        //                 name: 'Department',
-        //                 type: 'pie',
-        //                 radius: [0, '34%'],
-        //                 center: ['50%', '55%'],
-        //                 universalTransition: true,
-        //                 /*label: {
-        //                   show: true,
-        //                   position: 'inner',
-        //                   formatter: '{b}',
-        //                   fontSize: 14,
-        //                   color: '#fff'
-        //                 },*/
-        //                 label: { show: false },
-        //                 labelLine: { show: false },
-        //                 data: [{
-        //                     name: department.name,
-        //                     value: totalEmp,
-        //                     salary: totalSalary
-        //                 }]
-        //             },
-        //             // section
-        //             {
-        //                 id: 'section',
-        //                 name: 'Section',
-        //                 type: 'pie',
-        //                 radius: ['40%', '70%'],
-        //                 center: ['50%', '55%'],
-                      
-        //                 label: {
-                            
-        //                     alignTo: 'edge',
-        //                     edgeDistance: 20,
-        //                     formatter: (p) => {
-        //                         const salary = Number(p.data.salary || 0);
-        //                         const emp = Number(p.data.value || 0);
-        //                         const percent = totalSalary
-        //                           ? ((salary / totalSalary) * 100).toFixed(2)
-        //                           : '0.0';
-        //                         const emp_percent = p.value
-        //                           ? ((emp / totalEmp) * 100).toFixed(2)
-        //                           : '0.0';
-
-        //                         return (
-        //                           `{b|${p.name}}\n` +
-        //                           `{c|Emp: ${p.value}} {per|${emp_percent}%}\n` +
-        //                           `{s|৳${salary.toLocaleString()}}  {per|${percent}%}`
-        //                         );
-        //                     },
-
-        //                     // backgroundColor: '#F6F8FC',
-        //                     backgroundColor: params => {
-        //                       return params.color;
-        //                     },
-        //                     borderColor: '#8C8D8E',
-        //                     borderWidth: 1,
-        //                     borderRadius: 4,
-        //                     padding: [6, 8],
-
-        //                     /*rich: {
-        //                         b: {
-        //                           fontSize: 13,
-        //                           fontWeight: 'bold',
-        //                           lineHeight: 20
-        //                         },
-        //                         c: {
-        //                           fontSize: 12,
-        //                           color: '#555',
-        //                           lineHeight: 18
-        //                         },
-        //                         s: {
-        //                           fontSize: 12,
-        //                           color: '#111'
-        //                         },
-        //                         per: {
-        //                           backgroundColor: '#4C5058',
-        //                           color: '#fff',
-        //                           padding: [2, 4],
-        //                           borderRadius: 4
-        //                         }
-        //                     }*/
-        //                     rich: {
-        //                       b: { fontSize: 13, fontWeight: 'bold', color: '#fff' },
-        //                       c: { fontSize: 12, color: '#fff' },
-        //                       s: { fontSize: 12, color: '#fff' },
-        //                       per: {
-        //                         backgroundColor: 'rgba(0,0,0,0.35)',
-        //                         color: '#fff',
-        //                         padding: [2, 4],
-        //                         borderRadius: 4
-        //                       }
-        //                     }
-        //                 },
-        //                 labelLayout: {
-        //                     hideOverlap: true
-        //                 },
-        //                 data: this.sections
-        //             }
-        //         ]
-        //     };
-
-        //     this.pieChart.setOption(option, true);
-        //     this.pieChart.resize();
-        //     this.department_chart_modal.loader = false;
-        //   });
-        // },
+        
         renderSectionPie(department) {
           this.$nextTick(() => {
             if (!this.pieChart) {

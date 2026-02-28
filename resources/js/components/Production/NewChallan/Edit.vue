@@ -577,7 +577,7 @@
                                                         </template>
                                                         
                                                         <th class="bg-primary sticky-head text-center">Balance Qty</th>
-                                                        <th class="bg-primary sticky-head text-center">Cutting Qty</th>
+                                                        <th class="bg-primary sticky-head text-center">{{ Number(inputField.unit) === 2 || Number(inputField.to_unit) === 2 ? 'Sewing Qty' : 'Cutting Qty'}}</th>
                                                     </template>
                                                     <th class="bg-primary sticky-head text-center">Transfer Qty</th>
                                                     <th class="bg-primary sticky-head text-center" v-if="[8,17].includes(inputField.unit)">Reject Qty</th>
@@ -605,7 +605,7 @@
                                                         <td class="text-center"  style="background-color: #F3E5F5;">{{ po.wash_receive_qty }}</td>
                                                         <td class="text-center"  style="background-color: #B2EBF2;">{{ po.wash_delivery_qty }}</td>
                                                         <td class="text-center"  style="background-color: #FFD54F;">{{ po.balance_qty }}</td>
-                                                        <td class="text-center table-success">{{po.cutting_qty}}</td>
+                                                        <td class="text-center table-success">{{Number(inputField.unit) === 2 || Number(inputField.to_unit) === 2 ? po.sewing_qty : po.cutting_qty}}</td>
                                                         <td class="text-center">
                                                             <input type="text" class="form-control text-center" v-model="po.transfer_qty" @input="onTransferQtyInput(po)" :id="`transfer_qty_${po.po_id}`">
                                                         </td>
@@ -1138,7 +1138,7 @@
                                                                         <th class="text-center sticky-head">Receive Qty</th>
                                                                     </template>
                                                                     <th class="text-center sticky-head" scope="col">Balance Qty</th>
-                                                                    <th class="text-center sticky-head" scope="col">Cutting Qty</th>
+                                                                    <th class="text-center sticky-head" scope="col">{{ Number(inputField.unit) === 2 || Number(inputField.to_unit) === 2 ? 'Sewing Qty' : 'Cutting Qty'}}</th>
                                                                 
                                                             </template>
                                                             
@@ -1190,7 +1190,7 @@
                                                                 <td class="text-center"  style="background-color: #EDE7F6;">{{ order_item.wash_receive_qty }}</td>
                                                                 <td class="text-center"  style="background-color: #FCE4EC;">{{ order_item.wash_delivery_qty }}</td>
                                                                 <td class="text-center"  style="background-color: #E1F5FE;">{{ order_item.balance_qty }}</td>
-                                                                <td style="white-space: nowrap;" class="text-center table-success">{{ order_item.cutting_qty }}</td>
+                                                                <td style="white-space: nowrap;" class="text-center table-success">{{ Number(inputField.unit) === 2 || Number(inputField.to_unit) === 2 ? order_item.sewing_qty : order_item.cutting_qty }}</td>
                                                             </template>
                                                             <td style="white-space: nowrap;" class="text-center" v-if="![2,3].includes(parseInt(inputField.challan_type))">{{ order_item.invoice }}</td>
                                                             <td style="white-space: nowrap;" class="text-center" v-if="![2,3].includes(parseInt(inputField.challan_type))">{{ order_item.inv_qty }}</td>
@@ -1578,31 +1578,11 @@ export default {
         },
         onTransferQtyInput(po)
         {
-            // if(Number(this.inputField.challan_type) === 2 && Number(this.inputField.wash_type) === 1)
-            // {
-                // if([8,17].includes(this.inputField.unit))
-                // {
-                    // const available_qty = parseFloat(po.wash_receive_qty || 0) - parseFloat(po.wash_delivery_qty || 0);
-                    // if(parseFloat(po.transfer_qty || 0) > parseFloat(available_qty))
-                    // {
-                    //     $.notify("Transfer quantity cannot be greater than cutting quantity.","error");
-                    //     po.transfer_qty = available_qty;
-                    // }
-                // }else{
-                    // const available_qty = parseFloat(po.cutting_qty || 0) - parseFloat(po.wash_receive_qty || 0);
-                    // console.log(available_qty);
-                    
-                    // if(parseFloat(po.transfer_qty || 0) > parseFloat(available_qty))
-                    // {
-                    //     $.notify("Transfer quantity cannot be greater than cutting quantity.","error");
-                    //     po.transfer_qty = available_qty;
-                    // }
-                // }
-            // }
+
             if(Number(this.inputField.challan_type) === 2 && [1,3].includes(Number(this.inputField.wash_type)))
             {
-                if(this.inputField.unit != 1 && this.inputField.to_unit != 1) {
-                    if([8,17].includes(this.inputField.unit))
+               if(Number(this.inputField.unit) !== 1 && Number(this.inputField.to_unit) !== 1) {
+                    if([8,17].includes((this.inputField.unit)))
                     {
                         const available_qty = parseFloat(po.wash_receive_qty || 0) - parseFloat(po.wash_delivery_qty || 0);
                         if(parseFloat(po.transfer_qty || 0) > parseFloat(available_qty))
@@ -1611,12 +1591,21 @@ export default {
                             po.transfer_qty = 0;
                         }
                     }else{
-                        const available_qty = parseFloat(po.cutting_qty || 0) - parseFloat(po.wash_receive_qty || 0);
-
-                        if(parseFloat(po.transfer_qty || 0) > parseFloat(available_qty))
-                        {
-                            $.notify("Transfer quantity cannot be greater than cutting quantity.","error");
-                            po.transfer_qty = 0;
+                        let available_qty = 0;
+                        if(Number(this.inputField.unit) === 2 || Number(this.inputField.to_unit) === 2) {
+                            available_qty = parseFloat(po.sewing_qty || 0) - parseFloat(po.wash_receive_qty || 0);
+                            if(parseFloat(po.transfer_qty || 0) > parseFloat(available_qty))
+                            {
+                                $.notify("Transfer quantity cannot be greater than sewing quantity.","error");
+                                po.transfer_qty = 0;
+                            }
+                        }else if(Number(this.inputField.unit) === 3 || Number(this.inputField.to_unit) === 3){
+                            available_qty = parseFloat(po.cutting_qty || 0) - parseFloat(po.wash_receive_qty || 0);
+                            if(parseFloat(po.transfer_qty || 0) > parseFloat(available_qty))
+                            {
+                                $.notify("Transfer quantity cannot be greater than cutting quantity.","error");
+                                po.transfer_qty = 0;
+                            }
                         }
                     }
                 }

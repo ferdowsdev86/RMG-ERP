@@ -519,9 +519,13 @@ class ChallanReceiveController extends Controller
                         {
                             $groupKey = $value['order_id'].'-'.$value['clr_id'];
                             $prChallanChild = PrChallanChildGeneral::where('id',$value['id'])->lockForUpdate()->firstOrFail();
-                            $prChallanChild->update([
-                                'received_qty' => $value['received_qty']
-                            ]);
+                            $prChallanChild->received_qty = $value['received_qty'];
+                            if(!$prChallanChild->save())
+                            {
+                                DB::rollBack();
+                                $data['message'] = "Failed to update Challan Child data";
+                                return response()->json($data);
+                            }
 
                             $po = PurchaseOrder::where('po_id', $value['po_id'])->lockForUpdate()->firstOrFail();
                             if(in_array($challanMaster->unit_id,[8,17]))
@@ -532,7 +536,12 @@ class ChallanReceiveController extends Controller
                                 $po->wash_receive_qty = (($po->wash_receive_qty ?? 0) - $value['shift_qty']) + $value['received_qty'];
                             }
                             
-                            $po->update();
+                            if(!$po->save())
+                            {
+                                DB::rollBack();
+                                $data['message'] = "Failed to update PO data";
+                                return response()->json($data);
+                            }
 
                             $orderData = OrderEntry::where('order_id', $value['order_id'])->lockForUpdate()->firstOrFail();
                             if(in_array($challanMaster->unit_id,[8,17]))
@@ -576,9 +585,13 @@ class ChallanReceiveController extends Controller
                         {
                             $groupKey = $value['order_id'].'-'.$value['clr_id'];
                             $prChallanChild = PrChallanChildGeneral::where('id',$value['id'])->lockForUpdate()->firstOrFail();
-                            $prChallanChild->update([
-                                'received_qty' => $value['received_qty']
-                            ]);
+                            $prChallanChild->received_qty = $value['received_qty'];
+                            if(!$prChallanChild->save())
+                            {
+                                DB::rollBack();
+                                $data['message'] = "Failed to update Challan Child data";
+                                return response()->json($data);
+                            }
 
                             $po = PurchaseOrder::where('po_id', $value['po_id'])->lockForUpdate()->firstOrFail();
                             if(in_array($challanMaster->unit_id,[8,17]))
@@ -589,7 +602,12 @@ class ChallanReceiveController extends Controller
                                 $po->rewash_receive_qty = ($po->rewash_receive_qty ?? 0) + $value['received_qty'];
                             }
                             
-                            $po->update();
+                            if(!$po->save())
+                            {
+                                DB::rollBack();
+                                $data['message'] = "Failed to update PO data";
+                                return response()->json($data);
+                            }
 
                             $orderData = OrderEntry::where('order_id', $value['order_id'])->lockForUpdate()->firstOrFail();
                             if(in_array($challanMaster->unit_id,[8,17]))
@@ -626,9 +644,13 @@ class ChallanReceiveController extends Controller
                         {
                             $groupKey = $value['order_id'].'-'.$value['clr_id'];
                             $prChallanChild = PrChallanChildGeneral::where('id',$value['id'])->lockForUpdate()->firstOrFail();
-                            $prChallanChild->update([
-                                'received_qty' => $value['received_qty']
-                            ]);
+                            $prChallanChild->received_qty = $value['received_qty'];
+                            if(!$prChallanChild->save())
+                            {
+                                DB::rollBack();
+                                $data['message'] = "Failed to update Challan Child data";
+                                return response()->json($data);
+                            }
 
                             $po = PurchaseOrder::where('po_id', $value['po_id'])->lockForUpdate()->firstOrFail();
                             if(in_array($challanMaster->unit_id,[8,17]))
@@ -639,7 +661,12 @@ class ChallanReceiveController extends Controller
                                 $po->reinstone_receive_qty = (($po->reinstone_receive_qty ?? 0) - $value['shift_qty']) + $value['received_qty'];
                             }
                             
-                            $po->update();
+                            if(!$po->save())
+                            {
+                                DB::rollBack();
+                                $data['message'] = "Failed to update PO data";
+                                return response()->json($data);
+                            }
 
                             $orderData = OrderEntry::where('order_id', $value['order_id'])->lockForUpdate()->firstOrFail();
                             if(in_array($challanMaster->unit_id,[8,17]))
@@ -683,9 +710,13 @@ class ChallanReceiveController extends Controller
                         {
                             $groupKey = $value['order_id'].'-'.$value['clr_id'];
                             $prChallanChild = PrChallanChildGeneral::where('id',$value['id'])->lockForUpdate()->firstOrFail();
-                            $prChallanChild->update([
-                                'received_qty' => $value['received_qty']
-                            ]);
+                            $prChallanChild->received_qty = $value['received_qty'];
+                            if(!$prChallanChild->save())
+                            {
+                                DB::rollBack();
+                                $data['message'] = "Failed to update Challan Child data";
+                                return response()->json($data);
+                            }
 
                             $po = PurchaseOrder::where('po_id', $value['po_id'])->lockForUpdate()->firstOrFail();
                             $orderData = OrderEntry::where('order_id', $value['order_id'])->lockForUpdate()->firstOrFail();
@@ -698,7 +729,12 @@ class ChallanReceiveController extends Controller
                                 $orderData->reinstone_delivery_qty = ($orderData->reinstone_delivery_qty ?? 0) - $value['received_qty'];
                             }
                            
-                            $po->update();
+                            if(!$po->save())
+                            {
+                                DB::rollBack();
+                                $data['message'] = "Failed to update PO data";
+                                return response()->json($data);
+                            }
                             $orderData->update();
 
                             $this->adjustProduction($challanMaster->unit_id, $po->po_id, $value['received_qty'], 'Out',$challanMaster->wash_return_type == 2 ? 17 : 9);
@@ -730,9 +766,13 @@ class ChallanReceiveController extends Controller
                         {
                             $groupKey = $value['order_id'].'-'.$value['clr_id'];
                             $prChallanChild = PrChallanChildGeneral::where('id',$value['id'])->lockForUpdate()->firstOrFail();
-                            $prChallanChild->update([
-                                'received_qty' => $value['received_qty']
-                            ]);
+                            $prChallanChild->received_qty = $value['received_qty'];
+                            if(!$prChallanChild->save())
+                            {
+                                DB::rollBack();
+                                $data['message'] = "Failed to update Challan Child data";
+                                return response()->json($data);
+                            }
 
                             $po        = PurchaseOrder::where('po_id', $value['po_id'])->lockForUpdate()->firstOrFail();
                             $orderData = OrderEntry::where('order_id', $value['order_id'])->lockForUpdate()->firstOrFail();
@@ -744,7 +784,12 @@ class ChallanReceiveController extends Controller
                                 $po->reinstone_receive_qty = ($po->reinstone_receive_qty ?? 0) - $value['received_qty'];
                                 $orderData->reinstone_receive_qty = ($orderData->reinstone_receive_qty ?? 0) - $value['received_qty'];
                             }
-                            $po->update();
+                            if(!$po->save())
+                            {
+                                DB::rollBack();
+                                $data['message'] = "Failed to update PO data";
+                                return response()->json($data);
+                            }
                             $orderData->update();
 
                             $this->adjustProduction($challanMaster->unit_id, $po->po_id, $value['received_qty'], 'In',$challanMaster->wash_return_type == 2 ? 17 : 9);

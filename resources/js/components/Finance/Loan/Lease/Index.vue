@@ -301,8 +301,8 @@
                                 </div>
                                 <div class="col-md-3 mb-3">
                                     <div class="form-group has-float-label has-required">
-                                        <input type="text" v-model="fields.total_installment" readonly
-                                            class="form-control" id="total_installment">
+                                        <input type="text" v-model="fields.total_installment" 
+                                            class="form-control" id="total_installment" readonly>
                                         <label for="total_installment">Total Installment</label>
                                         <small v-if="errors.total_installment"
                                             class="text-danger">{{ errors.total_installment[0] }}</small>
@@ -340,18 +340,32 @@
                                             <tr>
                                                 <th class="text-center">SL</th>
                                                 <th class="text-center">Payment Date</th>
+                                                <th class="text-center">Interest Rate</th>
+                                                <th class="text-center">Interest</th>
                                                 <th class="text-center">Opening Amount</th>
                                                 <th class="text-center">Installment Amount</th>
                                                 <th class="text-center">Principle</th>
-                                                <th class="text-center">Interest</th>
                                                 <th class="text-center">Closing Amount</th>
+                                                <!-- <th class="text-center">Action</th> -->
                                             </tr>
                                         </thead>
                                         <tbody>
                                             <template v-if="paymentData.length > 0">
                                                 <tr v-for="(data,i) in paymentData" :key="i" :style="fields.id && data.status == 1 ? 'background:#dcf7dc;' : ''">
                                                     <td class="text-center">{{ i+1 }}</td>
-                                                    <td class="text-center" style="white-space: nowrap;">{{ dateFormat(data.end_date) }}</td>
+                                                    <td class="text-right">{{ dateFormat(data.end_date) }}
+                                                        <!-- <input v-if="data.edit_mode" type="date" v-model="data.end_date" class="form-control" :id="`end_date_${i}`" @input="effectChangeOnInstallments(data, i)">
+                                                        <template v-else>{{ dateFormat(data.end_date) }}</template> -->
+                                                    </td>
+                                                    <td class="text-center">
+                                                        <input v-if="data.edit_mode" type="number" v-model="data.interest_rate" class="form-control text-right" :id="`interest_rate_${i}`" @input="effectChangeOnInstallments(data, i)">
+                                                        <template v-else>{{ data.interest_rate }}</template>
+                                                    </td>
+                                                    <td class="text-right">
+                                                        <input v-if="data.edit_mode" type="number" v-model="data.interest_amount" class="form-control text-right" :id="`interest_amount_${i}`" @input="effectChangeOnInstallments(data, i)">
+                                                        <template v-else>{{ Number(data.interest_amount).toFixed(2) }}</template>
+                                                    </td>
+                                                    <!-- <td class="text-center" style="white-space: nowrap;">{{ dateFormat(data.end_date) }}</td> -->
                                                     <td class="text-right">
                                                         {{ new Intl.NumberFormat('en-IN',{ minimumFractionDigits: 2 }).format(data.opening_amount) }}
                                                     </td>
@@ -360,19 +374,23 @@
                                                     </td>
                                                     <td class="text-right">
                                                         {{ new Intl.NumberFormat('en-IN',{ minimumFractionDigits: 2 }).format(data.principle_amount) }}
-                                                    </td>
-                                                    <td class="text-right">
-                                                        {{ new Intl.NumberFormat('en-IN',{ minimumFractionDigits: 2 }).format(data.interest_amount) }}
-                                                    </td>
+                                                    </td>                                                    
                                                     <td class="text-right">
                                                         {{ new Intl.NumberFormat('en-IN',{ minimumFractionDigits: 2 }).format(data.closing_amount) }}
                                                     </td>
+                                                    <!-- <td>
+                                                        <button type="button" class="btn btn-sm btn-info" v-if="!data.edit_mode" @click="editAction(data)">Edit</button>
+                                                        <template v-else>
+                                                            <button type="button" class="btn btn-sm btn-warning" @click="data.edit_mode = false">Cancel</button>
+                                                            <button type="button" class="btn btn-sm btn-success" @click="saveAction(data)">Save</button>
+                                                        </template>
+                                                    </td> -->
                                                 </tr>
                                                 <tr>
                                                     <td colspan="3" class="text-right"><b>Total</b></td>
+                                                    <td class="text-right"><b>{{ new Intl.NumberFormat('en-IN',{ minimumFractionDigits: 2 }).format(fields.interest_amount) }}</b></td>
                                                     <td class="text-right"><b>{{ new Intl.NumberFormat('en-IN',{ minimumFractionDigits: 2 }).format(fields.total_installment_amount) }}</b></td>
                                                     <td class="text-right"><b>{{ new Intl.NumberFormat('en-IN',{ minimumFractionDigits: 2 }).format(total_principle_amount) }}</b></td>
-                                                    <td class="text-right"><b>{{ new Intl.NumberFormat('en-IN',{ minimumFractionDigits: 2 }).format(fields.interest_amount) }}</b></td>
                                                     <td></td>
                                                 </tr>
                                             </template>
@@ -476,6 +494,7 @@ export default {
             modalTitle:'',
             fields:{},
             viewData:{},
+            editData: {},
             errors:{},
             status:[{key:'Open',value:1},{key:'Closed',value:2}],
             editIndex:'',
@@ -666,6 +685,60 @@ export default {
     },
 
     methods: {
+        editAction(data) {
+            console.log('nuk: '+data);
+            data.edit_mode = true;
+            console.log(data.edit_mode);
+        },
+
+        effectChangeOnInstallments(dt, key) {
+            console.log("fires: " + key)
+            // if(this.editData.payment_frequency == 'monthly') {
+                this.payment_frequency_limit = 30;
+            // }
+
+            // let dt = Object.values(this.editData);
+            let prevKey = key > 0 ? key - 1 : 0;
+            let payment_data = this.paymentData;
+            // console.log(prevKey);
+            // console.log(payment_data);
+            // return;
+
+            let previousQuarter = payment_data[prevKey];
+            let previousQuarterDate = key == 0 ? this.paymentData.start_date : previousQuarter.end_date;
+            let momentifyPreviousQuarterDate = moment(previousQuarterDate);
+
+            let currentQuarter = payment_data[key];
+            let currentQuarterDate = currentQuarter.end_date;
+            let momentifyCurrentQuarterDate = moment(currentQuarterDate);
+
+            let currentQuarterDays = momentifyCurrentQuarterDate.diff(momentifyPreviousQuarterDate, 'days') 
+            let data = Object.values(this.paymentData);
+            let interestRate = this.paymentData[key].interest_rate;
+            console.log(interestRate);
+            let interestAmount = (parseFloat(this.paymentData[key > 0 ? key - 1 : 0].outstanding) * parseFloat(interestRate) / 100) / 360 * currentQuarterDays
+            this.paymentData[key].interest = this.floating2Point(interestAmount);
+
+            this.paymentData[key].is_changed = true;
+
+            let lastKey = payment_data.length - 1
+            for(let x = key; x <= lastKey; x++) {
+                let prevKey = x > 0 ? x - 1 : 0;
+                let previous_rocord = payment_data[prevKey];
+                console.log(previous_rocord.closing_amount);
+                // let previousQuarterDate = previous_rocord.end_date;
+                // let momentifyPreviousQuarterDate = moment(previousQuarterDate);
+
+                this.paymentData[x].interest_rate = interestRate;
+
+                let interest_amount = (parseFloat(previous_rocord.closing_amount) * parseFloat(interestRate) / 100) / 360 * this.paymentData[x].tenor_days;
+                this.paymentData[x].interest_amount = this.floating2Point(interest_amount);
+
+                // this.paymentData[x].end_date = momentifyPreviousQuarterDate.add(this.payment_frequency_limit, 'days').format('YYYY-MM-DD');
+                // this.paymentData[x].is_changed = true;
+            }
+        },
+
         //Start::DataTable
         async getListData(url) {
             this.options.loader = true;
@@ -825,7 +898,10 @@ export default {
         editItem(data,index)
         {
             this.paymentData = [];
-            this.paymentData = data.installments;
+            this.paymentData = data.installments.map(item => ({
+                ...item,
+                edit_mode: false
+            }));
             this.btnLoader=false;
             this.btnDisable=false;
             this.editIndex = index;
@@ -881,7 +957,9 @@ export default {
         {
             if(this.fields.opening_date && this.fields.total_years)
             {
-                this.fields.total_installment = parseFloat(this.fields.total_years) * 12;
+                let total_installment = parseFloat(this.fields.total_years) * 12;
+                this.fields.total_installment = total_installment;
+                console.log(this.fields.total_installment, total_installment);
                 this.fields.maturity_date = moment(this.fields.opening_date).add(parseInt(this.fields.total_installment),'months').format('YYYY-MM-DD');
                 this.fields.tenor_days = moment(this.fields.maturity_date).diff(moment(this.fields.opening_date), 'days');
                 let total_interest_amount = 0;
@@ -962,28 +1040,35 @@ export default {
         {
             this.fields.interest_info = this.interestData;
             this.fields.interest_rate = this.fields.interest_info[this.fields.interest_info.length - 1].interest_rate;
-            const last_status_index = this.paymentData.reduce((acc, item, index) => {
-                if (parseInt(item.status) === 1) {
-                    acc = index;
-                }
-                return acc;
-                }, -1);
+            let new_int_rate_date = this.fields.interest_info[this.fields.interest_info.length - 1].date;
+            const baseDate = new Date(new_int_rate_date);
+            const last_status_index = this.paymentData.findIndex(item =>
+                new Date(item.end_date) > baseDate
+            );
 
             this.newInterestModal = false;
             let installment_rate = 0;
-            let per_year_installment = parseInt(this.fields.total_installment)/parseFloat(this.fields.total_years);
+            let per_year_installment = parseInt(this.fields.total_installment - last_status_index)/parseFloat(this.fields.total_years);
             let per_year_interest_rate = (parseFloat(this.fields.interest_rate)/parseFloat(per_year_installment))/100;
 
-            if(parseFloat(per_year_installment) > 0 && parseFloat(per_year_interest_rate) > 0)
-            {
-                installment_rate = (1- Math.pow((1/(1+parseFloat(per_year_interest_rate))),parseInt(Object.values(this.paymentData).filter(item => parseInt(item.status) === 0).length)))/parseFloat(per_year_interest_rate);
+            if(parseFloat(per_year_installment) > 0 && parseFloat(per_year_interest_rate) > 0){
+                installment_rate = (1- Math.pow((1/(1+parseFloat(per_year_interest_rate))),
+                parseInt(Object.values(this.paymentData).filter(item => parseInt(item.status) === 0).length - last_status_index)))/parseFloat(per_year_interest_rate);
+
+                console.log(parseInt(Object.values(this.paymentData).filter(item => parseInt(item.status) === 0).length));
             }
-            let opening_amount = this.paymentData[last_status_index].closing_amount;
+            
+            let opening_amount = this.paymentData[last_status_index > 0 ? last_status_index-1 : last_status_index].closing_amount;
+
+            console.log(last_status_index+', '+opening_amount+', '+installment_rate+', '+per_year_installment+', '+per_year_interest_rate);
+
             let installment_amount = parseFloat(installment_rate) > 0 ? (parseFloat(opening_amount)/parseFloat(installment_rate)).toFixed(2) : 0;
-            // console.log(`per_year_installment: ${per_year_installment}\nper_year_interest_rate: ${per_year_interest_rate}\ninstallment_rate: ${installment_rate}\nopening_amount:${opening_amount}\ninstallment_amount: ${installment_amount}`);
-            this.paymentData.forEach((item) => {
-                if(parseInt(item.status) === 0)
-                {
+            // console.log(`per_year_installment: ${per_year_installment}\nper_year_interest_rate: ${per_year_interest_rate}\ninstallment_rate: ${installment_rate}\nopening_amount:${opening_amount}\ninstallment_amount: ${installment_amount}`);            
+
+            this.paymentData.forEach((item, i) => {
+                console.log(i);
+                // console.log(item.end_date, new_int_rate_date, opening_amount);
+                if(i >= last_status_index && parseInt(item.status) === 0){
                     item.opening_amount = opening_amount;
                     item.installment_amount = installment_amount;
                     item.interest_rate = this.fields.interest_rate;
@@ -992,8 +1077,7 @@ export default {
                     item.closing_amount = (parseFloat(opening_amount) - parseFloat(item.principle_amount)) > 1 ?
                     (parseFloat(opening_amount) - parseFloat(item.principle_amount)).toFixed(2) : 0;
                     item.per_day_interest = parseFloat(item.interest_amount/item.tenor_days);
-                    if(parseFloat(opening_amount) > 0)
-                    {
+                    if(parseFloat(opening_amount) > 0){
                         opening_amount = item.closing_amount;
                     }
                 }
@@ -1001,8 +1085,8 @@ export default {
             this.fields.interest_amount = Object.values(this.paymentData).reduce((total,item) => parseFloat(total) + parseFloat(item.interest_amount),0);
             this.fields.total_installment_amount = Object.values(this.paymentData).reduce((total,item) => parseFloat(total) + parseFloat(item.installment_amount),0);
             this.total_principle_amount = Math.round(Object.values(this.paymentData).reduce((total,item) => parseFloat(total) + parseFloat(item.principle_amount),0));
+            
         },
-
     }
 }
 </script>

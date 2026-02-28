@@ -69,6 +69,7 @@ class CashFlowItemController extends Controller{
             'cfwri.sort'
         )
         ->where('cfwri.is_deleted', 0)
+        // ->where('id', 13)
         ->orderBy('cfwri.sort', 'asc')
         ->get()
         ->groupBy('section')
@@ -195,44 +196,40 @@ class CashFlowItemController extends Controller{
             foreach($ftc['items'] as $item_ftc){
                 //projections
                 $proj = CashFlowItemProjection::where('cfwri_id', $item_ftc->id)->where('amount', '>', 0)->get()->keyBy('month');
-                $empty_coa_ids = CashFlowItemCoa::where('cfwri_id', $item_ftc->id)->whereNull('dr_cr')->pluck('coa_id');
-                if(count($empty_coa_ids) > 0){
-                    $empty_entry_ids = EntryItem::whereIn('chart_of_account_id', $empty_coa_ids)->pluck('entry_id');
-                    $empty_coa_codes = ChartOfAccount::whereIn("id", $empty_coa_ids)->pluck("code")->implode(", ");
-                    $empty_dr_amount = DB::table('pms.entry_items as ei')
+
+                $dr_coa_ids = CashFlowItemCoa::where('cfwri_id', $item_ftc->id)->where('dr_cr', 'Dr')->pluck('coa_id');
+                // $combine_dr_coas = array_merge($cash_bank_coa_ids->toArray(), $dr_coa_ids->toArray());
+                if(count($dr_coa_ids) > 0){
+                    // $dr_entry_ids = EntryItem::whereIn('chart_of_account_id', $combine_dr_coas)->pluck('entry_id');
+                    $dr_coa_codes = ChartOfAccount::whereIn("id", $dr_coa_ids)->pluck("code")->implode(", ");
+                    $dr_amount = DB::table('pms.entry_items as ei')
                         ->join('pms.entries as e', 'e.id', 'ei.entry_id')
                         ->when($from && $to, fn($q) =>
                             $q->whereBetween('e.date', [$from, $to])
                         )
                         ->where('e.date', '>', '2024-10-31')
-                        ->when(!empty($empty_entry_ids), fn($q) =>
-                            $q->whereIn('ei.entry_id', $empty_entry_ids)
-                        )
-                        ->whereIn('ei.chart_of_account_id', $cash_bank_coa_ids)
+                        // ->when(!empty($dr_entry_ids), fn($q) =>
+                        //     $q->whereIn('ei.entry_id', $dr_entry_ids)
+                        // )
+                        ->whereIn('ei.chart_of_account_id', $dr_coa_ids)
                         ->where('ei.debit_credit', 'D')
+                        ->whereExists(function ($q) use ($cash_bank_coa_ids) {
+                            $q->select(DB::raw(1))
+                            ->from('pms.entry_items as ei2')
+                            ->whereColumn('ei2.entry_id', 'ei.entry_id')
+                            ->whereIn('ei2.chart_of_account_id', $cash_bank_coa_ids)
+                            ->where('ei2.debit_credit', 'C');
+                        })
                         ->sum('ei.amount');
-                    $empty_cr_amount = DB::table('pms.entry_items as ei')
-                        ->join('pms.entries as e', 'e.id', 'ei.entry_id')
-                        ->when($from && $to, fn($q) =>
-                            $q->whereBetween('e.date', [$from, $to])
-                        )
-                        ->where('e.date', '>', '2024-10-31')
-                        ->when(!empty($empty_entry_ids), fn($q) =>
-                            $q->whereIn('ei.entry_id', $empty_entry_ids)
-                        )
-                        ->whereIn('ei.chart_of_account_id', $cash_bank_coa_ids)
-                        ->where('ei.debit_credit', 'C')
-                        ->sum('ei.amount');
-                    $empty_amount = $empty_dr_amount - $empty_cr_amount;
-                    $tamount += $empty_amount;
+                    $tamount += $dr_amount;
                     $item[] = [
                         'id' => $item_ftc->id,
                         'section' => $item_ftc->section,
                         'item_head' => $item_ftc->item_head,
-                        'coa_code' => $empty_coa_codes,
+                        'coa_code' => $dr_coa_codes,
                         'status' => $item_ftc->status,
                         'sort' => $item_ftc->sort,
-                        'amount' => $empty_amount,
+                        'amount' => $dr_amount,
                         'inp_proj' => $proj,
                         'rawmp' => $item_ftc->id == 3 ? $rawmp : [],
                         'bank_crg_exp_imp' => $item_ftc->id == 12 ? $bank_charge_arr : [],
@@ -240,23 +237,33 @@ class CashFlowItemController extends Controller{
                         'stl_interest' => $item_ftc->id == 20 ? $stl_interest : [],
                         'stl_drawdown' => in_array($item_ftc->id, [10, 31]) ? $stl_drawdown : [],
                     ];    
-                } 
-                
+                }
+
                 $cr_coa_ids = CashFlowItemCoa::where('cfwri_id', $item_ftc->id)->where('dr_cr', 'Cr')->pluck('coa_id');
+                // $combine_cr_coas = array_merge($cash_bank_coa_ids->toArray(), $cr_coa_ids->toArray());
+                // $combine_cr_coas = implode(',', $combine_cr_coas);
+                // dd($combine_cr_coas);
                 if(count($cr_coa_ids) > 0){
-                    $cr_entry_ids = EntryItem::whereIn('chart_of_account_id', $cr_coa_ids)->pluck('entry_id');
+                    // $cr_entry_ids = EntryItem::whereIn('chart_of_account_id', $combine_cr_coas)->pluck('entry_id');
                     $cr_coa_codes = ChartOfAccount::whereIn("id", $cr_coa_ids)->pluck("code")->implode(", ");
+                    // dd($combine_cr_coas, $cr_entry_ids);
                     $cr_amount = DB::table('pms.entry_items as ei')
                         ->join('pms.entries as e', 'e.id', 'ei.entry_id')
                         ->when($from && $to, fn($q) =>
                             $q->whereBetween('e.date', [$from, $to])
                         )
                         ->where('e.date', '>', '2024-10-31')
-                        ->when(!empty($cr_entry_ids), fn($q) =>
-                            $q->whereIn('ei.entry_id', $cr_entry_ids)
-                        )
-                        ->whereIn('ei.chart_of_account_id', $cash_bank_coa_ids)
+                        // Main row must be Credit COA
+                        ->whereIn('ei.chart_of_account_id', $cr_coa_ids)
                         ->where('ei.debit_credit', 'C')
+                        // Check same entry has Cash/Bank debit
+                        ->whereExists(function ($q) use ($cash_bank_coa_ids) {
+                            $q->select(DB::raw(1))
+                            ->from('pms.entry_items as ei2')
+                            ->whereColumn('ei2.entry_id', 'ei.entry_id')
+                            ->whereIn('ei2.chart_of_account_id', $cash_bank_coa_ids)
+                            ->where('ei2.debit_credit', 'D');
+                        })
                         ->sum('ei.amount');
                     $tamount += $cr_amount;
                     $item[] = [
@@ -274,33 +281,61 @@ class CashFlowItemController extends Controller{
                         'stl_interest' => $item_ftc->id == 20 ? $stl_interest : [],
                         'stl_drawdown' => in_array($item_ftc->id, [10, 31]) ? $stl_drawdown : [],
                     ];    
-                } 
+                }
 
-                $dr_coa_ids = CashFlowItemCoa::where('cfwri_id', $item_ftc->id)->where('dr_cr', 'Dr')->pluck('coa_id');
-                if(count($dr_coa_ids) > 0){
-                    $dr_entry_ids = EntryItem::whereIn('chart_of_account_id', $dr_coa_ids)->pluck('entry_id');
-                    $dr_coa_codes = ChartOfAccount::whereIn("id", $dr_coa_ids)->pluck("code")->implode(", ");
-                    $dr_amount = DB::table('pms.entry_items as ei')
+                $empty_coa_ids = CashFlowItemCoa::where('cfwri_id', $item_ftc->id)->whereNull('dr_cr')->pluck('coa_id');
+                // $combine_emp_coas = array_merge($cash_bank_coa_ids->toArray(), $empty_coa_ids->toArray());
+                if(count($empty_coa_ids) > 0){
+                    // $empty_entry_ids = EntryItem::whereIn('chart_of_account_id', $combine_emp_coas)->pluck('entry_id');
+                    $empty_coa_codes = ChartOfAccount::whereIn("id", $empty_coa_ids)->pluck("code")->implode(", ");
+                    $empty_dr_amount = DB::table('pms.entry_items as ei')
                         ->join('pms.entries as e', 'e.id', 'ei.entry_id')
                         ->when($from && $to, fn($q) =>
                             $q->whereBetween('e.date', [$from, $to])
                         )
                         ->where('e.date', '>', '2024-10-31')
-                        ->when(!empty($dr_entry_ids), fn($q) =>
-                            $q->whereIn('ei.entry_id', $dr_entry_ids)
-                        )
-                        ->whereIn('ei.chart_of_account_id', $cash_bank_coa_ids)
+                        // ->when(!empty($empty_entry_ids), fn($q) =>
+                        //     $q->whereIn('ei.entry_id', $empty_entry_ids)
+                        // )
+                        ->whereIn('ei.chart_of_account_id', $empty_coa_ids)
                         ->where('ei.debit_credit', 'D')
+                        ->whereExists(function ($q) use ($cash_bank_coa_ids) {
+                            $q->select(DB::raw(1))
+                            ->from('pms.entry_items as ei2')
+                            ->whereColumn('ei2.entry_id', 'ei.entry_id')
+                            ->whereIn('ei2.chart_of_account_id', $cash_bank_coa_ids)
+                            ->where('ei2.debit_credit', 'C');
+                        })
                         ->sum('ei.amount');
-                    $tamount += $dr_amount;
+                    $empty_cr_amount = DB::table('pms.entry_items as ei')
+                        ->join('pms.entries as e', 'e.id', 'ei.entry_id')
+                        ->when($from && $to, fn($q) =>
+                            $q->whereBetween('e.date', [$from, $to])
+                        )
+                        ->where('e.date', '>', '2024-10-31')
+                        // ->when(!empty($empty_entry_ids), fn($q) =>
+                        //     $q->whereIn('ei.entry_id', $empty_entry_ids)
+                        // )
+                        ->whereIn('ei.chart_of_account_id', $empty_coa_ids)
+                        ->where('ei.debit_credit', 'C')
+                        ->whereExists(function ($q) use ($cash_bank_coa_ids) {
+                            $q->select(DB::raw(1))
+                            ->from('pms.entry_items as ei2')
+                            ->whereColumn('ei2.entry_id', 'ei.entry_id')
+                            ->whereIn('ei2.chart_of_account_id', $cash_bank_coa_ids)
+                            ->where('ei2.debit_credit', 'D');
+                        })
+                        ->sum('ei.amount');
+                    $empty_amount = $empty_dr_amount - $empty_cr_amount;
+                    $tamount += $empty_amount;
                     $item[] = [
                         'id' => $item_ftc->id,
                         'section' => $item_ftc->section,
                         'item_head' => $item_ftc->item_head,
-                        'coa_code' => $dr_coa_codes,
+                        'coa_code' => $empty_coa_codes,
                         'status' => $item_ftc->status,
                         'sort' => $item_ftc->sort,
-                        'amount' => $dr_amount,
+                        'amount' => $empty_amount,
                         'inp_proj' => $proj,
                         'rawmp' => $item_ftc->id == 3 ? $rawmp : [],
                         'bank_crg_exp_imp' => $item_ftc->id == 12 ? $bank_charge_arr : [],

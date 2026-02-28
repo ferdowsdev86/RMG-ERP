@@ -66,12 +66,15 @@
                                             autocomplete="off"/>
                                     <label for="description_of_goods">Description of Goods</label>
                                 </div>
-                                <div class="form-group has-float-label">
-                                    <input type="text" id="hs_code"
-                                            value="" v-model="fields.hs_code" name="hs_code"
-                                            placeholder="" class="form-control"
-                                            autocomplete="off"/>
-                                    <label for="hs_code">HS Code</label>
+                                <div class="form-group has-float-label select-search-group">
+                                    <v-select
+                                        v-model="fields.hs_code"
+                                        :options="hsCodes"
+                                        label="hs_code" id="id"
+                                        :reduce="(hsCodes) => hsCodes.id"
+                                        placeholder="Select Please..."
+                                    ></v-select>
+                                    <label for="hs_code">HS Codes</label>
                                 </div>
 
                                 <div class="row mt-3 pl-3">
@@ -204,7 +207,7 @@ export default {
                     isVisible: true,
                     isFilter: false,
                     orderable: true,
-                    textAlign: 'left',
+                    textAlign: 'center',
                 },
                 {
                     title: "Action",
@@ -239,11 +242,12 @@ export default {
                 article: null,
                 fabricComposition: "",
                 descriptionOfGoods: "",
-                hsCode: "",
+                hsCode: null,
             },
 
             tapeColors: [],
             articles: [],
+            hsCodes: [],
         };
     },
     created() {
@@ -258,6 +262,7 @@ export default {
             .then(res => {
                 this.tapeColors = res.data.tape_color;
                 this.articles = res.data.article;
+                this.hsCodes = res.data.hs_codes;
             })
             .catch(err=>{
                 console.log(err);

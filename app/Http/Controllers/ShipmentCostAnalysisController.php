@@ -211,7 +211,8 @@ class ShipmentCostAnalysisController extends Controller
                     ) + c.consumption
                 ) * o.order_qty
         END)*c.precost_unit_price, 2) as costing_value"),
-        DB::raw("c.post_value as actual_cost")
+        DB::raw("c.post_value as actual_cost"),
+        DB::raw("c.precost_value as precost_value")
         )
         ->get();
 
@@ -249,6 +250,8 @@ class ShipmentCostAnalysisController extends Controller
                 'pi_qty'     => $q->sum('pi_qty'),
                 'pi_value'     => $q->sum('pi_value'),
                 'pi_uom'     => $order_info->pi_uom,
+                'actual_cost' => $q->sum('actual_cost'),
+                'precost_value' => $q->sum('precost_value'),
             ];
         });
 
@@ -371,6 +374,37 @@ class ShipmentCostAnalysisController extends Controller
             $q->total_used_value = $q->total_fabric_used_value + $q->total_acc_used_value + $q->post_value_added_cost + $q->post_total_wash_cost;
             $q->post_cost_cm = $q->shipped_value - $q->total_used_value;
 
+            $q->fabric_precost_value = $order_item_data[$q->order_id.'_fabric']->precost_value ?? 0;
+            $q->pocketing_precost_value = $order_item_data[$q->order_id.'_pocketing']->precost_value ?? 0;
+            $q->interlining_precost_value = $order_item_data[$q->order_id.'_interlining']->precost_value ?? 0;
+            $q->total_fabric_precost_value = $q->fabric_precost_value + $q->pocketing_precost_value + $q->interlining_precost_value;
+
+            $q->zipper_precost_value = $order_item_data[$q->order_id.'_zipper']->precost_value ?? 0;
+            $q->thread_precost_value = $order_item_data[$q->order_id.'_thread']->precost_value ?? 0;
+            $q->button_precost_value = $order_item_data[$q->order_id.'_button']->precost_value ?? 0;
+            $q->label_precost_value = $order_item_data[$q->order_id.'_label']->precost_value ?? 0;
+            $q->others_precost_value = $order_item_data[$q->order_id.'_others']->precost_value ?? 0;
+            $q->total_accessories_precost_value = $q->zipper_precost_value + $q->thread_precost_value + $q->button_precost_value + $q->label_precost_value + $q->others_precost_value;
+            
+            $q->precost_value_material_cost = $q->total_fabric_precost_value + $q->total_accessories_precost_value + $q->value_added_cost + $q->total_wash_cost + $q->stone_cost;
+
+            $q->cm_precost_value = $q->order_value - $q->precost_value_material_cost;
+
+            $q->fabric_actual_cost = $order_item_data[$q->order_id.'_fabric']->actual_cost ?? 0;
+            $q->pocketing_actual_cost = $order_item_data[$q->order_id.'_pocketing']->actual_cost ?? 0;
+            $q->interlining_actual_cost = $order_item_data[$q->order_id.'_interlining']->actual_cost ?? 0;
+            $q->total_fabric_actual_cost = $q->fabric_actual_cost + $q->pocketing_actual_cost + $q->interlining_actual_cost;
+
+            $q->zipper_actual_cost = $order_item_data[$q->order_id.'_zipper']->actual_cost ?? 0;
+            $q->thread_actual_cost = $order_item_data[$q->order_id.'_thread']->actual_cost ?? 0;
+            $q->button_actual_cost = $order_item_data[$q->order_id.'_button']->actual_cost ?? 0;
+            $q->label_actual_cost = $order_item_data[$q->order_id.'_label']->actual_cost ?? 0;
+            $q->others_actual_cost = $order_item_data[$q->order_id.'_others']->actual_cost ?? 0;
+            $q->total_accessories_actual_cost = $q->zipper_actual_cost + $q->thread_actual_cost + $q->button_actual_cost + $q->label_actual_cost + $q->others_actual_cost;
+
+            $q->actual_material_cost = $q->total_fabric_actual_cost + $q->total_accessories_actual_cost + $q->value_added_cost + $q->total_wash_cost + $q->stone_cost;
+
+            $q->cm_actual = $q->order_value - $q->actual_material_cost;
 
             return $q;
         })->values();

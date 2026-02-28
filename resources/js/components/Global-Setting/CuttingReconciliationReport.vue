@@ -262,24 +262,19 @@
                                                             <th style="text-align: center;background: #0aa7b8;color:white;" rowspan="2">Received<br>Fabric Qty (Yds)</th>
                                                             <th style="text-align: center;background: #0aa7b8;color:white;" rowspan="2">Required Qty(Yds)</th>
                                                             <th style="text-align: center;background: #0aa7b8;color:white;" rowspan="2">Issued<br>Fabric Qty (Yds)</th>
-
-                                                            <th style="text-align: center;background: #0aa7b8;color:white;white-space: nowrap;"
-                                                                colspan="3">Cutting Breakdown</th>
-                                                            <th style="text-align: center;background: #0aa7b8;color:white;" rowspan="2">Actual
-                                                                <br>Fabric Qty (Yds)</th>
-                                                            <th style="text-align: center;background: #0aa7b8;color:white;white-space: nowrap;"
-                                                                colspan="4">Fabric usage Breakdown including Westage
-                                                                (Yds)</th>
-                                                            <th style="text-align: center;background: #0aa7b8;color:white;" rowspan="2">Unused Roll Qty
-                                                                (Yds)</th>
-                                                            <th style="text-align: center;background: #0aa7b8;color:white;" rowspan="2">Cutting Qty
-                                                                (Pcs)</th>
-                                                            <th style="text-align: center;background: #0aa7b8;color:white;" rowspan="2">Achieve Cutting
-                                                                (%)</th>
-                                                            <th style="text-align: center;background: #0aa7b8;color:white;" rowspan="2">Achieve
-                                                                <br>Consumption</th>
-                                                            <th style="text-align: center;background: #0aa7b8;color:white;white-space: nowrap;"
-                                                                colspan="2">Return Fabric Qty (Yds)</th>
+                                                            <th style="text-align: center;background: #0aa7b8;color:white;white-space: nowrap;" colspan="3">Cutting Breakdown</th>
+                                                            <th style="text-align: center;background: #0aa7b8;color:white;" rowspan="2">At Actual<br>Fabric Qty (Yds)</th>
+                                                            <th style="text-align: center;background: #0aa7b8;color:white;white-space: nowrap;" colspan="3">Fabric usage Breakdown (Yds)</th>
+                                                            <th style="text-align: center;background: #0aa7b8;color:white;" rowspan="2">Unused Fabric (Yds)</th>
+                                                            <th style="text-align: center;background: #0aa7b8;color:white;" rowspan="2">Total Fabric Used (Yds)</th>
+                                                            <th style="text-align: center;background: #0aa7b8;color:white;" rowspan="2">End Bit Qty (Yds)</th>
+                                                            <th style="text-align: center;background: #0aa7b8;color:white;" rowspan="2">Total Fabric Qty (Yds)</th>
+                                                            <th style="text-align: center;background: #0aa7b8;color:white;" rowspan="2">Missing Fabric Qty (Yds)</th>
+                                                            <!-- <th style="text-align: center;background: #0aa7b8;color:white;" rowspan="2">Total Fabric Qty (Yds)</th> -->
+                                                            <th style="text-align: center;background: #0aa7b8;color:white;" rowspan="2">Cutting Qty (Pcs)</th>
+                                                            <th style="text-align: center;background: #0aa7b8;color:white;" rowspan="2">Achieve Cutting (%)</th>
+                                                            <th style="text-align: center;background: #0aa7b8;color:white;" rowspan="2">Achieve<br>Consumption</th>
+                                                            <th style="text-align: center;background: #0aa7b8;color:white;" rowspan="2">Fabric <br>Access(+)/Short(-)</th>
                                                             <th style="text-align: center;background: #0aa7b8;color:white;" rowspan="2">Last Shipment Date</th>
                                                             <th style="text-align: center;background: #0aa7b8;color:white;" rowspan="2">Start Date</th>
                                                             <th style="text-align: center;background: #0aa7b8;color:white;" rowspan="2">Close Date</th>
@@ -290,10 +285,9 @@
                                                             <th style="text-align: center;background: #0aa7b8;color:white;">Defect (%)</th>
                                                             <th style="text-align: center;background: #0aa7b8;color:white;">Cutting</th>
                                                             <th style="text-align: center;background: #0aa7b8;color:white;">Part Replace</th>
-                                                            <th style="text-align: center;background: #0aa7b8;color:white;">Unused Fabric</th>
                                                             <th style="text-align: center;background: #0aa7b8;color:white;">Total</th>
-                                                            <th style="text-align: center;background: #0aa7b8;color:white;">End Bit > Bulk consumption</th>
-                                                            <th style="text-align: center;background: #0aa7b8;color:white;">Roll Fabric <br>Access/Short</th>
+                                                 
+                                                           
                                                         </tr>
                                                     </thead>
                                                     <tbody>
@@ -374,15 +368,29 @@
                                                                         {{ parseFloat(oc.replaced_qty).toFixed(2) }}
 
                                                                 </td>
+                                                              
                                                                 <td style="text-align: center;">
+                                                                    {{ (oc.total_used_qty).toFixed(2) }}
+                                                                </td>
+                                                                  <td style="text-align: center;">
                                                                     {{(oc.unused_end_bits).toFixed(2) }}
                                                                 </td>
-                                                                <td style="text-align: center;">
-                                                                    {{ (oc.total_fabric_used_qty).toFixed(2) }}
+                                                                  <td style="text-align: center;">
+                                                                    {{(oc.total_fabric_used_qty).toFixed(2) }}
+                                                                </td>
+                                                                
+                                                                <td style="text-align: center;color:red;">
+                                                                    {{ (oc.end_bit).toFixed(2) }}
                                                                 </td>
                                                                 <td style="text-align: center;">
+                                                                    {{ (oc.total_fabric_qty).toFixed(2) }}
+                                                                </td>
+                                                                <td style="text-align: center;" :style="parseFloat(oc.acual_vs_used_diff) > 0 ? 'color:red' : ''">
+                                                                    {{ (oc.acual_vs_used_diff).toFixed(2) }}
+                                                                </td>
+                                                                <!-- <td style="text-align: center;">
                                                                     {{ oc.unused_rolls_qty }}
-                                                                </td>
+                                                                </td> -->
                                                                 <td style="text-align: center;background: bisque;">
                                                                     {{ (oc.total_cutting_qty).toFixed(2) }}
                                                                 </td>
@@ -397,17 +405,15 @@
                                                                 <!-- <td style="text-align: center;color: red;">
                                                                     {{ (oc.unusable_end_bits).toFixed(2) }}
                                                                 </td> -->
-                                                                <td style="text-align: center;color:red;">
-                                                                    {{ (oc.end_bit).toFixed(2) }}
-                                                                </td>
+                                                                
                                                                 <!-- <td style="text-align: center;">
                                                                     {{
                                                                         (parseFloat(oc.unusable_end_bits||0)+parseFloat(oc.end_bit||0)).toFixed(2)
                                                                     }}
                                                                 </td> -->
-                                                                <td style="text-align: center;white-space: nowrap;">
+                                                                <td style="text-align: center;white-space: nowrap;"  :style="parseFloat(oc.access_short) < 0 ? 'color:red' : ''">
                                                                     {{
-                                                                        (oc.access_short).toFixed(2)
+                                                                        oc.access_short
                                                                     }}
                                                                 </td>
                                                                 <td style="text-align: center; white-space: nowrap;" :class="oc.alert_bg">

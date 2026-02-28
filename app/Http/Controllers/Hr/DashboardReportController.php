@@ -81,6 +81,8 @@ class DashboardReportController extends Controller
                     'b.new_subsection_id',
                     'b.as_location',
                     'b.as_shift_id',
+                    'b.as_line_id',
+                    'b.as_floor_id',
                     DB::raw("CASE WHEN b.as_unit_id IN (1,4,5) THEN 1 ELSE b.as_unit_id END as unit_id"),
                     DB::raw('COALESCE(ben.ben_current_salary,0) as gross'),
                     DB::raw('COALESCE(ben.ben_basic,0) as basic'),
@@ -130,9 +132,9 @@ class DashboardReportController extends Controller
                     $this->getAttendanceData('hr_attendance_cew', $startDate, $date, 8)['att'] ?? []
                 );
             }
-            if (in_array(10, $units)) {
+            if (!in_array(10, [1,2,3,8])) {
                 $attendance = $attendance->merge(
-                    $this->getAttendanceData('hr_attendance', $startDate, $date, 10)['att'] ?? []
+                    $this->getAttendanceData('hr_attendance', $startDate, $date)['att'] ?? []
                 );
             }
             $attendance = $attendance->keyBy('as_id');
@@ -169,7 +171,8 @@ class DashboardReportController extends Controller
             if($date == $today && $hour < '22') {
                 $nightAllow = 1;
             }
-
+            $getFloor = collect(floor_by_id())->pluck('hr_floor_name', 'hr_floor_id');
+            $getLine = collect(line_by_id())->pluck('hr_line_name', 'hr_line_id');
             $employees->transform(function ($emp) use (
                     $attendance,
                     $leave,
@@ -177,7 +180,7 @@ class DashboardReportController extends Controller
                     $departments,
                     $sections,
                     $subSections,
-                    $getLocation,$roasterShift, $getShift, $nightAllow
+                    $getLocation,$roasterShift, $getShift, $nightAllow, $getFloor, $getLine
                 ) {
 
                     $att = $attendance[$emp->as_id] ?? null;
@@ -225,7 +228,9 @@ class DashboardReportController extends Controller
 
                     return $emp;
                 });
-            $unitWise = $employees->groupBy('unit_id');
+
+            // perpetrate 
+            $unitWise = $employees->sortBy('unit_id')->groupBy('unit_id');
             $unitWiseGender = $unitWise->map(fn ($u) => $u->countBy('gender'));
             $unitWiseOtNonOt = $unitWise->map(fn ($u) => $u->countBy('as_ot'));
             
@@ -269,11 +274,13 @@ class DashboardReportController extends Controller
                 $absent = $u->where('att_status','a')->count();
                 $operatorAbsent = $u->where('new_section_id', 16)->where('att_status','a')->count(); // 16 operator
                 $totalOperator = $u->where('new_section_id', 16)->count();
+                $totalPresentOperator = $u->where('att_status','p')->where('new_section_id', 16)->count();
                 $totalPresent = $u->where('att_status','p')->count();
                 $total = $u->count();
                 return [
                     'employees'       => $total,
                     'operator'        => $totalOperator,
+                    'present_operator'=> $totalPresentOperator,
                     'budget'          => isset($getBudget[$uk])?$getBudget[$uk]->total_emp:0,
                     'total_salary'    => $u->sum('gross'),
                     'present_salary'  => $u->where('att_status','!=','a')->sum('gross'),
@@ -286,7 +293,7 @@ class DashboardReportController extends Controller
                     'leave_holiday'   => $u->whereIn('att_status',['l', 'h'])->count(),
                     'absent_percent'  => $absent > 0 & $total > 0?round(($absent / $total) * 100, 2):0,
                     'onroll_mmr'      => $totalOperator > 0 & $total > 0?round($total/$totalOperator, 2):0,
-                    'present_mmr'     => $totalPresent > 0 & $totalOperator > 0?round($totalPresent/$totalOperator, 2):0,
+                    'present_mmr'     => $totalPresentOperator > 0 & $totalOperator > 0?round($totalPresentOperator/$totalOperator, 2):0,
                     'operator_absent_percent'  => $operatorAbsent > 0 & $total > 0?round(($operatorAbsent / $total) * 100, 2):0,
                 ];
             });
@@ -314,7 +321,7 @@ class DashboardReportController extends Controller
                         'other_amount' => $q->sum('other_amount'),
                     ];
                 });
-            
+            // department 
             $getDepartmentSummary = $unitWise->map(function ($unitRows, $unitId)
                 use ($getUnit, $departments, $sections, $subSections) {
 
@@ -410,6 +417,58 @@ class DashboardReportController extends Controller
                     'data'      => $departmentData
                 ];
             });
+            // tree chart data
+            $tree = [
+                'name' => 'All Units',
+                'children' => []
+            ];
+            foreach ($unitWise as $unitId => $unitRows) {
+
+                $unitNode = [
+                    'name' => $getUnit[$unitId] ?? '(Blank)',
+                    'children' => []
+                ];
+
+                foreach ($unitRows->groupBy('as_floor_id') as $floorId => $floorRows) {
+
+                    $floorNode = [
+                        'name' => $getFloor[$floorId] ?? '(Blank)',
+                        'children' => []
+                    ];
+
+                    foreach ($floorRows->groupBy('as_line_id') as $lineId => $lineRows) {
+
+                        $lineNode = [
+                            'name' => $getLine[$lineId] ?? '(Blank)',
+                            'children' => []
+                        ];
+
+                        foreach ($lineRows->groupBy('new_department_id') as $deptId => $deptRows) {
+
+                            $deptNode = [
+                                'name' => $departments[$deptId] ?? '(Blank)',
+                                'children' => []
+                            ];
+
+                            foreach ($deptRows->groupBy('new_section_id') as $secId => $secRows) {
+                                $deptNode['children'][] = [
+                                    'name' => $sections[$secId] ?? '(Blank)',
+                                    'value' => count($secRows)
+                                ];
+                            }
+
+                            $lineNode['children'][] = $deptNode;
+                        }
+
+                        $floorNode['children'][] = $lineNode;
+                    }
+
+                    $unitNode['children'][] = $floorNode;
+                }
+
+                $tree['children'][$unitId] = $unitNode;
+            }
+            // dd($tree);
             // dd($unitWiseGender, $unitWiseOtNonOt, $unitWiseDepartment, $unitWiseEmp);
             $data['type'] = 'success';
             $data['values'] = [
@@ -419,6 +478,7 @@ class DashboardReportController extends Controller
                 'unitWiseGender'     => $unitWiseGender,
                 'unitWiseLocation'   => $unitWiseLocation,
                 'getSalary'          => $getSalary,
+                'tree'               => $tree,
                 'getDepartmentSummary'   => $getDepartmentSummary,
             ];
             
@@ -428,7 +488,7 @@ class DashboardReportController extends Controller
         return response()->json($data);
     }
 
-    public function getAttendanceData($tableName, $startDate, $date, $unitId)
+    public function getAttendanceData($tableName, $startDate, $date, $unitId=null)
     {
         $att = DB::table($tableName.' as m')
             ->select('m.as_id', 'ot_hour', 'b.as_subsection_id', 'b.as_department_id', 'b.as_location', DB::raw('ROUND(((TIMESTAMPDIFF(MINUTE, in_time, out_time) - break_minute) / 60), 2) as working_hour'))
@@ -542,7 +602,10 @@ class DashboardReportController extends Controller
                     DB::raw("IFNULL(s.hr_section_name, '(Blank)') as section"),
                     DB::raw("IFNULL(sub.hr_subsection_name, '(Blank)') as sub_section"),
                     DB::raw("COUNT(*) as total"),
-                    DB::raw("SUM(ben.ben_current_salary) as total_salary")
+                    DB::raw("SUM(ben.ben_current_salary) as total_salary"),
+                    DB::raw("SUM(CASE WHEN b.as_ot = 1 THEN 1 ELSE 0 END) as ot_employees"),
+                    DB::raw("SUM(CASE WHEN b.as_ot = 0 THEN 1 ELSE 0 END) as non_ot_employees"),
+                    DB::raw("SUM(ben.ben_current_salary) as non_employees"),
                 ])
                 ->leftJoin('hr_section_new as s', 'b.new_section_id', '=', 's.hr_section_id')
                 ->leftJoin('hr_subsection_new as sub', 'b.new_subsection_id', '=', 'sub.hr_subsection_id')
@@ -577,134 +640,32 @@ class DashboardReportController extends Controller
                         'id' => $row->new_section_id,
                         'name' => $section,
                         'value' => 0,
+                        'ot_employees' => 0,
+                        'non_ot_employees' => 0,
                         'salary' => $row->total_salary
                     ];
                 }
                 $resultSection[$section]['value'] += $count;
+                $resultSection[$section]['ot_employees'] += $row->ot_employees;
+                $resultSection[$section]['non_ot_employees'] += $row->non_ot_employees;
 
                 // Sub-section (outer pie)
                 $resultSub[] = [
                     'id' => $row->new_subsection_id,
                     'name' => $sub,
                     'value' => $count,
+                    'ot_employees' => $row->ot_employees,
+                    'non_ot_employees' => $row->non_ot_employees,
                     'section' => $section,
                     'salary' => $row->total_salary
                 ];
             }
-
+            // dd($resultSection, $resultSub);
             return response()->json([
                 'type' => 'success',
                 'sections' => array_values($resultSection),
                 'subsections' => $resultSub
             ]);
-
-            /*$result = [];
-            $sectionIndex = 0;
-
-            foreach ($employees as $row) {
-                $section = $row->section ?? '(Blank)';
-                $sub = $row->sub_section ?? '(Blank)';
-                $count = (int) $row->total;
-
-                // Create section if not exists
-                if (!isset($result[$section])) {
-                    $baseColor = $this->sectionColors[$sectionIndex % count($this->sectionColors)];
-
-                    $result[$section] = [
-                        'name' => $section,
-                        'itemStyle' => [
-                            'color' => $baseColor
-                        ],
-                        'children' => []
-                    ];
-
-                    $sectionIndex++;
-                }
-
-                // Sub-section color (lighter shade of section)
-                $subColor = $this->lightenColor(
-                    $result[$section]['itemStyle']['color'],
-                    0.30
-                );
-
-                $result[$section]['children'][] = [
-                    'name' => $sub,
-                    'value' => $count,
-                    'total' => $count,
-                    'itemStyle' => [
-                        'color' => $subColor
-                    ]
-                ];
-            }
-
-            $sunburstData = array_values($result);*/
-            /*$result = [];
-            $sectionIndex = 0;
-
-            foreach ($employees as $row) {
-                $section = $row->section ?? '(Blank)';
-                $sub = $row->sub_section ?? '(Blank)';
-                $count = (int) $row->total;
-
-                // Create section if not exists
-                if (!isset($result[$section])) {
-                    $baseColor = $this->sectionColors[$sectionIndex % count($this->sectionColors)];
-
-                    $result[$section] = [
-                        'name' => $section,
-                        'itemStyle' => [
-                            'color' => $baseColor
-                        ],
-                        'children' => [],
-                        '_total' => 0 
-                    ];
-
-                    $sectionIndex++;
-                }
-
-                // Accumulate section total
-                $result[$section]['_total'] += $count;
-
-                // Merge same sub-section names
-                if (!isset($result[$section]['children'][$sub])) {
-                    $subColor = $this->lightenColor(
-                        $result[$section]['itemStyle']['color'],
-                        0.30
-                    );
-
-                    $result[$section]['children'][$sub] = [
-                        'name' => $sub,
-                        'value' => 0,
-                        'total' => 0,
-                        'itemStyle' => [
-                            'color' => $subColor
-                        ]
-                    ];
-                }
-
-                $result[$section]['children'][$sub]['value'] += $count;
-                $result[$section]['children'][$sub]['total'] += $count;
-            }
-
-            foreach ($result as &$section) {
-                foreach ($section['children'] as &$child) {
-                    $child['percent'] = $section['_total'] > 0
-                        ? round(($child['total'] / $section['_total']) * 100, 2)
-                        : 0;
-                }
-
-                // Sunburst requires array, not keyed object
-                $section['children'] = array_values($section['children']);
-
-                unset($section['_total']);
-            }
-
-            $sunburstData = array_values($result);*/
-
-            /*return response()->json([
-                'type' => 'success',
-                'data' => $sunburstData
-            ]);*/
 
         } catch (\Exception $e) {
             return response()->json([
@@ -755,8 +716,14 @@ class DashboardReportController extends Controller
                 ->whereIn('b.as_unit_id', $units)
                 ->where('b.as_doj', '<=', $date)
                 ->where('b.new_department_id', $request->department)
-                ->where('b.new_section_id', $request->section)
-                ->where('b.new_subsection_id', $request->subsection)
+                ->when(!empty($request->section), function ($query) use($request){
+                    $query->where('b.new_section_id', $request->section);
+                })
+                ->when(!empty($request->subsection), function ($query) use($request){
+                    $query->where('b.new_subsection_id', $request->subsection);
+                })
+                // ->where('b.new_section_id', $request->section)
+                // ->where('b.new_subsection_id', $request->subsection)
                 ->where(function ($q) use ($date) {
                     $q->where('b.as_status', 1)
                       ->orWhere(function ($q) use ($date) {

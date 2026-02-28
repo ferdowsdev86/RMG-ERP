@@ -1448,6 +1448,7 @@ export default {
             }
         },
         editAction(key) {
+            console.log('nuk: '+key);
             this.editData.installments[key].edit_mode = true;
         },
         cancelAction(key) {
@@ -1878,6 +1879,7 @@ export default {
         },
         editItem(data,index)
         {
+            console.log('nuk: '+index);
             this.btnLoader=false;
             this.btnDisable=false;
             this.editIndex = index;

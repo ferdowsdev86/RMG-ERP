@@ -81,6 +81,8 @@ class DashboardReportController extends Controller
                     'b.new_subsection_id',
                     'b.as_location',
                     'b.as_shift_id',
+                    'b.as_line_id',
+                    'b.as_floor_id',
                     DB::raw("CASE WHEN b.as_unit_id IN (1,4,5) THEN 1 ELSE b.as_unit_id END as unit_id"),
                     DB::raw('COALESCE(ben.ben_current_salary,0) as gross'),
                     DB::raw('COALESCE(ben.ben_basic,0) as basic'),
@@ -130,9 +132,9 @@ class DashboardReportController extends Controller
                     $this->getAttendanceData('hr_attendance_cew', $startDate, $date, 8)['att'] ?? []
                 );
             }
-            if (in_array(10, $units)) {
+            if (!in_array(10, [1,2,3,8])) {
                 $attendance = $attendance->merge(
-                    $this->getAttendanceData('hr_attendance', $startDate, $date, 10)['att'] ?? []
+                    $this->getAttendanceData('hr_attendance', $startDate, $date)['att'] ?? []
                 );
             }
             $attendance = $attendance->keyBy('as_id');
@@ -169,7 +171,8 @@ class DashboardReportController extends Controller
             if($date == $today && $hour < '22') {
                 $nightAllow = 1;
             }
-
+            $getFloor = collect(floor_by_id())->pluck('hr_floor_name', 'hr_floor_id');
+            $getLine = collect(line_by_id())->pluck('hr_line_name', 'hr_line_id');
             $employees->transform(function ($emp) use (
                     $attendance,
                     $leave,
@@ -177,7 +180,7 @@ class DashboardReportController extends Controller
                     $departments,
                     $sections,
                     $subSections,
-                    $getLocation,$roasterShift, $getShift, $nightAllow
+                    $getLocation,$roasterShift, $getShift, $nightAllow, $getFloor, $getLine
                 ) {
 
                     $att = $attendance[$emp->as_id] ?? null;
@@ -428,7 +431,7 @@ class DashboardReportController extends Controller
         return response()->json($data);
     }
 
-    public function getAttendanceData($tableName, $startDate, $date, $unitId)
+    public function getAttendanceData($tableName, $startDate, $date, $unitId=null)
     {
         $att = DB::table($tableName.' as m')
             ->select('m.as_id', 'ot_hour', 'b.as_subsection_id', 'b.as_department_id', 'b.as_location', DB::raw('ROUND(((TIMESTAMPDIFF(MINUTE, in_time, out_time) - break_minute) / 60), 2) as working_hour'))
@@ -542,7 +545,10 @@ class DashboardReportController extends Controller
                     DB::raw("IFNULL(s.hr_section_name, '(Blank)') as section"),
                     DB::raw("IFNULL(sub.hr_subsection_name, '(Blank)') as sub_section"),
                     DB::raw("COUNT(*) as total"),
-                    DB::raw("SUM(ben.ben_current_salary) as total_salary")
+                    DB::raw("SUM(ben.ben_current_salary) as total_salary"),
+                    DB::raw("SUM(CASE WHEN b.as_ot = 1 THEN 1 ELSE 0 END) as ot_employees"),
+                    DB::raw("SUM(CASE WHEN b.as_ot = 0 THEN 1 ELSE 0 END) as non_ot_employees"),
+                    DB::raw("SUM(ben.ben_current_salary) as non_employees"),
                 ])
                 ->leftJoin('hr_section_new as s', 'b.new_section_id', '=', 's.hr_section_id')
                 ->leftJoin('hr_subsection_new as sub', 'b.new_subsection_id', '=', 'sub.hr_subsection_id')
@@ -577,21 +583,27 @@ class DashboardReportController extends Controller
                         'id' => $row->new_section_id,
                         'name' => $section,
                         'value' => 0,
+                        'ot_employees' => 0,
+                        'non_ot_employees' => 0,
                         'salary' => $row->total_salary
                     ];
                 }
                 $resultSection[$section]['value'] += $count;
+                $resultSection[$section]['ot_employees'] += $row->ot_employees;
+                $resultSection[$section]['non_ot_employees'] += $row->non_ot_employees;
 
                 // Sub-section (outer pie)
                 $resultSub[] = [
                     'id' => $row->new_subsection_id,
                     'name' => $sub,
                     'value' => $count,
+                    'ot_employees' => $row->ot_employees,
+                    'non_ot_employees' => $row->non_ot_employees,
                     'section' => $section,
                     'salary' => $row->total_salary
                 ];
             }
-
+            // dd($resultSection, $resultSub);
             return response()->json([
                 'type' => 'success',
                 'sections' => array_values($resultSection),
@@ -755,8 +767,14 @@ class DashboardReportController extends Controller
                 ->whereIn('b.as_unit_id', $units)
                 ->where('b.as_doj', '<=', $date)
                 ->where('b.new_department_id', $request->department)
-                ->where('b.new_section_id', $request->section)
-                ->where('b.new_subsection_id', $request->subsection)
+                ->when(!empty($request->section), function ($query) use($request){
+                    $query->where('b.new_section_id', $request->section);
+                })
+                ->when(!empty($request->subsection), function ($query) use($request){
+                    $query->where('b.new_subsection_id', $request->subsection);
+                })
+                // ->where('b.new_section_id', $request->section)
+                // ->where('b.new_subsection_id', $request->subsection)
                 ->where(function ($q) use ($date) {
                     $q->where('b.as_status', 1)
                       ->orWhere(function ($q) use ($date) {

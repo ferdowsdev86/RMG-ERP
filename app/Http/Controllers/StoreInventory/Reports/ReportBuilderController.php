@@ -1477,6 +1477,7 @@ class ReportBuilderController extends Controller
             ->leftJoin('mbm_store_inventory.gate_in as gi', 'f.gi_id', '=', 'gi.id')
             ->leftJoin('mr_article as a', 'a.id', 'f.art_id')
             ->leftJoin('mr_order_entry as o', 'sid.order_id', 'o.order_id')
+            ->leftJoin('mr_order_entry as ro', 'ro.order_id', 'si.ref_order_id')
             ->leftJoin('mr_style as s', 'o.mr_style_stl_id', 's.stl_id')
             ->leftJoin('mr_cat_item as i', 'sid.item_id', 'i.id')
             ->leftJoin('hr_as_basic_info as habi', 'habi.as_id', 'si.employee_id')
@@ -1508,6 +1509,8 @@ class ReportBuilderController extends Controller
                 's.stl_no',
                 'o.order_code',
                 'o.order_qty',
+                'si.order_no',
+                'ro.order_code as ref_order_code',
                 'i.mcat_id', // needed for category filter = 2 (ACCESSORIES),
                 DB::raw("CASE 
                     WHEN sr.requisition_type = 1 THEN 'Initial' 
@@ -1670,6 +1673,8 @@ class ReportBuilderController extends Controller
                     'category' => $first->mcat_id == 1 ? 'FABRIC' : 'ACCESSORIES',
                     'stl_no' => $first->stl_no,
                     'order_code' => $first->order_code,
+                    'order_no' => $first->order_no,
+                    'ref_order_code' => $first->ref_order_code,
                     'order_qty' => $first->order_qty,
                     'stock' => $first->stock,
                     'approved_consumption' => $first->approved_consumption,
@@ -1685,6 +1690,7 @@ class ReportBuilderController extends Controller
             });
         });
         
+        // dd($data);
         $query = $data;
         unset($data);
         
@@ -1708,6 +1714,8 @@ class ReportBuilderController extends Controller
             unset($q->clr_id, $q->created_by, $q->uom_id, $q->item_id, $q->buyer_id, $q->unit_id);
             return $q;
         });
+
+        // dd($data);
 
         $report_name = 'FABRIC & ACCESSORIES ITEMS';
         if (isset($input['category'])) {

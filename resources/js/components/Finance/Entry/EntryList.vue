@@ -616,7 +616,7 @@ export default {
                     this.fields = {
                         unit_id: this.fields.unit_id,
                         journal_type: this.fields.journal_type,
-                        date: this.today,
+                        date: this.fields.date,
                         max_date: this.today,
                         notes: this.fields.notes,
                         number: "",

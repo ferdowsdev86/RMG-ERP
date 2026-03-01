@@ -750,7 +750,7 @@
                                                   <a href="{{ url('hr/operation/employee-relocation') }}">Employee Relocation</a>
                                               </li>
                                               <li>
-                                                  <a href="{{ url('/hr/dashboard-report') }}">Hr Report</a>
+                                                  <a href="{{ url('/hr/dashboard-report') }}">Hr Dashboard</a>
                                               </li>
                                           </ul>
                                         </div>

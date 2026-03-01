@@ -483,6 +483,10 @@ Route::group(['prefix' => 'commercial/export', 'namespace' => 'Commercial\Export
         Route::get('vessel-sail-date-approval-list-dataTable', 'ShippingController@vessel_sail_date_approval_list_dataTable');
         Route::put('approve-vessel-sail-date/{export_master_id}', 'ShippingController@approve_vessel_sail_date');
         Route::post('approve-multi-vessel-sail-date', 'ShippingController@approve_multi_vessel_sail_date');
+
+        Route::get('vessel-sail-finance-approval-list', 'ShippingController@get_vessel_sail_finance_approval_list');
+        Route::get('vessel-sail-finance-approval-list-dataTable', 'ShippingController@vessel_sail_finance_approval_list_dataTable');
+        Route::post('vessel-sail-finance-approve-data', 'ShippingController@vessel_sail_finance_approve');
     });
     Route::group(['prefix' => 'export-entry'], function () {
         Route::get('invoice-list', 'ExportEntry\ExportEntryController@dataTable');

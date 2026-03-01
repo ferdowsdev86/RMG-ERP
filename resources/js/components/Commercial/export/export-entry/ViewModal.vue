@@ -717,7 +717,7 @@
                                         <td width="25%" colspan="3" style="text-align:left;border-bottom:0px;border-left:0px;padding: 0 5px;"><b>: {{ item.elc_date }}</b></td>
                                     </tr>
                                     <tr v-if="item.file_id">
-                                        <td colspan="2" rowspan="6" style="text-transform:uppercase;text-align:left;vertical-align:top !important;padding: 5px;" width="50%">
+                                        <td colspan="2" :rowspan="Number(item.country_id) === 229 ? 7 : 6" style="text-transform:uppercase;text-align:left;vertical-align:top !important;padding: 5px;" width="50%">
                                             <p style="margin:0;margin-bottom:2px;"><b style="text-decoration:underline;text-decoration-thickness: 1.2px;">{{parseInt(item.country_id) === 229 ? 'For Accounts & Risk Of/Consignee:' : 'For Accounts & Risk Of:'}}</b></p>
                                             <p style="margin:0;"><b v-html="item.address"></b></p>
                                         </td>
@@ -743,6 +743,10 @@
                                     <tr>
                                         <td width="25%" style="text-align:left;border-left:0px;border-right:0px;padding: 0 5px;"><b>Container No.</b></td>
                                         <td width="25%" colspan="3" style="text-align:left;border-left:0px;padding: 0 5px;"><b>: {{ item.container }} </b></td>
+                                    </tr>
+                                    <tr v-if="Number(item.country_id) === 229">
+                                        <td width="25%" style="text-align:left;border-left:0px;border-right:0px;padding: 0 5px;"><b>e-TIN</b></td>
+                                        <td width="25%" colspan="3" style="text-align:left;border-left:0px;padding: 0 5px;"><b>: 148277344574</b></td>
                                     </tr>
                                     <tr>
                                         <td :colspan="item.delivery_address ? 1 : 2" style="text-transform:uppercase;vertical-align:top !important;padding: 5px;" :width="item.delivery_address ? '25%' : '50%'">

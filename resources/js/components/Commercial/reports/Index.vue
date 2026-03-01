@@ -2742,6 +2742,7 @@ export default {
                         { sl: 10, name: "actual_ex_fty" },
                         { sl: 11, name: "ex_fty" },
                         { sl: 12, name: "vessel_sail" },
+                        { sl: 12, name: "finance_vessel_sail" },
                         { sl: 13, name: "item" },
                         { sl: 14, name: "style" },
                         { sl: 15, name: "season" },

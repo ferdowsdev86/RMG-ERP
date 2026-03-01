@@ -143,14 +143,20 @@ class CuttingReconciliationReportController extends Controller
         ->map(fn($rows) => $rows->sortByDesc('consumption')->first());
         $bomIds = $costing_data->pluck('bom_id')->toArray();
         $pi_data = DB::table('cm_pi_details as cpd')
+        ->leftJoin('cm_pi_master as pi','cpd.pi_id','pi.id')
         ->leftJoin('cm_pi_size_details as sd','cpd.id','sd.cm_pi_details_id')
         ->whereIn('cpd.mr_order_bom_costing_booking_id', $bomIds)
-        ->selectRaw("
+        ->selectRaw("pi.ref_pi_id,pi.cancel_status,pi.id,
             COALESCE(sd.pi_unit_consumption,cpd.consumption) as consumption,cpd.order_id,COALESCE(sd.clr_id,cpd.clr_id) as clr_id,
             CONCAT_WS('_',cpd.order_id,COALESCE(sd.clr_id,cpd.clr_id)) as grp_key,cpd.mr_order_bom_costing_booking_id as bom_id,COALESCE(sd.pi_qty,cpd.pi_qty) as qty
         ")
-        ->get()
-        ->groupBy('grp_key')
+        ->get();
+        $revisePi = $pi_data->pluck('ref_pi_id')->unique()->filter()->toArray();
+        $cancelPi = $pi_data->where('cancel_status',1)->pluck('id')->unique()->filter()->toArray();
+
+        $removePi = array_merge($revisePi,$cancelPi);
+
+        $pi_data = $pi_data->whereNotIn('id',$removePi)->groupBy('grp_key')
         ->map(function($q){
             $info = $q->first();
             return (Object)[

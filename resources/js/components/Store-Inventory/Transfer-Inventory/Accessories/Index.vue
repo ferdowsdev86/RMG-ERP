@@ -342,7 +342,7 @@
                                             </template>
                                             <th>UOM</th>
                                             <th>Transfer Qty</th>
-                                            <th>Receive Qty <button v-if="master_data.receive_status != 1" type="button" class="btn btn-sm btn-warning" @click="copyAllReceiveQty()"><i class="fa fa-clone"></i></button></th>
+                                            <th>Receive Qty <button v-if="master_data.receive_status != 1 && unitPermission.includes(master_data.to_unit_id)" type="button" class="btn btn-sm btn-warning" @click="copyAllReceiveQty()"><i class="fa fa-clone"></i></button></th>
                                         </tr>
                                     </thead>
                                     <tbody>
@@ -360,7 +360,7 @@
                                             <td  class="text-center" >{{ acc.uom_name }}</td>
                                             <td  class="text-center">{{ acc.transfer_qty }}</td>
                                             <td class="text-center">
-                                                <template v-if="master_data.receive_status != 1">
+                                                <template v-if="master_data.receive_status != 1 && unitPermission.includes(master_data.to_unit_id)">
                                                      <input type="text" v-model="acc.receive_qty" style="min-width:100px;" :ref="`acc_receive_qty_${index}`" @input="validateReceiveQty(acc)"
                                                 @keydown.enter.prevent="focusNext('acc_receive_qty',index)"
                                                 @keydown.up.prevent="focusPrev('acc_receive_qty', index)"
@@ -535,10 +535,14 @@
                 tableData: [],
                 isReqActive: false,
                 units:[{id:1,name:'MBM'},{id:2,name:'CEIL'},{id:3,name:'AQL'}],
-                master_data:{}
+                master_data:{},
+                unitPermission:[]
             };
         },
-
+        created()
+        {
+            this.userUnitPermission();
+        },
         mounted() {
             this.getListData();
 
@@ -573,7 +577,6 @@
             }
         },
 
-        created() {},
         computed: {
             totalReceivedQty(){
                 if(this.master_data && this.master_data.accessories){
@@ -583,6 +586,15 @@
             }
         },
         methods: {
+            async userUnitPermission()
+            {
+
+                await axios.get("/store_inventory/transfer-inventory-accessories-user-unit-permission").then((response) => {
+                    this.unitPermission = response.data;
+                   
+                });
+                
+            },
             copyAllReceiveQty()
             {
                 if(this.master_data && this.master_data.accessories){
@@ -695,7 +707,7 @@
             printFunction(url) {
                 window.open(url, "_blank", "height=600,width=800");
             },
-           refreshTable() {
+            refreshTable() {
                 this.options.request.search = "";
                 for (let keyIndex in this.options.filter) {
                     if (this.options.filter.hasOwnProperty(keyIndex)) {

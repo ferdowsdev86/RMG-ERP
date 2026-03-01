@@ -2,7 +2,7 @@
     <div class="panel panel-info">
         <div class="panel-head d-flex justify-content-between p-3 pb-2">
             <div style="font-weight: bold;font-size: 16px;">Vessel Sail Date Approval Pending List</div>
-            <div>
+            <div v-if="invoice_list.length > 0">
                 <button type="button" class="btn btn-sm btn-outline-primary" :disabled="btnLoader" @click="save()"><i :class="btnLoader ? 'fa fa-spinner fa-spin' : 'fa fa-save'"></i>Approve</button>
             </div>
         </div>

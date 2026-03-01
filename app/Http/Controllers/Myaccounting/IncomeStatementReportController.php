@@ -2171,8 +2171,8 @@ class IncomeStatementReportController extends Controller
             ->where('e.is_hub','<>',1)
             ->whereNotIn('e.invoice_no',$removeInvoices)
             // ->whereIn('e.invoice_no',$aql_inv)
-            ->whereBetween("e.vessel_sail", [$startDate_param, $endDate_param])
-            ->selectRaw("DATE_FORMAT(e.vessel_sail, '%b-%y') as month_year,
+            ->whereBetween("e.finance_vessel_sail", [$startDate_param, $endDate_param])
+            ->selectRaw("DATE_FORMAT(e.finance_vessel_sail, '%b-%y') as month_year,
             o.prod_unit as unit_id,o.os_status,o.order_id,
             a.value as ship_value,po.po_no,po.po_id,
             e.file_id,cf.hr_unit as contract_unit_id,e.invoice_no,

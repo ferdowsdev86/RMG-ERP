@@ -468,7 +468,7 @@ class DashboardReportController extends Controller
 
                 $tree['children'][$unitId] = $unitNode;
             }*/
-            $tree = [
+            /*$tree = [
                 'name' => 'All Units',
                 'level' => 'root',
                 'children' => []
@@ -483,13 +483,16 @@ class DashboardReportController extends Controller
                 ];
 
                 foreach ($unitRows->groupBy('as_floor_id') as $floorId => $floorRows) {
-
+                    // dd($floorRows);
                     $floorNode = [
                         'name' => $getFloor[$floorId] ?? '(Blank)',
                         'level' => 'floor',
                         'meta' => [
                             'line_count' => $floorRows->groupBy('as_line_id')->count(),
-                            'salary' => $floorRows->sum('gross')
+                            'salary' => $floorRows->sum('gross'),
+                            'count' => $floorRows->count(),
+                            'ot_emp' => $floorRows->where('as_ot', 1)->count(),
+                            'non_ot_emp' => $floorRows->where('as_ot', 0)->count(),
                         ],
                         'children' => []
                     ];
@@ -501,7 +504,10 @@ class DashboardReportController extends Controller
                             'level' => 'line',
                             'meta' => [
                                 'department_count' => $lineRows->groupBy('new_department_id')->count(),
-                                'salary' => $lineRows->sum('gross')
+                                'salary' => $lineRows->sum('gross'),
+                                'count' => $lineRows->count(),
+                                'ot_emp' => $lineRows->where('as_ot', 1)->count(),
+                                'non_ot_emp' => $lineRows->where('as_ot', 0)->count(),
                             ],
                             'children' => []
                         ];
@@ -513,7 +519,10 @@ class DashboardReportController extends Controller
                                 'level' => 'department',
                                 'meta' => [
                                     'section_count' => $deptRows->groupBy('new_section_id')->count(),
-                                    'salary' => $deptRows->sum('gross')
+                                    'salary' => $deptRows->sum('gross'),
+                                    'count' => $deptRows->count(),
+                                    'ot_emp' => $deptRows->where('as_ot', 1)->count(),
+                                    'non_ot_emp' => $deptRows->where('as_ot', 0)->count(),
                                 ],
                                 'children' => []
                             ];
@@ -524,7 +533,134 @@ class DashboardReportController extends Controller
                                     'level' => 'section',
                                     'meta' => [
                                         'count' => count($secRows),
-                                        'salary' => $secRows->sum('gross')
+                                        'salary' => $secRows->sum('gross'),
+                                        'ot_emp' => $secRows->where('as_ot', 1)->count(),
+                                        'non_ot_emp' => $secRows->where('as_ot', 0)->count(),
+                                    ]
+                                ];
+                            }
+
+                            $lineNode['children'][] = $deptNode;
+                        }
+
+                        $floorNode['children'][] = $lineNode;
+                    }
+
+                    $unitNode['children'][] = $floorNode;
+                }
+
+                $tree['children'][$unitId] = $unitNode;
+            }*/
+            $tree = [
+                'name' => 'All Units',
+                'level' => 'root',
+                'meta' => [
+                    'count' => $unitWise->flatten()->count(),
+                    'salary' => $unitWise->flatten()->sum('gross'),
+                    'ot_emp' => $unitWise->flatten()->where('as_ot', 1)->count(),
+                    'non_ot_emp' => $unitWise->flatten()->where('as_ot', 0)->count(),
+                ],
+                'children' => []
+            ];
+            // dd($tree);
+            $globalOtTotalCount  = $tree['meta']['ot_emp'];
+            $globalNonOtTotalCount  = $tree['meta']['non_ot_emp'];
+            $globalTotalCount  = $tree['meta']['count'];
+            $globalTotalSalary = $tree['meta']['salary'];
+
+            foreach ($unitWise as $unitId => $unitRows) {
+
+                $unitTotalCount  = $unitRows->count();
+                $unitOtTotalCount  = $unitRows->where('as_ot', 1)->count();
+                $unitNonOtTotalCount  = $unitRows->where('as_ot', 0)->count();
+                $unitTotalSalary = $unitRows->sum('gross');
+
+                $unitNode = [
+                    'name' => $getUnit[$unitId] ?? '(Blank)',
+                    'level' => 'unit',
+                    'meta' => [
+                        'count' => $unitTotalCount,
+                        'salary' => $unitTotalSalary,
+                        'ot_emp' => $unitOtTotalCount,
+                        'non_ot_emp' => $unitNonOtTotalCount,
+                        'total_count' => $globalTotalCount,
+                        'total_salary' => $globalTotalSalary,
+                    ],
+                    'children' => []
+                ];
+
+                foreach ($unitRows->groupBy('as_floor_id') as $floorId => $floorRows) {
+
+                    $floorTotalCount  = $floorRows->count();
+                    $floorTotalSalary = $floorRows->sum('gross');
+
+                    $floorNode = [
+                        'name' => $getFloor[$floorId] ?? '(Blank)',
+                        'level' => 'floor',
+                        'meta' => [
+                            'line_count' => $floorRows->groupBy('as_line_id')->count(),
+                            'count' => $floorTotalCount,
+                            'salary' => $floorTotalSalary,
+                            'ot_emp' => $floorRows->where('as_ot', 1)->count(),
+                            'non_ot_emp' => $floorRows->where('as_ot', 0)->count(),
+                            'total_count' => $unitTotalCount,
+                            'total_salary' => $unitTotalSalary,
+                        ],
+                        'children' => []
+                    ];
+
+                    foreach ($floorRows->groupBy('as_line_id') as $lineId => $lineRows) {
+
+                        $lineTotalCount  = $lineRows->count();
+                        $lineTotalSalary = $lineRows->sum('gross');
+
+                        $lineNode = [
+                            'name' => $getLine[$lineId] ?? '(Blank)',
+                            'level' => 'line',
+                            'meta' => [
+                                'department_count' => $lineRows->groupBy('new_department_id')->count(),
+                                'count' => $lineTotalCount,
+                                'salary' => $lineTotalSalary,
+                                'ot_emp' => $lineRows->where('as_ot', 1)->count(),
+                                'non_ot_emp' => $lineRows->where('as_ot', 0)->count(),
+                                'total_count' => $floorTotalCount,
+                                'total_salary' => $floorTotalSalary,
+                            ],
+                            'children' => []
+                        ];
+
+                        foreach ($lineRows->groupBy('new_department_id') as $deptId => $deptRows) {
+
+                            $deptTotalCount  = $deptRows->count();
+                            $deptTotalSalary = $deptRows->sum('gross');
+
+                            $deptNode = [
+                                'name' => $departments[$deptId]->hr_department_name ?? '(Blank)',
+                                'level' => 'department',
+                                'meta' => [
+                                    'section_count' => $deptRows->groupBy('new_section_id')->count(),
+                                    'count' => $deptTotalCount,
+                                    'salary' => $deptTotalSalary,
+                                    'ot_emp' => $deptRows->where('as_ot', 1)->count(),
+                                    'non_ot_emp' => $deptRows->where('as_ot', 0)->count(),
+                                    'total_count' => $lineTotalCount,
+                                    'total_salary' => $lineTotalSalary,
+                                ],
+                                'children' => []
+                            ];
+
+                            foreach ($deptRows->groupBy('new_section_id') as $secId => $secRows) {
+
+                                $deptNode['children'][] = [
+                                    'name' => $sections[$secId] ?? '(Blank)',
+                                    'level' => 'section',
+                                    'meta' => [
+                                        'count' => $secRows->count(),
+                                        'salary' => $secRows->sum('gross'),
+                                        'ot_emp' => $secRows->where('as_ot', 1)->count(),
+                                        'non_ot_emp' => $secRows->where('as_ot', 0)->count(),
+                                        'total_count' => $deptTotalCount,
+                                        'total_salary' => $deptTotalSalary,
                                     ]
                                 ];
                             }

@@ -765,7 +765,8 @@ export default {
                 loading: false,
                 title: null,
                 data: null
-            }
+            },
+            collapsedMap: {}
         };
     },
     
@@ -1151,9 +1152,24 @@ export default {
         renderDepartmentChart() {
             const chart = echarts.init(this.$refs.departmentChart);
             
-            const formatMoneyShort = (value) => {
+            /*const formatMoneyShort = (value) => {
               if (value >= 1000) {
                 return (value / 1000).toFixed(1).replace(/\.0$/, '') + 'K';
+              }
+              return value.toString();
+            };*/
+            const formatMoneyShort = (value) => {
+              if (value >= 10000000) {
+                // Crore
+                return (value / 10000000).toFixed(1).replace(/\.0$/, '') + ' Core';
+              }
+              if (value >= 100000) {
+                // Lakh
+                return (value / 100000).toFixed(1).replace(/\.0$/, '') + ' Lac';
+              }
+              if (value >= 1000) {
+                // Thousand
+                return (value / 1000).toFixed(1).replace(/\.0$/, '') + ' K';
               }
               return value.toString();
             };
@@ -1316,29 +1332,7 @@ export default {
                       name: 'Employees',
                       show: true,
                       type: 'bar',
-                      /*emphasis: {
-                          focus: 'series',
-                          scale: true,
-                          scaleSize: 6,
-                          itemStyle: {
-                            shadowBlur: 18,
-                            shadowOffsetX: 0,
-                            shadowOffsetY: 4,
-                            shadowColor: 'rgba(0,0,0,0.35)',
-                            opacity: 1
-                          }
-                        },
-                        blur: {
-                          itemStyle: {
-                            opacity: 1
-                          }
-                        },*/
-                      /*emphasis: {
-                          itemStyle: {
-                            shadowBlur: 16,
-                            shadowColor: 'rgba(0,0,0,0.35)'
-                          }
-                        },*/
+                      
                       emphasis: { itemStyle: { opacity: 1, shadowBlur: 14, shadowColor: 'rgba(0,0,0,0.25)' } }, 
                       blur: { itemStyle: { opacity: 0.3 } },
                       barHeight: 24,
@@ -1354,10 +1348,7 @@ export default {
                             value: -displayPercent,
                             percent: realPercent,
                             emp: r.emp,
-                            /*itemStyle: {
-                                color: COLORS[i % COLORS.length],
-                                borderRadius: [6, 0, 0, 6]
-                            }*/
+                           
                             itemStyle: {
                               color: COLORS[i % COLORS.length],
                               borderRadius: [6, 0, 0, 6],
@@ -1372,25 +1363,7 @@ export default {
                               borderColor: 'rgba(255,255,255,0.45)',
                               borderWidth: 1
                             }
-                            /*itemStyle: {
-                              color: makeGradient(
-                                GRADIENTS[i % GRADIENTS.length][0],
-                                GRADIENTS[i % GRADIENTS.length][1],
-                                true // LEFT direction
-                              ),
-                              borderRadius: [6, 0, 0, 6]
-                            }*/
-                            /*itemStyle: {
-                              color: make3DGradient(
-                                GRADIENTS[i % GRADIENTS.length][0], // deep
-                                GRADIENTS[i % GRADIENTS.length][1], // light
-                                true
-                              ),
-                              borderRadius: [10, 0, 0, 10],
-                              shadowBlur: 8,
-                              shadowOffsetX: -4,
-                              shadowColor: 'rgba(0,0,0,0.25)'
-                            }*/
+                            
                         };
                       }),
 
@@ -1409,29 +1382,7 @@ export default {
                     {
                       name: 'Salary',
                       type: 'bar',
-                      /*emphasis: {
-                          focus: 'series',
-                          scale: true,
-                          scaleSize: 6,
-                          itemStyle: {
-                            shadowBlur: 18,
-                            shadowOffsetX: 0,
-                            shadowOffsetY: 4,
-                            shadowColor: 'rgba(0,0,0,0.35)',
-                            opacity: 1
-                          }
-                        },
-                        blur: {
-                          itemStyle: {
-                            opacity: 1
-                          }
-                        },*/
-                      /*emphasis: {
-                          itemStyle: {
-                            shadowBlur: 16,
-                            shadowColor: 'rgba(0,0,0,0.35)'
-                          }
-                        },*/
+                      
                       emphasis: { itemStyle: { opacity: 1, shadowBlur: 14, shadowColor: 'rgba(0,0,0,0.25)' } }, 
                       blur: { itemStyle: { opacity: 0.3 } },
                       barHeight: 24,
@@ -1463,25 +1414,7 @@ export default {
                               borderColor: 'rgba(255,255,255,0.45)',
                               borderWidth: 1
                             }
-                            /*itemStyle: {
-                              color: makeGradient(
-                                GRADIENTS[i % GRADIENTS.length][1],
-                                GRADIENTS[i % GRADIENTS.length][0],
-                                false // RIGHT direction
-                              ),
-                              borderRadius: [0, 6, 6, 0]
-                            }*/
-                            /*itemStyle: {
-                              color: make3DGradient(
-                                GRADIENTS[i % GRADIENTS.length][0], // deep
-                                GRADIENTS[i % GRADIENTS.length][1], // light
-                                false
-                              ),
-                              borderRadius: [0, 10, 10, 0],
-                              shadowBlur: 8,
-                              shadowOffsetX: 4,
-                              shadowColor: 'rgba(0,0,0,0.25)'
-                            }*/
+                            
                           };
                         }),
 
@@ -1842,250 +1775,272 @@ export default {
 
           window.addEventListener('resize', () => chart.resize());
         },*/
+        assignNodeId(node, parentPath = '') {
+            const safeName = node.name || 'node';
+            node._uid = parentPath ? `${parentPath}/${safeName}` : safeName;
+
+            if (node.children && node.children.length) {
+              node.children.forEach(child =>
+                this.assignNodeId(child, node._uid)
+              );
+            }
+        },
         renderFloorChart() {
-            const el = this.$refs.floorChart;
-            if (!el) return;
+          const el = this.$refs.floorChart;
+          if (!el) return;
 
-            // Dispose previous instance
-            let chart = echarts.getInstanceByDom(el);
-            if (chart) chart.dispose();
-            chart = echarts.init(el);
+          let chart = echarts.getInstanceByDom(el);
+          if (chart) chart.dispose();
+          chart = echarts.init(el);
 
-            // Clone data (VERY IMPORTANT for Vue)
-            const treeData = JSON.parse(JSON.stringify(this.floorChartData));
-            if (!treeData || !treeData.children) return;
+          const treeData = JSON.parse(JSON.stringify(this.floorChartData));
+          if (!treeData || !treeData.children) return;
 
-            /* ======================================================
-               * UNIT COLORS
-            * ====================================================== */
-            const UNIT_COLORS = {
-                MBM: '#90b0f5',
-                CEIL: '#6bed9b',
-                AQL: '#fab27f',
-                'CEW-1': '#ba92fc',
-                'FCL-2': '#f59ac2',
-                MIL: '#b8fff9'
-            };
-            const moneyBDT = value =>
+          /* ===============================
+             ASSIGN UNIQUE IDS (CRITICAL)
+          =============================== */
+          this.assignNodeId(treeData);
+
+          /* ===============================
+             CONFIG
+          =============================== */
+          const UNIT_COLORS = {
+            MBM: '#90b0f5',
+            CEIL: '#6bed9b',
+            AQL: '#fab27f',
+            'CEW-1': '#ba92fc',
+            'FCL-2': '#f59ac2',
+            MIL: '#b8fff9'
+          };
+          const moneyBDT = value =>
               new Intl.NumberFormat('en-BD', {
                 style: 'currency',
                 currency: 'BDT',
                 minimumFractionDigits: 0
             }).format(value || 0);
 
-            const DEFAULT_COLOR = '#9ca3af';
-            const OPEN_UNITS = ['MBM', 'CEIL', 'AQL'];
+          const DEFAULT_COLOR = '#9ca3af';
+          const OPEN_UNITS = ['MBM', 'CEIL', 'AQL'];
             const legendData = Object.keys(UNIT_COLORS);
+          /* ===============================
+             STYLE TREE
+          =============================== */
+          const styleTree = (node, color, depth = 0) => {
+            node.itemStyle = { color };
+            node.lineStyle = {
+              color,
+              width: depth <= 1 ? 2.5 : 1.5
+            };
 
-            /* ======================================================
-               * STYLE TREE (DEPTH + LEAF AWARE)
-            * ====================================================== */
-            const styleTree = (node, color, opacity = 1, depth = 0) => {
-                const isLeaf = !node.children || node.children.length === 0;
+            if (node.children) {
+              node.children.forEach(child =>
+                styleTree(child, color, depth + 1)
+              );
+            }
+          };
 
-                node.itemStyle = {
-                  color,
-                  opacity
-                };
+          const collapseAllChildren = node => {
+            if (!node.children) return;
+            node.children.forEach(child => {
+              this.collapsedMap[child._uid] = true;
+              collapseAllChildren(child);
+            });
+          };
 
-                /*
-                node.label = {
-                  color: '#374151',
-                  fontSize: depth <= 1 ? 14 : 12,
-                  fontWeight: depth <= 1 ? 700 : 500,
-                  opacity,
-                  z: 10,
+          /* ===============================
+             RESTORE COLLAPSE STATE
+          =============================== */
+          treeData.children.forEach(unit => {
+            const color = UNIT_COLORS[unit.name] || DEFAULT_COLOR;
 
-                  // ALWAYS on the line
-                  position: 'middle',
-                  align: 'center',
-                  verticalAlign: 'bottom',
+            if (this.collapsedMap.hasOwnProperty(unit._uid)) {
+              unit.collapsed = this.collapsedMap[unit._uid];
+            } else {
+              unit.collapsed = !OPEN_UNITS.includes(unit.name);
+            }
 
-                  // push label above the line
-                  offset: [0, -12],
-                  distance: 0
-                };*/
-                node.label = {
-                  color: '#374151',
-                  fontSize: depth <= 1 ? 14 : 12,
-                  fontWeight: depth <= 1 ? 700 : 500,
-                  opacity,
-                  z: 10,
+            styleTree(unit, color, 1);
+          });
 
-                  position: isLeaf ? 'right' : 'middle',
-                  align: isLeaf ? 'left' : 'center',
-                  verticalAlign: 'middle',
+          /* ===============================
+             ROOT STYLE
+          =============================== */
+          treeData.symbolSize = 0;
+          treeData.label = {
+            position: 'left',
+            align: 'right',
+            verticalAlign: 'middle',
+            offset: [-12, 0],
+            fontSize: 14,
+            fontWeight: 700
+          };
+          chart.dispatchAction({
+              type: 'downplay',
+              seriesIndex: 0
+            });
 
-                  offset: isLeaf ? [10, 0] : [0, -12],
+          /* ===============================
+             SET OPTION (ONCE)
+          =============================== */
+          chart.setOption({
+            /*tooltip: {
+              trigger: 'item',
+              triggerOn: 'mousemove',
+              formatter: params => {
+                const data = params.data;
+                if (!data) return '';
 
-                  formatter: params => {
-                    const d = params.data;
+                const meta = data.meta || {};
+                const level = data.level;
 
-                    // ONLY section/department/floor/line level shows extra text
-                    if (d.level === 'section') {
-                      const meta = d.meta || {};
-                      return `${d.name}
-                (${meta.count ?? 0} emp | ${moneyBDT(meta.salary)})`;
-                    }
+                let html = `<strong>${data.name}</strong><br/>`;
 
-                    return d.name;
-                  }
-                };
-
-                node.lineStyle = {
-                  color,
-                  width: depth <= 1 ? 2.5 : 1.5,
-                  opacity
-                };
-
-                if (node.children) {
-                  node.children.forEach(child =>
-                    styleTree(child, color, opacity, depth + 1)
-                  );
+                if (level === 'floor') {
+                  html += `Lines: ${meta.line_count ?? 0}<br/>`;
+                  html += `Salary: ${moneyBDT(meta.salary) ?? 0}`;
                 }
-            };
 
-            /* ======================================================
-               * COLLAPSE + COLOR UNITS
-            * ====================================================== */
-            treeData.children.forEach(unit => {
-                const color = UNIT_COLORS[unit.name] || DEFAULT_COLOR;
-                unit.collapsed = !OPEN_UNITS.includes(unit.name);
-                styleTree(unit, color, 1, 1);
-            });
+                if (level === 'line') {
+                  html += `Departments: ${meta.department_count ?? 0}<br/>`;
+                  html += `Salary: ${moneyBDT(meta.salary) ?? 0}`;
+                }
 
-            /* ======================================================
-               * ROOT STYLE
-            * ====================================================== */
-            treeData.label = {
-                fontSize: 14,
-                fontWeight: 700,
-                color: '#374151'
-            };
-            treeData.itemStyle = { color: '#6b7280' };
-            /*chart.on('click', params => {
-                if (!params.data || !params.data.children) return;
+                if (level === 'department') {
+                  html += `Sections: ${meta.section_count ?? 0}<br/>`;
+                  html += `Salary: ${moneyBDT(meta.salary) ?? 0}`;
+                }
 
-                  // toggle collapsed
-                params.data.collapsed = !params.data.collapsed;
+                if (level === 'section') {
+                  html += `Employees: ${meta.count ?? 0}<br/>`;
+                  html += `Salary: ${moneyBDT(meta.salary) ?? 0}`;
+                }
+                if (['floor', 'line', 'department'].includes(level)) {
+                    html += `<br/>Employees: ${meta.count ?? 0}`;
+                    html += `<br/>OT Employees: ${meta.ot_emp ?? 0}`;
+                    html += `<br/>Non-OT Employees: ${meta.non_ot_emp ?? 0}`;
+                }
+                if (['section'].includes(level)) {
+                    html += `<br/>OT Employees: ${meta.ot_emp ?? 0}`;
+                    html += `<br/>Non-OT Employees: ${meta.non_ot_emp ?? 0}`;
+                }
+                return html;
+              }
+            },*/
+            tooltip: {
+              trigger: 'item',
+              triggerOn: 'mousemove',
+              formatter: params => {
+                const data = params.data;
+                if (!data) return '';
 
-                  // FORCE FULL RE-LAYOUT
-                chart.setOption(
-                    {
-                      series: [{ data: [treeData] }]
-                    },
-                    true // notMerge = true
-                );
-            });*/
-            /* ======================================================
-               * SET OPTION
-            * ====================================================== */
-            chart.setOption({
-                tooltip: {
-                  trigger: 'item',
-                  triggerOn: 'mousemove',
-                  formatter: params => {
-                    const data = params.data;
-                    if (!data) return '';
+                const meta = data.meta || {};
+                const level = data.level;
 
-                    const meta = data.meta || {};
-                    const level = data.level;
+                const emp = meta.count ?? 0;
+                const ot = meta.ot_emp ?? 0;
+                const nonOt = meta.non_ot_emp ?? 0;
+                const salary = meta.salary ?? 0;
 
-                    let html = `<strong>${data.name}</strong><br/>`;
+                const totalEmp = meta.total_count ?? emp;
+                const totalSalary = meta.total_salary ?? salary;
 
-                    if (level === 'floor') {
-                      html += `Lines: ${meta.line_count ?? 0}<br/>`;
-                      html += `Salary: ${moneyBDT(meta.salary) ?? 0}`;
-                    }
+                let html = `<strong>${data.name}</strong>`;
+                if (level === 'floor') {
+                  html += `<br/>Lines: ${meta.line_count ?? 0}`;
+                }
 
-                    if (level === 'line') {
-                      html += `Departments: ${meta.department_count ?? 0}<br/>`;
-                      html += `Salary: ${moneyBDT(meta.salary) ?? 0}`;
-                    }
+                if (level === 'line') {
+                  html += `<br/>Departments: ${meta.department_count ?? 0}`;
+                }
 
-                    if (level === 'department') {
-                      html += `Sections: ${meta.section_count ?? 0}<br/>`;
-                      html += `Salary: ${moneyBDT(meta.salary) ?? 0}`;
-                    }
+                if (level === 'department') {
+                  html += `<br/>Sections: ${meta.section_count ?? 0}<br/>`;
+                }
+                const percent = (v, t) => t ? ((v / t) * 100).toFixed(1) : 0;
+                // ================= EMPLOYEES =================
+                html += `<br/><b>Employees</b>: ${emp}`;
+                html += ` (${percent(emp, totalEmp)}%)`;
 
-                    if (level === 'section') {
-                      html += `Employees: ${meta.count ?? 0}<br/>`;
-                      html += `Salary: ${moneyBDT(meta.salary) ?? 0}`;
-                    }
+                // ================= OT / NON-OT =================
+                html += `<br/>OT Employees: ${ot}`;
+                html += ` (${percent(ot, emp)}%)`;
 
-                    return html;
-                  }
-                },
+                html += `<br/>Non-OT Employees: ${nonOt}`;
+                html += ` (${percent(nonOt, emp)}%)`;
 
-                legend: {
-                  orient: 'vertical',
-                  left: 20,
-                  top: 'middle',
-                  icon: 'circle',
-                  itemWidth: 10,
-                  itemHeight: 10,
-                  itemGap: 14,
-                  data: legendData,
-                  selectedMode: 'single',
-                  textStyle: {
-                    fontSize: 12,
-                    color: '#374151',
-                    fontWeight: 500
-                  }
-                },
+                // ================= SALARY =================
+                html += `<br/><b>Salary</b>: ${moneyBDT(salary)}`;
+                html += ` (${percent(salary, totalSalary)}%)`;
 
-                series: [{
-                  type: 'tree',
-                  orient: 'LR',
-                  data: [treeData],
+                return html;
+              }
+            },
+            legend: {
+              orient: 'vertical',
+              left: 10,
+              top: 'middle',
+              icon: 'circle',
+              itemWidth: 10,
+              itemHeight: 10,
+              itemGap: 14,
+              data: legendData,
+              selectedMode: 'single',
+              textStyle: {
+                fontSize: 12,
+                color: '#374151',
+                fontWeight: 500
+              }
+            },
+            series: [{
+              type: 'tree',
+              orient: 'LR',
+              data: [treeData],
 
-                  left: 180,
-                  right: 260,
-                  top: 40,
-                  bottom: 40,
-                  roam: false,
-                  symbol: 'circle',
-                  symbolSize: 6,
+              left: 70,
+              right: 160,
+              top: 40,
+              bottom: 40,
 
-                  nodeGap: 120,
-                  layerPadding: 160,
-                  initialTreeDepth: 2,
+              symbolSize: 6,
+              nodeGap: 120,
+              layerPadding: 160,
 
-                  expandAndCollapse: true,
-                  animation: false,
+              expandAndCollapse: true,
 
-                  labelLayout: {
-                    hideOverlap: true,
-                    moveOverlap: 'shiftY'
-                  },
+              label: {
+                position: 'left',
+                align: 'right',
+                verticalAlign: 'middle'
+              },
+              leaves: {
+                label: {
+                  position: 'right',
+                  align: 'left',
+                  verticalAlign: 'middle'
+                }
+              },
 
-                  emphasis: {
-                    focus: 'descendant'
-                  },
+              emphasis: {
+                  disabled: true
+                }
+            }]
+          });
 
-                  animation: false,
-                  z: 2
-                }]
-            });
+          /* ===============================
+             SAVE STATE ON CLICK
+          =============================== */
+          /*chart.on('click', params => {
+            const node = params.data;
+            if (!node || !node.children) return;
 
-            /* ======================================================
-               * LEGEND → HIGHLIGHT
-            * ====================================================== */
-            chart.on('legendselectchanged', params => {
-                const selectedUnit = params.name;
+            this.collapsedMap[node._uid] = node.collapsed;
 
-                treeData.children.forEach(unit => {
-                  const color = UNIT_COLORS[unit.name] || DEFAULT_COLOR;
-                  const isActive = unit.name === selectedUnit;
-                  styleTree(unit, color, isActive ? 1 : 0.15, 1);
-                });
+            if (node.collapsed === true) {
+              collapseAllChildren(node);
+            }
+          });*/
 
-                chart.setOption({
-                  series: [{ data: [treeData] }]
-                });
-            });
-
-            window.addEventListener('resize', () => chart.resize());
+          window.addEventListener('resize', () => chart.resize());
         },
 
         renderLocationChart() {

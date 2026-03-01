@@ -941,6 +941,10 @@ class MaterialController extends Controller
         $data['color'] = MaterialColor::with('attached_files')->orderBy('clr_id', 'desc')->get();
         $data['tape_color'] = MrTapeColor::select('tape_color', 'id')->get()->toArray();
         $data['article'] = Article::whereNotNull('art_name')->select('art_name', 'id')->get()->toArray();
+        $data['hs_codes'] = DB::table('mbmcomm.garment_hs_code')
+            ->select('id', 'hs_code')
+            ->orderBy('id', 'asc')
+            ->get();
         return response()->json($data);
     }
 
@@ -1010,12 +1014,13 @@ class MaterialController extends Controller
                 "ma.art_name",
                 "mmc.fabric_composition",
                 "mmc.description_of_goods",
-                "mmc.hs_code",
+                "hsc.hs_code",
                 "mmca.*"
             )
             ->leftJoin('mr_tape_color as mtc', 'mmc.tape_clr_id', 'mtc.id')
             ->leftJoin('mr_article as ma', 'mmc.article', 'ma.id')
             ->leftJoin('mr_mat_color_attach as mmca', 'mmc.clr_id', 'mmca.clr_id')
+            ->leftJoin('mbmcomm.garment_hs_code as hsc', 'mmc.hs_code', 'hsc.id')
 
             // Search functionality
             ->when($request->filled('search'), function ($q) use ($request) {
@@ -1028,7 +1033,7 @@ class MaterialController extends Controller
                         ->orWhere('ma.art_name', 'like', $searchValue)
                         ->orWhere('mmc.fabric_composition', 'like', $searchValue)
                         ->orWhere('mmc.description_of_goods', 'like', $searchValue)
-                        ->orWhere('mmc.hs_code', 'like', $searchValue);
+                        ->orWhere('hsc.hs_code', 'like', $searchValue);
                 });
             })
 

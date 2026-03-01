@@ -622,7 +622,7 @@
                     <div class="h-min-400">
                         <div class="modal-content-result" id="content-result-common">
                             <div class="sunburst-modal">
-                              <div ref="floorChart" style="width: 1000px; height: 600px; margin: 0 auto; min-width: 800px;"></div>
+                              <div ref="floorChart" style="width: 1000px; height: 900px; margin: 0 auto; min-width: 600px;"></div>
                             </div>
                         </div>
                     </div>
@@ -1111,7 +1111,7 @@ export default {
             $('#lineChartDetailsModal')
             .off('shown.bs.modal')
             .on('shown.bs.modal', () => {
-                this.renderFloorChart(row);
+                this.renderFloorChart();
             })
             .modal('show');
         },
@@ -1354,9 +1354,23 @@ export default {
                             value: -displayPercent,
                             percent: realPercent,
                             emp: r.emp,
-                            itemStyle: {
+                            /*itemStyle: {
                                 color: COLORS[i % COLORS.length],
                                 borderRadius: [6, 0, 0, 6]
+                            }*/
+                            itemStyle: {
+                              color: COLORS[i % COLORS.length],
+                              borderRadius: [6, 0, 0, 6],
+
+                              // drop shadow (depth)
+                              shadowBlur: 12,
+                              shadowOffsetX: -4,
+                              shadowOffsetY: 4,
+                              shadowColor: 'rgba(0,0,0,0.35)',
+
+                              // bevel highlight (TOP edge)
+                              borderColor: 'rgba(255,255,255,0.45)',
+                              borderWidth: 1
                             }
                             /*itemStyle: {
                               color: makeGradient(
@@ -1433,9 +1447,21 @@ export default {
                             value: displayPercent,     // bar width (0–100)
                             percent: realPercent,      // real %
                             salary: r.salary,
-                            itemStyle: {
+                            /*itemStyle: {
                               color: COLORS[i % COLORS.length],
                               borderRadius: [0, 6, 6, 0]
+                            }*/
+                            itemStyle: {
+                              color: COLORS[i % COLORS.length],
+                              borderRadius: [0, 6, 6, 0],
+
+                              shadowBlur: 12,
+                              shadowOffsetX: 4,
+                              shadowOffsetY: 4,
+                              shadowColor: 'rgba(0,0,0,0.35)',
+
+                              borderColor: 'rgba(255,255,255,0.45)',
+                              borderWidth: 1
                             }
                             /*itemStyle: {
                               color: makeGradient(
@@ -1728,7 +1754,7 @@ export default {
             // window.addEventListener('resize', () => chart.resize());
         },
 
-        renderFloorChart() {
+        /*renderFloorChart() {
             const el = this.$refs.floorChart;
             if (!el) return;
 
@@ -1747,12 +1773,27 @@ export default {
                 chart.hideLoading();
                 return;
             }
+            const UNIT_COLORS = {
+              MBM: '#2563eb',   // blue
+              CEIL: '#16a34a',  // green
+              AQL: '#f97316',   // orange
+              'CEW-1': '#7c3aed',
+              'FCL-2': '#db2777',
+              MIL: '#0f766e'
+            };
 
-            /*treeData.children.forEach((u, i) => {
-                if (i % 2 === 0) u.collapsed = true;
-            });*/
+            const DEFAULT_COLOR = '#9ca3af';
+            // treeData.children.forEach((u, i) => {
+            //     if (i % 2 === 0) u.collapsed = true;
+            // });
+            const openUnits = ['MBM', 'CEIL', 'AQL'];
+
             treeData.children.forEach(u => {
               u.collapsed = true;
+
+              if (openUnits.some(k => u.name.includes(k))) {
+                u.collapsed = false;
+              }
             });
 
             chart.hideLoading();
@@ -1800,8 +1841,253 @@ export default {
             });
 
           window.addEventListener('resize', () => chart.resize());
+        },*/
+        renderFloorChart() {
+            const el = this.$refs.floorChart;
+            if (!el) return;
+
+            // Dispose previous instance
+            let chart = echarts.getInstanceByDom(el);
+            if (chart) chart.dispose();
+            chart = echarts.init(el);
+
+            // Clone data (VERY IMPORTANT for Vue)
+            const treeData = JSON.parse(JSON.stringify(this.floorChartData));
+            if (!treeData || !treeData.children) return;
+
+            /* ======================================================
+               * UNIT COLORS
+            * ====================================================== */
+            const UNIT_COLORS = {
+                MBM: '#90b0f5',
+                CEIL: '#6bed9b',
+                AQL: '#fab27f',
+                'CEW-1': '#ba92fc',
+                'FCL-2': '#f59ac2',
+                MIL: '#b8fff9'
+            };
+            const moneyBDT = value =>
+              new Intl.NumberFormat('en-BD', {
+                style: 'currency',
+                currency: 'BDT',
+                minimumFractionDigits: 0
+            }).format(value || 0);
+
+            const DEFAULT_COLOR = '#9ca3af';
+            const OPEN_UNITS = ['MBM', 'CEIL', 'AQL'];
+            const legendData = Object.keys(UNIT_COLORS);
+
+            /* ======================================================
+               * STYLE TREE (DEPTH + LEAF AWARE)
+            * ====================================================== */
+            const styleTree = (node, color, opacity = 1, depth = 0) => {
+                const isLeaf = !node.children || node.children.length === 0;
+
+                node.itemStyle = {
+                  color,
+                  opacity
+                };
+
+                /*
+                node.label = {
+                  color: '#374151',
+                  fontSize: depth <= 1 ? 14 : 12,
+                  fontWeight: depth <= 1 ? 700 : 500,
+                  opacity,
+                  z: 10,
+
+                  // ALWAYS on the line
+                  position: 'middle',
+                  align: 'center',
+                  verticalAlign: 'bottom',
+
+                  // push label above the line
+                  offset: [0, -12],
+                  distance: 0
+                };*/
+                node.label = {
+                  color: '#374151',
+                  fontSize: depth <= 1 ? 14 : 12,
+                  fontWeight: depth <= 1 ? 700 : 500,
+                  opacity,
+                  z: 10,
+
+                  position: isLeaf ? 'right' : 'middle',
+                  align: isLeaf ? 'left' : 'center',
+                  verticalAlign: 'middle',
+
+                  offset: isLeaf ? [10, 0] : [0, -12],
+
+                  formatter: params => {
+                    const d = params.data;
+
+                    // ONLY section/department/floor/line level shows extra text
+                    if (d.level === 'section') {
+                      const meta = d.meta || {};
+                      return `${d.name}
+                (${meta.count ?? 0} emp | ${moneyBDT(meta.salary)})`;
+                    }
+
+                    return d.name;
+                  }
+                };
+
+                node.lineStyle = {
+                  color,
+                  width: depth <= 1 ? 2.5 : 1.5,
+                  opacity
+                };
+
+                if (node.children) {
+                  node.children.forEach(child =>
+                    styleTree(child, color, opacity, depth + 1)
+                  );
+                }
+            };
+
+            /* ======================================================
+               * COLLAPSE + COLOR UNITS
+            * ====================================================== */
+            treeData.children.forEach(unit => {
+                const color = UNIT_COLORS[unit.name] || DEFAULT_COLOR;
+                unit.collapsed = !OPEN_UNITS.includes(unit.name);
+                styleTree(unit, color, 1, 1);
+            });
+
+            /* ======================================================
+               * ROOT STYLE
+            * ====================================================== */
+            treeData.label = {
+                fontSize: 14,
+                fontWeight: 700,
+                color: '#374151'
+            };
+            treeData.itemStyle = { color: '#6b7280' };
+            /*chart.on('click', params => {
+                if (!params.data || !params.data.children) return;
+
+                  // toggle collapsed
+                params.data.collapsed = !params.data.collapsed;
+
+                  // FORCE FULL RE-LAYOUT
+                chart.setOption(
+                    {
+                      series: [{ data: [treeData] }]
+                    },
+                    true // notMerge = true
+                );
+            });*/
+            /* ======================================================
+               * SET OPTION
+            * ====================================================== */
+            chart.setOption({
+                tooltip: {
+                  trigger: 'item',
+                  triggerOn: 'mousemove',
+                  formatter: params => {
+                    const data = params.data;
+                    if (!data) return '';
+
+                    const meta = data.meta || {};
+                    const level = data.level;
+
+                    let html = `<strong>${data.name}</strong><br/>`;
+
+                    if (level === 'floor') {
+                      html += `Lines: ${meta.line_count ?? 0}<br/>`;
+                      html += `Salary: ${moneyBDT(meta.salary) ?? 0}`;
+                    }
+
+                    if (level === 'line') {
+                      html += `Departments: ${meta.department_count ?? 0}<br/>`;
+                      html += `Salary: ${moneyBDT(meta.salary) ?? 0}`;
+                    }
+
+                    if (level === 'department') {
+                      html += `Sections: ${meta.section_count ?? 0}<br/>`;
+                      html += `Salary: ${moneyBDT(meta.salary) ?? 0}`;
+                    }
+
+                    if (level === 'section') {
+                      html += `Employees: ${meta.count ?? 0}<br/>`;
+                      html += `Salary: ${moneyBDT(meta.salary) ?? 0}`;
+                    }
+
+                    return html;
+                  }
+                },
+
+                legend: {
+                  orient: 'vertical',
+                  left: 20,
+                  top: 'middle',
+                  icon: 'circle',
+                  itemWidth: 10,
+                  itemHeight: 10,
+                  itemGap: 14,
+                  data: legendData,
+                  selectedMode: 'single',
+                  textStyle: {
+                    fontSize: 12,
+                    color: '#374151',
+                    fontWeight: 500
+                  }
+                },
+
+                series: [{
+                  type: 'tree',
+                  orient: 'LR',
+                  data: [treeData],
+
+                  left: 180,
+                  right: 260,
+                  top: 40,
+                  bottom: 40,
+                  roam: false,
+                  symbol: 'circle',
+                  symbolSize: 6,
+
+                  nodeGap: 120,
+                  layerPadding: 160,
+                  initialTreeDepth: 2,
+
+                  expandAndCollapse: true,
+                  animation: false,
+
+                  labelLayout: {
+                    hideOverlap: true,
+                    moveOverlap: 'shiftY'
+                  },
+
+                  emphasis: {
+                    focus: 'descendant'
+                  },
+
+                  animation: false,
+                  z: 2
+                }]
+            });
+
+            /* ======================================================
+               * LEGEND → HIGHLIGHT
+            * ====================================================== */
+            chart.on('legendselectchanged', params => {
+                const selectedUnit = params.name;
+
+                treeData.children.forEach(unit => {
+                  const color = UNIT_COLORS[unit.name] || DEFAULT_COLOR;
+                  const isActive = unit.name === selectedUnit;
+                  styleTree(unit, color, isActive ? 1 : 0.15, 1);
+                });
+
+                chart.setOption({
+                  series: [{ data: [treeData] }]
+                });
+            });
+
+            window.addEventListener('resize', () => chart.resize());
         },
-        
+
         renderLocationChart() {
           const chart = echarts.init(this.$refs.locationChart);
 

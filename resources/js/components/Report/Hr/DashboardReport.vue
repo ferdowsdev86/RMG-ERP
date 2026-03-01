@@ -226,7 +226,7 @@
                                     </div>
                                 </div>
                                 <div class="order-table table-responsive" style="max-height: 280px;  overflow: auto">
-                                    <div ref="departmentChart" class="department-chart-wrapper" style="height: 500px; width: 100%;"></div>    
+                                    <div ref="departmentChart" class="department-chart-wrapper" style="height: 620px; width: 100%;"></div>    
                                 </div>  
                             </div>
                             <!-- <div v-if="loadBusinessMode == 'floor'">
@@ -622,7 +622,7 @@
                     <div class="h-min-400">
                         <div class="modal-content-result" id="content-result-common">
                             <div class="sunburst-modal">
-                              <div ref="floorChart" style="width: 1000px; height: 900px; margin: 0 auto; min-width: 600px;"></div>
+                              <div ref="floorChart" style="width: 100%; height: 900px; margin: 0 auto;"></div>
                             </div>
                         </div>
                     </div>
@@ -1194,6 +1194,18 @@ export default {
                 ]
               );
             };
+            const make3DFromColor = (baseColor, isLeft = false) => {
+              return new echarts.graphic.LinearGradient(
+                isLeft ? 1 : 0, 0,
+                isLeft ? 0 : 1, 0,
+                [
+                  { offset: 0.00, color: echarts.color.lift(baseColor, -0.45) }, // deep shadow
+                  { offset: 0.35, color: echarts.color.lift(baseColor, -0.15) },
+                  { offset: 0.60, color: baseColor },                            // solid body
+                  { offset: 1.00, color: echarts.color.lift(baseColor, 0.12) }   // soft edge
+                ]
+              );
+            };
             const GRADIENTS = [
               ['#73efb6', '#29c27b'],
               ['#6d91ff', '#8ca7fb'],
@@ -1363,6 +1375,20 @@ export default {
                               borderColor: 'rgba(255,255,255,0.45)',
                               borderWidth: 1
                             }
+                            /*itemStyle: {
+                              color: make3DFromColor(COLORS[i % COLORS.length], true),
+                              borderRadius: [6, 0, 0, 6],
+
+                              // depth shadow
+                              shadowBlur: 14,
+                              shadowOffsetX: -6,
+                              shadowOffsetY: 5,
+                              shadowColor: 'rgba(0,0,0,0.4)',
+
+                              // bevel highlight
+                              borderColor: 'rgba(255,255,255,0.35)',
+                              borderWidth: 1
+                            }*/
                             
                         };
                       }),
@@ -1398,10 +1424,6 @@ export default {
                             value: displayPercent,     // bar width (0–100)
                             percent: realPercent,      // real %
                             salary: r.salary,
-                            /*itemStyle: {
-                              color: COLORS[i % COLORS.length],
-                              borderRadius: [0, 6, 6, 0]
-                            }*/
                             itemStyle: {
                               color: COLORS[i % COLORS.length],
                               borderRadius: [0, 6, 6, 0],
@@ -1414,6 +1436,18 @@ export default {
                               borderColor: 'rgba(255,255,255,0.45)',
                               borderWidth: 1
                             }
+                            /*itemStyle: {
+                              color: make3DFromColor(COLORS[i % COLORS.length], false),
+                              borderRadius: [0, 8, 8, 0],
+
+                              shadowBlur: 14,
+                              shadowOffsetX: 6,
+                              shadowOffsetY: 5,
+                              shadowColor: 'rgba(0,0,0,0.4)',
+
+                              borderColor: 'rgba(255,255,255,0.35)',
+                              borderWidth: 1
+                            }*/
                             
                           };
                         }),
@@ -1883,52 +1917,12 @@ export default {
              SET OPTION (ONCE)
           =============================== */
           chart.setOption({
-            /*tooltip: {
-              trigger: 'item',
-              triggerOn: 'mousemove',
-              formatter: params => {
-                const data = params.data;
-                if (!data) return '';
-
-                const meta = data.meta || {};
-                const level = data.level;
-
-                let html = `<strong>${data.name}</strong><br/>`;
-
-                if (level === 'floor') {
-                  html += `Lines: ${meta.line_count ?? 0}<br/>`;
-                  html += `Salary: ${moneyBDT(meta.salary) ?? 0}`;
-                }
-
-                if (level === 'line') {
-                  html += `Departments: ${meta.department_count ?? 0}<br/>`;
-                  html += `Salary: ${moneyBDT(meta.salary) ?? 0}`;
-                }
-
-                if (level === 'department') {
-                  html += `Sections: ${meta.section_count ?? 0}<br/>`;
-                  html += `Salary: ${moneyBDT(meta.salary) ?? 0}`;
-                }
-
-                if (level === 'section') {
-                  html += `Employees: ${meta.count ?? 0}<br/>`;
-                  html += `Salary: ${moneyBDT(meta.salary) ?? 0}`;
-                }
-                if (['floor', 'line', 'department'].includes(level)) {
-                    html += `<br/>Employees: ${meta.count ?? 0}`;
-                    html += `<br/>OT Employees: ${meta.ot_emp ?? 0}`;
-                    html += `<br/>Non-OT Employees: ${meta.non_ot_emp ?? 0}`;
-                }
-                if (['section'].includes(level)) {
-                    html += `<br/>OT Employees: ${meta.ot_emp ?? 0}`;
-                    html += `<br/>Non-OT Employees: ${meta.non_ot_emp ?? 0}`;
-                }
-                return html;
-              }
-            },*/
             tooltip: {
               trigger: 'item',
               triggerOn: 'mousemove',
+              enterable: true,
+                confine: true,
+                triggerOn: 'mousemove',
               formatter: params => {
                 const data = params.data;
                 if (!data) return '';
@@ -1977,7 +1971,7 @@ export default {
             },
             legend: {
               orient: 'vertical',
-              left: 10,
+              left: 20,
               top: 'middle',
               icon: 'circle',
               itemWidth: 10,
@@ -1996,8 +1990,8 @@ export default {
               orient: 'LR',
               data: [treeData],
 
-              left: 70,
-              right: 160,
+              left: 100,
+              right: 150,
               top: 40,
               bottom: 40,
 
@@ -2020,8 +2014,27 @@ export default {
                 }
               },
 
-              emphasis: {
+              /*emphasis: {
                   disabled: true
+                }*/
+              emphasis: {
+                focus: 'ancestor',
+                scale: true,
+                lineStyle: {
+                  width: 3,
+                  opacity: 1
+                }
+              },
+              blur: {
+                itemStyle: {
+                  opacity: 0.2
+                },
+                lineStyle: {
+                  opacity: 0.1
+                }
+              },
+                lineStyle: {
+                  opacity: 0.5
                 }
             }]
           });
@@ -2039,7 +2052,54 @@ export default {
               collapseAllChildren(node);
             }
           });*/
+          /*chart.on('mouseover', params => {
+              if (!params.treePathInfo) return;
 
+              // 1. Reset everything
+              chart.dispatchAction({
+                type: 'downplay',
+                seriesIndex: 0
+              });
+
+              const path = params.treePathInfo;
+
+              // 2. Highlight ALL NODES in the path
+              path.forEach(p => {
+                chart.dispatchAction({
+                  type: 'highlight',
+                  seriesIndex: 0,
+                  dataIndex: p.dataIndex
+                });
+              });
+
+              // 3. Highlight ALL LINKS between path nodes
+              for (let i = 1; i < path.length; i++) {
+                chart.dispatchAction({
+                  type: 'highlight',
+                  seriesIndex: 0,
+                  dataIndex: path[i].dataIndex,
+                  // 🔥 THIS makes parent → child link glow
+                  focus: 'ancestor'
+                });
+              }
+
+              // 4. Force tooltip (parent OR child)
+              chart.dispatchAction({
+                type: 'showTip',
+                seriesIndex: 0,
+                dataIndex: params.dataIndex
+              });
+            });
+          chart.on('mouseout', () => {
+              chart.dispatchAction({
+                type: 'downplay',
+                seriesIndex: 0
+              });
+
+              chart.dispatchAction({
+                type: 'hideTip'
+              });
+            });*/
           window.addEventListener('resize', () => chart.resize());
         },
 

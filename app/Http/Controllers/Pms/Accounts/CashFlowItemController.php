@@ -88,6 +88,22 @@ class CashFlowItemController extends Controller{
         $to = $prj->last()->month.'-01';
         // $loan = Loan::whereBetween('draw_date', [$from, $to])->get();
         // dd($loan);
+        //account receivable
+        //, vessel_sail
+        
+        $acc_rcv = DB::table('mbmcomm.export_master')
+            ->selectRaw("
+                DATE_FORMAT(vessel_sail, '%Y-%m') as month,
+                SUM(total_invoice_value) as amount
+            ")
+            // ->whereNull('dad_status')
+            ->whereBetween('vessel_sail', [$from, $to])
+            ->groupByRaw("DATE_FORMAT(vessel_sail, '%Y-%m')")
+            ->orderBy('month')
+            ->get()
+            ->keyBy('month');
+
+        //
         $rawmp = DB::table('mbmcomm.cm_bank_acceptance_imp')
             ->selectRaw("
                 DATE_FORMAT(due_date, '%Y-%m') as month,
@@ -232,6 +248,7 @@ class CashFlowItemController extends Controller{
                         'amount' => $dr_amount,
                         'inp_proj' => $proj,
                         'rawmp' => $item_ftc->id == 3 ? $rawmp : [],
+                        'acc_rcv' => $item_ftc->id == 1 ? $acc_rcv : [],
                         'bank_crg_exp_imp' => $item_ftc->id == 12 ? $bank_charge_arr : [],
                         'bank_charge_gen' => $item_ftc->id == 14 ? $bank_charge_gen : [],
                         'stl_interest' => $item_ftc->id == 20 ? $stl_interest : [],
@@ -276,6 +293,7 @@ class CashFlowItemController extends Controller{
                         'amount' => $cr_amount,
                         'inp_proj' => $proj,
                         'rawmp' => $item_ftc->id == 3 ? $rawmp : [],
+                        'acc_rcv' => $item_ftc->id == 1 ? $acc_rcv : [],
                         'bank_crg_exp_imp' => $item_ftc->id == 12 ? $bank_charge_arr : [],
                         'bank_charge_gen' => $item_ftc->id == 14 ? $bank_charge_gen : [],
                         'stl_interest' => $item_ftc->id == 20 ? $stl_interest : [],
@@ -338,6 +356,7 @@ class CashFlowItemController extends Controller{
                         'amount' => $empty_amount,
                         'inp_proj' => $proj,
                         'rawmp' => $item_ftc->id == 3 ? $rawmp : [],
+                        'acc_rcv' => $item_ftc->id == 1 ? $acc_rcv : [],
                         'bank_crg_exp_imp' => $item_ftc->id == 12 ? $bank_charge_arr : [],
                         'bank_charge_gen' => $item_ftc->id == 14 ? $bank_charge_gen : [],
                         'stl_interest' => $item_ftc->id == 20 ? $stl_interest : [],

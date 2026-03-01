@@ -85,6 +85,9 @@
                                                 {{ Number(dt.amount).toFixed(2) }}
                                             </td>
                                             <td class="text-right" v-for="(proj, i) in attrs.projections" :key="i">
+                                                <template v-if="dt.id == 1">
+                                                    {{ Number(dt.acc_rcv[proj.raw_month]?.amount ?? "").toFixed(2) }}
+                                                </template>
                                                 <template v-if="dt.id == 3">
                                                     {{ Number(dt.rawmp[proj.raw_month]?.amount ?? "").toFixed(2) }}
                                                 </template>

@@ -276,6 +276,7 @@
                                                         :options="unit_cost_centers"
                                                         label="name"
                                                         :reduce="(cc) => cc.id"
+                                                        @input="handleCostCenterChange(i, $event)"
                                                     ></v-select>
                                                 </td>
                                                 <td>
@@ -523,6 +524,16 @@ export default {
         },
     },
     methods: {
+        handleCostCenterChange(index, value) {
+            // যদি প্রথম row change হয়
+            if (index === 0) {
+                this.fields.entries.forEach((row, i) => {
+                    if (i !== 0) {
+                        row.cost_center_id = value;
+                    }
+                });
+            }
+        },
         toggle_supplier(row){
             console.log(row.coa_id);
             if(this.toggle_sup.includes(parseInt(row.coa_id))){
@@ -621,7 +632,7 @@ export default {
             });
         },
         addMoreEntryItem() {
-            this.fields.entries.push({ label: "test", supplier_show_hide: false, vehicle_show_hide: false, employee_show_hide: false });
+            this.fields.entries.push({cost_center_id: this.fields.entries[0].cost_center_id, label: "test", supplier_show_hide: false, vehicle_show_hide: false, employee_show_hide: false });
         },
         removeEntryItem(index) {
             this.fields.entries.splice(index, 1);

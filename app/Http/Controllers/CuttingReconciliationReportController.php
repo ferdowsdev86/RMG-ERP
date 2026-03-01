@@ -463,8 +463,9 @@ class CuttingReconciliationReportController extends Controller
             $q->achieve_consumption = $q->total_cutting_qty > 0 ? number_format($q->total_fabric_used_qty/$q->total_cutting_qty,2,'.','') : 0;
             $q->total_fabric_length = $q->fabric_actual_qty + $q->unused_rolls_qty;
 
-            $access_short = number_format(((($q->total_plan_cut_qty ?? 0 )-($q->total_cutting_qty ?? 0))*$q->achieve_consumption) - $q->end_bit,2,'.','');
-            $q->access_short = $access_short > 0 ? -$access_short : $access_short;
+            $access_short = ((($q->total_plan_cut_qty ?? 0 )-($q->total_cutting_qty ?? 0))*$q->achieve_consumption) > 0 ? number_format(((($q->total_plan_cut_qty ?? 0 )-($q->total_cutting_qty ?? 0))*$q->achieve_consumption) - $q->end_bit,2,'.','') : -round($q->end_bit,2);
+
+            $q->access_short = $access_short < 0 ? abs($access_short) : -$access_short;
 
             $q->total_fabric_length - $q->total_fabric_qty;
             // $q->access_short = $q->total_fabric_length - ($q->total_fabric_used_qty + $q->end_bit + $q->unused_rolls_qty);

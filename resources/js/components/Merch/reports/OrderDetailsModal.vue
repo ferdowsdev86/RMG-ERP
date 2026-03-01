@@ -414,14 +414,16 @@
                                           </td>
                                         </tr>
                                         <tr v-for="(d, key) in ymData.data" :key="key" :class="d.priority_label !== 'Regular'
-                                            ? 'table-success'
+                                            ? ''
                                             : ((d.order_qty != d.po_qty) ? 'highlight' : '')">
-                                          <td nowrap v-for="(col, key2) in columnSequence" :key="key2">
+                                          <td nowrap v-for="(col, key2) in columnSequence" :key="key2" :class="col.name === 'order_no' && d.priority_label !== 'Regular' ? 'bg-gray' : ''">
 
-                                                <p v-if="col.name === 'order_no'" @click="showOrderCosting(d)" style="cursor:pointer;" class="text-primary nowrap">
+                                                <p v-if="col.name === 'order_no'" @click="showOrderCosting(d)" style="cursor:pointer;" class="text-primary nowrap" :class="d.priority_label !== 'Regular' ? 'text-white' : ''">
                                                       {{ d[col.name] }}
                                                 </p>
-                                                
+                                                <p v-else-if="col.name === 'style' && d.priority_label !== 'Regular'" class="text-underline">
+                                                  {{ d[col.name] }}
+                                                </p>
                                                 <p v-else-if="col.name === 'po_qty'" @click="showOrderPoReportModal(d)" style="cursor:pointer;" :class="d.order_qty != d.po_qty?'text-red':'text-primary'">
                                                   {{ d[col.name] }}
                                                 </p>

@@ -770,6 +770,7 @@
                                                 <li>
                                                     <a href="{{ url('/bill-tracking-approval') }}">Bill Approve</a>
                                                 </li>
+                                               
                                             </ul>
                                         </div>
 
@@ -1806,6 +1807,21 @@
                                                 </div>
                                               </a>
                                             </div>
+                                            @if (auth()->user()->canany(['Vessel Sail Approval List']))
+                                            <div class="col-sm-25 ml-4 mr-0">
+                                              <a href="{{ url('commercial/export/vessel-sail-finance-approval-list') }}">
+                                                <div class="feature-effect-box wow fadeInUp" data-wow-duration="0.4s">
+                                                  <div class="feature-i-small iq-bg-primary d-block mauto">
+                                                    <i class="fa fa-check-circle"></i>
+                                                  </div>
+                                                  <div class="feature-icon-small">
+                                                      <h5>Vessel Sail Approve</h5>
+                                                  </div>
+                                                </div>
+                                              </a>
+                                            </div>
+                                            @endif
+                                            
                                         </div>
                                       </div>
                                   </section>

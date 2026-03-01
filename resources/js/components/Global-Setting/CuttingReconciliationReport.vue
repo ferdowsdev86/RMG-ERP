@@ -269,7 +269,7 @@
                                                             <th style="text-align: center;background: #0aa7b8;color:white;" rowspan="2">Total Fabric Used (Yds)</th>
                                                             <th style="text-align: center;background: #0aa7b8;color:white;" rowspan="2">End Bit Qty (Yds)</th>
                                                             <th style="text-align: center;background: #0aa7b8;color:white;" rowspan="2">Total Fabric Qty (Yds)</th>
-                                                            <th style="text-align: center;background: #0aa7b8;color:white;" rowspan="2">Missing Fabric Qty (Yds)</th>
+                                                            <th style="text-align: center;background: #0aa7b8;color:white;" rowspan="2">Mismatch Fabric Qty (Yds)</th>
                                                             <!-- <th style="text-align: center;background: #0aa7b8;color:white;" rowspan="2">Total Fabric Qty (Yds)</th> -->
                                                             <th style="text-align: center;background: #0aa7b8;color:white;" rowspan="2">Cutting Qty (Pcs)</th>
                                                             <th style="text-align: center;background: #0aa7b8;color:white;" rowspan="2">Achieve Cutting (%)</th>
@@ -394,7 +394,7 @@
                                                                 <td style="text-align: center;background: bisque;">
                                                                     {{ (oc.total_cutting_qty).toFixed(2) }}
                                                                 </td>
-                                                                <td style="text-align: center;background: #faffda;">
+                                                                <td style="text-align: center;background: #faffda;" :style="Number(oc.total_plan_cut_qty) === Number(oc.total_cutting_qty) ? 'color:green;font-weight:bold;':''">
                                                                     {{ oc.cut_qty_with_pct }}
                                                                 </td>
                                                                 <td style="text-align: center;">

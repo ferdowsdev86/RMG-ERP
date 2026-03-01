@@ -1055,11 +1055,11 @@ export default {
                 installment_rate = (1- Math.pow((1/(1+parseFloat(per_year_interest_rate))),
                 parseInt(Object.values(this.paymentData).filter(item => parseInt(item.status) === 0).length - last_status_index)))/parseFloat(per_year_interest_rate);
 
-                console.log(parseInt(Object.values(this.paymentData).filter(item => parseInt(item.status) === 0).length));
+                // console.log(parseInt(Object.values(this.paymentData).filter(item => parseInt(item.status) === 0).length));
             }
             
             let opening_amount = this.paymentData[last_status_index > 0 ? last_status_index-1 : last_status_index].closing_amount;
-
+            
             console.log(last_status_index+', '+opening_amount+', '+installment_rate+', '+per_year_installment+', '+per_year_interest_rate);
 
             let installment_amount = parseFloat(installment_rate) > 0 ? (parseFloat(opening_amount)/parseFloat(installment_rate)).toFixed(2) : 0;

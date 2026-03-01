@@ -9,7 +9,7 @@ import GateInLocal from '../components/Store-Inventory/DirectGateIn/Index.vue';
 import PendingOrderList from '../components/Store-Inventory/Issue/PendingOrderList.vue';
 import StockCheck from '../components/Store-Inventory/StockCheckReport.vue';
 import OrderSync from '../components/Store-Inventory/Support/SyncOrder.vue';
-
+import TransferAccessories from '../components/Store-Inventory/Transfer-Inventory/Accessories/Index.vue';
 const router = new VueRouter({
     mode: 'history',
     routes: [
@@ -82,6 +82,15 @@ const router = new VueRouter({
             component: () => import('../components/Store-Inventory/Transfer-Inventory/Index'),
             meta: {
                 title: 'Transfer Inventory',
+            },
+            props: true
+        },
+        {
+            path: '/store_inventory/transfer-inventory-accessories',
+            name: 'transfer_inventory_accessories',
+            component: TransferAccessories,
+            meta: {
+                title: 'Transfer Accessories',
             },
             props: true
         },

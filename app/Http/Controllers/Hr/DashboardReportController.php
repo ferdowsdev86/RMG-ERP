@@ -830,7 +830,8 @@ class DashboardReportController extends Controller
                 })
                 ->groupBy('section', 'sub_section')
                 ->get();
-            // dd($employees);
+            
+            
             // for pie chart
             $resultSection = [];
             $resultSub = [];
@@ -850,12 +851,13 @@ class DashboardReportController extends Controller
                         'value' => 0,
                         'ot_employees' => 0,
                         'non_ot_employees' => 0,
-                        'salary' => $row->total_salary
+                        'salary' => 0
                     ];
                 }
                 $resultSection[$section]['value'] += $count;
                 $resultSection[$section]['ot_employees'] += $row->ot_employees;
                 $resultSection[$section]['non_ot_employees'] += $row->non_ot_employees;
+                $resultSection[$section]['salary'] += $row->total_salary;
 
                 // Sub-section (outer pie)
                 $resultSub[] = [

@@ -33,6 +33,12 @@ class TransferInventoryAccessoriesController extends Controller
         return view('store_inventory.index');
     }
 
+    public function userUnitPermission()
+    {
+        $unitPermission = explode(',', auth()->user()->unit_permissions);
+        return response()->json($unitPermission);
+    }
+
 
     public function dataTable(Request $request)
     {
@@ -79,10 +85,10 @@ class TransferInventoryAccessoriesController extends Controller
             ->where('pcm.rm_garment',1)
             ->where('pcm.material_type',2)
             ->where('pcm.draft_status',2)
-            ->whereNull('pcm.os_unit_id')
-            ->when(!auth()->user()->hasRole('Super Admin') && !auth()->user()->hasRole('Developer'), function ($q) {
-                $q->whereIn('pcm.to_unit_id',collect(unit_by_id())->pluck('hr_unit_id')->all());
-            });
+            ->whereNull('pcm.os_unit_id');
+            // ->when(!auth()->user()->hasRole('Super Admin') && !auth()->user()->hasRole('Developer'), function ($q) {
+            //     $q->whereIn('pcm.to_unit_id',collect(unit_by_id())->pluck('hr_unit_id')->all());
+            // });
            
 
         if($request->excel == true || $request->csv == true){

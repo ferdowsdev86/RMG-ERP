@@ -33,6 +33,7 @@ Route::group(['prefix' => 'store_inventory', 'namespace' => 'StoreInventory'], f
     //Transfer Inventory
     Route::resource('transfer-inventory-accessories', 'TransferInventoryAccessoriesController');
     Route::get('transfer-inventory-accessories-data', 'TransferInventoryAccessoriesController@dataTable');
+    Route::get('transfer-inventory-accessories-user-unit-permission', 'TransferInventoryAccessoriesController@userUnitPermission');
 
     Route::resource('transfer-inventory', 'TransferInventoryController');
     Route::get('transfer-inventory-attributes', 'TransferInventoryController@attributes');

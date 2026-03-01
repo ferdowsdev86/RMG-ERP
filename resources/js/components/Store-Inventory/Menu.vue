@@ -48,6 +48,9 @@
             <li v-if="canAny(['Transfer Inventory'])" :class="{ active: isActive('transfer-inventory') }">
                 <router-link :to="{ name: 'transfer_inventory' }" class="iq-waves-effect"><i class="fa fa-exchange"></i><span>Transfer Fabric</span></router-link>
             </li>
+            <li v-if="canAny(['Transfer Inventory'])" :class="{ active: isActive('transfer-inventory-accessories') }">
+                <router-link :to="{ name: 'transfer_inventory_accessories' }" class="iq-waves-effect"><i class="fa fa-exchange"></i><span>Transfer Accessories</span></router-link>
+            </li>
 
             <li v-if="canAny(['Store Inspection', 'Shade Shrinkage', 'Store Inventory Fabric Inspection', 'Roll Update', 'Store Inventory Fabric Inspection', 'Store Inventory Four Point Inspection', 'Store Inventory Four Point Inspection Report', 'Store Inventory Fabric Inspection'])" class="menu-level" :class="{ active: isActive(['inspection', 'roll-update', 'wash-color-assign']) }">
                 <a href="#inspection-fabric" 

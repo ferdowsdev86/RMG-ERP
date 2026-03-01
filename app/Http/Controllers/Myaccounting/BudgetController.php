@@ -749,6 +749,9 @@ class BudgetController extends Controller
                     'budget_approved_by'
                 ])
                 // ->where('budget_amount', '>', 0)
+                ->when(auth()->user()->can(['Budget Approve']), function($q){
+                    $q->where('budget_amount', '>', 0);
+                })
                 ->when(!$auth_check, function ($q) use ($user_unit_id) {
                     $q->where('unit_id', $user_unit_id);
                 })
@@ -764,8 +767,8 @@ class BudgetController extends Controller
                 ->when($req->budget_month, function ($q) use ($req) {
                     $q->where('month', $req->budget_month);
                 })
-                ->orderBy('budget_input_by', 'asc')
                 ->orderBy('status', 'asc')
+                ->orderBy('budget_input_by', 'asc')                
                 ->orderBy('month', 'desc')
                 ->get();
             }

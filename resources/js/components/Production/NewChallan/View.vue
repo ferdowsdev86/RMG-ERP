@@ -768,6 +768,9 @@
                                     </tbody>
                                 </table>
                                 <table class="table table-sm table-bordered mt-2" style="display: table;margin-top: 10px;" v-if="parseInt(resultData.master_data.challan_type) === 3 && parseInt(resultData.master_data.rm_garment) === 1 && parseInt(resultData.master_data.material_type) === 2">
+                                    <template v-if="resultData.master_data.os_unit_id">
+
+                                   
                                     <thead>
                                         <tr>
                                             <th  style="text-align: center;">SL</th>
@@ -801,6 +804,48 @@
                                             </tr>
                                         </template>
                                     </tbody>
+                                     </template>
+                                     <template v-else>
+                                        <thead>
+                                        <tr>
+                                            <th  style="text-align: center;">SL</th>
+                                            <th  style="text-align: center;">Buyer</th>
+                                            <th  style="text-align: center;">Style</th>
+                                            <th  style="text-align: center;">Order No</th>
+                                            <th  style="text-align: center;">Item</th>
+                                            <th  style="text-align: center;">Description</th>
+                                            <th  style="text-align: center;">Quantity</th>
+                                            <th  style="text-align: center;">UOM</th>
+                                            <th  style="text-align: center;">Remarks</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        <template v-if="resultData.accessories.length">
+                                            <tr v-for="(acc,i) in resultData.accessories" :key="i">
+                                                <td style="text-align: center;">{{ i+1 }}</td>
+                                                <td style="text-align: center;">{{ acc.b_name }}</td>
+                                                <td style="text-align: center;">{{ acc.stl_no }}</td>
+                                                <td style="text-align: center;">{{ acc.order_code }}</td>
+                                                <td style="text-align: center;">{{ acc.item_name }}</td>
+                                                <td>
+                                                    <template  v-if="acc.shade_name"><strong>Shade:</strong> {{ acc.shade_name }}</template>
+                                                    <template  v-if="acc.tex_name"><strong>Tex:</strong> {{ acc.tex_name }}</template>
+                                                    <template  v-if="acc.size_no"><strong>Size:</strong> {{ acc.size_no }}</template>
+                                                    <template  v-if="acc.tape_color"><strong>Tape Color:</strong> {{ acc.tape_color }}</template>
+                                                    <template  v-if="acc.size_length"><strong>Measurement:</strong> {{ acc.size_length }} (Inch)</template>
+                                                </td>
+                                                <td style="text-align: center;">{{ acc.transfer_qty }}</td>
+                                                <td style="text-align: center;text-transform: uppercase;">{{ acc.uom_id ? $parent.attributes.uom[acc.uom_id]?.label : '' }}</td>
+                                                <td style="text-align: center;">{{ acc.remarks }}</td>
+                                            </tr>
+                                            <tr>
+                                                <td colspan="6" style="text-align: right;"><b>Total</b></td>
+                                                <td style="text-align: center;"><b>{{ resultData.accessories.reduce((a, b) => parseFloat(a) + parseFloat(b.transfer_qty||0), 0) }}</b></td>
+                                                <td colspan="2"></td>
+                                            </tr>
+                                        </template>
+                                    </tbody>
+                                     </template>
                                 </table>
                             </div>
                             <div class="w-100 ">

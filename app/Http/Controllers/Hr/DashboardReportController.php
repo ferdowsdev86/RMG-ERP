@@ -418,7 +418,7 @@ class DashboardReportController extends Controller
                 ];
             });
             // tree chart data
-            $tree = [
+            /*$tree = [
                 'name' => 'All Units',
                 'children' => []
             ];
@@ -446,7 +446,7 @@ class DashboardReportController extends Controller
                         foreach ($lineRows->groupBy('new_department_id') as $deptId => $deptRows) {
 
                             $deptNode = [
-                                'name' => $departments[$deptId] ?? '(Blank)',
+                                'name' => isset($departments[$deptId])?($departments[$deptId]->hr_department_name ?? '(Blank)'):'(Blank)',
                                 'children' => []
                             ];
 
@@ -454,6 +454,78 @@ class DashboardReportController extends Controller
                                 $deptNode['children'][] = [
                                     'name' => $sections[$secId] ?? '(Blank)',
                                     'value' => count($secRows)
+                                ];
+                            }
+
+                            $lineNode['children'][] = $deptNode;
+                        }
+
+                        $floorNode['children'][] = $lineNode;
+                    }
+
+                    $unitNode['children'][] = $floorNode;
+                }
+
+                $tree['children'][$unitId] = $unitNode;
+            }*/
+            $tree = [
+                'name' => 'All Units',
+                'level' => 'root',
+                'children' => []
+            ];
+
+            foreach ($unitWise as $unitId => $unitRows) {
+
+                $unitNode = [
+                    'name' => $getUnit[$unitId] ?? '(Blank)',
+                    'level' => 'unit',
+                    'children' => []
+                ];
+
+                foreach ($unitRows->groupBy('as_floor_id') as $floorId => $floorRows) {
+
+                    $floorNode = [
+                        'name' => $getFloor[$floorId] ?? '(Blank)',
+                        'level' => 'floor',
+                        'meta' => [
+                            'line_count' => $floorRows->groupBy('as_line_id')->count(),
+                            'salary' => $floorRows->sum('gross')
+                        ],
+                        'children' => []
+                    ];
+
+                    foreach ($floorRows->groupBy('as_line_id') as $lineId => $lineRows) {
+
+                        $lineNode = [
+                            'name' => $getLine[$lineId] ?? '(Blank)',
+                            'level' => 'line',
+                            'meta' => [
+                                'department_count' => $lineRows->groupBy('new_department_id')->count(),
+                                'salary' => $lineRows->sum('gross')
+                            ],
+                            'children' => []
+                        ];
+
+                        foreach ($lineRows->groupBy('new_department_id') as $deptId => $deptRows) {
+
+                            $deptNode = [
+                                'name' => $departments[$deptId]->hr_department_name ?? '(Blank)',
+                                'level' => 'department',
+                                'meta' => [
+                                    'section_count' => $deptRows->groupBy('new_section_id')->count(),
+                                    'salary' => $deptRows->sum('gross')
+                                ],
+                                'children' => []
+                            ];
+
+                            foreach ($deptRows->groupBy('new_section_id') as $secId => $secRows) {
+                                $deptNode['children'][] = [
+                                    'name' => $sections[$secId] ?? '(Blank)',
+                                    'level' => 'section',
+                                    'meta' => [
+                                        'count' => count($secRows),
+                                        'salary' => $secRows->sum('gross')
+                                    ]
                                 ];
                             }
 

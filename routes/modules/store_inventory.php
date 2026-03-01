@@ -31,6 +31,9 @@ Route::group(['prefix' => 'store_inventory', 'namespace' => 'StoreInventory'], f
     Route::post('article-list', 'Reports\ReportBuilderController@articleList');
     Route::post('color-list', 'Reports\ReportBuilderController@colorList');
     //Transfer Inventory
+    Route::resource('transfer-inventory-accessories', 'TransferInventoryAccessoriesController');
+    Route::get('transfer-inventory-accessories-data', 'TransferInventoryAccessoriesController@dataTable');
+
     Route::resource('transfer-inventory', 'TransferInventoryController');
     Route::get('transfer-inventory-attributes', 'TransferInventoryController@attributes');
     Route::get('transfer-inventory-data', 'TransferInventoryController@dataTable');

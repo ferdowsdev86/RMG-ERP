@@ -118,3 +118,4 @@ Vue.component('apparel-payment-release', require('./../components/Commercial/Ban
 Vue.component('sample-courier-payment-collection', require('./../components/Commercial/Courier/PaymentCollection.vue').default); 
 Vue.component('buyer-country-wise-ageing', require('./../components/Commercial/Setup/BuyerCountryWiseAgeing.vue').default); 
 Vue.component('buyer-ageing', require('./../components/Commercial/Setup/BuyerAgeing.vue').default); 
+Vue.component('vessel-sail-finance-approval-list', require('../components/Commercial/export/shipping/VesselSailFinanceApprovalList.vue').default);

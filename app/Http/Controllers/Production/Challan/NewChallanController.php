@@ -1575,10 +1575,12 @@ class NewChallanController extends Controller
                     $item['pr_challan_master_id'] = $pr_challan_master_id;
                     return $item;
                 },$rcv_accessories);
+            
                 if(!empty($accessories))
                 {
                     PrChallanAccessories::insert($accessories);
                 }
+
 
                 if($request->req_type == 'os')
                 {
@@ -1740,7 +1742,7 @@ class NewChallanController extends Controller
 
                     }
                 }else{
-                    if($request->custom_data == 2)
+                    if($request->custom_data == 2 && !in_array($request->to_unit, [1,2,3]))
                     {
                         $with_bin = collect($rcv_accessories)->where('bin_id','>',0)->toArray();
                         $without_bin =  collect($rcv_accessories)->whereNull('bin_id')->toArray();
@@ -1756,6 +1758,7 @@ class NewChallanController extends Controller
                                         $acc_data->receive_qty = $acc_data->receive_qty - $acc['transfer_qty'];
                                         $acc_data->save();
                                     }else{
+                                        DB::rollBack();
                                         $data['message'] = $acc['item_name'].' Barcode '.$acc['barcode'].' Challan No. '.$acc['challan_no'].' available qty is shorter than transfer qty';
                                         return $data;
                                     }
@@ -1791,6 +1794,7 @@ class NewChallanController extends Controller
                                         $acc_data->remaining_qty = $acc_data->remaining_qty - ($acc['transfer_qty'] ?? 0);
                                         $acc_data->save();
                                     }else{
+                                        DB::rollBack();
                                         $data['message'] = $acc['item_name'].' Barcode '.$acc['barcode'].' Challan No. '.$acc['challan_no'].' available qty is shorter than transfer qty';
                                         return $data;
                                     }
@@ -1895,6 +1899,7 @@ class NewChallanController extends Controller
                                     IFNULL(uom_id,0)
                                 )
                             "), $groupKeys)
+                            ->lockForUpdate()
                             ->get()
                             ->keyBy('group_key');
 
@@ -1902,6 +1907,7 @@ class NewChallanController extends Controller
                                 $key = $value['group_key'];
                                 if (isset($existingStocks[$key])) {
                                     $stock = $existingStocks[$key];
+                                    $stock->qty -= $value['transfer_qty'];
                                     $stock->receive_qty -= $value['transfer_qty'];
                                     $stock->updated_by  = auth()->id();
                                     $stock->save();
@@ -3999,39 +4005,35 @@ class NewChallanController extends Controller
             ->leftJoin('mr_tex_count as tx','a.tex_id','tx.id')
             ->leftJoin('mr_thread_brand as br','a.brand','br.id')
             ->leftJoin('mr_cat_item as item','a.mr_cat_item_id','item.id')
-            ->leftJoin('mbm_store_inventory.st_inventory as si',function($join){
+            ->join('mbm_store_inventory.st_inventory as si',function($join){
                 $join->on('a.barcode','=','si.acc_code')->on('a.gate_in_id','=','si.gate_in_id');
             })
-            ->selectRaw("a.id as st_acc_details_id,a.gate_in_id, a.gate_in_details_id,  a.cm_pi_details_id, a.type, a.clr_id, a.pi_uom_id as uom_id, a.qty, a.size, 
-                COALESCE(si.remaining_qty,a.receive_qty) as stock_qty, a.mr_cat_item_id, a.art_id, a.order_id, a.tape_id, a.shade_id, a.tex_id, a.barcode, a.cm_pi_size_details_id, 
+            ->selectRaw("a.id as st_acc_details_id,a.gate_in_id, a.gate_in_details_id,  a.cm_pi_details_id, a.type, a.clr_id, si.uom_id, a.qty, a.size, 
+                si.remaining_qty as stock_qty, a.mr_cat_item_id, a.art_id, a.order_id, a.tape_id, a.shade_id, a.tex_id, a.barcode, a.cm_pi_size_details_id, 
                 a.cm_pi_zipper_details_id, a.st_acc_inspection_id, a.st_acc_inspection_sum_id, a.size_length, a.brand as thread_brand_id, a.depends_on, a.garments_qty,
                 a.import_child_pi_id, a.import_child_details_id, a.consumption, a.stl_id, a.po_id, a.size_id, a.unit_id, a.receiver_unit_id, a.gi_order_id,
-                a.bin_id, a.cnt_id,CONCAT(a.order_id,'_',IFNULL(a.garments_qty,0),'_',IFNULL(a.consumption,0),'_',IFNULL(a.art_id,0),'_',IFNULL(a.po_id,0),'_',IFNULL(a.cnt_id,0),'_',IFNULL(a.clr_id,0),
-                '_',IFNULL(a.size_id,0),'_',IFNULL(a.tape_id,0),'_',IFNULL(a.size,0),'_',IFNULL(a.size_length,0),'_',IFNULL(a.shade_id,0),'_',IFNULL(a.tex_id,0),'_',IFNULL(a.brand,0),'_',
-                IFNULL(a.bin_id,0),'_',IFNULL(gid.mr_order_bom_costing_booking_id,0)) as group_key,byr.b_id,sup.sup_id,byr.b_name,sup.sup_name,
+                a.bin_id, a.cnt_id,
+
+                CONCAT_WS('_',si.order_id,si.unit_id,IFNULL(si.item_id,0),IFNULL(si.po_id,0),IFNULL(si.cnt_id,0),IFNULL(si.clr_id,0),
+                    IFNULL(si.size_id,0),IFNULL(si.tape_id,0),IFNULL(si.size_length,0),IFNULL(si.shade_id,0),IFNULL(si.tex_id,0),
+                    IFNULL(si.thread_brand,0), IFNULL(si.bom_id,0),IFNULL(si.art_id,0)) as group_key,
+                
+                byr.b_id,sup.sup_id,byr.b_name,sup.sup_name,
                 si.id as st_inv_id,g.challan_no,g.gate_in_code,gid.mr_order_bom_costing_booking_id as bom_id,st.stl_no,o.order_code,po.po_no,c.cnt_name,
                 (CASE WHEN cl.clr_addt_name IS NOT NULL THEN CONCAT(cl.clr_name,' (',cl.clr_addt_name,')') ELSE cl.clr_name END) as clr_name,art.art_name,
-                sz.mr_product_pallete_name as size_no,tp.tape_color,sd.shade_name,CONCAT(tx.tex_name,' (',tx.length,'M)', tx.tex_type) as tex_name,
+                sz.mr_product_pallete_name as size_no,tp.tape_color,sd.shade_name,CONCAT(tx.tex_name,' (',tx.length,'M) ', tx.tex_type) as tex_name,
                 br.name as brand_name,item.item_name,null as transfer_qty,null as os_order_id,null as os_order_code,null as style,null as remarks")
             ->whereNotNull('a.barcode')
+            ->where('si.unit_id',$request->unit_id)
             ->when($challan_no,fn($q) => $q->where('g.challan_no','LIKE',"%{$challan_no}%"))
             ->when($package,fn($q) => $q->where('g.package','LIKE',"%{$package}%"))
             ->when($item,fn($q) => $q->where('a.mr_cat_item_id',$item))
-            // ->when($gate_in_code,fn($q) => $q->where('g.gate_in_code','LIKE',"%{$gate_in_code}%"))
             ->when($buyer,fn($q) => $q->where('g.mr_buyer_b_id',$buyer))
-            // ->when($sup_name,fn($q) => $q->where('sup.sup_name','LIKE',"%{$sup_name}%"))
             ->when($order_code,fn($q) => $q->where('o.order_code','LIKE',"%{$order_code}%"))
-            // ->when($po_no,fn($q) => $q->where('po.po_no','LIKE',"%{$po_no}%"))
             ->when($stl_no,fn($q) => $q->where('st.stl_no','LIKE',"%{$stl_no}%"))
-            // ->when($cnt_name,fn($q) => $q->where('c.cnt_name','LIKE',"%{$cnt_name}%"))
             ->when($clr_name,fn($q) => $q->where('cl.clr_name','LIKE',"%{$clr_name}%")->orWhere('cl.clr_addt_name','LIKE',"%{$clr_name}%"))
-            ->whereRaw("COALESCE(si.remaining_qty,a.receive_qty) > 0")
-            // ->when($size,fn($q) => $q->where('sz.mr_product_pallete_name','LIKE',"%{$size}%"))
-            // ->when($size_length,fn($q) => $q->where('a.size_length','LIKE',"%{$size_length}%"))
-            // ->when($tape_color,fn($q) => $q->where('tp.tape_color','LIKE',"%{$tape_color}%"))
-            // ->when($shade,fn($q) => $q->where('sd.shade_name','LIKE',"%{$shade}%"))
-            // ->when($tex,fn($q) => $q->where('tx.tex_name','LIKE',"%{$tex}%"))
-            // ->when($brand,fn($q) => $q->where('br.name','LIKE',"%{$brand}%"))
+            ->where("si.remaining_qty",">",0)
+            ->where("si.roll_stage",1)
             ->get();
 
             $visibilityConditions = [

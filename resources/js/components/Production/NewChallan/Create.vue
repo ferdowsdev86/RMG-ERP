@@ -1280,7 +1280,7 @@
                                                     </div>
                                                 </div>
                                             </div>
-                                            <button type="button" class="btn btn-sm mx-3" :class="inputField.custom_data === 2 ? 'btn-danger' : 'btn-success'" @click="toggleAccType()"><i class="fa" :class="inputField.custom_data === 2 ? 'fa-toggle-off' : 'fa-toggle-on'"></i> Custom Item</button>
+                                            <!-- <button type="button" class="btn btn-sm mx-3" :class="inputField.custom_data === 2 ? 'btn-danger' : 'btn-success'" @click="toggleAccType()"><i class="fa" :class="inputField.custom_data === 2 ? 'fa-toggle-off' : 'fa-toggle-on'"></i> Custom Item</button> -->
                                             <button type="button" class="btn btn-sm btn-outline-success" @click="accessoriesModal()"><i class="fa fa-plus-circle"></i> Add Item</button>
                                         </div>
                                     </div>
@@ -1377,10 +1377,23 @@
                                                         </td>
                                                         <td  class="text-center" v-if="inputField.custom_data === 2">{{ acc.stock_qty }}</td>
                                                         <td>
-                                                            <input type="number" v-model.number="acc.transfer_qty" min="1" style="min-width:100px;" :id="`acc_${i}`" class="form-control text-center" />
+                                                            <input type="number" v-model.number="acc.transfer_qty" min="1" style="min-width:100px;"
+                                                            :ref="`acc_transfer_qty_${i}`" @input="checkAccQty(acc)"
+                                                            @keydown.enter.prevent="focusNext('acc_transfer_qty',i)"
+                                                            @keydown.up.prevent="focusPrev('acc_transfer_qty', i)"
+                                                            @keydown.down.prevent="focusNext('acc_transfer_qty', i)"
+                                                            @keydown.left.prevent="focusSameRow('acc_remarks', i)"
+                                                            @keydown.right.prevent="focusSameRow('acc_remarks',i)"
+                                                            :id="`acc_transfer_qty_${i}`" class="form-control text-center" />
                                                         </td>
                                                         <td>
-                                                            <input type="text" v-model="acc.remarks" style="min-width:100px;" :id="`remarks_${i}`" class="form-control text-center" />
+                                                            <input type="text" v-model="acc.remarks" style="min-width:100px;" :ref="`acc_remarks_${i}`"
+                                                            @keydown.enter.prevent="focusNext('acc_remarks',i)"
+                                                            @keydown.up.prevent="focusPrev('acc_remarks', i)"
+                                                            @keydown.down.prevent="focusNext('acc_remarks', i)"
+                                                            @keydown.left.prevent="focusSameRow('acc_transfer_qty', i)"
+                                                            @keydown.right.prevent="focusSameRow('acc_transfer_qty',i)"
+                                                            :id="`acc_remarks_${i}`" class="form-control text-center" />
                                                         </td>
                                                     </tr>
                                                 </template>
@@ -1649,14 +1662,14 @@
                         </div>
                         <div class="col-md-7">
                             <div class="row" v-if="(parseInt(inputField.challan_type) === 3 && parseInt(inputField.rm_garment) === 1 && (parseInt(inputField.material_type) === 1 || parseInt(inputField.material_type) === 2))">
-                                <div class="col-md-2 py-0">
+                                <div class="col-md-2 py-0" v-if="parseInt(inputField.material_type) === 1">
                                     <div class="form-group has-float-label mb-0 mr-2">
                                         <input type="text" id="total_roll" :value="selectedRolls.length" style="width: 120px;"
                                             class="form-control text-center" readonly>
                                         <label for="total_roll">Total Roll</label>
                                     </div>
                                 </div>
-                                <div class="col-md-2 py-0">
+                                <div class="col-md-2 py-0" v-if="parseInt(inputField.material_type) === 1">
                                     <div class="form-group has-float-label mb-0 mr-2">
                                         <input type="text" id="total_roll" :value="selectedRolls.reduce((sum, roll) => parseFloat(sum) + parseFloat(roll.transfer_qty||0), 0)" style="width:150px;"
                                             class="form-control text-center" readonly>
@@ -1676,7 +1689,7 @@
                                         <label for="order_id">GSL Order No.</label>
                                     </div>
                                 </div>
-                                <div class="col-md-2 py-0">
+                                <div class="col-md-2 py-0" :class="parseInt(inputField.material_type) === 2 ? 'offset-md-10' : ''">
                                     <button type="button" class="btn btn-sm btn-success" @click="parseInt(inputField.material_type) === 1 ? confirmRoll() : confirmAccessories()"><i class="fa fa-check-circle"></i>Confirm</button>
                                 </div>
                             </div>
@@ -2423,6 +2436,14 @@ export default {
 
     },
     methods: {
+        checkAccQty(acc)
+        {
+            if(parseFloat(acc.transfer_qty || 0) > parseFloat(acc.stock_qty || 0))
+            {
+                $.notify(`Transfer quantity cannot be greater than stock quantity for ${acc.item_name}.`,"error");
+                acc.transfer_qty = 0;
+            }
+        },
         createFinishingChallan() {
             const lines = [];
 
@@ -3720,6 +3741,30 @@ export default {
         dateFormat(value)
         {
             return moment(value).format('DD-MMM-YYYY');
+        },
+        getRef(name) {
+            return Array.isArray(name) ? name[0] : name;
+        },
+        focusNext(type, i) {
+            this.$nextTick(() => {
+            const el = this.$refs[`${type}_${i + 1}`];
+            if (el) this.getRef(el).focus();
+            });
+        },
+
+        // ↑ → previous row same column
+        focusPrev(type, i) {
+            if (i === 0) return;
+            this.$nextTick(() => {
+            const el = this.$refs[`${type}_${i - 1}`];
+            if (el) this.getRef(el).focus();
+            });
+        },
+        focusSameRow(type, i) {
+            this.$nextTick(() => {
+            const el = this.$refs[`${type}_${i}`];
+            if (el) this.getRef(el).focus();
+            });
         }
     },
 };

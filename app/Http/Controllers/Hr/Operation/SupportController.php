@@ -2044,8 +2044,8 @@ class SupportController extends Controller
             $unitId = 3;
             $locationId = 9;
             $category = 0;
-            if(isset($request['billing_time']) && $request['billing_time'] == 1){
-                $category = 1;
+            if(isset($request['billing_time'])){
+                $category = $request['billing_time'];
             }
             if($category == 0){
                 // regular
@@ -2062,6 +2062,19 @@ class SupportController extends Controller
                         ['out_time_start' => '22:00:00', 'out_time_end' => '23:59:59', 'amount' => 30, 'day_offset' => 0],
                         ['out_time_start' => '00:00:00', 'out_time_end' => null, 'amount' => 45, 'day_offset' => 1],
                     ],
+                ];
+            }elseif($category == 2){
+                // Ramadan General
+                $shiftTimeProcessMap = [
+                    
+                    '06:30:00' => [
+                        ['out_time_start' => '19:30:00', 'out_time_end' => '21:29:59', 'amount' => 30, 'day_offset' => 0],
+                        ['out_time_start' => '21:30:00', 'out_time_end' => null, 'amount' => 45, 'day_offset' => 0],
+                    ],
+                    '08:00:00' => [
+                        ['out_time_start' => '21:00:00', 'out_time_end' => '22:59:59', 'amount' => 30, 'day_offset' => 0],
+                        ['out_time_start' => '23:00:00', 'out_time_end' => null, 'amount' => 45, 'day_offset' => 0],
+                    ]
                 ];
             }else{
                 // Ramadan
@@ -2173,16 +2186,42 @@ class SupportController extends Controller
             $billType = $request['bill_type'];
             $unitId = 3;
             $locationId = 9;
-
-            // Define shift times for different `shiftTime` scenarios
-            $shiftTimeProcessMap = [
-                '07:00:00' => [
-                    ['out_time_start' => '00:00:01', 'out_time_end' => null, 'amount' => 100, 'day_offset' => 1],
-                ],
-                '08:00:00' => [
-                    ['out_time_start' => '01:00:00', 'out_time_end' => null, 'amount' => 100, 'day_offset' => 1],
-                ]
-            ];
+            $category = 0;
+            if(isset($request['billing_time'])){
+                $category = $request['billing_time'];
+            }
+            if($category == 0){
+                // regular
+                $shiftTimeProcessMap = [
+                    '07:00:00' => [
+                        ['out_time_start' => '00:00:01', 'out_time_end' => null, 'amount' => 100, 'day_offset' => 1],
+                    ],
+                    '08:00:00' => [
+                        ['out_time_start' => '01:00:00', 'out_time_end' => null, 'amount' => 100, 'day_offset' => 1],
+                    ]
+                ];
+            }elseif($category == 2){
+                // Ramadan General
+                $shiftTimeProcessMap = [
+                    
+                    '06:30:00' => [
+                        ['out_time_start' => '23:30:00', 'out_time_end' => null, 'amount' => 100, 'day_offset' => 0],
+                    ],
+                    '08:00:00' => [
+                        ['out_time_start' => '01:00:00', 'out_time_end' => null, 'amount' => 100, 'day_offset' => 1],
+                    ]
+                ];
+            }else{
+                // Ramadan
+                $shiftTimeProcessMap = [
+                    '06:30:00' => [
+                        ['out_time_start' => '00:00:01', 'out_time_end' => null, 'amount' => 100, 'day_offset' => 1],
+                    ],
+                    '08:00:00' => [
+                        ['out_time_start' => '01:30:00', 'out_time_end' => null, 'amount' => 100, 'day_offset' => 1],
+                    ],
+                ];
+            }
 
             // Fetch bills once to avoid repeated queries
             $getBill = DB::table('hr_bill')

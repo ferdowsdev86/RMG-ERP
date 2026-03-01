@@ -88,6 +88,7 @@ class ShippingController extends Controller
         'bl_release_date','e.doc_sub_buyer_date','e.eta_feeder','e.payment_inv_sd_date','e.bl_surrender_date',
         'f.file_no','byr.b_shortname as b_name','c.cnt_name','e.mbl_no','e.mbl_date', 'e.certificate_origin_date',
         'ssm.shipping_mode_name as shipping_mode','sc.ship_company_name as shipping_company','e.ex_fty_dt_status','e.ship_mode_id','vessel_sail_approve_status')
+        ->whereNotIn('e.finance_approve_status', [1, 2])
         ->when($request->filled('file_no'), function ($q) use ($request) {
             $q->where('f.file_no', $request->file_no);
         })
@@ -159,6 +160,79 @@ class ShippingController extends Controller
 
         $query = $query->paginate($per_page);
         return new QueryBuilderBaseDataTableCollection($query);
+    }
+
+     public function get_vessel_sail_finance_approval_list(Request $request){
+        if(auth()->user()->hasRole('Super Admin') || auth()->user()->hasRole('Developer'))
+        {
+             $data['vessel_sail_date_approval_permission']= true;
+        }else{
+             $data['vessel_sail_date_approval_permission']= auth()->user()->canany(['Vessel Sail Approval List']);
+        }
+        if($data['vessel_sail_date_approval_permission'])
+        {
+            return view('commercial.export.shipping.finance-approval');
+        }
+        return redirect()->back();
+    }
+
+    public function vessel_sail_finance_approval_list_dataTable(){
+        $query = DB::table('mbmcomm.export_master as e')
+        ->join('cm_file as f', 'e.file_id', '=', 'f.id')
+        ->join('hr_unit as h', 'f.hr_unit', '=', 'h.hr_unit_id')
+        ->join('mr_buyer as byr', 'e.buyer_id', '=', 'byr.b_id')
+        ->leftJoin('mr_country as c', 'e.country_id', '=', 'c.cnt_id')
+        ->select('e.id','e.invoice_no','e.ex_factory_date','e.vessel_sail','h.hr_unit_short_name as unit_name',
+        'f.file_no','byr.b_name','c.cnt_name','e.elc_no','e.finance_approve_status','e.vessel_sail as finance_vessel_sail')
+        ->where('e.finance_approve_status', 1)
+        ->whereNotNull('e.vessel_sail')
+        ->get();
+        return response()->json($query);
+    }
+
+    public function vessel_sail_finance_approve(Request $request)
+    {
+        $data['status'] = 'error';
+        DB::beginTransaction();
+        try {
+            $invoices = $request->invoices;
+            foreach($invoices as $inv)
+            {
+
+                $expm = ExportMaster::where('id',$inv['id'])->lockForUpdate()->first();
+                if($expm->finance_approve_status != 2)
+                {
+                    $expm->vessel_sail_approve_status = 'approved';
+                    $expm->finance_vessel_sail = $inv['finance_vessel_sail'];
+                    $expm->finance_vessel_sail_approver = auth()->user()->id;
+                    $expm->finance_vessel_sail_approved_at = now();
+                    $expm->finance_approve_status = 2;
+                    $expm->save();
+
+                    $jcq = Entry::whereSubjectId($expm->id)->whereSubjectType('export_receivable')->where('unit_id','<>',21)->exists();
+                    if(!$jcq){
+                        $default_coa = accountDefaultSettings();
+                        $accountInfo = [];
+                        $accountInfo['debit_account_id'] = $default_coa['dmc_acc_id'];//Direct materials consumed 292
+                        $accountInfo['credit_account_id'] = $default_coa['gite_acc_id'];//Goods in transit-Export 288
+                        $accountInfo['des'] = 'GITE to COGS';
+                        $journal = $this->createChallanJournal($expm, $accountInfo);
+                        if($journal['status'] == 'error'){
+                            DB::rollback();
+                            $data['type'] = 'error';
+                            $data['message'] = $journal['message'];
+                            return $data;
+                        }
+                    }
+                }
+            }
+            DB::commit();
+        } catch (\Exception $e) {
+            DB::rollback();
+            $data['message'] = $e->getMessage();
+        }
+        return response()->json($data);
+
     }
 
     public function dataTable(Request $request)
@@ -475,38 +549,55 @@ class ShippingController extends Controller
             // {
             //     $ex_fty_dt_status  = 1;
             // }
+            $vessel_sail = $request->vessel_sail;
+            $finance_vessel_sail = $request->vessel_sail;
+            $finance_approve_status = $export_master->finance_approve_status == 2 ? 2 : ($export_master->finance_approve_status == 1 ? 1 : 0);
+            $vessel_sail_approve_status = 'pending';
+            $tolerance_date =  date('Y-m-02');
+            $today = date('Y-m-d');
+            if($export_master->vessel_sail_approve_status == 'approved' && !empty($export_master->vessel_sail))//Check vessel sail approve status is approved and vessel sail date is not empty then assign old vessel sail date in variable to avoid change
+            {
+                $vessel_sail = $export_master->vessel_sail;
+                $finance_vessel_sail = $export_master->finance_vessel_sail ? $export_master->finance_vessel_sail : $export_master->vessel_sail;
+                $vessel_sail_approve_status = 'approved';
+            }else{
                 if($export_master->vessel_sail && empty($request->vessel_sail))
                 {
                     $vesselMonth = date('Y-m', strtotime($export_master->vessel_sail));
                     $previousMonth = date('Y-m', strtotime('first day of last month'));
 
-                    if ($vesselMonth === $previousMonth && date('Y-m-d') > date('Y-m-02')) {
+                    if ($vesselMonth === $previousMonth && $today > $tolerance_date) {
                         $data['type'] = 'error';
                         $data['message'] = "You cannot change the vessel sail date as it's previous month data. To change it contact with IT team.";
                         return $data;
                     }
                 }
-                if(!empty($request->vessel_sail) && ($export_master->vessel_sail != $request->vessel_sail))
+                if(!empty($request->vessel_sail) && !empty($export_master->vessel_sail) && ($export_master->vessel_sail != $request->vessel_sail))
                 {
-                    $vesselSail = date('Y-m-d', strtotime($request->vessel_sail));
-                    $today      = date('Y-m-d');
-                    $minDate    = date('Y-m-d', strtotime('-3 days'));
+                    $vesselMonth = date('Y-m', strtotime($export_master->vessel_sail));
+                    $previousMonth = date('Y-m', strtotime('first day of last month'));
 
-                    if ($vesselSail < $minDate) {
-                        $data['type'] = 'error';
-                        $data['message'] = 'Vessel sail date cannot be earlier than 3 days from today';
-                        return $data;
+                    if ($vesselMonth === $previousMonth && $today > $tolerance_date) {
+                        $vessel_sail = $request->vessel_sail;
+                        $finance_vessel_sail = null;
+                        $finance_approve_status = 1;
                     }
                 }
-                
-                if(isset($request->vessel_sail) && ($request->vessel_sail != '' || $request->vessel_sail != null)){
-                    if($export_master->vessel_sail == null || $export_master->vessel_sail == ''){
-                        $vessel_sail_approve_status = 'pending';
-                    } else {
-                        $vessel_sail_approve_status = $export_master->vessel_sail_approve_status;
+
+                if(empty($export_master->vessel_sail) && !empty($request->vessel_sail))
+                {
+                    $vesselMonth = date('Y-m', strtotime($request->vessel_sail));
+                    $previousMonth = date('Y-m', strtotime('first day of last month'));
+
+                    if ($vesselMonth === $previousMonth && $today > $tolerance_date) {
+                        $vessel_sail = $request->vessel_sail;
+                        $finance_vessel_sail = null;
+                        $finance_approve_status = 1;
                     }
                 }
-                $export_master->fill([
+            }
+
+            $export_master->fill([
                 'shipping_company_id' => $request->shipping_co,
                 'voyage' => $request->voyage,
                 'staffing_date' => $request->staffing_dt,
@@ -514,7 +605,10 @@ class ShippingController extends Controller
                 'vessel_berth' => $request->vsl_berth,
                 'mother_vessel' => $request->mother_vessel,
                 'feeder_vessel' => $request->feeder_vessel,
-                'vessel_sail' => $request->vessel_sail,
+                'vessel_sail' => $vessel_sail,
+                'vessel_sail_approve_status' => $vessel_sail_approve_status,
+                'finance_vessel_sail' => $finance_vessel_sail,
+                'finance_approve_status' => $finance_approve_status,
                 'forwarder_id' => $request->forwarder_id,
                 'hub_id' => $request->hub,
                 'etd_hub_date' => $request->etd_hub,
@@ -747,10 +841,19 @@ class ShippingController extends Controller
         ->where('a.id',$data->id)
         ->first();
 
-        $systemExchangeRates = $this->financeService->current_exchange_rate('USD', ($data->vessel_sail ? $data->vessel_sail : ""));
+        $vessel_sail = $data->finance_approve_status == 2 ? $data->finance_vessel_sail : $data->vessel_sail;
+        if(!$vessel_sail)
+        {
+            return [
+                'status' => 'error',
+                'message' => 'Vessel sail date is missing'
+            ];
+        }
+        
+        $systemExchangeRates = $this->financeService->current_exchange_rate('USD', ( $vessel_sail ?  $vessel_sail : ""));
         $exchangeRateId = $systemExchangeRates->id;
         $exchangeRate = $systemExchangeRates->selling_rate;
-        // dd($exchangeRate);
+
         // if($accountInfo['des'] == 'GITE to COGS'){
 
         //     $getChildPo = DB::table('mbmcomm.export_child_po_info')->select('id', 'mr_order_entry_order_id', 'inv_qty')->where('export_master_id', $data->id)->get();
@@ -852,7 +955,7 @@ class ShippingController extends Controller
                 'value' => $data->bl_no??''
             ],[
                 'key' => 'Ship On Board (Vessel Sail) Date',
-                'value' => date('d-M-y',strtotime($data->vessel_sail))??''
+                'value' => date('d-M-y',strtotime( $vessel_sail))??''
             ]
         ];
 
@@ -894,11 +997,12 @@ class ShippingController extends Controller
             'supplier_type' => 9
         ]);
 
-        $result = $this->financeService->saveLedgerEntries(5, ($data->vessel_sail ? date('Y-m-d H:i:s',strtotime($data->vessel_sail)) : date('Y-m-d H:i:s')), 1, '', $journalInfo['name'], $item_data, $exchangeRateId, 0, 0, 0, $companyId, $json_data);
+        $result = $this->financeService->saveLedgerEntries(5, ( $vessel_sail ? date('Y-m-d H:i:s',strtotime( $vessel_sail)) : date('Y-m-d H:i:s')), 1, '', $journalInfo['name'], $item_data, $exchangeRateId, 0, 0, 0, $companyId, $json_data);
+
         if($result['success'] == true){
             $buyer_ledger = (object)[
                 'supplier_id' => $data->buyer_id,
-                'date' => $data->vessel_sail,
+                'date' =>  $vessel_sail,
                 'debit' => $total_amount,
                 'credit' => 0,
                 'payment_type' => 'bank-transfer',
@@ -940,11 +1044,11 @@ class ShippingController extends Controller
                     $item_data[0]['narration'] = $narration;
                     $item_data[1]['credit'] = $total_actual_amount;
                     $item_data[1]['narration'] = $narration;
-                    $apparelJournal = $this->financeService->saveLedgerEntries(5, ($data->vessel_sail ? date('Y-m-d H:i:s',strtotime($data->vessel_sail)) : date('Y-m-d H:i:s')), 1, '', $journalInfo['name'], $item_data, $exchangeRateId, 0, 0, 0, $companyId, $json_data);
+                    $apparelJournal = $this->financeService->saveLedgerEntries(5, ( $vessel_sail ? date('Y-m-d H:i:s',strtotime( $vessel_sail)) : date('Y-m-d H:i:s')), 1, '', $journalInfo['name'], $item_data, $exchangeRateId, 0, 0, 0, $companyId, $json_data);
                     if($apparelJournal['success'] == true){
                         $apparel_buyer_ledger = (object)[
                             'supplier_id' => $data->buyer_id,
-                            'date' => $data->vessel_sail,
+                            'date' =>  $vessel_sail,
                             'debit' => $total_actual_amount,
                             'credit' => 0,
                             'payment_type' => 'bank-transfer',

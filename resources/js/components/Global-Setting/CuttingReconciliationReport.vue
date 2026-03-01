@@ -394,7 +394,7 @@
                                                                 <td style="text-align: center;background: bisque;">
                                                                     {{ (oc.total_cutting_qty).toFixed(2) }}
                                                                 </td>
-                                                                <td style="text-align: center;background: #faffda;">
+                                                                <td style="text-align: center;background: #faffda;" :style="Number(oc.total_plan_cut_qty) === Number(oc.total_cutting_qty) ? 'color:green;font-weight:bold;':''">
                                                                     {{ oc.cut_qty_with_pct }}
                                                                 </td>
                                                                 <td style="text-align: center;">

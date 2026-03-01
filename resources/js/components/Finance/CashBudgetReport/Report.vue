@@ -108,9 +108,9 @@
                     <td class="text-center" v-if="!filter.unit_id.includes(-1)">{{ dt.unit }}</td>
                     <td>{{ dt.department }}</td>
                     <td>[{{ dt.code }}] {{ dt.name }}</td>
-                    <td class="text-right">{{ dt.approved_amount }}</td>
-                    <td class="text-right">{{ dt.actual_amount }}</td>
-                    <td class="text-right">{{ dt.balance_amount }}</td>
+                    <td class="text-right">{{ Number(dt.approved_amount).toFixed(2) }}</td>
+                    <td class="text-right">{{ Number(dt.actual_amount).toFixed(2) }}</td>
+                    <td class="text-right">{{ Number(dt.balance_amount).toFixed(2) }}</td>
                   </tr>
                   <tr>
                     <td class="text-center" colspan="4" v-if="!filter.unit_id.includes(-1)">Total</td>

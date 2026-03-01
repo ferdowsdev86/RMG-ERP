@@ -292,12 +292,12 @@ class CashFlowItemController extends Controller{
                         'sort' => $item_ftc->sort,
                         'amount' => $cr_amount,
                         'inp_proj' => $proj,
-                        'rawmp' => $item_ftc->id == 3 ? $rawmp : [],
                         'acc_rcv' => $item_ftc->id == 1 ? $acc_rcv : [],
+                        'rawmp' => $item_ftc->id == 3 ? $rawmp : [],
+                        'stl_drawdown' => in_array($item_ftc->id, [10, 31]) ? $stl_drawdown : [],
                         'bank_crg_exp_imp' => $item_ftc->id == 12 ? $bank_charge_arr : [],
                         'bank_charge_gen' => $item_ftc->id == 14 ? $bank_charge_gen : [],
                         'stl_interest' => $item_ftc->id == 20 ? $stl_interest : [],
-                        'stl_drawdown' => in_array($item_ftc->id, [10, 31]) ? $stl_drawdown : [],
                     ];    
                 }
 

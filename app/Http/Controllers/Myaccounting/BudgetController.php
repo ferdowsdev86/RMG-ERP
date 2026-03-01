@@ -181,6 +181,7 @@ class BudgetController extends Controller
         $cost_center_ids = collect($qry)->pluck('cost_center_id');
         $unit_ids = collect($qry)->pluck('unit_id');
 
+        // dd($cost_center_ids);
         $entries = DB::table('pms.entries as e')
             ->join('pms.entry_items as ei', 'ei.entry_id', 'e.id')
             ->join('pms.cost_centres as cc', 'cc.id', 'ei.cost_centre_id')
@@ -188,26 +189,33 @@ class BudgetController extends Controller
             ->whereIn('e.unit_id', $unit_ids)
             ->whereIn('ei.chart_of_account_id', $coa_ids)
             ->whereIn('ei.cost_centre_id', $cost_center_ids)
-            ->where('ei.debit_credit', 'C')
+            ->where('ei.debit_credit', 'D')
             ->select(
+                'e.unit_id',
+                'ei.cost_centre_id as cost_center_id',
+                'ei.chart_of_account_id as coa_id',
                 DB::raw("sum(ei.amount) as actual_amount")
             );
             if(!empty($e->unit_id) && in_array(-1, $e->unit_id)){
-                $entries = $entries->groupBy(['ei.chart_of_account_id', 'cc.name']);
+                $entries = $entries->groupBy(['e.unit_id', 'ei.chart_of_account_id', 'cc.name']);
             } else {
                 $entries = $entries->groupBy(['e.unit_id', 'ei.cost_centre_id', 'ei.chart_of_account_id']);
             }
-            $entries = $entries->get();
+            $entries = $entries->get()
+            ->keyBy(function ($item) {
+                return $item->unit_id . '-' . $item->cost_center_id . '-' . $item->coa_id;
+            });
 
         $arr = [];
         foreach ($qry as $k => $ftc) {
+            $actual = isset($entries[$k]) ? $entries[$k]->actual_amount : 0;
             $arr[] = [
                 'unit' => $ftc->unit,
                 'department' => $ftc->department,
                 'code' => $ftc->code,
                 'name' => $ftc->name,
                 'approved_amount' => $ftc->approved_amount,
-                'actual_amount' => isset($entries[$k]) ? $entries[$k]->actual_amount : 0,
+                'actual_amount' => $actual,
                 'balance_amount' => isset($entries[$k]) ? $ftc->approved_amount - $entries[$k]->actual_amount : $ftc->approved_amount,
             ];
         }

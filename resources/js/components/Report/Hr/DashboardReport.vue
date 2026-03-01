@@ -1715,6 +1715,8 @@ export default {
                 params.seriesType === 'custom'
               ) {
                 const row = rows[params.dataIndex];
+                row.gobalEmp = totalEmp;
+                row.gobalSalary = totalSalary;
                 this.openSunburstModal(row);
               }
             });
@@ -2225,7 +2227,7 @@ export default {
               (sum, i) => sum + Number(i.salary || 0),
               0
             );
-
+            console.log(this.sections)
             const totalEmp = this.sections.reduce(
               (sum, i) => sum + Number(i.value || 0),
               0
@@ -2280,7 +2282,7 @@ export default {
                 }
               ],
 
-              tooltip: {
+              /*tooltip: {
                 trigger: 'item',
                 formatter: p => {
                   const salary = Number(p.data.salary || 0);
@@ -2310,7 +2312,55 @@ export default {
                     Non-OT Emp: ${nonOtEmp} (${nonOtPercent}%)
                   `;
                 }
-              },
+              },*/
+              tooltip: {
+                  trigger: 'item',
+                  formatter: p => {
+                    const salary = Number(p.data.salary || 0);
+                    const emp = Number(p.data.value || 0);
+                    const otEmp = Number(p.data.ot_employees || 0);
+                    const nonOtEmp = Number(p.data.non_ot_employees || 0);
+
+                    // ================= CHOOSE TOTAL BASE =================
+                    let baseTotalEmp;
+                    let baseTotalSalary;
+                    if (p.seriesId === 'department') {
+                      // INNER PIE → department base
+                      baseTotalEmp = this.department_chart_modal.row.gobalEmp || 0;
+                      baseTotalSalary = this.department_chart_modal.row.gobalSalary || 0;
+                    } else {
+                      // OUTER PIE → section base
+                      baseTotalEmp = totalEmp;
+                      baseTotalSalary = totalSalary;
+                    }
+                    console.log(baseTotalEmp)
+                    const empP = baseTotalEmp
+                      ? ((emp / baseTotalEmp) * 100).toFixed(2)
+                      : '0.00';
+
+                    const salP = baseTotalSalary
+                      ? ((salary / baseTotalSalary) * 100).toFixed(2)
+                      : '0.00';
+
+                    const otPercent = emp
+                      ? ((otEmp / emp) * 100).toFixed(2)
+                      : '0.00';
+
+                    const nonOtPercent = emp
+                      ? ((nonOtEmp / emp) * 100).toFixed(2)
+                      : '0.00';
+
+                    return `
+                      <b>${p.name}</b><br/>
+                      Employees: ${emp}<br/>
+                      Employees %: ${empP}%<br/>
+                      Salary: ৳${salary.toLocaleString()}<br/>
+                      Salary %: ${salP}%<br/>
+                      OT Emp: ${otEmp} (${otPercent}%)<br/>
+                      Non-OT Emp: ${nonOtEmp} (${nonOtPercent}%)
+                    `;
+                  }
+                },
 
               legend: {
                 type: 'scroll',

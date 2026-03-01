@@ -269,7 +269,7 @@
                                                             <th style="text-align: center;background: #0aa7b8;color:white;" rowspan="2">Total Fabric Used (Yds)</th>
                                                             <th style="text-align: center;background: #0aa7b8;color:white;" rowspan="2">End Bit Qty (Yds)</th>
                                                             <th style="text-align: center;background: #0aa7b8;color:white;" rowspan="2">Total Fabric Qty (Yds)</th>
-                                                            <th style="text-align: center;background: #0aa7b8;color:white;" rowspan="2">Missing Fabric Qty (Yds)</th>
+                                                            <th style="text-align: center;background: #0aa7b8;color:white;" rowspan="2">Mismatch Fabric Qty (Yds)</th>
                                                             <!-- <th style="text-align: center;background: #0aa7b8;color:white;" rowspan="2">Total Fabric Qty (Yds)</th> -->
                                                             <th style="text-align: center;background: #0aa7b8;color:white;" rowspan="2">Cutting Qty (Pcs)</th>
                                                             <th style="text-align: center;background: #0aa7b8;color:white;" rowspan="2">Achieve Cutting (%)</th>

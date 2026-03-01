@@ -143,14 +143,20 @@ class CuttingReconciliationReportController extends Controller
         ->map(fn($rows) => $rows->sortByDesc('consumption')->first());
         $bomIds = $costing_data->pluck('bom_id')->toArray();
         $pi_data = DB::table('cm_pi_details as cpd')
+        ->leftJoin('cm_pi_master as pi','cpd.pi_id','pi.id')
         ->leftJoin('cm_pi_size_details as sd','cpd.id','sd.cm_pi_details_id')
         ->whereIn('cpd.mr_order_bom_costing_booking_id', $bomIds)
-        ->selectRaw("
+        ->selectRaw("pi.ref_pi_id,pi.cancel_status,pi.id,
             COALESCE(sd.pi_unit_consumption,cpd.consumption) as consumption,cpd.order_id,COALESCE(sd.clr_id,cpd.clr_id) as clr_id,
             CONCAT_WS('_',cpd.order_id,COALESCE(sd.clr_id,cpd.clr_id)) as grp_key,cpd.mr_order_bom_costing_booking_id as bom_id,COALESCE(sd.pi_qty,cpd.pi_qty) as qty
         ")
-        ->get()
-        ->groupBy('grp_key')
+        ->get();
+        $revisePi = $pi_data->pluck('ref_pi_id')->unique()->filter()->toArray();
+        $cancelPi = $pi_data->where('cancel_status',1)->pluck('id')->unique()->filter()->toArray();
+
+        $removePi = array_merge($revisePi,$cancelPi);
+
+        $pi_data = $pi_data->whereNotIn('id',$removePi)->groupBy('grp_key')
         ->map(function($q){
             $info = $q->first();
             return (Object)[
@@ -457,8 +463,9 @@ class CuttingReconciliationReportController extends Controller
             $q->achieve_consumption = $q->total_cutting_qty > 0 ? number_format($q->total_fabric_used_qty/$q->total_cutting_qty,2,'.','') : 0;
             $q->total_fabric_length = $q->fabric_actual_qty + $q->unused_rolls_qty;
 
-            $access_short = number_format(((($q->total_plan_cut_qty ?? 0 )-($q->total_cutting_qty ?? 0))*$q->achieve_consumption) - $q->end_bit,2,'.','');
-            $q->access_short = $access_short > 0 ? -$access_short : $access_short;
+            $access_short = ((($q->total_plan_cut_qty ?? 0 )-($q->total_cutting_qty ?? 0))*$q->achieve_consumption) > 0 ? number_format(((($q->total_plan_cut_qty ?? 0 )-($q->total_cutting_qty ?? 0))*$q->achieve_consumption) - $q->end_bit,2,'.','') : -round($q->end_bit,2);
+
+            $q->access_short = $access_short < 0 ? abs($access_short) : -$access_short;
 
             $q->total_fabric_length - $q->total_fabric_qty;
             // $q->access_short = $q->total_fabric_length - ($q->total_fabric_used_qty + $q->end_bit + $q->unused_rolls_qty);

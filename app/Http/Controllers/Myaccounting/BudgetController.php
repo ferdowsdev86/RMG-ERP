@@ -147,8 +147,9 @@ class BudgetController extends Controller
             ->leftjoin('pms.chart_of_accounts as coa', 'coa.id', 'cbtc.coa_id')
             ->leftjoin('hr_unit as unit', 'unit.hr_unit_id', 'cbt.unit_id')
             ->leftjoin('pms.cost_centres as cc', 'cc.id', 'cbt.cost_center_id')
-            ->where('cbt.month', ($e->budget_month ?? date('Y-m')))
+            ->where('cbt.month', ($e->budget_month ? $e->budget_month : date('Y-m')))
             ->where('cbtc.approved_amount', '>', 0)
+            // ->where('cbtc.coa_id', 382)
             ->when($e->unit_id && !in_array(-1, $e->unit_id), function ($q) use ($e) {
                 $q->whereIn('cbt.unit_id', $e->unit_id);
             })
@@ -163,11 +164,12 @@ class BudgetController extends Controller
                 'cc.id as cost_center_id',
                 'unit.hr_unit_short_name as unit',
                 'unit.hr_unit_id as unit_id',
+                'cbtc.coa_id as cbtc_coa_id',
                 DB::raw("sum(cbtc.budget_amount) as budget_amount"),
                 DB::raw("sum(cbtc.approved_amount) as approved_amount")
             );
             if(!empty($e->unit_id) && in_array(-1, $e->unit_id)){
-                $qry = $qry->groupBy(['cbtc.coa_id', 'cc.name'])->orderBy('cc.name', 'asc');
+                $qry = $qry->groupBy(['cbt.cost_center_id', 'cbtc.coa_id'])->orderBy('cc.name', 'asc');
             } else {
                 $qry = $qry->groupBy(['cbt.unit_id', 'cbt.cost_center_id', 'cbtc.coa_id'])->orderBy('cbt.cost_center_id', 'asc');
             }
@@ -176,16 +178,14 @@ class BudgetController extends Controller
             ->keyBy(function ($item) {
                 return $item->unit_id . '-' . $item->cost_center_id . '-' . $item->coa_id;
             });
-
-        $coa_ids = collect($qry)->pluck('coa_id');
-        $cost_center_ids = collect($qry)->pluck('cost_center_id');
-        $unit_ids = collect($qry)->pluck('unit_id');
-
+        $coa_ids = collect($qry)->pluck('coa_id');//->unique()->sort()->implode(',');
+        $cost_center_ids = collect($qry)->pluck('cost_center_id');//->unique()->sort()->implode(',');
         // dd($cost_center_ids);
+        $unit_ids = collect($qry)->pluck('unit_id');
         $entries = DB::table('pms.entries as e')
             ->join('pms.entry_items as ei', 'ei.entry_id', 'e.id')
             ->join('pms.cost_centres as cc', 'cc.id', 'ei.cost_centre_id')
-            ->where('e.date', 'like', '%' . ($e->budget_month ?? date('Y-m')) . '%')
+            ->where('e.date', 'like', '%' . ($e->budget_month ? $e->budget_month : date('Y-m')) . '%')
             ->whereIn('e.unit_id', $unit_ids)
             ->whereIn('ei.chart_of_account_id', $coa_ids)
             ->whereIn('ei.cost_centre_id', $cost_center_ids)
@@ -197,7 +197,7 @@ class BudgetController extends Controller
                 DB::raw("sum(ei.amount) as actual_amount")
             );
             if(!empty($e->unit_id) && in_array(-1, $e->unit_id)){
-                $entries = $entries->groupBy(['e.unit_id', 'ei.chart_of_account_id', 'cc.name']);
+                $entries = $entries->groupBy(['ei.cost_centre_id', 'ei.chart_of_account_id']);
             } else {
                 $entries = $entries->groupBy(['e.unit_id', 'ei.cost_centre_id', 'ei.chart_of_account_id']);
             }

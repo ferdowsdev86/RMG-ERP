@@ -1194,13 +1194,12 @@ class DailyProductionController extends Controller
         $data['type'] = 'success';
         // $turnOfSize = false;
         try {
-            if($request->input['status'] == 'outside_Out')
-            {
+            if($request->input['status'] == 'outside_Out') {
                 $po_list = DB::table('mr_purchase_order as po')
-                ->join('mr_order_entry as o','po.mr_order_entry_order_id','o.order_id')
-                ->join('mr_style as s','o.mr_style_stl_id','s.stl_id')
-                ->join('mr_country as c','po.po_delivery_country','c.cnt_id')
-                ->join('mr_material_color as mc','po.clr_id','mc.clr_id')
+                ->leftJoin('mr_order_entry as o','po.mr_order_entry_order_id','o.order_id')
+                ->leftJoin('mr_style as s','o.mr_style_stl_id','s.stl_id')
+                ->leftJoin('mr_country as c','po.po_delivery_country','c.cnt_id')
+                ->leftJoin('mr_material_color as mc','po.clr_id','mc.clr_id')
                 ->when(!empty($request->search['po']),function($q) use ($request){
                     $q->where('po.po_no','LIKE',"%".$request->search['po']."%");
                 })
@@ -1216,7 +1215,27 @@ class DailyProductionController extends Controller
                 ->selectRaw("po.po_id,po.po_no,po.po_ex_fty,po.po_qty as clr_qty,s.stl_id,s.stl_no,o.order_id,o.order_code,
                 mc.clr_id,mc.clr_name,mc.clr_code,mc.clr_addt_name,c.cnt_name,po.po_type,null as out_qty,'0' as out_status,o.unit_id")
                 ->get();
-                $data['value'] = $po_list;
+
+                $poIds = $po_list->pluck('po_id')->unique()->values()->toArray();
+
+                // if opr is sewing then check these po are not in cutting opr on the given unit
+                if ($request->input['opr_id'] == Line::OPR_SEWING) {
+                    $chkOpr = Line::OPR_CUTTING;
+                }
+
+                if ($request->input['opr_id'] == Line::OPR_FINISHING) {
+                    $chkOpr = Line::OPR_SEWING;
+                }
+
+                $prevOprPo = DB::table("daily_productions")
+                    ->select('po_id')
+                    ->where("prod_unit_id", $request->input['unit_id'])
+                    ->where('mr_operation_type_id', $chkOpr)
+                    ->get()->pluck('po_id')->unique()->toArray();
+
+                $data['value'] = $po_list->reject(function ($item) use ($prevOprPo) {
+                    return in_array($item->po_id, $prevOprPo);
+                })->values();
             }else{
                 if (!$request->has('input')) {
                     throw new UserDisplayableException('Bad requrest with out input.');
@@ -2847,6 +2866,7 @@ class DailyProductionController extends Controller
 
     public function storeDailyOutsideProduction(Request $request)
     {
+        // dd($request->all());
         $data = ['status' => 'error'];
         DB::beginTransaction();
         try {
@@ -2891,7 +2911,7 @@ class DailyProductionController extends Controller
                     'updated_by' => $userId,
                     'created_at' => now(),
                     'updated_at' => now(),
-                    'opr_id' => 3,
+                    'opr_id' => $oprId,
                     'act_hour' => 0,
                     'act_worker' => 0,
                     'line_Style_smv' => 0,

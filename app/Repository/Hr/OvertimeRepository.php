@@ -274,8 +274,8 @@ class OvertimeRepository
 			// Extra break properties
 			
 			//breakMinute 60
-			$romadarStart = date('Y-m-d', strtotime('2025-03-02'));
-			$romadarEnd = date('Y-m-d', strtotime('2025-03-31'));
+			$romadarStart = date('Y-m-d', strtotime('2026-02-19'));
+			$romadarEnd = date('Y-m-d', strtotime('2026-03-19'));
 			if(($date >= $romadarStart) && ($date <= $romadarEnd)){
 				$breakMin = 30;
 				$shiftBreakStart = Carbon::parse($shiftOutTime)->addHours(15)->format('Y-m-d H:i:s');

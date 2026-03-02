@@ -936,7 +936,7 @@ class ReportBuilderController extends Controller
 
     private function _paymentStatementOfGslReport($input)
     {
-        // dd($input->invoices);
+        
 
         // return DB::table("mbmcomm.export_master as m")
         //             ->select(
@@ -960,7 +960,13 @@ class ReportBuilderController extends Controller
         //             ->groupBy("m.id")
         //             ->get();
 
-        return DB::table("mbmcomm.export_master as m")
+        $invoices = collect(explode(' ', $input['export_invoices']))->map(function ($item) {
+            $item = trim($item);
+
+            return $item;
+        })->toArray();
+
+        $data = DB::table("mbmcomm.export_master as m")
                     ->select([
                         "m.invoice_no",
                         DB::raw("GROUP_CONCAT(po.po_no SEPARATOR ', ') as po"),
@@ -980,9 +986,16 @@ class ReportBuilderController extends Controller
                     ])
                     ->leftJoin("mbmcomm.export_child_po_info as epo", "epo.export_master_id", "m.id")
                     ->leftJoin("mr_purchase_order as po", "po.po_id", "epo.mr_purchase_order_id")
-                    ->whereIn("m.id", $input['invoices'])
+                    ->when(count($invoices) && $invoices[0] != '', function($q) use ($invoices) {
+                        $q->whereIn('m.invoice_no', $invoices);
+                    })
+                    ->when(!empty($input['invoices']), function($q) use ($input) {
+                        $q->whereIn("m.id", $input['invoices']);
+                    })
                     ->groupBy("m.id")
                     ->get();
+        
+        return $data;
     }
 
     public function _importVatReport($input)

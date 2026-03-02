@@ -167,18 +167,21 @@
                                             </thead>
                                             <tbody>
                                                 <loader v-if="options.loader" :columns="options.columns" />
-                                                <tr v-else v-for="(row, row_index) in options.responseData" :key="row_index" :style="parseInt(row.receive_status) === 1 ? 'background:#cfffc8;' : ''">
+                                                <tr v-else v-for="(row, row_index) in options.responseData" :key="row_index">
                                                     <td :style="`text-align:${column.textAlign}`" v-if="column.isVisible" v-for="(column, column_index) in options.columns" :key="column_index">
                                                         <template v-if="column.type === 'sl'">
                                                             {{ (parseInt(row_index) + parseInt(1)) }}
                                                         </template>
                                                         <template v-else-if="column.type === 'text'">
                                                             <template v-if="column.key === 'challan_no'">
-                                                                <span :style="parseInt(row.receive_status) !== 1 ? 'cursor:pointer;' : ''" class="text-primary" @click="edit(row.id)">{{ row[column.key] }}</span>
+                                                                <span class="text-primary cursor-pointer" @click="edit(row.id)">{{ row[column.key] }}</span>
                                                             </template>
                                                             
                                                             <template v-else-if="column.key === 'receive_status'">
-                                                                <strong :class="parseInt(row.receive_status) === 1 ? 'text-success' : 'text-danger'">{{  parseInt(row.receive_status) === 1 ? 'Received' : 'Pending' }}</strong>
+                                                                <strong :class="parseInt(row.receive_status) === 1 ? 'badge badge-success' : 'badge badge-danger'">{{  parseInt(row.receive_status) === 1 ? 'Received' : 'Pending' }}</strong>
+                                                            </template>
+                                                            <template v-else-if="column.key === 'received_time'">
+                                                                {{ row.received_time ? dateTimeFormat(row.received_time) : null }}
                                                             </template>
                                                             <template v-else>
                                                                 {{ row[column.key] }}
@@ -393,6 +396,8 @@
 </template>
 
 <script>
+import moment from 'moment-timezone';
+
     export default {
         name: "ChallanReceiveList",
         components: {},
@@ -462,7 +467,7 @@
                         {
                             title: "Total Qty",
                             type: "text",
-                            key: "shift_qty",
+                            key: "total_shift_qty",
                             isVisible: true,
                             orderable: true,
                             textAlign: "center",
@@ -502,7 +507,7 @@
                         {
                             title: "Receive At",
                             type: "text",
-                            key: "received_time ",
+                            key: "received_time",
                             isVisible: true,
                             orderable: true,
                             textAlign: "center",
@@ -586,6 +591,10 @@
             }
         },
         methods: {
+            dateTimeFormat(date)
+            {
+                return moment.tz(date, 'Asia/Dhaka').format('DD-MM-YYYY h:mm A');
+            },
             async userUnitPermission()
             {
 

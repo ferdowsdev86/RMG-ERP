@@ -211,7 +211,8 @@
                                         <div class="col-md-3 mb-3">
                                             <div class="form-group has-float-label has-required">
                                                 <v-select v-model="fields.unit_id" :disabled="fields.id ? true : false" :options="Object.values(attributes.units)" label="hr_unit_short_name"
-                                                 :reduce="(unit) => unit.hr_unit_id" id="unit_id" placeholder="Select Please">
+                                                 :reduce="(unit) => unit.hr_unit_id" id="unit_id"
+                                                 @input="getUnitWiseBankAcc" placeholder="Select Please">
                                                 </v-select>
                                                 <label for="unit_id">Unit</label>
                                                 <small v-if="errors.unit_id" class="text-danger">{{ errors.unit_id[0] }}</small>
@@ -1222,9 +1223,9 @@ export default {
         },
         banks() {
             let bank = Object.values(this.attributes.banks)
-
+            console.log(bank);
             if (this.fields.unit_id) {
-                bank = bank.filter(r => r.unit_id == this.fields.unit_id )
+                bank = bank.filter(r => parseInt(r.unit_id) === parseInt(this.fields.unit_id) )
             }
 
             return bank;
@@ -1343,6 +1344,25 @@ export default {
     },
 
     methods: {
+        async getUnitWiseBankAcc(){
+            // await axios
+            // .post(`/accounting/ltl-bank-accounts/`+this.fields.unit_id)
+            // .then((res) => {
+            //     if (res.status == 200) {
+                    
+            //     } else {
+            //         console.log(res.data);
+            //     }                
+            // })
+            // .catch((err) => {
+            //     if (err && err.response && err.response.data && err.response.data.message) {
+            //         $.notify(err.response.data.message, err.response.data.status)
+            //     }
+
+            //     this.activation = [];
+            //     console.log(err);
+            // });
+        },
         effectChangeOnInstallments(key) {
             console.log("fires: " + key)
 

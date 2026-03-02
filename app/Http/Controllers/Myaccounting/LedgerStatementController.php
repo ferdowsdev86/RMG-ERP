@@ -387,6 +387,7 @@ class LedgerStatementController extends Controller{
 
         if($coa_id || $coa_ids){
             $get_all_units = $coa_id;
+            // dd($coa_id);
             if($coa_id == ['all']){
                 $css = [];
                 foreach(get_cash_ledgers() as $unit){
@@ -421,7 +422,7 @@ class LedgerStatementController extends Controller{
             }
 
             $cost_centres = [];
-            //dd($coa_id);
+            // dd($coa_id);
             //dd($getCashPoints);
             for($ci = 0; $ci < count($coa_id); $ci++){                
                 $coass .= $coa_id[$ci].',';

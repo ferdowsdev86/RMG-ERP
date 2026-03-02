@@ -262,7 +262,7 @@ class AttModifyProcessController extends Controller
         // Get users for this chunk
         $usersQuery = Employee::select('as_id', 'as_subsection_id', 'as_ot', 'as_unit_id', 'associate_id', 'as_section_id', 'as_designation_id', 'shift_roaster_status')
             ->where('as_unit_id', $unitId)
-            // ->where('as_id', 41966)
+            // ->where('as_id', 32093)
             ->where(function($q) use ($date) {
                 $q->where('as_status', 1)
                   ->orWhere(function($q2) use ($date) {
@@ -276,7 +276,7 @@ class AttModifyProcessController extends Controller
 
         // Total users count
         $totalUsers = Employee::where('as_unit_id', $unitId)
-            // ->where('as_id', 41966)
+            // ->where('as_id', 32093)
             ->where(function($q) use ($date) {
                 $q->where('as_status', 1)
                   ->orWhere(function($q2) use ($date) {
@@ -354,14 +354,14 @@ class AttModifyProcessController extends Controller
             // dd($userHolidayDay);
             // get general holiday
             $generalEmpDays = DB::table('holiday_roaster')
-                ->select('as_id as associate_id', 'date')
+                ->select('as_id as associate_id', 'date', 'type')
                 ->whereIn('as_id', $associateIds)
                 ->whereBetween('date', [$date, $endDate])
                 ->where('remarks', 'General')
                 ->get()
                 ->groupBy('associate_id')
                 ->map(function ($dates) {
-                    return $dates->pluck('date', 'date')->toArray();
+                    return $dates->pluck('type', 'date')->toArray();
                 });
 
             $otEmpDays = DB::table('holiday_roaster')
@@ -383,7 +383,7 @@ class AttModifyProcessController extends Controller
                 ->addSelect(DB::raw("'0' as tiffin_bill, '0' as dinner_bill, '0' as night_bill, '0' as lunch_bill, '0' as ifter_bill, '0' as modify_flag"))
                 ->whereIn('as_id', $userIds)
                 ->whereBetween('in_date', [$date, $endDate])
-                // ->where('as_id', 41966)
+                // ->where('as_id', 32093)
                 ->orderBy('in_date', 'asc')
                 ->get()
                 ->groupBy('as_id');
@@ -595,7 +595,11 @@ class AttModifyProcessController extends Controller
                                         $fullDayOtFlag = true;
                                         $dayOt = min($attData->ot_hour, $maxFullOt);
                                     } else {
-                                        $dayOt = min($dayOt, $generalDayOtHour);
+                                        $isSpecialCase = isset($generalEmpDays[$userInfo['associate_id']]) && isset($generalEmpDays[$userInfo['associate_id']][$attData->in_date]) && $generalEmpDays[$userInfo['associate_id']][$attData->in_date] == 2 && in_array($userInfo['as_unit_id'], [2,8]) && $userInfo['as_subsection_id'] == 108;
+
+                                        if (!$isSpecialCase) {
+                                            $dayOt = min($dayOt, $generalDayOtHour);
+                                        }
                                     }
                                 }
 

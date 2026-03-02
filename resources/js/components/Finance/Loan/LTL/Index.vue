@@ -1345,23 +1345,23 @@ export default {
 
     methods: {
         async getUnitWiseBankAcc(){
-            await axios
-            .post(`/accounting/ltl-bank-accounts/`+this.fields.unit_id)
-            .then((res) => {
-                if (res.status == 200) {
+            // await axios
+            // .post(`/accounting/ltl-bank-accounts/`+this.fields.unit_id)
+            // .then((res) => {
+            //     if (res.status == 200) {
                     
-                } else {
-                    console.log(res.data);
-                }                
-            })
-            .catch((err) => {
-                if (err && err.response && err.response.data && err.response.data.message) {
-                    $.notify(err.response.data.message, err.response.data.status)
-                }
+            //     } else {
+            //         console.log(res.data);
+            //     }                
+            // })
+            // .catch((err) => {
+            //     if (err && err.response && err.response.data && err.response.data.message) {
+            //         $.notify(err.response.data.message, err.response.data.status)
+            //     }
 
-                this.activation = [];
-                console.log(err);
-            });
+            //     this.activation = [];
+            //     console.log(err);
+            // });
         },
         effectChangeOnInstallments(key) {
             console.log("fires: " + key)

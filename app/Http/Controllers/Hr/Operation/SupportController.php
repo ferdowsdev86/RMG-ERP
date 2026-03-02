@@ -2542,7 +2542,7 @@ class SupportController extends Controller
                 ->join('hr_as_basic_info AS b', 'b.as_id', '=', 'm.as_id')
                 ->whereBetween('m.in_date', [$startDate, $endDate]);
             if(isset($request['billing_time']) && $request['billing_time'] == 1) {
-                $attQuery->where('m.out_time', '>', DB::raw("CONCAT(m.in_date, ' 19:59:59')"));
+                $attQuery->where('m.out_time', '>', DB::raw("CONCAT(m.in_date, ' 20:29:59')"));
             } else {
                 // $attQuery->where('m.out_time', '>', DB::raw("CONCAT(m.in_date, ' 20:59:59')"));
                 // $attQuery->where('m.out_time', '>', DB::raw("DATE_ADD(m.shift_start, INTERVAL '12:59:59' HOUR_SECOND)"));
@@ -2616,7 +2616,11 @@ class SupportController extends Controller
                 ->whereBetween('m.in_date', [$startDate, $endDate])
                 ->whereNotIn('b.as_location', [12, 13])
                 ->whereNotIn('b.as_subsection_id', [108])
-                ->where('m.shift_start', 'like', '%20:00:00')
+                ->where(function ($query) {
+                    $query->where('m.shift_start', 'like', '%20:00:00');
+                    $query->orWhere('m.shift_start', 'like', '%19:00:00');
+                })
+                // ->where('m.shift_start', 'like', '%20:00:00')
                 ->where('m.night_flag', 1);
             if(!empty($request['exclusion'])) {
                 $attQuery->whereNotIn('b.associate_id', $request['exclusion']);

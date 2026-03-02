@@ -1431,7 +1431,7 @@ class SupportController extends Controller
     public function bill()
     {
         $data['bill_type'] = BillType::all();
-        $data['units'] = collect(unit_authorization_by_id())->whereIn('hr_unit_id', [1,2,3,10])->sortBy('hr_unit_id')->values();
+        $data['units'] = collect(unit_authorization_by_id())->sortBy('hr_unit_id')->values();
         $data['from_date'] = date('Y-m-d');
         $data['to_date'] = date('Y-m-d');
         $data['max_date'] = date('Y-m-d');
@@ -1446,6 +1446,7 @@ class SupportController extends Controller
                 'message' => 'Something wrong, please try again!'
             ];
         }
+        // dd($request->all());
         if($request->process['value'] == 1){
             return $this->getCheckSalaryLock($request->fields);
         }elseif($request->process['value'] == 2){
@@ -1455,6 +1456,10 @@ class SupportController extends Controller
             // ];
             return $this->getRemovePreviousBill($request->fields);
         }elseif($request->process['value'] == 3){
+            if($request->fields['bill_type'] == 4){
+                return $this->billIftar($request->fields, $request->process);
+            }
+
             if($request->fields['unit_id'] == 1){
                 if($request->fields['bill_type'] == 1){
                     return $this->mbmBillTiffin($request->fields, $request->process);
@@ -1671,7 +1676,7 @@ class SupportController extends Controller
             list($hours, $minutes) = explode(':', $shiftTime);
             $shiftTimeInMinutes = $hours * 60 + $minutes;
 
-            $getQuery = DB::table('hr_attendance_ceil AS m')
+            $attQuery = DB::table('hr_attendance_ceil AS m')
                 ->select(DB::raw("CONCAT(m.in_date, m.as_id) AS asdate"), 'm.in_date', 'm.in_time', 'm.out_time', 'm.as_id', 'b.as_location', 'm.shift_start', 'm.shift_end', 'b.as_unit_id')
                 ->join('hr_as_basic_info AS b', 'b.as_id', '=', 'm.as_id')
                 ->whereBetween('m.in_date', [$startDate, $endDate])
@@ -1681,8 +1686,11 @@ class SupportController extends Controller
                 ->where('m.remarks', '!=', 'DSI')
                 ->where('b.as_subsection_id', '!=', 108)
                 ->whereNotIn('b.as_department_id', [53, 64])
-                ->where('m.shift_start', '=', DB::raw("DATE_ADD(m.in_date, INTERVAL $shiftTimeInMinutes MINUTE)")) // Adjusted INTERVAL
-                ->get()
+                ->where('m.shift_start', '=', DB::raw("DATE_ADD(m.in_date, INTERVAL $shiftTimeInMinutes MINUTE)"));
+            if(!empty($request['exclusion'])) {
+                $attQuery->whereNotIn('b.associate_id', $request['exclusion']);
+            }
+            $getQuery = $attQuery->get()
                 ->keyBy('asdate')
                 ->toArray();
 
@@ -1821,7 +1829,7 @@ class SupportController extends Controller
             list($hours, $minutes) = explode(':', $shiftTime);
             $shiftTimeInMinutes = $hours * 60 + $minutes;
 
-            $getQuery = DB::table('hr_attendance_ceil AS m')
+            $attQuery = DB::table('hr_attendance_ceil AS m')
                 ->select(DB::raw("CONCAT(m.in_date, m.as_id) AS asdate"), 'm.in_date', 'm.in_time', 'm.out_time', 'm.as_id', 'b.as_location', 'm.shift_start', 'm.shift_end', 'b.as_unit_id')
                 ->join('hr_as_basic_info AS b', 'b.as_id', '=', 'm.as_id')
                 ->whereBetween('m.in_date', [$startDate, $endDate])
@@ -1831,8 +1839,11 @@ class SupportController extends Controller
                 ->where('m.remarks', '!=', 'DSI')
                 ->where('b.as_subsection_id', '!=', 108)
                 ->whereNotIn('b.as_department_id', [53, 64])
-                ->where('m.shift_start', '=', DB::raw("DATE_ADD(m.in_date, INTERVAL $shiftTimeInMinutes MINUTE)")) // Adjusted INTERVAL
-                ->get()
+                ->where('m.shift_start', '=', DB::raw("DATE_ADD(m.in_date, INTERVAL $shiftTimeInMinutes MINUTE)"));
+            if(!empty($request['exclusion'])) {
+                $attQuery->whereNotIn('b.associate_id', $request['exclusion']);
+            }
+            $getQuery = $attQuery->get()
                 ->keyBy('asdate')
                 ->toArray();
 
@@ -1910,7 +1921,7 @@ class SupportController extends Controller
                 ->keyBy('asdate');
 
             // Fetch attendance data once with conditions for multiple shifts
-            $getatt = DB::table('hr_attendance_ceil AS m')
+            $attQuery = DB::table('hr_attendance_ceil AS m')
                 ->select(DB::raw("CONCAT(m.in_date, m.as_id) AS asdate"), 'm.in_date', 'm.in_time', 'm.out_time', 'm.as_id', 'b.as_location', 'm.shift_start', 'm.shift_end', 'b.as_unit_id')
                 ->join('hr_as_basic_info AS b', 'b.as_id', '=', 'm.as_id')
                 ->whereBetween('m.in_date', [$startDate, $endDate])
@@ -1921,7 +1932,7 @@ class SupportController extends Controller
                 ->where('b.as_subsection_id', '!=', 108)
                 ->whereNotIn('b.as_department_id', [53, 64])
                 ->whereNotIn('b.as_line_id', [465])
-                ->whereNotIn('b.associate_id', ['13K000329A', '16K000333A', '19G102836N', '21B045046I', '21F000611A', '24H127624N', '25B045119I', '25H000958A', '25H075393L'])
+                // ->whereNotIn('b.associate_id', ['13K000329A', '16K000333A', '19G102836N', '21B045046I', '21F000611A', '24H127624N', '25B045119I', '25H000958A', '25H075393L'])
                 ->where(function ($query) {
                     $query->where(function ($q) {
                         $q->where('m.shift_start', 'like', '%18:00:00')
@@ -1935,9 +1946,11 @@ class SupportController extends Controller
                         $q->where('m.shift_start', 'like', '%19:00:00')
                           ->where('m.out_time', '>', DB::raw("DATE_ADD(m.in_date, INTERVAL '27:44:59' HOUR_SECOND)"));
                     });
-                })
-                ->get()
-                ->keyBy('asdate');
+                });
+                if(!empty($request['exclusion'])) {
+                    $attQuery->whereNotIn('b.associate_id', $request['exclusion']);
+                }
+                $getatt = $attQuery->get()->keyBy('asdate');
 
             // Prepare data for insertion
             $insert = $getatt->reject(function ($att) use ($getBill, $billType) {
@@ -2108,7 +2121,7 @@ class SupportController extends Controller
             list($hours, $minutes) = explode(':', $shiftTime);
             $shiftTimeInMinutes = $hours * 60 + $minutes;
 
-            $getQuery = DB::table('hr_attendance_aql AS m')
+            $attQuery = DB::table('hr_attendance_aql AS m')
                 ->select(DB::raw("CONCAT(m.in_date, m.as_id) AS asdate"), 'm.in_date', 'm.in_time', 'm.out_time', 'm.as_id', 'b.as_location', 'm.shift_start', 'm.shift_end', 'b.as_unit_id')
                 ->join('hr_as_basic_info AS b', 'b.as_id', '=', 'm.as_id')
                 ->whereBetween('m.in_date', [$startDate, $endDate])
@@ -2117,8 +2130,11 @@ class SupportController extends Controller
                 ->where('b.as_location', $locationId)
                 ->where('m.remarks', '!=', 'DSI')
                 ->where('b.as_subsection_id', '!=', 108)
-                ->where('m.shift_start', '=', DB::raw("DATE_ADD(m.in_date, INTERVAL $shiftTimeInMinutes MINUTE)")) // Adjusted INTERVAL
-                ->get()
+                ->where('m.shift_start', '=', DB::raw("DATE_ADD(m.in_date, INTERVAL $shiftTimeInMinutes MINUTE)"));
+            if(!empty($request['exclusion'])) {
+                $attQuery->whereNotIn('b.associate_id', $request['exclusion']);
+            }
+            $getQuery = $attQuery->get()
                 ->keyBy('asdate')
                 ->toArray();
 
@@ -2236,7 +2252,7 @@ class SupportController extends Controller
             list($hours, $minutes) = explode(':', $shiftTime);
             $shiftTimeInMinutes = $hours * 60 + $minutes;
 
-            $getQuery = DB::table('hr_attendance_aql AS m')
+            $attQuery = DB::table('hr_attendance_aql AS m')
                 ->select(DB::raw("CONCAT(m.in_date, m.as_id) AS asdate"), 'm.in_date', 'm.in_time', 'm.out_time', 'm.as_id', 'b.as_location', 'm.shift_start', 'm.shift_end', 'b.as_unit_id')
                 ->join('hr_as_basic_info AS b', 'b.as_id', '=', 'm.as_id')
                 ->whereBetween('m.in_date', [$startDate, $endDate])
@@ -2245,8 +2261,11 @@ class SupportController extends Controller
                 ->where('b.as_location', $locationId)
                 ->where('m.remarks', '!=', 'DSI')
                 ->where('b.as_subsection_id', '!=', 108)
-                ->where('m.shift_start', '=', DB::raw("DATE_ADD(m.in_date, INTERVAL $shiftTimeInMinutes MINUTE)")) // Adjusted INTERVAL
-                ->get()
+                ->where('m.shift_start', '=', DB::raw("DATE_ADD(m.in_date, INTERVAL $shiftTimeInMinutes MINUTE)"));
+            if(!empty($request['exclusion'])) {
+                $attQuery->whereNotIn('b.associate_id', $request['exclusion']);
+            }
+            $getQuery = $attQuery->get()
                 ->keyBy('asdate')
                 ->toArray();
 
@@ -2324,7 +2343,7 @@ class SupportController extends Controller
                 ->keyBy('asdate');
 
             // Fetch attendance data once with conditions for multiple shifts
-            $getatt = DB::table('hr_attendance_aql AS m')
+            $attQuery = DB::table('hr_attendance_aql AS m')
                 ->select(DB::raw("CONCAT(m.in_date, m.as_id) AS asdate"), 'm.in_date', 'm.in_time', 'm.out_time', 'm.as_id', 'b.as_location', 'm.shift_start', 'm.shift_end', 'b.as_unit_id')
                 ->join('hr_as_basic_info AS b', 'b.as_id', '=', 'm.as_id')
                 ->whereBetween('m.in_date', [$startDate, $endDate])
@@ -2343,8 +2362,11 @@ class SupportController extends Controller
                         $q->where('m.shift_start', 'like', '%20:00:00')
                           ->where('m.out_time', '>', DB::raw("DATE_ADD(m.in_date, INTERVAL '28:44:59' HOUR_SECOND)"));
                     });
-                })
-                ->get()
+                });
+            if(!empty($request['exclusion'])) {
+                $attQuery->whereNotIn('b.associate_id', $request['exclusion']);
+            }
+            $getatt = $attQuery->get()
                 ->keyBy('asdate');
 
             // Prepare data for insertion
@@ -2389,7 +2411,7 @@ class SupportController extends Controller
             $unitId = 10;
             $insert = [];
             // Fetch attendance data for all dates in one query
-            $getatt = DB::table('hr_attendance AS m')
+            $attQuery = DB::table('hr_attendance AS m')
                 ->select(DB::raw("CONCAT(m.in_date, m.as_id) AS asdate"), 'm.in_date', 'm.in_time', 'm.out_time', 'm.as_id', 'b.as_location', 'b.associate_id', 'b.as_emp_type_id')
                 ->join('hr_as_basic_info AS b', 'b.as_id', '=', 'm.as_id')
                 ->whereBetween('m.in_date', [$startDate, $endDate])
@@ -2412,8 +2434,11 @@ class SupportController extends Controller
                             ->whereNotIn('b.as_designation_id', [408, 397, 218, 229, 204, 211, 356, 470, 407, 221, 293, 375, 449, 196, 454, 402, 463])
                             ->whereNotIn('b.as_department_id', [53, 56, 52]);
                     });
-                })
-                ->get()
+                });
+            if(!empty($request['exclusion'])) {
+                $attQuery->whereNotIn('b.associate_id', $request['exclusion']);
+            }
+            $getatt = $attQuery->get()
                 ->keyBy('asdate');
 
             // Prepare data for insertion
@@ -2444,6 +2469,62 @@ class SupportController extends Controller
         return response()->json($data);
     }
 
+    public function billIftar($request, $process)
+    {
+        $data['type'] = 'error';
+        DB::beginTransaction();
+        try {
+            $startDate = date('Y-m-d', strtotime($request['from_date']));
+            $endDate = date('Y-m-d', strtotime($request['to_date']));
+            $billType = $request['bill_type'];
+            $unitId = $request['unit_id'];
+            if($unitId == 1) {
+                $unitIds = [1,4,5];
+            }else{
+                $unitIds = [$unitId];
+            }
+
+            $tb = get_att_table($unitId);
+            $tbm =  $tb.' AS m';
+
+            $insert = [];
+            $attQuery = DB::table($tbm)
+                ->select(DB::raw("CONCAT(m.in_date, m.as_id) AS asdate"), 'm.in_date', 'm.in_time', 'm.out_time', 'm.as_id')
+                ->leftJoin('hr_as_basic_info as b', 'm.as_id', 'b.as_id')
+                ->whereBetween('m.in_date', [$startDate, $endDate]);
+            if(!empty($request['exclusion'])) {
+                $attQuery->whereNotIn('b.associate_id', $request['exclusion']);
+            }
+
+            $getatt = $attQuery->get();
+            // dd($getatt);
+            foreach ($getatt as $att) {
+                $data[] = $att;
+                $insert[] = [
+                    'as_id' => $att->as_id,
+                    'bill_date' => $att->in_date,
+                    'bill_type' => 4,
+                    'amount' => 30,
+                    'pay_status' => 0
+                ];
+            }
+            
+            // Insert records in chunks
+            if (!empty($insert)) {
+                collect($insert)->chunk(200)->each(function ($chunk) {
+                    DB::table('hr_bill')->insertOrIgnore($chunk->toArray());
+                });
+            }
+            DB::commit();
+            $data['type'] = 'success';
+            $data['message'] = 'Done';
+        } catch (\Exception $e) {
+            DB::rollBack();
+            $data['message'] = $e->getMessage();
+        }
+        return response()->json($data);
+    }
+
     public function mbmBillTiffin($request, $process)
     {
         $data['type'] = 'error';
@@ -2461,7 +2542,7 @@ class SupportController extends Controller
                 ->join('hr_as_basic_info AS b', 'b.as_id', '=', 'm.as_id')
                 ->whereBetween('m.in_date', [$startDate, $endDate]);
             if(isset($request['billing_time']) && $request['billing_time'] == 1) {
-                $attQuery->where('m.out_time', '>', DB::raw("CONCAT(m.in_date, ' 19:59:59')"));
+                $attQuery->where('m.out_time', '>', DB::raw("CONCAT(m.in_date, ' 20:29:59')"));
             } else {
                 // $attQuery->where('m.out_time', '>', DB::raw("CONCAT(m.in_date, ' 20:59:59')"));
                 // $attQuery->where('m.out_time', '>', DB::raw("DATE_ADD(m.shift_start, INTERVAL '12:59:59' HOUR_SECOND)"));
@@ -2486,6 +2567,9 @@ class SupportController extends Controller
                             ->whereNotIn('b.as_department_id', [53, 56, 52]);
                     });
                 });
+            if(!empty($request['exclusion'])) {
+                $attQuery->whereNotIn('b.associate_id', $request['exclusion']);
+            }
             $getatt = $attQuery->get()->keyBy('asdate');
 
             // Prepare data for insertion
@@ -2532,9 +2616,15 @@ class SupportController extends Controller
                 ->whereBetween('m.in_date', [$startDate, $endDate])
                 ->whereNotIn('b.as_location', [12, 13])
                 ->whereNotIn('b.as_subsection_id', [108])
-                ->where('m.shift_start', 'like', '%20:00:00')
+                ->where(function ($query) {
+                    $query->where('m.shift_start', 'like', '%20:00:00');
+                    $query->orWhere('m.shift_start', 'like', '%19:00:00');
+                })
+                // ->where('m.shift_start', 'like', '%20:00:00')
                 ->where('m.night_flag', 1);
-                
+            if(!empty($request['exclusion'])) {
+                $attQuery->whereNotIn('b.associate_id', $request['exclusion']);
+            }
             $getatt = $attQuery->get()->keyBy('asdate');
             $stepOne = [198, 264, 511, 458]; // All Junior Officers/Junior Executives- 150 Taka
             $stepTwo = [252, 242, 506, 297, 512, 370, 418, 380, 419]; // All Officers/Senior Officers/Executives/Senior Executives - 200 Taka
@@ -2604,6 +2694,9 @@ class SupportController extends Controller
             $attQuery->where('m.in_time', '<', DB::raw("CONCAT(m.in_date, ' 11:00:00')"))
                 ->where('m.night_flag', 0)
                 ->where('m.remarks', '!=', 'DSI');
+            if(!empty($request['exclusion'])) {
+                $attQuery->whereNotIn('b.associate_id', $request['exclusion']);
+            }
                 
             $getatt = $attQuery->get()->keyBy('asdate');
             // Prepare data for insertion

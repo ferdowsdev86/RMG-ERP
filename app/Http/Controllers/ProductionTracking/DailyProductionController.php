@@ -533,7 +533,7 @@ class DailyProductionController extends Controller
      * Store a newly created resource in storage.
      *
      * @param  \Illuminate\Http\Request  $request
-     * @return \Illuminate\Http\Response
+     * @return \Illuminate\Http\Response | \Illuminate\Http\JsonResponse 
      */
     public function store(Request $request)
     {
@@ -1334,10 +1334,12 @@ class DailyProductionController extends Controller
                         $operaId = [Line::OPR_CUTTING];
                         $ignoreId = [Line::OPR_FINISHING];
                     } elseif((int)$oprId == Line::OPR_WASH) {
-                        $operaId = [Line::OPR_CUTTING, Line::OPR_SEWING];
-                        $ignoreId = [Line::OPR_FINISHING];
+                        throw new UserDisplayableException('Wash not allowed here. Use challan.');
+                        // $operaId = [Line::OPR_CUTTING, Line::OPR_SEWING];
+                        // $ignoreId = [Line::OPR_FINISHING];
                     } elseif((int)$oprId == Line::OPR_FINISHING) {
-                        $operaId = [Line::OPR_WASH, Line::OPR_SEWING, Line::OPR_CUTTING];
+                        // $operaId = [Line::OPR_WASH, Line::OPR_SEWING, Line::OPR_CUTTING];
+                        $operaId = [Line::OPR_SEWING, Line::OPR_WASH];
                         // $ignoreId = [Line::OPR_FINISHING];
                     } else {
                         $operaId = [Line::OPR_SEWING];
@@ -1381,7 +1383,8 @@ class DailyProductionController extends Controller
                     $query = $query->leftJoin('mr_order_entry as o', 'o.order_id', 'p.mr_order_entry_order_id')
                                 ->leftJoin('mr_style as stl', 'stl.stl_id', 'o.mr_style_stl_id');
                                 // ->where('o.prod_unit', $request->input['unit_id']);
-                    if($poIds != '') {
+                                // dd('-',$poIds->count());
+                    if($poIds->count() > 0) {
                         $query->whereNotIn('p.po_id', $poIds);
                     }
                     $query = $query->where(function ($q) use ($request) {
@@ -1400,6 +1403,8 @@ class DailyProductionController extends Controller
                     }
 
                     $getPo = $query->orderBy('p.po_ex_fty', 'asc')->get();
+
+                    // dd($getPo);
 
                     if (!empty($request->input['outside'])) {
                         $osOrders = DB::table("mbm_os.os_orders as oo")

@@ -71,7 +71,7 @@
                                                 </template>
                                             </label>
                                         </div>
-                                        <div v-if="fields.opr_id == '3'" class="form-check form-check-inline">
+                                        <div v-if="fields.opr_id == '3' || fields.opr_id == '2'" class="form-check form-check-inline">
                                             <input v-model="fields.status" @input="onSearch" class="form-check-input"
                                                 type="radio" id="outside_Out" :value="'outside_Out'">
                                             <label class="form-check-label" for="outside_Out">

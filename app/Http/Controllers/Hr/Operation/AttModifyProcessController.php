@@ -412,9 +412,10 @@ class AttModifyProcessController extends Controller
                 $totalOt   = collect($userAtt)->sum('ot_hour');
                 $userInfo  = $userKeyWise[$userId];
 
-                if(in_array($userInfo['as_unit_id'], [2,8]) && $userInfo['as_subsection_id'] == 108) {
-                    $finalAtt = $userAtt;
-                } elseif($userInfo['as_ot'] == 0) {
+                // if(in_array($userInfo['as_unit_id'], [2,8]) && $userInfo['as_subsection_id'] == 108) {
+                //     $finalAtt = $userAtt;
+                // } else
+                if($userInfo['as_ot'] == 0) {
                     if ($request->max_ot_hour > 0) {
                         foreach ($userAtt as &$uAtt) {
 

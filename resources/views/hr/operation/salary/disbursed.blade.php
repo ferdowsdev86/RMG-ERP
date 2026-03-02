@@ -514,6 +514,7 @@
                                         </span>
                                     </p>
                                     @endif
+                                    @endif
                                     @if($emp->iftar_adjust > 0)
                                     <p style="margin:0;padding:0px 2px;">
                                         <span style="text-align: left; width: 65%; float: left;  white-space: wrap;">
@@ -524,7 +525,6 @@
                                             <font style="color:hotpink">{{ eng_to_bn(number_format($emp->iftar_adjust,2)) }}</font>
                                         </span>
                                     </p>
-                                    @endif
                                     @endif
                                     <p style="margin:0;padding:0px 2px;">
 

@@ -36,6 +36,7 @@ Route::prefix('production-tracking')->namespace('ProductionTracking')->group(fun
     $router->get('po-closing/list', 'POClosingController@list');
 
     // daily production entry
+    $router->post('individual-prod-save', 'DailyProductionController@individualProdSave');
     $router->resource('daily-production', 'DailyProductionController');
     $router->post('daily-production/delete-pos', 'DailyProductionController@deletePos');
     $router->post('daily-production/dps', 'DailyProductionController@deleteDailyProductions');

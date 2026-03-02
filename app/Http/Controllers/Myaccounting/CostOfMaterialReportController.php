@@ -540,7 +540,7 @@ class CostOfMaterialReportController extends Controller
                 DB::raw("CAST(ROUND(o.order_qty * IFNULL(bom.cm, 0), 2) AS CHAR) as pre_cost_cm_value"),
                 DB::raw("CAST(ROUND(o.order_qty * IFNULL(bom.post_cm, 0), 2) AS CHAR) as post_cost_cm_value"),
                 DB::raw("CAST(ROUND(o.order_qty * IFNULL(wash_cost.unit_price, 0), 2) AS CHAR) as pre_wash_value"),
-                DB::raw("SUM(bom.testing_cost + bom.commercial_cost + bom.buyer_comission_percent + bom.agent_comission_percent + bom.tc_cost + bom.inspection_cost + bom.freight_cost + bom.courier_cost + bom.certificate_cost + bom.common_ho_cost) as other_cost"),
+                DB::raw("SUM(bom.testing_cost+bom.commercial_cost + bom.inspection_cost + bom.freight_cost + bom.courier_cost + bom.certificate_cost + bom.common_ho_cost) as other_cost"),
             )
             ->groupBy('o.order_id')
             ->get()

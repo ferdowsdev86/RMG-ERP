@@ -3135,4 +3135,9 @@ class DailyProductionController extends Controller
         }
     }
 
+    public function individualProdSave(Request $request)
+    {
+        return $this->productionService->individualProdSave($request);
+    }
+
 }

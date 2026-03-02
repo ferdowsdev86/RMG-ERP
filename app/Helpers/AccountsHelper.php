@@ -873,7 +873,7 @@ function unit_opening_balance($unit_id, $cost_center = null, $date_up_to, $chart
     }
 
     $qry = $qry->select(
-        DB::raw('(sum(CASE WHEN debit_credit = "D" THEN amount ELSE 0 END) - sum(CASE WHEN debit_credit = "C" THEN amount ELSE 0 END)) as op_balance')
+        DB::raw("sum(CASE WHEN debit_credit = 'D' THEN amount ELSE -amount END) as op_balance")
     )->first();
 
     $ob = DB::table('pms.chart_of_accounts')->find($chart_of_account_id);

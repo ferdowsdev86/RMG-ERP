@@ -201,6 +201,45 @@ class CashFlowItemController extends Controller{
             ->orderBy('month')
             ->get()
             ->keyBy('month');
+        
+        //discounting and factoring charge
+        $disc_fact = CashFlowItemCoa::where('cfwri_id', 19)->pluck('coa_id');
+        $disc_fact = DB::table('pms.entry_items as ei')
+        ->join('pms.entries as e', 'ei.entry_id', 'e.id')
+        ->whereIn('ei.chart_of_account_id', $disc_fact)
+        ->whereBetween('e.date', [$from1, $to1])
+        ->select(
+            DB::raw("sum(case when debit_credit = 'D' then amount else -amount end) as amount")
+        )
+        ->groupBy('ei.chart_of_account_id')
+        ->first();
+        $disc_fact_avg = $disc_fact->amount / count($prj);
+        $disc_fact_arr = [];
+        foreach($prj->keyBy('month') as $k => $prj_ftc){
+            $disc_fact_arr[$k] = [
+                'amount' => (int) $disc_fact_avg
+            ];
+        }
+
+        //credit card & others
+        //discounting and factoring charge
+        $cc_others = CashFlowItemCoa::where('cfwri_id', 30)->pluck('coa_id');
+        $cc_others = DB::table('pms.entry_items as ei')
+        ->join('pms.entries as e', 'ei.entry_id', 'e.id')
+        ->whereIn('ei.chart_of_account_id', $cc_others)
+        ->whereBetween('e.date', [$from1, $to1])
+        ->select(
+            DB::raw("sum(case when debit_credit = 'D' then amount else -amount end) as amount")
+        )
+        ->groupBy('ei.chart_of_account_id')
+        ->first();
+        $cc_others_avg = $cc_others->amount / count($prj);
+        $cc_others_arr = [];
+        foreach($prj->keyBy('month') as $k => $prj_ftc){
+            $cc_others_arr[$k] = [
+                'amount' => (int) $cc_others_avg
+            ];
+        }
 
         $arr = [];
         $cash_bank_coa_ids = ChartOfAccount::whereIn('account_group_id', [156,157,221,222])->pluck('id');
@@ -247,12 +286,15 @@ class CashFlowItemController extends Controller{
                         'sort' => $item_ftc->sort,
                         'amount' => $dr_amount,
                         'inp_proj' => $proj,
+                        'ait_cf' => $item_ftc->id == 1 ? ($dr_amount*0.0103)/count($prj) : 0,
                         'rawmp' => $item_ftc->id == 3 ? $rawmp : [],
                         'acc_rcv' => $item_ftc->id == 1 ? $acc_rcv : [],
                         'bank_crg_exp_imp' => $item_ftc->id == 12 ? $bank_charge_arr : [],
                         'bank_charge_gen' => $item_ftc->id == 14 ? $bank_charge_gen : [],
+                        'disc_fact_avg' => $item_ftc->id == 19 ? $disc_fact_arr : [],
                         'stl_interest' => $item_ftc->id == 20 ? $stl_interest : [],
                         'stl_drawdown' => in_array($item_ftc->id, [10, 31]) ? $stl_drawdown : [],
+                        'cc_others_avg' => $item_ftc->id == 30 ? $cc_others_arr : []
                     ];    
                 }
 
@@ -294,10 +336,13 @@ class CashFlowItemController extends Controller{
                         'inp_proj' => $proj,
                         'acc_rcv' => $item_ftc->id == 1 ? $acc_rcv : [],
                         'rawmp' => $item_ftc->id == 3 ? $rawmp : [],
+                        'ait_cf' => $item_ftc->id == 1 ? ($cr_amount*0.0103)/count($prj) : 0,
                         'stl_drawdown' => in_array($item_ftc->id, [10, 31]) ? $stl_drawdown : [],
                         'bank_crg_exp_imp' => $item_ftc->id == 12 ? $bank_charge_arr : [],
                         'bank_charge_gen' => $item_ftc->id == 14 ? $bank_charge_gen : [],
+                        'disc_fact_avg' => $item_ftc->id == 19 ? $disc_fact_arr : [],
                         'stl_interest' => $item_ftc->id == 20 ? $stl_interest : [],
+                        'cc_others_avg' => $item_ftc->id == 30 ? $cc_others_arr : []
                     ];    
                 }
 
@@ -357,10 +402,13 @@ class CashFlowItemController extends Controller{
                         'inp_proj' => $proj,
                         'rawmp' => $item_ftc->id == 3 ? $rawmp : [],
                         'acc_rcv' => $item_ftc->id == 1 ? $acc_rcv : [],
+                        'ait_cf' => $item_ftc->id == 1 ? ($empty_amount*0.0103)/count($prj) : 0,
                         'bank_crg_exp_imp' => $item_ftc->id == 12 ? $bank_charge_arr : [],
                         'bank_charge_gen' => $item_ftc->id == 14 ? $bank_charge_gen : [],
+                        'disc_fact_avg' => $item_ftc->id == 19 ? $disc_fact_arr : [],
                         'stl_interest' => $item_ftc->id == 20 ? $stl_interest : [],
                         'stl_drawdown' => in_array($item_ftc->id, [10, 31]) ? $stl_drawdown : [],
+                        'cc_others_avg' => $item_ftc->id == 30 ? $cc_others_arr : []
                     ];    
                 }
             }

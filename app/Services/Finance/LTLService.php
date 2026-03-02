@@ -29,9 +29,13 @@ class LTLService
     public function index()
     {
         $banks = DB::table('pms.bank_accounts as b')
-                    ->leftJoin('hr_unit as u','b.unit_id','u.hr_unit_id')
-                    ->selectRaw("b.id, b.unit_id, CONCAT(CONCAT(b.bank_name,' (',b.number),')') as bank")
-                    ->get();
+            ->leftJoin('hr_unit as u','b.unit_id','u.hr_unit_id')
+            ->leftJoin('pms.chart_of_accounts as coa', 'coa.id', 'b.chart_of_account_id')
+            ->where('coa.name', 'like', '%ltl%')
+            ->selectRaw(
+                "b.id, b.unit_id, CONCAT(CONCAT(coa.name,' (',b.number),')') as bank"
+            )
+            ->get();
         
         $currencies = pms_currencies()->map(function ($currency) {
             return [

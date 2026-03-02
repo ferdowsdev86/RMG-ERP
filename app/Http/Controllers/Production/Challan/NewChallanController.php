@@ -2416,7 +2416,10 @@ class NewChallanController extends Controller
                         ->on('po.clr_id','wc.clr_id');
                     })
                     ->selectRaw("wc.*,b.b_name, mbr.br_id, mbr.br_name, wc.shift_qty as transfer_qty,
-                    SUM(po.wash_receive_qty) as wash_receive_qty,(po.wash_delivery_qty) as wash_delivery_qty,CONCAT_WS('_',wc.order_id,wc.clr_id) as order_clr,SUM(COALESCE(dp.prod_qty,0)) as cutting_qty")
+                    SUM(po.wash_receive_qty) as wash_receive_qty,(po.wash_delivery_qty) as wash_delivery_qty,
+                    SUM(po.rewash_receive_qty) as rewash_receive_qty,(po.rewash_delivery_qty) as rewash_delivery_qty,
+                    SUM(po.reinstone_receive_qty) as reinstone_receive_qty,(po.reinstone_delivery_qty) as reinstone_delivery_qty,
+                    CONCAT_WS('_',wc.order_id,wc.clr_id) as order_clr,SUM(COALESCE(dp.prod_qty,0)) as cutting_qty")
                     
                     ->groupBy('wc.id','wc.order_id','wc.clr_id')
                     ->get();
@@ -2455,6 +2458,7 @@ class NewChallanController extends Controller
                     ->selectRaw("a.*, byr.b_name,a.shift_qty as transfer_qty,
                     c.cnt_name,o.prod_unit as hr_unit_id,po.po_ex_fty,
                     po.wash_receive_qty,po.wash_delivery_qty,o.order_code,
+                    po.rewash_receive_qty,po.rewash_delivery_qty,
                     po.reinstone_receive_qty,po.reinstone_delivery_qty,
                     SUM(COALESCE(dp.prod_qty,0)) as sewing_qty")
                     ->groupBy('po.po_id')
@@ -2546,6 +2550,7 @@ class NewChallanController extends Controller
                     ->selectRaw("a.*, byr.b_name,a.shift_qty as transfer_qty,
                     c.cnt_name,o.prod_unit as hr_unit_id,po.po_ex_fty,
                     po.wash_receive_qty,po.wash_delivery_qty,o.order_code,
+                    po.rewash_receive_qty,po.rewash_delivery_qty,
                     po.reinstone_receive_qty,po.reinstone_delivery_qty,
                     SUM(COALESCE(dp.prod_qty,0)) as cutting_qty")
                     ->groupBy('po.po_id')

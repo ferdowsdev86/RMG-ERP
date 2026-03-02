@@ -396,6 +396,9 @@
                     </div>
                 </div>
             </div>
+            <!-- <div class="sunburst-modal">
+              <div ref="floorChart" style="width: 100%; height: 900px; margin: 0 auto;"></div>
+            </div> -->
             <!-- details -->
             <div class="row">
                 <div class="col-12">
@@ -622,7 +625,7 @@
                     <div class="h-min-400">
                         <div class="modal-content-result" id="content-result-common">
                             <div class="sunburst-modal">
-                              <div ref="floorChart" style="width: 100%; height: 900px; margin: 0 auto;"></div>
+                              <div ref="floorChart" class="tree-chart"></div>
                             </div>
                         </div>
                     </div>
@@ -766,7 +769,8 @@ export default {
                 title: null,
                 data: null
             },
-            collapsedMap: {}
+            collapsedMap: {},
+            treeChart: null
         };
     },
     
@@ -1100,9 +1104,9 @@ export default {
             this.$nextTick(() => {
               this.renderDepartmentChart();
             });
-            this.$nextTick(() => {
+            /*this.$nextTick(() => {
               this.renderFloorChart();
-            });
+            });*/
             // 
             this.$nextTick(() => {
               this.renderLocationChart();
@@ -1715,6 +1719,8 @@ export default {
                 params.seriesType === 'custom'
               ) {
                 const row = rows[params.dataIndex];
+                row.gobalEmp = totalEmp;
+                row.gobalSalary = totalSalary;
                 this.openSunburstModal(row);
               }
             });
@@ -1809,6 +1815,16 @@ export default {
 
           window.addEventListener('resize', () => chart.resize());
         },*/
+        assignNodeId(node, parentPath = '') {
+          const safeName = node.name || 'node';
+          node._uid = parentPath ? `${parentPath}/${safeName}` : safeName;
+
+          if (node.children?.length) {
+            node.children.forEach(child =>
+              this.assignNodeId(child, node._uid)
+            );
+          }
+        },
         assignNodeId(node, parentPath = '') {
             const safeName = node.name || 'node';
             node._uid = parentPath ? `${parentPath}/${safeName}` : safeName;
@@ -1969,7 +1985,8 @@ export default {
                 return html;
               }
             },
-            legend: {
+
+            /*legend: {
               orient: 'vertical',
               left: 20,
               top: 'middle',
@@ -1984,7 +2001,7 @@ export default {
                 color: '#374151',
                 fontWeight: 500
               }
-            },
+            },*/
             series: [{
               type: 'tree',
               orient: 'LR',
@@ -2002,17 +2019,47 @@ export default {
               expandAndCollapse: true,
 
               label: {
-                position: 'left',
-                align: 'right',
-                verticalAlign: 'middle'
-              },
-              leaves: {
-                label: {
-                  position: 'right',
-                  align: 'left',
-                  verticalAlign: 'middle'
-                }
-              },
+                  position: 'left',
+                  align: 'right',
+                  verticalAlign: 'middle',
+                  formatter: params => {
+                    const data = params.data;
+                    const name = data?.name;
+                    const level = data?.level;
+
+                    if (!name || !level) return name || '';
+
+                    const firstWord = name.split(/\s+/)[0];
+
+                    if (level === 'line') return `LINE ${firstWord}`;
+                    if (level === 'department') return `DEPARTMENT ${firstWord}`;
+                    if (level === 'section') return `SECTION ${firstWord}`;
+
+                    return name;
+                  }
+                },
+                leaves: {
+                  label: {
+                    position: 'right',
+                    align: 'left',
+                    verticalAlign: 'middle',
+                    formatter: params => {
+                      const data = params.data;
+                      const name = data?.name;
+                      const level = data?.level;
+
+                      if (!name || !level) return name || '';
+
+                      const firstWord = name.split(/\s+/)[0];
+
+                      if (level === 'line') return `LINE- ${firstWord}`;
+                      if (level === 'department') return `DEPARTMENT- ${firstWord}`;
+                      if (level === 'section') return `SECTION- ${firstWord}`;
+
+                      return name;
+                    }
+                  }
+                },
 
               /*emphasis: {
                   disabled: true
@@ -2039,67 +2086,7 @@ export default {
             }]
           });
 
-          /* ===============================
-             SAVE STATE ON CLICK
-          =============================== */
-          /*chart.on('click', params => {
-            const node = params.data;
-            if (!node || !node.children) return;
-
-            this.collapsedMap[node._uid] = node.collapsed;
-
-            if (node.collapsed === true) {
-              collapseAllChildren(node);
-            }
-          });*/
-          /*chart.on('mouseover', params => {
-              if (!params.treePathInfo) return;
-
-              // 1. Reset everything
-              chart.dispatchAction({
-                type: 'downplay',
-                seriesIndex: 0
-              });
-
-              const path = params.treePathInfo;
-
-              // 2. Highlight ALL NODES in the path
-              path.forEach(p => {
-                chart.dispatchAction({
-                  type: 'highlight',
-                  seriesIndex: 0,
-                  dataIndex: p.dataIndex
-                });
-              });
-
-              // 3. Highlight ALL LINKS between path nodes
-              for (let i = 1; i < path.length; i++) {
-                chart.dispatchAction({
-                  type: 'highlight',
-                  seriesIndex: 0,
-                  dataIndex: path[i].dataIndex,
-                  // 🔥 THIS makes parent → child link glow
-                  focus: 'ancestor'
-                });
-              }
-
-              // 4. Force tooltip (parent OR child)
-              chart.dispatchAction({
-                type: 'showTip',
-                seriesIndex: 0,
-                dataIndex: params.dataIndex
-              });
-            });
-          chart.on('mouseout', () => {
-              chart.dispatchAction({
-                type: 'downplay',
-                seriesIndex: 0
-              });
-
-              chart.dispatchAction({
-                type: 'hideTip'
-              });
-            });*/
+          
           window.addEventListener('resize', () => chart.resize());
         },
 
@@ -2225,7 +2212,7 @@ export default {
               (sum, i) => sum + Number(i.salary || 0),
               0
             );
-
+            // console.log(this.sections)
             const totalEmp = this.sections.reduce(
               (sum, i) => sum + Number(i.value || 0),
               0
@@ -2280,7 +2267,7 @@ export default {
                 }
               ],
 
-              tooltip: {
+              /*tooltip: {
                 trigger: 'item',
                 formatter: p => {
                   const salary = Number(p.data.salary || 0);
@@ -2310,7 +2297,55 @@ export default {
                     Non-OT Emp: ${nonOtEmp} (${nonOtPercent}%)
                   `;
                 }
-              },
+              },*/
+              tooltip: {
+                  trigger: 'item',
+                  formatter: p => {
+                    const salary = Number(p.data.salary || 0);
+                    const emp = Number(p.data.value || 0);
+                    const otEmp = Number(p.data.ot_employees || 0);
+                    const nonOtEmp = Number(p.data.non_ot_employees || 0);
+
+                    // ================= CHOOSE TOTAL BASE =================
+                    let baseTotalEmp;
+                    let baseTotalSalary;
+                    if (p.seriesId === 'department') {
+                      // INNER PIE → department base
+                      baseTotalEmp = this.department_chart_modal.row.gobalEmp || 0;
+                      baseTotalSalary = this.department_chart_modal.row.gobalSalary || 0;
+                    } else {
+                      // OUTER PIE → section base
+                      baseTotalEmp = totalEmp;
+                      baseTotalSalary = totalSalary;
+                    }
+                    // console.log(baseTotalEmp)
+                    const empP = baseTotalEmp
+                      ? ((emp / baseTotalEmp) * 100).toFixed(2)
+                      : '0.00';
+
+                    const salP = baseTotalSalary
+                      ? ((salary / baseTotalSalary) * 100).toFixed(2)
+                      : '0.00';
+
+                    const otPercent = emp
+                      ? ((otEmp / emp) * 100).toFixed(2)
+                      : '0.00';
+
+                    const nonOtPercent = emp
+                      ? ((nonOtEmp / emp) * 100).toFixed(2)
+                      : '0.00';
+
+                    return `
+                      <b>${p.name}</b><br/>
+                      Employees: ${emp}<br/>
+                      Employees %: ${empP}%<br/>
+                      Salary: ৳${salary.toLocaleString()}<br/>
+                      Salary %: ${salP}%<br/>
+                      OT Emp: ${otEmp} (${otPercent}%)<br/>
+                      Non-OT Emp: ${nonOtEmp} (${nonOtPercent}%)
+                    `;
+                  }
+                },
 
               legend: {
                 type: 'scroll',
@@ -2459,10 +2494,14 @@ export default {
             
             // Section → Subsection/list
             if (this.viewMode === 'section') {
+                // console.log(params)
                 this.selectedSubSection = null;
                 this.selectedSection = {
                     id: params.data.id,
-                    name: params.name
+                    name: params.name,
+                    gobalEmp: params.value,
+                    gobalSalary: params.salary,
+
                 }
                 const target = params.event && params.event.target;
                 // console.log(target?.type)
@@ -2562,7 +2601,7 @@ export default {
             }
 
             const subs = this.filteredSubsections;
-
+            console.log(this.selectedSection)
             const totalSubSalary = subs.reduce(
               (s, i) => s + Number(i.salary || 0), 0
             );
@@ -2624,8 +2663,30 @@ export default {
               tooltip: {
                 trigger: 'item',
                 formatter: (p) => {
+
                   const salary = Number(p.data.salary || 0);
                   const emp = Number(p.data.value || 0);
+
+                    let baseTotalEmp;
+                    let baseTotalSalary;
+                    if (p.seriesId === 'department') {
+                      // INNER PIE → department base
+                      baseTotalEmp = this.selectedSection.gobalEmp || 0;
+                      baseTotalSalary = this.selectedSection.gobalSalary || 0;
+                    } else {
+                      // OUTER PIE → section base
+                      baseTotalEmp = totalSubEmp;
+                      baseTotalSalary = totalSubSalary;
+                    }
+                    // console.log(baseTotalEmp)
+                    /*const empPercent = baseTotalEmp
+                      ? ((emp / baseTotalEmp) * 100).toFixed(2)
+                      : '0.00';
+
+                    const percent = baseTotalSalary
+                      ? ((salary / baseTotalSalary) * 100).toFixed(2)
+                      : '0.00';*/
+                    // console.log(percent)
                   const percent =
                     p.seriesName === 'Sub Section'
                       ? (salary / totalSubSalary) * 100
@@ -3544,5 +3605,8 @@ export default {
           width: 100%;
           overflow-x: hidden;
           overflow-y: hidden;
+    }
+    .tree-chart{
+        width: 1000px; height: 900px; margin: 0 auto;
     }
 </style>

@@ -341,7 +341,8 @@ class DailyProductionListService extends BaseService
                                 'clr_qty' => (!empty($value['os_order_id']) && (int) $value['os_order_id'] != 0) ? $oSCRecords[$value['po_id']]->po_qty : $value['clr_qty'],
                                 'po_status' => $value['po_status'],
                                 'prod_qty' => $value[$qtyColum],
-                                'prev_qty' => $qtyColum == 'out_qty' && isset($value['prev_qty']) ? $value['prev_qty'] : 0,
+                                // 'prev_qty' => $qtyColum == 'out_qty' && isset($value['prev_qty']) ? $value['prev_qty'] : 0,
+                                'prev_qty' => isset($value['prev_qty']) ? $value['prev_qty'] : 0,
                                 'status' => $request['input']['status'],
                                 'washing_status' => $value['washing_status'],
                                 'prod_date' => $lineWise['production_date'],
@@ -374,17 +375,17 @@ class DailyProductionListService extends BaseService
                 ->whereIn('pt_daily_line_target_id', $pts)
                 ->get();
 
-            $dpsFinishProdByLine = $dps->where("mr_operation_type_id", LINE::OPR_FINISHING)->groupBy('gkey')->map(function ($_data, $key) {
+            $dpsFinishProdByLine = $dps->where("mr_operation_type_id", Line::OPR_FINISHING)->groupBy('gkey')->map(function ($_data, $key) {
                 return $_data->sum('prod_qty');
 
                 // return $_data;
             });
 
             // dd($dpsFinishProdByLine);
-            // $onlyFinishIn = $dps->where("mr_operation_type_id", LINE::OPR_FINISHING)->where('status', 'In');
+            // $onlyFinishIn = $dps->where("mr_operation_type_id", Line::OPR_FINISHING)->where('status', 'In');
             // $onlyFinishInProd = $onlyFinishIn->sum('prod_qty');
 
-            // $onlyFinishOut = $dps->where("mr_operation_type_id", LINE::OPR_FINISHING)->where('status', 'Out');
+            // $onlyFinishOut = $dps->where("mr_operation_type_id", Line::OPR_FINISHING)->where('status', 'Out');
             // $onlyFinishOutProd = $onlyFinishOut->sum('prod_qty');
 
             $dailyProductions = $dps->groupBy('grp_key');
@@ -396,9 +397,9 @@ class DailyProductionListService extends BaseService
                                     ->get()->groupBy('daily_production_id');
             $washableOrders = [];
             $sewing_wash_production_data = [];
-            if ((int)$oprId == LINE::OPR_FINISHING && $status == 'Out') {
+            if ((int)$oprId == Line::OPR_FINISHING && $status == 'Out') {
                 $washableOrders = collect(DB::table('mr_order_operation_n_cost')
-                ->where('mr_operation_opr_id', LINE::OPR_WASH)
+                ->where('mr_operation_opr_id', Line::OPR_WASH)
                 ->whereIn('mr_order_entry_order_id',collect($valueData)->pluck('order_id')->unique()->all())
                 ->pluck('mr_order_entry_order_id')
                 ->toArray())->unique()->all();
@@ -410,7 +411,7 @@ class DailyProductionListService extends BaseService
                                                   DB::raw("CONCAT_WS('-',p.prod_unit_id, p.po_id, p.clr_id, p.mr_operation_type_id) as group_key"))
                                                 ->where([['p.prod_date', '<=', $request['input']['production_date']],['p.prod_unit_id', $request['input']['unit_id']],['p.status','Out']])
                                                 ->whereIn('p.po_id', collect($valueData)->pluck('po_id')->unique()->all())
-                                                ->whereIn('p.mr_operation_type_id', [LINE::OPR_SEWING, LINE::OPR_FINISHING])
+                                                ->whereIn('p.mr_operation_type_id', [Line::OPR_SEWING, Line::OPR_FINISHING])
                                                 ->get()
                                                 ->groupBy('group_key');
 
@@ -421,7 +422,7 @@ class DailyProductionListService extends BaseService
                     DB::raw("CONCAT_WS('-',p.prod_unit_id, p.po_id, p.clr_id, p.mr_operation_type_id) as group_key"))
                     ->where([['p.prod_date', '<=', $request['input']['production_date']],['p.prod_unit_id', $request['input']['unit_id']],['p.status','In']])
                     ->whereIn('p.po_id', collect($valueData)->pluck('po_id')->unique()->all())
-                    ->whereIn('p.mr_operation_type_id', [LINE::OPR_WASH])
+                    ->whereIn('p.mr_operation_type_id', [Line::OPR_WASH])
                     ->get()
                     ->groupBy('group_key');
                 
@@ -436,81 +437,9 @@ class DailyProductionListService extends BaseService
 
             // dd($lineByTargets);
             // dump($dpsFinishProdByLine);
+            // dd($valueData);
             $finish_available_qty = [];
             foreach ($valueData as $key => $val) {
-                
-                // if ((int)$oprId == LINE::OPR_FINISHING && $status == 'Out') {
-                    // $lineId = $lineByTargets[$val['pt_daily_line_target_id']]->hr_line_id;
-
-                    // $inKey = implode('-', [
-                    //     $val['hr_unit_id'],
-                    //     $lineId,
-                    //     $val['po_id'],
-                    //     LINE::OPR_FINISHING,
-                    //     'In'
-                    // ]);
-                    // $outKey = implode('-', [
-                    //     $val['hr_unit_id'],
-                    //     $lineId,
-                    //     $val['po_id'],
-                    //     LINE::OPR_FINISHING,
-                    //     'Out'
-                    // ]);
-                    // // dd($lineId, $val, $inKey, $outKey, $dpsFinishProdByLine[$inKey]??0, $dpsFinishProdByLine[$outKey]??0);
-
-                    // if ($dpsFinishProdByLine[$inKey]??0 < $dpsFinishProdByLine[$outKey]??0) {
-                    //     $data['type'] = 'error';
-                    //     $data['message'] = $val['e_po_no'] . " has in qty " . $dpsFinishProdByLine[$inKey] ?? 0 . " which is less than the production quantity " . $dpsFinishProdByLine[$outKey] ?? 0;
-
-                    //     return response()->json($data);
-                    // }
-
-                    // $fkey = $val['prod_unit_id'].'-'.$val['po_id'].'-'.$val['clr_id'].'-3';
-                    // if(isset($finish_available_qty[$fkey])) {
-                    //     dd($finish_available_qty[$fkey]);
-
-                    //     if($finish_available_qty[$fkey] >= $val['prod_qty'])
-                    //     {
-                    //         $finish_available_qty[$fkey] = $finish_available_qty[$fkey] - $val['prod_qty'];
-                    //     } else {
-                    //         DB::rollback();
-                    //         $data['type'] = 'error';
-                    //         $data['message'] = $val['e_po_no']." available qty ".$finish_available_qty[$fkey].' which is less then your given finishing qty '.$val['prod_qty'];
-                    //         return response()->json($data);
-                    //     }
-                    // } else {
-                    //     // if(in_array($val['order_id'],$washableOrders)) {
-                    //     //     $gkey = $val['prod_unit_id'].'-'.$val['po_id'].'-'.$val['clr_id'].'-9';
-                    //     //     $in_qty = isset($sewing_wash_production_data[$gkey]) ? (collect($sewing_wash_production_data[$gkey])->sum('prod_qty') - collect($sewing_wash_production_data[$gkey])->sum('rewash_qty')) : 0;
-                    //     // } else {
-                    //     //     $gkey = $val['prod_unit_id'].'-'.$val['po_id'].'-'.$val['clr_id'].'-2';
-                    //     //     $in_qty = isset($sewing_wash_production_data[$gkey]) ? collect($sewing_wash_production_data[$gkey])->sum('prod_qty') : 0;
-                    //     // }
-
-                    //     // dump($dpsForFinish);
-                    //     $in_qty = isset($dpsForFinish[$val['prod_unit_id'].'-'.$val['po_id'].'-'.'3'.'-In']) ? $dpsForFinish[$val['prod_unit_id'].'-'.$val['po_id'].'-'.'3'.'-In']->sum('prod_qty') : 0;
-                    //     $out_qty = isset($dpsForFinish[$val['prod_unit_id'].'-'.$val['po_id'].'-'.'3'.'-Out']) ? $dpsForFinish[$val['prod_unit_id'].'-'.$val['po_id'].'-'.'3'.'-Out']->sum('prod_qty') : 0;
-
-                    //     // $in_qty = $onlyFinishInProd;
-                    //     // dd()
-
-                    //     // $totalFinishQty =  isset($sewing_wash_production_data[$fkey]) ? collect($sewing_wash_production_data[$fkey])->where('prod_date','<',$request['input']['production_date'])->sum('prod_qty') : 0;
-                    //     // dd($in_qty,$totalFinishQty,collect($sewing_wash_production_data[$fkey])->where('prod_date','<',$request['input']['production_date']));
-                    //     $available_qty = $in_qty - $out_qty > 0 ? $in_qty - $out_qty : 0;
-                    //     // $available_qty = $in_qty - $totalFinishQty > 0 ? ($in_qty - $totalFinishQty) : 0;
-                    //     // if ($request->opr_id != Line::OPR_FINISHING) {
-                    //         if($available_qty >= $val['prod_qty']) {
-                    //             $finish_available_qty[$fkey] = $available_qty - $val['prod_qty'];
-                    //         } else {
-                    //             DB::rollback();
-                    //             $data['type'] = 'error';
-                    //             $data['message'] = $val['e_po_no']." available qty ".$available_qty.' which is less then your given finishing qty '.$val['prod_qty'];
-                    //             return response()->json($data);
-                    //         }
-                    //     // }
-                        
-                    // }
-                // }
                 $valD = $val['id'];
                 unset($val['id']);
                 if($valD == null ||$valD == '') {  // first time
@@ -601,65 +530,103 @@ class DailyProductionListService extends BaseService
             //     dd($poIds);
             // }
 
-            if (in_array((int)$oprId, [Line::OPR_SEWING, Line::OPR_WASH]) && $status == 'Out') {
-                // total in till date
-                // DB::enableQueryLog();
-                $totalInQtyTillDate = DB::table('daily_productions as dp')
-                                                ->select(DB::raw('SUM(`prod_qty`) as total_prod_qty'), 'pt.hr_line_id', DB::raw("CONCAT_WS('-', pt.hr_line_id, dp.po_id, dp.clr_id) as grp_key"))
-                                                ->join('pt_sewing_daily_line_targets as pt', 'pt.id', 'dp.pt_daily_line_target_id')
-                                                ->where('dp.prod_unit_id', $request['input']['unit_id'])
-                                                ->where('dp.mr_operation_type_id', $oprId)
-                                                ->where('dp.status', 'In')
-                                                ->where('dp.prod_unit_id', $request['input']['unit_id'])
-                                                ->where('dp.prod_date', '<=', $request['input']['production_date'])
-                                                ->whereIn('dp.po_id', $poIds)
-                                                ->whereIn('dp.clr_id', $clrIds)
-                                                ->whereIn('pt.hr_line_id', $lineIds)
-                                                ->groupBy('grp_key')->get()->keyBy('grp_key');
 
-                $inGrpArr = array_keys($totalInQtyTillDate->toArray());
+            if (in_array((int)$oprId, [Line::OPR_SEWING, Line::OPR_FINISHING]) && in_array($status, ['In', 'Out'])) {
 
-                $totalOutQtyTillDate = DB::table('daily_productions as dp')
-                                                ->select(DB::raw('SUM(`prod_qty`) as total_prod_qty'), 'pt.hr_line_id', DB::raw("CONCAT_WS('-', pt.hr_line_id, dp.po_id, dp.clr_id) as grp_key"))
-                                                ->join('pt_sewing_daily_line_targets as pt', 'pt.id', 'dp.pt_daily_line_target_id')
-                                                ->where('dp.prod_unit_id', $request['input']['unit_id'])
-                                                ->where('dp.mr_operation_type_id', $oprId)
-                                                ->where('dp.status', 'Out')
-                                                ->where('dp.prod_unit_id', $request['input']['unit_id'])
-                                                ->where('dp.prod_date', '<=', $request['input']['production_date'])
-                                                ->whereIn('dp.po_id', $poIds)
-                                                ->whereIn('dp.clr_id', $clrIds)
-                                                ->whereIn('pt.hr_line_id', $lineIds)
-                                                ->groupBy('grp_key')->get()->keyBy('grp_key');
+                // 🔹 Base Query
+                $baseQuery = DB::table('daily_productions as dp')
+                    ->select(
+                        DB::raw('SUM(dp.prod_qty) as total_prod_qty'),
+                        'pt.hr_line_id',
+                        'dp.po_id',
+                        'dp.clr_id',
+                        DB::raw("CONCAT_WS('-', pt.hr_line_id, dp.po_id, dp.clr_id) as grp_key")
+                    )
+                    ->join('pt_sewing_daily_line_targets as pt', 'pt.id', 'dp.pt_daily_line_target_id')
+                    ->where('dp.prod_unit_id', $request['input']['unit_id'])
+                    ->where('dp.mr_operation_type_id', $oprId)
+                    ->where('dp.prod_date', '<=', $request['input']['production_date'])
+                    ->whereIn('dp.po_id', $poIds)
+                    ->whereIn('dp.clr_id', $clrIds)
+                    ->whereIn('pt.hr_line_id', $lineIds)
+                    ->groupBy('pt.hr_line_id', 'dp.po_id', 'dp.clr_id');
 
-                $outGrpArr = array_keys($totalOutQtyTillDate->toArray());
-                $mergeGrnArr = array_unique(array_merge($inGrpArr,$outGrpArr));
+                // 🔹 IN Qty
+                $totalInQtyTillDate = (clone $baseQuery)
+                    ->where('dp.status', 'In')
+                    ->get()
+                    ->keyBy('grp_key');
+
+                // 🔹 OUT Qty
+                $totalOutQtyTillDate = (clone $baseQuery)
+                    ->where('dp.status', 'Out')
+                    ->get()
+                    ->keyBy('grp_key');
+
+                // 🔹 Merge Keys
+                $mergeGrnArr = array_unique(array_merge(
+                    $totalInQtyTillDate->keys()->toArray(),
+                    $totalOutQtyTillDate->keys()->toArray()
+                ));
 
                 $errorKeys = [];
-                foreach($mergeGrnArr as $key) {
-                    $out = ((int) isset($totalOutQtyTillDate[$key]) ? $totalOutQtyTillDate[$key]->total_prod_qty : 0) -
-                            (isset($line_wise_po_production_qty[$key]) ? $line_wise_po_production_qty[$key]['prev_qty'] : 0) +
-                            (isset($line_wise_po_production_qty[$key]) ? $line_wise_po_production_qty[$key]['prod_qty'] : 0);
 
-                    $in = ((int) isset($totalInQtyTillDate[$key]) ? (int) $totalInQtyTillDate[$key]->total_prod_qty : 0);
+                foreach ($mergeGrnArr as $key) {
+
+                    $in = isset($totalInQtyTillDate[$key])
+                        ? (int) $totalInQtyTillDate[$key]->total_prod_qty
+                        : 0;
+
+                    $out = isset($totalOutQtyTillDate[$key])
+                        ? (int) $totalOutQtyTillDate[$key]->total_prod_qty
+                        : 0;
+
+                    $prev = $line_wise_po_production_qty[$key]['prev_qty'] ?? 0;
+                    $curr = $line_wise_po_production_qty[$key]['prod_qty'] ?? 0;
+
+                    // 🔹 Simulate future state
+                    if ($status === 'In') {
+                        $in = $in - $prev + $curr;
+                    } else {
+                        $out = $out - $prev + $curr;
+                    }
+
+                    // 🔹 Validation
                     if ($out > $in) {
                         $errorKeys[] = $key;
                     }
                 }
 
-                $pos = DB::table('mr_purchase_order')->select('po_id', 'po_no')->whereIn('po_id', $poIds)->get()->keyBy('po_id');
+                // 🔹 Error Handling
+                if (!empty($errorKeys)) {
 
-                $lines = line_by_id();
+                    $pos = DB::table('mr_purchase_order')
+                        ->select('po_id', 'po_no')
+                        ->whereIn('po_id', $poIds)
+                        ->get()
+                        ->keyBy('po_id');
 
-                $errorMsgs = [];
-                if (count($errorKeys) > 0) {
-                    $errorKeys = collect($errorKeys)->map(function($e) use (&$errorMsgs, $lines, $pos) {
-                        $explodedErrorKeys = explode('-', $e);
+                    $lines = line_by_id();
 
-                        $errorMsgs[] = "Production Out quantity is greater than In quantity on 'Line-" . $lines[$explodedErrorKeys[0]]['hr_line_name'] . "' for 'PO-" . $pos[$explodedErrorKeys[1]]->po_no . "'";
-                    });
+                    $errorMsgs = [];
 
-                    return response()->json(['status' => 'error', 'messge' => 'Production out quantity is greater than in quantity.', 'messages' => $errorMsgs], 422);
+                    foreach ($errorKeys as $e) {
+                        $parts = explode('-', $e);
+
+                        $lineId = $parts[0];
+                        $poId   = $parts[1];
+
+                        $lineName = $lines[$lineId]['hr_line_name'] ?? $lineId;
+                        $poNo     = $pos[$poId]->po_no ?? $poId;
+
+                        $errorMsgs[] = "Production Out quantity is greater than In quantity on 'Line-{$lineName}' for 'PO-{$poNo}'";
+                    }
+
+                    return response()->json([
+                        'status' => 'error',
+                        'message' => 'Production out quantity is greater than in quantity.',
+                        'messages' => $errorMsgs
+                    ], 422);
                 }
             }
 
@@ -740,7 +707,7 @@ class DailyProductionListService extends BaseService
 
             $errs = [];
 
-            if ((int)$oprId == LINE::OPR_FINISHING && $status == 'Out') {
+            if ((int)$oprId == Line::OPR_FINISHING && $status == 'Out') {
                 $poIds = collect($valueData)->pluck('po_id')->unique()->toArray();
                 // dd($poIds);
 
@@ -752,7 +719,7 @@ class DailyProductionListService extends BaseService
                     )
                     ->leftJoin("pt_sewing_daily_line_targets as pt", "pt.id", "dp.pt_daily_line_target_id")
                     // ->whereIn('pt_daily_line_target_id', $pts)
-                    ->where("mr_operation_type_id", LINE::OPR_FINISHING)
+                    ->where("mr_operation_type_id", Line::OPR_FINISHING)
                     ->whereIn('dp.po_id', $poIds)
                     // ->where('dp.po_id', [41059])
                     ->groupBy('gkey')
@@ -800,14 +767,14 @@ class DailyProductionListService extends BaseService
                         $val['prod_unit_id'],
                         $lineId,
                         $val['po_id'],
-                        LINE::OPR_FINISHING,
+                        Line::OPR_FINISHING,
                         'In'
                     ]);
                     $outKey = implode('-', [
                         $val['prod_unit_id'],
                         $lineId,
                         $val['po_id'],
-                        LINE::OPR_FINISHING,
+                        Line::OPR_FINISHING,
                         'Out'
                     ]);
                     
@@ -841,17 +808,199 @@ class DailyProductionListService extends BaseService
             }
 
             // Data protection
-            if ((int)$request->input['opr_id'] == LINE::OPR_CUTTING) {
-                $errs = $this->_checkTotalCurrentOperationIsLowerThanTotalNextProduction($request, [LINE::OPR_CUTTING, LINE::OPR_SEWING]);
+            if ((int)$request->input['opr_id'] == Line::OPR_CUTTING) {
+                $errs = $this->_checkTotalCurrentOperationIsLowerThanTotalNextProduction($request, [Line::OPR_CUTTING, Line::OPR_SEWING]);
 
                 // dd($errs);
                 
             }
 
-            if ((int)$request->input['opr_id'] == LINE::OPR_SEWING) {
-                $errs = $this->_checkTotalCurrentOperationIsLowerThanTotalNextProduction($request, [LINE::OPR_CUTTING, LINE::OPR_SEWING], ['Out', 'In']);
+            if ((int)$request->input['opr_id'] == Line::OPR_SEWING) {
+                $errs = $this->_checkTotalCurrentOperationIsLowerThanTotalNextProduction($request, [Line::OPR_CUTTING, Line::OPR_SEWING], ['Out', 'In']);
 
                 // dd($errs);
+            }
+
+            if ((int)$request->input['opr_id'] == Line::OPR_FINISHING && $status == 'In') {
+                $errs = $this->_checkTotalCurrentOperationIsLowerThanTotalNextProduction(
+                    $request, 
+                    [[Line::OPR_SEWING, Line::OPR_WASH] , Line::OPR_FINISHING], 
+                    ['Out', 'In'], 
+                    function ($poIds) use ($valueData) {
+                        $washablePos = DB::table('mr_order_operation_n_cost as c')
+                                        ->leftJoin('mr_purchase_order as p', 'c.mr_order_entry_order_id', 'p.mr_order_entry_order_id')
+                                        ->where('c.mr_operation_opr_id', Line::OPR_WASH)
+                                        ->whereIn('p.po_id', $poIds)
+                                        ->pluck('p.po_id')
+                                        ->unique()
+                                        ->toArray();
+
+                        $nonWashablePos = array_diff($poIds, $washablePos);
+
+                        return [
+                            'washable' => $washablePos,
+                            'non_washable' => $nonWashablePos
+                        ];
+                    }
+                );
+
+                // dd($errs);
+            }
+
+            // add protection to reduce production after giving next operation
+            if ($oprId == Line::OPR_CUTTING && $status == 'Out') {
+
+                DB::enableQueryLog();
+                $cutting = DB::table('daily_productions as dp')
+                    ->select(
+                        DB::raw('SUM(dp.prod_qty) as total_prod_qty'),
+                        'dp.po_id',
+                        'dp.clr_id',
+                        DB::raw("CONCAT_WS('-', dp.po_id, dp.clr_id) as grp_key")
+                    )
+                    ->join('pt_sewing_daily_line_targets as pt', 'pt.id', 'dp.pt_daily_line_target_id')
+                    ->where('dp.prod_unit_id', $request['input']['unit_id'])
+                    ->where('dp.mr_operation_type_id', $oprId) // CUTTING
+                    ->where('dp.prod_date', '<=', $request['input']['production_date'])
+                    ->where('dp.status', 'Out')
+                    ->whereIn('dp.po_id', $poIds)
+                    ->whereIn('dp.clr_id', $clrIds)
+                    ->groupBy('dp.po_id', 'dp.clr_id')
+                    ->get()
+                    ->keyBy('grp_key');
+
+
+                $sewing = DB::table('daily_productions as dp')
+                    ->select(
+                        DB::raw('SUM(dp.prod_qty) as total_prod_qty'),
+                        'dp.po_id',
+                        'dp.clr_id',
+                        DB::raw("CONCAT_WS('-', dp.po_id, dp.clr_id) as grp_key")
+                    )
+                    ->join('pt_sewing_daily_line_targets as pt', 'pt.id', 'dp.pt_daily_line_target_id')
+                    ->where('dp.prod_unit_id', $request['input']['unit_id'])
+                    ->where('dp.mr_operation_type_id', Line::OPR_SEWING)
+                    ->where('dp.prod_date', '<=', $request['input']['production_date'])
+                    ->where('dp.status', 'In')
+                    ->whereIn('dp.po_id', $poIds)
+                    ->whereIn('dp.clr_id', $clrIds)
+                    ->groupBy('dp.po_id', 'dp.clr_id')
+                    ->get()
+                    ->keyBy('grp_key');
+
+                // dd($cutting, $sewing, DB::getQueryLog());
+
+                $errorMsgs = [];
+
+                // merge all keys (important!)
+                $allKeys = array_unique(array_merge(
+                    array_keys($cutting->toArray()),
+                    array_keys($sewing->toArray())
+                ));
+
+                $pos = DB::table('mr_purchase_order')
+                    ->select('po_id', 'po_no')
+                    ->whereIn('po_id', $poIds)
+                    ->get()
+                    ->keyBy('po_id');
+
+                foreach ($allKeys as $key) {
+
+                    $cutQty = isset($cutting[$key]) ? (int)$cutting[$key]->total_prod_qty : 0;
+                    $sewQty = isset($sewing[$key]) ? (int)$sewing[$key]->total_prod_qty : 0;
+
+                    if ($cutQty < $sewQty) {
+
+                        [$poId, $clrId] = explode('-', $key);
+
+                        $poNo = isset($pos[$poId]) ? $pos[$poId]->po_no : $poId;
+
+                        $errorMsgs[] = "Cutting Out quantity ({$cutQty}) is lower than Sewing In quantity ({$sewQty}) for PO-{$poNo}";
+                    }
+                }
+
+                if (count($errorMsgs) > 0) {
+                    return response()->json([
+                        'status' => 'error',
+                        'message' => 'Production out quantity is greater than in quantity.',
+                        'messages' => $errorMsgs
+                    ], 422);
+                }
+            }
+
+            if ($oprId == Line::OPR_SEWING && $status == 'Out') {
+                $sewing = DB::table('daily_productions as dp')
+                    ->select(
+                        DB::raw('SUM(dp.prod_qty) as total_prod_qty'),
+                        'dp.po_id',
+                        'dp.clr_id',
+                        DB::raw("CONCAT_WS('-', dp.po_id, dp.clr_id) as grp_key")
+                    )
+                    ->join('pt_sewing_daily_line_targets as pt', 'pt.id', 'dp.pt_daily_line_target_id')
+                    ->where('dp.prod_unit_id', $request['input']['unit_id'])
+                    ->where('dp.mr_operation_type_id', $oprId) // SEWING
+                    ->where('dp.prod_date', '<=', $request['input']['production_date'])
+                    ->where('dp.status', 'Out')
+                    ->whereIn('dp.po_id', $poIds)
+                    ->whereIn('dp.clr_id', $clrIds)
+                    ->groupBy('dp.po_id', 'dp.clr_id')
+                    ->get()
+                    ->keyBy('grp_key');
+
+                $finishing = DB::table('daily_productions as dp')
+                    ->select(
+                        DB::raw('SUM(dp.prod_qty) as total_prod_qty'),
+                        'dp.po_id',
+                        'dp.clr_id',
+                        DB::raw("CONCAT_WS('-', dp.po_id, dp.clr_id) as grp_key")
+                    )
+                    ->join('pt_sewing_daily_line_targets as pt', 'pt.id', 'dp.pt_daily_line_target_id')
+                    ->where('dp.prod_unit_id', $request['input']['unit_id'])
+                    ->where('dp.mr_operation_type_id', Line::OPR_FINISHING)
+                    ->where('dp.prod_date', '<=', $request['input']['production_date'])
+                    ->where('dp.status', 'In')
+                    ->whereIn('dp.po_id', $poIds)
+                    ->whereIn('dp.clr_id', $clrIds)
+                    ->groupBy('dp.po_id', 'dp.clr_id')
+                    ->get()
+                    ->keyBy('grp_key');
+
+                $errorMsgs = [];
+
+                // merge all keys (important!)
+                $allKeys = array_unique(array_merge(
+                    array_keys($sewing->toArray()),
+                    array_keys($finishing->toArray())
+                ));
+
+                $pos = DB::table('mr_purchase_order')
+                    ->select('po_id', 'po_no')
+                    ->whereIn('po_id', $poIds)
+                    ->get()
+                    ->keyBy('po_id');
+
+                foreach ($allKeys as $key) {
+
+                    $sewQty = isset($sewing[$key]) ? (int)$sewing[$key]->total_prod_qty : 0;
+                    $finQty = isset($finishing[$key]) ? (int)$finishing[$key]->total_prod_qty : 0;
+
+                    if ($sewQty < $finQty) {
+
+                        [$poId, $clrId] = explode('-', $key);
+
+                        $poNo = isset($pos[$poId]) ? $pos[$poId]->po_no : $poId;
+
+                        $errorMsgs[] = "Sewing Out quantity ({$sewQty}) is lower than Finishing In quantity ({$finQty}) for PO-{$poNo}";
+                    }
+                }
+
+                if (count($errorMsgs) > 0) {
+                    return response()->json([
+                        'status' => 'error',
+                        'message' => 'Production out quantity is greater than in quantity.',
+                        'messages' => $errorMsgs
+                    ], 422);
+                }
             }
 
             if (count($errs) > 0) {
@@ -884,60 +1033,293 @@ class DailyProductionListService extends BaseService
     * @param Request $request
     * @return mixed
     */
-    private function _checkTotalCurrentOperationIsLowerThanTotalNextProduction(Request $request, array $operation, array $status = []) 
-    {
-        if (count($status) == 0) {
+    // private function _checkTotalCurrentOperationIsLowerThanTotalNextProduction(Request $request, array $operation, array $status = [], ?callable $func = null) 
+    // {
+    //     if (count($status) == 0) {
+    //         $status = ['Out', 'Out'];
+    //     }
+    //     if (gettype($operation) != 'array' || count($operation) != 2) {
+    //         throw new UserDisplayableException("Something went wrong!");
+    //     }
+
+    //     $poIds = [];
+    //     collect($request->data)->map(function ($_data) use (&$poIds) {
+    //         collect($_data)->map(function ($__data) use (&$poIds) {
+    //             collect($__data['value'])->pluck('po_id')->unique()->map(function ($poId) use (&$poIds) {
+    //                 $poIds[] = $poId;
+    //             });
+    //         });
+    //     });
+
+    //     if (is_callable($func)) {
+    //         $po =  $func($poIds);
+    //         // dd($po);
+
+    //         if (!empty($po['washable'])) {
+    //             $currentProductions = DB::table("daily_productions")
+    //                 ->select(DB::raw("SUM(prod_qty) as total"), "po_id", "e_po_no", "e_clr_name", "clr_qty")
+    //                 // ->where("prod_date", "<=", $request->input['production_date'])
+    //                 ->where("prod_unit_id", $request->input['unit_id'])
+    //                 ->where("mr_operation_type_id", $operation[0][1])
+    //                 ->where("status", $status[0])
+    //                 ->whereIn("po_id", $poIds)
+    //                 ->groupBy('po_id')
+    //                 ->get()->keyBy("po_id");
+
+                
+    //             $nextProductions = DB::table("daily_productions")
+    //                 ->select(DB::raw("SUM(prod_qty) as total"), "po_id", "e_po_no", "e_clr_name", "clr_qty")
+    //                 // ->where("prod_date", ">=", $request->input['production_date'])
+    //                 ->where("prod_unit_id", $request->input['unit_id'])
+    //                 ->where("mr_operation_type_id", $operation[1])
+    //                 ->where("status", $status[1])
+    //                 ->whereIn("po_id", $poIds)
+    //                 ->groupBy('po_id')
+    //                 ->get()->keyBy("po_id");
+
+    //             $errBag = [];
+
+    //             foreach ($poIds as $key => $poId) {
+    //                 if (isset($currentProductions[$poId]) && !isset($nextProductions[$poId])) { // no sewing yet resulting continue
+    //                     continue;
+    //                 }
+
+    //                 if (isset($currentProductions[$poId]) && isset($nextProductions[$poId])) { // both cutting and sewing present
+    //                     if ((int)$currentProductions[$poId]->total >= (int)$nextProductions[$poId]->total) {
+    //                         continue;
+    //                     }
+
+    //                     $errBag[] = "PO: <span style=\"color: crimson; font-weight: 700;\">" . $currentProductions[$poId]->e_po_no . "</span> ( Color: <span style=\"color: crimson; font-weight: 700;\">" . $currentProductions[$poId]->e_clr_name . "</span> | PO Qty: <span style=\"color: crimson; font-weight: 700;\">" . $currentProductions[$poId]->clr_qty . "</span> ) can not be less than total Finishing Qty <span style=\"color: crimson; font-weight: 700;\">" . $nextProductions[$poId]->total . "</span> as total Wash Qty <span style=\"color: crimson; font-weight: 700;\">" . $currentProductions[$poId]->total . "</span>";
+    //                 }
+    //             }
+
+    //             return $errBag;
+    //         }
+            
+    //         if (!empty($po['non_washable'])) {
+    //             $currentProductions = DB::table("daily_productions")
+    //                 ->select(DB::raw("SUM(prod_qty) as total"), "po_id", "e_po_no", "e_clr_name", "clr_qty")
+    //                 // ->where("prod_date", "<=", $request->input['production_date'])
+    //                 ->where("prod_unit_id", $request->input['unit_id'])
+    //                 ->where("mr_operation_type_id", $operation[0][0])
+    //                 ->where("status", $status[0])
+    //                 ->whereIn("po_id", $poIds)
+    //                 ->groupBy('po_id')
+    //                 ->get()->keyBy("po_id");
+
+    //             $nextProductions = DB::table("daily_productions")
+    //                 ->select(DB::raw("SUM(prod_qty) as total"), "po_id", "e_po_no", "e_clr_name", "clr_qty")
+    //                 // ->where("prod_date", ">=", $request->input['production_date'])
+    //                 ->where("prod_unit_id", $request->input['unit_id'])
+    //                 ->where("mr_operation_type_id", $operation[1])
+    //                 ->where("status", $status[1])
+    //                 ->whereIn("po_id", $poIds)
+    //                 ->groupBy('po_id')
+    //                 ->get()->keyBy("po_id");
+
+    //             // dd($currentProductions, $nextProductions);
+
+    //             $errBag = [];
+
+    //             foreach ($poIds as $key => $poId) {
+    //                 if (isset($currentProductions[$poId]) && !isset($nextProductions[$poId])) { // no sewing yet resulting continue
+    //                     continue;
+    //                 }
+
+    //                 if (isset($currentProductions[$poId]) && isset($nextProductions[$poId])) { // both cutting and sewing present
+    //                     if ((int)$currentProductions[$poId]->total >= (int)$nextProductions[$poId]->total) {
+    //                         continue;
+    //                     }
+
+    //                     $errBag[] = "PO: <span style=\"color: crimson; font-weight: 700;\">" . $currentProductions[$poId]->e_po_no . "</span> ( Color: <span style=\"color: crimson; font-weight: 700;\">" . $currentProductions[$poId]->e_clr_name . "</span> | PO Qty: <span style=\"color: crimson; font-weight: 700;\">" . $currentProductions[$poId]->clr_qty . "</span> ) can not be less than total Finishing Qty <span style=\"color: crimson; font-weight: 700;\">" . $nextProductions[$poId]->total . "</span> as total Sewing Qty <span style=\"color: crimson; font-weight: 700;\">" . $currentProductions[$poId]->total . "</span>";
+    //                 }
+    //             }
+
+    //             return $errBag;
+    //         }
+    //     }
+
+    //     if (!is_callable($func)) {
+    //         $currentProductions = DB::table("daily_productions")
+    //             ->select(DB::raw("SUM(prod_qty) as total"), "po_id", "e_po_no", "e_clr_name", "clr_qty")
+    //             // ->where("prod_date", "<=", $request->input['production_date'])
+    //             ->where("prod_unit_id", $request->input['unit_id'])
+    //             ->where("mr_operation_type_id", $operation[0])
+    //             ->where("status", $status[0])
+    //             ->whereIn("po_id", $poIds)
+    //             ->groupBy('po_id')
+    //             ->get()->keyBy("po_id");
+
+            
+    //         $nextProductions = DB::table("daily_productions")
+    //             ->select(DB::raw("SUM(prod_qty) as total"), "po_id", "e_po_no", "e_clr_name", "clr_qty")
+    //             // ->where("prod_date", ">=", $request->input['production_date'])
+    //             ->where("prod_unit_id", $request->input['unit_id'])
+    //             ->where("mr_operation_type_id", $operation[1])
+    //             ->where("status", $status[1])
+    //             ->whereIn("po_id", $poIds)
+    //             ->groupBy('po_id')
+    //             ->get()->keyBy("po_id");
+
+    //         $errBag = [];
+
+    //         foreach ($poIds as $key => $poId) {
+    //             if (isset($currentProductions[$poId]) && !isset($nextProductions[$poId])) { // no sewing yet resulting continue
+    //                 continue;
+    //             }
+
+    //             if (isset($currentProductions[$poId]) && isset($nextProductions[$poId])) { // both cutting and sewing present
+    //                 if ((int)$currentProductions[$poId]->total >= (int)$nextProductions[$poId]->total) {
+    //                     continue;
+    //                 }
+
+    //                 $errBag[] = "PO: <span style=\"color: crimson; font-weight: 700;\">" . $currentProductions[$poId]->e_po_no . "</span> ( Color: <span style=\"color: crimson; font-weight: 700;\">" . $currentProductions[$poId]->e_clr_name . "</span> | PO Qty: <span style=\"color: crimson; font-weight: 700;\">" . $currentProductions[$poId]->clr_qty . "</span> ) can not be less than total Sewing Qty <span style=\"color: crimson; font-weight: 700;\">" . $nextProductions[$poId]->total . "</span> as total Cutting Qty <span style=\"color: crimson; font-weight: 700;\">" . $currentProductions[$poId]->total . "</span>";
+    //             }
+    //         }
+
+    //         return $errBag;
+    //     }
+
+        
+    // }
+
+    private function _checkTotalCurrentOperationIsLowerThanTotalNextProduction(
+        Request $request,
+        array $operation,
+        array $status = [],
+        ?callable $func = null
+    ) {
+        if (count($status) === 0) {
             $status = ['Out', 'Out'];
         }
-        if (gettype($operation) != 'array' || count($operation) != 2) {
+
+        if (!is_array($operation) || count($operation) !== 2) {
             throw new UserDisplayableException("Something went wrong!");
         }
+
+        // ✅ Collect PO IDs
         $poIds = [];
-        collect($request->data)->map(function ($_data) use (&$poIds) {
-            collect($_data)->map(function ($__data) use (&$poIds) {
-                collect($__data['value'])->pluck('po_id')->unique()->map(function ($poId) use (&$poIds) {
-                    $poIds[] = $poId;
-                });
+        collect($request->data)->each(function ($_data) use (&$poIds) {
+            collect($_data)->each(function ($__data) use (&$poIds) {
+                collect($__data['value'])
+                    ->pluck('po_id')
+                    ->unique()
+                    ->each(function ($poId) use (&$poIds) {
+                        $poIds[] = $poId;
+                    });
             });
         });
 
-        $currentProductions = DB::table("daily_productions")
-            ->select(DB::raw("SUM(prod_qty) as total"), "po_id", "e_po_no", "e_clr_name", "clr_qty")
-            // ->where("prod_date", "<=", $request->input['production_date'])
-            ->where("prod_unit_id", $request->input['unit_id'])
-            ->where("mr_operation_type_id", $operation[0])
-            ->where("status", $status[0])
-            ->whereIn("po_id", $poIds)
-            ->groupBy('po_id')
-            ->get()->keyBy("po_id");
+        $poIds = array_unique($poIds);
 
-        
-        $nextProductions = DB::table("daily_productions")
-            ->select(DB::raw("SUM(prod_qty) as total"), "po_id", "e_po_no", "e_clr_name", "clr_qty")
-            // ->where("prod_date", ">=", $request->input['production_date'])
-            ->where("prod_unit_id", $request->input['unit_id'])
-            ->where("mr_operation_type_id", $operation[1])
-            ->where("status", $status[1])
-            ->whereIn("po_id", $poIds)
-            ->groupBy('po_id')
-            ->get()->keyBy("po_id");
+        // ✅ Default grouping (no func)
+        $groups = [
+            'default' => $poIds
+        ];
+
+        // ✅ If callable provided → split groups
+        if (is_callable($func)) {
+            $result = $func($poIds);
+
+            $groups = [];
+
+            if (!empty($result['washable'])) {
+                $groups['washable'] = $result['washable'];
+            }
+
+            if (!empty($result['non_washable'])) {
+                $groups['non_washable'] = $result['non_washable'];
+            }
+        }
 
         $errBag = [];
 
-        foreach ($poIds as $key => $poId) {
-            if (isset($currentProductions[$poId]) && !isset($nextProductions[$poId])) { // no sewing yet resulting continue
+        foreach ($groups as $type => $groupPoIds) {
+
+            if (empty($groupPoIds)) {
                 continue;
             }
 
-            if (isset($currentProductions[$poId]) && isset($nextProductions[$poId])) { // both cutting and sewing present
-                if ((int)$currentProductions[$poId]->total >= (int)$nextProductions[$poId]->total) {
+            // ✅ Determine current operation
+            if ($type === 'washable') {
+                $currentOpr = $operation[0][1]; // WASH
+                $label = 'Wash';
+                $currLabel = 'Finishing';
+            } elseif ($type === 'non_washable') {
+                $currentOpr = $operation[0][0]; // SEWING
+                $label = 'Sewing';
+                $currLabel = 'Finishing';
+            } else {
+                $currentOpr = $operation[0]; // default
+                $label = 'Current';
+                $currLabel = 'Sewing';
+            }
+
+            // ✅ Current Production
+            $currentProductions = DB::table("daily_productions")
+                ->select(
+                    DB::raw("SUM(prod_qty) as total"),
+                    "po_id",
+                    "e_po_no",
+                    "e_clr_name",
+                    "clr_qty"
+                )
+                ->where("prod_unit_id", $request->input['unit_id'])
+                ->where("mr_operation_type_id", $currentOpr)
+                ->where("status", $status[0])
+                ->whereIn("po_id", $groupPoIds)
+                ->groupBy('po_id')
+                ->get()
+                ->keyBy("po_id");
+
+            // ✅ Next Production
+            $nextProductions = DB::table("daily_productions")
+                ->select(
+                    DB::raw("SUM(prod_qty) as total"),
+                    "po_id",
+                    "e_po_no",
+                    "e_clr_name",
+                    "clr_qty"
+                )
+                ->where("prod_unit_id", $request->input['unit_id'])
+                ->where("mr_operation_type_id", $operation[1])
+                ->where("status", $status[1])
+                ->whereIn("po_id", $groupPoIds)
+                ->groupBy('po_id')
+                ->get()
+                ->keyBy("po_id");
+
+            // ✅ Validation loop
+            foreach ($groupPoIds as $poId) {
+
+                // Skip if no next production yet
+                if (isset($currentProductions[$poId]) && !isset($nextProductions[$poId])) {
                     continue;
                 }
 
-                $errBag[] = "PO: <span style=\"color: crimson; font-weight: 700;\">" . $currentProductions[$poId]->e_po_no . "</span> ( Color: <span style=\"color: crimson; font-weight: 700;\">" . $currentProductions[$poId]->e_clr_name . "</span> | PO Qty: <span style=\"color: crimson; font-weight: 700;\">" . $currentProductions[$poId]->clr_qty . "</span> ) can not be less than total Sewing Qty <span style=\"color: crimson; font-weight: 700;\">" . $nextProductions[$poId]->total . "</span> as total Cutting Qty <span style=\"color: crimson; font-weight: 700;\">" . $currentProductions[$poId]->total . "</span>";
-                // dd ($currentProductions[$poId], $nextProductions[$poId]);
+                if (isset($currentProductions[$poId]) && isset($nextProductions[$poId])) {
 
-                // throw new UserDisplayableException("PO: " . $currentProductions[$poId]->e_po_no . " ( Color: " . $currentProductions[$poId]->e_clr_name . " ) can not be less than total Sewing Qty " . $nextProductions[$poId]->total . " as total Cutting Qty " . $currentProductions[$poId]->total);
+                    $current = (int) $currentProductions[$poId]->total;
+                    $next = (int) $nextProductions[$poId]->total;
+
+                    if ($current >= $next) {
+                        continue;
+                    }
+
+                    $errBag[] =
+                        "PO: <span style=\"color: crimson; font-weight: 700;\">"
+                        . $currentProductions[$poId]->e_po_no .
+                        "</span> ( Color: <span style=\"color: crimson; font-weight: 700;\">"
+                        . $currentProductions[$poId]->e_clr_name .
+                        "</span> | PO Qty: <span style=\"color: crimson; font-weight: 700;\">"
+                        . $currentProductions[$poId]->clr_qty .
+                        "</span> ) can not be less than total "
+                        . $label . " Qty <span style=\"color: crimson; font-weight: 700;\">"
+                        . $current .
+                        "</span> against " . $currLabel . " operation Qty <span style=\"color: crimson; font-weight: 700;\">"
+                        . $next .
+                        "</span>";
+                }
             }
         }
 

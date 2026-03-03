@@ -401,6 +401,14 @@
                                                                             class="text-warning fa fa-file bigger-120"></i>
                                                                         <span class="text-black">Sales Contract (Commercial)</span>
                                                                     </a>
+                                                                    <a v-if="[197].includes(parseInt(row.mr_buyer_b_id))"
+                                                                        :href="url + '/merch/sales_contract/amendment_report_pdf_download_centric/' + row.id + '?lsa=1'"
+                                                                        type="button" target="_blank"
+                                                                        class="dropdown-item btn btn-sm btn-secondary hidden-print">
+                                                                        <i
+                                                                            class="text-warning fa fa-file bigger-120"></i>
+                                                                        <span class="text-black">Sales Contract (Commercial)</span>
+                                                                    </a>
                                                                     <a :href="url + '/merch/sales_contract/report_pdf_download/' + row.id"
                                                                         type="button" target="_blank"
                                                                         class="dropdown-item btn btn-sm btn-secondary hidden-print">

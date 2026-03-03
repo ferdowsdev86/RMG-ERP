@@ -3754,7 +3754,7 @@ class SalesContractController extends Controller
         ];
         $shipmetCountry = '';
         $buyerNotify = '';
-        if($sales->mr_buyer_b_id == 68){
+        if($sales->mr_buyer_b_id == 68 && !$type == 'lsa_sales_contract'){
             $shipmetCountry = 'USA/CANADA/MEXICO/CHILE/PERU/PANAMA/BOLIVIA/BRAZIL/COLOMBIA/ ARGENTINA/URUGUAY/VENEZULEA';
             $buyerNotify = "1. LEVI STRAUSS & CO. (LEVI'S PLAZA) 1155 BATTERY STREET SAN FRANCISCO, CA 94111, USA
                 <br>2. LEVI STRAUSS & CO. ( CANADA) INC. 90 CLAIREVILLE DRIVE ETOBICOKE ON CANADA M9W 5Y1
@@ -3876,10 +3876,9 @@ class SalesContractController extends Controller
             $canvas->page_text(520,800,"Page {PAGE_NUM} of {PAGE_COUNT}",null,10,[0, 0, 0]);
             return $pdf->stream( "sales-contract-" . $sales->lc_contract_no . ".pdf");
         }
-
         elseif ($sales->mr_buyer->b_id == 68) {
 
-            if(isset($sales->lsa_status) && $sales->lsa_status == 1){
+            if(isset($sales->lsa_status) && ($sales->lsa_status == 0 || $sales->lsa_status == 1)){
                 $byr = DB::table('mr_buyer')->select('b_id', 'b_name', 'b_shortname', 'b_address', 'terms_conditions_one', 'terms_conditions_two', 'terms_conditions_three')->where('b_shortname', 'ARAL')->first();
 
                 if($byr != null){
@@ -6675,7 +6674,7 @@ class SalesContractController extends Controller
             })
             ->leftJoin("hr_unit as u", "u.hr_unit_id", "s.hr_unit_id")
             ->leftJoin('cm_sales_contract_order as o', 'o.cm_sales_contract_amend_id', '=', 'a.id')
-            ->leftJoin('mr_purchase_order as p', 'p.mr_order_entry_order_id', 'o.mr_order_entry_order_id')
+            ->join('mr_purchase_order as p', 'p.mr_order_entry_order_id', 'o.mr_order_entry_order_id')
             // ->leftJoin('mr_order_entry as ord', 'odr.order_id', 'o.mr_order_entry_order_id')
             ->leftJoin('mr_material_color as c', 'c.clr_id', 'p.clr_id')
             ->leftJoin('mr_style as st', 'st.stl_id', 'o.stl_id')

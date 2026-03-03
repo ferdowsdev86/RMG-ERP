@@ -57,9 +57,6 @@
               <button class="btn btn-info btn-sm" @click="pdfDownload">
                 <i class="fa fa-file-pdf-o"></i>
               </button>
-              <button class="btn btn-info btn-sm" @click="pdfDownload">
-                <i class="fa fa-file-pdf-o"></i>
-              </button>
             </div>
           </div>
 
@@ -108,16 +105,16 @@
                     <td class="text-center" v-if="!filter.unit_id.includes(-1)">{{ dt.unit }}</td>
                     <td>{{ dt.department }}</td>
                     <td>[{{ dt.code }}] {{ dt.name }}</td>
-                    <td class="text-right">{{ Number(dt.approved_amount).toFixed(2) }}</td>
-                    <td class="text-right">{{ Number(dt.actual_amount).toFixed(2) }}</td>
-                    <td class="text-right">{{ Number(dt.balance_amount).toFixed(2) }}</td>
+                    <td class="text-right">{{ numberFormat(dt.approved_amount) }}</td>
+                    <td class="text-right">{{ numberFormat(dt.actual_amount) }}</td>
+                    <td class="text-right">{{ numberFormat(dt.balance_amount) }}</td>
                   </tr>
                   <tr>
                     <td class="text-center" colspan="4" v-if="!filter.unit_id.includes(-1)">Total</td>
                     <td class="text-center" colspan="3" v-else>Total</td>
-                    <td class="text-right">{{ total_approved_amount }}</td>
-                    <td class="text-right">{{ total_actual_amount }}</td>
-                    <td class="text-right">{{ total_balance_amount }}</td>
+                    <td class="text-right">{{ numberFormat(total_approved_amount) }}</td>
+                    <td class="text-right">{{ numberFormat(total_actual_amount) }}</td>
+                    <td class="text-right">{{ numberFormat(total_balance_amount) }}</td>
                   </tr>
                 </tbody>
               </table>
@@ -455,7 +452,7 @@ export default {
       return moment(date).format("DD-MMM-YYYY");
     },
     numberFormat(value) {
-      return new Intl.NumberFormat("en-IN").format(value);
+      return new Intl.NumberFormat("en-IN").format(parseFloat(value).toFixed(2));
     },
     printReport() {
       window.print();

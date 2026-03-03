@@ -1948,6 +1948,7 @@ class NewPIService
             $newMaster->ref_pi_id = $oldMaster->id;
             $newMaster->ref_pi_value = $oldMaster->total_pi_value;
             $newMaster->cancel_status = 1;
+            $newMaster->btb_status = 0;
             $newMaster->created_by = auth()->user()->id;
             $newMaster->created_at = now();
             $newMaster->updated_at = now();

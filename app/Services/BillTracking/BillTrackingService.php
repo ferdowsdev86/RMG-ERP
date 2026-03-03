@@ -249,10 +249,10 @@ class BillTrackingService
                 $credit_acc_id =  $bill_rcv_credit_acc_id;
                 $btb_insurance = DB::table('mbmcomm.btb_child_insurance as bci')
                 ->join('mbmcomm.btb_master as b','bci.btb_master_id','b.id')
-                ->join('mbmcomm.setup_insurance_company_name as ic','b.insurance_company_id','ic.id')
+                ->join('mr_supplier as ic','b.insurance_company_id','ic.sup_id')
                 ->join('mbmcomm.setup_lc_type as lt','b.lc_type_id','lt.id')
                 ->selectRaw("bci.id,bci.mc_prefix_code,bci.insurance_charge,bci.marine_cover_date,
-                bci.btb_master_id,b.lc_number,b.insurance_company_id,ic.company_name,b.lc_status,lt.lc_type_name,bci.receipt_no")
+                bci.btb_master_id,b.lc_number,b.insurance_company_id,ic.sup_name as company_name,b.lc_status,lt.lc_type_name,bci.receipt_no")
                 ->where('bci.bill_rcv_id',$billReceive->id)
                 ->first();
                 // $total_mc = collect($btb_insurances)->count();
@@ -1750,12 +1750,13 @@ class BillTrackingService
                     {
                         $btb_insurance = DB::table('mbmcomm.btb_child_insurance as bci')
                         ->join('mbmcomm.btb_master as b','bci.btb_master_id','b.id')
-                        ->join('mbmcomm.setup_insurance_company_name as ic','b.insurance_company_id','ic.id')
+                        ->join('mr_supplier as ic','b.insurance_company_id','ic.sup_id')
                         ->join('mbmcomm.setup_lc_type as lt','b.lc_type_id','lt.id')
                         ->selectRaw("bci.id,bci.mc_prefix_code,bci.insurance_charge,bci.marine_cover_date,
-                        bci.btb_master_id,b.lc_number,b.insurance_company_id,ic.company_name,b.lc_status,lt.lc_type_name,bci.receipt_no")
+                        bci.btb_master_id,b.lc_number,b.insurance_company_id,ic.sup_name as company_name,b.lc_status,lt.lc_type_name,bci.receipt_no")
                         ->where('bci.bill_rcv_id',$billReceive->id)
                         ->first();
+                        // dd($btb_insurance);
                         $json_details[] =  ['key'=> 'ILC NO.','value'=> $btb_insurance->lc_number];
                         $json_details[] =  ['key'=> 'FOREIGN/LOCAL','value'=> strtoupper($btb_insurance->lc_status)];
                         $json_details[] =  ['key'=> 'L/C TYPE','value'=> $btb_insurance->lc_type_name];
@@ -2350,9 +2351,9 @@ class BillTrackingService
         if($billReceive->bill_receive_type == 13) {
             $btb_insurance = DB::table('mbmcomm.btb_child_insurance as bci')
                                 ->join('mbmcomm.btb_master as b','bci.btb_master_id','b.id')
-                                ->join('mbmcomm.setup_insurance_company_name as ic','b.insurance_company_id','ic.id')
+                                ->join('mr_supplier as ic','b.insurance_company_id','ic.sup_id')
                                 ->selectRaw("bci.id,bci.mc_prefix_code,bci.insurance_charge,bci.marine_cover_date,
-                                bci.btb_master_id,b.lc_number,b.insurance_company_id,ic.company_name")
+                                bci.btb_master_id,b.lc_number,b.insurance_company_id,ic.sup_name as company_name")
                                 ->where('bci.bill_rcv_id',$billReceive->id)
                                 ->first();
 
@@ -2452,9 +2453,9 @@ class BillTrackingService
         if($billReceive->bill_receive_type == 13) {
             $btb_insurance = DB::table('mbmcomm.btb_child_insurance as bci')
                                 ->join('mbmcomm.btb_master as b','bci.btb_master_id','b.id')
-                                ->join('mbmcomm.setup_insurance_company_name as ic','b.insurance_company_id','ic.id')
+                                ->join('mr_supplier as ic','b.insurance_company_id','ic.sup_id')
                                 ->selectRaw("bci.id,bci.mc_prefix_code,bci.insurance_charge,bci.marine_cover_date,
-                                bci.btb_master_id,b.lc_number,b.insurance_company_id,ic.company_name")
+                                bci.btb_master_id,b.lc_number,b.insurance_company_id,ic.sup_name as company_name")
                                 ->where('bci.bill_rcv_id',$billReceive->id)
                                 ->first();
 
@@ -2535,9 +2536,9 @@ class BillTrackingService
         if($meta['bill_receive']->bill_receive_type == 13) {
             $btb_insurance = DB::table('mbmcomm.btb_child_insurance as bci')
                                 ->join('mbmcomm.btb_master as b','bci.btb_master_id','b.id')
-                                ->join('mbmcomm.setup_insurance_company_name as ic','b.insurance_company_id','ic.id')
+                                ->join('mr_supplier as ic','b.insurance_company_id','ic.sup_id')
                                 ->selectRaw("bci.id,bci.mc_prefix_code,bci.insurance_charge,bci.marine_cover_date,
-                                bci.btb_master_id,b.lc_number,b.insurance_company_id,ic.company_name")
+                                bci.btb_master_id,b.lc_number,b.insurance_company_id,ic.sup_name as company_name")
                                 ->where('bci.bill_rcv_id',$meta['bill_receive']->id)
                                 ->first();
 
@@ -2611,9 +2612,9 @@ class BillTrackingService
         if($meta['bill_receive']->bill_receive_type == 13) {
             $btb_insurance = DB::table('mbmcomm.btb_child_insurance as bci')
                                 ->join('mbmcomm.btb_master as b','bci.btb_master_id','b.id')
-                                ->join('mbmcomm.setup_insurance_company_name as ic','b.insurance_company_id','ic.id')
+                                ->join('mr_supplier as ic','b.insurance_company_id','ic.sup_id')
                                 ->selectRaw("bci.id,bci.mc_prefix_code,bci.insurance_charge,bci.marine_cover_date,
-                                bci.btb_master_id,b.lc_number,b.insurance_company_id,ic.company_name")
+                                bci.btb_master_id,b.lc_number,b.insurance_company_id,ic.sup_name as company_name")
                                 ->where('bci.bill_rcv_id',$meta['bill_receive']->id)
                                 ->first();
 

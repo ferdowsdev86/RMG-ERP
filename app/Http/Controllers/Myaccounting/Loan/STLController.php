@@ -41,11 +41,11 @@ class STLController extends Controller
     {
         return array(
             ['SL', 'SL'],
-            ['loan_type', 'loan_type_id'],
+            // ['loan_type', 'loan_type_id'],
             ['bank_account', 'bank_account_id'],
-            ['code', 'code', 'text-center'],
+            // ['code', 'code', 'text-center'],
             ['loan_ref', 'name', 'text-center'],
-            ['cycle', 'cycle', 'text-center'],
+            ['settlement_date', 'settlement_date', 'text-center'],
             ['principal', 'principal', 'text-center'],
             ['interest_rate', 'interest_rate', 'text-center'],
             ['number_of_installments', 'number_of_installments', 'text-center'],
@@ -60,20 +60,28 @@ class STLController extends Controller
             if (request()->ajax()) {
                 return Datatables::of(Loan::query()->type(Loan::TYPE_SHORT_TERM))
                     ->addIndexColumn()
-                    ->addColumn('loan_type', function($loan){
-                        return $loan->loanType ? $loan->loanType->name : '';
+                    // ->addColumn('loan_type', function($loan){
+                    //     return $loan->loanType ? $loan->loanType->name : '';
+                    // })
+                    ->editColumn('settlement_date', function($loan){
+                        return $loan->satelment_date;
                     })
                     ->editColumn('loan_ref', function($loan){
                         return $loan->name;
                     })
                     ->addColumn('bank_account', function($loan){
-                        return $loan->bankAccount ? $loan->bankAccount->name.' ('.$loan->bankAccount->number.')' : '';
+                        return $loan->bankAccount ? $loan->bankAccount->bank_name.' ('.$loan->bankAccount->number.')' : '';
                     })
-                    ->editColumn('cycle', function($loan){
-                        return ucwords($loan->cycle);
-                    })
+                    // ->editColumn('cycle', function($loan){
+                    //     return ucwords($loan->cycle);
+                    // })
                     ->editColumn('status', function($loan){
-                        return ucwords($loan->status);
+                        if($loan->is_sattle == 1){
+                            return 'Paid';
+                        } else {
+                            return 'Due';
+                        }
+                        // return ucwords($loan->status);
                     })
                     ->addColumn('actions', function($loan){
                         $actions = '';

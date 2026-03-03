@@ -107,8 +107,8 @@
                           <td class="text-center">{{ dt.unit?.hr_unit_short_name }}</td>
                           <td class="text-center">{{ dt.cost_center?.name }}</td>
                           <td class="text-center">{{ formatMonthYear(dt.month) }}</td>
-                          <td class="text-right">{{ dt.budget_amount }}</td>
-                          <td class="text-right">{{ dt.approved_amount }}</td>
+                          <td class="text-right">{{ numberFormat(dt.budget_amount) }}</td>
+                          <td class="text-right">{{ numberFormat(dt.approved_amount) }}</td>
                           <td nowrap>
                             {{ dt.budget_input_by?.name }} {{ dt.budget_input_by ? `(${dt.budget_input_by.associate_id})` : '' }}
                           </td>
@@ -231,10 +231,10 @@
                           <td></td>
                           <td class="text-right font-weight-bold">Total</td>
                           <td class="text-right font-weight-bold">
-                            {{ total_budget_amount }}
+                            {{ numberFormat(total_budget_amount) }}
                           </td>
                           <td class="text-right font-weight-bold">
-                            {{ total_approved_amount }}
+                            {{ numberFormat(total_approved_amount) }}
                           </td>
                           <td></td>
                           <td></td>
@@ -840,7 +840,7 @@ export default {
         this.child_data = row.childs.map((child) => ({
           ...child,
           budget_input_by: parseInt(child.budget_input_by),
-          approved_amount: child.approved_amount ?? child.budget_amount,
+          approved_amount: child.approved_amount ? child.approved_amount : child.budget_amount,
         }));
       } else {
         this.modalLoader = true;
@@ -963,7 +963,7 @@ export default {
       return moment(date).format("DD-MMM-YYYY");
     },
     numberFormat(value) {
-      return new Intl.NumberFormat("en-IN").format(value);
+      return new Intl.NumberFormat("en-IN").format(parseFloat(value).toFixed(2));
     },
     printReport() {
       window.print();

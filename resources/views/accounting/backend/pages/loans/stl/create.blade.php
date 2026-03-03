@@ -343,6 +343,7 @@
         let interest_rate = document.getElementById('interest_rate').value;
         let total_year = document.getElementById('total_year').value;
         let total_installment = document.getElementById('number_of_installments').value;
+        console.log(total_installment);
         let table = '';
         // console.log(`loan_type: ${loan_type}\nstart_date: ${start_date}\nend_date: ${end_date}\nsettlement_date: ${settlement_date}\ncycle: ${cycle}\nprincipal: ${principal}:interest_rate: ${interest_rate}\ntotal_installment: ${total_installment}`);
 

@@ -1523,7 +1523,9 @@ class RollUpdateController extends Controller
                 }
                 if ($roll->gi_details_id != null) {
                     $roll->cm_pi_details_id = $getGiChildPi[$roll->gi_details_id]->cm_pi_details_id ?? null;
-                    $roll->item_id = $getGiChildPi[$roll->gi_details_id]->mr_cat_item_id ?? null;
+                    if($roll->item_id == null) {
+                        $roll->item_id = $getGiChildPi[$roll->gi_details_id]->mr_cat_item_id ?? null;
+                    }
                     $roll->garment_qty = $getGiChildPi[$roll->gi_details_id]->garment_qty ?? $roll->garment_qty;
                     $roll->order_qty = $getGiChildPi[$roll->gi_details_id]->garment_qty ?? $roll->garment_qty;
                     $roll->clr_qty = $getGiChildPi[$roll->gi_details_id]->garment_qty ?? $roll->garment_qty;
@@ -1544,7 +1546,7 @@ class RollUpdateController extends Controller
                 }
                 return $roll;
             });
-            
+            // dd($rolls);
             $shrinkage_sheet = $rolls->first()->wash_type;
 
             $shrinkage_group_id = collect($rolls)->pluck('shrinkage_group')->unique()->values()->toArray();

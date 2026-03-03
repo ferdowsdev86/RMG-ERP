@@ -7,9 +7,11 @@ Please see the ERP Shade and Shrinkage report below:
 @component('mail::panel')
 **Buyer :** {{ $data['gate']->buyer_name ?? 'N/A' }}  
 **Style :** {{ $styles }}  
+**Season :** {{ $seasons }}  
 **Color :** {{ $data['clr_name'] ?? 'N/A' }}  
 **PKG :** {{ $data['gate']->packages ?? 'N/A' }}, 
-**Roll :** {{ $rollCount }}
+**Roll :** {{ $rollCount }}<br>
+**{{ $data['is_wash'] ? 'WASH' : 'NON-WASH' }}**
 
 <br>
 

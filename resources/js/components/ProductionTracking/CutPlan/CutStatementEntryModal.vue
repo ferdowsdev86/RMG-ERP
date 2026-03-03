@@ -304,7 +304,7 @@
                     Object.values(marker.shades).forEach(sh => {
                         // console.log(sh)
                         if(parseInt(sh.shade_qty) > 0 && (sh.shade_no == '' || sh.shade_no == null)){
-                            counter++;
+                            // counter++;
                         }
                     });
 

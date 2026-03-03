@@ -354,10 +354,16 @@ class SupplierPaymentService
                     $supplier_name = $supplier->sup_name;
                     $key_txt = 'PO NO.';
                     $adv_adj_acc = $supplier->advance_account_id;
+                    if($adv_adj_acc == ''){
+                        $adv_adj_acc = $accountDefaultSettings['supplier_advance_account'];
+                    } 
 
                     if($cq_project->count() > 0){
                         $adv_adj_acc = (isset($supplier->advance_account_id_project) && $supplier->advance_account_id_project > 0 ? $supplier->advance_account_id_project : $accountDefaultSettings['supplier_advance_account_project']);
                         $tp_acc_id = 182;
+                        if($adv_adj_acc == ''){
+                            $adv_adj_acc = $accountDefaultSettings['supplier_advance_account_project'];
+                        } 
                     }
                 } else {
                     $po_no = implode(', ',collect($request->bills)->pluck('invoice_no')->unique()->filter()->all());
@@ -569,9 +575,10 @@ class SupplierPaymentService
                     if($request->payment_type == 'Advance Adjustment'){
                         $jType = 5;
                     }
+
+                    dd($items);
     
                     $journal = saveLedgerEntries($jType, date('Y-m-d',strtotime($request->date_time)), 1, '', $request->notes, $items,  $exchangeRateId, 0, 0, 0, getCostCentreCompany($cost_center_id), $json_data);
-
                     if($journal['success'] == true){
                         $data['entry'][] = $journal['entry']->id;
                         $data['status'] = 'success';

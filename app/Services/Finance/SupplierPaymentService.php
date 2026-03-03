@@ -576,7 +576,7 @@ class SupplierPaymentService
                         $jType = 5;
                     }
 
-                    dd($items);
+                    // dd($items);
     
                     $journal = saveLedgerEntries($jType, date('Y-m-d',strtotime($request->date_time)), 1, '', $request->notes, $items,  $exchangeRateId, 0, 0, 0, getCostCentreCompany($cost_center_id), $json_data);
                     if($journal['success'] == true){

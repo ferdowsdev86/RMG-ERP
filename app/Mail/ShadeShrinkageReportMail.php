@@ -37,12 +37,13 @@ class ShadeShrinkageReportMail extends Mailable
     public function build()
     {
         $styles = $this->data['inspection_data']->pluck('stl_no')->unique()->sort()->implode(', ');
+        $seasons = $this->data['inspection_data']->pluck('se_name')->unique()->sort()->implode(', ');
         $rollCount = $this->data['inspection_data']->count();
 
         $data = $this->data;
         
         return $this->subject($this->subject)
-                    ->markdown('emails.shade-shrinkage-report', compact('data', 'styles', 'rollCount'))
+                    ->markdown('emails.shade-shrinkage-report', compact('data', 'styles', 'seasons', 'rollCount'))
                     ->attachData($this->excelData, $this->fileName, [
                         'mime' => 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheel',
                     ]);

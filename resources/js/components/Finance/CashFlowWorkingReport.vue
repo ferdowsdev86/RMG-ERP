@@ -85,6 +85,9 @@
                                                 {{ Number(dt.amount).toFixed(2) }}
                                             </td>
                                             <td class="text-right" v-for="(proj, i) in attrs.projections" :key="i">
+                                                <template v-if="dt.id == 1">
+                                                    {{ Number(dt.acc_rcv[proj.raw_month]?.amount ?? "").toFixed(2) }}
+                                                </template>
                                                 <template v-if="dt.id == 3">
                                                     {{ Number(dt.rawmp[proj.raw_month]?.amount ?? "").toFixed(2) }}
                                                 </template>
@@ -94,11 +97,20 @@
                                                 <template v-else-if="dt.id == 14">
                                                     {{ Number(dt.bank_charge_gen[proj.raw_month]?.amount ?? "").toFixed(2) }}
                                                 </template>
+                                                <template v-else-if="dt.id == 19">
+                                                    {{ Number(dt.disc_fact_avg[proj.raw_month]?.amount ?? "").toFixed(2) }}
+                                                </template>
                                                 <template v-else-if="dt.id == 10 || dt.id == 31">
                                                     {{ Number(dt.stl_drawdown[proj.raw_month]?.amount ?? "").toFixed(2) }}
                                                 </template>
                                                 <template v-else-if="dt.id == 20">
                                                     {{ Number(dt.stl_interest[proj.raw_month]?.amount ?? "").toFixed(2) }}
+                                                </template>
+                                                <template v-else-if="dt.id == 30">
+                                                    {{ Number(dt.cc_others_avg[proj.raw_month]?.amount ?? "").toFixed(2) }}
+                                                </template>
+                                                <template v-else-if="dt.id == 22">
+                                                    {{ dt.ait_cf }}
                                                 </template>
                                                 <template>
                                                     {{ dt.inp_proj[proj.raw_month]?.amount ?? "" }}

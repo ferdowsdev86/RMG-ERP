@@ -71,7 +71,7 @@
                                                 </template>
                                             </label>
                                         </div>
-                                        <div v-if="fields.opr_id == '3'" class="form-check form-check-inline">
+                                        <div v-if="fields.opr_id == '3' || fields.opr_id == '2'" class="form-check form-check-inline">
                                             <input v-model="fields.status" @input="onSearch" class="form-check-input"
                                                 type="radio" id="outside_Out" :value="'outside_Out'">
                                             <label class="form-check-label" for="outside_Out">
@@ -221,6 +221,7 @@
                                                         <th v-if="fields.opr_id == 1" style="vertical-align: middle;" width="8%">
                                                             Balance</th>
                                                         <th v-else style="vertical-align: middle;" width="8%">WP</th>
+                                                        <th v-if="fields.opr_id == 3 && fields.status == 'In'" style="vertical-align: middle;" width="8%">Action</th>
                                                     </tr>
                                                 </thead>
 
@@ -713,6 +714,7 @@
                                                                 <!-- <td v-if="fields.opr_id == 1">{{ pro.totalOutBalance }}</td> -->
                                                                 <!-- <td v-else>{{ pro.wp }}</td> -->
                                                                 <td>{{ pro.wp }}</td>
+                                                                <td><button type="button" class="btn btn-sm btn-success" @click="individualProd(prd_data, key)">Save</button></td>
                                                             </tr>
 
                                                             <tr v-if="prd_data.value.length > 1" class="type-active">
@@ -1782,6 +1784,44 @@ export default {
         this.fields.production_date = this.attributes.current_date;
     },
     methods: {
+        individualProd(data, key) {
+            axios.post('/production-tracking/individual-prod-save', { data: data, key: key, fields: this.fields })
+                .then(response => {
+                    $('.app-loader').hide();
+                    $.notify(response.data.message, 'success');
+                    if (response.data.type === 'success') {
+                        this.dailyProductionLoad();
+                    }
+                })
+                .catch(error => {
+                    $('.app-loader').hide();
+                    if (error && error.response && (error.response.status == 419 || error.response.status == 401)) {
+                        $.notify("Your session has expired. Redirect to login in 3 second.", "error");
+
+                        setTimeout(() => {
+                            window.location.replace(`${window.location.origin}/login`);
+                        }, 3000);
+                    }
+
+                    if (error && error.response && error.response.data && error.response.data.message) {
+                        $.notify(error.response.data.message, error.response.data.status ?? "error");
+                    }
+
+                    if (error && error.response && error.response.status == 400 && error.response.data.data && error.response.data.data.length > 0) {
+                        this.errorBag = error.response.data.data;
+                        $.notify(error.response.data.message, "error");
+                    }
+
+                    if (error && error.response && error.response.status == 422) {
+                        let x = error.response.data.messages;
+
+                        x.forEach(function (y) {
+                            $.notify(y, "error");
+                        });
+                        // console.log(error.response.data.messages);
+                    }
+                });
+        },
         openExchangeModal(data) {
             console.log(data.po_id, data.hr_line_id, data.in_qty, data.prod_unit_id, data.prod_date)
             axios.get('/production-tracking/get-exchange-data', { 

@@ -595,57 +595,61 @@ class SalaryRepository implements SalaryInterface
             
         }
         
-        if(in_array($value['as_unit_id'], [1,2,3,4,5,9,10]) || in_array($value['as_location'], [12,13])){
-            $getBill = DB::table('hr_bill')
-                ->select('bill_type', 'amount')
-                ->where('as_id', $value['as_id'])
-                ->whereBetween('bill_date', [$value['firstDayMonth'], $value['lastDayMonth']])
-                ->where('pay_status', 0)
-                ->get();
-            $billType = collect($getBill)->groupBy('bill_type', true)->map(function($q){
-                return $q->sum('amount')??0;
-            });
-            $tiffinBill = $billType[1]??0;
-            $nightBill = $billType[5]??0;
-            $dinnerBill = $billType[2]??0;
+        /*if(in_array($value['as_unit_id'], [1,2,3,4,5,9,10,19]) || in_array($value['as_location'], [12,13])){
             
-            if((in_array($value['as_unit_id'], [1,4,5,9,10]) || in_array($value['as_location'], [12,13])) && $value['as_ot'] == 1){
-                $bill = collect($getBill)->sum('amount')??0;
-                $iftarBill = $billType[4]??0;
-            }else{
-                $bill = collect($getBill)->whereIn('bill_type', [1,2,5])->sum('amount')??0;
-            }
-            
-            if($value['as_unit_id'] == 2){
-                $checkModify = DB::table('hr_salary_modify_log')->select('unit_id', 'tiffin_status', 'night_status')->where('unit_id', $value['as_unit_id'])->where('s_month', $value['month'])->where('s_year', $value['year'])->where('status', 1)->first();
-                if($checkModify != null){
-                    $flag = 0;
-                    $sectionId = collect(subSection_by_id())->where('hr_subsec_id', $value['as_subsection_id'])->pluck('hr_subsec_section_id')->first()??'';
-                    if(in_array($sectionId, [127,171]) && in_array($value['as_designation_id'], [255,256, 271, 272, 302, 315, 355, 371])){
-                        $flag = 1;
-                    }elseif(in_array($sectionId, [124,170]) && in_array($value['as_designation_id'], [225,354, 432, 436])){
-                        $flag = 1;
-                    }
-                    $tiffBillCount = collect($getBill)->where('bill_type', 1)->count()??0;
+        }*/
+        $getBill = DB::table('hr_bill')
+            ->select('bill_type', 'amount')
+            ->where('as_id', $value['as_id'])
+            ->whereBetween('bill_date', [$value['firstDayMonth'], $value['lastDayMonth']])
+            ->where('pay_status', 0)
+            ->get();
+        $billType = collect($getBill)->groupBy('bill_type', true)->map(function($q){
+            return $q->sum('amount')??0;
+        });
+        $tiffinBill = $billType[1]??0;
+        $nightBill = $billType[5]??0;
+        $dinnerBill = $billType[2]??0;
+        
+        /*if((in_array($value['as_unit_id'], [1,4,5,9,10,19]) || in_array($value['as_location'], [12,13])) && $value['as_ot'] == 1){
+            $bill = collect($getBill)->sum('amount')??0;
+            $iftarBill = $billType[4]??0;
+        }else{
+            $bill = collect($getBill)->whereIn('bill_type', [1,2,5])->sum('amount')??0;
+        }*/
+        $bill = collect($getBill)->sum('amount')??0;
+        $iftarBill = $billType[4]??0;
+        
+        if($value['as_unit_id'] == 2){
+            $checkModify = DB::table('hr_salary_modify_log')->select('unit_id', 'tiffin_status', 'night_status')->where('unit_id', $value['as_unit_id'])->where('s_month', $value['month'])->where('s_year', $value['year'])->where('status', 1)->first();
+            if($checkModify != null){
+                $flag = 0;
+                $sectionId = collect(subSection_by_id())->where('hr_subsec_id', $value['as_subsection_id'])->pluck('hr_subsec_section_id')->first()??'';
+                if(in_array($sectionId, [127,171]) && in_array($value['as_designation_id'], [255,256, 271, 272, 302, 315, 355, 371])){
+                    $flag = 1;
+                }elseif(in_array($sectionId, [124,170]) && in_array($value['as_designation_id'], [225,354, 432, 436])){
+                    $flag = 1;
+                }
+                $tiffBillCount = collect($getBill)->where('bill_type', 1)->count()??0;
 
-                    if($tiffBillCount > 0){
-                        if($checkModify->tiffin_status == 1){
-                            $tiffinBill = $flag == 1?($tiffBillCount*35):($tiffBillCount*30);
-                        }
-                        $nightBill = 0;
-                        $bill = $tiffinBill + $dinnerBill + $iftarBill;
+                if($tiffBillCount > 0){
+                    if($checkModify->tiffin_status == 1){
+                        $tiffinBill = $flag == 1?($tiffBillCount*35):($tiffBillCount*30);
                     }
-                }   
-            }
-            if(!in_array($value['as_unit_id'], [2,3])) {
-                $incentiveBonus = DB::table('hr_incentive_bonus')
-                    ->select('amount')
-                    ->where('as_id', $value['as_id'])
-                    ->whereBetween('date', [$value['firstDayMonth'], $value['lastDayMonth']])
-                    ->where('pay_status', 0)
-                    ->sum('amount')??0;
-            }
+                    $nightBill = 0;
+                    $bill = $tiffinBill + $dinnerBill + $iftarBill;
+                }
+            }   
         }
+        if(!in_array($value['as_unit_id'], [2,3,8])) {
+            $incentiveBonus = DB::table('hr_incentive_bonus')
+                ->select('amount')
+                ->where('as_id', $value['as_id'])
+                ->whereBetween('date', [$value['firstDayMonth'], $value['lastDayMonth']])
+                ->where('pay_status', 0)
+                ->sum('amount')??0;
+        }
+        
         return [
             'leaveAdjust' => ((float) $leaveAdjust),
             'incrementAdjust' => ((float) $incrementAdjust),

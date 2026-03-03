@@ -2,85 +2,100 @@
 	<div>
 		<div class="panel panel-info">
           <div class="panel-body">
-            <div class="data-indexing" id="data-indexing" style="position:relative">
-                <div class="row">
-                    <div class="col-2 pr-0">
-                        <div class="form-group has-float-label has-required select-search-group">
-                            <v-select v-model="fields.unit_id" :options="attributes.units" label="hr_unit_short_name" :reduce="hr_unit_short_name=>hr_unit_short_name.hr_unit_id" placeholder="Choose Unit..." id="unit" @input="onChangeProcess()">
-                                <template slot="option.hr_unit_id" slot-scope="option">
-                                  <div style="display: flex; align-items: baseline">
-                                    <p>{{ option.hr_unit_short_name }}</p>
-                                  </div>
-                                </template>
-                            </v-select>
-                          <label for="unit">Unit</label>
+            <div class="row">
+                <div class="col data-indexing" id="data-indexing" style="position:relative">
+                    <div class="row">
+                        <div class="col-2 pr-0">
+                            <div class="form-group has-float-label has-required select-search-group">
+                                <v-select v-model="fields.unit_id" :options="attributes.units" label="hr_unit_short_name" :reduce="hr_unit_short_name=>hr_unit_short_name.hr_unit_id" placeholder="Choose Unit..." id="unit" @input="onChangeProcess()">
+                                    <template slot="option.hr_unit_id" slot-scope="option">
+                                      <div style="display: flex; align-items: baseline">
+                                        <p>{{ option.hr_unit_short_name }}</p>
+                                      </div>
+                                    </template>
+                                </v-select>
+                              <label for="unit">Unit</label>
+                            </div>
                         </div>
+                        
+                        <div class="col-2 pr-0">
+                            <div class="form-group has-float-label has-required">
+                              <input type="date" class="report_date form-control" id="from_date" v-model="fields.from_date" placeholder="YYYY-MM-DD" required="required" @input="onChangeProcess()" :max="attributes.max_date" autocomplete="off" />
+                              <label for="from_date">From Date</label>
+                            </div>
+                        </div>
+                        <div class="col-2 pr-0">
+                            <div class="form-group has-float-label has-required">
+                              <input type="date" class="report_date form-control" id="to_date" v-model="fields.to_date" placeholder="YYYY-MM-DD" required="required" @input="onChangeProcess()" :max="attributes.max_date" autocomplete="off" />
+                              <label for="to_date">To Date</label>
+                            </div>
+                        </div>
+                        
+                        <div class="col-2 pr-0">
+                            <div class="form-group has-float-label has-required select-search-group">
+                                <v-select v-model="setBill" :options="attributes.bill_type" label="name" :reduce="name=>name" placeholder="Choose Bill..." id="bill_type" @input="onChangeProcess()">
+                                </v-select>
+                              <label for="bill_type">Bill Type</label>
+                            </div>
+                        </div>
+                        <div class="col-2 pr-0" v-if="fields.unit_id == 2 || fields.unit_id == 1 || fields.unit_id == 3">
+                            <div class="form-group has-float-label has-required">
+                                <v-select v-model="fields.billing_time" :options="billing_time" placeholder="Choose..." label="label" :reduce="(report_type) => report_type.key" required id="billing-time">
+                                </v-select>
+                                <label for="billing-time">Category</label>
+                            </div>
+                        </div>
+                        <div class="col-2">
+                            <div class="form-group">
+                              <button @click="generate()" class="btn btn-primary nextBtn btn-lg pull-right" type="button" id="unitFromBtn"><i class="fa fa-search"></i> Process</button>
+                            </div>
+                        </div>
+                        <div class="col-10 pr-0">
+                            <div class="form-group has-float-label select-search-group mb-0 booking_no">
+                                <v-select class="auto-width-select" multiple taggable v-model="fields.exclusion" placeholder="Enter remove associates..." @paste.native="handlePaste" />
+                                <label for="font-weight-bold"> <b class="text-dark">Exclude Associate</b> </label>
+                            </div>
+                        </div>
+                        <div class="col-2">
+                            <div class="form-group has-float-label has-required select-search-group mb-0 booking_no">
+                                <a class="btn btn-sm btn-danger" @click="clearExclude"><i class="fa fa-close"></i> Clear</a>
+                            </div>
+                        </div> 
                     </div>
-                    
-                    <div class="col-2 pr-0">
-                        <div class="form-group has-float-label has-required">
-                          <input type="date" class="report_date form-control" id="from_date" v-model="fields.from_date" placeholder="YYYY-MM-DD" required="required" @input="onChangeProcess()" :max="attributes.max_date" autocomplete="off" />
-                          <label for="from_date">From Date</label>
-                        </div>
+                    <div class="row" v-if="initialFlag">
+                        <div style="position: absolute; width: 100%; height: 100%; top: -8px; left: -8px; background: #000; opacity: 0.2; border-radius: 10px;"></div>
                     </div>
-                    <div class="col-2 pr-0">
-                        <div class="form-group has-float-label has-required">
-                          <input type="date" class="report_date form-control" id="to_date" v-model="fields.to_date" placeholder="YYYY-MM-DD" required="required" @input="onChangeProcess()" :max="attributes.max_date" autocomplete="off" />
-                          <label for="to_date">To Date</label>
-                        </div>
-                    </div>
-                    
-                    <div class="col-2 pr-0">
-                        <div class="form-group has-float-label has-required select-search-group">
-                            <v-select v-model="setBill" :options="attributes.bill_type" label="name" :reduce="name=>name" placeholder="Choose Bill..." id="bill_type" @input="onChangeProcess()">
-                            </v-select>
-                          <label for="bill_type">Bill Type</label>
-                        </div>
-                    </div>
-                    <div class="col-2 pr-0" v-if="fields.unit_id == 2 || fields.unit_id == 1 || fields.unit_id == 3">
-                        <div class="form-group has-float-label has-required">
-                            <v-select v-model="fields.billing_time" :options="billing_time" placeholder="Choose..." label="label" :reduce="(report_type) => report_type.key" required id="billing-time">
-                            </v-select>
-                            <label for="billing-time">Category</label>
-                        </div>
-                    </div>
-                    <div class="col-2">
-                        <div class="form-group">
-                          <button @click="generate()" class="btn btn-primary nextBtn btn-lg pull-right" type="button" id="unitFromBtn"><i class="fa fa-search"></i> Process</button>
-                        </div>
-                    </div>  
-                </div>
-                <div class="row" v-if="initialFlag">
-                    <div style="position: absolute; width: 100%; height: 100%; top: -8px; left: -8px; background: #000; opacity: 0.2; border-radius: 10px;"></div>
                 </div>
             </div>
-            <div class="data-process-section" id="data-processing" v-if="resultFlag">
-                <div class="panel panel-success">
-                    <div class="panel-heading"><h6>Data Process - {{ setBill.name }} Bill Generate {{ fields.from_date }} TO {{ fields.to_date }}</h6></div>
-                    <div class="panel-body" style="background: #fbfbfb;">
-                        <div class="msg" id="top-msg">
-                            <template v-for="item in process">
-                                <div v-if="item.flag" :class="'alert alert-'+item.status">
-                                    <span class="alert-icon-sm">
-                                        <i v-if="item.status == 'info'" class="fa fa-angle-double-right"></i>
-                                        <i v-if="item.status == 'warning'" class="fa fa-refresh fa-spin"></i>
-                                        <i v-if="item.status == 'success'" class="fa fa-check"></i>
-                                        <i v-else class="fa fa-exclamation-triangle"></i>
-                                    </span>
-                                    <div class="notification-info">
-                                        <h5 class=""> {{ item.name }} Process - {{ item.message }}
-                                        </h5>
+            <div class="row">
+                <div class="col data-process-section" id="data-processing" v-if="resultFlag">
+                    <div class="panel panel-success">
+                        <div class="panel-heading"><h6>Data Process - {{ setBill.name }} Bill Generate {{ fields.from_date }} TO {{ fields.to_date }}</h6></div>
+                        <div class="panel-body" style="background: #fbfbfb;">
+                            <div class="msg" id="top-msg">
+                                <template v-for="item in process">
+                                    <div v-if="item.flag" :class="'alert alert-'+item.status">
+                                        <span class="alert-icon-sm">
+                                            <i v-if="item.status == 'info'" class="fa fa-angle-double-right"></i>
+                                            <i v-if="item.status == 'warning'" class="fa fa-refresh fa-spin"></i>
+                                            <i v-if="item.status == 'success'" class="fa fa-check"></i>
+                                            <i v-else class="fa fa-exclamation-triangle"></i>
+                                        </span>
+                                        <div class="notification-info">
+                                            <h5 class=""> {{ item.name }} Process - {{ item.message }}
+                                            </h5>
+                                        </div>
                                     </div>
+                                </template>
+                                <hr>
+                                <div class="notification-info">
+                                    <h5 class=""> {{ resultMsg }}</h5>
                                 </div>
-                            </template>
-                            <hr>
-                            <div class="notification-info">
-                                <h5 class=""> {{ resultMsg }}</h5>
                             </div>
                         </div>
                     </div>
                 </div>
-            </div>
+            </div> 
           </div>
         </div>
         
@@ -109,6 +124,7 @@
 					bill_type: '',
 					from_date: '',
 					to_date: '',
+                    exclusion: [],
                     billing_time: 0
 				}
 			}
@@ -125,6 +141,14 @@
                     return ;
                 }
                 this.fields.bill_type = this.setBill.id;
+                if(this.fields.bill_type == 4) {
+                    this.process = [
+                        {'flag':true, 'name': 'Initial', 'status':'info', 'value':1, 'message':'Processing'},
+                        {'flag':false, 'name': 'Remove if already generate Bill', 'status':'warning', 'value':2, 'message':'Processing'},
+                        {'flag':false, 'name': 'Generate Bill', 'status':'warning', 'value':3, 'message':'Processing'},
+                    ];
+                    return ;
+                }
                 if(this.fields.unit_id == 1 || this.fields.unit_id == 10){
                     if(this.setBill.id == 1 || this.setBill.id == 2 || this.setBill.id == 5){
                         this.process = [
@@ -259,6 +283,29 @@
                     this.resultMsg = 'Bill Process completed successfully';
                     this.initialFlag = false;
                 }
+            },
+            handlePaste(e) {
+                e.preventDefault();
+
+                if (!Array.isArray(this.fields.exclusion)) {
+                    this.fields.exclusion = [];
+                }
+
+                const pastedText = (e.clipboardData || window.clipboardData).getData('text');
+
+                const values = pastedText
+                    .split(/\r?\n|\t|,/)
+                    .map(v => v.trim())
+                    .filter(v => v);
+
+                values.forEach(val => {
+                    if (!this.fields.exclusion.includes(val)) {
+                        this.fields.exclusion.push(val);
+                    }
+                });
+            },
+            clearExclude() {
+                this.fields.exclusion = [];
             }
 		}
 	}

@@ -36,6 +36,26 @@ class TrialBalanceController extends Controller
         $startDate = $request->from_date;
         $endDate   = $request->to_date;
         $openingDate = '2024-10-31';
+        //Retained Earnings
+        $ex_rv_coas = ChartOfAccount::where(function($q){
+            $q->where('code', 'like', '4%')
+            ->orWhere('code', 'like', '5%');
+        })->pluck('id');
+
+        $ret_earnings = DB::table('pms.entries as e')
+        ->join('pms.entry_items as ei', 'ei.entry_id', 'e.id')
+        ->whereIn('ei.chart_of_account_id', $ex_rv_coas)
+        ->whereDate('e.date', '<', $startDate)
+        ->whereDate('e.date', '>', '2024-10-31')
+        ->selectRaw("
+            COALESCE(SUM(
+                CASE 
+                    WHEN ei.debit_credit = 'D' THEN ei.amount 
+                    ELSE -ei.amount 
+                END
+            ), 0) as amount
+        ")
+        ->value('amount');
 
         $upd = [156, 157, 164, 167, 190, 191, 192, 193, 194, 195, 201, 202, 203, 204, 205, 206, 207, 211, 213, 214, 215, 217, 218, 219, 221];
         $leadger_heads = DB::table('pms.chart_of_accounts as coa')
@@ -112,11 +132,20 @@ class TrialBalanceController extends Controller
         // dd($openingBalances, $openingBalances2, $startDate, $openingDate, $unit_id);
         $opBals = [];
         foreach($openingBalances as $op_ftc){
+            $op_bal = 0;
+            if(isset($openingBalances2[$op_ftc->id])){
+                $op_bal = $openingBalances2[$op_ftc->id]->op_bal + $op_ftc->op_bal;
+            } else {
+                $op_bal = $op_ftc->op_bal;
+            }
+            if($op_ftc->id == 1105){
+                $op_bal += $ret_earnings;
+            }
             $opBals[$op_ftc->id] = [
                 'id' => $op_ftc->id,
                 'name' => $op_ftc->name,
                 'code' => $op_ftc->code,
-                'opening_balance' => isset($openingBalances2[$op_ftc->id]) ? $openingBalances2[$op_ftc->id]->op_bal + $op_ftc->op_bal : $op_ftc->op_bal,
+                'opening_balance' => $op_bal,
             ];
         }
 

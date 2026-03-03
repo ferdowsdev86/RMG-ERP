@@ -936,7 +936,7 @@ class ReportBuilderController extends Controller
 
     private function _paymentStatementOfGslReport($input)
     {
-        // dd($input->invoices);
+        
 
         // return DB::table("mbmcomm.export_master as m")
         //             ->select(
@@ -960,7 +960,13 @@ class ReportBuilderController extends Controller
         //             ->groupBy("m.id")
         //             ->get();
 
-        return DB::table("mbmcomm.export_master as m")
+        $invoices = collect(explode(' ', $input['export_invoices']))->map(function ($item) {
+            $item = trim($item);
+
+            return $item;
+        })->toArray();
+
+        $data = DB::table("mbmcomm.export_master as m")
                     ->select([
                         "m.invoice_no",
                         DB::raw("GROUP_CONCAT(po.po_no SEPARATOR ', ') as po"),
@@ -980,9 +986,16 @@ class ReportBuilderController extends Controller
                     ])
                     ->leftJoin("mbmcomm.export_child_po_info as epo", "epo.export_master_id", "m.id")
                     ->leftJoin("mr_purchase_order as po", "po.po_id", "epo.mr_purchase_order_id")
-                    ->whereIn("m.id", $input['invoices'])
+                    ->when(count($invoices) && $invoices[0] != '', function($q) use ($invoices) {
+                        $q->whereIn('m.invoice_no', $invoices);
+                    })
+                    ->when(!empty($input['invoices']), function($q) use ($input) {
+                        $q->whereIn("m.id", $input['invoices']);
+                    })
                     ->groupBy("m.id")
                     ->get();
+        
+        return $data;
     }
 
     public function _importVatReport($input)
@@ -4106,6 +4119,7 @@ class ReportBuilderController extends Controller
             DB::raw("DATE_FORMAT(e.ex_factory_date,'%d-%b-%y') as ex_fty"),
             DB::raw("DATE_FORMAT(d.po_ex_fty,'%d-%b-%y') as actual_ex_fty"),
             DB::raw("DATE_FORMAT(d.po_ex_fty,'%b-%Y') as po_delivery_month"),
+            DB::raw("CASE WHEN e.finance_vessel_sail IS NOT NULL THEN DATE_FORMAT(e.finance_vessel_sail,'%d-%b-%y') ELSE '' END as finance_vessel_sail"),
             DB::raw("DATE_FORMAT(e.vessel_sail,'%d-%b-%y') as vessel_sail"),'e.item','st.stl_no as style','a.garment_description','bom.post_cm',
             'o.order_code as order_no', 'o.os_status','o.order_status as status','o.mr_season_se_id','o.unit_id as contract_unit_id', 'o.prod_unit','o.order_id', 'o.order_qty',
             'd.po_no','a.inv_qty as ship_qty','a.value as ship_value','d.po_qty',
@@ -4142,8 +4156,6 @@ class ReportBuilderController extends Controller
                 $q->where('f.hr_unit',$input['unit']);
             }elseif($input['unit_type'] == 2){
                 $q->where('a.production_unit_id',$input['unit']);
-            }else{
-                $q->where('o.factory_unit_id',$input['unit']);
             }
         })
         ->when(isset($input['factory_commercial']) && !empty($input['factory_commercial']),function($q) use ($input){
@@ -4161,7 +4173,13 @@ class ReportBuilderController extends Controller
             }
         })
         ->when($input['report_type'] == 'po_wise_ex_bd' && !empty($input['from_date']) && !empty($input['to_date']),function($q) use ($input){
-            $q->whereBetween('e.vessel_sail',[$input['from_date'],$input['to_date']]);
+            if($input['factory_commercial'] == 1)
+            {
+                    $q->whereBetween('e.vessel_sail',[$input['from_date'],$input['to_date']]);
+            }else{
+                    $q->whereBetween('e.finance_vessel_sail',[$input['from_date'],$input['to_date']]);
+            }
+           
         })
         ->when($input['report_type'] == 'po_wise_ex_fty',function($q){
             $q->where(function($e){
@@ -4260,6 +4278,14 @@ class ReportBuilderController extends Controller
             $q->production_unit = $units[$q->prod_unit]??null;
             return $q;
         });
+        if(isset($input['unit']) && !empty($input['unit']))
+        {
+            if($input['unit_type'] == 3)
+            {
+                $factory_unit = $units[$input['unit']]; 
+                $po_list = $po_list->where('factory_unit',$factory_unit);
+            }
+        }
         return $po_list;
     }
 

@@ -33,6 +33,12 @@ class TransferInventoryAccessoriesController extends Controller
         return view('store_inventory.index');
     }
 
+    public function userUnitPermission()
+    {
+        $unitPermission = explode(',', auth()->user()->unit_permissions);
+        return response()->json($unitPermission);
+    }
+
 
     public function dataTable(Request $request)
     {
@@ -41,7 +47,8 @@ class TransferInventoryAccessoriesController extends Controller
             ->leftJoin('hr_unit as h','pcm.to_unit_id','h.hr_unit_id')
             ->leftJoin('users as us','pcm.created_by','us.id')
             ->leftJoin('users as us2','pcm.received_by','us2.id')
-            ->select('pcm.*','u.hr_unit_short_name as from_unit','h.hr_unit_short_name as to_unit','us.name as sender','us2.name as receiver')
+            ->select('pcm.*','u.hr_unit_short_name as from_unit','h.hr_unit_short_name as to_unit','us.name as sender','us2.name as receiver',
+            DB::raw('(SELECT SUM(cg.receive_qty) FROM mbm_production.pr_challan_accessories as cg WHERE cg.pr_challan_master_id=pcm.id) as received_qty'))
             ->when($request->filled('challan_no'), function ($q) use ($request) {
                 $q->where('pcm.challan_no', 'like', "%{$request->challan_no}%");
             })
@@ -79,10 +86,10 @@ class TransferInventoryAccessoriesController extends Controller
             ->where('pcm.rm_garment',1)
             ->where('pcm.material_type',2)
             ->where('pcm.draft_status',2)
-            ->whereNull('pcm.os_unit_id')
-            ->when(!auth()->user()->hasRole('Super Admin') && !auth()->user()->hasRole('Developer'), function ($q) {
-                $q->whereIn('pcm.to_unit_id',collect(unit_by_id())->pluck('hr_unit_id')->all());
-            });
+            ->whereNull('pcm.os_unit_id');
+            // ->when(!auth()->user()->hasRole('Super Admin') && !auth()->user()->hasRole('Developer'), function ($q) {
+            //     $q->whereIn('pcm.to_unit_id',collect(unit_by_id())->pluck('hr_unit_id')->all());
+            // });
            
 
         if($request->excel == true || $request->csv == true){

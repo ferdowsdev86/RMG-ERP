@@ -451,8 +451,7 @@
                                             <div class="col-md-3 py-0">
                                                 <div class="form-group has-float-label">
                                                     <template v-if="data.value.vessel_sail_approve_status !== 'approved'">
-                                                        <input type="date" id="vessel_sail" :disabled="parseInt(data.value.vessel_sail_lock_status) === 1 ? true  : false" v-model="
-                                                        inputField.vessel_sail" :min="min_date" class="form-control" autocomplete="off" />
+                                                        <input type="date" id="vessel_sail"  v-model="inputField.vessel_sail" :min="min_date" class="form-control" autocomplete="off" />
                                                     </template>
                                                     <template v-else>
                                                         <input type="date" id="vessel_sail" :min="min_date" disabled :value="inputField.vessel_sail" class="form-control" autocomplete="off" />
@@ -899,7 +898,7 @@ export default {
         this.inputField.weight_record_status = this.resultData.weight_record_status;
         this.inputField.po_list = this.resultData.po_list;
         this.loader = false;
-        this.min_date = moment().subtract(3, 'days').format("YYYY-MM-DD");
+        this.min_date = moment().subtract(1, 'months').startOf('month').format("YYYY-MM-DD");
     },
     computed: {},
     methods: {

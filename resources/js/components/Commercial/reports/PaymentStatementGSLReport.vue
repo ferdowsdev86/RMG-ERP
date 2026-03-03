@@ -26,7 +26,7 @@
                                         <table class="table table-bordered">
                                             <thead>
                                                 <tr>
-                                                    <th colspan="16" class="text-center">PAYMENT STATEMENT OF GREAT SYNERGY LTD VALUE DATE:</th>
+                                                    <th colspan="16" class="text-center">PAYMENT STATEMENT OF GREAT SYNERGY LTD</th>
                                                 </tr>
                                                 <tr>
                                                     <th rowspan="2">TRANSACTION #</th>

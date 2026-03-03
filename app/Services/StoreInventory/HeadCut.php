@@ -138,7 +138,8 @@ class HeadCut
             $summaries = (clone $baseQuery)->groupBy(
                 DB::raw('DATE(f.headcut_date)'), 
                 // 'f.time_slot',
-                DB::raw("CASE WHEN f.headcut_date BETWEEN '2026-02-18' AND '2026-03-20' AND f.time_slot = '6 AM - 7 AM' THEN '8 AM - 9 AM' WHEN f.headcut_date BETWEEN '2026-02-18' AND '2026-03-20' AND f.time_slot = '7 AM - 8 AM' THEN '9 AM - 10 AM' ELSE f.time_slot END") 
+                DB::raw("CASE WHEN f.headcut_date BETWEEN '2026-02-18' AND '2026-03-20' AND f.time_slot = '6 AM - 7 AM' THEN '8 AM - 9 AM' WHEN f.headcut_date BETWEEN '2026-02-18' AND '2026-03-20' AND f.time_slot = '7 AM - 8 AM' THEN '9 AM - 10 AM' ELSE f.time_slot END"),
+                'f.headcut_table'
                 // 'gi.mr_buyer_b_id', 
                 // 'gi.mr_supplier_id', 
                 // 'f.art_id', 

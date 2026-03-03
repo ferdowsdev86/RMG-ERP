@@ -110,6 +110,20 @@
                 Purchase Contract # {{ $data['sales_contract'] }}
             </td>
         </tr>
+
+        @if ($data['amendment_no'] > 0)
+        <tr style="border:none;">
+            <td style="width:30%; text-align:left; vertical-align:top; border:none; padding: 5px 0px;">
+                
+            </td>
+            <td style="width:30%; text-align:center; vertical-align:top; border:none; padding: 5px 0px;">
+                
+            </td>
+            <td style="width:40%; border:none; padding: 5px 0px;">
+                Amendment # {{ $data['amendment_no'] }}
+            </td>
+        </tr>
+        @endif
         {{-- <tr style="border:none;">
             <td style="width:30%; text-align:left; vertical-align:top; border:none; padding: 5px 0px;">
                 &nbsp;

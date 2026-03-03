@@ -352,6 +352,31 @@
                                 }}
                               </th>
                             </tr>
+                            <tr class="text-right">
+                              <th colspan="4">Different</th>
+                              <th>{{ numberFormat(totalOpeningBalance - (totalCreditOpeningBalance < 0
+                                      ? -totalCreditOpeningBalance
+                                      : totalCreditOpeningBalance) > 0 ? totalOpeningBalance - (totalCreditOpeningBalance < 0
+                                      ? -totalCreditOpeningBalance
+                                      : totalCreditOpeningBalance) : 0) }}</th>
+                              <th>{{ numberFormat((totalCreditOpeningBalance < 0
+                                      ? -totalCreditOpeningBalance
+                                      : totalCreditOpeningBalance) - totalOpeningBalance > 0 ? (totalCreditOpeningBalance < 0
+                                      ? -totalCreditOpeningBalance
+                                      : totalCreditOpeningBalance) - totalOpeningBalance : 0) }}</th>
+                              <th>{{ numberFormat(totalDebit - totalCredit > 0 ? totalDebit - totalCredit : 0) }}</th>
+                              <th>{{ numberFormat(totalCredit - totalDebit > 0 ? totalCredit - totalDebit : 0) }}</th>
+                              <th>{{ numberFormat(totalClosingBalance - (totalCreditClosingBalance < 0
+                                      ? -totalCreditClosingBalance
+                                      : totalCreditClosingBalance) > 0 ? totalClosingBalance - (totalCreditClosingBalance < 0
+                                      ? -totalCreditClosingBalance
+                                      : totalCreditClosingBalance) : 0) }}</th>
+                              <th>{{ numberFormat((totalCreditClosingBalance < 0
+                                      ? -totalCreditClosingBalance
+                                      : totalCreditClosingBalance) - totalClosingBalance > 0 ? (totalCreditClosingBalance < 0
+                                      ? -totalCreditClosingBalance
+                                      : totalCreditClosingBalance) - totalClosingBalance : 0) }}</th>
+                            </tr>
                           </tfoot>
                         </table>
                       </div>

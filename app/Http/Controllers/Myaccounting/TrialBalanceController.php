@@ -116,21 +116,24 @@ class TrialBalanceController extends Controller
             )
             ->leftJoin('pms.entry_items as ei', 'coa.id', '=', 'ei.chart_of_account_id')
             ->leftJoin('pms.entries as e','ei.entry_id', 'e.id')
-            // ->leftJoin('pms.cost_centres as cc', 'ei.cost_centre_id', '=', 'cc.id')
-            ->where('e.date', '>', $openingDate)
             ->where('e.date', '<', $startDate)
+            ->where('e.date', '>', $openingDate)
             ->when(!empty($unit_id) && !in_array(-1, $unit_id), function ($q) use ($unit_id) {
                 $q->whereIn('e.unit_id', $unit_id);
             })
-            // ->selectRaw(
-            //     "COALESCE(IF(ei.debit_credit = 'D', ei.amount, -ei.amount), 0) as op_bal",
-            // )
             ->groupBy('coa.id', 'coa.name', 'coa.code')
             ->get()
             ->keyBy('id');
+        // dd($ret_earnings, $openingBalances2);
             
         // dd($openingBalances, $openingBalances2, $startDate, $openingDate, $unit_id);
         $opBals = [];
+        $opBals[1105] = [
+            'id' => 1105,
+            'name' => 'Retained Earnings',
+            'code' => 20003,
+            'opening_balance' => $ret_earnings,
+        ];
         foreach($openingBalances as $op_ftc){
             $op_bal = 0;
             if(isset($openingBalances2[$op_ftc->id])){
@@ -138,9 +141,9 @@ class TrialBalanceController extends Controller
             } else {
                 $op_bal = $op_ftc->op_bal;
             }
-            if($op_ftc->id == 1105){
-                $op_bal += $ret_earnings;
-            }
+            // if($op_ftc->id == 1105){
+            //     $op_bal += $ret_earnings;
+            // }
             $opBals[$op_ftc->id] = [
                 'id' => $op_ftc->id,
                 'name' => $op_ftc->name,
@@ -148,6 +151,7 @@ class TrialBalanceController extends Controller
                 'opening_balance' => $op_bal,
             ];
         }
+        // dd($opBals);
 
         // Fetch transactions within the period
         $transactions = DB::table('pms.chart_of_accounts as coa')

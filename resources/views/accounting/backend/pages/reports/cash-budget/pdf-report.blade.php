@@ -151,9 +151,9 @@
                     @endif
                     <td>{{ $dt->department }}</td>
                     <td>[{{ $dt->code }}] {{ $dt->name }}</td>
-                    <td class="text-right">{{ $dt->approved_amount }}</td>
-                    <td class="text-right">{{ $dt->actual_amount }}</td>
-                    <td class="text-right">{{ $dt->balance_amount }}</td>
+                    <td class="text-right">{{ number_format($dt->approved_amount, 2) }}</td>
+                    <td class="text-right">{{ number_format($dt->actual_amount, 2) }}</td>
+                    <td class="text-right">{{ number_format($dt->balance_amount, 2) }}</td>
                 </tr>
                 @endforeach
                 <tr>
@@ -162,9 +162,9 @@
                     @else
                     <td class="text-center" colspan="3">Total</td>
                     @endif
-                    <td class="text-right">{{ $total_approved_amount }}</td>
-                    <td class="text-right">{{ $total_actual_amount }}</td>
-                    <td class="text-right">{{ $total_balance_amount }}</td>
+                    <td class="text-right">{{ number_format($total_approved_amount, 2) }}</td>
+                    <td class="text-right">{{ number_format($total_actual_amount, 2) }}</td>
+                    <td class="text-right">{{ number_format($total_balance_amount, 2) }}</td>
                 </tr>
             </tbody>
         </table>

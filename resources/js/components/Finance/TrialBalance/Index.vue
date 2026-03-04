@@ -47,7 +47,7 @@
                 <button
                   type="button"
                   class="btn btn-md btn-primary mr-3"
-                  @click="getTrialBalanceData"
+                  @click="getTrialBalanceData('')"
                   title="Search"
                 >
                   <i class="fa fa-search"></i> Generate
@@ -582,7 +582,7 @@ export default {
         unit_id: [],
         from_date: "",
         to_date: "",
-        new: ""
+        new_req: ""
       },
     };
   },
@@ -740,9 +740,10 @@ export default {
     },
   },
   methods: {
-    async getTrialBalanceData(val = null) {
-      if(val){
-        this.fields.new = 1;
+    async getTrialBalanceData(mval = null) {
+      if(mval == 1){
+        this.fields.new_req = 1;
+        console.log(mval, this.fields);
       }
       let flag = false;
       if (!this.fields.unit_id) {
@@ -780,7 +781,7 @@ export default {
         await axios
           .post("/accounting/trial-balance-data", this.fields)
           .then((res) => {
-            if(val){
+            if(mval){
               this.rspData = res.data.data;
               this.newData = true;
               this.unit_id = res.data.unit_id;

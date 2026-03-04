@@ -178,14 +178,15 @@ class TrialBalanceController extends Controller
                 $units .= $uni[$ij].', ';
             }
         }
-
-        if($request->new == 1){
+        
+        if($request->new_req == 1){
             $arr = [];
             foreach($leadger_heads as $leadger_head){
                 $ldg_ob = $tr_debit = $tr_credit = 0;
                 if($leadger_head->id == 1105){
                     $ldg_ob += $ret_earnings;
                     if(isset($openingBalances[1105])){
+                        // dd($openingBalances[1105]->op_bal);
                         $ldg_ob += $openingBalances[1105]->op_bal;
                     }
                 }

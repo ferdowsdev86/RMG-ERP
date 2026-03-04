@@ -11,7 +11,7 @@ Please see the ERP Shade and Shrinkage report below:
 **Color :** {{ $data['clr_name'] ?? 'N/A' }}  
 **PKG :** {{ $data['gate']->packages ?? 'N/A' }}, 
 **Roll :** {{ $rollCount }}<br>
-**{{ $data['is_wash'] ? 'WASH' : 'NON-WASH' }}**
+**Wash Program :** {{ $data['is_wash'] ? 'WASH' : 'NON-WASH' }}
 
 <br>
 

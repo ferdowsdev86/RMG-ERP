@@ -933,7 +933,7 @@ class MonthlyUpdateProfitLossReportLedgerHeadController extends Controller
         return array_unique($relatedIds);
     }
 
-    private function wash_salary($excludeEmployeeIds,$startDate, $endDate,$locationIds,$sub_unit_id)
+     private function wash_salary($excludeEmployeeIds,$startDate, $endDate,$locationIds,$sub_unit_id)
     {
         $specificAsIds = ['18C000040A','12F500059O','07H000148A','14K000168A','19A000239A',
         '12J020012C','19J000390A','15H000395A','10M000397A','10L000398A','22J025027D','23K000841A','23K503169O','24A075309L','24G090107M','24H010154B'];
@@ -1004,6 +1004,7 @@ class MonthlyUpdateProfitLossReportLedgerHeadController extends Controller
     {
         $specificAsIds = ['18C000040A','12F500059O','07H000148A','14K000168A','19A000239A',
         '12J020012C','19J000390A','15H000395A','10M000397A','10L000398A','22J025027D','23K000841A','23K503169O','24A075309L','24G090107M','24H010154B','25B010171B'];
+        // dd($locationIds);
         // $temp_salary =  DB::table("hr_salary_temp as s")
         // ->join('hr_subsection as hss', 's.sub_section_id', '=', 'hss.hr_subsec_id')
         // ->join('hr_department as hs', 'hss.hr_subsec_department_id', '=', 'hs.hr_department_id')
@@ -1030,6 +1031,7 @@ class MonthlyUpdateProfitLossReportLedgerHeadController extends Controller
         ->join('hr_as_basic_info as hb', 's.as_id', '=', 'hb.associate_id')
         ->join('hr_unit as u', 's.unit_id', '=', 'u.hr_unit_id')
         ->join('pms.chart_of_accounts as c', 'hs.coa_id', '=', 'c.id')
+        ->leftJoin('hr_salary_add_deduct as d', 's.salary_add_deduct_id', '=', 'd.id')
         ->where('s.emp_status', '<>', 5)
         ->whereBetween(
             DB::raw("STR_TO_DATE(CONCAT(s.year, '-', s.month, '-01'), '%Y-%m-%d')"),
@@ -1038,7 +1040,10 @@ class MonthlyUpdateProfitLossReportLedgerHeadController extends Controller
         ->whereIn('s.location_id', $locationIds)
         ->whereNotIn('s.as_id', array_merge(config('base.ignore_salary'),$specificAsIds,$excludeEmployeeIds))
         ->selectRaw("
-            s.unit_id,u.hr_unit_short_name,hb.as_name,(s.salary_payable+IFNULL(s.partial_amount,0)) as salary_payable,(s.total_payable+IFNULL(s.stamp,0)+IFNULL(s.partial_amount,0)) as total_payable,hs.hr_department_id,s.ot_status,s.as_id,hs.coa_id,CONCAT(c.name,' (',c.code,')') as coa,hs.hr_department_name,
+            s.unit_id,u.hr_unit_short_name,hb.as_name,(s.salary_payable+IFNULL(s.partial_amount,0)) as salary_payable,
+            ((s.total_payable+IFNULL(s.stamp,0)+IFNULL(s.partial_amount,0)+IFNULL(d.advp_deduct,0) + IFNULL(d.cg_deduct,0) + IFNULL(d.others_deduct,0) + 
+            IFNULL(d.tiffin_deduct,0) + IFNULL(d.night_deduct,0) + IFNULL(d.dinner_deduct,0) + 
+            IFNULL(d.production_deduct,0)) - (IFNULL(s.tiffin_adjust,0)+IFNULL(s.iftar_adjust,0)+IFNULL(s.night_adjust,0))) as total_payable,hs.hr_department_id,s.ot_status,s.as_id,hs.coa_id,CONCAT(c.name,' (',c.code,')') as coa,hs.hr_department_name,
             DATE_FORMAT(STR_TO_DATE(CONCAT(s.year, '-', s.month, '-01'), '%Y-%m-%d'), '%b-%y') as month_year,
             CONCAT_WS('_',s.as_id,DATE_FORMAT(STR_TO_DATE(CONCAT(s.year, '-', s.month, '-01'), '%Y-%m-%d'), '%b-%y')) as gkey
         ")
@@ -1049,6 +1054,7 @@ class MonthlyUpdateProfitLossReportLedgerHeadController extends Controller
         ->join('hr_as_basic_info as hb', 's.as_id', '=', 'hb.associate_id')
         ->join('hr_unit as u', 's.unit_id', '=', 'u.hr_unit_id')
         ->join('pms.chart_of_accounts as c', 'hs.coa_id', '=', 'c.id')
+         ->leftJoin('hr_salary_add_deduct as d', 's.salary_add_deduct_id', '=', 'd.id')
         ->where('s.emp_status', '<>', 5)
         ->whereBetween(
             DB::raw("STR_TO_DATE(CONCAT(s.year, '-', s.month, '-01'), '%Y-%m-%d')"),
@@ -1058,7 +1064,10 @@ class MonthlyUpdateProfitLossReportLedgerHeadController extends Controller
         ->whereNotIn('s.location_id', $locationIds)
         ->whereNotIn('s.as_id', array_merge(config('base.ignore_salary'),$specificAsIds,$excludeEmployeeIds))
         ->selectRaw("
-            s.unit_id,u.hr_unit_short_name,hb.as_name,(s.salary_payable+IFNULL(s.partial_amount,0)) as salary_payable,(s.total_payable+IFNULL(s.stamp,0)+IFNULL(s.partial_amount,0)) as total_payable,hs.hr_department_id,s.ot_status,s.as_id,hs.coa_id,CONCAT(c.name,' (',c.code,')') as coa,hs.hr_department_name,
+            s.unit_id,u.hr_unit_short_name,hb.as_name,(s.salary_payable+IFNULL(s.partial_amount,0)) as salary_payable,
+           ((s.total_payable+IFNULL(s.stamp,0)+IFNULL(s.partial_amount,0)+IFNULL(d.advp_deduct,0) + IFNULL(d.cg_deduct,0) + IFNULL(d.others_deduct,0) + 
+            IFNULL(d.tiffin_deduct,0) + IFNULL(d.night_deduct,0) + IFNULL(d.dinner_deduct,0) + 
+            IFNULL(d.production_deduct,0)) - (IFNULL(s.tiffin_adjust,0)+IFNULL(s.iftar_adjust,0)+IFNULL(s.night_adjust,0))) as total_payable,hs.hr_department_id,s.ot_status,s.as_id,hs.coa_id,CONCAT(c.name,' (',c.code,')') as coa,hs.hr_department_name,
             DATE_FORMAT(STR_TO_DATE(CONCAT(s.year, '-', s.month, '-01'), '%Y-%m-%d'), '%b-%y') as month_year,
             CONCAT_WS('_',s.as_id,DATE_FORMAT(STR_TO_DATE(CONCAT(s.year, '-', s.month, '-01'), '%Y-%m-%d'), '%b-%y')) as gkey
         ")
@@ -1070,6 +1079,7 @@ class MonthlyUpdateProfitLossReportLedgerHeadController extends Controller
         ->join('hr_as_basic_info as hb', 's.as_id', '=', 'hb.associate_id')
         ->join('hr_unit as u', 's.unit_id', '=', 'u.hr_unit_id')
         ->join('pms.chart_of_accounts as c', 'hs.coa_id', '=', 'c.id')
+        ->leftJoin('hr_salary_add_deduct as d', 's.salary_add_deduct_id', '=', 'd.id')
         ->where('s.emp_status', '<>', 5)
         ->whereBetween(
             DB::raw("STR_TO_DATE(CONCAT(s.year, '-', s.month, '-01'), '%Y-%m-%d')"),
@@ -1079,18 +1089,52 @@ class MonthlyUpdateProfitLossReportLedgerHeadController extends Controller
         ->whereNotIn('s.location_id', $locationIds)
         ->whereNotIn('s.as_id', array_merge(config('base.ignore_salary'),$specificAsIds,$excludeEmployeeIds))
         ->selectRaw("
-            s.unit_id,u.hr_unit_short_name,hb.as_name,(s.salary_payable+IFNULL(s.partial_amount,0)) as salary_payable,(s.total_payable+IFNULL(s.stamp,0)+IFNULL(s.partial_amount,0)) as total_payable,hs.hr_department_id,s.ot_status,s.as_id,hs.coa_id,CONCAT(c.name,' (',c.code,')') as coa,hs.hr_department_name,
+            s.unit_id,u.hr_unit_short_name,hb.as_name,(s.salary_payable+IFNULL(s.partial_amount,0)) as salary_payable,
+            ((s.total_payable+IFNULL(s.stamp,0)+IFNULL(s.partial_amount,0)+IFNULL(d.advp_deduct,0) + IFNULL(d.cg_deduct,0) + IFNULL(d.others_deduct,0) + 
+            IFNULL(d.tiffin_deduct,0) + IFNULL(d.night_deduct,0) + IFNULL(d.dinner_deduct,0) + 
+            IFNULL(d.production_deduct,0)) - (IFNULL(s.tiffin_adjust,0)+IFNULL(s.iftar_adjust,0)+IFNULL(s.night_adjust,0))) as total_payable,hs.hr_department_id,s.ot_status,s.as_id,hs.coa_id,CONCAT(c.name,' (',c.code,')') as coa,hs.hr_department_name,
             DATE_FORMAT(STR_TO_DATE(CONCAT(s.year, '-', s.month, '-01'), '%Y-%m-%d'), '%b-%y') as month_year,
             CONCAT_WS('_',s.as_id,DATE_FORMAT(STR_TO_DATE(CONCAT(s.year, '-', s.month, '-01'), '%Y-%m-%d'), '%b-%y')) as gkey
         ")
         ->get();
         // $month_salary = collect($month_salary)->whereNotIn('gkey',collect($temp_salary)->pluck('gkey')->all());
         $fcl2_month_salary = collect($fcl2_month_salary)->whereNotIn('gkey',collect($fcl2_temp_salary)->pluck('gkey')->all());
-        // $salary = collect($temp_salary)->merge($month_salary);
         $salary = $month_salary;
+        // $salary = collect($temp_salary)->merge($month_salary);
         $fcl2_salary = collect($fcl2_temp_salary)->merge($fcl2_month_salary);
 
         $salary = $salary->merge($fcl2_salary);
+        // $table = "<table border='1'>
+        // <thead>
+        // <tr>
+        // <td>Unit</td>
+        // <td>Department</td>
+        // <td>Name</td>
+        // <td>ID</td>
+        // <td>OT Status</td>
+        // <td>Amount</td>
+        // <td>Ledger</td>
+
+        // </tr>
+        // </thead>
+        // <tbody>";
+
+        // foreach ($salary->groupBy('month_year')['Feb-26'] as $value) {
+        //         $table .= "<tr>
+        //         <td>{$value->hr_unit_short_name}</td>
+        //         <td>{$value->hr_department_name}</td>
+        //         <td>{$value->as_name}</td>
+        //         <td>{$value->as_id}</td>
+        //         <td>".($value->ot_status ? 'OT' : 'NON OT')."</td>
+        //         <td>".($value->ot_status ? $value->salary_payable : $value->total_payable)."</td>
+        //         <td>".($value->ot_status ? 'Wages (501010201)' : $value->coa)."</td>
+        //         </tr>";
+        // }
+        // $table .= "</tbody>
+        // </table>";
+        // echo "<pre>";
+        // echo $table;
+        // exit;
 
         $salary = $salary->groupBy('month_year')->map(function($q){
             $ot_employee = $q->where('ot_status',1)->sum('salary_payable');
@@ -1112,29 +1156,34 @@ class MonthlyUpdateProfitLossReportLedgerHeadController extends Controller
 
     private function mkt_employee_salary($startDate, $endDate, $ids)
     {
-
         $temp_salary =  DB::table("hr_salary_temp as s")
         ->join('hr_subsection as hss', 's.sub_section_id', '=', 'hss.hr_subsec_id')
         ->join('hr_section as hs', 'hss.hr_subsec_section_id', '=', 'hs.hr_section_id')
         ->join('hr_as_basic_info as hb', 's.as_id', '=', 'hb.associate_id')
+        ->leftJoin('hr_salary_add_deduct as d', 's.salary_add_deduct_id', '=', 'd.id')
         ->where('s.emp_status', '<>', 5)
         ->whereBetween(
             DB::raw("STR_TO_DATE(CONCAT(s.year, '-', s.month, '-01'), '%Y-%m-%d')"),
             [$startDate, $endDate]
         )
         ->whereIn('s.as_id', $ids)
+        ->whereNotIn('s.location_id', [12,13,18,19])
         ->selectRaw("
-        (s.total_payable+IFNULL(s.stamp,0)+IFNULL(s.partial_amount,0)) as total_payable,s.unit_id,
+        ((s.total_payable+IFNULL(s.stamp,0)+IFNULL(s.partial_amount,0)+IFNULL(d.advp_deduct,0) + IFNULL(d.cg_deduct,0) + IFNULL(d.others_deduct,0) + 
+        IFNULL(d.tiffin_deduct,0) + IFNULL(d.night_deduct,0) + IFNULL(d.dinner_deduct,0) + 
+        IFNULL(d.production_deduct,0)) - (IFNULL(s.tiffin_adjust,0)+IFNULL(s.iftar_adjust,0)+IFNULL(s.night_adjust,0))) as total_payable,s.unit_id,
             s.as_id,hb.as_name,
             DATE_FORMAT(STR_TO_DATE(CONCAT(s.year, '-', s.month, '-01'), '%Y-%m-%d'), '%b-%y') as month_year,
             CONCAT_WS('_', s.as_id, DATE_FORMAT(STR_TO_DATE(CONCAT(s.year, '-', s.month, '-01'), '%Y-%m-%d'), '%b-%y')) as gkey
         ")
         ->get();
 
+
         $month_salary =  DB::table("hr_monthly_salary as s")
         ->join('hr_subsection as hss', 's.sub_section_id', '=', 'hss.hr_subsec_id')
         ->join('hr_section as hs', 'hss.hr_subsec_section_id', '=', 'hs.hr_section_id')
         ->join('hr_as_basic_info as hb', 's.as_id', '=', 'hb.associate_id')
+        ->leftJoin('hr_salary_add_deduct as d', 's.salary_add_deduct_id', '=', 'd.id')
         ->where('s.emp_status', '<>', 5)
         ->whereBetween(
             DB::raw("STR_TO_DATE(CONCAT(s.year, '-', s.month, '-01'), '%Y-%m-%d')"),
@@ -1142,7 +1191,9 @@ class MonthlyUpdateProfitLossReportLedgerHeadController extends Controller
         )
         ->whereIn('s.as_id',$ids)
         ->selectRaw("
-            (s.total_payable+IFNULL(s.stamp,0)+IFNULL(s.partial_amount,0)) as total_payable,s.unit_id,
+            ((s.total_payable+IFNULL(s.stamp,0)+IFNULL(s.partial_amount,0)+IFNULL(d.advp_deduct,0) + IFNULL(d.cg_deduct,0) + IFNULL(d.others_deduct,0) + 
+            IFNULL(d.tiffin_deduct,0) + IFNULL(d.night_deduct,0) + IFNULL(d.dinner_deduct,0) + 
+            IFNULL(d.production_deduct,0)) - (IFNULL(s.tiffin_adjust,0)+IFNULL(s.iftar_adjust,0)+IFNULL(s.night_adjust,0))) as total_payable,s.unit_id,
             s.as_id,hb.as_name,
             DATE_FORMAT(STR_TO_DATE(CONCAT(s.year, '-', s.month, '-01'), '%Y-%m-%d'), '%b-%y') as month_year,
             CONCAT_WS('_', s.as_id, DATE_FORMAT(STR_TO_DATE(CONCAT(s.year, '-', s.month, '-01'), '%Y-%m-%d'), '%b-%y')) as gkey

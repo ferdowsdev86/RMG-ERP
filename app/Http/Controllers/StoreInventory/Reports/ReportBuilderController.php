@@ -1746,13 +1746,14 @@ class ReportBuilderController extends Controller
             ->leftJoin('mr_style as s', 'o.mr_style_stl_id', 's.stl_id')
             ->leftJoin("mr_cat_item as i", "i.id", "sid.item_id")
             ->leftJoin("hr_as_basic_info as habi", "habi.as_id", "si.employee_id")
+            ->leftJoin('mr_order_entry as ro', 'ro.order_id', 'si.ref_order_id')
             ->selectRaw(
                 "s.stl_no, o.order_code, o.order_qty, sid.qty, sid.stock,
                 si.issue_date as issueDate,
                 DATE_FORMAT(si.issue_date,'%d-%b-%y') as issue_date,
                 CASE WHEN si.type = 1 THEN 'FABRIC' ELSE 'ACCESSORIES' END as category,
                 CONCAT(sid.order_id,'_',CONCAT(sid.item_id,'_',REPLACE(DATE_FORMAT(si.issue_date,'%d-%b-%y'),'-','_'))) as item_date,
-                si.issue_no, sid.approved_consumption, sid.clr_id, si.created_by, sid.uom_id, sid.item_id,
+                si.issue_no, si.order_no, ro.order_code as ref_order_code, sid.approved_consumption, sid.clr_id, si.created_by, sid.uom_id, sid.item_id,
                 si.buyer_id, si.unit_id, si.id, sr.requisition_no, si.requisition_id, si.employee_id, si.created_at, habi.as_name as employee_name"
             )
             ->when(isset($input['unit']) && count($input['unit']), function ($q) use ($input) {

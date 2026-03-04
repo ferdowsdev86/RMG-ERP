@@ -134,6 +134,7 @@
                                         <th>Buyer</th>
                                         <th>Style</th>
                                         <th>Order</th>
+                                        <th>Ref Order</th>
                                         <th>Order&nbsp;Qty</th>
                                         <th>Item</th>
                                         <th>Color</th>
@@ -162,7 +163,9 @@
                                             <td class="text-center">{{ item.unit_name }}</td>
                                             <td class="text-center">{{ item.b_name }}</td>
                                             <td class="text-center">{{ item.stl_no }}</td>
-                                            <td class="text-center">{{ item.order_code }}</td>
+                                            <!-- <td class="text-center">{{ item.order_code }}</td> -->
+                                            <td class="text-center">{{ item.order_no }}</td>
+                                            <td class="text-center">{{ item.ref_order_code }}</td>
                                             <td class="text-center">{{ item.order_qty }}</td>
                                             <td class="text-center">{{ item.item_name }}</td>
                                             <td class="text-center">{{ item.clr_name }}</td>

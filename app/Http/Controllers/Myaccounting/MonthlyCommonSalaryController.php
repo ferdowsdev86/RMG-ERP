@@ -231,6 +231,7 @@ class MonthlyCommonSalaryController extends Controller
 
         $temp_salary =  DB::table("hr_salary_temp as s")
         ->join('hr_unit as u', 's.unit_id', 'u.hr_unit_id')
+        ->leftJoin('hr_salary_add_deduct as d', 's.salary_add_deduct_id', '=', 'd.id')
         ->where('s.emp_status', '<>', 5)
         ->whereBetween(
             DB::raw("STR_TO_DATE(CONCAT(s.year, '-', s.month, '-01'), '%Y-%m-%d')"),
@@ -239,7 +240,9 @@ class MonthlyCommonSalaryController extends Controller
         ->whereIn('s.as_id', $associate_ids)
         ->whereNotIn('s.location_id', [12,13,18,19])
         ->selectRaw("
-            ((s.total_payable+IFNULL(s.stamp,0)+IFNULL(s.partial_amount,0)) - (IFNULL(s.tiffin_adjust,0)+IFNULL(s.iftar_adjust,0)+IFNULL(s.night_adjust,0))) as total_payable,s.unit_id,u.hr_unit_short_name as unit,
+            ((s.total_payable+IFNULL(s.stamp,0)+IFNULL(s.partial_amount,0)+IFNULL(d.advp_deduct,0) + IFNULL(d.cg_deduct,0) + IFNULL(d.others_deduct,0) + 
+ IFNULL(d.tiffin_deduct,0) + IFNULL(d.night_deduct,0) + IFNULL(d.dinner_deduct,0) + 
+ IFNULL(d.production_deduct,0)) - (IFNULL(s.tiffin_adjust,0)+IFNULL(s.iftar_adjust,0)+IFNULL(s.night_adjust,0))) as total_payable,s.unit_id,u.hr_unit_short_name as unit,
             s.as_id,
             DATE_FORMAT(STR_TO_DATE(CONCAT(s.year, '-', s.month, '-01'), '%Y-%m-%d'), '%b-%y') as month_year,
             CONCAT_WS('_', s.as_id, DATE_FORMAT(STR_TO_DATE(CONCAT(s.year, '-', s.month, '-01'), '%Y-%m-%d'), '%b-%y')) as gkey
@@ -248,6 +251,7 @@ class MonthlyCommonSalaryController extends Controller
 
         $month_salary =  DB::table("hr_monthly_salary as s")
         ->join('hr_unit as u', 's.unit_id', 'u.hr_unit_id')
+        ->leftJoin('hr_salary_add_deduct as d', 's.salary_add_deduct_id', '=', 'd.id')
         ->where('s.emp_status', '<>', 5)
         ->whereBetween(
             DB::raw("STR_TO_DATE(CONCAT(s.year, '-', s.month, '-01'), '%Y-%m-%d')"),
@@ -255,7 +259,9 @@ class MonthlyCommonSalaryController extends Controller
         )
         ->whereIn('s.as_id',$associate_ids)
         ->selectRaw("
-            ((s.total_payable+IFNULL(s.stamp,0)+IFNULL(s.partial_amount,0)) - (IFNULL(s.tiffin_adjust,0)+IFNULL(s.iftar_adjust,0)+IFNULL(s.night_adjust,0))) as total_payable,s.unit_id,u.hr_unit_short_name as unit,
+            ((s.total_payable+IFNULL(s.stamp,0)+IFNULL(s.partial_amount,0)+IFNULL(d.advp_deduct,0) + IFNULL(d.cg_deduct,0) + IFNULL(d.others_deduct,0) + 
+ IFNULL(d.tiffin_deduct,0) + IFNULL(d.night_deduct,0) + IFNULL(d.dinner_deduct,0) + 
+ IFNULL(d.production_deduct,0)) - (IFNULL(s.tiffin_adjust,0)+IFNULL(s.iftar_adjust,0)+IFNULL(s.night_adjust,0))) as total_payable,s.unit_id,u.hr_unit_short_name as unit,
             s.as_id,
             DATE_FORMAT(STR_TO_DATE(CONCAT(s.year, '-', s.month, '-01'), '%Y-%m-%d'), '%b-%y') as month_year,
             CONCAT_WS('_', s.as_id, DATE_FORMAT(STR_TO_DATE(CONCAT(s.year, '-', s.month, '-01'), '%Y-%m-%d'), '%b-%y')) as gkey

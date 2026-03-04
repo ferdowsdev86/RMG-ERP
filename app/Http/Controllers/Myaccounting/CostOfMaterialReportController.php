@@ -555,10 +555,11 @@ class CostOfMaterialReportController extends Controller
             ->keyBy('order_id');
                                         
         $stoneOprCost = DB::table("mr_order_operation_n_cost")
-                ->select("mr_order_entry_order_id as order_id", DB::raw("SUM(unit_price) as price"))
+                ->select("mr_order_entry_order_id as order_id", DB::raw("SUM(post_price) as price"))
                 ->whereIn('mr_order_entry_order_id', $orderIds)
                 ->where('opr_type', 2)
                 ->whereIn('mr_operation_opr_id', [16])
+                 ->groupBy('mr_order_entry_order_id')
                 ->get()
                 ->keyBy('order_id');
 
@@ -779,7 +780,7 @@ class CostOfMaterialReportController extends Controller
             $q->other_cost_ship = $q->other_cost * $q->ship_qty;
             $q->post_wash_cost = 0;
             $q->stone_cost = !empty($stoneOprCost[$order_id]) ? $stoneOprCost[$order_id]->price : 0;
-            $q->stone_cost_ship = $q->stone_cost * $q->ship_qty;
+            $q->stone_cost_ship = round($q->stone_cost * $q->ship_qty,2);
             $q->total_materials_cost = number_format(($q->post_fabric_cost + $q->post_accessories_cost + $q->value_added_cost_ship + $q->other_cost_ship + $q->pre_wash_cost + $q->stone_cost_ship),2,'.','');
 
             $q->material_cost_per_unit_order = $q->order_qty > 0 ? $q->total_materials_cost / $q->order_qty : 0;

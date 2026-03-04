@@ -285,9 +285,9 @@
                               <th style="text-align: center; white-space: nowrap">
                                 Ledger
                               </th>
-                              <th style="text-align: center; white-space: nowrap">
+                              <!-- <th style="text-align: center; white-space: nowrap">
                                 Narration
-                              </th>
+                              </th> -->
                               <th style="text-align: center; white-space: nowrap">
                                 Debit
                               </th>
@@ -303,7 +303,7 @@
                             <template v-if="reportData.account_group_name">
                               <tr style="background: rgb(255 245 171)">
                                 <td
-                                  :colspan="parseInt(reportData.unit_id) === -1 ? 6 : 5"
+                                  :colspan="parseInt(reportData.unit_id) === -1 ? 5 : 4"
                                 >
                                   <b>Group: {{ reportData.account_group_name }}</b>
                                 </td>
@@ -332,7 +332,7 @@
                             <template v-if="Object.values(reportData.ledgers).length > 0">
                               <template v-for="(unit, ui) in reportData.ledgers">
                                 <tr :key="ui">
-                                  <td colspan="9">{{ reportData.units[ui] }}</td>
+                                  <td colspan="8">{{ reportData.units[ui] }}</td>
                                 </tr>
                                 <template
                                   v-for="(ledger, i) in Object.values(unit || {})"
@@ -343,7 +343,7 @@
                                   >
                                     <td
                                       :colspan="
-                                        parseInt(reportData.unit_id) === -1 ? 5 : 4
+                                        parseInt(reportData.unit_id) === -1 ? 4 : 3
                                       "
                                     >
                                       <b>{{ ledger.ledger_group_name }}</b>
@@ -469,7 +469,7 @@
                                               </li>
                                             </ul>
                                           </td>
-                                          <td
+                                          <!-- <td
                                             style="
                                               text-align: left;
                                               word-wrap: break-word;
@@ -478,7 +478,7 @@
                                             "
                                           >
                                             {{ entry.narration }}
-                                          </td>
+                                          </td> -->
                                           <td
                                             style="
                                               text-align: right;
@@ -511,7 +511,7 @@
                                     <tr :key="`${ui}_${i}_5`">
                                       <td
                                         :colspan="
-                                          parseInt(reportData.unit_id) === -1 ? 10 : 9
+                                          parseInt(reportData.unit_id) === -1 ? 9 : 8
                                         "
                                         style="
                                           text-align: center;
@@ -534,7 +534,7 @@
                                   >
                                     <td
                                       :colspan="
-                                        parseInt(reportData.unit_id) === -1 ? 5 : 4
+                                        parseInt(reportData.unit_id) === -1 ? 4 : 3
                                       "
                                     >
                                       <b>{{ ledger.ledger_group_name }}</b>
@@ -557,7 +557,7 @@
                                   >
                                     <td
                                       :colspan="
-                                        parseInt(reportData.unit_id) === -1 ? 5 : 4
+                                        parseInt(reportData.unit_id) === -1 ? 4 : 3
                                       "
                                     >
                                       <b>{{ ledger.ledger_group_name }}</b>
@@ -602,7 +602,7 @@
                             <template v-else>
                               <tr>
                                 <td
-                                  colspan="9"
+                                  colspan="8"
                                   style="
                                     text-align: center;
                                     font-weight: bold;
@@ -622,7 +622,7 @@
                                 "
                               >
                                 <td
-                                  :colspan="parseInt(reportData.unit_id) === -1 ? 6 : 5"
+                                  :colspan="parseInt(reportData.unit_id) === -1 ? 5 : 4"
                                 >
                                   <b>Group: {{ reportData.account_group_name }}</b>
                                 </td>
@@ -641,7 +641,7 @@
                               </tr>
                               <tr style="background: rgb(255 245 171)">
                                 <td
-                                  :colspan="parseInt(reportData.unit_id) === -1 ? 6 : 5"
+                                  :colspan="parseInt(reportData.unit_id) === -1 ? 5 : 4"
                                 >
                                   <b>Group: {{ reportData.account_group_name }}</b>
                                 </td>

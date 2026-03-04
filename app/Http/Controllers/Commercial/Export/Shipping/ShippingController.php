@@ -226,6 +226,8 @@ class ShippingController extends Controller
                     }
                 }
             }
+            $data['status'] = 'success';
+            $data['message'] = 'Approved';
             DB::commit();
         } catch (\Exception $e) {
             DB::rollback();

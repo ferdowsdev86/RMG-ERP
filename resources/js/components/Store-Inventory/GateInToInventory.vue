@@ -1377,6 +1377,7 @@
                                                     <b v-if="tab_active == 'inventory'">{{ numberFormat(roll_info.fields.inventory_qty, 2, '.', ',') }}</b>
                                                     <b v-else-if="tab_active == 'stock'">{{ numberFormat(roll_info.fields.stock_qty, 2, '.', ',') }}</b>
                                                     <b v-else-if="tab_active == 'leftover'">{{ numberFormat(roll_info.fields.leftover, 2, '.', ',') }}</b>
+                                                    <b v-if="tab_active == 'stock'">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;|&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;Liability Yds: <span class="text-danger">{{ numberFormat(roll_info.fields.liability_qty, 2, '.', ',') }}</span></b>
                                                     <!-- <b v-else-if="tab_active == 'claim'">{{ numberFormat(roll_info.fields.total_claimed_yds, 2, '.', ',') }}</b> -->
                                                 </td>
                                               </tr>

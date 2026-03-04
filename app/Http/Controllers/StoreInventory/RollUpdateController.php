@@ -3740,6 +3740,10 @@ class RollUpdateController extends Controller
 
             $receiverUnitId = $data['inspection_data'][0]->unit_id;
 
+            if ($receiverUnitId == 16) {
+                $receiverUnitId = 2;
+            }
+
             $unit_data = unit_by_id()[$receiverUnitId] ?? null;
 
             $data['gate']->shrinkage_sheet = implode(',', $data['gate']->pluck('shrinkage_sheet')->unique()->map(function ($x) {
@@ -3790,7 +3794,7 @@ class RollUpdateController extends Controller
             }
 
             // dd($data['inspection_data']->pluck('unit_id')->unique()->values()->toArray()[0]);
-            if ($data['inspection_data']->pluck('unit_id')->unique()->values()->toArray()[0] == 2) { // CEIL MAIN
+            if (in_array($data['inspection_data']->pluck('unit_id')->unique()->values()->toArray()[0], [2, 16])) { // CEIL MAIN
                 $data['inspection_data1'] = $data['inspection_data']->groupBy(['shrinkage_group', 'shade']);
 
                 $data['inspection_data_grouped'] = $data['inspection_data']->groupBy([

@@ -70,7 +70,7 @@
                             </div>
                             <div class="col-3 text-right pa-7">
                                 <template v-if="canAny(['Shade Shrinkage Email Dispatchability'])">
-                                    <button @click="dispatchEmail" type="button" class="btn btn-sm btn-info">
+                                    <button @click="openMailDispatchModal" type="button" class="btn btn-sm btn-info">
                                         <i v-if="sending" class="las la-spinner"></i>
                                         <i v-else class="las la-envelope"></i> Dispatch Email
                                     </button>
@@ -608,6 +608,57 @@
             </div>
         </div>
         <RelocationModal v-if="relocationModal" :attributes="attributes" @hideModal="relocationModal = false"></RelocationModal>
+
+        <div v-if="isMailModalOpen" class="modal fade bd-example-modal-lg show" tabindex="-1" aria-modal="true" role="dialog" style="display: block; background-color: #00000078;">
+            <div class="modal-dialog modal-lg">
+                <div class="modal-content">
+                    <div class="modal-header">
+                        <h3 class="modal-title">Mail Dispatch</h3>
+                        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close" @click="isMailModalOpen = false"><i class="las la-times"></i></button>
+                    </div>
+                    <div class="modal-body">
+                        <div class="form-group row">
+                            <label class="control-label col-sm-3 align-self-center mb-0" style="font-weight: 700;" for="measurement_date">Measurement Date</label>
+                            <div class="col-sm-9">
+                                <input v-model="measurement_date" type="date" id="measurement_date" class="form-control" placeholder="measurement date">
+                            </div>
+                        </div>
+                        <div class="form-group row">
+                            <label class="control-label col-sm-3 align-self-center mb-0" style="font-weight: 700;">Wash/ Non-wash</label>
+                            <div class="col-sm-9">
+                                <div class="form-check form-check-inline form-group">
+                                    <input 
+                                        type="radio"
+                                        id="wash"
+                                        value="1"
+                                        v-model="is_wash"
+                                        class="form-check-input text-primary me-2"
+                                    >
+                                    <label class="form-check-label" for="customRadio-1"> Wash </label>
+                                </div>
+                                <div class="form-check form-check-inline form-group">
+                                    <input 
+                                        type="radio"
+                                        id="non_wash"
+                                        value="0"
+                                        v-model="is_wash"
+                                        class="form-check-input text-success me-2"
+                                    >
+                                    <label class="form-check-label" for="customRadio-2"> Non-wash </label>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <div class="row">
+                            <div class="col-2">
+                                <button type="button" class="btn btn-success" @click="dispatchEmail()">Confirm</button>
+                            </div>
+                        </div>
+                        
+                    </div>
+                </div>
+            </div>
+        </div>
     </div>
     
 </template>
@@ -714,7 +765,10 @@
                 relocationModal: false,
                 base_result:[],
                 result:[],
-                checked_qty: 0
+                checked_qty: 0,
+                measurement_date: null,
+                is_wash: 0,
+                isMailModalOpen: false,
             };
         },
         // props:['attributes'],
@@ -756,6 +810,9 @@
             },
         },
         methods: {
+            openMailDispatchModal() {
+                this.isMailModalOpen = true;
+            },
             dispatchEmail() {
                 if (this.roll_mail_checked.length == 0) {
                     $.notify('Please select at least one roll to dispatch email.', 'error');
@@ -763,6 +820,8 @@
                 } else if (confirm("Are you sure, you want to dispatch the email?")) {
                     let data = {
                         selected_roll_ids: this.roll_mail_checked,
+                        'measurement_date': this.measurement_date,
+                        'is_wash': this.is_wash
                     };
                     console.log(data);
                     // this.sending = true;
@@ -773,6 +832,8 @@
                                 // this.dispatchCount = parseInt(this.dispatchCount) + 1;
                                 $.notify(res.data.message, res.data.status);
                             }
+                            
+                            this.isMailModalOpen = false;
                         })
                         .catch(err => {
                             this.sending = false;

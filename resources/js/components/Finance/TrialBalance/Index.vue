@@ -47,11 +47,19 @@
                 <button
                   type="button"
                   class="btn btn-md btn-primary mr-3"
-                  @click="getTrialBalanceData"
+                  @click="getTrialBalanceData('')"
                   title="Search"
                 >
                   <i class="fa fa-search"></i> Generate
                 </button>
+                <!-- <button
+                  type="button"
+                  class="btn btn-md btn-primary mr-3"
+                  @click="getTrialBalanceData(1)"
+                  title="Search"
+                >
+                  <i class="fa fa-search"></i> Generate New
+                </button> -->
                 <button
                   type="button"
                   class="btn btn-md btn-danger"
@@ -84,10 +92,7 @@
                 </div>
               </div>
               <div v-else class="row">
-                <div
-                  class="col-md-12"
-                  v-if="reportData.flatMap((chunk) => chunk).length > 0"
-                >
+                <template v-if="newData">
                   <div class="panel">
                     <div class="panel-body" id="report-section">
                       <div class="headline">
@@ -116,11 +121,7 @@
                               </td>
                               <td style="text-align: center; padding: 0; width: 50%">
                                 <!-- <h4 class="unit_name" style="font-weight:bold;margin: 0;">{{ report_data.unit_id ? units.find(item => item.hr_unit_id == report_data.unit_id).hr_unit_name : '' }}</h4> -->
-                                <h4
-                                  class="unit_name"
-                                  style="font-weight: bold; margin: 0"
-                                >
-                                  {{ report_data.unit_id }}
+                                <h4 class="unit_name font-weight-bold m-0">{{ unit_id }}
                                 </h4>
                               </td>
                               <td style="width: 22%"></td>
@@ -128,12 +129,7 @@
                             <tr>
                               <td></td>
                               <td style="text-align: center; padding: 0">
-                                <h5
-                                  class="report_name"
-                                  style="font-weight: bold; margin: 0"
-                                >
-                                  Trial Balance
-                                </h5>
+                                <h5 class="report_name font-weight-bold m-0">Trial Balance</h5>
                               </td>
                               <td></td>
                             </tr>
@@ -143,7 +139,7 @@
                                   class="date_time"
                                   style="font-weight: bold; margin: 0 0 5px 0"
                                 >
-                                  Generated At: {{ report_data.genrated_at }}
+                                  Generated At: {{ genrated_at }}
                                 </h6>
                               </td>
                               <td style="text-align: center; padding: 0">
@@ -153,10 +149,10 @@
                                 >
                                   Date:
                                   {{
-                                    report_data.start_date && report_data.end_date
-                                      ? dateFormat(report_data.start_date) +
+                                    start_date && end_date
+                                      ? dateFormat(start_date) +
                                         " To " +
-                                        dateFormat(report_data.end_date)
+                                        dateFormat(end_date)
                                       : ""
                                   }}
                                 </h6>
@@ -167,197 +163,380 @@
                         </table>
                       </div>
                       <div class="report-section-fixed pb-0">
-                        <table
-                          class="table table-bordered table-hover table-sm"
-                          border="1"
-                          style="width: 100%"
-                        >
+                        <table class="table table-bordered">
                           <thead>
-                            <tr>
-                              <th
-                                rowspan="2"
-                                class="sticky-head bg-primary text-white"
-                                style="text-align: center"
-                              >
-                                Sls
-                              </th>
-                              <th
-                                rowspan="2"
-                                class="sticky-head bg-primary text-center"
-                                style="text-align: center; white-space: nowrap"
-                              >
-                                Code
-                              </th>
-                              <th
-                                rowspan="2"
-                                class="sticky-head bg-primary text-white"
-                                style="text-align: center; white-space: nowrap"
-                              >
-                                Group
-                              </th>
-                              <!-- <th rowspan="2" class="sticky-head bg-primary text-center" style="text-align: center;white-space: nowrap;">LedgerCode</th> -->
-                              <th
-                                rowspan="2"
-                                class="sticky-head bg-primary text-white"
-                                style="text-align: center; white-space: nowrap"
-                              >
-                                Ledger
-                              </th>
-                              <th
-                                colspan="2"
-                                class="sticky-head bg-primary text-white"
-                                style="text-align: center; white-space: nowrap"
-                              >
-                                Opening Balance
-                              </th>
-                              <th
-                                rowspan="2"
-                                class="sticky-head bg-primary text-white"
-                                style="text-align: center; white-space: nowrap"
-                              >
-                                Debit
-                              </th>
-                              <th
-                                rowspan="2"
-                                class="sticky-head bg-primary text-white"
-                                style="text-align: center; white-space: nowrap"
-                              >
-                                Credit
-                              </th>
-                              <th
-                                colspan="2"
-                                class="sticky-head bg-primary text-white"
-                                style="text-align: center; white-space: nowrap"
-                              >
-                                Closing Balance
-                              </th>
+                            <tr class="text-center text-white">
+                              <th rowspan="2" class="sticky-head bg-primary py-0">Sl</th>
+                              <th rowspan="2" class="sticky-head bg-primary py-0">Code</th>
+                              <th rowspan="2" class="sticky-head bg-primary py-0">Group</th>
+                              <th rowspan="2" class="sticky-head bg-primary py-0">Ledger</th>
+                              <th colspan="2" class="sticky-head bg-primary py-0">Opening Balance</th>
+                              <th rowspan="2" class="sticky-head bg-primary py-0">Debit</th>
+                              <th rowspan="2" class="sticky-head bg-primary py-0">Credit</th>
+                              <th colspan="2" class="sticky-head bg-primary py-0">Closing Balance</th>
                             </tr>
-                            <tr>
-                              <th
-                                class="sticky-head p-top-30 bg-primary text-white text-center"
-                              >
-                                Debit
-                              </th>
-                              <th
-                                class="sticky-head p-top-30 bg-primary text-white text-center"
-                              >
-                                Credit
-                              </th>
-                              <th
-                                class="sticky-head p-top-30 bg-primary text-white text-center"
-                              >
-                                Debit
-                              </th>
-                              <th
-                                class="sticky-head p-top-30 bg-primary text-white text-center"
-                              >
-                                Credit
-                              </th>
+                            <tr class="text-center bg-primary text-white">
+                              <th class="sticky-head bg-primary p-top-23 py-0">Debit</th>
+                              <th class="sticky-head bg-primary p-top-23 py-0">Credit</th>
+                              <th class="sticky-head bg-primary p-top-23 py-0">Debit</th>
+                              <th class="sticky-head bg-primary p-top-23 py-0">Credit</th>
                             </tr>
                           </thead>
                           <tbody>
-                            <template>
-                              <template v-for="(report, i) in reportData">
-                                <tr v-for="(data, j) in report" :key="i + '_' + j">
-                                  <td style="text-align: center">
-                                    {{ i * 100 + (j + 1) }}
-                                  </td>
-                                  <td style="text-align: left; white-space: nowrap">
-                                    {{ data.code }}
-                                  </td>
-                                  <td style="text-align: left; white-space: nowrap">
-                                    {{ data.group_name }}
-                                  </td>
-                                  <!-- <td style="text-align: left;white-space: nowrap;">
-                                                                        {{ data.code }}
-                                                                    </td>  -->
-                                  <td style="text-align: left; white-space: nowrap" :style="data.ledgers.length > 0 ? 'font-weight:bold;' : ''">{{ data.name }}</td>
-                                  <td style="text-align: right; white-space: nowrap">
-                                    {{ data.opening_balance > 0 ? numberFormat(data.opening_balance) : 0 }}
-                                  </td>
-                                  <td style="text-align: right; white-space: nowrap">
-                                    {{ data.opening_balance < 0 ? numberFormat(-data.opening_balance) : 0 }}
-                                  </td>
-                                  <td style="text-align: right; white-space: nowrap">
-                                    {{ numberFormat(data.debit) }}
-                                  </td>
-                                  <td style="text-align: right; white-space: nowrap">
-                                    {{ numberFormat(data.credit) }}
-                                  </td>
-                                  <td style="text-align: right; white-space: nowrap">
-                                    {{ data.closing_balance > 0 ? numberFormat(data.closing_balance) : 0 }}
-                                  </td>
-                                  <td style="text-align: right; white-space: nowrap">
-                                    {{ data.closing_balance < 0 ? numberFormat(-data.closing_balance) : 0 }}
-                                  </td>
-                                </tr>
-                              </template>
-                            </template>
-                          </tbody>
-                          <tfoot>
-                            <tr>
-                              <th
-                                class="sticky-head2 bg-primary text-white"
-                                colspan="4"
-                                style="text-align: right; font-weight: bold"
-                              >
-                                Total
-                              </th>
-                              <th
-                                class="sticky-head2 bg-primary text-white"
-                                style="text-align: right; font-weight: bold"
-                              >
-                                {{ numberFormat(totalOpeningBalance) }}
-                              </th>
-                              <th
-                                class="sticky-head2 bg-primary text-white"
-                                style="text-align: right; font-weight: bold"
-                              >
-                                {{
-                                  numberFormat(
-                                    totalCreditOpeningBalance < 0
-                                      ? -totalCreditOpeningBalance
-                                      : totalCreditOpeningBalance
-                                  )
-                                }}
-                              </th>
-                              <th
-                                class="sticky-head2 bg-primary text-white"
-                                style="text-align: right; font-weight: bold"
-                              >
-                                {{ numberFormat(totalDebit) }}
-                              </th>
-                              <th
-                                class="sticky-head2 bg-primary text-white"
-                                style="text-align: right; font-weight: bold"
-                              >
-                                {{ numberFormat(totalCredit) }}
-                              </th>
-                              <th
-                                class="sticky-head2 bg-primary text-white"
-                                style="text-align: right; font-weight: bold"
-                              >
-                                {{ numberFormat(totalClosingBalance) }}
-                              </th>
-                              <th
-                                class="sticky-head2 bg-primary text-white"
-                                style="text-align: right; font-weight: bold"
-                              >
-                                {{
-                                  numberFormat(
-                                    totalCreditClosingBalance < 0
-                                      ? -totalCreditClosingBalance
-                                      : totalCreditClosingBalance
-                                  )
-                                }}
-                              </th>
+                            <tr v-for="(dt, i) in rspData" :key="i">
+                              <td class="text-center">{{ i+1 }}</td>
+                              <td class="text-center">{{ dt.code }}</td>
+                              <td>{{ dt.group_name }}</td>
+                              <td :style="dt.ledgers.length > 0 ? 'font-weight:bold;' : ''">
+                                {{ dt.name }}
+                              </td>
+                              <td class="text-right">{{ dt.ob > 0 ? numberFormat(dt.ob) : 0 }}</td>
+                              <td class="text-right">{{ dt.ob < 0 ? numberFormat(-dt.ob) : 0 }}</td>
+                              <td class="text-right">{{ numberFormat(dt.debit) }}</td>
+                              <td class="text-right">{{ numberFormat(dt.credit) }}</td>
+                              <td class="text-right">{{ dt.cb > 0 ? numberFormat(dt.cb) : 0 }}</td>
+                              <td class="text-right">{{ dt.cb < 0 ? numberFormat(-dt.cb) : 0 }}</td>
                             </tr>
-                          </tfoot>
+                            <tr>
+                              <td></td>
+                              <td></td>
+                              <td></td>
+                              <td class="text-right font-weight-bold">Total</td>
+                              <td class="text-right font-weight-bold">{{ numberFormat(total_odr) }}</td>
+                              <td class="text-right font-weight-bold">{{ numberFormat(-total_ocr) }}</td>
+                              <td class="text-right font-weight-bold">{{ numberFormat(total_dr) }}</td>
+                              <td class="text-right font-weight-bold">{{ numberFormat(total_cr) }}</td>
+                              <td class="text-right font-weight-bold">{{ numberFormat(total_cdr) }}</td>
+                              <td class="text-right font-weight-bold">{{ numberFormat(-total_ccr) }}</td>
+                            </tr>
+                            <tr>
+                              <td></td>
+                              <td></td>
+                              <td></td>
+                              <td class="text-right font-weight-bold">Different</td>
+                              <td class="text-right font-weight-bold">
+                                {{ total_odr + total_ocr > 0 ? numberFormat(total_odr + total_ocr) : '' }}
+                              </td>
+                              <td class="text-right font-weight-bold">
+                                {{ total_ocr + total_odr < 0 ? numberFormat(-(total_ocr + total_odr)) : '' }}
+                              </td>
+                              <td class="text-right font-weight-bold">
+                                {{ total_dr - total_cr > 0 ? numberFormat(total_dr - total_cr) : '' }}
+                              </td>
+                              <td class="text-right font-weight-bold">
+                                {{ total_cr - total_dr > 0 ? numberFormat(total_cr - total_dr) : '' }}
+                              </td>
+                              <td class="text-right font-weight-bold">
+                                {{ total_cdr + total_ccr > 0 ? numberFormat(total_cdr + total_ccr) : '' }}
+                              </td>
+                              <td class="text-right font-weight-bold">
+                                {{ total_ccr + total_cdr < 0 ? numberFormat(-(total_ccr + total_cdr)) : '' }}
+                              </td>
+                            </tr>
+                          </tbody>
                         </table>
                       </div>
                     </div>
                   </div>
-                </div>
+                </template>
+                <template v-else>
+                  <div
+                    class="col-md-12"
+                    v-if="reportData.flatMap((chunk) => chunk).length > 0"
+                  >
+                    <div class="panel">
+                      <div class="panel-body" id="report-section">
+                        <div class="headline">
+                          <table
+                            class="table table-borderless table-sm"
+                            style="width: 100%"
+                          >
+                            <tbody>
+                              <tr>
+                                <td style="width: 28%; text-align: left">
+                                  <button
+                                    type="button"
+                                    class="btn btn-md btn-warning mr-2 hidden-print"
+                                    @click="printReport"
+                                  >
+                                    <i class="fa fa-print"></i>
+                                  </button>
+                                  <button
+                                    type="button"
+                                    class="btn btn-md btn-success mr-2 hidden-print"
+                                    @click="excelDownload"
+                                  >
+                                    <i class="fa fa-file-excel-o"></i>
+                                  </button>
+                                  <!-- <button type="button" class="btn btn-md text-white hidden-print" style="background: darkred;"><i class="fa fa-file-pdf-o"></i></button> -->
+                                </td>
+                                <td style="text-align: center; padding: 0; width: 50%">
+                                  <!-- <h4 class="unit_name" style="font-weight:bold;margin: 0;">{{ report_data.unit_id ? units.find(item => item.hr_unit_id == report_data.unit_id).hr_unit_name : '' }}</h4> -->
+                                  <h4
+                                    class="unit_name"
+                                    style="font-weight: bold; margin: 0"
+                                  >
+                                    {{ report_data.unit_id }}
+                                  </h4>
+                                </td>
+                                <td style="width: 22%"></td>
+                              </tr>
+                              <tr>
+                                <td></td>
+                                <td style="text-align: center; padding: 0">
+                                  <h5
+                                    class="report_name"
+                                    style="font-weight: bold; margin: 0"
+                                  >
+                                    Trial Balance
+                                  </h5>
+                                </td>
+                                <td></td>
+                              </tr>
+                              <tr>
+                                <td style="padding: 0; text-align: left">
+                                  <h6
+                                    class="date_time"
+                                    style="font-weight: bold; margin: 0 0 5px 0"
+                                  >
+                                    Generated At: {{ report_data.genrated_at }}
+                                  </h6>
+                                </td>
+                                <td style="text-align: center; padding: 0">
+                                  <h6
+                                    class="date_range"
+                                    style="font-weight: bold; margin: 0 0 5px 0"
+                                  >
+                                    Date:
+                                    {{
+                                      report_data.start_date && report_data.end_date
+                                        ? dateFormat(report_data.start_date) +
+                                          " To " +
+                                          dateFormat(report_data.end_date)
+                                        : ""
+                                    }}
+                                  </h6>
+                                </td>
+                                <td></td>
+                              </tr>
+                            </tbody>
+                          </table>
+                        </div>
+                        <div class="report-section-fixed pb-0">
+                          <table
+                            class="table table-bordered table-hover table-sm"
+                            border="1"
+                            style="width: 100%"
+                          >
+                            <thead>
+                              <tr>
+                                <th
+                                  rowspan="2"
+                                  class="sticky-head bg-primary text-white"
+                                  style="text-align: center"
+                                >
+                                  Sl
+                                </th>
+                                <th
+                                  rowspan="2"
+                                  class="sticky-head bg-primary text-center"
+                                  style="text-align: center; white-space: nowrap"
+                                >
+                                  Code
+                                </th>
+                                <th
+                                  rowspan="2"
+                                  class="sticky-head bg-primary text-white"
+                                  style="text-align: center; white-space: nowrap"
+                                >
+                                  Group
+                                </th>
+                                <!-- <th rowspan="2" class="sticky-head bg-primary text-center" style="text-align: center;white-space: nowrap;">LedgerCode</th> -->
+                                <th
+                                  rowspan="2"
+                                  class="sticky-head bg-primary text-white"
+                                  style="text-align: center; white-space: nowrap"
+                                >
+                                  Ledger
+                                </th>
+                                <th
+                                  colspan="2"
+                                  class="sticky-head bg-primary text-white"
+                                  style="text-align: center; white-space: nowrap"
+                                >
+                                  Opening Balance
+                                </th>
+                                <th
+                                  rowspan="2"
+                                  class="sticky-head bg-primary text-white"
+                                  style="text-align: center; white-space: nowrap"
+                                >
+                                  Debit
+                                </th>
+                                <th
+                                  rowspan="2"
+                                  class="sticky-head bg-primary text-white"
+                                  style="text-align: center; white-space: nowrap"
+                                >
+                                  Credit
+                                </th>
+                                <th
+                                  colspan="2"
+                                  class="sticky-head bg-primary text-white"
+                                  style="text-align: center; white-space: nowrap"
+                                >
+                                  Closing Balance
+                                </th>
+                              </tr>
+                              <tr>
+                                <th
+                                  class="sticky-head p-top-30 bg-primary text-white text-center"
+                                >
+                                  Debit
+                                </th>
+                                <th
+                                  class="sticky-head p-top-30 bg-primary text-white text-center"
+                                >
+                                  Credit
+                                </th>
+                                <th
+                                  class="sticky-head p-top-30 bg-primary text-white text-center"
+                                >
+                                  Debit
+                                </th>
+                                <th
+                                  class="sticky-head p-top-30 bg-primary text-white text-center"
+                                >
+                                  Credit
+                                </th>
+                              </tr>
+                            </thead>
+                            <tbody>
+                              <template>
+                                <template v-for="(report, i) in reportData">
+                                  <tr v-for="(data, j) in report" :key="i + '_' + j">
+                                    <td style="text-align: center">
+                                      {{ i * 100 + (j + 1) }}
+                                    </td>
+                                    <td style="text-align: left; white-space: nowrap">
+                                      {{ data.code }}
+                                    </td>
+                                    <td style="text-align: left; white-space: nowrap">
+                                      {{ data.group_name }}
+                                    </td>
+                                    <td style="text-align: left; white-space: nowrap" :style="data.ledgers.length > 0 ? 'font-weight:bold;' : ''">{{ data.name }}</td>
+                                    <td style="text-align: right; white-space: nowrap">
+                                      {{ data.opening_balance > 0 ? numberFormat(data.opening_balance) : 0 }}
+                                    </td>
+                                    <td style="text-align: right; white-space: nowrap">
+                                      {{ data.opening_balance < 0 ? numberFormat(-data.opening_balance) : 0 }}
+                                    </td>
+                                    <td style="text-align: right; white-space: nowrap">
+                                      {{ numberFormat(data.debit) }}
+                                    </td>
+                                    <td style="text-align: right; white-space: nowrap">
+                                      {{ numberFormat(data.credit) }}
+                                    </td>
+                                    <td style="text-align: right; white-space: nowrap">
+                                      {{ data.closing_balance > 0 ? numberFormat(data.closing_balance) : 0 }}
+                                    </td>
+                                    <td style="text-align: right; white-space: nowrap">
+                                      {{ data.closing_balance < 0 ? numberFormat(-data.closing_balance) : 0 }}
+                                    </td>
+                                  </tr>
+                                </template>
+                              </template>
+                            </tbody>
+                            <tfoot>
+                              <tr>
+                                <th
+                                  class="sticky-head2 bg-primary text-white"
+                                  colspan="4"
+                                  style="text-align: right; font-weight: bold"
+                                >
+                                  Total
+                                </th>
+                                <th
+                                  class="sticky-head2 bg-primary text-white"
+                                  style="text-align: right; font-weight: bold"
+                                >
+                                  {{ numberFormat(totalOpeningBalance) }}
+                                </th>
+                                <th
+                                  class="sticky-head2 bg-primary text-white"
+                                  style="text-align: right; font-weight: bold"
+                                >
+                                  {{
+                                    numberFormat(
+                                      totalCreditOpeningBalance < 0
+                                        ? -totalCreditOpeningBalance
+                                        : totalCreditOpeningBalance
+                                    )
+                                  }}
+                                </th>
+                                <th
+                                  class="sticky-head2 bg-primary text-white"
+                                  style="text-align: right; font-weight: bold"
+                                >
+                                  {{ numberFormat(totalDebit) }}
+                                </th>
+                                <th
+                                  class="sticky-head2 bg-primary text-white"
+                                  style="text-align: right; font-weight: bold"
+                                >
+                                  {{ numberFormat(totalCredit) }}
+                                </th>
+                                <th
+                                  class="sticky-head2 bg-primary text-white"
+                                  style="text-align: right; font-weight: bold"
+                                >
+                                  {{ numberFormat(totalClosingBalance) }}
+                                </th>
+                                <th
+                                  class="sticky-head2 bg-primary text-white"
+                                  style="text-align: right; font-weight: bold"
+                                >
+                                  {{
+                                    numberFormat(
+                                      totalCreditClosingBalance < 0
+                                        ? -totalCreditClosingBalance
+                                        : totalCreditClosingBalance
+                                    )
+                                  }}
+                                </th>
+                              </tr>
+                              <tr class="text-right">
+                                <th colspan="4">Different</th>
+                                <th>{{ numberFormat(totalOpeningBalance - (totalCreditOpeningBalance < 0
+                                        ? -totalCreditOpeningBalance
+                                        : totalCreditOpeningBalance) > 0 ? totalOpeningBalance - (totalCreditOpeningBalance < 0
+                                        ? -totalCreditOpeningBalance
+                                        : totalCreditOpeningBalance) : 0) }}</th>
+                                <th>{{ numberFormat((totalCreditOpeningBalance < 0
+                                        ? -totalCreditOpeningBalance
+                                        : totalCreditOpeningBalance) - totalOpeningBalance > 0 ? (totalCreditOpeningBalance < 0
+                                        ? -totalCreditOpeningBalance
+                                        : totalCreditOpeningBalance) - totalOpeningBalance : 0) }}</th>
+                                <th>{{ numberFormat(totalDebit - totalCredit > 0 ? totalDebit - totalCredit : 0) }}</th>
+                                <th>{{ numberFormat(totalCredit - totalDebit > 0 ? totalCredit - totalDebit : 0) }}</th>
+                                <th>{{ numberFormat(totalClosingBalance - (totalCreditClosingBalance < 0
+                                        ? -totalCreditClosingBalance
+                                        : totalCreditClosingBalance) > 0 ? totalClosingBalance - (totalCreditClosingBalance < 0
+                                        ? -totalCreditClosingBalance
+                                        : totalCreditClosingBalance) : 0) }}</th>
+                                <th>{{ numberFormat((totalCreditClosingBalance < 0
+                                        ? -totalCreditClosingBalance
+                                        : totalCreditClosingBalance) - totalClosingBalance > 0 ? (totalCreditClosingBalance < 0
+                                        ? -totalCreditClosingBalance
+                                        : totalCreditClosingBalance) - totalClosingBalance : 0) }}</th>
+                              </tr>
+                            </tfoot>
+                          </table>
+                        </div>
+                      </div>
+                    </div>
+                  </div>  
+                </template>
               </div>
             </div>
           </div>
@@ -374,6 +553,19 @@ export default {
   data() {
     return {
       loader: false,
+      newData: false,
+      rspData: [],
+      unit_id: "",
+      start_date: "",
+      end_date: "",
+      genrated_at: "",
+      total_odr: 0,
+      total_ocr: 0,
+      total_dr: 0,
+      total_cr: 0,
+      total_cdr: 0,
+      total_ccr: 0,
+
       report_data: {
         accounts: [],
         openingBalances: {},
@@ -390,6 +582,7 @@ export default {
         unit_id: [],
         from_date: "",
         to_date: "",
+        new_req: ""
       },
     };
   },
@@ -403,25 +596,15 @@ export default {
         ? _.chunk(
             this.report_data.accounts.map((account) => {
               let opening_balance = 0;
-              let unit_op_bal = 0;
               if (!account.code.startsWith("50") && !account.code.startsWith("40")) {
-                if (account.id == 181) {
-                  opening_balance = Math.round(this.report_data.tradePayableLocalBalance);
-                } else if (account.id == 182) {
-                  opening_balance = Math.round(
-                    this.report_data.tradePayableProjectBalance
-                  );
-                } else {
+                // if (account.id == 181) {
+                //   opening_balance = Math.round(this.report_data.tradePayableLocalBalance);
+                // } else if (account.id == 182) {
+                //   opening_balance = Math.round(
+                //     this.report_data.tradePayableProjectBalance
+                //   );
+                // } else {
                   if (account.ledgers.length > 0) {
-                    // unit_op_bal = Math.round(
-                    //   Object.values(this.report_data.unitOpBal)
-                    //     .filter((item) => account.ledgers.includes(item.id))
-                    //     .reduce(
-                    //       (total, { amount }) =>
-                    //         parseFloat(total) + parseFloat(amount || 0),
-                    //       0
-                    //     )
-                    // );
                     opening_balance =
                       Math.round(
                         Object.values(this.report_data.openingBalances)
@@ -431,21 +614,14 @@ export default {
                               parseFloat(total) + parseFloat(opening_balance || 0),
                             0
                           )
-                      );// + unit_op_bal;
-                    // console.log(3);
+                      );
                   } else {
-                    // unit_op_bal = Math.round(
-                    //   this.report_data.unitOpBal[account.id]?.amount || 0
-                    // );
                     opening_balance =
                       Math.round(
                         this.report_data.openingBalances[account.id]?.opening_balance || 0
-                      );// + unit_op_bal;
-                    // console.log(account.id);
-                    // console.log(this.report_data.unitOpBal[account.id]);
+                      );
                   }
-                  // console.log(unit_op_bal);
-                }
+                // }
               }
               let debit = 0;
               if (account.ledgers.length > 0) {
@@ -472,14 +648,11 @@ export default {
                 credit = this.report_data.transactions[account.id]?.credit || 0;
               }
               const closing_balance =
-                //!account.code.startsWith("50") && !account.code.startsWith("40")
-                //  ? 
-                  Math.round(
-                    parseFloat(opening_balance || 0) +
-                      parseFloat(debit || 0) -
-                      parseFloat(credit || 0)
-                  );
-                //  : 0;
+                Math.round(
+                  parseFloat(opening_balance || 0) +
+                    parseFloat(debit || 0) -
+                    parseFloat(credit || 0)
+                );
               return {
                 ...account,
                 opening_balance,
@@ -567,7 +740,11 @@ export default {
     },
   },
   methods: {
-    async getTrialBalanceData() {
+    async getTrialBalanceData(mval = null) {
+      if(mval == 1){
+        this.fields.new_req = 1;
+        console.log(mval, this.fields);
+      }
       let flag = false;
       if (!this.fields.unit_id) {
         flag = true;
@@ -604,18 +781,38 @@ export default {
         await axios
           .post("/accounting/trial-balance-data", this.fields)
           .then((res) => {
-            this.report_data = {
-              accounts: res.data.accounts,
-              openingBalances: res.data.openingBalances,
-            //   unitOpBal: res.data.op_bal,
-              transactions: res.data.transactions,
-              unit_id: res.data.unit_id,
-              start_date: res.data.start_date,
-              end_date: res.data.end_date,
-              genrated_at: res.data.genrated_at,
-              tradePayableLocalBalance: res.data.trade_payable_local_balance,
-              tradePayableProjectBalance: res.data.trade_payable_project_balance,
-            };
+            if(mval){
+              this.rspData = res.data.data;
+              this.newData = true;
+              this.unit_id = res.data.unit_id;
+              this.start_date = res.data.start_date;
+              this.end_date = res.data.end_date;
+              this.genrated_at = res.data.genrated_at;
+
+              this.total_odr = res.data.total_odr;
+              this.total_ocr = res.data.total_ocr;
+              this.total_dr = res.data.total_dr;
+              this.total_cr = res.data.total_cr;
+              this.total_cdr = res.data.total_cdr;
+              this.total_ccr = res.data.total_ccr;
+
+              console.log(this.rspData);
+            } else {
+              this.newData = false;
+              this.report_data = {
+                accounts: res.data.accounts,
+                openingBalances: res.data.openingBalances,
+              //   unitOpBal: res.data.op_bal,
+                transactions: res.data.transactions,
+                unit_id: res.data.unit_id,
+                start_date: res.data.start_date,
+                end_date: res.data.end_date,
+                genrated_at: res.data.genrated_at,
+                tradePayableLocalBalance: res.data.trade_payable_local_balance,
+                tradePayableProjectBalance: res.data.trade_payable_project_balance,
+              };  
+            }
+            
             this.loader = false;
           })
           .catch((err) => {
@@ -712,6 +909,9 @@ td {
 }
 .p-top-30 {
   top: 30px !important;
+}
+.p-top-23{
+  top: 23px !important;
 }
 .text-center {
   text-align: center !important;

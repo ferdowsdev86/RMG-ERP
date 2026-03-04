@@ -68,12 +68,6 @@ class AccountGroupWiseLedgerController extends Controller
             ->whereNotNull('coa.code')
             ->when($coa_id, fn($q) => $q->where('coa.id', $coa_id))
             ->when(!empty($relatedGroupIds), fn($q) => $q->whereIn('coa.account_group_id', $relatedGroupIds))
-            // ->when(!empty($unit_id) && $unit_id != -1, function ($q) use ($unit_id) {
-            //     $q->where(function ($subQ) use ($unit_id) {
-            //         // $subQ->whereNull('coa.unit_id')->orWhere('coa.unit_id', $unit_id);
-            //         $subQ->whereIn('coa.unit_id', $unit_id);
-            //     });
-            // })
             ->orderBy('coa.code')
             ->orderBy('coa.account_group_id')
             ->get();
@@ -108,6 +102,20 @@ class AccountGroupWiseLedgerController extends Controller
             ->get()
             ->keyBy('chart_of_account_id');
         }
+
+        $openingBalances = DB::table('pms.coa_opening_balances as cob')
+            ->leftJoin('pms.chart_of_accounts as coa', 'cob.coa_id', 'coa.id')
+            ->select(
+                'coa.id', 'coa.name', 'coa.code', 'cob.coa_id',
+                DB::raw("sum(case when cob.balance_type = 'D' then cob.amount else -cob.amount end) as op_bal")
+            )
+            ->when($unit_id, function ($q) use ($unit_id) {
+                $q->whereIn('cob.unit_id', $unit_id);
+            })
+            ->where('cob.amount', '>', 0)
+            ->groupBy('cob.coa_id')
+            ->get()
+            ->keyBy('id');
 
         $entry_items_with_related = DB::table('pms.audit_entry_items as ei')
             ->selectRaw("ei.chart_of_account_id,e.unit_id as hr_unit_id,ei.amount,
@@ -172,6 +180,11 @@ class AccountGroupWiseLedgerController extends Controller
                 $entries = !empty($unit_id) && $unit_id != -1 ? ($entry_items[$unit_id[$in]][$ledger_id] ?? []) : $entry_items[$ledger_id] ?? [];
                 // dd($entries);   
                 $opening = !empty($unit_id) && $unit_id != -1 ? ($opening_balance[$unit_id[$in]][$ledger_id]->opening_balance ?? 0) : $opening_balance[$ledger_id]->opening_balance ?? 0;
+                // dd($ledger_id);
+                if(isset($openingBalances[$ledger_id])){
+                    $opening += $openingBalances[$ledger_id]->op_bal;
+                }
+                
                 $debit = 0;
                 $credit = 0;
                 foreach ($entries as $entry) {

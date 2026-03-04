@@ -226,6 +226,8 @@ class ShippingController extends Controller
                     }
                 }
             }
+            $data['status'] = 'success';
+            $data['message'] = 'Approved';
             DB::commit();
         } catch (\Exception $e) {
             DB::rollback();
@@ -553,7 +555,7 @@ class ShippingController extends Controller
             $finance_vessel_sail = $request->vessel_sail;
             $finance_approve_status = $export_master->finance_approve_status == 2 ? 2 : ($export_master->finance_approve_status == 1 ? 1 : 0);
             $vessel_sail_approve_status = 'pending';
-            $tolerance_date =  date('Y-m-02');
+            $tolerance_date =  date('Y-m-03');
             $today = date('Y-m-d');
             if($export_master->vessel_sail_approve_status == 'approved' && !empty($export_master->vessel_sail))//Check vessel sail approve status is approved and vessel sail date is not empty then assign old vessel sail date in variable to avoid change
             {
@@ -852,7 +854,7 @@ class ShippingController extends Controller
         
         $systemExchangeRates = $this->financeService->current_exchange_rate('USD', ( $vessel_sail ?  $vessel_sail : ""));
         $exchangeRateId = $systemExchangeRates->id;
-        $exchangeRate = $systemExchangeRates->selling_rate;
+        $exchangeRate = $systemExchangeRates->tt_clean_rate;
 
         // if($accountInfo['des'] == 'GITE to COGS'){
 

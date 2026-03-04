@@ -1137,7 +1137,7 @@ class SalaryRepository implements SalaryInterface
         $getSalary = $this->getSalaryByMonthForUnitJournal($request);
         //return $request;
         $sum = $this->summaryForAllJournal($getSalary);
-        
+        // dd($sum);
         if($sum->totalTiffinAmount == 0 && $sum->totalNightAmount == 0 && $request['unit_id'] == 3){
             $reStartDate = date('Y-m-d', strtotime($request['year_month'].'-01'));
             $reEndDate = date('Y-m-t', strtotime($reStartDate));
@@ -1172,14 +1172,14 @@ class SalaryRepository implements SalaryInterface
             'mkt' => $this->financeService->cost_center_by_unit_dept($request['unit_id'], 53),
         ];
 
-        //return $costCenters;
-
+        // return $costCenters;
+        // dd($costCenters);
         foreach ($costCenters as $key => $costCenter) {
             if ($costCenter === null) {
-                return [
+                /*return [
                     'type' => 'error',
                     'message' => "This Unit {$getUnit[$request['unit_id']]['hr_unit_name']} and Department {$key} cost center not found, Please contact Finance/IT team"
-                ];
+                ];*/
             }
         }
         

@@ -1295,6 +1295,20 @@
                                   <section id="features">
                                     <div class="container-fluid p-0 text-center">
                                         <div class="row">
+                                            @if($user->can('Salary Report'))
+                                            <div class="col-sm-25 ml-4 mr-0">
+                                              <a href="{{ url('hr/dashboard-report') }}">
+                                                <div class="feature-effect-box wow fadeInUp" data-wow-duration="0.4s">
+                                                  <div class="feature-i-small iq-bg-primary d-block mauto">
+                                                    <i class="las la-users"></i>
+                                                  </div>
+                                                    <div class="feature-icon-small">
+                                                        <h5>Dashboard</h5>
+                                                    </div>
+                                                </div>
+                                              </a>
+                                            </div>
+                                            @endif
                                             @canany(['Increment Approval', 'Increment Process 2', 'Increment Process 1'])
                                             <div class="col-sm-25 ml-4 mr-0">
                                               <a href="{{ url('hr/payroll/increment-approval') }}">

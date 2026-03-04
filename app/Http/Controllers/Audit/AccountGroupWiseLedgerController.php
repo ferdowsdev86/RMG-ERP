@@ -181,8 +181,10 @@ class AccountGroupWiseLedgerController extends Controller
                 // dd($entries);   
                 $opening = !empty($unit_id) && $unit_id != -1 ? ($opening_balance[$unit_id[$in]][$ledger_id]->opening_balance ?? 0) : $opening_balance[$ledger_id]->opening_balance ?? 0;
                 // dd($ledger_id);
-                $opening += $openingBalances[$ledger_id]->op_bal;
-
+                if(isset($openingBalances[$ledger_id])){
+                    $opening += $openingBalances[$ledger_id]->op_bal;
+                }
+                
                 $debit = 0;
                 $credit = 0;
                 foreach ($entries as $entry) {

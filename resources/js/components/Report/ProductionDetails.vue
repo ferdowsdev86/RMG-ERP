@@ -13,12 +13,17 @@
                         </h5>
                     </div>
                     <div class="col-md-3 text-right">
-                         <button v-if="(['sewing','finishing']).includes(opr)" type="button" class="btn btn-sm summary-btn hidden-print mt-3"
+                         <button v-if="(['sewing','finishing']).includes(opr)" type="button" class="btn btn-sm summary-btn hidden-print mt-1"
                                 @click="summary = !summary" data-toggle="tooltip" data-placement="top" title="Summary"
                                 data-original-title="Summary" style="font-size: 14px">
                                 <i class="fa" :class="summary === true ? 'fa-minus-square text-danger' : 'fa-plus-square text-success'"></i>
                                 {{ summary === true ? 'Hide Details' : 'Show Details' }}
                             </button>
+                            <button type="button" class="btn btn-sm btn-success hidden-print"
+                            @click="excelDownload()" data-toggle="tooltip" data-placement="top" title="Download Details"
+                            data-original-title="Excel Download" style="font-size: 14px">
+                            <i class="fa fa-file-excel-o"></i>
+                        </button>
                        <a target="_blank" class="btn btn-sm btn-danger ml-3" :href="`/production/production-report?${$parent.urlEncode()}&opr=${opr}&pdf=download`"><i class="fa fa-file-pdf-o text-white"></i></a>
                     </div>
                 </div>
@@ -43,7 +48,7 @@
                             </div>
                         </div>
                     </div>
-                    <div v-else class="col-md-12">
+                    <div v-else class="col-md-12" id="printarea">
                         <template v-if="(['sewing','finishing']).includes(opr)">
                             <template v-if="Object.keys(report_data).length">
                                 <template v-for="(value,i) in report_data.report">
@@ -235,6 +240,7 @@
 </template>
 
 <script>
+import * as XLSX from "xlsx-js-style";
 export default {
     name:"ProductionDetails",
     props:["opr"],
@@ -267,7 +273,64 @@ export default {
             .finally(error => {
                 this.loader = false;
             })
-        }
+        },
+        excelDownload() {
+          const table = document.getElementById("printarea");
+          const worksheet = XLSX.utils.table_to_sheet(table);
+          const workbook = XLSX.utils.book_new();
+
+          const range = XLSX.utils.decode_range(worksheet["!ref"]);
+
+          for (let R = range.s.r; R <= range.e.r; ++R) {
+            for (let C = range.s.c; C <= range.e.c; ++C) {
+              const cellRef = XLSX.utils.encode_cell({ r: R, c: C });
+              const cell = worksheet[cellRef];
+              if (!cell) continue;
+
+              // ===== STYLE SETTINGS =====
+              const baseBorder = {
+                top: { style: "thin", color: { rgb: "000000" } },
+                bottom: { style: "thin", color: { rgb: "000000" } },
+                left: { style: "thin", color: { rgb: "000000" } },
+                right: { style: "thin", color: { rgb: "000000" } },
+              };
+
+              // Summary header (first row)
+              if (R === 0) {
+                cell.s = {
+                  fill: { fgColor: { rgb: "C6EFCE" } }, // light green
+                  font: { bold: true, color: { rgb: "000000" } },
+                  alignment: { horizontal: "center", vertical: "center", wrapText: true },
+                  border: baseBorder,
+                };
+              }
+              // Body rows
+              else {
+                cell.s = {
+                  border: baseBorder,
+                  alignment: { horizontal: "left", vertical: "center" },
+                };
+              }
+            }
+          }
+
+          // Optional: Auto column width
+          const colCount = range.e.c - range.s.c + 1;
+          worksheet["!cols"] = Array.from({ length: colCount }, () => ({ wch: 15 }));
+
+          XLSX.utils.book_append_sheet(workbook, worksheet, "Sheet1");
+          XLSX.writeFile(workbook, this.opr+"-daily-line-input-output-status.xlsx");
+        },
+        /*excelDownload() {
+            var myBlob =  new Blob( [$("#printarea").html()] , {type:'application/vnd.ms-excel'});
+            var url = window.URL.createObjectURL(myBlob);
+            var a = document.createElement("a");
+            document.body.appendChild(a);
+            a.href = url;
+            a.download = "daily-finishing-line-input-output-status.xls";
+            a.click();
+            setTimeout(function() {window.URL.revokeObjectURL(url);},0);
+        },*/
     }
 }
 </script>

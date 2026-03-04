@@ -1740,9 +1740,9 @@ class ShadeShrinkageController extends Controller
                 $data['addt_color'] = collect($data['inspection_data'])->first()->aw_clr_addt_name;
                 $addtColor = !empty($data['addt_color']) ? "({$data['addt_color']})" : "";
 
-                if ($data['inspection_data']->first()->b_name === 'G-STAR') {
+                // if ($data['inspection_data']->first()->b_name === 'G-STAR') {
                     $data['clr_name'] .= $addtColor ? " {$addtColor}" : "";
-                }
+                // }
 
                 // dd(collect($data['inspection_data'])->first());
 

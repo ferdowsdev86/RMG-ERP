@@ -284,7 +284,13 @@
                                                                               </template>
                                                                             </span>
                                                                         </td>
-                                                                     </tr>
+                                                                    </tr>
+                                                                    <tr>
+                                                                        <td class="td5" colspan="3" style="font-size: 7.3pt;padding-left: 2px; white-space: nowrap;">Size Grp.</td>
+                                                                        <td class="td5" colspan="2" style="font-size: 7.3pt; white-space: nowrap;text-align: center;">{{ part.group_name }}</td>
+                                                                        <td class="td5" colspan="2" style="font-size: 7.3pt;padding-left: 1px; white-space: nowrap;">Shade</td>
+                                                                        <td class="td5" colspan="3" style="text-align: center;padding-right: 2px; white-space: nowrap;"><b style="font-size: 7.3pt;">{{ part.shade }}</b></td>
+                                                                    </tr>
                                                                     <tr>   
                                                                         <td class="td5" colspan="3" style="font-size: 7.3pt;padding-left: 1px; white-space: nowrap;">Buyer</td>
                                                                         <td class="td5" colspan="7" style="padding-right: 2px; white-space: nowrap;">
@@ -297,12 +303,7 @@
                                                                         <td class="td5" colspan="7"  style="font-size: 7.4pt; vertical-align: top;word-wrap: break-word;">{{ part.product + part.body.replace(/P#(?!\s)/g, "P# ") }}</td>
                                                                     
                                                                     </tr>
-                                                                    <tr>
-                                                                        <td class="td5" colspan="3" style="font-size: 7.3pt;padding-left: 2px; white-space: nowrap;">Pttn Grp.</td>
-                                                                        <td class="td5" colspan="2" style="font-size: 7.3pt; white-space: nowrap;text-align: center;">{{ part.group_name }}</td>
-                                                                        <td class="td5" colspan="2" style="font-size: 7.3pt;padding-left: 1px; white-space: nowrap;">Shade</td>
-                                                                        <td class="td5" colspan="3" style="text-align: center;padding-right: 2px; white-space: nowrap;"><b style="font-size: 7.3pt;">{{ part.shade }}</b></td>
-                                                                    </tr>
+                                                                    
                                                                     <tr>
                                                                         <td class="td5" colspan="3" style="font-size: 7.3pt;padding-left: 2px; white-space: nowrap;">Bdl No.</td>
                                                                         <td class="td5" colspan="2" style="font-size: 7.3pt; white-space: nowrap;text-align: center;">{{ part.bundle_no }}</td>

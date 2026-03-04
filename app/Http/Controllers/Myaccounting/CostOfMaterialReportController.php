@@ -555,7 +555,7 @@ class CostOfMaterialReportController extends Controller
             ->keyBy('order_id');
                                         
         $stoneOprCost = DB::table("mr_order_operation_n_cost")
-                ->select("mr_order_entry_order_id as order_id", DB::raw("SUM(unit_price) as price"))
+                ->select("mr_order_entry_order_id as order_id", DB::raw("SUM(post_price) as price"))
                 ->whereIn('mr_order_entry_order_id', $orderIds)
                 ->where('opr_type', 2)
                 ->whereIn('mr_operation_opr_id', [16])

@@ -303,7 +303,24 @@ class StoreService extends BaseService
                     // DB::raw('count(fcr.roll_no) as roll'),
                     // DB::raw("CONCAT_WS('-', sad.order_id, CASE WHEN sad.clr_id > 0 THEN sad.clr_id ELSE 'n/a' END, sad.unit_id) as ocu_key"),
                     'sad.art_id',
+                    'ma.art_name',
+                    'mpo.po_no',
+                    'mtc.tape_color',
+                    'mss.shade_name',
+                    'mtex.tex_name',
+                    'sad.size',
+                    'sad.size_length',
+                    'mb.name as brand_name',
+                    'sad.pi_uom_id',
+                    'mrc.cnt_name'
                 )
+                ->leftjoin('mr_article as ma', 'sad.art_id', '=', 'ma.id')
+                ->leftjoin('mr_purchase_order as mpo', 'sad.po_id', '=', 'mpo.po_id')
+                ->leftjoin('mr_tape_color as mtc', 'sad.tape_id', '=', 'mtc.id')
+                ->leftjoin('mr_supplier_shades as mss', 'sad.shade_id', '=', 'mss.id')
+                ->leftjoin('mr_tex_count as mtex', 'sad.tex_id', '=', 'mtex.id')
+                ->leftjoin('mr_thread_brand as mb', 'sad.brand', '=', 'mb.id')
+                ->leftjoin('mr_country as mrc', 'sad.cnt_id', '=', 'mrc.cnt_id')
                 ->leftJoin('mbm_store_inventory.gate_in as gi', 'sad.gate_in_id', '=', 'gi.id')
                 ->when($from_date && $to_date, function ($q) use ($from_date, $to_date) {
                     $q->whereBetween('gi.receive_date', [$from_date, $to_date]);
@@ -330,7 +347,7 @@ class StoreService extends BaseService
                 ->get();
 
 
-                // dd( $query);
+            // dd($query);
 
 
             $dirGateIn = collect($query)->where('direct_status', '1')->pluck('gi_id')->flatten()->unique()->all();
@@ -420,7 +437,7 @@ class StoreService extends BaseService
                         "buyer" => $buyers[$q->mr_buyer_b_id] ?? null,
                         "challan_no" => $q->challan_no,
                         "stl_no" =>  $order_details->stl_no ?? null,
-                        "pi_no" => isset($pi_details[0]) && intval($pi_details[0]->pi_id) > 0 && isset($pis[$pi_details[0]->pi_id]) ? $pis[$pi_details[0]->pi_id]['pi_no'] : 'n/a',
+                        "pi_no" => isset($pi_details[0]) && intval($pi_details[0]->pi_id) > 0 && isset($pis[$pi_details[0]->pi_id]) ? $pis[$pi_details[0]->pi_id]['pi_no'] : '',
                         "lc_number" => isset($pi_details[0])?$pi_details[0]->lc_number:null,
                         "se_id" => isset($order_details->se_id) && $order_details->se_id != null?($seasons[$order_details->se_id]??null):null,
                         "order_code" =>  $order_details->order_code ?? null,
@@ -437,11 +454,24 @@ class StoreService extends BaseService
                         "art_name" => $articles[$q->art_id]->art_name ?? '',
                         "roll" => $q->roll ?? '',
                         "package" => $q->package,
-                        "uom" => $uoms[$q->pkg_uom_id]->measurement_short_name??'',
+                        "uom" => $uoms[$q->pi_uom_id]->measurement_short_name??'',
                         "receive_qty" => $q->receive_qty,
+
+                        // add some other fields (omee)
+                        "cnt_name" => $q->cnt_name ?? '',
+                        "art_name" => $q->art_name ?? '',
+                        "po_no" => $q->po_no ?? '',
+                        "tape_color" => $q->tape_color ?? '',
+                        "shade_name" => $q->shade_name ?? '',
+                        "tex_name" => $q->tex_name ?? '',
+                        "size" => $q->size ?? '',
+                        "size_length" => $q->size_length ?? '',
+                        "brand_name" => $q->brand_name ?? '',
                     ];
                 });
             }
+
+            // dd($data);
             return [
                 'values' => $data,
                 'category' => $input['category'],

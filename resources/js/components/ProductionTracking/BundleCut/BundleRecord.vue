@@ -140,7 +140,7 @@
                                         </tr>
                                     </thead>
                                     <tbody>
-                                        <template v-for="size in item.records">
+                                        <template v-for="(size,sk) in Object.values(item.records)">
                                             <template v-for="row in size">
                                                 <template v-for="(_row, _r) in row">
                                                     <tr :class="_row.printed">
@@ -153,6 +153,7 @@
                                                             <span v-if="_row.bundle_category == 1">
                                                                 ({{ _row.ref_po_no != null?_row.ref_po_no:_row.po_no }}) - {{ _row.country_name }}
                                                             </span>
+                                                            - Group: {{ item.group_list && item.group_list[sk] ? item.group_list[sk] : '' }}
                                                             
                                                         </td>
                                                         <td>{{ _row.start_ply }}</td>

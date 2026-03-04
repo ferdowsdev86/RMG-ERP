@@ -26,15 +26,15 @@ class ShipmentCostAnalysisController extends Controller
 
     public function index()
     {
-        if(auth()->user()->hasRole('Super Admin') || auth()->user()->hasRole('Top Management'))
-        {
+        // if(auth()->user()->hasRole('Super Admin') || auth()->user()->hasRole('Top Management'))
+        // {
             $units = DB::table('hr_unit')->whereIn('hr_unit_id',[1,2,3])->select('hr_unit_id','hr_unit_name','hr_unit_short_name')->orderBy('hr_unit_id','asc')->get()->toArray();
             array_unshift($units, (object) ["hr_unit_id" => -1, "hr_unit_name" => "All", "hr_unit_short_name" => "All"]);
             $default_unit_id = -1;
-        }else{
-            $units = collect(DB::table('hr_unit')->whereIn('hr_unit_id',auth()->user()->unit_permissions())->select('hr_unit_id','hr_unit_name','hr_unit_short_name')->orderBy('hr_unit_id','asc')->get())->whereIn('hr_unit_id',[1,2,3])->toArray();
-            $default_unit_id = count($units) > 0 ? collect($units)->first()->hr_unit_id : null;
-        }
+        // }else{
+        //     $units = collect(DB::table('hr_unit')->whereIn('hr_unit_id',auth()->user()->unit_permissions())->select('hr_unit_id','hr_unit_name','hr_unit_short_name')->orderBy('hr_unit_id','asc')->get())->whereIn('hr_unit_id',[1,2,3])->toArray();
+        //     $default_unit_id = count($units) > 0 ? collect($units)->first()->hr_unit_id : null;
+        // }
         $buyers = DB::table("mr_buyer")->select('b_shortname','b_id')->get()->keyBy('b_id')->toArray();
         return view('general_setting.shipment-cost-analysis', compact('units','default_unit_id','buyers'));
     }

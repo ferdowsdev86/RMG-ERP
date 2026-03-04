@@ -424,7 +424,7 @@
         </tbody>
     </table>
 
-    <P style="text-transform: uppercase;"><b>IN WORDS (CMT): {{ $data['num_to_word']($totalValue) }}</b></P>
+    <P style="text-transform: uppercase;"><b>IN WORDS (CMT): {{ $data['num_to_word']($data['details']->first()->amendment_contract_value) }}</b></P>
     <P style="text-transform: uppercase;"><b>IN WORDS (FOB): {{ $data['num_to_word']($totalOtherValue) }}</b></P>
     
     <table style="width:100%; border-collapse:collapse; border:none; margin-top: 20px;">

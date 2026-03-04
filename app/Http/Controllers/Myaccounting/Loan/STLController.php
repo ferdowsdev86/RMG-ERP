@@ -142,6 +142,7 @@ class STLController extends Controller
         try {
             // if (intval($request->loan_type_id) == 1) {
                 $requestFormData = $request->all();
+                // dd($requestFormData);
                 $pipe = new Pipeline(app());
                 return $pipe->send($requestFormData)
                     ->through([

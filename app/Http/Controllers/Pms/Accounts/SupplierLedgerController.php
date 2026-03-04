@@ -287,26 +287,6 @@ class SupplierLedgerController extends Controller{
                 ]);
             }
         }
-        // $supplierTypes = [
-        //     '%Merch%' => 1,
-        //     '%PmsModels%' => 2,
-        //     '%TrSupplier%' => 3,
-        //     '%ShippingCompany%' => 4,
-        //     '%ExportForwarder%' => 5,
-        //     '%InsuranceCompanyName%' => 6,
-        //     '%TrVehicle%' => 7,
-        //     '%CnfAgent%' => 8,
-        // ];
-
-        // foreach ($supplierTypes as $pattern => $suptype) {
-        //     DB::table('mbm_bt.bill_receive')
-        //         ->where('supplier_type', 'like', $pattern)
-        //         ->where(function($q){
-        //             $q->whereNull('suptype')
-        //             ->orWhere('suptype', '');
-        //         })
-        //         ->update(['suptype' => $suptype]);
-        // }
 
         DB::table('mbm_bt.bill_receive')->where('suptype', 8)->whereIn('supplier_id', [2, 7, 8])->update([
             'suptype' => NULL
@@ -391,7 +371,7 @@ class SupplierLedgerController extends Controller{
                 }
             }
         }  
-
+        
         if($bill_type && in_array($bill_type, [7, 8, 9])){
             $po_bills = DB::table('pms.supplier_payments as sp')
             ->join('pms.purchase_orders as po', 'po.id', 'sp.purchase_order_id')
@@ -578,6 +558,7 @@ class SupplierLedgerController extends Controller{
                 }
             })
             ->select(
+                'supplier_id',
                 DB::raw("CONCAT_WS('_', supplier_id, '1') as id"),
                 DB::raw('sum(sp.pay_amount) as bill_amount'),
                 DB::raw("SUM(sp.vat_amount + sp.tax_amount + sp.paid_amount) as paid_amount"),
@@ -604,7 +585,8 @@ class SupplierLedgerController extends Controller{
             )
             ->havingRaw('paid_amount > 0')
             ->groupBy(DB::raw("CONCAT_WS('_',supplier_id,'1')"))
-            ->get();
+            ->get()
+            ->keyBy('id');
 
             //unit wise summary
             $unit_wise_po_advance = DB::table('pms.supplier_payments as sp')
@@ -701,6 +683,7 @@ class SupplierLedgerController extends Controller{
                 }
             })
             ->select(
+                'supplier_id',
                 DB::raw("CONCAT_WS('_', supplier_id, '1') as id"),
                 DB::raw('sum(sp.pay_amount) as bill_amount'),
                 DB::raw("SUM(COALESCE(sp.advance_adjustment, 0)) as adjustment"),
@@ -779,16 +762,20 @@ class SupplierLedgerController extends Controller{
             ->get();
             
             $supplier_ids = collect($po_advance)->pluck('supplier_id');
-            $getSuppliers = Supplier::whereIn('sup_id', $supplier_ids)
+            // dd($supplier_ids);
+            $getSuppliers = Supplier::where('status', 1)
+                ->whereIn('sup_id', $supplier_ids)
                 ->select('sup_id as id', 'sup_name as name')
                 ->orderBy('sup_name', 'asc')
-                ->where('status', 1)
                 ->get()
-                ->keyBy('sup_id');
+                ->keyBy('id');
+            // dd($getSuppliers);
             
             // dd($po_advance, $po_adjustment);
             $adv_arr = [];
             foreach($po_advance as $k => $advance){
+                // dd($k);
+                // dd($po_advance[$k]);
                 $po_adj = 0;
                 $due_30_adj = 0; 
                 $due_60_adj = 0; 
@@ -808,9 +795,10 @@ class SupplierLedgerController extends Controller{
                 $due_90 = $po_advance[$k]->due_90 - $due_90_adj; 
                 $due_120 = $po_advance[$k]->due_120 - $due_120_adj; 
                 // if($balance > 0){
+                    // dd($getSuppliers[$advance->supplier_id]);
                     $adv_arr[] = [
-                        'id' => $k.'_2',
-                        'name' => isset($getSuppliers[$k]) ? $getSuppliers[$k]->name : '',
+                        'id' => $k.'_1',
+                        'name' => isset($getSuppliers[$advance->supplier_id]) ? $getSuppliers[$advance->supplier_id]->name : '',
                         'due_30' => $due_30,
                         'due_60' => $due_60,
                         'due_90' => $due_90,
@@ -1050,7 +1038,7 @@ class SupplierLedgerController extends Controller{
             $data['unit_summary_total'] = $unit_total;
             return $data;
         }
-
+        
         // dd($_30days, $_30days1, $_60days, $_60days1, $_90days);
         $brcv = DB::table('mbm_bt.bill_receive as br')
             ->join('pms.entries as e', 'e.subject_id', 'br.id')
@@ -1085,6 +1073,7 @@ class SupplierLedgerController extends Controller{
         if($bill_type && in_array($bill_type, [2, 3])){
             $brcv = [];
         }
+        // dd($brcv);
         
         $rslt = DB::table('pms.billing_master as bm')
             ->join('pms.entries as e', 'e.subject_id', 'bm.id')            
@@ -1123,6 +1112,8 @@ class SupplierLedgerController extends Controller{
             ->havingRaw('total > 0')
             ->groupBy(DB::raw("CONCAT_WS('_',supplier_id,'1')"))
             ->get();
+        // dd($rslt);
+        // dd($get_suppliers);
 
         if($bill_type && in_array($bill_type, [6])){
             $rslt = [];
@@ -1289,7 +1280,6 @@ class SupplierLedgerController extends Controller{
         $data['unit_summary_total'] = collect($uarr)->sum('due_amount');
 
         if($date || $supplier_id || $bill_type || $unit){
-            // dd($date, $supplier_id, $bill_type, $unit);
             return $data;
         }
         

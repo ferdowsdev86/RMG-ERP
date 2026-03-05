@@ -62,7 +62,7 @@
                                         <th>Season</th>
                                         <th>Order</th>
                                         <th>Garments Qty</th>
-                                        <th>Color</th>
+                                        <th v-if="data.category == 2">Color</th>
                                         <th>PCD</th>
                                         <th>DCD</th>
                                         <th v-if="data.category == 1">Booking Consumption</th>
@@ -80,6 +80,7 @@
                                         <th v-if="data.category == 2">Brand</th>
                                         <!-- <th>Description</th> -->                                       
                                         <th v-if="data.category == 1">Fabric Article</th>
+                                        <th v-if="data.category == 1">Color</th>
                                         <th v-if="data.category == 1">Roll</th>
                                         <th v-if="data.category == 1">PKG</th>
                                         <th v-if="data.category == 1">UOM</th>
@@ -105,7 +106,7 @@
                                             <td class="text-center">{{ item.se_id ? item.se_id : '-' }}</td>
                                             <td class="text-center">{{ item.order_code ? item.order_code : '-' }}</td>
                                             <td class="text-center">{{ item.order_qty ? item.order_qty : '-' }}</td>
-                                            <td class="text-center">{{ item.color ? item.color : '-' }}</td>
+                                            <td class="text-center"  v-if="data.category == 2">{{ item.color ? item.color : '-' }}</td>
                                             <td class="text-center">{{ item.pcd ? item.pcd : '-' }}</td>
                                             <td class="text-center">{{ item.order_delivery_date ? item.order_delivery_date : '-' }}</td>
                                             <td class="text-center" v-if="data.category == 1">{{ item.consumption ? item.consumption : '-' }}</td>
@@ -123,6 +124,7 @@
                                             <td class="text-center" v-if="data.category == 2">{{ item.brand_name ? item.brand_name : '-' }}</td>
                                             <!-- <td class="text-center"></td> -->
                                             <td class="text-center" v-if="data.category == 1">{{ item.art_name ? item.art_name : '-' }}</td>
+                                            <td class="text-center"  v-if="data.category == 1">{{ item.color ? item.color : '-' }}</td>
                                             <td class="text-center" v-if="data.category == 1">{{  item.roll ? item.roll : '-'  }}</td>
                                             <td class="text-center" v-if="data.category == 1">{{  item.package ? item.package : '-'  }}</td>
                                             <td class="text-center" v-if="data.category == 1">{{  item.uom ? item.uom : '-'  }}</td>

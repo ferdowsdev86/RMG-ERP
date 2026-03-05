@@ -215,12 +215,19 @@ class FinanceService
             $exchangeRate = isset($systemExchangeRates['rates'][$currency_type]['rate']) ? $systemExchangeRates['rates'][$currency_type]['rate'] : 0;
             $exchangeBuyingRate = isset($systemExchangeRates['rates'][$currency_type]['buying_rate']) ? $systemExchangeRates['rates'][$currency_type]['buying_rate'] : 0;
             $exchangeSellingRate = isset($systemExchangeRates['rates'][$currency_type]['selling_rate']) ? $systemExchangeRates['rates'][$currency_type]['selling_rate'] : 0;
+            $exchangeTTCleanRate = isset($systemExchangeRates['rates'][$currency_type]['tt_clean_rate']) ? $systemExchangeRates['rates'][$currency_type]['tt_clean_rate'] : $exchangeSellingRate;
         // }elseif ($currency_type == 'EUR') {
         //     $exchangeRate = isset($systemExchangeRates['rates'][3]['rate']) ? $systemExchangeRates['rates'][3]['rate'] : 0;
         // }elseif ($currency_type == 'GBP') {
         //     $exchangeRate = isset($systemExchangeRates['rates'][4]['rate']) ? $systemExchangeRates['rates'][4]['rate'] : 0;
         // }
-        return (object)['id'=>$exchangeRateId,'rate'=>(float) $exchangeRate,'buying_rate'=>(float) $exchangeBuyingRate,'selling_rate'=>(float) $exchangeSellingRate];
+        return (object)[
+            'id'=>$exchangeRateId,
+            'rate'=>(float) $exchangeRate,
+            'buying_rate'=>(float) $exchangeBuyingRate,
+            'selling_rate'=>(float) $exchangeSellingRate,
+            'tt_clean_rate' => (float) $exchangeTTCleanRate
+        ];
     }
 
     public function cost_center_by_unit_dept($unit_id, $department_id)

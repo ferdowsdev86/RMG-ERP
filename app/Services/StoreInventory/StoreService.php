@@ -451,10 +451,11 @@ class StoreService extends BaseService
                         "item_name" => isset($items[$q->item_id]) ? $items[$q->item_id]->item_name : 'N/A',
                         'description' => null,
                         "color" => $colors[$q->gi_clr_id]->clr_name ?? '',
-                        "art_name" => $articles[$q->art_id]->art_name ?? '',
+                        // "art_name" => $articles[$q->art_id]->art_name ?? '',
                         "roll" => $q->roll ?? '',
                         "package" => $q->package,
-                        "uom" => $uoms[$q->pi_uom_id]->measurement_short_name??'',
+                        "uom" => $uoms[$q->pkg_uom_id]->measurement_short_name??'',
+                        "uom_acc" => $uoms[$q->pi_uom_id]->measurement_short_name??'',
                         "receive_qty" => $q->receive_qty,
 
                         // add some other fields (omee)

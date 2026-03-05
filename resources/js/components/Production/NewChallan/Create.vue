@@ -2441,7 +2441,7 @@ export default {
         transfer_qty_ck(po){
             if(parseFloat(po.transfer_qty) > parseFloat(po.sewing_qty))
             {
-                $.notify(`Transfer quantity cannot be greater than sewing quantity for ${po.item_name}.`,"error");
+                $.notify(`Transfer quantity cannot be greater than sewing quantity.`,"error");
                 po.transfer_qty = 0;
             }
         },

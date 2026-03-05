@@ -71,9 +71,9 @@
                             </thead>
                             <tbody>
                                  <tr  class="text-center">
-                                    <th><span>$</span>{{ numberFormat(report_data.total_prev_value,2) }} ({{ toMillion(report_data.total_prev_value) }})</th>
-                                    <th><span>$</span>{{ numberFormat(report_data.total_current_value,2) }} ({{ toMillion(report_data.total_current_value) }})</th>
-                                    <th  :class="Number(report_data.total_difference) > 0 ? 'text-danger' : ''"><span>$</span>{{ numberFormat(Math.abs(report_data.total_difference),2) }} ({{ numberFormat(Math.abs(toMillion(report_data.total_current_value)-toMillion(report_data.total_prev_value)),2) }})</th>
+                                    <th><span>$</span>{{ numberFormat(report_data.total_prev_value,2) }} ({{ toMillion(report_data.total_prev_value) }}M)</th>
+                                    <th><span>$</span>{{ numberFormat(report_data.total_current_value,2) }} ({{ toMillion(report_data.total_current_value) }}M)</th>
+                                    <th  :class="Number(report_data.total_difference) > 0 ? 'text-danger' : ''"><span>$</span>{{ numberFormat(Math.abs(report_data.total_difference),2) }} ({{ numberFormat(Math.abs(toMillion(report_data.total_current_value)-toMillion(report_data.total_prev_value)),2) }}M)</th>
                                     <th><span :class="report_data.total_status === 'Increase' ? 'badge badge-success' : report_data.total_status === 'Decrease' ? 'badge badge-danger' : 'badge badge-warning'">{{ report_data.total_status}}</span></th>
                                 </tr>
                             </tbody>
@@ -295,228 +295,247 @@ export default {
             if (value === null || value === undefined || isNaN(value)) return '';
             return new Intl.NumberFormat(locale, {minimumFractionDigits: decimal}).format(value); // optional custom symbol
         },
-//         downloadExcel(){
+        downloadExcel(){
 
-//     const wb = XLSX.utils.book_new();
-//     const wsData = [];
-//     const merges = [];
+    const wb = XLSX.utils.book_new();
+    const wsData = [];
+    const merges = [];
 
-//     const headers = [
-//         "SL","Unit","Buyer","Bank","File No","As Unit","Contract No",
-//         "Order No","PO No","Country","PO Qty","Export Qty","Short Qty",
-//         "Excess Qty","Price","Value","PO Ex-Fty Date","Prev Expected Date",
-//         "Current Expected Date","BL Date","RDT","Invoice No","Buyer Ageing","Stage"
-//     ];
+    const headers = [
+        "SL","Unit","Buyer","Bank","File No","As Unit","Contract No",
+        "Order No","PO No","Country","PO Qty","Export Qty","Short Qty",
+        "Excess Qty","Price","Value","PO Ex-Fty Date","Prev Expected Date",
+        "Current Expected Date","BL Date","RDT","Invoice No","Buyer Ageing","Stage"
+    ];
 
-//     wsData.push(headers);
+    wsData.push(headers);
 
-//     let rowIndex = 1;
+    let rowIndex = 1;
 
-//     /* ---------- DROP SECTION ---------- */
+    /* ---------- DROP SECTION ---------- */
 
-//     if(this.report_data.remove_stage?.length){
+    if(this.report_data.remove_stage?.length){
 
-//         wsData.push(["Drop"]);
-//         merges.push({s:{r:rowIndex,c:0},e:{r:rowIndex,c:23}});
-//         rowIndex++;
+        wsData.push(Array(headers.length).fill(""));
+        wsData[rowIndex][0] = "Drop";
 
-//         this.report_data.remove_stage.forEach((po,i)=>{
+        merges.push({s:{r:rowIndex,c:0},e:{r:rowIndex,c:headers.length-1}});
+        rowIndex++;
 
-//             wsData.push([
-//                 i+1,
-//                 po.unit,
-//                 po.buyer,
-//                 po.bank,
-//                 po.file_no,
-//                 po.file_unit,
-//                 po.contract_no,
-//                 po.order_code,
-//                 po.po_no,
-//                 po.cnt_name,
-//                 Number(po.actual_po_qty),
-//                 Number(po.po_qty),
-//                 Number(po.short_qty || 0),
-//                 Number(po.po_qty),
-//                 Number(po.selling_fob),
-//                 Number(po.value),
-//                 po.po_ex_fty,
-//                 po.actual_receivable_date,
-//                 po.current_receivable_date,
-//                 po.bl_date,
-//                 po.rdt,
-//                 po.invoice_no,
-//                 po.buyer_ageing,
-//                 po.stage_status
-//             ]);
+        this.report_data.remove_stage.forEach((po,i)=>{
 
-//             rowIndex++;
+            wsData.push([
+                i+1,
+                po.unit,
+                po.buyer,
+                po.bank,
+                po.file_no,
+                po.file_unit,
+                po.contract_no,
+                po.order_code,
+                po.po_no,
+                po.cnt_name,
+                Number(po.actual_po_qty),
+                Number(po.po_qty),
+                Number(po.short_qty || 0),
+                Number(po.po_qty),
+                Number(po.selling_fob),
+                Number(po.value),
+                po.po_ex_fty,
+                po.actual_receivable_date,
+                po.current_receivable_date,
+                po.bl_date,
+                po.rdt,
+                po.invoice_no,
+                po.buyer_ageing,
+                po.stage_status
+            ]);
 
-//         });
+            rowIndex++;
 
-//     }
+        });
 
-//     /* ---------- STAGES ---------- */
+    }
 
-//     Object.entries(this.report_data.all_stage_added || {}).forEach(([stage,data])=>{
+    /* ---------- STAGE SECTIONS ---------- */
 
-//         wsData.push([`${stage} Receivable`]);
-//         merges.push({s:{r:rowIndex,c:0},e:{r:rowIndex,c:23}});
-//         rowIndex++;
+    Object.entries(this.report_data.all_stage_added || {}).forEach(([stage,data])=>{
 
-//         data.forEach((po,i)=>{
+        wsData.push(Array(headers.length).fill(""));
+        wsData[rowIndex][0] = `${stage} Receivable`;
 
-//             wsData.push([
-//                 i+1,
-//                 po.unit,
-//                 po.buyer,
-//                 po.bank,
-//                 po.file_no,
-//                 po.file_unit,
-//                 po.contract_no,
-//                 po.order_code,
-//                 po.po_no,
-//                 po.cnt_name,
-//                 Number(po.actual_po_qty),
-//                 Number(po.po_qty),
-//                 Number(po.short_qty || 0),
-//                 Number(po.po_qty),
-//                 Number(po.selling_fob),
-//                 Number(po.value),
-//                 po.po_ex_fty,
-//                 po.actual_receivable_date,
-//                 po.current_receivable_date,
-//                 po.bl_date,
-//                 po.rdt,
-//                 po.invoice_no,
-//                 po.buyer_ageing,
-//                 po.stage_status
-//             ]);
+        merges.push({s:{r:rowIndex,c:0},e:{r:rowIndex,c:headers.length-1}});
+        rowIndex++;
 
-//             rowIndex++;
+        data.forEach((po,i)=>{
 
-//         });
+            wsData.push([
+                i+1,
+                po.unit,
+                po.buyer,
+                po.bank,
+                po.file_no,
+                po.file_unit,
+                po.contract_no,
+                po.order_code,
+                po.po_no,
+                po.cnt_name,
+                Number(po.actual_po_qty),
+                Number(po.po_qty),
+                Number(po.short_qty || 0),
+                Number(po.po_qty),
+                Number(po.selling_fob),
+                Number(po.value),
+                po.po_ex_fty,
+                po.actual_receivable_date,
+                po.current_receivable_date,
+                po.bl_date,
+                po.rdt,
+                po.invoice_no,
+                po.buyer_ageing,
+                po.stage_status
+            ]);
 
-//     });
+            rowIndex++;
 
-//     const ws = XLSX.utils.aoa_to_sheet(wsData);
+        });
 
-//     ws["!merges"] = merges;
+    });
 
-//     /* ---------- AUTO FILTER ---------- */
+    const ws = XLSX.utils.aoa_to_sheet(wsData);
 
-//     ws["!autofilter"] = { ref:"A1:X1" };
+    ws["!merges"] = merges;
 
-//     /* ---------- FREEZE HEADER ---------- */
+    /* ---------- AUTO FILTER ---------- */
 
-//     ws["!freeze"] = { xSplit:0, ySplit:1 };
+    ws["!autofilter"] = { ref:`A1:X1` };
 
-//     /* ---------- STYLING ---------- */
+    /* ---------- FREEZE HEADER ---------- */
 
-//     const border = {
-//         top:{style:"thin",color:{rgb:"000000"}},
-//         bottom:{style:"thin",color:{rgb:"000000"}},
-//         left:{style:"thin",color:{rgb:"000000"}},
-//         right:{style:"thin",color:{rgb:"000000"}}
-//     };
+    ws["!freeze"] = { xSplit:0, ySplit:1 };
 
-//     const headerStyle = {
-//         font:{bold:true,color:{rgb:"FFFFFF"}},
-//         fill:{fgColor:{rgb:"4472C4"}},
-//         alignment:{horizontal:"center"},
-//         border
-//     };
+    /* ---------- STYLES ---------- */
 
-//     const dropStyle = {
-//         font:{bold:true},
-//         fill:{fgColor:{rgb:"F8D7DA"}},
-//         alignment:{horizontal:"center"},
-//         border
-//     };
+    const border = {
+        top:{style:"thin",color:{rgb:"000000"}},
+        bottom:{style:"thin",color:{rgb:"000000"}},
+        left:{style:"thin",color:{rgb:"000000"}},
+        right:{style:"thin",color:{rgb:"000000"}}
+    };
 
-//     const earlyStyle = {
-//         font:{bold:true},
-//         fill:{fgColor:{rgb:"D1ECF1"}},
-//         alignment:{horizontal:"center"},
-//         border
-//     };
+    const headerStyle = {
+        font:{bold:true,color:{rgb:"FFFFFF"}},
+        fill:{fgColor:{rgb:"089BAB"}},
+        alignment:{horizontal:"center",vertical:"center"},
+        border
+    };
 
-//     const newStyle = {
-//         font:{bold:true},
-//         fill:{fgColor:{rgb:"D4EDDA"}},
-//         alignment:{horizontal:"center"},
-//         border
-//     };
+    const dropStyle = {
+        font:{bold:true},
+        fill:{fgColor:{rgb:"FFEBEE"}},
+        alignment:{horizontal:"center"},
+        border
+    };
 
-//     const range = XLSX.utils.decode_range(ws["!ref"]);
+    const earlyStyle = {
+        font:{bold:true},
+        fill:{fgColor:{rgb:"C0FAFF"}},
+        alignment:{horizontal:"center"},
+        border
+    };
 
-//     for(let r=0;r<=range.e.r;r++){
+    const newStyle = {
+        font:{bold:true},
+        fill:{fgColor:{rgb:"D7F3E3"}},
+        alignment:{horizontal:"center"},
+        border
+    };
 
-//         for(let c=0;c<=range.e.c;c++){
+    const delayStyle = {
+        font:{bold:true},
+        fill:{fgColor:{rgb:"FFFACC"}},
+        alignment:{horizontal:"center"},
+        border
+    };
 
-//             const ref = XLSX.utils.encode_cell({r,c});
-//             const cell = ws[ref];
-//             if(!cell) continue;
+    const range = XLSX.utils.decode_range(ws["!ref"]);
 
-//             if(r===0){
-//                 cell.s = headerStyle;
-//                 continue;
-//             }
+    for(let r=0;r<=range.e.r;r++){
 
-//             /* Stage Rows */
+        for(let c=0;c<=range.e.c;c++){
 
-//             iif(typeof cell.v === "string" && (cell.v.includes("Receivable") || cell.v === "Drop")){
+            const ref = XLSX.utils.encode_cell({r,c});
+            let cell = ws[ref];
 
-//     let style = dropStyle;
+            /* ensure cell exists so border applies */
+            if(!cell){
+                ws[ref] = {t:"s",v:""};
+                cell = ws[ref];
+            }
 
-//     if(cell.v.includes("Early")) style = earlyStyle;
-//     else if(cell.v.includes("New")) style = newStyle;
+            /* HEADER */
 
-//     cell.s = style;
+            if(r===0){
+                cell.s = headerStyle;
+                continue;
+            }
 
-//     /* apply border to all columns in that row */
-//     for(let col = 0; col <= range.e.c; col++){
-//         const rCell = ws[XLSX.utils.encode_cell({r, c: col})];
-//         if(!rCell) continue;
+            /* STAGE ROW */
 
-//         rCell.s = {
-//             ...style,
-//             border
-//         };
-//     }
+            if(c===0 && typeof cell.v==="string" && (cell.v.includes("Receivable") || cell.v==="Drop")){
 
-//     continue;
-// }
+                let style = dropStyle;
 
-//             /* SL center */
+                if(cell.v.includes("Early")) style = earlyStyle;
+                else if(cell.v.includes("New")) style = newStyle;
+                else if(cell.v.includes("Delay")) style = delayStyle;
 
-//             if(c===0){
-//                 cell.s = {alignment:{horizontal:"center"},border};
-//                 continue;
-//             }
+                for(let col=0;col<=range.e.c;col++){
 
-//             /* Numbers */
+                    const stageCellRef = XLSX.utils.encode_cell({r,c:col});
+                    let stageCell = ws[stageCellRef];
 
-//             if(typeof cell.v === "number"){
-//                 cell.t = "n";
-//                 cell.z = "#,##0.00";
-//                 cell.s = {alignment:{horizontal:"right"},border};
-//             }
-//             else{
-//                 cell.s = {alignment:{horizontal:"left"},border};
-//             }
+                    if(!stageCell){
+                        ws[stageCellRef] = {t:"s",v:""};
+                        stageCell = ws[stageCellRef];
+                    }
 
-//         }
+                    stageCell.s = style;
+                }
 
-//     }
+                break;
+            }
 
-//     /* ---------- COLUMN WIDTH ---------- */
+            /* SL COLUMN */
 
-//     ws["!cols"] = headers.map(()=>({wch:14}));
+            if(c===0){
+                cell.s = {alignment:{horizontal:"center"},border};
+                continue;
+            }
 
-//     XLSX.utils.book_append_sheet(wb,ws,"Receivable Report");
+            /* NUMBERS */
 
-//     XLSX.writeFile(wb,"Receivable_Report.xlsx");
-// }
+            if(typeof cell.v==="number"){
+                cell.t="n";
+                cell.z="#,##0.00";
+                cell.s={alignment:{horizontal:"right"},border};
+            }
+            else{
+                cell.s={alignment:{horizontal:"left"},border};
+            }
+
+        }
+
+    }
+
+    /* ---------- COLUMN WIDTH ---------- */
+
+    ws["!cols"] = headers.map(()=>({wch:14}));
+
+    XLSX.utils.book_append_sheet(wb,ws,"Receivable Report");
+
+    XLSX.writeFile(wb,"Receivable_Log_Report.xlsx");
+}
     },
     created()  {
         this.search.from_date = this.fields.from_date;

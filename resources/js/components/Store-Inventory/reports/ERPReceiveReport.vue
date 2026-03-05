@@ -56,7 +56,7 @@
                                         <th>Buyer</th>
                                         <th>Invoice/Challan</th>
                                         <th>Style</th>
-                                        <th>PO</th>
+                                        <th v-if="data.category == 2">PO</th>
                                         <th>PI</th>
                                         <th>LC Number</th>
                                         <th>Season</th>
@@ -70,19 +70,20 @@
                                         <th>File No</th>
                                         <th>GRN No</th>
                                         <th>Item</th>
-                                        <th>Country</th>
-                                        <th>Article</th>
-                                        <th>Tape Color</th>
-                                        <th>Size</th>
-                                        <th>Length</th>
-                                        <th>Shade</th>
-                                        <th>Tex</th>
-                                        <th>Brand</th>
+                                        <th v-if="data.category == 2">Country</th>
+                                        <th v-if="data.category == 2">Article</th>
+                                        <th v-if="data.category == 2">Tape Color</th>
+                                        <th v-if="data.category == 2">Size</th>
+                                        <th v-if="data.category == 2">Length</th>
+                                        <th v-if="data.category == 2">Shade</th>
+                                        <th v-if="data.category == 2">Tex</th>
+                                        <th v-if="data.category == 2">Brand</th>
                                         <!-- <th>Description</th> -->                                       
                                         <th v-if="data.category == 1">Fabric Article</th>
                                         <th v-if="data.category == 1">Roll</th>
                                         <th v-if="data.category == 1">PKG</th>
-                                        <th>UOM</th>
+                                        <th v-if="data.category == 1">UOM</th>
+                                        <th v-if="data.category == 2">UOM</th>
                                         <th>Receive Qty</th>
                                     </tr>
                                 </thead>
@@ -97,35 +98,36 @@
                                             <td class="text-center">{{ item.supplier }}</td>
                                             <td class="text-center">{{ item.buyer }}</td>
                                             <td class="text-center">{{ item.challan_no }}</td>
-                                            <td class="text-center">{{ item.stl_no }}</td>
-                                            <td class="text-center">{{item.po_no ? item.po_no : '-'}}</td>
+                                            <td class="text-center">{{ item.stl_no ? item.stl_no : '-' }}</td>
+                                            <td class="text-center" v-if="data.category == 2">{{item.po_no ? item.po_no : '-'}}</td>
                                             <td class="text-center">{{ item.pi_no ? item.pi_no : '-' }}</td>
                                             <td class="text-center">{{ item.lc_number ? item.lc_number : '-' }}</td>
-                                            <td class="text-center">{{ item.se_id }}</td>
-                                            <td class="text-center">{{ item.order_code }}</td>
-                                            <td class="text-center">{{ item.order_qty }}</td>
-                                            <td class="text-center">{{ item.color }}</td>
-                                            <td class="text-center">{{ item.pcd }}</td>
-                                            <td class="text-center">{{ item.order_delivery_date }}</td>
-                                            <td class="text-center" v-if="data.category == 1">{{ item.consumption }}</td>
-                                            <td class="text-center">{{ item.pi_qty }}</td>
+                                            <td class="text-center">{{ item.se_id ? item.se_id : '-' }}</td>
+                                            <td class="text-center">{{ item.order_code ? item.order_code : '-' }}</td>
+                                            <td class="text-center">{{ item.order_qty ? item.order_qty : '-' }}</td>
+                                            <td class="text-center">{{ item.color ? item.color : '-' }}</td>
+                                            <td class="text-center">{{ item.pcd ? item.pcd : '-' }}</td>
+                                            <td class="text-center">{{ item.order_delivery_date ? item.order_delivery_date : '-' }}</td>
+                                            <td class="text-center" v-if="data.category == 1">{{ item.consumption ? item.consumption : '-' }}</td>
+                                            <td class="text-center">{{ item.pi_qty ? item.pi_qty : '-' }}</td>
                                             <td class="text-center">{{ item.file_no ? item.file_no : '-' }}</td>
                                             <td class="text-center">{{ item.gate_in_code ? item.gate_in_code : '-' }}</td>
-                                            <td class="text-center">{{ item.item_name }}</td>
-                                            <td class="text-center">{{ item.cnt_name ? item.cnt_name : '-' }}</td>
-                                            <td class="text-center">{{ item.art_name ? item.art_name : '-' }}</td>
-                                            <td class="text-center">{{ item.tape_color ? item.tape_color : '-' }}</td>
-                                            <td class="text-center">{{ item.size ? item.size : '-' }}</td>
-                                            <td class="text-center">{{ item.size_length ? item.size_length : '-' }}</td>
-                                            <td class="text-center">{{ item.shade_name ? item.shade_name : '-' }}</td>
-                                            <td class="text-center">{{ item.tex_name ? item.tex_name : '-' }}</td>
-                                            <td class="text-center">{{ item.brand_name ? item.brand_name : '-' }}</td>
+                                            <td class="text-center">{{ item.item_name ? item.item_name : '-' }}</td>
+                                            <td class="text-center" v-if="data.category == 2">{{ item.cnt_name ? item.cnt_name : '-' }}</td>
+                                            <td class="text-center" v-if="data.category == 2">{{ item.art_name ? item.art_name : '-' }}</td>
+                                            <td class="text-center" v-if="data.category == 2">{{ item.tape_color ? item.tape_color : '-' }}</td>
+                                            <td class="text-center" v-if="data.category == 2">{{ item.size ? item.size : '-' }}</td>
+                                            <td class="text-center" v-if="data.category == 2">{{ item.size_length ? item.size_length : '-' }}</td>
+                                            <td class="text-center" v-if="data.category == 2">{{ item.shade_name ? item.shade_name : '-' }}</td>
+                                            <td class="text-center" v-if="data.category == 2">{{ item.tex_name ? item.tex_name : '-' }}</td>
+                                            <td class="text-center" v-if="data.category == 2">{{ item.brand_name ? item.brand_name : '-' }}</td>
                                             <!-- <td class="text-center"></td> -->
-                                            <td class="text-center" v-if="data.category == 1">{{ item.art_name }}</td>
-                                            <td class="text-center" v-if="data.category == 1">{{  item.roll  }}</td>
-                                            <td class="text-center" v-if="data.category == 1">{{  item.package  }}</td>
-                                            <td class="text-center">{{  item.uom  }}</td>
-                                            <td class="text-center">{{  item.receive_qty  }}</td>
+                                            <td class="text-center" v-if="data.category == 1">{{ item.art_name ? item.art_name : '-' }}</td>
+                                            <td class="text-center" v-if="data.category == 1">{{  item.roll ? item.roll : '-'  }}</td>
+                                            <td class="text-center" v-if="data.category == 1">{{  item.package ? item.package : '-'  }}</td>
+                                            <td class="text-center" v-if="data.category == 1">{{  item.uom ? item.uom : '-'  }}</td>
+                                            <td class="text-center" v-if="data.category == 2">{{  item.uom_acc  ? item.uom_acc : '-' }}</td>
+                                            <td class="text-center">{{  item.receive_qty ? item.receive_qty : '-' }}</td>
                                         </tr>
                                     </template>
                                 </tbody>

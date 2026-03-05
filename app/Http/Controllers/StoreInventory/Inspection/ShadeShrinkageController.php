@@ -1603,6 +1603,10 @@ class ShadeShrinkageController extends Controller
 
             $receiverUnitId = $data['inspection_data'][0]->unit_id;
 
+            if ($receiverUnitId == 16) {
+                $receiverUnitId = 2;
+            }
+
             $unit_data = unit_by_id()[$receiverUnitId] ?? null;
 
             $data['gate']->shrinkage_sheet = implode(',', $data['gate']->pluck('shrinkage_sheet')->unique()->map(function ($x) {

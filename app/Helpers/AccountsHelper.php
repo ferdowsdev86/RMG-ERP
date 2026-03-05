@@ -1795,6 +1795,7 @@ function getExchangeRates($currency_id, $date = false, $time = false, $id = fals
                         'rate' => isset($this_rate['rate']) ? $this_rate['rate'] : (isset($this_rate['buying_rate']) ? $this_rate['buying_rate'] : 0),
                         'buying_rate' => isset($this_rate['buying_rate']) ? $this_rate['buying_rate'] : (isset($this_rate['rate']) ? $this_rate['rate'] : 0),
                         'selling_rate' => isset($this_rate['selling_rate']) ? $this_rate['selling_rate'] : (isset($this_rate['rate']) ? $this_rate['rate'] : 0),
+                        'tt_clean_rate' => isset($this_rate['tt_clean_rate']) ? $this_rate['tt_clean_rate'] : (isset($this_rate['selling_rate']) ? $this_rate['selling_rate'] : 0),
                         'description' => $this_rate['description']
                     ];
                 }else{

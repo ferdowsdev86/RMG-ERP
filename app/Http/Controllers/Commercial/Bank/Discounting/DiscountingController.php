@@ -180,7 +180,7 @@ class DiscountingController extends Controller
 
                 $systemExchangeRates = $this->financeService->current_exchange_rate('USD');
                 $exchangeRateId = $systemExchangeRates->id;
-                $exchangeRate = $systemExchangeRates->selling_rate;
+                $exchangeRate = $systemExchangeRates->tt_clean_rate;
                 // account journal
                 $journalInfo = [];
                 $buyer = buyer_by_id();

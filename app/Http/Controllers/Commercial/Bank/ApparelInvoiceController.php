@@ -391,7 +391,7 @@ class ApparelInvoiceController extends Controller
             return ['status' => 'error','message'=>$invoice['invoice_no'].' receivable journal is missing.'];
         }
         $exchange_rate_id   = $invoice_receivable->exchange_rate_id;
-        $exhange_rate = collect(json_decode($invoice_receivable->exchangeRate->rates))->all()[2]->selling_rate;
+        $exhange_rate = collect(json_decode($invoice_receivable->exchangeRate->rates))->all()[2]->tt_clean_rate ?? collect(json_decode($invoice_receivable->exchangeRate->rates))->all()[2]->selling_rate;
 
         $total_amount = number_format($invoice['buyer_price_adjustment'] * $exhange_rate,2,'.','');
         $salesType = $invoice['buyer_adjustment_type'] === '1' ? 'Increase' : 'Decrease';
@@ -475,13 +475,13 @@ class ApparelInvoiceController extends Controller
         {
             return ['status' => 'error','message'=>$invoice['invoice_no'].' receivable journal is missing.'];
         }
-        $receivable_exhange_rate = collect(json_decode($invoice_receivable->exchangeRate->rates))->all()[2]->selling_rate;
+        $receivable_exhange_rate = collect(json_decode($invoice_receivable->exchangeRate->rates))->all()[2]->tt_clean_rate ?? collect(json_decode($invoice_receivable->exchangeRate->rates))->all()[2]->selling_rate;
 
         $receivable_vcom_charge_amount = number_format($invoice['buyer_vcom_value'] * $receivable_exhange_rate,2,'.','');
         $receivable_penalty_amount = number_format($invoice['buyer_penalty_value'] * $receivable_exhange_rate,2,'.','');
 
-        $vcom_charge_amount = number_format($invoice['buyer_vcom_value'] * $exchangeRate->selling_rate,2,'.','');
-        $penalty_amount = number_format($invoice['buyer_penalty_value'] * $exchangeRate->selling_rate,2,'.','');
+        $vcom_charge_amount = number_format($invoice['buyer_vcom_value'] * $exchangeRate->tt_clean_rate,2,'.','');
+        $penalty_amount = number_format($invoice['buyer_penalty_value'] * $exchangeRate->tt_clean_rate,2,'.','');
         $total_amount = $vcom_charge_amount + $penalty_amount;
         $salesType = $invoice['buyer_adjustment_type'] === 1 ? 'Decrease' : 'Increase';
         $json_details = [
@@ -492,7 +492,7 @@ class ApparelInvoiceController extends Controller
             ['key' => 'Invoice No', 'value' => $invoice['invoice_no']],
             ['key' => 'VCOM Charge Value', 'value' => 'USD ' . $invoice['buyer_vcom_value'] ?? 0],
             ['key' => 'Penalty Value', 'value' => 'USD ' . $invoice['buyer_penalty_value'] ?? 0],
-            ['key' => 'EXCHANGE RATE', 'value' => 'BDT ' . $exchangeRate->selling_rate],
+            ['key' => 'EXCHANGE RATE', 'value' => 'BDT ' . $exchangeRate->tt_clean_rate],
         ];
 
         $json_data = (object)[
@@ -538,7 +538,7 @@ class ApparelInvoiceController extends Controller
             'chart_of_account_id' => $tre_acc_id,
             'debit' => 0,
             'credit' => $total_amount,
-            'narration' =>"Sales adjustment ".$invoice['b_name'].", $".(($invoice['buyer_vcom_value']??0)+($invoice['buyer_penalty_value']??0))."@$exchangeRate->selling_rate Fno: ".$invoice['file_no'].", Invno# ".$invoice['invoice_no'].", Bank: ".$invoice['apparel_bank_name'],
+            'narration' =>"Sales adjustment ".$invoice['b_name'].", $".(($invoice['buyer_vcom_value']??0)+($invoice['buyer_penalty_value']??0))."@$exchangeRate->tt_clean_rate Fno: ".$invoice['file_no'].", Invno# ".$invoice['invoice_no'].", Bank: ".$invoice['apparel_bank_name'],
             'type' => 'export_buyer_adjustment',
             'source' => $invoice['id'],
             'supplier_id' => $invoice['buyer_id'],
@@ -606,9 +606,9 @@ class ApparelInvoiceController extends Controller
     private function paymentReceivedJournal($request,$invoice,$costCenterId,$companyId,$exchangeRate,$tre_acc_id,$bank_coa, $bank_accounts,$currency_gain_loss_acc_id,$tt_charge = 0)
     {
         $total_received_amount_usd = ($invoice['ifc_received_value']-$tt_charge) + $invoice['ifc_charge_value'] + $tt_charge;
-        $received_amount    = number_format(($invoice['ifc_received_value']-$tt_charge) * $exchangeRate->selling_rate,2,'.','');
-        $charge_amount      = number_format($invoice['ifc_charge_value'] * $exchangeRate->selling_rate,2,'.','');
-        $tt_charge_amount   = number_format($tt_charge * $exchangeRate->selling_rate,2,'.','');
+        $received_amount    = number_format(($invoice['ifc_received_value']-$tt_charge) * $exchangeRate->tt_clean_rate,2,'.','');
+        $charge_amount      = number_format($invoice['ifc_charge_value'] * $exchangeRate->tt_clean_rate,2,'.','');
+        $tt_charge_amount   = number_format($tt_charge * $exchangeRate->tt_clean_rate,2,'.','');
         $total_amount       = $received_amount + $charge_amount + $tt_charge_amount;
         $paymentGateway     = $request->payment_gateway;
         $charge_acc_id      = $paymentGateway == 1 ? ($bank_coa->epp_acc_id ?? 0) : ($bank_coa->fcc_acc_id ?? 0);
@@ -622,7 +622,7 @@ class ApparelInvoiceController extends Controller
             ['key' => ($paymentGateway == 1 ? 'IFC' : 'Bank') . ' Received Value', 'value' => 'USD ' . $invoice['ifc_received_value'] ?? 0],
             ['key' => ($paymentGateway == 1 ? 'EPP' : 'FCC') . ' Charge Value', 'value' => 'USD ' . $invoice['ifc_charge_value'] ?? 0],
             ['key' => 'Bank Charge Value', 'value' => 'USD ' . $tt_charge],
-            ['key' => 'EXCHANGE RATE', 'value' => 'BDT ' . $exchangeRate->selling_rate],
+            ['key' => 'EXCHANGE RATE', 'value' => 'BDT ' . $exchangeRate->tt_clean_rate],
         ];
 
         $json_data = (object)[
@@ -643,7 +643,7 @@ class ApparelInvoiceController extends Controller
                 'chart_of_account_id' => $bank_accounts[3]->chart_of_account_id,
                 'debit' => $received_amount,
                 'credit' => 0,
-                'narration' => "Transfer to DAD account ".$invoice['b_name'].", $".$invoice['ifc_received_value']."@$exchangeRate->selling_rate Fno: ".$invoice['file_no'].", Invno# ".$invoice['invoice_no'].", Bank: ".$invoice['apparel_bank_name'],
+                'narration' => "Transfer to DAD account ".$invoice['b_name'].", $".$invoice['ifc_received_value']."@$exchangeRate->tt_clean_rate Fno: ".$invoice['file_no'].", Invno# ".$invoice['invoice_no'].", Bank: ".$invoice['apparel_bank_name'],
                 'type' => 'export_apparel_payment_received',
                 'source' => $invoice['id'],
             ]);
@@ -656,7 +656,7 @@ class ApparelInvoiceController extends Controller
                 'chart_of_account_id' => $charge_acc_id,
                 'debit' => $charge_amount,
                 'credit' => 0,
-                'narration' => "Transfer to ".($paymentGateway == 1 ? 'EPP' : 'FCC')." account ".$invoice['b_name'].", $".$invoice['ifc_charge_value']."@$exchangeRate->selling_rate Fno: ".$invoice['file_no'].", Invno# ".$invoice['invoice_no'].", Bank: ".$invoice['apparel_bank_name'],
+                'narration' => "Transfer to ".($paymentGateway == 1 ? 'EPP' : 'FCC')." account ".$invoice['b_name'].", $".$invoice['ifc_charge_value']."@$exchangeRate->tt_clean_rate Fno: ".$invoice['file_no'].", Invno# ".$invoice['invoice_no'].", Bank: ".$invoice['apparel_bank_name'],
                 'type' => 'export_apparel_payment_received',
                 'source' => $invoice['id'],
             ]);
@@ -669,7 +669,7 @@ class ApparelInvoiceController extends Controller
                 'chart_of_account_id' => $bank_charge_acc_id,
                 'debit' => $tt_charge_amount,
                 'credit' => 0,
-                'narration' => "Transfer to bank charge general account ".$invoice['b_name'].", $".$tt_charge."@$exchangeRate->selling_rate Fno: ".$invoice['file_no'].", Invno# ".$invoice['invoice_no'].", Bank: ".$invoice['apparel_bank_name'],
+                'narration' => "Transfer to bank charge general account ".$invoice['b_name'].", $".$tt_charge."@$exchangeRate->tt_clean_rate Fno: ".$invoice['file_no'].", Invno# ".$invoice['invoice_no'].", Bank: ".$invoice['apparel_bank_name'],
                 'type' => 'export_apparel_payment_received',
                 'source' => $invoice['id'],
             ]);
@@ -682,7 +682,7 @@ class ApparelInvoiceController extends Controller
             return ['status' => 'error','message'=>$invoice['invoice_no'].' receivable journal is missing.'];
         }
         $exchange_rate_id   = $invoice_receivable->exchange_rate_id;
-        $exhange_rate = collect(json_decode($invoice_receivable->exchangeRate->rates))->all()[2]->selling_rate;
+        $exhange_rate = collect(json_decode($invoice_receivable->exchangeRate->rates))->all()[2]->tt_clean_rate ?? collect(json_decode($invoice_receivable->exchangeRate->rates))->all()[2]->selling_rate;
         $receivable_amount = number_format($total_received_amount_usd * $exhange_rate,2,'.','');
         $creditSum += $receivable_amount;
         array_push($item_data, [

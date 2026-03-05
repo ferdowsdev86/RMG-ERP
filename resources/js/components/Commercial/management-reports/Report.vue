@@ -2136,7 +2136,7 @@
                                                     </tr>
                                                 </thead>
                                                 <tbody>
-                                                    <tr v-for="(po,i) in Object.values(resultData.details_data.invoice_bl_stage_data)" :key="i+'_bl'"  class="table-body">
+                                                    <tr v-for="(po,i) in Object.values(resultData.details_data.invoice_bl_stage_data)" :key="i+'_bl'"  class="table-body" :class="po.carry_status === 'yes' ? 'table-info' : ''">
                                                         <td class="text-center" style="text-align: center;font-size:11px;">{{ i+1 }}</td>
                                                         <td style="text-align: center;font-size:11px;">{{ po.unit }}</td>
                                                         <td style="text-align: center;font-size:11px;">{{ po.buyer }}</td>
@@ -2158,7 +2158,7 @@
                                                         </td>
                                                         <td class="text-center" style="text-align: center;font-size:11px;white-space:nowrap;">{{ po.po_ex_fty }}</td>
                                                         <td class="text-center" style="text-align: center;font-size:11px;white-space:nowrap;">{{ po.invoice_ex_fty }}</td>
-                                                        <td class="text-center" style="text-align: center;font-size:11px;white-space:nowrap;" :title="po.shipment_failed ? 'Actual Expected Date: '+po.actual_invoice_expected_dt : null">{{ po.bl_date ? po.bl_expected_dt : po.invoice_expected_dt }}</td>
+                                                        <td class="text-center" style="text-align: center;font-size:11px;white-space:nowrap;" :title="po.carry_status === 'yes' ? 'Actual Expected Date: '+(po.bl_date ? po.actual_bl_expected_dt : po.actual_invoice_expected_dt): null">{{ po.bl_date ? po.bl_expected_dt : po.invoice_expected_dt }}</td>
                                                         <td class="text-center" style="text-align: center;font-size:11px;white-space:nowrap;">{{ po.bl_date }}</td>
                                                         <td class="text-center" style="text-align: center;font-size:11px;white-space:nowrap;">{{ po.rdt }}</td>
                                                         <td class="text-center" style="text-align: center;font-size:11px;">{{ po.invoice_no }}</td>

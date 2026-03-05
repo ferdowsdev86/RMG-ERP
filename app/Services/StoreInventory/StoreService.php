@@ -310,15 +310,17 @@ class StoreService extends BaseService
                     'mtex.tex_name',
                     'sad.size',
                     'sad.size_length',
-                    'mb.br_name',
-                    'sad.pi_uom_id'
+                    'mb.name as brand_name',
+                    'sad.pi_uom_id',
+                    'mrc.cnt_name'
                 )
                 ->leftjoin('mr_article as ma', 'sad.art_id', '=', 'ma.id')
                 ->leftjoin('mr_purchase_order as mpo', 'sad.po_id', '=', 'mpo.po_id')
-                ->leftjoin('mr_tape_color as mtc', 'sad.clr_id', '=', 'mtc.id')
+                ->leftjoin('mr_tape_color as mtc', 'sad.tape_id', '=', 'mtc.id')
                 ->leftjoin('mr_supplier_shades as mss', 'sad.shade_id', '=', 'mss.id')
                 ->leftjoin('mr_tex_count as mtex', 'sad.tex_id', '=', 'mtex.id')
-                ->leftjoin('mr_brand as mb', 'sad.brand', '=', 'mb.br_id')
+                ->leftjoin('mr_thread_brand as mb', 'sad.brand', '=', 'mb.id')
+                ->leftjoin('mr_country as mrc', 'sad.cnt_id', '=', 'mrc.cnt_id')
                 ->leftJoin('mbm_store_inventory.gate_in as gi', 'sad.gate_in_id', '=', 'gi.id')
                 ->when($from_date && $to_date, function ($q) use ($from_date, $to_date) {
                     $q->whereBetween('gi.receive_date', [$from_date, $to_date]);
@@ -449,14 +451,15 @@ class StoreService extends BaseService
                         "item_name" => isset($items[$q->item_id]) ? $items[$q->item_id]->item_name : 'N/A',
                         'description' => null,
                         "color" => $colors[$q->gi_clr_id]->clr_name ?? '',
-                        "art_name" => $articles[$q->art_id]->art_name ?? '',
+                        // "art_name" => $articles[$q->art_id]->art_name ?? '',
                         "roll" => $q->roll ?? '',
                         "package" => $q->package,
-                        "uom" => $uoms[$q->pi_uom_id]->measurement_short_name??'',
+                        "uom" => $uoms[$q->pkg_uom_id]->measurement_short_name??'',
+                        "uom_acc" => $uoms[$q->pi_uom_id]->measurement_short_name??'',
                         "receive_qty" => $q->receive_qty,
 
                         // add some other fields (omee)
-
+                        "cnt_name" => $q->cnt_name ?? '',
                         "art_name" => $q->art_name ?? '',
                         "po_no" => $q->po_no ?? '',
                         "tape_color" => $q->tape_color ?? '',
@@ -464,7 +467,7 @@ class StoreService extends BaseService
                         "tex_name" => $q->tex_name ?? '',
                         "size" => $q->size ?? '',
                         "size_length" => $q->size_length ?? '',
-                        "brand_name" => $q->br_name ?? '',
+                        "brand_name" => $q->brand_name ?? '',
                     ];
                 });
             }

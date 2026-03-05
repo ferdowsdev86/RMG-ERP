@@ -1438,7 +1438,7 @@ class DailyProductionListService extends BaseService
                 // dd($errs);
             }
 
-            if ((int)$request->input['opr_id'] == Line::OPR_FINISHING && $status == 'In') {
+            if ((int)$request->input['opr_id'] == Line::OPR_FINISHING && $status == 'In' && $request['input']['unit_id'] != 1) {
                 $errs = $this->_checkTotalCurrentOperationIsLowerThanTotalNextProduction(
                     $request, 
                     [[Line::OPR_SEWING, Line::OPR_WASH] , Line::OPR_FINISHING], 

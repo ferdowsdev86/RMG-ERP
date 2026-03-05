@@ -69,7 +69,7 @@
                                 <i class="fa fa-spinner fa-spin" v-if="btnLoader && btnType === 1"></i><i v-else class="fa fa-save"></i> Save
                             </button>
                         <button v-if="parseInt(inputField.challan_type) === 4" type="button" class="btn btn-primary btn-sm text-white" @click="createFinishingChallan()">Create Finishing Challan</button>
-                        <template v-if="parseInt(inputField.challan_type) === 3 && parseInt(inputField.material_type) === 1 && [1,2,3].includes(parseInt(inputField.to_unit))">
+                        <template v-if="parseInt(inputField.challan_type) === 3 && parseInt(inputField.material_type) === 1 && [1,2,3].includes(parseInt(inputField.to_unit)) && inputField.req_type !== 'os'">
                             <button v-if="this.hasPermission('Transfer Inventory With Existing Data')" type="button" id="splTrackDone" class="btn btn-success btn-sm text-white ml-2" :disabled="btnDisableTransfer"
                                 @click="save(2)">
                                 <i class="fa fa-spinner fa-spin" v-if="btnLoaderTransfer"></i><i class="fa fa-check-circle" v-else></i> Transfer With Current Data
@@ -788,7 +788,7 @@
                                                         <td class="text-center"  style="background-color: #FFD54F;">{{ po.balance_qty }}</td>
                                                         <td class="text-center table-success">{{ Number(inputField.unit) === 2 || Number(inputField.to_unit) === 2 ? po.sewing_qty : po.cutting_qty}}</td>
                                                         <td class="text-center">
-                                                            <input type="text" class="form-control text-center" v-model="po.transfer_qty" @input="onTransferQtyInput(po)" :id="`transfer_qty_${po.po_id}`">
+                                                            <input type="number" class="form-control text-center" v-model.trim="po.transfer_qty" @input="onTransferQtyInput(po)" :id="`transfer_qty_${po.po_id}`">
                                                         </td>
                                                         <td class="text-center" v-if="[8,17].includes(inputField.unit)">
                                                             <input type="text" class="form-control text-center" v-model="po.reject_qty" :id="`reject_qty_${po.po_id}`">
@@ -880,7 +880,7 @@
                                 </div>
                                 <div class="px-0 w-100 table-responsive"
                                     style="max-height: calc(100vh - 220px); z-index: 0">
-                                    <table class="table table-sm table-bordered table-hover">
+                                    <table class="table table-sm table-bordered fabric-table">
                                         <thead>
                                             <tr class="sticky-top" style="background: aliceblue;">
                                                 <th class="bg-primary sticky-head text-center"><i class="fa fa-trash text-white"></i></th>
@@ -896,19 +896,27 @@
                                                 <th class="bg-primary sticky-head text-center">Article</th>
                                                 <th class="bg-primary sticky-head text-center">Pkg</th>
                                                 <th class="bg-primary sticky-head text-center">Qty (Yds)</th>
-                                                <th class="bg-primary sticky-head text-center">Transfer Qty (Yds)</th>
+                                                <th class="bg-primary sticky-head text-center">Qty (Mtr)</th>
+                                                <th class="bg-primary sticky-head text-center" style="    overflow: visible !important;">Transfer Qty (Yds)</th>
                                                 <th class="bg-primary sticky-head text-center">Shade</th>
                                                 <th class="bg-primary sticky-head text-center">Pattern</th>
                                             </tr>
+                                             <tr class="sticky-total">
+                                                    <td class="sticky-foot text-right" colspan="12"><b>Total</b></td>
+                                                    <td class="sticky-foot text-center"><b>{{ (inputField.rolls.reduce((total,roll) => parseFloat(total) + parseFloat(roll.actual_qty||0),0)).toFixed(2) }}</b></td>
+                                                    <td class="sticky-foot text-center"><b>{{ (inputField.rolls.reduce((total,roll) => parseFloat(total) + parseFloat(roll.inv_mtr||0),0)).toFixed(2) }}</b></td>
+                                                    <td class="sticky-foot text-center"><b>{{ (inputField.rolls.reduce((total,roll) => parseFloat(total) + parseFloat(roll.transfer_qty||0),0)).toFixed(2) }}</b></td>
+                                                    <td class="sticky-foot" colspan="2"></td>
+                                                </tr>
                                         </thead>
                                         <tbody>
 
                                             <template v-if="inputField.rolls.length > 0">
                                                 <tr v-for="(roll,i) in inputField.rolls" :key="i">
-                                                    <td class="text-center"><button type="button" class="btn btn-sm btn-danger"  @click="removeRoll(i)"><i class="fa fa-trash"></i></button></td>
+                                                    <td class="text-center"><button type="button" class="btn btn-xs btn-danger"  @click="removeRoll(i)"><i class="fa fa-trash"></i></button></td>
                                                     <td class="text-center">{{ i+1 }}</td>
                                                     <td class="text-center">{{ roll.challan_no }}</td>
-                                                    <td class="text-center">{{ roll.roll_no }}</td>
+                                                    <td class="text-center">{{ roll.roll_no+(roll.ref_roll_no ? `(${roll.ref_roll_no})` : '') }}</td>
                                                     <td class="text-center">{{ roll.sup_roll_no }}</td>
                                                     <td class="text-center">{{ roll.os_order_code }}</td>
                                                     <td class="text-center">{{ roll.style }}</td>
@@ -918,22 +926,22 @@
                                                     <td class="text-center">{{ roll.art_name }}</td>
                                                     <td class="text-center">{{ roll.package }}</td>
                                                     <td class="text-center">{{ roll.actual_qty }}</td>
-                                                    <td class="text-center">
-                                                        <input type="number" min="0" class="form-control text-center" v-model.trim="roll.transfer_qty" @input="checkQtyCrossed(roll)" :max="roll.actual_qty" :id="`transfer_qty_${i}`" />
+                                                    <td class="text-center">{{ roll.inv_mtr }}</td>
+                                                    <td class="text-center" :class="Number(roll.transfer_qty) > 0 ? 'table-success' : 'table-danger'">
+                                                        <input type="number" min="0" class="form-control form-control-sm text-center bg-white" v-model.trim="roll.transfer_qty" @input="checkQtyCrossed(roll)" :max="roll.actual_qty"
+                                                         :id="`fab_transfer_qty_${i}`" :ref="`fab_transfer_qty_${i}`"
+                                                         @keydown.enter.prevent="focusNext('fab_transfer_qty',i)"
+                                                            @keydown.up.prevent="focusPrev('fab_transfer_qty', i)"
+                                                            @keydown.down.prevent="focusNext('fab_transfer_qty', i)" />
                                                     </td>
                                                     <td class="text-center">{{ roll.shade }}</td>
                                                     <td class="text-center">{{ roll.shrinkage_group }}</td>
                                                 </tr>
-                                                <tr class="sticky-footer">
-                                                    <td class="sticky-foot text-right" colspan="12"><b>Total</b></td>
-                                                    <td class="sticky-foot text-center"><b>{{ inputField.rolls.reduce((total,roll) => parseFloat(total) + parseFloat(roll.actual_qty||0),0) }}</b></td>
-                                                    <td class="sticky-foot text-center"><b>{{ inputField.rolls.reduce((total,roll) => parseFloat(total) + parseFloat(roll.transfer_qty||0),0) }}</b></td>
-                                                    <td class="sticky-foot" colspan="2"></td>
-                                                </tr>
+                                               
                                             </template>
                                             <template v-else>
                                                 <tr>
-                                                    <td colspan="15" class="text-center text-danger font-weight-bold">No Data Available</td>
+                                                    <td colspan="16" class="text-center text-danger font-weight-bold">No Data Available</td>
                                                 </tr>
                                             </template>
                                         </tbody>
@@ -1431,7 +1439,7 @@
                                         </div>
                                     </div>
                                     <div class="col-md-12 px-0 w-100 table-responsive" style="max-height: calc(100vh - 220px); z-index: 0">
-                                        <table class="table table-sm table-bordered table-hover">
+                                        <table class="table table-sm table-bordered fabric-table">
                                             <thead>
                                                 <tr class="sticky-top" style="background: aliceblue;">
                                                     <th class="bg-primary sticky-head text-center"><i class="fa fa-trash text-white"></i></th>
@@ -1447,10 +1455,16 @@
                                                     <th class="bg-primary sticky-head text-center">Article</th>
                                                     <th class="bg-primary sticky-head text-center">Pkg</th>
                                                     
-                                                    <th class="bg-primary sticky-head text-center">Shade</th>
-                                                    <th class="bg-primary sticky-head text-center">Pattern</th>
                                                     <th class="bg-primary sticky-head text-center">Received Qty (Yds)</th>
                                                     <th class="bg-primary sticky-head text-center">Transfer Qty (Yds)</th>
+                                                    <th class="bg-primary sticky-head text-center">Shade</th>
+                                                    <th class="bg-primary sticky-head text-center">Pattern</th>
+                                                </tr>
+                                                 <tr class="sticky-total">
+                                                    <td class="sticky-foot text-right" colspan="12"><b>Total</b></td>
+                                                    <td class="sticky-foot text-center"><b>{{ (inputField.rolls.reduce((total,roll) => parseFloat(total) + parseFloat(roll.sent_qty||0),0)).toFixed(2) }}</b></td>
+                                                    <td class="sticky-foot text-center"><b>{{ (inputField.rolls.reduce((total,roll) => parseFloat(total) + parseFloat(roll.transfer_qty||0),0)).toFixed(2) }}</b></td>
+                                                    <td class="sticky-foot" colspan="2"></td>
                                                 </tr>
                                             </thead>
                                             <tbody>
@@ -1460,7 +1474,7 @@
                                                 <template v-else>
                                                     <template v-if="inputField.rolls.length > 0">
                                                         <tr v-for="(roll,i) in inputField.rolls" :key="i">
-                                                            <td class="text-center"><button type="button" class="btn btn-sm btn-danger"  @click="removeRoll(i)"><i class="fa fa-trash"></i></button></td>
+                                                            <td class="text-center"><button type="button" class="btn btn-xs btn-danger"  @click="removeRoll(i)"><i class="fa fa-trash"></i></button></td>
                                                             <td class="text-center">{{ i+1 }}</td>
                                                             <td class="text-center">{{ roll.challan_no }}</td>
                                                             <td class="text-center">{{ roll.roll_no }}</td>
@@ -1472,12 +1486,18 @@
                                                             <td class="text-center">{{ roll.clr_name }}</td>
                                                             <td class="text-center">{{ roll.art_name }}</td>
                                                             <td class="text-center">{{ roll.package }}</td>
-                                                            <td class="text-center">{{ roll.shade }}</td>
-                                                            <td class="text-center">{{ roll.shrinkage_group }}</td>
+                                                          
                                                             <td class="text-center">{{ roll.sent_qty }}</td>
-                                                            <td class="text-center">
-                                                                <input type="number" v-model="roll.transfer_qty" class="form-control text-center" style="min-width:100px;" />
+                                                            <td class="text-center" :class="Number(roll.transfer_qty) > 0 ? 'table-success' : 'table-danger'">
+                                                                <input type="number" v-model="roll.transfer_qty" class="form-control form-control-sm text-center bg-white" :max="roll.send_qty"  @input="checkQtyCrossed(roll)"
+                                                                 :id="`fab_transfer_qty_${i}`" :ref="`fab_transfer_qty_${i}`"
+                                                         @keydown.enter.prevent="focusNext('fab_transfer_qty',i)"
+                                                            @keydown.up.prevent="focusPrev('fab_transfer_qty', i)"
+                                                            @keydown.down.prevent="focusNext('fab_transfer_qty', i)"
+                                                                style="min-width:100px;" />
                                                             </td>
+                                                              <td class="text-center">{{ roll.shade }}</td>
+                                                            <td class="text-center">{{ roll.shrinkage_group }}</td>
                                                         </tr>
                                                     </template>
                                                 </template>
@@ -1874,13 +1894,14 @@
                                                     <th class="text-center sticky-head" scope="col">Shade</th>
                                                     <th class="text-center sticky-head" scope="col">Pattern</th>
                                                     <th class="text-center sticky-head" scope="col">Qty (Yds)</th>
+                                                    <th class="text-center sticky-head" scope="col">Qty (Mtr)</th>
                                                 </tr>
 
                                             </thead>
                                             <tbody>
                                                 <template v-if="rollLoader">
                                                     <tr>
-                                                        <td colspan="14" class="text-center"><i class="fa fa-spinner fa-spin fa-2x text-primary"></i> ...Loading</td>
+                                                        <td colspan="15" class="text-center"><i class="fa fa-spinner fa-spin fa-2x text-primary"></i> ...Loading</td>
                                                     </tr>
                                                 </template>
                                                 <template v-else>
@@ -1892,7 +1913,7 @@
                                                             <td class="text-center">{{ index+1 }}</td>
                                                             <td class="text-center">{{ $parent.attributes.buyer[roll.buyer_id]?.label }}</td>
                                                             <td class="text-center">{{ roll.challan_no }}</td>
-                                                            <td class="text-center">{{ roll.roll_no }}</td>
+                                                            <td class="text-center">{{ roll.roll_no+(roll.ref_roll_no ? `(${roll.ref_roll_no})` : '') }}</td>
                                                             <td class="text-center">{{ roll.sup_roll_no }}</td>
                                                             <td class="text-center">{{ roll.order_code }}</td>
                                                             <td class="text-center">{{ roll.stl_no }}</td>
@@ -1902,11 +1923,12 @@
                                                             <td class="text-center">{{ roll.shade }}</td>
                                                             <td class="text-center">{{ roll.shrinkage_group }}</td>
                                                             <td class="text-center">{{ roll.transfer_qty }}</td>
+                                                            <td class="text-center">{{ roll.inv_mtr }}</td>
                                                         </tr>
                                                     </template>
                                                     <template v-else>
                                                         <tr>
-                                                            <td colspan="14" class="text-center text-danger"><b>No Data Available</b></td>
+                                                            <td colspan="15" class="text-center text-danger"><b>No Data Available</b></td>
                                                         </tr>
                                                     </template>
 
@@ -2571,10 +2593,19 @@ export default {
         },
         checkQtyCrossed(roll)
         {
-            if (parseFloat(roll.transfer_qty || 0) > parseFloat(roll.actual_qty || 0)) {
-                $.notify(`Roll ${roll.roll_no} Transfer quantity cannot be greater than available quantity.`,"error");
-                roll.transfer_qty = roll.actual_qty;
+            if(this.inputField.req_type !== 'os')
+            {
+                if (parseFloat(roll.transfer_qty || 0) > parseFloat(roll.actual_qty || 0)) {
+                    $.notify(`Roll ${roll.roll_no} Transfer quantity cannot be greater than available quantity.`,"error");
+                    roll.transfer_qty = roll.actual_qty;
+                }
+            }else{
+                if (parseFloat(roll.transfer_qty || 0) > parseFloat(roll.sent_qty || 0)) {
+                    $.notify(`Roll ${roll.roll_no} Transfer quantity cannot be greater than receive quantity.`,"error");
+                    roll.transfer_qty = null;
+                }
             }
+            
         },
         onTransferQtyInput(po)
         {
@@ -3884,5 +3915,23 @@ export default {
 }
 .form-check-input {
     position: relative;
+}
+.form-control-sm{
+    height: 25px !important;
+    border-radius: 4px;
+}
+.fabric-table th,
+.fabric-table td{
+    white-space: nowrap;
+    max-width: 120px;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+.sticky-total{
+    position: sticky;
+    top:25px;
+    background: white;
+    font-weight: bold;
+    z-index: 999;
 }
 </style>

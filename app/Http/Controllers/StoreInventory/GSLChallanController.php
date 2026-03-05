@@ -382,7 +382,7 @@ class GSLChallanController extends Controller
         null as season,
         COALESCE(o.order_code,gio.order_code) as order_code,
         fcr.wash_shrinkage_status,fcr.fp_status,fcr.bin_id,fcr.shade,fcr.shrinkage_group,
-        inv.id as st_inv_id,g.package,g.mr_buyer_b_id as buyer_id")
+        inv.id as st_inv_id,g.package,g.mr_buyer_b_id as buyer_id,(SELECT rfcr.roll_no FROM mbm_store_inventory.fabric_color_rolls as rfcr WHERE rfcr.id = fcr.ref_fcr_id) as ref_roll_no")
         ->when(!empty($request->order_code), function($q) use ($request){
             $q->where(function($sub) use ($request){
                 $sub->whereRaw("COALESCE(o.order_code,gio.order_code) LIKE ?", ["%".$request->order_code."%"]);
@@ -404,6 +404,7 @@ class GSLChallanController extends Controller
             $q->where('fcr.unit_id',$request->unit_id);
         })
         ->where('fcr.roll_type','<>',4)
+        ->orderBy('roll_no','asc')
         ->get();
         $clr_name = $request->input('clr_name', null);
         $articleIds = $rolls->pluck('art_id')->unique()->all();
@@ -417,6 +418,7 @@ class GSLChallanController extends Controller
             $q->inv_mtr = number_format($q->transfer_qty * 0.9144,2,'.','');
             $q->art_name =  $articles[$q->art_id] ?? null;
             $q->stl_no =  $styles[$q->stl_id] ?? null;
+            $q->transfer_qty = round($q->transfer_qty,2);
             $q->actual_qty = $q->transfer_qty;
             return $q;
         });

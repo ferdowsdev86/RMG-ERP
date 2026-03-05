@@ -2489,8 +2489,8 @@ export default {
                     let stl = this.style_list.filter((stl) => {
                                     return parseInt(stl.stl_id) == parseInt(this.fields.stl_id);
                                 })[0];
-                    this.fields.stl_description = stl.stl_description;
-                    this.fields.se_name = stl.se_name;
+                    this.fields.stl_description = stl?.stl_description ?? null;
+                    this.fields.se_name = stl?.se_name ?? null;
                     if(this.fields.order_id.length === 1)
                     {
                         this.getOrderList();

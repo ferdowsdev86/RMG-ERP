@@ -971,6 +971,8 @@ export default {
             if (this.fields.unit.length > 0) {
                 const summary = {
                     employees: 0,
+                    total_mmr_present: 0,
+                    total_mmr_onroll: 0,
                     budget: 0,
                     total_salary: 0,
                     present_salary: 0,
@@ -1017,6 +1019,8 @@ export default {
                     const u = this.load_data.data?.unitWiseEmp[unit];
                     if (!u) return;
 
+                    summary.total_mmr_present += u.total_mmr_present || 0;
+                    summary.total_mmr_onroll  += u.total_mmr_onroll || 0;
                     summary.employees        += u.employees || 0;
                     summary.budget           += parseInt(u.budget) || 0;
                     summary.total_salary     += u.total_salary || 0;
@@ -1069,11 +1073,11 @@ export default {
                     : 0;
 
                 // onroll_mmr
-                summary.onroll_mmr = summary.employees > 0 & summary.operator > 0
-                    ? ((summary.employees / summary.operator)).toFixed(2)
+                summary.onroll_mmr = summary.total_mmr_onroll > 0 & summary.operator > 0
+                    ? ((summary.total_mmr_onroll / summary.operator)).toFixed(2)
                     : 0;
-                summary.present_mmr = summary.present > 0 & summary.present_operator > 0
-                    ? ((summary.present / summary.present_operator)).toFixed(2)
+                summary.present_mmr = summary.total_mmr_present > 0 & summary.present_operator > 0
+                    ? ((summary.total_mmr_present / summary.present_operator)).toFixed(2)
                     : 0;
                 // salary percent
                 summary.salary.total_payable_percent = 100;
@@ -1819,21 +1823,11 @@ export default {
           const safeName = node.name || 'node';
           node._uid = parentPath ? `${parentPath}/${safeName}` : safeName;
 
-          if (node.children?.length) {
+          if (node.children && node.children.length) {
             node.children.forEach(child =>
               this.assignNodeId(child, node._uid)
             );
           }
-        },
-        assignNodeId(node, parentPath = '') {
-            const safeName = node.name || 'node';
-            node._uid = parentPath ? `${parentPath}/${safeName}` : safeName;
-
-            if (node.children && node.children.length) {
-              node.children.forEach(child =>
-                this.assignNodeId(child, node._uid)
-              );
-            }
         },
         renderFloorChart() {
           const el = this.$refs.floorChart;
@@ -1843,7 +1837,8 @@ export default {
           if (chart) chart.dispose();
           chart = echarts.init(el);
 
-          const treeData = JSON.parse(JSON.stringify(this.floorChartData));
+          // const treeData = JSON.parse(JSON.stringify(this.floorChartData));
+          const treeData = this.load_data.data.tree;
           if (!treeData || !treeData.children) return;
 
           /* ===============================
@@ -2003,85 +1998,87 @@ export default {
               }
             },*/
             series: [{
-              type: 'tree',
-              orient: 'LR',
-              data: [treeData],
+                  type: 'tree',
+                  orient: 'LR',
+                  data: [treeData],
 
-              left: 100,
-              right: 150,
-              top: 40,
-              bottom: 40,
+                  left: 100,
+                  right: 150,
+                  top: 40,
+                  bottom: 40,
 
-              symbolSize: 6,
-              nodeGap: 120,
-              layerPadding: 160,
+                  symbolSize: 6,
+                  nodeGap: 120,
+                  layerPadding: 160,
 
-              expandAndCollapse: true,
+                  expandAndCollapse: true,
 
-              label: {
-                  position: 'left',
-                  align: 'right',
-                  verticalAlign: 'middle',
-                  formatter: params => {
-                    const data = params.data;
-                    const name = data?.name;
-                    const level = data?.level;
-
-                    if (!name || !level) return name || '';
-
-                    const firstWord = name.split(/\s+/)[0];
-
-                    if (level === 'line') return `LINE ${firstWord}`;
-                    if (level === 'department') return `DEPARTMENT ${firstWord}`;
-                    if (level === 'section') return `SECTION ${firstWord}`;
-
-                    return name;
-                  }
-                },
-                leaves: {
                   label: {
-                    position: 'right',
-                    align: 'left',
-                    verticalAlign: 'middle',
-                    formatter: params => {
-                      const data = params.data;
-                      const name = data?.name;
-                      const level = data?.level;
+                      position: 'left',
+                      align: 'right',
+                      verticalAlign: 'middle',
+                      formatter: params => {
+                        const data = params.data;
+                        const name = data?.name;
+                        const level = data?.level;
 
-                      if (!name || !level) return name || '';
+                        if (!name || !level) return name || '';
 
-                      const firstWord = name.split(/\s+/)[0];
+                        const firstWord = name.split(/\s+/)[0];
 
-                      if (level === 'line') return `LINE- ${firstWord}`;
-                      if (level === 'department') return `DEPARTMENT- ${firstWord}`;
-                      if (level === 'section') return `SECTION- ${firstWord}`;
+                        if (level === 'line') return `LINE ${firstWord}`;
+                        if (level === 'department') return `DEPARTMENT ${firstWord}`;
+                        if (level === 'section') return `SECTION ${firstWord}`;
 
-                      return name;
+                        return name;
+                      }
+                    },
+                    leaves: {
+                      label: {
+                        position: 'right',
+                        align: 'left',
+                        verticalAlign: 'middle',
+                        formatter: params => {
+                          const data = params.data;
+                          const name = data?.name;
+                          const level = data?.level;
+
+                          if (!name || !level) return name || '';
+
+                          const firstWord = name.split(/\s+/)[0];
+
+                          if (level === 'line') return `LINE- ${firstWord}`;
+                          if (level === 'department') return `DEPARTMENT- ${firstWord}`;
+                          if (level === 'section') return `SECTION- ${firstWord}`;
+
+                          return name;
+                        }
+                      }
+                    },
+
+                  /*emphasis: {
+                      disabled: true
+                    }*/
+                  emphasis: {
+                    focus: 'ancestor',
+                    scale: true,
+                    lineStyle: {
+                      width: 3,
+                      opacity: 1
                     }
-                  }
-                },
-
-              /*emphasis: {
-                  disabled: true
-                }*/
-              emphasis: {
-                focus: 'ancestor',
-                scale: true,
+                  },
+                  blur: {
+                    itemStyle: {
+                      opacity: 0.2
+                    },
+                    lineStyle: {
+                      opacity: 0.1
+                    }
+                  },
                 lineStyle: {
-                  width: 3,
-                  opacity: 1
-                }
-              },
-              blur: {
-                itemStyle: {
-                  opacity: 0.2
-                },
-                lineStyle: {
-                  opacity: 0.1
-                }
-              },
-                lineStyle: {
-                  opacity: 0.5
+                  opacity: 0.5,
+                  width: 1.5,
+                    curveness: 0.5
                 }
             }]
           });
@@ -2601,7 +2598,7 @@ export default {
             }
 
             const subs = this.filteredSubsections;
-            console.log(this.selectedSection)
+            // console.log(this.department_chart_modal)
             const totalSubSalary = subs.reduce(
               (s, i) => s + Number(i.salary || 0), 0
             );
@@ -2669,33 +2666,33 @@ export default {
 
                     let baseTotalEmp;
                     let baseTotalSalary;
-                    if (p.seriesId === 'department') {
+                    if (p.seriesId === 'section') {
                       // INNER PIE → department base
-                      baseTotalEmp = this.selectedSection.gobalEmp || 0;
-                      baseTotalSalary = this.selectedSection.gobalSalary || 0;
+                      baseTotalEmp = this.department_chart_modal?.row?.emp || 0;
+                      baseTotalSalary = this.department_chart_modal?.row?.salary || 0;
                     } else {
                       // OUTER PIE → section base
                       baseTotalEmp = totalSubEmp;
                       baseTotalSalary = totalSubSalary;
                     }
                     // console.log(baseTotalEmp)
-                    /*const empPercent = baseTotalEmp
+                    const empPercent = baseTotalEmp
                       ? ((emp / baseTotalEmp) * 100).toFixed(2)
                       : '0.00';
 
                     const percent = baseTotalSalary
                       ? ((salary / baseTotalSalary) * 100).toFixed(2)
-                      : '0.00';*/
+                      : '0.00';
                     // console.log(percent)
-                  const percent =
+                  /*const percent =
                     p.seriesName === 'Sub Section'
-                      ? (salary / totalSubSalary) * 100
-                      : 100;
+                      ? ((salary / totalSubSalary) * 100).toFixed(2)
+                      : 100;*/
                   const otEmp = Number(p.data.ot_employees || 0);
                   const nonOtEmp = Number(p.data.non_ot_employees || 0);
-                  const empPercent = totalSubEmp
+                  /*const empPercent = totalSubEmp
                     ? ((emp / totalSubEmp) * 100).toFixed(2)
-                    : '0.00';
+                    : '0.00';*/
                   const otPercent = totalSubEmp
                     ? ((otEmp / totalSubEmp) * 100).toFixed(2)
                     : '0.00';
@@ -2706,7 +2703,7 @@ export default {
                     <b>${p.name}</b><br/>
                     Employees: ${emp} (${empPercent}%)<br/>
                     Salary: ৳${salary.toLocaleString()}<br/>
-                    Salary %: ${percent.toFixed(2)}%<br/>
+                    Salary %: ${percent}%<br/>
                     OT Emp: ${otEmp} (${otPercent}%)<br/>
                     Non-OT Emp: ${nonOtEmp} (${nonOtPercent}%)
                   `;
@@ -3609,4 +3606,8 @@ export default {
     .tree-chart{
         width: 1000px; height: 900px; margin: 0 auto;
     }
+    /*.tree-chart {
+      width: 100%;
+      height: 80vh;
+    }*/
 </style>

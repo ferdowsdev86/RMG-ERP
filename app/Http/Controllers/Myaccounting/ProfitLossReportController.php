@@ -1674,37 +1674,37 @@ class ProfitLossReportController extends Controller
         $fcl2_salary = collect($fcl2_temp_salary)->merge($fcl2_month_salary);
 
         $salary = $salary->merge($fcl2_salary);
-        $table = "<table border='1'>
-        <thead>
-        <tr>
-        <td>Unit</td>
-        <td>Department</td>
-        <td>Name</td>
-        <td>ID</td>
-        <td>OT Status</td>
-        <td>Amount</td>
-        <td>Ledger</td>
+        // $table = "<table border='1'>
+        // <thead>
+        // <tr>
+        // <td>Unit</td>
+        // <td>Department</td>
+        // <td>Name</td>
+        // <td>ID</td>
+        // <td>OT Status</td>
+        // <td>Amount</td>
+        // <td>Ledger</td>
 
-        </tr>
-        </thead>
-        <tbody>";
+        // </tr>
+        // </thead>
+        // <tbody>";
 
-        foreach ($salary->groupBy('month_year')['Jan-26'] as $value) {
-                $table .= "<tr>
-                <td>{$value->hr_unit_short_name}</td>
-                <td>{$value->hr_department_name}</td>
-                <td>{$value->as_name}</td>
-                <td>{$value->as_id}</td>
-                <td>".($value->ot_status ? 'OT' : 'NON OT')."</td>
-                <td>".($value->ot_status ? $value->salary_payable : $value->total_payable)."</td>
-                <td>".($value->ot_status ? 'Wages (501010201)' : $value->coa)."</td>
-                </tr>";
-        }
-        $table .= "</tbody>
-        </table>";
-        echo "<pre>";
-        echo $table;
-        exit;
+        // foreach ($salary->groupBy('month_year')['Jan-26'] as $value) {
+        //         $table .= "<tr>
+        //         <td>{$value->hr_unit_short_name}</td>
+        //         <td>{$value->hr_department_name}</td>
+        //         <td>{$value->as_name}</td>
+        //         <td>{$value->as_id}</td>
+        //         <td>".($value->ot_status ? 'OT' : 'NON OT')."</td>
+        //         <td>".($value->ot_status ? $value->salary_payable : $value->total_payable)."</td>
+        //         <td>".($value->ot_status ? 'Wages (501010201)' : $value->coa)."</td>
+        //         </tr>";
+        // }
+        // $table .= "</tbody>
+        // </table>";
+        // echo "<pre>";
+        // echo $table;
+        // exit;
 
         $salary = $salary->groupBy('month_year')->map(function($q){
             $ot_employee = $q->where('ot_status',1)->sum('salary_payable');

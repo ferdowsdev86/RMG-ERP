@@ -6,6 +6,7 @@ use App\Http\Controllers\Controller;
 use App\Repository\Hr\AttendanceRepository;
 use App\Repository\Hr\EmployeeRepository;
 use App\Services\BaseService;
+use Rap2hpoutre\FastExcel\FastExcel;
 use DB;
 use Illuminate\Http\Request;
 
@@ -75,7 +76,9 @@ class DashboardReportController extends Controller
                     'b.as_id',
                     'b.as_ot',
                     'b.associate_id',
+                    'b.as_name',
                     'b.as_gender as gender',
+                    'b.as_designation_id',
                     'b.new_department_id',
                     'b.new_section_id',
                     'b.new_subsection_id',
@@ -173,6 +176,7 @@ class DashboardReportController extends Controller
             }
             $getFloor = collect(floor_by_id())->pluck('hr_floor_name', 'hr_floor_id');
             $getLine = collect(line_by_id())->pluck('hr_line_name', 'hr_line_id');
+            $getDesignation = collect(designation_by_id())->pluck('hr_designation_name', 'hr_designation_id');
             $employees->transform(function ($emp) use (
                     $attendance,
                     $leave,
@@ -180,7 +184,7 @@ class DashboardReportController extends Controller
                     $departments,
                     $sections,
                     $subSections,
-                    $getLocation,$roasterShift, $getShift, $nightAllow, $getFloor, $getLine
+                    $getLocation,$roasterShift, $getShift, $nightAllow, $getFloor, $getLine, $getDesignation
                 ) {
 
                     $att = $attendance[$emp->as_id] ?? null;
@@ -221,16 +225,59 @@ class DashboardReportController extends Controller
                     $emp->ot_amount = $emp->ot_hour
                         ? $emp->ot_hour * (($emp->basic / 208) * 2)
                         : 0;
+                    $emp->designation = isset($getDesignation[$emp->as_designation_id])?($getDesignation[$emp->as_designation_id] ?? '(Blank)'):'(Blank)';
                     $emp->department = isset($departments[$emp->new_department_id])?($departments[$emp->new_department_id]->hr_department_name ?? '(Blank)'):'(Blank)';
                     $emp->section    = $sections[$emp->new_section_id] ?? null;
                     $emp->subsection = $subSections[$emp->new_subsection_id] ?? null;
                     $emp->location   = $getLocation[$emp->as_location] ?? null;
+                    // operator employee for mmr
+                    $emp->is_operator = 0;
+                    if(in_array($emp->new_department_id, [76, 77]) && in_array($emp->new_section_id, [16])) {
+                        $emp->is_operator = 1;
+                    } elseif(in_array($emp->new_department_id, [76]) && in_array($emp->new_section_id, [20])) {
+                        $emp->is_operator = 1;
+                    } elseif(in_array($emp->new_department_id, [76]) && in_array($emp->new_section_id, [17])) {
+                        $emp->is_operator = 1;
+                    } elseif(in_array($emp->new_department_id, [76]) && in_array($emp->new_section_id, [21]) && in_array($emp->new_subsection_id, [52,54])) {
+                        $emp->is_operator = 1;
+                    }
 
                     return $emp;
                 });
-
             // perpetrate 
             $unitWise = $employees->sortBy('unit_id')->groupBy('unit_id');
+           
+
+            /*$ceilEmp= collect($employees)->where('unit_id',2);
+            $execlEm = [];
+            // dd($ceilEmp[107]);
+            $operEmp = collect($ceilEmp)->where('is_operator',1)->where('att_status','p');
+            foreach ($operEmp as $emp) {
+                $execlEm[] = [
+                    'Unit' => 'CEIL',
+                    'Location' => $emp->location,
+                    'ID' => $emp->associate_id,
+                    'Name' => $emp->as_name,
+                    'OT Status' => $emp->as_ot==1?'OT':'Non-OT',
+                    'Gender' => $emp->gender,
+                    'Designation' => $emp->designation,
+                    'Department' => $emp->department,
+                    'Section' => $emp->section,
+                    'Sub-Section' => $emp->subsection,
+                ];
+            }
+            // dd($execlEm);
+            return (new FastExcel(($execlEm)))->download('present-operator.xlsx');*/
+            /*$sewopr= collect($ceilEmp)->whereIn('new_department_id',[76])->where('new_section_id', 16)->count();
+            $finiopr= collect($ceilEmp)->whereIn('new_department_id',[77])->where('new_section_id', 16)->count();
+            $revitOpr= collect($ceilEmp)->whereIn('new_department_id',[76])->where('new_section_id', 17)->count();
+            $cpuOpr= collect($ceilEmp)->whereIn('new_department_id',[76])->where('new_section_id', 20)->count();
+            $embOpr= collect($ceilEmp)->whereIn('new_department_id',[76])->where('new_section_id', 21)->whereIn('new_subsection_id',[52,54])->count();
+            dd($sewopr, $finiopr, $revitOpr, $cpuOpr, $embOpr);
+            dd(collect($unitWise[2])->where('is_operator', 1)->count());*/
+
+
+
             $unitWiseGender = $unitWise->map(fn ($u) => $u->countBy('gender'));
             $unitWiseOtNonOt = $unitWise->map(fn ($u) => $u->countBy('as_ot'));
             
@@ -272,10 +319,12 @@ class DashboardReportController extends Controller
 
             $unitWiseEmp = $unitWise->map(function($u, $uk)use($getBudget){
                 $absent = $u->where('att_status','a')->count();
-                $operatorAbsent = $u->where('new_section_id', 16)->where('att_status','a')->count(); // 16 operator
-                $totalOperator = $u->where('new_section_id', 16)->count();
-                $totalPresentOperator = $u->where('att_status','p')->where('new_section_id', 16)->count();
+                $operatorAbsent = $u->where('is_operator', 1)->where('att_status','a')->count();
+                $totalOperator = $u->where('is_operator', 1)->count();
+                $totalPresentOperator = $u->where('att_status','p')->where('is_operator', 1)->count();
                 $totalPresent = $u->where('att_status','p')->count();
+                $totalMmrPresent = $u->whereNotIn('as_location', [12,13])->where('att_status','p')->count();
+                $totalMmrOnRoll = $u->whereNotIn('as_location', [12,13])->count();
                 $total = $u->count();
                 return [
                     'employees'       => $total,
@@ -294,6 +343,8 @@ class DashboardReportController extends Controller
                     'absent_percent'  => $absent > 0 & $total > 0?round(($absent / $total) * 100, 2):0,
                     'onroll_mmr'      => $totalOperator > 0 & $total > 0?round($total/$totalOperator, 2):0,
                     'present_mmr'     => $totalPresentOperator > 0 & $totalOperator > 0?round($totalPresentOperator/$totalOperator, 2):0,
+                    'total_mmr_present' => $totalMmrPresent,
+                    'total_mmr_onroll' => $totalMmrOnRoll,
                     'operator_absent_percent'  => $operatorAbsent > 0 & $total > 0?round(($operatorAbsent / $total) * 100, 2):0,
                 ];
             });
@@ -674,7 +725,8 @@ class DashboardReportController extends Controller
                     $unitNode['children'][] = $floorNode;
                 }
 
-                $tree['children'][$unitId] = $unitNode;
+                // $tree['children'][$unitId] = $unitNode;
+                $tree['children'][] = $unitNode;
             }
             // dd($tree);
             // dd($unitWiseGender, $unitWiseOtNonOt, $unitWiseDepartment, $unitWiseEmp);

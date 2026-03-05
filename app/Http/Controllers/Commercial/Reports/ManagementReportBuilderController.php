@@ -3433,8 +3433,10 @@ class ManagementReportBuilderController extends Controller
     public function monthly_receivable_as_per_plan_report($input)
     {
         try {
-            // $old_data = MonthlyReceivableHistory::findOrFail(1);
-            // return $old_data->history;
+            // dd('ok');
+            // $old_data = MonthlyReceivableHistory::findOrFail(7);
+            // $history = $old_data->history;
+            // return $history;
             // $order_data = collect($history['po_confirm_data']['order']['data'])->groupBy('order_id');
 
             // $order_data = $order_data->map(function($q){
@@ -3444,6 +3446,7 @@ class ManagementReportBuilderController extends Controller
             //     }
             //     return $q->first();
             // })->values();
+            // dd($order_data->sum('value'),$order_data->sum('order_qty'),$history['summary']);
             // $history['po_confirm_data']['order']['data'] = $order_data;
             // $history['summary']['order_stage_qty'] = $order_data->sum('actual_po_qty');
             // $history['summary']['order_stage_value'] = number_format($order_data->sum('value'),2,'.','');
@@ -3458,10 +3461,15 @@ class ManagementReportBuilderController extends Controller
             $startDate = $current_date > $from_date && $current_date < $to_date ? date('Y-m-d',strtotime($current_date.' +1 days'))  : $from_date;
             $endDate   = $to_date;
             $sixMonthAgoStartDate = date('Y-m-01',strtotime($startDate .' -6 months'));
+            $threeMonthAgoStartDate = date('Y-m-01',strtotime($startDate .' -6 months'));
 
             $banks = DB::table('bank')->pluck('short_code','id')->toArray();
             $files = DB::table('cm_file')->select('file_no','id','hr_unit')->get()->keyBy('id');
             $units = DB::table('hr_unit')->pluck('hr_unit_short_name','hr_unit_id')->toArray();
+
+            
+            
+            $carry_forwarded_po_data = $this->carry_forwarded_data($threeMonthAgoStartDate,$current_date,$unit_id,$buyer_ids);
 
             
             $received_data = DB::table('mr_purchase_order as x')
@@ -3826,7 +3834,7 @@ class ManagementReportBuilderController extends Controller
                         e.dad_status,e.invoice_no,epo.value,e.bl_date,a.rdt, a.rim_value, e.total_invoice_value as invoice_value, e.total_invoice_qty,e.ship_mode_id,
                         e.ex_factory_date,epo.inv_qty,epo.unit_price,x.sample_courier_document,e.is_hub,
                         DATE_FORMAT(COALESCE(x.ref_ex_fty,x.po_ex_fty), '%Y-%m') as po_ex_month,IFNULL(epo.export_master_id,0) as export_master_id,
-                        (CASE WHEN epo.inv_qty IS NOT NULL THEN epo.inv_qty ELSE x.po_qty END) as exp_qty,'yes' as failed_status,
+                        (CASE WHEN epo.inv_qty IS NOT NULL THEN epo.inv_qty ELSE x.po_qty END) as exp_qty,CASE WHEN e.id IS NULL THEN 'yes' ELSE 'no' END as failed_status,
                         (CASE WHEN mb.b_shortname = 'LEVIS' THEN 'LVI'
                         WHEN mb.b_shortname = 'H&M' THEN 'HNM'
                         WHEN mb.b_shortname = 'G-STAR' THEN 'GST'
@@ -3843,17 +3851,17 @@ class ManagementReportBuilderController extends Controller
                         WHEN e.ship_mode_id = '2' THEN ba.shipmode_sea
                         WHEN e.ship_mode_id = '11' THEN ba.shipmode_sea_air
                         ELSE NULL END),ba.ageing,mb.ageing,0) as buyer_ageing,
-                            DATE_ADD(COALESCE(x.ref_ex_fty,x.po_ex_fty),INTERVAL (DATEDIFF(CURDATE(),COALESCE(x.ref_ex_fty,x.po_ex_fty)) + COALESCE((CASE 
+                       GREATEST( DATE_ADD(COALESCE(x.ref_ex_fty,x.po_ex_fty),INTERVAL ( COALESCE((CASE 
                         WHEN e.ship_mode_id = '1' THEN ba.shipmode_air
                         WHEN e.ship_mode_id = '2' THEN ba.shipmode_sea
                         WHEN e.ship_mode_id = '11' THEN ba.shipmode_sea_air
-                        ELSE NULL END),ba.ageing,mb.ageing,0)) DAY) as expected_dt,
+                        ELSE NULL END),ba.ageing,mb.ageing,0)) DAY),CURDATE()) as expected_dt,
 
-                            DATE_ADD(e.ex_factory_date,INTERVAL (DATEDIFF(CURDATE(),e.ex_factory_date) + COALESCE((CASE 
+                          GREATEST(  DATE_ADD(e.ex_factory_date,INTERVAL ( COALESCE((CASE 
                         WHEN e.ship_mode_id = '1' THEN ba.shipmode_air
                         WHEN e.ship_mode_id = '2' THEN ba.shipmode_sea
                         WHEN e.ship_mode_id = '11' THEN ba.shipmode_sea_air
-                        ELSE NULL END),ba.ageing,mb.ageing,0)) DAY) as invoice_expected_dt,
+                        ELSE NULL END),ba.ageing,mb.ageing,0)) DAY),CURDATE()) as invoice_expected_dt,
 
                         DATE_ADD(COALESCE(x.ref_ex_fty,x.po_ex_fty), INTERVAL (10 + COALESCE((CASE 
                         WHEN e.ship_mode_id = '1' THEN ba.shipmode_air
@@ -3888,6 +3896,7 @@ class ManagementReportBuilderController extends Controller
                             return $q;
                         })
                         ->where('is_hub','<>',1)->filter()->values();
+                        // dd($po_shipment_failed);
                         // dd($po_shipment_failed->where('po_no','101181'),$sixMonthAgoStartDate,$current_date);
             $order_shipment_failed = DB::table('mr_order_entry as o')
                     ->join('mr_order_bom_other_costing as boc','o.order_id','boc.mr_order_entry_order_id')
@@ -3908,7 +3917,7 @@ class ManagementReportBuilderController extends Controller
                         ELSE mb.b_shortname END) as buyer,o.order_code,o.order_id,
                         REPLACE(FORMAT(o.order_qty * boc.agent_fob,2),',','') as value, REPLACE(FORMAT(o.order_qty * boc.agent_fob,2),',','') as po_value,o.order_delivery_date as po_ex_fty,mb.ageing as buyer_ageing,
                         (DATE_ADD(o.order_delivery_date, INTERVAL (10 + mb.ageing) DAY)) as actual_expected_dt,
-                    DATE_ADD(o.order_delivery_date,INTERVAL (DATEDIFF(CURDATE(),o.order_delivery_date) + mb.ageing) DAY) as expected_dt")
+                    GREATEST(DATE_ADD(o.order_delivery_date,INTERVAL ( mb.ageing) DAY),CURDATE()) as expected_dt")
                     ->whereRaw("o.order_delivery_date >= ? AND o.order_delivery_date < ?",[$sixMonthAgoStartDate,$current_date])
                     ->where([['o.order_qty', '>', 0],['o.sample_courier_document','<>',1]])
                     ->when($unit_id != '',function($q) use ($unit_id){
@@ -3922,7 +3931,10 @@ class ManagementReportBuilderController extends Controller
                     ->where('o.is_closed','<>',1)
                     ->get();
             // }
-            $master_data = collect($po_receivable)->merge($invoice_bl_data)->merge($po_shipment_failed);
+            $master_data = collect([
+                ...$po_receivable,...$invoice_bl_data,...$po_shipment_failed,...$carry_forwarded_po_data
+            ]);
+            // collect($po_receivable)->merge($invoice_bl_data)->merge($po_shipment_failed)->merge($carry_forwarded_po_data);
             // $master_data = collect($master_data)->merge($master_invoice_data);
             $order_data = DB::table('mr_order_entry as o')
                 ->join('mr_order_bom_other_costing as boc','o.order_id','boc.mr_order_entry_order_id')
@@ -3955,7 +3967,6 @@ class ManagementReportBuilderController extends Controller
                 ->whereNull('x.po_id')
                 ->where('o.is_closed','<>',1)
                 ->get();
-
 
             $shipmentFailedOrderIds = $order_shipment_failed->pluck('order_id')->toArray();
             $order_data = collect($order_data)->whereNotIn('order_id',$shipmentFailedOrderIds)->values();
@@ -4114,13 +4125,19 @@ class ManagementReportBuilderController extends Controller
                 }else{
                     $po = $q->first();
                 }
-                
+
+                $carry_status = 'no';
+                if($q->where('carry_status','yes')->count() > 0)
+                {
+                    $carry_status = 'yes';
+                }
                 // dd($po);
                 $contract_no = isset($order_sales_contracts[$po->order_id]) ? $order_sales_contracts[$po->order_id][0]->lc_contract_no : null;
                 $file_id = isset($order_sales_contracts[$po->order_id]) ? $order_sales_contracts[$po->order_id][0]->file_id : null;
                 $file_unit_id = $file_id && isset($files[$file_id]) ? $files[$file_id]->hr_unit : null;
                 $bank_id = isset($order_sales_contracts[$po->order_id]) ? $order_sales_contracts[$po->order_id][0]->bank_id : null;
                 $po_data = (Object)[];
+                $po_data->carry_status = $carry_status;
                 $po_data->po_id = $po->po_id;
                 $po_data->unit_id = $po->unit_id;
                 $po_data->po_ex_month = $po->po_ex_month;
@@ -4139,6 +4156,7 @@ class ManagementReportBuilderController extends Controller
                 $po_data->shipment_failed = $po->failed_status == 'yes' ? true  : false;
                 $po_data->actual_expected_dt = $po->actual_expected_dt ?? null;
                 $po_data->actual_invoice_expected_dt = $po->actual_invoice_expected_dt ?? null;
+                $po_data->actual_bl_expected_dt = $po->actual_bl_expected_dt ?? null;
 
                 $po_data->file_no = $file_id ? ($files[$file_id]->file_no ?? null) : null;
                 $po_data->bank = $bank_id && isset($banks[$bank_id]) ? $banks[$bank_id] : 'No Bank';
@@ -4471,7 +4489,7 @@ class ManagementReportBuilderController extends Controller
             $invoiceBlStageData = count($blCurrentData) > 0
                 ? array_merge($invCurrentData->toArray(), $blCurrentData->toArray())
                 : $invCurrentData->toArray();
-            // dd(collect($invoiceBlStageData)->where('invoice_no','25HUB0024'));
+            // dd(collect($invoiceBlStageData)->where('invoice_no','CEIL-572-252620'));
             // dd(collect($invoiceBlStageData)->pluck('po_id'));
             // invoice wise group
             // $exportCurrExpectedData = $rdtPo->groupBy('invoice_no');
@@ -4807,7 +4825,7 @@ class ManagementReportBuilderController extends Controller
                 'po_received' => $receivedBankSummary,
                 // 'po' => $poBankSummary,
             ];
-            // dd($unitBankData);
+            // dd($order_data);
             $data['po_confirm_data']['order'] = [
                 'data' => collect($order_data),
                 'total_qty' => $totalOrderQty,
@@ -5026,10 +5044,217 @@ class ManagementReportBuilderController extends Controller
             $data['run_time']   = date('d-M-Y h:i A');
             $data['from_date'] = $from_date;
             $data['to_date'] = $to_date;
+            // if(!MonthlyReceivableHistory::where([
+            //     'snap_date'=>date('Y-m-d'),
+            //     'month' => date('M',strtotime($from_date)),
+            //     'year' => date('Y',strtotime($from_date))
+            //     ])->exists())
+            // {
+            //     $result = MonthlyReceivableHistory::create([
+            //         'snap_date' => date('Y-m-d'),
+            //         'from_date' => $from_date,
+            //         'to_date'   => $to_date,
+            //         'month' => date('M',strtotime($from_date)),
+            //         'year' => date('Y',strtotime($from_date)),
+            //         'history'   => $data
+            //     ]);
+            //     if(!$result)
+            //     {
+            //         DB::table('error')->insert(['msg' => 'Failed to take snapshot of monthly receivable report']);
+            //     }
+            // }
         } catch (\Exception $th) {
             dd($th->getMessage());
         }
         return $data;
+    }
+
+    private function carry_forwarded_data($threeMonthAgoStartDate,$current_date,$unit_id,$buyer_ids)
+    {
+        $po_receivable_carry_forwarded_expected_date_expr = "
+                DATE_ADD(
+                    COALESCE(e.ex_factory_date, x.ref_ex_fty, x.po_ex_fty),
+                    INTERVAL (
+                        10 + COALESCE(
+                            CASE 
+                                WHEN e.ship_mode_id = '1' THEN ba.shipmode_air
+                                WHEN e.ship_mode_id = '2' THEN ba.shipmode_sea
+                                WHEN e.ship_mode_id = '11' THEN ba.shipmode_sea_air
+                            END,
+                            ba.ageing,
+                            mb.ageing,
+                            0
+                        )
+                    ) DAY
+                )
+            ";
+
+        $po_receivable_carry_forwarded = collect(DB::table('mr_purchase_order as x')
+                ->leftJoin('mr_order_entry as o','x.mr_order_entry_order_id','o.order_id')
+                ->leftJoin('mr_buyer as mb', 'o.mr_buyer_b_id','mb.b_id')
+                ->leftJoin('mr_country as des', 'x.po_delivery_country','des.cnt_id')
+                ->leftJoin('mbmcomm.buyer_country_wise_ageing as ba',function($join){
+                    $join->on('ba.buyer_id','=','o.mr_buyer_b_id')->on('ba.country_id','=','des.cnt_id');
+                })
+                ->join('mbmcomm.export_child_po_info as epo','x.po_id','epo.mr_purchase_order_id')
+                ->join('mbmcomm.export_master as e','epo.export_master_id','e.id')
+                ->leftJoin('mbmcomm.cm_bank_advice_child as a','e.id','a.export_master_id')
+                ->selectRaw("e.id as export_id, x.po_id,o.unit_id, o.mr_style_stl_id as stl_id, o.order_qty,mb.b_id,x.po_delivery_country as cnt_id,
+                    e.dad_status,e.invoice_no,epo.value,e.bl_date,a.rdt, a.rim_value, e.total_invoice_value as invoice_value, e.total_invoice_qty,e.ship_mode_id,
+                    e.ex_factory_date,epo.inv_qty,epo.unit_price,x.sample_courier_document,e.is_hub,epo.hub_export_master_id,
+                    DATE_FORMAT(COALESCE(x.ref_ex_fty,x.po_ex_fty), '%Y-%m') as po_ex_month,IFNULL(epo.export_master_id,0) as export_master_id,
+                    (CASE WHEN epo.inv_qty IS NOT NULL THEN epo.inv_qty ELSE x.po_qty END) as exp_qty,'no' as failed_status,
+                    (CASE WHEN mb.b_shortname = 'LEVIS' THEN 'LVI'
+                    WHEN mb.b_shortname = 'H&M' THEN 'HNM'
+                    WHEN mb.b_shortname = 'G-STAR' THEN 'GST'
+                    WHEN mb.b_shortname = 'TOPTEN' THEN 'TEN'
+                    WHEN mb.b_shortname = 'SANMAR' THEN 'SMR'
+                    WHEN mb.b_shortname = 'JAAGO' THEN 'JGO'
+                    WHEN mb.b_shortname = 'Next' THEN 'NXT'
+                    WHEN mb.b_shortname = 'L&F' THEN 'LNF'
+                    WHEN mb.b_shortname = 'K&F' THEN 'KNF'
+                    ELSE mb.b_shortname END) as buyer,o.order_code,x.po_no,x.po_qty,x.selling_fob,x.po_id,o.order_id,
+                    REPLACE(FORMAT(x.po_qty * x.selling_fob,2),',','') as value,des.cnt_name,COALESCE(x.ref_ex_fty,x.po_ex_fty) as po_ex_fty,x.export_status,
+                    COALESCE((CASE 
+                    WHEN e.ship_mode_id = '1' THEN ba.shipmode_air
+                    WHEN e.ship_mode_id = '2' THEN ba.shipmode_sea
+                    WHEN e.ship_mode_id = '11' THEN ba.shipmode_sea_air
+                    ELSE NULL END),ba.ageing,mb.ageing,0) as buyer_ageing,
+                    DATE_ADD(COALESCE(x.ref_ex_fty,x.po_ex_fty), INTERVAL (10 + COALESCE((CASE 
+                    WHEN e.ship_mode_id = '1' THEN ba.shipmode_air
+                    WHEN e.ship_mode_id = '2' THEN ba.shipmode_sea
+                    WHEN e.ship_mode_id = '11' THEN ba.shipmode_sea_air
+                    ELSE NULL END),ba.ageing,mb.ageing,0)) DAY) as actual_expected_dt,
+                    DATE_ADD(e.ex_factory_date, INTERVAL (10 + COALESCE((CASE 
+                    WHEN e.ship_mode_id = '1' THEN ba.shipmode_air
+                    WHEN e.ship_mode_id = '2' THEN ba.shipmode_sea
+                    WHEN e.ship_mode_id = '11' THEN ba.shipmode_sea_air
+                    ELSE NULL END),ba.ageing,mb.ageing,0)) DAY) as actual_invoice_expected_dt,
+                    DATE_ADD(COALESCE(x.ref_ex_fty,x.po_ex_fty), INTERVAL (DATEDIFF(CURDATE(),COALESCE(x.ref_ex_fty,x.po_ex_fty)) + COALESCE((CASE 
+                    WHEN e.ship_mode_id = '1' THEN ba.shipmode_air
+                    WHEN e.ship_mode_id = '2' THEN ba.shipmode_sea
+                    WHEN e.ship_mode_id = '11' THEN ba.shipmode_sea_air
+                    ELSE NULL END),ba.ageing,mb.ageing,0)) DAY) as expected_dt,
+                    DATE_ADD(e.ex_factory_date, INTERVAL (DATEDIFF(CURDATE(),e.ex_factory_date) + COALESCE((CASE 
+                    WHEN e.ship_mode_id = '1' THEN ba.shipmode_air
+                    WHEN e.ship_mode_id = '2' THEN ba.shipmode_sea
+                    WHEN e.ship_mode_id = '11' THEN ba.shipmode_sea_air
+                    ELSE NULL END),ba.ageing,mb.ageing,0)) DAY) as invoice_expected_dt,
+                    null as bl_expected_dt,'yes' as carry_status
+                    ")
+                    ->when($unit_id != '',function($q) use ($unit_id){
+                        $q->where('o.unit_id',$unit_id);
+                    })
+                    ->when(count($buyer_ids) > 0,function($q) use ($buyer_ids){
+                        $q->whereIn('o.mr_buyer_b_id',$buyer_ids);
+                    })
+                    ->whereIn('o.order_type', [1,5,7,9,10])
+                    ->where([['x.is_closed','<>',1],['x.close_type','<>',1]])
+                    ->whereNotNull('e.ex_factory_date')
+                    ->whereNull('e.bl_date')
+                    // ->where('e.dad_status',2)
+                    ->whereRaw("$po_receivable_carry_forwarded_expected_date_expr >= ? AND $po_receivable_carry_forwarded_expected_date_expr < ?",[$threeMonthAgoStartDate,$current_date])
+                ->orderBy('x.po_ex_fty','asc')
+                ->get())->where("is_hub",'<>',1)->values();
+
+        $invoice_bl_carry_forwarded_expected_date_exp = "DATE_ADD(e.bl_date, INTERVAL COALESCE((CASE
+                     WHEN e.buyer_id = 44 AND e.bl_date <= '2025-11-30' THEN 90 
+                    WHEN e.ship_mode_id = '1' THEN ba.shipmode_air
+                    WHEN e.ship_mode_id = '2' THEN ba.shipmode_sea
+                    WHEN e.ship_mode_id = '11' THEN ba.shipmode_sea_air
+                    ELSE NULL END),ba.ageing,mb.ageing,0) DAY)";
+        $invoice_bl_carry_forwarded = collect(DB::table('mr_purchase_order as x')
+                ->join('mr_order_entry as o','x.mr_order_entry_order_id','o.order_id')
+                ->join('mr_buyer as mb', 'o.mr_buyer_b_id','mb.b_id')
+                ->join('mr_country as des', 'x.po_delivery_country','des.cnt_id')
+                ->leftJoin('mbmcomm.buyer_country_wise_ageing as ba',function($join){
+                    $join->on('ba.buyer_id','=','o.mr_buyer_b_id')->on('ba.country_id','=','des.cnt_id');
+                })
+                ->join('mbmcomm.export_child_po_info as epo','x.po_id','epo.mr_purchase_order_id')
+                ->join('mbmcomm.export_master as e','epo.export_master_id','e.id')
+                // ->leftJoin('mbmcomm.cm_bank_advice_child as a','e.id','a.export_master_id')
+                ->selectRaw("e.id as export_id, x.po_id,o.unit_id, o.mr_style_stl_id as stl_id, o.order_qty,mb.b_id,x.po_delivery_country as cnt_id,
+                    e.dad_status,e.invoice_no,epo.value,e.bl_date,null as rdt, null as rim_value, e.total_invoice_value as invoice_value, e.total_invoice_qty,e.ship_mode_id,
+                    e.ex_factory_date,epo.inv_qty,epo.unit_price,e.is_hub,epo.hub_export_master_id,
+                    DATE_FORMAT(COALESCE(x.ref_ex_fty,x.po_ex_fty), '%Y-%m') as po_ex_month,IFNULL(epo.export_master_id,0) as export_master_id,x.sample_courier_document,
+                    (CASE WHEN epo.inv_qty IS NOT NULL THEN epo.inv_qty ELSE x.po_qty END) as exp_qty,'no' as failed_status,
+                    (CASE WHEN mb.b_shortname = 'LEVIS' THEN 'LVI'
+                    WHEN mb.b_shortname = 'H&M' THEN 'HNM'
+                    WHEN mb.b_shortname = 'G-STAR' THEN 'GST'
+                    WHEN mb.b_shortname = 'TOPTEN' THEN 'TEN'
+                    WHEN mb.b_shortname = 'SANMAR' THEN 'SMR'
+                    WHEN mb.b_shortname = 'JAAGO' THEN 'JGO'
+                    WHEN mb.b_shortname = 'Next' THEN 'NXT'
+                    WHEN mb.b_shortname = 'L&F' THEN 'LNF'
+                    WHEN mb.b_shortname = 'K&F' THEN 'KNF'
+                    ELSE mb.b_shortname END) as buyer,o.order_code,x.po_no,x.po_qty,x.selling_fob,x.po_id,o.order_id,
+                    REPLACE(FORMAT(x.po_qty * x.selling_fob,2),',','') as value,des.cnt_name,COALESCE(x.ref_ex_fty,x.po_ex_fty) as po_ex_fty,x.export_status,
+                    COALESCE((CASE 
+                    WHEN e.buyer_id = 44 AND e.bl_date <= '2025-11-30' THEN 90
+                    WHEN e.ship_mode_id = '1' THEN ba.shipmode_air
+                    WHEN e.ship_mode_id = '2' THEN ba.shipmode_sea
+                    WHEN e.ship_mode_id = '11' THEN ba.shipmode_sea_air
+                    ELSE NULL END),ba.ageing,mb.ageing,0) as buyer_ageing,
+                    DATE_ADD(COALESCE(x.ref_ex_fty,x.po_ex_fty), INTERVAL (10 + COALESCE((CASE 
+                     WHEN e.buyer_id = 44 AND e.bl_date <= '2025-11-30' THEN 90
+                    WHEN e.ship_mode_id = '1' THEN ba.shipmode_air
+                    WHEN e.ship_mode_id = '2' THEN ba.shipmode_sea
+                    WHEN e.ship_mode_id = '11' THEN ba.shipmode_sea_air
+                    ELSE NULL END),ba.ageing,mb.ageing,0)) DAY) as actual_expected_dt,
+                    DATE_ADD(e.ex_factory_date, INTERVAL (10 + COALESCE((CASE 
+                    WHEN e.buyer_id = 44 AND e.bl_date <= '2025-11-30' THEN 90
+                    WHEN e.ship_mode_id = '1' THEN ba.shipmode_air
+                    WHEN e.ship_mode_id = '2' THEN ba.shipmode_sea
+                    WHEN e.ship_mode_id = '11' THEN ba.shipmode_sea_air
+                    ELSE NULL END),ba.ageing,mb.ageing,0)) DAY) as actual_invoice_expected_dt,
+                    DATE_ADD(e.bl_date, INTERVAL (COALESCE((CASE 
+                     WHEN e.buyer_id = 44 AND e.bl_date <= '2025-11-30' THEN 90
+                    WHEN e.ship_mode_id = '1' THEN ba.shipmode_air
+                    WHEN e.ship_mode_id = '2' THEN ba.shipmode_sea
+                    WHEN e.ship_mode_id = '11' THEN ba.shipmode_sea_air
+                    ELSE NULL END),ba.ageing,mb.ageing,0)) DAY) as actual_bl_expected_dt,
+                    GREATEST(DATE_ADD(COALESCE(x.ref_ex_fty,x.po_ex_fty), INTERVAL (COALESCE((CASE 
+                     WHEN e.buyer_id = 44 AND e.bl_date <= '2025-11-30' THEN 90
+                    WHEN e.ship_mode_id = '1' THEN ba.shipmode_air
+                    WHEN e.ship_mode_id = '2' THEN ba.shipmode_sea
+                    WHEN e.ship_mode_id = '11' THEN ba.shipmode_sea_air
+                    ELSE NULL END),ba.ageing,mb.ageing,0)) DAY),CURDATE()) as expected_dt,
+                    GREATEST(DATE_ADD(e.ex_factory_date, INTERVAL (COALESCE((CASE 
+                    WHEN e.buyer_id = 44 AND e.bl_date <= '2025-11-30' THEN 90
+                    WHEN e.ship_mode_id = '1' THEN ba.shipmode_air
+                    WHEN e.ship_mode_id = '2' THEN ba.shipmode_sea
+                    WHEN e.ship_mode_id = '11' THEN ba.shipmode_sea_air
+                    ELSE NULL END),ba.ageing,mb.ageing,0)) DAY),CURDATE()) as invoice_expected_dt,
+                    GREATEST(DATE_ADD(e.bl_date, INTERVAL (COALESCE((CASE 
+                     WHEN e.buyer_id = 44 AND e.bl_date <= '2025-11-30' THEN 90
+                    WHEN e.ship_mode_id = '1' THEN ba.shipmode_air
+                    WHEN e.ship_mode_id = '2' THEN ba.shipmode_sea
+                    WHEN e.ship_mode_id = '11' THEN ba.shipmode_sea_air
+                    ELSE NULL END),ba.ageing,mb.ageing,0)) DAY),CURDATE()) as bl_expected_dt,'yes' as carry_status
+                ")
+                    ->when($unit_id != '',function($q) use ($unit_id){
+                        $q->where('o.unit_id',$unit_id);
+                    })
+                    ->when(count($buyer_ids) > 0,function($q) use ($buyer_ids){
+                        $q->whereIn('o.mr_buyer_b_id',$buyer_ids);
+                    })
+                    ->whereIn('o.order_type', [1,5,7,9,10])
+                    ->whereNotNull('e.bl_date')
+                    ->whereIn('e.lc_type',[1,2])
+                    ->where('e.dad_status',2)
+                    ->whereRaw("$invoice_bl_carry_forwarded_expected_date_exp >= ? AND $invoice_bl_carry_forwarded_expected_date_exp < ?",[$threeMonthAgoStartDate,$current_date])
+                    ->whereRaw("DATE_FORMAT(DATE_ADD(e.bl_date, INTERVAL (COALESCE((CASE 
+                     WHEN e.buyer_id = 44 AND e.bl_date <= '2025-11-30' THEN 90
+                    WHEN e.ship_mode_id = '1' THEN ba.shipmode_air
+                    WHEN e.ship_mode_id = '2' THEN ba.shipmode_sea
+                    WHEN e.ship_mode_id = '11' THEN ba.shipmode_sea_air
+                    ELSE NULL END),ba.ageing,mb.ageing,0)) DAY),'%Y-%b') <> ?",[date('Y-M')])
+                    ->orderBy('x.po_ex_fty','asc')
+                    ->get())->where("is_hub",'<>',1)->values();
+        // dd($invoice_bl_carry_forwarded);
+        $carry_data = collect($po_receivable_carry_forwarded)->merge($invoice_bl_carry_forwarded);
+        // dd($carry_data);
+        return $carry_data;
     }
 
     public function summaryExfactoryData($data, $qty_column, $value_column)
@@ -7415,55 +7640,57 @@ class ManagementReportBuilderController extends Controller
     {
         $data['status'] = 'success';
         try {
+            
             $from_date = $request->from_date;
             $to_date = $request->to_date;
             $log_info = MonthlyReceivableHistory::findOrFail($request->log_date_id);
-
+// dd($log_info->history['po_confirm_data']['order'],$request->po_confirm_data['order']);
             $summary = [];
             //Order
             $summary['order_stage']['prev_qty']           = $log_info->history['summary']['order_stage_qty'] ?? 0;
             $summary['order_stage']['prev_value']         = $log_info->history['summary']['order_stage_value'] ?? 0;
             $summary['order_stage']['current_qty']        = $request->summary['order_stage_qty'];
             $summary['order_stage']['current_value']      = $request->summary['order_stage_value'];
-            $summary['order_stage']['difference']         = $summary['order_stage']['prev_value'] - $summary['order_stage']['current_value'];
-            $summary['order_stage']['status']             = $summary['order_stage']['difference'] == 0 ? 'No Change' : ($summary['order_stage']['difference'] > 0 ? 'Decrease' : 'Increase');
-            
+            $summary['order_stage']['difference']         = $summary['order_stage']['current_value'] - $summary['order_stage']['prev_value'];
+            $summary['order_stage']['status']             = $summary['order_stage']['difference'] == 0 ? 'No Change' : ($summary['order_stage']['difference'] > 0 ? 'Increase' : 'Decrease');
+   
             //Po
-            $summary['po_stage']['prev_qty']              = $log_info->history['summary']['po_stage_current_qty'] ?? 0;
+           $summary['po_stage']['prev_qty']              = $log_info->history['summary']['po_stage_current_qty'] ?? 0;
             $summary['po_stage']['prev_value']            = $log_info->history['summary']['po_stage_current_value'] ?? 0;
             $summary['po_stage']['current_qty']           = $request->summary['po_stage_current_qty'];
             $summary['po_stage']['current_value']         = $request->summary['po_stage_current_value'];
-            $summary['po_stage']['difference']            = $summary['po_stage']['prev_value'] - $summary['po_stage']['current_value'];
-            $summary['po_stage']['status']                = $summary['po_stage']['difference'] == 0 ? 'No Change' : ($summary['po_stage']['difference'] > 0 ? 'Decrease' : 'Increase');
+            $summary['po_stage']['difference']            = $summary['po_stage']['current_value'] - $summary['po_stage']['prev_value'];
+            $summary['po_stage']['status']                = $summary['po_stage']['difference'] == 0 ? 'No Change' : ($summary['po_stage']['difference'] > 0 ? 'Increase' : 'Decrease');
             //Invoice
             $summary['invoice_stage']['prev_qty']             = $log_info->history['summary']['invoice_stage_qty'] ?? 0;
             $summary['invoice_stage']['prev_value']           = $log_info->history['summary']['invoice_stage_value'] ?? 0;
             $summary['invoice_stage']['current_qty']          = $request->summary['invoice_stage_qty'];
             $summary['invoice_stage']['current_value']        = $request->summary['invoice_stage_value'];
-            $summary['invoice_stage']['difference']           = $summary['invoice_stage']['prev_value'] - $summary['invoice_stage']['current_value'];
-            $summary['invoice_stage']['status']               = $summary['invoice_stage']['difference'] == 0 ? 'No Change' : ($summary['invoice_stage']['difference'] > 0 ? 'Decrease' : 'Increase');
+            $summary['invoice_stage']['difference']           = $summary['invoice_stage']['current_value'] - $summary['invoice_stage']['prev_value'];
+            $summary['invoice_stage']['status']               = $summary['invoice_stage']['difference'] == 0 ? 'No Change' : ($summary['invoice_stage']['difference'] > 0 ? 'Increase' : 'Decrease');
             //BL
             $summary['bl_stage']['prev_qty']              = $log_info->history['summary']['bl_stage_qty'] ?? 0;
             $summary['bl_stage']['prev_value']            = $log_info->history['summary']['bl_stage_value'] ?? 0;
             $summary['bl_stage']['current_qty']           = $request->summary['bl_stage_qty'];
             $summary['bl_stage']['current_value']         = $request->summary['bl_stage_value'];
-            $summary['bl_stage']['difference']            = $summary['bl_stage']['prev_value'] - $summary['bl_stage']['current_value'];
-            $summary['bl_stage']['status']                = $summary['bl_stage']['difference'] == 0 ? 'No Change' : ($summary['bl_stage']['difference'] > 0 ? 'Decrease' : 'Increase');
+            $summary['bl_stage']['difference']            = $summary['bl_stage']['current_value'] - $summary['bl_stage']['prev_value'];
+            $summary['bl_stage']['status']                = $summary['bl_stage']['difference'] == 0 ? 'No Change' : ($summary['bl_stage']['difference'] > 0 ? 'Increase' : 'Decrease');
             //RIM
             $summary['rcv_stage']['prev_qty']             = $log_info->history['summary']['export_receive_qty'] ?? 0;
             $summary['rcv_stage']['prev_value']           = $log_info->history['summary']['export_receive_value'] ?? 0;
             $summary['rcv_stage']['current_qty']          = $request->summary['export_receive_qty'];
             $summary['rcv_stage']['current_value']        = $request->summary['export_receive_value'];
-            $summary['rcv_stage']['difference']           = $summary['rcv_stage']['prev_value'] - $summary['rcv_stage']['current_value'];
-            $summary['rcv_stage']['status']               = $summary['rcv_stage']['difference'] == 0 ? 'No Change' : ($summary['rcv_stage']['difference'] > 0 ? 'Decrease' : 'Increase');
+            $summary['rcv_stage']['difference']           = $summary['rcv_stage']['current_value'] - $summary['rcv_stage']['prev_value'];
+            $summary['rcv_stage']['status']               = $summary['rcv_stage']['difference'] == 0 ? 'No Change' : ($summary['rcv_stage']['difference'] > 0 ? 'Increase' : 'Decrease');
             //Courier
             $summary['courier_stage']['prev_qty']         = ($log_info->history['summary']['courier_stage_po_qty'] ?? 0) + ($log_info->history['summary']['courier_stage_order_qty'] ?? 0);
             $summary['courier_stage']['prev_value']       = ($log_info->history['summary']['courier_stage_po_value'] ?? 0) + $log_info->history['summary']['courier_stage_order_value'] ?? 0;
             $summary['courier_stage']['current_qty']      = $request->summary['courier_stage_po_qty'] + $request->summary['courier_stage_order_qty'];
             $summary['courier_stage']['current_value']    = $request->summary['courier_stage_po_value'] + $request->summary['courier_stage_order_value'];
-            $summary['courier_stage']['difference']       = $summary['courier_stage']['prev_value'] - $summary['courier_stage']['current_value'];
-            $summary['courier_stage']['status']           = $summary['courier_stage']['difference'] == 0 ? 'No Change' : ($summary['courier_stage']['difference'] > 0 ? 'Decrease' : 'Increase');
+            $summary['courier_stage']['difference']       = $summary['courier_stage']['current_value'] - $summary['courier_stage']['prev_value'];
+            $summary['courier_stage']['status']           = $summary['courier_stage']['difference'] == 0 ? 'No Change' : ($summary['courier_stage']['difference'] > 0 ? 'Increase' : 'Decrease');
             
+
             $totalPrevQty = 0;
             $totalCurrentQty = 0;
             $totalPrevValue = 0;
@@ -7516,29 +7743,47 @@ class ManagementReportBuilderController extends Controller
             $data['total_current_qty'] = $totalCurrentQty;
             $data['total_prev_value'] = $totalPrevValue;
             $data['total_current_value'] = $totalCurrentValue;
-            $data['total_difference'] = $totalPrevValue - $totalCurrentValue;
+            $data['total_difference'] = $totalCurrentValue-$totalPrevValue;
             $data['total_status'] = $data['total_difference'] == 0
                 ? 'No Change'
-                : ($data['total_difference'] > 0 ? 'Decrease' : 'Increase');
+                : ($data['total_difference'] > 0 ? 'Increase' : 'Decrease');
 
+            $prev_order = collect($log_info->history['po_confirm_data']['order']['data'] ?? [])->sortBy('order_id')->keyBy('order_id');
 
-            
-            $old_order_data = $log_info->history['po_confirm_data']['order']['data'];
-            $new_order_data = $request->po_confirm_data['order']['data'];
+            $curr_order = collect($request->po_confirm_data['order']['data'] ?? [])->sortBy('order_id')->keyBy('order_id');
 
-            $prev_order = collect($old_order_data ?? [])
-                ->keyBy('order_id');
-
-            $curr_order = collect($new_order_data ?? [])
-                ->keyBy('order_id');
             $orderStageadded = $curr_order->diffKeys($prev_order)->map(function($q){
                 $q = (object) $q;
                 $q->change_status = 'added';
                 $q->stage_status = 'Order';
                 $q->sorting = 1;
                 $q->po_qty  = $q->actual_po_qty;
+                if($q->shipment_failed == true)
+                {
+                        if(date('Y-M',strtotime($q->actual_expected_dt)) == date('Y-M',strtotime($q->expected_dt)))
+                    {
+                        return null;
+                    }else{  
+                        if($q->actual_expected_dt > $q->expected_dt)
+                        {
+                            $q->status_of_stage = 'Early';
+                            $q->actual_receivable_date  = $q->actual_expected_dt;
+                            $q->current_receivable_date = $q->expected_dt;
+                        }else{
+                            $q->status_of_stage = 'Delay';
+                            $q->actual_receivable_date  = $q->actual_expected_dt;
+                            $q->current_receivable_date = $q->expected_dt;
+                            $q->carry_status = 'yes';
+                        }
+                    }
+                }else{
+                    $q->status_of_stage = 'New';
+                    $q->actual_receivable_date  = $q->expected_dt;
+                    $q->current_receivable_date = $q->expected_dt;
+                }
                 return $q;
             })->values();
+
             $orderStageremoved = $prev_order->diffKeys($curr_order)->map(function($q){
                 $q = (object) $q;
                 $q->change_status = 'removed';
@@ -7564,6 +7809,7 @@ class ManagementReportBuilderController extends Controller
                 $q->po_qty  = $q->actual_po_qty;
                 return $q;
             });
+
             
             $old_invoice_bl_data = collect($log_info->history['details_data']['invoice_bl_stage_data'] ?? [])->map(function($q){
                 $q = (object) $q;
@@ -7607,22 +7853,294 @@ class ManagementReportBuilderController extends Controller
             $addedData = $all_new_data->diffKeys($all_old_data)->map(function($q) use ($from_date,$to_date){
                 $q = (object) $q;
                 $q->change_status = 'added';
-                if($q->stage_status == 'Receive' && $q->bl_expected_dt >= $from_date && $q->bl_expected_dt <= $to_date)
+                if($q->stage_status == 'PO' )
                 {
-                    return null;
+                    if($q->invoice_no)
+                    {
+                        if(date('Y-M',strtotime($q->actual_expected_dt)) == date('Y-M',strtotime($q->expected_dt)))
+                        {
+                            return null;
+                        }else{  
+                            if($q->actual_expected_dt > $q->expected_dt)
+                            {
+                                $q->status_of_stage = 'Early';
+                                $q->actual_receivable_date  = $q->actual_expected_dt;
+                                $q->current_receivable_date = $q->expected_dt;
+                            }else{
+                                if($q->actual_expected_dt)
+                                {
+                                    $q->status_of_stage = 'Delay';
+                                    $q->actual_receivable_date  = $q->actual_expected_dt;
+                                    $q->current_receivable_date = $q->expected_dt;
+                                    $q->carry_status = 'yes';
+                                }else{
+                                    if(date('Y-M',strtotime($from_date)) == date('Y-M',strtotime($q->expected_dt)))
+                                    {
+                                        return null;
+                                    }else{
+                                        $q->status_of_stage = 'New';
+                                        $q->actual_receivable_date  = null;
+                                        $q->current_receivable_date = $q->expected_dt;
+                                    }
+                                }
+                                
+                            }
+                        }
+                    }else{
+                        if($q->shipment_failed == true)
+                        {
+                             if(date('Y-M',strtotime($q->actual_expected_dt)) == date('Y-M',strtotime($q->expected_dt)))
+                            {
+                                return null;
+                            }else{  
+                                if($q->actual_expected_dt > $q->expected_dt)
+                                {
+                                    $q->status_of_stage = 'Early';
+                                    $q->actual_receivable_date  = $q->actual_expected_dt;
+                                    $q->current_receivable_date = $q->expected_dt;
+                                }else{
+                                    $q->status_of_stage = 'Delay';
+                                    $q->actual_receivable_date  = $q->actual_expected_dt;
+                                    $q->current_receivable_date = $q->expected_dt;
+                                    $q->carry_status = 'yes';
+                                }
+                            }
+                        }else{
+                            $q->status_of_stage = 'New';
+                            $q->actual_receivable_date  = null;
+                            $q->current_receivable_date = $q->expected_dt;
+                        }
+                    }
                 }
-                // if($q->stage_status == 'BL' && $q->invoice_expected_dt >= $from_date && $q->invoice_expected_dt <= $to_date)
-                // {
-                //     return null;
-                // }
+                if($q->stage_status == 'Receive' )
+                {
+                    
+                    if(date('Y-M',strtotime($q->rdt)) == date('Y-M',strtotime($q->bl_expected_dt)))
+                    {
+                        return null;
+                    }else{
+                        if($q->bl_expected_dt > $q->rdt)
+                        {
+                            $q->status_of_stage = 'Early';
+                            $q->actual_receivable_date  = $q->bl_expected_dt;
+                            $q->current_receivable_date = $q->rdt;
+                        }else{
+                            $q->status_of_stage = 'Delay';
+                            $q->actual_receivable_date  = $q->bl_expected_dt;
+                            $q->current_receivable_date = $q->rdt;
+                            $q->carry_status = 'yes';
+                        }
+                    }
+                }
+
+                if($q->stage_status == 'BL' && $q->carry_status == 'no')
+                {
+                    if(date('Y-M',strtotime($q->invoice_expected_dt)) == date('Y-M',strtotime($q->bl_expected_dt)))
+                    {
+                        return null;
+                    }else{
+                        if($q->invoice_expected_dt > $q->bl_expected_dt)
+                        {
+                            $q->status_of_stage = 'Early';
+                            $q->actual_receivable_date  = $q->invoice_expected_dt;
+                            $q->current_receivable_date = $q->bl_expected_dt;
+                        }else{
+                            $q->status_of_stage = 'Delay';
+                            $q->actual_receivable_date  = $q->invoice_expected_dt;
+                            $q->current_receivable_date = $q->bl_expected_dt;
+                            $q->carry_status = 'yes';
+                        }
+                    }
+                    
+                }elseif($q->stage_status == 'BL' && $q->carry_status == 'yes'){
+                    $q->status_of_stage = 'Delay';
+                    $q->actual_receivable_date  = $q->actual_bl_expected_dt;
+                    $q->current_receivable_date = $q->bl_expected_dt;
+                }
+                if($q->stage_status == 'Invoice' && $q->carry_status == 'no')
+                {
+                    if(date('Y-M',strtotime($q->invoice_expected_dt)) == date('Y-M',strtotime($q->expected_dt)))
+                    {
+                        return null;
+                    }else{
+                        if($q->expected_dt > $q->invoice_expected_dt)
+                        {
+                            $q->status_of_stage = 'Early';
+                            $q->actual_receivable_date  = $q->expected_dt;
+                            $q->current_receivable_date = $q->invoice_expected_dt;
+                        }else{
+                            $q->status_of_stage = 'Delay';
+                            $q->actual_receivable_date  = $q->expected_dt;
+                            $q->current_receivable_date = $q->invoice_expected_dt;
+                            $q->carry_status = 'yes';
+                        }
+                    }
+                    
+                }elseif($q->stage_status == 'Invoice' && $q->carry_status == 'yes'){
+                    $q->status_of_stage = 'Delay';
+                    $q->actual_receivable_date  = $q->actual_bl_expected_dt;
+                    $q->current_receivable_date = $q->bl_expected_dt;
+                }
                 return $q;
             })->filter()->sortBy('sorting')->values();
+        //    dd($addedData);
             $removedData = $all_old_data->diffKeys($all_new_data)->map(function($q){
                 $q = (object) $q;
                 $q->change_status = 'removed';
                 return $q;
             })->sortBy('sorting')->values();
+            $removedPOIds = $removedData->pluck('po_id')->toArray();
 
+            $removedPOCurrentStatus = collect(DB::table('mr_purchase_order as x')
+                ->join('mr_order_entry as o','x.mr_order_entry_order_id','o.order_id')
+                ->join('mr_buyer as mb', 'o.mr_buyer_b_id','mb.b_id')
+                ->join('mr_country as des', 'x.po_delivery_country','des.cnt_id')
+                ->leftJoin('mbmcomm.buyer_country_wise_ageing as ba',function($join){
+                    $join->on('ba.buyer_id','=','o.mr_buyer_b_id')->on('ba.country_id','=','des.cnt_id');
+                })
+                ->leftJoin('mbmcomm.export_child_po_info as epo','x.po_id','epo.mr_purchase_order_id')
+                ->leftJoin('mbmcomm.export_master as e','epo.export_master_id','e.id')
+                ->leftJoin('mbmcomm.cm_bank_advice_child as ad','ad.export_master_id','e.id')
+                // ->leftJoin('mbmcomm.cm_bank_advice_child as a','e.id','a.export_master_id')
+                ->selectRaw("e.id as export_id, x.po_id,o.unit_id, o.mr_style_stl_id as stl_id, o.order_qty,mb.b_id,x.po_delivery_country as cnt_id,
+                    e.dad_status,e.invoice_no,epo.value,e.bl_date,ad.rdt, ad.rim_value, e.total_invoice_value as invoice_value, e.total_invoice_qty,e.ship_mode_id,
+                    e.ex_factory_date,epo.inv_qty,epo.unit_price,e.is_hub,epo.hub_export_master_id,
+                    DATE_FORMAT(COALESCE(x.ref_ex_fty,x.po_ex_fty), '%Y-%m') as po_ex_month,IFNULL(epo.export_master_id,0) as export_master_id,x.sample_courier_document,
+                    (CASE WHEN epo.inv_qty IS NOT NULL THEN epo.inv_qty ELSE x.po_qty END) as exp_qty,'no' as failed_status,
+                    (CASE WHEN mb.b_shortname = 'LEVIS' THEN 'LVI'
+                    WHEN mb.b_shortname = 'H&M' THEN 'HNM'
+                    WHEN mb.b_shortname = 'G-STAR' THEN 'GST'
+                    WHEN mb.b_shortname = 'TOPTEN' THEN 'TEN'
+                    WHEN mb.b_shortname = 'SANMAR' THEN 'SMR'
+                    WHEN mb.b_shortname = 'JAAGO' THEN 'JGO'
+                    WHEN mb.b_shortname = 'Next' THEN 'NXT'
+                    WHEN mb.b_shortname = 'L&F' THEN 'LNF'
+                    WHEN mb.b_shortname = 'K&F' THEN 'KNF'
+                    ELSE mb.b_shortname END) as buyer,o.order_code,x.po_no,x.po_qty,x.selling_fob,x.po_id,o.order_id,
+                    REPLACE(FORMAT(x.po_qty * x.selling_fob,2),',','') as value,des.cnt_name,COALESCE(x.ref_ex_fty,x.po_ex_fty) as po_ex_fty,x.export_status,
+                    COALESCE((CASE 
+                    WHEN e.buyer_id = 44 AND e.bl_date <= '2025-11-30' THEN 90
+                    WHEN e.ship_mode_id = '1' THEN ba.shipmode_air
+                    WHEN e.ship_mode_id = '2' THEN ba.shipmode_sea
+                    WHEN e.ship_mode_id = '11' THEN ba.shipmode_sea_air
+                    ELSE NULL END),ba.ageing,mb.ageing,0) as buyer_ageing,
+                    DATE_ADD(COALESCE(x.ref_ex_fty,x.po_ex_fty), INTERVAL (10 + COALESCE((CASE 
+                     WHEN e.buyer_id = 44 AND e.bl_date <= '2025-11-30' THEN 90
+                    WHEN e.ship_mode_id = '1' THEN ba.shipmode_air
+                    WHEN e.ship_mode_id = '2' THEN ba.shipmode_sea
+                    WHEN e.ship_mode_id = '11' THEN ba.shipmode_sea_air
+                    ELSE NULL END),ba.ageing,mb.ageing,0)) DAY) as expected_dt,
+                    DATE_ADD(e.ex_factory_date, INTERVAL (10 + COALESCE((CASE 
+                    WHEN e.buyer_id = 44 AND e.bl_date <= '2025-11-30' THEN 90
+                    WHEN e.ship_mode_id = '1' THEN ba.shipmode_air
+                    WHEN e.ship_mode_id = '2' THEN ba.shipmode_sea
+                    WHEN e.ship_mode_id = '11' THEN ba.shipmode_sea_air
+                    ELSE NULL END),ba.ageing,mb.ageing,0)) DAY) as invoice_expected_dt,
+                    DATE_ADD(e.bl_date, INTERVAL (COALESCE((CASE 
+                     WHEN e.buyer_id = 44 AND e.bl_date <= '2025-11-30' THEN 90
+                    WHEN e.ship_mode_id = '1' THEN ba.shipmode_air
+                    WHEN e.ship_mode_id = '2' THEN ba.shipmode_sea
+                    WHEN e.ship_mode_id = '11' THEN ba.shipmode_sea_air
+                    ELSE NULL END),ba.ageing,mb.ageing,0)) DAY)as bl_expected_dt
+                ")
+
+                    ->whereIn('o.order_type', [1,5,7,9,10])
+                    ->whereIn('x.po_id', $removedPOIds)
+  
+                ->orderBy('x.po_ex_fty','asc')
+                ->get())->where("is_hub",'<>',1)->keyBy('po_id');
+
+                $removedData = $removedData->map(function($q) use ($removedPOCurrentStatus){
+                    $currentData = $removedPOCurrentStatus[$q->po_id] ?? [];
+                    $q->old_stage_status = $q->stage_status;
+                    $q->old_po_ex_fty = $q->po_ex_fty;
+                    if(!empty($currentData))
+                    {
+          
+                        $q->actual_expected_dt = $q->expected_dt;
+                        $q->actual_invoice_expected_dt = $q->invoice_expected_dt;
+                        $q->actual_bl_expected_dt = $q->bl_expected_dt;
+                        $q->po_ex_fty = $currentData->po_ex_fty;
+                        $q->expected_dt = $currentData->expected_dt;
+                        $q->invoice_expected_dt = $currentData->invoice_expected_dt;
+                        $q->bl_expected_dt = $currentData->bl_expected_dt;
+                        $q->invoice_ex_fty = $currentData->ex_factory_date;
+                        $q->bl_date = $currentData->bl_date;
+                        $q->invoice_no = $currentData->invoice_no;
+                        $q->po_qty = $currentData->po_qty;
+                        $q->selling_fob = $currentData->selling_fob;
+                        $q->buyer_ageing = $currentData->buyer_ageing;
+                        $q->rdt = $currentData->rdt;
+                        $q->value = $currentData->rim_value > 0 ? $currentData->rim_value : $currentData->value;
+                        $q->actual_receivable_date = null;
+                        $q->current_receivable_date=null;
+                        if($q->rdt)
+                        {
+                            $q->actual_receivable_date =$q->actual_bl_expected_dt;
+                            $q->current_receivable_date=$q->rdt;
+                        }else{
+                            if($q->bl_expected_dt)
+                            {
+                                $q->current_receivable_date=$q->bl_expected_dt;
+                            }elseif($q->invoice_expected_dt)
+                            {
+                                 $q->current_receivable_date=$q->invoice_expected_dt;
+                            }else{
+                                 $q->current_receivable_date=$q->expected_dt;
+                            }
+                            if($q->actual_bl_expected_dt)
+                            {
+                                $q->actual_receivable_date=$q->actual_bl_expected_dt;
+                            }elseif($q->actual_invoice_expected_dt)
+                            {
+                                 $q->actual_receivable_date=$q->actual_invoice_expected_dt;
+                            }else{
+                                 $q->actual_receivable_date=$q->actual_expected_dt;
+                            }
+                        }
+                        if($q->stage_status == 'PO')
+                        {
+                            
+                            if($q->rdt){
+                                $q->stage_status = 'Receive';
+                            }elseif($q->bl_date)
+                            {
+                                $q->stage_status = 'BL';
+                            }elseif($q->invoice_ex_fty)
+                            {
+                                $q->stage_status = 'Invoice';
+                            }
+                        }
+                        if($q->stage_status == 'Invoice')
+                        {
+                             
+                            if($q->rdt){
+                                $q->stage_status = 'Receive';
+                            }elseif($q->bl_date)
+                            {
+                                $q->stage_status = 'BL';
+                            }else{
+                                 $q->stage_status = 'PO';
+                            }
+                        }
+                        if($q->stage_status == 'BL')
+                        {
+                             if($q->rdt){
+                                $q->stage_status = 'Receive';
+                            }elseif($q->invoice_ex_fty)
+                            {
+                                $q->stage_status = 'Invoice';
+                            }else{
+                                 $q->stage_status = 'PO';
+                            }
+                        }
+                    }
+                    // dd($q);
+                    return $q;
+                    
+                });
+                // dd($removedData);
+// dd($removedData->sum('po_value'));
 
 
             // $orderStageIncreaseAmount = $orderStageDecreaseAmount = 0;
@@ -7935,13 +8453,15 @@ class ManagementReportBuilderController extends Controller
             //End PO Stage,Invoice and Bl Stage Data
            
 
-            $data['all_stage'] = collect([
+            $data['all_stage_added'] = collect([
                 ...$orderStageadded,
-                ...$orderStageremoved,
+                // ...$orderStageremoved,
                 ...$addedData,
-                ...$removedData
-            ])->sortBy('sorting')->values();
+                // ...$removedData
+            ])->sortBy('sorting')->values()->groupBy('status_of_stage');
 
+            $data['remove_stage'] = collect([...$removedData])->sortBy('sorting')->values();
+// dd($data['all_stage_added']);
 
             // $poStageAllData = collect([
             //     ...$poStageAdded,

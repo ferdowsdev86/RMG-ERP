@@ -1261,7 +1261,7 @@ class BankAdviceController extends Controller
             $bank_code = DB::table('bank')->where('id',$value['bank_id'])->value('short_code');
             $systemExchangeRates = $this->financeService->current_exchange_rate('USD');
             $exchangeRateId = $systemExchangeRates->id;
-            $exchangeRate = $systemExchangeRates->selling_rate;
+            $exchangeRate = $systemExchangeRates->tt_clean_rate;
             $bankName = $request->bank_name;
             if($costCenter == null){
                 $data['type'] = 'error';
@@ -1533,7 +1533,7 @@ class BankAdviceController extends Controller
 
             if($invoice_receivable)
             {
-                $exhange_rate = collect(json_decode($invoice_receivable->exchangeRate->rates))->all()[2]->selling_rate ?? collect(json_decode($invoice_receivable->exchangeRate->rates))->all()[2]->rate;
+                $exhange_rate = collect(json_decode($invoice_receivable->exchangeRate->rates))->all()[2]->tt_clean_rate ?? collect(json_decode($invoice_receivable->exchangeRate->rates))->all()[2]->selling_rate;
                 $invoice_receivable_amount = $invoice_receivable ? $invoice_receivable['debit'] : 0;
                 array_push($item_data, [
                     'cost_centre_id' => $costCenterId,
@@ -1605,7 +1605,7 @@ class BankAdviceController extends Controller
                     if($invoice_discount)
                     {
                         $invoice_discount_amount = $invoice_discount->amount;
-                        $discount_exchange_rate = collect(json_decode($invoice_discount->entry->exchangeRate->rates))->all()[2]->selling_rate;//2=USD
+                        $discount_exchange_rate = collect(json_decode($invoice_discount->entry->exchangeRate->rates))->all()[2]->tt_clean_rate ?? collect(json_decode($invoice_discount->entry->exchangeRate->rates))->all()[2]->selling_rate;//2=USD
                         $discount_amount = number_format($value['discount_settlement_amount'] * $discount_exchange_rate,2,'.','');
                         array_push($discount_item, [
                             'cost_centre_id' => $costCenterId,
@@ -1705,7 +1705,7 @@ class BankAdviceController extends Controller
                 ];
                
                 if (number_format($discount_total_debit,2,'.','') != number_format($discount_total_credit,2,'.','')) {
-                     dd($discount_total_debit,$discount_total_credit,$discount_item);
+                    //  dd($discount_total_debit,$discount_total_credit,$discount_item);
                     $data['type'] = 'error';
                     $data['message'] = 'Discount journal debit and credit balance mismatch';
                     return $data;

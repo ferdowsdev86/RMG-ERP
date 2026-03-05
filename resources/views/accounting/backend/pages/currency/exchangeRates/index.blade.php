@@ -112,12 +112,13 @@
                                        <th class="text-center" style="width: 15%" rowspan="2">Code</th>
                                        <th class="text-center" style="width: 15" rowspan="2">Name</th>
                                        <th class="text-center" style="width: 15%" rowspan="2">Symbol</th>
-                                       <th class="text-center" style="width: 20%" colspan="2">Rate</th>
+                                       <th class="text-center" style="width: 20%" colspan="3">Rate</th>
                                        <th class="text-center" style="width: 35%" rowspan="2">Description</th>
                                    </tr>
                                    <tr>
                                     <th class="text-center">Buying</th>
                                     <th class="text-center">Selling</th>
+                                    <th class="text-center">TT Clean</th>
                                    </tr>
                                 </thead>
                                 <tbody>
@@ -126,8 +127,9 @@
                                         <td class="text-center">{{ $rate['currency']->code }}</td>
                                         <td class="text-center">{{ $rate['currency']->name }}</td>
                                         <td class="text-center">{{ $rate['currency']->symbol }}</td>
-                                        <td class="text-center">{{ $rate['buying_rate'] }}</td>
-                                        <td class="text-center">{{ $rate['selling_rate'] }}</td>
+                                        <td class="text-center">{{ isset($rate['buying_rate']) ? $rate['buying_rate'] : null }}</td>
+                                        <td class="text-center">{{ isset($rate['selling_rate']) ? $rate['selling_rate'] : null }}</td>
+                                        <td class="text-center">{{ isset($rate['tt_clean_rate']) ? $rate['tt_clean_rate'] : null }}</td>
                                         <td class="text-center">{{ $rate['description'] }}</td>
                                     </tr>
                                     @endforeach

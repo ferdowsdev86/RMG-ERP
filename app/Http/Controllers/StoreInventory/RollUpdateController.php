@@ -2404,6 +2404,7 @@ class RollUpdateController extends Controller
         try {
             $operationId = Str::uuid();
             $orderData = collect($request->order_data)->keyBy('order_id');
+            $piData = collect($request->pi_info)->keyBy('order_id');
             $requestRolls = collect($request->rolls)->whereIn('roll_no', $request->selected_roll_ids)->where('is_bin', 'No');
             $getRolls = collect($requestRolls)->pluck('roll_no')->unique()->values();
 
@@ -2423,14 +2424,18 @@ class RollUpdateController extends Controller
                 ->leftJoin('mr_order_entry as o', 'o.order_id', DB::raw("COALESCE(i.order_id, f.order_id, f.gi_order_id)"))
                 ->whereIn('f.roll_no', $requestRolls->pluck('roll_no')->unique()->toArray())
                 ->get();
-            // dd($requestRolls);
+            // dd($piData[$input['order_id']]??null, $orderData[$input['order_id']]??null, $orderData);
             if ($input['order_id'] != null && $input['order_id'] != '') {
                 $ordInfo = $orderData[$input['order_id']]??null;
+                $piInfo = $piData[$input['order_id']]??null;
                 $piIds = null;
                 $bookingIds = null;
                 if ($ordInfo == null) {
-                    $data['message'] = "Something is wrong, contact the IT team!";
-                    return $data;
+                    if($piInfo == null) {
+                        $data['message'] = "Something is wrong, contact the IT team!";
+                        return $data;
+                    }
+                    
                 }
 
                 if(!empty($ordInfo['cm_pi_details_id'])) {
@@ -2471,8 +2476,53 @@ class RollUpdateController extends Controller
                         ->where('pd.id', $bookingIds)
                         ->first();
                 }else {
-                    $data['message'] = "Something is wrong, contact the IT team!";
-                    return $data;
+                    if(!empty($piInfo['pi_id'])) {
+                        
+                        $getPiInfo = DB::table('cm_pi_details as pd')
+                            ->leftJoin('cm_pi_master as pm', 'pd.pi_id', 'pm.id')
+                            ->leftJoin('cm_pi_size_details as psd', 'pd.id', 'psd.cm_pi_details_id')
+                            ->select(
+                                'pd.id as cm_pi_details_id', 
+                                'pd.uom as pi_uom_id', 'pd.mr_cat_item_id', 'pd.order_id', 'pd.art_id', 'pd.size as cutable_witdh', 'pd.pi_id', 'pd.mr_order_bom_costing_booking_id', DB::raw("'order_costing' as bom_type"),
+                                DB::raw("COALESCE(psd.pi_price, pd.pi_unit_price) as pi_unit_price"),
+                                DB::raw("COALESCE(psd.clr_id, pd.clr_id) as clr_id"),
+                                DB::raw("COALESCE(psd.pi_qty, pd.pi_qty) as import_child_pi_qty"),
+                                DB::raw("COALESCE(psd.pi_qty, pd.pi_qty) as receive_qty"),
+                                DB::raw("COALESCE(psd.pi_qty, pd.pi_qty) as act_qty"),
+                                DB::raw("COALESCE(psd.pi_qty, pd.pi_qty) as pi_qty"),
+                                DB::raw("COALESCE(psd.garment_qty, pd.garments_qty) as garment_qty"),
+                                DB::raw("COALESCE(psd.pi_unit_consumption, pd.consumption) as consumption"),
+                            )
+                            ->where('pm.id', $piInfo['pi_id'])
+                            ->where('pd.mr_cat_item_id', $piInfo['item_id'])
+                            ->first();
+                        $piIds = $getPiInfo->cm_pi_details_id??null;
+
+                    }elseif(!empty($piInfo['booking_id'])) {
+                        
+                        $getPiInfo = DB::table('mr_booking as pd')
+                            ->leftJoin('mr_booking_details as psd', 'pd.id', 'psd.booking_id')
+                            ->select(
+                                'pd.id as booking_details_id', 
+                                'pd.uom as pi_uom_id', 'pd.mr_cat_item_id', 'pd.order_id', 'pd.art_id', 'pd.size as cutable_witdh', 'pd.mr_order_bom_costing_booking_id', DB::raw("'order_costing' as bom_type"),
+                                DB::raw("COALESCE(psd.price, pd.booking_unit_price) as pi_unit_price"),
+                                DB::raw("COALESCE(psd.crl_id, pd.mr_material_color_id) as clr_id"),
+                                DB::raw("COALESCE(psd.qty, pd.booking_qty) as import_child_pi_qty"),
+                                DB::raw("COALESCE(psd.qty, pd.booking_qty) as receive_qty"),
+                                DB::raw("COALESCE(psd.qty, pd.booking_qty) as act_qty"),
+                                DB::raw("COALESCE(psd.qty, pd.booking_qty) as pi_qty"),
+                                DB::raw("COALESCE(psd.garment_qty, pd.qty) as garment_qty"),
+                                DB::raw("COALESCE(psd.unit_consumption, pd.booking_consumption) as consumption"),
+                            )
+                            ->where('pd.booking_master_id', $piInfo['booking_id'])
+                            ->where('pd.mr_cat_item_id', $piInfo['item_id'])
+                            ->first();
+                        $bookingIds = $getPiInfo->booking_details_id??null;
+                    }else{
+                        $data['message'] = "Something is wrong, contact the IT team!";
+                        return $data;
+                    }
+                    
                 }
 
                 $getPiInfo->stl_id = $ordInfo['stl_id']??null;

@@ -1098,7 +1098,8 @@
                         selected_roll_ids: this.roll_ids,
                         rolls: this.base_result.rolls,
                         fields: this.fields,
-                        order_data: this.base_result.orderData
+                        order_data: this.base_result.orderData,
+                        pi_info: this.pi_info
                     };
                     await http.post('store_inventory/challan-roll-update', data)
                     .then(response => {

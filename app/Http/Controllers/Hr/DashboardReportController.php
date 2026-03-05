@@ -323,6 +323,8 @@ class DashboardReportController extends Controller
                 $totalOperator = $u->where('is_operator', 1)->count();
                 $totalPresentOperator = $u->where('att_status','p')->where('is_operator', 1)->count();
                 $totalPresent = $u->where('att_status','p')->count();
+                $totalMmrPresent = $u->whereNotIn('as_location', [12,13])->where('att_status','p')->count();
+                $totalMmrOnRoll = $u->whereNotIn('as_location', [12,13])->count();
                 $total = $u->count();
                 return [
                     'employees'       => $total,
@@ -341,6 +343,8 @@ class DashboardReportController extends Controller
                     'absent_percent'  => $absent > 0 & $total > 0?round(($absent / $total) * 100, 2):0,
                     'onroll_mmr'      => $totalOperator > 0 & $total > 0?round($total/$totalOperator, 2):0,
                     'present_mmr'     => $totalPresentOperator > 0 & $totalOperator > 0?round($totalPresentOperator/$totalOperator, 2):0,
+                    'total_mmr_present' => $totalMmrPresent,
+                    'total_mmr_onroll' => $totalMmrOnRoll,
                     'operator_absent_percent'  => $operatorAbsent > 0 & $total > 0?round(($operatorAbsent / $total) * 100, 2):0,
                 ];
             });

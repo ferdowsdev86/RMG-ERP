@@ -971,6 +971,8 @@ export default {
             if (this.fields.unit.length > 0) {
                 const summary = {
                     employees: 0,
+                    total_mmr_present: 0,
+                    total_mmr_onroll: 0,
                     budget: 0,
                     total_salary: 0,
                     present_salary: 0,
@@ -1017,6 +1019,8 @@ export default {
                     const u = this.load_data.data?.unitWiseEmp[unit];
                     if (!u) return;
 
+                    summary.total_mmr_present += u.total_mmr_present || 0;
+                    summary.total_mmr_onroll  += u.total_mmr_onroll || 0;
                     summary.employees        += u.employees || 0;
                     summary.budget           += parseInt(u.budget) || 0;
                     summary.total_salary     += u.total_salary || 0;
@@ -1069,11 +1073,11 @@ export default {
                     : 0;
 
                 // onroll_mmr
-                summary.onroll_mmr = summary.employees > 0 & summary.operator > 0
-                    ? ((summary.employees / summary.operator)).toFixed(2)
+                summary.onroll_mmr = summary.total_mmr_onroll > 0 & summary.operator > 0
+                    ? ((summary.total_mmr_onroll / summary.operator)).toFixed(2)
                     : 0;
-                summary.present_mmr = summary.present > 0 & summary.present_operator > 0
-                    ? ((summary.present / summary.present_operator)).toFixed(2)
+                summary.present_mmr = summary.total_mmr_present > 0 & summary.present_operator > 0
+                    ? ((summary.total_mmr_present / summary.present_operator)).toFixed(2)
                     : 0;
                 // salary percent
                 summary.salary.total_payable_percent = 100;
@@ -1815,6 +1819,16 @@ export default {
 
           window.addEventListener('resize', () => chart.resize());
         },*/
+        assignNodeId(node, parentPath = '') {
+          const safeName = node.name || 'node';
+          node._uid = parentPath ? `${parentPath}/${safeName}` : safeName;
+
+          if (node.children && node.children.length) {
+            node.children.forEach(child =>
+              this.assignNodeId(child, node._uid)
+            );
+          }
+        },
         renderFloorChart() {
           const el = this.$refs.floorChart;
           if (!el) return;
@@ -3589,11 +3603,11 @@ export default {
           overflow-x: hidden;
           overflow-y: hidden;
     }
-    /*.tree-chart{
+    .tree-chart{
         width: 1000px; height: 900px; margin: 0 auto;
-    }*/
-    .tree-chart {
+    }
+    /*.tree-chart {
       width: 100%;
       height: 80vh;
-    }
+    }*/
 </style>

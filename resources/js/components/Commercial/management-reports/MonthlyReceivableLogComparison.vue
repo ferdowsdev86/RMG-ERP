@@ -71,9 +71,9 @@
                             </thead>
                             <tbody>
                                  <tr  class="text-center">
-                                    <th><span>$</span>{{ numberFormat(report_data.total_prev_value,2) }}</th>
-                                    <th><span>$</span>{{ numberFormat(report_data.total_current_value,2) }}</th>
-                                    <th  :class="Number(report_data.total_difference) > 0 ? 'text-danger' : ''"><span>$</span>{{ numberFormat(Math.abs(report_data.total_difference),2) }}</th>
+                                    <th><span>$</span>{{ numberFormat(report_data.total_prev_value,2) }} ({{ toMillion(report_data.total_prev_value) }})</th>
+                                    <th><span>$</span>{{ numberFormat(report_data.total_current_value,2) }} ({{ toMillion(report_data.total_current_value) }})</th>
+                                    <th  :class="Number(report_data.total_difference) > 0 ? 'text-danger' : ''"><span>$</span>{{ numberFormat(Math.abs(report_data.total_difference),2) }} ({{ numberFormat(Math.abs(toMillion(report_data.total_current_value)-toMillion(report_data.total_prev_value)),2) }})</th>
                                     <th><span :class="report_data.total_status === 'Increase' ? 'badge badge-success' : report_data.total_status === 'Decrease' ? 'badge badge-danger' : 'badge badge-warning'">{{ report_data.total_status}}</span></th>
                                 </tr>
                             </tbody>
@@ -82,6 +82,19 @@
                         <div class="card mb-3 booking-card border-dashed mt-3" >
 
                             <div class="card-body pt-0 pb-2">
+                                <div class="col-md-12 text-right">
+                                     <button @click="downloadExcel()"
+                                                type="button"
+                                                class="btn btn-sm btn-success hidden-print"
+                                                data-toggle="tooltip"
+                                                data-placement="top"
+                                                title=""
+                                                data-original-title="Excel Download"
+                                                style="font-size: 14px"
+                                            >
+                                                <i class="fa fa-file-excel-o"></i>
+                                            </button>
+                                </div>
                                 <div class="col-md-12 p-0 my-scroll" style="max-height: 500px;">
                                     <table class="table table-sm table-bordered po-table">
                                         <thead>
@@ -103,50 +116,20 @@
                                                 <th class="bg-primary text-white text-center sticky-head" style="text-align: center;">Price</th>
                                                 <th class="bg-primary text-white text-center sticky-head" style="text-align: center;">Value</th>
                                                 <th class="bg-primary text-white text-center sticky-head" style="text-align: center;">PO Ex-Fty Date</th>
-                                                <th class="bg-primary text-white text-center sticky-head" style="text-align: center;">Act. Ex-Fty Date</th>
-                                                <th class="bg-primary text-white text-center sticky-head" style="text-align: center;">Expected Date</th>
+                                                <th class="bg-primary text-white text-center sticky-head" style="text-align: center;">Prev Expected Date</th>
+                                                <th class="bg-primary text-white text-center sticky-head" style="text-align: center;">Current Expected Date</th>
                                                 <th class="bg-primary text-white text-center sticky-head" style="text-align: center;">BL Date</th>
                                                 <th class="bg-primary text-white text-center sticky-head" style="text-align: center;">RDT</th>
                                                 <th class="bg-primary text-white text-center sticky-head" style="text-align: center;">Invoice No.</th>
                                                 <th class="bg-primary text-white text-center sticky-head" style="text-align: center;">Buyer Ageing</th>
                                                 <th class="bg-primary text-white text-center sticky-head" style="text-align: center;">Stage</th>
-                                                <th class="bg-primary text-white text-center sticky-head" style="text-align: center;">Status</th>
                                             </tr>
                                         </thead>
                                         <tbody>
-                                            <!-- <template v-if="report_data.order_stage.length">
-                                                <tr v-for="(po,i) in report_data.order_stage" :class="po.change_status === 'added' ? 'table-success' : (po.change_status === 'updated' ? 'table-warning' : 'table-danger')">
-                                                    <td class="text-center" style="text-align: center;font-size:11px;">{{ i+1 }}</td>
-                                                    <td style="text-align: center;font-size:11px;">{{ po.unit }}</td>
-                                                    <td style="text-align: center;font-size:11px;">{{ po.buyer }}</td>
-                                                    <td style="text-align: center;font-size:11px;">{{ po.bank }}</td>
-                                                    <td style="text-align: center;font-size:11px;">{{ po.file_no }}</td>
-                                                    <td style="text-align: center;font-size:11px;">{{ po.file_unit }}</td>
-                                                    <td style="text-align: center;font-size:11px;">{{ po.contract_no }}</td>
-                                                    <td style="text-align: center;font-size:11px;">{{ po.order_code }}</td>
-                                                    <td style="text-align: center;font-size:11px;">{{ po.po_no }}</td>
-                                                    <td style="text-align: center;font-size:11px;">{{ po.cnt_name }}</td>
-                                                    <td style="text-align: center;font-size:11px;">{{ po.actual_po_qty }} <small v-if="po.change_status === 'updated' && po?.changed_fields?.qty">({{ po.old_po_qty }})</small></td>
-                                                    <td style="text-align: center;font-size:11px;"> </td>
-                                                    <td style="text-align: center;font-size:11px;"></td>
-                                                    <td style="text-align: center;font-size:11px;"></td>
-                                                    <td style="text-align:right;font-size:11px;">{{ po.selling_fob }}</td>
-                                                    <td style="text-align:right;font-size:11px;">{{ parseFloat(po.value).toFixed(2) }} <small v-if="po.change_status === 'updated' && po?.changed_fields?.value">({{ po.old_value }})</small></td>
-                                                    <td class="text-center" style="text-align: center;font-size:11px;white-space:nowrap;">{{ po.po_ex_fty }}</td>
-                                                    <td class="text-center" style="text-align: center;font-size:11px;white-space:nowrap;">{{ po?.invoice_ex_fty }}</td>
-                                                    <td class="text-center" style="text-align: center;font-size:11px;white-space:nowrap;">{{ po?.expected_dt }}</td>
-                                                    <td class="text-center" style="text-align: center;font-size:11px;white-space:nowrap;">{{ po?.bl_date }}</td>
-                                                    <td class="text-center" style="text-align: center;font-size:11px;white-space:nowrap;">{{ po?.rdt }}</td>
-                                                    <td class="text-center" style="text-align: center;font-size:11px;">{{ po?.invoice_no }}</td>
-                                                    <td class="text-center" style="text-align: center;font-size:11px;">{{ po?.buyer_ageing }}</td>
-                                                    <td class="text-center" style="text-align: center;font-size:11px;">Order</td>
-                                                    <td class="text-center" style="text-align: center;font-size:11px;text-transform: capitalize;">{{ po.change_status }}</td>
-                                                </tr>
-                                            </template> -->
-                                            <template v-if="report_data.all_stage.length">
-      
-                                                <tr v-for="(po,i) in report_data.all_stage" :key="`invoice_${i}`" :class="po.change_status === 'added' ? 'table-success' : (po.change_status === 'updated' ? 'table-warning' : 'table-danger')">
-                                                    <td class="text-center" style="text-align: center;font-size:11px;">{{ i+1 }}</td>
+                                             <template v-if="Object.values(report_data.remove_stage).length">
+                                                <tr><td colspan="24" class="table-danger"><b>Drop</b></td></tr>
+                                                <tr v-for="(po,j) in report_data.remove_stage" :key="`invoice_${j}`">
+                                                    <td class="text-center" style="text-align: center;font-size:11px;">{{ j+1 }}</td>
                                                     <td style="text-align: center;font-size:11px;">{{ po.unit }}</td>
                                                     <td style="text-align: center;font-size:11px;">{{ po.buyer }}</td>
                                                     <td style="text-align: center;font-size:11px;">{{ po.bank }}</td>
@@ -159,20 +142,52 @@
                                                     <td style="text-align: center;font-size:11px;">{{ po.actual_po_qty }}</td>
                                                     <td style="text-align: center;font-size:11px;">{{ po.po_qty }} </td>
                                                     <td style="text-align: center;font-size:11px;">{{ po.short_qty || 0 }}</td>
-                                                    <td style="text-align: center;font-size:11px;">{{ (po.po_qty - po.actual_po_qty) > 0?(po.po_qty - po.actual_po_qty):0 }}</td>
+                                                    <td style="text-align: center;font-size:11px;">{{ po.po_qty }}</td>
                                                     <td style="text-align:right;font-size:11px;">{{ po.selling_fob }}</td>
                                                     <td style="text-align:right;font-size:11px;">{{ parseFloat(po.value).toFixed(2) }} </td>
-                                                    <td class="text-center" style="text-align: center;font-size:11px;white-space:nowrap;">{{ po.po_ex_fty }}</td>
-                                                    <td class="text-center" style="text-align: center;font-size:11px;white-space:nowrap;">{{ po.stage_status === 'Receive' ? po.ex_factory_date : po.invoice_ex_fty }}</td>
-                                                    <td class="text-center" style="text-align: center;font-size:11px;white-space:nowrap;">{{ po.bl_expected_dt ? po.bl_expected_dt : (po.invoice_expected_dt ? po.invoice_expected_dt : po.expected_dt) }}</td>
+                                                    <td class="text-center" style="text-align: center;font-size:11px;white-space:nowrap;" :title="`Old Ex-Fty: ${po.old_po_ex_fty}`">{{ po.po_ex_fty }}</td>
+                                                    <td class="text-center" style="text-align: center;font-size:11px;white-space:nowrap;">{{ po.actual_receivable_date }}</td>
+                                                    <td class="text-center" style="text-align: center;font-size:11px;white-space:nowrap;">{{ po.current_receivable_date }}</td>
                                                     <td class="text-center" style="text-align: center;font-size:11px;white-space:nowrap;">{{ po.bl_date }}</td>
                                                     <td class="text-center" style="text-align: center;font-size:11px;white-space:nowrap;">{{ po.rdt }}</td>
                                                     <td class="text-center" style="text-align: center;font-size:11px;">{{ po.invoice_no }}</td>
                                                     <td class="text-center" style="text-align: center;font-size:11px;">{{ po.buyer_ageing }}</td>
                                                     <td class="text-center" style="text-align: center;font-size:11px;">{{ po.stage_status }}</td>
-                                                    <td class="text-center" style="text-align: center;font-size:11px;text-transform: capitalize;">{{ po.change_status }}</td>
                                                 </tr>
                                             </template>
+                                            <template v-if="Object.values(report_data.all_stage_added).length">
+                                                <template v-for="(stage,i) in report_data.all_stage_added">
+
+                                                <tr><td colspan="24" :class="i==='Early' ? 'table-info' : (i==='New' ? 'table-success' : 'table-warning')"><b>{{ i }} Receivable</b></td></tr>
+                                                <tr v-for="(po,j) in stage" :key="`invoice_${i}_${j}`">
+                                                    <td class="text-center" style="text-align: center;font-size:11px;">{{ j+1 }}</td>
+                                                    <td style="text-align: center;font-size:11px;">{{ po.unit }}</td>
+                                                    <td style="text-align: center;font-size:11px;">{{ po.buyer }}</td>
+                                                    <td style="text-align: center;font-size:11px;">{{ po.bank }}</td>
+                                                    <td style="text-align: center;font-size:11px;">{{ po.file_no }}</td>
+                                                    <td style="text-align: center;font-size:11px;">{{ po.file_unit }}</td>
+                                                    <td style="text-align: center;font-size:11px;">{{ po.contract_no }}</td>
+                                                    <td style="text-align: center;font-size:11px;">{{ po.order_code }}</td>
+                                                    <td style="text-align: center;font-size:11px;">{{ po.po_no }}</td>
+                                                    <td style="text-align: center;font-size:11px;">{{ po.cnt_name }}</td>
+                                                    <td style="text-align: center;font-size:11px;">{{ po.actual_po_qty }}</td>
+                                                    <td style="text-align: center;font-size:11px;">{{ po.po_qty }} </td>
+                                                    <td style="text-align: center;font-size:11px;">{{ po.short_qty || 0 }}</td>
+                                                    <td style="text-align: center;font-size:11px;">{{ po.po_qty }}</td>
+                                                    <td style="text-align:right;font-size:11px;">{{ po.selling_fob }}</td>
+                                                    <td style="text-align:right;font-size:11px;">{{ parseFloat(po.value).toFixed(2) }} </td>
+                                                    <td class="text-center" style="text-align: center;font-size:11px;white-space:nowrap;">{{ po.po_ex_fty }}</td>
+                                                    <td class="text-center" style="text-align: center;font-size:11px;white-space:nowrap;">{{ po.actual_receivable_date }}</td>
+                                                    <td class="text-center" style="text-align: center;font-size:11px;white-space:nowrap;">{{ po.current_receivable_date }}</td>
+                                                    <td class="text-center" style="text-align: center;font-size:11px;white-space:nowrap;">{{ po.bl_date }}</td>
+                                                    <td class="text-center" style="text-align: center;font-size:11px;white-space:nowrap;">{{ po.rdt }}</td>
+                                                    <td class="text-center" style="text-align: center;font-size:11px;">{{ po.invoice_no }}</td>
+                                                    <td class="text-center" style="text-align: center;font-size:11px;">{{ po.buyer_ageing }}</td>
+                                                    <td class="text-center" style="text-align: center;font-size:11px;">{{ po.stage_status }}</td>
+                                                </tr>
+                                                </template>
+                                            </template>
+                                           
                                         </tbody>
                                     </table>
                                 </div>
@@ -193,6 +208,7 @@
 
 <script>
 import moment from "moment";
+import XLSX from "xlsx-js-style";
 export default {
     name: "MonthlyReceivableLogComparison",
     props:['fields','resultData'],
@@ -226,6 +242,11 @@ export default {
         };
     },
     methods: {
+        toMillion(value, decimals = 2)
+        {
+            if (!value) return '0.00' + suffix;
+            return (value / 1000000).toFixed(decimals);
+        },
         async fetchLogDates()
         {
             await axios
@@ -274,6 +295,228 @@ export default {
             if (value === null || value === undefined || isNaN(value)) return '';
             return new Intl.NumberFormat(locale, {minimumFractionDigits: decimal}).format(value); // optional custom symbol
         },
+        downloadExcel(){
+
+    const wb = XLSX.utils.book_new();
+    const wsData = [];
+    const merges = [];
+
+    const headers = [
+        "SL","Unit","Buyer","Bank","File No","As Unit","Contract No",
+        "Order No","PO No","Country","PO Qty","Export Qty","Short Qty",
+        "Excess Qty","Price","Value","PO Ex-Fty Date","Prev Expected Date",
+        "Current Expected Date","BL Date","RDT","Invoice No","Buyer Ageing","Stage"
+    ];
+
+    wsData.push(headers);
+
+    let rowIndex = 1;
+
+    /* ---------- DROP SECTION ---------- */
+
+    if(this.report_data.remove_stage?.length){
+
+        wsData.push(["Drop"]);
+        merges.push({s:{r:rowIndex,c:0},e:{r:rowIndex,c:23}});
+        rowIndex++;
+
+        this.report_data.remove_stage.forEach((po,i)=>{
+
+            wsData.push([
+                i+1,
+                po.unit,
+                po.buyer,
+                po.bank,
+                po.file_no,
+                po.file_unit,
+                po.contract_no,
+                po.order_code,
+                po.po_no,
+                po.cnt_name,
+                Number(po.actual_po_qty),
+                Number(po.po_qty),
+                Number(po.short_qty || 0),
+                Number(po.po_qty),
+                Number(po.selling_fob),
+                Number(po.value),
+                po.po_ex_fty,
+                po.actual_receivable_date,
+                po.current_receivable_date,
+                po.bl_date,
+                po.rdt,
+                po.invoice_no,
+                po.buyer_ageing,
+                po.stage_status
+            ]);
+
+            rowIndex++;
+
+        });
+
+    }
+
+    /* ---------- STAGES ---------- */
+
+    Object.entries(this.report_data.all_stage_added || {}).forEach(([stage,data])=>{
+
+        wsData.push([`${stage} Receivable`]);
+        merges.push({s:{r:rowIndex,c:0},e:{r:rowIndex,c:23}});
+        rowIndex++;
+
+        data.forEach((po,i)=>{
+
+            wsData.push([
+                i+1,
+                po.unit,
+                po.buyer,
+                po.bank,
+                po.file_no,
+                po.file_unit,
+                po.contract_no,
+                po.order_code,
+                po.po_no,
+                po.cnt_name,
+                Number(po.actual_po_qty),
+                Number(po.po_qty),
+                Number(po.short_qty || 0),
+                Number(po.po_qty),
+                Number(po.selling_fob),
+                Number(po.value),
+                po.po_ex_fty,
+                po.actual_receivable_date,
+                po.current_receivable_date,
+                po.bl_date,
+                po.rdt,
+                po.invoice_no,
+                po.buyer_ageing,
+                po.stage_status
+            ]);
+
+            rowIndex++;
+
+        });
+
+    });
+
+    const ws = XLSX.utils.aoa_to_sheet(wsData);
+
+    ws["!merges"] = merges;
+
+    /* ---------- AUTO FILTER ---------- */
+
+    ws["!autofilter"] = { ref:"A1:X1" };
+
+    /* ---------- FREEZE HEADER ---------- */
+
+    ws["!freeze"] = { xSplit:0, ySplit:1 };
+
+    /* ---------- STYLING ---------- */
+
+    const border = {
+        top:{style:"thin",color:{rgb:"000000"}},
+        bottom:{style:"thin",color:{rgb:"000000"}},
+        left:{style:"thin",color:{rgb:"000000"}},
+        right:{style:"thin",color:{rgb:"000000"}}
+    };
+
+    const headerStyle = {
+        font:{bold:true,color:{rgb:"FFFFFF"}},
+        fill:{fgColor:{rgb:"4472C4"}},
+        alignment:{horizontal:"center"},
+        border
+    };
+
+    const dropStyle = {
+        font:{bold:true},
+        fill:{fgColor:{rgb:"F8D7DA"}},
+        alignment:{horizontal:"center"},
+        border
+    };
+
+    const earlyStyle = {
+        font:{bold:true},
+        fill:{fgColor:{rgb:"D1ECF1"}},
+        alignment:{horizontal:"center"},
+        border
+    };
+
+    const newStyle = {
+        font:{bold:true},
+        fill:{fgColor:{rgb:"D4EDDA"}},
+        alignment:{horizontal:"center"},
+        border
+    };
+
+    const range = XLSX.utils.decode_range(ws["!ref"]);
+
+    for(let r=0;r<=range.e.r;r++){
+
+        for(let c=0;c<=range.e.c;c++){
+
+            const ref = XLSX.utils.encode_cell({r,c});
+            const cell = ws[ref];
+            if(!cell) continue;
+
+            if(r===0){
+                cell.s = headerStyle;
+                continue;
+            }
+
+            /* Stage Rows */
+
+            iif(typeof cell.v === "string" && (cell.v.includes("Receivable") || cell.v === "Drop")){
+
+    let style = dropStyle;
+
+    if(cell.v.includes("Early")) style = earlyStyle;
+    else if(cell.v.includes("New")) style = newStyle;
+
+    cell.s = style;
+
+    /* apply border to all columns in that row */
+    for(let col = 0; col <= range.e.c; col++){
+        const rCell = ws[XLSX.utils.encode_cell({r, c: col})];
+        if(!rCell) continue;
+
+        rCell.s = {
+            ...style,
+            border
+        };
+    }
+
+    continue;
+}
+
+            /* SL center */
+
+            if(c===0){
+                cell.s = {alignment:{horizontal:"center"},border};
+                continue;
+            }
+
+            /* Numbers */
+
+            if(typeof cell.v === "number"){
+                cell.t = "n";
+                cell.z = "#,##0.00";
+                cell.s = {alignment:{horizontal:"right"},border};
+            }
+            else{
+                cell.s = {alignment:{horizontal:"left"},border};
+            }
+
+        }
+
+    }
+
+    /* ---------- COLUMN WIDTH ---------- */
+
+    ws["!cols"] = headers.map(()=>({wch:14}));
+
+    XLSX.utils.book_append_sheet(wb,ws,"Receivable Report");
+
+    XLSX.writeFile(wb,"Receivable_Report.xlsx");
+}
     },
     created()  {
         this.search.from_date = this.fields.from_date;
@@ -356,5 +599,11 @@ export default {
     margin-right: 0 !important;
     margin-bottom: 2px;
   }
+}
+.table-info{
+    background: #c0faff !important;
+}
+.table-warning{
+    background: #fffacc !important;;
 }
 </style>

@@ -827,6 +827,7 @@
                                                     <!-- <th class="bg-primary sticky-head text-center">Country</th> -->
                                                     <th class="bg-primary sticky-head text-center">Color</th>
                                                     <th class="bg-primary sticky-head text-center">PO Qty</th>
+                                                    <th class="bg-primary sticky-head text-center">Sewing Qty</th>
                                                     <th class="bg-primary sticky-head text-center">Transfer Qty</th>
                                                     <th class="bg-primary sticky-head text-center" v-if="[8,17].includes(inputField.unit)">Reject Qty</th>
                                                     <th class="bg-primary sticky-head text-center">Remarks</th>
@@ -836,7 +837,7 @@
                                             <tbody>
                                                 <template v-if="inputField.order.length > 0">
                                                     <tr>
-                                                        <td class="sticky-head2 text-right" colspan="7"><b>Total</b></td>
+                                                        <td class="sticky-head2 text-right" colspan="8"><b>Total</b></td>
                                                         <td class="sticky-head2 text-center"><b>{{ inputField.order.reduce((total,item) => parseInt(total) + parseInt(item.transfer_qty||0),0) }}</b></td>
                                                         <td class="sticky-head2 text-center" v-if="[8,17].includes(inputField.unit)"><b>{{ inputField.order.reduce((total,item) => parseInt(total) + parseInt(item.reject_qty||0),0) }}</b></td>
                                                         <td class="sticky-head2" colspan="2"></td>
@@ -850,8 +851,9 @@
                                                         <!-- <td class="text-center">{{po.cnt_name}}</td> -->
                                                         <td class="text-center">{{po.clr_name}}</td>
                                                         <td class="text-center">{{po.po_qty}}</td>
+                                                        <td class="text-center">{{ po.sewing_qty }}</td>
                                                         <td class="text-center">
-                                                            <input type="text" class="form-control text-center" v-model="po.transfer_qty" :id="`wash_qty_${po.po_id}`">
+                                                            <input type="text" class="form-control text-center" v-model="po.transfer_qty" :id="`wash_qty_${po.po_id}`" @input="transfer_qty_ck(po)" >
                                                         </td>
                                                         <td class="text-center" v-if="[8,17].includes(inputField.unit)">
                                                             <input type="text" class="form-control text-center" v-model="po.reject_qty" :id="`wash_qty_${po.po_id}`">
@@ -864,7 +866,7 @@
 
                                                 </template>
                                                 <template v-else>
-                                                    <tr><td :colspan="[8,17].includes(inputField.unit) ? 11 : 10" class="text-center text-danger font-weight-bold">No Data Available</td></tr>
+                                                    <tr><td :colspan="[8,17].includes(inputField.unit) ? 12 : 11" class="text-center text-danger font-weight-bold">No Data Available</td></tr>
                                                 </template>
                                             </tbody>
                                         </table>
@@ -2436,6 +2438,13 @@ export default {
 
     },
     methods: {
+        transfer_qty_ck(po){
+            if(parseFloat(po.transfer_qty) > parseFloat(po.sewing_qty))
+            {
+                $.notify(`Transfer quantity cannot be greater than sewing quantity for ${po.item_name}.`,"error");
+                po.transfer_qty = 0;
+            }
+        },
         checkAccQty(acc)
         {
             if(parseFloat(acc.transfer_qty || 0) > parseFloat(acc.stock_qty || 0))
@@ -3226,6 +3235,7 @@ export default {
                     axios.get(`/production/newchallan/garments-po-list`, data)
                     .then((response) => {
                         this.order = response.data;
+                        console.log(this.order);
                         this.inputField.order.map(odr => {
                             this.order = this.order.map(o => {
                                 if (o.po_id == odr.po_id) {

@@ -295,228 +295,228 @@ export default {
             if (value === null || value === undefined || isNaN(value)) return '';
             return new Intl.NumberFormat(locale, {minimumFractionDigits: decimal}).format(value); // optional custom symbol
         },
-        downloadExcel(){
+//         downloadExcel(){
 
-    const wb = XLSX.utils.book_new();
-    const wsData = [];
-    const merges = [];
+//     const wb = XLSX.utils.book_new();
+//     const wsData = [];
+//     const merges = [];
 
-    const headers = [
-        "SL","Unit","Buyer","Bank","File No","As Unit","Contract No",
-        "Order No","PO No","Country","PO Qty","Export Qty","Short Qty",
-        "Excess Qty","Price","Value","PO Ex-Fty Date","Prev Expected Date",
-        "Current Expected Date","BL Date","RDT","Invoice No","Buyer Ageing","Stage"
-    ];
+//     const headers = [
+//         "SL","Unit","Buyer","Bank","File No","As Unit","Contract No",
+//         "Order No","PO No","Country","PO Qty","Export Qty","Short Qty",
+//         "Excess Qty","Price","Value","PO Ex-Fty Date","Prev Expected Date",
+//         "Current Expected Date","BL Date","RDT","Invoice No","Buyer Ageing","Stage"
+//     ];
 
-    wsData.push(headers);
+//     wsData.push(headers);
 
-    let rowIndex = 1;
+//     let rowIndex = 1;
 
-    /* ---------- DROP SECTION ---------- */
+//     /* ---------- DROP SECTION ---------- */
 
-    if(this.report_data.remove_stage?.length){
+//     if(this.report_data.remove_stage?.length){
 
-        wsData.push(["Drop"]);
-        merges.push({s:{r:rowIndex,c:0},e:{r:rowIndex,c:23}});
-        rowIndex++;
+//         wsData.push(["Drop"]);
+//         merges.push({s:{r:rowIndex,c:0},e:{r:rowIndex,c:23}});
+//         rowIndex++;
 
-        this.report_data.remove_stage.forEach((po,i)=>{
+//         this.report_data.remove_stage.forEach((po,i)=>{
 
-            wsData.push([
-                i+1,
-                po.unit,
-                po.buyer,
-                po.bank,
-                po.file_no,
-                po.file_unit,
-                po.contract_no,
-                po.order_code,
-                po.po_no,
-                po.cnt_name,
-                Number(po.actual_po_qty),
-                Number(po.po_qty),
-                Number(po.short_qty || 0),
-                Number(po.po_qty),
-                Number(po.selling_fob),
-                Number(po.value),
-                po.po_ex_fty,
-                po.actual_receivable_date,
-                po.current_receivable_date,
-                po.bl_date,
-                po.rdt,
-                po.invoice_no,
-                po.buyer_ageing,
-                po.stage_status
-            ]);
+//             wsData.push([
+//                 i+1,
+//                 po.unit,
+//                 po.buyer,
+//                 po.bank,
+//                 po.file_no,
+//                 po.file_unit,
+//                 po.contract_no,
+//                 po.order_code,
+//                 po.po_no,
+//                 po.cnt_name,
+//                 Number(po.actual_po_qty),
+//                 Number(po.po_qty),
+//                 Number(po.short_qty || 0),
+//                 Number(po.po_qty),
+//                 Number(po.selling_fob),
+//                 Number(po.value),
+//                 po.po_ex_fty,
+//                 po.actual_receivable_date,
+//                 po.current_receivable_date,
+//                 po.bl_date,
+//                 po.rdt,
+//                 po.invoice_no,
+//                 po.buyer_ageing,
+//                 po.stage_status
+//             ]);
 
-            rowIndex++;
+//             rowIndex++;
 
-        });
+//         });
 
-    }
+//     }
 
-    /* ---------- STAGES ---------- */
+//     /* ---------- STAGES ---------- */
 
-    Object.entries(this.report_data.all_stage_added || {}).forEach(([stage,data])=>{
+//     Object.entries(this.report_data.all_stage_added || {}).forEach(([stage,data])=>{
 
-        wsData.push([`${stage} Receivable`]);
-        merges.push({s:{r:rowIndex,c:0},e:{r:rowIndex,c:23}});
-        rowIndex++;
+//         wsData.push([`${stage} Receivable`]);
+//         merges.push({s:{r:rowIndex,c:0},e:{r:rowIndex,c:23}});
+//         rowIndex++;
 
-        data.forEach((po,i)=>{
+//         data.forEach((po,i)=>{
 
-            wsData.push([
-                i+1,
-                po.unit,
-                po.buyer,
-                po.bank,
-                po.file_no,
-                po.file_unit,
-                po.contract_no,
-                po.order_code,
-                po.po_no,
-                po.cnt_name,
-                Number(po.actual_po_qty),
-                Number(po.po_qty),
-                Number(po.short_qty || 0),
-                Number(po.po_qty),
-                Number(po.selling_fob),
-                Number(po.value),
-                po.po_ex_fty,
-                po.actual_receivable_date,
-                po.current_receivable_date,
-                po.bl_date,
-                po.rdt,
-                po.invoice_no,
-                po.buyer_ageing,
-                po.stage_status
-            ]);
+//             wsData.push([
+//                 i+1,
+//                 po.unit,
+//                 po.buyer,
+//                 po.bank,
+//                 po.file_no,
+//                 po.file_unit,
+//                 po.contract_no,
+//                 po.order_code,
+//                 po.po_no,
+//                 po.cnt_name,
+//                 Number(po.actual_po_qty),
+//                 Number(po.po_qty),
+//                 Number(po.short_qty || 0),
+//                 Number(po.po_qty),
+//                 Number(po.selling_fob),
+//                 Number(po.value),
+//                 po.po_ex_fty,
+//                 po.actual_receivable_date,
+//                 po.current_receivable_date,
+//                 po.bl_date,
+//                 po.rdt,
+//                 po.invoice_no,
+//                 po.buyer_ageing,
+//                 po.stage_status
+//             ]);
 
-            rowIndex++;
+//             rowIndex++;
 
-        });
+//         });
 
-    });
+//     });
 
-    const ws = XLSX.utils.aoa_to_sheet(wsData);
+//     const ws = XLSX.utils.aoa_to_sheet(wsData);
 
-    ws["!merges"] = merges;
+//     ws["!merges"] = merges;
 
-    /* ---------- AUTO FILTER ---------- */
+//     /* ---------- AUTO FILTER ---------- */
 
-    ws["!autofilter"] = { ref:"A1:X1" };
+//     ws["!autofilter"] = { ref:"A1:X1" };
 
-    /* ---------- FREEZE HEADER ---------- */
+//     /* ---------- FREEZE HEADER ---------- */
 
-    ws["!freeze"] = { xSplit:0, ySplit:1 };
+//     ws["!freeze"] = { xSplit:0, ySplit:1 };
 
-    /* ---------- STYLING ---------- */
+//     /* ---------- STYLING ---------- */
 
-    const border = {
-        top:{style:"thin",color:{rgb:"000000"}},
-        bottom:{style:"thin",color:{rgb:"000000"}},
-        left:{style:"thin",color:{rgb:"000000"}},
-        right:{style:"thin",color:{rgb:"000000"}}
-    };
+//     const border = {
+//         top:{style:"thin",color:{rgb:"000000"}},
+//         bottom:{style:"thin",color:{rgb:"000000"}},
+//         left:{style:"thin",color:{rgb:"000000"}},
+//         right:{style:"thin",color:{rgb:"000000"}}
+//     };
 
-    const headerStyle = {
-        font:{bold:true,color:{rgb:"FFFFFF"}},
-        fill:{fgColor:{rgb:"4472C4"}},
-        alignment:{horizontal:"center"},
-        border
-    };
+//     const headerStyle = {
+//         font:{bold:true,color:{rgb:"FFFFFF"}},
+//         fill:{fgColor:{rgb:"4472C4"}},
+//         alignment:{horizontal:"center"},
+//         border
+//     };
 
-    const dropStyle = {
-        font:{bold:true},
-        fill:{fgColor:{rgb:"F8D7DA"}},
-        alignment:{horizontal:"center"},
-        border
-    };
+//     const dropStyle = {
+//         font:{bold:true},
+//         fill:{fgColor:{rgb:"F8D7DA"}},
+//         alignment:{horizontal:"center"},
+//         border
+//     };
 
-    const earlyStyle = {
-        font:{bold:true},
-        fill:{fgColor:{rgb:"D1ECF1"}},
-        alignment:{horizontal:"center"},
-        border
-    };
+//     const earlyStyle = {
+//         font:{bold:true},
+//         fill:{fgColor:{rgb:"D1ECF1"}},
+//         alignment:{horizontal:"center"},
+//         border
+//     };
 
-    const newStyle = {
-        font:{bold:true},
-        fill:{fgColor:{rgb:"D4EDDA"}},
-        alignment:{horizontal:"center"},
-        border
-    };
+//     const newStyle = {
+//         font:{bold:true},
+//         fill:{fgColor:{rgb:"D4EDDA"}},
+//         alignment:{horizontal:"center"},
+//         border
+//     };
 
-    const range = XLSX.utils.decode_range(ws["!ref"]);
+//     const range = XLSX.utils.decode_range(ws["!ref"]);
 
-    for(let r=0;r<=range.e.r;r++){
+//     for(let r=0;r<=range.e.r;r++){
 
-        for(let c=0;c<=range.e.c;c++){
+//         for(let c=0;c<=range.e.c;c++){
 
-            const ref = XLSX.utils.encode_cell({r,c});
-            const cell = ws[ref];
-            if(!cell) continue;
+//             const ref = XLSX.utils.encode_cell({r,c});
+//             const cell = ws[ref];
+//             if(!cell) continue;
 
-            if(r===0){
-                cell.s = headerStyle;
-                continue;
-            }
+//             if(r===0){
+//                 cell.s = headerStyle;
+//                 continue;
+//             }
 
-            /* Stage Rows */
+//             /* Stage Rows */
 
-            iif(typeof cell.v === "string" && (cell.v.includes("Receivable") || cell.v === "Drop")){
+//             iif(typeof cell.v === "string" && (cell.v.includes("Receivable") || cell.v === "Drop")){
 
-    let style = dropStyle;
+//     let style = dropStyle;
 
-    if(cell.v.includes("Early")) style = earlyStyle;
-    else if(cell.v.includes("New")) style = newStyle;
+//     if(cell.v.includes("Early")) style = earlyStyle;
+//     else if(cell.v.includes("New")) style = newStyle;
 
-    cell.s = style;
+//     cell.s = style;
 
-    /* apply border to all columns in that row */
-    for(let col = 0; col <= range.e.c; col++){
-        const rCell = ws[XLSX.utils.encode_cell({r, c: col})];
-        if(!rCell) continue;
+//     /* apply border to all columns in that row */
+//     for(let col = 0; col <= range.e.c; col++){
+//         const rCell = ws[XLSX.utils.encode_cell({r, c: col})];
+//         if(!rCell) continue;
 
-        rCell.s = {
-            ...style,
-            border
-        };
-    }
+//         rCell.s = {
+//             ...style,
+//             border
+//         };
+//     }
 
-    continue;
-}
+//     continue;
+// }
 
-            /* SL center */
+//             /* SL center */
 
-            if(c===0){
-                cell.s = {alignment:{horizontal:"center"},border};
-                continue;
-            }
+//             if(c===0){
+//                 cell.s = {alignment:{horizontal:"center"},border};
+//                 continue;
+//             }
 
-            /* Numbers */
+//             /* Numbers */
 
-            if(typeof cell.v === "number"){
-                cell.t = "n";
-                cell.z = "#,##0.00";
-                cell.s = {alignment:{horizontal:"right"},border};
-            }
-            else{
-                cell.s = {alignment:{horizontal:"left"},border};
-            }
+//             if(typeof cell.v === "number"){
+//                 cell.t = "n";
+//                 cell.z = "#,##0.00";
+//                 cell.s = {alignment:{horizontal:"right"},border};
+//             }
+//             else{
+//                 cell.s = {alignment:{horizontal:"left"},border};
+//             }
 
-        }
+//         }
 
-    }
+//     }
 
-    /* ---------- COLUMN WIDTH ---------- */
+//     /* ---------- COLUMN WIDTH ---------- */
 
-    ws["!cols"] = headers.map(()=>({wch:14}));
+//     ws["!cols"] = headers.map(()=>({wch:14}));
 
-    XLSX.utils.book_append_sheet(wb,ws,"Receivable Report");
+//     XLSX.utils.book_append_sheet(wb,ws,"Receivable Report");
 
-    XLSX.writeFile(wb,"Receivable_Report.xlsx");
-}
+//     XLSX.writeFile(wb,"Receivable_Report.xlsx");
+// }
     },
     created()  {
         this.search.from_date = this.fields.from_date;

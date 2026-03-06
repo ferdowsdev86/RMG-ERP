@@ -1,21 +1,23 @@
 <?php
 namespace App\Http\Controllers\StoreInventory;
 
-use Exception;
-use Illuminate\Support\Str;
-use Illuminate\Http\Request;
-use Illuminate\Support\Facades\DB;
-use App\Http\Controllers\Controller;
-use Maatwebsite\Excel\Facades\Excel;
-use App\Models\Production\PrChallanMaster;
-use App\Models\StoreInventory\StInventory;
 use App\Exceptions\UserDisplayableException;
+use App\Exports\StoreInventory\RawMaterialTransferExport;
+use App\Http\Controllers\Controller;
+use App\Models\Production\PrChallanChildGeneral;
+use App\Models\Production\PrChallanMaster;
 use App\Models\StoreInventory\FabricColorRoll;
 use App\Models\StoreInventory\InspectionResult;
-use Illuminate\Http\Resources\Json\JsonResource;
+use App\Models\StoreInventory\StInventory;
 use App\Models\StoreInventory\StoreInventoryStocks;
-use App\Exports\StoreInventory\RawMaterialTransferExport;
+use App\Models\StoreInventory\StStocks;
 use App\Services\StoreInventory\TransferInventoryService;
+use Exception;
+use Illuminate\Http\Request;
+use Illuminate\Http\Resources\Json\JsonResource;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Str;
+use Maatwebsite\Excel\Facades\Excel;
 
 class TransferInventoryController extends Controller
 {
@@ -78,6 +80,7 @@ class TransferInventoryController extends Controller
         $unitPermission = explode(',', auth()->user()->unit_permissions);
         $data = DB::table('mbm_production.pr_challan_master as c')
             ->leftJoin('mbm_store_inventory.gate_in as g', 'g.id', '=', 'c.gi_id')
+            ->leftJoin('mbm_os.os_units as o', 'c.os_unit_id', '=', 'o.id')
             ->select([
                 'c.id',
                 'c.challan_no',
@@ -87,6 +90,7 @@ class TransferInventoryController extends Controller
                         WHEN c.unit_id = 1 THEN 'MBM'
                         WHEN c.unit_id = 2 THEN 'CEIL'
                         WHEN c.unit_id = 3 THEN 'AQL'
+                        WHEN c.os_unit_id IS NOT NULL THEN o.shortcode
                     END AS from_unit
                 "),
                 "c.to_unit_id",
@@ -114,6 +118,7 @@ class TransferInventoryController extends Controller
             ])
             ->where('c.challan_type', 3)
             ->where('c.rm_garment', 1)
+            ->where('c.material_type', 1)
             ->where('c.to_unit_id', '!=', 16)
             ->when(!empty(request()->search) && request()->search != 'null', function ($q) {
                 $q->where('c.challan_no', 'LIKE', '%'.request()->search.'%')->orWhere('g.challan_no', 'LIKE', '%'.request()->search.'%');
@@ -545,5 +550,130 @@ class TransferInventoryController extends Controller
 
             return response()->json(['message' => $exception->getMessage(), 'status' => 'error'], 400);
         }
+    }
+
+    public function gslFabricReturnData(int $id)
+    {
+        $challan_master = DB::table('mbm_production.pr_challan_master as m')
+        ->join('mbm_os.os_units as fu','m.os_unit_id','fu.id')
+        ->join('hr_unit as tu','m.to_unit_id','tu.hr_unit_id')
+        ->where('m.id',$id)
+        ->selectRaw("m.*,COALESCE(fu.replaced_by,fu.unit_name) as from_unit,tu.hr_unit_name as to_unit")
+        ->first();
+        $challan_master->rolls = DB::table('mbm_production.pr_challan_child_general as c')
+        ->leftJoin('mbm_production.pr_challan_child_general as cc','c.ref_pccg_id','cc.id')
+        ->leftJoin('mbm_production.pr_challan_master as m','cc.pr_challan_master_id','m.id')
+        ->leftJoin('mbm_store_inventory.fabric_color_rolls as r','c.fcr_id','r.id')
+        ->leftJoin('mbm_store_inventory.fabric_color_rolls as rr','rr.ref_fcr_id','r.id')
+        ->where('c.pr_challan_master_id',$id)
+        ->selectRaw("c.*,m.challan_no,cc.transfer_qty as sent_qty,rr.roll_no as ref_roll_no,c.fcr_id as old_fcr_id,COALESCE(rr.id,c.fcr_id) as fcr_id")
+        ->orderBy('c.id','asc')
+        ->get();
+
+        return response()->json($challan_master);
+    }
+
+    public function gslFabricReturnDataUpdate(Request $request)
+    {
+        $data['status']       = 'error';
+        $id                   = $request->id;
+        $challanMaster        = PrChallanMaster::where('id', $id)->lockForUpdate()->first();
+        if (!$challanMaster) {
+            return response()->json(['status' => 'error', 'message' => 'Challan not found.']);
+        }
+        if ($challanMaster->receive_status == 1) {
+            return response()->json(['status' => 'error', 'message' => 'Challan already received.']);
+        }
+        $rolls = collect($request->rolls)->filter(function ($item) {
+            return isset($item['receive_qty']) && $item['receive_qty'] > 0;
+        })->values();
+        $challan_child_ids    = $rolls->pluck('id')->toArray();
+        $fcr_ids              = $rolls->pluck('fcr_id')->toArray();
+        DB::beginTransaction();
+        try {
+            
+            $challan_child    = PrChallanChildGeneral::whereIn('id',$challan_child_ids)->lockForUpdate()->get()->keyBy('id');
+            $fabric_rolls     = FabricColorRoll::whereIn('id',$fcr_ids)->lockForUpdate()->get()->keyBy('id');
+            $stInventory      = StInventory::whereIn('roll',$fabric_rolls->pluck('roll_no')->toArray())->lockForUpdate()->get()->keyBy('roll');
+            $stInventoryIds   = $stInventory->pluck('id')->toArray();
+            foreach ($rolls as $key => $roll) {
+                $childData = $challan_child[$roll['id']] ?? null;
+                $childData->update([
+                    'receive_qty' => $roll['receive_qty'],
+                    'ref_roll_no' => $roll['ref_roll_no'],
+                ]);
+                $rollData = $fabric_rolls[$roll['fcr_id']] ?? null;
+                if($rollData)
+                {
+                    $rollData->update([
+                        'unit_id' => $challanMaster->to_unit_id,
+                        'inv_yds' => ($rollData->inv_yds ?? 0) + $roll['receive_qty'],
+                        'inv_mtr' => round((($rollData->inv_yds ?? 0) + $roll['receive_qty']) * 0.9144,2),
+                        'act_yds' => null,
+                    ]);
+                }
+                
+                $invData = isset($stInventory[$roll['ref_roll_no']]) ? $stInventory[$roll['ref_roll_no']] : (isset($stInventory[$roll['roll_no']]) ? $stInventory[$roll['roll_no']] : null);
+                if($invData)
+                {
+                    $invData->update([
+                        'unit_id' => $challanMaster->to_unit_id,
+                        'remaining_qty' => ($invData->remaining_qty ?? 0) + $roll['receive_qty']
+                    ]);
+                }
+                
+            }
+            if(count($stInventoryIds) > 0)
+            {
+                $stockGroups = StInventory::whereIn('id',$stInventoryIds)
+                ->selectRaw("order_id,clr_id,art_id,item_id,unit_id,SUM(remaining_qty) as qty,roll_stage")
+                ->groupBy('order_id','clr_id','art_id','item_id','unit_id','roll_stage')
+                ->lockForUpdate()
+                ->get();
+
+                if(!$stockGroups->isEmpty())
+                {
+                    foreach ($stockGroups as $stock) {
+                        $stStock = StStocks::where([
+                            'order_id' => $stock->order_id,
+                            'clr_id' => $stock->clr_id,
+                            'art_id' => $stock->art_id,
+                            'item_id' => $stock->item_id,
+                            'unit_id' => $stock->unit_id,
+                        ])->lockForUpdate()->first();
+                        if($stStock)
+                        {
+                            if($stock->roll_stage == 1)
+                            {
+                                $stStock->qty = $stStock->qty + $stock->qty;
+                            }elseif ($stock->roll_stage == 2) {
+                                $stStock->stock = $stStock->stock + $stock->qty;
+                            }elseif ($stock->roll_stage == 3) {
+                                $stStock->leftover_qty = $stStock->leftover_qty + $stock->qty;
+                            }
+                            $stStock->save();
+                        }
+                    }
+                }
+            }
+            $updated = $challanMaster->update([
+                'receive_status' => 1,
+                'store_rcv_status' => PrChallanMaster::STORE_RCV_STATUS_RECEIVED,
+                'received_by' => auth()->id(),
+                'received_time' => now()
+            ]);
+            if(!$updated)
+            {
+                DB::rollBack();
+                $data['message'] = 'Failed to update challan master.';
+                return $data;
+            }
+            DB::commit();
+            $data = ['status' => 'success', 'message' => 'Challan received successfully.'];
+        } catch (\Throwable $th) {
+            DB::rollBack();
+            $data['message'] = $th->getMessage();
+        }
+        return response()->json($data);
     }
 }

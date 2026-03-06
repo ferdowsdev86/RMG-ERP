@@ -63,23 +63,81 @@
                          <table class="table table-sm table-bordered" style="width: 50%;margin: auto;">
                             <thead>
                                 <tr class="text-center">
-                                    <th class="table-info">Previous Total ({{ report_data.log_date }}) ($)</th>
+                                    <th>Log Date</th>
+                                    <th>Month</th>
+                                    <th class="table-info">Previous Total ($)</th>
                                     <th class="table-success">Current Total ($)</th>
                                     <th class="table-warning">Difference ($)</th>
                                     <th>Status</th>
                                 </tr>
                             </thead>
                             <tbody>
-                                 <tr  class="text-center">
-                                    <th><span>$</span>{{ numberFormat(report_data.total_prev_value,2) }} ({{ toMillion(report_data.total_prev_value) }}M)</th>
-                                    <th><span>$</span>{{ numberFormat(report_data.total_current_value,2) }} ({{ toMillion(report_data.total_current_value) }}M)</th>
-                                    <th  :class="Number(report_data.total_difference) > 0 ? 'text-danger' : ''"><span>$</span>{{ numberFormat(Math.abs(report_data.total_difference),2) }} ({{ numberFormat(Math.abs(toMillion(report_data.total_current_value)-toMillion(report_data.total_prev_value)),2) }}M)</th>
-                                    <th><span :class="report_data.total_status === 'Increase' ? 'badge badge-success' : report_data.total_status === 'Decrease' ? 'badge badge-danger' : 'badge badge-warning'">{{ report_data.total_status}}</span></th>
+                                 <tr  class="text-center" v-for="(month,i) in report_data.month_wise_data" :key="i">
+                                    <th>{{ month.snap_date }}</th>
+                                    <th>{{ month.month+'-'+month.year }}</th>
+                                    <th><span>$</span>{{ numberFormat(month.total_prev_value,2) }} ({{ toMillion(month.total_prev_value) }}M)</th>
+                                    <th><span>$</span>{{ numberFormat(month.total_current_value,2) }} ({{ toMillion(month.total_current_value) }}M)</th>
+                                    <th  :class="Number(month.total_difference) < 0 ? 'text-danger' : ''"><span>$</span>{{ numberFormat(Math.abs(month.total_difference),2) }} ({{ numberFormat(Math.abs(toMillion(month.total_current_value)-toMillion(month.total_prev_value)),2) }}M)</th>
+                                    <th><span :class="month.total_status === 'Increase' ? 'badge badge-success' : month.total_status === 'Decrease' ? 'badge badge-danger' : 'badge badge-warning'">{{ month.total_status}}</span></th>
                                 </tr>
                             </tbody>
                         </table>
-                        
-                        <div class="card mb-3 booking-card border-dashed mt-3" >
+                        <div class="row px-5 mt-3 border mx-5">
+                            <div class="col-md-12"  v-for="(month,i) in report_data.month_wise_data" :key="`${i}_summary`">
+                                <div class="py-2 font-weight-bold text-center">{{ month.month+'-'+month.year }} Summary</div>
+                                <div class="pt-0 pb-2">
+                                    <table class="table-bordered table-sm" style="margin: 0 auto;width: auto;">
+                                        <thead>
+                                            <tr class="text-center">
+                                                <th rowspan="2">Stage</th>
+                                                <th rowspan="2">Total Qty</th>
+                                                <th rowspan="2">Total Value ($)</th>
+                                                <th>Months</th>
+                                            </tr>
+                                        </thead>
+                                        <tbody>
+                                            <template v-for="(stage,i) in month.all_stage_summary">
+                                                <template v-if="Number(stage.qty) > 0">
+                                                    <tr class="font-weight-bold">
+                                                        <td>{{ i }}</td>
+                                                        <td class="text-center">{{ stage.qty }}</td>
+                                                        <td class="text-center">{{ stage.value }}</td>
+                                                        <td>
+                                                            <template v-if="stage.month_summary.length > 0">
+                                                                <table class="table table-bordered table-sm w-100" style="width: auto;margin: 0 auto;">
+                                                                    <tbody>
+                                                                        <tr>
+                                                                            <td v-for="(sum,month) in stage.month_summary" :key="month" class="text-center" colspan="2">{{ sum.month }}</td>
+                                                                        </tr>
+                                                                    
+                                                                        <tr class="text-center">
+                                                                            <template v-for="(sum,month) in stage.month_summary">
+                                                                            <td>Qty</td>
+                                                                            <td>Value ($)</td>
+                                                                            </template>
+                                                                        </tr>
+                                                                        <tr class="text-center">
+                                                                            <template v-for="(sum,month) in stage.month_summary">
+                                                                            <td>{{ sum.qty }}</td>
+                                                                            <td>{{ sum.value }}</td>
+                                                                            </template>
+                                                                        </tr>
+                                                                        
+                                                                        
+                                                                    </tbody>
+                                                                </table>
+                                                            </template>
+                                                        </td>
+                                                    </tr>
+                                                </template>
+                                            </template>
+                                        </tbody>
+                                    
+                                    </table>
+                                </div>
+                            </div>
+                        </div>
+                        <!-- <div class="card mb-3 booking-card border-dashed mt-3" >
 
                             <div class="card-body pt-0 pb-2">
                                 <div class="col-md-12 text-right">
@@ -192,7 +250,7 @@
                                     </table>
                                 </div>
                             </div>
-                        </div>
+                        </div> -->
 
 
 

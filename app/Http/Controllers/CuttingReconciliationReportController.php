@@ -20,7 +20,7 @@ class CuttingReconciliationReportController extends Controller
         ini_set('max_execution_time', 1500);
     }
 
-    public function index()
+    public function index(Request $request)
     {
         if(auth()->user()->hasRole('Super Admin') || auth()->user()->hasRole('Top Management'))
         {
@@ -33,7 +33,9 @@ class CuttingReconciliationReportController extends Controller
         }
         $buyers = DB::table("mr_buyer")->pluck('b_shortname','b_id')->toArray();
         $cutting_permission = auth()->user()->canany(['Cut Complete Status']);
-        return view('general_setting.cutting-reconciliation-report', compact('units','default_unit_id','buyers','cutting_permission'));
+        $input = $request->all();
+        // dd($input);
+        return view('general_setting.cutting-reconciliation-report', compact('units','default_unit_id','buyers','cutting_permission', 'input'));
     }
 
    public function dashboardData(Request $request)
@@ -480,8 +482,32 @@ class CuttingReconciliationReportController extends Controller
             // dd($q);
             return $q;
         })->where('issue_qty','>',0)->values();
-        // dd($order_colors);
-        return response()->json(compact('order_colors',
+        // order wise 
+        $orders = collect($order_colors)->groupBy('order_id')
+            ->map(function($q){
+                $order = $q->first();
+                return [
+                    'order_code' => $order->order_code,
+                    'buyer_id' => $order->buyer_id,
+                    'unit_id' => $order->unit_id,
+                    'stl_no' => $order->stl_no,
+                    'order_qty' => $order->order_qty,
+                    'order_delivery_date' => $order->order_delivery_date,
+                    'costing_consumption' => $q->avg('costing_consumption'),
+                    'pi_consumption' => $q->avg('pi_consumption'),
+                    'achieve_consumption' => $q->avg('achieve_consumption'),
+                    'consumption' => $q->avg('consumption'),
+                    'pi_qty' => $q->sum('pi_qty'),
+                    'issue_qty' =>  $q->sum('issue_qty'),
+                    'required_qty' =>  $q->sum('required_qty'),
+                    'total_cutting_qty' =>  $q->sum('total_cutting_qty'),
+                    'total_fabric_qty' =>  $q->sum('total_fabric_qty'),
+                    'collapsed' => false,
+                    'clr_data' => $q
+                ];
+            });
+        // dd($orders);
+        return response()->json(compact('order_colors', 'orders',
         'unit_id','cut_from_start_date','cut_to_start_date','cut_from_end_date',
         'cut_to_end_date','generated_at','generated_by'));
    }

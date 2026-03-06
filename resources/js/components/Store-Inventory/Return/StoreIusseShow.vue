@@ -58,9 +58,9 @@
                                                 <th class="vertical-align text-center">Inventory</th>
                                                 <th class="vertical-align text-center">Stock</th>
                                                 <th class="vertical-align text-center">LeftOver</th>
-                                                <th class="vertical-align text-center">Stock</th>
-                                                <th class="vertical-align text-center">Stock</th>
                                                 <th class="vertical-align text-center">Inventory</th>
+                                                <th class="vertical-align text-center">Stock</th>
+                                                <th class="vertical-align text-center">LeftOver</th>
                                             </tr>
                                         </thead>
 
@@ -106,76 +106,49 @@
                                     <div class="print-bottom-part">
                                         <div class="row mt-5 d-flex justify-content-between">
                                             <div class="col text-center">
+                                                {{ dbdata?.created_by?.name??''}}
+                                                <br />
+
+                                                {{ dbdata?.created_by?.designation_name??''}}
+                                                -
+                                                <span>
+                                                    {{ dbdata?.created_by?.department_name??''}}
+                                                </span>
                                                 <div class="border-bottom"></div>
                                                 <br />
 
-                                                <b>Receive&nbsp;By</b>
+                                                <b>Created By</b>
                                             </div>
 
                                             <div class="col text-center">
+                                                {{ dbdata?.approve_by?.name??''}}
+                                                <br />
+
+                                                {{ dbdata?.approve_by?.designation_name??''}}
+                                                -
+                                                <span>
+                                                    {{ dbdata?.approve_by?.department_name??''}}
+                                                </span>
                                                 <div class="border-bottom"></div>
                                                 <br />
-                                                <b>Cutting In Charge</b>
+                                                <b>Approve By</b>
                                             </div>
 
                                             <div class="col text-center">
+                                                {{ dbdata?.issued_by?.name??''}}
+                                                <br />
+
+                                                {{ dbdata?.issued_by?.designation_name??''}}
+                                                -
+                                                <span>
+                                                    {{ dbdata?.issued_by?.department_name??''}}
+                                                </span>
                                                 <div class="border-bottom"></div>
                                                 <br />
 
-                                                <b>Cutting Manager</b>
+                                                <b>Issued By</b>
                                             </div>
-                                            <div class="col text-center">
-                                                <div class="border-bottom"></div>
-                                                <br />
-
-                                                <b>Fab Ins Team</b>
-                                            </div>
-                                            <div class="col text-center">
-                                                <div class="border-bottom"></div>
-                                                <br />
-
-                                                <b>Store in Charge</b>
-                                            </div>
-                                            <div class="col text-center">
-                                                <div class="border-bottom"></div>
-                                                <br />
-
-                                                <b>Store Manager</b>
-                                            </div>
-                                            <div class="col text-center">
-                                                <div class="border-bottom"></div>
-                                                <br />
-
-                                                <b>Merchandiser</b>
-                                            </div>
-                                        </div>
-                                        <div style="border-top: 3px solid black;" class="mt-5 print_footer_address">
-                                            <div class="row mt-1">
-                                                <!-- <div
-                                                    class="col-6"
-                                                    style="
-                                                        border-right: 3px solid
-                                                            black;
-                                                    "
-                                                >
-                                                    {{ tableData.unit_address }}
-                                                    <br />
-                                                    Phone:
-                                                    {{
-                                                        tableData.unit_telephone
-                                                    }}
-                                                </div> -->
-                                                <!-- <div class="col-6">
-                                                    Corporate Office: Plot:
-                                                    1358, Road: 50 (Old), 9
-                                                    (New)
-                                                    <br />
-                                                    Avenue: 11, DOHS, Mirpur-12,
-                                                    Dhaka-1216
-                                                    <br />
-                                                    Website: www.mbm.group
-                                                </div> -->
-                                            </div>
+                                            
                                         </div>
                                     </div>
                                 </div>

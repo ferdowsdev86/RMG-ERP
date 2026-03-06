@@ -170,8 +170,6 @@ class ReportBuilderController extends Controller
 
     public function report_data(Request $request)
     {
-
-
         $result['type'] = 'success';
         $input = $request->all();
         try {

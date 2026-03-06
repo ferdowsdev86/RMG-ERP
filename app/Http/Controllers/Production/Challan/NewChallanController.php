@@ -141,7 +141,15 @@ class NewChallanController extends Controller
         ->where('m.challan_type',2)
         ->where('m.wash_type','<>',2)
         ->where('m.draft_status',2)
-        ->selectRaw("m.challan_no,m.challan_date,m.wash_type,m.wash_return_type,m.unit_id,m.to_unit_id,c.shift_qty,c.received_qty,c.reject_qty,c.stl_no,c.order_code,c.po_no,c.clr_name,cnt.cnt_name,b.b_name,po.po_ex_fty,po.po_qty")
+        ->selectRaw("m.challan_no,m.challan_date,m.wash_type,m.wash_return_type,m.unit_id,m.to_unit_id,
+        c.shift_qty,c.received_qty,c.reject_qty,c.stl_no,c.order_code,c.po_no,c.clr_name,cnt.cnt_name,
+        b.b_name,po.po_ex_fty,po.po_qty,CASE 
+        WHEN m.to_unit_id = 1 THEN 'MBM' 
+        WHEN m.to_unit_id=2 THEN 'CEIL' 
+        WHEN m.to_unit_id=3 THEN 'AQL' 
+        WHEN m.to_unit_id=8 THEN 'CEW-1' 
+        WHEN m.to_unit_id=17 THEN 'CEW-2' 
+        END to_unit ")
         ->orderBy('m.id')
         ->get();
         return response()->json($challan_data);
@@ -1387,9 +1395,9 @@ class NewChallanController extends Controller
                                 $newRoll[$roll->roll_no] = $newRollNo;
                                 $clonedRoll = $roll->replicate();
                                 $clonedRoll->roll_no = $newRollNo;
-                                $clonedRoll->inv_yds = $rollData['actual_qty'] - ($rollData['transfer_qty'] ?? 0);
+                                $clonedRoll->inv_yds = 0;
                                  $clonedRoll->inv_mtr =  round($clonedRoll->inv_yds * 0.9144,2);
-                                $clonedRoll->act_yds = null;
+                                $clonedRoll->act_yds = $rollData['actual_qty'] - ($rollData['transfer_qty'] ?? 0);
                                 $clonedRoll->created_at = $cloneDate;
                                 $clonedRoll->updated_at = $cloneDate;
                                  $clonedRoll->ref_fcr_id = $roll->id;
@@ -1427,7 +1435,7 @@ class NewChallanController extends Controller
                         {
                             $stockGroups = StInventory::whereIn('id',$st_inv_ids)
                             ->selectRaw("order_id,clr_id,art_id,item_id,SUM(remaining_qty) as qty,roll_stage")
-                            ->groupBy('order_id','clr_id','art_id','item_id','roll_stage')
+                            ->groupBy('order_id','clr_id','art_id','item_id','unit_id','roll_stage')
                             ->get();
 
                             if(!$stockGroups->isEmpty())
@@ -1437,7 +1445,8 @@ class NewChallanController extends Controller
                                         'order_id' => $stock->order_id,
                                         'clr_id' => $stock->clr_id,
                                         'art_id' => $stock->art_id,
-                                        'item_id' => $stock->item_id
+                                        'item_id' => $stock->item_id,
+                                        'unit_id' => $request->to_unit,
                                     ])->lockForUpdate()->first();
                                     if($stStock)
                                     {
@@ -3639,7 +3648,7 @@ class NewChallanController extends Controller
                 ->when($po_no,function($q) use ($po_no){
                     $q->where('po.po_no','like',"%{$po_no}%");
                 })
-                ->where('o.is_closed','<>',1)
+                ->where('o.wash_close',1)
                 ->where('po.po_qty','>',0)
                 ->where('po.po_ex_fty','>',date('Y-m-01', strtotime('-6 months')))
                 ->selectRaw("po.po_id,po.po_no,po.po_ex_fty,po.po_qty,o.order_code,s.stl_no,b.b_id,b.b_name,

@@ -72,8 +72,9 @@ class AccessoriesGateInResource extends JsonResource
             'inventory_qty'         => $this->inv_qty,
             'booking_qty'           => $this->booking_qty,
             'stock_qty'             => $this->stk_qty,
+            'leftover_qty'          => $this->leftover_qty,
             'receive'               => $this->receive_qty,
-            'store_in_hand'         => $this->rem_qty + $this->initial_qty,
+            'store_in_hand'         => $this->rem_qty + $this->initial_qty + $this->leftover_qty,
             'rem_qty'               => $this->rem_qty,
             'report_caregory'       => $this->report_caregory??'fabric',
         ];

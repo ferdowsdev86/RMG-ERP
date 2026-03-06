@@ -10,6 +10,7 @@
         :default_unit="{{json_encode($default_unit_id)}}"
         :buyers="{{json_encode($buyers)}}"
         :cutting_permission="{{json_encode($cutting_permission)}}"
+        :input="{{ json_encode($input) }}"
          />
     </div>
 </div>

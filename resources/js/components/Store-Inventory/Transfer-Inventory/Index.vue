@@ -191,8 +191,16 @@
                                                     <td>
                                                         <button type="button" class="btn btn-sm btn-info" @click="viewData = data, viewChallanId = data.id, viewModal = true">View</button>
                                                         <template v-if="data.is_floating == 1 && unitPermission.includes(data.to_unit_id)">
-                                                            <button @click="receiveStoreChallan(data.id, key)" type="button" class="btn btn-sm btn-outline-success">Receive</button>
-                                                            <button @click="rejectStoreChallan(data.id, key)" type="button" class="btn btn-sm btn-outline-danger">Reject</button>
+                                                            <template v-if="data.unit_id">
+                                                                <button v-if="data.unit_id" @click="receiveStoreChallan(data.id, key)" type="button" class="btn btn-sm btn-outline-success">Receive</button>
+                                                                <button @click="rejectStoreChallan(data.id, key)" type="button" class="btn btn-sm btn-outline-danger">Reject</button>
+                                                            </template> 
+                                                            <template v-else>
+                                                                <button @click="receiveGSLChallan(data.id, key)" type="button" class="btn btn-sm btn-outline-success">Receive</button>
+                                                            </template>
+                                                            
+                                                            
+                                                            
                                                         </template>
                                                     </td>
                                                 </tr>
@@ -209,6 +217,169 @@
                 </div>
                 
                 <ViewModal v-if="viewModal" :data="viewData" :challan_id="viewChallanId" @hideModal="viewModal = false" />
+                <div id="right_modal_item" v-if="editModal" aria-labelledby="right_modal_item" class="modal right fade show"
+                    aria-modal="true" style="display: block; background: rgba(0, 0, 0, 0.5)">
+                    <div class="modal-dialog modal-lg right-modal-width" role="document" style="width: 95% !important;">
+                        <div class="modal-content">
+                            <div class="modal-header">
+                                <a class="view prev_btn-job" @click="editModal = false" data-toggle="tooltip" data-dismiss="modal"
+                                    data-placement="top" title="" data-original-title="Back to List">
+                                    <i class="las la-chevron-right"></i>
+                                </a>
+                                <h5 class="modal-title right-modal-title text-center capitalize" id="modal-title-right">
+                                    Challan Details
+                                </h5>
+                                <v-spacer></v-spacer>
+                                <template v-if="master_data && master_data.receive_status != 1">
+                                <button :disabled="master_data ? (parseInt(totalReceivedQty) > 0 ? btnLoader : true) : false" type="button" class="btn btn-sm btn-primary" @click="save()" data-toggle="tooltip"
+                                    data-placement="top" title="" data-original-title="Print Report" style="font-size: 14px">
+                                    <i v-if="btnLoader" class="fa fa-spinner fa-spin"></i><i v-else class="las la-check"></i> Save
+                                </button>
+                                </template>
+                            </div>
+                            <div class="modal-body" style="padding-top: 10px">
+                                <div class="row" v-if="loader">
+                                    <div class="col">
+                                        <div class="panel">
+                                            <div class="panel-body pt-5">
+                                                <div class="pageload report-section-fixed">
+                                                    <div class="animationLoading">
+                                                        <div id="container-loader">
+                                                            <div id="one"></div>
+                                                            <div id="two"></div>
+                                                            <div id="three"></div>
+                                                        </div>
+                                                        <div id="four"></div>
+                                                        <div id="five"></div>
+                                                        <div id="six"></div>
+                                                    </div>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="px-4" v-else id="printArea">
+
+                                    <table class="table table-bordered table-sm w-100" >
+                                        <tr>
+                                            <th>
+                                                From Unit :
+                                                {{ master_data.from_unit }}
+                                            </th>
+                                            <th>
+                                                To Unit :
+                                                {{ master_data.to_unit }}
+                                            </th>
+
+                                            <th>
+                                                Challan No :
+                                                {{ master_data.challan_no }}
+                                            </th>
+                                            <th>
+                                                Challan Date :
+                                            {{ master_data.challan_date }}
+                                            </th>
+                                        
+
+                                        </tr>
+                                        <tr>
+                                            <th>
+                                                Driver Name :
+                                                {{ master_data.driver_name }}
+                                            </th>
+                                            <th>
+                                                Transport Name :
+                                                {{ master_data.transport_name }}
+                                            </th>
+                                            <th>
+                                                Lock No :
+                                                {{ master_data.lock_no }}
+                                            </th>
+                                            <th>
+                                                Driver Contact No :
+                                                {{ master_data.contact }}
+                                            </th>
+
+                                        </tr>
+                                        <tr>
+                                            <th>
+                                                Vechicle No  :
+                                                {{ master_data.vehicle_no }}
+                                            </th>
+                                        </tr>
+                                    </table>
+                                    <div class="col-md-12 table-responsive p-0" v-if="master_data.rolls.length" style="max-height: calc(80vh - 150px);">
+                                        <table class="table table-sm table-bordered table-hover mt-2" style="display: table" >
+                                            <thead>
+                                                <tr class="sticky-head bg-primary text-center fabric-table">
+                                                    <th>Sl</th>
+                                                    <th class="bg-primary sticky-head text-center">Challan No.</th>
+                                                    <th class="bg-primary sticky-head text-center">Roll No.</th>
+                                                    <th class="bg-primary sticky-head text-center">Supplier Roll No.</th>
+                                                    <th class="bg-primary sticky-head text-center">GSL Order</th>
+                                                    <th class="bg-primary sticky-head text-center">GSL Style</th>
+                                                    <th class="bg-primary sticky-head text-center">Order</th>
+                                                    <th class="bg-primary sticky-head text-center">Style</th>
+                                                    <th class="bg-primary sticky-head text-center">Color</th>
+                                                    <th class="bg-primary sticky-head text-center">Article</th>
+                                                    <th class="bg-primary sticky-head text-center">Pkg</th>
+                                                    <th class="bg-primary sticky-head text-center" style="overflow: visible !important;">Sent Qty (Yds)</th>
+                                                    <th class="bg-primary sticky-head text-center" style="overflow: visible !important;">Return Qty (Yds)</th>
+                                                    <th  style="overflow: visible !important;">Receive Qty <button v-if="master_data.receive_status != 1 && unitPermission.includes(master_data.to_unit_id)" type="button" class="btn btn-sm btn-warning" @click="copyAllReceiveQty()"><i class="fa fa-clone"></i></button></th>
+                                                    <th class="bg-primary sticky-head text-center">Shade</th>
+                                                    <th class="bg-primary sticky-head text-center">Pattern</th>
+                                                    
+                                                </tr>
+                                                <tr class="sticky-head2">
+                                                    <td style="font-weight: 600 !important;text-align: right;" :colspan="11">Total</td>
+                                                    <td style="font-weight: 600 !important;text-align: center;">{{ master_data.rolls.reduce((total,item) => parseInt(total)+parseInt(item.sent_qty||0),0) }}</td>
+                                                    <td style="font-weight: 600 !important;text-align: center;">{{ master_data.rolls.reduce((total,item) => parseInt(total)+parseInt(item.transfer_qty||0),0) }}</td>
+                                                    <td style="font-weight: 600 !important;text-align: center;">{{ totalReceivedQty }}</td>
+                                                    <td colspan="2"></td>
+                                                </tr>
+                                            </thead>
+                                            <tbody>
+                                                <tr v-for="(roll, index) in master_data.rolls" :key="index">
+                                                    <td style="text-align: center;">{{ index + 1 }}</td>
+                                                    <td class="text-center">{{ roll.challan_no }}</td>
+                                                    <td class="text-center">{{ roll.roll_no+(roll.ref_roll_no ? `(New Roll: ${roll.ref_roll_no})` : '') }}</td>
+                                                    <td class="text-center">{{ roll.sup_roll_no }}</td>
+                                                    <td class="text-center">{{ roll.os_order_code }}</td>
+                                                    <td class="text-center">{{ roll.style }}</td>
+                                                    <td class="text-center">{{ roll.order_code }}</td>
+                                                    <td class="text-center">{{ roll.stl_no }}</td>
+                                                    <td class="text-center">{{ roll.clr_name }}</td>
+                                                    <td class="text-center">{{ roll.art_name }}</td>
+                                                    <td class="text-center">{{ roll.package }}</td>
+                                                    <td  class="text-center">{{ roll.sent_qty }}</td>
+                                                    <td  class="text-center">{{ roll.transfer_qty }}</td>
+                                                    <td class="text-center" :class="Number(roll.receive_qty) > 0 ? 'table-success' : 'table-danger'">
+                                                        <template v-if="master_data.receive_status != 1 && unitPermission.includes(master_data.to_unit_id)">
+                                                            <input type="text" v-model="roll.receive_qty" style="min-width:100px;" :ref="`roll_receive_qty_${index}`" @input="validateReceiveQty(roll)"
+                                                        @keydown.enter.prevent="focusNext('roll_receive_qty',index)"
+                                                        @keydown.up.prevent="focusPrev('roll_receive_qty', index)"
+                                                        @keydown.down.prevent="focusNext('roll_receive_qty', index)"
+                                                        :id="`roll_receive_qty_${index}`" class="form-control form-control-sm text-center bg-white" />
+                                                        </template>
+                                                        <template v-else>
+                                                            {{ roll.receive_qty }}
+                                                        </template>
+                                                    
+                                                    </td>
+                                                    <td class="text-center">{{ roll.shade }}</td>
+                                                    <td class="text-center">{{ roll.shrinkage_group }}</td>
+                                                </tr>
+                                                
+                                            </tbody>
+                                        </table>
+                                    </div>
+                                </div>
+
+
+                            </div>
+                        </div>
+                    </div>
+                </div>
             </div>
         </div>
         <!-- /.page-content -->
@@ -231,6 +402,8 @@
                 pageLoader: false,
                 viewChallanId: null,
                 viewModal: false,
+                editModal:false,
+                btnLoader:false,
                 viewId: null,
                 createModal: false,
                 createData: {},
@@ -251,6 +424,7 @@
                 loadingData: false,
                 search: null,
                 unitPermission: [],
+                master_data: {},
             };
         },
 
@@ -264,7 +438,14 @@
                 });
             });
         },
-
+        computed: {
+            totalReceivedQty(){
+                if(this.master_data && this.master_data.rolls){
+                    return this.master_data.rolls.reduce((total,item) => parseInt(total)+parseInt(item.receive_qty||0),0);
+                }
+                return 0;
+            }
+        },
         watch: {
            search(p, n) {
                 if (this.search == '') {
@@ -276,6 +457,65 @@
         },
 
         methods: {
+            copyAllReceiveQty()
+            {
+                if(this.master_data && this.master_data.rolls){
+                    this.master_data.rolls.forEach(acc => {
+                        acc.receive_qty = acc.transfer_qty;
+                    });
+                }
+            },
+            validateReceiveQty(roll)
+            {
+                if(Number(roll.receive_qty) > Number(roll.transfer_qty))
+                {
+                    roll.receive_qty = roll.transfer_qty;
+                    $.notify("Receive quantity cannot be greater than return quantity.", "error");
+                }
+                else if(Number(roll.receive_qty) < 0)
+                {
+                    roll.receive_qty = 0;
+                    $.notify("Receive quantity cannot be negative.", "error");
+                }
+            },
+            async receiveGSLChallan(id,index)
+            {
+                this.editModal = true;
+                this.loader = true;
+                this.master_data = {};
+                await axios
+                .get("/store_inventory/gsl-fabric-return-challan-data/" + id)
+                .then((response) => {
+                    this.loader = false;
+                    this.master_data = response.data;
+
+                });
+            },
+            save() {
+                if(this.btnLoader)
+                {
+                    return;
+                }
+                if(confirm("Are you sure to receive the rolls?"))
+                {
+                    this.btnLoader = true;
+                    axios.post("/store_inventory/gsl-fabric-return-challan-data-update", this.master_data)
+                    .then((response) => {
+                        this.btnLoader = false;
+                        $.notify(response.data.message, response.data.status);
+                        if (response.data.status === "success") {
+                            
+                            this.editModal = false;
+                            this.getTransferList();
+                        }
+                    }).catch((error) => {
+                        this.btnLoader = false;
+                        $.notify("Something went wrong!", "error");
+                        console.log(error);
+                    });
+                }
+                
+            },
             async receiveStoreChallan(id, sKey) {
                 if (confirm("Are you sure you want to receive the transfer challan?")) {
                     await http.patch(`/store_inventory/receive-store-challan/${id}`)
@@ -706,7 +946,11 @@
         background: #2fa360 !important;
         color: #fff !important;
     }
-    .c-table {
+    .sticky-head2{
+        position: sticky;
+        top: 25px;
+        z-index: 999;
+        background-color: #fff;
     }
 
     table.c-table thead th {
@@ -738,4 +982,15 @@
     div#challan_type_name div#vs1__combobox {
         padding: 0px !important;
     }
+    .form-control-sm{
+    height: 25px !important;
+    border-radius: 4px;
+}
+.fabric-table th,
+.fabric-table td{
+    white-space: nowrap;
+    max-width: 120px;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
 </style>

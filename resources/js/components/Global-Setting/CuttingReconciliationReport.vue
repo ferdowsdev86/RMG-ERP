@@ -295,7 +295,7 @@
                                                                 <td style="text-align: center;">
                                                                     {{ parseFloat(oc.consumption).toFixed(4) }}
                                                                 </td>
-                                                                <td style="text-align: center;">
+                                                                <td style="text-align: center;" :class="oc.achieve_consumption > oc.consumption?'text-red':''">
                                                                     {{
                                                                         parseFloat(oc.achieve_consumption).toFixed(4)
                                                                     }}

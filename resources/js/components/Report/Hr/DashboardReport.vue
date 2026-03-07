@@ -185,13 +185,13 @@
                                 </div> -->
                                 <div class="text-center text-warning" style="border-right: 1px solid #0796a6; padding-right: 40px;">
                                     <h5 class="fwb text-primary f-14 nowrap"> On-roll</h5>
-                                    <h3 class="mb-0 text-female" data-toggle="tooltip" data-placement="top" :title="load_data?.summary?.operator" :data-original-title="load_data?.summary?.operator">
+                                    <h3 class="mb-0 text-female" data-toggle="tooltip" data-placement="top" :title="'Employee - '+load_data?.summary?.total_mmr_onroll+' , Operator - '+load_data?.summary?.operator" :data-original-title="'Employee - '+load_data?.summary?.total_mmr_onroll+' , Operator - '+load_data?.summary?.operator">
                                        {{ load_data?.summary?.onroll_mmr || 0 }}
                                     </h3>
                                 </div>
                                 <div class="text-end">
                                     <h5 class="fwb text-primary f-14"> Present</h5>
-                                    <h3 class="mb-0 text-female" data-toggle="tooltip" data-placement="top" :title="load_data?.summary?.present_operator" :data-original-title="load_data?.summary?.present_operator">{{ load_data?.summary?.present_mmr || 0 }}</h3>
+                                    <h3 class="mb-0 text-female" data-toggle="tooltip" data-placement="top" :title="'Employee - '+load_data?.summary?.total_mmr_present+' , Operator - '+load_data?.summary?.present_operator" :data-original-title="'Employee - '+load_data?.summary?.total_mmr_present+' , Operator - '+load_data?.summary?.present_operator">{{ load_data?.summary?.present_mmr || 0 }}</h3>
                                 </div>
                             </div>   
                         </div>

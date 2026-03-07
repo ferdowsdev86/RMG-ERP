@@ -117,14 +117,13 @@ class ConsignmentService{
 
     private function old_pi_data($pi_id)
     {
-        return DB::table('cm_pi_master as pi')
+        $data = DB::table('cm_pi_master as pi')
                 ->join('cm_pi_details as cpd','cpd.pi_id','pi.id')
                 ->leftJoin('cm_pi_size_details as cpsd','cpsd.cm_pi_details_id','cpd.id')
                 ->leftJoin('cm_pi_zipper_details as cpzd','cpzd.cm_pi_details_id','cpd.id')
                 ->join('mr_cat_item as i', 'cpd.mr_cat_item_id', 'i.id')
                 ->leftJoin('mr_article as a', 'cpd.art_id', 'a.id')
                 ->leftJoin('mr_purchase_order as po','cpsd.po_id','po.po_id')
-                ->leftJoin('mr_material_color as clr','cpsd.clr_id','clr.clr_id')
                 ->leftJoin('mr_country as cnt','cpsd.country_id','cnt.cnt_id')
                 ->leftJoin('mr_tape_color as tc','cpzd.tape_id','tc.id')
                 ->leftJoin('mr_supplier_shades as s','cpsd.shade_id','s.id')
@@ -136,8 +135,9 @@ class ConsignmentService{
                     pi.id as cm_pi_master_id,cpd.id as cm_pi_details_id,cpsd.id as cm_pi_size_details_id,
                     pi.mr_buyer_b_id,cpd.mr_order_bom_costing_booking_id as bom_id,cpd.mr_cat_item_id,i.ref_item,
                     cpd.mr_cat_item_mcat_id,i.item_name as item,cpd.art_id,a.art_name,cpd.order_id,a.construction,
-                    cpsd.clr_id,cpsd.size_id,clr.clr_name,clr.clr_addt_name,cpd.depends_on,COALESCE(cpzd.qty,cpsd.garment_qty) as garment_qty,
-                    CONCAT(clr.clr_name,IFNULL(CONCAT(' | ', clr.clr_addt_name), '')) as color_text,tc.tape_color,s.shade_name,b.name as brand_name,CONCAT(t.tex_name,' (',t.length,'M)') as tex_name,
+                    cpsd.clr_id,CASE WHEN cpsd.clr_id > 0 THEN cpsd.clr_id WHEN cpzd.clr_id THEN cpzd.clr_id ELSE cpd.clr_id END as clr_id,
+                   cpsd.size_id,cpd.depends_on,COALESCE(cpzd.qty,cpsd.garment_qty) as garment_qty,
+                    tc.tape_color,s.shade_name,b.name as brand_name,CONCAT(t.tex_name,' (',t.length,'M)') as tex_name,
                     cpzd.size_length,cpsd.shade_id,cpsd.brand,cpsd.tex_id,cpzd.tape_id,
                     COALESCE(cpzd.po_id,cpsd.po_id) as po_id,cpsd.country_id as cnt_id,cpsd.po_no as zipper_po_no,po.po_no,
                     cpsd.pi_unit_consumption,cpsd.size_name,cnt.cnt_name,cpzd.mr_product_size_name,
@@ -149,6 +149,17 @@ class ConsignmentService{
                 ")
                 ->orderBy('cpd.mr_cat_item_id','asc')
                 ->get();
+        $clr_ids = $data->pluck('clr_id')->unique()->toArray();
+        $colors = DB::table('mr_material_color')->whereIn('clr_id',$clr_ids)->selectRaw("clr_id,clr_name,clr_addt_name, CONCAT(clr_name,IFNULL(CONCAT(' | ', clr_addt_name), '')) as color_text")->get()->keyBy('clr_id');
+        $data = $data->map(function($q) use($colors){
+            $q->clr_name = $colors[$q->clr_id]->clr_name ?? null;
+            $q->clr_addt_name = $colors[$q->clr_id]->clr_addt_name ?? null;
+            $q->color_text = $colors[$q->clr_id]->color_text ?? null;
+            $q->pi_price = round($q->pi_price,4);
+            $q->imp_price = round($q->imp_price,4);
+            return $q;
+        })->values();
+        return $data;
     }
 
     

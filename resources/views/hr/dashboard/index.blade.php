@@ -4,7 +4,7 @@
 
     @php $user = auth()->user(); @endphp
     <!-- @include('hr.common.employee_count') -->
-    @if($user->hasRole('Super Admin') || $user->hasRole('Top Management'))
+    
     <hr-dashboard :units="{{json_encode($units)}}" :default_unit="{{json_encode($default_unit)}}"/>
     <div class="row">
 
@@ -118,7 +118,7 @@
         @endif
 
     </div>
-    @endif
+    
 @endsection
 
 @push('js')

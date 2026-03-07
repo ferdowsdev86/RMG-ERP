@@ -254,6 +254,7 @@
                                                             
                                                             <th nowrap style="text-align: center;background: #0aa7b8;color:white;">Required<br> Qty(Yds)</th>
                                                             <th nowrap style="text-align: center;background: #0aa7b8;color:white;">Issued Fabric<br> Qty (Yds)</th>
+                                                            <th nowrap style="text-align: center;background: #0aa7b8;color:white;">Cutting <br>Qty (Pcs)</th>
                                                             <th nowrap style="text-align: center;background: #0aa7b8;color:white;">Total Fabric<br> Used (Yds)</th>
                                                             
                                                             <th style="text-align: center;background: #0aa7b8;color:white;">Total Return</th>
@@ -314,6 +315,9 @@
                                                                 </td>
                                                                 
                                                                 <td style="text-align: center;">
+                                                                    {{ oc.total_cutting_qty }}
+                                                                </td>
+                                                                <td style="text-align: center;">
                                                                     {{ parseFloat(oc.total_fabric_qty).toFixed(2) }}
                                                                 </td>
                                                                 <td>
@@ -322,9 +326,9 @@
                                                             </tr>
                                                             <tr v-if="oc.collapsed" v-for="clr in oc.clr_data" style="background:#fff;">
                                                                 <td colspan="5" style="text-align: center;white-space: nowrap;">
-                                                                    {{ clr.color_name }}</td>
+                                                                    Color - {{ clr.color_name }}</td>
                                                                 
-                                                                <td style="text-align: center;">{{ clr.order_qty }}</td>
+                                                                <td style="text-align: center;">{{ clr.clr_qty }}</td>
                                                                 
                                                                 <td style="text-align: center;">
                                                                     {{ parseFloat(clr.costing_consumption).toFixed(4) }}
@@ -354,10 +358,13 @@
                                                                 <td style="text-align: center;">
                                                                     {{ parseFloat(clr.issue_qty).toFixed(2) }}
                                                                 </td>
-                                                                
+                                                                <td style="text-align: center;">
+                                                                    {{ Math.round(clr.total_cutting_qty) }}
+                                                                </td>
                                                                 <td style="text-align: center;">
                                                                     {{ parseFloat(clr.total_fabric_qty).toFixed(2) }}
                                                                 </td>
+                                                                
                                                                 <td>
                                                                     {{ parseFloat(clr.issue_qty - clr.total_fabric_qty).toFixed(2) }}
                                                                 </td>
@@ -366,7 +373,7 @@
                                                         </template>
                                                         <template v-else>
                                                             <tr>
-                                                                <td colspan="14" style="text-align: center;color: red;">
+                                                                <td colspan="15" style="text-align: center;color: red;">
                                                                     No Data Available</td>
                                                             </tr>
                                                         </template>

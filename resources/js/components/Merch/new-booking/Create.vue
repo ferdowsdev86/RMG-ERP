@@ -355,11 +355,11 @@ export default {
                     $.notify(`Please select booking UOM for item ${item.item || ''} of order no ${item.order_code || '-'}`,"error");
                     error++;
                 }
-                if(['fabric','pocketing','interlining'].includes(item.ref_item) && !item.mr_article_id)
-                {
-                    $.notify(`Please select article for item ${item.item || ''} of order no ${item.order_code || '-'}`,"error");
-                    error++;
-                }
+                // if(['fabric','pocketing','interlining'].includes(item.ref_item) && !item.mr_article_id)
+                // {
+                //     $.notify(`Please select article for item ${item.item || ''} of order no ${item.order_code || '-'}`,"error");
+                //     error++;
+                // }
                 if(!item.total_booking_qty || Number(item.total_booking_qty) <= 0)
                 {
                     $.notify(`Total booking qty is required for item ${item.item || ''} of order no ${item.order_code || '-'}`,"error");

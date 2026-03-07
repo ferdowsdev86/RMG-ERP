@@ -876,7 +876,7 @@
                                                     <a href="{{ url('production-tracking/reports/quality') }}">Quality Report</a>
                                                 </li>
                                                 <li>
-                                                    <a href="{{ url('/cutting-reconciliation-report?category=summary') }}">Cutting Reconciliation</a>
+                                                    <a href="{{ url('/cutting-reconciliation-report?category=summary') }}">Cutting Reconciliation Summary</a>
                                                 </li>
                                             </ul>
                                         </div>

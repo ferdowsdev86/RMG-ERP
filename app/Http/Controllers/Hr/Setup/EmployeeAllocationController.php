@@ -558,6 +558,113 @@ class EmployeeAllocationController extends Controller
         }
     }
 
+    public function checkAttendance(Request $request)
+    {
+        try {
+            $empId = $request->emp_id;
+            $dates = $request->dates;
+
+            // Step 1: Get as_id from hr_basic_info
+            $employee = DB::table('hr_as_basic_info')
+                ->where('associate_id', $empId)
+                ->select('as_id')
+                ->first();
+
+            if (!$employee) {
+                return response()->json([
+                    'success' => false,
+                    'message' => 'Employee not found'
+                ]);
+            }
+
+            $asId = $employee->as_id;
+
+            $absentDates = [];
+            $presentDates = [];
+
+            foreach ($dates as $date) {
+
+                // Step 2: Check attendance using as_id
+                $attendance = DB::table('hr_attendance_ceil')
+                    ->where('as_id', $asId)
+                    ->whereDate('in_date', $date)
+                    ->first();
+
+                if (!$attendance) {
+                    $absentDates[] = $date;
+                } else {
+                    $presentDates[] = $date;
+                }
+            }
+
+            if (count($absentDates) > 0) {
+                return response()->json([
+                    'success' => false,
+                    'message' => 'Employee absent on some dates',
+                    'absent_dates' => $absentDates,
+                    'present_dates' => $presentDates
+                ]);
+            }
+
+            return response()->json([
+                'success' => true,
+                'message' => 'Employee present on all dates',
+                'present_dates' => $presentDates
+            ]);
+
+        } catch (\Exception $e) {
+            return response()->json([
+                'success' => false,
+                'message' => 'Error checking attendance: ' . $e->getMessage()
+            ], 500);
+        }
+    }
+    public function checkTrade(Request $request)
+    {
+        try {
+            $empId = $request->emp_id;
+            $tradeId = $request->trade_id;
+
+            // dd($empId);
+            
+            // Get employee's trade from your employee table
+            $employee = DB::table('hr_as_basic_info')
+                ->where('associate_id', $empId)
+                ->first();
+            
+            if (!$employee) {
+                return response()->json([
+                    'success' => false,
+                    'message' => 'Employee not found'
+                ]);
+            }
+            
+            // Check if employee's trade matches
+            if ($employee->trade_id != $tradeId) {
+                // dd("HI");
+                // Get trade names for better error message
+                $empTrade = DB::table('hr_trade')->where('id', $employee->trade_id)->value('name');
+                $selectedTrade = DB::table('hr_trade')->where('id', $tradeId)->value('name');
+                
+                return response()->json([
+                    'success' => false,
+                    'message' => "Employee trade ({$empTrade}) does not match selected trade ({$selectedTrade})"
+                ]);
+            }
+            
+            return response()->json([
+                'success' => true,
+                'message' => 'Trade matches'
+            ]);
+            
+        } catch (\Exception $e) {
+            return response()->json([
+                'success' => false,
+                'message' => 'Error checking trade: ' . $e->getMessage()
+            ], 500);
+        }
+    }
+
 
     public function view($id)
     {

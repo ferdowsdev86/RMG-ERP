@@ -933,6 +933,9 @@ Route::get('/get-employees', 'Hr\Setup\EmployeeAllocationController@getEmployees
 Route::get('/get-trades', 'Hr\Setup\EmployeeAllocationController@getTrades')->name('get.trades');
 Route::get('/get-lines', 'Hr\Setup\EmployeeAllocationController@getLine')->name('get.lines');
 
+Route::post('/check-employee-attendance', 'Hr\Setup\EmployeeAllocationController@checkAttendance')->name('check.employee.attendance');
+Route::post('/check-employee-trade', 'Hr\Setup\EmployeeAllocationController@checkTrade')->name('check.employee.trade');
+
 Route::resource('hr/setup/bill-setting', 'Hr\Setup\BillAnnounceSettingController');
 Route::resource('hr/setup/employee-allocation', 'Hr\Setup\EmployeeAllocationController');
 Route::get('hr/setup/bill-setting-history', 'Hr\Setup\BillAnnounceSettingController@history');

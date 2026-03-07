@@ -299,7 +299,7 @@ class StoreService extends BaseService
                     'sad.receive_qty',
                     DB::raw("sum(sad.receive_qty) as receive_qty"),
                     // DB::raw("CONCAT_WS('-', gi.mr_buyer_b_id, sad.clr_id, sad.art_id, sad.mr_cat_item_id, sad.unit_id) as ocu_key"),
-                    DB::raw("CONCAT_WS('-', sad.order_id, sad.mr_cat_item_id, sad.unit_id) as ocu_key"),
+                    // DB::raw("CONCAT_WS('-', sad.order_id, sad.mr_cat_item_id, sad.unit_id) as ocu_key"),
                     // DB::raw('count(fcr.roll_no) as roll'),
                     // DB::raw("CONCAT_WS('-', sad.order_id, CASE WHEN sad.clr_id > 0 THEN sad.clr_id ELSE 'n/a' END, sad.unit_id) as ocu_key"),
                     'sad.art_id',
@@ -312,7 +312,22 @@ class StoreService extends BaseService
                     'sad.size_length',
                     'mb.name as brand_name',
                     'sad.pi_uom_id',
-                    'mrc.cnt_name'
+                    'mrc.cnt_name',
+                    DB::raw('CONCAT(
+                        sad.order_id,"-",
+                        IFNULL(sad.mr_cat_item_id,0),"-",
+                        IFNULL(sad.art_id,0),"-",
+                        IFNULL(sad.po_id,0),"-",
+                        IFNULL(sad.cnt_id,0),"-",
+                        IFNULL(sad.clr_id,0),"-",
+                        IFNULL(sad.size_id,0),"-",
+                        IFNULL(sad.tape_id,0),"-",
+                        IFNULL(sad.size,0),"-",
+                        IFNULL(sad.size_length,0),"-",
+                        IFNULL(sad.shade_id,0),"-",
+                        IFNULL(sad.tex_id,0),"-",
+                        IFNULL(sad.brand,0)
+                    ) as grp_key'),
                 )
                 ->leftjoin('mr_article as ma', 'sad.art_id', '=', 'ma.id')
                 ->leftjoin('mr_purchase_order as mpo', 'sad.po_id', '=', 'mpo.po_id')
@@ -343,13 +358,10 @@ class StoreService extends BaseService
                 ->when(isset($input['items']) && count($input['items']), function ($q) use ($input) {
                     $q->whereIn('sad.mr_cat_item_id', $input['items']);
                 })
-                ->groupBy('ocu_key')
+                ->groupBy('grp_key')
                 ->get();
 
-
             // dd($query);
-
-
             $dirGateIn = collect($query)->where('direct_status', '1')->pluck('gi_id')->flatten()->unique()->all();
             $importMasterIds = collect($query)->where('direct_status', '0')->pluck('import_master_id')->unique()->all();
             $orderInfo = [];

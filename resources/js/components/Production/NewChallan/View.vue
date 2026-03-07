@@ -126,8 +126,9 @@
                                             </template>
                                             <template v-else-if="parseInt(resultData.master_data.challan_type) === 3 && parseInt(resultData.master_data.to_unit_id) != 16">
                                                 Factory Address :<br />
-                                                {{ osUnitLabel }}
+                                                
                                                 <span v-if="resultData.master_data.os_unit_id">
+                                                    {{ resultData.master_data?.os_unit_info?.replaced_by ??  resultData.master_data?.os_unit_info?.unit_name }}
                                                     <br />{{ resultData.master_data?.os_unit_info?.address }}
                                                 </span>
                                                 <span v-else-if="resultData.master_data.unit_id">

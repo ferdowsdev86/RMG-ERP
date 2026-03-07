@@ -3498,25 +3498,7 @@ class GateIn2InventoryController extends Controller
             }
             return null;
         };
-
-        // Extract filter values (search takes priority)
-        /*$buyerSearch        = data_get($search, 'buyer', request()->input('buyer', null));
-        $millSearch         = data_get($search, 'mill', null);
-        $challanSearch      = data_get($search, 'challan_no', null);
-        $styleSearch        = data_get($search, 'style', null);
-        $poSearch           = data_get($search, 'po', null);
-        $orderSearch        = data_get($search, 'order_code', null);
-        $exFtySearch        = data_get($search, 'ex_fty_date', null);
-        $orderTypeSearch    = data_get($search, 'order_type', null);
-        $colorSearch        = data_get($search, 'color', null);
-        $articleSearch      = data_get($search, 'article', null);
-        $shadeSearch        = data_get($search, 'shade', null);
-        $texSearch          = data_get($search, 'tex', null);
-        $itemSearch         = data_get($search, 'item_id', null);
-        $piSearch           = data_get($search, 'pi', null);
-        $pkgSearch          = data_get($search, 'package', null);
-        $gateInCodeSearch   = data_get($search, 'gate_in_code', null);
-        $descriptionSearch  = data_get($search, 'description', null);*/
+        $buyerId = request()->buyer??null;
         $buyerSearch       = $toString(data_get($search, 'buyer', request()->buyer));
         $millSearch        = $toString(data_get($search, 'mill'));
         $challanSearch     = $toString(data_get($search, 'challan_no'));
@@ -3570,7 +3552,10 @@ class GateIn2InventoryController extends Controller
                 $q->where('g.bin_status', 2)
                   ->orWhere('g.packing_status', 1);
             })
-            ->where('d.unit_id', request()->unit);
+            ->where('d.unit_id', request()->unit)
+            ->when(!is_null($buyerId), function ($q) use ($buyerId) {
+                $q->where('b.b_id', $buyerId);
+            });
 
         // Dynamic filters
         $baseQuery->when($buyerSearch,       fn($q) => $q->where('b.b_id', $buyerSearch))
@@ -3614,12 +3599,22 @@ class GateIn2InventoryController extends Controller
         if (request()->boolean('has_incomplete')) $selected[] = 'incomplete';
         if (request()->boolean('has_inventory'))  $selected[] = 'inventory';
         if (request()->boolean('has_stock'))      $selected[] = 'stock';
+        if (request()->boolean('has_leftover'))   $selected[] = 'leftover';
 
         /* -------------------- TOTALS QUERY -------------------- */
-        $totalsQuery = (clone $baseQuery)->selectRaw("
+        /*$totalsQuery = (clone $baseQuery)->selectRaw("
             SUM(d.receive_qty) - SUM(COALESCE(si.qty,0)) AS incomplete_stock_qty,
             SUM(CASE WHEN si.roll_stage = 1 THEN COALESCE(si.remaining_qty,0) ELSE 0 END) AS inventory_qty,
             SUM(CASE WHEN si.roll_stage = 2 THEN COALESCE(si.remaining_qty,0) ELSE 0 END) AS stock_qty,
+            SUM(COALESCE(si.booking_qty, 0)) AS booking_qty,
+            SUM(si.remaining_qty) AS rem_qty,
+            SUM(d.receive_qty) AS receive
+        ");*/
+        $totalsQuery = (clone $baseQuery)->selectRaw("
+            GREATEST(SUM(d.receive_qty) - SUM(COALESCE(si.qty,0)), 0) AS incomplete_stock_qty,
+            SUM(COALESCE(si.remaining_qty,0)) AS inventory_qty,
+            SUM(COALESCE(si.stock_qty,0)) AS stock_qty,
+            SUM(COALESCE(si.leftover_qty,0)) AS leftover_qty,
             SUM(COALESCE(si.booking_qty, 0)) AS booking_qty,
             SUM(si.remaining_qty) AS rem_qty,
             SUM(d.receive_qty) AS receive
@@ -3641,6 +3636,9 @@ class GateIn2InventoryController extends Controller
 
             if (in_array('stock', $selected))
                 $totals->store_in_hand += $totals->stock_qty;
+
+            if (in_array('leftover', $selected))
+                $totals->store_in_hand += $totals->leftover_qty;
         }
         // dd($totals);
         // Now build the data query (for listing / display / export)
@@ -3725,9 +3723,10 @@ class GateIn2InventoryController extends Controller
                         ) as grp_key'),
                 DB::raw('SUM(d.receive_qty) - SUM(COALESCE(si.qty, 0)) as initial_qty'),
                 DB::raw('SUM(si.remaining_qty) as rem_qty'),
-                DB::raw('SUM(CASE WHEN si.roll_stage = 1 THEN COALESCE(si.remaining_qty, 0) ELSE 0 END) as inv_qty'),
+                DB::raw('SUM(COALESCE(si.remaining_qty, 0)) as inv_qty'),
                 DB::raw('SUM(si.booking_qty) as booking_qty'),
-                DB::raw('SUM(CASE WHEN si.roll_stage = 2 THEN COALESCE(si.remaining_qty, 0) ELSE 0 END) as stk_qty'),
+                DB::raw('SUM(COALESCE(si.stock_qty, 0)) as stk_qty'),
+                DB::raw('SUM(COALESCE(si.leftover_qty, 0)) as leftover_qty'),
                 DB::raw('SUM(d.receive_qty) as receive_qty'),
                 DB::raw("
                     CONCAT_WS(', ',
@@ -3745,7 +3744,7 @@ class GateIn2InventoryController extends Controller
 
             ])
             ->whereNotNull('d.barcode')
-            ->groupBy(DB::raw('CONCAT(
+            /*->groupBy(DB::raw('CONCAT(
                             d.order_id,"-",
                             IFNULL(itm.id,0),"-",
                             IFNULL(d.art_id,0),"-",
@@ -3759,7 +3758,22 @@ class GateIn2InventoryController extends Controller
                             IFNULL(d.shade_id,0),"-",
                             IFNULL(d.tex_id,0),"-",
                             IFNULL(d.brand,0)
-                        )'));
+                        )'));*/
+            ->groupBy([
+                'd.order_id',
+                'itm.id',
+                'd.art_id',
+                'd.po_id',
+                'd.cnt_id',
+                'd.clr_id',
+                'd.size_id',
+                'd.tape_id',
+                'd.size',
+                'd.size_length',
+                'd.shade_id',
+                'd.tex_id',
+                'd.brand'
+            ]);
         if ($selected) {
 
             $havingParts = [];
@@ -3769,11 +3783,15 @@ class GateIn2InventoryController extends Controller
             }
 
             if (in_array('inventory', $selected)) {
-                $havingParts[] = 'SUM(CASE WHEN si.roll_stage = 1 THEN COALESCE(si.remaining_qty,0) ELSE 0 END) > 0';
+                $havingParts[] = 'SUM(COALESCE(si.remaining_qty,0)) > 0';
             }
 
             if (in_array('stock', $selected)) {
-                $havingParts[] = 'SUM(CASE WHEN si.roll_stage = 2 THEN COALESCE(si.remaining_qty,0) ELSE 0 END) > 0';
+                $havingParts[] = 'SUM(COALESCE(si.stock_qty,0)) > 0';
+            }
+
+            if (in_array('leftover', $selected)) {
+                $havingParts[] = 'SUM(COALESCE(si.leftover_qty,0)) > 0';
             }
 
             if ($havingParts) {
@@ -3781,23 +3799,37 @@ class GateIn2InventoryController extends Controller
             }
         }
 
-        // dd($dataQuery->get());
+        // dd($selected, $dataQuery->get());
         // If it's an export request, return all
         if (request()->input('action') === 'excel') {
             // dd($dataQuery->first());
             $exportData = $dataQuery->get();
             return Excel::download(new AccessoriesGateInToInventoryExport($exportData, $totals), 'accessories-gatein-inventory-report.xlsx');
         }
-        $allData = $dataQuery->get();  // be cautious if this is very large
+        $summaryByBuyer = (clone $baseQuery)
+            ->selectRaw("
+                b.b_id,
+                b.b_shortname as name,
+                GREATEST(SUM(d.receive_qty) - SUM(COALESCE(si.qty,0)), 0) as in_process,
+                SUM(COALESCE(si.remaining_qty,0) + COALESCE(si.booking_qty,0)) as inventory,
+                SUM(COALESCE(si.stock_qty,0)) as stock,
+                SUM(COALESCE(si.leftover_qty,0)) as leftover,
+                SUM(d.receive_qty) as receive
+            ")
+            ->groupBy('b.b_id','b.b_shortname')
+            ->get()
+            ->toArray();
+        // $allData = $dataQuery->get();  // be cautious if this is very large
         // Paginate data
         $data = $dataQuery->paginate($perPage);
 
         // Build summary by buyer from the full dataQuery result or paginate depending on what you need
 
-        $buyerGrouped = $allData->groupBy('mr_buyer_b_id');
-        $buyerIds = $buyerGrouped->keys()->all();
+        // $buyerGrouped = $allData->groupBy('mr_buyer_b_id');
+        
+        // $buyerIds = $buyerGrouped->keys()->all();
 
-        $allBuyers = buyer_by_id();
+        /*$allBuyers = buyer_by_id();
         $summaryByBuyer = [];
         foreach ($buyerIds as $buyerId) {
             $buyerData = $buyerGrouped->get($buyerId, collect());
@@ -3806,16 +3838,21 @@ class GateIn2InventoryController extends Controller
                 'in_process' => max(round($buyerData->sum('initial_qty')), 0),
                 'inventory'  => max(round($buyerData->sum('inv_qty') + $buyerData->sum('booking_qty')), 0),
                 'stock'      => max(round($buyerData->sum('stk_qty')), 0),
+                'leftover'   => max(round($buyerData->sum('leftover_qty')), 0),
                 'receive'    => max(round($buyerData->sum('receive_qty')), 0),
             ];
-        }
+        }*/
         
         // Items & Order Types metadata
-        $itemIds = $allData->pluck('item_id')->unique()->values()->all();
+        /*$itemIds = $allData->pluck('item_id')->unique()->values()->all();
         $itemsList = DB::table('mr_cat_item')
                     ->select('id as value', 'item_name as label')
                     ->whereIn('id', $itemIds)
-                    ->get();
+                    ->get();*/
+        $itemsList = (clone $baseQuery)
+            ->selectRaw('DISTINCT itm.id as value, itm.item_name as label')
+            ->whereNotNull('itm.id')
+            ->get();
 
         $orderTypeIds = $data->pluck('order_type_id')->unique()->values()->all();
         $orderTypeAttributes = $this->_getOrderTypeAttributes($orderTypeIds);
@@ -10733,7 +10770,7 @@ class GateIn2InventoryController extends Controller
             'order_id' => $order_id,
             'item_id' => $item_id,
             'inspection_type' => 'Accessories',
-            'roll_stage' => 1
+            // 'roll_stage' => 1
         ])
         ->selectRaw("id,acc_code,remaining_qty,uom_id,roll_stage,bom_id,CONCAT_WS('-',order_id,
                             IFNULL(item_id,0),
@@ -10751,6 +10788,7 @@ class GateIn2InventoryController extends Controller
                         ) as grp_key")
 
         ->get()->groupBy('grp_key');
+        // dd($acc_details);
         $data = $acc_details[$request->grp_key] ?? [];
         return response()->json($data);
     }
@@ -10761,9 +10799,11 @@ class GateIn2InventoryController extends Controller
         DB::beginTransaction();
         try {
                             // dd($request->all());
-            $st_inventory = StInventory::whereIn('id',collect($request->acc_items)->pluck('id')->toArray())->update([
-                'roll_stage' => 2
-            ]);
+            $st_inventory = StInventory::whereIn('id', collect($request->acc_items)->pluck('id')->toArray())
+                ->update([
+                    'stock_qty'     => DB::raw('stock_qty + remaining_qty'),
+                    'remaining_qty' => 0,
+                ]);
             $total_qty = collect($request->acc_items)->sum('remaining_qty');
             $uom_id = collect($request->acc_items)->first()['uom_id'] ?? null;
             $bom_id = collect($request->acc_items)->first()['bom_id'] ?? null;

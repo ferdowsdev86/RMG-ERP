@@ -43,6 +43,7 @@
                                 <tr class="text-center sticky-head">
                                     <th rowspan="2">SL</th>
                                     <th rowspan="2">Challan No</th>
+                                    <th rowspan="2">To Unit</th>
                                     <th rowspan="2">Buyer</th>
                                     <th rowspan="2">Style</th>
                                     <th rowspan="2">Order Code</th>
@@ -70,6 +71,10 @@
                                     </td>
                                     <td>
                                         <input type="search" class="form-control form-control-sm" v-model="search.challan_no"
+                                            placeholder="Search...">
+                                    </td>
+                                    <td>
+                                        <input type="search" class="form-control form-control-sm" v-model="search.to_unit"
                                             placeholder="Search...">
                                     </td>
                                     <td>
@@ -146,7 +151,7 @@
                             <tbody>
                                 <template v-if="loader">
                                     <tr>
-                                        <td class="text-center" colspan="18"><i
+                                        <td class="text-center" colspan="19"><i
                                                 class="fa fa-spinner fa-spin fa-2x text-primary"></i></td>
                                     </tr>
                                 </template>
@@ -155,6 +160,7 @@
                                         <tr v-for="(po,i) in washItem" :key="`${i}`" class="text-center">
                                             <td>{{ i+1 }}</td>
                                             <td>{{ po.challan_no }}</td>
+                                            <td>{{ po.to_unit }}</td>
                                             <td>{{ po.b_name }}</td>
                                             <td>{{ po.stl_no }}</td>
                                             <td>{{ po.order_code }}</td>
@@ -227,6 +233,7 @@ export default {
             units:['CEIL','CEW'],
             search:{
                 challan_no:null,
+                to_unit:null,
                 order_code:null,
                 from_date:null,
                 to_date:null,

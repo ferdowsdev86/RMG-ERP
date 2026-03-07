@@ -62,7 +62,8 @@
                                 <a href="javascript:void(0)" @click.prevent="refreshTable" class="btn btn-primary btn-sm"> <i class="la la-refresh"></i> Refresh </a>
                             </div>
 
-                            <div class="col-sm-12 col-md-4 d-flex">
+                            <div class="col-sm-12 col-md-4 d-flex justify-content-end">
+                                <a class="btn btn-success btn-sm mr-3" href="/production/newchallan/list">Create</a>
                                 <div class="form-group has-search">
                                     <span class="fa fa-search form-control-feedback"></span>
                                     <input type="search" class="form-control border-primary search-input" v-model.lazy="options.request.search" autofocus placeholder="Type here to search..." />
@@ -248,7 +249,7 @@
                             <i class="las la-chevron-right"></i>
                         </a>
                         <h5 class="modal-title right-modal-title text-center capitalize" id="modal-title-right">
-                            Challan View
+                            Challan Details
                         </h5>
                         <v-spacer></v-spacer>
                         <template v-if="master_data && master_data.receive_status != 1">
@@ -332,7 +333,7 @@
                             <div class="col-md-12 table-responsive p-0" v-if="master_data.accessories.length" style="max-height: calc(80vh - 150px);">
                                 <table class="table table-sm table-bordered table-hover mt-2" style="display: table" >
                                     <thead>
-                                        <tr class="sticky-head bg-primary text-center">
+                                        <tr class="sticky-head bg-primary text-center acc-table">
                                             <th>Sl</th>
                                             <th>Buyer</th>
                                             <th>Challan No</th>
@@ -345,7 +346,12 @@
                                             </template>
                                             <th>UOM</th>
                                             <th>Transfer Qty</th>
-                                            <th>Receive Qty <button v-if="master_data.receive_status != 1 && unitPermission.includes(master_data.to_unit_id)" type="button" class="btn btn-sm btn-warning" @click="copyAllReceiveQty()"><i class="fa fa-clone"></i></button></th>
+                                            <th style="overflow: visible !important;">Receive Qty <button v-if="master_data.receive_status != 1 && unitPermission.includes(master_data.to_unit_id)" type="button" class="btn btn-sm btn-warning" @click="copyAllReceiveQty()"><i class="fa fa-clone"></i></button></th>
+                                        </tr>
+                                        <tr class="sticky-head2">
+                                            <td style="font-weight: 600 !important;text-align: right;" :colspan="master_data.columns.filter(col => col.visible).length+8">Total</td>
+                                            <td style="font-weight: 600 !important;text-align: center;">{{ master_data.accessories.reduce((total,item) => parseInt(total)+parseInt(item.transfer_qty||0),0) }}</td>
+                                            <td style="font-weight: 600 !important;text-align: center;">{{ master_data.accessories.reduce((total,item) => parseInt(total)+parseInt(item.receive_qty||0),0) }}</td>
                                         </tr>
                                     </thead>
                                     <tbody>
@@ -362,13 +368,13 @@
                                             </template>
                                             <td  class="text-center" >{{ acc.uom_name }}</td>
                                             <td  class="text-center">{{ acc.transfer_qty }}</td>
-                                            <td class="text-center">
+                                            <td class="text-center" :class="Number(acc.receive_qty) > 0 ? 'table-success' : 'table-danger'">
                                                 <template v-if="master_data.receive_status != 1 && unitPermission.includes(master_data.to_unit_id)">
                                                      <input type="text" v-model="acc.receive_qty" style="min-width:100px;" :ref="`acc_receive_qty_${index}`" @input="validateReceiveQty(acc)"
                                                 @keydown.enter.prevent="focusNext('acc_receive_qty',index)"
                                                 @keydown.up.prevent="focusPrev('acc_receive_qty', index)"
                                                 @keydown.down.prevent="focusNext('acc_receive_qty', index)"
-                                                :id="`acc_receive_qty_${index}`" class="form-control text-center" />
+                                                :id="`acc_receive_qty_${index}`" class="form-control form-control-sm text-center bg-white" />
                                                 </template>
                                                 <template v-else>
                                                     {{ acc.receive_qty }}
@@ -376,11 +382,7 @@
                                                
                                             </td>
                                         </tr>
-                                        <tr>
-                                            <td style="font-weight: 600 !important;text-align: right;" :colspan="master_data.columns.filter(col => col.visible).length+8">Total</td>
-                                            <td style="font-weight: 600 !important;text-align: center;">{{ master_data.accessories.reduce((total,item) => parseInt(total)+parseInt(item.transfer_qty||0),0) }}</td>
-                                            <td style="font-weight: 600 !important;text-align: center;">{{ master_data.accessories.reduce((total,item) => parseInt(total)+parseInt(item.receive_qty||0),0) }}</td>
-                                        </tr>
+                                        
                                     </tbody>
                                 </table>
                             </div>
@@ -1278,5 +1280,22 @@ span.pull-right.cursor-pointer.position-absolute {
 }
 a.dropdown-item.btn:hover {
     background: #f1f1f1;
+}
+.sticky-head2{
+        position: sticky;
+        top: 25px;
+        z-index: 999;
+        background-color: #fff;
+    }
+    .form-control-sm{
+    height: 25px !important;
+    border-radius: 4px;
+}
+.fabric-table th,
+.fabric-table td{
+    white-space: nowrap;
+    max-width: 120px;
+    overflow: hidden;
+    text-overflow: ellipsis;
 }
 </style>

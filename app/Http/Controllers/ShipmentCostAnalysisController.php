@@ -132,7 +132,7 @@ class ShipmentCostAnalysisController extends Controller
                                     ->select(
                                         'o.order_id',
                                         DB::raw("SUM(bom.testing_cost+bom.commercial_cost + bom.inspection_cost + bom.freight_cost + bom.courier_cost + bom.certificate_cost + bom.common_ho_cost) as other_cost"),
-                                        DB::raw("SUM(bom.testing_cost+bom.post_commercial_cost + bom.post_inspection_cost + bom.post_freight_cost + bom.post_courier_cost + bom.post_certificate_cost + bom.post_common_ho_cost) as actual_other_cost")
+                                        DB::raw("SUM(bom.post_testing_cost+bom.post_commercial_cost + bom.post_inspection_cost + bom.post_freight_cost + bom.post_courier_cost + bom.post_certificate_cost + bom.post_common_ho_cost) as actual_other_cost")
                                     )
                                     ->get()
                                     ->keyBy('order_id');

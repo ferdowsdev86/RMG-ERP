@@ -552,6 +552,7 @@ class CostOfMaterialReportController extends Controller
             ->whereIn('mr_order_entry_order_id', $orderIds)
             ->where('opr_type', 2)
             ->whereNotIn('mr_operation_opr_id', [9, 16, 17])
+             ->groupBy('mr_order_entry_order_id')
             ->get()
             ->keyBy('order_id');
                                         

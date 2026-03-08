@@ -308,7 +308,9 @@ class StoreService extends BaseService
                     'mtc.tape_color',
                     'mss.shade_name',
                     'mtex.tex_name',
-                    'sad.size',
+                    DB::raw("COALESCE(sad.size, size.mr_product_pallete_name) as size"),
+                    // 'sad.size',
+                    'sad.size_id',
                     'sad.size_length',
                     'mb.name as brand_name',
                     'sad.pi_uom_id',
@@ -330,6 +332,7 @@ class StoreService extends BaseService
                     ) as grp_key'),
                 )
                 ->leftjoin('mr_article as ma', 'sad.art_id', '=', 'ma.id')
+                ->leftjoin('mr_product_size as size', 'sad.size_id', '=', 'size.id')
                 ->leftjoin('mr_purchase_order as mpo', 'sad.po_id', '=', 'mpo.po_id')
                 ->leftjoin('mr_tape_color as mtc', 'sad.tape_id', '=', 'mtc.id')
                 ->leftjoin('mr_supplier_shades as mss', 'sad.shade_id', '=', 'mss.id')
@@ -443,6 +446,7 @@ class StoreService extends BaseService
                     // dd( $q);
                     $order_details = $orders[$q->gi_order_id] ?? [];
                     return (array) [
+                        "gi_id" => $q->gi_id,
                         "unit_name" => $unit[$q->unit_id]??null,
                         "receive_date" => $q->receive_date,
                         "supplier" => $supplier[$q->mr_supplier_id]->sup_name ?? '',
@@ -481,7 +485,7 @@ class StoreService extends BaseService
                         "size_length" => $q->size_length ?? '',
                         "brand_name" => $q->brand_name ?? '',
                     ];
-                });
+                })->sortBy('gi_id')->values();
             }
 
             // dd($data);

@@ -327,34 +327,31 @@
                 </tr>
               </table>
 
-              <h4 class="mt-4 font-weight-bold">Summary As of {{ timestamp }}</h4>
-              <table class="table table-bordered mb-0">
-                <tr class="bg-aliceblue text-center">
-                  <th class="py-1 text-left bg-aliceblue" width="250">Period</th>
-                  <th class="py-1">01-30</th>
-                  <th class="py-1">31-60</th>
-                  <th class="py-1">61-90</th>
-                  <th class="py-1">> 90</th>
-                  <th class="py-1">Total</th>
-                </tr>
-                <tr class="text-center">
-                  <th class="py-1 text-left bg-aliceblue">Amount</th>
-                  <td class="py-1">{{ formattedNumber(responseData.total.due_30) }}</td>
-                  <td class="py-1">{{ formattedNumber(responseData.total.due_60) }}</td>
-                  <td class="py-1">{{ formattedNumber(responseData.total.due_90) }}</td>
-                  <td class="py-1">{{ formattedNumber(responseData.total.due_120) }}</td>
-                  <td class="py-1 double-underline">
-                    {{
-                      formattedNumber(
-                        responseData.total.due_30 +
-                          responseData.total.due_60 +
-                          responseData.total.due_90 +
-                          responseData.total.due_120
-                      )
-                    }}
-                  </td>
-                </tr>
-              </table>
+              <template v-if="![4,5].includes(filter.bill_type)">
+                <h4 class="mt-4 font-weight-bold">Summary As of {{ timestamp }}</h4>
+                <table class="table table-bordered mb-0">
+                  <tr class="bg-aliceblue text-center">
+                    <th class="py-1 text-left bg-aliceblue" width="250">Period</th>
+                    <th class="py-1">01-30</th>
+                    <th class="py-1">31-60</th>
+                    <th class="py-1">61-90</th>
+                    <th class="py-1">> 90</th>
+                    <th class="py-1">Total</th>
+                  </tr>
+                  <tr class="text-center">
+                    <th class="py-1 text-left bg-aliceblue">Amount</th>
+                    <td class="py-1">{{ formattedNumber(responseData.total.due_30) }}</td>
+                    <td class="py-1">{{ formattedNumber(responseData.total.due_60) }}</td>
+                    <td class="py-1">{{ formattedNumber(responseData.total.due_90) }}</td>
+                    <td class="py-1">{{ formattedNumber(responseData.total.due_120) }}</td>
+                    <td class="py-1 double-underline">
+                      {{
+                        formattedNumber(responseData.total.due_30 + responseData.total.due_60 + responseData.total.due_90 + responseData.total.due_120)
+                      }}
+                    </td>
+                  </tr>
+                </table>  
+              </template>
             </template>
           </div>
         </div>

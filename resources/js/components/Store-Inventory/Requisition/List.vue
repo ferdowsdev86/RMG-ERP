@@ -303,6 +303,15 @@
                         textAlign: 'center',
                     },
                     {
+                        title: "App. Cons.",
+                        type: "text",
+                        key: "approved_consumption",
+                        isVisible: true,
+                        isFilter: false,
+                        orderable: true,
+                        textAlign: 'center',
+                    },
+                    {
                         title: "Requisition Date",
                         type: "daterange",
                         key: "requisition_date",
@@ -454,7 +463,7 @@
             }
         },
         created() {
-            this.tableData = this.attributes.requisition;
+            // this.tableData = this.attributes.requisition;
             const unitColumn = this.columns.find(column => column.key === 'unit_name');
             if (unitColumn) {
                 unitColumn.options = Object.keys(this.attributes.units).map(key => ({ value: key, label: this.attributes.units[key] }));

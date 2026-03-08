@@ -293,9 +293,12 @@
                                                                     {{ parseFloat(oc.pi_consumption).toFixed(4) }}
                                                                 </td>
                                                                 <td style="text-align: center;">
+                                                                    <!-- <a @click="onClickRequisition(oc)" class="text-primary">{{ parseFloat(oc.consumption).toFixed(4) }}</a> -->
                                                                     {{ parseFloat(oc.consumption).toFixed(4) }}
                                                                 </td>
-                                                                <td style="text-align: center;" :class="oc.achieve_consumption > oc.consumption?'text-red':''">
+                                                                <td style="text-align: center;" :class="{
+                                                                  'text-red': oc.achieve_consumption > oc.consumption || oc.achieve_consumption <= oc.consumption * 0.7
+                                                                }">
                                                                     {{
                                                                         parseFloat(oc.achieve_consumption).toFixed(4)
                                                                     }}
@@ -312,7 +315,8 @@
                                                                     }}
                                                                 </td>
                                                                 <td style="text-align: center;">
-                                                                    {{ parseFloat(oc.issue_qty).toFixed(2) }}
+                                                                    <a class="text-primary" @click="onClickIssueDetials(oc.issue_history)"> {{ parseFloat(oc.issue_qty).toFixed(2) }}
+                                                                    </a>
                                                                 </td>
                                                                 
                                                                 <td style="text-align: center;">
@@ -338,7 +342,8 @@
                                                                     {{ parseFloat(clr.pi_consumption).toFixed(4) }}
                                                                 </td>
                                                                 <td style="text-align: center;">
-                                                                    {{ parseFloat(clr.consumption).toFixed(4) }}
+                                                                    <!-- {{ parseFloat(clr.consumption).toFixed(4) }} -->
+                                                                    <a @click="onClickRequisition(clr)" class="text-primary">{{ parseFloat(clr.consumption).toFixed(4) }}</a>
                                                                 </td>
                                                                 <td style="text-align: center;">
                                                                     {{
@@ -890,6 +895,83 @@
                 </div>
             </div>
         </div>
+        <div id="right_modal_item" v-if="modal_issue_history.modalFlag" role="dialog" aria-labelledby="right_modal_item"
+            class="modal right fade show" aria-modal="true" style="display: block; background: rgba(0, 0, 0, 0.5)">
+            <div class="modal-dialog modal-lg right-modal-width" role="document" style="height:350px;width: 600px !important;left: 25%;top: 50px;background: #fff;box-shadow: rgb(71 70 70) 0px 0px 5px 2px;border-radius: 10px;min-height: 100px;margin-bottom: 50px;">
+                <div class="modal-content">
+                    <div class="modal-header">
+                        <div class="col-md-12 d-flex p-0 m-0">
+                            <div class="col-md-12 text-left d-flex p-0">
+                                <a class="view prev_btn-job" @click="modal_issue_history.modalFlag=false" >
+                                    <i class="las la-chevron-left"></i>
+                                </a>
+                                <h5 class="modal-title right-modal-title text-center capitalize" id="modal-title-right">Issue Details</h5>
+                            </div>
+                        </div>
+
+                    </div>
+                    <div class="modal-body" style="padding-top: 0;">
+                        <div class="report-section-fixed pb-0 pl-40">
+                            <template v-if="modal_issue_history.category == 1">
+                                <table class="table table-bordered table-hover table-fixed preview-po">
+                                    <thead>
+                                        <tr class="bg-success">
+                                            <th>Order</th>
+                                            <th>Quantity</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        <tr v-for="row in modal_issue_history?.data?.history">
+                                            <td>{{ row.order_no }}</td>
+                                            <td>{{ row.total_issue_qty }}</td>
+                                        </tr>
+                                        <tr>
+                                            <td >Total</td>
+                                            <td >{{ parseFloat(modal_issue_history?.data?.total_issue_qty).toFixed(2) }}</td>
+                                        </tr>
+                                    </tbody>
+                                </table>
+                            </template>
+                            <template v-else>
+                                <div v-if="modal_issue_history.loader">
+                                    <div class="animationLoading"><div id="container-loader"><div id="one"></div><div id="two"></div><div id="three"></div></div><div id="four"></div><div id="five"></div><div id="six"></div></div>
+                                </div>
+                                <div v-else>
+                                    <table class="table table-bordered table-hover table-fixed preview-po">
+                                        <thead>
+                                            <tr class="bg-success">
+                                                <th>Requisition No</th>
+                                                <th>Requisition Date</th>
+                                                <th>Issue Qty</th>
+                                                <th>Type</th>
+                                                <th>Approve Consumption</th>
+                                                <th>Approve By</th>
+                                            </tr>
+                                        </thead>
+                                        <tbody>
+                                            <tr v-for="row in modal_issue_history?.data">
+                                                <td>{{ row.requisition_no }}</td>
+                                                <td>{{ row.requisition_date }}</td>
+                                                <td>{{ Math.round(row.issue_qty) }}</td>
+                                                <td>{{ row.requisition_type }}</td>
+                                                <td>{{ parseFloat(row.consumption).toFixed(4) }}</td>
+                                                <td>{{ row.approval_name }}</td>
+                                            </tr>
+                                            <tr>
+                                                <td colspan="4"></td>
+                                                <td >{{ parseFloat(modal_issue_history?.info?.consumption).toFixed(4) }}</td>
+                                                <td ></td>
+                                            </tr>
+                                        </tbody>
+                                    </table>
+                                </div>
+                            </template>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
         <LaysheetDetails v-if="actualQtyModal" :item="actualQtyData" @hideModal="actualQtyModal = false" />
     </div>
 </template>
@@ -924,6 +1006,13 @@ export default {
             modal_orders:{
                 modalFlag: false,
                 data: []
+            },
+            modal_issue_history:{
+                loader: false,
+                info: null,
+                modalFlag: false,
+                data: [],
+                category: 1
             },
             styleList:[],
             order_list:[],
@@ -1196,6 +1285,11 @@ export default {
             this.modal_orders.data = data;
             this.modal_orders.modalFlag = true;
         },
+        onClickIssueDetials(data) {
+            this.modal_issue_history.data = data;
+            this.modal_issue_history.modalFlag = true;
+            this.modal_issue_history.category = 1;
+        },
         onOrderSearch(search, loading) {
             if (search.length) {
                 clearTimeout(this.delayTimeout);
@@ -1216,6 +1310,32 @@ export default {
                 }, 1000);
             }
         },
+        async onClickRequisition(row) {
+            this.modal_issue_history.loader = true;
+            this.modal_issue_history.info = row;
+            this.modal_issue_history.modalFlag = true;
+            this.modal_issue_history.category = 2;
+            await axios
+                .get('/cutting-reconciliation-requisition-history', {
+                    params: {
+                        unit_id: row.unit_id,
+                        order_id: row.order_id,
+                        clr_id: row.clr_id
+                    }
+
+                })
+                .then((res) => {
+                    if(res.data.type == 'success'){ 
+                        this.modal_issue_history.data = res.data.data;
+                        this.modal_issue_history.loader = false;
+                    } else {
+                        $.notify(res.data.message, res.data.type);
+                    }
+                })
+                .catch((err) => {
+                    console.log(err);
+                });
+        }
     },
 
 };

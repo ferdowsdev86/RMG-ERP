@@ -237,6 +237,7 @@ class NewBookingService
                 }
             }
             $data['items'] = collect($this->booking_items)->values()->toArray();
+            dd($data['items']);
         } catch (\Exception $th) {
             $data['status'] = 'error';
             $this->error_msg[] = $th->getMessage();
@@ -316,20 +317,31 @@ class NewBookingService
 
             })
             ->whereIn('cpd.mr_order_bom_costing_booking_id',collect($bookingData)->pluck('bom_id')->all())
-            ->selectRaw("cpm.booking_master_id,cpm.id,cpd.mr_order_bom_costing_booking_id as bom_id,cpd.order_id,cpd.bom_type,cpd.mr_cat_item_id as item_id,cpd.pi_value as value,cpm.ref_pi_id,
+            ->selectRaw("cpm.booking_master_id,cpm.booking_master_ids,cpm.id,cpd.mr_order_bom_costing_booking_id as bom_id,cpd.order_id,cpd.bom_type,cpd.mr_cat_item_id as item_id,cpd.pi_value as value,cpm.ref_pi_id,
             CONCAT_WS('_',cpd.mr_order_bom_costing_booking_id,cpd.order_id,cpd.bom_type,cpd.mr_cat_item_id) as group_key,cpm.cancel_status")
             ->get();
+        $bookingMasterIds = [];
+        foreach ($piData as $pi) {
+            if ($pi->booking_master_ids) {
+                // merge exploded array into main array
+                $bookingMasterIds = array_merge($bookingMasterIds, explode(',', $pi->booking_master_ids));
+            } else {
+                $bookingMasterIds[] = $pi->booking_master_id;
+            }
+        }
+
+        // Remove duplicates if needed
+        $bookingMasterIds = array_unique($bookingMasterIds);
 
         $regularPi        = collect($piData)->whereNull('ref_pi_id');
         $revisionPi       = collect($piData)->whereNotNull('ref_pi_id');
         $cancelPi         = collect($piData)->where('cancel_status',1);
         $regularPi        = collect($regularPi)->whereNotIn('id',collect($revisionPi)->pluck('ref_pi_id')->unique()->all());
-        $booking_items    = collect($bookingData)->whereNotIn('id',collect($piData)->pluck('booking_master_id')->unique()->all());
-        
-        $this->previousBookingValue  =  collect($regularPi)->merge($revisionPi)->merge($booking_items)->groupBy('group_key')->map(function($q){
+        $booking_items    = collect($bookingData)->whereNotIn('id',$bookingMasterIds);
+
+        $this->previousBookingValue  =  collect($regularPi)->merge($booking_items)->groupBy('group_key')->map(function($q){
             return collect($q)->sum('value');
         })->toArray();
-
         $previouslyBookedbomIds = collect($bookingData)->pluck('bom_id')->unique()->filter()->values();
         $getItemNames = collect($this->booking_items)->pluck('item')->unique()->toArray();
 

@@ -153,7 +153,7 @@
                                                             <span v-if="_row.bundle_category == 1">
                                                                 ({{ _row.ref_po_no != null?_row.ref_po_no:_row.po_no }}) - {{ _row.country_name }}
                                                             </span>
-                                                            - Group: {{ item.group_list && item.group_list[sk] ? item.group_list[sk] : '' }}
+                                                            - Group: {{ _row.group }}
                                                             
                                                         </td>
                                                         <td>{{ _row.start_ply }}</td>

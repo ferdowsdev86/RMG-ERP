@@ -189,17 +189,15 @@
                                                         <span v-if="data.is_rejected == 1" class="mt-2 badge border border-danger text-danger mt-2">Rejected</span>
                                                     </td>
                                                     <td>
-                                                        <button type="button" class="btn btn-sm btn-info" @click="viewData = data, viewChallanId = data.id, viewModal = true">View</button>
+                                                        <button type="button" class="btn btn-xs btn-info" @click="viewData = data, viewChallanId = data.id, viewModal = true">View</button>
                                                         <template v-if="data.is_floating == 1 && unitPermission.includes(data.to_unit_id)">
                                                             <template v-if="data.unit_id">
-                                                                <button v-if="data.unit_id" @click="receiveStoreChallan(data.id, key)" type="button" class="btn btn-sm btn-outline-success">Receive</button>
-                                                                <button @click="rejectStoreChallan(data.id, key)" type="button" class="btn btn-sm btn-outline-danger">Reject</button>
+                                                                <button v-if="data.unit_id" @click="receiveStoreChallan(data.id, key)" type="button" class="btn btn-xs btn-outline-success">Receive</button>
+                                                                <button @click="rejectStoreChallan(data.id, key)" type="button" class="btn btn-xs btn-outline-danger">Reject</button>
                                                             </template> 
-                                                            <template v-else>
-                                                                <button @click="receiveGSLChallan(data.id, key)" type="button" class="btn btn-sm btn-outline-success">Receive</button>
+                                                            <template v-else-if="data.os_unit_id">
+                                                                <button @click="receiveGSLChallan(data.id, key)" type="button" class="btn btn-xs btn-outline-success">Receive</button>
                                                             </template>
-                                                            
-                                                            
                                                             
                                                         </template>
                                                     </td>

@@ -1121,6 +1121,15 @@ class NewBookingService
         $data['price_variation']    = number_format($item['unit_price'] - $item['total_price'],4,'.','');
         $data['required_qty']       = $item['required_qty'];
         $data['extra_qty']          = null;
+        if($item['costing_uom'] === 'Gross'){
+                $data['required_qty'] = round($data['required_qty']/144, 2);
+            }elseif($item['costing_uom'] === 'Dozen'){
+                $data['required_qty'] = round($data['required_qty']/12, 2);
+            }elseif($this->buyer_id === 68 && $item['costing_uom'] === 'Yard'){
+                $data['required_qty'] = floor($data['required_qty']);
+            }else{
+                $data['required_qty'] = round($data['required_qty']);
+            }
         if(isset($this->buyer_items[$item['bom_id']]))
         {
             foreach ($this->buyer_items[$item['bom_id']] as $el) {

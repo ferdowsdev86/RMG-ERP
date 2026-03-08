@@ -258,6 +258,25 @@
   .export-dropdown:hover .export-dropdown-content {
     display: block;
   }
+
+  .attendance-badge {
+    font-size: 0.7rem;
+    padding: 2px 6px;
+    border-radius: 4px;
+    margin-left: 5px;
+  }
+  .badge-present {
+    background-color: #28a745;
+    color: white;
+  }
+  .badge-absent {
+    background-color: #dc3545;
+    color: white;
+  }
+  .badge-partial {
+    background-color: #ffc107;
+    color: black;
+  }
 </style>
 @endpush
 
@@ -425,7 +444,7 @@
           </div>
 
           <div class="mt-3">
-            <div class="spinner" id="searchSpinner">
+            <div class="spinner" id="searchSpinner" style="display:none;">
               <i class="fa fa-spinner fa-spin"></i> Searching employees...
             </div>
             <div id="searchResults" class="mt-2" style="max-height: 200px; overflow-y: auto;">
@@ -1096,6 +1115,117 @@ $(document).ready(function () {
     row.find('.amount').val(amount);
   }
 
+  // Add this new function to check employee attendance
+  function checkEmployeeAttendance(empId, dates) {
+      return new Promise((resolve, reject) => {
+          $.ajax({
+              url: "{{ route('check.employee.attendance') }}",
+              type: "POST",
+              data: {
+                  _token: "{{ csrf_token() }}",
+                  emp_id: empId,
+                  dates: dates
+              },
+              success: function(response) {
+                  resolve(response);
+              },
+              error: function(xhr) {
+                  reject(xhr);
+              }
+          });
+      });
+  }
+
+  // Add this new function to check employee trade
+  function checkEmployeeTrade(empId, tradeId) {
+      return new Promise((resolve, reject) => {
+          $.ajax({
+              url: "{{ route('check.employee.trade') }}",
+              type: "POST",
+              data: {
+                  _token: "{{ csrf_token() }}",
+                  emp_id: empId,
+                  trade_id: tradeId
+              },
+              success: function(response) {
+                  resolve(response);
+              },
+              error: function(xhr) {
+                  reject(xhr);
+              }
+          });
+      });
+  }
+
+  // New function to add employee to all dates
+  function addEmployeeToAllDates(empId, empName, allDates) {
+      allDates.forEach(date => {
+          if (!employeeDetails[currentModalContext.tradeId]) {
+              employeeDetails[currentModalContext.tradeId] = {};
+          }
+
+          // Get current employees for this date or initialize empty array
+          let dateEmployees = getCurrentEmployeesArrayForDate(currentModalContext.tradeId, date);
+
+          // Check if employee already exists for this date
+          let exists = dateEmployees.some(emp =>
+              emp.associate_id === empId
+          );
+
+          // Add employee if not exists
+          if (!exists) {
+              dateEmployees.push({
+                  associate_id: empId,
+                  as_name: empName
+              });
+              employeeDetails[currentModalContext.tradeId][date] = dateEmployees;
+          }
+      });
+
+      loadCurrentEmployees();
+      updateAllDateCountsForTrade();
+
+      // Remove from search results if present
+      $(`.add-employee-btn[data-emp-id="${empId}"]`).closest('.employee-list-item').remove();
+
+      let remainingResults = $('#searchResults .employee-list-item').length;
+      if (remainingResults === 0) {
+          $('#searchResults').html('<div class="text-success text-center p-3"><i class="fa fa-check fa-2x mb-2"></i><br>All employees added</div>');
+      }
+  }
+
+  // New function to add employee only for present dates
+  function addEmployeeForPresentDates(empId, empName, allDates, presentDates) {
+      presentDates.forEach(date => {
+          if (!employeeDetails[currentModalContext.tradeId]) {
+              employeeDetails[currentModalContext.tradeId] = {};
+          }
+
+          // Get current employees for this date or initialize empty array
+          let dateEmployees = getCurrentEmployeesArrayForDate(currentModalContext.tradeId, date);
+
+          // Check if employee already exists for this date
+          let exists = dateEmployees.some(emp =>
+              emp.associate_id === empId
+          );
+
+          // Add employee if not exists
+          if (!exists) {
+              dateEmployees.push({
+                  associate_id: empId,
+                  as_name: empName
+              });
+              employeeDetails[currentModalContext.tradeId][date] = dateEmployees;
+          }
+      });
+
+      loadCurrentEmployees();
+      updateAllDateCountsForTrade();
+
+      // Remove from search results if present
+      $(`.add-employee-btn[data-emp-id="${empId}"]`).closest('.employee-list-item').remove();
+  }
+
 
   $(document).on('click', '.edit-employee-btn', function () {
     currentModalContext.tradeId = $(this).data('trade-id');
@@ -1210,54 +1340,153 @@ $(document).ready(function () {
   });
 
 
-  $(document).on('click', '.add-employee-btn', function () {
-    let empId = $(this).data('emp-id');
-    let empName = $(this).data('emp-name');
-
-    // Add employee to ALL selected dates for this trade
-    let allDates = currentData.dates || [];
-    allDates.forEach(date => {
-      if (!employeeDetails[currentModalContext.tradeId]) {
-        employeeDetails[currentModalContext.tradeId] = {};
+  // Modified add employee click handler
+  $(document).on('click', '.add-employee-btn', async function () {
+      let empId = $(this).data('emp-id');
+      let empName = $(this).data('emp-name');
+      let allDates = currentData.dates || [];
+      let tradeId = currentModalContext.tradeId;
+      
+      // Show loading state
+      let originalText = $(this).html();
+      $(this).prop('disabled', true).html('<i class="fa fa-spinner fa-spin"></i> Checking...');
+      
+      try {
+          // First check if employee's trade matches
+          let tradeCheck = await checkEmployeeTrade(empId, tradeId);
+          
+          if (!tradeCheck.success) {
+              Swal.fire({
+                  icon: 'error',
+                  title: 'Trade Mismatch',
+                  html: `
+                      <div class="text-center">
+                          <i class="fa fa-exclamation-triangle text-warning mb-3" style="font-size: 3rem;"></i>
+                          <h5 class="text-danger">Employee cannot be added!</h5>
+                          <p class="mb-2"><strong>${empName}</strong> (${empId})</p>
+                          <p class="text-muted">${tradeCheck.message || 'Employee trade does not match the selected trade'}</p>
+                          <div class="mt-3 p-2 bg-light rounded">
+                              <small class="text-muted">Expected Trade: <strong>${currentModalContext.tradeName}</strong></small>
+                          </div>
+                      </div>
+                  `,
+                  confirmButtonColor: '#089bab',
+                  confirmButtonText: 'OK'
+              });
+              
+              // Reset button
+              $(this).prop('disabled', false).html(originalText);
+              return;
+          }
+          
+          // Check attendance for all dates
+          let attendanceCheck = await checkEmployeeAttendance(empId, allDates);
+          
+          if (!attendanceCheck.success) {
+              // Show absent dates
+              let absentDatesHtml = '';
+              if (attendanceCheck.absent_dates && attendanceCheck.absent_dates.length > 0) {
+                  absentDatesHtml = attendanceCheck.absent_dates.map(date => 
+                      `<span class="badge bg-danger me-1 mb-1">${date}</span>`
+                  ).join('');
+              }
+              
+              Swal.fire({
+                  icon: 'warning',
+                  title: 'Employee Absent',
+                  html: `
+                      <div class="text-center">
+                          <i class="fa fa-calendar-times text-warning mb-3" style="font-size: 3rem;"></i>
+                          <h5 class="text-warning">Employee was absent on some dates!</h5>
+                          <p class="mb-2"><strong>${empName}</strong> (${empId})</p>
+                          <div class="mt-3">
+                              <p class="text-muted mb-2">Absent on:</p>
+                              <div class="p-2 bg-light rounded">
+                                  ${absentDatesHtml}
+                              </div>
+                          </div>
+                          <p class="mt-3 text-muted small">Employee will be added only for present dates.</p>
+                      </div>
+                  `,
+                  showCancelButton: true,
+                  confirmButtonText: '<i class="fa fa-plus"></i> Add for Present Dates',
+                  cancelButtonText: '<i class="fa fa-times"></i> Cancel',
+                  confirmButtonColor: '#28a745',
+                  cancelButtonColor: '#6c757d'
+              }).then((result) => {
+                  if (result.isConfirmed) {
+                      // Add employee only for present dates
+                      addEmployeeForPresentDates(empId, empName, allDates, attendanceCheck.present_dates);
+                      
+                      Swal.fire({
+                          icon: 'success',
+                          title: 'Employee Added',
+                          html: `
+                              <div class="text-center">
+                                  <p><strong>${empName}</strong> (${empId})</p>
+                                  <p class="text-muted mb-2">Added for present dates:</p>
+                                  <div class="p-2 bg-light rounded">
+                                      ${attendanceCheck.present_dates.map(date => 
+                                          `<span class="badge bg-success me-1 mb-1">${date}</span>`
+                                      ).join('')}
+                                  </div>
+                              </div>
+                          `,
+                          confirmButtonColor: '#28a745',
+                          timer: 2000,
+                          showConfirmButton: false
+                      });
+                  }
+                  // Reset button
+                  $(this).prop('disabled', false).html(originalText);
+              });
+          } else {
+              // Employee present on all dates, proceed with addition
+              Swal.fire({
+                  icon: 'success',
+                  title: 'Employee Eligible',
+                  html: `
+                      <div class="text-center">
+                          <i class="fa fa-check-circle text-success mb-3" style="font-size: 3rem;"></i>
+                          <h5 class="text-success">Employee is eligible!</h5>
+                          <p class="mb-2"><strong>${empName}</strong> (${empId})</p>
+                          <p class="text-muted">Present on all selected dates</p>
+                      </div>
+                  `,
+                  showCancelButton: true,
+                  confirmButtonText: '<i class="fa fa-plus"></i> Add Employee',
+                  cancelButtonText: '<i class="fa fa-times"></i> Cancel',
+                  confirmButtonColor: '#28a745',
+                  cancelButtonColor: '#6c757d'
+              }).then((result) => {
+                  if (result.isConfirmed) {
+                      // Add employee to ALL selected dates
+                      addEmployeeToAllDates(empId, empName, allDates);
+                      
+                      Swal.fire({
+                          icon: 'success',
+                          title: 'Employee Added',
+                          text: `${empName} (${empId}) added to all dates successfully`,
+                          confirmButtonColor: '#28a745',
+                          timer: 1500,
+                          showConfirmButton: false
+                      });
+                  }
+                  // Reset button
+                  $(this).prop('disabled', false).html(originalText);
+              });
+          }
+      } catch (error) {
+          console.error('Error checking employee:', error);
+          Swal.fire({
+              icon: 'error',
+              title: 'Error',
+              text: 'Error checking employee eligibility',
+              confirmButtonColor: '#dc3545'
+          });
+          // Reset button
+          $(this).prop('disabled', false).html(originalText);
       }
-
-      // Get current employees for this date or initialize empty array
-      let dateEmployees = getCurrentEmployeesArrayForDate(currentModalContext.tradeId, date);
-
-      // Check if employee already exists for this date
-      // FIXED: Use associate_id for comparison
-      let exists = dateEmployees.some(emp =>
-        emp.associate_id === empId
-      );
-
-      // Add employee if not exists
-      if (!exists) {
-        dateEmployees.push({
-          associate_id: empId,
-          as_name: empName
-        });
-        employeeDetails[currentModalContext.tradeId][date] = dateEmployees;
-      }
-    });
-
-    loadCurrentEmployees();
-    updateAllDateCountsForTrade();
-
-    $(this).closest('.employee-list-item').remove();
-
-    let remainingResults = $('#searchResults .employee-list-item').length;
-    if (remainingResults === 0) {
-      $('#searchResults').html('<div class="text-success text-center p-3"><i class="fa fa-check fa-2x mb-2"></i><br>All employees added</div>');
-    }
-
-    Swal.fire({
-        icon: 'success',
-        title: 'Employee Added',
-        text: `${empName} (${empId}) added to all dates successfully`,
-        confirmButtonColor: '#28a745',
-        timer: 1500,
-        showConfirmButton: false
-    });
   });
 
 

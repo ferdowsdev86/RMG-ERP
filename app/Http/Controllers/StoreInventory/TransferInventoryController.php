@@ -84,7 +84,7 @@ class TransferInventoryController extends Controller
             ->select([
                 'c.id',
                 'c.challan_no',
-                'c.challan_date',
+                'c.challan_date','c.unit_id',
                 DB::raw("
                     CASE
                         WHEN c.unit_id = 1 THEN 'MBM'

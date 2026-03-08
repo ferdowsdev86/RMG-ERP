@@ -141,7 +141,15 @@ class NewChallanController extends Controller
         ->where('m.challan_type',2)
         ->where('m.wash_type','<>',2)
         ->where('m.draft_status',2)
-        ->selectRaw("m.challan_no,m.challan_date,m.wash_type,m.wash_return_type,m.unit_id,m.to_unit_id,c.shift_qty,c.received_qty,c.reject_qty,c.stl_no,c.order_code,c.po_no,c.clr_name,cnt.cnt_name,b.b_name,po.po_ex_fty,po.po_qty")
+        ->selectRaw("m.challan_no,m.challan_date,m.wash_type,m.wash_return_type,m.unit_id,m.to_unit_id,
+        c.shift_qty,c.received_qty,c.reject_qty,c.stl_no,c.order_code,c.po_no,c.clr_name,cnt.cnt_name,
+        b.b_name,po.po_ex_fty,po.po_qty,CASE 
+        WHEN m.to_unit_id = 1 THEN 'MBM' 
+        WHEN m.to_unit_id=2 THEN 'CEIL' 
+        WHEN m.to_unit_id=3 THEN 'AQL' 
+        WHEN m.to_unit_id=8 THEN 'CEW-1' 
+        WHEN m.to_unit_id=17 THEN 'CEW-2' 
+        END to_unit ")
         ->orderBy('m.id')
         ->get();
         return response()->json($challan_data);
@@ -1387,9 +1395,9 @@ class NewChallanController extends Controller
                                 $newRoll[$roll->roll_no] = $newRollNo;
                                 $clonedRoll = $roll->replicate();
                                 $clonedRoll->roll_no = $newRollNo;
-                                $clonedRoll->inv_yds = $rollData['actual_qty'] - ($rollData['transfer_qty'] ?? 0);
+                                $clonedRoll->inv_yds = 0;
                                  $clonedRoll->inv_mtr =  round($clonedRoll->inv_yds * 0.9144,2);
-                                $clonedRoll->act_yds = null;
+                                $clonedRoll->act_yds = $rollData['actual_qty'] - ($rollData['transfer_qty'] ?? 0);
                                 $clonedRoll->created_at = $cloneDate;
                                 $clonedRoll->updated_at = $cloneDate;
                                  $clonedRoll->ref_fcr_id = $roll->id;
@@ -1416,7 +1424,7 @@ class NewChallanController extends Controller
                                 $clonedStInv->save();
                             }
                         }
-                        $fabricRolls = FabricColorRoll::whereIn('id',$fcr_ids)->get();
+                        $fabricRolls = FabricColorRoll::whereIn('id',$fcr_ids)->lockForUpdate()->get();
                         foreach ($fabricRolls as $key => $fabric_roll) {
                             $fabric_roll->unit_id = 16;
                             $fabric_roll->inv_yds = $fcrQty[$fabric_roll->id] ?? $fabric_roll->inv_yds;
@@ -1427,7 +1435,7 @@ class NewChallanController extends Controller
                         {
                             $stockGroups = StInventory::whereIn('id',$st_inv_ids)
                             ->selectRaw("order_id,clr_id,art_id,item_id,SUM(remaining_qty) as qty,roll_stage")
-                            ->groupBy('order_id','clr_id','art_id','item_id','roll_stage')
+                            ->groupBy('order_id','clr_id','art_id','item_id','unit_id','roll_stage')
                             ->get();
 
                             if(!$stockGroups->isEmpty())
@@ -1437,8 +1445,9 @@ class NewChallanController extends Controller
                                         'order_id' => $stock->order_id,
                                         'clr_id' => $stock->clr_id,
                                         'art_id' => $stock->art_id,
-                                        'item_id' => $stock->item_id
-                                    ])->first();
+                                        'item_id' => $stock->item_id,
+                                        'unit_id' => $request->to_unit,
+                                    ])->lockForUpdate()->first();
                                     if($stStock)
                                     {
                                         if($stock->roll_stage == 1)
@@ -1453,7 +1462,7 @@ class NewChallanController extends Controller
                                     }
                                 }
                             }
-                            $stInvRolls = StInventory::whereIn('id',$st_inv_ids)->get();
+                            $stInvRolls = StInventory::whereIn('id',$st_inv_ids)->lockForUpdate()->get();
                             foreach ($stInvRolls as $st_inv_roll) {
                                 $st_inv_roll->unit_id = 16;
                                 $st_inv_roll->qty = $StInvQty[$st_inv_roll->id] ?? $st_inv_roll->qty;
@@ -1930,53 +1939,63 @@ class NewChallanController extends Controller
                     return $data;
                 }
                 foreach ($request->rolls as $roll) {
+                    $roll['ref_pccg_id'] = $roll['id'];
+                    
                     unset($roll['id'], $roll['pr_challan_master_id'], $roll['title'], $roll['sent_qty'], $roll['created_at'], $roll['updated_at']);
-
-                    $fcr_ids[] = $roll['fcr_id'];
-                    $st_inv_ids[] = $roll['st_inv_id'];
-                    $gsl_challan_rolls[] = collect($roll)->merge(['pr_challan_master_id'=>$pr_challan_master_id,'created_at' => $date])->all();
-                    if(!empty($roll['st_inv_id']))
-                    {
-                        StInventory::where('id',$roll['st_inv_id'])->update(['unit_id' => $request->to_unit,'remaining_qty' => $roll['transfer_qty']]);
-                    }
+                    $roll['pr_challan_master_id'] = $pr_challan_master_id;
+                    $roll['created_at'] = $date;
+                    // $fcr_ids[] = $roll['fcr_id'];
+                    // $st_inv_ids[] = $roll['st_inv_id'];
+                    $gsl_challan_rolls[] = $roll;
+                    // if(!empty($roll['st_inv_id']))
+                    // {
+                    //     StInventory::where('id',$roll['st_inv_id'])->update(['unit_id' => $request->to_unit,'remaining_qty' => $roll['transfer_qty']]);
+                    // }
                 }
-
+                // dd($gsl_challan_rolls);
                 if(count($gsl_challan_rolls) > 0)
                 {
                     DB::table('mbm_production.pr_challan_child_general')->insert($gsl_challan_rolls);
-                    FabricColorRoll::whereIn('id',$fcr_ids)->update(['unit_id' => $request->to_unit]);
-                    if(count($st_inv_ids))
-                    {
-                        $stockGroups = StInventory::whereIn('id',$st_inv_ids)
-                        ->selectRaw("order_id,clr_id,art_id,item_id,SUM(remaining_qty) as qty,roll_stage")
-                        ->groupBy('order_id','clr_id','art_id','item_id','roll_stage')
-                        ->get();
+                    // FabricColorRoll::whereIn('id',$fcr_ids)->update(['unit_id' => $request->to_unit]);
+                    // if(count($st_inv_ids))
+                    // {
+                    //     $stockGroups = StInventory::whereIn('id',$st_inv_ids)
+                    //     ->selectRaw("order_id,clr_id,art_id,item_id,SUM(remaining_qty) as qty,roll_stage")
+                    //     ->groupBy('order_id','clr_id','art_id','item_id','roll_stage')
+                    //     ->get();
 
-                        if(!$stockGroups->isEmpty())
-                        {
-                            foreach ($stockGroups as $stock) {
-                                $stStock = StStocks::where([
-                                    'order_id' => $stock->order_id,
-                                    'clr_id' => $stock->clr_id,
-                                    'art_id' => $stock->art_id,
-                                    'item_id' => $stock->item_id
-                                ])->first();
-                                if($stStock)
-                                {
-                                    if($stock->roll_stage == 1)
-                                    {
-                                        $stStock->qty = $stStock->qty + $stock->qty;
-                                    }elseif ($stock->roll_stage == 2) {
-                                        $stStock->stock = $stStock->stock + $stock->qty;
-                                    }elseif ($stock->roll_stage == 3) {
-                                        $stStock->leftover_qty = $stStock->leftover_qty + $stock->qty;
-                                    }
-                                    $stStock->save();
-                                }
-                            }
-                        }
+                    //     if(!$stockGroups->isEmpty())
+                    //     {
+                    //         foreach ($stockGroups as $stock) {
+                    //             $stStock = StStocks::where([
+                    //                 'order_id' => $stock->order_id,
+                    //                 'clr_id' => $stock->clr_id,
+                    //                 'art_id' => $stock->art_id,
+                    //                 'item_id' => $stock->item_id
+                    //             ])->first();
+                    //             if($stStock)
+                    //             {
+                    //                 if($stock->roll_stage == 1)
+                    //                 {
+                    //                     $stStock->qty = $stStock->qty + $stock->qty;
+                    //                 }elseif ($stock->roll_stage == 2) {
+                    //                     $stStock->stock = $stStock->stock + $stock->qty;
+                    //                 }elseif ($stock->roll_stage == 3) {
+                    //                     $stStock->leftover_qty = $stStock->leftover_qty + $stock->qty;
+                    //                 }
+                    //                 $stStock->save();
+                    //             }
+                    //         }
+                    //     }
                         
-                    }
+                    // }
+                }
+                if ($pr_challan_master_id) {
+                    $challanMaster = PrChallanMaster::find($pr_challan_master_id);
+                    
+                    $challanMaster->update([
+                        'store_rcv_status' => PrChallanMaster::STORE_RCV_STATUS_FLOATING,
+                    ]);
                 }
             }
             $data['challan_id'] = $pr_challan_master_id;
@@ -3629,7 +3648,7 @@ class NewChallanController extends Controller
                 ->when($po_no,function($q) use ($po_no){
                     $q->where('po.po_no','like',"%{$po_no}%");
                 })
-                ->where('o.is_closed','<>',1)
+                ->where('o.wash_close',1)
                 ->where('po.po_qty','>',0)
                 ->where('po.po_ex_fty','>',date('Y-m-01', strtotime('-6 months')))
                 ->selectRaw("po.po_id,po.po_no,po.po_ex_fty,po.po_qty,o.order_code,s.stl_no,b.b_id,b.b_name,

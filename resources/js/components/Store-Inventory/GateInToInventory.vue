@@ -260,7 +260,7 @@
                                                         </div>
                                                     </div>
 
-                                                    <div class="col-2 pl-0 pr-0 pt-0" v-if="isFabric">
+                                                    <div class="col-2 pl-0 pr-0 pt-0">
                                                         <div class="custom-control custom-checkbox custom-checkbox-color-check text-center pl-0" style="position: relative;">
                                                             <input type="checkbox" id="has_leftover" class="custom-control-input bg-primary unit" v-model="fields.has_leftover" @change="leftoverToggle()" value="1">
                                                             <label for="has_leftover" class="custom-control-label"><span style="position: absolute; top: 0.30rem;">Leftover</span></label>
@@ -430,7 +430,7 @@
                                                                     Aging
                                                                 </th>
                                                                 <th rowspan="2" style="background: linear-gradient(to right, #089bab 0, #0db5c8 100%)" v-if="(availableColumn[categoryName].find(({ name }) => name === 'Receive')).isVisible">Receive</th>
-                                                                <th :colspan="Number((availableColumn[categoryName].find(({ name }) => name === 'In Process')).isVisible) + Number((availableColumn[categoryName].find(({ name }) => name === 'Inventory')).isVisible) " class="text-center" v-if="(availableColumn[categoryName].find(({ name }) => name === 'In Process')).isVisible || (availableColumn[categoryName].find(({ name }) => name === 'Inventory')).isVisible">Inventory</th>
+                                                                <th :colspan="Number((availableColumn[categoryName].find(({ name }) => name === 'In Process')).isVisible) + Number((availableColumn[categoryName].find(({ name }) => name === 'Inventory')).isVisible) + Number((availableColumn[categoryName].find(({ name }) => name === 'Leftover')).isVisible)" class="text-center" v-if="(availableColumn[categoryName].find(({ name }) => name === 'In Process')).isVisible || (availableColumn[categoryName].find(({ name }) => name === 'Inventory')).isVisible">Inventory</th>
                                                                 <th :colspan="Number((availableColumn[categoryName].find(({ name }) => name === 'Stock')).isVisible)" class="text-center" v-if="(availableColumn[categoryName].find(({ name }) => name === 'Stock')).isVisible">Stock</th>
                                                                 <th rowspan="2" style="background: linear-gradient(to right, #089bab 0, #0db5c8 100%)" v-if="(availableColumn[categoryName].find(({ name }) => name === 'Store In Hand')).isVisible">Store In Hand</th>
                                                                 
@@ -440,7 +440,9 @@
                                                             <tr class="bg-primary">
                                                                 <th class="vertical-align" v-if="(availableColumn[categoryName].find(({ name }) => name === 'In Process')).isVisible">In&nbsp;process</th>
                                                                 <th class="vertical-align" v-if="(availableColumn[categoryName].find(({ name }) => name === 'Inventory')).isVisible">Inventory</th>
+                                                                <th class="vertical-align" v-if="(availableColumn[categoryName].find(({ name }) => name === 'Leftover')).isVisible">LeftOver</th>
                                                                 <th class="vertical-align" v-if="(availableColumn[categoryName].find(({ name }) => name === 'Stock')).isVisible">Stock</th>
+                                                                
                                                             </tr>
                                                         </thead>
                                                         <tbody v-if="loading" style="position: relative; width: 100%; height: 400px;">
@@ -501,9 +503,13 @@
                                                                                {{ numberFormat(parseFloat(summary.inventory_qty) + parseFloat(summary.booking_qty), 0, '.', ',') }}
                                                                             </template>
                                                                         </th>
+                                                                        <th class="text-right" v-if="(availableColumn[categoryName].find(({ name }) => name === 'Leftover')).isVisible">
+                                                                            <template v-if="prev_request && prev_request.has_stock == 'true'">{{ numberFormat(summary.leftover_qty, 0, '.', ',') }}</template>
+                                                                        </th>
                                                                         <th class="text-right" v-if="(availableColumn[categoryName].find(({ name }) => name === 'Stock')).isVisible">
                                                                             <template v-if="prev_request && prev_request.has_stock == 'true'">{{ numberFormat(summary.stock_qty, 0, '.', ',') }}</template>
                                                                         </th>
+                                                                        
                                                                         
                                                                         <th class="text-right" v-if="(availableColumn[categoryName].find(({ name }) => name === 'Store In Hand')).isVisible">
                                                                             <template>{{ numberFormat(summary.store_in_hand, 0, '.', ',') }}</template>
@@ -564,9 +570,13 @@
                                                                                 {{ numberFormat((data.inventory_qty + data.booking_qty), 2, '.', ',') }}
                                                                             </a>
                                                                         </td>
+                                                                        <td class="text-right" v-if="(availableColumn[categoryName].find(({ name }) => name === 'Leftover')).isVisible">
+                                                                            {{ numberFormat(data.leftover_qty, 2, '.', ',') }}
+                                                                        </td>
                                                                         <td class="text-right" v-if="(availableColumn[categoryName].find(({ name }) => name === 'Stock')).isVisible">
                                                                             {{ numberFormat(data.stock_qty, 2, '.', ',') }}
                                                                         </td>
+                                                                        
                                                                         
                                                                         <td class="text-right" v-if="(availableColumn[categoryName].find(({ name }) => name === 'Store In Hand')).isVisible">
                                                                             {{ numberFormat(data.store_in_hand, 2, '.', ',') }}
@@ -2731,6 +2741,7 @@
                         { sl: 26, name: "In Process", isVisible: true, isDisabled: false },
                         { sl: 27, name: "Inventory", isVisible: true, isDisabled: false },
                         { sl: 28, name: "Stock", isVisible: true, isDisabled: false },
+                        { sl: 28, name: "Leftover", isVisible: true, isDisabled: false },
                         { sl: 29, name: "Store In Hand", isVisible: true, isDisabled: false },
                         { sl: 30, name: "Receive", isVisible: true, isDisabled: false },
                         { sl: 31, name: "Issue", isVisible: false, isDisabled: true },

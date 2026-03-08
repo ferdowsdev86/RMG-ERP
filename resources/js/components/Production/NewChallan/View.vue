@@ -126,8 +126,9 @@
                                             </template>
                                             <template v-else-if="parseInt(resultData.master_data.challan_type) === 3 && parseInt(resultData.master_data.to_unit_id) != 16">
                                                 Factory Address :<br />
-                                                {{ osUnitLabel }}
+                                                
                                                 <span v-if="resultData.master_data.os_unit_id">
+                                                    {{ resultData.master_data?.os_unit_info?.replaced_by ??  resultData.master_data?.os_unit_info?.unit_name }}
                                                     <br />{{ resultData.master_data?.os_unit_info?.address }}
                                                 </span>
                                                 <span v-else-if="resultData.master_data.unit_id">
@@ -718,7 +719,7 @@
                                         <template v-if="resultData.child_general_data.length > 0">
                                             <tr v-for="(roll,i) in resultData.child_general_data" :key="i">
                                                 <td style="text-align: center;">{{i+1}}</td>
-                                                <td style="text-align: center;">{{roll.roll_no}}</td>
+                                                <td style="text-align: center;">{{roll.roll_no+(roll.ref_roll_no ? `(${roll.ref_roll_no})` : '')}}</td>
                                                 <td style="text-align: center;">{{roll.sup_roll_no}}</td>
                                                 <td style="text-align: center;">{{roll.final_clr_id}}</td>
                                                 <td style="text-align: center;">{{roll.shade}}</td>

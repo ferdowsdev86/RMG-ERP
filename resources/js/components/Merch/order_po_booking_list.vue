@@ -253,10 +253,22 @@ export default {
                             url: row => `merch/order-booking/create`,
                             disabled: row => !this.attributes.new_booking_po
                         },
-                        { 
+                        // { 
+                        //     label: "Booking View",
+                        //     icon: "fa-eye",
+                        //     url: row => `merch/order_po_booking/booking_report${row.is_new ? '_new': ''}/${row.is_new ? row.master_id : row.mr_booking_id}`,
+                        //     disabled: row => !this.attributes.view_booking
+                        // },
+                        {
                             label: "Booking View",
                             icon: "fa-eye",
-                            url: row => `merch/order_po_booking/booking_report${row.is_new ? '_new': ''}/${row.is_new ? row.master_id : row.mr_booking_id}`,
+                            url: row => {
+                                if (row.booking_supplier_id == 787) {
+                                    return `merch/order_po_booking/booking_report/${row.mr_booking_id}`;
+                                }
+
+                                return `merch/order_po_booking/booking_report${row.is_new ? '_new' : ''}/${row.is_new ? row.master_id : row.mr_booking_id}`;
+                            },
                             disabled: row => !this.attributes.view_booking
                         },
                         { 
@@ -482,8 +494,19 @@ export default {
             });
 
         },
+        // renderReference(row) {
+        //     return `<a href="order_po_booking/booking_report${row.is_new ? '_new' : ''}/${row.is_new ? row.master_id : row.mr_booking_id}">${row.mr_booking_id}</a>`;
+        // },
         renderReference(row) {
-            return `<a href="order_po_booking/booking_report${row.is_new ? '_new' : ''}/${row.is_new ? row.master_id : row.mr_booking_id}">${row.mr_booking_id}</a>`;
+            if (row.booking_supplier_id == 787) {
+                return `<a href="order_po_booking/booking_report/${row.mr_booking_id}">
+                            ${row.mr_booking_id}
+                        </a>`;
+            }
+
+            return `<a href="order_po_booking/booking_report${row.is_new ? '_new' : ''}/${row.is_new ? row.master_id : row.mr_booking_id}">
+                        ${row.mr_booking_id}
+                    </a>`;
         },
         dateFormat(date)
         {

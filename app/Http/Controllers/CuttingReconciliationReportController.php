@@ -143,6 +143,46 @@ class CuttingReconciliationReportController extends Controller
         ->get()
         ->groupBy('order_id')
         ->map(fn($rows) => $rows->sortByDesc('consumption')->first());
+        // for issue history
+        $getIssuedRaw = DB::table('mbm_store_inventory.st_inventory as si')
+            ->selectRaw("
+                si.item_id,
+                si.order_id,
+                o.order_code,
+                fcr.gi_order_id,
+                CONCAT_WS('-', COALESCE(fcr.gi_order_id, si.order_id), si.item_id) as gi_order_item,
+                CONCAT_WS('-', si.order_id, si.item_id) as order_item,
+                SUM(si.issued_qty) as total_issue_qty,
+                AVG(CASE WHEN si.unit_price > 0 THEN si.unit_price END) as total_issue_price
+            ")
+            ->leftJoin('mbm_store_inventory.fabric_color_rolls as fcr', 'si.roll', '=', 'fcr.roll_no')
+            ->leftJoin('mr_order_entry as o', function($join) {
+                $join->on('o.order_id', '=', DB::raw('COALESCE(fcr.gi_order_id, si.order_id)'));
+            })
+            ->leftJoin('mr_cat_item as i', 'si.item_id', '=', 'i.id')
+            ->where('i.ref_item', 'fabric')
+            ->whereIn('si.order_id', $order_ids)
+            ->groupByRaw('fcr.gi_order_id, si.order_id, si.item_id, o.order_code')
+            ->get();
+        // dd($getIssuedRaw);
+        $getIssued = $getIssuedRaw->groupBy('order_id', true)->map(function ($items) {
+            $first = $items->first();
+
+            return [
+                'order_item' => $first->order_item,
+                'order_id' => $first->order_id,
+                'total_issue_qty' => $items->sum('total_issue_qty') ?? 0,
+                'total_issue_price' => round($items->avg('total_issue_price') ?? 0, 2),
+                'history' => $items->map(function ($item) {
+                    return [
+                        'order_no' => $item->gi_order_id ? $item->order_code : 'N/A',
+                        'total_issue_qty' => $item->total_issue_qty,
+                        'total_issue_price' => round($item->total_issue_price, 2),
+                    ];
+                })->values(),
+            ];
+        });
+        // dd($getIssued);
         $bomIds = $costing_data->pluck('bom_id')->toArray();
         $pi_data = DB::table('cm_pi_details as cpd')
         ->leftJoin('cm_pi_master as pi','cpd.pi_id','pi.id')
@@ -185,12 +225,15 @@ class CuttingReconciliationReportController extends Controller
         ->whereIn('si.ref_order_id',$order_ids)
         ->whereIn('sid.clr_id',$clr_ids)
         ->where('sid.approved_consumption','>',0)
-        ->selectRaw("si.ref_order_id as order_id,sid.clr_id,AVG(sid.approved_consumption) as consumption,SUM(sid.qty) as issue_qty,
-        SUM(sid.req_qty) as req_qty,CONCAT_WS('_',si.ref_order_id,sid.clr_id) as order_clr")
+        ->selectRaw("si.ref_order_id as order_id,sid.clr_id,
+            AVG(sid.approved_consumption) as avg_consumption,
+            SUM(sid.qty * sid.approved_consumption) / NULLIF(SUM(sid.qty),0) as consumption,
+            SUM(sid.qty) as issue_qty,
+            SUM(sid.req_qty) as req_qty,CONCAT_WS('_',si.ref_order_id,sid.clr_id) as order_clr")
         ->groupBy('si.ref_order_id','sid.clr_id')
         ->get()
         ->keyBy('order_clr');
-
+        // dd($order_color_issue);
         $issued_qty = DB::table('mbm_store_inventory.st_inventory')
         ->whereIn('order_id',$order_ids)
         ->whereIn('clr_id',$clr_ids)
@@ -482,11 +525,13 @@ class CuttingReconciliationReportController extends Controller
             // dd($q);
             return $q;
         })->where('issue_qty','>',0)->values();
+        
         // order wise 
         $orders = collect($order_colors)->groupBy('order_id')
-            ->map(function($q){
+            ->map(function($q)use($getIssued){
                 $order = $q->first();
                 return [
+                    'issue_history' => $getIssued[$order->order_id]??[],
                     'order_code' => $order->order_code,
                     'buyer_id' => $order->buyer_id,
                     'unit_id' => $order->unit_id,
@@ -802,4 +847,59 @@ class CuttingReconciliationReportController extends Controller
         }
         return response()->json($data);
    }
+
+    public function reqHistory(Request $request)
+    {
+       // dd($request->all());
+        try {
+            $issueHistory = DB::table("mbm_store_inventory.st_issue as si")
+                ->leftJoin('mbm_store_inventory.st_requisition as r', 'si.requisition_id', 'r.id')
+                ->leftJoin('users as u', 'r.approve_by', 'u.id')
+                ->join("mbm_store_inventory.st_issue_details as sid",'si.id','sid.issue_id')
+                ->where('si.unit_id',$request->unit_id)
+                ->where('si.ref_order_id',$request->order_id)
+                ->where('sid.clr_id',$request->clr_id)
+                ->where('sid.approved_consumption','>',0)
+                ->selectRaw("
+                        r.requisition_no, r.requisition_date, r.created_by, r.approve_by, si.ref_order_id as order_id,sid.clr_id,
+                        u.name as approval_name,
+                        AVG(sid.approved_consumption) as avg_consumption,
+                        SUM(sid.qty * sid.approved_consumption) / NULLIF(SUM(sid.qty),0) as consumption,
+                        SUM(sid.qty) as issue_qty,
+                        SUM(sid.req_qty) as req_qty,CONCAT_WS('_',si.ref_order_id,sid.clr_id) as order_clr,
+                        CASE 
+                            WHEN r.requisition_type = 1 THEN 'Initial' 
+                            WHEN r.requisition_type = 2 THEN 'Bulk'
+                            WHEN r.requisition_type = 3 THEN 'Size Set'
+                            WHEN r.requisition_type = 4 THEN 'FTL'
+                            WHEN r.requisition_type = 5 THEN 'Sample'
+                        END as requisition_type
+                    ")
+                ->groupBy('si.requisition_id')
+                ->get();
+
+            /*$getRequisition = DB::table('mbm_store_inventory.st_requisition as r')
+                ->select(
+                    'r.id', 'r.requisition_no', 'r.requisition_date', 'r.created_by', 'r.approve_by', 'r.status', 'r.delivery_status', 'r.requisition_type', 'r.issue_qty', 'r.requisition_qty',
+
+                    DB::raw("AVG(rd.approved_consumption) as approved_consumption"),
+                )
+                ->leftJoin('mbm_store_inventory.st_requisition_details as rd', 'r.id', 'rd.requisition_id')
+                ->where('r.unit_id', $request->unit_id)
+                ->where('r.order_id', $request->order_id)
+                ->where('rd.clr_id', $request->clr_id)
+                ->where('approved_consumption', '>', 0)
+                ->groupBy('r.id')
+                ->get();*/
+            return [
+                'type' => 'success',
+                'data' => $issueHistory
+            ];
+        } catch (\Exception $e) {
+            return [
+                'type' => 'error',
+                'data' => $e->getMessage()
+            ]; 
+        }
+    }
 }

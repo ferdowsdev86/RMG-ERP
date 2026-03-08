@@ -3646,6 +3646,7 @@ class SalesContractController extends Controller
                 ->where("order_type",'!=', 2)
                 ->get();
         }
+        // dd($type);
         // dd($sales->mr_buyer->b_id, ($amend));
         if ($sales->mr_buyer->b_id == 49 && count($salesAmend) > 1) {
             foreach ($salesAmend as $key => $element) {
@@ -3754,20 +3755,23 @@ class SalesContractController extends Controller
         ];
         $shipmetCountry = '';
         $buyerNotify = '';
-        if($sales->mr_buyer_b_id == 68 && !$type == 'lsa_sales_contract'){
-            $shipmetCountry = 'USA/CANADA/MEXICO/CHILE/PERU/PANAMA/BOLIVIA/BRAZIL/COLOMBIA/ ARGENTINA/URUGUAY/VENEZULEA';
-            $buyerNotify = "1. LEVI STRAUSS & CO. (LEVI'S PLAZA) 1155 BATTERY STREET SAN FRANCISCO, CA 94111, USA
-                <br>2. LEVI STRAUSS & CO. ( CANADA) INC. 90 CLAIREVILLE DRIVE ETOBICOKE ON CANADA M9W 5Y1
-                <br>3. LEVI STRAUSS DE MEXICO S.A. DE C. V. JAIME BALMES NO. 8 OFICINA 502 COL.LOS MORALES POLANCO, DELEGACION MIGUEL HIDALGO,C.P.11510,MEXICO,D.F.
-                <br>4. LEVI STRAUSS DO BRASIL IND COM LTDA AVENIDA PORTUGAL ,400,GALPOES 5B E 6B-ITAQUL ITAPEVI/SP-BRAZIL
-                <br>5. LEVI STRAUSS CHILE LIMITADA BADAJOZ 45 EDIFICIO BADAJOZ, OFICINA 1101 CONJUNTO FUNDADORES COMUNA DE LAS CONDES, SANTIAGO DE CHILE
-                <br>6. LEVI STRAUSS BOLIVIA SRL EDIF. AMBASSADOR BUSINESS CENTER, PISO 18, AV. SAN MARTÍN Nº 155, EQUIPETROL, SANTA CRUZ, BOLIVIA
-                <br>7. LS BATWING PERU SRL RUC: 20605214038 AV. SANTA CRUZ NRO. 515, MIRAFLORES LIMA - PERU
-                <br>8. COL OTM S.A.S NIT: 900.451.936 - 8 EXPOFARO S.A.S NIT. 800.080.027-2APOYO LOGISTICO ZF SAS NIT: 901.080.526-2ZONA FRANCA RIO NEGRO BOD 174 ANTIOQUIA - COLOMBIA / CARGA EN OTM
-                <br>9. LEURU S.A AV. DEL LIBERTADOR 6350 PISO 10 CP 1428 CIUDAD AUTÓNOMA DE BUENOS AIRES ARGENTINA
-                <br>10. MARTEX S.A. MARCELINO SOSA 2416 MONTEVIDEO- CP 11800 URUGUAY
-                <br>11. INTERNATIONAL APPAREL CORP. MANZANA 50,ANENIDA 6 CON CALLE 4,LOCAL #5 FRANCE FIELD,ZONA LIBRE DE COLON REP DE PANAMA
-                <br>12. NIUZAI ZONA LIBRE, S.A. INTERPLAZA, LOCAL 9, SEGUNDO PISO,CALLE A FRANCE FIELD, ZONA LIBRE DE COLONDIAGONAL A LA ADMINISTRACION.";
+        if($sales->mr_buyer_b_id == 68){
+            if($type != 'lsa_sales_contract'){
+                $shipmetCountry = 'USA/CANADA/MEXICO/CHILE/PERU/PANAMA/BOLIVIA/BRAZIL/COLOMBIA/ ARGENTINA/URUGUAY/VENEZULEA';
+                $buyerNotify = "1. LEVI STRAUSS & CO. (LEVI'S PLAZA) 1155 BATTERY STREET SAN FRANCISCO, CA 94111, USA
+                    <br>2. LEVI STRAUSS & CO. ( CANADA) INC. 90 CLAIREVILLE DRIVE ETOBICOKE ON CANADA M9W 5Y1
+                    <br>3. LEVI STRAUSS DE MEXICO S.A. DE C. V. JAIME BALMES NO. 8 OFICINA 502 COL.LOS MORALES POLANCO, DELEGACION MIGUEL HIDALGO,C.P.11510,MEXICO,D.F.
+                    <br>4. LEVI STRAUSS DO BRASIL IND COM LTDA AVENIDA PORTUGAL ,400,GALPOES 5B E 6B-ITAQUL ITAPEVI/SP-BRAZIL
+                    <br>5. LEVI STRAUSS CHILE LIMITADA BADAJOZ 45 EDIFICIO BADAJOZ, OFICINA 1101 CONJUNTO FUNDADORES COMUNA DE LAS CONDES, SANTIAGO DE CHILE
+                    <br>6. LEVI STRAUSS BOLIVIA SRL EDIF. AMBASSADOR BUSINESS CENTER, PISO 18, AV. SAN MARTÍN Nº 155, EQUIPETROL, SANTA CRUZ, BOLIVIA
+                    <br>7. LS BATWING PERU SRL RUC: 20605214038 AV. SANTA CRUZ NRO. 515, MIRAFLORES LIMA - PERU
+                    <br>8. COL OTM S.A.S NIT: 900.451.936 - 8 EXPOFARO S.A.S NIT. 800.080.027-2APOYO LOGISTICO ZF SAS NIT: 901.080.526-2ZONA FRANCA RIO NEGRO BOD 174 ANTIOQUIA - COLOMBIA / CARGA EN OTM
+                    <br>9. LEURU S.A AV. DEL LIBERTADOR 6350 PISO 10 CP 1428 CIUDAD AUTÓNOMA DE BUENOS AIRES ARGENTINA
+                    <br>10. MARTEX S.A. MARCELINO SOSA 2416 MONTEVIDEO- CP 11800 URUGUAY
+                    <br>11. INTERNATIONAL APPAREL CORP. MANZANA 50,ANENIDA 6 CON CALLE 4,LOCAL #5 FRANCE FIELD,ZONA LIBRE DE COLON REP DE PANAMA
+                    <br>12. NIUZAI ZONA LIBRE, S.A. INTERPLAZA, LOCAL 9, SEGUNDO PISO,CALLE A FRANCE FIELD, ZONA LIBRE DE COLONDIAGONAL A LA ADMINISTRACION.";    
+            }
+            
             $latestSeason = collect($sales_order)->where('mr_season_se_id', '>=', 178)->count();
             if($latestSeason > 0){
                 $buyerNotifyData = DB::table('mr_buyer_notify_parties as bnp')
@@ -3877,7 +3881,6 @@ class SalesContractController extends Controller
             return $pdf->stream( "sales-contract-" . $sales->lc_contract_no . ".pdf");
         }
         elseif ($sales->mr_buyer->b_id == 68) {
-
             if(isset($sales->lsa_status) && ($sales->lsa_status == 0 || $sales->lsa_status == 1)){
                 $byr = DB::table('mr_buyer')->select('b_id', 'b_name', 'b_shortname', 'b_address', 'terms_conditions_one', 'terms_conditions_two', 'terms_conditions_three')->where('b_shortname', 'ARAL')->first();
 

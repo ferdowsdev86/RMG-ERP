@@ -359,7 +359,7 @@ class GSLChallanController extends Controller
             $q->where('os_order_code','LIKE',"%{$request->order_code}%")
             ->orWhere('mr_order_code','LIKE',"%{$request->order_code}%");
         })
-        ->where('type','LIKE',"C%")
+        // ->where('type','LIKE',"C%")
         ->where("os_unit_id",$request->os_unit_id)
         ->selectRaw("id,CONCAT(mr_order_code,' (',os_order_code,')') as order_code,os_order_code,style,season")
         ->get();

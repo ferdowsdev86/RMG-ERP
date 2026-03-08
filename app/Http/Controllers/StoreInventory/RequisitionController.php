@@ -21,10 +21,11 @@ class RequisitionController extends Controller
 {
     public function index()
     {
-        $data["requisition"] = StoreInventoryRequisition::orderBy(
+        /*$data["requisition"] = StoreInventoryRequisition::orderBy(
             "id",
             "desc"
-        )->get();
+        )->get();*/
+        $data["requisition"] = [];
         $data["units"] = collect(unit_by_id())->pluck('hr_unit_short_name', 'hr_unit_id');
         return view("store_inventory.requisition_list", compact("data"));
     }
@@ -94,6 +95,7 @@ class RequisitionController extends Controller
             ->leftJoin('hr_floor as f', 'sr.sewing_floor_id', 'f.hr_floor_id')
             ->groupBy('sr.id')
             ->orderBy('sr.id', 'desc')
+            ->whereIn('sr.unit_id', auth()->user()->unit_permissions())
             ->when((!empty($req_type) && empty($request->is_foc)), function ($q) use ($req_type) {
                 return $q->where('sr.req_type', $req_type)->where('sr.requisition_type', '!=', 5);
             })
@@ -243,9 +245,20 @@ class RequisitionController extends Controller
         // Fetch unit details
         $buyer = buyer_by_id();
         $users = DB::table("users")->pluck('name','id');
-
+        $reqIds = collect($results->items())->pluck('id')->unique();
+        $requistionAppConsumption = [];
+        if(count($reqIds) > 0) {
+            $requistionAppConsumption = DB::table('mbm_store_inventory.st_requisition_details')
+                ->select('requisition_id', DB::raw("AVG(approved_consumption) as consumption"))
+                ->whereIn('requisition_id', $reqIds)
+                ->where('approved_consumption', '>', 0)
+                ->groupBy('requisition_id')
+                ->pluck('consumption', 'requisition_id');
+        }
+        
+        // dd($requistionAppConsumption);
         // Transform the results to include additional details
-        $results->getCollection()->transform(function ($q) use ($unitList, $getOrder, $getStyle, $buyer, $itemCat, $users) {
+        $results->getCollection()->transform(function ($q) use ($unitList, $getOrder, $getStyle, $buyer, $itemCat, $users, $requistionAppConsumption) {
             $q->item = $q->item_type == 1 ? 'Fabric' : 'Accessories';
             $q->order_code = $getOrder[$q->order_id] ?? null;
             $q->stl_no = $getStyle[$q->style_id] ?? null;
@@ -254,6 +267,7 @@ class RequisitionController extends Controller
             $q->item_category = $itemCat[$q->item_type]->mcat_name ?? '';
             $q->item_type = $q->item_type;
             $q->creator_name = isset($users[$q->created_by]) ? $users[$q->created_by] : "";
+            $q->approved_consumption = round($requistionAppConsumption[$q->id]??null, 2);
             return $q;
         });
 
@@ -737,7 +751,7 @@ class RequisitionController extends Controller
     }
     public function approvalList()
     {
-        $getRequisition = StoreInventoryRequisition::with(['details'])
+        /*$getRequisition = StoreInventoryRequisition::with(['details'])
             ->where('status', 0)
             ->whereIn('unit_id', auth()->user()->unit_permissions())
             ->orderBy('id', 'desc')->get();
@@ -759,12 +773,58 @@ class RequisitionController extends Controller
             $q->stl_no = $getStyle[$q->style_id]??null;
             $q->unit_name = $getUnit[$q->unit_id]['hr_unit_short_name']??null;
             return $q;
-        });
-
+        });*/
+        $getRequisition = [];
         return view("store_inventory.approval-list", compact("getRequisition"));
     }
 
     public function approvedListdata(Request $request)
+    {
+        $query = DB::table('mbm_store_inventory.st_requisition as sr')
+            ->leftJoin('mr_style as ms', 'ms.stl_id', '=', 'sr.style_id')
+            ->leftJoin('mr_order_entry as mo', 'mo.order_id', '=', 'sr.order_id')
+            ->leftJoin('mbm_os.os_orders as oso', 'oso.id', '=', 'sr.os_order_id')
+            ->select(
+                'sr.*',
+                'ms.stl_no',
+                'mo.order_code',
+                'oso.os_order_code',
+                'oso.style as os_stl_no'
+            )
+            ->where('sr.status', 1)
+            ->whereIn('sr.unit_id', auth()->user()->unit_permissions())
+            ->orderByDesc('sr.id');
+
+        if ($request->filled('search')) {
+            $search = $request->search;
+
+            $query->where(function ($q) use ($search) {
+                $q->where('sr.requisition_no', 'like', "%$search%")
+                    ->orWhere('ms.stl_no', 'like', "%$search%")
+                    ->orWhere('mo.order_code', 'like', "%$search%")
+                    ->orWhere('oso.os_order_code', 'like', "%$search%");
+            });
+        }
+
+        $perPage = $request->input('per_page', 20);
+        $results = $perPage === 'All'
+            ? $query->get()
+            : $query->paginate($perPage);
+
+        $unitList = collect(unit_by_id())->pluck('hr_unit_short_name', 'hr_unit_id');
+
+        if ($perPage !== 'All') {
+            $results->getCollection()->transform(function ($q) use ($unitList) {
+                $q->item = $q->item_type == 1 ? 'Fabric' : 'Accessories';
+                $q->unit_name = $unitList[$q->unit_id] ?? '';
+                return $q;
+            });
+        }
+
+        return new QueryBuilderBaseDataTableCollection($results);
+    }
+
+    public function approvedListdataOld(Request $request)
     {
         $searchStyleId = collect();
         $searchOrderId = collect();
@@ -839,7 +899,7 @@ class RequisitionController extends Controller
             return $q;
         });
 
-        dd($results->toArray());
+        // dd($results->toArray());
 
         return new QueryBuilderBaseDataTableCollection($results);
     }

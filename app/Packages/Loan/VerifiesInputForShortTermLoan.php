@@ -9,6 +9,7 @@ class VerifiesInputForShortTermLoan
 {
     public function __invoke(array $data, \Closure $next)
     {
+        // dd(3);
         // if (!$request->has('principal') || $request->principal == 0) throw new ShortTermLoanException('Principal amount requried');
         // if (!$request->has('interest_rate') || $request->interest_rate == 0) throw new ShortTermLoanException('Interest rete requried');
         // if (!$request->has('draw_date')) throw new ShortTermLoanException('Draw date requried');

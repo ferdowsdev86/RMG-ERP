@@ -103,7 +103,7 @@ class AccountGroupWiseLedgerController extends Controller
             ->keyBy('chart_of_account_id');
         }
 
-        $openingBalances = DB::table('pms.coa_opening_balances as cob')
+        $openingBalances = DB::table('pms.audit_coa_opening_balances as cob')
             ->leftJoin('pms.chart_of_accounts as coa', 'cob.coa_id', 'coa.id')
             ->select(
                 'coa.id', 'coa.name', 'coa.code', 'cob.coa_id',

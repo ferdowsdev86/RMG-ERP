@@ -569,14 +569,11 @@ export default {
       report_data: {
         accounts: [],
         openingBalances: {},
-        // unitOpBal: {},
         transactions: [],
         unit_id: "",
         start_date: "",
         end_date: "",
-        genrated_at: "",
-        tradePayableLocalBalance: 0,
-        tradePayableProjectBalance: 0,
+        genrated_at: ""
       },
       fields: {
         unit_id: [],
@@ -597,31 +594,23 @@ export default {
             this.report_data.accounts.map((account) => {
               let opening_balance = 0;
               if (!account.code.startsWith("50") && !account.code.startsWith("40")) {
-                // if (account.id == 181) {
-                //   opening_balance = Math.round(this.report_data.tradePayableLocalBalance);
-                // } else if (account.id == 182) {
-                //   opening_balance = Math.round(
-                //     this.report_data.tradePayableProjectBalance
-                //   );
-                // } else {
-                  if (account.ledgers.length > 0) {
-                    opening_balance =
-                      Math.round(
-                        Object.values(this.report_data.openingBalances)
-                          .filter((item) => account.ledgers.includes(item.id))
-                          .reduce(
-                            (total, { opening_balance }) =>
-                              parseFloat(total) + parseFloat(opening_balance || 0),
-                            0
-                          )
-                      );
-                  } else {
-                    opening_balance =
-                      Math.round(
-                        this.report_data.openingBalances[account.id]?.opening_balance || 0
-                      );
-                  }
-                // }
+                if (account.ledgers.length > 0) {
+                  opening_balance =
+                    Math.round(
+                      Object.values(this.report_data.openingBalances)
+                        .filter((item) => account.ledgers.includes(item.id))
+                        .reduce(
+                          (total, { opening_balance }) =>
+                            parseFloat(total) + parseFloat(opening_balance || 0),
+                          0
+                        )
+                    );
+                } else {
+                  opening_balance =
+                    Math.round(
+                      this.report_data.openingBalances[account.id]?.opening_balance || 0
+                    );
+                }
               }
               let debit = 0;
               if (account.ledgers.length > 0) {
@@ -763,14 +752,11 @@ export default {
         this.report_data = {
           accounts: [],
           openingBalances: {},
-        //   unitOpBal: {},
           transactions: [],
           unit_id: "",
           start_date: "",
           end_date: "",
-          genrated_at: "",
-          tradePayableLocalBalance: 0,
-          tradePayableProjectBalance: 0,
+          genrated_at: ""
         };
         $("html, body").animate(
           {
@@ -802,14 +788,11 @@ export default {
               this.report_data = {
                 accounts: res.data.accounts,
                 openingBalances: res.data.openingBalances,
-              //   unitOpBal: res.data.op_bal,
                 transactions: res.data.transactions,
                 unit_id: res.data.unit_id,
                 start_date: res.data.start_date,
                 end_date: res.data.end_date,
-                genrated_at: res.data.genrated_at,
-                tradePayableLocalBalance: res.data.trade_payable_local_balance,
-                tradePayableProjectBalance: res.data.trade_payable_project_balance,
+                genrated_at: res.data.genrated_at
               };  
             }
             
@@ -830,14 +813,11 @@ export default {
       this.report_data = {
         accounts: [],
         openingBalances: {},
-        // unitOpBal: {},
         transactions: [],
         unit_id: "",
         start_date: "",
         end_date: "",
-        genrated_at: "",
-        tradePayableLocalBalance: 0,
-        tradePayableProjectBalance: 0,
+        genrated_at: ""
       };
     },
     setToDate() {

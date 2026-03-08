@@ -237,7 +237,6 @@ class NewBookingService
                 }
             }
             $data['items'] = collect($this->booking_items)->values()->toArray();
-            dd($data['items']);
         } catch (\Exception $th) {
             $data['status'] = 'error';
             $this->error_msg[] = $th->getMessage();

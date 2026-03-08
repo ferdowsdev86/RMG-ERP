@@ -446,6 +446,7 @@ class StoreService extends BaseService
                     // dd( $q);
                     $order_details = $orders[$q->gi_order_id] ?? [];
                     return (array) [
+                        "gi_id" => $q->gi_id,
                         "unit_name" => $unit[$q->unit_id]??null,
                         "receive_date" => $q->receive_date,
                         "supplier" => $supplier[$q->mr_supplier_id]->sup_name ?? '',
@@ -484,7 +485,7 @@ class StoreService extends BaseService
                         "size_length" => $q->size_length ?? '',
                         "brand_name" => $q->brand_name ?? '',
                     ];
-                });
+                })->sortBy('gi_id')->values();
             }
 
             // dd($data);

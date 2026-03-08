@@ -180,7 +180,7 @@ class NewChallanController extends Controller
         $data['brand'] = DB::table('mr_brand')->select('br_id', 'br_name', 'b_id')->get()->keyBy('br_id');
         $data['wash_challan'] = false;
         $data['wash_production'] = false;
-        $data['wash_challan_tracking'] = false;
+        $data['wash_challan_tracking'] = true;
         if(auth()->user()->hasRole('Super Admin') || auth()->user()->hasRole('Developer'))
         {
             $data['add']    = true;
@@ -188,7 +188,7 @@ class NewChallanController extends Controller
             $data['view']   = true;
             $data['delete'] = true;
             $data['wash_production'] = true;
-            $data['wash_challan_tracking'] = true;
+            
         } else { 
             $data['wash_challan'] = auth()->user()->canany(['Wash Challan']);
             if(auth()->user()->canany(['Wash Production Monitoring']))

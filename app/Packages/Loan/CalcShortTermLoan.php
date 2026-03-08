@@ -49,7 +49,6 @@ class CalcShortTermLoan
 
         $data['short_term_loan_interest'] = $this->_generateShortTermLoanRow();
         $data['daily_interest_rate'] = $this->_daily_interest_rate;
-        
         return $next($data);
     }
 
@@ -108,7 +107,7 @@ class CalcShortTermLoan
 
         // cheek draw month matches any quarter month
         $quarterStartAtKey = array_search($this->_draw_month, $this->quarter_months);
-        
+        // dd($this->_draw_month, $this->quarter_months);
         // dd($this->_draw_month, $this->quarter_months, $quarterStartAtKey);
         // if ($quarterStartAtKey === false) throw new \App\Exceptions\UserDisplayableException("Something went wrong while calculating quarter dates");
         
@@ -131,7 +130,8 @@ class CalcShortTermLoan
             }
         }
         
-        if ($this->_quarter_end_dates[count($this->_quarter_end_dates) - 1] != $this->_maturity_date) {
+        $quarter_month_count = count($this->_quarter_end_dates);
+        if ($this->_quarter_end_dates[$quarter_month_count - 1] != $this->_maturity_date) {
             $this->_quarter_end_dates[] = $this->_maturity_date;
         }
         // dd($this->_quarter_end_dates);

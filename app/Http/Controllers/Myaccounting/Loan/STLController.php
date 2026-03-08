@@ -141,10 +141,10 @@ class STLController extends Controller
         DB::beginTransaction();
         try {
             // if (intval($request->loan_type_id) == 1) {
-                $requestFormData = $request->all();
-                // dd($requestFormData);
+                $reqData = $request->all();
+                // dd($reqData);
                 $pipe = new Pipeline(app());
-                return $pipe->send($requestFormData)
+                return $pipe->send($reqData)
                     ->through([
                         VerifiesInputForShortTermLoan::class,
                         CalcShortTermLoan::class,

@@ -419,7 +419,7 @@ class CostOfMaterialReportController extends Controller
                     $q->whereBetween('o.order_delivery_date',[$from_date,$to_date]);
                 })
                 ->when($request->criteria == 3 && $from_date && $to_date,function($q) use ($from_date,$to_date){
-                    $q->whereBetween('e.vessel_sail',[$from_date,$to_date]);
+                    $q->whereBetween('e.finance_vessel_sail ',[$from_date,$to_date]);
                 })
                 // ->when(in_array($request->criteria, [2, 3]), function ($q) {
                 //     $q->where('o.order_status', 'Completed');
@@ -473,7 +473,7 @@ class CostOfMaterialReportController extends Controller
                     $q->whereRaw('COALESCE(e.ex_factory_date,e.hub_ex_factory_date) BETWEEN ? AND ?',[$from_date,$to_date])->whereNull('a.hub_export_master_id');
                 })
                 ->when($request->criteria == 3 && $from_date && $to_date,function($q) use ($from_date,$to_date){
-                    $q->whereBetween('e.vessel_sail',[$from_date,$to_date]);
+                    $q->whereBetween('e.finance_vessel_sail',[$from_date,$to_date]);
                 })
                 ->when(count($unit_ids) == 1 && $unit_ids[0] == -1, function ($q) {
                     $q->whereIn('o.unit_id', [1, 2, 3]);

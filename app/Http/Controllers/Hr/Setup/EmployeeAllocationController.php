@@ -323,9 +323,10 @@ class EmployeeAllocationController extends Controller
         // $sumAvg = $efficiencyData->sum(fn($item) => (float) $item->avg_efficiency);
         // $length = $efficiencyData->count();
         // $rate = $length > 0 ? $sumAvg / $length : 0;
-        $rate = number_format($efficiencyData->min('avg_efficiency'),2,'.','');
+        // $rate = number_format($efficiencyData->min('avg_efficiency'),2,'.','');
 
-        
+        $rate = number_format($efficiencyData->avg('avg_efficiency'), 2, '.', '');
+        // dd($rate);        
 
         $tradeLevel = DB::table('hr_trade_eff_leave')
             ->where('status', 1)
@@ -699,6 +700,137 @@ class EmployeeAllocationController extends Controller
                 ->get();
 
             return view('hr.setup.employee-allocation.view', compact('incentiveData', 'tradeData', 'dates'));
+        } catch (\Exception $e) {
+            abort(404, 'Incentive record not found: ' . $e->getMessage());
+        }
+    }
+
+    public function sheet($id)
+    {
+        try {
+            // Get main incentive data
+            $hr_line_incentive = DB::table('hr_line_incentive as hli')
+                ->select('hli.*')
+                ->where('hli.hr_line_incentive_list_id', $id)
+                ->get();
+
+            // Extract IDs
+            $lineIncentiveIds = $hr_line_incentive->pluck('id')->toArray();
+            $lineIncentiveLines = $hr_line_incentive->pluck('line_id')->toArray();
+
+            $lineId = $lineIncentiveLines[0];
+            $unitId = $hr_line_incentive[0]->unit_id;
+            
+            // Get all dates from all records and make them unique
+            $allDates = [];
+            foreach ($hr_line_incentive as $record) {
+                if (!empty($record->date)) {
+                    // Split the dates string if it contains commas
+                    $recordDates = explode(',', $record->date);
+                    foreach ($recordDates as $date) {
+                        // Clean each date (remove quotes and trim)
+                        $cleanDate = trim($date, '"\' ');
+                        if (!empty($cleanDate)) {
+                            $allDates[] = $cleanDate;
+                        }
+                    }
+                }
+            }
+            
+            // Get unique dates and re-index
+            $dates = array_values(array_unique($allDates));
+            
+            // Sort dates if needed
+            sort($dates);
+
+            // Group by as_id and sum amount
+            $hr_incentive_bonus = DB::table('hr_incentive_bonus as hib')
+                ->select(
+                    'hib.as_id',
+                    'hbi.as_name',
+                    'hbi.associate_id',
+                    'hd.hr_designation_name',
+                    DB::raw('SUM(hib.amount) as total_amount'),
+                    DB::raw('COUNT(*) as total_days')
+                )
+                ->leftJoin('hr_as_basic_info as hbi', 'hib.as_id', '=', 'hbi.as_id')
+                ->leftJoin('hr_designation as hd', 'hbi.as_designation_id', '=', 'hd.hr_designation_id')
+                ->whereIn('hib.hr_line_incentive_id', $lineIncentiveIds)
+                ->groupBy('hib.as_id', 'hbi.as_name', 'hbi.associate_id')
+                ->get();
+            
+            $lineData = DB::table('hr_line')
+                ->where('hr_line_id', $lineId)
+                ->first();
+
+            // Initialize efficiency data collection
+            $efficiencyData = collect([]);
+
+            // Get efficiency data based on opr_id - USING ORIGINAL QUERIES
+            if ($lineData && $lineData->opr_id == 2) {
+                $efficiencyData = DB::table('mbm_ie.day_efficiency_snap as snap')
+                    ->join('mbm_ie.day_efficiency_details as details', function($join) {
+                        $join->on('snap.id', '=', 'details.des_id');
+                    })
+                    ->select(
+                        DB::raw("CASE WHEN snap.shift_id = 1 THEN 'Day' WHEN snap.shift_id = 2 THEN 'Night' END as shift"),
+                        'snap.report_date',
+                        'snap.shift_id',
+                        'details.line_id',
+                        DB::raw('SUM(details.line_efficiency) as total_efficiency'),
+                        DB::raw('AVG(details.line_efficiency) as avg_efficiency'),
+                        DB::raw('GROUP_CONCAT(DISTINCT details.style_no ORDER BY details.style_no ASC SEPARATOR ",") as style_nos'),
+                        DB::raw('GROUP_CONCAT(DISTINCT details.buyer ORDER BY details.buyer ASC SEPARATOR ",") as buyers')
+                    )
+                    ->where('snap.unit_id', $unitId)
+                    ->where('details.line_id', $lineId)
+                    ->whereIn('snap.report_date', $dates)
+                    ->where('details.type', 1)
+                    ->groupBy('snap.report_date', 'snap.shift_id', 'details.line_id')
+                    ->orderBy('snap.report_date')
+                    ->orderBy('details.line_id')
+                    ->get()
+                    ->map(function($q) {
+                        $q->style_nos = explode(',', $q->style_nos);
+                        $q->buyers = explode(',', $q->buyers);
+                        return $q;
+                    })
+                    ->values();
+
+            } elseif ($lineData && $lineData->opr_id == 3) {
+                $efficiencyData = DB::table("pythondb.ie_finish_eff_report_finishingefficiency")
+                    ->selectRaw("line_id, date as report_date, buyer, style, achieved_eff as avg_efficiency")
+                    ->where('unit_id', $unitId)
+                    ->where('line_id', $lineId)
+                    ->whereIn('date', $dates)
+                    ->groupBy('line_id', 'date')
+                    ->get()
+                    ->map(function($q) {
+                        $q->buyers = json_decode(str_replace("'", '"', $q->buyer), true);
+                        $q->style_nos = json_decode(str_replace("'", '"', $q->style), true);
+                        unset($q->buyer, $q->style);
+                        return $q;
+                    })
+                    ->values();
+            }
+
+            // Format the data for the view - since we don't have per-person efficiency,
+            // we'll just pass the original data
+            $formattedData = $hr_incentive_bonus->map(function($item) {
+                return [
+                    'as_id' => $item->as_id,
+                    'as_name' => $item->as_name,
+                    'associate_id' => $item->associate_id,
+                    'designation_name' => $item->hr_designation_name,
+                    'total_amount' => number_format($item->total_amount, 2),
+                    'total_days' => $item->total_days
+                ];
+            });
+
+            // dd($formattedData, $efficiencyData, $dates, $lineData);
+
+            return view('hr.payroll.incentive.incentive-sheet', compact('formattedData', 'efficiencyData', 'dates', 'lineData'));
+            
         } catch (\Exception $e) {
             abort(404, 'Incentive record not found: ' . $e->getMessage());
         }

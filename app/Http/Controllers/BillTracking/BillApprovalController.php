@@ -132,7 +132,7 @@ class BillApprovalController extends Controller
         ->where('status', $sts)
         ->whereIn('approval_name',['cf_bill','bill_approval','tt_rtgs_bill','tt_bill','sub_contract_bill_approval'])
         ->whereIn('permission',['Cost and Freight Bill Approver','Bill Approval Approver',
-        'Cost and Freight Bill Reviewer','TT RTGS Level One','TT RTGS Level Two','TT RTGS Level Three','TT RTGS Level Four','TT Bill Submiitter','TT HOD','TT Next 2 HOD','TT Management Approval','TT Settlement','Courier Document Finance Approve','Sub Contract Bill CEO','Sub Contract Bill DMD','Sub Contract Bill Finance Head','Sub Contract Bill Bill Settle','Bill Approval Top Management','Sub Contract Advance Bill Approver']);
+        'Cost and Freight Bill Reviewer','TT RTGS Level One','TT RTGS Level Two','TT RTGS Level Three','TT RTGS Level Four','TT Bill Submiitter','TT HOD','TT Next 2 HOD','TT Management Approval','TT Settlement','Courier Document Finance Approve','Sub Contract Bill CEO','Sub Contract Bill DMD','Sub Contract Bill Finance Head','Sub Contract Bill Bill Settle','Bill Approval Top Management','Sub Contract Advance Bill Approver','Cost and Freight Bill Top Management']);
         if(!auth()->user()->hasRole('Super Admin')){
             $query = $query->whereRaw("FIND_IN_SET(?, notified_id)", [auth()->user()->id]);
         }
@@ -258,7 +258,16 @@ class BillApprovalController extends Controller
                         $comment = $request->comment ? $request->comment : ($request->status == 5 ? 'Approved By Reviewer And Sent For Supervior Approval' : 'Rejected By Reviewer');
                     }else{
                         $approval_status = $request->status == 5 ? 1 : 2;
-                        $bill_status = $request->status == 5 ? 5 : 2;
+                        if($billReceive->status == 51){
+                            $bill_status = 52;
+                        } elseif($billReceive->status == 52){
+                            $bill_status = $billReceive->tt_rtgs == 2 ? 9 : 7;
+                        } elseif($billReceive->status == 7){
+                            $bill_status = 9;
+                        } else {
+                            $bill_status = $request->status == 5 ? 5 : 2;
+                        }
+
                         $comment = $request->comment ? $request->comment : ($request->status == 5 ? 'Approved' : 'Rejected');
                     }
                 }elseif($billReceive->bill->approval_process_id == 15){

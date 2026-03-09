@@ -165,7 +165,10 @@
                                                     <td><span style="font-size: 15px;">{{ d.shade }}</span> / <br /> <code>{{ d.shrinkage_group }}</code></td>
                                                     <td>{{ d.inv_mtr }}</td>
                                                     <td>{{ d.inv_yds }}</td>
-                                                    <td>{{ d.inv_remaining_qty }}</td>
+                                                    <td>
+                                                        {{ d.inv_remaining_qty }}
+                                                        <a data-toggle="tooltip" data-placement="top" title="Issued" data-original-title="Issued" v-if="d.inv_remaining_qty != d.inv_yds" class="text-red">({{ d.inv_yds - d.inv_remaining_qty }})</a>
+                                                    </td>
                                                     <td>{{ d.laysheet_remaining_qty ?? '-' }}</td>
                                                 
                                                     <td><span style="cursor: pointer;" @click="copyContent('requisition_no', d)">{{ d.requisition_no }}</span></td>

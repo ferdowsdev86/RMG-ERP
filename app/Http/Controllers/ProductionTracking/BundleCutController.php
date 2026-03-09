@@ -526,8 +526,19 @@ class BundleCutController extends Controller
         $data['group_list'] = $groupList;
 
         $data['total_layers'] = $bundle->num_of_item;
-        $data['records'] = $records->groupby(['size', 'size_group']);
+        $recordsData = $records->groupby(['size', 'size_group']);
+        $gKey = 0;
+        foreach ($recordsData as $record) {
+            foreach($record as $grp) {
+                foreach($grp as $row) {
+                    $row->group = $groupList[$gKey]??'';
+                }
+                $gKey++;
+            }
+        }
 
+        $data['records'] = $recordsData;
+        // dd($data['records']);
         if (request()->has('action') && request()->action == 'print') {
             return view('production.bundle-cut.print', compact('data'));
         }

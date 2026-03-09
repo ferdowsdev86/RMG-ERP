@@ -200,7 +200,7 @@
                                                     </div>
                                                 </div>
 
-                                                <div v-if="order_edit.order_info.mr_buyer_b_id == '68' || order_edit.order_info.mr_buyer_b_id == '197' || order_edit.order_info.mr_buyer_b_id == '203'" class="col-sm-2 pr-0">
+                                                <div v-if="[68,197,203,215,214].includes(Number(order_edit.order_info.mr_buyer_b_id))" class="col-sm-2 pr-0">
                                                     <div class="form-group has-float-label has-required select-search-group">
                                                         <v-select v-model="order_edit.order_info.lsa_status" :options="lsa_type" placeholder="Choose LSA status..." id="lsa-status"></v-select>
 
@@ -337,7 +337,7 @@
                                                                     </div>
                                                                 </div>
 
-                                                                <div v-if="ord.mr_buyer_b_id == '68'" class="col-sm-2 pr-0">
+                                                                <div v-if="[68,197,203,215,214].includes(Number(ord.mr_buyer_b_id))" class="col-sm-2 pr-0">
                                                                     <div class="form-group has-float-label has-required select-search-group">
                                                                         <v-select v-model="ord.lsa_status" :options="lsa_type" placeholder="Choose LSA status..." :id="'lsa-status_stl'+ord.mr_style_stl_id"></v-select>
                                                                         <label :for="'lsa-status_stl'+ord.mr_style_stl_id">LSA Status</label>
@@ -441,7 +441,7 @@
                                                                         <p>Already Liability</p>
                                                                     </div>
                                                                 </div>
-                                                                <div v-if="ord.mr_buyer_b_id == '68'" class="col-sm-2 pr-0">
+                                                                <div v-if="[68,197,203,215,214].includes(Number(ord.mr_buyer_b_id))" class="col-sm-2 pr-0">
                                                                     <div class="form-group has-float-label has-required select-search-group">
                                                                         <v-select v-model="ord.lsa_status" :options="lsa_type" placeholder="Choose LSA status..." :id="'lsa-status'+ord.order_id"></v-select>
                                                                         <label :for="'lsa-status'+ord.order_id">LSA Status</label>

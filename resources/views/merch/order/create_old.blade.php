@@ -231,7 +231,7 @@
 														value="" min="{{ date('Y-m-d') }}" autocomplete="off" />
 													<label for="pcd-date"> PCD </label>
 												</div>
-												@if($style->mr_buyer_b_id == '68' || $style->mr_buyer_b_id == '197' || $style->mr_buyer_b_id == '203')
+												@if(in_array($style->mr_buyer_b_id, [68,197,203,215,214]))
 												<div class="form-group has-float-label has-required select-search-group">
 													<select name="lsa_status" id="lsa-status" class="form-control" required>
 														<option value="" selected>Select</option>

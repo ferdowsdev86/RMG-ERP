@@ -2795,7 +2795,7 @@ class StoreIssueController extends Controller
 
                 $issuedQty =
                     max(0,(float)$getInventory->issued_qty + $issueQty);
-                dd($remainingQty);
+                // dd($remainingQty);
                 DB::table('mbm_store_inventory.st_inventory')
                     ->where('id',$getInventory->id)
                     ->update([

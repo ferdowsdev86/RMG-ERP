@@ -349,8 +349,8 @@
                                     </thead>
                                     <tbody>
                                         <tr v-for="roll in dbdata.roll_data">
-                                            <td>{{ roll.roll }}</td>
-                                            <td>{{ dbdata.roll_wise_sup_roll[roll.roll] | - }}</td>
+                                            <td>{{ roll.roll??roll.roll_no }}</td>
+                                            <td>{{ dbdata.roll_wise_sup_roll[roll.roll]??roll.sup_roll_no }}</td>
                                             <td>{{ roll.shrinkage_group }}</td>
                                             <td>{{ roll.fab_width }}</td>
                                             <td>{{ roll.shade }}</td>

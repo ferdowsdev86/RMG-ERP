@@ -258,7 +258,16 @@ class BillApprovalController extends Controller
                         $comment = $request->comment ? $request->comment : ($request->status == 5 ? 'Approved By Reviewer And Sent For Supervior Approval' : 'Rejected By Reviewer');
                     }else{
                         $approval_status = $request->status == 5 ? 1 : 2;
-                        $bill_status = $request->status == 5 ? 5 : 2;
+                        if($billReceive->status == 51){
+                            $bill_status = 52;
+                        } elseif($billReceive->status == 52){
+                            $bill_status = $billReceive->tt_rtgs == 2 ? 9 : 7;
+                        } elseif($billReceive->status == 7){
+                            $bill_status = 9;
+                        } else {
+                            $bill_status = $request->status == 5 ? 5 : 2;
+                        }
+
                         $comment = $request->comment ? $request->comment : ($request->status == 5 ? 'Approved' : 'Rejected');
                     }
                 }elseif($billReceive->bill->approval_process_id == 15){

@@ -90,7 +90,7 @@
                 </div>
             </div>
             <div class="panel panel-info border-panel" v-if="selectedItems.length > 0">
-                <div class="panel-heading">Issue Details</div>
+                <div class="panel-heading">Issue Details - {{ fields?.order?.order_code }}</div>
                 <div class="panel-body p-1">
                     <div v-for="(details, i) in selectedItems" :key="i">
                         <div class="panel border-1">
@@ -105,12 +105,14 @@
                                                 <th class="vertical-align" width="100">Article</th>
                                                 <th class="vertical-align" width="100">Garment Qty</th>
                                                 <th class="vertical-align" width="80">Receive Qty</th>
-                                                <th class="vertical-align" width="80">
+                                                <th class="vertical-align" width="80">PO</th>
+                                                <th class="vertical-align" width="80">CNT</th>
+                                                <!-- <th class="vertical-align" width="80">
                                                     <a data-toggle="tooltip" data-dismiss="modal" data-placement="top" title="" data-original-title="PI Consumption">PI Cons.</a>
                                                 </th>
                                                 <th class="vertical-align" width="80">
                                                     <a data-toggle="tooltip" data-dismiss="modal" data-placement="top" title="" data-original-title="Bulk Consumption">Bulk Cons.</a>
-                                                </th>
+                                                </th> -->
                                                 <th class="vertical-align" width="80">App Consumption</th>
                                                 <th class="vertical-align" width="80">Total Required</th>
                                                 <th class="vertical-align" width="80">Total Issued</th>
@@ -120,7 +122,7 @@
                                                 <th class="vertical-align" width="100">Booked Qty</th>
                                                 <th class="vertical-align" width="100">Issue Inventory</th>
                                                 <!-- <th class="vertical-align" width="100">Issue Stock</th> -->
-                                                <!-- <th class="vertical-align" width="100">Issue Booked</th> -->
+                                                <th class="vertical-align" width="100">Issue Booked</th>
                                             </tr>
                                         </thead>
                                         <tbody class="xyz-body">
@@ -145,19 +147,19 @@
                                                         <input type="number" step="any" v-model="value.order_qty" class="form-control cursor-pointer" @input="onChangeReq(value)">
                                                     </td>
                                                     <td> {{ value.receive_qty }}</td>
-                                                    <td>{{ value.pi_consumption }}</td>
-                                                    <td>{{ value.bulk_consumption }}</td>
+                                                    <td>{{ value.po_no }}</td>
+                                                    <td>{{ value.cnt_no }}</td>
                                                     <td>
                                                         <input type="number" step="any" v-model="value.approved_consumption" class="form-control cursor-pointer" @input="onChangeReq(value)">
                                                     </td>
                                                     <td>{{ value.total_require_qty }} {{ value.uom_name }}</td>
-                                                    <td>{{ parseFloat(parseFloat(value.issued_qty)+parseFloat(value.issued_stock)).toFixed(2) }} {{ value.uom_name }}</td>
+                                                    <td>{{ parseFloat(value.issued_qty).toFixed(2) }} {{ value.uom_name }}</td>
                                                     <td>{{ parseFloat(value.qty||0)+parseFloat(value.booking_qty||0) }} {{ value.uom_name }}</td>
                                                     <td>{{ value.stock }} {{ value.uom_name }}</td>
                                                     <td> {{ value.required_qty }}</td>
                                                     <td> {{ value.booking_qty }} {{ value.uom_name }}</td>
                                                     <td>
-                                                        <input type="text" step="any" v-model="value.issue_qty" class="form-control cursor-pointer" onkeypress="return IsNumeric(event);" @focus="$event.target.select()">
+                                                        <input type="text" step="any" v-model="value.issue_qty" class="form-control cursor-pointer" onkeypress="return IsNumeric(event);" @focus="$event.target.select()":disabled="value.qty == 0">
                                                     </td>
                                                     <!-- <td>
                                                         <input type="text" step="any" v-model="value.issue_stock" class="form-control cursor-pointer" onkeypress="return IsNumeric(event);" @focus="$event.target.select()">
@@ -165,6 +167,9 @@
                                                     <td>
                                                         <input type="text" step="any" v-model="value.issue_booking" class="form-control cursor-pointer" onkeypress="return IsNumeric(event);" @focus="$event.target.select()">
                                                     </td> -->
+                                                    <td>
+                                                        <input type="text" step="any" v-model="value.issue_booking" class="form-control cursor-pointer" onkeypress="return IsNumeric(event);" @focus="$event.target.select()" :disabled="value.booking_qty == 0">
+                                                    </td>
                                                 </tr>
                                             </template>
                                         </tbody>
@@ -467,7 +472,7 @@
                 axios.get('/production-tracking/floor-lines?floor_id=' + floor_id)
                     .then(response => {
                         this.lines = response.data;
-                        if(category == 'initial'){
+                        /*if(category == 'initial'){
                             if(this.fields.unit_id == 1){
                                 this.fields.line_id = 620;
                             }else if(this.fields.unit_id == 2){
@@ -475,7 +480,7 @@
                             }else if(this.fields.unit_id == 3){
                                 this.fields.line_id = 241;
                             }
-                        }
+                        }*/
                     })
                     .catch(err => {
                         console.error(err)
@@ -505,13 +510,13 @@
                     axios.get('/production-tracking/floors?unit_id=' + unit_id)
                         .then(response => {
                             this.floors = response.data;
-                            if(unit_id == 1){
+                            /*if(unit_id == 1){
                                 this.fields.floor_id = 112;
                             }else if(unit_id == 2){
                                 this.fields.floor_id = 85;
                             }else if(unit_id == 3){
                                 this.fields.floor_id = 67;
-                            }
+                            }*/
                             this.getFloorLines('initial');
                         })
                         .catch(err => {
@@ -714,6 +719,7 @@
                     {
                         $('.app-loader').show();
                         this.fields.items = this.selectedItems;
+                        this.fields.total_issue_qty = qty;
                         axios.post(this.url + "/store_inventory/manual-issue", this.fields)
                         .then((response) => {
                             $('.app-loader').hide();

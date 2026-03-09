@@ -8769,7 +8769,7 @@ class GateIn2InventoryController extends Controller
                         'd.shade_id', 'd.tex_id', 'd.brand as thread_brand', 'd.tape_id', 'd.size_id', 'd.size_length',
                         DB::raw('CONCAT(d.order_id,"-",IFNULL(d.garments_qty,0),"-",IFNULL(d.art_id,0),"-",IFNULL(d.po_id,0),"-",IFNULL(d.cnt_id,0),"-",IFNULL(d.clr_id,0),"-",IFNULL(d.size_id,0),"-",IFNULL(d.tape_id,0),"-",IFNULL(d.size,0),"-",IFNULL(d.size_length,0),"-",IFNULL(d.shade_id,0),"-",IFNULL(d.tex_id,0),"-",IFNULL(d.brand,0)) as grp_key'),
                         DB::raw("CASE WHEN inv.roll_stage = 4 THEN true ELSE false END as is_rejected"),
-                        DB::raw("CASE WHEN inv.roll_stage = 1 THEN true ELSE false END as is_inventory"),
+                        DB::raw("CASE WHEN (inv.roll_stage = 1 OR inv.roll_stage = 99 AND inv.remaining_qty > 0) THEN true ELSE false END as is_inventory"),
                         DB::raw("CASE WHEN inv.roll_stage = 2 THEN true ELSE false END as is_stock"),
                         DB::raw("CASE WHEN inv.roll_stage = 3 THEN true ELSE false END as is_leftover"),
                         DB::raw("CASE WHEN inv.roll_stage = 5 THEN true ELSE false END as is_booked"),
@@ -8804,7 +8804,7 @@ class GateIn2InventoryController extends Controller
                         DB::raw('CASE WHEN fab.act_width > 0 THEN fab.act_width ELSE fab.inv_width END as width'),
                         DB::raw("CASE WHEN inv.roll_stage = 4 THEN true ELSE false END as is_rejected"),
                         DB::raw("CASE WHEN fab.roll_type = 2 THEN true ELSE false END as is_claimed"),
-                        DB::raw("CASE WHEN inv.roll_stage = 1 THEN true ELSE false END as is_inventory"),
+                        DB::raw("CASE WHEN (inv.roll_stage = 1 OR inv.roll_stage = 99 AND inv.remaining_qty > 0) THEN true ELSE false END as is_inventory"),
                         DB::raw("CASE WHEN inv.roll_stage = 2 THEN true ELSE false END as is_stock"),
                         DB::raw("CASE WHEN inv.roll_stage = 3 THEN true ELSE false END as is_leftover"),
                         DB::raw("CASE WHEN inv.roll_stage = 5 THEN true ELSE false END as is_booked"),
@@ -8850,8 +8850,9 @@ class GateIn2InventoryController extends Controller
 
                 // Fetch data
                 $getInventory = $inventoryQuery->orderBy('g.package')->get();
+                // dd($getInventory);
             }
-
+            
             $packages = null_clean_array($getInventory->pluck('package')->unique()->toArray());
             $data['packages'] = implode(', ', $packages);
 
@@ -8877,7 +8878,7 @@ class GateIn2InventoryController extends Controller
                     // if ($q->roll_type == 2) {
                     //     $q->stage_name = 'claim';
                     // } else
-                    if ($q->roll_stage == 1) {
+                    if ($q->roll_stage == 1 || ($q->roll_stage == 99 && $q->remaining_qty > 0)) {
                         $q->stage_name = 'inventory';
                     } elseif ($q->roll_stage == 2) {
                         $q->stage_name = 'stock';

@@ -139,6 +139,42 @@
   .swal2-popup {
     font-size: 0.875rem !important;
   }
+
+  /* View Options Modal */
+  .view-option-card {
+    cursor: pointer;
+    transition: all 0.3s;
+    border: 2px solid transparent;
+    border-radius: 10px;
+    padding: 20px;
+    text-align: center;
+    background: #f8f9fa;
+  }
+
+  .view-option-card:hover {
+    transform: translateY(-5px);
+    box-shadow: 0 5px 15px rgba(0,0,0,0.2);
+    border-color: #17a2b8;
+    background: #fff;
+  }
+
+  .view-option-card i {
+    font-size: 48px;
+    color: #17a2b8;
+    margin-bottom: 15px;
+  }
+
+  .view-option-card h4 {
+    color: #343a40;
+    margin-bottom: 10px;
+    font-weight: 600;
+  }
+
+  .view-option-card p {
+    color: #6c757d;
+    font-size: 14px;
+    margin-bottom: 0;
+  }
 </style>
 @endpush
 
@@ -267,6 +303,46 @@
   </div>
 </div>
 
+<!-- View Options Modal -->
+<div class="modal fade" id="viewOptionsModal" tabindex="-1" role="dialog" aria-labelledby="viewOptionsModalLabel" aria-hidden="true">
+  <div class="modal-dialog modal-lg" role="document">
+    <div class="modal-content">
+      <div class="modal-header" style="background: linear-gradient(135deg, #089bab 0%, #17a2b8 100%); color: white;">
+        <h5 class="modal-title" id="viewOptionsModalLabel">Select View Type</h5>
+        <button type="button" class="close" data-dismiss="modal" aria-label="Close" style="color: white;">
+          <span aria-hidden="true">&times;</span>
+        </button>
+      </div>
+      <div class="modal-body">
+        <div class="alert alert-info mb-4">
+          <strong>Allocation Information:</strong>
+          <span id="modalAllocationInfo"></span>
+        </div>
+        
+        <div class="row">
+          <div class="col-md-6 mb-3">
+            <div class="view-option-card" id="viewSummaryOption">
+              <i class="fa fa-file-text-o"></i>
+              <h4>Summary View</h4>
+              <p>View consolidated summary of incentive allocation with grouped data and totals</p>
+            </div>
+          </div>
+          <div class="col-md-6 mb-3">
+            <div class="view-option-card" id="viewSheetOption">
+              <i class="fa fa-table"></i>
+              <h4>Sheet View</h4>
+              <p>View detailed sheet with all employee-wise incentive breakdown</p>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-secondary" data-dismiss="modal">Close</button>
+      </div>
+    </div>
+  </div>
+</div>
+
 <!-- Stage History Modal -->
 <div class="modal fade" id="stageHistoryModal" tabindex="-1" role="dialog" aria-labelledby="stageHistoryModalLabel" aria-hidden="true">
   <div class="modal-dialog modal-lg" role="document">
@@ -374,15 +450,41 @@
 <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
 <script>
 $(document).ready(function () {
-  // View button functionality
+  let selectedAllocationId = null;
+  let selectedUnitName = null;
+  let selectedLineName = null;
+
+  // View button click - Show options modal
   $(document).on('click', '.view-allocation', function() {
-    const allocationId = $(this).data('id');
-    const unitName = $(this).data('unit');
-    const lineName = $(this).data('line');
+    selectedAllocationId = $(this).data('id');
+    selectedUnitName = $(this).data('unit');
+    selectedLineName = $(this).data('line');
     const billDate = $(this).data('bill-date');
 
-    // Redirect to view page with allocation ID
-    window.location.href = "{{ url('/incentive-allocation/view') }}/" + allocationId;
+    // Set allocation info in modal
+    $('#modalAllocationInfo').text(selectedUnitName + ' - Line: ' + selectedLineName + 
+                                   (billDate ? ' | Bill Date: ' + billDate : ''));
+
+    // Show the view options modal
+    $('#viewOptionsModal').modal('show');
+  });
+
+  // Summary View Option Click
+  $('#viewSummaryOption').on('click', function() {
+    if (selectedAllocationId) {
+      // Redirect to summary view
+      window.location.href = "{{ url('/incentive-allocation/view') }}/" + selectedAllocationId;
+    }
+    $('#viewOptionsModal').modal('hide');
+  });
+
+  // Sheet View Option Click
+  $('#viewSheetOption').on('click', function() {
+    if (selectedAllocationId) {
+      // Redirect to sheet view
+      window.location.href = "{{ url('/hr/payroll/incentive-allocations-sheet') }}/" + selectedAllocationId;
+    }
+    $('#viewOptionsModal').modal('hide');
   });
 
   // Function to check permissions and enable/disable sections

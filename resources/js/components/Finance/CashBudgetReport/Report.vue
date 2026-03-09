@@ -254,7 +254,7 @@ export default {
         .get("/accounting/budget/report-data", { params: this.filter })
         .then((rsp) => {
           console.log(rsp);
-          this.budget_data = rsp.data;
+          this.budget_data = rsp.data.budget_data;
           this.dept_budget_loader = false;
         })
         .catch((err) => {

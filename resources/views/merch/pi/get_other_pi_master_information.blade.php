@@ -95,6 +95,12 @@
                     <td><b>HS CODE</b></td>
                     <td>{{ $pIMaster->first()->hs_code }}</td>
                 </tr>
+                <tr>
+                    <td><b>Management Status</b></td>
+                    <td>{{ $pIMaster->first()->management_approval_status == 0 ? 'Pending' : ($pIMaster->first()->management_approval_status == 2 ? 'Rejected' : 'Approved') }}</td>
+                    <td><b>Management Comments</b></td>
+                    <td>{{ $pIMaster->first()->management_reject_reason }}</td>
+                </tr>
                 @if (isset($reportType) && ($reportType == 'Zipper' || $reportType == 'Thread') && isset($piOrders) && count($piOrders) > 0)
                 <tr>
                     <td><b>Orders</b></td>

@@ -124,7 +124,14 @@ class ProformaInvoiceController extends Controller
     }
 
     public function managementPiApprovalData(Request $e){
-        $qry = CmPiMaster::with(['pi_details.order', 'supplier'])
+        $qry = CmPiMaster::with([
+            'pi_details.order.style',
+            'pi_details.order.season',
+            'pi_details.item',
+            'supplier',
+            'created_by',
+            'hr_unit'
+        ])
         ->when($e, function($q) use($e){
             $q->where('pi_no', 'like', '%'.$e->pi_no.'%');
         })
@@ -173,7 +180,9 @@ class ProformaInvoiceController extends Controller
                 "a.audited_by","a.new_pi",
                 DB::raw("DATE_FORMAT(a.created_at, '%d %b, %Y %h:%i %p') as created_at"),
                 DB::raw("DATE_FORMAT(a.created_at, '%Y-%m-%d') as created_date"),
-                "a.new_pi"
+                "a.new_pi",
+                "a.management_approval_status",
+                "a.management_reject_reason"
             )->leftJoin("mr_booking_masters as mbm", "a.booking_master_id", "mbm.id")
             ->leftJoin("cm_sales_contract as csc", "a.contract_id", "csc.id")
             ->orderBy("a.id", "DESC")
@@ -3438,6 +3447,8 @@ class ProformaInvoiceController extends Controller
             "c.mr_brand_br_id",
             "a.lc_tt_portion",
             // "f.item_name",
+            "cmpm.management_approval_status",
+            "cmpm.management_reject_reason",
             "cmpm.pi_type",
             DB::raw("CASE WHEN cmpm.pi_type ='5' THEN pmsp.name ELSE f.item_name END as item_name"),
             "a.garments_qty",

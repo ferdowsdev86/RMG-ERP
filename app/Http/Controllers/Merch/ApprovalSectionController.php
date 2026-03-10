@@ -7,6 +7,7 @@ use App\Models\Commercial\CmPiMaster;
 use App\Models\Hr\LeaveApproval;
 use App\Models\Merch\MrCommonApproval;
 use App\Models\PmsModels\Accounts\ChequeRegister;
+use App\Models\PmsModels\BillingMaster;
 use App\Notifications\Merch\NotifyWithEmail;
 use App\User;
 use DB;
@@ -243,6 +244,25 @@ class ApprovalSectionController extends Controller
                 ? $getData->merge($pi_approval)
                 : $pi_approval;
         }
+
+        //PO Bill on management approval
+        $po_bill_approvla_pending = BillingMaster::where('status', '5')->count();        
+        if ($po_bill_approvla_pending > 0) {
+            $po_bill_approval = collect([
+                'management_po_bill_approval' => (object)[
+                    'name' => 'Local Bills',
+                    'url' => url('/pms/management/local-bills'),
+                    'count' => $po_bill_approvla_pending,
+                    'category' => 1,
+                    'category_name' => 'Bill Tracking',
+                ]
+            ]);
+
+            $getData = $getData->isNotEmpty()
+                ? $getData->merge($po_bill_approval)
+                : $po_bill_approval;
+        }
+
         $categoryWiseData = collect($getData)->sortBy('category')->groupBy('category')
             ->map(function($q){
                 return [

@@ -12,3 +12,4 @@ Vue.component('machinary-pi-create', require('../components/Purchase/Machineries
 Vue.component('machinary-pi-edit', require('../components/Purchase/MachineriesPI/Edit.vue').default);
 Vue.component('local-suppliers', require('../components/Purchase/LocalSuppliers.vue').default);
 Vue.component('local-supplier-ledger', require('../components/Purchase/LocalSupplierLedger.vue').default);
+Vue.component('management-approval-pending', require('../components/Purchase/ManagementApprovalPending.vue').default);

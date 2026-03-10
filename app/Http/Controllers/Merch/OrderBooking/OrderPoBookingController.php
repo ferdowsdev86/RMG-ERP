@@ -2351,30 +2351,30 @@ class OrderPoBookingController extends Controller
                 ->selectRaw("sb.id,sb.st_stock_id,sb.booking_qty,sb.sinv_id")
                 ->get();
            if(!$threadStockBooking->isEmpty()){
-                $stockData =  $threadStockBooking->groupBy('st_stock_id')->map(function($q,$stock_id){
-                    return (Object)[
-                        'stock_id' => $stock_id,
-                        'booking_qty' => $q->sum('booking_qty'),
-                        'inventories' => $q
-                    ];
-                })->values();
-                if(count($stockData) > 0)
-                {
-                    foreach ($stockData as $stData) {
-                        $stockReUpdate = StStocks::where('id', $stData->stock_id)->lockForUpdate()->firstOrFail();
-                        $stockReUpdate->stock = $stockReUpdate->stock+$stData->booking_qty;
-                        $stockReUpdate->booking_qty = $stockReUpdate->booking_qty-$stData->booking_qty;
-                        $stockReUpdate->save();
-                        foreach ($stData->inventories as $inv) {
-                            $stInventoryReUpdate = StInventory::where('id', $inv->sinv_id)->lockForUpdate()->firstOrFail();
-                            $stInventoryReUpdate->remaining_qty = $stInventoryReUpdate->remaining_qty+$inv->booking_qty;
-                            $stInventoryReUpdate->booking_qty = $stInventoryReUpdate->booking_qty-$inv->booking_qty;
+                // $stockData =  $threadStockBooking->groupBy('st_stock_id')->map(function($q,$stock_id){
+                //     return (Object)[
+                //         'stock_id' => $stock_id,
+                //         'booking_qty' => $q->sum('booking_qty'),
+                //         'inventories' => $q
+                //     ];
+                // })->values();
+                // if(count($stockData) > 0)
+                // {
+                    foreach ($threadStockBooking as $stData) {
+                        // $stockReUpdate = StStocks::where('id', $stData->stock_id)->lockForUpdate()->firstOrFail();
+                        // $stockReUpdate->stock = $stockReUpdate->stock+$stData->booking_qty;
+                        // $stockReUpdate->booking_qty = $stockReUpdate->booking_qty-$stData->booking_qty;
+                        // $stockReUpdate->save();
+                        // foreach ($stData->inventories as $inv) {
+                            $stInventoryReUpdate = StInventory::where('id', $stData->sinv_id)->lockForUpdate()->first();
+                            $stInventoryReUpdate->stock_qty = $stInventoryReUpdate->stock_qty+$stData->booking_qty;
+                            $stInventoryReUpdate->booking_qty = $stInventoryReUpdate->booking_qty-$stData->booking_qty;
                             $stInventoryReUpdate->save();
-                        }
+                        // }
                     
                     }
                     StockBooking::whereIn('id',collect($threadStockBooking)->pluck('id')->all())->delete();
-                }
+                // }
             }
             $bookingMaster->delete();
             MrBooking::where("mr_booking_id", $mr_booking_id)->delete();

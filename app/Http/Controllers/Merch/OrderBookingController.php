@@ -353,7 +353,7 @@ class OrderBookingController extends Controller
                                                                 foreach ($row->inventories as $inv) {
                                                                     if ($remainingAlloc <= 0) break;
 
-                                                                    $invAllocate = min($remainingAlloc, $inv->remaining_qty);
+                                                                    $invAllocate = min($remainingAlloc, $inv->stock_qty);
                                                                     $invAllocations[] = [
                                                                         'sinv_id'        => $inv->sinv_id,
                                                                         'allocated_qty'  => $invAllocate,
@@ -432,7 +432,7 @@ class OrderBookingController extends Controller
                                                                         $stInventoryUpdate = StInventory::where('id', $inv['sinv_id'])->lockForUpdate()->firstOrFail();
                                                                         if($stInventoryUpdate)
                                                                         {
-                                                                            $stInventoryUpdate->remaining_qty = $stInventoryUpdate->remaining_qty - $inv['allocated_qty'];
+                                                                            $stInventoryUpdate->stock_qty = max(0,$stInventoryUpdate->stock_qty - $inv['allocated_qty']);
                                                                             $stInventoryUpdate->booking_qty = ($stInventoryUpdate->booking_qty??0) + $inv['allocated_qty'];
                                                                             $stInventoryUpdate->save();
                                                                         }
@@ -2972,6 +2972,8 @@ class OrderBookingController extends Controller
                                                             // $t_e_x->order_code = null;
                                                             $t_e_x->stock_data = [];
                                                             $t_e_x->stock_qty = 0;
+                                                            $t_e_x->percentage = null;
+                                                            $t_e_x->extra_qty = null;
                                                             $t_e_x->stock_booking_qty = 0;
                                                             $bk_qty = ($qty * ($tex ? $tex->unit_consumption : 0)) / $tx->length;
                                                             
@@ -3047,6 +3049,8 @@ class OrderBookingController extends Controller
                                                             }
                                                         }
                                                         $q->booking_req_qty = $q->req_qty;*/
+                                                        $q->percentage = null;
+                                                        $q->extra_qty = null;
                                                         $q->stock_data = [];
                                                         return $q;
                                                     }),
@@ -3092,6 +3096,8 @@ class OrderBookingController extends Controller
                                                             // $t_e_x->order_code = null;
                                                             $t_e_x->stock_data = [];
                                                             $t_e_x->stock_qty = 0;
+                                                            $t_e_x->percentage = null;
+                                                            $t_e_x->extra_qty = null;
                                                             $t_e_x->stock_booking_qty = 0;
                                                             $bk_qty = ($qty * ($tex ? $tex->unit_consumption : 0)) / $tx->length;
 
@@ -3145,6 +3151,8 @@ class OrderBookingController extends Controller
                                                 //     return $tx;
                                                 // }),
                                                     'tex' => collect($getTexCount[$supplier_id])->map(function($q)use($bookingBreakDown, $bd, $clr_id){
+                                                        $q->percentage = null;
+                                                        $q->extra_qty = null;
                                                         $q->booked_qty = 0;
                                                         /*if (isset($bookingBreakDown[$bd->id])) {
                                                             $groupKeBook = $bookingBreakDown[$bd->id];
@@ -3199,6 +3207,8 @@ class OrderBookingController extends Controller
                                                             // $t_e_x->order_code = null;
                                                             $t_e_x->stock_data = [];
                                                             $t_e_x->stock_qty = 0;
+                                                            $t_e_x->percentage = null;
+                                                            $t_e_x->extra_qty = null;
                                                             $t_e_x->stock_booking_qty = 0;
                                                             $bk_qty = ($qty * ($tex ? $tex->unit_consumption : 0)) / $tx->length;
 
@@ -5572,7 +5582,7 @@ class OrderBookingController extends Controller
                         $stockReUpdate->save();
                         foreach ($stData->inventories as $inv) {
                             $stInventoryReUpdate = StInventory::where('id', $inv->sinv_id)->lockForUpdate()->firstOrFail();
-                            $stInventoryReUpdate->remaining_qty = $stInventoryReUpdate->remaining_qty+$inv->booking_qty;
+                            $stInventoryReUpdate->stock_qty = $stInventoryReUpdate->stock_qty+$inv->booking_qty;
                             $stInventoryReUpdate->booking_qty = $stInventoryReUpdate->booking_qty-$inv->booking_qty;
                             $stInventoryReUpdate->save();
                         }
@@ -5938,7 +5948,7 @@ class OrderBookingController extends Controller
                                                                 foreach ($row->inventories as $inv) {
                                                                     if ($remainingAlloc <= 0) break;
 
-                                                                    $invAllocate = min($remainingAlloc, $inv->remaining_qty);
+                                                                    $invAllocate = min($remainingAlloc, $inv->stock_qty);
                                                                     $invAllocations[] = [
                                                                         'sinv_id'        => $inv->sinv_id,
                                                                         'allocated_qty'  => $invAllocate,
@@ -6012,7 +6022,7 @@ class OrderBookingController extends Controller
                                                                         $stInventoryUpdate = StInventory::where('id', $inv['sinv_id'])->lockForUpdate()->firstOrFail();
                                                                         if($stInventoryUpdate)
                                                                         {
-                                                                            $stInventoryUpdate->remaining_qty = $stInventoryUpdate->remaining_qty - $inv['allocated_qty'];
+                                                                            $stInventoryUpdate->stock_qty = $stInventoryUpdate->stock_qty - $inv['allocated_qty'];
                                                                             $stInventoryUpdate->booking_qty = ($stInventoryUpdate->booking_qty??0) + $inv['allocated_qty'];
                                                                             $stInventoryUpdate->save();
                                                                         }
@@ -8450,7 +8460,7 @@ class OrderBookingController extends Controller
         ->get();
 
         $data = [
-            'stock_data' => $stockData ?? [],
+            'stock_data' => [],
             'stock_qty' => $stockData->sum('stock') ?? 0,
         ];
         return response()->json($data);
@@ -8458,54 +8468,56 @@ class OrderBookingController extends Controller
 
     public function threadAllStockData(Request $request)
     {
-        $stockData = DB::table('mbm_store_inventory.st_stocks as ss')
-        ->join('mr_order_entry as o','ss.order_id','o.order_id')
-        ->join('mr_supplier_shades as s','ss.shade_id','s.id')
-        ->where([
-            'ss.unit_id' => $request->unit_id,
-            'o.mr_buyer_b_id' => $request->buyer_id,
-            's.supplier_id' => $request->booking_supplier_id,
-        ])
-        ->where('ss.stock','>',0)
-        ->selectRaw("ss.shade_id,ss.tex_id,ss.thread_brand,ss.stock,CONCAT_WS('_',ss.shade_id,ss.tex_id,ss.thread_brand) as gkey")
-        ->get()->groupBy('gkey')->map(function($q){
-            return $q->sum('stock');
-        })->all();
+        // $stockData = DB::table('mbm_store_inventory.st_stocks as ss')
+        // ->join('mr_order_entry as o','ss.order_id','o.order_id')
+        // ->join('mr_supplier_shades as s','ss.shade_id','s.id')
+        // ->where([
+        //     'ss.unit_id' => $request->unit_id,
+        //     'o.mr_buyer_b_id' => $request->buyer_id,
+        //     's.supplier_id' => $request->booking_supplier_id,
+        // ])
+        // ->where('ss.stock','>',0)
+        // ->selectRaw("ss.shade_id,ss.tex_id,ss.thread_brand,ss.stock,CONCAT_WS('_',ss.shade_id,ss.tex_id,ss.thread_brand) as gkey")
+        // ->get()->groupBy('gkey')->map(function($q){
+        //     return $q->sum('stock');
+        // })->all();
+        $stockData = [];
         return response()->json($stockData);
     }
 
     public function threadDetailsStockData(Request $request)
     {
-        $stockData = DB::table('mbm_store_inventory.st_stocks as ss')
-        ->join('mbm_store_inventory.st_inventory as si',function($join){
-            $join->on('ss.order_id','=','si.order_id')->on('ss.shade_id','=','si.shade_id')->on('ss.tex_id','=','si.tex_id')->on('ss.thread_brand','=','si.thread_brand');
-        })
-        ->join('mr_order_entry as o','ss.order_id','o.order_id')
-        ->join('mr_supplier_shades as s','ss.shade_id','s.id')
-        ->join('mr_tex_count as t','ss.tex_id','t.id')
-        ->join('mr_thread_brand as b','ss.thread_brand','b.id')
-        ->where([
-            'ss.unit_id' => $request->unit_id,
-            // 'o.mr_buyer_b_id' => $request->buyer_id,
-            's.supplier_id' => $request->booking_supplier_id,
-        ])
-        ->where('ss.stock','>',0)
-        ->selectRaw("ss.id,ss.shade_id,ss.tex_id,ss.thread_brand,ss.stock,si.id as sinv_id,o.order_code,s.shade_name,b.name as brand_name,
-        t.tex_name,t.length,t.tex_type,
-        CONCAT_WS('_',ss.shade_id,ss.tex_id,ss.thread_brand) as gkey")
-        ->get()->groupBy('gkey')->map(function($q){
-            $data = $q->first();
-            return [
-                'stock_data' =>  $q,
-                'stock_qty'  => $q->sum('stock'),
-                'used_qty'  => 0,
-                'shade_name' => $data->shade_name,
-                'brand_name' => $data->brand_name,
-                'tex_name' => $data->tex_name,
-                'length' => $data->length,
-                'tex_type' => $data->tex_type,
-            ];
-        })->all();
+        // $stockData = DB::table('mbm_store_inventory.st_stocks as ss')
+        // ->join('mbm_store_inventory.st_inventory as si',function($join){
+        //     $join->on('ss.order_id','=','si.order_id')->on('ss.shade_id','=','si.shade_id')->on('ss.tex_id','=','si.tex_id')->on('ss.thread_brand','=','si.thread_brand');
+        // })
+        // ->join('mr_order_entry as o','ss.order_id','o.order_id')
+        // ->join('mr_supplier_shades as s','ss.shade_id','s.id')
+        // ->join('mr_tex_count as t','ss.tex_id','t.id')
+        // ->join('mr_thread_brand as b','ss.thread_brand','b.id')
+        // ->where([
+        //     'ss.unit_id' => $request->unit_id,
+        //     // 'o.mr_buyer_b_id' => $request->buyer_id,
+        //     's.supplier_id' => $request->booking_supplier_id,
+        // ])
+        // ->where('ss.stock','>',0)
+        // ->selectRaw("ss.id,ss.shade_id,ss.tex_id,ss.thread_brand,ss.stock,si.id as sinv_id,o.order_code,s.shade_name,b.name as brand_name,
+        // t.tex_name,t.length,t.tex_type,
+        // CONCAT_WS('_',ss.shade_id,ss.tex_id,ss.thread_brand) as gkey")
+        // ->get()->groupBy('gkey')->map(function($q){
+        //     $data = $q->first();
+        //     return [
+        //         'stock_data' =>  $q,
+        //         'stock_qty'  => $q->sum('stock'),
+        //         'used_qty'  => 0,
+        //         'shade_name' => $data->shade_name,
+        //         'brand_name' => $data->brand_name,
+        //         'tex_name' => $data->tex_name,
+        //         'length' => $data->length,
+        //         'tex_type' => $data->tex_type,
+        //     ];
+        // })->all();
+        $stockData = [];
         return response()->json($stockData);
     }
 

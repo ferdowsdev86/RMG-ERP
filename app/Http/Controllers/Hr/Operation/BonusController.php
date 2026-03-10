@@ -61,21 +61,25 @@ class BonusController extends Controller
         }
 
     	$this->setRule($request);
-
+        // dd($this->eligible_doj);
     	return $this->getBonusEligibleList($input);
     }
 
     protected function setRule($request)
     {
-        $this->special_rule  = $request->special_rule??null;
-        $this->partial_rule  = $request->partial_rule??null;
-        $this->excluding_rule= $request->excluding_rule??null;
-        $this->cutoff_date   = $request->cut_date;
-        $this->bonus_percent = $request->bonus_percent??null;
-        $this->bonus_amount  = $request->bonus_amount??null;
-        $this->bonus_type    = $this->getBonusType($request->type_id);
-        $this->eligible_doj  = Carbon::parse($request->cut_date)
-                                ->subMonths(3)->toDateString();
+        $this->special_rule   = $request->special_rule??null;
+        $this->partial_rule   = $request->partial_rule??null;
+        $this->excluding_rule = $request->excluding_rule??null;
+        $this->cutoff_date    = $request->cut_date;
+        $this->bonus_percent  = $request->bonus_percent??null;
+        $this->bonus_amount   = $request->bonus_amount??null;
+        $this->bonus_type     = $this->getBonusType($request->type_id);
+        /*$this->eligible_doj  = Carbon::parse($request->cut_date)
+                                ->subMonths(3)->toDateString();*/
+        // $this->eligible_doj   = date('Y-m-d', strtotime('-89 days', strtotime($request->cut_date)));
+        $this->eligible_doj   = Carbon::parse($request->cut_date)
+                                ->subDays(89)
+                                ->toDateString();
     }
 
     protected function organiseRule($rule)
@@ -240,7 +244,13 @@ class BonusController extends Controller
                 }
 
                 // get month
-                $q->month = Carbon::parse($q->as_doj)->diffInMonths($from);
+                // $q->month = Carbon::parse($q->as_doj)->diffInMonths($from);
+
+                $q->days = Carbon::parse($q->as_doj)
+                    ->startOfDay()
+                    ->diffInDays(Carbon::parse($from)->startOfDay()) + 1;
+                $q->month = max((int) floor($q->days / 30), 0);
+
                 $bonus_month = $q->month > 12?12:$q->month;
 
                 // get bonus amount
@@ -659,6 +669,8 @@ class BonusController extends Controller
             if($input['group_unit'] == 1){
                 $groupUnit = collect($unit)->pluck('hr_unit_id');
                 $groupLocation = [6,8,10,12,13,14];
+            } elseif($input['group_unit'] == 20) {
+                $groupLocation = [21, 12];
             }
         }else{
             $groupUnit = auth()->user()->unit_permissions();

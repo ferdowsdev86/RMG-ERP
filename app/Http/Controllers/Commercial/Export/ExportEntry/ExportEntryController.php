@@ -2862,6 +2862,7 @@ class ExportEntryController extends Controller
                 ->selectRaw("(CASE
                 WHEN o.mr_season_se_id >= 178 AND o.mr_buyer_b_id IN (68,197) AND po.po_delivery_country NOT IN (80,230,55,110,384,44,99,167) THEN 'LSA'
                 WHEN o.mr_season_se_id < 178 AND o.mr_buyer_b_id IN (68,197) THEN o.lsa_status
+                WHEN o.lsa_status = 'LSA' THEN 'LSA'
                 ELSE 'NON LSA' END) as lsa_status")
                 ->orderBy('po.po_id')
                 ->get();
@@ -2888,6 +2889,7 @@ class ExportEntryController extends Controller
             ->selectRaw("(CASE
             WHEN ord.mr_season_se_id >= 178 AND ord.mr_buyer_b_id IN (68,197) AND po.po_delivery_country NOT IN (80,230,55,110,384,44,99,167) THEN 'LSA'
             WHEN ord.mr_season_se_id < 178 AND ord.mr_buyer_b_id IN (68,197) THEN ord.lsa_status
+            WHEN ord.lsa_status = 'LSA' THEN 'LSA'
             ELSE 'NON LSA' END) as lsa_status")
             ->when($type == 3,function($q){
                 $q->where('ord.order_type',5);//5=SMS

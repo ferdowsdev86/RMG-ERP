@@ -4843,13 +4843,26 @@ class GateIn2InventoryController extends Controller
                         "gi.package",
                         "gi.receive_date",
                         DB::raw("DATEDIFF(CURDATE(), gi.receive_date) AS aging"),
-                        DB::raw("
+                        /*DB::raw("
                             MAX(f.updated_at) as updated_at,
                             CASE 
                                 WHEN MAX(f.order_id) IS NOT NULL AND MAX(f.order_id) != MAX(f.gi_order_id)
                                 THEN DATEDIFF(CURDATE(), MAX(f.updated_at))
                                 ELSE NULL
                             END as additional_aging
+                        "),*/
+                        DB::raw("
+                            MAX(f.updated_at) as updated_at,
+                            CASE 
+                                WHEN MAX(f.order_id) IS NOT NULL 
+                                     AND (
+                                         MAX(f.gi_order_id) IS NULL 
+                                         OR f.gi_order_id = '' 
+                                         OR MAX(f.order_id) <> COALESCE(MAX(f.gi_order_id), 0)
+                                     )
+                                THEN DATEDIFF(CURDATE(), MAX(f.updated_at))
+                                ELSE NULL
+                            END AS additional_aging
                         "),
                         DB::raw("
                             CASE 
@@ -5329,12 +5342,24 @@ class GateIn2InventoryController extends Controller
                                     PARTITION BY sup.sup_name, inv.art_id, inv.clr_id, DATEDIFF(CURDATE(), gi.receive_date)
                                 ) as updated_at"),
                             DB::raw("DATEDIFF(CURDATE(), gi.receive_date) AS aging"),
-                            DB::raw("
+                            /*DB::raw("
                                 CASE 
                                     WHEN MAX(f.order_id) IS NOT NULL AND MAX(f.order_id) != MAX(f.gi_order_id)
                                     THEN DATEDIFF(CURDATE(), MAX(f.updated_at))
                                     ELSE NULL
                                 END as additional_aging
+                            "),*/
+                            DB::raw("
+                                CASE 
+                                    WHEN MAX(f.order_id) IS NOT NULL 
+                                         AND (
+                                             MAX(f.gi_order_id) IS NULL 
+                                             OR f.gi_order_id = '' 
+                                             OR MAX(f.order_id) <> COALESCE(MAX(f.gi_order_id), 0)
+                                         )
+                                    THEN DATEDIFF(CURDATE(), MAX(f.updated_at))
+                                    ELSE NULL
+                                END AS additional_aging
                             "),
 
                             // Inprocess qty
@@ -5484,13 +5509,26 @@ class GateIn2InventoryController extends Controller
                             "i.item_name",
                             "gi.receive_date",
                             DB::raw("DATEDIFF(CURDATE(), gi.receive_date) AS aging"),
-                            DB::raw("
+                            /*DB::raw("
                                 MAX(f.updated_at) as updated_at,
                                 CASE 
                                     WHEN MAX(f.order_id) IS NOT NULL AND MAX(f.order_id) != MAX(f.gi_order_id)
                                     THEN DATEDIFF(CURDATE(), MAX(f.updated_at))
                                     ELSE NULL
                                 END as additional_aging
+                            "),*/
+                            DB::raw("
+                                MAX(f.updated_at) as updated_at,
+                                CASE 
+                                    WHEN MAX(f.order_id) IS NOT NULL 
+                                         AND (
+                                             MAX(f.gi_order_id) IS NULL 
+                                             OR f.gi_order_id = '' 
+                                             OR MAX(f.order_id) <> COALESCE(MAX(f.gi_order_id), 0)
+                                         )
+                                    THEN DATEDIFF(CURDATE(), MAX(f.updated_at))
+                                    ELSE NULL
+                                END AS additional_aging
                             "),
                             // Liability order fabric count
                             DB::raw("
@@ -6254,15 +6292,28 @@ class GateIn2InventoryController extends Controller
                             DB::raw("GROUP_CONCAT(DISTINCT gi.package SEPARATOR ', ') as package"),
                             "f.order_id as f_order_id",
                             "f.gi_order_id as g_order_id",
-                            DB::raw("
+                            /*DB::raw("
                                 MAX(f.updated_at) as updated_at,
                                 CASE 
                                     WHEN MAX(f.order_id) IS NOT NULL AND MAX(f.order_id) != MAX(f.gi_order_id)
                                     THEN DATEDIFF(CURDATE(), MAX(f.updated_at))
                                     ELSE NULL
                                 END as additional_aging
-                            ")
+                            ")*/
 
+                            DB::raw("
+                                MAX(f.updated_at) as updated_at,
+                                CASE 
+                                    WHEN MAX(f.order_id) IS NOT NULL 
+                                         AND (
+                                             MAX(f.gi_order_id) IS NULL 
+                                             OR f.gi_order_id = '' 
+                                             OR MAX(f.order_id) <> COALESCE(MAX(f.gi_order_id), 0)
+                                         )
+                                    THEN DATEDIFF(CURDATE(), MAX(f.updated_at))
+                                    ELSE NULL
+                                END AS additional_aging
+                            "),
                             // DB::raw("SUM(inv.issued_qty) as issue"),
                             // "sid.id as sid_id",
                             // DB::raw("GROUP_CONCAT(DISTINCT inv.roll SEPARATOR ', ') as rolls"),

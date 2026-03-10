@@ -24,6 +24,7 @@ use App\Models\Merch\OrderBomCostingBooking;
 use App\Notifications\Merch\NotifyWithEmail;
 use App\Models\PmsModels\Suppliers as PmsSupplier;
 use App\Http\Resources\QueryBuilderBaseDataTableCollection;
+use App\Models\Merch\CmPiDetail;
 
 class ProformaInvoiceController extends Controller
 {
@@ -74,6 +75,64 @@ class ProformaInvoiceController extends Controller
             $result['message'] = $e->getMessage();
         }
         return response()->json($result);
+    }
+
+    public function managementPiApproval(){
+        return view("merch.proforma_invoice.management_approval");
+    }
+
+    public function managementPiApprovalStatus(Request $e, $id){
+        DB::beginTransaction();
+        try {
+            // dd($e);
+            $qry = CmPiMaster::find($id);
+            if($e->pi_approve == true){
+                $qry->management_approval_status = 1;
+            } else if($e->pi_reject == true){
+                $qry->management_approval_status = 2;
+            }
+            $qry->management_reject_reason = $e->comment;
+            if($qry->save()){
+                $pi_data = $e->pi_data;
+                if(count($pi_data) > 0){
+                    foreach($pi_data as $pi_data_ftc){
+                        $cdt = CmPiDetail::find($pi_data_ftc['id']);
+                        $cdt->management_approval_status = $e->pi_approve == true ? 1 : ($e->pi_reject == true ? 2 : $qry->management_approval_status);
+                        $cdt->save();
+                    }    
+                }
+
+                DB::commit();
+                return response()->json([
+                    'message' => 'Action Successful',
+                    'type' => 'success'
+                ]);
+            }
+
+            DB::rollBack();
+            return response()->json([
+                'message' => 'Something wrong',
+                'type' => 'error'
+            ]);
+        } catch (\Exception $e) {
+            return response()->json([
+                'message' => $e->getMessage(),
+                'type' => 'error'
+            ]);
+        }
+        
+    }
+
+    public function managementPiApprovalData(Request $e){
+        $qry = CmPiMaster::with(['pi_details.order', 'supplier'])
+        ->when($e, function($q) use($e){
+            $q->where('pi_no', 'like', '%'.$e->pi_no.'%');
+        })
+        ->where('management_approval_status', 0)
+        ->get();
+        $perPage = $e->input('per_page', 20);
+        $rslt = $perPage === 'All' ? $qry->get() : $qry->paginate($perPage);
+        return new QueryBuilderBaseDataTableCollection($rslt);
     }
 
     public function getPIListDataNew(Request $request)
@@ -938,10 +997,23 @@ class ProformaInvoiceController extends Controller
                         $audit_status = 0;
                     }
                 }
-                
             }
+
+            $check_100_days = DB::table('cm_pi_details as cpd')
+                ->join('mr_order_entry as moe', 'moe.order_id', 'cpd.order_id')
+                ->select(
+                    'moe.order_id',
+                    'moe.order_delivery_date',
+                    DB::raw('DATEDIFF(CURDATE(), moe.order_delivery_date) as days_diff')
+                )
+                ->where('cpd.pi_id', $pi_master->id)
+                ->whereRaw('DATEDIFF(CURDATE(), moe.order_delivery_date) >= 100')
+                ->get();
+            // dd(count($check_100_days));
+
             $pi_master->update([
                 "status" => $send,
+                "management_approval_status" => count($check_100_days) > 0 ? 0 : NULL,
                 "audit_status" => 0,
                 "c_n_b_approval" => 1,
                 "sent_by" => auth()->user()->id,
@@ -949,6 +1021,7 @@ class ProformaInvoiceController extends Controller
                 'audit_history' => count($history) > 0 ? json_encode($history) : null
             ]);
             DB::commit();
+            // dd($send);
             if ($pi_master->status == $send && !auth()->user()->hasRole('Data Entry')) {
                 $data["btn_link"] = url("commercial/import/pi/view/" . $id . "?view_type=commercial_view");
                 if ($send == "3") {

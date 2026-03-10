@@ -42,6 +42,7 @@ Route::prefix('/accounting')->as('accounting.')->group(function (){
     Route::post('cash-budget/data-input', 'Myaccounting\BudgetController@dataInput');
     Route::get('budget/dept-budget-data/{id}', 'Myaccounting\BudgetController@deptBudgetData');
     Route::post('dept-budget-data/store', 'Myaccounting\BudgetController@deptBudgetDataStore');
+    Route::get('budget-general-report', 'Myaccounting\BudgetController@generalReport');
     //banking information
     Route::get('bank-fund-flow-summary', 'Myaccounting\BankingInformationController@bankFundFlowSummary');
     Route::get('bank-fund-flow-summary-data', 'Myaccounting\BankingInformationController@bankFundFlowSummaryData');

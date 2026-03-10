@@ -846,6 +846,7 @@ export default {
                 </a>`;
         },
         renderStatus(row) {
+            console.log(row.management_approval_status);
             let msg = 'Pending';
             let icon = 'la-exclamation-triangle text-yellow';
 
@@ -881,6 +882,10 @@ export default {
                 } else if (row.audit_status == '0') {
                     msg = 'Audit Approval Pending';
                     icon = 'la-hourglass-half text-yellow';
+                }
+
+                if(row.management_approval_status == '0'){
+                    msg = 'Management Approval Pending';
                 }
             } else if (row.status == '2') {
                 if (row.c_n_b_approval == '2') {

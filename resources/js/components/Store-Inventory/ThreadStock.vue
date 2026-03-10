@@ -69,7 +69,7 @@
                                         <td class="text-center">{{ i + 1 }}</td>
                                         <td class="text-center">{{ stock.unit_name }}</td>
                                         <td class="text-center">{{ stock.b_name }}</td>
-                                        <td class="text-center">{{ stock.sup_name }}</td>
+                                        <td class="text-center" style="max-width: 150px;overflow: hidden;text-overflow: ellipsis;white-space: nowrap;">{{ stock.sup_name }}</td>
                                         <td class="text-center">{{ stock.order_code }}</td>
                                         <td class="text-center">{{ stock.shade_name }}</td>
                                         <td class="text-center">{{ stock.thread_brand }}</td>
@@ -85,7 +85,6 @@
                                             <template v-else>
                                                 {{ stock.stock }}
                                             </template>
-
                                         </td>
                                         <td class="text-center text-primary cursor-pointer" @click="bookingInformation(stock.id)">{{ stock.booking_qty }}</td>
                                     </tr>
@@ -128,11 +127,12 @@
                                         <th style="text-align: center;">Shade</th>
                                         <th style="text-align: center;">Tex</th>
                                         <th style="text-align: center;">Brand</th>
+                                        <th style="text-align: center;">Booking At</th>
                                     </tr>
                                 </thead>
                                 <tbody>
                                     <template v-if="modalLoader">
-                                        <tr><td colspan="8" class="text-center">...Loading</td></tr>
+                                        <tr><td colspan="9" class="text-center">...Loading</td></tr>
                                     </template>
                                     <template v-else>
                                         <tr v-for="(booking,i) in bookingData" :key="i" class="text-center">
@@ -144,11 +144,12 @@
                                             <td style="text-align: center;">{{ booking.shade_name }}</td>
                                             <td style="text-align: center;">{{ booking.tex_name }} ({{ booking.length }}M)</td>
                                             <td style="text-align: center;">{{ booking.thread_brand }}</td>
+                                            <td style="text-align: center;">{{ dateTime(booking.created_at)}}</td>
                                         </tr>
                                         <tr>
                                             <th colspan="4" class="text-right" style="text-align: right;"><b>Total</b></th>
                                             <th class="text-center" style="text-align: center;"><b>{{ bookingData.reduce((total,{booking_qty}) => parseFloat(total)+parseFloat(booking_qty||0),0)  }}</b></th>
-                                            <th colspan="3"></th>
+                                            <th colspan="4"></th>
                                         </tr>
                                     </template>
                                 </tbody>
@@ -162,6 +163,7 @@
 </template>
 
 <script>
+import moment from "moment-timezone";
 import * as XLSX from "xlsx";
 export default {
     name: "ThreadStock",
@@ -245,6 +247,10 @@ export default {
                 .finally(error => {
                     this.modalLoader = false;
                 })
+        },
+        dateTime(value)
+        {
+            return value ? moment(value).tz('Asia/Dhaka').format('DD-MMM-YYYY h:mm A')  : null;
         },
         async save() {
             if (this.btnDisable) return;

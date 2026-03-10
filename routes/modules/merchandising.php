@@ -986,6 +986,7 @@ Route::group(['prefix' => 'merch', 'namespace' => 'Merch'], function () {
 
     //New Booking
      Route::prefix('new-booking')->name('new_booking.')->group(function () {
+        Route::get('thread-stock-data', 'NewBooking\NewBookingController@threadStockData')->name('thread.stock.data');
         Route::get('attributes', 'NewBooking\NewBookingController@attributes')->name('attributes');
         Route::get('color-list', 'NewBooking\NewBookingController@colorList')->name('color.list');
         Route::get('supplier-articles/{supplierId}', 'NewBooking\NewBookingController@supplierArticles')->name('supplier.articles');
@@ -1395,9 +1396,13 @@ Route::group(['prefix' => 'merch', 'namespace' => 'Merch'], function () {
 
 Route::get('merch/get-order-details', 'Merch\TestController@orderWiseItem');
 
-
 /*Start :: Sub Contract*/
 Route::group(['prefix' => 'merch', 'namespace' => 'Merch'], function () {
+    //pi approval on management stage
+    Route::get('management-pi-approval', 'ProformaInvoice\ProformaInvoiceController@managementPiApproval');
+    Route::get('management-pi-approval-data', 'ProformaInvoice\ProformaInvoiceController@managementPiApprovalData');
+    Route::post('management-pi-approval-status/{id}', 'ProformaInvoice\ProformaInvoiceController@managementPiApprovalStatus');
+    //sub contract 
     Route::get('/sub-contract/invoice/{id}', 'SubContractController@getInvoiceInfo');
     Route::get('/sub-contract/invoices', 'SubContractController@invoices');
     Route::get('/sub-contract/get-invoices', 'SubContractController@getInvoices');

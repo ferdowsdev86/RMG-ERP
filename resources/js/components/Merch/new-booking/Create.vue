@@ -57,18 +57,18 @@
                     </div>
                     <div class='col-lg-3 col-md-3  col-sm-12' v-if="fields.mr_supplier_sup_id">
                         <div class="form-group has-float-label has-required mb-0">
-                            <v-select v-model="fields.booking_supplier_id" :disabled="fields.items.length ? true : false" :options="Object.values(suppliers)" @input="fetchSupplierArticles()" label="name" :reduce="sup_name=>sup_name.id" 
+                            <v-select v-model="fields.booking_supplier_id" :disabled="fields.items.length ? true : false" :options="Object.values(suppliers)" @input="fetchSupplierArticles();fetchThreadStockData();" label="name" :reduce="sup_name=>sup_name.id" 
                                 placeholder="Choose Supplier..." id="supplier">
                             </v-select>
                             <label for="supplier">Booking Supplier </label>
                         </div>
                     </div>
-                    <div class='col-lg-2 col-md-2  col-sm-12'>
+                    <div class='col-lg-2 col-md-2  col-sm-12 pr-0'>
                         <button type="button" class="btn btn-outline-success btn-md mr-3" @click="bookingFilter()"><i class="fa fa-search"></i> </button>
                         <button type="button" class="btn btn-outline-danger btn-md" @click="resetFilter()"><i class="fa fa-undo"></i> </button>
-                        <!-- <button type="button" class="btn btn-md btn-outline-black ml-3" v-if="fields.items.length" style="padding: 3px 5px !important;float: right;">
-                            <i class="fa fa-th-list"></i> Stock 
-                        </button> -->
+                        <button type="button" class="btn btn-md btn-outline-black ml-3" @click="showAccStockModal=true" v-if="Object.values(threadStockData).length" style="padding: 3px 5px !important;float: right;">
+                            <i class="fa fa-th-list"></i> Acc. Stock 
+                        </button>
                     </div>
                 </div>
             </div>
@@ -118,7 +118,8 @@
                         </div>
                     </div>
                     <div class="col-md-12 p-0" v-for="(item,i) in fields.items" :key="item.bom_id">
-                        <Thread v-if="threadItemIds.includes(Number(item.mr_cat_item_id))" @open-upload="openUpload(item)" :index="i" :item="item"  @update:item="fields.items[i] = $event" @delete="removeItem(i)" />
+                        <Thread v-if="threadItemIds.includes(Number(item.mr_cat_item_id))" @open-upload="openUpload(item)" :index="i" :item="item" :thread-stock-data="threadStockData"
+                            :used-thread-stock="usedThreadStock"  @update:item="fields.items[i] = $event" @delete="removeItem(i)" @update-stock="updateStock" />
                         <Zipper v-else-if="zipperItemIds.includes(Number(item.mr_cat_item_id))" @open-upload="openUpload(item)" :index="i" :item="item"  @update:item="fields.items[i] = $event" @delete="removeItem(i)" />
                         <CustomItem v-else-if="item.group_key === 'custom'" @open-upload="openUpload(item)" :index="i" :item="item" @update:item="fields.items[i] = $event" @delete="removeItem(i)" />
                         <SingleLayerItem v-else-if="Number(item.layers) === 1" @open-upload="openUpload(item)" :index="i" :item="item" @update:item="fields.items[i] = $event" @delete="removeItem(i)" @open-stock="openStock(item)" />
@@ -137,6 +138,7 @@
         <BookingItemModal v-if="itemModal" @hideModal="itemModal = false" />
         <FileUploadModal v-model="activeFiles" v-if="showUploadModal" @close="closeUpload" />
         <ItemStockModal v-if="showStockModal" :items="getStockItem" @hideModal="showStockModal = false" />
+        <AccItemStockModal v-if="showAccStockModal" :items="threadStockData" @hideModal="showAccStockModal = false" />
     </div>
 </template>
 <script>
@@ -148,12 +150,13 @@ import MultiLayerItem from './MultiLayerItem';
 import SingleLayerItem from './SingleLayerItem';
 import FileUploadModal from "./FileUploadModal.vue";
 import ItemStockModal from "./ItemStockModal.vue";
+import AccItemStockModal from "./AccItemStockModal.vue";
 import moment from 'moment';
 export default {
     name:"CreateNewBooking",
     components:{
         BookingItemModal,Thread,Zipper,CustomItem,FileUploadModal,
-        MultiLayerItem, SingleLayerItem, ItemStockModal
+        MultiLayerItem, SingleLayerItem, ItemStockModal,AccItemStockModal
     },
     data() {
         return {
@@ -201,7 +204,9 @@ export default {
             currentDate:null,
             getStockItem: null,
             showStockModal: false,
-            colors:[]
+            showAccStockModal: false,
+            colors:[],
+            threadStockData:[],
         }
     },
     computed:{
@@ -214,7 +219,51 @@ export default {
         {
             this.fields.total_booking_value = parseFloat(this.fields.items.reduce((total,{total_booking_value}) => parseFloat(total) + parseFloat(total_booking_value||0),0)).toFixed(2);
             return this.fields.total_booking_value;
+        },
+        texMap(){
+            const map = {}
+
+            Object.values(this.texes).forEach(tex=>{
+            map[tex.id] = tex
+            })
+
+            return map
+        },
+        usedThreadStock(){
+
+            const used = {}
+
+            this.fields.items.forEach(item => {
+
+            if(!this.threadItemIds.includes(Number(item.mr_cat_item_id))) return
+
+            if(!item.booking_data) return
+
+            item.booking_data.forEach(color => {
+
+                if(!color.checked) return
+
+                color.shades.forEach(shade => {
+
+                shade.texes.forEach(tex => {
+
+                    if(!tex.tex_id || !tex.brand) return
+
+                    const key = `${shade.shade_id}_${tex.tex_id}_${tex.brand}`
+
+                    used[key] = (used[key] || 0) + Number(tex.stock_booking_qty || 0)
+
+                })
+
+                })
+
+            })
+
+            })
+
+            return used
         }
+
     },
     created() {
         this.loadAttributes();
@@ -271,6 +320,7 @@ export default {
             let supplierId = this.fields.mr_supplier_sup_id[0];
             this.fields.booking_supplier_id = supplierId;
             this.fetchSupplierArticles();
+            this.fetchThreadStockData();
         },
         removeItem(index) {
             const item = this.fields.items[index];
@@ -296,6 +346,34 @@ export default {
                 console.error(error);
             });
         },
+        async fetchThreadStockData() {
+            this.threadStockData = [];
+            if(this.fields.unit_id && this.fields.booking_supplier_id)
+            {
+                axios.get(`/merch/new-booking/thread-stock-data`,{
+                    params: {
+                        unit_id: this.fields.unit_id,
+                        booking_supplier_id: this.fields.booking_supplier_id
+                    }
+                })
+                .then((response) => {
+                    this.threadStockData = response.data;
+                })
+                .catch((error) => {
+                    console.error(error);
+                });
+            }
+            
+        },
+        updateStock({key, used}){
+
+            if(!this.threadStockData[key]) return;
+
+            this.threadStockData[key].stock_qty =
+                Number(this.threadStockData[key].stock_qty) - Number(used);
+
+        },
+
         bookingFilter()
         {
             if(!this.fields.unit_id){

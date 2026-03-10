@@ -66,7 +66,12 @@
                                     <td style="{{ $tdStyle }} text-align: center;">{{ $_data->package ?? '' }}</td>
                                     <td style="{{ $tdStyle }} text-align: center;">{{ $_data->item_name ?? '' }}</td>
                                     <td style="{{ $tdStyle }} text-align: center;">Yard</td>
-                                    <td style="{{ $tdStyle }} text-align: center;">{{ $_data->aging }}</td>
+                                    <td style="{{ $tdStyle }} text-align: center;">
+                                        {{ $_data->aging }}
+                                        @if($_data->additional_aging != null)
+                                        / {{ $_data->additional_aging ?? null }}
+                                        @endif
+                                    </td>
                                     <td rowspan="{{ $row->issued_row_span }}" style="{{ $tdStyle }} text-align: right;">{{ number_format($row->receive, 2, '.', ',') }}</td>
                                     <td style="{{ $tdStyle }} text-align: right;">{{ number_format($_data->incomplete_stock_qty, 2, '.', ',') }}</td>
                                     <td style="{{ $tdStyle }} text-align: right;">{{ number_format($_data->inprocess_rolls, 0, '.', ',') }}</td>

@@ -39,6 +39,12 @@ class NewBookingController extends Controller
         return response()->json($data);
     }
 
+    public function threadStockData(Request $request)
+    {
+        $data = $this->newBookingService->threadStockData($request);
+        return response()->json($data);
+    }
+
     public function create()
     {
         if(auth()->user()->can('Create Booking') || auth()->user()->hasRole("Super Admin"))

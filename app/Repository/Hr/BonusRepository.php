@@ -85,12 +85,14 @@ class BonusRepository implements BonusInterface
             if($input['group_unit'] == 1){
                 $groupUnit = collect($unit)->pluck('hr_unit_id');
                 $groupLocation = [6,8,10,12,13,14];
+            } elseif($input['group_unit'] == 20) {
+                $groupLocation = [21, 12];
             }
         }else{
             $groupUnit = auth()->user()->unit_permissions();
             $groupLocation = auth()->user()->location_permissions();
         }
-
+        
         $data = DB::table('hr_bonus_sheet')
         ->whereIn('emp_status', $input['emp_status'])
         ->whereIn('unit_id', $groupUnit)

@@ -637,7 +637,7 @@ $(document).ready(function () {
 
                   //avgRate = (totalRate / data.efficiencyData.length).toFixed(2);
                   avgRate = data.rate;
-                  effHtml += `<div class="eff-block"><strong>Average Efficiency:</strong> ${avgRate}%</div>`;
+                  effHtml += `<div class="eff-block"><strong>Efficiency:</strong> ${avgRate}%</div>`;
                   $('#efficiency-details').html(effHtml);
                   buyers = data.buyers;
                   style_nos = data.styles;
@@ -687,7 +687,7 @@ $(document).ready(function () {
 
                   selectedDates.forEach((date, dateIndex) => {
                       let count = (empData[trade.id] && empData[trade.id][date]) ? empData[trade.id][date] : 0;
-                      total = count;
+                      total += count; // FIXED: Add to total, don't set total = count
 
                       row += `
                           <td>
@@ -710,7 +710,7 @@ $(document).ready(function () {
                   row += `
                       <td class="font-weight-bold text-primary">${total}</td>
                       <td><input type="number" class="form-control rate" value="${rateAmount}" name="rate[${trade.id}]" step="0.01"></td>
-                      <td><input type="number" class="form-control amount" value="${amount*3}" name="amount[${trade.id}]" readonly></td>
+                      <td><input type="number" class="form-control amount" value="${amount}" name="amount[${trade.id}]" readonly></td>
                       <td><input type="text" class="form-control remark" name="remark[${trade.id}]" placeholder="Enter remark"></td>
                   </tr>`;
 
@@ -1100,15 +1100,16 @@ $(document).ready(function () {
     updateGrandTotalRow();
   }
 
+  // FIXED: Removed the division by 3
   function updateRowTotal(row) {
     let total = 0;
     row.find('td').slice(1, selectedDates.length + 1).each(function() {
       total += parseInt($(this).find('.employee-count').text()) || 0;
     });
 
-    // total = total/3
+    // REMOVED: total = total/3 - This was causing the incorrect total
 
-    row.find(`td:eq(${selectedDates.length + 1})`).text(total/3);
+    row.find(`td:eq(${selectedDates.length + 1})`).text(total);
 
     let rate = parseFloat(row.find('.rate').val()) || 0;
     let amount = (total * rate).toFixed(2);
@@ -1548,7 +1549,7 @@ $(document).ready(function () {
                   }
 
 
-                  let amountPerEmployee = employeeCount > 0 ? (amount / employeeCount) : 0;
+                  let amountPerEmployee = employeeCount > 0 ? (amount / total) : 0;
 
                   allocations.push({
                       name: tradeName,
@@ -1642,8 +1643,7 @@ $(document).ready(function () {
       }).then((result) => {
           if (result.isConfirmed) {
               $('.spinner').show();
-
-
+              
               $.ajax({
                   url: "{{ route('employee.allocations.store') }}",
                   type: "POST",
@@ -1696,7 +1696,7 @@ $(document).ready(function () {
                               timerProgressBar: true, // optional progress bar
                           });
 
-                          window.location.href = "{{ url('incentive-allocations-list') }}";
+                          window.location.href = "{{ url('/hr/payroll/incentive-allocations-list') }}";
 
 
 

@@ -567,7 +567,7 @@
                                                                         <td class="text-right" v-if="(availableColumn[categoryName].find(({ name }) => name === 'Inventory')).isVisible">
                                                                             <!-- @click="getRollInfo(data, '1', 'inventory')" -->
                                                                             <a class="hover-text-primary"  @click="showAccInvDetails(data)">
-                                                                                {{ numberFormat((data.inventory_qty + data.booking_qty), 2, '.', ',') }}
+                                                                                {{ (parseFloat(data.inventory_qty || 0) + parseFloat(data.booking_qty || 0)).toFixed(2) }}
                                                                             </a>
                                                                         </td>
                                                                         <td class="text-right" v-if="(availableColumn[categoryName].find(({ name }) => name === 'Leftover')).isVisible">

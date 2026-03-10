@@ -1043,6 +1043,33 @@ class StoreReturnController extends Controller
                     }
 
                     // -------------------------
+                    // UPDATE INVENTORY
+                    // -------------------------
+                    $remainingQty =
+                        (float)$getInventory->remaining_qty +
+                        (float)$value['issue_inventory'];
+
+                    $leftoverQty =
+                        (float)$getInventory->leftover_qty +
+                        (float)$value['issue_leftover'];
+
+                    $stockQty =
+                        (float)$getInventory->stock_qty +
+                        (float)$value['issue_stock'];
+
+                    $issuedQty =
+                        max(0,(float)$getInventory->issued_qty - $issueQty);
+
+                    DB::table('mbm_store_inventory.st_inventory')
+                        ->where('id',$getInventory->id)
+                        ->update([
+                            'remaining_qty'=>$remainingQty,
+                            'leftover_qty'=>$leftoverQty,
+                            'stock_qty'=>$stockQty,
+                            'issued_qty'=>$issuedQty,
+                            'updated_at'=>now()
+                        ]);
+                    // -------------------------
                     // FIND STOCK
                     // -------------------------
                     $currentStock = DB::table('mbm_store_inventory.st_stocks')
@@ -1091,7 +1118,6 @@ class StoreReturnController extends Controller
                                 'updated_at'=>now()
                             ]);
                     } else {
-
                         $req = (object)[
                             'order_id' => $getInventory->order_id,
                             'item_id' => $getInventory->item_id,
@@ -1101,33 +1127,6 @@ class StoreReturnController extends Controller
                         $this->syncItem($req);
                     }
 
-                    // -------------------------
-                    // UPDATE INVENTORY
-                    // -------------------------
-                    $remainingQty =
-                        (float)$getInventory->remaining_qty +
-                        (float)$value['issue_inventory'];
-
-                    $leftoverQty =
-                        (float)$getInventory->leftover_qty +
-                        (float)$value['issue_leftover'];
-
-                    $stockQty =
-                        (float)$getInventory->stock_qty +
-                        (float)$value['issue_stock'];
-
-                    $issuedQty =
-                        max(0,(float)$getInventory->issued_qty - $issueQty);
-
-                    DB::table('mbm_store_inventory.st_inventory')
-                        ->where('id',$getInventory->id)
-                        ->update([
-                            'remaining_qty'=>$remainingQty,
-                            'leftover_qty'=>$leftoverQty,
-                            'stock_qty'=>$stockQty,
-                            'issued_qty'=>$issuedQty,
-                            'updated_at'=>now()
-                        ]);
                     $details[] = [
                         'issue_id' => $issueId,
                         'order_id' => $request->order_id,
@@ -1438,13 +1437,14 @@ class StoreReturnController extends Controller
                 ];
                 // update inventory
                 $newRemainingQty = (float)$invRoll['remaining_qty']+(float)$roll['qty'];
+                // dd($newRemainingQty);
                 $newIssuedQty = (float)$invRoll['issued_qty']-(float)$roll['qty'];
                 $newLaysheetQty = (float)$roll['qty'];
                 $updateInv[] = [
                     'data' => [
                         'roll_stage' => $rollStage,
                         'remaining_qty' => $newRemainingQty, 
-                        'issued_qty' => $newIssuedQty, 
+                        'issued_qty' => max($newIssuedQty, 0),
                         'laysheet_remaining_qty' => $newLaysheetQty,
                     ],
                     'keyval' => $roll['inv_id'],
@@ -1512,7 +1512,7 @@ class StoreReturnController extends Controller
 
             // st return roll create
             DB::table('mbm_store_inventory.st_return_roll')->insertOrIgnore($requisitionRolls);
-
+            
             DB::commit();
             $data['type'] = 'success';
             $data['message'] = 'Successfully return create!';

@@ -1,0 +1,330 @@
+<template>
+    <div class="row">
+        <div class="col-md-12">
+            <div class="card card-info">
+                <div class="card-header d-flex justify-content-between align-items-center">
+                    <h3 class="card-title mb-0"><i class="fa fa-list"></i> PI List</h3>
+                    <div class="card-tool">
+
+                    </div>
+                </div>
+                <div class="card-body">
+                    <div class="row filter-form-custom-container">
+                        <div class="col-md-4">
+                            <div class="form-group has-float-label">
+                                <label>PI No.</label>
+                                <input class="form-control" type="text" placeholder="PI No." v-model.lazy="options.filter.pi_no">
+                            </div>
+                        </div>
+                        <div class="col-md-8 text-right">
+                            <div class="btn-group" role="group">
+                                <button id="per-page-dropdown" type="button"
+                                    class="btn btn-outline-primary btn-sm  dropdown-toggle" data-toggle="dropdown"
+                                    aria-haspopup="true" aria-expanded="false">
+                                    {{ checkPerPage !== '' ? checkPerPage : options.request.per_page }}
+                                </button>
+                                <div class="dropdown-menu" aria-labelledby="btnGroupDrop1" style="">
+                                    <a v-for="(show_per_page, show_per_page_index) in showPerPage"
+                                        :key="show_per_page_index" class="dropdown-item"
+                                        @click.prevent="loadPerPageData(show_per_page)">{{ show_per_page }}</a>
+                                </div>
+                                <div id="filter-button-div"></div>
+                            </div>
+                            <a href="javascript:void(0)" @click.prevent="refreshTable"
+                                class="btn btn-danger btn-sm ml-2 px-2">
+                                <i class="la la-refresh"></i>
+                            </a>
+                        </div>
+                    </div>
+                    <!-- Table -->
+                    <div class="row mt-3">
+                        <div class="col-lg-12">
+                            <table class="table table-bordered table-hover table-striped mb-0">
+                                <thead>
+                                    <tr class="text-center">
+                                        <th>Sl</th>
+                                        <th>Booking No.</th>
+                                        <th>Supplier</th>
+                                        <th>PI Date</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    <tr class="text-center" v-if="dataLoading">
+                                        <th colspan="10">Data Loading. Please wait...</th>
+                                    </tr>
+                                    <tr v-else v-for="(dt, i) in rspData" :key="i">
+                                        <td class="text-center">{{ i + 1 }}</td>
+                                        <td class="text-center">
+                                            <a href="javascript:void(0)" @click="openBookingModal(dt)">{{ dt.pi_no }}</a>
+                                        </td>
+                                        <td>{{ dt.supplier?.sup_name }}</td>
+                                        <td class="text-center">{{ dt.pi_date }}</td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+                <!-- Pagination -->
+                <div class="card-footer">
+                    <div class="row row-pagination pt-3" v-if="dataLoading === false">
+                        <div class="col-sm-12 col-md-12 d-flex justify-content-center">
+                            <nav aria-label="Page navigation example">
+                                <ul class="pagination justify-content-end">
+                                    <li class="page-item" :class="options.meta.current_page === 1 ? 'disabled' : ''">
+                                        <a class="page-link" @click.prevent="getList(options.links.first)"> <i
+                                                class="las la-angle-double-left"></i> First </a>
+                                    </li>
+                                    <li class="page-item" :class="options.meta.current_page === 1 ? 'disabled' : ''">
+                                        <a class="page-link" @click.prevent="getList(options.links.prev)"
+                                            title="Previous">
+                                            <i class="las la-angle-left"></i>
+                                        </a>
+                                    </li>
+
+                                    <tr v-for="(pagination, index) in options.links.pagination_links" :key="index"
+                                        class="text-center">
+                                        <li class="page-item1"
+                                            :class="[pagination.active === true ? 'active' : (pagination.url === null ? 'disabled' : '')]">
+                                            <a class="page-link" @click.prevent="getList(pagination.url)">
+                                                {{ pagination.label }}
+                                            </a>
+                                        </li>
+                                    </tr>
+
+                                    <li class="page-item"
+                                        :class="options.meta.last_page === options.meta.current_page ? 'disabled' : ''">
+                                        <a class="page-link" title="Next"
+                                            @click.prevent="getList(options.links.next)">
+                                            <i class="las la-angle-right"></i>
+                                        </a>
+                                    </li>
+                                    <li class="page-item"
+                                        :class="options.meta.last_page === options.meta.current_page ? 'disabled' : ''">
+                                        <a class="page-link" @click.prevent="getList(options.links.last)"> Last
+                                            <i class="las la-angle-double-right"></i> </a>
+                                    </li>
+                                </ul>
+                            </nav>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="modal fade" tabindex="-1" role="dialog" :class="{ show: showBookingModal }"
+                :style="{ display: showBookingModal ? 'block' : 'none' }">
+                <div class="modal-dialog modal-lg" role="document">
+                    <div class="modal-content">
+                        <div class="modal-header">
+                            <h5 class="modal-title">PI Details</h5>
+                            <button type="button" class="close" @click="showBookingModal = false">
+                            <span>&times;</span>
+                            </button>
+                        </div>
+                        <div class="modal-body">
+                            <div class="container">
+                                <div class="row">
+                                    <div class="col-3 text-right">
+                                        <b>PI Approval &nbsp;&nbsp;: </b>
+                                    </div>
+
+                                    <div class="col-2 text-right mr-0 pr-1">
+                                        <b class="text-success"> Approve </b>
+                                    </div>
+
+                                    <div class="col-1 mt-1 ml-0 pl-0">
+                                        <input type="checkbox" v-model="fields.pi_approve">
+                                    </div>
+
+                                    <div class="col-2 text-right mr-0 pr-1">
+                                        <b class="text-danger"> Reject </b>
+                                    </div>
+
+                                    <div class="col-1 mt-1 ml-0 pl-0">
+                                        <input type="checkbox" v-model="fields.pi_reject">
+                                    </div>
+                                </div>
+                                <div class="row mt-2">
+                                    <div class="col-10 mx-auto">
+                                        <div class="form-group has-float-label" style="margin-bottom: 0px">
+                                            <textarea class="form-control" rows="2" v-model="fields.comment" id="comment"></textarea>
+                                            <label for="comment">Comment</label>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                            <template v-if="child_data.length">
+                                <table class="table table-sm table-bordered mt-3">
+                                    <thead>
+                                        <tr class="text-center">
+                                            <th>
+                                                <input type="checkbox" v-model="allChecked" @change="toggleAll">
+                                            </th>
+                                            <th>Order Number</th>
+                                            <th>Order Delivery Date</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        <tr v-for="(dt, i) in child_data" :key="i">
+                                            <td class="text-center">
+                                                <input type="checkbox" v-model="dt.checked">
+                                            </td>
+                                            <td class="text-center">{{ dt?.order?.order_code }}</td>
+                                            <td class="text-center">
+                                                {{ dt?.order?.order_delivery_date }}
+                                            </td>
+                                        </tr>
+                                    </tbody>
+                                </table>
+                            </template>
+                            <p v-else>No booking details data available.</p>
+                        </div>
+                        <div class="modal-footer">
+                            <button type="button" class="btn btn-danger" @click="showBookingModal = false">Close</button>
+                            <button type="button" v-if="confirmButton" class="btn btn-success btn-sm text-white" @click="statusChange"
+                                :disabled="btnLoader">
+                                <i v-if="btnLoader" class="fa fa-spinner fa-spin"></i><i v-else class="las la-check"></i> Confirm
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</template>
+
+<script>
+export default {
+    name: "BookingList",
+    data() {
+        return {
+            confirmButton: false,
+            btnLoader: false,
+            selectedBooking: null,
+            showBookingModal: false,
+            dataLoading: false,
+            allChecked: false,
+            checkPerPage: "",
+            showPerPage: [10, 20, 30, 50, 100, "All"],
+            options: {
+                meta: {},
+                links: {},
+                request: {
+                    per_page: 10,
+                    search: "",
+                },
+                filter: {
+                    pi_no: "",
+                },
+            },
+            fields: {
+                pi_approve: false,
+                pi_reject: false,
+                comment: "",
+                pi_id: "",
+                pi_data: []
+            },
+            rspData: [],
+            child_data: []
+        };
+    },
+    props: ["attributes"],
+    mounted() {
+        this.getList();
+    },
+    watch: {
+        'options.filter.pi_no': function () {
+            this.getList();
+        },
+        "options.request.per_page": function () {
+            this.getList();
+        },
+        child_data: {
+            handler(val) {
+                this.allChecked = val.every(item => item.checked);
+            },
+            deep: true
+        }
+    },
+    methods: {
+        toggleAll() {
+            this.child_data.forEach(item => {
+                item.checked = this.allChecked;
+            });
+        },
+        statusChange() {
+            if (this.btnLoader) {
+                return;
+            }
+            
+            this.btnLoader = true;
+            this.fields.pi_data = this.child_data.filter(item => item.checked);
+            console.log(this.fields);
+            axios
+                .post("/merch/management-pi-approval-status/" + this.fields.pi_id, this.fields)
+                .then((rsp) => {
+                    this.btnLoader = false;
+                    $.notify(rsp.data.message, rsp.data.type);
+                    if (rsp.data.type === "success") {
+                        this.getList();
+                        this.fields = {
+                            pi_approve: false,
+                            pi_reject: false,
+                            comment: "",
+                            pi_id: "",
+                            pi_data: []
+                        };
+                        this.confirmButton = false;
+                        this.showBookingModal = false;
+                    }
+                });
+            },
+        async getList(url) {
+            this.dataLoading = true;
+
+            this.rspData = [];
+
+            await axios.get((url ? url : '/merch/management-pi-approval-data'), {
+                params: Object.assign(this.options.request, this.options.filter)
+            })
+                .then((rsp) => {
+                    // console.log(rsp);
+                    this.dataLoading = false;
+                    this.rspData = rsp.data.data;
+                    this.options.links = rsp.data.links;
+                    this.options.meta = rsp.data.meta;
+                    // console.log(this.rspData);
+                })
+        },
+        loadPerPageData(value) {
+            this.checkPerPage = value;
+            this.options.request.per_page = value === "All" ? this.options.meta.total : value;
+        },
+        refreshTable() {
+            this.options.request.search = "";
+            this.options.filter = {
+                booking_id: "",
+            },
+                this.getList();
+        },
+        openBookingModal(row) {
+            this.child_data = Object.values(row.pi_details).map(item => ({
+                ...item,
+                checked: false
+            }));
+            this.allChecked = false;
+            this.showBookingModal = true;
+            this.confirmButton = true;
+            this.fields.pi_id = row.id;
+        },
+    },
+};
+</script>
+
+<style>
+.page-item1.active .page-link {
+    z-index: 3;
+    color: #fff;
+    background-color: #089bab;
+    border-color: #089bab;
+}
+</style>

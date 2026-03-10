@@ -1396,9 +1396,13 @@ Route::group(['prefix' => 'merch', 'namespace' => 'Merch'], function () {
 
 Route::get('merch/get-order-details', 'Merch\TestController@orderWiseItem');
 
-
 /*Start :: Sub Contract*/
 Route::group(['prefix' => 'merch', 'namespace' => 'Merch'], function () {
+    //pi approval on management stage
+    Route::get('management-pi-approval', 'ProformaInvoice\ProformaInvoiceController@managementPiApproval');
+    Route::get('management-pi-approval-data', 'ProformaInvoice\ProformaInvoiceController@managementPiApprovalData');
+    Route::post('management-pi-approval-status/{id}', 'ProformaInvoice\ProformaInvoiceController@managementPiApprovalStatus');
+    //sub contract 
     Route::get('/sub-contract/invoice/{id}', 'SubContractController@getInvoiceInfo');
     Route::get('/sub-contract/invoices', 'SubContractController@invoices');
     Route::get('/sub-contract/get-invoices', 'SubContractController@getInvoices');

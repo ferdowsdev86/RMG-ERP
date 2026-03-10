@@ -928,16 +928,20 @@ Route::get('/incentive-allocation/view/{id}', 'Hr\Setup\EmployeeAllocationContro
 
 Route::get('/search-employees', 'Hr\Setup\EmployeeAllocationController@searchEmployees')->name('search.employees');
 Route::post('/employee-allocations/store', 'Hr\Setup\EmployeeAllocationController@store')->name('employee.allocations.store');
-Route::get('/incentive-allocations-list', 'Hr\Setup\EmployeeAllocationController@list')->name('incentive.allocations.list');
+Route::get('/hr/payroll/incentive-allocations-list', 'Hr\Setup\EmployeeAllocationController@list')->name('incentive.allocations.list');
+Route::get('/hr/payroll/incentive-allocations-sheet/{id}', 'Hr\Setup\EmployeeAllocationController@sheet')->name('incentive.allocations.sheet');
+Route::get('/hr/payroll/incentive-allocations-edit/{id}', 'Hr\Setup\EmployeeAllocationController@edit')->name('employee.allocations.edit');
+Route::post('/employee-allocations/update', 'Hr\Setup\EmployeeAllocationController@update')->name('employee.allocations.update');
 Route::get('/get-employees', 'Hr\Setup\EmployeeAllocationController@getEmployees')->name('get.employees');
 Route::get('/get-trades', 'Hr\Setup\EmployeeAllocationController@getTrades')->name('get.trades');
 Route::get('/get-lines', 'Hr\Setup\EmployeeAllocationController@getLine')->name('get.lines');
 
 Route::post('/check-employee-attendance', 'Hr\Setup\EmployeeAllocationController@checkAttendance')->name('check.employee.attendance');
 Route::post('/check-employee-trade', 'Hr\Setup\EmployeeAllocationController@checkTrade')->name('check.employee.trade');
+Route::get('/get-allocation-details', 'Hr\Setup\EmployeeAllocationController@getAllocationDetails')->name('get.allocation.details');
 
 Route::resource('hr/setup/bill-setting', 'Hr\Setup\BillAnnounceSettingController');
-Route::resource('hr/setup/employee-allocation', 'Hr\Setup\EmployeeAllocationController');
+Route::resource('hr/payroll/employee-allocation', 'Hr\Setup\EmployeeAllocationController');
 Route::get('hr/setup/bill-setting-history', 'Hr\Setup\BillAnnounceSettingController@history');
 Route::resource('hr/setup/bill-type', 'Hr\Setup\BillTypeController');
 

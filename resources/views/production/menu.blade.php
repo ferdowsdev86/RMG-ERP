@@ -38,7 +38,7 @@ $segment5 = request()->segment(5);
                 <a href="{{ url('production/cad-bulk-consumption') }}" class="iq-waves-effect">
                     <i class="las la-list-ul"></i>
                     <span>
-                        CAD Bulk Consumption Assign
+                        Booking Bulk Cons. Assign
                     </span>
                 </a>
                 </li>

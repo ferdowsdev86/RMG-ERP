@@ -45,7 +45,6 @@
                     @endif
                 </th>
                 <th width="4%">Pi Value</th>
-
             </tr>
             @foreach ($item_clr_art_price_wise_pi as $clr_art_price_wise_pi)
                 @foreach ($clr_art_price_wise_pi as $art_price_wise_pi)

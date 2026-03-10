@@ -211,6 +211,27 @@
                                                             <span>-</span>
                                                         </template>
                                                     </template>
+                                                    <template v-else-if="column.key === 'management'">
+                                                        <span :style="`text-transform: ${column.textTransform}`"
+                                                            v-if="row.management_approval_status == '0'"
+                                                            class="badge badge-warning"
+                                                            :title="`${row.management_reject_reason ?? ''}`">
+                                                            Pending
+                                                        </span>
+
+                                                        <span :style="`text-transform: ${column.textTransform}`"
+                                                            v-if="row.management_approval_status == '1'"
+                                                            class="badge badge-success"
+                                                            >Approved
+                                                        </span>
+
+                                                        <span :style="`text-transform: ${column.textTransform}`"
+                                                            v-if="row.management_approval_status == '2'"
+                                                            class="badge badge-danger"
+                                                            :title="`${row.management_reject_reason ?? ''}`">
+                                                            Rejected
+                                                        </span>
+                                                    </template>
                                                     <template v-else-if="column.key === 'send_date'">
                                                         <strong>Generated At: </strong> {{ dateFormat(row.created_at)
                                                         }}<br>
@@ -730,6 +751,15 @@ export default {
                         title: "Audit Status",
                         type: "text",
                         key: "audit",
+                        isVisible: true,
+                        orderable: false,
+                        textAlign: 'center',
+                        textTransform: 'capitalize'
+                    },
+                    {
+                        title: "Management Status",
+                        type: "text",
+                        key: "management",
                         isVisible: true,
                         orderable: false,
                         textAlign: 'center',

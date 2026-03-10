@@ -10,13 +10,17 @@
                 </div>
                 <div class="card-body">
                     <div class="row filter-form-custom-container">
-                        <div class="col-md-4">
+                        <div class="col-md-2">
                             <div class="form-group has-float-label">
                                 <label>PI No.</label>
                                 <input class="form-control" type="text" placeholder="PI No." v-model.lazy="options.filter.pi_no">
                             </div>
                         </div>
-                        <div class="col-md-8 text-right">
+                        <div class="col-md-2"></div>
+                        <div class="col-md-2"></div>
+                        <div class="col-md-2"></div>
+                        <div class="col-md-2"></div>
+                        <div class="col-md-2 text-right">
                             <div class="btn-group" role="group">
                                 <button id="per-page-dropdown" type="button"
                                     class="btn btn-outline-primary btn-sm  dropdown-toggle" data-toggle="dropdown"
@@ -41,11 +45,15 @@
                         <div class="col-lg-12">
                             <table class="table table-bordered table-hover table-striped mb-0">
                                 <thead>
-                                    <tr class="text-center">
-                                        <th>Sl</th>
-                                        <th>Booking No.</th>
-                                        <th>Supplier</th>
-                                        <th>PI Date</th>
+                                    <tr class="text-center bg-primary">
+                                        <th class="py-1">Sl</th>
+                                        <th class="py-1">Unit</th>
+                                        <th class="py-1">PI No</th>
+                                        <th class="py-1">Supplier</th>
+                                        <th class="py-1">PI Date</th>
+                                        <th class="py-1">Created by</th>
+                                        <th class="py-1">PI Qty</th>
+                                        <th class="py-1">PI Value</th>
                                     </tr>
                                 </thead>
                                 <tbody>
@@ -54,11 +62,15 @@
                                     </tr>
                                     <tr v-else v-for="(dt, i) in rspData" :key="i">
                                         <td class="text-center">{{ i + 1 }}</td>
+                                        <td>{{ dt.hr_unit?.hr_unit_short_name }}</td>
                                         <td class="text-center">
                                             <a href="javascript:void(0)" @click="openBookingModal(dt)">{{ dt.pi_no }}</a>
                                         </td>
                                         <td>{{ dt.supplier?.sup_name }}</td>
                                         <td class="text-center">{{ dt.pi_date }}</td>
+                                        <td>{{ dt.created_by?.name }}</td>
+                                        <td class="text-center">{{ dt.total_pi_qty }}</td>
+                                        <td class="text-right">{{ dt.total_pi_value }}</td>
                                     </tr>
                                 </tbody>
                             </table>
@@ -112,7 +124,7 @@
             </div>
             <div class="modal fade" tabindex="-1" role="dialog" :class="{ show: showBookingModal }"
                 :style="{ display: showBookingModal ? 'block' : 'none' }">
-                <div class="modal-dialog modal-lg" role="document">
+                <div class="modal-dialog modal-xl" role="document">
                     <div class="modal-content">
                         <div class="modal-header">
                             <h5 class="modal-title">PI Details</h5>
@@ -132,7 +144,7 @@
                                     </div>
 
                                     <div class="col-1 mt-1 ml-0 pl-0">
-                                        <input type="checkbox" v-model="fields.pi_approve">
+                                        <input type="checkbox" v-model="fields.pi_approve" @change="approveChanged">
                                     </div>
 
                                     <div class="col-2 text-right mr-0 pr-1">
@@ -140,7 +152,7 @@
                                     </div>
 
                                     <div class="col-1 mt-1 ml-0 pl-0">
-                                        <input type="checkbox" v-model="fields.pi_reject">
+                                        <input type="checkbox" v-model="fields.pi_reject" @change="rejectChanged">
                                     </div>
                                 </div>
                                 <div class="row mt-2">
@@ -155,12 +167,17 @@
                             <template v-if="child_data.length">
                                 <table class="table table-sm table-bordered mt-3">
                                     <thead>
-                                        <tr class="text-center">
-                                            <th>
+                                        <tr class="text-center bg-primary">
+                                            <th class="py-1">
                                                 <input type="checkbox" v-model="allChecked" @change="toggleAll">
                                             </th>
-                                            <th>Order Number</th>
-                                            <th>Order Delivery Date</th>
+                                            <th class="py-1">Order Number</th>
+                                            <th class="py-1">Order Delivery Date</th>
+                                            <th class="py-1">Style</th>
+                                            <th class="py-1">Season</th>
+                                            <th class="py-1">Item</th>
+                                            <th class="py-1">Consumption</th>
+                                            <th class="py-1">Garment Qty</th>
                                         </tr>
                                     </thead>
                                     <tbody>
@@ -172,6 +189,11 @@
                                             <td class="text-center">
                                                 {{ dt?.order?.order_delivery_date }}
                                             </td>
+                                            <td class="text-center">{{ dt?.order?.style?.stl_no }}</td>
+                                            <td class="text-center">{{ dt?.order?.season?.se_name }}</td>
+                                            <td class="text-center">{{ dt?.item?.item_name }}</td>
+                                            <td class="text-center">{{ dt.consumption }}</td>
+                                            <td class="text-center">{{ dt.garments_qty }}</td>
                                         </tr>
                                     </tbody>
                                 </table>
@@ -246,6 +268,16 @@ export default {
         }
     },
     methods: {
+        approveChanged() {
+            if (this.fields.pi_approve) {
+                this.fields.pi_reject = false;
+            }
+        },
+        rejectChanged() {
+            if (this.fields.pi_reject) {
+                this.fields.pi_approve = false;
+            }
+        },
         toggleAll() {
             this.child_data.forEach(item => {
                 item.checked = this.allChecked;
@@ -315,12 +347,19 @@ export default {
             this.showBookingModal = true;
             this.confirmButton = true;
             this.fields.pi_id = row.id;
+            console.log(this.child_data);
         },
     },
 };
 </script>
 
 <style>
+.modal{
+    background: rgb(0, 0, 0, 0.5);
+}
+table th input{
+    height: inherit;
+}
 .page-item1.active .page-link {
     z-index: 3;
     color: #fff;

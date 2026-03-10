@@ -3,7 +3,7 @@
         aria-modal="true" style="display: block;background:rgba(0,0,0,0.5);">
         <div class="modal-dialog modal-lg right-modal-width" role="document" style="width:100% !important;">
             <div class="modal-content" style="overflow: hidden;">
-                <div class="modal-header pb-1 d-flex">
+                <div class="modal-header pb-1 d-flex justify-content-start">
                         <a class="view prev_btn-job" @click="$emit('hideModal')" data-toggle="tooltip"
                             data-dismiss="modal" data-placement="top" title=""
                             data-original-title="Back">

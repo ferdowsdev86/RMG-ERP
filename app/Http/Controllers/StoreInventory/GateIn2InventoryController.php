@@ -4764,10 +4764,15 @@ class GateIn2InventoryController extends Controller
                     DB::raw("DATEDIFF(CURDATE(), gi.receive_date) AS aging"),
                     DB::raw("
                         CASE 
-                            WHEN MAX(f.order_id) IS NOT NULL AND MAX(f.order_id) != MAX(f.gi_order_id)
+                            WHEN MAX(f.order_id) IS NOT NULL 
+                                 AND (
+                                     MAX(f.gi_order_id) IS NULL 
+                                     OR f.gi_order_id = '' 
+                                     OR MAX(f.order_id) <> COALESCE(MAX(f.gi_order_id), 0)
+                                 )
                             THEN DATEDIFF(CURDATE(), MAX(f.updated_at))
                             ELSE NULL
-                        END as additional_aging
+                        END AS additional_aging
                     "),
                     DB::raw("inv.remaining_qty as qty")
                 )

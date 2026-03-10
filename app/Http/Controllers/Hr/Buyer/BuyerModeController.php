@@ -1240,7 +1240,7 @@ class BuyerModeController extends Controller
                             $ins[$w]['additional_flag'] = 2;
                         }
                     }else if($ins[$w]['remarks'] == 'OT'){
-                        $ins[$w]['additional_flag'] = 1;
+                        $ins[$w]['additional_flag'] = 0; // modify
                     }
                 }
                 

@@ -144,9 +144,9 @@
                 }
 
                 /* body {
-                    -webkit-print-color-adjust: exact;
-                    background: #fff;
-                } */
+                            -webkit-print-color-adjust: exact;
+                            background: #fff;
+                        } */
             }
         </style>
     @endpush
@@ -191,6 +191,7 @@
                                 $efficiencies = json_decode($incentiveData->efficiency_info, true);
                                 $totalAvg = 0;
                                 $count = 0;
+                                $minEff = null;
                             @endphp
 
                             @if (!empty($efficiencies))
@@ -200,14 +201,25 @@
                                             {{ \Carbon\Carbon::parse($eff['report_date'])->format('d-m-y') }} :
                                             {{ number_format($eff['avg_efficiency'], 2) }}%
                                         </div>
+
                                         @php
                                             $totalAvg += $eff['avg_efficiency'];
                                             $count++;
+
+                                            if ($minEff === null || $eff['avg_efficiency'] < $minEff) {
+                                                $minEff = $eff['avg_efficiency'];
+                                            }
                                         @endphp
                                     @endforeach
-                                    <div class="eff-block mt-2">
+
+                                    {{-- <div class="eff-block mt-2">
                                         <strong>Avg Efficiency :</strong>
                                         {{ $count ? number_format($totalAvg / $count, 2) : 0 }}%
+                                    </div> --}}
+
+                                    <div class="eff-block">
+                                        <strong>Efficiency :</strong>
+                                        {{ $minEff !== null ? number_format($minEff, 2) : 0 }}%
                                     </div>
                                 </div>
                             @else
@@ -317,7 +329,7 @@
                                 <div class="d-inline-block border-top border-dotted pt-2 px-2">Prepared By</div>
                             </div>
                             <div class="text-center mx-2">
-                                <div class="d-inline-block border-top border-dotted pt-2 px-2">DMG (Production)</div>
+                                <div class="d-inline-block border-top border-dotted pt-2 px-2">AGM / DMG (Production)</div>
                             </div>
                             <div class="text-center mx-2">
                                 <div class="d-inline-block border-top border-dotted pt-2 px-2">DGM (HRD & M)</div>

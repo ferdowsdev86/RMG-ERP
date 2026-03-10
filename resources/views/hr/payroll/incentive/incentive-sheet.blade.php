@@ -4,188 +4,186 @@
 @section('main-content')
     @push('css')
         <style>
+            .spinner {
+                display: none;
+                text-align: center;
+                padding: 20px;
+            }
 
-    .spinner {
-        display: none;
-        text-align: center;
-        padding: 20px;
-    }
+            .spinner i {
+                font-size: 24px;
+                color: #089bab;
+            }
 
-    .spinner i {
-        font-size: 24px;
-        color: #089bab;
-    }
+            .header-section {
+                padding: 20px 0;
+                border-radius: 8px;
+                margin-bottom: 20px;
+            }
 
-    .header-section {
-        padding: 20px 0;
-        border-radius: 8px;
-        margin-bottom: 20px;
-    }
+            .company-name {
+                font-weight: bold;
+                font-size: 32px;
+                color: #000;
+                text-transform: uppercase;
+                margin-bottom: 5px;
+            }
 
-    .company-name {
-        font-weight: bold;
-        font-size: 32px;
-        color: #000;
-        text-transform: uppercase;
-        margin-bottom: 5px;
-    }
+            .incentive-title {
+                font-weight: bold;
+                font-size: 20px;
+                color: #000;
+                text-transform: uppercase;
+                margin-bottom: 20px;
+                border-bottom: 2px solid #000;
+                display: inline-block;
+                padding-bottom: 5px;
+            }
 
-    .incentive-title {
-        font-weight: bold;
-        font-size: 20px;
-        color: #000;
-        text-transform: uppercase;
-        margin-bottom: 20px;
-        border-bottom: 2px solid #000;
-        display: inline-block;
-        padding-bottom: 5px;
-    }
+            .info-row {
+                display: flex;
+                gap: 10px;
+                margin-bottom: 8px;
+            }
 
-    .info-row {
-        display: flex;
-        gap: 10px;
-        margin-bottom: 8px;
-    }
+            .info-label {
+                min-width: 120px;
+                font-weight: 600;
+            }
 
-    .info-label {
-        min-width: 120px;
-        font-weight: 600;
-    }
+            .info-value {
+                font-weight: 500;
+            }
 
-    .info-value {
-        font-weight: 500;
-    }
+            .info-border-box {
+                border: 2px solid #000;
+                padding: 15px;
+                margin-bottom: 20px;
+                border-radius: 5px;
+            }
 
-    .info-border-box {
-        border: 2px solid #000;
-        padding: 15px;
-        margin-bottom: 20px;
-        border-radius: 5px;
-    }
+            table#allocationTable {
+                width: 100%;
+                border-collapse: collapse;
+            }
 
-    table#allocationTable {
-        width: 100%;
-        border-collapse: collapse;
-    }
+            table#allocationTable th,
+            table#allocationTable td {
+                text-align: center;
+                padding: 8px;
+                border: 1px solid #000;
+                font-size: 13px;
+            }
 
-    table#allocationTable th,
-    table#allocationTable td {
-        text-align: center;
-        padding: 8px;
-        border: 1px solid #000;
-        font-size: 13px;
-    }
+            table#allocationTable thead th {
+                background: #f2f2f2;
+                font-weight: 600;
+            }
 
-    table#allocationTable thead th {
-        background: #f2f2f2;
-        font-weight: 600;
-    }
+            table#allocationTable tbody tr:nth-child(even) {
+                background-color: #f9f9f9;
+            }
 
-    table#allocationTable tbody tr:nth-child(even) {
-        background-color: #f9f9f9;
-    }
+            .signature-section {
+                margin-top: 100px;
+                display: flex;
+                justify-content: space-between;
+            }
 
-    .signature-section {
-        margin-top: 100px;
-        display: flex;
-        justify-content: space-between;
-    }
+            .signature-box {
+                text-align: center;
+                width: 160px;
+            }
 
-    .signature-box {
-        text-align: center;
-        width: 160px;
-    }
+            .signature-line {
+                border-top: 1px dashed #000;
+                padding-top: 5px;
+                margin-top: 50px;
+            }
 
-    .signature-line {
-        border-top: 1px dashed #000;
-        padding-top: 5px;
-        margin-top: 50px;
-    }
+            /* =========================
+                PRINT STYLES
+            ========================= */
 
-    /* =========================
-        PRINT STYLES
-    ========================= */
+            @media print {
 
-    @media print {
+                @page {
+                    size: A4 portrait;
+                }
 
-        @page {
-            size: A4 portrait;
-        }
+                /* body {
+                    background: #fff;
+                    font-size: 11px;
+                    -webkit-print-color-adjust: exact;
+                    print-color-adjust: exact;
+                } */
 
-        /* body {
-            background: #fff;
-            font-size: 11px;
-            -webkit-print-color-adjust: exact;
-            print-color-adjust: exact;
-        } */
+                .no-print,
+                .spinner,
+                .iq-footer,
+                .btn {
+                    display: none !important;
+                }
 
-        .no-print,
-        .spinner,
-        .iq-footer,
-        .btn {
-            display: none !important;
-        }
+                .main-content {
+                    padding: 0;
+                    margin: 0;
+                }
 
-        .main-content {
-            padding: 0;
-            margin: 0;
-        }
+                .company-name {
+                    font-size: 22px;
+                }
 
-        .company-name {
-            font-size: 22px;
-        }
+                .incentive-title {
+                    font-size: 16px;
+                }
 
-        .incentive-title {
-            font-size: 16px;
-        }
+                .info-border-box {
+                    padding: 10px;
+                }
 
-        .info-border-box {
-            padding: 10px;
-        }
+                table#allocationTable {
+                    width: 100%;
+                    table-layout: fixed;
+                    font-size: 10px;
+                }
 
-        table#allocationTable {
-            width: 100%;
-            table-layout: fixed;
-            font-size: 10px;
-        }
+                table#allocationTable th {
+                    /* padding: 4px !important; */
+                    /* border: 1px solid #000 !important; */
+                    word-wrap: break-word;
+                }
 
-        table#allocationTable th {
-            /* padding: 4px !important; */
-            /* border: 1px solid #000 !important; */
-            word-wrap: break-word;
-        }
+                thead {
+                    display: table-header-group;
+                }
 
-        thead {
-            display: table-header-group;
-        }
+                tr {
+                    page-break-inside: avoid;
+                }
 
-        tr {
-            page-break-inside: avoid;
-        }
+                .signature-section {
+                    margin-top: 60px;
+                    page-break-inside: avoid;
+                }
 
-        .signature-section {
-            margin-top: 60px;
-            page-break-inside: avoid;
-        }
+                .row {
+                    display: flex;
+                    flex-wrap: wrap;
+                }
 
-        .row {
-            display: flex;
-            flex-wrap: wrap;
-        }
+                .col-md-8 {
+                    width: 66%;
+                    float: left;
+                }
 
-        .col-md-8 {
-            width: 66%;
-            float: left;
-        }
+                .col-md-4 {
+                    width: 34%;
+                    float: left;
+                }
 
-        .col-md-4 {
-            width: 34%;
-            float: left;
-        }
-
-    }
-
-</style>
+            }
+        </style>
     @endpush
 
     <div class="main-content bg-white">
@@ -243,23 +241,42 @@
                                         <span class="info-label">Plan Average EIF%:</span>
                                         <span class="info-value">65%-70%-75%</span>
                                     </div>
+
+                                    @php
+                                        $avgEfficiency = 0;
+                                        $count = 0;
+                                        $minEfficiency = null;
+
+                                        if ($efficiencyData->isNotEmpty()) {
+                                            foreach ($efficiencyData as $eff) {
+                                                $value = $eff->avg_efficiency ?? 0;
+
+                                                $avgEfficiency += $value;
+                                                $count++;
+
+                                                if ($minEfficiency === null || $value < $minEfficiency) {
+                                                    $minEfficiency = $value;
+                                                }
+                                            }
+
+                                            $avgEfficiency = $count > 0 ? $avgEfficiency / $count : 0;
+                                        }
+                                    @endphp
+
+                                    {{-- <div class="info-row">
+                                        <span class="info-label">EFFICIENCY (AVG):</span>
+                                        <span class="info-value">
+                                            {{ number_format($avgEfficiency, 2) }}%
+                                        </span>
+                                    </div> --}}
+
                                     <div class="info-row">
                                         <span class="info-label">EFFICIENCY:</span>
                                         <span class="info-value">
-                                            @php
-                                                $avgEfficiency = 0;
-                                                $count = 0;
-                                                if ($efficiencyData->isNotEmpty()) {
-                                                    foreach ($efficiencyData as $eff) {
-                                                        $avgEfficiency += $eff->avg_efficiency ?? 0;
-                                                        $count++;
-                                                    }
-                                                    $avgEfficiency = $count > 0 ? $avgEfficiency / $count : 0;
-                                                }
-                                            @endphp
-                                            {{ number_format($avgEfficiency, 2) }}%
+                                            {{ $minEfficiency !== null ? number_format($minEfficiency, 2) : 0 }}%
                                         </span>
                                     </div>
+
                                     <div class="info-row">
                                         <span class="info-label">Working Day:</span>
                                         <span class="info-value">{{ count($dates) }} Days</span>
@@ -276,11 +293,19 @@
                         <span class="info-label">Bill Period Date:</span>
                         <span class="info-value">
                             @if (!empty($dates))
-                                {{ \Carbon\Carbon::parse($dates[0])->format('F') }} &
-                                {{ \Carbon\Carbon::parse(end($dates))->format('M') }}
-                                ({{ \Carbon\Carbon::parse($dates[0])->format('d') }} to
-                                {{ \Carbon\Carbon::parse(end($dates))->format('d') }}) -
-                                {{ \Carbon\Carbon::parse($dates[0])->format('Y') }}
+                                @php
+                                    $startDate = \Carbon\Carbon::parse($dates[0]);
+                                    $endDate = \Carbon\Carbon::parse(end($dates));
+                                @endphp
+
+                                @if ($startDate->format('m') != $endDate->format('m'))
+                                    {{ $startDate->format('M') }} & {{ $endDate->format('M') }}
+                                @else
+                                    {{ $startDate->format('M') }}
+                                @endif
+
+                                ({{ $startDate->format('d') }} to {{ $endDate->format('d') }}) -
+                                {{ $startDate->format('Y') }}
                             @endif
                         </span>
                     </div>
@@ -367,7 +392,7 @@
                         <div class="signature-line">Prepared By</div>
                     </div>
                     <div class="signature-box">
-                        <div class="signature-line">DMG (Production)</div>
+                        <div class="signature-line">AGM / DMG (Production)</div>
                     </div>
                     <div class="signature-box">
                         <div class="signature-line">DGM (HRD & M)</div>

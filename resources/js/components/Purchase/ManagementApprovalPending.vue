@@ -81,45 +81,43 @@
                     <div class="modal-header">
                         <h4 class="modal-title text-primary">Bill Approve</h4>
                     </div>
-                    <form id="sampleModal">
-                        <div class="modal-body" style="padding: 0px 15px;">
-                            <div class="container">
-                                <div class="row">
-                                    <div class="col-3 text-right">
-                                        <b>Bill Approve &nbsp;&nbsp;: </b>
-                                    </div>
+                    <div class="modal-body">
+                        <div class="container">
+                            <div class="row">
+                                <div class="col-3 text-right">
+                                    <b>Bill Approve &nbsp;&nbsp;: </b>
+                                </div>
 
-                                    <div class="col-2 text-right mr-0 pr-1">
-                                        <b class="text-success">Approve </b>
-                                    </div>
+                                <div class="col-2 text-right mr-0 pr-1">
+                                    <b class="text-success">Approve </b>
+                                </div>
 
-                                    <div class="col-1 mt-1 ml-0 pl-0">
-                                        <input type="checkbox" v-model="fields.bill_approve" @change="approveChanged">
-                                    </div>
+                                <div class="col-1 mt-1 ml-0 pl-0">
+                                    <input type="checkbox" v-model="fields.bill_approve" @change="approveChanged">
+                                </div>
 
-                                    <div class="col-2 text-right mr-0 pr-1">
-                                        <b class="text-danger">Reject </b>
-                                    </div>
+                                <div class="col-2 text-right mr-0 pr-1">
+                                    <b class="text-danger">Reject </b>
+                                </div>
 
-                                    <div class="col-1 mt-1 ml-0 pl-0">
-                                        <input type="checkbox" v-model="fields.bill_reject" @change="rejectChanged">
-                                    </div>
-                                    <div class="col-12">
-                                        <div class="form-group has-float-label" style="margin-bottom: 0px;">
-                                            <textarea class="form-control" rows="2" v-model="fields.comment" id="comment"></textarea>
-                                            <label for="comment">Comment</label>
-                                        </div>
+                                <div class="col-1 mt-1 ml-0 pl-0">
+                                    <input type="checkbox" v-model="fields.bill_reject" @change="rejectChanged">
+                                </div>
+                                <div class="col-12 mt-2">
+                                    <div class="form-group has-float-label" style="margin-bottom: 0px;">
+                                        <textarea class="form-control" rows="2" v-model="fields.comment" id="comment"></textarea>
+                                        <label for="comment">Comment</label>
                                     </div>
                                 </div>
                             </div>
                         </div>
-                        <div class="modal-footer text-right">
-                            <button type="button" class="btn btn-danger btn-sm text-white" @click="confirmDialog = false"><i class="fa fa-times" aria-hidden="true"></i> Close</button>
-                            <button  type="button" class="btn btn-success btn-sm text-white" @click="statusChange" :disabled="btnLoader">
-                                <i v-if="btnLoader" class="fa fa-spinner fa-spin"></i> Confirm
-                            </button>
-                        </div>
-                    </form>
+                    </div>
+                    <div class="modal-footer text-right">
+                        <button type="button" class="btn btn-danger btn-sm text-white" @click="confirmDialog = false"><i class="fa fa-times" aria-hidden="true"></i> Close</button>
+                        <button  type="button" class="btn btn-success btn-sm text-white" @click="statusChange" :disabled="btnLoader">
+                            <i v-if="btnLoader" class="fa fa-spinner fa-spin"></i> Confirm
+                        </button>
+                    </div>
                 </div>
             </div>
         </div>

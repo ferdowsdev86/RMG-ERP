@@ -226,13 +226,13 @@
                                             <i class="fa fa-minus-square"></i>
                                         </button>
                                         <v-select v-model="tex.tex_id" :disabled="tex.brand && Number(color.garments_qty) > 0 ? false : true" :options="Object.values($parent.texes)" label="tex_length"
-                                        :reduce="(tx) => Number(tx.id)" @input="setTexData(color,tex)"
+                                        :reduce="(tx) => Number(tx.id)" @input="setTexData(color,tex,shade)"
                                         placeholder="Choose Tex..." :id="`item-tex-${c+'_'+s+'_'+t}`"
-                                        style="width:145px;background:white;margin:0 30px;">
+                                        style="min-width: 150px;background:white;margin:0 30px;">
 
                                         </v-select>
                                         <button type="button" class="btn btn-sm btn-warning add-more-icon" data-toggle="tooltip" :disabled="tex.tex_id && Number(color.garments_qty) > 0 ? false : true" data-placement="top"
-                                        title="" data-original-title="Clone Tex" @click="cloneTex(shade,tex)" style="position: absolute;top: 4px;left: 190px;">
+                                        title="" data-original-title="Clone Tex" @click="cloneTex(shade,tex)" style="position: absolute;top: 4px;left: 230px;">
                                             <i class="fa fa-clone"></i>
                                         </button>
                                     </td>
@@ -250,9 +250,9 @@
                                                 :id="`item-price_${c+'_'+s+'_'+t}`" style="width: 60px;" autocomplete="off">
                                     </td>
                                     <td class="text-center table-primary">{{ tex.required_qty }}</td>
-                                    <td class="text-center table-success">{{ tex.stock_qty }}</td>
+                                    <td class="text-center" :class="Number(tex.stock_qty) > 0 ? 'table-success' : ''">{{ tex.stock_qty }}</td>
                                     <td>
-                                        <input type="text" :disabled="tex.tex_id && tex.unit_consumption && Number(tex.stock_qty) > 0 ? false: true" v-model="tex.stock_booking_qty" @input="stockBookingQty(tex)" class="form-control text-center bg-white form-control-sm"
+                                        <input type="text" :disabled="tex.tex_id && tex.unit_consumption && Number(tex.stock_qty) > 0 ? false: true" v-model="tex.stock_booking_qty" @input="stockBookingQty(tex,shade)" class="form-control text-center bg-white form-control-sm"
                                                 :id="`stock_booking_qty_${c+'_'+s+'_'+t}`" style="width: 80px;" autocomplete="off">
                                     </td>
                                     <td class="table-warning">
@@ -315,7 +315,8 @@ export default {
             type: Number,
             required: true
         },
-
+        threadStockData:Object,
+        usedThreadStock:Object
     },
     data() {
         return {
@@ -355,6 +356,12 @@ export default {
         filteredColors() {
           if (this.selectedColors.length !== this.filteredColors.length) {
             this.selectAll = false;
+          }
+        },
+        usedThreadStock: {
+          deep: true,
+          handler() {
+            this.calculateAll();
           }
         }
     },
@@ -613,29 +620,18 @@ export default {
         let clone_tex = JSON.parse(JSON.stringify(tex));
         clone_tex.tex_id = null;
         clone_tex.booking_qty = null;
+        clone_tex.stock_qty = null;
         clone_tex.stock_booking_qty = null;
         clone_tex.total_value = null;
         shade.texes.push(clone_tex);
         this.bookingItem.change_status = true;
         this.calculateAll();
       },
-      setTexData(color,tex){
-        const texData = Object.values(this.$parent.texes).find(tx => Number(tx.id) === Number(tex.tex_id));
-        tex.unit_consumption = tex.unit_consumption ? tex.unit_consumption : '';
-        tex.length = texData.length;
-        tex.price = tex.price ? tex.price : (Number(this.bookingItem.mr_cat_item_id) == 632 ? parseFloat(texData.dcore_price||0) : parseFloat(texData.price||0));
-        if(tex.unit_consumption > 0)
-        {
-            this.setTexUnitConsumption(color,tex);
-        }
-        this.bookingItem.change_status = true;
-        this.calculateAll();
-      },
+
       texRowCalculation(color,tex)
       {
         let qty = parseFloat(color.garments_qty||0);
         const bk_qty = parseInt(tex.length) > 0 ? ((parseFloat(qty) * parseFloat(tex.unit_consumption||0)) / parseInt(tex.length)) : 0;
-        console.log(qty,tex.length,tex.unit_consumption);
         
         tex.required_qty = Number(bk_qty) < 1 && Number(bk_qty) > 0 ? 1 : Math.round(bk_qty);
 
@@ -687,9 +683,177 @@ export default {
         this.bookingItem.change_status = true;
         this.calculateAll();
       },
-      stockBookingQty(tex){
-        
+      stockBookingQty(tex, shade){
+
+        if(!tex.tex_id || !tex.brand) return;
+
+        if(Number(tex.stock_booking_qty) > Number(tex.stock_qty)){
+            tex.stock_booking_qty = null;
+            $.notify("Stock not available","error");
+        }
+
+        tex.booking_qty =
+            Number(tex.required_qty || 0) -
+            Number(tex.stock_booking_qty || 0);
+
+        tex.total_value =
+            (Number(tex.booking_qty) * Number(tex.price || 0)).toFixed(2);
+
+        this.bookingItem.change_status = true;
+
+                // send updated item to parent
+        this.$emit("update:item", this.bookingItem);
+
+        // wait for parent computed to refresh
+        this.$nextTick(() => {
+          this.calculateAll();
+        });
       },
+      setTexData(color,tex,shade){
+        // const texData = Object.values(this.$parent.texes).find(tx => Number(tx.id) === Number(tex.tex_id));
+        const texData = this.$parent.texMap?.[tex.tex_id];
+        tex.unit_consumption = tex.unit_consumption ? tex.unit_consumption : '';
+        tex.length = texData?.length || null;
+        tex.price = Number(this.bookingItem.mr_cat_item_id) == 632 ? parseFloat(texData?.dcore_price||0) : parseFloat(texData?.price||0);
+      
+        if(tex.unit_consumption > 0)
+        {
+            this.setTexUnitConsumption(color,tex);
+        }
+        this.bookingItem.change_status = true;
+        // send updated item to parent
+        this.$emit("update:item", this.bookingItem);
+
+        // wait for parent computed to refresh
+        this.$nextTick(() => {
+          this.calculateAll();
+        });
+      },
+      calculateAll(){
+
+        let [
+          total_garments_qty,
+          total_booking_required_qty,
+          total_booking_qty,
+          total_booking_value,
+          total_booking_consumption,
+          total_tex
+        ] = [0,0,0,0,0,0];
+
+        let usedStock = {};
+
+        this.bookingItem.booking_data.forEach((clr) => {
+
+          if(!clr.checked) return;
+
+          total_garments_qty += clr.clr_id ? parseFloat(clr.garments_qty||0) : 0;
+
+          clr.required_qty = 0;
+          clr.booking_qty = 0;
+          clr.booking_value = 0;
+
+          clr.shades.forEach((shade)=>{
+
+            shade.texes.forEach((tex)=>{
+
+              if(!tex.tex_id) return;
+              total_tex++;
+              total_booking_required_qty += parseFloat(tex.required_qty||0);
+              total_booking_qty += parseFloat(tex.booking_qty||0);
+              total_booking_value += parseFloat(tex.total_value||0);
+              total_booking_consumption += parseFloat(tex.unit_consumption||0);
+
+              clr.required_qty += parseFloat(tex.required_qty||0);
+              clr.booking_qty += parseFloat(tex.booking_qty||0);
+              clr.booking_value += parseFloat(tex.total_value||0);
+
+              // --- GLOBAL STOCK CALCULATION ---
+          const key = `${shade.shade_id}_${tex.tex_id}_${tex.brand}`;
+
+          const mainStock = this.threadStockData?.[key]?.stock_qty || 0;
+          const totalUsed = this.usedThreadStock?.[key] || 0;
+          const currentRowUsed = Number(tex.stock_booking_qty || 0);
+
+          tex.stock_qty = Math.max(0, mainStock - (totalUsed - currentRowUsed));
+
+            });
+
+          });
+
+        });
+
+        this.bookingItem.total_garments_qty = parseInt(total_garments_qty);
+        this.bookingItem.total_booking_required_qty = parseInt(total_booking_required_qty);
+        this.bookingItem.total_booking_qty  = parseInt(total_booking_qty);
+        this.bookingItem.total_booking_value = parseFloat(total_booking_value).toFixed(2);
+
+        this.bookingItem.total_booking_price =
+          total_booking_qty > 0
+            ? parseFloat(total_booking_value/total_booking_qty).toFixed(2)
+            : 0;
+
+        this.bookingItem.total_booking_consumption =
+          total_tex > 0
+            ? parseFloat(total_booking_consumption/total_tex).toFixed(4)
+            : 0;
+            this.error_msg = [];
+              if (parseFloat(this.bookingItem.total_garments_qty) > parseFloat(this.bookingItem.garments_qty)) {
+                this.error_msg.push("Booking garments quantity must less than or equal to order garments quantity!");
+              } 
+              if (parseFloat(this.bookingItem.total_booking_value) > (parseFloat(this.bookingItem.remaining_value)+1)) {
+                this.error_msg.push("Booking value must less than or equal to remaining value!");
+              } 
+      },
+      // calculateAll()
+      // {
+      //   let [total_garments_qty,total_booking_required_qty,total_booking_qty,total_booking_value,total_booking_consumption,total_tex] = [0,0,0,0,0,0];
+
+      //   let usedStock = {};
+      //   this.bookingItem.booking_data.forEach((clr) => {
+      //     if (clr.checked) {
+      //       total_garments_qty += clr.clr_id ? parseFloat(clr.garments_qty||0) : 0; 
+      //       clr.required_qty = 0;
+      //       clr.booking_qty = 0;
+      //       clr.booking_value = 0;
+      //       Object.values(clr.shades).forEach((shade) => {
+      //         Object.values(shade.texes).forEach((tex) => {
+      //           if(tex.tex_id){
+      //             total_tex++;
+      //             total_booking_required_qty += parseFloat(tex.required_qty||0);
+      //             total_booking_qty  += parseFloat(tex.booking_qty||0);
+      //             total_booking_value += parseFloat(tex.total_value||0);
+      //             total_booking_consumption += parseFloat(tex.unit_consumption||0);
+
+      //             clr.required_qty += parseFloat(tex.required_qty||0);
+      //             clr.booking_qty += parseFloat(tex.booking_qty||0);
+      //             clr.booking_value += parseFloat(tex.total_value||0);
+
+      //             const key = `${shade.shade_id}_${tex.tex_id}_${tex.brand}`;
+      //             const mainStock = this.threadStockData?.[key]?.stock_qty || 0;
+      //             const totalUsed = this.usedThreadStock?.[key] || 0;
+      //             const currentRowUsed = Number(tex.stock_booking_qty || 0);
+      //             tex.stock_qty = Math.max(0, mainStock - (totalUsed - currentRowUsed));
+
+      //           }
+      //         });
+      //       });
+      //     }
+      //   });
+
+      //   this.bookingItem.total_garments_qty = parseInt(total_garments_qty);
+      //   this.bookingItem.total_booking_required_qty = parseInt(total_booking_required_qty);
+      //   this.bookingItem.total_booking_qty  = parseInt(total_booking_qty);
+      //   this.bookingItem.total_booking_value        = parseFloat(total_booking_value).toFixed(2);
+      //   this.bookingItem.total_booking_price        = parseFloat(total_booking_value/total_booking_qty).toFixed(2);
+      //   this.bookingItem.total_booking_consumption = Number(total_tex) > 0 ? parseFloat(total_booking_consumption/total_tex).toFixed(4) : 0;
+      //   this.error_msg = [];
+      //   if (parseFloat(this.bookingItem.total_garments_qty) > parseFloat(this.bookingItem.garments_qty)) {
+      //     this.error_msg.push("Booking garments quantity must less than or equal to order garments quantity!");
+      //   } 
+      //   if (parseFloat(this.bookingItem.total_booking_value) > (parseFloat(this.bookingItem.remaining_value)+1)) {
+      //     this.error_msg.push("Booking value must less than or equal to remaining value!");
+      //   } 
+      // },
       total_stock_adjusted_qty(){
         let total_stock_adjusted_qty = 0;
         this.bookingItem.booking_data.forEach(clr => {
@@ -703,57 +867,6 @@ export default {
           }
         });
         return total_stock_adjusted_qty;
-      },
-      calculateAll()
-      {
-        let [total_garments_qty,total_booking_required_qty,total_booking_qty,total_booking_value,total_booking_consumption,total_tex] = [0,0,0,0,0,0];
-        // let stock_data = JSON.parse(JSON.stringify(this.allStockData));
-        this.bookingItem.booking_data.forEach((clr) => {
-          if (clr.checked) {
-            total_garments_qty += clr.clr_id ? parseFloat(clr.garments_qty||0) : 0; 
-            clr.required_qty = 0;
-            clr.booking_qty = 0;
-            clr.booking_value = 0;
-            Object.values(clr.shades).forEach((shade) => {
-              Object.values(shade.texes).forEach((tex) => {
-                if(tex.tex_id){
-                  total_tex++;
-                  total_booking_required_qty += parseFloat(tex.required_qty||0);
-                  total_booking_qty  += parseFloat(tex.booking_qty||0);
-                  total_booking_value += parseFloat(tex.total_value||0);
-                  total_booking_consumption += parseFloat(tex.unit_consumption||0);
-
-                  clr.required_qty += parseFloat(tex.required_qty||0);
-                  clr.booking_qty += parseFloat(tex.booking_qty||0);
-                  clr.booking_value += parseFloat(tex.booking_value||0);
-                  //Update Stock Remaining Qty
-                  // let stock = stock_data?.[`${shade.shade_id}_${tex.tex_id}_${tex.brand}`] || [];
-                  // const stock_qty = stock?.stock_qty || 0;
-                  // tex.stock_qty = stock_qty;
-                  // tex.stock_data = stock?.stock_data || [];
-                  // if(parseFloat(stock_qty) > 0 && parseFloat(tex.stock_booking_qty) > 0)
-                  // {
-                  //     stock_data[`${shade.shade_id}_${tex.tex_id}_${tex.brand}`].stock_qty = parseFloat(stock_qty) - parseFloat(tex.stock_booking_qty);
-                  // }
-                }
-              });
-            });
-          }
-        });
-
-        this.bookingItem.total_garments_qty = parseInt(total_garments_qty);
-        this.bookingItem.total_booking_required_qty = parseInt(total_booking_required_qty);
-        this.bookingItem.total_booking_qty  = parseInt(total_booking_qty);
-        this.bookingItem.total_booking_value        = parseFloat(total_booking_value).toFixed(2);
-        this.bookingItem.total_booking_price        = parseFloat(total_booking_value/total_booking_qty).toFixed(2);
-        this.bookingItem.total_booking_consumption = Number(total_tex) > 0 ? parseFloat(total_booking_consumption/total_tex).toFixed(4) : 0;
-        this.error_msg = [];
-        if (parseFloat(this.bookingItem.total_garments_qty) > parseFloat(this.bookingItem.garments_qty)) {
-          this.error_msg.push("Booking garments quantity must less than or equal to order garments quantity!");
-        } 
-        if (parseFloat(this.bookingItem.total_booking_value) > (parseFloat(this.bookingItem.remaining_value)+1)) {
-          this.error_msg.push("Booking value must less than or equal to remaining value!");
-        } 
       },
       gmtCalculation(color)
       {
@@ -919,7 +1032,13 @@ table th,table td{font-size: 10.5px !important;}
 ::v-deep(.vs--disabled .vs__selected) {
   background-color: transparent !important;
 }
-
+::v-deep .vs__selected {
+    max-width: 150px !important;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    display: block;
+}
 .my-scroll {
   overflow: auto;
   scrollbar-width: thin; /* Firefox */

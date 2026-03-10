@@ -986,6 +986,7 @@ Route::group(['prefix' => 'merch', 'namespace' => 'Merch'], function () {
 
     //New Booking
      Route::prefix('new-booking')->name('new_booking.')->group(function () {
+        Route::get('thread-stock-data', 'NewBooking\NewBookingController@threadStockData')->name('thread.stock.data');
         Route::get('attributes', 'NewBooking\NewBookingController@attributes')->name('attributes');
         Route::get('color-list', 'NewBooking\NewBookingController@colorList')->name('color.list');
         Route::get('supplier-articles/{supplierId}', 'NewBooking\NewBookingController@supplierArticles')->name('supplier.articles');

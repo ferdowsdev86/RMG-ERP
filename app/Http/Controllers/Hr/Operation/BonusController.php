@@ -669,6 +669,8 @@ class BonusController extends Controller
             if($input['group_unit'] == 1){
                 $groupUnit = collect($unit)->pluck('hr_unit_id');
                 $groupLocation = [6,8,10,12,13,14];
+            } elseif($input['group_unit'] == 20) {
+                $groupLocation = [21, 12];
             }
         }else{
             $groupUnit = auth()->user()->unit_permissions();

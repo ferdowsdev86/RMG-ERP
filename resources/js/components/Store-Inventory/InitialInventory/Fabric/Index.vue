@@ -1726,6 +1726,7 @@ export default {
                     }
                     formData.warehouse_id = this.w_fields.warehouse_id;
                     formData.bin_id = this.w_fields.bin_id;
+                    formData.pi_color_data = this.pi_colors;
                     if (this.fields.pi_type_label == 'Sample') {
                         formData.auto_bin = true;
                     }

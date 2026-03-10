@@ -3,13 +3,13 @@
         aria-modal="true" style="display: block;background:rgba(0,0,0,0.5);">
         <div class="modal-dialog modal-lg right-modal-width" role="document" style="width:100% !important;">
             <div class="modal-content" style="overflow: hidden;">
-                <div class="modal-header pb-1">
+                <div class="modal-header pb-1 d-flex justify-content-start">
                         <a class="view prev_btn-job" @click="$emit('hideModal')" data-toggle="tooltip"
                             data-dismiss="modal" data-placement="top" title=""
                             data-original-title="Back">
                             <i class="las la-chevron-left"></i>
                         </a>
-                        <h5 class="modal-title right-modal-title text-center capitalize" id="modal-title-right">
+                        <h5 class="modal-title right-modal-title text-center capitalize font-weight-bold" id="modal-title-right">
                             Stock List
                         </h5>
                 </div>
@@ -48,7 +48,7 @@
                                         <td class="text-center">{{ i + 1 }}</td>
                                         <td class="text-center">{{ stock.item_name }}</td>
                                         <td class="text-center">{{ stock.shade_name }}</td>
-                                        <td class="text-center">{{ stock.thread_brand }}</td>
+                                        <td class="text-center">{{ stock.brand_name }}</td>
                                         <td class="text-center">{{ stock.tex_name }}</td>
                                         <td class="text-center">{{ stock.length }}M</td>
                                         <td class="text-center">{{ stock.tex_type }}</td>
@@ -75,7 +75,7 @@ export default {
                 item_name: null,
                 shade_name: null,
                 tex_name: null,
-                thread_brand: null,
+                brand_name: null,
                 tex_type: null
             },
             stock_data:[]
@@ -115,7 +115,7 @@ export default {
                 item_name: null,
                 shade_name: null,
                 tex_name: null,
-                thread_brand: null,
+                brand_name: null,
                 tex_type: null
             };
         }

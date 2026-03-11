@@ -323,7 +323,7 @@ class ProcessBuyerSalary implements ShouldQueue
 
                         $partialAmount = $monthlySalary->partial_amount??0;
                         $ifterBill = 0;
-                        if($monthlySalary->unit_id == 1 && $monthlySalary->iftar_adjust > 0){
+                        if(in_array($monthlySalary->unit_id, [1,2,3,8]) && $monthlySalary->iftar_adjust > 0){
                             $ifterBill = $monthlySalary->iftar_adjust;
                         }
                         $totalPayable = ceil((float)($salaryPayable + $ot + $salary_add + $bonus_add + $attBonus + $productionBonus + $additionAmount + $monthlySalary->leave_adjust + $ifterBill - $partialAmount));

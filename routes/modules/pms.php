@@ -6,7 +6,7 @@ Route::group(['prefix' => 'pms','namespace' => 'Pms','as'=>'pms.', 'middleware' 
     Route::post('iou-payment-monitoring-data', '\App\Http\Controllers\Myaccounting\IOUController@payment_monitoring_datatable');
     Route::get('management/local-bills', 'BillingMasterController@managementLocalBills');
     Route::get('management/local-bills-data', 'BillingMasterController@managementLocalBillData');
-    Route::post('management/local-bill-status/{id}', 'BillingMasterController@managementLocalBillStatusChange');
+    Route::post('management/local-bill-status', 'BillingMasterController@managementLocalBillStatusChange');
 
     Route::get('iou-monitoring', 'Report\IOUMonitoringController@index')->name('iou.monitoring');
     Route::get('iou-monitoring-data', 'Report\IOUMonitoringController@iou_monitoring_data')->name('iou.monitoring.data');

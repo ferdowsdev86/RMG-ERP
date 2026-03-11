@@ -43,6 +43,9 @@
                             <i class="fa fa-times-circle"></i>
                         </button>
                     </div>
+                    <div class="col-md-2" v-if="multipleBills">
+                        <button class="btn btn-success btn-sm" @click="doApprove" :disabled="btnLoader"><i class="fa fa-spin fa-spinner" v-if="btnLoader"></i> Approve</button>
+                    </div>
                 </div>
                 
                 <div v-if="loading" class="animationLoading">
@@ -64,6 +67,9 @@
                                     <thead class="bg-primary text-center text-white sticky-head">
                                         <tr>
                                             <th>Sl</th>
+                                            <th>
+                                                <input type="checkbox" v-model="allChecked" @change="toggleAll">
+                                            </th>
                                             <th>Unit</th>
                                             <th>Supplier</th>
                                             <th>PO No</th>
@@ -77,6 +83,9 @@
                                     <tbody>
                                         <tr v-for="(dt, i) in rspData" :key="i">
                                             <td class="text-center">{{ i+1 }}</td>
+                                            <td class="text-center">
+                                                <input type="checkbox" v-model="dt.checked">
+                                            </td>
                                             <td class="text-center">{{ dt.unit }}</td>
                                             <td>{{ dt.supplier }}</td>
                                             <td>{{ dt.po_no }}</td>
@@ -143,7 +152,7 @@
                     </div>
                     <div class="modal-footer text-right">
                         <button type="button" class="btn btn-danger btn-sm text-white" @click="confirmDialog = false"><i class="fa fa-times" aria-hidden="true"></i> Close</button>
-                        <button  type="button" class="btn btn-success btn-sm text-white" @click="statusChange" :disabled="btnLoader">
+                        <button  type="button" class="btn btn-success btn-sm text-white" @click="statusChange(1)" :disabled="btnLoader">
                             <i v-if="btnLoader" class="fa fa-spinner fa-spin"></i> Confirm
                         </button>
                     </div>
@@ -165,13 +174,16 @@ export default {
             loading: false,
             confirmDialog: false,
             btnLoader: false,
+            allChecked: false,
+            multipleBills: false,
 
             rspData: [],
             fields: {
                 bill_approve: false,
                 bill_reject: false,
                 comment: "",
-                bill_id: ""
+                bill_id: "",
+                selectedBills: []
             },
             filter: {
                 unit_id: [],
@@ -181,16 +193,32 @@ export default {
             },
         };
     },
-
     computed: {
         
     },
-
     created(){
         this.getList();
     },
-
+    watch: {
+        rspData: {
+            handler(val) {
+                this.allChecked = val.every(item => item.checked);
+                // at least one checked
+                this.multipleBills = val.some(item => item.checked);
+            },
+            deep: true
+        }
+    },
     methods: {
+        doApprove(){
+            this.fields.selectedBills = this.rspData.filter(item => item.checked);
+            this.statusChange();
+        },
+        toggleAll() {
+            this.rspData.forEach(item => {
+                item.checked = this.allChecked;
+            });
+        },
         approveChanged() {
             if (this.fields.bill_approve) {
                 this.fields.bill_reject = false;
@@ -206,7 +234,7 @@ export default {
                 return;
             }
             this.btnLoader =true;
-            axios.post("/pms/management/local-bill-status/" + this.fields.bill_id, this.fields).then((response) => {
+            axios.post("/pms/management/local-bill-status", this.fields).then((response) => {
                 this.btnLoader  = false;
                 $.notify(response.data.message,response.data.type);
                 if (response.data.type === 'success') {
@@ -215,7 +243,8 @@ export default {
                         bill_approve: false,
                         bill_reject: false,
                         comment: "",
-                        bill_id: ""
+                        bill_id: "",
+                        selectedBills: []
                     };
                     this.confirmDialog = false;
                 }
@@ -241,7 +270,10 @@ export default {
             .get('/pms/management/local-bills-data', {params: this.filter})
             .then(res => {
                 this.loading = false;
-                this.rspData = res.data;
+                this.rspData = res.data.map(item => ({
+                    ...item,
+                    checked: false
+                }));
                 console.log(this.rspData);
                 console.log(this.rspData.length);
             })

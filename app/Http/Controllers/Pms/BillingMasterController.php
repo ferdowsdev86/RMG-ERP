@@ -66,6 +66,30 @@ class BillingMasterController extends BaseController
     }
 
     public function managementLocalBillStatusChange(Request $e){
+        $bill_ids = $e->selectedBills;
+        if(count($bill_ids) > 0){
+            foreach($bill_ids as $bill_id){
+                $qry = BillingMaster::find($bill_id['id']);
+                $history = json_decode($qry->history);
+                $history[] = (Object)[
+                    'status' => 2,
+                    'name' => auth()->user()->name.' ('.auth()->user()->associate_id.')',
+                    'remarks' => $e->comment,
+                    'message' => 'Bill Approved by Management',
+                    'date' => now()
+                ];
+                $qry->status = '2';
+                $qry->management_remarks = $e->comment;
+                $qry->history = json_encode($history);
+                $qry->save();
+            }
+
+            return response()->json([
+                'type' => 'success',
+                'message' => 'Action Successful'
+            ]);
+        }
+        
         $qry = BillingMaster::find($e->bill_id);
         $history = json_decode($qry->history);
         $history[] = (Object)[

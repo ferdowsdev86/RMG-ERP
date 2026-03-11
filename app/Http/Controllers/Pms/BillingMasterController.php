@@ -97,7 +97,7 @@ class BillingMasterController extends BaseController
         ->join('hr_unit as u', 'u.hr_unit_id', 'po.hr_unit_id')
         ->join('users as usr', 'usr.id', 'bm.created_by')
         ->when($unit_id, function($q) use ($unit_id){
-            $q->where('po.hr_unit_id', $unit_id);
+            $q->whereIn('po.hr_unit_id', $unit_id);
         })
         ->when($supplier_id, function($q) use ($supplier_id){
             $q->where('bm.supplier_id', $supplier_id);

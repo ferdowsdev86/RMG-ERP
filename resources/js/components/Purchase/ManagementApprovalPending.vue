@@ -36,10 +36,10 @@
                         </div>
                     </div>
                     <div class="col-2 pb-0">
-                        <button class="btn btn-success" @click="getList(1)">
+                        <button class="btn btn-success btn-sm" @click="getList(1)">
                             <i class="fa fa-search"></i>
                         </button>
-                        <button class="btn btn-danger" @click="getList(2)">
+                        <button class="btn btn-danger btn-sm" @click="getList(2)">
                             <i class="fa fa-times-circle"></i>
                         </button>
                     </div>
@@ -65,11 +65,11 @@
                                         <tr>
                                             <th>Sl</th>
                                             <th>Unit</th>
-                                            <th>Bill No</th>
-                                            <th>PO No</th>
                                             <th>Supplier</th>
-                                            <th>Bill Date</th>
+                                            <th>PO No</th>
+                                            <th>Bill No</th>
                                             <th>Amount</th>
+                                            <th>Bill Date</th>
                                             <th>Input Date</th>
                                             <th>Submitted by</th>
                                         </tr>
@@ -78,14 +78,16 @@
                                         <tr v-for="(dt, i) in rspData" :key="i">
                                             <td>{{ i+1 }}</td>
                                             <td class="text-center">{{ dt.unit }}</td>
-                                            <td class="text-center">
-                                                <a class="text-primary" @click="approveBill(dt)">{{ dt.bill_no }}</a>
-                                            </td>
-                                            <td class="text-center">{{ dt.po_no }}</td>
                                             <td>{{ dt.supplier }}</td>
-                                            <td class="text-center">{{ dt.bill_date }}</td>
+                                            <td>{{ dt.po_no }}</td>
+                                            <td class="text-center">
+                                                <a class="text-primary" @click="approveBill(dt)">
+                                                    {{ dt.bill_no }}
+                                                </a>
+                                            </td>
                                             <td class="text-right">{{ dt.bill_amount }}</td>
-                                            <td class="text-center">{{ dt.created_at }}</td>                                            
+                                            <td class="text-center">{{ dt.bill_date }}</td>
+                                            <td class="text-center">{{ dt.created_at }}</td>
                                             <td>{{ dt.createdby }}</td>
                                         </tr>
                                         <tr v-if="rspData.length == 0">
@@ -174,7 +176,7 @@ export default {
                 bill_id: ""
             },
             filter: {
-                unit_id: '',
+                unit_id: [],
                 bill_no: '',
                 amount: '',
                 supplier_id: ''
@@ -230,7 +232,7 @@ export default {
             this.rspData = [];
             if(val == 2){
                 this.filter = {
-                    unit_id: '',
+                    unit_id: [],
                     bill_no: '',
                     amount: '',
                     supplier_id: ''
@@ -271,5 +273,9 @@ export default {
 
 .text-right {
     text-align: right !important;
+}
+input.form-control{
+    height: 28px !important;
+    border-radius: 4px !important;
 }
 </style>

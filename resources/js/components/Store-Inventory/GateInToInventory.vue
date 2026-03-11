@@ -24,7 +24,7 @@
                                         <a v-if="stockReportCategory == false" href="/store_inventory/issue-disposal-list" style="position:absolute; right:90px; top:10px;" class="btn btn-sm btn-primary text-white">
                                             <i class="fa fa-list"></i> Disposal List
                                         </a>
-                                        <a v-if="fields.unit != null && parseInt(fields.category) == 1 && fields.has_stock" style="position:absolute; right:225px; top:10px;" class="btn btn-sm btn-outline-primary" @click="onClickDisposal(3)">
+                                        <a v-if="fields.unit != null && parseInt(fields.category) == 1 && fields.has_leftover" style="position:absolute; right:225px; top:10px;" class="btn btn-sm btn-outline-primary" @click="onClickDisposal(3)">
                                             <i class="fa fa-plus"></i> Disposal
                                         </a>
                                         <div class="btn-group column-hide-show" role="group" style="position:absolute; right:10px; top:10px;">
@@ -2211,7 +2211,7 @@
                     <div class="modal-content">
                         <div class="modal-header">
                             <div class="row w-100">
-                                <div class="col-md-4 d-flex">
+                                <div class="col-md-3 d-flex">
                                     <a class="view prev_btn-job" data-toggle="tooltip" data-dismiss="modal" data-placement="top" title="" data-original-title="Back to Report">
                                     <i class="las la-chevron-left"></i>
                                     </a>
@@ -2219,10 +2219,16 @@
                                     {{ summaryModalData.title }}
                                     </h5>
                                 </div>
-                                <div class="col-7 p-0 text-center">
-                                    <button v-if="summaryModalData.data.length > 0" type="button" style="float: right; margin-top: 5px;" class="btn btn-sm btn-outline-success" @click="downloadSummaryRecord()">
+                                <div class="col-md-4 justify-content-start">
+                                    <a @click="openCollapse('supplier')" class="btn btn-sm" :class="collapse_category=='supplier'?'btn-primary':'btn-outline-primary'" style="width: 90px; margin-left:10px;"> Supplier </a>
+                                    <a @click="openCollapse('order')" class="btn btn-sm" :class="collapse_category=='order'?'btn-primary':'btn-outline-primary'" style="width: 90px; margin-left:10px;"> Order </a>
+                                    <!-- <a @click="openCollapse('roll')" class="btn btn-sm" :class="collapse_category=='roll'?'btn-primary':'btn-outline-primary'" style="width: 90px; margin-left:10px;"> Roll </a> -->
+                                </div>
+                                <div class="col-4 text-center">
+                                    <!-- <button v-if="summaryModalData.data.length > 0" type="button" style="float: right; margin-top: 5px;" class="btn btn-sm btn-outline-success" @click="downloadSummaryRecord()">
                                         <i style="font-size: 30px;" class="las la-file-excel"></i>
-                                    </button>
+                                    </button> -->
+                                    <a @click="downloadSummaryRecord" class="btn btn-sm btn-outline-success nowrap" style="width: 100px; margin-left:10px;"> <i style="font-size: 20px;" class="las la-file-excel"></i> Excel </a>
                                     <!-- <p style="margin-top: 15px; font-weight: 700; color: crimson; text-align: right;">Total number of result: {{ summaryModalData.data.length }}</p> -->
                                 </div>
                                 <div class="col-md-1 d-flex justify-content-end">
@@ -2257,19 +2263,88 @@
                                                                 </tr>
                                                             </thead>
                                                             <tbody>
-                                                                <tr v-for="(item, k) in summaryModalData.data" :key="k">
-                                                                    <td>{{ item.serial != -1 ? k : '' }}</td>
-                                                                    <td>{{ item.supplier }}</td>
-                                                                    <td>{{ item.article }}</td>
-                                                                    <td>{{ item.color }}</td>
-                                                                    <td>{{ item.aging }} <span v-if="item.additional_aging != null">/ <code style="font-size: 14px; font-weight: 700;">{{ item.additional_aging }}</code></span></td>
-                                                                    <template v-if="item.serial != -1">
-                                                                        <td style="cursor: pointer; color: #428eda;" class="text-right" @click="openSummaryDetailsModal(item.row, summaryModalData.type)">
-                                                                            {{ numberFormat(item.qty, 2, '.', ',') }}
+                                                                <template v-for="(item, k) in summaryModalData.data">
+                                                                    <tr>
+                                                                        <td nowrap>
+                                                                            {{ item.serial != -1 ? k : '' }}
+                                                                            <b v-if="item.serial != -1" @click="item.row.collapse = !item.row.collapse">
+                                                                                <i
+                                                                                    class="fa"
+                                                                                    :class="[
+                                                                                        item.row.collapse ? 'fa-minus-square text-danger' : 'fa-plus-square text-success'
+                                                                                    ]"
+                                                                                    style="font-size: 18px; margin-left: 10px; background: #ececec;"
+                                                                                ></i>
+                                                                            </b>
                                                                         </td>
+                                                                        <td>{{ item.supplier }}</td>
+                                                                        <td>{{ item.article }}</td>
+                                                                        <td>{{ item.color }}</td>
+                                                                        <td>
+                                                                            <!-- {{ item.aging }} <span v-if="item.additional_aging != null">/ <code style="font-size: 14px; font-weight: 700;">{{ item.additional_aging }}</code></span> -->
+                                                                        </td>
+                                                                        <template v-if="item.serial != -1">
+                                                                            <td style="cursor: pointer; color: #428eda;" class="text-right">
+                                                                                {{ numberFormat(item.qty, 2, '.', ',') }}
+                                                                            </td>
+                                                                        </template>
+                                                                        <td v-else style="font-weight: 700" class="text-right">{{ numberFormat(item.qty, 2, '.', ',') }}</td>
+                                                                    </tr>
+                                                                    <template v-if="item.serial != -1 && item.row && item.row.collapse" v-for="(ord, i) in Object.values(item.row.order || {})">
+                                                                        <tr :style="ord.collapse?'background:#ececec':''">
+                                                                            <td></td>
+                                                                            <td>
+                                                                                <!-- <b @click="ord.collapse = !ord.collapse">
+                                                                                    <i
+                                                                                        class="fa"
+                                                                                        :class="[
+                                                                                            ord.collapse ? 'fa-minus-square text-danger' : 'fa-plus-square text-success'
+                                                                                        ]"
+                                                                                        style="font-size: 18px; margin-right: 5px; background: #ececec;"
+                                                                                    ></i>
+                                                                                </b> -->
+                                                                                <a class="text-primary" @click="ord.collapse = !ord.collapse">Style: {{ ord.stl_no }}</a>
+                                                                                
+                                                                            </td>
+                                                                            <td>
+                                                                                <a class="text-primary" @click="ord.collapse = !ord.collapse">Order: {{ ord.order_code }}, ({{ ord.order_type }})</a>
+                                                                            </td>
+                                                                            <td>{{ ord.clr_name }} - {{ ord.clr_addt_name }}</td>
+                                                                            <td>
+                                                                                <a data-toggle="tooltip" data-placement="top" :title="'Previous: '+ord.gi_order_code" :data-original-title="'Previous: '+ord.gi_order_code">{{ ord.aging }}</a>
+                                                                                <a data-toggle="tooltip" data-placement="top" :title="ord.order_code" :data-original-title="ord.order_code"><span class="fwb text-red" v-if="ord.additional_aging != null"> / {{ ord.additional_aging }}</span></a>
+                                                                            </td>
+                                                                            <td style="font-weight: 700" class="text-right">{{ numberFormat(ord.qty, 2, '.', ',') }}</td>
+                                                                        </tr>
+                                                                        <template v-if="ord.collapse" v-for="(rollData, rd) in Object.values(ord.data || {})">
+                                                                            
+                                                                            <tr v-for="(roll, r) in rollData.data">
+                                                                                <template v-if="r === 0">
+                                                                                    <td :rowspan="rollData.count" class="vertical-align"></td>
+                                                                                    <td :rowspan="rollData.count" class="vertical-align nowrap">
+                                                                                        Previous Order: {{ rollData.gi_order_code }}
+                                                                                    </td>
+                                                                                </template>
+                                                                                <td class="text-right">
+                                                                                    Roll: {{ roll.roll }}
+                                                                                </td>
+                                                                                <td class="text-right">
+                                                                                    Sup Roll: {{ roll.sup_roll_no }}
+                                                                                </td>
+                                                                                
+                                                                                <td>
+                                                                                    {{ roll.aging }}
+                                                                                    <span class="fwb text-red" v-if="roll.additional_aging != null"> / {{ roll.additional_aging }}</span>
+                                                                                </td>
+                                                                                <td style="font-weight: 700" class="text-right">
+                                                                                   {{ numberFormat(roll[ord.field], 2, '.', ',') }}
+                                                                                </td>
+                                                                            </tr>
+                                                                            
+                                                                        </template>
                                                                     </template>
-                                                                    <td v-else style="font-weight: 700" class="text-right">{{ numberFormat(item.qty, 2, '.', ',') }}</td>
-                                                                </tr>
+                                                                </template>
+                                                                
                                                             </tbody>
                                                         </table>
 
@@ -2783,9 +2858,8 @@
                 selectedCategory: "",
                 item_lists: [],
                 all_acc_checked:false,
-                acc_item_btn_loader:false
-                // display_with_remaining_checkbox: false,
-                // items: [{'value': 23, 'label': 'Shell'}]
+                acc_item_btn_loader:false,
+                collapse_category: 'supplier',
             };
         },
         // props: ["attributes"],
@@ -4385,7 +4459,20 @@
                         $('.app-loader').hide(); 
                     })
                 }
-            }
+            },
+            openCollapse(category) {
+              this.collapse_category = category;
+              this.collapseData()
+            },
+            collapseData() {
+              Object.values(this.summaryModalData.data).forEach((orderData) => {
+                if(this.collapse_category == 'order') {
+                  orderData.row.collapse = true;
+                }else{
+                  orderData.row.collapse = false;
+                }
+              });
+            },
         },
     };
 </script>

@@ -6,6 +6,7 @@ use Exception;
 use Carbon\Carbon;
 use TableActivityLog;
 use Illuminate\Support\Str;
+use Illuminate\Support\Arr;
 use Illuminate\Http\Request;
 use App\Models\Merch\McatItem;
 use App\Models\Merch\OrderEntry;
@@ -5237,6 +5238,12 @@ class GateIn2InventoryController extends Controller
                         ->when(!is_null($itemId), function ($q) use ($itemId) {
                             $q->whereIn('f.item_id', $itemId);
                         })
+                        ->when(!is_null($itemId), function ($q) use ($itemId) {
+                            $q->whereIn('inv.item_id', $itemId);
+                        })
+                        ->when(!empty($items), function ($q) use ($items) {
+                            $q->whereIn('inv.item_id', $items);
+                        })
                         ->when(!empty($search['ex_fty_date']), function ($q) use ($search) {
                             $q->where('mo.order_delivery_date', $search['ex_fty_date']);
                         })
@@ -5347,127 +5354,328 @@ class GateIn2InventoryController extends Controller
         if (in_array(request()->type, $flags)) {
             // performing inventory
             $invQuery = DB::table("mbm_store_inventory.fabric_color_rolls AS f")
-                        ->select(
-                            "st.stl_no",
-                            "inv.clr_id",
-                            "clr.clr_name",
-                            "clr.clr_addt_name",
-                            "a.id as art_id",
-                            "sup.sup_id as sup_id",
-                            "sup.sup_name as sup_name",
-                            "a.art_name",
-                            "i.id as item_id",
-                            "i.item_name",
-                            "gi.receive_date",
-                            DB::raw("MAX(f.updated_at) OVER (
-                                    PARTITION BY sup.sup_name, inv.art_id, inv.clr_id, DATEDIFF(CURDATE(), gi.receive_date)
-                                ) as updated_at"),
-                            DB::raw("DATEDIFF(CURDATE(), gi.receive_date) AS aging"),
-                            /*DB::raw("
-                                CASE 
-                                    WHEN MAX(f.order_id) IS NOT NULL AND MAX(f.order_id) != MAX(f.gi_order_id)
-                                    THEN DATEDIFF(CURDATE(), MAX(f.updated_at))
-                                    ELSE NULL
-                                END as additional_aging
-                            "),*/
-                            DB::raw("
-                                CASE 
-                                    WHEN MAX(f.order_id) IS NOT NULL 
-                                         AND (
-                                             MAX(f.gi_order_id) IS NULL 
-                                             OR f.gi_order_id = '' 
-                                             OR MAX(f.order_id) <> COALESCE(MAX(f.gi_order_id), 0)
-                                         )
-                                    THEN DATEDIFF(CURDATE(), MAX(f.updated_at))
-                                    ELSE NULL
-                                END AS additional_aging
-                            "),
+                ->select(
+                    "st.stl_no",
+                    "inv.clr_id",
+                    "clr.clr_name",
+                    "clr.clr_addt_name",
+                    "a.id as art_id",
+                    "sup.sup_id as sup_id",
+                    "sup.sup_name as sup_name",
+                    "a.art_name",
+                    "i.id as item_id",
+                    "i.item_name",
+                    "gi.receive_date",
+                    "mo.order_code",
+                    DB::raw("
+                        CASE WHEN mo2.order_code = NULL THEN 'No Found' ELSE mo2.order_code END as gi_order_code
+                    "),
+                    "mo.order_qty",
+                    // "mo.order_type",
+                    DB::raw('(CASE
+                        WHEN mo.order_type = "1" THEN "Bulk"
+                        WHEN mo.order_type = "2" THEN "Sample"
+                        WHEN mo.order_type = "3" THEN "Combine"
+                        WHEN mo.order_type = "4" THEN "Chemical"
+                        WHEN mo.order_type = "5" THEN "SMS"
+                        WHEN mo.order_type = "6" THEN "Sample Courier"
+                        WHEN mo.order_type = "7" THEN "2nd Quality"
+                        WHEN mo.order_type = "8" THEN "Liability"
+                        WHEN mo.order_type = "9" THEN "Excess Quantity"
+                        WHEN mo.order_type = "10" THEN "Replenishment"
+                        WHEN mo.order_type = "99" THEN "Dummy"
+                        ELSE 0
+                    END) AS order_type'),
+                    "inv.roll",
+                    "f.sup_roll_no",
+                    'f.order_id as allocate_order_id',
+                    'f.gi_order_id',
+                    'f.updated_at as last_updated_at',
+                    DB::raw("
+                        MAX(f.updated_at) OVER (
+                            PARTITION BY sup.sup_id, inv.art_id, inv.clr_id, DATEDIFF(CURDATE(), gi.receive_date)
+                        ) as updated_at
+                    "),
 
-                            // Inprocess qty
-                            DB::raw("SUM(CASE WHEN f.is_liability = false AND inv.roll_stage IN (1, 99) THEN inv.remaining_qty ELSE 0 END) as inventory_qty"),
-                            DB::raw("COUNT(CASE WHEN inv.roll_stage = 1 THEN 1 END) as inventory_rolls"),
+                    DB::raw("DATEDIFF(CURDATE(), gi.receive_date) AS aging"),
 
-                            // Claimed qty and roll count
-                            DB::raw("SUM(CASE WHEN f.is_liability = false AND inv.roll_stage = 2 THEN inv.remaining_qty ELSE 0 END) as stock_qty"),
-                            DB::raw("COUNT(CASE WHEN inv.roll_stage = 2 THEN 1 END) as stock_rolls"),
-
-                            // Deleted qty and roll count
-                            DB::raw("SUM(CASE WHEN f.is_liability = false AND inv.roll_stage = 3 THEN inv.remaining_qty ELSE 0 END) as leftover"),
-                            DB::raw("COUNT(CASE WHEN inv.roll_stage = 3 THEN 1 END) as leftover_rolls"),
-                            DB::raw("YEAR(gi.receive_date) AS rcv_year")
-                            )
-                        ->join("mbm_store_inventory.st_inventory as inv", "inv.roll", "f.roll_no")
-                        ->leftJoin("mbm_store_inventory.gate_in as gi", "gi.id", "f.gi_id")
-                        ->leftJoin("mbm_store_inventory.gate_in_details as gid", "gid.id", "f.gi_child_id")
-                        ->leftJoin("mr_order_entry as mo", "mo.order_id", "inv.order_id")
-                        ->leftJoin("mr_cat_item as i", function ($join) {
-                            $join->on(DB::raw("inv.item_id"), '=', 'i.id');
-                        })
-                        ->leftJoin("mr_article as a", "a.id", "inv.art_id")
-                        ->leftJoin("mr_material_color as clr", "clr.clr_id", "inv.clr_id")
-
-                        ->leftJoin("mr_supplier as sup", function ($join) {
-                            $join->on(DB::raw("IF(a.mr_supplier_sup_id IS NULL, gi.mr_supplier_id, a.mr_supplier_sup_id)"), '=', 'sup.sup_id');
-                        })
-                        ->leftJoin("mr_buyer as bu", function ($join) {
-                            $join->on(DB::raw("IF(f.order_id IS NULL, gi.mr_buyer_b_id, mo.mr_buyer_b_id)"), '=', 'bu.b_id');
-                        })
-
-                        ->leftJoin("mr_style as st", "st.stl_id", "mo.mr_style_stl_id")
-                        ->leftJoin("mr_season as se", "se.se_id", "st.mr_season_se_id")
-                        ->leftJoin('cm_pi_details as pid', function ($join) {
-                            $join->on(DB::raw("
-                                IF(inv.pi_details_id IS NOT NULL, inv.pi_details_id, 
-                                    IF(inv.gate_in_details_id IS NOT NULL, inv.gate_in_details_id, inv.gate_in_id)
+                    /*DB::raw("
+                        CASE 
+                            WHEN MAX(f.order_id) OVER (
+                                    PARTITION BY sup.sup_id, inv.art_id, inv.clr_id
+                                 ) IS NOT NULL
+                            AND (
+                                MAX(f.gi_order_id) OVER (
+                                    PARTITION BY sup.sup_id, inv.art_id, inv.clr_id
+                                ) IS NULL
+                                OR MAX(f.order_id) OVER (
+                                    PARTITION BY sup.sup_id, inv.art_id, inv.clr_id
+                                ) <> COALESCE(
+                                    MAX(f.gi_order_id) OVER (
+                                        PARTITION BY sup.sup_id, inv.art_id, inv.clr_id
+                                    ),0
                                 )
-                            "), '=', 'pid.id');
-                        })
-                        ->leftJoin('cm_pi_master as pi', "pi.id", "pid.pi_id")
-                        ->whereIn('f.roll_type', [1, 2, 3]) // [regular, claim, replace]
-                        ->where("f.unit_id", request()->unit)
-                        ->where("inv.unit_id", request()->unit)
-                        ->whereNotNull("inv.roll")
-                        ->when(!is_null($itemId), function ($q) use ($itemId) {
-                            $q->whereIn('inv.item_id', $itemId);
-                        })
-                        ->when(!empty($items), function ($q) use ($items) {
-                            $q->whereIn('inv.item_id', $items);
-                        })
-                        ->when($remainingGreaterThenZeroChcek, function ($q) {
-                            // Case TRUE: Must have remaining > 0, only stages 1,2,3
-                            $q->where("inv.remaining_qty", ">", 0)
-                            ->whereIn("inv.roll_stage", [1, 2, 3, 99]);
-                        }, function ($q) {
-                            // Case FALSE: No remaining check, stages 1,2,3,99 allowed
-                            $q->whereIn("inv.roll_stage", [1, 2, 3, 99]);
-                        })
-                        
-                        ->where("inv.inspection_type", 'Fabric')
-                        ->where('gi.packing_status', 2);
-            if (request()->report_type == FabricColorRoll::REPORT_TYPE_SAMPLE) {
-                $invQuery->where('gi.pi_type', 1);
-            }
+                            )
+                            THEN DATEDIFF(
+                                CURDATE(),
+                                MAX(f.updated_at) OVER (
+                                    PARTITION BY sup.sup_id, inv.art_id, inv.clr_id
+                                )
+                            )
+                            ELSE NULL
+                        END AS additional_aging
+                    "),*/
+                    DB::raw("
+                        CASE 
+                            WHEN f.order_id IS NOT NULL 
+                                 AND (
+                                    f.gi_order_id IS NULL 
+                                    OR f.gi_order_id = '' 
+                                    OR f.order_id <> COALESCE(f.gi_order_id, 0)
+                                 )
+                            THEN DATEDIFF(CURDATE(), f.updated_at)
+                            ELSE NULL
+                        END AS additional_aging
+                    "),
 
-            if (request()->report_type == FabricColorRoll::REPORT_TYPE_BULK) {
-                $invQuery->whereNotIn('gi.pi_type', [1]);
-            }
+                    DB::raw("CASE WHEN f.is_liability = false AND inv.roll_stage IN (1,99) THEN inv.remaining_qty ELSE 0 END as inventory_qty"),
 
-            $data = $invQuery->groupBy(
+                    DB::raw("CASE WHEN f.is_liability = false AND inv.roll_stage = 2 THEN inv.remaining_qty ELSE 0 END as stock_qty"),
+
+                    DB::raw("CASE WHEN f.is_liability = false AND inv.roll_stage = 3 THEN inv.remaining_qty ELSE 0 END as leftover"),
+
+                    DB::raw("YEAR(gi.receive_date) AS rcv_year"),
+
+                    /*DB::raw("
+                        CONCAT_WS(
+                            '-', 
+                            inv.unit_id,
+                            sup.sup_id,
+                            IFNULL(inv.art_id,0),
+                            IFNULL(inv.clr_id,0),
+                            IFNULL(DATEDIFF(CURDATE(), gi.receive_date),0)
+                        ) AS group_key
+                    "),*/
+                    DB::raw("
+                        CONCAT_WS(
+                            '-', 
+                            inv.unit_id,
+                            sup.sup_id,
+                            IFNULL(inv.art_id,0),
+                            IFNULL(inv.clr_id,0)
+                        ) AS group_key
+                    "),
+                    DB::raw("
+                        CONCAT_WS(
+                            '-', 
+                            inv.unit_id,
+                            sup.sup_id,
+                            mo.order_id,
+                            IFNULL(inv.art_id,0),
+                            IFNULL(inv.clr_id,0)
+                        ) AS ord_clr_art_key
+                    ")
+                )
+
+                ->join("mbm_store_inventory.st_inventory as inv", "inv.roll", "f.roll_no")
+
+                ->leftJoin("mbm_store_inventory.gate_in as gi", "gi.id", "f.gi_id")
+
+                ->leftJoin("mbm_store_inventory.gate_in_details as gid", "gid.id", "f.gi_child_id")
+
+                ->leftJoin("mr_order_entry as mo", "mo.order_id", "inv.order_id")
+                ->leftJoin("mr_order_entry as mo2", "mo2.order_id", "f.gi_order_id")
+
+                ->leftJoin("mr_cat_item as i", function ($join) {
+                    $join->on(DB::raw("inv.item_id"), '=', 'i.id');
+                })
+
+                ->leftJoin("mr_article as a", "a.id", "inv.art_id")
+
+                ->leftJoin("mr_material_color as clr", "clr.clr_id", "inv.clr_id")
+
+                ->leftJoin("mr_supplier as sup", function ($join) {
+                    $join->on(
+                        DB::raw("IF(a.mr_supplier_sup_id IS NULL, gi.mr_supplier_id, a.mr_supplier_sup_id)"),
+                        '=',
+                        'sup.sup_id'
+                    );
+                })
+
+                ->leftJoin("mr_buyer as bu", function ($join) {
+                    $join->on(
+                        DB::raw("IF(f.order_id IS NULL, gi.mr_buyer_b_id, mo.mr_buyer_b_id)"),
+                        '=',
+                        'bu.b_id'
+                    );
+                })
+
+                ->leftJoin("mr_style as st", "st.stl_id", "mo.mr_style_stl_id")
+
+                ->leftJoin("mr_season as se", "se.se_id", "st.mr_season_se_id")
+
+                ->leftJoin('cm_pi_details as pid', function ($join) {
+                    $join->on(DB::raw("
+                        IF(inv.pi_details_id IS NOT NULL, inv.pi_details_id, 
+                            IF(inv.gate_in_details_id IS NOT NULL, inv.gate_in_details_id, inv.gate_in_id)
+                        )
+                    "), '=', 'pid.id');
+                })
+
+                ->leftJoin('cm_pi_master as pi', "pi.id", "pid.pi_id")
+
+                ->whereIn('f.roll_type', [1,2,3])
+
+                ->where("f.unit_id", request()->unit)
+
+                ->where("inv.unit_id", request()->unit)
+
+                ->whereNotNull("inv.roll")
+                ->when(!is_null($searchableArticles), function ($q) use ($searchableArticles) {
+                    $q->whereIn('f.art_id', $searchableArticles);
+                })
+                ->when(!is_null($searchableStyles), function ($q) use ($searchableStyles) {
+                    // dump($searchableStyles);
+                    $q->whereIn('st.stl_id', $searchableStyles);
+                })
+                ->when(!is_null($searchableOrders) && is_array($searchableOrders) && count($searchableOrders) > 0, function ($q) use ($searchableOrders) {
+                    $q->where(function ($sub) use ($searchableOrders) {
+                        $sub->whereIn('f.order_id', $searchableOrders);
+                            // ->orWhereIn('f.gi_order_id', $searchableOrders);
+                    });
+                })
+                ->when(!is_null($searchableOrderType), function ($q) use ($searchableOrderType) {
+                    $q->where('mo.order_type', $searchableOrderType);
+                })
+                ->when(!is_null($searchableColors), function ($q) use ($searchableColors) {
+                    $q->whereIn('f.aw_clr_id', $searchableColors);
+                })
+                ->when(!is_null($searchableItems), function ($q) use ($searchableItems) {
+                    $q->whereIn('f.item_id', $searchableItems);
+                })
+                ->when(!is_null($itemId), function ($q) use ($itemId) {
+                    $q->whereIn('inv.item_id', $itemId);
+                })
+
+                ->when(!empty($items), function ($q) use ($items) {
+                    $q->whereIn('inv.item_id', $items);
+                })
+
+                ->when($remainingGreaterThenZeroChcek, function ($q) {
+                    $q->where("inv.remaining_qty", ">", 0)
+                      ->whereIn("inv.roll_stage", [1,2,3,99]);
+                }, function ($q) {
+                    $q->whereIn("inv.roll_stage", [1,2,3,99]);
+                })
+
+                ->where("inv.inspection_type", 'Fabric')
+
+                ->where('gi.packing_status', 2);
+
+                if (request()->report_type == FabricColorRoll::REPORT_TYPE_SAMPLE) {
+                    $invQuery->where('gi.pi_type', 1);
+                }
+
+                if (request()->report_type == FabricColorRoll::REPORT_TYPE_BULK) {
+                    $invQuery->whereNotIn('gi.pi_type', [1]);
+                }
+
+            $invData = $invQuery->get();
+            $fieldMap = [
+                'inventory' => 'inventory_qty',
+                'stock'     => 'stock_qty',
+                'leftover'  => 'leftover',
+            ];
+            $type = request()->type;
+            $data = collect($invData)
+            ->groupBy('group_key', true)
+            ->map(function ($q)use($fieldMap, $type){
+
+                $supFirst = $q->first();
+                $supData = (object) Arr::only((array)$supFirst,['sup_id', 'sup_name', 'stl_no', 'art_name', 'clr_name', 'rcv_year', 'updated_at', 'aging', 'additional_aging']);
+
+                // $supData = (object) collect($supFirst)->only(['sup_id', 'sup_name', 'stl_no', 'art_name', 'clr_name', 'rcv_year', 'updated_at', 'aging', 'additional_aging']);
+
+                // quantity sums
+                $supData->inventory_qty = $q->sum('inventory_qty') ?? 0;
+                $supData->stock_qty     = $q->sum('stock_qty') ?? 0;
+                $supData->leftover      = $q->sum('leftover') ?? 0;
+
+                // roll counts (replacement for SQL COUNT CASE)
+                $supData->inventory_rolls = $q->where('roll_stage', 1)->count();
+                $supData->stock_rolls     = $q->where('roll_stage', 2)->count();
+                $supData->leftover_rolls  = $q->where('roll_stage', 3)->count();
+
+                // MAX(updated_at)
+                $supData->updated_at = $q->max('updated_at');
+
+                // additional aging logic
+                $maxOrderId   = $q->max('allocate_order_id')??0;
+                $maxGiOrderId = $q->max('gi_order_id')??0;
+                $maxUpdatedAt = $q->max('last_updated_at');
+                if ($maxOrderId != 0 && $maxOrderId != $maxGiOrderId) {
+                    $supData->additional_aging =
+                        \Carbon\Carbon::parse($maxUpdatedAt)->diffInDays(now()) + 1;
+                } else {
+                    $supData->additional_aging = null;
+                }
+                $supData->collapse = false;
+                $supData->order = collect($q)->groupBy('ord_clr_art_key', true)
+                    ->map(function($o)use($fieldMap, $type){
+                        $ordFirst = $o->first();
+                        $ordData = clone $ordFirst;
+
+                        // quantity sums
+                        $ordData->inventory_qty = $o->sum('inventory_qty') ?? 0;
+                        $ordData->stock_qty     = $o->sum('stock_qty') ?? 0;
+                        $ordData->leftover      = $o->sum('leftover') ?? 0;
+                        $field = $fieldMap[$type]??null;
+                        $ordData->qty = $ordData->{$field};
+                        $ordData->field = $field;
+                        // roll counts (replacement for SQL COUNT CASE)
+                        $ordData->inventory_rolls = $o->where('roll_stage', 1)->count();
+                        $ordData->stock_rolls     = $o->where('roll_stage', 2)->count();
+                        $ordData->leftover_rolls  = $o->where('roll_stage', 3)->count();
+
+                        // MAX(updated_at)
+                        $ordData->updated_at = $o->max('updated_at');
+
+                        // additional aging logic
+                        $maxOrderId   = $o->max('allocate_order_id')??0;
+                        $maxGiOrderId = $o->max('gi_order_id')??0;
+                        $maxUpdatedAt = $o->max('last_updated_at');
+                        if ($maxOrderId != 0 && $maxOrderId != $maxGiOrderId) {
+                            $ordData->additional_aging = \Carbon\Carbon::parse($maxUpdatedAt)->diffInDays(now()) + 1;
+                        } else {
+                            $ordData->additional_aging = null;
+                        }
+                        $ordData->collapse = false;
+                        $ordData->data = collect($o)->groupBy('gi_order_code')
+                            ->map(function($gi_ord){
+                                $rollFirst = $gi_ord->first();
+                                $rollData = (object)[
+                                    'gi_order_code' => $rollFirst->gi_order_code,
+                                    'aging' => $rollFirst->aging
+                                ];
+                                $rollData->data = $gi_ord;
+                                $rollData->count = count($gi_ord)??1;
+                                return $rollData;
+                            });
+                        // $ordData->data = $o;
+                        return $ordData; 
+                    });
+                return $supData;
+            });
+
+            /*$data = $invQuery->groupBy(
                 "inv.unit_id",
                 "sup.sup_name",
                 "inv.art_id",
                 "inv.clr_id",
                 DB::raw("DATEDIFF(CURDATE(), gi.receive_date)")
             )
-            ->get();
-
-            $fieldMap = [
-                'inventory' => 'inventory_qty',
-                'stock'     => 'stock_qty',
-                'leftover'  => 'leftover',
-            ];
-
-            $type = request()->type;
+            ->get();*/
+            // dd($data);
 
             if (isset($fieldMap[$type])) {
                 $field = $fieldMap[$type];
@@ -5476,6 +5684,7 @@ class GateIn2InventoryController extends Controller
                     if ((int) $row->{$field} < 1) {
                         return false;
                     }
+                    // dd($row);
                     return [
                         // 'gi_ids'   => $row->gi_ids,
                         'supplier' => $row->sup_name,

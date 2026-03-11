@@ -9,33 +9,33 @@
             <!-- Table -->
             <div class="card-body">
                 <div class="row">
-                    <div class="col-2 pb-0 pr-0">
+                    <div class="col-md-2">
                         <div class="form-group has-float-label select-search-group mb-0">
                             <v-select multiple v-model="filter.unit_id" :options="attrs.units"
-                                label="hr_unit_short_name" :reduce="u => u.hr_unit_id" placeholder="Select Unit" />
-                            <label>Unit</label>
+                                label="hr_unit_short_name" :reduce="u => u.hr_unit_id" placeholder="Select Units" />
+                            <label>Units</label>
                         </div>
                     </div>
-                    <div class="col-2 pb-0 pr-0">
+                    <div class="col-md-2">
                         <div class="form-group has-float-label select-search-group mb-0">
                             <v-select multiple v-model="filter.supplier_id" :options="attrs.suppliers"
                                 label="name" :reduce="s => s.id" placeholder="Select Supplier" />
                             <label>Suppliers</label>
                         </div>
                     </div>
-                    <div class="col-2 pb-0 pr-0">
+                    <div class="col-md-2">
                         <div class="form-group has-float-label select-search-group mb-0">
                             <input class="form-control" v-model="filter.bill_no">
                             <label>Bill No</label>
                         </div>
                     </div>
-                    <div class="col-2 pb-0 pr-0">
+                    <div class="col-md-2">
                         <div class="form-group has-float-label select-search-group mb-0">
                             <input class="form-control" v-model="filter.amount">
                             <label>Amount</label>
                         </div>
                     </div>
-                    <div class="col-2 pb-0">
+                    <div class="col-md-2">
                         <button class="btn btn-success btn-sm" @click="getList(1)">
                             <i class="fa fa-search"></i>
                         </button>
@@ -158,9 +158,7 @@ import { filter } from 'lodash';
 
 export default {
     name: "LocalBills",
-
     props: ["attrs"],
-
     data() {
         return {
             url: window.location.origin,

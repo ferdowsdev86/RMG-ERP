@@ -406,7 +406,7 @@ export default {
                 let today = new Date(item.pi_master?.pi_date);
                 let deliveryDate = new Date(item.order?.order_delivery_date);
 
-                let diffTime = deliveryDate - today;
+                let diffTime = today - deliveryDate;
                 let diffDays = Math.ceil(diffTime / (1000 * 60 * 60 * 24));
 
                 return {

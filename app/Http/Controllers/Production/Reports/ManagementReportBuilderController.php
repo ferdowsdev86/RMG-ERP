@@ -1480,7 +1480,7 @@ class ManagementReportBuilderController extends Controller
             $po_id = $request->input('po_id');
             $unit_id = $request->input('prod_unit_id');
 
-            // dd($unit_id);
+            // dd($unit_id, $po_id);
 
             $results = DB::select("
                 SELECT 
@@ -1524,10 +1524,14 @@ class ManagementReportBuilderController extends Controller
                 'unit_id' => $unit_id
             ]);
 
+            // dd($results);
+
             $grouped = [
                 'IN' => ['values' => [], 'total' => 0],
                 'OUT' => ['values' => [], 'total' => 0]
             ];
+
+            // dd($grouped);
 
             $total_in_received_qty_all = 0;
             $total_out_received_qty_all = 0;
@@ -1552,6 +1556,11 @@ class ManagementReportBuilderController extends Controller
                     $has_out = true;
                 }
             }
+
+            // dd($grouped);
+
+            // dd($wash_delivery_qty);
+            // dd($total_out_received_qty_all);
 
             // Calculate totals
             $total_in = $has_in ? ($wash_receive_qty - $total_in_received_qty_all) : null;
@@ -1584,13 +1593,13 @@ class ManagementReportBuilderController extends Controller
                         'clr_name' => $po_info->clr_name,
                         'wash_receive_qty' => $po_info->wash_receive_qty,
                         'prod_qty' => $po_info->wash_receive_qty,
-                        'prod_date' => '2025-10-14',
+                        'prod_date' => '',
                         'status' => 'IN',
                         'floor_name' => 'G-FLOOR',
                         'line_name' => 'WS',
                         // 'name' => 'KAMRAN HOSEN',
                         'name' => $unit_id == 1 ? 'KAMRAN HOSEN' : 'DELOWAR HOSSAIN (SHAJIBE)',
-                        'created_at' => '2025-10-14'
+                        'created_at' => ''
                     ];
                     $grouped['IN']['total'] = $po_info->wash_receive_qty;
 
@@ -1601,18 +1610,20 @@ class ManagementReportBuilderController extends Controller
                         'clr_name' => $po_info->clr_name,
                         'wash_delivery_qty' => $po_info->wash_delivery_qty,
                         'prod_qty' => $po_info->wash_delivery_qty,
-                        'prod_date' => '2025-10-14',
+                        'prod_date' => '',
                         'status' => 'OUT',
                         'floor_name' => 'G-FLOOR',
                         'line_name' => 'WS',
                         'name' => $unit_id == 1 ? 'DELOWAR HOSSAIN (SHAJIBE)' : 'KAMRAN HOSEN',
-                        'created_at' => '2025-10-14'
+                        'created_at' => ''
                     ];
                     $grouped['OUT']['total'] = $po_info->wash_delivery_qty;
                 }
             } else {
+                // dd($total_in, $total_out);
                 // Existing logic for IN
-                if ($total_in == null) {
+                if ($total_in == null && $total_in != 0) {
+                    // dd("hi1");
                     $grouped['IN']['values'][] = (object)[
                         'po_no' => $po_no,
                         'order_code' => $order_code,
@@ -1620,52 +1631,65 @@ class ManagementReportBuilderController extends Controller
                         'clr_name' => $clr_name,
                         'wash_receive_qty' => $wash_receive_qty,
                         'prod_qty' => $wash_receive_qty,
-                        'prod_date' => '2025-10-14',
+                        'prod_date' => '',
                         'status' => 'IN',
                         'floor_name' => 'G-FLOOR',
                         'line_name' => 'WS',
                         'name' => $unit_id == 1 ? 'KAMRAN HOSEN' : 'DELOWAR HOSSAIN (SHAJIBE)',
-                        'created_at' => '2025-10-14'
+                        'created_at' => ''
                     ];
                     $grouped['IN']['total'] = $wash_receive_qty;
                 } else {
-                    $grouped['IN']['values'][] = (object)[
-                        'po_no' => $po_no,
-                        'order_code' => $order_code,
-                        'stl_no' => $stl_no,
-                        'clr_name' => $clr_name,
-                        'wash_receive_qty' => $wash_receive_qty,
-                        'prod_qty' => $total_in,
-                        'prod_date' => "2025-10-14",
-                        'status' => 'IN',
-                        'floor_name' => 'G-FLOOR',
-                        'line_name' => 'WS',
-                        'name' => $unit_id == 1 ? 'KAMRAN HOSEN' : 'DELOWAR HOSSAIN (SHAJIBE)',
-                        'created_at' => '2025-10-14'
-                    ];
-                    $grouped['IN']['total'] = $total_in + $total_in_received_qty_all;
+                    // dd("hi2");
+                    if($total_in > 0){
+                        $grouped['IN']['values'][] = (object)[
+                            'po_no' => $po_no,
+                            'order_code' => $order_code,
+                            'stl_no' => $stl_no,
+                            'clr_name' => $clr_name,
+                            'wash_receive_qty' => $wash_receive_qty,
+                            'prod_qty' => $total_in,
+                            'prod_date' => "",
+                            'status' => 'IN',
+                            'floor_name' => 'G-FLOOR',
+                            'line_name' => 'WS',
+                            'name' => $unit_id == 1 ? 'KAMRAN HOSEN' : 'DELOWAR HOSSAIN (SHAJIBE)',
+                            'created_at' => ''
+                        ];
+                        $grouped['IN']['total'] = $total_in + $total_in_received_qty_all;                        
+                    }else{
+                        $grouped['IN']['total'] = $total_in + $total_in_received_qty_all;
+                    }
                 }
+
+                // dd($grouped);
 
                 // Existing logic for OUT
                 if ($has_out) {
-                    $grouped['OUT']['values'][] = (object)[
-                        'po_no' => $po_no,
-                        'order_code' => $order_code,
-                        'stl_no' => $stl_no,
-                        'clr_name' => $clr_name,
-                        'wash_delivery_qty' => $wash_delivery_qty,
-                        'prod_qty' => $total_out,
-                        'prod_date' => "2025-10-14",
-                        'status' => 'OUT',
-                        'floor_name' => 'G-FLOOR',
-                        'line_name' => 'WS',
-                        // 'name' => 'DELOWAR HOSSAIN (SHAJIBE)',
-                        'name' => $unit_id == 1 ? 'DELOWAR HOSSAIN (SHAJIBE)' : 'KAMRAN HOSEN',
-                        'created_at' => '2025-10-14'
-                    ];
-                    $grouped['OUT']['total'] = $total_out + $total_out_received_qty_all;
+                    if ($total_out > 0){
+                        $grouped['OUT']['values'][] = (object)[
+                            'po_no' => $po_no,
+                            'order_code' => $order_code,
+                            'stl_no' => $stl_no,
+                            'clr_name' => $clr_name,
+                            'wash_delivery_qty' => $wash_delivery_qty,
+                            'prod_qty' => $total_out,
+                            'prod_date' => "",
+                            'status' => 'OUT',
+                            'floor_name' => 'G-FLOOR',
+                            'line_name' => 'WS',
+                            // 'name' => 'DELOWAR HOSSAIN (SHAJIBE)',
+                            'name' => $unit_id == 1 ? 'DELOWAR HOSSAIN (SHAJIBE)' : 'KAMRAN HOSEN',
+                            'created_at' => ''
+                        ];
+                        $grouped['OUT']['total'] = $total_out + $total_out_received_qty_all;
+                    }else{
+                        $grouped['OUT']['total'] = $total_out + $total_out_received_qty_all;
+                    }
                 }
             }
+
+            // dd($grouped);
 
             $out_line = [
                 'floor' => 'WASHING FLOOR',

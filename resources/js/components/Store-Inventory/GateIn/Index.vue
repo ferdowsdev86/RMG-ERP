@@ -329,7 +329,7 @@
                                             <div class="form-group has-float-label">
                                                 <input type="date" v-model="inputField.receive_date
                                                     " class="datepicker form-control" id="receive_date"
-                                                    autocomplete="off" />
+                                                    autocomplete="off" readonly />
                                                 <label for="receive_date">Receive Date :</label>
                                             </div>
                                         </div>

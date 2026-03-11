@@ -10,27 +10,27 @@
             <div class="card-body">
                 <div class="row">
                     <div class="col-2 pb-0 pr-0">
-                        <div class="form-group has-float-label select-search-group">
+                        <div class="form-group has-float-label select-search-group mb-0">
                             <v-select multiple v-model="filter.unit_id" :options="attrs.units"
                                 label="hr_unit_short_name" :reduce="u => u.hr_unit_id" placeholder="Select Unit" />
                             <label>Unit</label>
                         </div>
                     </div>
                     <div class="col-2 pb-0 pr-0">
-                        <div class="form-group has-float-label select-search-group">
+                        <div class="form-group has-float-label select-search-group mb-0">
                             <v-select multiple v-model="filter.supplier_id" :options="attrs.suppliers"
                                 label="name" :reduce="s => s.id" placeholder="Select Supplier" />
                             <label>Suppliers</label>
                         </div>
                     </div>
                     <div class="col-2 pb-0 pr-0">
-                        <div class="form-group has-float-label select-search-group">
+                        <div class="form-group has-float-label select-search-group mb-0">
                             <input class="form-control" v-model="filter.bill_no">
                             <label>Bill No</label>
                         </div>
                     </div>
                     <div class="col-2 pb-0 pr-0">
-                        <div class="form-group has-float-label select-search-group">
+                        <div class="form-group has-float-label select-search-group mb-0">
                             <input class="form-control" v-model="filter.amount">
                             <label>Amount</label>
                         </div>
@@ -76,7 +76,7 @@
                                     </thead>
                                     <tbody>
                                         <tr v-for="(dt, i) in rspData" :key="i">
-                                            <td>{{ i+1 }}</td>
+                                            <td class="text-center">{{ i+1 }}</td>
                                             <td class="text-center">{{ dt.unit }}</td>
                                             <td>{{ dt.supplier }}</td>
                                             <td>{{ dt.po_no }}</td>

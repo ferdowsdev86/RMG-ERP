@@ -364,7 +364,7 @@ class FabricInitialInventoryController extends Controller
     {
         $gateIn = GateIn::find($request->id);
         $gateInId = $request->id;
-        // dd($gateIn);
+        //dd($gateIn);
         if ($gateIn->import_master_id) {
             // dd($gateIn->import_master_id);
             $orders = DB::table('mbmcomm.import_child_pi as icp')
@@ -1451,7 +1451,7 @@ class FabricInitialInventoryController extends Controller
 
     public function packingDataStore(Request $request)
     {
-        // dd($request->all());
+        // dd($request->pi_color_data);
         $data['status'] = 'error';
         DB::beginTransaction();
         try {
@@ -1505,7 +1505,7 @@ class FabricInitialInventoryController extends Controller
             }
 
             $colors = collect($request->colors)->all();
-            
+            // dd($request->pi_colors);
             $rollId = [];
             $piWiseItem = [];
             $unitId = (int) ($gateIn->receiver_unit_id ?: $gateIn->unit_id ?: auth()->user()->employee->as_unit_id ?? 0);
@@ -1580,6 +1580,12 @@ class FabricInitialInventoryController extends Controller
                         $orderDataInfo[] = array_values($piClr['orders']);
                     }
                     $orderDataInfo = collect($orderDataInfo)->flatten(1);
+                    $piDataInfo = collect($request->pi_color_data)
+                        ->pluck('orders')
+                        ->flatten(1)
+                        ->values()
+                        ->keyBy('order_id')
+                        ->all();
 
                     // dd($orderDataInfo);
                     $ordInfo = null;
@@ -1604,10 +1610,22 @@ class FabricInitialInventoryController extends Controller
 
                             return $ordClrInfo;
                         });
-
+                        // dd($orderDataInfo);
                         if(!empty($roll['id'])) {
                             $updateData = null;
                             if (empty($roll['order_id']) && empty($roll['shrinkage_group']) && empty($roll['shade'])) {
+                                $bomId = $ordInfo['bom_id']??null;
+                                $itemId = $ordInfo['item_id']??null;
+                                if($bomId == null) {
+                                    if(isset($piDataInfo[$ordInfo['order_id']])) {
+                                       $bomId = $piDataInfo[$ordInfo['order_id']]['bom_id']??null;
+                                    }
+                                }
+                                if($itemId == null) {
+                                    if(isset($piDataInfo[$ordInfo['order_id']])) {
+                                       $itemId = $piDataInfo[$ordInfo['order_id']]['item_id']??null;
+                                    }
+                                }
                                 $updateData = [
                                     'art_id' => $color->art_id,
                                     'inspection_result_id' => $inspection_result[$gateIn->receiver_unit_id][$color->pm_clr_id . '_' . $color->art_id],
@@ -1615,13 +1633,13 @@ class FabricInitialInventoryController extends Controller
                                     'aw_clr_name' => $color->pm_clr_name,
                                     'aw_clr_addt_name' => $color->pm_clr_addt_name,
                                     'aw_clr_code' => $color->pm_clr_code,
-                                    'gi_pi_id' => $ordInfo['pi_id'],
-                                    'gi_booking_id' => $ordInfo['booking_id'],
-                                    'source_point' => $ordInfo['source_point'],
+                                    'gi_pi_id' => $ordInfo['pi_id']??null,
+                                    'gi_booking_id' => $ordInfo['booking_id']??null,
+                                    'source_point' => $ordInfo['source_point']??'pi',
                                     'gi_order_id' => $ordInfo['order_id'],
                                     'gi_clr_id' => $color->pm_clr_id,
-                                    'bom_id' => $ordInfo['bom_id'],
-                                    'item_id' => $ordInfo['item_id'],
+                                    'bom_id' => $bomId,
+                                    'item_id' => $itemId,
                                     'warehouse_id' => $gateIn->warehouse_id,
                                 ];
 

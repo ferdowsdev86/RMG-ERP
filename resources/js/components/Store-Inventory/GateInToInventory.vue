@@ -3587,6 +3587,7 @@
                     data.with_remaining = this.fields.with_remaining;
                     data.with_qc = this.fields.qc;
                     data.with_non_qc = this.fields.nonQc;
+                    data.item_ids = this.fields.item_ids;
 
                     this.summaryModalData = {
                         type: type,

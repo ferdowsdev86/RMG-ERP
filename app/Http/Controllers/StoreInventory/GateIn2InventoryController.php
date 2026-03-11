@@ -5615,7 +5615,7 @@ class GateIn2InventoryController extends Controller
                 $maxUpdatedAt = $q->max('last_updated_at');
                 if ($maxOrderId != 0 && $maxOrderId != $maxGiOrderId) {
                     $supData->additional_aging =
-                        \Carbon\Carbon::parse($maxUpdatedAt)->diffInDays(now()) + 1;
+                        \Carbon\Carbon::parse($maxUpdatedAt)->diffInDays(now());
                 } else {
                     $supData->additional_aging = null;
                 }
@@ -5645,7 +5645,7 @@ class GateIn2InventoryController extends Controller
                         $maxGiOrderId = $o->max('gi_order_id')??0;
                         $maxUpdatedAt = $o->max('last_updated_at');
                         if ($maxOrderId != 0 && $maxOrderId != $maxGiOrderId) {
-                            $ordData->additional_aging = \Carbon\Carbon::parse($maxUpdatedAt)->diffInDays(now()) + 1;
+                            $ordData->additional_aging = \Carbon\Carbon::parse($maxUpdatedAt)->diffInDays(now());
                         } else {
                             $ordData->additional_aging = null;
                         }

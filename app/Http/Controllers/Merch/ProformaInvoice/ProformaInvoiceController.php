@@ -1032,14 +1032,16 @@ class ProformaInvoiceController extends Controller
             }
 
             $check_100_days = DB::table('cm_pi_details as cpd')
+                ->join('cm_pi_master as cpm', 'cpm.id', 'cpd.pi_id')
                 ->join('mr_order_entry as moe', 'moe.order_id', 'cpd.order_id')
                 ->select(
                     'moe.order_id',
                     'moe.order_delivery_date',
-                    DB::raw('DATEDIFF(CURDATE(), moe.order_delivery_date) as days_diff')
+                    'cpm.pi_date',
+                    DB::raw('DATEDIFF(moe.order_delivery_date, cpm.pi_date) as days_diff')
                 )
                 ->where('cpd.pi_id', $pi_master->id)
-                ->whereRaw('DATEDIFF(CURDATE(), moe.order_delivery_date) >= 100')
+                ->whereRaw('DATEDIFF(moe.order_delivery_date, cpm.pi_date) >= 100')
                 ->get();
             // dd(count($check_100_days));
 

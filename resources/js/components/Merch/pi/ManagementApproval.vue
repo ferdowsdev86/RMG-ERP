@@ -195,6 +195,7 @@
                                             <input type="checkbox" v-model="allChecked" @change="toggleAll">
                                         </th>
                                         <th class="py-1">Order Number</th>
+                                        <th class="py-1">PI Date</th>
                                         <th class="py-1">Order Delivery Date</th>
                                         <th class="py-1">Days</th>
                                         <th class="py-1">Style</th>
@@ -210,6 +211,7 @@
                                             <input type="checkbox" v-model="dt.checked">
                                         </td>
                                         <td class="text-center">{{ dt?.order?.order_code }}</td>
+                                        <td class="text-center">{{ dt?.pi_master?.pi_date }}</td>
                                         <td class="text-center">
                                             {{ dt?.order?.order_delivery_date }}
                                         </td>
@@ -362,13 +364,13 @@ export default {
                 // console.log(rsp);
                 this.dataLoading = false;
                 this.rspData = rsp.data.data.map(item => {
-
+                    const pi_date = item.pi_date;
                     const orderDate = item.pi_details?.find(
                         i => i.order?.order_delivery_date
                     )?.order?.order_delivery_date;
 
                     const date_diff = orderDate
-                        ? Math.floor((new Date() - new Date(orderDate)) / (1000 * 60 * 60 * 24))
+                        ? Math.floor((new Date(pi_date) - new Date(orderDate)) / (1000 * 60 * 60 * 24))
                         : null;
 
                     return {
@@ -401,7 +403,7 @@ export default {
             //     checked: false
             // }));
             this.child_data = Object.values(row.pi_details).map(item => {
-                let today = new Date();
+                let today = new Date(item.pi_master?.pi_date);
                 let deliveryDate = new Date(item.order?.order_delivery_date);
 
                 let diffTime = deliveryDate - today;
@@ -410,7 +412,7 @@ export default {
                 return {
                     ...item,
                     checked: false,
-                    days_diff: diffDays < 0 ? -diffDays : diffDays
+                    days_diff: diffDays
                 };
             })
             .sort((a, b) => b.days_diff - a.days_diff);

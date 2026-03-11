@@ -1307,7 +1307,7 @@
                                                             <td></td>
                                                             <th>{{ $additionalCostGmt * $order->order_qty }}</th>
                                                             <td></td>
-                                                            <th class="extra_{{ $key }}">{{ $additionalCostGmt }}</th>
+                                                            <th class="extra_{{ $key }}">{{ round($additionalCostGmt, 4) }}</th>
                                                             <td></td>
                                                             @php
                                                                 $additionalCostValue = (float)$additionalCostGmt * (float)$prodOrd->ship_qty;

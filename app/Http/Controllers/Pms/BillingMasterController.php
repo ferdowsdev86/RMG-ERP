@@ -50,7 +50,19 @@ class BillingMasterController extends BaseController
     }
 
     public function managementLocalBills(){
-        return view('pms.backend.pages.billing.management-approval-pending');
+        $suppliers = DB::table('pms.billing_master as bm')
+            ->join('mr_supplier as sp', 'sp.sup_id', 'bm.supplier_id')
+            ->where('bm.status', '5')
+            ->select('sp.sup_name as name', 'sp.sup_id as id')
+            ->groupBy('bm.supplier_id')
+            ->orderBy('sp.sup_name', 'asc')
+            ->get();
+
+        $data = [
+            'units' => Unit::orderBy('hr_unit_short_name', 'asc')->get(),
+            'suppliers' => $suppliers
+        ];
+        return view('pms.backend.pages.billing.management-approval-pending', compact('data'));
     }
 
     public function managementLocalBillStatusChange(Request $e){
@@ -74,22 +86,41 @@ class BillingMasterController extends BaseController
     }
 
     public function managementLocalBillData(Request $e){
+        $unit_id = $e->unit_id ?? "";
+        $supplier_id = $e->supplier_id ?? "";
+        $bill_no = $e->bill_no ?? "";
+        $amount = $e->amount ?? "";
+
         $qry = DB::table('pms.billing_master as bm')
         ->join('pms.purchase_orders as po', 'bm.po_id', 'po.id')
         ->join('mr_supplier as sp', 'sp.sup_id', 'bm.supplier_id')
         ->join('hr_unit as u', 'u.hr_unit_id', 'po.hr_unit_id')
         ->join('users as usr', 'usr.id', 'bm.created_by')
+        ->when($unit_id, function($q) use ($unit_id){
+            $q->where('po.hr_unit_id', $unit_id);
+        })
+        ->when($supplier_id, function($q) use ($supplier_id){
+            $q->where('bm.supplier_id', $supplier_id);
+        })
+        ->when($bill_no, function($q) use ($bill_no){
+            $q->where('bm.bill_no', 'like', '%'.$bill_no.'%');
+        })
+        ->when($amount, function($q) use ($amount){
+            $q->where('bm.bill_amount', $amount);
+        })
         ->where('bm.status', '5')
         ->select(
             'bm.id',
             'bm.bill_no',
-            'bill_date',
-            'bill_amount',
+            'bm.bill_date',
+            'bm.bill_amount',
             'sp.sup_name as supplier',
             'po.reference_no as po_no',
             'u.hr_unit_short_name as unit',
-            'usr.name as createdby'
+            'usr.name as createdby',
+            DB::raw('DATE(bm.created_at) as created_at')
         )
+        ->orderBy('bm.created_at', 'desc')
         ->get();
         return $qry;
     }

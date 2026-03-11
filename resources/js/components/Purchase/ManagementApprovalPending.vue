@@ -1,26 +1,50 @@
 <template>
     <div>
-        <div class="card">
-            <div class="card-header">
-                <h3 class="card-title mb-0"> Local Bills </h3>
+        <div class="card mb-3">
+            <div class="card-header py-1">
+                <h3 class="card-title mb-0 font-weight-bold">
+                    <i class="fa fa-list"></i> Local Bills 
+                </h3>
             </div>
             <!-- Table -->
             <div class="card-body">
-                <!-- Unit (Multiple) -->
-                <!-- <div class="col-2 pb-0 pr-0">
-                    <div class="form-group has-float-label select-search-group">
-                        <v-select multiple v-model="fields.unit_ids" :options="attributes.unit"
-                            label="hr_unit_short_name" :reduce="u => u.hr_unit_id" placeholder="Select Units" />
-                        <label>Units</label>
+                <div class="row">
+                    <div class="col-2 pb-0 pr-0">
+                        <div class="form-group has-float-label select-search-group">
+                            <v-select multiple v-model="filter.unit_id" :options="attrs.units"
+                                label="hr_unit_short_name" :reduce="u => u.hr_unit_id" placeholder="Select Unit" />
+                            <label>Unit</label>
+                        </div>
                     </div>
-                </div> -->
-
-                <!-- Search Button -->
-                <!-- <div class="col-2 pb-0">
-                    <button class="btn btn-success" @click="searchDataHistory">
-                        <i class="fa fa-search"></i> Search
-                    </button>
-                </div> -->
+                    <div class="col-2 pb-0 pr-0">
+                        <div class="form-group has-float-label select-search-group">
+                            <v-select multiple v-model="filter.supplier_id" :options="attrs.suppliers"
+                                label="name" :reduce="s => s.id" placeholder="Select Supplier" />
+                            <label>Suppliers</label>
+                        </div>
+                    </div>
+                    <div class="col-2 pb-0 pr-0">
+                        <div class="form-group has-float-label select-search-group">
+                            <input class="form-control" v-model="filter.bill_no">
+                            <label>Bill No</label>
+                        </div>
+                    </div>
+                    <div class="col-2 pb-0 pr-0">
+                        <div class="form-group has-float-label select-search-group">
+                            <input class="form-control" v-model="filter.amount">
+                            <label>Amount</label>
+                        </div>
+                    </div>
+                    <div class="col-2 pb-0">
+                        <button class="btn btn-success" @click="getList(1)">
+                            <i class="fa fa-search"></i>
+                        </button>
+                        <button class="btn btn-danger" @click="getList(2)">
+                            <i class="fa fa-times-circle"></i>
+                        </button>
+                    </div>
+                </div>
+                
                 <div v-if="loading" class="animationLoading">
                     <div id="container-loader">
                         <div id="one"></div>
@@ -35,40 +59,43 @@
                 <template v-else>
                     <div v-if="rspData.length" class="row">
                         <div class="col-lg-12">
-                            <table class="table table-bordered table-sm mb-0">
-                                <thead class="bg-primary text-center text-white sticky-head">
-                                    <tr>
-                                        <th>Sl</th>
-                                        <th>Unit</th>
-                                        <th>Bill No</th>
-                                        <th>PO No</th>
-                                        <th>Supplier</th>
-                                        <th>Bill Date</th>
-                                        <th>Submitted by</th>
-                                        <th>Amount</th>
-                                    </tr>
-                                </thead>
-
-                                <tbody>
-                                    <tr v-for="(dt, i) in rspData" :key="i">
-                                        <td>{{ i+1 }}</td>
-                                        <td class="text-center">{{ dt.unit }}</td>
-                                        <td class="text-center">
-                                            <a class="text-primary" @click="approveBill(dt)">{{ dt.bill_no }}</a>
-                                        </td>
-                                        <td class="text-center">{{ dt.po_no }}</td>
-                                        <td>{{ dt.supplier }}</td>
-                                        <td class="text-center">{{ dt.bill_date }}</td>
-                                        <td>{{ dt.createdby }}</td>
-                                        <td class="text-right">{{ dt.bill_amount }}</td>
-                                    </tr>
-                                    <tr v-if="rspData.length == 0">
-                                        <td colspan="8" class="text-danger text-center">
-                                            No Record Found
-                                        </td>
-                                    </tr>
-                                </tbody>
-                            </table>    
+                            <div class="table-responsive">
+                                <table class="table table-bordered table-sm mb-0 nowrap">
+                                    <thead class="bg-primary text-center text-white sticky-head">
+                                        <tr>
+                                            <th>Sl</th>
+                                            <th>Unit</th>
+                                            <th>Bill No</th>
+                                            <th>PO No</th>
+                                            <th>Supplier</th>
+                                            <th>Bill Date</th>
+                                            <th>Amount</th>
+                                            <th>Input Date</th>
+                                            <th>Submitted by</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        <tr v-for="(dt, i) in rspData" :key="i">
+                                            <td>{{ i+1 }}</td>
+                                            <td class="text-center">{{ dt.unit }}</td>
+                                            <td class="text-center">
+                                                <a class="text-primary" @click="approveBill(dt)">{{ dt.bill_no }}</a>
+                                            </td>
+                                            <td class="text-center">{{ dt.po_no }}</td>
+                                            <td>{{ dt.supplier }}</td>
+                                            <td class="text-center">{{ dt.bill_date }}</td>
+                                            <td class="text-right">{{ dt.bill_amount }}</td>
+                                            <td class="text-center">{{ dt.created_at }}</td>                                            
+                                            <td>{{ dt.createdby }}</td>
+                                        </tr>
+                                        <tr v-if="rspData.length == 0">
+                                            <td colspan="9" class="text-danger text-center">
+                                                No Record Found
+                                            </td>
+                                        </tr>
+                                    </tbody>
+                                </table>
+                            </div>
                         </div>
                     </div>
                 </template>                
@@ -125,6 +152,8 @@
 </template>
 
 <script>
+import { filter } from 'lodash';
+
 export default {
     name: "LocalBills",
 
@@ -137,27 +166,19 @@ export default {
             confirmDialog: false,
             btnLoader: false,
 
+            rspData: [],
             fields: {
                 bill_approve: false,
                 bill_reject: false,
                 comment: "",
                 bill_id: ""
             },
-
-            rspData: [],
-            showHeader: false,
-
-            header: {
-                supplier: "",
-                units: "",
-                from: "",
-                to: ""
+            filter: {
+                unit_id: '',
+                bill_no: '',
+                amount: '',
+                supplier_id: ''
             },
-
-            totalSummary: {
-                totalDebit: 0,
-                totalCredit: 0
-            }
         };
     },
 
@@ -204,13 +225,20 @@ export default {
             this.confirmDialog = true;
             this.fields.bill_id = dt.id;
         },
-        getList() {
+        getList(val = null) {
             this.loading = true;
             this.rspData = [];
-            this.showHeader = false;
+            if(val == 2){
+                this.filter = {
+                    unit_id: '',
+                    bill_no: '',
+                    amount: '',
+                    supplier_id: ''
+                };
+            }
 
             axios
-            .get('/pms/management/local-bills-data')
+            .get('/pms/management/local-bills-data', {params: this.filter})
             .then(res => {
                 this.loading = false;
                 this.rspData = res.data;

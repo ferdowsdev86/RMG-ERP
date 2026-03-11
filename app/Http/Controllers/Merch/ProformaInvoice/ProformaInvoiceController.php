@@ -78,7 +78,49 @@ class ProformaInvoiceController extends Controller
     }
 
     public function managementPiApproval(){
-        return view("merch.proforma_invoice.management_approval");
+        $suppliers = DB::table('cm_pi_master as cpm')
+            ->join('mr_supplier as sp', 'sp.sup_id', 'cpm.mr_supplier_sup_id')
+            ->where('cpm.management_approval_status', 0)
+            ->select('sp.sup_name as name', 'sp.sup_id as id')
+            ->groupBy('cpm.mr_supplier_sup_id')
+            ->orderBy('sp.sup_name', 'asc')
+            ->get();
+
+        $data = [
+            'units' => Unit::orderBy('hr_unit_short_name', 'asc')->get(),
+            'suppliers' => $suppliers
+        ];
+        return view("merch.proforma_invoice.management_approval", compact('data'));
+    }
+
+    public function managementPiApprovalData(Request $e){
+        $unit_id = $e->unit_id ?? "";
+        $supplier_id = $e->supplier_id ?? "";
+        $pi_no = $e->pi_no ?? "";
+
+        $qry = CmPiMaster::with([
+            'pi_details.order.style',
+            'pi_details.order.season',
+            'pi_details.item',
+            'supplier',
+            'created_by',
+            'hr_unit'
+        ])
+        ->when($unit_id, function($q) use($unit_id){
+            $q->whereIn('unit_id', $unit_id);
+        })
+        ->when($supplier_id, function($q) use($supplier_id){
+            $q->where('mr_supplier_sup_id', $supplier_id);
+        })
+        ->when($pi_no, function($q) use($pi_no){
+            $q->where('pi_no', 'like', '%'.$pi_no.'%');
+        })
+        ->where('management_approval_status', 0)
+        ->orderBy('created_at', 'desc')
+        ->get();
+        $perPage = $e->input('per_page', 20);
+        $rslt = $perPage === 'All' ? $qry->get() : $qry->paginate($perPage);
+        return new QueryBuilderBaseDataTableCollection($rslt);
     }
 
     public function managementPiApprovalStatus(Request $e, $id){
@@ -121,25 +163,6 @@ class ProformaInvoiceController extends Controller
             ]);
         }
         
-    }
-
-    public function managementPiApprovalData(Request $e){
-        $qry = CmPiMaster::with([
-            'pi_details.order.style',
-            'pi_details.order.season',
-            'pi_details.item',
-            'supplier',
-            'created_by',
-            'hr_unit'
-        ])
-        ->when($e, function($q) use($e){
-            $q->where('pi_no', 'like', '%'.$e->pi_no.'%');
-        })
-        ->where('management_approval_status', 0)
-        ->get();
-        $perPage = $e->input('per_page', 20);
-        $rslt = $perPage === 'All' ? $qry->get() : $qry->paginate($perPage);
-        return new QueryBuilderBaseDataTableCollection($rslt);
     }
 
     public function getPIListDataNew(Request $request)
@@ -1009,14 +1032,16 @@ class ProformaInvoiceController extends Controller
             }
 
             $check_100_days = DB::table('cm_pi_details as cpd')
+                ->join('cm_pi_master as cpm', 'cpm.id', 'cpd.pi_id')
                 ->join('mr_order_entry as moe', 'moe.order_id', 'cpd.order_id')
                 ->select(
                     'moe.order_id',
                     'moe.order_delivery_date',
-                    DB::raw('DATEDIFF(CURDATE(), moe.order_delivery_date) as days_diff')
+                    'cpm.pi_date',
+                    DB::raw('DATEDIFF(moe.order_delivery_date, cpm.pi_date) as days_diff')
                 )
                 ->where('cpd.pi_id', $pi_master->id)
-                ->whereRaw('DATEDIFF(CURDATE(), moe.order_delivery_date) >= 100')
+                ->whereRaw('DATEDIFF(moe.order_delivery_date, cpm.pi_date) >= 100')
                 ->get();
             // dd(count($check_100_days));
 

@@ -3125,22 +3125,28 @@ class NewBookingService
 
     public function threadStockData($request)
     {
-        $stockData = DB::table('mbm_store_inventory.st_inventory as ss')
-        ->join('mr_supplier_shades as s','ss.shade_id','s.id')
-        ->join('mr_tex_count as t','ss.tex_id','t.id')
-        ->join('mr_thread_brand as b','ss.thread_brand','b.id')
-        ->where([
-            'ss.unit_id' => $request->unit_id,
-            'ss.sup_id' => $request->booking_supplier_id,
-        ])
-        ->where('ss.stock_qty','>',0)
-        ->where('ss.tex_id','>',0)
-        ->selectRaw("ss.shade_id,ss.tex_id,s.shade_name,b.name as brand_name,
-        t.tex_name,t.length,t.tex_type,SUM(ss.stock_qty) as stock_qty,'0' as used_qty,
-        CONCAT_WS('_',ss.shade_id,ss.tex_id,ss.thread_brand) as stock_key,'Thread' as item_name")
-        ->groupBy('ss.shade_id','ss.tex_id','ss.thread_brand')
-        ->get()
-        ->keyBy('stock_key');
+        if($request->unit_id == 1)
+        {
+            $stockData = DB::table('mbm_store_inventory.st_inventory as ss')
+            ->join('mr_supplier_shades as s','ss.shade_id','s.id')
+            ->join('mr_tex_count as t','ss.tex_id','t.id')
+            ->join('mr_thread_brand as b','ss.thread_brand','b.id')
+            ->where([
+                'ss.unit_id' => $request->unit_id,
+                'ss.sup_id' => $request->booking_supplier_id,
+            ])
+            ->where('ss.stock_qty','>',0)
+            ->where('ss.tex_id','>',0)
+            ->selectRaw("ss.shade_id,ss.tex_id,s.shade_name,b.name as brand_name,
+            t.tex_name,t.length,t.tex_type,SUM(ss.stock_qty) as stock_qty,'0' as used_qty,
+            CONCAT_WS('_',ss.shade_id,ss.tex_id,ss.thread_brand) as stock_key,'Thread' as item_name")
+            ->groupBy('ss.shade_id','ss.tex_id','ss.thread_brand')
+            ->get()
+            ->keyBy('stock_key');
+        }else{
+            $stockData = [];
+        }
+        
         return $stockData;
     }
 }

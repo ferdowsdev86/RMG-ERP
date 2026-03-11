@@ -1,7 +1,7 @@
 <template>
     <div>
-        <div class="card card-info">
-            <div class="card-header d-flex justify-content-between align-items-center py-1">
+        <div class="card mb-3">
+            <div class="card-header py-1">
                 <h3 class="card-title mb-0 font-weight-bold">
                     <i class="fa fa-list"></i> PI List
                 </h3>
@@ -12,14 +12,33 @@
             <div class="card-body">
                 <div class="row filter-form-custom-container">
                     <div class="col-md-2">
-                        <div class="form-group has-float-label">
-                            <label>PI No.</label>
-                            <input class="form-control" type="text" placeholder="PI No." v-model.lazy="options.filter.pi_no">
+                        <div class="form-group has-float-label select-search-group mb-0">
+                            <v-select multiple v-model="filter.unit_id" :options="attrs.units"
+                                label="hr_unit_short_name" :reduce="u => u.hr_unit_id" placeholder="Select Units" />
+                            <label>Units</label>
                         </div>
                     </div>
-                    <div class="col-md-2"></div>
-                    <div class="col-md-2"></div>
-                    <div class="col-md-2"></div>
+                    <div class="col-md-2">
+                        <div class="form-group has-float-label select-search-group mb-0">
+                            <v-select multiple v-model="filter.supplier_id" :options="attrs.suppliers"
+                                label="name" :reduce="s => s.id" placeholder="Select Supplier" />
+                            <label>Suppliers</label>
+                        </div>
+                    </div>
+                    <div class="col-md-2">
+                        <div class="form-group has-float-label">
+                            <label>PI No.</label>
+                            <input class="form-control" type="text" placeholder="PI No." v-model="filter.pi_no">
+                        </div>
+                    </div>
+                    <div class="col-md-2">
+                        <button class="btn btn-success" @click="getList()">
+                            <i class="fa fa-search"></i>
+                        </button>
+                        <button class="btn btn-danger" @click="refreshTable">
+                            <i class="fa fa-refresh"></i>
+                        </button>
+                    </div>
                     <div class="col-md-2"></div>
                     <div class="col-md-2 text-right">
                         <div class="btn-group" role="group">
@@ -35,10 +54,10 @@
                             </div>
                             <div id="filter-button-div"></div>
                         </div>
-                        <a href="javascript:void(0)" @click.prevent="refreshTable"
+                        <!-- <a href="javascript:void(0)" @click.prevent="refreshTable"
                             class="btn btn-danger btn-sm ml-2 px-2">
                             <i class="la la-refresh"></i>
-                        </a>
+                        </a> -->
                     </div>
                 </div>
                 <!-- Table -->
@@ -52,6 +71,7 @@
                                     <th class="py-1">PI No</th>
                                     <th class="py-1">Supplier</th>
                                     <th class="py-1">PI Date</th>
+                                    <th class="py-1">Days</th>
                                     <th class="py-1">Created by</th>
                                     <th class="py-1">PI Qty</th>
                                     <th class="py-1">PI Value</th>
@@ -59,7 +79,7 @@
                             </thead>
                             <tbody>
                                 <tr class="text-center" v-if="dataLoading">
-                                    <th colspan="8">Data Loading. Please wait...</th>
+                                    <th colspan="9">Data Loading. Please wait...</th>
                                 </tr>
                                 <tr v-else v-for="(dt, i) in rspData" :key="i">
                                     <td class="text-center">{{ i + 1 }}</td>
@@ -69,12 +89,13 @@
                                     </td>
                                     <td>{{ dt.supplier?.sup_name }}</td>
                                     <td class="text-center">{{ dt.pi_date }}</td>
+                                    <td class="text-center">{{ dt.date_diff }}</td>
                                     <td>{{ dt.created_by?.name }}</td>
                                     <td class="text-center">{{ dt.total_pi_qty }}</td>
                                     <td class="text-right">{{ dt.total_pi_value }}</td>
                                 </tr>
                                 <tr class="text-center" v-if="rspData.length == 0 && dataLoading == false">
-                                    <th colspan="8" class="text-danger text-center">No Record Found</th>
+                                    <th colspan="9" class="text-danger text-center">No Record Found</th>
                                 </tr>
                             </tbody>
                         </table>
@@ -174,7 +195,9 @@
                                             <input type="checkbox" v-model="allChecked" @change="toggleAll">
                                         </th>
                                         <th class="py-1">Order Number</th>
+                                        <th class="py-1">PI Date</th>
                                         <th class="py-1">Order Delivery Date</th>
+                                        <th class="py-1">Days</th>
                                         <th class="py-1">Style</th>
                                         <th class="py-1">Season</th>
                                         <th class="py-1">Item</th>
@@ -183,14 +206,16 @@
                                     </tr>
                                 </thead>
                                 <tbody>
-                                    <tr v-for="(dt, i) in child_data" :key="i">
+                                    <tr v-for="(dt, i) in child_data" :key="i" :class="-dt.days_diff > 100 ? 'text-danger' : 'text-success'">
                                         <td class="text-center">
                                             <input type="checkbox" v-model="dt.checked">
                                         </td>
                                         <td class="text-center">{{ dt?.order?.order_code }}</td>
+                                        <td class="text-center">{{ dt?.pi_master?.pi_date }}</td>
                                         <td class="text-center">
                                             {{ dt?.order?.order_delivery_date }}
                                         </td>
+                                        <td class="text-center">{{ dt.days_diff }}</td>
                                         <td class="text-center">{{ dt?.order?.style?.stl_no }}</td>
                                         <td class="text-center">{{ dt?.order?.season?.se_name }}</td>
                                         <td class="text-center">{{ dt?.item?.item_name }}</td>
@@ -204,7 +229,7 @@
                     </div>
                     <div class="modal-footer">
                         <button type="button" class="btn btn-danger" @click="showBookingModal = false">Close</button>
-                        <button type="button" v-if="confirmButton" class="btn btn-success btn-sm text-white" @click="statusChange"
+                        <button type="button" v-if="confirmButton" class="btn btn-success text-white" @click="statusChange"
                             :disabled="btnLoader">
                             <i v-if="btnLoader" class="fa fa-spinner fa-spin"></i><i v-else class="las la-check"></i> Confirm
                         </button>
@@ -217,7 +242,7 @@
 
 <script>
 export default {
-    name: "BookingList",
+    name: "ManagementApprovalPiList",
     data() {
         return {
             confirmButton: false,
@@ -234,10 +259,7 @@ export default {
                 request: {
                     per_page: 10,
                     search: "",
-                },
-                filter: {
-                    pi_no: "",
-                },
+                }
             },
             fields: {
                 pi_approve: false,
@@ -246,16 +268,27 @@ export default {
                 pi_id: "",
                 pi_data: []
             },
+            filter: {
+                unit_id: [],
+                supplier_id: "",
+                pi_no: "",
+            },
             rspData: [],
             child_data: []
         };
     },
-    props: ["attributes"],
+    props: ["attrs"],
     mounted() {
         this.getList();
     },
     watch: {
-        'options.filter.pi_no': function () {
+        'filter.pi_no': function () {
+            this.getList();
+        },
+        'filter.unit_id': function () {
+            this.getList();
+        },
+        'filter.supplier_id': function () {
             this.getList();
         },
         "options.request.per_page": function () {
@@ -272,6 +305,17 @@ export default {
         approveChanged() {
             if (this.fields.pi_approve) {
                 this.fields.pi_reject = false;
+                let cdata = this.child_data.map(item => ({
+                    ...item,
+                    checked: true
+                }));
+                this.child_data = cdata;
+            } else {
+                let cdata = this.child_data.map(item => ({
+                    ...item,
+                    checked: false
+                }));
+                this.child_data = cdata;
             }
         },
         rejectChanged() {
@@ -313,20 +357,55 @@ export default {
             },
         async getList(url) {
             this.dataLoading = true;
-
             this.rspData = [];
-
             await axios.get((url ? url : '/merch/management-pi-approval-data'), {
-                params: Object.assign(this.options.request, this.options.filter)
+                params: Object.assign(this.options.request, this.filter)
+            }).then((rsp) => {
+                // console.log(rsp);
+                this.dataLoading = false;
+                this.rspData = rsp.data.data.map(item => {
+                    const pi_date = item.pi_date;
+                    // 1. Get all valid order_delivery_date values
+                    const deliveryDates = item.pi_details
+                        .map(d => d.order?.order_delivery_date)
+                        .filter(d => d); // remove null/undefined
+
+                    // 2. Find the latest date
+                    const latestDate = deliveryDates.length
+                        ? new Date(Math.max(...deliveryDates.map(d => new Date(d).getTime())))
+                        : null;
+
+                    // 3. Calculate days difference from today
+                    const date_diff = latestDate
+                        ? Math.floor((new Date(pi_date) - latestDate) / (1000 * 60 * 60 * 24))
+                        : null;
+
+                    // 4. Return the item with custom field
+                    return {
+                        ...item,
+                        date_diff
+                    };
+                });
+                // this.rspData = rsp.data.data.map(item => {
+                //     const pi_date = item.pi_date;
+                //     const orderDate = item.pi_details?.find(
+                //         i => i.order?.order_delivery_date
+                //     )?.order?.order_delivery_date;
+
+                //     const date_diff = orderDate
+                //         ? Math.floor((new Date(pi_date) - new Date(orderDate)) / (1000 * 60 * 60 * 24))
+                //         : null;
+
+                //     return {
+                //         ...item,
+                //         date_diff
+                //     };
+                // });
+
+                this.options.links = rsp.data.links;
+                this.options.meta = rsp.data.meta;
+                // console.log(this.rspData);
             })
-                .then((rsp) => {
-                    // console.log(rsp);
-                    this.dataLoading = false;
-                    this.rspData = rsp.data.data;
-                    this.options.links = rsp.data.links;
-                    this.options.meta = rsp.data.meta;
-                    // console.log(this.rspData);
-                })
         },
         loadPerPageData(value) {
             this.checkPerPage = value;
@@ -334,16 +413,32 @@ export default {
         },
         refreshTable() {
             this.options.request.search = "";
-            this.options.filter = {
-                booking_id: "",
+            this.filter = {
+                unit_id: [],
+                supplier_id: "",
+                pi_no: "",
             },
-                this.getList();
+            this.getList();
         },
         openBookingModal(row) {
-            this.child_data = Object.values(row.pi_details).map(item => ({
-                ...item,
-                checked: false
-            }));
+            // this.child_data = Object.values(row.pi_details).map(item => ({
+            //     ...item,
+            //     checked: false
+            // }));
+            this.child_data = Object.values(row.pi_details).map(item => {
+                let today = new Date(item.pi_master?.pi_date);
+                let deliveryDate = new Date(item.order?.order_delivery_date);
+
+                let diffTime = today - deliveryDate;
+                let diffDays = Math.ceil(diffTime / (1000 * 60 * 60 * 24));
+
+                return {
+                    ...item,
+                    checked: false,
+                    days_diff: diffDays
+                };
+            })
+            .sort((a, b) => a.days_diff - b.days_diff);
             this.allChecked = false;
             this.showBookingModal = true;
             this.confirmButton = true;
@@ -357,6 +452,7 @@ export default {
 <style>
 .modal{
     background: rgb(0, 0, 0, 0.5);
+    overflow-y: scroll;
 }
 table th input{
     height: inherit;

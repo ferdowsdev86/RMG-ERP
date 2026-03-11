@@ -24,6 +24,7 @@ use App\Models\Merch\OrderBomCostingBooking;
 use App\Notifications\Merch\NotifyWithEmail;
 use App\Models\PmsModels\Suppliers as PmsSupplier;
 use App\Http\Resources\QueryBuilderBaseDataTableCollection;
+use App\Models\Merch\CmPiDetail;
 
 class ProformaInvoiceController extends Controller
 {
@@ -76,6 +77,94 @@ class ProformaInvoiceController extends Controller
         return response()->json($result);
     }
 
+    public function managementPiApproval(){
+        $suppliers = DB::table('cm_pi_master as cpm')
+            ->join('mr_supplier as sp', 'sp.sup_id', 'cpm.mr_supplier_sup_id')
+            ->where('cpm.management_approval_status', 0)
+            ->select('sp.sup_name as name', 'sp.sup_id as id')
+            ->groupBy('cpm.mr_supplier_sup_id')
+            ->orderBy('sp.sup_name', 'asc')
+            ->get();
+
+        $data = [
+            'units' => Unit::orderBy('hr_unit_short_name', 'asc')->get(),
+            'suppliers' => $suppliers
+        ];
+        return view("merch.proforma_invoice.management_approval", compact('data'));
+    }
+
+    public function managementPiApprovalData(Request $e){
+        $unit_id = $e->unit_id ?? "";
+        $supplier_id = $e->supplier_id ?? "";
+        $pi_no = $e->pi_no ?? "";
+
+        $qry = CmPiMaster::with([
+            'pi_details.order.style',
+            'pi_details.order.season',
+            'pi_details.item',
+            'supplier',
+            'created_by',
+            'hr_unit'
+        ])
+        ->when($unit_id, function($q) use($unit_id){
+            $q->whereIn('unit_id', $unit_id);
+        })
+        ->when($supplier_id, function($q) use($supplier_id){
+            $q->where('mr_supplier_sup_id', $supplier_id);
+        })
+        ->when($pi_no, function($q) use($pi_no){
+            $q->where('pi_no', 'like', '%'.$pi_no.'%');
+        })
+        ->where('management_approval_status', 0)
+        ->orderBy('created_at', 'desc')
+        ->get();
+        $perPage = $e->input('per_page', 20);
+        $rslt = $perPage === 'All' ? $qry->get() : $qry->paginate($perPage);
+        return new QueryBuilderBaseDataTableCollection($rslt);
+    }
+
+    public function managementPiApprovalStatus(Request $e, $id){
+        DB::beginTransaction();
+        try {
+            // dd($e);
+            $qry = CmPiMaster::find($id);
+            if($e->pi_approve == true){
+                $qry->management_approval_status = 1;
+            } else if($e->pi_reject == true){
+                $qry->management_approval_status = 2;
+            }
+            $qry->management_reject_reason = $e->comment;
+            if($qry->save()){
+                $pi_data = $e->pi_data;
+                if(count($pi_data) > 0){
+                    foreach($pi_data as $pi_data_ftc){
+                        $cdt = CmPiDetail::find($pi_data_ftc['id']);
+                        $cdt->management_approval_status = $e->pi_approve == true ? 1 : ($e->pi_reject == true ? 2 : $qry->management_approval_status);
+                        $cdt->save();
+                    }    
+                }
+
+                DB::commit();
+                return response()->json([
+                    'message' => 'Action Successful',
+                    'type' => 'success'
+                ]);
+            }
+
+            DB::rollBack();
+            return response()->json([
+                'message' => 'Something wrong',
+                'type' => 'error'
+            ]);
+        } catch (\Exception $e) {
+            return response()->json([
+                'message' => $e->getMessage(),
+                'type' => 'error'
+            ]);
+        }
+        
+    }
+
     public function getPIListDataNew(Request $request)
     {
         $users = DB::table('users')->pluck('name','id');
@@ -114,7 +203,9 @@ class ProformaInvoiceController extends Controller
                 "a.audited_by","a.new_pi",
                 DB::raw("DATE_FORMAT(a.created_at, '%d %b, %Y %h:%i %p') as created_at"),
                 DB::raw("DATE_FORMAT(a.created_at, '%Y-%m-%d') as created_date"),
-                "a.new_pi"
+                "a.new_pi",
+                "a.management_approval_status",
+                "a.management_reject_reason"
             )->leftJoin("mr_booking_masters as mbm", "a.booking_master_id", "mbm.id")
             ->leftJoin("cm_sales_contract as csc", "a.contract_id", "csc.id")
             ->orderBy("a.id", "DESC")
@@ -938,10 +1029,23 @@ class ProformaInvoiceController extends Controller
                         $audit_status = 0;
                     }
                 }
-                
             }
+
+            $check_100_days = DB::table('cm_pi_details as cpd')
+                ->join('mr_order_entry as moe', 'moe.order_id', 'cpd.order_id')
+                ->select(
+                    'moe.order_id',
+                    'moe.order_delivery_date',
+                    DB::raw('DATEDIFF(CURDATE(), moe.order_delivery_date) as days_diff')
+                )
+                ->where('cpd.pi_id', $pi_master->id)
+                ->whereRaw('DATEDIFF(CURDATE(), moe.order_delivery_date) >= 100')
+                ->get();
+            // dd(count($check_100_days));
+
             $pi_master->update([
                 "status" => $send,
+                "management_approval_status" => count($check_100_days) > 0 ? 0 : NULL,
                 "audit_status" => 0,
                 "c_n_b_approval" => 1,
                 "sent_by" => auth()->user()->id,
@@ -949,6 +1053,7 @@ class ProformaInvoiceController extends Controller
                 'audit_history' => count($history) > 0 ? json_encode($history) : null
             ]);
             DB::commit();
+            // dd($send);
             if ($pi_master->status == $send && !auth()->user()->hasRole('Data Entry')) {
                 $data["btn_link"] = url("commercial/import/pi/view/" . $id . "?view_type=commercial_view");
                 if ($send == "3") {
@@ -3365,6 +3470,8 @@ class ProformaInvoiceController extends Controller
             "c.mr_brand_br_id",
             "a.lc_tt_portion",
             // "f.item_name",
+            "cmpm.management_approval_status",
+            "cmpm.management_reject_reason",
             "cmpm.pi_type",
             DB::raw("CASE WHEN cmpm.pi_type ='5' THEN pmsp.name ELSE f.item_name END as item_name"),
             "a.garments_qty",

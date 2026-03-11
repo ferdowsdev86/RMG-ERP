@@ -2187,7 +2187,7 @@ class StoreIssueController extends Controller
                 $item->art_name = $q->first()->art_name;
                 $item->pi_consumption = $q->first()->pi_consumption;
                 $item->approved_consumption = '';
-                $item->values = $q->groupBy('group_key')->map(function($q){
+                $item->values = $q->groupBy('id')->map(function($q){
                     $st_item = (object)[];
                     $st_item  = $q->first();
                     $st_item->stock = $q->sum('stock_qty');

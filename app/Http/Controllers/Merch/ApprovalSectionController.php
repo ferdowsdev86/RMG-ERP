@@ -3,9 +3,11 @@
 namespace App\Http\Controllers\Merch;
 
 use App\Http\Controllers\Controller;
+use App\Models\Commercial\CmPiMaster;
 use App\Models\Hr\LeaveApproval;
 use App\Models\Merch\MrCommonApproval;
 use App\Models\PmsModels\Accounts\ChequeRegister;
+use App\Models\PmsModels\BillingMaster;
 use App\Notifications\Merch\NotifyWithEmail;
 use App\User;
 use DB;
@@ -207,8 +209,8 @@ class ApprovalSectionController extends Controller
             }
 
         }
-        $chequeRegister = ChequeRegister::where('approval_status',0)->count();
-        
+
+        $chequeRegister = ChequeRegister::where('approval_status',0)->count();        
         if ($chequeRegister > 0) {
             $chequeApproval = collect([
                 'cheque_register' => (object)[
@@ -224,6 +226,43 @@ class ApprovalSectionController extends Controller
                 ? $getData->merge($chequeApproval)
                 : $chequeApproval;
         }
+
+        //PI pending on management approval
+        $pi_approvla_pending = CmPiMaster::where('management_approval_status', 0)->count();        
+        if ($pi_approvla_pending > 0) {
+            $pi_approval = collect([
+                'management_pi_approval' => (object)[
+                    'name' => 'PI Approval',
+                    'url' => url('/merch/management-pi-approval'),
+                    'count' => $pi_approvla_pending,
+                    'category' => 2,
+                    'category_name' => 'Merchandising',
+                ]
+            ]);
+
+            $getData = $getData->isNotEmpty()
+                ? $getData->merge($pi_approval)
+                : $pi_approval;
+        }
+
+        //PO Bill on management approval
+        $po_bill_approvla_pending = BillingMaster::where('status', '5')->count();        
+        if ($po_bill_approvla_pending > 0) {
+            $po_bill_approval = collect([
+                'management_po_bill_approval' => (object)[
+                    'name' => 'Local Bills',
+                    'url' => url('/pms/management/local-bills'),
+                    'count' => $po_bill_approvla_pending,
+                    'category' => 1,
+                    'category_name' => 'Bill Tracking',
+                ]
+            ]);
+
+            $getData = $getData->isNotEmpty()
+                ? $getData->merge($po_bill_approval)
+                : $po_bill_approval;
+        }
+
         $categoryWiseData = collect($getData)->sortBy('category')->groupBy('category')
             ->map(function($q){
                 return [

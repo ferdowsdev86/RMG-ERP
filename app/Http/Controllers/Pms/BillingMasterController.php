@@ -49,6 +49,82 @@ class BillingMasterController extends BaseController
         }
     }
 
+    public function managementLocalBills(){
+        $suppliers = DB::table('pms.billing_master as bm')
+            ->join('mr_supplier as sp', 'sp.sup_id', 'bm.supplier_id')
+            ->where('bm.status', '5')
+            ->select('sp.sup_name as name', 'sp.sup_id as id')
+            ->groupBy('bm.supplier_id')
+            ->orderBy('sp.sup_name', 'asc')
+            ->get();
+
+        $data = [
+            'units' => Unit::orderBy('hr_unit_short_name', 'asc')->get(),
+            'suppliers' => $suppliers
+        ];
+        return view('pms.backend.pages.billing.management-approval-pending', compact('data'));
+    }
+
+    public function managementLocalBillStatusChange(Request $e){
+        $qry = BillingMaster::find($e->bill_id);
+        $history = json_decode($qry->history);
+        $history[] = (Object)[
+            'status' => 2,
+            'name' => auth()->user()->name.' ('.auth()->user()->associate_id.')',
+            'remarks' => $e->comment,
+            'message' => 'Bill Approved by Management',
+            'date' => now()
+        ];
+        $qry->status = $e->bill_approve == true ? '2' : ($e->bill_reject == true ? '7' : $qry->status);
+        $qry->management_remarks = $e->comment;
+        $qry->history = json_encode($history);
+        $qry->save();
+        return response()->json([
+            'type' => 'success',
+            'message' => 'Action Successful'
+        ]);
+    }
+
+    public function managementLocalBillData(Request $e){
+        $unit_id = $e->unit_id ?? "";
+        $supplier_id = $e->supplier_id ?? "";
+        $bill_no = $e->bill_no ?? "";
+        $amount = $e->amount ?? "";
+
+        $qry = DB::table('pms.billing_master as bm')
+        ->join('pms.purchase_orders as po', 'bm.po_id', 'po.id')
+        ->join('mr_supplier as sp', 'sp.sup_id', 'bm.supplier_id')
+        ->join('hr_unit as u', 'u.hr_unit_id', 'po.hr_unit_id')
+        ->join('users as usr', 'usr.id', 'bm.created_by')
+        ->when($unit_id, function($q) use ($unit_id){
+            $q->whereIn('po.hr_unit_id', $unit_id);
+        })
+        ->when($supplier_id, function($q) use ($supplier_id){
+            $q->where('bm.supplier_id', $supplier_id);
+        })
+        ->when($bill_no, function($q) use ($bill_no){
+            $q->where('bm.bill_no', 'like', '%'.$bill_no.'%');
+        })
+        ->when($amount, function($q) use ($amount){
+            $q->where('bm.bill_amount', $amount);
+        })
+        ->where('bm.status', '5')
+        ->select(
+            'bm.id',
+            'bm.bill_no',
+            'bm.bill_date',
+            'bm.bill_amount',
+            'sp.sup_name as supplier',
+            'po.reference_no as po_no',
+            'u.hr_unit_short_name as unit',
+            'usr.name as createdby',
+            DB::raw('DATE(bm.created_at) as created_at')
+        )
+        ->orderBy('bm.created_at', 'desc')
+        ->get();
+        return $qry;
+    }
+
     public function auditExcelDownload(Request $request)
     {
         if (!empty($request->po_no)) {
@@ -886,7 +962,7 @@ class BillingMasterController extends BaseController
                     'message' => $message,
                     'date' => $dateTime
                 ];
-                $bill->status = $request->status;
+                $bill->status = $bill->bill_amount > 500000 ? '5' : $request->status;
                 $bill->history = json_encode($history);
                 if($bill->update())
                 {
@@ -928,7 +1004,7 @@ class BillingMasterController extends BaseController
                         'details' => [
                             ['key'=> 'BILL NO.','value'=> $bill->bill_no],
                             ['key'=> 'PO REFERENCE NO','value'=> $po->reference_no],
-                            ['key'=> 'SUPPLIER','value'=> $bill->supplier->sup_name],
+                            ['key'=> 'SUPPLIER','value'=> @$bill->supplier->sup_name],
                             ['key'=> 'AMOUNT','value'=> 'BDT '.number_format($bill->sub_total_amount,2,'.',',')],
                             ['key'=> 'VAT AMOUNT','value'=> 'BDT '.number_format($bill->vat_amount,2,'.',',')],
                             ['key'=> 'BILL AMOUNT','value'=> 'BDT '.number_format($bill->bill_amount,2,'.',',')],
@@ -1080,7 +1156,7 @@ class BillingMasterController extends BaseController
                             'details' => [
                                 ['key'=> 'BILL NO.','value'=> $bill->bill_no],
                                 ['key'=> 'PO REFERENCE NO','value'=> $po->reference_no],
-                                ['key'=> 'SUPPLIER','value'=> $bill->supplier->sup_name],
+                                ['key'=> 'SUPPLIER','value'=> @$bill->supplier->sup_name],
                                 ['key'=> 'AMOUNT','value'=> 'BDT '.number_format($bill->sub_total_amount,2,'.',',')],
                                 ['key'=> 'PO VAT AMOUNT','value'=> 'BDT '.number_format($bill->purchase_order->vat,2,'.',',')],
                                 ['key'=> 'Bill VAT AMOUNT','value'=> 'BDT '.number_format($ait_vat,2,'.',',')],
@@ -1131,6 +1207,7 @@ class BillingMasterController extends BaseController
                             saveComplianceEntries(5, date('Y-m-d H:i:s'), 1, '', 'AIT Provision', $ait_entry_data, $exchange_rate, 0, 0, 0, getCostCentreCompany($po->cost_centre_id),$ait_json_data);
                         }
                     }   
+                    
                     if ($entry['success']) {                        
                         $bm = BillingMaster::find($bill->id);
                         $bm->audit_entry_id = $entry['entry']->id;
@@ -1155,6 +1232,7 @@ class BillingMasterController extends BaseController
                         return response()->json($data);
                     }
                 }
+
                 DB::commit();
             }else{
                 $data['message'] = "Bill related challan's grn not done!";

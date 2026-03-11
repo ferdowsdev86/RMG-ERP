@@ -4764,10 +4764,15 @@ class GateIn2InventoryController extends Controller
                     DB::raw("DATEDIFF(CURDATE(), gi.receive_date) AS aging"),
                     DB::raw("
                         CASE 
-                            WHEN MAX(f.order_id) IS NOT NULL AND MAX(f.order_id) != MAX(f.gi_order_id)
+                            WHEN MAX(f.order_id) IS NOT NULL 
+                                 AND (
+                                     MAX(f.gi_order_id) IS NULL 
+                                     OR f.gi_order_id = '' 
+                                     OR MAX(f.order_id) <> COALESCE(MAX(f.gi_order_id), 0)
+                                 )
                             THEN DATEDIFF(CURDATE(), MAX(f.updated_at))
                             ELSE NULL
-                        END as additional_aging
+                        END AS additional_aging
                     "),
                     DB::raw("inv.remaining_qty as qty")
                 )
@@ -4838,13 +4843,26 @@ class GateIn2InventoryController extends Controller
                         "gi.package",
                         "gi.receive_date",
                         DB::raw("DATEDIFF(CURDATE(), gi.receive_date) AS aging"),
-                        DB::raw("
+                        /*DB::raw("
                             MAX(f.updated_at) as updated_at,
                             CASE 
                                 WHEN MAX(f.order_id) IS NOT NULL AND MAX(f.order_id) != MAX(f.gi_order_id)
                                 THEN DATEDIFF(CURDATE(), MAX(f.updated_at))
                                 ELSE NULL
                             END as additional_aging
+                        "),*/
+                        DB::raw("
+                            MAX(f.updated_at) as updated_at,
+                            CASE 
+                                WHEN MAX(f.order_id) IS NOT NULL 
+                                     AND (
+                                         MAX(f.gi_order_id) IS NULL 
+                                         OR f.gi_order_id = '' 
+                                         OR MAX(f.order_id) <> COALESCE(MAX(f.gi_order_id), 0)
+                                     )
+                                THEN DATEDIFF(CURDATE(), MAX(f.updated_at))
+                                ELSE NULL
+                            END AS additional_aging
                         "),
                         DB::raw("
                             CASE 
@@ -4926,9 +4944,7 @@ class GateIn2InventoryController extends Controller
         if (!is_null($agingDate)) {
             $agingDate = Carbon::now()->subDays($agingDate);
         }
-        // dd($agingDate);
-        // dd(gettype($search));
-        // dd($search['mill']);
+        // dd(request()->all());
 
         $searchableBuyer = null;
         if (!empty($search['buyer']) && (int)$search['buyer'] > 0) {
@@ -5019,18 +5035,41 @@ class GateIn2InventoryController extends Controller
             }
         }
 
+        $FPIItems = (new GateIn2InventoryController())->getCatFabItemList();
+        $fabrics = $FPIItems[McatItem::ITEM_FABRIC]; // 23 refers to Fabric
+        $pocketings = $FPIItems[McatItem::ITEM_POCKETING]; // 24 refers to pocketing
+        $interlinings = $FPIItems[McatItem::ITEM_INTERLINING]; // 58 refers to interlining
+        
         $itemId = null;
         if (!empty($search['item_id'])) {
             $itemId = (int) $search['item_id'];
 
-            if ($itemId == 23) {
-                $itemId = [23, 227, 739];
-            } else if ($itemId == 58) {
-                $itemId = [58, 620, 175];
-            }  else if ($itemId == 24) {
-                $itemId = [24, 67, 94, 95];
-            } else {
+            if ($itemId == 23) { // Fabric
+                $itemId = $fabrics;
+            } else if ($itemId == 58) { // Interlining
+                // $itemId = [36, 58, 182, 183, 620, 175, 1126];
+                $itemId = $pocketings;
+            }  else if ($itemId == 24) { // Pocketing
+                // $itemId = [24, 67, 94, 95];
+                $itemId = $interlinings;
+            } else { // others
                 $itemId = [$itemId];
+            }
+        }
+
+        $items = [];
+        if (isset(request()->item_ids) && count(request()->item_ids) > 0) {
+            $getCatItem = $this->getCatFabItemList();
+            
+            // Merge items if their IDs are present in the request
+            if (in_array(23, request()->item_ids)) {
+                $items = array_merge($items, $getCatItem[23]);  // Merge the array of items for ID 23
+            }
+            if (in_array(24, request()->item_ids)) {
+                $items = array_merge($items, $getCatItem[24]);  // Merge the array of items for ID 24
+            }
+            if (in_array(58, request()->item_ids)) {
+                $items = array_merge($items, $getCatItem[58]);  // Merge the array of items for ID 58
             }
         }
         $itemIdNotIn = [227, 739, 620, 175, 67, 94, 95];
@@ -5043,7 +5082,7 @@ class GateIn2InventoryController extends Controller
                 $searchablePis = null;
             }
         }
-
+        // dd($items, $itemId);
         $reportType = '';
         $orderIds = [];
 
@@ -5324,12 +5363,24 @@ class GateIn2InventoryController extends Controller
                                     PARTITION BY sup.sup_name, inv.art_id, inv.clr_id, DATEDIFF(CURDATE(), gi.receive_date)
                                 ) as updated_at"),
                             DB::raw("DATEDIFF(CURDATE(), gi.receive_date) AS aging"),
-                            DB::raw("
+                            /*DB::raw("
                                 CASE 
                                     WHEN MAX(f.order_id) IS NOT NULL AND MAX(f.order_id) != MAX(f.gi_order_id)
                                     THEN DATEDIFF(CURDATE(), MAX(f.updated_at))
                                     ELSE NULL
                                 END as additional_aging
+                            "),*/
+                            DB::raw("
+                                CASE 
+                                    WHEN MAX(f.order_id) IS NOT NULL 
+                                         AND (
+                                             MAX(f.gi_order_id) IS NULL 
+                                             OR f.gi_order_id = '' 
+                                             OR MAX(f.order_id) <> COALESCE(MAX(f.gi_order_id), 0)
+                                         )
+                                    THEN DATEDIFF(CURDATE(), MAX(f.updated_at))
+                                    ELSE NULL
+                                END AS additional_aging
                             "),
 
                             // Inprocess qty
@@ -5376,6 +5427,12 @@ class GateIn2InventoryController extends Controller
                         ->where("f.unit_id", request()->unit)
                         ->where("inv.unit_id", request()->unit)
                         ->whereNotNull("inv.roll")
+                        ->when(!is_null($itemId), function ($q) use ($itemId) {
+                            $q->whereIn('inv.item_id', $itemId);
+                        })
+                        ->when(!empty($items), function ($q) use ($items) {
+                            $q->whereIn('inv.item_id', $items);
+                        })
                         ->when($remainingGreaterThenZeroChcek, function ($q) {
                             // Case TRUE: Must have remaining > 0, only stages 1,2,3
                             $q->where("inv.remaining_qty", ">", 0)
@@ -5479,13 +5536,26 @@ class GateIn2InventoryController extends Controller
                             "i.item_name",
                             "gi.receive_date",
                             DB::raw("DATEDIFF(CURDATE(), gi.receive_date) AS aging"),
-                            DB::raw("
+                            /*DB::raw("
                                 MAX(f.updated_at) as updated_at,
                                 CASE 
                                     WHEN MAX(f.order_id) IS NOT NULL AND MAX(f.order_id) != MAX(f.gi_order_id)
                                     THEN DATEDIFF(CURDATE(), MAX(f.updated_at))
                                     ELSE NULL
                                 END as additional_aging
+                            "),*/
+                            DB::raw("
+                                MAX(f.updated_at) as updated_at,
+                                CASE 
+                                    WHEN MAX(f.order_id) IS NOT NULL 
+                                         AND (
+                                             MAX(f.gi_order_id) IS NULL 
+                                             OR f.gi_order_id = '' 
+                                             OR MAX(f.order_id) <> COALESCE(MAX(f.gi_order_id), 0)
+                                         )
+                                    THEN DATEDIFF(CURDATE(), MAX(f.updated_at))
+                                    ELSE NULL
+                                END AS additional_aging
                             "),
                             // Liability order fabric count
                             DB::raw("
@@ -6249,15 +6319,28 @@ class GateIn2InventoryController extends Controller
                             DB::raw("GROUP_CONCAT(DISTINCT gi.package SEPARATOR ', ') as package"),
                             "f.order_id as f_order_id",
                             "f.gi_order_id as g_order_id",
-                            DB::raw("
+                            /*DB::raw("
                                 MAX(f.updated_at) as updated_at,
                                 CASE 
                                     WHEN MAX(f.order_id) IS NOT NULL AND MAX(f.order_id) != MAX(f.gi_order_id)
                                     THEN DATEDIFF(CURDATE(), MAX(f.updated_at))
                                     ELSE NULL
                                 END as additional_aging
-                            ")
+                            ")*/
 
+                            DB::raw("
+                                MAX(f.updated_at) as updated_at,
+                                CASE 
+                                    WHEN MAX(f.order_id) IS NOT NULL 
+                                         AND (
+                                             MAX(f.gi_order_id) IS NULL 
+                                             OR f.gi_order_id = '' 
+                                             OR MAX(f.order_id) <> COALESCE(MAX(f.gi_order_id), 0)
+                                         )
+                                    THEN DATEDIFF(CURDATE(), MAX(f.updated_at))
+                                    ELSE NULL
+                                END AS additional_aging
+                            "),
                             // DB::raw("SUM(inv.issued_qty) as issue"),
                             // "sid.id as sid_id",
                             // DB::raw("GROUP_CONCAT(DISTINCT inv.roll SEPARATOR ', ') as rolls"),

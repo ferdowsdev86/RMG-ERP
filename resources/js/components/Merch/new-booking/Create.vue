@@ -478,28 +478,28 @@ export default {
                            color.shades.forEach(shade => {
                                 if(!shade.shade_id)
                                 {
-                                    $.notify(`Order No. ${item.order_code} color ${bk_item.color_text} shade is required!`,"error");
+                                    $.notify(`Order No. ${item.order_code} color ${color.color_text} shade is required!`,"error");
                                     error++;
                                 }
                                 shade.texes.forEach(tex => {
                                     if(!tex.brand)
                                     {
-                                        $.notify(`Order No. ${item.order_code} color ${bk_item.color_text} brand is required!`,"error");
+                                        $.notify(`Order No. ${item.order_code} color ${color.color_text} brand is required!`,"error");
                                         error++;
                                     }
                                     if(!tex.tex_id)
                                     {
-                                        $.notify(`Order No. ${item.order_code} color ${bk_item.color_text} tex is required!`,"error");
+                                        $.notify(`Order No. ${item.order_code} color ${color.color_text} tex is required!`,"error");
                                         error++;
                                     }
                                     if(parseFloat(tex.unit_consumption) <= 0)
                                     {
-                                        $.notify(`Order No. ${item.order_code} color ${bk_item.color_text} unit consumption is required!`,"error");
+                                        $.notify(`Order No. ${item.order_code} color ${color.color_text} unit consumption is required!`,"error");
                                         error++;
                                     }
-                                    if(parseFloat(tex.booking_qty) <= 0)
+                                    if(parseFloat(tex.booking_qty) <= 0 && parseFloat(tex.stock_booking_qty) <= 0)
                                     {
-                                        $.notify(`Order No. ${item.order_code} color ${bk_item.color_text} booking quantity is required!`,"error");
+                                        $.notify(`Order No. ${item.order_code} color ${color.color_text} booking quantity is required!`,"error");
                                         error++;
                                     }
                                 });

@@ -503,10 +503,11 @@ class CuttingReconciliationReportController extends Controller
             $q->total_used_qty = $q->fabric_used_qty + $q->replaced_qty;
             $q->total_fabric_used_qty = $q->fabric_used_qty + $q->replaced_qty + $q->unused_end_bits;
             $q->total_fabric_qty = $q->total_fabric_used_qty + $q->end_bit; 
-            $q->acual_vs_used_diff = $q->fabric_actual_qty - ($q->total_fabric_used_qty +  $q->end_bit);
+            $q->total_fabric_length = $q->fabric_actual_qty + $q->unused_rolls_qty;
+            $q->acual_vs_used_diff = $q->total_fabric_length - ($q->total_fabric_used_qty +  $q->end_bit);
             // $q->achieve_consumption = $q->clr_qty > 0 ? number_format($q->total_fabric_used_qty/$q->clr_qty,2,'.','') : 0;
             $q->achieve_consumption = $q->total_cutting_qty > 0 ? number_format($q->total_fabric_used_qty/$q->total_cutting_qty,2,'.','') : 0;
-            $q->total_fabric_length = $q->fabric_actual_qty + $q->unused_rolls_qty;
+            
 
             $access_short = ((($q->total_plan_cut_qty ?? 0 )-($q->total_cutting_qty ?? 0))*$q->achieve_consumption) > 0 ? number_format(((($q->total_plan_cut_qty ?? 0 )-($q->total_cutting_qty ?? 0))*$q->achieve_consumption) - $q->end_bit,2,'.','') : -round($q->end_bit,2);
 

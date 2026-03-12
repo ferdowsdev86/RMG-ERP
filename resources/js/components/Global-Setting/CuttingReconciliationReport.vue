@@ -428,6 +428,7 @@
                                                             <th style="text-align: center;background: #0aa7b8;color:white;" rowspan="2">Achieve<br>Consumption</th>
                                                             <th style="text-align: center;background: #0aa7b8;color:white;" rowspan="2">Fabric <br>Access(+)/Short(-)</th>
                                                             <th style="text-align: center;background: #0aa7b8;color:white;" rowspan="2">Last Shipment Date</th>
+                                                            <th style="text-align: center;background: #0aa7b8;color:white;" rowspan="2">Shipped Qty</th>
                                                             <th style="text-align: center;background: #0aa7b8;color:white;" rowspan="2">Start Date</th>
                                                             <th style="text-align: center;background: #0aa7b8;color:white;" rowspan="2">Close Date</th>
                                                         </tr>
@@ -570,6 +571,8 @@
                                                                 </td>
                                                                 <td style="text-align: center; white-space: nowrap;" :class="oc.alert_bg">
                                                                     {{ dateFormat(oc.last_shipment_date) }}</td>
+                                                                <td style="text-align: center; white-space: nowrap;">
+                                                                    {{ oc.shipped_qty }}</td>
                                                                 <td style="text-align: center; white-space: nowrap;"  :class="oc.alert_bg">
                                                                     {{ dateFormat(oc.start_date) }}</td>
                                                                 <td style="text-align: center; white-space: nowrap;"  :class="oc.alert_bg">
@@ -588,7 +591,7 @@
                                                         </template>
                                                         <template v-else>
                                                             <tr>
-                                                                <td colspan="31" style="text-align: center;color: red;">
+                                                                <td colspan="32" style="text-align: center;color: red;">
                                                                     No Data Available</td>
                                                             </tr>
                                                         </template>
@@ -734,6 +737,7 @@
                                         <th style="text-align: center;background: #0aa7b8;color:white;" rowspan="2">Achieve<br>Consumption</th>
                                         <th style="text-align: center;background: #0aa7b8;color:white;" rowspan="2">Fabric <br>Access(+)/Short(-)</th>
                                         <th style="text-align: center;background: #0aa7b8;color:white;" rowspan="2">Last Shipment Date</th>
+                                        <th style="text-align: center;background: #0aa7b8;color:white;" rowspan="2">Shipped Qty</th>
                                         <th style="text-align: center;background: #0aa7b8;color:white;" rowspan="2">Start Date</th>
                                         
                                     </tr>
@@ -876,6 +880,8 @@
                                             </td>
                                             <td style="text-align: center; white-space: nowrap;" :class="oc.alert_bg">
                                                 {{ dateFormat(oc.last_shipment_date) }}</td>
+                                            <td style="text-align: center; white-space: nowrap;">
+                                                {{ oc.shipped_qty }}</td>
                                             <td style="text-align: center; white-space: nowrap;"  :class="oc.alert_bg">
                                                 {{ dateFormat(oc.start_date) }}</td>
                                             

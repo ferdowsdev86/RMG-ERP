@@ -53,13 +53,33 @@ class CuttingReconciliationReportController extends Controller
         $cut_from_end_date = $request->cut_from_end_date ?? null;
         $cut_to_end_date = $request->cut_to_end_date ?? null;
         // DB::enableQueryLog();
-        $poIds = $from_shipment_date && $to_shipment_date ? DB::table('mbm_production.pr_challan_master as pcm')
-        ->join('mbm_production.pr_challan_child as pcc','pcm.id','pcc.pr_challan_master_id')
-        ->whereBetween('pcm.challan_date',[$from_shipment_date,$to_shipment_date])
+
+        $shipped_po_data = $from_shipment_date && $to_shipment_date ? DB::table('mr_purchase_order as po')
+        ->leftJoin('mr_order_entry as o','po.mr_order_entry_order_id','o.order_id')
+        ->leftJoin('mbmcomm.export_child_po_info as ec','ec.mr_purchase_order_id','po.po_id')
+        ->leftJoin('mbmcomm.export_master as em','ec.export_master_id','em.id')
+        ->whereBetween('po.po_ex_fty',[$from_shipment_date,$to_shipment_date])
         ->when($unit_id != -1,function($q) use ($unit_id){
-            $q->where('pcm.unit_id',$unit_id);
+            $q->where('o.unit_id',$unit_id);
         })
-        ->where('pcm.challan_type',0)->pluck('pcc.po_id')->toArray() : [];
+        ->selectRaw("po.po_id,po.mr_order_entry_order_id as order_id,po.po_ex_fty,
+        SUM(CASE WHEN ec.hub_export_master_id IS NULL THEN ec.inv_qty ELSE 0 END) as shipped_qty,
+        po.clr_id,CONCAT_WS('_',po.mr_order_entry_order_id,po.clr_id) as order_color")
+        ->groupBy('po.po_id')
+        ->orderByDesc('po.po_ex_fty')
+        ->get() : [];
+
+        $poIds = count($shipped_po_data) > 0 ? $shipped_po_data->pluck('po_id')->toArray() : [];
+        
+        $shipped_po_data = count($shipped_po_data) > 0 ?  $shipped_po_data->groupBy('order_color')
+        ->map(function($q){
+            return (object)[
+                'shipped_qty' => $q->sum('shipped_qty'),
+                'last_shipment_date' => $q->first()->po_ex_fty
+            ];
+        }) : [];
+
+
 
         $order_colors = DB::table("mbm_production.cut_plan_po_size as cpps")
         ->join('mbm_production.cut_plan_master as cpm','cpps.cpm_id','cpm.id')
@@ -129,6 +149,31 @@ class CuttingReconciliationReportController extends Controller
             ->unique()
             ->values()
             ->toArray();
+        
+        if(count($poIds) === 0)
+        {
+            $shipped_po_data = DB::table('mr_purchase_order as po')
+            ->leftJoin('mr_order_entry as o','po.mr_order_entry_order_id','o.order_id')
+            ->leftJoin('mbmcomm.export_child_po_info as ec','ec.mr_purchase_order_id','po.po_id')
+            ->leftJoin('mbmcomm.export_master as em','ec.export_master_id','em.id')
+            ->whereIn('po.mr_order_entry_order_id',$order_ids)
+            ->when($unit_id != -1,function($q) use ($unit_id){
+                $q->where('o.unit_id',$unit_id);
+            })
+            ->selectRaw("po.po_id,po.mr_order_entry_order_id as order_id,po.po_ex_fty,
+            SUM(CASE WHEN ec.hub_export_master_id IS NULL THEN ec.inv_qty ELSE 0 END) as shipped_qty,
+            po.clr_id,CONCAT_WS('_',po.mr_order_entry_order_id,po.clr_id) as order_color")
+            ->groupBy('po.po_id')
+            ->orderByDesc('po.po_ex_fty')
+            ->get()
+            ->groupBy('order_color')
+            ->map(function($q){
+                return (object)[
+                    'shipped_qty' => $q->sum('shipped_qty'),
+                    'last_shipment_date' => $q->first()->po_ex_fty
+                ];
+            });
+        }
 
 
         $costing_data = DB::table('mr_order_bom_costing_booking as c')
@@ -384,8 +429,10 @@ class CuttingReconciliationReportController extends Controller
 
         $order_colors = collect($order_colors)->map(function($q) use ($order_color_issue,
         $laysheet_rolls,$laysheet_roll_end_bits,$laysheet_extra_unused_end_bits,$cpm_list,$order_unused_rolls,
-        $costing_data,$pi_data,$store_received_data,$issued_qty){
-            $po_ex_fty = explode(', ',$q->po_ex_fty);
+        $costing_data,$pi_data,$store_received_data,$issued_qty,$shipped_po_data){
+
+            $order_color = 
+            // $po_ex_fty = explode(', ',$q->po_ex_fty);
             // $export_status = explode(', ',$q->export_status);
             // $total_export = collect($export_status)->map(function($es){
             //     return explode(':',$es);
@@ -393,11 +440,12 @@ class CuttingReconciliationReportController extends Controller
             //     return isset($es[1]) && $es[1] != 3;
             // })->count();
             // $q->fully_exported = $total_export == count($export_status) ? true : false;
-            if(count($po_ex_fty) > 1)
-            {
-                rsort($po_ex_fty); // sort descending
-            }
-            $q->last_shipment_date = $po_ex_fty[0];
+            // if(count($po_ex_fty) > 1)
+            // {
+            //     rsort($po_ex_fty); // sort descending
+            // }
+            $q->last_shipment_date = $shipped_po_data[$q->order_color]->last_shipment_date ?? null;
+            $q->shipped_qty = $shipped_po_data[$q->order_color]->shipped_qty ?? null;
             $q->alert_bg = '';
             if(empty($q->close_date))
             {
@@ -485,7 +533,7 @@ class CuttingReconciliationReportController extends Controller
 
             $q->clr_qty_with_pct = $q->total_plan_cut_qty > 0 && $q->clr_qty > 0 ?   number_format(($q->total_plan_cut_qty/$q->clr_qty)*100,2,'.','') : 0;
 
-            $q->consumption = $order_color_issue[$q->order_color]->consumption ?? 0;
+            $q->consumption = round($order_color_issue[$q->order_color]->consumption ?? 0,2);
             $q->required_qty = round($q->consumption * $q->clr_qty);
             $q->total_cutting_qty = $rolls->total_fabric_cutting_qty ?? 0;
             $q->issue_qty = $issued_qty[$q->order_color]->issued_qty ?? 0;

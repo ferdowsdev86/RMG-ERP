@@ -468,13 +468,13 @@
                                                                     {{ oc.clr_qty_with_pct }}
                                                                 </td>
                                                                 <td style="text-align: center;">
-                                                                    {{ oc.costing_consumption }}
+                                                                    {{ parseFloat(oc.costing_consumption).toFixed(4) }}
                                                                 </td>
                                                                 <td style="text-align: center;">
-                                                                    {{ oc.pi_consumption }}
+                                                                    {{ parseFloat(oc.pi_consumption).toFixed(4) }}
                                                                 </td>
                                                                 <td style="text-align: center;">
-                                                                    {{ oc.consumption }}
+                                                                    {{ parseFloat(oc.consumption).toFixed(4) }}
                                                                 </td>
                                                                 <td style="text-align: center;">
                                                                     {{
@@ -774,13 +774,13 @@
                                                 {{ oc.clr_qty_with_pct }}
                                             </td>
                                             <td style="text-align: center;">
-                                                {{ oc.costing_consumption }}
+                                                {{ parseFloat(oc.costing_consumption).toFixed(4) }}
                                             </td>
                                             <td style="text-align: center;">
-                                                {{ oc.pi_consumption }}
+                                                {{ parseFloat(oc.pi_consumption).toFixed(4) }}
                                             </td>
                                             <td style="text-align: center;">
-                                                {{ oc.consumption }}
+                                                {{ parseFloat(oc.consumption).toFixed(4) }}
                                             </td>
                                             <td style="text-align: center;">
                                                 {{

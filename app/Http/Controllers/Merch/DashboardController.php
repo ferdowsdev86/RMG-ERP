@@ -1052,7 +1052,7 @@ class DashboardController extends Controller
     {
         $currentMonthStart            = new DateTime('first day of this month');
         $sixMonthsAgoStart          = new DateTime('first day of -12 months');
-        $toDate   = date('Y-m-d', strtotime(date('Y-m-d') . ' -1 day'));
+        $toDate   = date('Y-m-d');
         $fromDate = $sixMonthsAgoStart->format('Y-m-d');
 
         $months = [];
@@ -1101,13 +1101,13 @@ class DashboardController extends Controller
         ->get();
 
         $po_list = DB::table('mr_purchase_order as po')
-        ->join('mr_order_entry as o', 'po.mr_order_entry_order_id', 'o.order_id') // Corrected table name
-        ->join('mr_style as s', 'o.mr_style_stl_id', 's.stl_id')
-        ->join('mr_buyer as b', 'o.mr_buyer_b_id', 'b.b_id')
-        ->join('hr_unit as u', 'o.unit_id', 'u.hr_unit_id')
-        ->join('mr_country as c', 'po.po_delivery_country', 'c.cnt_id')
-        ->join('mr_material_color as cl', 'po.clr_id', 'cl.clr_id')
-        ->join('mr_brand as br', 'o.mr_brand_br_id', 'br.br_id')
+        ->leftJoin('mr_order_entry as o', 'po.mr_order_entry_order_id', 'o.order_id') // Corrected table name
+        ->leftJoin('mr_style as s', 'o.mr_style_stl_id', 's.stl_id')
+        ->leftJoin('mr_buyer as b', 'o.mr_buyer_b_id', 'b.b_id')
+        ->leftJoin('hr_unit as u', 'o.unit_id', 'u.hr_unit_id')
+        ->leftJoin('mr_country as c', 'po.po_delivery_country', 'c.cnt_id')
+        ->leftJoin('mr_material_color as cl', 'po.clr_id', 'cl.clr_id')
+        ->leftJoin('mr_brand as br', 'o.mr_brand_br_id', 'br.br_id')
         ->selectRaw(
             "u.hr_unit_short_name as unit,
             o.order_code,'po' as subject,
@@ -1135,7 +1135,7 @@ class DashboardController extends Controller
                 ->where('ecpi.export_master_id', '<>',0);
         })
         ->get();
-        // dd($po_list);
+
         $po_ids = $po_list->pluck('id')->all();
 
         $challan_po_list = DB::table('mbm_production.pr_challan_child')

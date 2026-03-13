@@ -195,6 +195,7 @@
                                             <input type="checkbox" v-model="allChecked" @change="toggleAll">
                                         </th>
                                         <th class="py-1">Order Number</th>
+                                        <th class="py-1">PI Date</th>
                                         <th class="py-1">Order Delivery Date</th>
                                         <th class="py-1">Days</th>
                                         <th class="py-1">Style</th>
@@ -205,11 +206,12 @@
                                     </tr>
                                 </thead>
                                 <tbody>
-                                    <tr v-for="(dt, i) in child_data" :key="i">
+                                    <tr v-for="(dt, i) in child_data" :key="i" :class="-dt.days_diff > 100 ? 'text-danger' : 'text-success'">
                                         <td class="text-center">
                                             <input type="checkbox" v-model="dt.checked">
                                         </td>
                                         <td class="text-center">{{ dt?.order?.order_code }}</td>
+                                        <td class="text-center">{{ dt?.pi_master?.pi_date }}</td>
                                         <td class="text-center">
                                             {{ dt?.order?.order_delivery_date }}
                                         </td>
@@ -362,20 +364,43 @@ export default {
                 // console.log(rsp);
                 this.dataLoading = false;
                 this.rspData = rsp.data.data.map(item => {
+                    const pi_date = item.pi_date;
+                    // 1. Get all valid order_delivery_date values
+                    const deliveryDates = item.pi_details
+                        .map(d => d.order?.order_delivery_date)
+                        .filter(d => d); // remove null/undefined
 
-                    const orderDate = item.pi_details?.find(
-                        i => i.order?.order_delivery_date
-                    )?.order?.order_delivery_date;
-
-                    const date_diff = orderDate
-                        ? Math.floor((new Date() - new Date(orderDate)) / (1000 * 60 * 60 * 24))
+                    // 2. Find the latest date
+                    const latestDate = deliveryDates.length
+                        ? new Date(Math.max(...deliveryDates.map(d => new Date(d).getTime())))
                         : null;
 
+                    // 3. Calculate days difference from today
+                    const date_diff = latestDate
+                        ? Math.floor((new Date(pi_date) - latestDate) / (1000 * 60 * 60 * 24))
+                        : null;
+
+                    // 4. Return the item with custom field
                     return {
                         ...item,
                         date_diff
                     };
                 });
+                // this.rspData = rsp.data.data.map(item => {
+                //     const pi_date = item.pi_date;
+                //     const orderDate = item.pi_details?.find(
+                //         i => i.order?.order_delivery_date
+                //     )?.order?.order_delivery_date;
+
+                //     const date_diff = orderDate
+                //         ? Math.floor((new Date(pi_date) - new Date(orderDate)) / (1000 * 60 * 60 * 24))
+                //         : null;
+
+                //     return {
+                //         ...item,
+                //         date_diff
+                //     };
+                // });
 
                 this.options.links = rsp.data.links;
                 this.options.meta = rsp.data.meta;
@@ -401,19 +426,19 @@ export default {
             //     checked: false
             // }));
             this.child_data = Object.values(row.pi_details).map(item => {
-                let today = new Date();
+                let today = new Date(item.pi_master?.pi_date);
                 let deliveryDate = new Date(item.order?.order_delivery_date);
 
-                let diffTime = deliveryDate - today;
+                let diffTime = today - deliveryDate;
                 let diffDays = Math.ceil(diffTime / (1000 * 60 * 60 * 24));
 
                 return {
                     ...item,
                     checked: false,
-                    days_diff: diffDays < 0 ? -diffDays : diffDays
+                    days_diff: diffDays
                 };
             })
-            .sort((a, b) => b.days_diff - a.days_diff);
+            .sort((a, b) => a.days_diff - b.days_diff);
             this.allChecked = false;
             this.showBookingModal = true;
             this.confirmButton = true;

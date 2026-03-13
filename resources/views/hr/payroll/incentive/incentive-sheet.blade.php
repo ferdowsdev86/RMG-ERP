@@ -102,8 +102,8 @@
             }
 
             /* =========================
-                PRINT STYLES
-            ========================= */
+                        PRINT STYLES
+                    ========================= */
 
             @media print {
 
@@ -112,11 +112,11 @@
                 }
 
                 /* body {
-                    background: #fff;
-                    font-size: 11px;
-                    -webkit-print-color-adjust: exact;
-                    print-color-adjust: exact;
-                } */
+                            background: #fff;
+                            font-size: 11px;
+                            -webkit-print-color-adjust: exact;
+                            print-color-adjust: exact;
+                        } */
 
                 .no-print,
                 .spinner,
@@ -201,37 +201,16 @@
                             <div class="row">
                                 <!-- Left Side Column -->
                                 <div class="col-md-8">
-                                    <div class="info-row">
-                                        <span class="info-label">Line No:</span>
-                                        <span class="info-value">{{ $lineData->hr_line_name ?? 'N/A' }}</span>
+                                    <div class="mb-2">
+                                        Line No: <span class="text-success">{{ $incentiveData->hr_line_name ?? '-' }}</span>
                                     </div>
-                                    <div class="info-row">
-                                        <span class="info-label">Buyer:</span>
-                                        <span class="info-value">
-                                            @if ($efficiencyData->isNotEmpty() && isset($efficiencyData[0]->buyers))
-                                                @if (is_array($efficiencyData[0]->buyers))
-                                                    {{ implode(', ', $efficiencyData[0]->buyers) }}
-                                                @else
-                                                    {{ $efficiencyData[0]->buyers ?? 'N/A' }}
-                                                @endif
-                                            @else
-                                                N/A
-                                            @endif
-                                        </span>
+                                    <div class="mb-2">
+                                        Buyer Name:
+                                        <span class="text-success">{{ $incentiveData->buyers ?? '-' }}</span>
                                     </div>
-                                    <div class="info-row">
-                                        <span class="info-label">Style:</span>
-                                        <span class="info-value">
-                                            @if ($efficiencyData->isNotEmpty() && isset($efficiencyData[0]->style_nos))
-                                                @if (is_array($efficiencyData[0]->style_nos))
-                                                    {{ implode(', ', $efficiencyData[0]->style_nos) }}
-                                                @else
-                                                    {{ $efficiencyData[0]->style_nos ?? 'N/A' }}
-                                                @endif
-                                            @else
-                                                N/A
-                                            @endif
-                                        </span>
+                                    <div class="mb-2">
+                                        Style No:
+                                        <span class="text-success">{{ $incentiveData->style_nos ?? '-' }}</span>
                                     </div>
                                 </div>
 

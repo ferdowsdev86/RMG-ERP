@@ -767,12 +767,20 @@ class EmployeeAllocationController extends Controller
                 ->where('hli.hr_line_incentive_list_id', $id)
                 ->get();
             
-            $hr_line_incentive_list = DB::table('hr_line_incentive_list as hlil')
-                ->select('hlil.*')
-                ->where('hlil.id', $id)
-                ->get();
+            $incentiveData = DB::table('hr_line_incentive_list as li')
+                ->join('hr_unit as u', 'u.hr_unit_id', '=', 'li.unit_id')
+                ->leftJoin('hr_line as l', 'l.hr_line_id', '=', 'li.line_id')
+                ->select(
+                    'li.*',
+                    'u.hr_unit_name as unit_name',
+                    'l.*'
+                )
+                ->where('li.id', $id)
+                ->first();
 
-            $shift = $hr_line_incentive_list[0]->shift;
+            // dd($incentiveData);
+
+            $shift = $incentiveData->shift;
 
             // Extract IDs
             $lineIncentiveIds = $hr_line_incentive->pluck('id')->toArray();
@@ -796,6 +804,8 @@ class EmployeeAllocationController extends Controller
                     }
                 }
             }
+
+            // dd($allDates);
             
             // Get unique dates and re-index
             $dates = array_values(array_unique($allDates));
@@ -851,11 +861,6 @@ class EmployeeAllocationController extends Controller
                     ->groupBy('snap.report_date', 'snap.shift_id', 'details.line_id')
                     ->orderBy('snap.report_date')
                     ->orderBy('details.line_id')
-                    ->when($shift == 1, function($query){
-                        $query->where('shift', 1);
-                    }, function($query){
-                        $query->where('shift', '!=', 1);
-                    })
                     ->get()
                     ->map(function($q) {
                         $q->style_nos = explode(',', $q->style_nos);
@@ -863,6 +868,7 @@ class EmployeeAllocationController extends Controller
                         return $q;
                     })
                     ->values();
+                // dd($efficiencyData);
 
             } elseif ($lineData && $lineData->opr_id == 3) {
                 // $efficiencyData = DB::table("pythondb.ie_finish_eff_report_finishingefficiency")
@@ -928,7 +934,7 @@ class EmployeeAllocationController extends Controller
 
             // dd($formattedData, $efficiencyData, $dates, $lineData);
 
-            return view('hr.payroll.incentive.incentive-sheet', compact('formattedData', 'efficiencyData', 'dates', 'lineData'));
+            return view('hr.payroll.incentive.incentive-sheet', compact('formattedData', 'efficiencyData', 'dates', 'lineData', 'incentiveData'));
             
         } catch (\Exception $e) {
             abort(404, 'Incentive record not found: ' . $e->getMessage());

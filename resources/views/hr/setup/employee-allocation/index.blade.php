@@ -595,7 +595,7 @@ $(document).ready(function () {
               let empData = {};
               employeeDetails = {};
               efficiency = data.efficiencyData
-              console.log({data});
+            //   console.log({data});
               data.employees.forEach(item => {
                   if(!empData[item.trade_id]) empData[item.trade_id] = {};
                   if(!employeeDetails[item.trade_id]) employeeDetails[item.trade_id] = {};
@@ -621,6 +621,8 @@ $(document).ready(function () {
               let avgRate = 0;
 
               let operationType = data.operationType;
+
+            //   console.log(operationType);
 
               $('#efficiency-details').html('');
 
@@ -666,7 +668,7 @@ $(document).ready(function () {
                       return avgRate >= start && avgRate <= end;
                   });
 
-                  console.log(trade.id,avgRate,matchedRate);
+                //   console.log(trade.id,avgRate,matchedRate);
                   
 
                   if (matchedRate) {

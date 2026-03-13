@@ -387,7 +387,7 @@
                     Only.
                 </div>
 
-                <div class="signature-section">
+                {{-- <div class="signature-section">
                     <div class="signature-box">
                         <div class="signature-line">Prepared By</div>
                     </div>
@@ -409,7 +409,7 @@
                     <div class="signature-box">
                         <div class="signature-line">Authorized By</div>
                     </div>
-                </div>
+                </div> --}}
 
                 <div class="row mt-4 no-print">
                     <div class="col-md-12 text-center">

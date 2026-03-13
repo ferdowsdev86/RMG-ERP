@@ -122,18 +122,23 @@ class ManagementReportBuilderController extends Controller
             }
             $from_date = date('Y-m-d', strtotime($input['from_delivery_date']));
             $to_date = date('Y-m-d', strtotime($input['to_delivery_date']));
+            $fromSelectedDate = $from_date;
         }else if (isset($input['production_date']) && $input['production_date'] != '') {
-            $from_date = date('Y-m-d', strtotime($input['production_date']));
-            $to_date = date('Y-m-d', strtotime('+30 days', strtotime($input['production_date'])));
+            /*$from_date = date('Y-m-d', strtotime($input['production_date']));
+            $to_date = date('Y-m-d', strtotime('+30 days', strtotime($input['production_date'])));*/
+            $from_date = date('Y-m-01', strtotime($input['production_date']));
+            $fromSelectedDate = date('Y-m-d', strtotime($input['production_date']));
+            $to_date = date('Y-m-t', strtotime($input['production_date']));
         }else{
             if($from_date == ''){
                 $from_date = date('Y-m-d');
+                $fromSelectedDate = $from_date;
             }
             if($to_date == ''){
                 $to_date = $from_date;
             }
         }
-
+        // dd($from_date, $to_date);
         $nonProdPO = DB::table('mr_purchase_order as a')
             ->select(
                 'c.stl_no',
@@ -200,10 +205,11 @@ class ManagementReportBuilderController extends Controller
 
         $todayProdPo = [];
         $prodPoIds = [];
+
         if($shipFlag == 0){
             $todayProdPo = DB::table('daily_productions')
                 ->select('po_id', 'mr_operation_type_id')
-                ->where('prod_date', date('Y-m-d',strtotime($from_date)))
+                ->where('prod_date', date('Y-m-d',strtotime($fromSelectedDate)))
                 ->where('prod_unit_id', $input['unit_id'])
                 ->where('prod_qty', '>', 0)
                 // ->distinct()
@@ -291,7 +297,8 @@ class ManagementReportBuilderController extends Controller
            
         }else{
             $prodPoQuery->where(function ($o) use ($from_date, $prodPoIds) {
-                $o->whereDate('a.po_ex_fty', '>=', date('Y-m-d',strtotime($from_date. ' -7 days')));
+                // $o->whereDate('a.po_ex_fty', '>=', date('Y-m-d',strtotime($from_date. ' -7 days')));
+                $o->whereDate('a.po_ex_fty', '>=', date('Y-m-d',strtotime($from_date)));
                 // ->orWhereDate('dp.prod_date', date('Y-m-d',strtotime($from_date)));
                 if(count($prodPoIds) > 0){
                     $o->orWhereIn('a.po_id', $prodPoIds);

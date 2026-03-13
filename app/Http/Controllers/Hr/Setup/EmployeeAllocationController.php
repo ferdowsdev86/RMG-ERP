@@ -308,19 +308,53 @@ class EmployeeAllocationController extends Controller
             })->values();
 
         }elseif ($lineData->opr_id == 3) {
+            // dd('here');
+            // $efficiencyData = DB::table("pythondb.ie_finish_eff_report_finishingefficiency")
+            // ->selectRaw("line_id,date as report_date,buyer,style,achieved_eff as avg_efficiency")
+            // ->where('unit_id', $unitId)
+            // ->where('line_id', $lineId)
+            // ->whereIn('date', $dates)
+            // ->groupBy('line_id','date')
+            // ->get()->map(function($q){
+            //     $q->buyers = json_decode(str_replace("'", '"', $q->buyer), true);
+            //     $q->style_nos = json_decode(str_replace("'", '"', $q->style), true);
+            //     return $q;
+            // })->values();
+
             $efficiencyData = DB::table("pythondb.ie_finish_eff_report_finishingefficiency")
-            ->selectRaw("line_id,date as report_date,buyer,style,achieved_eff as avg_efficiency")
+            ->select(
+                DB::raw("CASE WHEN shift = 1 THEN 'Day' WHEN shift = 2 THEN 'Night' END as shift"),
+                'date as report_date',
+                'shift as shift_id',
+                'line_id',
+                'buyer',
+                'style',
+                DB::raw('SUM(achieved_eff) as total_efficiency'),
+                DB::raw('AVG(achieved_eff) as avg_efficiency'),
+                DB::raw("GROUP_CONCAT(DISTINCT style ORDER BY style ASC SEPARATOR ',') as style_nos"),
+                DB::raw("GROUP_CONCAT(DISTINCT buyer ORDER BY buyer ASC SEPARATOR ',') as buyers")
+            )
             ->where('unit_id', $unitId)
             ->where('line_id', $lineId)
             ->whereIn('date', $dates)
-            ->groupBy('line_id','date')
-            ->get()->map(function($q){
+            ->when($shift == 1, function($query){
+                $query->where('shift', 1);
+            }, function($query){
+                $query->where('shift', '!=', 1);
+            })
+            ->groupBy('date','shift','line_id')
+            ->orderBy('date')
+            ->get()
+            ->map(function($q){
+
                 $q->buyers = json_decode(str_replace("'", '"', $q->buyer), true);
                 $q->style_nos = json_decode(str_replace("'", '"', $q->style), true);
                 return $q;
-            })->values();
-
+            })
+            ->values();
         }
+
+        // dd($efficiencyData);
         
         // dd($efficiencyData);
         // $sumAvg = $efficiencyData->sum(fn($item) => (float) $item->avg_efficiency);
@@ -337,6 +371,8 @@ class EmployeeAllocationController extends Controller
             ->groupBy('trade_id')
             ->map(fn($group) => $group->values())
             ->mapWithKeys(fn($group, $tradeId) => [(string)$tradeId => $group]);
+
+        // dd($tradeLevel);
 
         return response()->json([
             'employees' => $finalEmployees,

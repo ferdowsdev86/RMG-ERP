@@ -740,9 +740,9 @@
                                               <li>
                                                   <a href="{{ url('hr/employee-search') }}">Employee Search</a>
                                               </li>
-                                              <li>
+                                              {{-- <li>
                                                   <a href="{{ url('hr/payroll/increment-approval') }}">Increment</a>
-                                              </li>
+                                              </li> --}}
                                               <li>
                                                   <a href="{{ url('hr/reports/employee-summary') }}">Employee Summary</a>
                                               </li>
@@ -752,6 +752,18 @@
                                               <li>
                                                   <a href="{{ url('/hr/dashboard-report') }}">Hr Dashboard</a>
                                               </li>
+                                          </ul>
+                                        </div>
+                                        <div class="module-card hr">
+                                          <div class="module-header">
+                                              <i class="lab la-asymmetrik"></i>
+                                              <span>Approval Process</span>
+                                          </div>
+
+                                          <ul class="hot-links">
+                                            <li>
+                                              <a href="{{ url('merch/approval-section') }}">Process</a>
+                                            </li>
                                           </ul>
                                         </div>
                                         <div class="module-card finance">
@@ -767,13 +779,11 @@
                                                 <li>
                                                     <a href="{{ url('accounting/bank-fund-flow-summary') }}">Cash & Bank Flow Summary</a>
                                                 </li>
-                                                <li>
+                                                {{-- <li>
                                                     <a href="{{ url('/bill-tracking-approval') }}">Bill Approve</a>
-                                                </li>
-                                               
+                                                </li> --}}
                                             </ul>
                                         </div>
-
                                         <div class="module-card comm">
                                             <div class="module-header">
                                                 <i class="fa fa-usd"></i>
@@ -817,9 +827,9 @@
                                             </div>
 
                                             <ul class="hot-links">
-                                                <li>
+                                                {{-- <li>
                                                     <a href="{{ url('merch/approval-section') }}">Approval Process</a>
-                                                </li>
+                                                </li> --}}
                                                 <li>
                                                     <a href="{{ url('merch/reports/builder?report_type=capacity_utilization_prod_unit_base') }}">Capacity Utilization</a>
                                                 </li>

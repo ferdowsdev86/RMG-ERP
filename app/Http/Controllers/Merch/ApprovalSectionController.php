@@ -18,7 +18,6 @@ class ApprovalSectionController extends Controller
     public function index($user_agent = null, $approval_name = null)
     {
         $getData = MrCommonApproval::select('id', 'notified_id', 'approval_name', 'description', 'permission')
-            // ->whereNotIn('approval_name', ['cf_bill', 'tt_rtgs_bill', 'sales_contract_amend'])
             ->whereIn('approval_name', ['pi_tt_payment', 'bill_approval', 'order_costing', 'courier_document_approval', 'sub_contract_audit', 'sub_contract_bill_approval','tt_rtgs_bill', 'os_orders'])
             ->when(!auth()->user()->hasRole('Super Admin'),function($q){
                 $q ->whereRaw("FIND_IN_SET(?, notified_id)", [auth()->user()->id]);
@@ -89,7 +88,7 @@ class ApprovalSectionController extends Controller
                 }elseif($k == 'sub_contract_audit'){
                     $name = 'Sub Contract';
                 }elseif($k == 'bill_approval'){
-                    $name = 'Bill Tracking';
+                    $name = 'Service Bill';
                 }elseif($k == 'sub_contract_bill_approval'){
                     $name ='Sub Contract Bill Tracking';
                 }elseif($k == 'tt_rtgs_bill'){
@@ -250,7 +249,7 @@ class ApprovalSectionController extends Controller
         if ($po_bill_approvla_pending > 0) {
             $po_bill_approval = collect([
                 'management_po_bill_approval' => (object)[
-                    'name' => 'Local Bills',
+                    'name' => 'PO Bills',
                     'url' => url('/pms/management/local-bills'),
                     'count' => $po_bill_approvla_pending,
                     'category' => 1,

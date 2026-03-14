@@ -9348,7 +9348,8 @@ class GateIn2InventoryController extends Controller
                 ->get();
 
             $fabricRollBeforeUpdate = DB::table('mbm_store_inventory.fabric_color_rolls')->whereIn('roll_no', $rolls)->get()->keyBy('roll_no');
-            DB::table('mbm_store_inventory.fabric_color_rolls')->whereIn('roll_no', $rolls)->update([
+
+            /*DB::table('mbm_store_inventory.fabric_color_rolls')->whereIn('roll_no', $rolls)->update([
                 'order_id' => $order_id,
                 'aw_clr_id' => $clr_id['clr_id'],
                 'aw_clr_name' => $clr_id['color_name'],
@@ -9356,7 +9357,19 @@ class GateIn2InventoryController extends Controller
                 'assign_bom_id' => $item['bom_id'],
                 'updated_at' => now(),
                 'updated_by' => auth()->user()->id,
-            ]);
+            ]);*/
+            DB::table('mbm_store_inventory.fabric_color_rolls')
+                ->whereIn('roll_no', $rolls)
+                ->update([
+                    'order_id'         => $order_id,
+                    'aw_clr_id'        => $clr_id['clr_id'],
+                    'aw_clr_name'      => $clr_id['color_name'],
+                    'aw_clr_addt_name' => $clr_id['clr_addt_name'],
+                    'assign_bom_id'    => $item['bom_id'],
+                    'assign_datetime'  => DB::raw("CASE WHEN gi_order_id <> {$order_id} THEN NOW() ELSE assign_datetime END"),
+                    'updated_at'       => now(),
+                    'updated_by'       => auth()->user()->id,
+                ]);
             $fabricRollAfterUpdate = DB::table('mbm_store_inventory.fabric_color_rolls')->whereIn('roll_no', $rolls)->get()->keyBy('roll_no');
             TableActivityLog::createLog($operationId, FabricColorRoll::class, 'Roll', 'Roll', $fabricRollAfterUpdate, $fabricRollBeforeUpdate, 'roll_no', ['description' => 'FabricColorRoll updated by Order Change']);
             

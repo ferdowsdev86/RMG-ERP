@@ -339,7 +339,7 @@
                                                                     {{ parseFloat(clr.costing_consumption).toFixed(4) }}
                                                                 </td>
                                                                 <td style="text-align: center;">
-                                                                    {{ parseFloat(clr.pi_consumption).toFixed(4) }}
+                                                                    {{ parseFloat(clr.clr_pi_consumption).toFixed(4) }}
                                                                 </td>
                                                                 <td style="text-align: center;">
                                                                     <!-- {{ parseFloat(clr.consumption).toFixed(4) }} -->
@@ -352,7 +352,7 @@
                                                                 </td>
                                                                 <td style="text-align: center;">
                                                                     {{
-                                                                        parseFloat(clr.pi_qty).toFixed(2)
+                                                                        parseFloat(clr.clr_pi_qty).toFixed(2)
                                                                     }}
                                                                 </td>
                                                                 
@@ -418,7 +418,7 @@
 
                                                             <th style="text-align: center;background: #0aa7b8;color:white;white-space: nowrap !important;" rowspan="2">Order Wise Received<br>Fabric Qty (Yds)</th>
                                                             <th style="text-align: center;background: #0aa7b8;color:white;white-space: nowrap !important;" rowspan="2">Color Wise Received<br>Fabric Qty (Yds)</th>
-                                                            <th style="text-align: center;background: #0aa7b8;color:white;white-space: nowrap !important;" rowspan="2">Received<br>Fabric Qty (Yds)</th>
+                                                            <!-- <th style="text-align: center;background: #0aa7b8;color:white;white-space: nowrap !important;" rowspan="2">Received<br>Fabric Qty (Yds)</th> -->
                                                             <th style="text-align: center;background: #0aa7b8;color:white;" rowspan="2">Required Qty(Yds)</th>
                                                             <th style="text-align: center;background: #0aa7b8;color:white;white-space: nowrap !important;" rowspan="2">Issued<br>Fabric Qty (Yds)</th>
                                                             <th style="text-align: center;background: #0aa7b8;color:white;white-space: nowrap;" colspan="3">Cutting Breakdown</th>
@@ -747,7 +747,7 @@
 
                                         <th style="text-align: center;background: #0aa7b8;color:white;white-space: nowrap !important;" rowspan="2">Order Wise Received<br>Fabric Qty (Yds)</th>
                                         <th style="text-align: center;background: #0aa7b8;color:white;white-space: nowrap !important;" rowspan="2">Color Wise Received<br>Fabric Qty (Yds)</th>
-                                        <th style="text-align: center;background: #0aa7b8;color:white;white-space: nowrap !important;" rowspan="2">Received<br>Fabric Qty (Yds)</th>
+                                        <!-- <th style="text-align: center;background: #0aa7b8;color:white;white-space: nowrap !important;" rowspan="2">Received<br>Fabric Qty (Yds)</th> -->
                                         <th style="text-align: center;background: #0aa7b8;color:white;" rowspan="2">Required Qty(Yds)</th>
                                         <th style="text-align: center;background: #0aa7b8;color:white;" rowspan="2">Issued<br>Fabric Qty (Yds)</th>
                                         <th style="text-align: center;background: #0aa7b8;color:white;white-space: nowrap;" colspan="3">Cutting Breakdown</th>

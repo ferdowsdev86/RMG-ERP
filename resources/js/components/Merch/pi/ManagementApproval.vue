@@ -75,11 +75,14 @@
                                     <th class="py-1">Created by</th>
                                     <th class="py-1">PI Qty</th>
                                     <th class="py-1">PI Value</th>
+                                    <th class="py-1">Audit Status</th>
+                                    <th class="py-1">Audited By</th>
+                                    <th class="py-1">Comments on Audit</th>
                                 </tr>
                             </thead>
                             <tbody>
                                 <tr class="text-center" v-if="dataLoading">
-                                    <th colspan="9">Data Loading. Please wait...</th>
+                                    <th colspan="12">Data Loading. Please wait...</th>
                                 </tr>
                                 <tr v-else v-for="(dt, i) in rspData" :key="i">
                                     <td class="text-center">{{ i + 1 }}</td>
@@ -93,9 +96,16 @@
                                     <td>{{ dt.created_by?.name }}</td>
                                     <td class="text-center">{{ dt.total_pi_qty }}</td>
                                     <td class="text-right">{{ dt.total_pi_value }}</td>
+                                    <td>
+                                        <label for="" v-if="dt.audit_status == 1" class="badge badge-success">Audited</label>
+                                        <label for="" v-else-if="dt.audit_status == 2" class="badge badge-danger">Rejected</label>
+                                        <label for="" v-else class="badge badge-warning">Pending</label>
+                                    </td>
+                                    <td>{{ dt.audited_by?.name }}</td>
+                                    <td>{{ dt.audit_remarks }}</td>
                                 </tr>
                                 <tr class="text-center" v-if="rspData.length == 0 && dataLoading == false">
-                                    <th colspan="9" class="text-danger text-center">No Record Found</th>
+                                    <th colspan="12" class="text-danger text-center">No Record Found</th>
                                 </tr>
                             </tbody>
                         </table>
@@ -252,12 +262,12 @@ export default {
             dataLoading: false,
             allChecked: false,
             checkPerPage: "",
-            showPerPage: [10, 20, 30, 50, 100, "All"],
+            showPerPage: [100, 200, 300, 500, 1000, "All"],
             options: {
                 meta: {},
                 links: {},
                 request: {
-                    per_page: 10,
+                    per_page: 100,
                     search: "",
                 }
             },
@@ -364,7 +374,7 @@ export default {
                 // console.log(rsp);
                 this.dataLoading = false;
                 this.rspData = rsp.data.data.map(item => {
-                    const pi_date = item.pi_date;
+                    const sent_date = item.sent_date;
                     // 1. Get all valid order_delivery_date values
                     const deliveryDates = item.pi_details
                         .map(d => d.order?.order_delivery_date)
@@ -377,30 +387,15 @@ export default {
 
                     // 3. Calculate days difference from today
                     const date_diff = latestDate
-                        ? Math.floor((new Date(pi_date) - latestDate) / (1000 * 60 * 60 * 24))
+                        ? Math.floor((new Date(sent_date) - latestDate) / (1000 * 60 * 60 * 24))
                         : null;
 
                     // 4. Return the item with custom field
                     return {
                         ...item,
                         date_diff
-                    };
+                    }; 
                 });
-                // this.rspData = rsp.data.data.map(item => {
-                //     const pi_date = item.pi_date;
-                //     const orderDate = item.pi_details?.find(
-                //         i => i.order?.order_delivery_date
-                //     )?.order?.order_delivery_date;
-
-                //     const date_diff = orderDate
-                //         ? Math.floor((new Date(pi_date) - new Date(orderDate)) / (1000 * 60 * 60 * 24))
-                //         : null;
-
-                //     return {
-                //         ...item,
-                //         date_diff
-                //     };
-                // });
 
                 this.options.links = rsp.data.links;
                 this.options.meta = rsp.data.meta;
@@ -426,7 +421,7 @@ export default {
             //     checked: false
             // }));
             this.child_data = Object.values(row.pi_details).map(item => {
-                let today = new Date(item.pi_master?.pi_date);
+                let today = new Date(item.pi_master?.sent_date);
                 let deliveryDate = new Date(item.order?.order_delivery_date);
 
                 let diffTime = today - deliveryDate;

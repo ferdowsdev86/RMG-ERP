@@ -215,7 +215,7 @@
                             <th></th>
                             <th>{{ bookingItem.total_booking_required_qty }}</th>
                             <th>{{ bookingItem.total_booked_qty }}</th>
-                            <th>{{ bookingItem.total_booked_qty }}</th>
+                            <th>{{ bookingItem.total_adjust_qty }}</th>
                             <th></th>
                             <th>{{ bookingItem.total_booking_value }}</th>
                         </tr>
@@ -486,7 +486,7 @@ export default {
             $("#right_modal_stock").modal('show');
         },
         onClickRollDetails(itemData, ik){
-            console.log(itemData)
+            // console.log(itemData)
             let checkedAll = false;
             if(itemData.total_yds == itemData.qty_yds){
                 checkedAll = true;
@@ -573,9 +573,10 @@ export default {
 
             // Calculate Booking Value
             bk_item.booking_qty       = parseFloat(bk_item.required_qty || 0);
-            bk_item.booking_qty      -= Number.isFinite(+bk_item.adjustment_yds)
+            /*bk_item.booking_qty      -= Number.isFinite(+bk_item.adjustment_yds)
                                       ? +bk_item.adjustment_yds
-                                      : 0;
+                                      : 0;*/
+            bk_item.booking_qty       = parseFloat(Math.max(0, bk_item.booking_qty - (+bk_item.adjustment_yds || 0))).toFixed(2);
             const unitPrice           = parseFloat(bk_item.unit_price) || 0;
             bk_item.price_variation   = (parseFloat(bk_item.unit_price||0) - parseFloat(this.bookingItem.total_price||0)).toFixed(4);
             bk_item.required_value    = parseFloat(bk_item.required_qty * unitPrice).toFixed(2);
@@ -593,12 +594,15 @@ export default {
             this.calculateAll();
         },
         calculateAll(){
-            let [total_garments_qty,total_booking_required_qty,total_booking_qty,total_booking_value,total_booking_consumption] = [0,0,0,0,0];
+            let [total_garments_qty,total_booking_required_qty,total_booking_qty,total_adjust_qty,total_booking_value,total_booking_consumption] = [0,0,0,0,0,0];
 
             this.bookingItem.booking_data.forEach((bk_item) => {
                 total_garments_qty += parseFloat(bk_item.garments_qty||0); 
                 total_booking_required_qty += parseFloat(bk_item.required_qty||0);
                 total_booking_qty  += parseFloat(bk_item.booking_qty||0);
+                total_adjust_qty += Number.isFinite(+bk_item.adjustment_yds)
+                                    ? +bk_item.adjustment_yds
+                                    : 0;
                 total_booking_value += parseFloat(bk_item.booking_value||0);
                 total_booking_consumption += parseFloat(bk_item.unit_consumption||0);
             });
@@ -606,6 +610,7 @@ export default {
             this.bookingItem.total_garments_qty = parseInt(total_garments_qty);
             this.bookingItem.total_booking_required_qty = parseInt(total_booking_required_qty);
             this.bookingItem.total_booking_qty  = parseInt(total_booking_qty);
+            this.bookingItem.total_adjust_qty  = parseFloat(total_adjust_qty).toFixed(2);
             this.bookingItem.total_booking_value        = parseFloat(total_booking_value).toFixed(2);
             this.bookingItem.total_unit_price        = parseInt(total_booking_qty) > 0 ? parseFloat(total_booking_value/total_booking_qty).toFixed(2) : 0;
             this.bookingItem.total_booking_consumption = this.bookingItem.booking_data.filter(bk_item => Number(bk_item.booking_qty) > 0).length > 0 ? parseFloat(total_booking_consumption/this.bookingItem.booking_data.filter(bk_item => Number(bk_item.booking_qty) > 0).length).toFixed(4) : 0;

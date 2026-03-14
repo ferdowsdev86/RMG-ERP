@@ -41,7 +41,7 @@
         </div>
         <div class="row">
                 @foreach($categoryWiseData as $category)
-                <div class="card1 col-sm-3 pr-1">
+                <div class="card1 col-md-3 pr-1">
                   <div class="card-header bg-primary">
                     <h4 class=" text-white text-center">{{ $category['name'] }}</h4>
                   </div>
@@ -71,6 +71,28 @@
                   </ul>
                 </div>
                 @endforeach
+
+                <div class="card1 col-md-3 pr-1">
+                  <div class="card-header bg-primary">
+                    <h4 class=" text-white text-center">HR</h4>
+                  </div>
+                  <ul class="list-group list-group-flush">
+                    <li class="list-group-item">
+                      <a class="approval" href="{{ url('hr/payroll/increment-approval') }}">
+                        <div class="feature-effect-box wow fadeInUp mb-0" data-wow-duration="1s">
+                            <div class="feature-i iq-bg-success">
+                              <i class="las la-external-link-alt"></i>
+                            </div>
+                            <div class="feature-icon">
+                                <h5 data-toggle="tooltip" data-placement="top" title="" data-original-title="">Increment</h5>
+                                <span class="text-xs text-gray-600">Pending: 0</span>
+                            </div>
+                        </div>
+                      </a>
+                    </li>
+                  </ul>
+                </div>
+
               </div>
       </div>
    </div>

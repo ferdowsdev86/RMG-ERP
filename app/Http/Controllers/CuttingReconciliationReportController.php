@@ -228,6 +228,7 @@ class CuttingReconciliationReportController extends Controller
             ];
         });
         // dd($getIssued);
+        
         $bomIds = $costing_data->pluck('bom_id')->toArray();
         $pi_data = DB::table('cm_pi_details as cpd')
         ->leftJoin('cm_pi_master as pi','cpd.pi_id','pi.id')
@@ -238,32 +239,98 @@ class CuttingReconciliationReportController extends Controller
             CONCAT_WS('_',cpd.order_id,COALESCE(sd.clr_id,cpd.clr_id)) as grp_key,cpd.mr_order_bom_costing_booking_id as bom_id,COALESCE(sd.pi_qty,cpd.pi_qty) as qty
         ")
         ->get();
+        $color_ids = $pi_data->pluck('clr_id')->unique()->filter()->toArray();
+        
         $revisePi = $pi_data->pluck('ref_pi_id')->unique()->filter()->toArray();
         $cancelPi = $pi_data->where('cancel_status',1)->pluck('id')->unique()->filter()->toArray();
 
         $removePi = array_merge($revisePi,$cancelPi);
 
-        $pi_data = $pi_data->whereNotIn('id',$removePi)->groupBy('grp_key')
+        $colors = DB::table('mr_material_color')->whereIn('clr_id',$color_ids)->selectRaw("clr_id,CASE WHEN clr_addt_name IS NOT NULL THEN CONCAT(clr_name,' (',clr_addt_name,')') ELSE clr_name END as clr_name")->get()->pluck('clr_name','clr_id')->toArray();
+
+        $pi_data = $pi_data->map(function($q) use ($colors){
+            $q->clr_name = $colors[$q->clr_id] ?? null;
+            return $q;
+        });
+
+        // $pi_data_with_color_order = $pi_data->whereNotIn('id',$removePi)->groupBy('grp_key')
+        // ->map(function($q){
+        //     $info = $q->first();
+        //     return (Object)[
+        //         'order_id' => $info->order_id,
+        //         'clr_id' => $info->clr_id,
+        //         'consumption' => $info->consumption,
+        //         'qty' => $q->sum('qty')
+        //     ];
+        // });
+
+        $pi_data = $pi_data->whereNotIn('id',$removePi)->groupBy('order_id')
         ->map(function($q){
             $info = $q->first();
             return (Object)[
                 'order_id' => $info->order_id,
-                'clr_id' => $info->clr_id,
-                'consumption' => $info->consumption,
-                'qty' => $q->sum('qty')
+                'consumption' => $q->avg('consumption'),
+                'qty' => $q->sum('qty'),
+                'colors' => $q->groupBy('clr_id')->map(function($c){
+                    return (Object)[
+                        'clr_name' => $c->first()->clr_name,
+                        'consumption' => $c->avg('consumption'),
+                        'qty' => $c->sum('qty')
+                    ];
+                })
             ];
         });
-        $store_received_data = DB::table('mbm_store_inventory.fabric_color_rolls as fcr')
-        ->join('mbm_store_inventory.gate_in as gi','fcr.gi_id','gi.id')
-        ->whereIn('bom_id', $bomIds)
-        ->where('gi.packing_status',2)
-        ->where('fcr.roll_type',1)
-        ->selectRaw("COALESCE(fcr.order_id,fcr.gi_order_id) as order_id,fcr.gi_clr_id as clr_id,SUM(fcr.inv_yds) as qty,CONCAT_WS('_',fcr.gi_order_id,gi_clr_id) AS grp_key,fcr.bom_id")
-        ->groupBy('fcr.gi_order_id','fcr.gi_clr_id')
-        // ->selectRaw("COALESCE(fcr.order_id,fcr.gi_order_id) as order_id,fcr.aw_clr_id as clr_id,SUM(fcr.inv_yds) as qty,CONCAT_WS('_',COALESCE(fcr.order_id,fcr.gi_order_id),aw_clr_id) AS grp_key,fcr.bom_id")
-        // ->groupBy(DB::raw("COALESCE(fcr.order_id,fcr.gi_order_id)"),'fcr.aw_clr_id')
-        ->get()
-        ->keyBy('grp_key');
+
+
+
+        $store_order_and_aw_clr_wise_received_data = DB::table('mbm_store_inventory.fabric_color_rolls')
+            ->whereIn('order_id', $order_ids)
+            ->whereIn('aw_clr_id', $clr_ids)
+            ->selectRaw("order_id, aw_clr_id,
+                SUM(COALESCE(act_yds,inv_yds)) as rcv_qty, 
+                CASE WHEN aw_clr_addt_name IS NOT NULL 
+                    THEN CONCAT(aw_clr_name,' (',aw_clr_addt_name,')') 
+                    ELSE aw_clr_name 
+                END as clr_name,
+                CONCAT_WS('_',order_id,aw_clr_id) as order_color")
+            ->groupBy('order_id', 'aw_clr_id', 'aw_clr_name', 'aw_clr_addt_name');
+
+        $store_gi_order_and_gi_clr_wise_received_data = DB::table('mbm_store_inventory.fabric_color_rolls as fcr')
+            ->join('mr_material_color as c', 'fcr.gi_clr_id', '=', 'c.clr_id')
+            ->whereIn('fcr.gi_order_id', $order_ids)
+            ->whereIn('fcr.gi_clr_id', $clr_ids)
+            ->whereNull('fcr.order_id')
+            ->whereNull('fcr.aw_clr_id')
+            ->selectRaw("fcr.gi_order_id as order_id, fcr.gi_clr_id as aw_clr_id,
+                SUM(COALESCE(fcr.act_yds, fcr.inv_yds)) as rcv_qty,
+                CASE WHEN c.clr_addt_name IS NOT NULL 
+                    THEN CONCAT(c.clr_name,' (',c.clr_addt_name,')') 
+                    ELSE c.clr_name 
+                END as clr_name,
+                CONCAT_WS('_',fcr.gi_order_id,fcr.gi_clr_id) as order_color")
+            ->groupBy('fcr.gi_order_id', 'fcr.gi_clr_id', 'c.clr_name', 'c.clr_addt_name');
+
+        $combined_received_data = $store_order_and_aw_clr_wise_received_data
+            ->unionAll($store_gi_order_and_gi_clr_wise_received_data);
+
+        $store_received_data = DB::table(DB::raw("({$combined_received_data->toSql()}) as combined"))
+            ->mergeBindings($combined_received_data)
+            ->selectRaw("order_id, aw_clr_id, order_color, clr_name, SUM(rcv_qty) as rcv_qty")
+            ->groupBy('order_color', 'order_id', 'aw_clr_id', 'clr_name')
+            ->get()
+            ->groupBy('order_id')->map(function($q,$order_id){
+                return (object)[
+                    'order_id' => $order_id,
+                    'qty' => round($q->sum('rcv_qty'),2),
+                    'colors' => $q->groupBy('aw_clr_id')->map(function($c){
+                        return (object)[
+                            'clr_name' => $c->first()->clr_name,
+                            'qty' => $c->sum('rcv_qty')
+                        ];
+                    })
+                ];
+            });
+            // dd($pi_data_with_order, $store_received_data);
 
         $order_color_issue = DB::table("mbm_store_inventory.st_issue as si")
         ->join("mbm_store_inventory.st_issue_details as sid",'si.id','sid.issue_id')
@@ -431,19 +498,7 @@ class CuttingReconciliationReportController extends Controller
         $laysheet_rolls,$laysheet_roll_end_bits,$laysheet_extra_unused_end_bits,$cpm_list,$order_unused_rolls,
         $costing_data,$pi_data,$store_received_data,$issued_qty,$shipped_po_data){
 
-            $order_color = 
-            // $po_ex_fty = explode(', ',$q->po_ex_fty);
-            // $export_status = explode(', ',$q->export_status);
-            // $total_export = collect($export_status)->map(function($es){
-            //     return explode(':',$es);
-            // })->filter(function($es){
-            //     return isset($es[1]) && $es[1] != 3;
-            // })->count();
-            // $q->fully_exported = $total_export == count($export_status) ? true : false;
-            // if(count($po_ex_fty) > 1)
-            // {
-            //     rsort($po_ex_fty); // sort descending
-            // }
+
             $q->last_shipment_date = $shipped_po_data[$q->order_color]->last_shipment_date ?? null;
             $q->shipped_qty = $shipped_po_data[$q->order_color]->shipped_qty ?? null;
             $q->alert_bg = '';
@@ -480,40 +535,6 @@ class CuttingReconciliationReportController extends Controller
                 $unused_rolls = $unused_rolls->whereNotIn('roll_no',$roll_no_list);
             }
 
-            // DB::table('mbm_store_inventory.st_issue as s')
-            //     ->join('mbm_store_inventory.st_issue_roll as sr', function ($join) {
-            //         $join->on('s.id', '=', 'sr.issue_id')
-            //             ->whereRaw('sr.issue_id = (SELECT MAX(issue_id) FROM mbm_store_inventory.st_issue_roll WHERE roll_no = sr.roll_no)');
-            //     })
-            //     ->join('mbm_store_inventory.st_inventory as si', 'sr.roll_no', '=', 'si.roll')
-            //     ->join('mbm_store_inventory.fabric_color_rolls as f', 'si.roll', '=', 'f.roll_no')
-            //     ->join('mr_material_color as c', 'si.clr_id', '=', 'c.clr_id')
-            //     ->join('mr_order_entry as o', 'si.order_id', '=', 'o.order_id')
-            //     ->selectRaw("
-            //         si.roll as roll_no,f.sup_roll_no,
-            //         f.shade,
-            //         f.shrinkage_group,
-            //         si.qty,
-            //         null as lay,
-            //         null as used_qty,
-            //         null as remaining_qty,
-            //         null as short_qty,
-            //         null as remarks,
-            //         o.order_code,
-            //         o.order_id,
-            //         si.laysheet_remaining_qty,si.qty as stock_qty
-            //     ")
-            //     ->where('s.ref_order_id', $q->order_id)
-            //     ->where(function ($c) use ($q) {
-            //         $c->where('c.clr_name', 'LIKE', "%{$q->color_name}%")
-            //         ->orWhere('c.clr_name', 'LIKE', "%{$q->color_addt_name}%")
-            //         ->orWhere('c.clr_addt_name', 'LIKE', "%{$q->color_name}%")
-            //         ->orWhere('c.clr_addt_name', 'LIKE', "%{$q->color_addt_name}%");
-            //     })
-            //     ->when(count($roll_no_list) > 0, function($r) use ($roll_no_list){
-            //         $r->whereNotIn('si.roll',$roll_no_list);
-            //     })
-            //     ->get();
 
             $unusedRollNo = $unused_rolls->pluck('roll_no')->all();
             // dd($unusedRollNo);
@@ -568,10 +589,16 @@ class CuttingReconciliationReportController extends Controller
             $q->update_replaced_qty = $q->replaced_qty;
 
             $q->costing_consumption = $costing_data[$q->order_id]->consumption ?? 0;
-            $q->pi_consumption = $pi_data[$q->order_color]->consumption ?? $pi_data[$q->order_id.'_0']->consumption ?? 0;
-            $q->pi_qty = $pi_data[$q->order_color]->qty ?? $pi_data[$q->order_id.'_0']->qty ?? 0;
-            $q->received_qty = $store_received_data[$q->order_color]->qty ?? $store_received_data[$q->order_id.'_0']->qty ?? 0;
-            // dd($q);
+            $q->clr_pi_consumption = $pi_data[$q->order_id]->colors[$q->clr_id]->consumption ??  0;
+            $q->clr_pi_qty = $pi_data[$q->order_id]->colors[$q->clr_id]->qty ??  0;
+            $q->order_pi_consumption = $pi_data[$q->order_id]->consumption ??  0;
+            $q->order_pi_qty = $pi_data[$q->order_id]->qty ??  0;
+            $q->order_pi_data = $pi_data[$q->order_id]->colors ?? [];
+
+            $q->clr_rcv_qty = $store_received_data[$q->order_id]->colors[$q->clr_id]->qty ??  0;
+            $q->order_rcv_qty = $store_received_data[$q->order_id]->qty ??  0;
+            $q->order_rcv_data = $store_received_data[$q->order_id]->colors ?? [];
+        //    dd($q);
             return $q;
         })->where('issue_qty','>',0)->values();
         
@@ -588,10 +615,10 @@ class CuttingReconciliationReportController extends Controller
                     'order_qty' => $order->order_qty,
                     'order_delivery_date' => $order->order_delivery_date,
                     'costing_consumption' => $q->avg('costing_consumption'),
-                    'pi_consumption' => $q->avg('pi_consumption'),
+                    'pi_consumption' => $order->order_pi_consumption,
                     'achieve_consumption' => $q->avg('achieve_consumption'),
                     'consumption' => $q->avg('consumption'),
-                    'pi_qty' => $q->sum('pi_qty'),
+                    'pi_qty' => $order->order_pi_qty,
                     'issue_qty' =>  $q->sum('issue_qty'),
                     'required_qty' =>  $q->sum('required_qty'),
                     'total_cutting_qty' =>  $q->sum('total_cutting_qty'),

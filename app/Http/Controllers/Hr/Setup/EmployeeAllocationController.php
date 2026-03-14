@@ -308,19 +308,53 @@ class EmployeeAllocationController extends Controller
             })->values();
 
         }elseif ($lineData->opr_id == 3) {
+            // dd('here');
+            // $efficiencyData = DB::table("pythondb.ie_finish_eff_report_finishingefficiency")
+            // ->selectRaw("line_id,date as report_date,buyer,style,achieved_eff as avg_efficiency")
+            // ->where('unit_id', $unitId)
+            // ->where('line_id', $lineId)
+            // ->whereIn('date', $dates)
+            // ->groupBy('line_id','date')
+            // ->get()->map(function($q){
+            //     $q->buyers = json_decode(str_replace("'", '"', $q->buyer), true);
+            //     $q->style_nos = json_decode(str_replace("'", '"', $q->style), true);
+            //     return $q;
+            // })->values();
+
             $efficiencyData = DB::table("pythondb.ie_finish_eff_report_finishingefficiency")
-            ->selectRaw("line_id,date as report_date,buyer,style,achieved_eff as avg_efficiency")
+            ->select(
+                DB::raw("CASE WHEN shift = 1 THEN 'Day' WHEN shift = 2 THEN 'Night' END as shift"),
+                'date as report_date',
+                'shift as shift_id',
+                'line_id',
+                'buyer',
+                'style',
+                DB::raw('SUM(achieved_eff) as total_efficiency'),
+                DB::raw('AVG(achieved_eff) as avg_efficiency'),
+                DB::raw("GROUP_CONCAT(DISTINCT style ORDER BY style ASC SEPARATOR ',') as style_nos"),
+                DB::raw("GROUP_CONCAT(DISTINCT buyer ORDER BY buyer ASC SEPARATOR ',') as buyers")
+            )
             ->where('unit_id', $unitId)
             ->where('line_id', $lineId)
             ->whereIn('date', $dates)
-            ->groupBy('line_id','date')
-            ->get()->map(function($q){
+            ->when($shift == 1, function($query){
+                $query->where('shift', 1);
+            }, function($query){
+                $query->where('shift', '!=', 1);
+            })
+            ->groupBy('date','shift','line_id')
+            ->orderBy('date')
+            ->get()
+            ->map(function($q){
+
                 $q->buyers = json_decode(str_replace("'", '"', $q->buyer), true);
                 $q->style_nos = json_decode(str_replace("'", '"', $q->style), true);
                 return $q;
-            })->values();
-
+            })
+            ->values();
         }
+
+        // dd($efficiencyData);
         
         // dd($efficiencyData);
         // $sumAvg = $efficiencyData->sum(fn($item) => (float) $item->avg_efficiency);
@@ -337,6 +371,8 @@ class EmployeeAllocationController extends Controller
             ->groupBy('trade_id')
             ->map(fn($group) => $group->values())
             ->mapWithKeys(fn($group, $tradeId) => [(string)$tradeId => $group]);
+
+        // dd($tradeLevel);
 
         return response()->json([
             'employees' => $finalEmployees,
@@ -730,6 +766,21 @@ class EmployeeAllocationController extends Controller
                 ->select('hli.*')
                 ->where('hli.hr_line_incentive_list_id', $id)
                 ->get();
+            
+            $incentiveData = DB::table('hr_line_incentive_list as li')
+                ->join('hr_unit as u', 'u.hr_unit_id', '=', 'li.unit_id')
+                ->leftJoin('hr_line as l', 'l.hr_line_id', '=', 'li.line_id')
+                ->select(
+                    'li.*',
+                    'u.hr_unit_name as unit_name',
+                    'l.*'
+                )
+                ->where('li.id', $id)
+                ->first();
+
+            // dd($incentiveData);
+
+            $shift = $incentiveData->shift;
 
             // Extract IDs
             $lineIncentiveIds = $hr_line_incentive->pluck('id')->toArray();
@@ -753,6 +804,8 @@ class EmployeeAllocationController extends Controller
                     }
                 }
             }
+
+            // dd($allDates);
             
             // Get unique dates and re-index
             $dates = array_values(array_unique($allDates));
@@ -779,6 +832,8 @@ class EmployeeAllocationController extends Controller
             $lineData = DB::table('hr_line')
                 ->where('hr_line_id', $lineId)
                 ->first();
+
+            // dd($lineData);
 
             // Initialize efficiency data collection
             $efficiencyData = collect([]);
@@ -813,23 +868,56 @@ class EmployeeAllocationController extends Controller
                         return $q;
                     })
                     ->values();
+                // dd($efficiencyData);
 
             } elseif ($lineData && $lineData->opr_id == 3) {
+                // $efficiencyData = DB::table("pythondb.ie_finish_eff_report_finishingefficiency")
+                //     ->selectRaw("line_id, date as report_date, buyer, style, achieved_eff as avg_efficiency")
+                //     ->where('unit_id', $unitId)
+                //     ->where('line_id', $lineId)
+                //     ->whereIn('date', $dates)
+                //     ->groupBy('line_id', 'date')
+                //     ->get()
+                //     ->map(function($q) {
+                //         $q->buyers = json_decode(str_replace("'", '"', $q->buyer), true);
+                //         $q->style_nos = json_decode(str_replace("'", '"', $q->style), true);
+                //         unset($q->buyer, $q->style);
+                //         return $q;
+                //     })
+                //     ->values();
                 $efficiencyData = DB::table("pythondb.ie_finish_eff_report_finishingefficiency")
-                    ->selectRaw("line_id, date as report_date, buyer, style, achieved_eff as avg_efficiency")
-                    ->where('unit_id', $unitId)
-                    ->where('line_id', $lineId)
-                    ->whereIn('date', $dates)
-                    ->groupBy('line_id', 'date')
-                    ->get()
-                    ->map(function($q) {
-                        $q->buyers = json_decode(str_replace("'", '"', $q->buyer), true);
-                        $q->style_nos = json_decode(str_replace("'", '"', $q->style), true);
-                        unset($q->buyer, $q->style);
-                        return $q;
-                    })
-                    ->values();
+                ->select(
+                    DB::raw("CASE WHEN shift = 1 THEN 'Day' WHEN shift = 2 THEN 'Night' END as shift"),
+                    'date as report_date',
+                    'shift as shift_id',
+                    'line_id',
+                    DB::raw('SUM(achieved_eff) as total_efficiency'),
+                    DB::raw('AVG(achieved_eff) as avg_efficiency'),
+                    DB::raw("GROUP_CONCAT(DISTINCT style ORDER BY style ASC SEPARATOR ',') as style_nos"),
+                    DB::raw("GROUP_CONCAT(DISTINCT buyer ORDER BY buyer ASC SEPARATOR ',') as buyers")
+                )
+                ->where('unit_id', $unitId)
+                ->where('line_id', $lineId)
+                ->whereIn('date', $dates)
+                ->groupBy('date','shift','line_id')
+                ->orderBy('date')
+                ->when($shift == 1, function($query){
+                $query->where('shift', 1);
+                }, function($query){
+                    $query->where('shift', '!=', 1);
+                })
+                ->get()
+                ->map(function($q){
+
+                    $q->buyers = $q->buyers ? explode(',', $q->buyers) : [];
+                    $q->style_nos = $q->style_nos ? explode(',', $q->style_nos) : [];
+
+                    return $q;
+                })
+                ->values();
             }
+
+            // dd($efficiencyData);
 
             // Format the data for the view - since we don't have per-person efficiency,
             // we'll just pass the original data
@@ -846,7 +934,7 @@ class EmployeeAllocationController extends Controller
 
             // dd($formattedData, $efficiencyData, $dates, $lineData);
 
-            return view('hr.payroll.incentive.incentive-sheet', compact('formattedData', 'efficiencyData', 'dates', 'lineData'));
+            return view('hr.payroll.incentive.incentive-sheet', compact('formattedData', 'efficiencyData', 'dates', 'lineData', 'incentiveData'));
             
         } catch (\Exception $e) {
             abort(404, 'Incentive record not found: ' . $e->getMessage());

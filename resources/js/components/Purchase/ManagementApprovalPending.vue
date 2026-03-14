@@ -77,7 +77,7 @@
                                             <th>Amount</th>
                                             <th>Bill Date</th>
                                             <th>Input Date</th>
-                                            <th>Submitted by</th>
+                                            <th>Department</th>
                                         </tr>
                                     </thead>
                                     <tbody>
@@ -88,16 +88,16 @@
                                             </td>
                                             <td class="text-center">{{ dt.unit }}</td>
                                             <td>{{ dt.supplier }}</td>
-                                            <td>{{ dt.po_no }}</td>
-                                            <td class="text-center">
-                                                <a class="text-primary" @click="approveBill(dt)">
-                                                    {{ dt.bill_no }}
+                                            <td>
+                                                <a class="text-primary" @click="po_view(dt)">
+                                                    {{ dt.po_no }}
                                                 </a>
                                             </td>
+                                            <td class="text-center">{{ dt.bill_no }}</td>
                                             <td class="text-right">{{ dt.bill_amount }}</td>
                                             <td class="text-center">{{ dt.bill_date }}</td>
                                             <td class="text-center">{{ dt.created_at }}</td>
-                                            <td>{{ dt.createdby }}</td>
+                                            <td>{{ dt.dept }}</td>
                                         </tr>
                                         <tr v-if="rspData.length == 0">
                                             <td colspan="9" class="text-danger text-center">
@@ -114,13 +114,68 @@
         </div>
 
         <div id="splTrack-modal" v-if="confirmDialog" role="dialog" aria-labelledby="sizeLabel" class="modal fade show" style="display: block; padding-left: 0px; background: rgba(0, 0, 0, 0.5); overflow: scroll;" aria-modal="true">
-            <div role="document" class="modal-dialog modal-md">
+            <div role="document" class="modal-dialog modal-lg">
                 <div class="modal-content">
                     <div class="modal-header">
-                        <h4 class="modal-title text-primary">Bill Approve</h4>
+                        <h4 class="modal-title text-primary">PO Details</h4>
+                        <button @click="confirmDialog = false" type="button" class="close" data-dismiss="modal" aria-label="Close">
+                            <span aria-hidden="true">&times;</span>
+                        </button>
                     </div>
                     <div class="modal-body">
-                        <div class="container">
+                        <div class="row">
+                            <label class="col-lg-2 font-weight-bold">Supplier</label>
+                            <div class="col-lg-4">{{ poInfo.supplier }}</div>
+                            <label class="col-lg-2 font-weight-bold text-right">PO No</label>
+                            <div class="col-lg-4">{{ poInfo.po_no }}</div>
+                        </div>
+                        <div class="row">
+                            <div class="col-lg-12">
+                                <table class="table table-bordered">
+                                    <thead>
+                                        <tr class="bg-primary text-center">
+                                            <th class="py-1">Sl</th>
+                                            <th class="py-1">Item</th>
+                                            <th class="py-1">Unit Price</th>
+                                            <th class="py-1">Qty</th>
+                                            <th class="py-1">Sub Total</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        <tr v-for="(dt,i) in poItems" :key="i">
+                                            <td class="text-center">{{ i+1 }}</td>
+                                            <td>{{ dt.item }}</td>
+                                            <td class="text-right">{{ dt.unit_price }}</td>
+                                            <td class="text-center">{{ dt.qty }}</td>
+                                            <td class="text-right">{{ dt.sub_total }}</td>
+                                        </tr>
+                                    </tbody>
+                                    <tfoot>
+                                        <tr>
+                                            <th class="py-1 text-right" colspan="3">Gross Total</th>
+                                            <th class="py-1 text-center">{{ total_qty }}</th>
+                                            <th class="py-1 text-right">{{ total_sub }}</th>
+                                        </tr>
+                                        <tr>
+                                            <th class="py-1 text-right" colspan="3">(-) Discount</th>
+                                            <th class="py-1 text-center"></th>
+                                            <th class="py-1 text-right">{{ poInfo.discount }}</th>
+                                        </tr>
+                                        <tr>
+                                            <th class="py-1 text-right" colspan="3">(+) VAT</th>
+                                            <th class="py-1 text-center"></th>
+                                            <th class="py-1 text-right">{{ poInfo.vat }}</th>
+                                        </tr>
+                                        <tr>
+                                            <th class="py-1 text-right" colspan="3">Net Total</th>
+                                            <th class="py-1 text-center"></th>
+                                            <th class="py-1 text-right">{{ total_sub + Number(poInfo.vat) - Number(poInfo.discount) }}</th>
+                                        </tr>
+                                    </tfoot>
+                                </table>
+                            </div>
+                        </div>
+                        <!-- <div class="container">
                             <div class="row">
                                 <div class="col-3 text-right">
                                     <b>Bill Approve &nbsp;&nbsp;: </b>
@@ -148,14 +203,14 @@
                                     </div>
                                 </div>
                             </div>
-                        </div>
+                        </div> -->
                     </div>
-                    <div class="modal-footer text-right">
+                    <!-- <div class="modal-footer text-right">
                         <button type="button" class="btn btn-danger btn-sm text-white" @click="confirmDialog = false"><i class="fa fa-times" aria-hidden="true"></i> Close</button>
                         <button  type="button" class="btn btn-success btn-sm text-white" @click="statusChange(1)" :disabled="btnLoader">
                             <i v-if="btnLoader" class="fa fa-spinner fa-spin"></i> Confirm
                         </button>
-                    </div>
+                    </div> -->
                 </div>
             </div>
         </div>
@@ -178,6 +233,8 @@ export default {
             multipleBills: false,
 
             rspData: [],
+            poItems: [],
+            poInfo: {},
             fields: {
                 bill_approve: false,
                 bill_reject: false,
@@ -194,7 +251,16 @@ export default {
         };
     },
     computed: {
-        
+        total_qty(){
+            return this.poItems.reduce((sum, item) => {
+                return sum + Number(item.qty);
+            }, 0);
+        },
+        total_sub(){
+            return this.poItems.reduce((sum, item) => {
+                return sum + Number(item.sub_total);
+            }, 0);
+        }
     },
     created(){
         this.getList();
@@ -210,6 +276,12 @@ export default {
         }
     },
     methods: {
+        po_view(dt){
+            this.poInfo = dt;
+            this.confirmDialog = true;
+            this.poItems = Object.values(dt.po_items);
+            console.log(dt);
+        },
         doApprove(){
             this.fields.selectedBills = this.rspData.filter(item => item.checked);
             this.statusChange();

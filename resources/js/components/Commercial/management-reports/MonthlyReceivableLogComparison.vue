@@ -62,82 +62,86 @@
                     <template  v-if="Object.keys(report_data).length">
                          <table class="table table-sm table-bordered" style="width: 50%;margin: auto;">
                             <thead>
-                                <tr class="text-center">
-                                    <th>Log Date</th>
+                                <tr class="text-center bg-primary">
                                     <th>Month</th>
-                                    <th class="table-info">Previous Total ($)</th>
-                                    <th class="table-success">Current Total ($)</th>
-                                    <th class="table-warning">Difference ($)</th>
+                                    <th>Previous Total ($)</th>
+                                    <th>Current Total ($)</th>
+                                    <th>Difference ($)</th>
                                     <th>Status</th>
+                                    <th>Action</th>
                                 </tr>
                             </thead>
                             <tbody>
                                  <tr  class="text-center" v-for="(month,i) in report_data.month_wise_data" :key="i">
-                                    <th>{{ month.snap_date }}</th>
                                     <th>{{ month.month+'-'+month.year }}</th>
-                                    <th><span>$</span>{{ numberFormat(month.total_prev_value,2) }} ({{ toMillion(month.total_prev_value) }}M)</th>
-                                    <th><span>$</span>{{ numberFormat(month.total_current_value,2) }} ({{ toMillion(month.total_current_value) }}M)</th>
-                                    <th  :class="Number(month.total_difference) < 0 ? 'text-danger' : ''"><span>$</span>{{ numberFormat(Math.abs(month.total_difference),2) }} ({{ numberFormat(Math.abs(toMillion(month.total_current_value)-toMillion(month.total_prev_value)),2) }}M)</th>
-                                    <th><span :class="month.total_status === 'Increase' ? 'badge badge-success' : month.total_status === 'Decrease' ? 'badge badge-danger' : 'badge badge-warning'">{{ month.total_status}}</span></th>
+                                    <th><span>$</span>{{ numberFormat(month.summary.all_stage_prev_value,2) }} ({{ toMillion(month.summary.all_stage_prev_value) }}M)</th>
+                                    <th><span>$</span>{{ numberFormat(month.summary.all_stage_curr_value,2) }} ({{ toMillion(month.summary.all_stage_curr_value) }}M)</th>
+                                    <th  :class="Number(month.summary.all_stage_value_diff) < 0 ? 'text-danger' : ''"><span>$</span>{{ numberFormat(Math.abs(month.summary.all_stage_value_diff),2) }} ({{ numberFormat(Math.abs(toMillion(month.summary.all_stage_curr_value)-toMillion(month.summary.all_stage_prev_value)),2) }}M)</th>
+                                    <th><span class="badge" :class="month.summary.status_badge">{{ month.summary.status}}</span></th>
+                                    <th><button type="button" class="btn btn-xs btn-outline-success" @click="showSummary(month)">View</button></th>
                                 </tr>
                             </tbody>
                         </table>
-                        <div class="row px-5 mt-3 border mx-5">
-                            <div class="col-md-12"  v-for="(month,i) in report_data.month_wise_data" :key="`${i}_summary`">
-                                <div class="py-2 font-weight-bold text-center">{{ month.month+'-'+month.year }} Summary</div>
+                        <div class="row px-5 mt-3 mx-5" v-if="showSummaryData">
+                            <div class="col-md-12">
+                                <div class="py-2 font-weight-bold text-center">{{ monthData.month+'-'+monthData.year }} Difference Summary <button type="button" class="btn btn-xs btn-outline-success" @click="showDetails = !showDetails">{{showDetails ? 'Hide' : 'Show'}} Details</button></div>
                                 <div class="pt-0 pb-2">
                                     <table class="table-bordered table-sm" style="margin: 0 auto;width: auto;">
                                         <thead>
-                                            <tr class="text-center">
-                                                <th rowspan="2">Stage</th>
-                                                <th rowspan="2">Total Qty</th>
-                                                <th rowspan="2">Total Value ($)</th>
-                                                <th>Months</th>
+                                            <tr class="text-center bg-primary">
+                                                <th>Stage</th>
+                                                <th>Month</th>
+                                                <th>Qty</th>
+                                                <th>Value ($)</th>
+                                                <th>Remarks</th>
                                             </tr>
                                         </thead>
                                         <tbody>
-                                            <template v-for="(stage,i) in month.all_stage_summary">
-                                                <template v-if="Number(stage.qty) > 0">
-                                                    <tr class="font-weight-bold">
-                                                        <td>{{ i }}</td>
-                                                        <td class="text-center">{{ stage.qty }}</td>
-                                                        <td class="text-center">{{ stage.value }}</td>
-                                                        <td>
-                                                            <template v-if="stage.month_summary.length > 0">
-                                                                <table class="table table-bordered table-sm w-100" style="width: auto;margin: 0 auto;">
-                                                                    <tbody>
-                                                                        <tr>
-                                                                            <td v-for="(sum,month) in stage.month_summary" :key="month" class="text-center" colspan="2">{{ sum.month }}</td>
-                                                                        </tr>
-                                                                    
-                                                                        <tr class="text-center">
-                                                                            <template v-for="(sum,month) in stage.month_summary">
-                                                                            <td>Qty</td>
-                                                                            <td>Value ($)</td>
-                                                                            </template>
-                                                                        </tr>
-                                                                        <tr class="text-center">
-                                                                            <template v-for="(sum,month) in stage.month_summary">
-                                                                            <td>{{ sum.qty }}</td>
-                                                                            <td>{{ sum.value }}</td>
-                                                                            </template>
-                                                                        </tr>
-                                                                        
-                                                                        
-                                                                    </tbody>
-                                                                </table>
-                                                            </template>
-                                                        </td>
-                                                    </tr>
-                                                </template>
+                                            <template v-if="Object.values(monthData.receive_from_previous_month).length">
+                                                <tr v-for="(data,i) in Object.values(monthData.receive_from_previous_month)" :key="`receive_from_previous_month_${i}`">
+                                                    <td v-if="i===0" :rowspan="Object.values(monthData.receive_from_previous_month).length" :style="Object.values(monthData.receive_from_previous_month).length > 1 ? 'vertical-align:top;' : ''">Receive From Previous Months</td>
+                                                    <td class="text-center">{{ data.month }}</td>
+                                                    <td class="text-center">{{ data.total_qty }}</td>
+                                                    <td class="text-right">{{ numberFormat(data.total_value,2) }}</td>
+                                                    <td class="text-center">Carry Forwarded</td>
+                                                </tr>
                                             </template>
+                                            <template v-if="Object.values(monthData.receive_from_upcoming_month).length">
+                                                <tr v-for="(data,i) in Object.values(monthData.receive_from_upcoming_month)" :key="`receive_from_upcoming_month_${i}`">
+                                                    <td v-if="i===0" :rowspan="Object.values(monthData.receive_from_upcoming_month).length" :style="Object.values(monthData.receive_from_upcoming_month).length > 1 ? 'vertical-align:top;' : ''">Receive From Next Months</td>
+                                                    <td class="text-center">{{ data.month }}</td>
+                                                    <td class="text-center">{{ data.total_qty }}</td>
+                                                    <td class="text-right">{{ numberFormat(data.total_value,2) }}</td>
+                                                    <td class="text-center">Shift</td>
+                                                </tr>
+                                            </template>
+                                            
+                                            <template v-if="Object.values(monthData.month_wise_value_increase).length">
+                                                <tr v-for="(data,i) in Object.values(monthData.month_wise_value_increase)" :key="`month_wise_value_increase_${i}`">
+                                                    <td v-if="i===0" :rowspan="Object.values(monthData.month_wise_value_increase).length" :style="Object.values(monthData.month_wise_value_increase).length > 1 ? 'vertical-align:top;' : ''">Value Increase</td>
+                                                    <td class="text-center">{{ data.month }}</td>
+                                                    <td class="text-center">{{ data.total_qty }}</td>
+                                                    <td class="text-right">{{ numberFormat(data.total_value,2) }}</td>
+                                                    <td class="text-center">{{ Number(data.new.total_value) > 0 ? 'New' : 'Increase' }}</td>
+                                                </tr>
+                                            </template>
+                                            <template v-if="Object.values(monthData.month_wise_value_decrease).length">
+                                                <tr v-for="(data,i) in Object.values(monthData.month_wise_value_decrease)" :key="`month_wise_value_decrease_${i}`">
+                                                    <td v-if="i===0" :rowspan="Object.values(monthData.month_wise_value_decrease).length" :style="Object.values(monthData.month_wise_value_decrease).length > 1 ? 'vertical-align:top;' : ''">Value Decrease</td>
+                                                    <td class="text-center">{{ data.month }}</td>
+                                                    <td class="text-center">{{ data.total_qty }}</td>
+                                                    <td class="text-right">{{ numberFormat(data.total_value,2) }}</td>
+                                                    <td class="text-center">{{ Number(data.shift.total_value) > 0 ? 'Shift' : 'Decrease' }}</td>
+                                                </tr>
+                                            </template>
+                                            
                                         </tbody>
                                     
                                     </table>
                                 </div>
                             </div>
                         </div>
-                        <!-- <div class="card mb-3 booking-card border-dashed mt-3" >
+                        <div class="card mb-3 booking-card border-dashed mt-3" v-if="showDetails">
 
                             <div class="card-body pt-0 pb-2">
                                 <div class="col-md-12 text-right">
@@ -153,8 +157,8 @@
                                                 <i class="fa fa-file-excel-o"></i>
                                             </button>
                                 </div>
-                                <div class="col-md-12 p-0 my-scroll" style="max-height: 500px;">
-                                    <table class="table table-sm table-bordered po-table">
+                                <div class="col-md-12 p-0 my-scroll" id="detailArea" style="max-height: 500px;">
+                                    <table class="table table-sm table-bordered po-table" border="1">
                                         <thead>
                                             <tr>
                                                 <th class="bg-primary text-white text-center sticky-head" style="text-align: center;">SL.</th>
@@ -169,13 +173,14 @@
                                                 <th class="bg-primary text-white text-center sticky-head" style="text-align: center;">Country</th>
                                                 <th class="bg-primary text-white text-center sticky-head" style="text-align: center;">PO Qty</th>
                                                 <th class="bg-primary text-white text-center sticky-head" style="text-align: center;">Export Qty</th>
-                                                <th class="bg-primary text-white text-center sticky-head" style="text-align: center;">Short Qty</th>
-                                                <th class="bg-primary text-white text-center sticky-head" style="text-align: center;">Excess Qty</th>
+                                                <th class="bg-primary text-white text-center sticky-head" style="text-align: center;">Diff Qty</th>
                                                 <th class="bg-primary text-white text-center sticky-head" style="text-align: center;">Price</th>
                                                 <th class="bg-primary text-white text-center sticky-head" style="text-align: center;">Value</th>
+                                                <th class="bg-primary text-white text-center sticky-head" style="text-align: center;">Diff Value</th>
                                                 <th class="bg-primary text-white text-center sticky-head" style="text-align: center;">PO Ex-Fty Date</th>
                                                 <th class="bg-primary text-white text-center sticky-head" style="text-align: center;">Prev Expected Date</th>
                                                 <th class="bg-primary text-white text-center sticky-head" style="text-align: center;">Current Expected Date</th>
+                                                <th class="bg-primary text-white text-center sticky-head" style="text-align: center;">Inv Ex-Fty Date</th>
                                                 <th class="bg-primary text-white text-center sticky-head" style="text-align: center;">BL Date</th>
                                                 <th class="bg-primary text-white text-center sticky-head" style="text-align: center;">RDT</th>
                                                 <th class="bg-primary text-white text-center sticky-head" style="text-align: center;">Invoice No.</th>
@@ -184,9 +189,10 @@
                                             </tr>
                                         </thead>
                                         <tbody>
-                                             <template v-if="Object.values(report_data.remove_stage).length">
-                                                <tr><td colspan="24" class="table-danger"><b>Drop</b></td></tr>
-                                                <tr v-for="(po,j) in report_data.remove_stage" :key="`invoice_${j}`">
+                                            <template v-if="Object.values(monthData.receive_from_previous_month).length">
+                                                <tr><td colspan="25" class="table-info"><b>Receive From Previous Month</b></td></tr>
+                                                <template v-for="(month,m) in Object.values(monthData.receive_from_previous_month)">
+                                                <tr v-for="(po,j) in month.data" :key="`previous_${m}_${j}`">
                                                     <td class="text-center" style="text-align: center;font-size:11px;">{{ j+1 }}</td>
                                                     <td style="text-align: center;font-size:11px;">{{ po.unit }}</td>
                                                     <td style="text-align: center;font-size:11px;">{{ po.buyer }}</td>
@@ -197,60 +203,183 @@
                                                     <td style="text-align: center;font-size:11px;">{{ po.order_code }}</td>
                                                     <td style="text-align: center;font-size:11px;">{{ po.po_no }}</td>
                                                     <td style="text-align: center;font-size:11px;">{{ po.cnt_name }}</td>
-                                                    <td style="text-align: center;font-size:11px;">{{ po.actual_po_qty }}</td>
-                                                    <td style="text-align: center;font-size:11px;">{{ po.po_qty }} </td>
-                                                    <td style="text-align: center;font-size:11px;">{{ po.short_qty || 0 }}</td>
                                                     <td style="text-align: center;font-size:11px;">{{ po.po_qty }}</td>
-                                                    <td style="text-align:right;font-size:11px;">{{ po.selling_fob }}</td>
-                                                    <td style="text-align:right;font-size:11px;">{{ parseFloat(po.value).toFixed(2) }} </td>
-                                                    <td class="text-center" style="text-align: center;font-size:11px;white-space:nowrap;" :title="`Old Ex-Fty: ${po.old_po_ex_fty}`">{{ po.po_ex_fty }}</td>
-                                                    <td class="text-center" style="text-align: center;font-size:11px;white-space:nowrap;">{{ po.actual_receivable_date }}</td>
-                                                    <td class="text-center" style="text-align: center;font-size:11px;white-space:nowrap;">{{ po.current_receivable_date }}</td>
-                                                    <td class="text-center" style="text-align: center;font-size:11px;white-space:nowrap;">{{ po.bl_date }}</td>
-                                                    <td class="text-center" style="text-align: center;font-size:11px;white-space:nowrap;">{{ po.rdt }}</td>
-                                                    <td class="text-center" style="text-align: center;font-size:11px;">{{ po.invoice_no }}</td>
-                                                    <td class="text-center" style="text-align: center;font-size:11px;">{{ po.buyer_ageing }}</td>
-                                                    <td class="text-center" style="text-align: center;font-size:11px;">{{ po.stage_status }}</td>
-                                                </tr>
-                                            </template>
-                                            <template v-if="Object.values(report_data.all_stage_added).length">
-                                                <template v-for="(stage,i) in report_data.all_stage_added">
-
-                                                <tr><td colspan="24" :class="i==='Early' ? 'table-info' : (i==='New' ? 'table-success' : 'table-warning')"><b>{{ i }} Receivable</b></td></tr>
-                                                <tr v-for="(po,j) in stage" :key="`invoice_${i}_${j}`">
-                                                    <td class="text-center" style="text-align: center;font-size:11px;">{{ j+1 }}</td>
-                                                    <td style="text-align: center;font-size:11px;">{{ po.unit }}</td>
-                                                    <td style="text-align: center;font-size:11px;">{{ po.buyer }}</td>
-                                                    <td style="text-align: center;font-size:11px;">{{ po.bank }}</td>
-                                                    <td style="text-align: center;font-size:11px;">{{ po.file_no }}</td>
-                                                    <td style="text-align: center;font-size:11px;">{{ po.file_unit }}</td>
-                                                    <td style="text-align: center;font-size:11px;">{{ po.contract_no }}</td>
-                                                    <td style="text-align: center;font-size:11px;">{{ po.order_code }}</td>
-                                                    <td style="text-align: center;font-size:11px;">{{ po.po_no }}</td>
-                                                    <td style="text-align: center;font-size:11px;">{{ po.cnt_name }}</td>
-                                                    <td style="text-align: center;font-size:11px;">{{ po.actual_po_qty }}</td>
-                                                    <td style="text-align: center;font-size:11px;">{{ po.po_qty }} </td>
-                                                    <td style="text-align: center;font-size:11px;">{{ po.short_qty || 0 }}</td>
-                                                    <td style="text-align: center;font-size:11px;">{{ po.po_qty }}</td>
-                                                    <td style="text-align:right;font-size:11px;">{{ po.selling_fob }}</td>
-                                                    <td style="text-align:right;font-size:11px;">{{ parseFloat(po.value).toFixed(2) }} </td>
+                                                    <td style="text-align: center;font-size:11px;">{{ po.qty }} </td>
+                                                    <td style="text-align: center;font-size:11px;">{{ po?.diff_qty }} </td>
+                                                    <td style="text-align:right;font-size:11px;">{{ po.price }}</td>
+                                                    <td style="text-align:right;font-size:11px;">{{ po.value }} </td>
+                                                    <td style="text-align:right;font-size:11px;">{{ numberFormat(po?.diff_value,2) }} </td>
                                                     <td class="text-center" style="text-align: center;font-size:11px;white-space:nowrap;">{{ po.po_ex_fty }}</td>
-                                                    <td class="text-center" style="text-align: center;font-size:11px;white-space:nowrap;">{{ po.actual_receivable_date }}</td>
-                                                    <td class="text-center" style="text-align: center;font-size:11px;white-space:nowrap;">{{ po.current_receivable_date }}</td>
+                                                    <td class="text-center" style="text-align: center;font-size:11px;white-space:nowrap;">{{ po.actual_expected_dt }}</td>
+                                                    <td class="text-center" style="text-align: center;font-size:11px;white-space:nowrap;">{{ po.expected_dt }}</td>
+                                                    <td class="text-center" style="text-align: center;font-size:11px;white-space:nowrap;">{{ po.invoice_ex_factory_date }}</td>
                                                     <td class="text-center" style="text-align: center;font-size:11px;white-space:nowrap;">{{ po.bl_date }}</td>
                                                     <td class="text-center" style="text-align: center;font-size:11px;white-space:nowrap;">{{ po.rdt }}</td>
                                                     <td class="text-center" style="text-align: center;font-size:11px;">{{ po.invoice_no }}</td>
                                                     <td class="text-center" style="text-align: center;font-size:11px;">{{ po.buyer_ageing }}</td>
-                                                    <td class="text-center" style="text-align: center;font-size:11px;">{{ po.stage_status }}</td>
+                                                    <td class="text-center" style="text-align: center;font-size:11px;">{{ po.stage }}</td>
                                                 </tr>
                                                 </template>
                                             </template>
+                                            <template v-if="Object.values(monthData.receive_from_upcoming_month).length">
+                                                <tr><td colspan="25" class="table-warning"><b>Receive From Upcoming Month</b></td></tr>
+                                                <template v-for="(month,m) in Object.values(monthData.receive_from_upcoming_month)">
+                                                <tr v-for="(po,j) in month.data" :key="`upcoming_${m}_${j}`">
+                                                    <td class="text-center" style="text-align: center;font-size:11px;">{{ j+1 }}</td>
+                                                    <td style="text-align: center;font-size:11px;">{{ po.unit }}</td>
+                                                    <td style="text-align: center;font-size:11px;">{{ po.buyer }}</td>
+                                                    <td style="text-align: center;font-size:11px;">{{ po.bank }}</td>
+                                                    <td style="text-align: center;font-size:11px;">{{ po.file_no }}</td>
+                                                    <td style="text-align: center;font-size:11px;">{{ po.file_unit }}</td>
+                                                    <td style="text-align: center;font-size:11px;">{{ po.contract_no }}</td>
+                                                    <td style="text-align: center;font-size:11px;">{{ po.order_code }}</td>
+                                                    <td style="text-align: center;font-size:11px;">{{ po.po_no }}</td>
+                                                    <td style="text-align: center;font-size:11px;">{{ po.cnt_name }}</td>
+                                                    <td style="text-align: center;font-size:11px;">{{ po.po_qty }}</td>
+                                                    <td style="text-align: center;font-size:11px;">{{ po.qty }} </td>
+                                                    <td style="text-align: center;font-size:11px;">{{ po?.diff_qty }} </td>
+                                                    <td style="text-align:right;font-size:11px;">{{ po.price }}</td>
+                                                    <td style="text-align:right;font-size:11px;">{{ po.value }} </td>
+                                                    <td style="text-align: center;font-size:11px;">{{ numberFormat(po?.diff_value,2) }} </td>
+                                                    <td class="text-center" style="text-align: center;font-size:11px;white-space:nowrap;">{{ po.po_ex_fty }}</td>
+                                                    <td class="text-center" style="text-align: center;font-size:11px;white-space:nowrap;">{{ po.actual_expected_dt }}</td>
+                                                    <td class="text-center" style="text-align: center;font-size:11px;white-space:nowrap;">{{ po.expected_dt }}</td>
+                                                    <td class="text-center" style="text-align: center;font-size:11px;white-space:nowrap;">{{ po.invoice_ex_factory_date }}</td>
+                                                    <td class="text-center" style="text-align: center;font-size:11px;white-space:nowrap;">{{ po.bl_date }}</td>
+                                                    <td class="text-center" style="text-align: center;font-size:11px;white-space:nowrap;">{{ po.rdt }}</td>
+                                                    <td class="text-center" style="text-align: center;font-size:11px;">{{ po.invoice_no }}</td>
+                                                    <td class="text-center" style="text-align: center;font-size:11px;">{{ po.buyer_ageing }}</td>
+                                                    <td class="text-center" style="text-align: center;font-size:11px;">{{ po.stage }}</td>
+                                                </tr>
+                                                </template>
+                                            </template>
+                                            <template v-if="Object.values(monthData.month_wise_value_increase).length">
+                                                <tr><td colspan="25" class="table-success"><b>Value Increase</b></td></tr>
+                                                <template v-for="(month,m) in Object.values(monthData.month_wise_value_increase)">
+                                                <tr v-for="(po,j) in month.data.new" :key="`increase_new_${m}_${j}`">
+                                                    <td class="text-center" style="text-align: center;font-size:11px;">{{ j+1 }}</td>
+                                                    <td style="text-align: center;font-size:11px;">{{ po.unit }}</td>
+                                                    <td style="text-align: center;font-size:11px;">{{ po.buyer }}</td>
+                                                    <td style="text-align: center;font-size:11px;">{{ po.bank }}</td>
+                                                    <td style="text-align: center;font-size:11px;">{{ po.file_no }}</td>
+                                                    <td style="text-align: center;font-size:11px;">{{ po.file_unit }}</td>
+                                                    <td style="text-align: center;font-size:11px;">{{ po.contract_no }}</td>
+                                                    <td style="text-align: center;font-size:11px;">{{ po.order_code }}</td>
+                                                    <td style="text-align: center;font-size:11px;">{{ po.po_no }}</td>
+                                                    <td style="text-align: center;font-size:11px;">{{ po.cnt_name }}</td>
+                                                    <td style="text-align: center;font-size:11px;">{{ po.po_qty }}</td>
+                                                    <td style="text-align: center;font-size:11px;">{{ po.qty }} </td>
+                                                    <td style="text-align: center;font-size:11px;">{{ po?.diff_qty }} </td>
+                                                    <td style="text-align:right;font-size:11px;">{{ po.price }}</td>
+                                                    <td style="text-align:right;font-size:11px;">{{ po.value }} </td>
+                                                    <td style="text-align:right;font-size:11px;">{{ numberFormat(po?.diff_value,2) }} </td>
+                                                    <td class="text-center" style="text-align: center;font-size:11px;white-space:nowrap;">{{ po.po_ex_fty }}</td>
+                                                    <td class="text-center" style="text-align: center;font-size:11px;white-space:nowrap;">{{ po.actual_expected_dt }}</td>
+                                                    <td class="text-center" style="text-align: center;font-size:11px;white-space:nowrap;">{{ po.expected_dt }}</td>
+                                                    <td class="text-center" style="text-align: center;font-size:11px;white-space:nowrap;">{{ po.invoice_ex_factory_date }}</td>
+                                                    <td class="text-center" style="text-align: center;font-size:11px;white-space:nowrap;">{{ po.bl_date }}</td>
+                                                    <td class="text-center" style="text-align: center;font-size:11px;white-space:nowrap;">{{ po.rdt }}</td>
+                                                    <td class="text-center" style="text-align: center;font-size:11px;">{{ po.invoice_no }}</td>
+                                                    <td class="text-center" style="text-align: center;font-size:11px;">{{ po.buyer_ageing }}</td>
+                                                    <td class="text-center" style="text-align: center;font-size:11px;">{{ po.stage }}</td>
+                                                </tr>
+                                                <tr v-for="(po,j) in month.data.increase" :key="`increase_${m}_${j}`">
+                                                    <td class="text-center" style="text-align: center;font-size:11px;">{{ j+1 }}</td>
+                                                    <td style="text-align: center;font-size:11px;">{{ po.unit }}</td>
+                                                    <td style="text-align: center;font-size:11px;">{{ po.buyer }}</td>
+                                                    <td style="text-align: center;font-size:11px;">{{ po.bank }}</td>
+                                                    <td style="text-align: center;font-size:11px;">{{ po.file_no }}</td>
+                                                    <td style="text-align: center;font-size:11px;">{{ po.file_unit }}</td>
+                                                    <td style="text-align: center;font-size:11px;">{{ po.contract_no }}</td>
+                                                    <td style="text-align: center;font-size:11px;">{{ po.order_code }}</td>
+                                                    <td style="text-align: center;font-size:11px;">{{ po.po_no }}</td>
+                                                    <td style="text-align: center;font-size:11px;">{{ po.cnt_name }}</td>
+                                                    <td style="text-align: center;font-size:11px;">{{ po.po_qty }}</td>
+                                                    <td style="text-align: center;font-size:11px;">{{ po.qty }} </td>
+                                                    <td style="text-align: center;font-size:11px;">{{ po?.diff_qty }} </td>
+                                                    <td style="text-align:right;font-size:11px;">{{ po.price }}</td>
+                                                    <td style="text-align:right;font-size:11px;">{{ po.value }} </td>
+                                                    <td style="text-align: center;font-size:11px;">{{ numberFormat(po?.diff_value,2) }} </td>
+                                                    <td class="text-center" style="text-align: center;font-size:11px;white-space:nowrap;">{{ po.po_ex_fty }}</td>
+                                                    <td class="text-center" style="text-align: center;font-size:11px;white-space:nowrap;">{{ po.actual_expected_dt }}</td>
+                                                    <td class="text-center" style="text-align: center;font-size:11px;white-space:nowrap;">{{ po.expected_dt }}</td>
+                                                    <td class="text-center" style="text-align: center;font-size:11px;white-space:nowrap;">{{ po.invoice_ex_factory_date }}</td>
+                                                    <td class="text-center" style="text-align: center;font-size:11px;white-space:nowrap;">{{ po.bl_date }}</td>
+                                                    <td class="text-center" style="text-align: center;font-size:11px;white-space:nowrap;">{{ po.rdt }}</td>
+                                                    <td class="text-center" style="text-align: center;font-size:11px;">{{ po.invoice_no }}</td>
+                                                    <td class="text-center" style="text-align: center;font-size:11px;">{{ po.buyer_ageing }}</td>
+                                                    <td class="text-center" style="text-align: center;font-size:11px;">{{ po.stage }}</td>
+                                                </tr>
+                                                </template>
+                                            </template>
+                                            <template v-if="Object.values(monthData.month_wise_value_decrease).length">
+                                                <tr><td colspan="25" class="table-danger"><b>Value Decrease</b></td></tr>
+                                                <template v-for="(month,m) in Object.values(monthData.month_wise_value_decrease)">
+                                                <tr v-for="(po,j) in month.data.shift" :key="`decrease_new_${m}_${j}`">
+                                                    <td class="text-center" style="text-align: center;font-size:11px;">{{ j+1 }}</td>
+                                                    <td style="text-align: center;font-size:11px;">{{ po.unit }}</td>
+                                                    <td style="text-align: center;font-size:11px;">{{ po.buyer }}</td>
+                                                    <td style="text-align: center;font-size:11px;">{{ po.bank }}</td>
+                                                    <td style="text-align: center;font-size:11px;">{{ po.file_no }}</td>
+                                                    <td style="text-align: center;font-size:11px;">{{ po.file_unit }}</td>
+                                                    <td style="text-align: center;font-size:11px;">{{ po.contract_no }}</td>
+                                                    <td style="text-align: center;font-size:11px;">{{ po.order_code }}</td>
+                                                    <td style="text-align: center;font-size:11px;">{{ po.po_no }}</td>
+                                                    <td style="text-align: center;font-size:11px;">{{ po.cnt_name }}</td>
+                                                    <td style="text-align: center;font-size:11px;">{{ po.po_qty }}</td>
+                                                    <td style="text-align: center;font-size:11px;">{{ po.qty }} </td>
+                                                    <td style="text-align: center;font-size:11px;">{{ po?.diff_qty }} </td>
+                                                    <td style="text-align:right;font-size:11px;">{{ po.price }}</td>
+                                                    <td style="text-align:right;font-size:11px;">{{ po.value }} </td>
+                                                    <td style="text-align:right;font-size:11px;">{{ numberFormat(po?.diff_value,2) }} </td>
+                                                    <td class="text-center" style="text-align: center;font-size:11px;white-space:nowrap;">{{ po.po_ex_fty }}</td>
+                                                    <td class="text-center" style="text-align: center;font-size:11px;white-space:nowrap;">{{ po.actual_expected_dt }}</td>
+                                                    <td class="text-center" style="text-align: center;font-size:11px;white-space:nowrap;">{{ po.expected_dt }}</td>
+                                                    <td class="text-center" style="text-align: center;font-size:11px;white-space:nowrap;">{{ po.invoice_ex_factory_date }}</td>
+                                                    <td class="text-center" style="text-align: center;font-size:11px;white-space:nowrap;">{{ po.bl_date }}</td>
+                                                    <td class="text-center" style="text-align: center;font-size:11px;white-space:nowrap;">{{ po.rdt }}</td>
+                                                    <td class="text-center" style="text-align: center;font-size:11px;">{{ po.invoice_no }}</td>
+                                                    <td class="text-center" style="text-align: center;font-size:11px;">{{ po.buyer_ageing }}</td>
+                                                    <td class="text-center" style="text-align: center;font-size:11px;">{{ po.stage }}</td>
+                                                </tr>
+                                                <tr v-for="(po,j) in month.data.decrease" :key="`decrease_${m}_${j}`">
+                                                    <td class="text-center" style="text-align: center;font-size:11px;">{{ j+1 }}</td>
+                                                    <td style="text-align: center;font-size:11px;">{{ po.unit }}</td>
+                                                    <td style="text-align: center;font-size:11px;">{{ po.buyer }}</td>
+                                                    <td style="text-align: center;font-size:11px;">{{ po.bank }}</td>
+                                                    <td style="text-align: center;font-size:11px;">{{ po.file_no }}</td>
+                                                    <td style="text-align: center;font-size:11px;">{{ po.file_unit }}</td>
+                                                    <td style="text-align: center;font-size:11px;">{{ po.contract_no }}</td>
+                                                    <td style="text-align: center;font-size:11px;">{{ po.order_code }}</td>
+                                                    <td style="text-align: center;font-size:11px;">{{ po.po_no }}</td>
+                                                    <td style="text-align: center;font-size:11px;">{{ po.cnt_name }}</td>
+                                                    <td style="text-align: center;font-size:11px;">{{ po.po_qty }}</td>
+                                                    <td style="text-align: center;font-size:11px;">{{ po.qty }} </td>
+                                                    <td style="text-align: center;font-size:11px;">{{ po?.diff_qty }} </td>
+                                                    <td style="text-align:right;font-size:11px;">{{ po.price }}</td>
+                                                    <td style="text-align:right;font-size:11px;">{{ po.value }} </td>
+                                                    <td style="text-align: center;font-size:11px;">{{ numberFormat(po?.diff_value,2) }} </td>
+                                                    <td class="text-center" style="text-align: center;font-size:11px;white-space:nowrap;">{{ po.po_ex_fty }}</td>
+                                                    <td class="text-center" style="text-align: center;font-size:11px;white-space:nowrap;">{{ po.actual_expected_dt }}</td>
+                                                    <td class="text-center" style="text-align: center;font-size:11px;white-space:nowrap;">{{ po.expected_dt }}</td>
+                                                    <td class="text-center" style="text-align: center;font-size:11px;white-space:nowrap;">{{ po.invoice_ex_factory_date }}</td>
+                                                    <td class="text-center" style="text-align: center;font-size:11px;white-space:nowrap;">{{ po.bl_date }}</td>
+                                                    <td class="text-center" style="text-align: center;font-size:11px;white-space:nowrap;">{{ po.rdt }}</td>
+                                                    <td class="text-center" style="text-align: center;font-size:11px;">{{ po.invoice_no }}</td>
+                                                    <td class="text-center" style="text-align: center;font-size:11px;">{{ po.buyer_ageing }}</td>
+                                                    <td class="text-center" style="text-align: center;font-size:11px;">{{ po.stage }}</td>
+                                                </tr>
+                                                </template>
+                                            </template>
+                                            
+                                        
+                                            
                                            
                                         </tbody>
                                     </table>
                                 </div>
                             </div>
-                        </div> -->
+                        </div>
 
 
 
@@ -296,10 +425,20 @@ export default {
                 'bl_stage': 'BL',
                 'rim_stage': 'Received',
                 'courier_stage': 'Courier',
-            }
+            },
+            showSummaryData:false,
+            monthData:{},
+            showDetails:false
         };
     },
+
     methods: {
+        showSummary(month)
+        {
+            this.showDetails = false;
+            this.monthData = month;
+            this.showSummaryData=true;
+        },
         toMillion(value, decimals = 2)
         {
             if (!value) return '0.00' + suffix;
@@ -326,21 +465,17 @@ export default {
             }
             this.report_data = {};
             this.btnLoader = true;
-            this.order_po_stage =false;
-            this.inv_bl_rim_stage =false;
-            this.inv_bl_rim_stage_expand =false;
-            this.order_po_stage_expand =false;
             axios
                 .post("/commercial/management-reports/monthly-receivable-log-data", {
-                    from_date:this.search.from_date,
-                    to_date:this.search.to_date,
-                    log_date_id:this.search.log_date_id,
-                    details_data: this.resultData.details_data,
-                    master_data: this.resultData.master_data,
-                    po_confirm_data: this.resultData.po_confirm_data,
-                    summary: this.resultData.summary,
+                    from_date: this.search.from_date,
+                    to_date: this.search.to_date,
+                    log_date_id: this.search.log_date_id,
+                    current_report_data: JSON.parse(JSON.stringify(this.$parent.resultData))
                 })
                 .then((res) => {
+                    this.monthData = {};
+                    this.showDetails = false;
+                    this.showSummaryData=false;
                     this.btnLoader = false;
                     this.report_data = res.data;
                 })
@@ -353,247 +488,17 @@ export default {
             if (value === null || value === undefined || isNaN(value)) return '';
             return new Intl.NumberFormat(locale, {minimumFractionDigits: decimal}).format(value); // optional custom symbol
         },
-        downloadExcel(){
-
-    const wb = XLSX.utils.book_new();
-    const wsData = [];
-    const merges = [];
-
-    const headers = [
-        "SL","Unit","Buyer","Bank","File No","As Unit","Contract No",
-        "Order No","PO No","Country","PO Qty","Export Qty","Short Qty",
-        "Excess Qty","Price","Value","PO Ex-Fty Date","Prev Expected Date",
-        "Current Expected Date","BL Date","RDT","Invoice No","Buyer Ageing","Stage"
-    ];
-
-    wsData.push(headers);
-
-    let rowIndex = 1;
-
-    /* ---------- DROP SECTION ---------- */
-
-    if(this.report_data.remove_stage?.length){
-
-        wsData.push(Array(headers.length).fill(""));
-        wsData[rowIndex][0] = "Drop";
-
-        merges.push({s:{r:rowIndex,c:0},e:{r:rowIndex,c:headers.length-1}});
-        rowIndex++;
-
-        this.report_data.remove_stage.forEach((po,i)=>{
-
-            wsData.push([
-                i+1,
-                po.unit,
-                po.buyer,
-                po.bank,
-                po.file_no,
-                po.file_unit,
-                po.contract_no,
-                po.order_code,
-                po.po_no,
-                po.cnt_name,
-                Number(po.actual_po_qty),
-                Number(po.po_qty),
-                Number(po.short_qty || 0),
-                Number(po.po_qty),
-                Number(po.selling_fob),
-                Number(po.value),
-                po.po_ex_fty,
-                po.actual_receivable_date,
-                po.current_receivable_date,
-                po.bl_date,
-                po.rdt,
-                po.invoice_no,
-                po.buyer_ageing,
-                po.stage_status
-            ]);
-
-            rowIndex++;
-
-        });
-
-    }
-
-    /* ---------- STAGE SECTIONS ---------- */
-
-    Object.entries(this.report_data.all_stage_added || {}).forEach(([stage,data])=>{
-
-        wsData.push(Array(headers.length).fill(""));
-        wsData[rowIndex][0] = `${stage} Receivable`;
-
-        merges.push({s:{r:rowIndex,c:0},e:{r:rowIndex,c:headers.length-1}});
-        rowIndex++;
-
-        data.forEach((po,i)=>{
-
-            wsData.push([
-                i+1,
-                po.unit,
-                po.buyer,
-                po.bank,
-                po.file_no,
-                po.file_unit,
-                po.contract_no,
-                po.order_code,
-                po.po_no,
-                po.cnt_name,
-                Number(po.actual_po_qty),
-                Number(po.po_qty),
-                Number(po.short_qty || 0),
-                Number(po.po_qty),
-                Number(po.selling_fob),
-                Number(po.value),
-                po.po_ex_fty,
-                po.actual_receivable_date,
-                po.current_receivable_date,
-                po.bl_date,
-                po.rdt,
-                po.invoice_no,
-                po.buyer_ageing,
-                po.stage_status
-            ]);
-
-            rowIndex++;
-
-        });
-
-    });
-
-    const ws = XLSX.utils.aoa_to_sheet(wsData);
-
-    ws["!merges"] = merges;
-
-    /* ---------- AUTO FILTER ---------- */
-
-    ws["!autofilter"] = { ref:`A1:X1` };
-
-    /* ---------- FREEZE HEADER ---------- */
-
-    ws["!freeze"] = { xSplit:0, ySplit:1 };
-
-    /* ---------- STYLES ---------- */
-
-    const border = {
-        top:{style:"thin",color:{rgb:"000000"}},
-        bottom:{style:"thin",color:{rgb:"000000"}},
-        left:{style:"thin",color:{rgb:"000000"}},
-        right:{style:"thin",color:{rgb:"000000"}}
-    };
-
-    const headerStyle = {
-        font:{bold:true,color:{rgb:"FFFFFF"}},
-        fill:{fgColor:{rgb:"089BAB"}},
-        alignment:{horizontal:"center",vertical:"center"},
-        border
-    };
-
-    const dropStyle = {
-        font:{bold:true},
-        fill:{fgColor:{rgb:"FFEBEE"}},
-        alignment:{horizontal:"center"},
-        border
-    };
-
-    const earlyStyle = {
-        font:{bold:true},
-        fill:{fgColor:{rgb:"C0FAFF"}},
-        alignment:{horizontal:"center"},
-        border
-    };
-
-    const newStyle = {
-        font:{bold:true},
-        fill:{fgColor:{rgb:"D7F3E3"}},
-        alignment:{horizontal:"center"},
-        border
-    };
-
-    const delayStyle = {
-        font:{bold:true},
-        fill:{fgColor:{rgb:"FFFACC"}},
-        alignment:{horizontal:"center"},
-        border
-    };
-
-    const range = XLSX.utils.decode_range(ws["!ref"]);
-
-    for(let r=0;r<=range.e.r;r++){
-
-        for(let c=0;c<=range.e.c;c++){
-
-            const ref = XLSX.utils.encode_cell({r,c});
-            let cell = ws[ref];
-
-            /* ensure cell exists so border applies */
-            if(!cell){
-                ws[ref] = {t:"s",v:""};
-                cell = ws[ref];
-            }
-
-            /* HEADER */
-
-            if(r===0){
-                cell.s = headerStyle;
-                continue;
-            }
-
-            /* STAGE ROW */
-
-            if(c===0 && typeof cell.v==="string" && (cell.v.includes("Receivable") || cell.v==="Drop")){
-
-                let style = dropStyle;
-
-                if(cell.v.includes("Early")) style = earlyStyle;
-                else if(cell.v.includes("New")) style = newStyle;
-                else if(cell.v.includes("Delay")) style = delayStyle;
-
-                for(let col=0;col<=range.e.c;col++){
-
-                    const stageCellRef = XLSX.utils.encode_cell({r,c:col});
-                    let stageCell = ws[stageCellRef];
-
-                    if(!stageCell){
-                        ws[stageCellRef] = {t:"s",v:""};
-                        stageCell = ws[stageCellRef];
-                    }
-
-                    stageCell.s = style;
-                }
-
-                break;
-            }
-
-            /* SL COLUMN */
-
-            if(c===0){
-                cell.s = {alignment:{horizontal:"center"},border};
-                continue;
-            }
-
-            /* NUMBERS */
-
-            if(typeof cell.v==="number"){
-                cell.t="n";
-                cell.z="#,##0.00";
-                cell.s={alignment:{horizontal:"right"},border};
-            }
-            else{
-                cell.s={alignment:{horizontal:"left"},border};
-            }
-
-        }
-
-    }
-
-    /* ---------- COLUMN WIDTH ---------- */
-
-    ws["!cols"] = headers.map(()=>({wch:14}));
-
-    XLSX.utils.book_append_sheet(wb,ws,"Receivable Report");
-
-    XLSX.writeFile(wb,"Receivable_Log_Report.xlsx");
-}
+     
+        downloadExcel() {
+            var myBlob =  new Blob( [$("#detailArea").html()] , {type:'application/vnd.ms-excel'});
+            var url = window.URL.createObjectURL(myBlob);
+            var a = document.createElement("a");
+            document.body.appendChild(a);
+            a.href = url;
+            a.download = "payment-overdue-report.xls";
+            a.click();
+            setTimeout(function() {window.URL.revokeObjectURL(url);},0);
+        },
     },
     created()  {
         this.search.from_date = this.fields.from_date;

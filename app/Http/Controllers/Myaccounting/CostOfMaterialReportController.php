@@ -445,13 +445,13 @@ class CostOfMaterialReportController extends Controller
                 ->get();
         }else{
             $purchaseOrders = DB::table('mr_order_entry as o')
-                ->leftJoin('mbmcomm.export_child_po_info as a', 'a.mr_order_entry_order_id', 'o.order_id')
+                ->join('mbmcomm.export_child_po_info as a', 'a.mr_order_entry_order_id', 'o.order_id')
                 ->leftJoin('mr_order_bom_other_costing as ct', 'ct.mr_order_entry_order_id', 'o.order_id')
                 ->leftJoin('cm_sales_contract as sc', 'sc.id', 'o.sales_contract_id')
                 ->leftJoin('cm_file as fl', 'fl.id', 'sc.file_no_id')
                 ->leftjoin('mr_brand as br', 'br.br_id', '=', 'o.mr_brand_br_id')
                 ->leftjoin('mr_style as st', 'o.mr_style_stl_id', '=', 'st.stl_id')
-                ->leftJoin('mbmcomm.export_master as e', 'a.export_master_id', '=', 'e.id')
+                ->join('mbmcomm.export_master as e', 'a.export_master_id', '=', 'e.id')
                 ->selectRaw("COALESCE(e.item, st.stl_description) as product_category,st.stl_no as style,o.order_id,o.order_qty,o.mr_buyer_b_id as buyer_id,o.unit_id,
                     o.prod_unit, o.order_status, o.os_status, 
                     DATE_FORMAT(STR_TO_DATE(CONCAT(o.order_year, '-', LPAD(o.order_month, 2, '0'), '-01'), '%Y-%m-%d'), '%M') AS month,
@@ -461,11 +461,10 @@ class CostOfMaterialReportController extends Controller
                     '0' as wash_qty,
                     '0' as finishing_qty,
                     '0' as pt_daily_line_target_id,
-                    SUM(a.inv_qty) as ship_qty,
-                    ROUND(SUM(a.value),2) as ship_value,
-                    ROUND(SUM(a.value)/SUM(a.inv_qty), 2) as ship_unit_price,
-
-                    CASE WHEN o.factory_unit_id = 16 THEN o.unit_id WHEN o.factory_unit_id IN (1,2,3) THEN o.factory_unit_id ELSE o.prod_unit END as _unit_id
+                    a.inv_qty as ship_qty,
+                    a.value as ship_value,
+                    CASE WHEN o.factory_unit_id = 16 THEN o.unit_id WHEN o.factory_unit_id IN (1,2,3) THEN o.factory_unit_id ELSE o.prod_unit END as _unit_id,
+                    e.inspection_charge,e.pli_discount,e.spl_discount,e.transport_charge,e.total_discount_amount,e.invoice_value
                 ")
                 
                 ->when($request->criteria == 2 && $from_date && $to_date,function($q) use ($from_date,$to_date){
@@ -489,8 +488,26 @@ class CostOfMaterialReportController extends Controller
                 })
                 // ->where('a.mr_purchase_order_id',43495)
                 ->orderByRaw("STR_TO_DATE(CONCAT(o.order_year, '-', LPAD(o.order_month, 2, '0'), '-01'), '%Y-%m-%d') ASC")
-                ->groupBy('o.order_id')
-                ->get();
+                // ->groupBy('o.order_id')
+                ->get()->map(function($q){
+                    if($q->buyer_id == 51)
+                    {
+                        $q->ship_value = number_format($q->ship_value - ($q->inspection_charge/100 * $q->ship_value),2,'.','');
+                    }elseif ($q->buyer_id == 44) {
+                        $q->ship_value = number_format($q->ship_value - ((($q->pli_discount ?? 0)+($q->spl_discount ?? 0))/100 * $q->ship_value) + ($q->ship_qty*($q->transport_charge??0)),2,'.','');
+                    }elseif ($q->buyer_id == 167) {
+                        $q->ship_value = number_format($q->ship_value - ($q->ship_value * (($q->total_discount_amount??0)/$q->invoice_value)),2,'.','');
+                    }elseif ($q->buyer_id == 171) {
+                        $q->ship_value = number_format($q->ship_value - (($q->ship_value*0.05)+($q->ship_value*0.011)),2,'.','');
+                    }
+                    return $q;
+                })->groupBy('order_id')->map(function($q){
+                    $order_info = $q->first();
+                    $order_info->ship_qty = $q->sum('ship_qty');
+                    $order_info->ship_value = round($q->sum('ship_value'),2);
+                    $order_info->ship_unit_price = $order_info->ship_value > 0 && $order_info->ship_qty > 0 ? round($order_info->ship_value/$order_info->ship_qty,2) : 0;
+                    return $order_info;
+                });
         }
         // dd(collect($purchaseOrders)->sum('ship_qty'), collect($purchaseOrders)->sum('ship_value'));
 

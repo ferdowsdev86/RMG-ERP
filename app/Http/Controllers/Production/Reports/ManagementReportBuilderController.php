@@ -296,9 +296,10 @@ class ManagementReportBuilderController extends Controller
             }
            
         }else{
-            $prodPoQuery->where(function ($o) use ($from_date, $prodPoIds) {
+            $prodPoQuery->where(function ($o) use ($from_date, $to_date, $prodPoIds) {
                 // $o->whereDate('a.po_ex_fty', '>=', date('Y-m-d',strtotime($from_date. ' -7 days')));
-                $o->whereDate('a.po_ex_fty', '>=', date('Y-m-d',strtotime($from_date)));
+                // $o->whereDate('a.po_ex_fty', '>=', date('Y-m-d',strtotime($from_date)));
+                $o->whereBetween('a.po_ex_fty', [$from_date, $to_date]);
                 // ->orWhereDate('dp.prod_date', date('Y-m-d',strtotime($from_date)));
                 if(count($prodPoIds) > 0){
                     $o->orWhereIn('a.po_id', $prodPoIds);

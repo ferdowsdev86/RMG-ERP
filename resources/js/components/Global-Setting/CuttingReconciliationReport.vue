@@ -418,7 +418,7 @@
 
                                                             <th style="text-align: center;background: #0aa7b8;color:white;white-space: nowrap !important;" rowspan="2">Order Wise Received<br>Fabric Qty (Yds)</th>
                                                             <th style="text-align: center;background: #0aa7b8;color:white;white-space: nowrap !important;" rowspan="2">Color Wise Received<br>Fabric Qty (Yds)</th>
-                                                            <th style="text-align: center;background: #0aa7b8;color:white;white-space: nowrap !important;" rowspan="2">Received<br>Fabric Qty (Yds)</th>
+                                                            <!-- <th style="text-align: center;background: #0aa7b8;color:white;white-space: nowrap !important;" rowspan="2">Received<br>Fabric Qty (Yds)</th> -->
                                                             <th style="text-align: center;background: #0aa7b8;color:white;" rowspan="2">Required Qty(Yds)</th>
                                                             <th style="text-align: center;background: #0aa7b8;color:white;white-space: nowrap !important;" rowspan="2">Issued<br>Fabric Qty (Yds)</th>
                                                             <th style="text-align: center;background: #0aa7b8;color:white;white-space: nowrap;" colspan="3">Cutting Breakdown</th>
@@ -747,7 +747,7 @@
 
                                         <th style="text-align: center;background: #0aa7b8;color:white;white-space: nowrap !important;" rowspan="2">Order Wise Received<br>Fabric Qty (Yds)</th>
                                         <th style="text-align: center;background: #0aa7b8;color:white;white-space: nowrap !important;" rowspan="2">Color Wise Received<br>Fabric Qty (Yds)</th>
-                                        <th style="text-align: center;background: #0aa7b8;color:white;white-space: nowrap !important;" rowspan="2">Received<br>Fabric Qty (Yds)</th>
+                                        <!-- <th style="text-align: center;background: #0aa7b8;color:white;white-space: nowrap !important;" rowspan="2">Received<br>Fabric Qty (Yds)</th> -->
                                         <th style="text-align: center;background: #0aa7b8;color:white;" rowspan="2">Required Qty(Yds)</th>
                                         <th style="text-align: center;background: #0aa7b8;color:white;" rowspan="2">Issued<br>Fabric Qty (Yds)</th>
                                         <th style="text-align: center;background: #0aa7b8;color:white;white-space: nowrap;" colspan="3">Cutting Breakdown</th>

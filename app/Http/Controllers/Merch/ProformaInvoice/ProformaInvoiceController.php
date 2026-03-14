@@ -104,6 +104,7 @@ class ProformaInvoiceController extends Controller
             'pi_details.item',
             'supplier',
             'created_by',
+            'audited_by',
             'hr_unit'
         ])
         ->when($unit_id, function($q) use($unit_id){

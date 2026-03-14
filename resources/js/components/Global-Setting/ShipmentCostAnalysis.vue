@@ -59,7 +59,7 @@
                             <div class="form-group has-float-label mb-0">
                                 <label for="unit"> Date Type </label>
                                 <div class="custom-input-div" style="justify-content: flex-start;width: 170px;">
-                                    <input type="radio" v-model="fields.date_type" id="shipment" value="shipment"> Shipment
+                                    <input type="radio" v-model="fields.date_type" id="shipment" value="shipment"> Vsl Sail
                                     <input type="radio" v-model="fields.date_type" id="production" value="production" style="margin-left:10px"> Production
                                 </div>
                             </div>

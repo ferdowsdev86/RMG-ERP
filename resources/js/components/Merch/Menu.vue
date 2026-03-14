@@ -75,7 +75,7 @@
                 <ul id="sample" class="iq-submenu collapse" data-parent="#iq-sidebar-toggle" v-if="isSubMenuVisible('sample')">
                     <li v-if="canAny(['Sample Requisition'])" :class="{ active: isActive('sample', 'sample_requisition') }">
                         <a class="iq-waves-effect" :href="`${url}/merch/sample/dashboard`">
-                            <i class="las la-home"></i> Dashbaord
+                            <i class="las la-home"></i> Dashboard
                         </a>
                     </li>
                     <li v-if="canAny(['Sample Requisition'])" :class="{ active: isActive('sample', 'sample_requisition') }">

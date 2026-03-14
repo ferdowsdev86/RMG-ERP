@@ -75,11 +75,14 @@
                                     <th class="py-1">Created by</th>
                                     <th class="py-1">PI Qty</th>
                                     <th class="py-1">PI Value</th>
+                                    <th class="py-1">Audit Status</th>
+                                    <th class="py-1">Audited By</th>
+                                    <th class="py-1">Comments on Audit</th>
                                 </tr>
                             </thead>
                             <tbody>
                                 <tr class="text-center" v-if="dataLoading">
-                                    <th colspan="9">Data Loading. Please wait...</th>
+                                    <th colspan="12">Data Loading. Please wait...</th>
                                 </tr>
                                 <tr v-else v-for="(dt, i) in rspData" :key="i">
                                     <td class="text-center">{{ i + 1 }}</td>
@@ -93,9 +96,16 @@
                                     <td>{{ dt.created_by?.name }}</td>
                                     <td class="text-center">{{ dt.total_pi_qty }}</td>
                                     <td class="text-right">{{ dt.total_pi_value }}</td>
+                                    <td>
+                                        <label for="" v-if="dt.audit_status == 1" class="badge badge-success">Audited</label>
+                                        <label for="" v-else-if="dt.audit_status == 2" class="badge badge-danger">Rejected</label>
+                                        <label for="" v-else class="badge badge-warning">Pending</label>
+                                    </td>
+                                    <td>{{ dt.audited_by?.name }}</td>
+                                    <td>{{ dt.audit_remarks }}</td>
                                 </tr>
                                 <tr class="text-center" v-if="rspData.length == 0 && dataLoading == false">
-                                    <th colspan="9" class="text-danger text-center">No Record Found</th>
+                                    <th colspan="12" class="text-danger text-center">No Record Found</th>
                                 </tr>
                             </tbody>
                         </table>
@@ -252,12 +262,12 @@ export default {
             dataLoading: false,
             allChecked: false,
             checkPerPage: "",
-            showPerPage: [10, 20, 30, 50, 100, "All"],
+            showPerPage: [100, 200, 300, 500, 1000, "All"],
             options: {
                 meta: {},
                 links: {},
                 request: {
-                    per_page: 10,
+                    per_page: 100,
                     search: "",
                 }
             },
@@ -384,7 +394,7 @@ export default {
                     return {
                         ...item,
                         date_diff
-                    };
+                    }; 
                 });
 
                 this.options.links = rsp.data.links;

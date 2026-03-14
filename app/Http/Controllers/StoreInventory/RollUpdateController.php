@@ -2566,9 +2566,11 @@ class RollUpdateController extends Controller
                 ->whereIn('roll', $getRolls)
                 ->pluck('id', 'roll');
             $getFab = DB::table('mbm_store_inventory.fabric_color_rolls')
+                ->select('id', 'roll_no', 'gi_order_id')
                 ->whereIn('roll_no', $getRolls)
-                ->pluck('id', 'roll_no');
-            // dd($getInv, $getFab);
+                ->get()
+                ->keyBy('roll_no');
+
             $updateFab = [];
             $updateInv = [];
             $getClr = material_color_by_id();
@@ -2584,6 +2586,8 @@ class RollUpdateController extends Controller
             }
 
             foreach ($requestRolls as $key => $roll) {
+                $fabRoll = $getFab[$roll['roll_no']] ?? null;
+                $fabId = $fabRoll->id??'';
                 $p = [];
 
                 if ($input['remarks'] != null && $input['remarks'] != '') {
@@ -2600,6 +2604,13 @@ class RollUpdateController extends Controller
                 }
                 if ($input['order_id'] != null && $input['order_id'] != '') {
                     $p['order_id'] = $input['order_id'];
+                    $giOrdId = $fabRoll->gi_order_id??0;
+
+                    if($p['order_id'] != $giOrdId) {
+                        $p['assign_datetime'] = now();
+                    }else{
+                        $p['assign_datetime'] = null;
+                    }
                     $gKey = $roll['gate_in_id'] . '-' . ($piIds??$bookingIds);
                     // $p['gi_details_id'] = $giChildDataKey[$gKey] ?? null;
                     $p['assign_bom_id'] = $input['bom_id'];
@@ -2610,7 +2621,8 @@ class RollUpdateController extends Controller
                     $p['aw_clr_name'] = $aw_clr_name;
                     $p['aw_clr_addt_name'] = $aw_clr_addt_name;
                 }
-                $fabId = $getFab[$roll['roll_no']] ?? '';
+
+                
                 // update/create inventory
                 // $invId = $getInv[$roll['roll_no']] ?? '';
                 // if (isset($p['order_id']) && $invId != '') {

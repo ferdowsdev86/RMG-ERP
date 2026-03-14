@@ -364,7 +364,7 @@ export default {
                 // console.log(rsp);
                 this.dataLoading = false;
                 this.rspData = rsp.data.data.map(item => {
-                    const pi_date = item.pi_date;
+                    const sent_date = item.sent_date;
                     // 1. Get all valid order_delivery_date values
                     const deliveryDates = item.pi_details
                         .map(d => d.order?.order_delivery_date)
@@ -377,7 +377,7 @@ export default {
 
                     // 3. Calculate days difference from today
                     const date_diff = latestDate
-                        ? Math.floor((new Date(pi_date) - latestDate) / (1000 * 60 * 60 * 24))
+                        ? Math.floor((new Date(sent_date) - latestDate) / (1000 * 60 * 60 * 24))
                         : null;
 
                     // 4. Return the item with custom field
@@ -386,21 +386,6 @@ export default {
                         date_diff
                     };
                 });
-                // this.rspData = rsp.data.data.map(item => {
-                //     const pi_date = item.pi_date;
-                //     const orderDate = item.pi_details?.find(
-                //         i => i.order?.order_delivery_date
-                //     )?.order?.order_delivery_date;
-
-                //     const date_diff = orderDate
-                //         ? Math.floor((new Date(pi_date) - new Date(orderDate)) / (1000 * 60 * 60 * 24))
-                //         : null;
-
-                //     return {
-                //         ...item,
-                //         date_diff
-                //     };
-                // });
 
                 this.options.links = rsp.data.links;
                 this.options.meta = rsp.data.meta;
@@ -426,7 +411,7 @@ export default {
             //     checked: false
             // }));
             this.child_data = Object.values(row.pi_details).map(item => {
-                let today = new Date(item.pi_master?.pi_date);
+                let today = new Date(item.pi_master?.sent_date);
                 let deliveryDate = new Date(item.order?.order_delivery_date);
 
                 let diffTime = today - deliveryDate;

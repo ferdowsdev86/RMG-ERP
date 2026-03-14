@@ -1052,7 +1052,7 @@ class DashboardController extends Controller
     {
         $currentMonthStart            = new DateTime('first day of this month');
         $sixMonthsAgoStart          = new DateTime('first day of -12 months');
-        $toDate   = date('Y-m-d', strtotime(date('Y-m-d') . ' -1 day'));
+        $toDate   = date('Y-m-d');
         $fromDate = $sixMonthsAgoStart->format('Y-m-d');
 
         $months = [];
@@ -1101,13 +1101,14 @@ class DashboardController extends Controller
         ->get();
 
         $po_list = DB::table('mr_purchase_order as po')
-        ->join('mr_order_entry as o', 'po.mr_order_entry_order_id', 'o.order_id') // Corrected table name
-        ->join('mr_style as s', 'o.mr_style_stl_id', 's.stl_id')
-        ->join('mr_buyer as b', 'o.mr_buyer_b_id', 'b.b_id')
-        ->join('hr_unit as u', 'o.unit_id', 'u.hr_unit_id')
-        ->join('mr_country as c', 'po.po_delivery_country', 'c.cnt_id')
-        ->join('mr_material_color as cl', 'po.clr_id', 'cl.clr_id')
-        ->join('mr_brand as br', 'o.mr_brand_br_id', 'br.br_id')
+        ->leftJoin('mr_order_entry as o', 'po.mr_order_entry_order_id', 'o.order_id') // Corrected table name
+        ->leftJoin('mr_style as s', 'o.mr_style_stl_id', 's.stl_id')
+        ->leftJoin('mr_buyer as b', 'o.mr_buyer_b_id', 'b.b_id')
+        ->leftJoin('hr_unit as u', 'o.unit_id', 'u.hr_unit_id')
+        ->leftJoin('mr_country as c', 'po.po_delivery_country', 'c.cnt_id')
+        ->leftJoin('mr_material_color as cl', 'po.clr_id', 'cl.clr_id')
+        ->leftJoin('mr_brand as br', 'o.mr_brand_br_id', 'br.br_id')
+        ->join('cm_sales_contract as sc', 'o.sales_contract_id','sc.id')
         ->selectRaw(
             "u.hr_unit_short_name as unit,
             o.order_code,'po' as subject,
@@ -1123,9 +1124,9 @@ class DashboardController extends Controller
             DATE_FORMAT( po.po_ex_fty, '%b-%Y') as month_year,
             br.br_name,o.lsa_status,
             c.cnt_name,
-            (CASE WHEN cl.clr_addt_name IS NOT NULL THEN CONCAT(CONCAT(cl.clr_name, ' (',cl.clr_addt_name),')') ELSE cl.clr_name END) as clr_name"
+            (CASE WHEN cl.clr_addt_name IS NOT NULL THEN CONCAT(CONCAT(cl.clr_name, ' (',cl.clr_addt_name),')') ELSE cl.clr_name END) as clr_name,null as invoice_no,null as invoice_ex_factory_date"
         )
-        ->where([['po.po_qty','>',0],['po.sample_courier_document','<>',1],['po.is_closed','<>',1]])
+        ->where([['po.po_qty','>',0],['po.is_closed','<>',1],['po.sample_courier_document','<>',1],['po.close_type','<>',1]])
         ->whereIn('o.order_type',[1,5,7,9,10])
         ->whereRaw("DATE_ADD(po.po_ex_fty,INTERVAL 1 DAY) BETWEEN ? AND ?", [$fromDate, $toDate])
         ->whereNotExists(function($query) {
@@ -1135,7 +1136,52 @@ class DashboardController extends Controller
                 ->where('ecpi.export_master_id', '<>',0);
         })
         ->get();
-        // dd($po_list);
+        $po_with_invoice_list = DB::table('mr_purchase_order as po')
+        ->join('mbmcomm.export_child_po_info as epo','po.po_id','epo.mr_purchase_order_id')
+        ->join('mbmcomm.export_master as e','epo.export_master_id','e.id')
+        ->leftJoin('mr_order_entry as o', 'po.mr_order_entry_order_id', 'o.order_id') // Corrected table name
+        ->leftJoin('mr_style as s', 'o.mr_style_stl_id', 's.stl_id')
+        ->leftJoin('mr_buyer as b', 'o.mr_buyer_b_id', 'b.b_id')
+        ->leftJoin('hr_unit as u', 'o.unit_id', 'u.hr_unit_id')
+        ->leftJoin('mr_country as c', 'po.po_delivery_country', 'c.cnt_id')
+        ->leftJoin('mr_material_color as cl', 'po.clr_id', 'cl.clr_id')
+        ->leftJoin('mr_brand as br', 'o.mr_brand_br_id', 'br.br_id')
+        ->selectRaw(
+            "u.hr_unit_short_name as unit,
+            o.order_code,'po' as subject,
+            s.stl_no,
+            b.b_shortname as b_name,
+            b.b_id,
+            po.po_id as id,
+            po.po_no,
+            po.po_qty as qty,po.export_status,po.sample_courier_document,po.is_closed,
+            CASE WHEN o.lsa_status = 'LSA' THEN  REPLACE(FORMAT((po.selling_fob - (po.selling_fob * 0.03)),2),',','') ELSE po.selling_fob END selling_fob,
+            REPLACE(FORMAT(po.po_qty * (CASE WHEN o.lsa_status = 'LSA' THEN (po.selling_fob - (po.selling_fob * 0.03)) ELSE po.selling_fob END),2),',','') as value,
+            po.po_ex_fty as ex_fty_dt,
+            DATE_FORMAT( po.po_ex_fty, '%b-%Y') as month_year,
+            br.br_name,o.lsa_status,
+            c.cnt_name,
+            (CASE WHEN cl.clr_addt_name IS NOT NULL THEN CONCAT(CONCAT(cl.clr_name, ' (',cl.clr_addt_name),')') ELSE cl.clr_name END) as clr_name,
+            e.invoice_no,e.ex_factory_date as invoice_ex_factory_date"
+        )
+        ->where([['po.po_qty','>',0],['po.is_closed','<>',1],['po.sample_courier_document','<>',1],['po.close_type','<>',1]])
+        ->whereRaw("(epo.inv_qty - IFNULL(epo.transfer_qty,0)) > 0")
+        ->whereIn('o.order_type',[1,5,7,9,10])
+       ->where(function($q){
+            $q->where(function($q2){
+                $q2->where('e.is_hub',1)
+                ->whereNull('e.hub_ex_factory_date');
+            })
+            ->orWhere(function($q2){
+                $q2->where('e.is_hub','<>',1)
+                ->whereNull('e.ex_factory_date');
+            });
+        })
+        ->whereRaw("DATE_ADD(po.po_ex_fty,INTERVAL 1 DAY) BETWEEN ? AND ?", [$fromDate, $toDate])
+        ->get();
+
+        $po_list = collect($po_list)->merge($po_with_invoice_list);
+
         $po_ids = $po_list->pluck('id')->all();
 
         $challan_po_list = DB::table('mbm_production.pr_challan_child')

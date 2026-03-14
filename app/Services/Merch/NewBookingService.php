@@ -1463,7 +1463,7 @@ class NewBookingService
 
             if(count($all_details_info) > 0){
                  $stock_rows = array_filter($all_details_info, function ($row) {
-                    return !empty($row['stock_booking_qty']) && $row['stock_booking_qty'] > 0;
+                    return isset($row['stock_booking_qty']) && !empty($row['stock_booking_qty']) && $row['stock_booking_qty'] > 0;
                 });
                 if(count($stock_rows) == 0)
                 {
@@ -2402,102 +2402,105 @@ class NewBookingService
                                 $mrBookingDetails = MrBookingDetail::findOrFail($details['id']);
                                 $old_stock_booking_qty = $mrBookingDetails->stock_booking_qty;
                                 $mrBookingDetails->update(collect($details)->except(['id'])->all());
-                                if((int) $old_stock_booking_qty != (int) $details['stock_booking_qty'])
+                                if(isset($details['stock_booking_qty']))
                                 {
-                                    $stockBookings = StockBooking::where('subject_id',$details['id'])->where('subject_type',MrBookingDetail::class)->get();
-                                    if($stockBookings->isNotEmpty())
+                                    if((int) $old_stock_booking_qty != (int) $details['stock_booking_qty'])
                                     {
-                                        foreach ($stockBookings as $key => $stData) {
-                                            $stInventory = StInventory::where('id', $stData->sinv_id)->lockForUpdate()->first();
-                                            if (!$stInventory) {
-                                                continue;
-                                            }
-                                            $stInventory->stock_qty = $stInventory->stock_qty+$stData->booking_qty;
-                                            $stInventory->booking_qty = max(0,$stInventory->booking_qty-$stData->booking_qty);
-                                            $stInventory->save();
-
-                                            $stData->delete();
-                                        }
-
-                                    }
-
-                                    if($mrBookingDetails->stock_booking_qty > 0)
+                                        $stockBookings = StockBooking::where('subject_id',$details['id'])->where('subject_type',MrBookingDetail::class)->get();
+                                        if($stockBookings->isNotEmpty())
                                         {
-                                            $stock_booking_qty = (float) $mrBookingDetails->stock_booking_qty;
-                                            if($stock_booking_qty <= 0){
-                                                continue;
-                                            }
-                                            $shade_id = $mrBookingDetails->shade_id;
-                                            $tex_id   = $mrBookingDetails->tex_id;
-                                            $brand    = $mrBookingDetails->brand;
-                                            $unit_id = $booking_master_data->unit_id;
-                                            $sup_id  = $booking_master_data->booking_supplier_id;
-
-                                            // Find inventory
-                                            $inventories = StInventory::where([
-                                                'shade_id' => $shade_id,
-                                                'tex_id' => $tex_id,
-                                                'thread_brand' => $brand,
-                                                'unit_id' => $unit_id,
-                                                'sup_id' => $sup_id
-                                            ])->where('stock_qty','>',0)->lockForUpdate()->orderBy('id','asc')->get();
-
-                                            $remaining = $stock_booking_qty;
-
-                                            foreach ($inventories as $inv) {
-
-                                                if ($remaining <= 0) {
-                                                    break;
+                                            foreach ($stockBookings as $key => $stData) {
+                                                $stInventory = StInventory::where('id', $stData->sinv_id)->lockForUpdate()->first();
+                                                if (!$stInventory) {
+                                                    continue;
                                                 }
+                                                $stInventory->stock_qty = $stInventory->stock_qty+$stData->booking_qty;
+                                                $stInventory->booking_qty = max(0,$stInventory->booking_qty-$stData->booking_qty);
+                                                $stInventory->save();
 
-                                                $available = $inv->stock_qty;
-
-                                                if ($available >= $remaining) {
-
-                                                    $deduct = $remaining;
-
-                                                    $inv->stock_qty = $available - $deduct;
-                                                    $inv->booking_qty = ($inv->booking_qty ?? 0) + $deduct;
-                                                    $inv->save();
-
-                                                    StockBooking::create([
-                                                        'sinv_id' => $inv->id,
-                                                        'order_id' => $item->order_id ?? null,
-                                                        'bom_id' => $item->bom_id ?? null,
-                                                        'subject_id' => $mrBookingDetails->id,
-                                                        'subject_type' => MrBookingDetail::class,
-                                                        'booking_qty' => $deduct,
-                                                        'created_by' => auth()->id()
-                                                    ]);
-
-                                                    $remaining = 0;
-
-                                                } else {
-
-                                                    $deduct = $available;
-
-                                                    $inv->stock_qty = 0;
-                                                    $inv->booking_qty = ($inv->booking_qty ?? 0) + $deduct;
-                                                    $inv->save();
-
-                                                    StockBooking::create([
-                                                        'sinv_id' => $inv->id,
-                                                        'order_id' => $item->order_id ?? null,
-                                                        'bom_id' => $item->bom_id ?? null,
-                                                        'subject_id' => $mrBookingDetails->id,
-                                                        'subject_type' => MrBookingDetail::class,
-                                                        'booking_qty' => $deduct,
-                                                        'created_by' => auth()->id()
-                                                    ]);
-
-                                                    $remaining -= $deduct;
-                                                }
+                                                $stData->delete();
                                             }
-                                            if($remaining > 0){
-                                                DB::rollBack();
-                                                return $data['message'] = 'Insufficient stock available!';
-                                            }
+
                                         }
+
+                                        if($mrBookingDetails->stock_booking_qty > 0)
+                                            {
+                                                $stock_booking_qty = (float) $mrBookingDetails->stock_booking_qty;
+                                                if($stock_booking_qty <= 0){
+                                                    continue;
+                                                }
+                                                $shade_id = $mrBookingDetails->shade_id;
+                                                $tex_id   = $mrBookingDetails->tex_id;
+                                                $brand    = $mrBookingDetails->brand;
+                                                $unit_id = $booking_master_data->unit_id;
+                                                $sup_id  = $booking_master_data->booking_supplier_id;
+
+                                                // Find inventory
+                                                $inventories = StInventory::where([
+                                                    'shade_id' => $shade_id,
+                                                    'tex_id' => $tex_id,
+                                                    'thread_brand' => $brand,
+                                                    'unit_id' => $unit_id,
+                                                    'sup_id' => $sup_id
+                                                ])->where('stock_qty','>',0)->lockForUpdate()->orderBy('id','asc')->get();
+
+                                                $remaining = $stock_booking_qty;
+
+                                                foreach ($inventories as $inv) {
+
+                                                    if ($remaining <= 0) {
+                                                        break;
+                                                    }
+
+                                                    $available = $inv->stock_qty;
+
+                                                    if ($available >= $remaining) {
+
+                                                        $deduct = $remaining;
+
+                                                        $inv->stock_qty = $available - $deduct;
+                                                        $inv->booking_qty = ($inv->booking_qty ?? 0) + $deduct;
+                                                        $inv->save();
+
+                                                        StockBooking::create([
+                                                            'sinv_id' => $inv->id,
+                                                            'order_id' => $item->order_id ?? null,
+                                                            'bom_id' => $item->bom_id ?? null,
+                                                            'subject_id' => $mrBookingDetails->id,
+                                                            'subject_type' => MrBookingDetail::class,
+                                                            'booking_qty' => $deduct,
+                                                            'created_by' => auth()->id()
+                                                        ]);
+
+                                                        $remaining = 0;
+
+                                                    } else {
+
+                                                        $deduct = $available;
+
+                                                        $inv->stock_qty = 0;
+                                                        $inv->booking_qty = ($inv->booking_qty ?? 0) + $deduct;
+                                                        $inv->save();
+
+                                                        StockBooking::create([
+                                                            'sinv_id' => $inv->id,
+                                                            'order_id' => $item->order_id ?? null,
+                                                            'bom_id' => $item->bom_id ?? null,
+                                                            'subject_id' => $mrBookingDetails->id,
+                                                            'subject_type' => MrBookingDetail::class,
+                                                            'booking_qty' => $deduct,
+                                                            'created_by' => auth()->id()
+                                                        ]);
+
+                                                        $remaining -= $deduct;
+                                                    }
+                                                }
+                                                if($remaining > 0){
+                                                    DB::rollBack();
+                                                    return $data['message'] = 'Insufficient stock available!';
+                                                }
+                                            }
+                                    }
                                 }
                                 
                             }
@@ -2594,7 +2597,7 @@ class NewBookingService
             }
             if(count($all_details_info) > 0){
                  $stock_rows = array_filter($all_details_info, function ($row) {
-                    return !empty($row['stock_booking_qty']) && $row['stock_booking_qty'] > 0;
+                    return isset($row['stock_booking_qty']) && !empty($row['stock_booking_qty']) && $row['stock_booking_qty'] > 0;
                 });
                 if(count($stock_rows) == 0)
                 {

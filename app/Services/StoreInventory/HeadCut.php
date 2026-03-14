@@ -135,7 +135,7 @@ class HeadCut
             })
             ->whereNotNull('f.headcut_by');
 
-            $summaries = (clone $baseQuery)->groupBy(
+        $summaries = (clone $baseQuery)->groupBy(
                 DB::raw('DATE(f.headcut_date)'), 
                 // 'f.time_slot',
                 DB::raw("CASE WHEN f.headcut_date BETWEEN '2026-02-18' AND '2026-03-20' AND f.time_slot = '6 AM - 7 AM' THEN '8 AM - 9 AM' WHEN f.headcut_date BETWEEN '2026-02-18' AND '2026-03-20' AND f.time_slot = '7 AM - 8 AM' THEN '9 AM - 10 AM' ELSE f.time_slot END"),
@@ -256,7 +256,8 @@ class HeadCut
                 DB::raw('DATE(f.headcut_date)'), 
                 // 'time_slot', 
                 DB::raw("CASE WHEN f.headcut_date BETWEEN '2026-02-18' AND '2026-03-20' AND f.time_slot = '6 AM - 7 AM' THEN '8 AM - 9 AM' WHEN f.headcut_date BETWEEN '2026-02-18' AND '2026-03-20' AND f.time_slot = '7 AM - 8 AM' THEN '9 AM - 10 AM' ELSE f.time_slot END"),
-                'gi.mr_buyer_b_id', 
+                'gi.mr_buyer_b_id',
+                'f.headcut_table',
                 // 'gi.mr_supplier_id', 
                 // 'f.art_id', 
                 // 'f.item_id'

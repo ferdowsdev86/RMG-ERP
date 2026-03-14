@@ -117,6 +117,7 @@ class BillingMasterController extends BaseController
 
         $qry = DB::table('pms.billing_master as bm')
         ->join('pms.purchase_orders as po', 'bm.po_id', 'po.id')
+        ->join('pms.cost_centres as cc', 'cc.id', 'po.cost_centre_id')
         ->join('mr_supplier as sp', 'sp.sup_id', 'bm.supplier_id')
         ->join('hr_unit as u', 'u.hr_unit_id', 'po.hr_unit_id')
         ->join('users as usr', 'usr.id', 'bm.created_by')
@@ -142,10 +143,28 @@ class BillingMasterController extends BaseController
             'po.reference_no as po_no',
             'u.hr_unit_short_name as unit',
             'usr.name as createdby',
+            'cc.name as dept',
+            'po.id as po_id',
+            'po.discount',
+            'po.vat',
+            'po.gross_price',
             DB::raw('DATE(bm.created_at) as created_at')
         )
         ->orderBy('bm.created_at', 'desc')
-        ->get();
+        ->get()
+        ->map(function($item){
+            $item->po_items = DB::table('pms.purchase_order_items as poi')
+                ->join('pms.products as p', 'p.id', 'poi.product_id')
+                ->select(
+                    'p.name as item',
+                    'poi.unit_price',
+                    'poi.qty',
+                    'poi.sub_total_price as sub_total'
+                )
+                ->where('poi.po_id', $item->po_id)
+                ->get();
+            return $item;
+        });
         return $qry;
     }
 

@@ -100,13 +100,31 @@ class ShipmentCostAnalysisController extends Controller
             ->when($this->buyer_id,fn($q)=>$q->where('o.mr_buyer_b_id',$this->buyer_id))
             ->when($this->stl_id,fn($q)=>$q->where('o.mr_style_stl_id',$this->stl_id))
             ->when($this->order_id,fn($q)=>$q->where('o.order_id',$this->order_id))
-            ->when($this->from_date && $this->to_date,fn($q)=>$q->whereBetween('e.ex_factory_date',[$this->from_date,$this->to_date]))
+            ->when($this->from_date && $this->to_date,fn($q)=>$q->whereBetween('e.finance_vessel_sail',[$this->from_date,$this->to_date]))
             ->selectRaw('o.order_id,o.order_code,o.unit_id,o.mr_buyer_b_id as buyer_id,s.stl_id,s.stl_no,o.order_qty,o.order_delivery_date,e.elc_no,
-            SUM(po.inv_qty) as shipped_qty,SUM(po.value) as shipped_value')
+                po.inv_qty as shipped_qty,po.value as shipped_value,e.inspection_charge,e.pli_discount,e.spl_discount,e.transport_charge,e.total_discount_amount,e.invoice_value')
             ->whereNull('po.hub_export_master_id')
-            ->groupBy('o.order_id')
+            // ->groupBy('o.order_id')
             ->orderBy('o.unit_id','asc')
-            ->get();
+             ->get()->map(function($q){
+                if($q->buyer_id == 51)
+                {
+                    $q->shipped_value = number_format($q->shipped_value - ($q->inspection_charge/100 * $q->shipped_value),2,'.','');
+                }elseif ($q->buyer_id == 44) {
+                    $q->shipped_value = number_format($q->shipped_value - ((($q->pli_discount ?? 0)+($q->spl_discount ?? 0))/100 * $q->shipped_value) + ($q->shipped_qty*($q->transport_charge??0)),2,'.','');
+                }elseif ($q->buyer_id == 167) {
+                    $q->shipped_value = number_format($q->shipped_value - ($q->shipped_value * (($q->total_discount_amount??0)/$q->invoice_value)),2,'.','');
+                }elseif ($q->buyer_id == 171) {
+                    $q->shipped_value = number_format($q->shipped_value - (($q->shipped_value*0.05)+($q->shipped_value*0.011)),2,'.','');
+                }
+                return $q;
+            })->groupBy('order_id')->map(function($q){
+                $order_info = $q->first();
+                $order_info->shipped_qty = $q->sum('shipped_qty');
+                $order_info->shipped_value = round($q->sum('shipped_value'),2);
+                $order_info->ship_unit_price = $order_info->shipped_value > 0 && $order_info->shipped_qty > 0 ? round($order_info->shipped_value/$order_info->shipped_qty,2) : 0;
+                return $order_info;
+            });
         }
         
 

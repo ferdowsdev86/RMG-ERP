@@ -339,7 +339,7 @@
                                                                     {{ parseFloat(clr.costing_consumption).toFixed(4) }}
                                                                 </td>
                                                                 <td style="text-align: center;">
-                                                                    {{ parseFloat(clr.pi_consumption).toFixed(4) }}
+                                                                    {{ parseFloat(clr.clr_pi_consumption).toFixed(4) }}
                                                                 </td>
                                                                 <td style="text-align: center;">
                                                                     <!-- {{ parseFloat(clr.consumption).toFixed(4) }} -->
@@ -352,7 +352,7 @@
                                                                 </td>
                                                                 <td style="text-align: center;">
                                                                     {{
-                                                                        parseFloat(clr.pi_qty).toFixed(2)
+                                                                        parseFloat(clr.clr_pi_qty).toFixed(2)
                                                                     }}
                                                                 </td>
                                                                 

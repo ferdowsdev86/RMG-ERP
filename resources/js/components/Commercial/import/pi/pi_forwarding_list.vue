@@ -216,7 +216,7 @@
                                                             v-if="row.management_approval_status == '0'"
                                                             class="badge badge-warning"
                                                             :title="`${row.management_reject_reason ?? ''}`">
-                                                            Pending
+                                                            Management Reviewing
                                                         </span>
 
                                                         <span :style="`text-transform: ${column.textTransform}`"

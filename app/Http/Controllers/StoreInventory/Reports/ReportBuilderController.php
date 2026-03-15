@@ -7060,12 +7060,12 @@ class ReportBuilderController extends Controller
         // dd($category);
         $query = DB::table('mbm_store_inventory.stock_bookings as sb')
             ->join('mbm_store_inventory.st_inventory as si', 'sb.ref_sinv_id', '=', 'si.id')
-            ->join('mr_booking_details as bd', 'sb.subject_id', '=', 'bd.id')
-            ->join('mr_supplier as sup', 'si.sup_id', '=', 'sup.sup_id')
-            ->join('mr_booking as b', 'bd.booking_id', '=', 'b.id')
+            ->leftJoin('mr_booking_details as bd', 'sb.subject_id', '=', 'bd.id')
+            ->leftJoin('mr_supplier as sup', 'si.sup_id', '=', 'sup.sup_id')
+            ->leftJoin('mr_booking as b', 'bd.booking_id', '=', 'b.id')
             ->leftJoin('mr_booking_masters as bm', 'b.booking_master_id', '=', 'bm.id')
-            ->join('users as u', 'sb.created_by', '=', 'u.id')
-            ->join('mr_order_entry as o', 'sb.order_id', '=', 'o.order_id')
+            ->leftJoin('users as u', 'sb.created_by', '=', 'u.id')
+            ->leftJoin('mr_order_entry as o', 'sb.order_id', '=', 'o.order_id')
             ->leftJoin('mr_order_entry as o2', 'sb.previous_order_id', '=', 'o2.order_id')
             ->leftJoin('mr_supplier_shades as s', 'si.shade_id', '=', 's.id')
             ->leftJoin('mr_tex_count as t', 'si.tex_id', '=', 't.id')
@@ -7120,7 +7120,7 @@ class ReportBuilderController extends Controller
             ->get();
 
         $units = collect(unit_by_id())->pluck('hr_unit_short_name', 'hr_unit_id');
-
+        // dd($query, collect($query)->sum('booking_qty'));
         return $query->groupBy('group_key')->map(function ($items) use ($units) {
 
             $first = $items->first();

@@ -63,7 +63,7 @@ const router = new VueRouter({
         {
             path: '/merch/new-booking/create',
             name: 'bookingCreate',
-            component: () => import('../components/Merch/booking/Create'),
+            component: () => import('../components/Merch/new-booking/Create'),
             meta:{
                 title: 'Booking Create',
             },

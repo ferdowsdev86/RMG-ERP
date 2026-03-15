@@ -205,6 +205,7 @@ class EntryController extends Controller
     }
 
     public function new_index(){
+        // dd(User::permission('TT Bill Submiitter')->pluck('name')->sort()->implode(', '));
         $this->unit2entries();
         $coa_ids = DB::table('pms.chart_of_accounts')
         ->select(

@@ -77,7 +77,7 @@ class TestXYZController extends Controller
     public function rfidUpdate()
     {
         return '';
-        
+         
         $twoDaysAgo = now()->subDays(2)->toDateString();
 
         $requisitions = DB::table('mr_sample_requisition_stage as rs')

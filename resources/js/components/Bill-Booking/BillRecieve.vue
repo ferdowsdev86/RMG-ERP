@@ -738,7 +738,7 @@
                             </div>
 
                             <div class="col-3" style="margin-top: 0px;">
-                                <div class="form-group has-float-label" style="margin-bottom: 0px;">
+                                <div class="form-group has-float-label" :class="Number(fields.amount) > 500000 ? 'has-required' : ''" style="margin-bottom: 0px;">
                                     <div class="form-group has-float-label" style="margin-bottom: 0px;">
                                         <textarea class="form-control" rows="1" :id="'remarks'"
                                                     v-model="fields.remarks"></textarea>
@@ -2498,6 +2498,11 @@ export default {
         save() {
             if(this.btnDisable)
             {
+                return;
+            }
+
+            if(Number(this.fields.amount) > 500000 && this.fields.remarks == ''){
+                $.notify('Please input remarks as your bill amount is more than 500000', 'error');
                 return;
             }
             this.fields.truck_no = this.truck_no;

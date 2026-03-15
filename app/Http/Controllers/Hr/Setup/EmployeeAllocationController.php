@@ -163,6 +163,9 @@ class EmployeeAllocationController extends Controller
         $dates    = explode(',', $request->dates);
         $tableName = get_att_table($unitId);
 
+        // dd($shift);
+        $night_flag = $shift == 2 ? 1 : 0;
+
         // Get existing allocations
         $existingAllocations = DB::table('hr_line_incentive')
             ->where('unit_id', $unitId)
@@ -182,6 +185,7 @@ class EmployeeAllocationController extends Controller
         $presentEmployeesSubQuery = DB::table('hr_attendance_ceil as att_sub')
             ->select('att_sub.as_id')
             ->where('att_sub.line_id', $lineId)
+            ->where('att_sub.night_flag', $night_flag)
             ->whereIn('att_sub.in_date', $dates)
             ->groupBy('att_sub.as_id')
             ->havingRaw('COUNT(DISTINCT att_sub.in_date) = ?', [count($dates)]);
@@ -201,6 +205,7 @@ class EmployeeAllocationController extends Controller
             )
             ->whereNotNull('emp.trade_id')
             ->where('att.line_id', $lineId)
+            ->where('att.night_flag', $night_flag)
             ->whereIn('att.in_date', $dates)
              ->groupBy('emp.trade_id', 'att.in_date')
             ->get();
@@ -269,7 +274,7 @@ class EmployeeAllocationController extends Controller
         }
 
         $finalEmployees = $finalEmployees->sortBy('date')->sortBy('trade_id')->values();
-            $lineData = DB::table('hr_line')->where('hr_line_id', $lineId)->first();
+        $lineData = DB::table('hr_line')->where('hr_line_id', $lineId)->first();
         // Efficiency data
         // dd($lineData->opr_id);
         $efficiencyData = collect([]);

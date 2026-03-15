@@ -283,26 +283,32 @@ class CuttingReconciliationReportController extends Controller
 
 
 
-        $store_order_and_aw_clr_wise_received_data = DB::table('mbm_store_inventory.fabric_color_rolls')
-            ->whereIn('order_id', $order_ids)
-            ->whereIn('aw_clr_id', $clr_ids)
-            ->where('unit_id','<>',16)
-            ->selectRaw("order_id, aw_clr_id,
-                SUM(COALESCE(act_yds,inv_yds)) as rcv_qty, 
-                CASE WHEN aw_clr_addt_name IS NOT NULL 
-                    THEN CONCAT(aw_clr_name,' (',aw_clr_addt_name,')') 
+        $store_order_and_aw_clr_wise_received_data = DB::table('mbm_store_inventory.fabric_color_rolls as fcr')
+            ->join('mbm_store_inventory.gate_in as g','fcr.gi_id','g.id')
+            ->whereIn('fcr.order_id', $order_ids)
+            ->whereIn('fcr.aw_clr_id', $clr_ids)
+            ->where('fcr.unit_id','<>',16)
+            ->where('g.packing_status',2)
+            ->whereIn('fcr.roll_type',[1,2,3])
+            ->selectRaw("fcr.order_id, fcr.aw_clr_id,
+                SUM(COALESCE(fcr.act_yds,fcr.inv_yds)) as rcv_qty, 
+                CASE WHEN fcr.aw_clr_addt_name IS NOT NULL 
+                    THEN CONCAT(fcr.aw_clr_name,' (',fcr.aw_clr_addt_name,')') 
                     ELSE aw_clr_name 
                 END as clr_name,
-                CONCAT_WS('_',order_id,aw_clr_id) as order_color,gi_order_id as ref_order_id")
-            ->groupBy('order_id', 'aw_clr_id', 'aw_clr_name', 'aw_clr_addt_name','gi_order_id');
+                CONCAT_WS('_',fcr.order_id,fcr.aw_clr_id) as order_color,fcr.gi_order_id as ref_order_id")
+            ->groupBy('fcr.order_id', 'fcr.aw_clr_id', 'fcr.aw_clr_name', 'fcr.aw_clr_addt_name','fcr.gi_order_id');
 
         $store_gi_order_and_gi_clr_wise_received_data = DB::table('mbm_store_inventory.fabric_color_rolls as fcr')
+            ->join('mbm_store_inventory.gate_in as g','fcr.gi_id','g.id')
             ->join('mr_material_color as c', 'fcr.gi_clr_id', '=', 'c.clr_id')
             ->whereIn('fcr.gi_order_id', $order_ids)
             ->whereIn('fcr.gi_clr_id', $clr_ids)
             ->whereNull('fcr.order_id')
             ->whereNull('fcr.aw_clr_id')
              ->where('fcr.unit_id','<>',16)
+             ->where('g.packing_status',2)
+            ->whereIn('fcr.roll_type',[1,2,3])
             ->selectRaw("fcr.gi_order_id as order_id, fcr.gi_clr_id as aw_clr_id,
                 SUM(COALESCE(fcr.act_yds, fcr.inv_yds)) as rcv_qty,
                 CASE WHEN c.clr_addt_name IS NOT NULL 

@@ -84,39 +84,11 @@
                 background-color: #f9f9f9;
             }
 
-            .signature-section {
-                margin-top: 100px;
-                display: flex;
-                justify-content: space-between;
-            }
-
-            .signature-box {
-                text-align: center;
-                width: 160px;
-            }
-
-            .signature-line {
-                border-top: 1px dashed #000;
-                padding-top: 5px;
-                margin-top: 50px;
-            }
-
-            /* =========================
-                        PRINT STYLES
-                    ========================= */
-
             @media print {
-
                 @page {
-                    size: A4 portrait;
+                    size: A4 portrait; /* Changed to landscape for more horizontal space */
+                    margin: 1cm;
                 }
-
-                /* body {
-                            background: #fff;
-                            font-size: 11px;
-                            -webkit-print-color-adjust: exact;
-                            print-color-adjust: exact;
-                        } */
 
                 .no-print,
                 .spinner,
@@ -142,16 +114,26 @@
                     padding: 10px;
                 }
 
+                /* Print-specific table styles */
+                .table-container {
+                    overflow-x: visible;
+                    border: none;
+                }
+
                 table#allocationTable {
                     width: 100%;
-                    table-layout: fixed;
+                    table-layout: auto;
                     font-size: 10px;
+                    page-break-inside: auto;
                 }
 
                 table#allocationTable th {
-                    /* padding: 4px !important; */
-                    /* border: 1px solid #000 !important; */
-                    word-wrap: break-word;
+                    margin-top: 40px;
+                    font: 8px;
+                }
+
+                table#allocationTable td{
+                    white-space: nowrap; /* Keep no-wrap in print */
                 }
 
                 thead {
@@ -161,12 +143,6 @@
                 tr {
                     page-break-inside: avoid;
                 }
-
-                .signature-section {
-                    margin-top: 60px;
-                    page-break-inside: avoid;
-                }
-
                 .row {
                     display: flex;
                     flex-wrap: wrap;
@@ -181,12 +157,14 @@
                     width: 34%;
                     float: left;
                 }
-
             }
         </style>
     @endpush
 
     <div class="main-content bg-white">
+        <a href="{{ route('incentive.allocations.list') }}" class="btn btn-primary btn-lg px-5 py-3">
+            <i class="fa fa-arrow-left"></i> Back to List
+        </a>
         <div class="main-content-inner">
             <div class="container-fluid">
                 <div class="header-section text-center">
@@ -202,15 +180,17 @@
                                 <!-- Left Side Column -->
                                 <div class="col-md-8">
                                     <div class="mb-2">
-                                        Line No: <span class="text-success">{{ $incentiveData->hr_line_name ?? '-' }}</span>
+                                        Line No: <span class="text-success"
+                                            id="lineNo">{{ $incentiveData->hr_line_name ?? '-' }}</span>
                                     </div>
                                     <div class="mb-2">
                                         Buyer Name:
-                                        <span class="text-success">{{ $incentiveData->buyers ?? '-' }}</span>
+                                        <span class="text-success" id="buyerName">{{ $incentiveData->buyers ?? '-' }}</span>
                                     </div>
                                     <div class="mb-2">
                                         Style No:
-                                        <span class="text-success">{{ $incentiveData->style_nos ?? '-' }}</span>
+                                        <span class="text-success"
+                                            id="styleNo">{{ $incentiveData->style_nos ?? '-' }}</span>
                                     </div>
                                 </div>
 
@@ -218,7 +198,7 @@
                                 <div class="col-md-4">
                                     <div class="info-row">
                                         <span class="info-label">Plan Average EIF%:</span>
-                                        <span class="info-value">65%-70%-75%</span>
+                                        <span class="info-value" id="planAverage">65%-70%-75%</span>
                                     </div>
 
                                     @php
@@ -229,7 +209,6 @@
                                         if ($efficiencyData->isNotEmpty()) {
                                             foreach ($efficiencyData as $eff) {
                                                 $value = $eff->avg_efficiency ?? 0;
-
                                                 $avgEfficiency += $value;
                                                 $count++;
 
@@ -237,32 +216,23 @@
                                                     $minEfficiency = $value;
                                                 }
                                             }
-
                                             $avgEfficiency = $count > 0 ? $avgEfficiency / $count : 0;
                                         }
                                     @endphp
 
-                                    {{-- <div class="info-row">
-                                        <span class="info-label">EFFICIENCY (AVG):</span>
-                                        <span class="info-value">
-                                            {{ number_format($avgEfficiency, 2) }}%
-                                        </span>
-                                    </div> --}}
-
                                     <div class="info-row">
                                         <span class="info-label">EFFICIENCY:</span>
-                                        <span class="info-value">
+                                        <span class="info-value" id="efficiency">
                                             {{ $minEfficiency !== null ? number_format($minEfficiency, 2) : 0 }}%
                                         </span>
                                     </div>
 
                                     <div class="info-row">
                                         <span class="info-label">Working Day:</span>
-                                        <span class="info-value">{{ count($dates) }} Days</span>
+                                        <span class="info-value" id="workingDay">{{ count($dates) }} Days</span>
                                     </div>
                                 </div>
                             </div>
-
                         </div>
                     </div>
                 </div>
@@ -270,7 +240,7 @@
                 <div class="pl-2 mb-4">
                     <div class="info-row">
                         <span class="info-label">Bill Period Date:</span>
-                        <span class="info-value">
+                        <span class="info-value" id="billPeriod">
                             @if (!empty($dates))
                                 @php
                                     $startDate = \Carbon\Carbon::parse($dates[0]);
@@ -291,13 +261,13 @@
                 </div>
 
                 {{-- Spinner --}}
-                <div class="spinner"><i class="fa fa-spinner fa-spin"></i> Loading...</div>
+                <div class="spinner" id="spinner"><i class="fa fa-spinner fa-spin"></i> Generating Excel...</div>
 
                 <div class="table-responsive">
                     <table id="allocationTable" class="table table-bordered">
                         <thead>
                             <tr>
-                                <th>S.I. No</th>
+                                <th>SL No</th>
                                 <th>Name</th>
                                 <th>Card No.</th>
                                 <th>Designation</th>
@@ -310,8 +280,12 @@
                         </thead>
                         <tbody>
                             @if (isset($formattedData) && count($formattedData) > 0)
-                                @php $sl = 1; @endphp
+                                @php
+                                    $sl = 1;
+                                    $totalAmount = 0;
+                                @endphp
                                 @foreach ($formattedData as $employee)
+                                    @php $totalAmount += $employee['total_amount']; @endphp
                                     <tr>
                                         <td>{{ $sl++ }}</td>
                                         <td>{{ $employee['as_name'] }}</td>
@@ -331,10 +305,10 @@
                                 @endforeach
 
                                 {{-- Grand Total Row --}}
-                                <tr style="font-weight: bold; background-color: #f2f2f2;">
+                                <tr style="font-weight: bold; background-color: #f2f2f2;" id="grandTotalRow">
                                     <td colspan="{{ count($dates) + 4 }}" class="text-end" style="text-align: right;">GRAND
                                         TOTAL:</td>
-                                    <td>৳ {{ number_format($formattedData->sum('total_amount'), 2) }}</td>
+                                    <td>{{ number_format($totalAmount, 2) }} TK</td>
                                     <td>-</td>
                                 </tr>
                             @else
@@ -357,7 +331,7 @@
                     $decimal = round(($totalAmount - $whole) * 100);
                 @endphp
 
-                <div class="text-left mt-4"
+                <div class="text-left mt-4" id="inwords"
                     style="font-size: 16px; border: 1px solid #000; padding: 10px; border-radius: 5px;">
                     <strong>Inwords</strong> : {{ numberToWords($whole) }} Taka
                     @if ($decimal > 0)
@@ -366,36 +340,13 @@
                     Only.
                 </div>
 
-                {{-- <div class="signature-section">
-                    <div class="signature-box">
-                        <div class="signature-line">Prepared By</div>
-                    </div>
-                    <div class="signature-box">
-                        <div class="signature-line">AGM / DMG (Production)</div>
-                    </div>
-                    <div class="signature-box">
-                        <div class="signature-line">DGM (HRD & M)</div>
-                    </div>
-                    <div class="signature-box">
-                        <div class="signature-line">GM (IE)</div>
-                    </div>
-                </div>
-
-                <div class="signature-section mt-5">
-                    <div class="signature-box">
-                        <div class="signature-line">Received By</div>
-                    </div>
-                    <div class="signature-box">
-                        <div class="signature-line">Authorized By</div>
-                    </div>
-                </div> --}}
-
+                <!-- Action Buttons -->
                 <div class="row mt-4 no-print">
                     <div class="col-md-12 text-center">
-                        <a href="{{ route('incentive.allocations.list') }}" class="btn btn-primary btn-lg px-5 py-3">
-                            <i class="fa fa-arrow-left"></i> Back to List
-                        </a>
-                        <button type="button" class="btn btn-success btn-lg px-5 py-3" onclick="window.print()">
+                        <button type="button" class="tn btn-success btn-lg px-5 py-3" id="excelExportBtn">
+                           <i class="fa fa-list"></i> Export to Excel
+                        </button>
+                        <button type="button" class="btn btn-secondary btn-lg px-5 py-3" onclick="window.print()">
                             <i class="fa fa-print"></i> Print Report
                         </button>
                     </div>
@@ -410,8 +361,6 @@
             $hyphen = ' ';
             $conjunction = ' and ';
             $separator = ' ';
-            $negative = 'Negative ';
-            $decimal = ' point ';
             $dictionary = [
                 0 => 'Zero',
                 1 => 'One',
@@ -479,9 +428,190 @@
     @endphp
 
     @push('js')
+        <!-- Add SheetJS (XLSX) library -->
+        <script src="https://cdn.sheetjs.com/xlsx-0.20.2/package/dist/xlsx.full.min.js"></script>
+
         <script>
             $(document).ready(function() {
-                $('.spinner').hide();
+                $('#spinner').hide();
+
+                // Excel Export Function
+                $('#excelExportBtn').on('click', function() {
+                    // Show spinner
+                    $('#spinner').show();
+
+                    // Disable button to prevent double click
+                    $(this).prop('disabled', true);
+
+                    // Small delay to show spinner
+                    setTimeout(function() {
+                        generateExcel();
+                    }, 100);
+                });
+
+                function generateExcel() {
+                    try {
+                        // Collect all data from the page
+                        const companyName = $('.company-name').text().trim();
+                        const incentiveTitle = $('.incentive-title').text().trim();
+                        const lineNo = $('#lineNo').text().trim();
+                        const buyerName = $('#buyerName').text().trim();
+                        const styleNo = $('#styleNo').text().trim();
+                        const planAverage = $('#planAverage').text().trim();
+                        const efficiency = $('#efficiency').text().trim();
+                        const workingDay = $('#workingDay').text().trim();
+                        const billPeriod = $('#billPeriod').text().trim();
+                        const inwords = $('#inwords').text().trim();
+
+                        // Prepare data array for Excel
+                        let excelData = [];
+
+                        // Add header information
+                        excelData.push([companyName]);
+                        excelData.push([incentiveTitle]);
+                        excelData.push([]);
+                        excelData.push(['Line No:', lineNo]);
+                        excelData.push(['Buyer Name:', buyerName]);
+                        excelData.push(['Style No:', styleNo]);
+                        excelData.push(['Plan Average EIF%:', planAverage]);
+                        excelData.push(['EFFICIENCY (MIN):', efficiency]);
+                        excelData.push(['Working Day:', workingDay]);
+                        excelData.push(['Bill Period Date:', billPeriod]);
+                        excelData.push([]);
+
+                        // Get table headers
+                        const headers = [];
+                        $('#allocationTable thead th').each(function() {
+                            headers.push($(this).text().trim());
+                        });
+                        excelData.push(headers);
+
+                        // Get table body data (excluding grand total row)
+                        let grandTotalRow = null;
+                        $('#allocationTable tbody tr').each(function() {
+                            const row = $(this);
+                            const rowData = [];
+
+                            // Check if this is grand total row
+                            if (row.find('td').length > 0 && row.find('td:first').text().includes(
+                                    'GRAND TOTAL')) {
+                                grandTotalRow = row;
+                                return true; // continue
+                            }
+
+                            row.find('td').each(function() {
+                                rowData.push($(this).text().trim());
+                            });
+
+                            if (rowData.length > 0) {
+                                excelData.push(rowData);
+                            }
+                        });
+
+                        // Add grand total row if exists
+                        if (grandTotalRow) {
+                            const grandTotalData = [];
+                            grandTotalRow.find('td').each(function() {
+                                grandTotalData.push($(this).text().trim());
+                            });
+                            excelData.push(grandTotalData);
+                        }
+
+                        // Add inwords
+                        excelData.push([]);
+                        excelData.push([inwords]);
+
+                        // Add signature section
+                        excelData.push([]);
+                        excelData.push([]);
+                        excelData.push([]);
+                        excelData.push([]);
+                        excelData.push([]);
+
+                        // Create workbook and worksheet
+                        const wb = XLSX.utils.book_new();
+                        const ws = XLSX.utils.aoa_to_sheet(excelData);
+
+                        // Set column widths (adjust based on your data)
+                        const colWidths = [{
+                                wch: 10
+                            }, // A: SI No
+                            {
+                                wch: 30
+                            }, // B: Name
+                            {
+                                wch: 15
+                            }, // C: Card No
+                            {
+                                wch: 25
+                            }, // D: Designation
+                        ];
+
+                        // Add widths for date columns (estimate based on number of dates)
+                        const dateCount = headers.length - 5; // Subtract SI, Name, Card, Designation, Amount, Remarks
+                        for (let i = 0; i < dateCount; i++) {
+                            colWidths.push({
+                                wch: 15
+                            }); // Date columns
+                        }
+
+                        // Add widths for Amount and Remarks
+                        colWidths.push({
+                            wch: 15
+                        }); // Amount
+                        colWidths.push({
+                            wch: 15
+                        }); // Remarks
+
+                        ws['!cols'] = colWidths;
+
+                        // Merge title cells
+                        ws['!merges'] = [{
+                                s: {
+                                    r: 0,
+                                    c: 0
+                                },
+                                e: {
+                                    r: 0,
+                                    c: headers.length - 1
+                                }
+                            }, // Company name
+                            {
+                                s: {
+                                    r: 1,
+                                    c: 0
+                                },
+                                e: {
+                                    r: 1,
+                                    c: headers.length - 1
+                                }
+                            } // Incentive title
+                        ];
+
+                        // Add the worksheet to workbook
+                        XLSX.utils.book_append_sheet(wb, ws, 'Production Incentive');
+
+                        // Generate filename with current date
+                        const date = new Date();
+                        const dateStr = date.getFullYear() + '-' +
+                            String(date.getMonth() + 1).padStart(2, '0') + '-' +
+                            String(date.getDate()).padStart(2, '0');
+                        const filename = `production_incentive_${lineNo.replace(/\s+/g, '_')}_${dateStr}.xlsx`;
+
+                        // Download the file
+                        XLSX.writeFile(wb, filename);
+
+                        // Hide spinner and enable button
+                        $('#spinner').hide();
+                        $('#excelExportBtn').prop('disabled', false);
+
+                    } catch (error) {
+                        console.error('Excel generation error:', error);
+                        alert('Error generating Excel file. Please try again.');
+                        $('#spinner').hide();
+                        $('#excelExportBtn').prop('disabled', false);
+                    }
+                }
             });
         </script>
     @endpush

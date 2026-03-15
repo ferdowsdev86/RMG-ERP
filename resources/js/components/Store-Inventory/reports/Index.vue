@@ -108,7 +108,7 @@
                         <!-- Start :: Available Columns Checkbox -->
                         <div class="report_format_section">
                             <hr />
-                            <div v-if="fields.report_type === 'initial_inventory' || fields.report_type === 'challan_received'" class="form-group has-float-label select-search-group capitalize">
+                            <div v-if="fields.report_type === 'initial_inventory' || fields.report_type === 'challan_received' || fields.report_type === 'booking_report'" class="form-group has-float-label select-search-group capitalize">
                                 <v-select v-model="fields.category" :options="categories" label="key" :reduce="(report_type) => report_type.value" id="category" placeholder="Type To Search category"></v-select>
                                 <label for="category">Category</label>
                             </div>

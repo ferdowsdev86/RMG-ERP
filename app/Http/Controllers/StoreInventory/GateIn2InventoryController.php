@@ -6472,7 +6472,8 @@ class GateIn2InventoryController extends Controller
 
                             DB::raw("COUNT(CASE WHEN f.checked = 1 THEN 1 END) as checked_rolls"),
 
-                            DB::raw("SUM(inv.remaining_qty + inv.issued_qty) as receive"),
+                            // DB::raw("SUM(inv.remaining_qty + inv.issued_qty) as receive"),
+                            DB::raw("SUM(inv.qty) as receive"),
 
                             // Claimed qty and roll count
                             DB::raw("SUM(CASE WHEN f.roll_type = 2 THEN inv.remaining_qty ELSE 0 END) as claimed_qty"),
@@ -6831,8 +6832,7 @@ class GateIn2InventoryController extends Controller
                         'deleted_qty'           => (float) 0,
                         'deleted_rolls'         => (int) 0,
                         'receive'               => (float) 0,
-                        'issue'                 => $row->issue,
-                        // 'issue'                 => (float) 0,
+                        'issue'                 => (float) 0, // $row->issue,
                         'issue_rolls'           => (int) 0,
                         'rolls'                 => $row->rolls,
                     ];
@@ -6882,7 +6882,8 @@ class GateIn2InventoryController extends Controller
                     //                                                 + $groupedData[$key]['leftover_rolls']
                     //                                                 + $groupedData[$key]['liability_rolls'];
 
-                    $groupedData[$key]['issue']                 = round((float)$row->issue, 2);
+                    // $groupedData[$key]['issue']                 = round((float)$row->issue, 2);
+                    $groupedData[$key]['issue']                 = (float)$groupedData[$key]['issue'] + (float)$row->issue;
                     $groupedData[$key]['issue_rolls']           = (int)$row->issue_rolls;
                     // $groupedData[$key]['issue']                 = $row->issue;
                 }   
@@ -7293,14 +7294,17 @@ class GateIn2InventoryController extends Controller
             $data = $data->groupBy('issue_key')->map(function ($item, $issKey) use ($issuedQty) {
                 return (object) [
                     'details' => $item,
-                    'receive' => $item->sum('store_in_hand') + (isset($issuedQty[$issKey]) ? $issuedQty[$issKey] : 0),
-                    'issued_qty' => isset($issuedQty[$issKey]) ? $issuedQty[$issKey] : 0,
+                    // 'receive' => $item->sum('store_in_hand') + (isset($issuedQty[$issKey]) ? $issuedQty[$issKey] : 0),
+                    'receive' => $item->sum('receive'),
+                    'issued_qty' => $item->sum('issue'),
+                    // 'issued_qty' => isset($issuedQty[$issKey]) ? $issuedQty[$issKey] : 0,
                     'issued_row_span' => $item->count()
                 ];
             })->values();
 
             $summary['issue'] = $data->sum('issued_qty');
-            $summary['receive'] = (float)$data->sum('issued_qty') + (float)$summary['store_in_hand'];
+            // $summary['receive'] = (float)$data->sum('issued_qty') + (float)$summary['store_in_hand'];
+            $summary['receive'] = (float)$data->sum('receive');
 
             // dd($summary['issue'], $summary['store_in_hand'], $summary['receive']);
         }
@@ -7324,7 +7328,7 @@ class GateIn2InventoryController extends Controller
         $executionTime = $end - $start; // Time in seconds
 
         // echo "Execution time: " . round($executionTime, 4) . " seconds";
-
+        // dd($summary);
         $result = [
             'data'              => extract_paginated_response($paginator->toArray()),
             'summary'           => $summary,

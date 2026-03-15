@@ -6,6 +6,7 @@ use App\Models\Merch\MrBooking;
 use App\Models\Merch\MrBookingDetail;
 use App\Models\Merch\MrBookingFile;
 use App\Models\Merch\MrBookingMaster;
+use App\Models\StoreInventory\StAccessoriesDetail;
 use App\Models\StoreInventory\StInventory;
 use App\Models\StoreInventory\StockBooking;
 use App\Traits\FileUpload;
@@ -1402,7 +1403,7 @@ class NewBookingService
                     DB::rollBack();
                     return $data['message'] ='Order No. '.$item->order_code.' item '.$item->item.' booking creation failed!';
                 }
-                $booking_row[$booking_data->id] = (Object)['order_id' => $item->order_id,'bom_id' => $item->bom_id];
+                $booking_row[$booking_data->id] = (Object)['order_id' => $item->order_id,'bom_id' => $item->bom_id,'stl_id'=> $item->stl_id];
                 $currentBom = $bomData[$item->bom_id];
                 $total_booked = ($previousBookings[$item->bom_id] ?? 0) + $item->total_booking_qty;
                 $currentBom->update([
@@ -1498,7 +1499,9 @@ class NewBookingService
                                     // dd($inv);
                                     $stockBookInsert[] = [
                                         'sinv_id' => $inv['id'],
+                                        'ref_sinv_id' => $inv['id'],
                                         'order_id' => $booking_row[$detail['booking_id']]->order_id ?? null,
+                                        'previous_order_id' => $inv['order_id'],
                                         'bom_id' => $booking_row[$detail['booking_id']]->bom_id ?? null,
                                         'subject_id' => $bookingDetail->id,
                                         'subject_type' => MrBookingDetail::class,
@@ -1526,6 +1529,9 @@ class NewBookingService
 
                             $remaining = $stock_booking_qty;
 
+                            $order_id = $booking_row[$detail['booking_id']]->order_id ?? null;
+                            $bom_id =  $booking_row[$detail['booking_id']]->bom_id ?? null;
+                            $stl_id = $booking_row[$detail['booking_id']]->stl_id ?? null;
                             foreach ($inventories as $inv) {
 
                                 if ($remaining <= 0) {
@@ -1539,13 +1545,51 @@ class NewBookingService
                                     $deduct = $remaining;
 
                                     $inv->stock_qty = $available - $deduct;
-                                    $inv->booking_qty = ($inv->booking_qty ?? 0) + $deduct;
                                     $inv->save();
+
+                                    
+                                    $replicaData = $inv->replicate()->toArray();
+                                    unset($replicaData['id']);
+                                    $replicaData['qty'] = 0;
+                                    $replicaData['remaining_qty'] = 0;
+                                    $replicaData['stock_qty'] = 0;
+                                    $replicaData['booking_qty'] = $deduct;
+                                    $replicaData['acc_code'] = (int) $inv->acc_code.'1';
+                                    $replicaData['buyer_id'] = $booking_master_data->mr_buyer_b_id;
+                                    $replicaData['order_id'] = $order_id;
+                                    $replicaData['style_id'] = $stl_id;
+
+
+                                    $new_inv = StInventory::where('acc_code',$replicaData['acc_code'])->lockForUpdate()->first();
+                                    if ($new_inv && ($order_id == $new_inv->order_id)) {
+                                        $new_inv->booking_qty = ($new_inv->booking_qty??0)+$deduct; 
+                                        $new_inv->update();
+                                    } else {
+                                        $new_inv = StInventory::create($replicaData);
+                                    }
+
+                                    if(!StAccessoriesDetail::where([['barcode',$replicaData['acc_code']],['order_id',$order_id]])->exists())
+                                    {
+                                        $new_acc_details = StAccessoriesDetail::where('barcode',$inv->acc_code)->first();
+                                        $cloneAccData = $new_acc_details->replicate()->toArray();
+                                        unset($cloneAccData['id']);
+                                        $cloneAccData['qty'] = 0;
+                                        $cloneAccData['receive_qty'] = 0;
+                                        $cloneAccData['order_id'] = $order_id;
+                                        $cloneAccData['gi_order_id'] = $order_id;
+                                        $cloneAccData['stl_id'] = $stl_id;
+                                        $cloneAccData['barcode'] = (int) $inv->acc_code.'1';
+                                        // $cloneAccData['grp_key'] = implode('-',[$order_id,$cloneAccData['shade_id'],$cloneAccData['brand'],$cloneAccData['tex_id']]);
+                                        StAccessoriesDetail::create($cloneAccData);
+                                    }
+                                    
 
                                     StockBooking::create([
                                         'sinv_id' => $inv->id,
-                                        'order_id' => $booking_row[$detail['booking_id']]->order_id ?? null,
-                                        'bom_id' => $booking_row[$detail['booking_id']]->bom_id ?? null,
+                                        'ref_sinv_id' => $new_inv->id,
+                                        'order_id' => $order_id,
+                                        'previous_order_id' => $inv->order_id ?? null,
+                                        'bom_id' => $bom_id,
                                         'subject_id' => $bookingDetail->id,
                                         'subject_type' => MrBookingDetail::class,
                                         'booking_qty' => $deduct,
@@ -1559,13 +1603,50 @@ class NewBookingService
                                     $deduct = $available;
 
                                     $inv->stock_qty = 0;
-                                    $inv->booking_qty = ($inv->booking_qty ?? 0) + $deduct;
+                                    // $inv->booking_qty = ($inv->booking_qty ?? 0) + $deduct;
                                     $inv->save();
+
+                                    $replicaData = $inv->replicate()->toArray();
+                                    unset($replicaData['id']);
+                                    $replicaData['qty'] = 0;
+                                    $replicaData['remaining_qty'] = 0;
+                                    $replicaData['stock_qty'] = 0;
+                                    $replicaData['booking_qty'] = $deduct;
+                                    $replicaData['acc_code'] = (int) $inv->acc_code.'1';
+                                    $replicaData['buyer_id'] = $booking_master_data->mr_buyer_b_id;
+                                    $replicaData['order_id'] = $order_id;
+                                    $replicaData['style_id'] = $stl_id;
+
+
+                                    $new_inv = StInventory::where('acc_code',$replicaData['acc_code'])->lockForUpdate()->first();
+                                    if ($new_inv && ($order_id == $new_inv->order_id)) {
+                                        $new_inv->booking_qty = ($new_inv->booking_qty??0)+$deduct; 
+                                        $new_inv->update();
+                                    } else {
+                                        $new_inv = StInventory::create($replicaData);
+                                    }
+
+                                    if(!StAccessoriesDetail::where([['barcode',$replicaData['acc_code']],['order_id',$order_id]])->exists())
+                                    {
+                                        $new_acc_details = StAccessoriesDetail::where('barcode',$inv->acc_code)->first();
+                                        $cloneAccData = $new_acc_details->replicate()->toArray();
+                                        unset($cloneAccData['id']);
+                                        $cloneAccData['qty'] = 0;
+                                        $cloneAccData['receive_qty'] = 0;
+                                        $cloneAccData['order_id'] = $order_id;
+                                        $cloneAccData['gi_order_id'] = $order_id;
+                                        $cloneAccData['stl_id'] = $stl_id;
+                                        $cloneAccData['barcode'] = (int) $inv->acc_code.'1';
+                                        // $cloneAccData['grp_key'] = implode('-',[$order_id,$cloneAccData['shade_id'],$cloneAccData['brand'],$cloneAccData['tex_id']]);
+                                        StAccessoriesDetail::create($cloneAccData);
+                                    }
 
                                     StockBooking::create([
                                         'sinv_id' => $inv->id,
-                                        'order_id' => $booking_row[$detail['booking_id']]->order_id ?? null,
-                                        'bom_id' => $booking_row[$detail['booking_id']]->bom_id ?? null,
+                                        'ref_sinv_id' => $new_inv->id,
+                                        'order_id' => $order_id,
+                                        'previous_order_id' => $inv->order_id ?? null,
+                                        'bom_id' => $bom_id,
                                         'subject_id' => $bookingDetail->id,
                                         'subject_type' => MrBookingDetail::class,
                                         'booking_qty' => $deduct,
@@ -1625,7 +1706,7 @@ class NewBookingService
             if(count($stockBookInsert) > 0) {
                 StockBooking::insert($stockBookInsert);
             }
-
+            // dd('ok');
             DB::commit();
             session()->forget('booking_random_code');
             $data['status'] = 'success';
@@ -2488,9 +2569,17 @@ class NewBookingService
                                                 if (!$stInventory) {
                                                     continue;
                                                 }
+                                                
                                                 $stInventory->stock_qty = $stInventory->stock_qty+$stData->booking_qty;
-                                                $stInventory->booking_qty = max(0,$stInventory->booking_qty-$stData->booking_qty);
+                                                // $stInventory->booking_qty = max(0,$stInventory->booking_qty-$stData->booking_qty);
                                                 $stInventory->save();
+
+                                                $refStInventory = StInventory::where('id', $stData->ref_sinv_id)->lockForUpdate()->first();
+                                                if (!$refStInventory) {
+                                                    continue;
+                                                }
+                                                $refStInventory->booking_qty = max(0,$refStInventory->booking_qty-$stData->booking_qty);
+                                                $refStInventory->save();
 
                                                 $stData->delete();
                                             }
@@ -2533,12 +2622,48 @@ class NewBookingService
                                                         $deduct = $remaining;
 
                                                         $inv->stock_qty = $available - $deduct;
-                                                        $inv->booking_qty = ($inv->booking_qty ?? 0) + $deduct;
+                                                        // $inv->booking_qty = ($inv->booking_qty ?? 0) + $deduct;
                                                         $inv->save();
+
+                                                         $replicaData = $inv->replicate()->toArray();
+                                                        unset($replicaData['id']);
+                                                        $replicaData['qty'] = 0;
+                                                        $replicaData['remaining_qty'] = 0;
+                                                        $replicaData['stock_qty'] = 0;
+                                                        $replicaData['booking_qty'] = $deduct;
+                                                        $replicaData['acc_code'] = (int) $inv->acc_code.'1';
+                                                        $replicaData['buyer_id'] = $booking_master_data->mr_buyer_b_id;
+                                                        $replicaData['order_id'] = $item->order_id;
+                                                        $replicaData['style_id'] = $item->stl_id;
+
+                                                        $new_inv = StInventory::where('acc_code',$replicaData['acc_code'])->lockForUpdate()->first();
+                                                        if ($new_inv && ($item->order_id == $new_inv->order_id)) {
+                                                            $new_inv->booking_qty = ($new_inv->booking_qty??0)+$deduct; 
+                                                            $new_inv->update();
+                                                        } else {
+                                                            $new_inv = StInventory::create($replicaData);
+                                                        }
+
+                                                        if(!StAccessoriesDetail::where([['barcode',$replicaData['acc_code']],['order_id',$item->order_id]])->exists())
+                                                        {
+                                                            $new_acc_details = StAccessoriesDetail::where('barcode',$inv->acc_code)->first();
+                                                            $cloneAccData = $new_acc_details->replicate()->toArray();
+                                                            unset($cloneAccData['id']);
+                                                            $cloneAccData['qty'] = 0;
+                                                            $cloneAccData['receive_qty'] = 0;
+                                                            $cloneAccData['order_id'] = $item->order_id;
+                                                            $cloneAccData['gi_order_id'] = $item->order_id;
+                                                            $cloneAccData['stl_id'] = $item->stl_id;
+                                                            $cloneAccData['barcode'] = (int) $inv->acc_code.'1';
+                                                            // $cloneAccData['grp_key'] = implode('-',[$order_id,$cloneAccData['shade_id'],$cloneAccData['brand'],$cloneAccData['tex_id']]);
+                                                            StAccessoriesDetail::create($cloneAccData);
+                                                        }
 
                                                         StockBooking::create([
                                                             'sinv_id' => $inv->id,
+                                                            'ref_sinv_id' => $new_inv->id,
                                                             'order_id' => $item->order_id ?? null,
+                                                            'previous_order_id' => $inv->order_id ?? null,
                                                             'bom_id' => $item->bom_id ?? null,
                                                             'subject_id' => $mrBookingDetails->id,
                                                             'subject_type' => MrBookingDetail::class,
@@ -2553,12 +2678,49 @@ class NewBookingService
                                                         $deduct = $available;
 
                                                         $inv->stock_qty = 0;
-                                                        $inv->booking_qty = ($inv->booking_qty ?? 0) + $deduct;
+                                                        // $inv->booking_qty = ($inv->booking_qty ?? 0) + $deduct;
                                                         $inv->save();
+
+                                                        $replicaData = $inv->replicate()->toArray();
+                                                        unset($replicaData['id']);
+                                                        $replicaData['qty'] = 0;
+                                                        $replicaData['remaining_qty'] = 0;
+                                                        $replicaData['stock_qty'] = 0;
+                                                        $replicaData['booking_qty'] = $deduct;
+                                                        $replicaData['acc_code'] = (int) $inv->acc_code.'1';
+                                                        $replicaData['buyer_id'] = $booking_master_data->mr_buyer_b_id;
+                                                        $replicaData['order_id'] = $item->order_id;
+                                                        $replicaData['style_id'] = $item->stl_id;
+
+                                                        $new_inv = StInventory::where('acc_code',$replicaData['acc_code'])->lockForUpdate()->first();
+                                                        if ($new_inv && ($item->order_id == $new_inv->order_id)) {
+                                                            $new_inv->booking_qty = ($new_inv->booking_qty??0)+$deduct; 
+                                                            $new_inv->update();
+                                                        } else {
+                                                            $new_inv = StInventory::create($replicaData);
+                                                        }
+
+                                                        if(!StAccessoriesDetail::where([['barcode',$replicaData['acc_code']],['order_id',$item->order_id]])->exists())
+                                                        {
+                                                            $new_acc_details = StAccessoriesDetail::where('barcode',$inv->acc_code)->first();
+                                                            $cloneAccData = $new_acc_details->replicate()->toArray();
+                                                            unset($cloneAccData['id']);
+                                                            $cloneAccData['qty'] = 0;
+                                                            $cloneAccData['receive_qty'] = 0;
+                                                            $cloneAccData['order_id'] = $item->order_id;
+                                                            $cloneAccData['gi_order_id'] = $item->order_id;
+                                                            $cloneAccData['stl_id'] = $item->stl_id;
+                                                            $cloneAccData['barcode'] = (int) $inv->acc_code.'1';
+                                                            // $cloneAccData['grp_key'] = implode('-',[$order_id,$cloneAccData['shade_id'],$cloneAccData['brand'],$cloneAccData['tex_id']]);
+                                                            StAccessoriesDetail::create($cloneAccData);
+                                                        }
+
 
                                                         StockBooking::create([
                                                             'sinv_id' => $inv->id,
+                                                             'ref_sinv_id' => $new_inv->id,
                                                             'order_id' => $item->order_id ?? null,
+                                                            'previous_order_id' => $inv->order_id ?? null,
                                                             'bom_id' => $item->bom_id ?? null,
                                                             'subject_id' => $mrBookingDetails->id,
                                                             'subject_type' => MrBookingDetail::class,
@@ -2606,7 +2768,7 @@ class NewBookingService
                         DB::rollBack();
                         return $data['message'] ='Order No. '.$item->order_code.' item '.$item->item.' booking creation failed!';
                     }
-                    $booking_row[$booking_data->id] = (Object)['order_id' => $item->order_id,'bom_id' => $item->bom_id];
+                    $booking_row[$booking_data->id] = (Object)['order_id' => $item->order_id,'bom_id' => $item->bom_id,'stl_id'=>$item->stl_id];
                     $currentBom = $bomData[$item->bom_id];
                     $total_booked = ($previousBookings[$item->bom_id] ?? 0) + $item->total_booking_qty;
                     $currentBom->update([
@@ -2705,6 +2867,10 @@ class NewBookingService
 
                         $remaining = $stock_booking_qty;
 
+                        $order_id = $booking_row[$detail['booking_id']]->order_id ?? null;
+                            $bom_id =  $booking_row[$detail['booking_id']]->bom_id ?? null;
+                            $stl_id = $booking_row[$detail['booking_id']]->stl_id ?? null;
+
                         foreach ($inventories as $inv) {
 
                             if ($remaining <= 0) {
@@ -2718,13 +2884,50 @@ class NewBookingService
                                 $deduct = $remaining;
 
                                 $inv->stock_qty = $available - $deduct;
-                                $inv->booking_qty = ($inv->booking_qty ?? 0) + $deduct;
+                                // $inv->booking_qty = ($inv->booking_qty ?? 0) + $deduct;
                                 $inv->save();
+
+                                 $replicaData = $inv->replicate()->toArray();
+                                    unset($replicaData['id']);
+                                    $replicaData['qty'] = 0;
+                                    $replicaData['remaining_qty'] = 0;
+                                    $replicaData['stock_qty'] = 0;
+                                    $replicaData['booking_qty'] = $deduct;
+                                    $replicaData['acc_code'] = (int) $inv->acc_code.'1';
+                                    $replicaData['buyer_id'] = $booking_master_data->mr_buyer_b_id;
+                                    $replicaData['order_id'] = $order_id;
+                                    $replicaData['style_id'] = $stl_id;
+
+
+                                    $new_inv = StInventory::where('acc_code',$replicaData['acc_code'])->lockForUpdate()->first();
+                                    if ($new_inv && ($order_id == $new_inv->order_id)) {
+                                        $new_inv->booking_qty = ($new_inv->booking_qty??0)+$deduct; 
+                                        $new_inv->update();
+                                    } else {
+                                        $new_inv = StInventory::create($replicaData);
+                                    }
+
+                                    if(!StAccessoriesDetail::where([['barcode',$replicaData['acc_code']],['order_id',$order_id]])->exists())
+                                    {
+                                        $new_acc_details = StAccessoriesDetail::where('barcode',$inv->acc_code)->first();
+                                        $cloneAccData = $new_acc_details->replicate()->toArray();
+                                        unset($cloneAccData['id']);
+                                        $cloneAccData['qty'] = 0;
+                                        $cloneAccData['receive_qty'] = 0;
+                                        $cloneAccData['order_id'] = $order_id;
+                                        $cloneAccData['gi_order_id'] = $order_id;
+                                        $cloneAccData['stl_id'] = $stl_id;
+                                        $cloneAccData['barcode'] = (int) $inv->acc_code.'1';
+                                        // $cloneAccData['grp_key'] = implode('-',[$order_id,$cloneAccData['shade_id'],$cloneAccData['brand'],$cloneAccData['tex_id']]);
+                                        StAccessoriesDetail::create($cloneAccData);
+                                    }
 
                                 StockBooking::create([
                                     'sinv_id' => $inv->id,
-                                    'order_id' => $booking_row[$detail['booking_id']]->order_id ?? null,
-                                    'bom_id' => $booking_row[$detail['booking_id']]->bom_id ?? null,
+                                    'ref_sinv_id' => $new_inv->id,
+                                    'order_id' => $order_id,
+                                    'previous_order_id' => $inv->order_id ?? null,
+                                    'bom_id' => $bom_id,
                                     'subject_id' => $bookingDetail->id,
                                     'subject_type' => MrBookingDetail::class,
                                     'booking_qty' => $deduct,
@@ -2738,13 +2941,50 @@ class NewBookingService
                                 $deduct = $available;
 
                                 $inv->stock_qty = 0;
-                                $inv->booking_qty = ($inv->booking_qty ?? 0) + $deduct;
+                                // $inv->booking_qty = ($inv->booking_qty ?? 0) + $deduct;
                                 $inv->save();
+
+                                 $replicaData = $inv->replicate()->toArray();
+                                    unset($replicaData['id']);
+                                    $replicaData['qty'] = 0;
+                                    $replicaData['remaining_qty'] = 0;
+                                    $replicaData['stock_qty'] = 0;
+                                    $replicaData['booking_qty'] = $deduct;
+                                    $replicaData['acc_code'] = (int) $inv->acc_code.'1';
+                                    $replicaData['buyer_id'] = $booking_master_data->mr_buyer_b_id;
+                                    $replicaData['order_id'] = $order_id;
+                                    $replicaData['style_id'] = $stl_id;
+
+
+                                    $new_inv = StInventory::where('acc_code',$replicaData['acc_code'])->lockForUpdate()->first();
+                                    if ($new_inv && ($order_id == $new_inv->order_id)) {
+                                        $new_inv->booking_qty = ($new_inv->booking_qty??0)+$deduct; 
+                                        $new_inv->update();
+                                    } else {
+                                        $new_inv = StInventory::create($replicaData);
+                                    }
+
+                                    if(!StAccessoriesDetail::where([['barcode',$replicaData['acc_code']],['order_id',$order_id]])->exists())
+                                    {
+                                        $new_acc_details = StAccessoriesDetail::where('barcode',$inv->acc_code)->first();
+                                        $cloneAccData = $new_acc_details->replicate()->toArray();
+                                        unset($cloneAccData['id']);
+                                        $cloneAccData['qty'] = 0;
+                                        $cloneAccData['receive_qty'] = 0;
+                                        $cloneAccData['order_id'] = $order_id;
+                                        $cloneAccData['gi_order_id'] = $order_id;
+                                        $cloneAccData['stl_id'] = $stl_id;
+                                        $cloneAccData['barcode'] = (int) $inv->acc_code.'1';
+                                        // $cloneAccData['grp_key'] = implode('-',[$order_id,$cloneAccData['shade_id'],$cloneAccData['brand'],$cloneAccData['tex_id']]);
+                                        StAccessoriesDetail::create($cloneAccData);
+                                    }
 
                                 StockBooking::create([
                                     'sinv_id' => $inv->id,
-                                    'order_id' => $booking_row[$detail['booking_id']]->order_id ?? null,
-                                    'bom_id' => $booking_row[$detail['booking_id']]->bom_id ?? null,
+                                    'ref_sinv_id' => $new_inv->id,
+                                    'order_id' => $order_id,
+                                    'previous_order_id' => $inv->order_id ?? null,
+                                    'bom_id' => $bom_id,
                                     'subject_id' => $bookingDetail->id,
                                     'subject_type' => MrBookingDetail::class,
                                     'booking_qty' => $deduct,
@@ -2778,8 +3018,14 @@ class NewBookingService
                             continue;
                         }
                         $stInventory->stock_qty = $stInventory->stock_qty+$stData->booking_qty;
-                        $stInventory->booking_qty = max(0,$stInventory->booking_qty-$stData->booking_qty);
                         $stInventory->save();
+
+                        $refStInventory = StInventory::where('id', $stData->ref_sinv_id)->lockForUpdate()->first();
+                        if (!$refStInventory) {
+                            continue;
+                        }
+                        $refStInventory->booking_qty = max(0,$refStInventory->booking_qty-$stData->booking_qty);
+                        $refStInventory->save();
 
                         $stData->delete();
                     }
@@ -2797,8 +3043,14 @@ class NewBookingService
                             continue;
                         }
                         $stInventory->stock_qty = $stInventory->stock_qty+$stData->booking_qty;
-                        $stInventory->booking_qty = max(0,$stInventory->booking_qty-$stData->booking_qty);
                         $stInventory->save();
+
+                        $refStInventory = StInventory::where('id', $stData->ref_sinv_id)->lockForUpdate()->first();
+                        if (!$refStInventory) {
+                            continue;
+                        }
+                        $refStInventory->booking_qty = max(0,$refStInventory->booking_qty-$stData->booking_qty);
+                        $refStInventory->save();
 
                         $stData->delete();
                     }

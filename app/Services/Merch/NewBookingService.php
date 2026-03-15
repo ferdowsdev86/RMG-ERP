@@ -278,11 +278,12 @@ class NewBookingService
                 $artClr = (object)[];
                 $artClr->total_yds = collect($q)->sum('qty')??0;
                 $artClr->data = collect($q)->groupBy('order_id', true)
-                    ->map(function($o) use($getArticles, $getColor) {
+                    ->map(function($o, $oKey) use($getArticles, $getColor) {
                         $obj = $o->first();
                         $ord = (object)[];
                         $ord->total_yds = collect($o->sum('qty'))??0;
                         $ord->order_code = $obj->order_code;
+                        $ord->order_id = $oKey;
                         $ord->stl_no = $obj->stl_no;
                         $ord->clr_name = $getColor[$obj->clr_id]??null;
                         $ord->art_name = $getArticles[$obj->art_id]??null;
@@ -1510,7 +1511,7 @@ class NewBookingService
                                     ];
                                 }
                             }
-                            
+
                         } else{
                             $shade_id = $detail['shade_id'];
                             $tex_id   = $detail['tex_id'];
@@ -1702,6 +1703,7 @@ class NewBookingService
 
                 });
             }
+            
             // insert booking stock
             if(count($stockBookInsert) > 0) {
                 StockBooking::insert($stockBookInsert);
@@ -1890,7 +1892,9 @@ class NewBookingService
                                     'id' => $st_info->id ?? null,
                                     'roll' => $st_info->roll ?? null,
                                     'qty'  => (float) ($st_info->qty ?? 0),
+                                    'order_id' => $stocks->order_id
                                 ];
+
                                 $ordInv[] = $st_info->roll;
                             }
                         }

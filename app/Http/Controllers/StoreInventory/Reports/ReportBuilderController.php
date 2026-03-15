@@ -217,6 +217,17 @@ class ReportBuilderController extends Controller
                 $result['input']    = $input;
                 return response()->json($result);
             } elseif ($input['report_type'] == 'booking_report') {
+                $from_date = $input['from_date'] ?? null;
+                $to_date   = $input['to_date'] ?? null;
+                $units     = $input['unit'] ?? null;
+                $order_id  = $input['order_id'] ?? null;
+
+                if (!$order_id && !$units && (!$from_date || !$to_date)) {
+                    return [
+                        'type' => 'error',
+                        'message' => 'Select order or unit or complete date range'
+                    ];
+                }
                 $data = $this->booking_report($input);
                 $result['data']     = $data;
                 $result['input']    = $input;
@@ -7037,12 +7048,97 @@ class ReportBuilderController extends Controller
     
     public function booking_report($input)
     {
-        $from_date = $input['from_date'] ?? '';
-        $to_date   = $input['to_date'] ?? '';
-        $unit      = $input['unit'] ?? '';
-        $order_id   = $input['order_id'] ?? '';
+        $from_date = $input['from_date'] ?? null;
+        $to_date   = $input['to_date'] ?? null;
+        $units     = $input['unit'] ?? null;
+        $order_id  = $input['order_id'] ?? null;
 
-        $query = DB::table('mbm_store_inventory.st_stocks as ss')
+        if ((!$from_date || !$to_date) && !$units && !$order_id) {
+            return null;
+        }
+
+        $query = DB::table('mbm_store_inventory.stock_bookings as sb')
+            ->join('mbm_store_inventory.st_inventory as si', 'sb.ref_sinv_id', '=', 'si.id')
+            ->join('mr_booking_details as bd', 'sb.subject_id', '=', 'bd.id')
+            ->join('mr_supplier as sup', 'si.sup_id', '=', 'sup.sup_id')
+            ->join('mr_booking as b', 'bd.booking_id', '=', 'b.id')
+            ->leftJoin('mr_booking_masters as bm', 'b.booking_master_id', '=', 'bm.id')
+            ->join('users as u', 'sb.created_by', '=', 'u.id')
+            ->join('mr_order_entry as o', 'sb.order_id', '=', 'o.order_id')
+            ->leftJoin('mr_order_entry as o2', 'sb.previous_order_id', '=', 'o2.order_id')
+            ->leftJoin('mr_supplier_shades as s', 'si.shade_id', '=', 's.id')
+            ->leftJoin('mr_tex_count as t', 'si.tex_id', '=', 't.id')
+            ->leftJoin('mr_thread_brand as tb', 'si.thread_brand', '=', 'tb.id')
+            ->leftJoin('mr_material_color as c', function ($join) {
+                $join->on('c.clr_id', '=', DB::raw('COALESCE(bd.crl_id, b.mr_material_color_id)'));
+            })
+            ->join('mr_cat_item as i', 'si.item_id', '=', 'i.id')
+            ->when($units, fn($q) => $q->whereIn('bm.unit_id', $units))
+            ->when($from_date && $to_date, fn($q) => 
+                $q->whereBetween(DB::raw('DATE(sb.created_at)'), [$from_date, $to_date])
+            )
+            ->when($order_id, fn($q) => $q->where('sb.order_id', $order_id))
+            ->select([
+                'sb.id',
+                'sb.booking_qty',
+                'sb.created_at',
+                'sb.order_id',
+                'sb.previous_order_id',
+                'bm.unit_id',
+                'bm.id as master_id',
+                'bm.new_booking',
+                'bm.booking_supplier_id',
+                'b.mr_booking_id',
+                'b.id as booking_id',
+                'o.order_code',
+                'o2.order_code as previous_order_code',
+                'u.name as created_by',
+                'sup.sup_name',
+                'si.roll','si.qty','si.stock_qty','si.remaining_qty',
+                'si.booking_qty as st_booking_qty',
+                'si.acc_code','si.item_id',
+                'i.ref_item','i.item_name',
+                'si.thread_brand',
+                'tb.name as thread_brand_name',
+                's.shade_name',
+                't.tex_name','t.length',
+                'c.clr_name',
+                'bd.remarks',
+                DB::raw("COALESCE(bd.crl_id, b.mr_material_color_id) as clr_id"),
+                DB::raw("CONCAT_WS('-', b.mr_booking_id, sb.order_id, sb.previous_order_id, si.item_id) as group_key")
+            ])
+            ->orderBy('sb.id')
+            ->get();
+
+        $units = collect(unit_by_id())->pluck('hr_unit_short_name', 'hr_unit_id');
+
+        return $query->groupBy('group_key')->map(function ($items) use ($units) {
+
+            $first = $items->first();
+
+            return (object)[
+                'unit' => $units[$first->unit_id] ?? null,
+                'master_id' => $first->master_id,
+                'booking_id' => $first->booking_id,
+                'booking_no' => $first->mr_booking_id,
+                'new_booking' => $first->new_booking,
+                'supplier_name' => $first->sup_name,
+                'booking_supplier_id' => $first->booking_supplier_id,
+                'order_code' => $first->order_code,
+                'previous_order_code' => $first->previous_order_code,
+                'item_name' => $first->item_name,
+                'ref_item' => $first->ref_item,
+                'created_by' => $first->created_by,
+                'created_at' => $first->created_at,
+                'total_booked_stock' => $items->sum('booking_qty'),
+                'collapse' => false,
+                'data' => $items
+            ];
+        })
+        ->sortByDesc('booking_id')
+        ->values();
+
+        /*$query = DB::table('mbm_store_inventory.st_stocks as ss')
             ->join('mbm_store_inventory.st_inventory as si', function ($join) {
                 $join->on('ss.order_id', '=', 'si.order_id')
                     ->on('ss.shade_id', '=', 'si.shade_id')
@@ -7067,7 +7163,7 @@ class ReportBuilderController extends Controller
         }
 
         // ======================================
-        // 🟢 DATE FILTER USING stock_bookings.created_at
+        // DATE FILTER USING stock_bookings.created_at
         // ======================================
         if (!empty($from_date) && !empty($to_date)) {
             $query->whereExists(function ($q) use ($from_date, $to_date) {
@@ -7116,10 +7212,10 @@ class ReportBuilderController extends Controller
             ->orderBy('ss.shade_id', 'asc')
             ->orderBy('ss.thread_brand', 'asc')
             ->orderBy('ss.tex_id', 'asc')
-            ->get();
+            ->get();*/
 
         // ===============================
-        // 🟢 Attach Booking Info (with date filter)
+        // Attach Booking Info (with date filter)
         // ===============================
         foreach ($data as $row) {
             $row->booking_info = DB::table('mbm_store_inventory.stock_bookings as sb')

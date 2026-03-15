@@ -90,6 +90,7 @@ class BillApprovalController extends Controller
         ->where('ls.status', 1)
         ->orderBy('ls.name')
         ->get();
+        $data['top_management'] = auth()->user()->hasRole('Top Management');
 
         $sup1 = MrSupplier::where('status', 1)->select('sup_id as id', 'sup_name as name')->selectRaw("'1' AS type")->orderBy('sup_name', 'asc')->get()->toArray();//->toArray();
         // $sup2 = Suppliers::where('status', 'Active')->select('id', 'name')->selectRaw("'2' AS type")->get()->toArray();            
@@ -210,7 +211,6 @@ class BillApprovalController extends Controller
         });
         if(auth()->user()->hasRole('Top Management'))
         {
-
                 if(isset($request->search_text) && !empty($request->search_text) && $request->search_text == 'tt_rtgs')
                 {
                     $query = $query->whereHasMorph('subject',[BillReceive::class],function($u) use ($request){

@@ -596,7 +596,7 @@
                         </div>
                         <div class="row mt-2">
                             <div class="col-lg-12 pt-0">
-                                <div class="table-responsive">
+                                <div class="table-responsive" style="height: 300px;">
                                     <table class="table table-sm table-bordered mb-0">
                                         <thead>
                                             <tr class="text-center bg-primary">

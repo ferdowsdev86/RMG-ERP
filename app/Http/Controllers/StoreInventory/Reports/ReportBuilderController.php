@@ -7052,11 +7052,12 @@ class ReportBuilderController extends Controller
         $to_date   = $input['to_date'] ?? null;
         $units     = $input['unit'] ?? null;
         $order_id  = $input['order_id'] ?? null;
+        $category  = $input['category'] ?? null;
 
         if ((!$from_date || !$to_date) && !$units && !$order_id) {
             return null;
         }
-
+        // dd($category);
         $query = DB::table('mbm_store_inventory.stock_bookings as sb')
             ->join('mbm_store_inventory.st_inventory as si', 'sb.ref_sinv_id', '=', 'si.id')
             ->join('mr_booking_details as bd', 'sb.subject_id', '=', 'bd.id')
@@ -7073,11 +7074,19 @@ class ReportBuilderController extends Controller
                 $join->on('c.clr_id', '=', DB::raw('COALESCE(bd.crl_id, b.mr_material_color_id)'));
             })
             ->join('mr_cat_item as i', 'si.item_id', '=', 'i.id')
-            ->when($units, fn($q) => $q->whereIn('bm.unit_id', $units))
-            ->when($from_date && $to_date, fn($q) => 
-                $q->whereBetween(DB::raw('DATE(sb.created_at)'), [$from_date, $to_date])
+            ->when(!empty($units), fn($q) => $q->whereIn('bm.unit_id', $units))
+
+            ->when(!empty($from_date) && !empty($to_date), 
+                fn($q) => $q->whereBetween(DB::raw('DATE(sb.created_at)'), [$from_date, $to_date])
             )
-            ->when($order_id, fn($q) => $q->where('sb.order_id', $order_id))
+
+            ->when(!empty($category), fn($q) => 
+                $category == '1' 
+                    ? $q->where('i.mcat_id', 1)
+                    : $q->whereNotIn('i.mcat_id', [1])
+            )
+
+            ->when(!empty($order_id), fn($q) => $q->where('sb.order_id', $order_id))
             ->select([
                 'sb.id',
                 'sb.booking_qty',

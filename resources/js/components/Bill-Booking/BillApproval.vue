@@ -270,6 +270,9 @@
                                   : null
                               }}
                             </template>
+                            <template v-else-if="column.key === 'remarks'">
+                              {{ row.subject?.remarks }}
+                            </template>
                             <template v-else-if="
                               column.key === 'courier' &&
                               options.filter.bill_type_id == 10
@@ -908,6 +911,7 @@ export default {
       loading: true,
       btnLoader: false,
       btnDisable: false,
+      top_management: false,
       totalDesserts: 0,
       options: {},
       modalData: [],
@@ -1079,11 +1083,18 @@ export default {
             title: "Input Date",
             type: "text",
             key: "created_at",
-            isVisible: true,
+            isVisible: this.top_management === true ? true : false,
             orderable: true,
             textAlign: "center",
           },
-
+          {
+            title: "Remarks",
+            type: "text",
+            key: "remarks",
+            isVisible: this.top_management === true ? false : true,
+            orderable: true,
+            textAlign: "center",
+          },
           {
             title: "Action",
             type: "action",
@@ -1143,11 +1154,15 @@ export default {
     this.transportNameViewList = this.attributes.transportNameView;
     console.log(this.attributes.buyers);
     this.options.filter.req_sc = this.attributes.req_sc;
+    this.top_management = this.attributes.top_management;
+    console.log('1: '+this.top_management);
   },
   mounted() {
     this.options.filter.search_text = this.attributes.search_text;
     this.getListData();
     this.options.filter.req_sc = this.attributes.req_sc;
+    this.top_management = this.attributes.top_management;
+    console.log('2: '+this.top_management);
   },
   watch: {
     checkAll: function () {
@@ -1298,6 +1313,8 @@ export default {
 
             return _data;
           });
+
+          let raw_material_bills = this.options.responseData.filter((el) => el.subject.bill_receive_type == 24);
           this.options.links = res.data.links;
           this.options.meta = res.data.meta;
           this.options.loader = false;

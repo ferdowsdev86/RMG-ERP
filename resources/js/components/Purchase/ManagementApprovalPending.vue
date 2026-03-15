@@ -3,7 +3,7 @@
         <div class="card mb-3">
             <div class="card-header py-1">
                 <h3 class="card-title mb-0 font-weight-bold">
-                    <i class="fa fa-list"></i> Local Bills 
+                    <i class="fa fa-list"></i> PO Bills 
                 </h3>
             </div>
             <!-- Table -->
@@ -71,13 +71,13 @@
                                                 <input type="checkbox" v-model="allChecked" @change="toggleAll">
                                             </th>
                                             <th>Unit</th>
+                                            <th>Department</th>
                                             <th>Supplier</th>
                                             <th>PO No</th>
                                             <th>Bill No</th>
                                             <th>Amount</th>
                                             <th>Bill Date</th>
                                             <th>Input Date</th>
-                                            <th>Department</th>
                                         </tr>
                                     </thead>
                                     <tbody>
@@ -87,6 +87,7 @@
                                                 <input type="checkbox" v-model="dt.checked">
                                             </td>
                                             <td class="text-center">{{ dt.unit }}</td>
+                                            <td>{{ dt.dept }}</td>
                                             <td>{{ dt.supplier }}</td>
                                             <td>
                                                 <a class="text-primary" @click="po_view(dt)">
@@ -97,7 +98,6 @@
                                             <td class="text-right">{{ dt.bill_amount }}</td>
                                             <td class="text-center">{{ dt.bill_date }}</td>
                                             <td class="text-center">{{ dt.created_at }}</td>
-                                            <td>{{ dt.dept }}</td>
                                         </tr>
                                         <tr v-if="rspData.length == 0">
                                             <td colspan="9" class="text-danger text-center">

@@ -2368,8 +2368,12 @@ class OrderPoBookingController extends Controller
                         // foreach ($stData->inventories as $inv) {
                             $stInventoryReUpdate = StInventory::where('id', $stData->sinv_id)->lockForUpdate()->first();
                             $stInventoryReUpdate->stock_qty = $stInventoryReUpdate->stock_qty+$stData->booking_qty;
-                            $stInventoryReUpdate->booking_qty = $stInventoryReUpdate->booking_qty-$stData->booking_qty;
+                            // $stInventoryReUpdate->booking_qty = $stInventoryReUpdate->booking_qty-$stData->booking_qty;
                             $stInventoryReUpdate->save();
+                            $refStInventoryReUpdate = StInventory::where('id', $stData->ref_sinv_id)->lockForUpdate()->first();
+                            // $refStInventoryReUpdate->stock_qty = $refStInventoryReUpdate->stock_qty+$stData->booking_qty;
+                            $refStInventoryReUpdate->booking_qty = $refStInventoryReUpdate->booking_qty-$stData->booking_qty;
+                            $refStInventoryReUpdate->save();
                         // }
                     
                     }

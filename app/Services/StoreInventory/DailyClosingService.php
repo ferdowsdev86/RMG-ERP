@@ -237,6 +237,10 @@ class DailyClosingService
                                 $item->fabric_dcf = !is_null($item->fabric_dcf) ? implode(', ', array_unique(explode(', ', $item->fabric_dcf))) : null;
                                 $item->pocketing_dcf = !is_null($item->pocketing_dcf) ? implode(', ', array_unique(explode(', ', $item->pocketing_dcf))) : null;
                                 $item->interlining_dcf = !is_null($item->interlining_dcf) ? implode(', ', array_unique(explode(', ', $item->interlining_dcf))) : null;
+                                
+                                $item->fabric_roll_count = !is_null($item->fabric_roll_no) ? count(array_unique(explode(', ', $item->fabric_roll_no))) : null;
+                                $item->pocketing_roll_count = !is_null($item->pocketing_roll_no) ? count(array_unique(explode(', ', $item->pocketing_roll_no))) : null;
+                                $item->interlining_roll_count = !is_null($item->interlining_roll_no) ? count(array_unique(explode(', ', $item->interlining_roll_no))) : null;
 
                                 return $item;
                             });

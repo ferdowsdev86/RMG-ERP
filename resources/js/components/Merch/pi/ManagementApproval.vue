@@ -96,7 +96,7 @@
                                         <td class="text-center">{{ dt?.date_diff }}</td>
                                         <td>{{ dt?.created_by?.name }}</td>
                                         <td class="text-center">{{ numberFormat(dt?.total_pi_qty) }}</td>
-                                        <td class="text-right">{{ numberFormat(dt?.total_pi_value) }}</td>
+                                        <td class="text-right">${{ numberFormat(dt?.total_pi_value) }}</td>
                                         <td>
                                             <label for="" v-if="dt?.audit_status == 1" class="badge badge-success">Audited</label>
                                             <label for="" v-else-if="dt?.audit_status == 2" class="badge badge-danger">Rejected</label>

@@ -134,43 +134,6 @@ class DailyClosingService
         $interlinings = $FPIItems[McatItem::ITEM_INTERLINING]; // 58 refers to interlining
 
         // Quering
-        // $openingData = DB::table("mbm_store_transaction.daily_closing as dc")
-        //     // Select Area
-        //     ->select(
-        //         DB::raw("CONCAT_WS('_', dcr.warehouse_id, dcr.buyer_id) as wb_key"), 
-        //         "w.name as warehouse", 
-        //         "b.b_shortname",
-        //         // "dcf.item_id",
-        //         DB::raw("GROUP_CONCAT(CASE WHEN dcf.item_id IN (".implode(',', $fabrics).") THEN dcr.roll_no END SEPARATOR ', ') AS fabric_roll_no"),
-        //         DB::raw("SUM(CASE WHEN dcr.type IN (1, 2, 8) and dcf.item_id IN (".implode(',', $fabrics).") THEN COALESCE(NULLIF(dcr.act_yds, 0), dcr.inv_yds) WHEN dcr.type NOT IN (1, 2, 8) and dcf.item_id IN (".implode(',', $fabrics).") THEN dcr.inv_yds END) as fabric_total_yds"),
-        //         DB::raw("COUNT(CASE WHEN dcf.item_id IN (".implode(',', $fabrics).") THEN 1 END) AS fabric_roll_count"),
-
-        //         DB::raw("GROUP_CONCAT(CASE WHEN dcf.item_id IN (".implode(',', $pocketings).") THEN dcr.roll_no END SEPARATOR ', ') AS pocketing_roll_no"),
-        //         DB::raw("SUM(CASE WHEN dcr.type IN (1, 2, 8) and dcf.item_id IN (".implode(',', $pocketings).") THEN COALESCE(NULLIF(dcr.act_yds, 0), dcr.inv_yds) WHEN dcr.type NOT IN (1, 2, 8) and dcf.item_id IN (".implode(',', $pocketings).") THEN dcr.inv_yds END) as pocketing_total_yds"),
-        //         DB::raw("COUNT(CASE WHEN dcf.item_id IN (".implode(',', $pocketings).") THEN 1 END) AS pocketing_roll_count"),
-                
-        //         DB::raw("GROUP_CONCAT(CASE WHEN dcf.item_id IN (".implode(',', $interlinings).") THEN dcr.roll_no END SEPARATOR ', ') AS interlining_roll_no"),
-        //         DB::raw("SUM(CASE WHEN dcr.type IN (1, 2, 8) and dcf.item_id IN (".implode(',', $interlinings).") THEN COALESCE(NULLIF(dcr.act_yds, 0), dcr.inv_yds) WHEN dcr.type NOT IN (1, 2, 8) and dcf.item_id IN (".implode(',', $interlinings).") THEN dcr.inv_yds END) as interlining_total_yds"),
-        //         DB::raw("COUNT(CASE WHEN dcf.item_id IN (".implode(',', $pocketings).") THEN 1 END) AS interlining_roll_count")
-        //     )
-        //     // Join area
-        //     ->leftJoin("mbm_store_transaction.daily_closing_fabrics as dcf", "dcf.dc_id", "dc.id")
-        //     ->leftJoin("mbm_store_transaction.daily_closing_rolls as dcr", "dcr.dcf_id", "dcf.id")
-        //     ->leftJoin("mbm_store_inventory.st_warehouse as w", "w.id", "dcr.warehouse_id")
-        //     ->leftJoin("mr_buyer as b", "b.b_id", "dcr.buyer_id")
-        //     // Condition
-        //     ->where("dc.snap_date", $plainDate)->where("dc.unit_id", $unit)
-        //     ->when(isset($params['warehouse_id']) && !empty($params['warehouse_id']), function ($q) use ($params) {
-        //         $q->where('dcr.warehouse_id', $params['warehouse_id']);
-        //     })
-        //     ->when(isset($params['buyer_id']) && count($params['buyer_id']), function ($q) use ($params) {
-        //         $q->whereIn("dcr.buyer_id", $params['buyer_id']);
-        //     })
-        //     // Grouping
-        //     ->groupBy('wb_key')
-        //     // Fetching
-        //     ->get();
-
         $openingData = DB::table('mbm_store_transaction.daily_closing as dc')
                             ->select(
                                 DB::raw("CONCAT_WS('_', rolls_info.warehouse_id, rolls_info.buyer_id) as wb_key"),
@@ -179,6 +142,7 @@ class DailyClosingService
 
                                 // === FABRIC ===
                                 DB::raw("GROUP_CONCAT(CASE WHEN dcf.item_id IN (" . implode(',', $fabrics) . ") THEN rolls_info.fabric_rolls END SEPARATOR ', ') AS fabric_roll_no"),
+                                DB::raw("GROUP_CONCAT(CASE WHEN dcf.item_id IN (" . implode(',', $fabrics) . ") THEN rolls_info.fabric_dcf END SEPARATOR ', ') AS fabric_dcf"),
                                 DB::raw("
                                     SUM(
                                         CASE WHEN dcf.item_id IN (" . implode(',', $fabrics) . ")
@@ -197,6 +161,7 @@ class DailyClosingService
 
                                 // === POCKETING ===
                                 DB::raw("GROUP_CONCAT(CASE WHEN dcf.item_id IN (" . implode(',', $pocketings) . ") THEN rolls_info.pocketing_rolls END SEPARATOR ', ') AS pocketing_roll_no"),
+                                DB::raw("GROUP_CONCAT(CASE WHEN dcf.item_id IN (" . implode(',', $pocketings) . ") THEN rolls_info.pocketing_dcf END SEPARATOR ', ') AS pocketing_dcf"),
                                 DB::raw("
                                     SUM(
                                         CASE WHEN dcf.item_id IN (" . implode(',', $pocketings) . ")
@@ -215,6 +180,7 @@ class DailyClosingService
 
                                 // === INTERLINING ===
                                 DB::raw("GROUP_CONCAT(CASE WHEN dcf.item_id IN (" . implode(',', $interlinings) . ") THEN rolls_info.interlining_rolls END SEPARATOR ', ') AS interlining_roll_no"),
+                                DB::raw("GROUP_CONCAT(CASE WHEN dcf.item_id IN (" . implode(',', $interlinings) . ") THEN rolls_info.interlining_dcf END SEPARATOR ', ') AS interlining_dcf"),
                                 DB::raw("
                                     SUM(
                                         CASE WHEN dcf.item_id IN (" . implode(',', $interlinings) . ")
@@ -241,12 +207,15 @@ class DailyClosingService
                                         MAX(dcr.warehouse_id) AS warehouse_id,
                                         MAX(dcr.buyer_id) AS buyer_id,
                                         GROUP_CONCAT(CASE WHEN dcf_inner.item_id IN (" . implode(',', $fabrics) . ") THEN dcr.roll_no END SEPARATOR ', ') AS fabric_rolls,
+                                        GROUP_CONCAT(CASE WHEN dcf_inner.item_id IN (" . implode(',', $fabrics) . ") THEN dcr.dcf_id END SEPARATOR ', ') AS fabric_dcf,
                                         COUNT(CASE WHEN dcf_inner.item_id IN (" . implode(',', $fabrics) . ") THEN 1 END) AS fabric_count,
 
                                         GROUP_CONCAT(CASE WHEN dcf_inner.item_id IN (" . implode(',', $pocketings) . ") THEN dcr.roll_no END SEPARATOR ', ') AS pocketing_rolls,
+                                        GROUP_CONCAT(CASE WHEN dcf_inner.item_id IN (" . implode(',', $pocketings) . ") THEN dcr.dcf_id END SEPARATOR ', ') AS pocketing_dcf,
                                         COUNT(CASE WHEN dcf_inner.item_id IN (" . implode(',', $pocketings) . ") THEN 1 END) AS pocketing_count,
 
                                         GROUP_CONCAT(CASE WHEN dcf_inner.item_id IN (" . implode(',', $interlinings) . ") THEN dcr.roll_no END SEPARATOR ', ') AS interlining_rolls,
+                                        GROUP_CONCAT(CASE WHEN dcf_inner.item_id IN (" . implode(',', $interlinings) . ") THEN dcr.dcf_id END SEPARATOR ', ') AS interlining_dcf,
                                         COUNT(CASE WHEN dcf_inner.item_id IN (" . implode(',', $interlinings) . ") THEN 1 END) AS interlining_count
                                     FROM mbm_store_transaction.daily_closing_rolls AS dcr
                                     JOIN mbm_store_transaction.daily_closing_fabrics AS dcf_inner ON dcf_inner.id = dcr.dcf_id
@@ -264,7 +233,15 @@ class DailyClosingService
                             ->when(!empty($params['buyer_id'] ?? []), fn($q) => $q->whereIn('rolls_info.buyer_id', $params['buyer_id']))
 
                             ->groupBy('rolls_info.warehouse_id', 'rolls_info.buyer_id', 'w.name', 'b.b_shortname')
-                            ->get();
+                            ->get()->map(function($item) {
+                                $item->fabric_dcf = !is_null($item->fabric_dcf) ? implode(', ', array_unique(explode(', ', $item->fabric_dcf))) : null;
+                                $item->pocketing_dcf = !is_null($item->pocketing_dcf) ? implode(', ', array_unique(explode(', ', $item->pocketing_dcf))) : null;
+                                $item->interlining_dcf = !is_null($item->interlining_dcf) ? implode(', ', array_unique(explode(', ', $item->interlining_dcf))) : null;
+
+                                return $item;
+                            });
+
+        // dd($openingData);
 
         // Returning    
         return $openingData;

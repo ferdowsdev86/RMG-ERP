@@ -3859,8 +3859,8 @@ class StoreIssueController extends Controller
                         $masterIssueQty += $value['total_issue_qty'];
                         $totalReqQty += $value['total_req_qty'];
                         $issueTotalQty += $value['issue_qty']; 
-                        $qty = $getStock['qty'] - ($rollStageWise[1]??0);
-                        $stock = $getStock['stock'] - ($rollStageWise[2]??0);
+                        $qty = max(($getStock['qty']??0) - ($rollStageWise[1]??0),0);
+                        $stock = max(($getStock['stock']??0) - ($rollStageWise[2]??0),0);
                         $getStock['qty'] = $qty;
                         $getStock['stock'] = $stock;
                         // issue update

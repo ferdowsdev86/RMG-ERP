@@ -158,7 +158,8 @@ class NewBookingService
             // fabric stock
             $getFabArtids = collect($this->booking_items)->where('ref_item', 'fabric')->pluck('mr_article_id')->unique()->values();
 
-            $fabricStock = $this->fabricStockData(collect($request)->only(['unit_id', 'supplier_id']), $getFabArtids);
+            $fabricStock = $this->fabricArticleStockData(collect($request)->only(['unit_id', 'supplier_id']), $getFabArtids);
+            
             //Set Library Data
             $data['uoms']                       = $this->uoms;
             $data['articles']                   = $this->articles;
@@ -297,6 +298,79 @@ class NewBookingService
                     })->values();
                 return $artClr;
             });
+    }
+
+    public function fabricArticleStockData($request, $artIds)
+    {
+        if(empty($artIds)) {
+            return [];
+        }
+        $getStock = DB::table('mbm_store_inventory.st_inventory as i')
+            ->selectRaw("
+                s.stl_no, o.order_code, i.id, i.order_id, i.unit_id, i.clr_id, i.art_id, i.roll,
+                CONCAT_WS('-', i.clr_id, i.art_id) as clr_art,
+                CONCAT_WS('-', i.order_id, i.clr_id) as ord_clr,
+                i.remaining_qty as qty,
+                (CASE
+                    WHEN o.order_type = '1' THEN 'Bulk'
+                    WHEN o.order_type = '2' THEN 'Sample'
+                    WHEN o.order_type = '3' THEN 'Combine'
+                    WHEN o.order_type = '4' THEN 'Chemical'
+                    WHEN o.order_type = '5' THEN 'SMS'
+                    WHEN o.order_type = '6' THEN 'Sample Courier'
+                    WHEN o.order_type = '7' THEN '2nd Quality'
+                    WHEN o.order_type = '8' THEN 'Liability'
+                    WHEN o.order_type = '9' THEN 'Excess Quantity'
+                    WHEN o.order_type = '10' THEN 'Replenishment'
+                    WHEN o.order_type = '99' THEN 'Dummy'
+                    ELSE 0
+                    END) AS order_type
+            ")
+            ->leftJoin('mbm_store_inventory.gate_in as gi', 'i.gate_in_id', 'gi.id')
+            ->leftJoin('mr_order_entry as o', 'i.order_id', 'o.order_id')
+            ->leftJoin('mr_style as s', 'o.mr_style_stl_id', 's.stl_id')
+            ->leftJoin('mr_cat_item as item', 'i.item_id', 'item.id')
+            ->where('i.unit_id', $request['unit_id'])
+            ->where('gi.mr_supplier_id', $request['supplier_id'])
+            ->whereIn('i.art_id', $artIds)
+            ->whereNotNull('i.roll')
+            ->where('i.roll_stage', 2)
+            ->where('i.remaining_qty', '>', 0)
+            ->where('item.ref_item', 'fabric')
+            ->get();
+        // dd($getStock);
+        $getArticles = collect(article_by_id())->pluck('art_name', 'id');
+        $getColor = collect(material_color_by_id());
+
+        $data = collect($getStock)->groupBy('art_id')
+            ->map(function($q)use($getArticles, $getColor){
+                $artClr = (object)[];
+                $artClr->total_yds = collect($q)->sum('qty')??0;
+                $artClr->data = collect($q)->groupBy('ord_clr', true)
+                    ->map(function($o, $oKey) use($getArticles, $getColor) {
+                        $obj = $o->first();
+                        $clr = $getColor[$obj->clr_id]??null;
+                        $ord = (object)[];
+                        $ord->total_yds = collect($o->sum('qty'))??0;
+                        $ord->order_code = $obj->order_code;
+                        $ord->order_type = $obj->order_type;
+                        $ord->order_id = $oKey;
+                        $ord->stl_no = $obj->stl_no;
+                        $ord->clr_name = ($clr->clr_name??null) . ($clr->clr_addt_name ? ' | ' . $clr->clr_addt_name : '');
+                        $ord->clr_addt_name = $clr->clr_addt_name??null;
+                        $ord->art_name = $getArticles[$obj->art_id]??null;
+                        $ord->total_yds = collect($o)->sum('qty')??0;
+                        $ord->checked = false;
+                        $ord->qty_yds = 0;
+                        $ord->rolls = collect($o)->map(function($r){
+                            return collect($r)->only(['id', 'roll', 'qty', 'checked'])->merge(['checked'=>false]);
+                        });
+                        return $ord;
+                    })->values();
+                return $artClr;
+            });
+
+        return $data;
     }
 
     private function bookingPreviousData(){
@@ -1268,7 +1342,7 @@ class NewBookingService
             $grp_data['percentage']       = null;
             // stock
             $clrArt = $grp_data['clr_id'].'-'.$grp_data['mr_article_id'];
-            $adjustStock = $fabricStock[$clrArt]??[];
+            $adjustStock = $fabricStock[$grp_data['mr_article_id']]??[];
             $grp_data['adjustment_qty']   = $adjustStock->total_yds??'-';
             $grp_data['adjustment_yds']   = '-';
             $grp_data['adjustment_stock'] = $adjustStock->data??[];
@@ -1494,6 +1568,7 @@ class NewBookingService
                                     ->unique()
                                     ->values()
                                     ->toArray();
+                                    
                                 // update stock roll
                                 if(count($rollNo) > 0) {
                                     DB::transaction(function () use ($rollNo, $booking_master_data, $item, $detail) {

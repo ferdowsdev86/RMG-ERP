@@ -155,7 +155,7 @@
                         </tr>
                     </thead>
                     <tbody>
-                        <tr v-for="(bk_item,i) in bookingItem.booking_data" class="text-center">
+                        <tr v-for="(bk_item,i) in bookingItem.booking_data" class="text-center" :key="i">
                             <template v-for="(column_name,column_key) in bookingItem.columns">
                                 <td v-if="['po_id','po_no'].includes(column_key)" :key="`${i}_${column_key}`">{{ bk_item.po_no }}</td>
                                 <td v-else-if="['cnt_id','cnt_name'].includes(column_key)" :key="`${i}_${column_key}`">{{ bk_item.cnt_name }}</td>
@@ -238,18 +238,44 @@
                         </div>
                     </div>
                 </div>
-                <div class="modal-body" style="padding-top: 0;">
+                <div class="modal-body pb-0" style="padding-top: 0;">
                     <div class="h-min-400">
                         <div class="modal-content-result" id="content-result-common">
                             <div class="item_section quick-bom-table">
-                                <table  class="table table-bordered table-hover table-fixed table-head table-quick" id="itemList">
+                                
+                                <table  class="table table-bordered table-hover table-fixed table-head1 table-quick1" id="itemList">
                                     <thead>
-                                        <tr class="text-center active">
+                                        <tr class="text-center top-sticky">
+                                            <th class="vertical-align">
+                                                <input type="text" class="form-control form-control-sm" placeholder="Filter Style" v-model="filters.style">
+                                            </th>
+                                            <th class="vertical-align">
+                                                <input type="text" class="form-control form-control-sm" placeholder="Filter Order" v-model="filters.order">
+                                            </th>
+                                            <th class="vertical-align">
+                                                <select class="form-control form-control-sm"
+                                                        v-model="filters.orderType">
+                                                    <option value="">All Order Type</option>
+                                                    <option value="Bulk">Bulk</option>
+                                                    <option value="Sample">Sample</option>
+                                                </select>
+                                            </th>
+                                            <th class="vertical-align" colspan="2">
+                                                <input type="text" class="form-control form-control-sm" placeholder="Filter Color" v-model="filters.color">
+                                            </th>
+                                            <th class="vertical-align" colspan="3">
+                                                <button class="btn btn-sm btn-secondary" @click="clearFilters">
+                                                    <i class="fa fa-filter"></i>Clear Filter
+                                                </button>
+                                            </th>
+                                        </tr>
+                                        <tr class="text-center sec-sticky table-info">
                                             <th width="180" class="vertical-align">Style No</th>
                                             <th width="80" class="vertical-align">Order No</th>
+                                            <th width="80" class="vertical-align">Order Type</th>
                                             <th width="150" class="vertical-align">Color</th>
                                             <th width="150" class="vertical-align">Article</th>
-                                            <th width="50" class="vertical-align">Total Yds</th>
+                                            <th width="50" class="vertical-align nowrap">Total Yds</th>
                                             <th width="40" class="vertical-align">&nbsp; </th>
                                             <th width="50" class="vertical-align">Yds</th>
                                         </tr>
@@ -257,14 +283,15 @@
                                     </thead>
 
                                     <tbody class="xyz-body">
-                                        <tr v-for="(item,ik) in stock_details?.adjustment_stock">
+                                        <tr v-for="(item,ik) in filteredStocks">
                                             <td>{{ item.stl_no }}</td>
                                             <td>{{ item.order_code }}</td>
+                                            <td>{{ item.order_type }}</td>
                                             <td>{{ item.clr_name }}</td>
                                             <td>{{ item.art_name }}</td>
                                             <td>{{ item.total_yds }}</td>
                                             <td>
-                                                <input type="checkbox" v-model="item.checked" style="width:20px; height: 20px;" @click="updateCheckedStatus($event, item)">
+                                                <input type="checkbox" v-model="item.checked" style="width:20px; height: 20px;" :disabled="isRollDisabled(item)" @change="updateCheckedStatus($event, item, ik)">
                                             </td>
                                             <td>
                                                 <a data-toggle="tooltip" data-placement="top" title="" data-original-title="Click To Show Roll Info" @click="onClickRollDetails(item, ik)" class="number fwb">{{ item.qty_yds }}</a>
@@ -314,7 +341,7 @@
                                         <tbody>
                                             <tr v-for="roll in roll_info.data">
                                                 <td>
-                                                    <input type="checkbox" v-model="roll.checked" :id="'checkbox_'+roll.roll" style="width:20px; height: 20px;" @change="onChangeCheckRoll()">
+                                                    <input type="checkbox" v-model="roll.checked" :id="'checkbox_'+roll.roll" style="width:20px; height: 20px;" :disabled="isRollDisabledRoll(roll)" @change="onChangeCheckRoll()">
                                                 </td>
                                                 <td>{{ roll.roll }}</td>
                                                 <td>{{ roll_info.clr_name }}</td>
@@ -386,6 +413,13 @@ export default {
                 data:[],
                 total_yds: 0,
             },
+            filters:{
+                style:'',
+                order:'',
+                orderType:'',
+                color:''
+            },
+            used_rolls: {}
         }
     },
     watch: {
@@ -430,6 +464,21 @@ export default {
             });
         }
     },
+    computed:{
+        filteredStocks(){
+            if(!this.stock_details?.adjustment_stock){
+                return [];
+            }
+            return this.stock_details.adjustment_stock.filter(item => {
+                return (
+                    (!this.filters.style || item.stl_no?.toLowerCase().includes(this.filters.style.toLowerCase())) &&
+                    (!this.filters.order || item.order_code?.toLowerCase().includes(this.filters.order.toLowerCase())) &&
+                    (!this.filters.orderType || item.order_type == this.filters.orderType) &&
+                    (!this.filters.color || item.clr_name?.toLowerCase().includes(this.filters.color.toLowerCase()))
+                );
+            });
+        }
+    },
     created() {
 
     },
@@ -466,11 +515,14 @@ export default {
                 if(response.data.type === 'success'){
                     item.adjustment_stock = response.data.value.data;
                     item.adjustment_qty = response.data.value.total_yds;
-                    item.adjustment_yds = '-';
-                    this.calculateRow(item)
+                    
                 }else{
                     $.notify(response.data.message, response.data.type);
+                    item.adjustment_stock = [];
+                    item.adjustment_qty = 0;
                 }
+                item.adjustment_yds = '-';
+                this.calculateRow(item)
             })
             .catch(error => {
                 $('.app-loader').hide();
@@ -480,12 +532,21 @@ export default {
         onClickStockDetails(item, k, orderDeta){
             this.stock_details = item;
             this.order_details = {
-                'key': k,
+                'key': k+orderDeta.order_id,
                 'data': orderDeta
             };
+            this.clearFilters();
             $("#right_modal_stock").modal('show');
         },
-        onClickRollDetails(itemData, ik){
+        clearFilters(){
+            this.filters = {
+                style:'',
+                order:'',
+                orderType:'',
+                color:''
+            }
+        },
+        /*onClickRollDetails(itemData, ik){
             // console.log(itemData)
             let checkedAll = false;
             if(itemData.total_yds == itemData.qty_yds){
@@ -500,8 +561,28 @@ export default {
                 'total_yds': itemData.qty_yds,
             };
             $('#sizeQtyModal').modal('show');
+        },*/
+        onClickRollDetails(itemData, ik){
+
+            let checkedAll = false;
+            if(itemData.total_yds == itemData.qty_yds){
+                checkedAll = true;
+            }
+
+            this.roll_info = {
+                key: ik,
+                booking_row: this.order_details.key,
+                checked: checkedAll,
+                data: Object.values(itemData.rolls) ? itemData.rolls : [],
+                clr_name: itemData.clr_name,
+                article_name: itemData.art_name,
+                total_yds: itemData.qty_yds,
+            };
+
+            $('#sizeQtyModal').modal('show');
         },
-        updateCheckedStatus(event, data) {
+        
+        /*updateCheckedStatus(event, data) {
             // console.log(data)
             let total = 0;
             $.each(data.rolls, function(dKey, item){
@@ -512,8 +593,78 @@ export default {
             });
             data.qty_yds = total;
             data.checked = event.target.checked;
+        },*/
+        updateCheckedStatus(event, data) {
+
+            const currentRow = this.order_details.key;
+            let total = 0;
+
+            Object.values(data.rolls).forEach(roll => {
+
+                const rollId = roll.id ?? roll.roll;
+
+                if (event.target.checked) {
+
+                    roll.checked = true;
+                    this.$set(this.used_rolls, rollId, currentRow);
+
+                } else {
+
+                    roll.checked = false;
+
+                    if (this.used_rolls[rollId] === currentRow) {
+                        this.$delete(this.used_rolls, rollId);
+                    }
+                }
+
+                if (roll.checked) {
+                    total += parseFloat(roll.qty || 0);
+                }
+
+            });
+
+            data.qty_yds = total;
+            data.checked = event.target.checked;
         },
-        onChangeCheckRoll(){
+        isRollDisabled(item) {
+
+            if (!item.rolls) return false;
+
+            const currentRow = this.order_details.key;
+
+            for (const roll of Object.values(item.rolls)) {
+
+                const rollId = roll.id ?? roll.roll;
+
+                if (
+                    this.used_rolls[rollId] !== undefined &&
+                    this.used_rolls[rollId] !== currentRow
+                ) {
+                    return true;
+                }
+
+            }
+
+            return false;
+        },
+        isRollDisabledRoll(roll){
+
+            const rollId = roll.id ?? roll.roll;
+            const currentRow = this.roll_info.booking_row;
+
+            // allow if this row already owns the roll
+            if (this.used_rolls[rollId] === currentRow) {
+                return false;
+            }
+
+            // disable if another row owns it
+            if (this.used_rolls[rollId] !== undefined) {
+                return true;
+            }
+
+            return false;
+        },
+        /*onChangeCheckRoll(){
             let total = 0;
             let count = 0;
             $.each(this.roll_info.data, function(index, val){
@@ -529,6 +680,29 @@ export default {
             }else{
                 this.stock_details.adjustment_stock[this.roll_info.key].checked = false;
             }
+        },*/
+        onChangeCheckRoll(){
+
+            let total = 0;
+            const currentRow = this.roll_info.booking_row;
+
+            Object.values(this.roll_info.data).forEach(val => {
+
+                const rollId = val.id ?? val.roll;
+
+                if(val.checked){
+                    total += parseFloat(val.qty || 0);
+                    this.$set(this.used_rolls, rollId, currentRow);
+                }else{
+                    if(this.used_rolls[rollId] === currentRow){
+                        this.$delete(this.used_rolls, rollId);
+                    }
+                }
+
+            });
+
+            this.stock_details.adjustment_stock[this.roll_info.key].qty_yds = total;
+            this.roll_info.total_yds = total;
         },
         calculateRow(bk_item) {
             // Calculate Required Qty
@@ -729,5 +903,15 @@ export default {
     text-overflow: ellipsis;
     max-width: 125px;
     white-space: nowrap;
+}
+.top-sticky th{
+    position: sticky;
+    top: 0;
+    background: #fff;
+    border: 1px solid #ccc;
+}
+.sec-sticky th{
+    position: sticky;
+    top: 47px;
 }
 </style>

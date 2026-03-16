@@ -14,18 +14,21 @@ use App\Models\StoreInventory\StStocks;
 use App\Models\StoreInventory\StockBooking;
 use App\Repository\Merch\BookingPiRepository;
 use App\Services\Merch\BookingPiService;
-use Illuminate\Support\Str;
+use App\Services\Merch\NewBookingService;
 use DB,TableActivityLog;
 use Illuminate\Http\Request;
+use Illuminate\Support\Str;
 class OrderBookingController extends Controller
 {
     protected $bookingPiService;
     protected $bookingPiRepository;
+    protected $newBookingService;
 
-    public function __construct(BookingPiService $bookingPiService, BookingPiRepository $bookingPiRepository)
+    public function __construct(BookingPiService $bookingPiService, BookingPiRepository $bookingPiRepository, NewBookingService $newBookingService)
     {
         $this->bookingPiService = $bookingPiService;
         $this->bookingPiRepository = $bookingPiRepository;
+        $this->newBookingService = $newBookingService;
         // ini_set('max_execution_time', 120);
     }
 
@@ -8548,7 +8551,7 @@ class OrderBookingController extends Controller
         return response()->json($po_list);
     }
 
-    public function clrArtStock(Request $request)
+    /*public function clrArtStock(Request $request)
     {
         // dd($request->all());
         try {
@@ -8608,6 +8611,43 @@ class OrderBookingController extends Controller
                     });
                     return $ord;
                 })->values();
+            return [
+                'type' => 'success',
+                'value' => $artClr
+            ];
+            
+        } catch (\Exception $e) {
+            return [
+                'type' => 'error',
+                'value' => $e->getMessage()
+            ];
+        }
+    }*/
+
+    public function clrArtStock(Request $request)
+    {
+        // dd($request->all());
+        try {
+            if(empty($request->art_id)) {
+                return [
+                    'type' => 'error',
+                    'message' => 'No article select'
+                ];
+            }
+            $reqData = [
+                'unit_id' => $request->unit_id,
+                'supplier_id' => $request->supplier_id,
+            ];
+
+            $getStock = $this->newBookingService->fabricArticleStockData($reqData, [$request->art_id]);
+            $artClr = (object)[];
+            if(isset($getStock[$request->art_id])) {
+                $data = $getStock[$request->art_id]->data??[];
+
+                $artClr->total_yds = collect($data)->sum('total_yds')??0;
+                $artClr->data = $data;
+            }
+            
             return [
                 'type' => 'success',
                 'value' => $artClr

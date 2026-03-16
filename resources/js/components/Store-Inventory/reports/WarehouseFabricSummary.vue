@@ -288,7 +288,7 @@
                                                 <template v-if="visibleColumns['closing']">
                                                     <td style="text-align: center; background-color: lightgoldenrodyellow;">{{ byr.closing_count }}</td>
                                                     <template v-if="byr.closing > 0">
-                                                        <td style="text-align: center; background-color: lightgoldenrodyellow; cursor: pointer; color:cornflowerblue;" @click="openDetailsModal('closing', -1, byr.b_id, warehouse.id)">{{ numberFormat(byr.closing) }}</td>
+                                                        <td style="text-align: center; background-color: lightgoldenrodyellow;">{{ numberFormat(byr.closing) }}</td>
                                                     </template>
                                                     <template v-else>
                                                         <td style="text-align: center; background-color: lightgoldenrodyellow;">{{ numberFormat(byr.closing) }}</td>
@@ -1067,20 +1067,20 @@ export default {
 //     XLSX.writeFile(wb, `Roll_Report_${new Date().toLocaleDateString('en-GB').replace(/\//g, '-')}.xlsx`);
 // },
 
-_colWidths(data) {
-    return data[0].map((_, i) => {
-        let max = 10;
-        for (const row of data) {
-            const v = row[i] ? row[i].toString() : '';
-            max = Math.max(max, v.length + 2);
-        }
-        return { wch: max };
-    });
-},
-_safeSheetName(name, idx) {
-    let s = (name || '').replace(/[\\\/*\[\]:?]/g, '').trim().substring(0, 28);
-    return s || `Stage${idx + 1}`;
-},
+        _colWidths(data) {
+            return data[0].map((_, i) => {
+                let max = 10;
+                for (const row of data) {
+                    const v = row[i] ? row[i].toString() : '';
+                    max = Math.max(max, v.length + 2);
+                }
+                return { wch: max };
+            });
+        },
+        _safeSheetName(name, idx) {
+            let s = (name || '').replace(/[\\\/*\[\]:?]/g, '').trim().substring(0, 28);
+            return s || `Stage${idx + 1}`;
+        },
         openDetailsModal(type, item, buyer, warehouse, rolls = null) { // type -> opening, received, issue, gsl_issue, total_issue, closing
             console.log(type, buyer, warehouse, rolls);
             

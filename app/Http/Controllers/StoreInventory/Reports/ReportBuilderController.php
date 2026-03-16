@@ -4540,15 +4540,22 @@ class ReportBuilderController extends Controller
             ->join('mbm_store_inventory.fabric_color_rolls as fcr', 'sir.roll_no', 'fcr.roll_no')
             ->leftJoin('mbm_store_inventory.gate_in as gi', 'fcr.gi_id', '=', 'gi.id')
             ->leftJoin('mbm_store_inventory.st_bin as b', 'fcr.bin_id', '=', 'b.id')
+            // ->leftJoin('mbm_store_inventory.st_warehoouse as w', function ($q) {
+            //     $q->when($q->bin_id == null, 'w.id', 'fcr.warehouse_id')->when($q->bin_id != null, 'w.id', 'b.warehouse_id');
+            //     // 'fcr.bin_id', '=', 'b.id'
+            // })
+            ->leftJoin('mbm_store_inventory.st_warehouse as w', function ($join) {
+                $join->on('w.id', '=', DB::raw('COALESCE(b.warehouse_id, fcr.warehouse_id)'));
+            })
             ->select([
                 'sir.roll_no',
                 'sir.qty as qty',
                 'sinv.qty as roll_original_qty',
                 'sinv.item_id',
                 'si.buyer_id',
-                'b.warehouse_id',
-                DB::raw('IFNULL(b.warehouse_id, 0) as warehouse_id_safe'),
-                DB::raw("CONCAT_WS('_', IFNULL(b.warehouse_id,0), si.buyer_id) as wb_key"),
+                'w.id as warehouse_id',
+                DB::raw('IFNULL(w.id, 0) as warehouse_id_safe'),
+                DB::raw("CONCAT_WS('_', IFNULL(w.id,0), si.buyer_id) as wb_key"),
                 'sir.created_at',  // For chronological order
             ])
             ->where('si.type', 1)
@@ -4557,10 +4564,8 @@ class ReportBuilderController extends Controller
             ->where('gi.packing_status', 2)
             ->when(!empty($input['unit'] ?? []), fn($q) => $q->whereIn('si.unit_id', $input['unit']))
             ->when(!empty($input['buyers'] ?? []), fn($q) => $q->whereIn('si.buyer_id', $input['buyers']))
-            ->when(!empty($input['warehouse_id'] ?? null), fn($q) => $q->where('b.warehouse_id', $input['warehouse_id']))
+            ->when(!empty($input['warehouse_id'] ?? null), fn($q) => $q->where('w.id', $input['warehouse_id']))
             ->get();
-
-        // dd($issuedRolls);
 
         // Fetch returned rolls using st_return_details.created_at
         // $returnedQuery = DB::table('mbm_store_inventory.st_return as ret')

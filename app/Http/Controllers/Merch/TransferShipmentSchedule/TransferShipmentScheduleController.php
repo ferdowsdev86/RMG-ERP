@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Merch\TransferShipmentSchedule;
 use App\User;
 use DateTime,Excel;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Validator;
 use Illuminate\Support\Facades\DB;
 use App\Models\Merch\PurchaseOrder;
 use App\Http\Controllers\Controller;
@@ -303,8 +304,42 @@ class TransferShipmentScheduleController extends Controller
         }
     }
 
-    public function update_status(ExportShipmentScheduleRequest $request)
+    
+    public function update_status(Request $request)
     {
+        $rules = [];
+        $messages = [];
+
+        if ($request->has('po_data')) {
+
+            foreach ($request->po_data as $key => $value) {
+                if(!empty($value['checked']) && in_array($value['checked'], [1, '1', true, 'true'], true)) {
+                    $rules["po_data.$key.carton_qty"] = ['required','numeric','gt:0'];
+                    $rules["po_data.$key.carton_size"] = ['required'];
+                    $rules["po_data.$key.comments"] = ['required'];
+                    $rules["po_data.$key.lc_contract_no"] = ['required'];
+
+                    $messages["po_data.$key.carton_qty.required"] = 'Carton Qty of Order: '.$value['order_no'].' is Required';
+                    $messages["po_data.$key.carton_qty.numeric"] = 'Must numeric value';
+                    $messages["po_data.$key.carton_qty.gt"] = 'Must greater than 0';
+
+                    $messages["po_data.$key.carton_size.required"] = 'Carton Size of Order: '.$value['order_no'].' is Required';
+
+                    $messages["po_data.$key.comments.required"] = 'Comments of Order: '.$value['order_no'].' is Required';
+
+                    $messages["po_data.$key.lc_contract_no.required"] = 'Sale Contact No of Order: '.$value['order_no'].' is Required';
+                }
+            }
+        }
+        $validator = Validator::make($request->all(), $rules, $messages);
+
+        if ($validator->fails()) {
+            return response()->json([
+                'status' => false,
+                'message' => 'Validation failed',
+                'errors' => $validator->errors()
+            ], 422);
+        }
         // dd($request->all());
         $data['status'] = false;
         DB::beginTransaction();
@@ -323,7 +358,7 @@ class TransferShipmentScheduleController extends Controller
                 $from_date = $input['from_date'];
                 $to_date = $input['to_date'];
             }
-
+            
             if($collection->count() > 0)
             {
                 if($request->search_data['report_type'] == 2){

@@ -1,6 +1,6 @@
 <form id="process-action" method="post">
     @csrf
-
+@php $top_management = auth()->user()->hasRole('Top Management');@endphp
     <div id="print-section">
         <div id="incr-print" style="overflow-x: scroll;">
             <h2 class="text-center font-weight-bold">Raw Materials PI</h2>
@@ -54,7 +54,7 @@
                             <td class="text-center" style="white-space: nowrap;">{{ $pi->b_name }}</td>
                             <td class="text-center" style="white-space: nowrap;">{{ $pi->supplier }}</td>
                             <td class="text-center" style="white-space: nowrap;">{{ $pi->total_pi_qty }}</td>
-                            <td class="text-center" style="white-space: nowrap;">{{ $pi->total_pi_value + ($pi->freight_charge ? $pi->freight_charge : 0) }}</td>
+                            <td class="text-right" style="white-space: nowrap;">${{ $top_management ? number_format($pi->total_pi_value + ($pi->freight_charge ? $pi->freight_charge : 0), 0) : number_format($pi->total_pi_value + ($pi->freight_charge ? $pi->freight_charge : 0), 2) }}</td>
                             <td class="text-center" style="white-space: nowrap;">{{ $pi->pi_date }}</td>
                             <td class="text-center" style="white-space: nowrap;">{{ $pi->tt_foc_type == '3'?'RTGS':'TT' }}</td>
                             <td class="text-center " style="white-space: nowrap;"><h4>{!! $pi->tt_payment_type == 1 ? '<span class="badge badge-success">Yes</span>' : '<span class="badge badge-secondary">No</span>' !!}</h4></td>
@@ -166,7 +166,7 @@
                             <td class="text-center" style="white-space: nowrap;">{{ $pi2->b_name }}</td>
                             <td class="text-center" style="white-space: nowrap;">{{ $pi2->supplier }}</td>
                             <td class="text-center" style="white-space: nowrap;">{{ $pi2->total_pi_qty }}</td>
-                            <td class="text-center" style="white-space: nowrap;">{{ $pi2->total_pi_value + ($pi2->freight_charge ? $pi2->freight_charge : 0) }}</td>
+                            <td class="text-right" style="white-space: nowrap;">${{ $top_management ? number_format($pi2->total_pi_value + ($pi2->freight_charge ? $pi2->freight_charge : 0), 0) : number_format($pi2->total_pi_value + ($pi2->freight_charge ? $pi2->freight_charge : 0), 2) }}</td>
                             <td class="text-center" style="white-space: nowrap;">{{ $pi2->pi_date }}</td>
                             <td class="text-center" style="white-space: nowrap;">{{ $pi2->tt_foc_type == '3'?'RTGS':'TT' }}</td>
                             <td class="text-center " style="white-space: nowrap;"><h4>{!! $pi2->tt_payment_type == 1 ? '<span class="badge badge-success">Yes</span>' : '<span class="badge badge-secondary">No</span>' !!}</h4></td>

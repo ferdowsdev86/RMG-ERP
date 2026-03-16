@@ -185,9 +185,10 @@ class CuttingReconciliationReportController extends Controller
             c.order_id,c.clr_id,CONCAT_WS('_',c.order_id,c.clr_id) as grp_key,
             c.id as bom_id
         ")
-        ->get()
-        ->groupBy('order_id')
-        ->map(fn($rows) => $rows->sortByDesc('consumption')->first());
+        ->get();
+       
+        // ->groupBy('order_id')
+        // ->map(fn($rows) => $rows->sortByDesc('consumption')->first());
         // for issue history
         $getIssuedRaw = DB::table('mbm_store_inventory.st_inventory as si')
             ->selectRaw("
@@ -239,6 +240,7 @@ class CuttingReconciliationReportController extends Controller
             CONCAT_WS('_',cpd.order_id,COALESCE(sd.clr_id,cpd.clr_id)) as grp_key,cpd.mr_order_bom_costing_booking_id as bom_id,COALESCE(sd.pi_qty,cpd.pi_qty) as qty
         ")
         ->get();
+        
         $color_ids = $pi_data->pluck('clr_id')->unique()->filter()->toArray();
         
         $revisePi = $pi_data->pluck('ref_pi_id')->unique()->filter()->toArray();
@@ -356,7 +358,7 @@ class CuttingReconciliationReportController extends Controller
                         'to_order_code' => $data->to_order_code,
                         'from_clr_name' => $data->from_clr_name,
                         'to_clr_name' => $data->to_clr_name,
-                        'qty' => $g->sum('qty')
+                        'qty' => round($g->sum('qty'),2)
                     ];
                 })->values();
                
@@ -602,6 +604,11 @@ class CuttingReconciliationReportController extends Controller
         //            stripos($item->clr_addt_name, $colorAddtName) !== false;
         // });
 
+        $costing_data = $costing_data->groupBy('order_id')->map(function($q){
+            return $q->avg('consumption');
+        });
+
+
         $order_colors = collect($order_colors)->map(function($q) use ($order_color_issue,
         $laysheet_rolls,$laysheet_roll_end_bits,$laysheet_extra_unused_end_bits,$cpm_list,$order_unused_rolls,
         $costing_data,$pi_data,$store_received_data,$issued_qty,$shipped_po_data,$order_allocated_history){
@@ -698,7 +705,7 @@ class CuttingReconciliationReportController extends Controller
             $q->update_colse_date = null;
             $q->update_replaced_qty = $q->replaced_qty;
 
-            $q->costing_consumption = $costing_data[$q->order_id]->consumption ?? 0;
+            $q->costing_consumption = $costing_data[$q->order_id] ?? 0;
             $q->clr_pi_consumption = $pi_data[$q->order_id]->colors[$q->clr_id]->consumption ??  0;
             $q->clr_pi_qty = $pi_data[$q->order_id]->colors[$q->clr_id]->qty ??  0;
             $q->order_pi_consumption = $pi_data[$q->order_id]->consumption ??  0;

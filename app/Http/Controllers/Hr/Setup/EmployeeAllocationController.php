@@ -191,6 +191,7 @@ class EmployeeAllocationController extends Controller
             ->havingRaw('COUNT(DISTINCT att_sub.in_date) = ?', [count($dates)]);
         $attendanceEmployees = DB::table('hr_attendance_ceil as att')
             ->join('hr_as_basic_info as emp', 'emp.as_id', '=', 'att.as_id')
+            ->leftjoin('hr_designation as hd', 'hd.hr_designation_id', '=', 'emp.as_designation_id')
             ->joinSub($presentEmployeesSubQuery, 'present_emp', function ($join) {
                 $join->on('present_emp.as_id', '=', 'emp.as_id');
             })
@@ -200,14 +201,14 @@ class EmployeeAllocationController extends Controller
                 DB::raw("JSON_ARRAYAGG(DISTINCT JSON_OBJECT(
                     'id', emp.as_id,
                     'associate_id', emp.associate_id,
-                    'name', emp.as_name
+                    'name', emp.as_name, 'designation', hd.hr_designation_name
                 )) as employees")
             )
             ->whereNotNull('emp.trade_id')
             ->where('att.line_id', $lineId)
             ->where('att.night_flag', $night_flag)
             ->whereIn('att.in_date', $dates)
-             ->groupBy('emp.trade_id', 'att.in_date')
+            ->groupBy('emp.trade_id', 'att.in_date')
             ->get();
         // dd($attendanceEmployees);
         // $attendanceEmployees = DB::table("{$tableName} as att")
@@ -590,6 +591,7 @@ class EmployeeAllocationController extends Controller
             $employees = DB::table('hr_as_basic_info as emp')
                 // ->leftJoin('hr_unit as unit', 'emp.as_unit_id', '=', 'unit.hr_unit_id')
                 // ->leftJoin('hr_line as line', 'emp.as_line_id', '=', 'line.hr_line_id')
+                ->leftjoin('hr_designation as hd', 'hd.hr_designation_id', '=', 'emp.as_designation_id')
                 ->where(function($query) use ($search) {
                     $query->where('emp.as_id', 'LIKE', "%{$search}%")
                         ->orWhere('emp.associate_id', 'LIKE', "%{$search}%")
@@ -599,7 +601,8 @@ class EmployeeAllocationController extends Controller
                 ->select(
                     'emp.as_id as id',
                     'emp.as_name as name',
-                    'emp.associate_id'
+                    'emp.associate_id',
+                    'hd.hr_designation_name as designation'
                 )
                 ->limit(20)
                 ->get();

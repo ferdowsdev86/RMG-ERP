@@ -213,7 +213,7 @@
                                                 <template v-if="visibleColumns['opening']">
                                                     <td style="text-align: center; background-color: lightgoldenrodyellow;">{{ byr.opening_count }}</td>
                                                     <template v-if="byr.opening > 0">
-                                                        <td style="text-align: center; background-color: lightgoldenrodyellow; cursor: pointer; color:cornflowerblue;" @click="openDetailsModal('opening', -1, byr.b_id, warehouse.id)">{{ numberFormat(byr.opening) }}</td>
+                                                        <td style="text-align: center; background-color: lightgoldenrodyellow; cursor: pointer; color:cornflowerblue;" @click="openDetailsModal('opening', -1, byr.b_id, warehouse.id, byr.dcf_id)">{{ numberFormat(byr.opening) }}</td>
                                                     </template>
                                                     <template v-else>
                                                         <td style="text-align: center; font-size: 11px;">{{ numberFormat(byr.opening) }}</td>
@@ -288,7 +288,7 @@
                                                 <template v-if="visibleColumns['closing']">
                                                     <td style="text-align: center; background-color: lightgoldenrodyellow;">{{ byr.closing_count }}</td>
                                                     <template v-if="byr.closing > 0">
-                                                        <td style="text-align: center; background-color: lightgoldenrodyellow; cursor: pointer; color:cornflowerblue;" @click="openDetailsModal('closing', -1, byr.b_id, warehouse.id)">{{ numberFormat(byr.closing) }}</td>
+                                                        <td style="text-align: center; background-color: lightgoldenrodyellow;">{{ numberFormat(byr.closing) }}</td>
                                                     </template>
                                                     <template v-else>
                                                         <td style="text-align: center; background-color: lightgoldenrodyellow;">{{ numberFormat(byr.closing) }}</td>
@@ -560,7 +560,7 @@
             aria-hidden="true"
             >
             <div class="modal-dialog modal-lg right-modal-width" role="document">
-                <div class="modal-content" v-if="this.responseData != null">
+                <div class="modal-content" v-if="responseData != null">
                     <!-- HEADER -->
                     <div class="modal-header">
                         <div class="row w-100 align-items-center">
@@ -609,19 +609,19 @@
                                         <div class="table-container">
                                             <!-- ACTION BUTTONS -->
                                             <div class="action-buttons mb-2">
-                                            <button @click="collapseAll" class="btn btn-sm btn-outline-secondary mr-2">
+                                            <!-- <button @click="collapseAll" class="btn btn-sm btn-outline-secondary mr-2">
                                                 <i class="fa fa-compress"></i> Collapse All
                                             </button>
                                             <button @click="expandAll" class="btn btn-sm btn-outline-secondary mr-2">
                                                 <i class="fa fa-expand"></i> Expand All
-                                            </button>
+                                            </button> -->
                                             <button @click="downloadExcel" class="btn btn-sm btn-success">
                                                 <i class="fa fa-file-excel-o"></i> Download All
                                             </button>
                                             </div>
 
                                             <!-- TABLE -->
-                                            <table class="table table-sm table-bordered sticky-table">
+                                            <table id="rollTable" class="table table-sm table-bordered sticky-table">
                                             <!-- FIXED HEADER -->
                                                 <thead class="sticky-header">
                                                     <tr>
@@ -641,11 +641,36 @@
                                                     <th class="header-cell">Yds</th>
                                                     </tr>
                                                 </thead>
+                                                <tbody>
+                                                    <tr>
+                                                        <td colspan="10">&nbsp;</td>
+                                                        <th>Total Roll</th>
+                                                        <td>{{ responseData.data.summary.details.count }}</td>
+                                                        <th>Total Yds</th>
+                                                        <td>{{ responseData.data.summary.details.total }}</td>
+                                                    </tr>
+                                                </tbody>
 
                                                 <!-- DYNAMIC BODY -->
-                                                <tbody v-for="(rolls, stage) in responseData.data.details" :key="stage">
-                                                    <template v-if="rolls && rolls.length > 0">
-                                                        <!-- STICKY SUMMARY ROW -->
+                                                <tbody v-for="(roll, r) in responseData.data.details" :key="r">
+                                                    <tr>
+                                                        <td>{{ r + 1 }}</td>
+                                                        <td>{{ roll.challan }}</td>
+                                                        <td>{{ roll.gate_in_code }}</td>
+                                                        <td>{{ roll.package }}</td>
+                                                        <td>{{ roll.receive_date }}</td>
+                                                        <td>{{ roll.buyer }}</td>
+                                                        <td>{{ roll.warehouse }}</td>
+                                                        <td>{{ roll.bin }}</td>
+                                                        <td>{{ roll.item }}</td>
+                                                        <td>{{ roll.order }}</td>
+                                                        <td>{{ roll.aw_clr_name }}</td>
+                                                        <td>{{ roll.article }}</td>
+                                                        <td>{{ roll.roll }}</td>
+                                                        <td>{{ roll.qty }}</td>
+                                                    </tr>
+                                                    
+                                                    <!-- <template v-if="rolls && rolls.length > 0">
                                                         <tr class="sticky-summary" @click="toggleCollapse(stage)" style="cursor: pointer;">
                                                             <th class="summary-cell" colspan="9">
                                                             <i :class="collapsed[stage] ? 'fa fa-chevron-right' : 'fa fa-chevron-down'"></i>
@@ -661,7 +686,6 @@
                                                             </th>
                                                         </tr>
 
-                                                        <!-- DATA ROWS -->
                                                         <template v-if="!collapsed[stage]">
                                                             <tr v-for="(data, i) in rolls" :key="stage+'_'+i">
                                                             <td class="data-cell">{{ i+1 }}</td>
@@ -684,7 +708,7 @@
                                                             </td>
                                                             </tr>
                                                         </template>
-                                                    </template>
+                                                    </template> -->
                                                 </tbody>
 
                                                 <!-- EMPTY STATE -->
@@ -827,6 +851,14 @@ export default {
                 this.$set(this.collapsed, stage, false)
             })
         },
+        downloadExcel() {
+
+            const table = document.getElementById("rollTable");
+
+            const workbook = XLSX.utils.table_to_book(table, { sheet: "Rolls" });
+
+            XLSX.writeFile(workbook, "rolls-report.xlsx");
+        },
         // downloadExcel() {
         // // Open all first
         //     this.expandAll()
@@ -892,163 +924,163 @@ export default {
         //     })
         // },
             
-        downloadExcel() {
-    // --------------------------------------------------------------
-    // 1. SAFETY GUARD – wait for data
-    // --------------------------------------------------------------
-    if (!this.responseData || !this.responseData.data || !this.responseData.data.details) {
-        this.$toast.error('Please wait until the report is loaded.');
-        return;
-    }
+//         downloadExcel() {
+//     // --------------------------------------------------------------
+//     // 1. SAFETY GUARD – wait for data
+//     // --------------------------------------------------------------
+//     if (!this.responseData || !this.responseData.data || !this.responseData.data.details) {
+//         this.$toast.error('Please wait until the report is loaded.');
+//         return;
+//     }
 
-    const wb = XLSX.utils.book_new();
+//     const wb = XLSX.utils.book_new();
 
-    // --------------------------------------------------------------
-    // 2. Summary Sheet (Grand Total of all stages)
-    // --------------------------------------------------------------
-    const summary = this.responseData.data.summary.details;
-    const totalRolls = Object.values(summary.count || {}).reduce((a, b) => a + b, 0);
-    const totalYds = Object.values(summary.total || {}).reduce((a, b) => a + b, 0);
+//     // --------------------------------------------------------------
+//     // 2. Summary Sheet (Grand Total of all stages)
+//     // --------------------------------------------------------------
+//     const summary = this.responseData.data.summary.details;
+//     const totalRolls = Object.values(summary.count || {}).reduce((a, b) => a + b, 0);
+//     const totalYds = Object.values(summary.total || {}).reduce((a, b) => a + b, 0);
 
-    const summaryRow = [
-        "Grand Total", totalRolls, totalYds.toFixed(2)
-    ];
+//     const summaryRow = [
+//         "Grand Total", totalRolls, totalYds.toFixed(2)
+//     ];
 
-    const summaryWs = XLSX.utils.aoa_to_sheet([
-        ['Roll Summary Report'],
-        [],
-        ['Stage', 'Number of Rolls', 'Total Yds'],
-        ...Object.keys(summary.count || {}).map(stage => [
-            stage.charAt(0).toUpperCase() + stage.slice(1).toLowerCase(),
-            summary.count[stage] || 0,
-            (summary.total[stage] || 0).toFixed(2)
-        ]),
-        [],
-        summaryRow
-    ]);
+//     const summaryWs = XLSX.utils.aoa_to_sheet([
+//         ['Roll Summary Report'],
+//         [],
+//         ['Stage', 'Number of Rolls', 'Total Yds'],
+//         ...Object.keys(summary.count || {}).map(stage => [
+//             stage.charAt(0).toUpperCase() + stage.slice(1).toLowerCase(),
+//             summary.count[stage] || 0,
+//             (summary.total[stage] || 0).toFixed(2)
+//         ]),
+//         [],
+//         summaryRow
+//     ]);
 
-    // Style header
-    const headerAddr = XLSX.utils.encode_cell({ r: 0, c: 0 });
-    if (summaryWs[headerAddr]) {
-        summaryWs[headerAddr].s = { font: { bold: true, sz: 14 } };
-    }
+//     // Style header
+//     const headerAddr = XLSX.utils.encode_cell({ r: 0, c: 0 });
+//     if (summaryWs[headerAddr]) {
+//         summaryWs[headerAddr].s = { font: { bold: true, sz: 14 } };
+//     }
 
-    // Style table headers
-    for (let c = 0; c < 3; c++) {
-        const addr = XLSX.utils.encode_cell({ r: 2, c });
-        if (summaryWs[addr]) {
-            summaryWs[addr].s = {
-                font: { bold: true },
-                fill: { patternType: 'solid', fgColor: { rgb: 'FF00BCD4' } },
-                font: { color: { rgb: 'FFFFFFFF' } }
-            };
-        }
-    }
+//     // Style table headers
+//     for (let c = 0; c < 3; c++) {
+//         const addr = XLSX.utils.encode_cell({ r: 2, c });
+//         if (summaryWs[addr]) {
+//             summaryWs[addr].s = {
+//                 font: { bold: true },
+//                 fill: { patternType: 'solid', fgColor: { rgb: 'FF00BCD4' } },
+//                 font: { color: { rgb: 'FFFFFFFF' } }
+//             };
+//         }
+//     }
 
-    // Style grand total
-    const grandTotalRow = Object.keys(summary.count || {}).length + 4;
-    for (let c = 8; c < 14; c++) {
-        const addr = XLSX.utils.encode_cell({ r: grandTotalRow, c });
-        if (summaryWs[addr]) {
-            summaryWs[addr].s = { font: { bold: true }, alignment: { horizontal: 'right' } };
-        }
-    }
+//     // Style grand total
+//     const grandTotalRow = Object.keys(summary.count || {}).length + 4;
+//     for (let c = 8; c < 14; c++) {
+//         const addr = XLSX.utils.encode_cell({ r: grandTotalRow, c });
+//         if (summaryWs[addr]) {
+//             summaryWs[addr].s = { font: { bold: true }, alignment: { horizontal: 'right' } };
+//         }
+//     }
 
-    summaryWs['!cols'] = this._colWidths([summaryRow]);
-    XLSX.utils.book_append_sheet(wb, summaryWs, 'Summary');
+//     summaryWs['!cols'] = this._colWidths([summaryRow]);
+//     XLSX.utils.book_append_sheet(wb, summaryWs, 'Summary');
 
-    // --------------------------------------------------------------
-    // 3. One Sheet Per Stage
-    // --------------------------------------------------------------
-    const headers = [
-        'Serial', 'Challan No', 'Gate In Code', 'Package', 'Receive Date',
-        'Buyer', 'Warehouse', 'Bin', 'Item', 'Order', 'Color', 'Article', 'Roll', 'Yds'
-    ];
+//     // --------------------------------------------------------------
+//     // 3. One Sheet Per Stage
+//     // --------------------------------------------------------------
+//     const headers = [
+//         'Serial', 'Challan No', 'Gate In Code', 'Package', 'Receive Date',
+//         'Buyer', 'Warehouse', 'Bin', 'Item', 'Order', 'Color', 'Article', 'Roll', 'Yds'
+//     ];
 
-    Object.entries(this.responseData.data.details).forEach(([stage, rolls], idx) => {
-        if (!rolls || rolls.length === 0) return;
+//     Object.entries(this.responseData.data.details).forEach(([stage, rolls], idx) => {
+//         if (!rolls || rolls.length === 0) return;
 
-        const sheetData = [headers];
+//         const sheetData = [headers];
 
-        // Stage Summary Row
-        sheetData.push([
-            '', '', '', '', '', '', '', '',
-            'Stage Total',
-            '', '', '',
-            summary.count[stage] || 0,
-            (summary.total[stage] || 0).toFixed(2)
-        ]);
+//         // Stage Summary Row
+//         sheetData.push([
+//             '', '', '', '', '', '', '', '',
+//             'Stage Total',
+//             '', '', '',
+//             summary.count[stage] || 0,
+//             (summary.total[stage] || 0).toFixed(2)
+//         ]);
 
-        // Data Rows
-        rolls.forEach((data, i) => {
-            sheetData.push([
-                i + 1,
-                data.challan || '',
-                data.gate_in_code || '',
-                data.package || '',
-                data.receive_date ? new Date(data.receive_date).toLocaleDateString('en-GB') : '',
-                data.buyer || '',
-                data.warehouse || '',
-                data.bin || '',
-                data.item || '',
-                data.order || '',
-                data.aw_clr_name || '',
-                data.article || '',
-                data.roll || '',
-                parseFloat(data.qty || 0).toFixed(2)
-            ]);
-        });
+//         // Data Rows
+//         rolls.forEach((data, i) => {
+//             sheetData.push([
+//                 i + 1,
+//                 data.challan || '',
+//                 data.gate_in_code || '',
+//                 data.package || '',
+//                 data.receive_date ? new Date(data.receive_date).toLocaleDateString('en-GB') : '',
+//                 data.buyer || '',
+//                 data.warehouse || '',
+//                 data.bin || '',
+//                 data.item || '',
+//                 data.order || '',
+//                 data.aw_clr_name || '',
+//                 data.article || '',
+//                 data.roll || '',
+//                 parseFloat(data.qty || 0).toFixed(2)
+//             ]);
+//         });
 
-        const ws = XLSX.utils.aoa_to_sheet(sheetData);
+//         const ws = XLSX.utils.aoa_to_sheet(sheetData);
 
-        // Header: Teal + White Text
-        headers.forEach((_, c) => {
-            const addr = XLSX.utils.encode_cell({ r: 0, c });
-            if (ws[addr]) {
-                ws[addr].s = {
-                    font: { bold: true, color: { rgb: 'FFFFFFFF' } },
-                    alignment: { horizontal: 'center', vertical: 'center' },
-                    fill: { patternType: 'solid', fgColor: { rgb: 'FF00BCD4' } }
-                };
-            }
-        });
+//         // Header: Teal + White Text
+//         headers.forEach((_, c) => {
+//             const addr = XLSX.utils.encode_cell({ r: 0, c });
+//             if (ws[addr]) {
+//                 ws[addr].s = {
+//                     font: { bold: true, color: { rgb: 'FFFFFFFF' } },
+//                     alignment: { horizontal: 'center', vertical: 'center' },
+//                     fill: { patternType: 'solid', fgColor: { rgb: 'FF00BCD4' } }
+//                 };
+//             }
+//         });
 
-        // Stage Total Row: Bold, right-aligned
-        for (let c = 0; c < headers.length; c++) {
-            const addr = XLSX.utils.encode_cell({ r: 1, c });
-            if (ws[addr] && ws[addr].v !== '') {
-                ws[addr].s = {
-                    font: { bold: true },
-                    alignment: { horizontal: c >= 12 ? 'right' : 'left' }
-                };
-            }
-        }
+//         // Stage Total Row: Bold, right-aligned
+//         for (let c = 0; c < headers.length; c++) {
+//             const addr = XLSX.utils.encode_cell({ r: 1, c });
+//             if (ws[addr] && ws[addr].v !== '') {
+//                 ws[addr].s = {
+//                     font: { bold: true },
+//                     alignment: { horizontal: c >= 12 ? 'right' : 'left' }
+//                 };
+//             }
+//         }
 
-        ws['!cols'] = this._colWidths(sheetData);
-        const safeName = this._safeSheetName(stage, idx);
-        XLSX.utils.book_append_sheet(wb, ws, safeName);
-    });
+//         ws['!cols'] = this._colWidths(sheetData);
+//         const safeName = this._safeSheetName(stage, idx);
+//         XLSX.utils.book_append_sheet(wb, ws, safeName);
+//     });
 
-    // --------------------------------------------------------------
-    // 4. Export
-    // --------------------------------------------------------------
-    XLSX.writeFile(wb, `Roll_Report_${new Date().toLocaleDateString('en-GB').replace(/\//g, '-')}.xlsx`);
-},
+//     // --------------------------------------------------------------
+//     // 4. Export
+//     // --------------------------------------------------------------
+//     XLSX.writeFile(wb, `Roll_Report_${new Date().toLocaleDateString('en-GB').replace(/\//g, '-')}.xlsx`);
+// },
 
-_colWidths(data) {
-    return data[0].map((_, i) => {
-        let max = 10;
-        for (const row of data) {
-            const v = row[i] ? row[i].toString() : '';
-            max = Math.max(max, v.length + 2);
-        }
-        return { wch: max };
-    });
-},
-_safeSheetName(name, idx) {
-    let s = (name || '').replace(/[\\\/*\[\]:?]/g, '').trim().substring(0, 28);
-    return s || `Stage${idx + 1}`;
-},
+        _colWidths(data) {
+            return data[0].map((_, i) => {
+                let max = 10;
+                for (const row of data) {
+                    const v = row[i] ? row[i].toString() : '';
+                    max = Math.max(max, v.length + 2);
+                }
+                return { wch: max };
+            });
+        },
+        _safeSheetName(name, idx) {
+            let s = (name || '').replace(/[\\\/*\[\]:?]/g, '').trim().substring(0, 28);
+            return s || `Stage${idx + 1}`;
+        },
         openDetailsModal(type, item, buyer, warehouse, rolls = null) { // type -> opening, received, issue, gsl_issue, total_issue, closing
             console.log(type, buyer, warehouse, rolls);
             
@@ -1058,7 +1090,7 @@ _safeSheetName(name, idx) {
                     buyer: buyer,
                     warehouse: warehouse,
                     item: item,
-                    rolls: rolls
+                    dcfs: rolls
                 }
             };
 

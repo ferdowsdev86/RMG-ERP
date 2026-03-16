@@ -95,7 +95,9 @@
                                                 </a>
                                             </td>
                                             <td class="text-center">{{ dt.bill_no }}</td>
-                                            <td class="text-right">{{ dt.bill_amount }}</td>
+                                            <td class="text-right">
+                                                {{ numberFormat(dt.bill_amount) }}
+                                            </td>
                                             <td class="text-center">{{ dt.bill_date }}</td>
                                             <td class="text-center">{{ dt.created_at }}</td>
                                         </tr>
@@ -145,31 +147,45 @@
                                         <tr v-for="(dt,i) in poItems" :key="i">
                                             <td class="text-center">{{ i+1 }}</td>
                                             <td>{{ dt.item }}</td>
-                                            <td class="text-right">{{ dt.unit_price }}</td>
+                                            <td class="text-right">
+                                                {{ numberFormat(dt.unit_price) }}
+                                            </td>
                                             <td class="text-center">{{ dt.qty }}</td>
-                                            <td class="text-right">{{ dt.sub_total }}</td>
+                                            <td class="text-right">
+                                                {{ numberFormat(dt.sub_total) }}
+                                            </td>
                                         </tr>
                                     </tbody>
                                     <tfoot>
                                         <tr>
                                             <th class="py-1 text-right" colspan="3">Gross Total</th>
-                                            <th class="py-1 text-center">{{ total_qty }}</th>
-                                            <th class="py-1 text-right">{{ total_sub }}</th>
+                                            <th class="py-1 text-center">
+                                                {{ numberFormat(total_qty) }}
+                                            </th>
+                                            <th class="py-1 text-right">
+                                                {{ numberFormat(total_sub) }}
+                                            </th>
                                         </tr>
                                         <tr>
                                             <th class="py-1 text-right" colspan="3">(-) Discount</th>
                                             <th class="py-1 text-center"></th>
-                                            <th class="py-1 text-right">{{ poInfo.discount }}</th>
+                                            <th class="py-1 text-right">
+                                                {{ numberFormat(poInfo.discount) }}
+                                            </th>
                                         </tr>
                                         <tr>
                                             <th class="py-1 text-right" colspan="3">(+) VAT</th>
                                             <th class="py-1 text-center"></th>
-                                            <th class="py-1 text-right">{{ poInfo.vat }}</th>
+                                            <th class="py-1 text-right">
+                                                {{ numberFormat(poInfo.vat) }}
+                                            </th>
                                         </tr>
                                         <tr>
                                             <th class="py-1 text-right" colspan="3">Net Total</th>
                                             <th class="py-1 text-center"></th>
-                                            <th class="py-1 text-right">{{ total_sub + Number(poInfo.vat) - Number(poInfo.discount) }}</th>
+                                            <th class="py-1 text-right">
+                                                {{ numberFormat(Number(total_sub) + Number(poInfo.vat) - Number(poInfo.discount)) }}
+                                            </th>
                                         </tr>
                                     </tfoot>
                                 </table>
@@ -352,6 +368,18 @@ export default {
             .catch(() => {
                 this.loading = false;
                 $.notify("Failed to load data", "error");
+            });
+        },
+        numberFormat(val) {
+            let num = Number(val);
+
+            if (isNaN(num)) {
+                num = 0;
+            }
+
+            return num.toLocaleString('en-US', {
+                minimumFractionDigits: 0,
+                maximumFractionDigits: 0
             });
         }
     }

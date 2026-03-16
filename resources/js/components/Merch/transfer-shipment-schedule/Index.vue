@@ -994,21 +994,29 @@ export default {
         },
 
         sendToCommercial(){
+
             let flag = 0;
+
             if(this.search_params.report_type === 1 && this.search_params.reason === null){
                 flag = 1;
                 $.notify('Reason field is required!', 'error');
             }
+
             if(flag === 0){
-                axios.post('/merch/transfer-shipment-schedule/update-status',{po_data:this.tableData,search_data:this.search_params})
+
+                axios.post('/merch/transfer-shipment-schedule/update-status',{
+                    po_data: this.tableData,
+                    search_data: this.search_params
+                })
                 .then(response => {
-                    // console.log(response.data)
-                    if(response.data.status === true)
-                    {
+
+                    if(response.data.status === true){
+
                         this.tableData = [];
                         this.po_id = [];
                         this.dialogConfirm = false;
                         this.isCheckAll = false;
+
                         this.search_params = {
                             unit: [],
                             buyer: [],
@@ -1018,40 +1026,49 @@ export default {
                             po_no: [],
                             created_id:[],
                         };
-                        this.searchOrder = "",
-                        this.searchStyle = "",
-                        this.searchBrand = "",
-                        this.searchPO = "",
+
+                        this.searchOrder = "";
+                        this.searchStyle = "";
+                        this.searchBrand = "";
+                        this.searchPO = "";
                         this.searchSalesContract = "";
+
                         $(".close").click();
                         location.reload();
-                    }else{
-                        this.errors = response.data.errors;
-                        console.log(this.errors);
-                        this.dialogConfirm = false;
-                    }
-                    if (response.data.status === true) {
+
                         $.notify(response.data.message, 'success');
-                    } else {
-                        const uniqueErrorMessages = new Set();
 
-                        Object.values(response.data.errors).forEach(function (errorArray) {
-                            errorArray.forEach(function (errorMsg) {
-                                uniqueErrorMessages.add(errorMsg);
-                            });
-                        });
+                    }else{
 
-                        uniqueErrorMessages.forEach(function (uniqueErrorMsg) {
-                            $.notify(uniqueErrorMsg, 'error');
-                        });
+                        $.notify(response.data.message, 'error');
                     }
+
                 })
                 .catch(error => {
-                    console.log(error);
-                    this.errors = true;
+
+                    if(error.response && error.response.status === 422){
+
+                        const errors = error.response.data.errors;
+
+                        const uniqueErrorMessages = new Set();
+
+                        Object.values(errors).forEach(errorArray => {
+                            errorArray.forEach(msg => uniqueErrorMessages.add(msg));
+                        });
+
+                        uniqueErrorMessages.forEach(msg => {
+                            $.notify(msg, 'error');
+                        });
+
+                    }else{
+
+                        $.notify('Something went wrong!', 'error');
+                        console.log(error);
+                    }
+
                 });
             }
-        },
+        }
 
     }
 };

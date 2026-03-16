@@ -221,10 +221,7 @@
                             <template v-else-if="column.key === 'amount'">
                               {{
                                 row.subject?.currency_data?.currency_symbol +
-                                " " +
-                                new Intl.NumberFormat("en-IN", {
-                                  minimumFractionDigits: 2,
-                                }).format(row.subject?.amount || 0)
+                                " " + numberFormat(row.subject?.amount)
                               }}
                             </template>
                             <template v-else-if="column.key === 'sent_by'">
@@ -722,7 +719,7 @@
                       <td><b>Amount</b></td>
                       <td>
                         {{ viewData.currency_data.currency_name }}
-                        {{ new Intl.NumberFormat("en-IN").format(viewData.amount) }}
+                        {{ numberFormat(viewData.amount) }}
                       </td>
                     </tr>
                     <tr>
@@ -1053,7 +1050,7 @@ export default {
             key: "amount",
             isVisible: true,
             orderable: true,
-            textAlign: "center",
+            textAlign: "right",
           },
           {
             title: "USD Amount",
@@ -1495,6 +1492,26 @@ export default {
     dateFormat(date) {
       return moment(date).format("DD-MMM-YY");
     },
+
+    numberFormat(val) {
+      let num = Number(val);
+
+      if (isNaN(num)) {
+          num = 0;
+      }
+
+      if(this.top_management == false){
+          return num.toLocaleString('en-US', {
+            minimumFractionDigits: 0,
+            maximumFractionDigits: 0
+        });
+      } else {
+        return num.toLocaleString('en-US', {
+            minimumFractionDigits: 0,
+            maximumFractionDigits: 2
+        });  
+      }      
+    }
   },
 };
 </script>

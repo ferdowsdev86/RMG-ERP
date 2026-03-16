@@ -85,24 +85,26 @@
                                     <th colspan="12">Data Loading. Please wait...</th>
                                 </tr>
                                 <tr v-else v-for="(dt, i) in rspData" :key="i">
-                                    <td class="text-center">{{ i + 1 }}</td>
-                                    <td>{{ dt.hr_unit?.hr_unit_short_name }}</td>
-                                    <td class="text-center">
-                                        <a href="javascript:void(0)" @click="openBookingModal(dt)">{{ dt.pi_no }}</a>
-                                    </td>
-                                    <td>{{ dt.supplier?.sup_name }}</td>
-                                    <td class="text-center">{{ dt.pi_date }}</td>
-                                    <td class="text-center">{{ dt.date_diff }}</td>
-                                    <td>{{ dt.created_by?.name }}</td>
-                                    <td class="text-center">{{ dt.total_pi_qty }}</td>
-                                    <td class="text-right">{{ dt.total_pi_value }}</td>
-                                    <td>
-                                        <label for="" v-if="dt.audit_status == 1" class="badge badge-success">Audited</label>
-                                        <label for="" v-else-if="dt.audit_status == 2" class="badge badge-danger">Rejected</label>
-                                        <label for="" v-else class="badge badge-warning">Pending</label>
-                                    </td>
-                                    <td>{{ dt.audited_by?.name }}</td>
-                                    <td>{{ dt.audit_remarks }}</td>
+                                    <template v-if="dt">
+                                        <td class="text-center">{{ i + 1 }}</td>
+                                        <td>{{ dt?.hr_unit?.hr_unit_short_name }}</td>
+                                        <td class="text-center">
+                                            <a href="javascript:void(0)" @click="openBookingModal(dt)">{{ dt?.pi_no }}</a>
+                                        </td>
+                                        <td>{{ dt?.supplier?.sup_name }}</td>
+                                        <td class="text-center">{{ dt?.pi_date }}</td>
+                                        <td class="text-center">{{ dt?.date_diff }}</td>
+                                        <td>{{ dt?.created_by?.name }}</td>
+                                        <td class="text-center">{{ numberFormat(dt?.total_pi_qty) }}</td>
+                                        <td class="text-right">{{ numberFormat(dt?.total_pi_value) }}</td>
+                                        <td>
+                                            <label for="" v-if="dt?.audit_status == 1" class="badge badge-success">Audited</label>
+                                            <label for="" v-else-if="dt?.audit_status == 2" class="badge badge-danger">Rejected</label>
+                                            <label for="" v-else class="badge badge-warning">Pending</label>
+                                        </td>
+                                        <td>{{ dt?.audited_by?.name }}</td>
+                                        <td>{{ dt?.audit_remarks }}</td>    
+                                    </template>                                    
                                 </tr>
                                 <tr class="text-center" v-if="rspData.length == 0 && dataLoading == false">
                                     <th colspan="12" class="text-danger text-center">No Record Found</th>
@@ -389,12 +391,15 @@ export default {
                     const date_diff = latestDate
                         ? Math.floor((new Date(sent_date) - latestDate) / (1000 * 60 * 60 * 24))
                         : null;
-
+                    let date_diff1 = date_diff > -100 ? -date_diff : date_diff;                    
                     // 4. Return the item with custom field
-                    return {
-                        ...item,
-                        date_diff
-                    }; 
+                    if(parseInt(date_diff1) < 0){
+                        console.log(date_diff1);
+                        return {
+                            ...item,
+                            date_diff
+                        };     
+                    }
                 });
 
                 this.options.links = rsp.data.links;
@@ -439,6 +444,25 @@ export default {
             this.confirmButton = true;
             this.fields.pi_id = row.id;
             console.log(this.child_data);
+        },
+        numberFormat(val) {
+            let num = Number(val);
+
+            if (isNaN(num)) {
+                num = 0;
+            }
+
+            if(this.top_management == false){
+                return num.toLocaleString('en-US', {
+                    minimumFractionDigits: 0,
+                    maximumFractionDigits: 0
+                });
+            } else {
+                return num.toLocaleString('en-US', {
+                    minimumFractionDigits: 0,
+                    maximumFractionDigits: 2
+                });  
+            }      
         },
     },
 };

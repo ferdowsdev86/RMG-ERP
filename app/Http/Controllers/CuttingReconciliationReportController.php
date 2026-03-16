@@ -318,6 +318,50 @@ class CuttingReconciliationReportController extends Controller
                 CONCAT_WS('_',fcr.gi_order_id,fcr.gi_clr_id) as order_color,fcr.gi_order_id as ref_order_id")
             ->groupBy('fcr.gi_order_id', 'fcr.gi_clr_id', 'c.clr_name', 'c.clr_addt_name');
 
+        $order_allocated_history = DB::table('mbm_store_inventory.fabric_color_rolls as fcr')
+            ->join('mbm_store_inventory.gate_in as g','fcr.gi_id','g.id')
+            ->join('mr_material_color as c', 'fcr.gi_clr_id', '=', 'c.clr_id')
+            ->leftJoin('mr_order_entry as o1','fcr.gi_order_id','o1.order_id')
+            ->leftJoin('mr_order_entry as o2','fcr.order_id','o2.order_id')
+            ->whereIn('fcr.gi_order_id', $order_ids)
+             ->where('fcr.unit_id','<>',16)
+             ->where('g.packing_status',2)
+            ->whereIn('fcr.roll_type',[1,2,3])
+            ->selectRaw("fcr.gi_order_id from_order_id, fcr.gi_clr_id from_clr_id, fcr.aw_clr_id as to_clr_id,
+            CASE WHEN fcr.order_id IS NOT NULL THEN fcr.order_id ELSE fcr.gi_order_id END as to_order_id,
+                COALESCE(fcr.act_yds, fcr.inv_yds) as qty,
+                CASE WHEN c.clr_addt_name IS NOT NULL 
+                    THEN CONCAT(c.clr_name,' (',c.clr_addt_name,')') 
+                    ELSE c.clr_name 
+                END as from_clr_name,
+                 CASE WHEN fcr.aw_clr_addt_name IS NOT NULL 
+                    THEN CONCAT(fcr.aw_clr_name,' (',fcr.aw_clr_addt_name,')') 
+                    ELSE aw_clr_name 
+                END as to_clr_name,o1.order_code as from_order_code, CASE WHEN o2.order_code IS NOT NULL THEN o2.order_code ELSE o1.order_code END as to_order_code
+                ")
+            ->get()
+            ->map(function($q){
+                $q->to_clr_name = $q->to_clr_name ? $q->to_clr_name : $q->from_clr_name;
+                $q->to_clr_id = $q->to_clr_id ? $q->to_clr_id : $q->from_clr_id;
+                $q->group_key = implode('_',[$q->from_order_id,$q->to_order_id,$q->from_clr_id, $q->to_clr_id]);
+                return $q;
+            })
+            ->groupBy('from_order_id')
+            ->map(function($q){
+            
+                return $q->groupBy('group_key')->map(function($g){
+                    $data = $g->first();
+                     return (Object)[
+                        'from_order_code' => $data->from_order_code,
+                        'to_order_code' => $data->to_order_code,
+                        'from_clr_name' => $data->from_clr_name,
+                        'to_clr_name' => $data->to_clr_name,
+                        'qty' => $g->sum('qty')
+                    ];
+                })->values();
+               
+            });
+
         $combined_received_data = $store_order_and_aw_clr_wise_received_data
             ->unionAll($store_gi_order_and_gi_clr_wise_received_data);
 
@@ -432,7 +476,7 @@ class CuttingReconciliationReportController extends Controller
             l.defect_panel AS defect_panel,
             lr.lay as total_lay,l.total_fabric_cutting_qty,l.total_fabric_qty,l.total_cut_qty,
             lr.used_qty as total_fabric_used_qty,CASE WHEN lr.remaining_qty < 0 THEN 0 ELSE lr.remaining_qty END as remaining_qty,
-            si.order_id,si.clr_id,CONCAT_WS('_',si.order_id,si.clr_id) AS order_color
+            lr.order_id,si.clr_id,CONCAT_WS('_',lr.order_id,si.clr_id) AS order_color
         ")
         ->whereIn('l.cpm_id', $cpm_ids)
         ->orderBy('lr.id','asc')
@@ -441,7 +485,6 @@ class CuttingReconciliationReportController extends Controller
             $total_actual_roll_qty = 0;
             $cpm_data = (Object)[];
             $cpm_data->total_lay = $q->sum('total_lay');
-            
             $cpm_data->total_fabric_cutting_qty = $q->groupBy('laysheet_id')->map(function($l){
                 return $l->first()->total_cut_qty * $l->sum('total_lay');
             })->sum();
@@ -449,12 +492,11 @@ class CuttingReconciliationReportController extends Controller
             $cpm_data->defect_panel = $q->groupBy('laysheet_id')->map(function($l){
                 return $l->first()->defect_panel ?? 0;
             })->sum();
- 
             $cpm_data->total_fabric_used_qty = $q->sum('total_fabric_used_qty');
             $q->groupBy('roll_no')->map(function($q) use (&$total_actual_roll_qty){
                 $firstData = $q->first();
                 $total_actual_roll_qty += $firstData->total_fabric_used_qty + $firstData->remaining_qty;
-            })->all();
+            })->sortBy('roll_no')->all();
             $cpm_data->total_actual_roll_qty = $total_actual_roll_qty;
             $cpm_data->roll_list = $q->pluck('roll_no')->unique()->all();
             $cpm_data->laysheet_id = $q->pluck('laysheet_id')->unique()->all();
@@ -516,32 +558,43 @@ class CuttingReconciliationReportController extends Controller
 
         $cpm_list = CutPlanMaster::whereIn('id',$cpm_ids)->get()->keyBy('id');
 
-        $order_unused_rolls = DB::table('mbm_store_inventory.st_issue as s')
-                ->join('mbm_store_inventory.st_issue_roll as sr', function ($join) {
-                    $join->on('s.id', '=', 'sr.issue_id')
-                        ->whereRaw('sr.issue_id = (SELECT MAX(issue_id) FROM mbm_store_inventory.st_issue_roll WHERE roll_no = sr.roll_no)');
-                })
-                ->join('mbm_store_inventory.st_inventory as si', 'sr.roll_no', '=', 'si.roll')
-                ->join('mbm_store_inventory.fabric_color_rolls as f', 'si.roll', '=', 'f.roll_no')
-                ->join('mr_material_color as c', 'si.clr_id', '=', 'c.clr_id')
-                ->join('mr_order_entry as o', 'si.order_id', '=', 'o.order_id')
-                ->selectRaw("
-                    si.roll as roll_no,f.sup_roll_no,
-                    f.shade,
-                    f.shrinkage_group,
-                    si.qty,
-                    null as lay,
-                    null as used_qty,
-                    null as remaining_qty,
-                    null as short_qty,
-                    null as remarks,
-                    o.order_code,
-                    o.order_id,c.clr_name,c.clr_addt_name,
-                    si.laysheet_remaining_qty,si.qty as stock_qty
-                ")
-                ->whereIn('s.ref_order_id', $order_ids)
-                ->get()
-                ->groupBy('order_id');
+        $order_unused_rolls = DB::table('mbm_store_inventory.st_inventory')
+         ->whereIn('order_id', $order_ids)
+         ->whereIn('clr_id', $clr_ids)
+         ->selectRaw("roll as roll_no,order_id,clr_id,CONCAT_WS('_',order_id,clr_id) as order_color,remaining_qty")
+         ->where('roll_stage',99)
+         ->whereNull('laysheet_remaining_qty')
+         ->where('remaining_qty','>',0)
+         ->get()
+         ->groupBy('order_color');
+        
+        // DB::table('mbm_store_inventory.st_issue as s')
+        //         ->join('mbm_store_inventory.st_issue_roll as sr', function ($join) {
+        //             $join->on('s.id', '=', 'sr.issue_id')
+        //                 ->whereRaw('sr.issue_id = (SELECT MAX(issue_id) FROM mbm_store_inventory.st_issue_roll WHERE roll_no = sr.roll_no)');
+        //         })
+        //         ->join('mbm_store_inventory.st_inventory as si', 'sr.roll_no', '=', 'si.roll')
+        //         ->join('mbm_store_inventory.fabric_color_rolls as f', 'si.roll', '=', 'f.roll_no')
+        //         ->join('mr_material_color as c', 'si.clr_id', '=', 'c.clr_id')
+        //         ->join('mr_order_entry as o', 'si.order_id', '=', 'o.order_id')
+        //         ->selectRaw("
+        //             si.roll as roll_no,f.sup_roll_no,
+        //             f.shade,
+        //             f.shrinkage_group,
+        //             si.qty,
+        //             null as lay,
+        //             null as used_qty,
+        //             null as remaining_qty,
+        //             null as short_qty,
+        //             null as remarks,
+        //             o.order_code,
+        //             o.order_id,c.clr_name,c.clr_addt_name,
+        //             si.laysheet_remaining_qty,si.qty as stock_qty
+        //         ")
+        //         ->whereIn('s.ref_order_id', $order_ids)
+        //         ->get()
+        //         ->groupBy('order_id');
+
         // $filteredRolls = $unusedRolls[1001]->filter(function ($item) use ($colorName, $colorAddtName) {
         //     return stripos($item->clr_name, $colorName) !== false ||
         //            stripos($item->clr_name, $colorAddtName) !== false ||
@@ -551,7 +604,7 @@ class CuttingReconciliationReportController extends Controller
 
         $order_colors = collect($order_colors)->map(function($q) use ($order_color_issue,
         $laysheet_rolls,$laysheet_roll_end_bits,$laysheet_extra_unused_end_bits,$cpm_list,$order_unused_rolls,
-        $costing_data,$pi_data,$store_received_data,$issued_qty,$shipped_po_data){
+        $costing_data,$pi_data,$store_received_data,$issued_qty,$shipped_po_data,$order_allocated_history){
 
 
             $q->last_shipment_date = $shipped_po_data[$q->order_color]->last_shipment_date ?? null;
@@ -570,21 +623,23 @@ class CuttingReconciliationReportController extends Controller
 
             $colorName = $q->color_name;
             $colorAddtName = $q->color_addt_name;
-            $unused_rolls =  isset($order_unused_rolls[$q->order_id]) ? $order_unused_rolls[$q->order_id]->filter(function ($item) use ($colorName, $colorAddtName) {
+            $unused_rolls =  collect(isset($order_unused_rolls[$q->order_color]) ? $order_unused_rolls[$q->order_color] : []);
+            
+            // ->filter(function ($item) use ($colorName, $colorAddtName) {
                     // return stripos($item->clr_name ?? '', $colorName) !== false ||
                     //        stripos($item->clr_name ?? '', $colorAddtName) !== false ||
                     //        stripos($item->clr_addt_name ?? '', $colorName) !== false ||
                     //        stripos($item->clr_addt_name ?? '', $colorAddtName) !== false;
-                    $clrName = (string) ($item->clr_name ?? '');
-                    $clrAddtName = (string) ($item->clr_addt_name ?? '');
-                    $searchColorName = (string) ($colorName ?? '');
-                    $searchColorAddtName = (string) ($colorAddtName ?? '');
+                //     $clrName = (string) ($item->clr_name ?? '');
+                //     $clrAddtName = (string) ($item->clr_addt_name ?? '');
+                //     $searchColorName = (string) ($colorName ?? '');
+                //     $searchColorAddtName = (string) ($colorAddtName ?? '');
 
-                    return stripos($clrName, $searchColorName) !== false ||
-                        stripos($clrName, $searchColorAddtName) !== false ||
-                        stripos($clrAddtName, $searchColorName) !== false ||
-                        stripos($clrAddtName, $searchColorAddtName) !== false;
-                }) : collect([]);
+                //     return stripos($clrName, $searchColorName) !== false ||
+                //         stripos($clrName, $searchColorAddtName) !== false ||
+                //         stripos($clrAddtName, $searchColorName) !== false ||
+                //         stripos($clrAddtName, $searchColorAddtName) !== false;
+                // }) : collect([]);
             if(count($roll_no_list) > 0)
             {
                 $unused_rolls = $unused_rolls->whereNotIn('roll_no',$roll_no_list);
@@ -653,6 +708,7 @@ class CuttingReconciliationReportController extends Controller
             $q->clr_rcv_qty = $store_received_data[$q->order_id]->colors[$q->clr_id]->qty ??  0;
             $q->order_rcv_qty = $store_received_data[$q->order_id]->qty ??  0;
             $q->order_rcv_data = $store_received_data[$q->order_id]->order_colors ?? [];
+            $q->order_allocated_data = $order_allocated_history[$q->order_id] ?? [];
         //    dd($q);
             return $q;
         })->where('issue_qty','>',0)->values();
@@ -697,37 +753,60 @@ class CuttingReconciliationReportController extends Controller
         {
             $cpm_rolls = collect($cpm_rolls)->keyBy('roll_no');
         }
-        $inventory_rolls = collect(DB::table('mbm_store_inventory.st_issue as s')
-        ->join('mbm_store_inventory.st_issue_roll as sr', function ($join) {
-            $join->on('s.id', '=', 'sr.issue_id')
-                ->whereRaw('sr.issue_id = (SELECT MAX(issue_id) FROM mbm_store_inventory.st_issue_roll WHERE roll_no = sr.roll_no)');
-        })
-        ->join('mbm_store_inventory.st_inventory as si', 'sr.roll_no', '=', 'si.roll')
-        ->join('mbm_store_inventory.fabric_color_rolls as f', 'si.roll', '=', 'f.roll_no')
+
+        $inventory_rolls = DB::table('mbm_store_inventory.st_inventory as si')
         ->join('mr_material_color as c', 'si.clr_id', '=', 'c.clr_id')
         ->join('mr_order_entry as o', 'si.order_id', '=', 'o.order_id')
-        ->selectRaw("
-            si.roll as roll_no,f.sup_roll_no,
-            f.shade,
-            f.shrinkage_group,
-            si.qty,
-            null as lay,
-            null as used_qty,
-            null as remaining_qty,
-            null as short_qty,
-            null as remarks,
-            o.order_code,
-            o.order_id,
-            si.laysheet_remaining_qty,si.qty as stock_qty
-        ")
-        ->where('s.ref_order_id', $request->order_id)
-        ->where(function ($q) use ($clr) {
-            $q->where('c.clr_name', 'LIKE', "%{$clr->clr_name}%")
-            ->orWhere('c.clr_name', 'LIKE', "%{$clr->clr_addt_name}%")
-            ->orWhere('c.clr_addt_name', 'LIKE', "%{$clr->clr_name}%")
-            ->orWhere('c.clr_addt_name', 'LIKE', "%{$clr->clr_addt_name}%");
-        })
-        ->get())->unique('roll_no')->values();
+        ->join('mbm_store_inventory.fabric_color_rolls as f', 'si.roll', '=', 'f.roll_no')
+         ->where('si.order_id', $request->order_id)
+         ->where('si.clr_id', $request->clr_id)
+         ->selectRaw("si.roll as roll_no,si.order_id,si.clr_id,CONCAT_WS('_',si.order_id,si.clr_id) as order_color,si.remaining_qty,
+         f.sup_roll_no,
+        f.shade,
+        f.shrinkage_group,
+        si.qty,
+         null as lay,
+         null as used_qty,
+         null as remaining_qty,
+        null as short_qty,
+        null as remarks,
+         o.order_code,si.laysheet_remaining_qty,si.qty as stock_qty
+         ")
+         ->where('si.roll_stage',99)
+         ->whereNull('si.laysheet_remaining_qty')
+         ->where('si.remaining_qty','>',0)
+         ->get();
+        // $inventory_rolls = collect(DB::table('mbm_store_inventory.st_issue as s')
+        // ->join('mbm_store_inventory.st_issue_roll as sr', function ($join) {
+        //     $join->on('s.id', '=', 'sr.issue_id')
+        //         ->whereRaw('sr.issue_id = (SELECT MAX(issue_id) FROM mbm_store_inventory.st_issue_roll WHERE roll_no = sr.roll_no)');
+        // })
+        // ->join('mbm_store_inventory.st_inventory as si', 'sr.roll_no', '=', 'si.roll')
+        // ->join('mbm_store_inventory.fabric_color_rolls as f', 'si.roll', '=', 'f.roll_no')
+        // ->join('mr_material_color as c', 'si.clr_id', '=', 'c.clr_id')
+        // ->join('mr_order_entry as o', 'si.order_id', '=', 'o.order_id')
+        // ->selectRaw("
+        //     si.roll as roll_no,f.sup_roll_no,
+        //     f.shade,
+        //     f.shrinkage_group,
+        //     si.qty,
+        //     null as lay,
+        //     null as used_qty,
+        //     null as remaining_qty,
+        //     null as short_qty,
+        //     null as remarks,
+        //     o.order_code,
+        //     o.order_id,
+        //     si.laysheet_remaining_qty,si.qty as stock_qty
+        // ")
+        // ->where('s.ref_order_id', $request->order_id)
+        // ->where(function ($q) use ($clr) {
+        //     $q->where('c.clr_name', 'LIKE', "%{$clr->clr_name}%")
+        //     ->orWhere('c.clr_name', 'LIKE', "%{$clr->clr_addt_name}%")
+        //     ->orWhere('c.clr_addt_name', 'LIKE', "%{$clr->clr_name}%")
+        //     ->orWhere('c.clr_addt_name', 'LIKE', "%{$clr->clr_addt_name}%");
+        // })
+        // ->get())->unique('roll_no')->values();
 
         $laysheet_rolls = DB::table('mbm_production.laysheet_rolls as lr')
         ->join('mbm_production.laysheet as l', 'lr.ls_id', '=', 'l.id')
@@ -784,10 +863,10 @@ class CuttingReconciliationReportController extends Controller
 
         $unused_rolls = $inventory_rolls->whereNotIn('roll_no',$roll_no_list)->map(function($q) use ($cpm_rolls){
             $q->replaced_qty = isset($cpm_rolls[$q->roll_no]) ? $cpm_rolls[$q->roll_no]->replaced_qty : 0;
-            $q->remaining_qty = isset($cpm_rolls[$q->roll_no]) ? $cpm_rolls[$q->roll_no]->remaining_qty : 0;
-            if(empty($q->remaining_qty))
+            $remaining_qty = isset($cpm_rolls[$q->roll_no]) ? $cpm_rolls[$q->roll_no]->remaining_qty : 0;
+            if($remaining_qty > 0)
             {
-                $q->remaining_qty = $q->qty;
+                $q->remaining_qty = $remaining_qty;
             }
             return $q;
         })->values();

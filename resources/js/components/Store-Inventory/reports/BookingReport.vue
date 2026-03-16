@@ -32,118 +32,100 @@
                             <table class="table table-bordered table-sm" border="1">
                                 <thead class="bg-info">
                                     <tr class="text-center">
-                                        <th class="text-center">SL</th>
-                                        <th class="text-center">Buyer</th>
-                                        <th class="text-center">Supplier</th>
-                                        <th class="text-center">Order Code</th>
-                                        <th class="text-center">Unit</th>
-                                        <th class="text-center">Shade</th>
-                                        <th class="text-center">Tex</th>
-                                        <th class="text-center">Thread Brand</th>
-                                        <th class="text-center">Length</th>
-                                        <th class="text-center">Total Stock</th>
-                                        <th class="text-center">Total Booking Qty</th>
-                                        <th class="text-center">Balance</th>
-                                        <th class="text-center">Booking Details</th>
+                                        <th>SL</th>
+                                        <th>Unit</th>
+                                        <th>Booking No</th>
+                                        <th>Supplier</th>
+                                        <th>Order Code</th>
+                                        <th>Previous Order</th>
+                                        <th>Item</th>
+                                        <th>Stock Booking</th>
+                                        <th>Created By</th>
+                                        <th>Created At</th>
                                     </tr>
                                 </thead>
+
                                 <tbody>
-                                    <!-- No Data -->
-                                    <template v-if="filteredBookingData.length === 0">
+
+                                    <template v-for="(booking,i) in data">
+
+                                        <!-- Main Row -->
                                         <tr>
-                                            <td colspan="13" class="text-center text-danger">
-                                                <b>No Data Found</b>
+                                            <td nowrap>
+                                                {{ i + 1 }}
+
+                                                <b @click="booking.collapse = !booking.collapse">
+                                                    <i
+                                                        class="fa"
+                                                        :class="booking.collapse ? 
+                                                        'fa-minus-square text-danger' : 
+                                                        'fa-plus-square text-success'"
+                                                        style="font-size:18px;margin-left:10px;background:#ececec;"
+                                                    ></i>
+                                                </b>
                                             </td>
-                                        </tr>
-                                    </template>
 
-                                    <!-- Data -->
-                                    <template v-else>
-                                        <template v-for="(item, i) in filteredBookingData">
-
-                                            <!-- Main Row -->
-                                            <tr :key="`main-${i}`">
-                                                <td class="text-center">{{ i + 1 }}</td>
-                                                <td class="text-center">{{ item.buyer_name }}</td>
-                                                <td class="text-center">{{ item.supplier_name }}</td>
-                                                <td class="text-center">{{ item.order_code }}</td>
-                                                <td class="text-center">{{ item.unit_name }}</td>
-                                                <td class="text-center">{{ item.shade_name }}</td>
-                                                <td class="text-center">{{ item.tex_name }}</td>
-                                                <td class="text-center">{{ item.thread_brand_name }}</td>
-                                                <td class="text-center">{{ formatNumber(item.length) }}</td>
-                                                <td class="text-center">{{ formatNumber(item.total_stock) }}</td>
-                                                <td class="text-center">{{ formatNumber(item.total_booking_qty) }}</td>
-                                                <td class="text-center" :class="{
-                                                    'text-danger': getBalance(item) < 0,
-                                                    'text-success': getBalance(item) > 0
-                                                }">
-                                                    {{ formatNumber(getBalance(item)) }}
-                                                </td>
-                                                <td class="text-center">
-                                                <button
-                                                    v-if="item.booking_info && item.booking_info.length > 0"
-                                                    class="btn btn-sm"
-                                                    :class="expandedRows.includes(i) ? 'btn-warning' : 'btn-info'"
-                                                    @click="toggleBookingDetails(i)"
-                                                    data-toggle="tooltip"
-                                                    :title="expandedRows.includes(i) ? 'Hide Booking Details' : 'Show Booking Details'"
+                                            <td>{{ booking.unit }}</td>
+                                            <td>
+                                                <a
+                                                    target="_blank"
+                                                    class="text-primary"
+                                                    :href="
+                                                        booking.booking_supplier_id == 787
+                                                        ? `/merch/order_po_booking/booking_report/${booking.booking_no}`
+                                                        : `/merch/order_po_booking/booking_report${booking.new_booking ? '_new' : ''}/${booking.new_booking ? booking.master_id : booking.booking_no}`
+                                                    "
                                                 >
-                                                    <i class="las" :class="expandedRows.includes(i) ? 'la-minus' : 'la-list'"></i>
-                                                    {{ expandedRows.includes(i) ? 'Hide' : 'Details' }} ({{ item.booking_info.length }})
-                                                </button>
-                                                </td>
-                                            </tr>
+                                                    {{ booking.booking_no }}
+                                                </a>
+                                            </td>
+                                            <td>{{ booking.supplier_name }}</td>
+                                            <td>{{ booking.order_code }}</td>
+                                            <td>{{ booking.previous_order_code }}</td>
+                                            <td>{{ booking.item_name }}</td>
+                                            <td>{{ booking.total_booked_stock }}</td>
+                                            <td>{{ booking.created_by }}</td>
+                                            <td>{{ booking.created_at }}</td>
+                                        </tr>
 
-                                            <!-- Expanded Details Row -->
-                                            <tr v-if="expandedRows.includes(i)" :key="`detail-${i}`"
-                                                class="text-center">
-                                                <td colspan="13" style="padding: 0; border-top: 0;">
-                                                    <div class="booking-details-expanded">
-                                                        <div class="p-2 bg-light border-bottom">
-                                                            <strong>Booking Details</strong>
-                                                        </div>
+                                        <!-- Details Row -->
+                                        <tr 
+                                            v-if="booking.collapse"
+                                            v-for="(details,index) in booking.data"
+                                            :key="details.id"
+                                        >
+                                            <td></td>
+                                            <td></td>
 
-                                                        <table class="table table-sm mb-0">
-                                                            <thead class="bg-info text-white">
-                                                                <tr class="text-center">
-                                                                    <th>SL</th>
-                                                                    <th>MR Booking ID</th>
-                                                                    <th>Order Code</th>
-                                                                    <th>Booking Qty</th>
-                                                                    <th>Created At</th>
-                                                                    <th>Created By</th>
-                                                                </tr>
-                                                            </thead>
+                                            <td colspan="5">
 
-                                                            <tbody>
-                                                                <tr v-for="(booking, index) in item.booking_info"
-                                                                    :key="booking.id" class="text-center">
-                                                                    <td>{{ index + 1 }}</td>
-                                                                    <td>{{ booking.mr_booking_id }}</td>
-                                                                    <td>{{ booking.order_code }}</td>
-                                                                    <td>{{ formatNumber(booking.booking_qty) }}</td>
-                                                                    <td>{{ formatDate(booking.created_at) }}</td>
-                                                                    <td>{{ booking.created_by }}</td>
-                                                                </tr>
+                                                <template v-if="['fabric','pocketing','interlining'].includes(booking.ref_item)">
+                                                    Color# {{ details.clr_name }},
+                                                    Roll# {{ details.roll }}
+                                                </template>
 
-                                                                <tr class="bg-light">
-                                                                    <td colspan="3"><strong>Total:</strong></td>
-                                                                    <td><strong>{{ formatNumber(item.total_booking_qty)
-                                                                            }}</strong></td>
-                                                                    <td colspan="2"></td>
-                                                                </tr>
-                                                            </tbody>
-                                                        </table>
-                                                    </div>
-                                                </td>
-                                            </tr>
+                                                <template v-else-if="booking.ref_item === 'thread'">
+                                                    Color# {{ details.clr_name }},
+                                                    Shade# {{ details.shade_name }},
+                                                    Remarks# {{ details.remarks }},
+                                                    Thread Brand# {{ details.thread_brand_name }},
+                                                    Tex# {{ details.tex_name }},
+                                                    Length# {{ details.length }}
+                                                </template>
 
-                                        </template>
+                                            </td>
+
+                                            <td>
+                                                {{ details.booking_qty }}
+                                            </td>
+
+                                            <td></td>
+                                            <td></td>
+                                        </tr>
+
                                     </template>
+
                                 </tbody>
-
-
                             </table>
                         </div>
                     </div>
@@ -168,25 +150,7 @@ export default {
     props: ["data", "fields"],
 
     computed: {
-        bookingData() {
-            // Handle both cases: when data is the array directly or when it's nested under data.data
-            if (Array.isArray(this.data)) {
-                return this.data;
-            } else if (this.data && Array.isArray(this.data.data)) {
-                return this.data.data;
-            } else {
-                return [];
-            }
-        },
-        totalRecords() {
-            return this.bookingData.length;
-        },
-
-        filteredBookingData() {
-            return this.bookingData.filter(
-            item => item.booking_info && item.booking_info.length > 0
-            )
-        }
+        
     },
 
     methods: {
@@ -213,67 +177,12 @@ export default {
             setTimeout(function () { window.URL.revokeObjectURL(url); }, 0);
         },
 
-        toggleBookingDetails(index) {
-            const idx = this.expandedRows.indexOf(index);
-            if (idx > -1) {
-                // Row is already expanded, so collapse it
-                this.expandedRows.splice(idx, 1);
-            } else {
-                // Expand the row
-                this.expandedRows.push(index);
-            }
-        },
-
-        formatDate(dateString) {
-            if (!dateString) return 'N/A';
-            return moment(dateString).format('DD-MMM-YYYY HH:mm');
-        },
-
-        formatNumber(value) {
-            if (value === null || value === undefined) return '0';
-            return new Intl.NumberFormat('en-IN').format(value);
-        },
-
-        getBalance(item) {
-            if (item.balance !== null && item.balance !== undefined) {
-                return item.balance;
-            }
-            // Calculate balance if not provided
-            const stock = parseInt(item.total_stock) || 0;
-            const bookingQty = parseInt(item.total_booking_qty) || 0;
-            return stock - bookingQty;
-        },
-
-        // Auto-expand all rows with booking details on mount
-        expandAllRowsWithBookings() {
-            this.bookingData.forEach((item, index) => {
-                if (item.booking_info && item.booking_info.length > 0) {
-                    this.expandedRows.push(index);
-                }
-            });
-        }
+        
     },
 
     mounted() {
-        console.log('Booking data:', this.bookingData);
-        console.log('Total records:', this.totalRecords);
-
-        // Auto-expand all rows with booking details
-        this.expandAllRowsWithBookings();
+        
     },
-
-    watch: {
-        // Watch for changes in bookingData and auto-expand rows
-        bookingData: {
-            handler(newData) {
-                this.$nextTick(() => {
-                    this.expandAllRowsWithBookings();
-                });
-            },
-            deep: true,
-            immediate: true
-        }
-    }
 };
 </script>
 

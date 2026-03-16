@@ -1028,20 +1028,49 @@
                     </div>
                     <div class="modal-body py-2">
                         <table class="table table-bordered table-sm">
-                            <thead class="bg-primary text-center">
-                                <tr>
-                                    <th>SL</th>
-                                    <th>Color</th>
-                                    <th>Qty (Yds)</th>
-                                </tr>
-                            </thead>
-                            <tbody>
-                                <tr v-for="(color,i) in order_details" class="text-center">
-                                    <td>{{ i+1 }}</td>
-                                    <td>{{ color.clr_name }}</td>
-                                    <td>{{ color.qty }}</td>
-                                </tr>
-                            </tbody>
+                            <template v-if="order_details_type == 'Order Receive Details'">
+                                <thead class="bg-primary text-center">
+                                    <tr>
+                                        <th>SL</th>
+                                        <th>Order No</th>
+                                        <th>Color</th>
+                                        <th>Qty (Yds)</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    <tr v-for="(color,i) in order_details" class="text-center">
+                                        <td>{{ i+1 }}</td>
+                                        <td>{{ Number(color.order_id) === Number(color.ref_order_id) ? order_code : color.ref_order_code }}</td>
+                                        <td>{{ color.clr_name }}</td>
+                                        <td>{{ color.qty }}</td>
+                                    </tr>
+                                    <tr  class="text-center">
+                                        <td colspan="3" class="text-right"><b>Total</b></td>
+                                        <td><b>{{ order_details.reduce((total,{qty}) => Number(total)+Number(qty||0),0) }}</b></td>
+                                    </tr>
+                                </tbody>
+                            </template>
+                            <template v-else>
+                                <thead class="bg-primary text-center">
+                                    <tr>
+                                        <th>SL</th>
+                                        <th>Color</th>
+                                        <th>Qty (Yds)</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    <tr v-for="(color,i) in order_details" class="text-center">
+                                        <td>{{ i+1 }}</td>
+                                        <td>{{ color.clr_name }}</td>
+                                        <td>{{ color.qty }}</td>
+                                    </tr>
+                                    <tr  class="text-center">
+                                        <td colspan="2" class="text-right"><b>Total</b></td>
+                                        <td><b>{{ order_details.reduce((total,{qty}) => Number(total)+Number(qty||0),0) }}</b></td>
+                                    </tr>
+                                </tbody>
+                            </template>
+                            
                         </table>
                     </div>
                 </div>
@@ -1108,7 +1137,9 @@ export default {
                 sup_roll_no:null,
                 shade:null,
                 shrinkage_group:null
-            }
+            },
+            order_details_type:null,
+            order_code:null,
         };
     },
     props: ['units','default_unit','buyers','cutting_permission', 'input'],
@@ -1150,6 +1181,8 @@ export default {
     methods: {
         showOrderDetails(oc,title)
         {
+            this.order_details_type = title;
+            this.order_code = oc.order_code;
             this.order_title=oc.order_code+' '+title;
             this.orderDetailsModal=true;
             this.order_details=Object.values(title==='Order Receive Details' ? oc.order_rcv_data : oc.order_pi_data);

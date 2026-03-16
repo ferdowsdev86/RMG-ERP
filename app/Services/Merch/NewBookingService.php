@@ -278,11 +278,12 @@ class NewBookingService
                 $artClr = (object)[];
                 $artClr->total_yds = collect($q)->sum('qty')??0;
                 $artClr->data = collect($q)->groupBy('order_id', true)
-                    ->map(function($o) use($getArticles, $getColor) {
+                    ->map(function($o, $oKey) use($getArticles, $getColor) {
                         $obj = $o->first();
                         $ord = (object)[];
                         $ord->total_yds = collect($o->sum('qty'))??0;
                         $ord->order_code = $obj->order_code;
+                        $ord->order_id = $oKey;
                         $ord->stl_no = $obj->stl_no;
                         $ord->clr_name = $getColor[$obj->clr_id]??null;
                         $ord->art_name = $getArticles[$obj->art_id]??null;
@@ -1483,7 +1484,7 @@ class NewBookingService
                         if($stock_booking_qty <= 0){
                             continue;
                         }
-                        
+
                         if(in_array($item->ref_item, ['fabric', 'pocketing', 'interlining'])) {
                             $stockData = json_decode($detail['stock_data'] ?? '[]', true) ?? [];
                             if(!empty($stockData)) {
@@ -1493,6 +1494,38 @@ class NewBookingService
                                     ->unique()
                                     ->values()
                                     ->toArray();
+                                // update stock roll
+                                if(count($rollNo) > 0) {
+                                    DB::transaction(function () use ($rollNo, $booking_master_data, $item, $detail) {
+                                        $now = now();
+                                        DB::table('mbm_store_inventory.fabric_color_rolls')
+                                            ->whereIn('roll_no', $rollNo)
+                                            ->update([
+                                                'unit_id'         => $booking_master_data->unit_id,
+                                                'order_id'        => $item->order_id,
+                                                'item_id'         => $item->mr_cat_item_id,
+                                                'aw_clr_id'       => $detail['clr_id'],
+                                                // 'aw_clr_name'     => $item->costing_clr_name,
+                                                'assign_bom_id'   => $item->bom_id,
+                                                'updated_at'      => $now,
+                                                'assign_datetime' => $now,
+                                            ]);
+
+                                        DB::table('mbm_store_inventory.st_inventory')
+                                            ->whereIn('roll', $rollNo)
+                                            ->update([
+                                                'unit_id'     => $booking_master_data->unit_id,
+                                                'order_id'    => $item->order_id,
+                                                'item_id'     => $item->mr_cat_item_id,
+                                                'clr_id'      => $detail['clr_id'],
+                                                // 'clr_id'      => $item->costing_clr_id,
+                                                'bom_id'      => $item->bom_id,
+                                                'booking_qty' => DB::raw('remaining_qty'),
+                                                'roll_stage'  => 1,
+                                            ]);
+
+                                    });
+                                }
                                 $stockRoll = array_merge($stockRoll, $rollNo);
 
                                 foreach ($stockData as $key => $inv) {
@@ -1510,7 +1543,7 @@ class NewBookingService
                                     ];
                                 }
                             }
-                            
+
                         } else{
                             $shade_id = $detail['shade_id'];
                             $tex_id   = $detail['tex_id'];
@@ -1671,42 +1704,14 @@ class NewBookingService
                     return $data['message'] = 'Booking files upload failed!';
                 }
             }
-            // update stock roll
-            if(count($stockRoll) > 0) {
-                DB::transaction(function () use ($stockRoll, $booking_master_data, $item) {
-                    $now = now();
-                    DB::table('mbm_store_inventory.fabric_color_rolls')
-                        ->whereIn('roll_no', $stockRoll)
-                        ->update([
-                            'unit_id'         => $booking_master_data->unit_id,
-                            'order_id'        => $item->order_id,
-                            'item_id'         => $item->mr_cat_item_id,
-                            'aw_clr_id'       => $item->costing_clr_id,
-                            'aw_clr_name'     => $item->costing_clr_name,
-                            'assign_bom_id'   => $item->bom_id,
-                            'updated_at'      => $now,
-                            'assign_datetime' => $now,
-                        ]);
 
-                    DB::table('mbm_store_inventory.st_inventory')
-                        ->whereIn('roll', $stockRoll)
-                        ->update([
-                            'unit_id'     => $booking_master_data->unit_id,
-                            'order_id'    => $item->order_id,
-                            'item_id'     => $item->mr_cat_item_id,
-                            'clr_id'      => $item->costing_clr_id,
-                            'bom_id'      => $item->bom_id,
-                            'booking_qty' => DB::raw('remaining_qty'),
-                            'roll_stage'  => 1,
-                        ]);
+            // dd($stockRoll);
 
-                });
-            }
             // insert booking stock
             if(count($stockBookInsert) > 0) {
                 StockBooking::insert($stockBookInsert);
             }
-            // dd('ok');
+            
             DB::commit();
             session()->forget('booking_random_code');
             $data['status'] = 'success';
@@ -1890,7 +1895,9 @@ class NewBookingService
                                     'id' => $st_info->id ?? null,
                                     'roll' => $st_info->roll ?? null,
                                     'qty'  => (float) ($st_info->qty ?? 0),
+                                    'order_id' => $stocks->order_id
                                 ];
+
                                 $ordInv[] = $st_info->roll;
                             }
                         }

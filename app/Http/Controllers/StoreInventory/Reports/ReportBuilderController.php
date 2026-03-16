@@ -4184,7 +4184,6 @@ class ReportBuilderController extends Controller
         if ($date == '') {
             $date = $fromDate;
         }
-        // rdump($input);
 
         $FPIItems = (new GateIn2InventoryController())->getCatFabItemList();
         $fabrics = $FPIItems[McatItem::ITEM_FABRIC]; // 23 refers to Fabric
@@ -4192,214 +4191,12 @@ class ReportBuilderController extends Controller
         $interlinings = $FPIItems[McatItem::ITEM_INTERLINING]; // 58 refers to interlining
 
         $items = array_merge($fabrics, $pocketings, $interlinings);
-        // dd($fabrics, $pocketings, $interlinings);
-
-        // // dump($fabrics);
-        // $openingFabricRolls = DB::table("mbm_store_inventory.fabric_color_rolls as fcr")
-        //     ->leftJoin('mbm_store_inventory.st_bin as b', 'fcr.bin_id', '=', 'b.id')
-        //     ->leftJoin('mbm_store_inventory.gate_in as gi', 'fcr.gi_id', '=', 'gi.id')
-        //     // ->leftJoin('mr_order_entry as o','fcr.gi_order_id','o.order_id')
-        //     // ->leftJoin('mr_order_entry as o1', 'o1.order_id', '=', 'fcr.order_id')
-        //     // ->leftJoin('mr_order_entry as o2', 'o2.order_id', '=', 'fcr.gi_order_id')
-        //     ->leftJoin("mr_order_entry as mo", DB::raw("COALESCE(fcr.order_id, fcr.gi_order_id)"), "=", "mo.order_id")
-        //     ->leftJoin("mbm_store_inventory.st_inventory as inv", "inv.roll", "fcr.roll_no")
-        //     ->selectRaw("
-        //     COALESCE(mo.mr_buyer_b_id, gi.mr_buyer_b_id) as buyer_id,
-        //     GROUP_CONCAT(fcr.roll_no SEPARATOR ', ') as roll_no,
-        //     b.warehouse_id,SUM(CASE WHEN fcr.act_yds > 0 THEN fcr.act_yds ELSE fcr.inv_yds END) as total_qty,COUNT(fcr.roll_no) as total_roll,
-        //     CONCAT_WS('_',IFNULL(b.warehouse_id,0),COALESCE(mo.mr_buyer_b_id, gi.mr_buyer_b_id)) as wb_key,
-            
-        //     SUM(CASE WHEN fcr.item_id NOT IN (".implode(',', $items).") THEN COALESCE(fcr.act_yds, fcr.inv_yds) ELSE 0 END) AS other_total_yds,
-
-        //     -- FABRIC
-        //     GROUP_CONCAT(CASE WHEN fcr.item_id IN (".implode(',', $fabrics).") THEN fcr.roll_no END SEPARATOR ', ') AS fabric_roll_no,
-        //     SUM(CASE 
-        //         WHEN fcr.item_id IN (".implode(',', $fabrics).") 
-        //         THEN COALESCE(NULLIF(fcr.act_yds, 0), fcr.inv_yds)
-        //         ELSE 0 
-        //     END) AS fabric_total_yds,
-        //     COUNT(CASE WHEN fcr.item_id IN (".implode(',', $fabrics).") THEN 1 END) AS fabric_roll_count,
-
-        //     -- POCKETING
-        //     GROUP_CONCAT(CASE WHEN fcr.item_id IN (".implode(',', $pocketings).") THEN fcr.roll_no END SEPARATOR ', ') AS pocketing_roll_no,
-        //     SUM(CASE 
-        //         WHEN fcr.item_id IN (".implode(',', $pocketings).") 
-        //         THEN COALESCE(NULLIF(fcr.act_yds, 0), fcr.inv_yds)
-        //         ELSE 0 
-        //     END) AS pocketing_total_yds,
-        //     COUNT(CASE WHEN fcr.item_id IN (".implode(',', $pocketings).") THEN 1 END) AS pocketing_roll_count,
-
-        //     -- INTERLINING
-        //     GROUP_CONCAT(CASE WHEN fcr.item_id IN (".implode(',', $interlinings).") THEN fcr.roll_no END SEPARATOR ', ') AS interlining_roll_no,
-        //     SUM(CASE 
-        //         WHEN fcr.item_id IN (".implode(',', $interlinings).") 
-        //         THEN COALESCE(NULLIF(fcr.act_yds, 0), fcr.inv_yds)
-        //         ELSE 0 
-        //     END) AS interlining_total_yds,
-        //     COUNT(CASE WHEN fcr.item_id IN (".implode(',', $interlinings).") THEN 1 END) AS interlining_roll_count
-        //     ")
-        //     ->when(isset($input['unit']) && count($input['unit']), function ($q) use ($input) {
-        //         $q->whereIn('fcr.unit_id', $input['unit']);
-        //     })
-        //     ->when(isset($input['warehouse_id']) && !empty($input['warehouse_id']), function ($q) use ($input) {
-        //         $q->where('b.warehouse_id', $input['warehouse_id']);
-        //     })
-        //     ->when(isset($input['bin_id']) && count($input['bin_id']), function ($q) use ($input) {
-        //         $q->whereIn('fcr.bin_id', $input['bin_id']);
-        //     })
-        //     ->when(isset($input['buyers']) && count($input['buyers']), function ($q) use ($input) {
-        //         // dd($input['buyers']);
-        //         $q->whereIn(DB::raw("COALESCE(mo.mr_buyer_b_id, gi.mr_buyer_b_id)"), $input['buyers']);
-        //     })
-        //     // ->whereNotNull('b.warehouse_id')
-        //     // ->when(isset($input['unit']) && in_array(2,$input['unit']),function($q){
-        //     //     $q->where("fcr.checked",1);
-        //     // })
-        //     ->where(DB::raw("COALESCE(NULLIF(fcr.act_yds, 0), fcr.inv_yds)"), '>', 0)
-        //     ->where('gi.packing_status', 2)
-        //     ->whereNull('inv.qty');
-            
-        //     // if (!isset(request()->debug) || request()->debug != 'true') {
-        // $openingFabricRolls = $openingFabricRolls->where('gi.receive_date', '<', $fromDate);
-        //     // }
-        
-        // $openingFabricRolls = $openingFabricRolls->where('fcr.roll_type', [1, 2, 3])
-        //     ->groupBy('wb_key')
-        //     ->get();
-
-//         $missing = DB::table('mbm_store_inventory.fabric_color_rolls as f')
-//     ->leftJoin('mbm_store_inventory.gate_in as gi', 'f.gi_id', '=', 'gi.id')
-//     ->leftJoin('mbm_store_inventory.st_inventory as inv', 'inv.roll', '=', 'f.roll_no')
-//     ->leftJoin('mr_order_entry as mo', 'mo.order_id', DB::raw("COALESCE(f.order_id, f.gi_order_id)"))
-//     ->whereIn('f.roll_type', [1, 2, 3])
-//     ->whereNull('inv.qty')
-//     ->where('gi.packing_status', 2)
-//     ->whereRaw("COALESCE(NULLIF(f.act_yds, 0), f.inv_yds) > 0")
-//     ->where('gi.receive_date', '>=', $fromDate)  // rolls received on or after $fromDate
-//     ->when(isset($input['unit']) && count($input['unit']), function ($q) use ($input) {
-//         $q->whereIn('f.unit_id', $input['unit']);  // supports multiple units like original
-//     })
-//     ->where(DB::raw("COALESCE(mo.mr_buyer_b_id, gi.mr_buyer_b_id)"), '=', 44)  // Fixed line
-//     ->sum(DB::raw("COALESCE(NULLIF(f.act_yds, 0), f.inv_yds)"));
-
-// dump("Missing yards (received on/after $fromDate, buyer 44): " . $missing);
-
-        // dd($openingFabricRolls->sum('fabric_total_yds'));
-
-            // dump("Inprocess: "); dump((float)$openingFabricRolls->first()->total_qty);
-        // dump($openingFabricRolls['2_44']??0);
-            // dd('dd');
-        // $openingInventoryRolls = DB::table("mbm_store_inventory.st_inventory as sinv")
-        //     ->join("mbm_store_inventory.fabric_color_rolls as fcr",'sinv.roll','fcr.roll_no') // this join ensure fabric here
-        //     ->leftJoin('mbm_store_inventory.st_bin as b', 'fcr.bin_id', '=', 'b.id')
-        //     // ->join('mbm_store_inventory.st_warehouse as w', 'b.warehouse_id', '=', 'w.id')
-        //     ->leftJoin('mr_order_entry as o','sinv.order_id','o.order_id')
-        //     ->leftJoin('mbm_store_inventory.gate_in as gi', 'gi.id', 'fcr.gi_id')
-        //     ->selectRaw("o.mr_buyer_b_id as buyer_id,b.warehouse_id,SUM(sinv.remaining_qty) as total_qty,COUNT(sinv.roll) as total_roll,
-        //     GROUP_CONCAT(sinv.roll SEPARATOR ', ') as roll_no,
-        //     CONCAT_WS('_',IFNULL(b.warehouse_id,0),o.mr_buyer_b_id) as wb_key,
-
-        //     SUM(CASE WHEN fcr.item_id NOT IN (".implode(',', $items).") THEN sinv.remaining_qty ELSE 0 END) AS other_total_yds,
-
-        //     -- FABRIC
-        //     GROUP_CONCAT(CASE WHEN sinv.item_id IN (".implode(',', $fabrics).") THEN sinv.roll END SEPARATOR ', ') AS fabric_roll_no,
-        //     SUM(CASE WHEN sinv.item_id IN (".implode(',', $fabrics).") THEN sinv.remaining_qty ELSE 0 END) AS fabric_total_yds,
-        //     COUNT(CASE WHEN sinv.item_id IN (".implode(',', $fabrics).") && sinv.remaining_qty > 0 THEN 1 END) AS fabric_roll_count,
-
-        //     -- POCKETING
-        //     GROUP_CONCAT(CASE WHEN sinv.item_id IN (".implode(',', $pocketings).") THEN sinv.roll END SEPARATOR ', ') AS pocketing_roll_no,
-        //     SUM(CASE WHEN sinv.item_id IN (".implode(',', $pocketings).") THEN sinv.remaining_qty ELSE 0 END) AS pocketing_total_yds,
-        //     COUNT(CASE WHEN sinv.item_id IN (".implode(',', $pocketings).") && sinv.remaining_qty > 0 THEN 1 END) AS pocketing_roll_count,
-
-        //     -- INTERLINING
-        //     GROUP_CONCAT(CASE WHEN sinv.item_id IN (".implode(',', $interlinings).") THEN sinv.roll END SEPARATOR ', ') AS interlining_roll_no,
-        //     SUM(CASE WHEN sinv.item_id IN (".implode(',', $interlinings).") THEN sinv.remaining_qty ELSE 0 END) AS interlining_total_yds,
-        //     COUNT(CASE WHEN sinv.item_id IN (".implode(',', $interlinings).") && sinv.remaining_qty > 0 THEN 1 END) AS interlining_roll_count
-        //     ")
-        //     // ->where('sinv.remaining_qty','>',0)
-        //     //  ->whereNotNull('b.warehouse_id')
-        //     // ->when(isset($input['unit']) && in_array(2, $input['unit']), function($q) {
-        //     //     $q->where("fcr.checked", 1);
-        //     // })
-        //     ->when(isset($input['unit']) && count($input['unit']), function ($q) use ($input) {
-        //         $q->whereIn('sinv.unit_id', $input['unit'])
-        //             ->whereIn('fcr.unit_id', $input['unit']);
-        //     })
-        //     ->when(isset($input['warehouse_id']) && !empty($input['warehouse_id']), function ($q) use ($input) {
-        //         $q->where('b.warehouse_id', $input['warehouse_id']);
-        //     })
-        //     ->when(isset($input['bin_id']) && count($input['bin_id']), function ($q) use ($input) {
-        //         $q->whereIn('fcr.bin_id', $input['bin_id']);
-        //     })
-        //     ->when(isset($input['buyers']) && count($input['buyers']), function ($q) use ($input) {
-        //         $q->whereIn("o.mr_buyer_b_id", $input['buyers']);
-        //     })
-        //     ->whereIn('sinv.roll_stage', [1,2,3,99])
-        //     ->whereIn('fcr.roll_type', [1, 2, 3])
-        //     ->where('sinv.remaining_qty', '>', 0);
-        //     // if (!isset(request()->debug) || request()->debug != 'true') {
-        // $openingInventoryRolls = $openingInventoryRolls->where('gi.receive_date', '<', $fromDate);
-        //     // }
-        //     // ->where('gi.receive_date', '<', $fromDate)
-        // $openingInventoryRolls = $openingInventoryRolls->where('gi.packing_status', 2)
-        //     ->groupBy('wb_key')->get();
-
-        // // dd($openingInventoryRolls->sum('fabric_total_yds'));
-
-        // // dd($openingInventoryRolls->sum('fabric_total_yds'));
-        //     // rdump((float)$openingFabricRolls->first()->total_qty + (float)$openingInventoryRolls->first()->total_qty);
-        //     // dump('inventory: ');
-        //     // dd((float)$openingInventoryRolls->first()->total_qty);
-
-        // // dump($openingInventoryRolls['2_44']??0);
-
-        // $openingStock = collect($openingFabricRolls)->merge($openingInventoryRolls)->groupBy('wb_key')->map(function($q,$wb_key){
-        //     return  number_format($q->sum('total_qty'),2,'.','');
-        // });
-        // // rdump($openingStock);
 
         $dailyClosingServiceInstance = new DailyClosingService();
-        // dd((int) $input['unit'][0]);
-        // dd($input);
+        
         $openingStock = $dailyClosingServiceInstance->getOpening(Carbon::parse($fromDate), (int) $input['unit'][0], ['buyer_id' => $input['buyers']??[], 'warehouse_id' => $input['warehouse_id']??[]]);
 
-        // dd($openingStock, $openingStock);
-
-        // $openingStockItemWise = collect($openingFabricRolls)->merge($openingInventoryRolls)->groupBy('wb_key')->map(function ($q, $wb_key) {
-        //     // Yds
-        //     $fabric = $q->sum('fabric_total_yds');
-        //     $pocketing = $q->sum('pocketing_total_yds');
-        //     $interlining = $q->sum('interlining_total_yds');
-        //     $total = $fabric + $pocketing + $interlining;
-
-        //     // Roll Counts
-        //     $fabricRollCounts = $q->sum('fabric_roll_count');
-        //     $pocketingRollCounts = $q->sum('pocketing_roll_count');
-        //     $interliningRollCounts = $q->sum('interlining_roll_count');
-
-        //     // Rolls
-        //     $fabricRolls = $this->_parseStringAsArray($q->pluck('fabric_roll_no'));
-        //     $pocketingRolls = $this->_parseStringAsArray($q->pluck('pocketing_roll_no'));
-        //     $interliningRolls = $this->_parseStringAsArray($q->pluck('interlining_roll_no'));
-        //     // dd($fabricRolls, $pocketingRolls, $interliningRolls);
-
-        //     return [
-        //         McatItem::ITEM_FABRIC => number_format($fabric, 2,'.',''),
-        //         McatItem::ITEM_POCKETING => number_format($pocketing, 2,'.',''),
-        //         McatItem::ITEM_INTERLINING => number_format($interlining, 2,'.',''),
-        //         'other' => number_format($q->sum('other_total_yds'),2,'.',''),
-        //         'total' => number_format($total, 2,'.',''),
-        //         '_total' => number_format($q->sum('total_qty'),2,'.',''),
-        //         'fabric_count' => $fabricRollCounts,
-        //         'pocketing_count' => $pocketingRollCounts,
-        //         'interlining_count' => $interliningRollCounts,
-        //         'fabric_rolls' => $fabricRolls,
-        //         'pocketing_rolls' => $pocketingRolls,
-        //         'interlining_rolls' => $interliningRolls,
-        //     ];
-        // });
-        // dump($openingStockItemWise);
-
+        // dd($openingStock);
         $openingStockItemWise = $openingStock->groupBy('wb_key')->map(function ($q, $wb_key) {
             // Yds
             $fabric = $q->sum('fabric_total_yds');
@@ -4416,6 +4213,12 @@ class ReportBuilderController extends Controller
             $fabricRolls = $this->_parseStringAsArray($q->pluck('fabric_roll_no'));
             $pocketingRolls = $this->_parseStringAsArray($q->pluck('pocketing_roll_no'));
             $interliningRolls = $this->_parseStringAsArray($q->pluck('interlining_roll_no'));
+            $interliningRollCounts = $q->sum('interlining_roll_count');
+
+            // DCFs
+            $fabricDcfs = $this->_parseStringAsArray($q->pluck('fabric_dcf'));
+            $pocketingDcfs = $this->_parseStringAsArray($q->pluck('pocketing_dcf'));
+            $interliningDcfs = $this->_parseStringAsArray($q->pluck('interlining_dcf'));
             // dd($fabricRolls, $pocketingRolls, $interliningRolls);
 
             return [
@@ -4431,8 +4234,12 @@ class ReportBuilderController extends Controller
                 'fabric_rolls' => $fabricRolls,
                 'pocketing_rolls' => $pocketingRolls,
                 'interlining_rolls' => $interliningRolls,
+                'fabric_dcf' => $fabricDcfs,
+                'pocketing_dcf' => $pocketingDcfs,
+                'interlining_dcf' => $interliningDcfs,
             ];
         });
+        // dd($openingStockItemWise);
 
         // dd(array_keys($openingStockItemWise->toArray()));
 
@@ -4449,353 +4256,6 @@ class ReportBuilderController extends Controller
         ///
         $currentDate = date('Y-m-d');
         list($dateRangeFabricRolls,$dateRangeGSLIssue,$dateRangeRollWarehouseBuyer) = [[],[],[]];
-        // rdump($date);rdd($currentDate);
-        // if($date < $currentDate)
-        // {
-        //     $dateRangeFabricRolls = DB::table("mbm_store_inventory.fabric_color_rolls as fcr")
-        //         ->leftJoin('mbm_store_inventory.st_bin as b', 'fcr.bin_id', '=', 'b.id')
-        //         ->leftJoin('mbm_store_inventory.gate_in as gi', 'fcr.gi_id', '=', 'gi.id')
-        //         ->leftJoin('mr_order_entry as o','fcr.gi_order_id','o.order_id')
-        //         // ->whereNotNull('b.warehouse_id')
-        //         ->where('fcr.inv_yds','>',0)
-        //         ->selectRaw("COALESCE(o.mr_buyer_b_id,gi.mr_buyer_b_id) as buyer_id,
-        //         b.warehouse_id,SUM(CASE WHEN fcr.act_yds > 0 THEN fcr.act_yds ELSE fcr.inv_yds END) as total_qty,COUNT(fcr.roll_no) as total_roll,
-        //         CONCAT_WS('_',IFNULL(b.warehouse_id,0),COALESCE(o.mr_buyer_b_id,gi.mr_buyer_b_id)) as wb_key,
-        //         -- FABRIC
-        //         GROUP_CONCAT(CASE WHEN fcr.item_id IN (".implode(',', $fabrics).") THEN fcr.roll_no END SEPARATOR ', ') AS fabric_roll_no,
-        //         SUM(CASE WHEN fcr.item_id IN (".implode(',', $fabrics).") AND fcr.act_yds > 0 THEN fcr.act_yds ELSE 0 END)
-        //         + SUM(CASE WHEN fcr.item_id IN (".implode(',', $fabrics).") AND (fcr.act_yds <= 0 OR fcr.act_yds IS NULL) THEN fcr.inv_yds ELSE 0 END) AS fabric_total_yds,
-        //         COUNT(CASE WHEN fcr.item_id IN (".implode(',', $fabrics).") THEN 1 END) AS fabric_roll_count,
-
-        //         -- POCKETING
-        //         GROUP_CONCAT(CASE WHEN fcr.item_id IN (".implode(',', $pocketings).") THEN fcr.roll_no END SEPARATOR ', ') AS pocketing_roll_no,
-        //         SUM(CASE WHEN fcr.item_id IN (".implode(',', $pocketings).") AND fcr.act_yds > 0 THEN fcr.act_yds ELSE 0 END)
-        //         + SUM(CASE WHEN fcr.item_id IN (".implode(',', $pocketings).") AND (fcr.act_yds <= 0 OR fcr.act_yds IS NULL) THEN fcr.inv_yds ELSE 0 END) AS pocketing_total_yds,
-        //         COUNT(CASE WHEN fcr.item_id IN (".implode(',', $pocketings).") THEN 1 END) AS pocketing_roll_count,
-
-        //         -- INTERLINING
-        //         GROUP_CONCAT(CASE WHEN fcr.item_id IN (".implode(',', $interlinings).") THEN fcr.roll_no END SEPARATOR ', ') AS interlining_roll_no,
-        //         SUM(CASE WHEN fcr.item_id IN (".implode(',', $interlinings).") AND fcr.act_yds > 0 THEN fcr.act_yds ELSE 0 END)
-        //         + SUM(CASE WHEN fcr.item_id IN (".implode(',', $interlinings).") AND (fcr.act_yds <= 0 OR fcr.act_yds IS NULL) THEN fcr.inv_yds ELSE 0 END) AS interlining_total_yds,
-        //         COUNT(CASE WHEN fcr.item_id IN (".implode(',', $interlinings).") THEN 1 END) AS interlining_roll_count
-        //         ")
-        //         ->whereBetween('gi.receive_date', [$fromDate, $toDate])
-        //         // ->when(isset($input['unit']) && in_array(2, $input['unit']), function($q) {
-        //         //     $q->where("fcr.checked", 1);
-        //         // })
-        //         ->when(isset($input['unit']) && count($input['unit']), function ($q) use ($input) {
-        //             $q->whereIn('fcr.unit_id', $input['unit']);
-        //         })
-        //         ->when(isset($input['warehouse_id']) && !empty($input['warehouse_id']), function ($q) use ($input) {
-        //             $q->where('b.warehouse_id', $input['warehouse_id']);
-        //         })
-        //         ->when(isset($input['bin_id']) && count($input['bin_id']), function ($q) use ($input) {
-        //             $q->whereIn('fcr.bin_id', $input['bin_id']);
-        //         })
-        //         ->when(isset($input['buyers']) && count($input['buyers']), function ($q) use ($input) {
-        //             $q->whereIn(DB::raw("COALESCE(o.mr_buyer_b_id, gi.mr_buyer_b_id)"), $input['buyers']);
-        //         })
-        //         ->where('gi.packing_status', 2)
-        //         ->groupBy('wb_key')
-        //         ->get()
-        //         ->keyBy('wb_key');
-
-
-        //     $dateRangeGSLIssue = DB::table("mbm_store_inventory.gsl_challans as gc")
-        //         ->join('mbm_store_inventory.gsl_challan_rolls as gcr','gc.id','gcr.gc_id')
-        //         // ->join('mbm_store_inventory.fabric_color_rolls as fcr','gcr.fcr_id','fcr.id')
-        //         ->leftJoin('mbm_store_inventory.st_bin as b', 'gcr.bin_id', '=', 'b.id')
-        //         ->leftJoin('mr_order_entry as o', 'gcr.final_order_id', '=', 'o.order_id')
-        //         ->leftJoin('mbm_store_inventory.fabric_color_rolls as fcr', 'fcr.roll_no', 'gcr.roll_no')
-        //         ->leftJoin('mbm_store_inventory.gate_in as gi', 'fcr.gi_id', '=', 'gi.id')
-        //         ->selectRaw(
-        //             "b.warehouse_id,o.mr_buyer_b_id as buyer_id,
-        //             SUM(gcr.transfer_qty) as total_qty,
-        //             CONCAT_WS('_',IFNULL(b.warehouse_id,0),o.mr_buyer_b_id) as wb_key,
-        //             -- FABRIC
-        //             GROUP_CONCAT(CASE WHEN fcr.item_id IN (".implode(',', $fabrics).") THEN fcr.roll_no END SEPARATOR ', ') AS fabric_roll_no,
-        //             SUM(CASE WHEN fcr.item_id IN (".implode(',', $fabrics).") THEN gcr.transfer_qty ELSE 0 END) AS fabric_total_yds,
-        //             COUNT(CASE WHEN fcr.item_id IN (".implode(',', $fabrics).") THEN 1 END) AS fabric_roll_count,
-
-        //             -- POCKETING
-        //             GROUP_CONCAT(CASE WHEN fcr.item_id IN (".implode(',', $pocketings).") THEN fcr.roll_no END SEPARATOR ', ') AS pocketing_roll_no,
-        //             SUM(CASE WHEN fcr.item_id IN (".implode(',', $pocketings).") THEN gcr.transfer_qty ELSE 0 END) AS pocketing_total_yds,
-        //             COUNT(CASE WHEN fcr.item_id IN (".implode(',', $pocketings).") THEN 1 END) AS pocketing_roll_count,
-
-        //             -- INTERLINING
-        //             GROUP_CONCAT(CASE WHEN fcr.item_id IN (".implode(',', $interlinings).") THEN fcr.roll_no END SEPARATOR ', ') AS interlining_roll_no,
-        //             SUM(CASE WHEN fcr.item_id IN (".implode(',', $interlinings).") THEN gcr.transfer_qty ELSE 0 END) AS interlining_total_yds,
-        //             COUNT(CASE WHEN fcr.item_id IN (".implode(',', $interlinings).") THEN 1 END) AS interlining_roll_count
-        //             "
-        //         )
-        //         // ->when(isset($input['unit']) && in_array(2, $input['unit']), function($q) {
-        //         //     $q->where("fcr.checked", 1);
-        //         // })
-        //         ->when(isset($input['unit']) && count($input['unit']), function ($q) use ($input) {
-        //             $q->whereIn('gc.user_unit_id', $input['unit']);
-        //         })
-        //         ->whereBetween('gc.challan_date', [$fromDate.' 00:00:01', $toDate.' 23:59:59'])
-        //         ->when(isset($input['warehouse_id']) && !empty($input['warehouse_id']), function ($q) use ($input) {
-        //             $q->where('b.warehouse_id', $input['warehouse_id']);
-        //         })
-        //         ->when(!empty(request()->buyers), function ($q) {
-        //             $q->whereIn("gcr.buyer_id", request()->buyers);
-        //         })
-        //         ->where('gi.packing_status', 2)
-        //         ->groupBy('wb_key')
-        //         ->get()
-        //         ->keyBy('wb_key');
-                
-        //     // dump($dateRangeGSLIssue);
-        //     $dateRangeGSLIssueChallan = DB::table("mbm_production.pr_challan_master as gc")
-        //         ->join('mbm_production.pr_challan_child_general as gcr','gc.id','gcr.pr_challan_master_id')
-        //         // ->join('mbm_store_inventory.fabric_color_rolls as fcr','gcr.fcr_id','fcr.id')
-        //         ->leftJoin('mbm_store_inventory.st_bin as b', 'gcr.bin_id', '=', 'b.id')
-        //         ->leftJoin('mr_order_entry as o', 'gcr.final_order_id', '=', 'o.order_id')
-        //         ->leftJoin('mbm_store_inventory.fabric_color_rolls as fcr', 'fcr.roll_no', 'gcr.roll_no')
-        //         ->leftJoin('mbm_store_inventory.gate_in as gi', 'fcr.gi_id', '=', 'gi.id')
-        //         ->selectRaw(
-        //             "b.warehouse_id,o.mr_buyer_b_id as buyer_id,
-        //             SUM(gcr.transfer_qty) as total_qty,
-        //             CONCAT_WS('_',IFNULL(b.warehouse_id,0),o.mr_buyer_b_id) as wb_key,
-        //             -- FABRIC
-        //             GROUP_CONCAT(CASE WHEN fcr.item_id IN (".implode(',', $fabrics).") THEN fcr.roll_no END SEPARATOR ', ') AS fabric_roll_no,
-        //             SUM(CASE WHEN fcr.item_id IN (".implode(',', $fabrics).") THEN gcr.transfer_qty ELSE 0 END) AS fabric_total_yds,
-        //             COUNT(CASE WHEN fcr.item_id IN (".implode(',', $fabrics).") THEN 1 END) AS fabric_roll_count,
-
-        //             -- POCKETING
-        //             GROUP_CONCAT(CASE WHEN fcr.item_id IN (".implode(',', $pocketings).") THEN fcr.roll_no END SEPARATOR ', ') AS pocketing_roll_no,
-        //             SUM(CASE WHEN fcr.item_id IN (".implode(',', $pocketings).") THEN gcr.transfer_qty ELSE 0 END) AS pocketing_total_yds,
-        //             COUNT(CASE WHEN fcr.item_id IN (".implode(',', $pocketings).") THEN 1 END) AS pocketing_roll_count,
-
-        //             -- INTERLINING
-        //             GROUP_CONCAT(CASE WHEN fcr.item_id IN (".implode(',', $interlinings).") THEN fcr.roll_no END SEPARATOR ', ') AS interlining_roll_no,
-        //             SUM(CASE WHEN fcr.item_id IN (".implode(',', $interlinings).") THEN gcr.transfer_qty ELSE 0 END) AS interlining_total_yds,
-        //             COUNT(CASE WHEN fcr.item_id IN (".implode(',', $interlinings).") THEN 1 END) AS interlining_roll_count
-        //             "
-        //         )
-        //         // ->when(isset($input['unit']) && in_array(2,$input['unit']), function($q){
-        //         //     $q->where("fcr.checked",1);
-        //         // })
-        //         ->when(isset($input['unit']) && count($input['unit']), function ($q) use ($input) {
-        //             $q->whereIn('gc.unit_id', $input['unit']);
-        //         })
-        //         ->whereBetween('gc.challan_date', [$fromDate, $toDate])
-        //         ->when(isset($input['warehouse_id']) && !empty($input['warehouse_id']), function ($q) use ($input) {
-        //             $q->where('b.warehouse_id', $input['warehouse_id']);
-        //         })
-        //         ->when(!empty(request()->buyers), function ($q) {
-        //             $q->whereIn("gcr.buyer_id", request()->buyers);
-        //         })
-        //         ->where('gi.packing_status', 2)
-        //         ->groupBy('wb_key')
-        //         ->get()
-        //         ->keyBy('wb_key');
-
-        //         // dd($dateRangeGSLIssueChallan);
-
-        //     $dateRangeGSLIssue = $dateRangeGSLIssue
-        //         ->merge($dateRangeGSLIssueChallan)
-        //         ->groupBy('wb_key')
-        //         ->map(function ($items) {
-        //             $fabric = $items->sum('fabric_total_yds');
-        //             $pocketing = $items->sum('pocketing_total_yds');
-        //             $interlining = $items->sum('interlining_total_yds');
-        //             $total = $items->sum('total_qty');
-        //             // $total = $fabric + $pocketing + $interlining;
-
-        //             // Roll Counts
-        //             $fabricRollCounts = $items->sum('fabric_roll_count');
-        //             $pocketingRollCounts = $items->sum('pocketing_roll_count');
-        //             $interliningRollCounts = $items->sum('interlining_roll_count');
-
-        //             // Rolls
-        //             $fabricRolls = $this->_parseStringAsArray($items->pluck('fabric_roll_no'));
-        //             $pocketingRolls = $this->_parseStringAsArray($items->pluck('pocketing_roll_no'));
-        //             $interliningRolls = $this->_parseStringAsArray($items->pluck('interlining_roll_no'));
-        //             // dd($fabricRolls, $pocketingRolls, $interliningRolls);
-
-        //             return [
-        //                 'warehouse_id' => $items->first()->warehouse_id,
-        //                 'buyer_id'     => $items->first()->buyer_id,
-        //                 'wb_key'       => $items->first()->wb_key,
-        //                 'fabric_total_yds' => number_format($fabric, 2,'.',''),
-        //                 'pocketing_total_yds' => number_format($pocketing, 2,'.',''),
-        //                 'interlining_total_yds' => number_format($interlining, 2,'.',''),
-        //                 'other' => number_format($items->sum('other_total_yds'),2,'.',''),
-        //                 'total_qty' => number_format($total, 2,'.',''),
-        //                 'fabric_count' => $fabricRollCounts,
-        //                 'pocketing_count' => $pocketingRollCounts,
-        //                 'interlining_count' => $interliningRollCounts,
-        //                 'fabric_rolls' => $fabricRolls,
-        //                 'pocketing_rolls' => $pocketingRolls,
-        //                 'interlining_rolls' => $interliningRolls,
-        //             ];
-
-
-        //             // return (object) [
-        //             //     'warehouse_id' => $items->first()->warehouse_id,
-        //             //     'buyer_id'     => $items->first()->buyer_id,
-        //             //     'wb_key'       => $items->first()->wb_key,
-        //             //     'total_qty'    => $items->sum('total_qty'),
-        //             //     'fabric_total_yds'    => $items->sum('fabric_total_yds'),
-        //             //     'pocketing_total_yds'    => $items->sum('pocketing_total_yds'),
-        //             //     'interlining_total_yds'    => $items->sum('interlining_total_yds'),
-        //             // ];
-        //         });
-
-        //     // dd($dateRangeGSLIssue);
-
-        //     $dateRangeRollIssue = DB::table('mbm_store_inventory.st_issue_details as sid')
-        //         ->join('mbm_store_inventory.st_issue as si', 'sid.issue_id', 'si.id')
-        //         ->select('sid.qty_seg')
-        //         ->where('si.type', 1)
-        //         ->whereBetween('si.issue_date', [$fromDate, $toDate])
-        //         ->when(!empty($input['unit']), fn($q) => $q->whereIn('si.unit_id', $input['unit']))
-        //         ->when(!empty($input['buyers']), fn($q) => $q->whereIn('si.buyer_id', $input['buyers']))
-        //         ->pluck('qty_seg')
-        //         ->map(fn($json) => json_decode($json, true))
-        //         ->filter()
-        //         ->flatMap(fn($item) => $item)
-        //         ->groupBy('roll')
-        //         ->map(function ($group) {
-        //             $last = collect($group)->last();
-        //             return $last['issuing_qty'] 
-        //                 ?? $last['remaining_qty'] 
-        //                 ?? $last['qty'] 
-        //                 ?? null;
-        //         })
-        //         ->toArray();
-        //         // dump($dateRangeRollIssue);
-
-        //     $dateRangeRollIssueFPI = DB::table('mbm_store_inventory.st_issue_details as sid')
-        //         ->join('mbm_store_inventory.st_issue as si', 'sid.issue_id', '=', 'si.id')
-        //         ->join(DB::raw('(SELECT 0 n UNION ALL SELECT 1 UNION ALL SELECT 2 UNION ALL SELECT 3 UNION ALL SELECT 4
-        //                         UNION ALL SELECT 5 UNION ALL SELECT 6 UNION ALL SELECT 7 UNION ALL SELECT 8 UNION ALL SELECT 9) nums'),
-        //             DB::raw('JSON_LENGTH(sid.qty_seg) > nums.n'), DB::raw('1=1'))
-
-        //         ->selectRaw("
-        //             JSON_UNQUOTE(JSON_EXTRACT(sid.qty_seg, CONCAT('$[', nums.n, '].roll'))) AS roll,
-        //             COALESCE(
-        //                 JSON_UNQUOTE(JSON_EXTRACT(sid.qty_seg, CONCAT('$[', nums.n, '].issuing_qty'))),
-        //                 JSON_UNQUOTE(JSON_EXTRACT(sid.qty_seg, CONCAT('$[', nums.n, '].remaining_qty'))),
-        //                 JSON_UNQUOTE(JSON_EXTRACT(sid.qty_seg, CONCAT('$[', nums.n, '].qty')))
-        //             ) AS last_qty,
-        //             si.issue_date,
-        //             fcr.item_id
-        //         ")
-        //         ->join('mbm_store_inventory.st_inventory as sinv', 
-        //             'sinv.roll', '=', DB::raw("JSON_UNQUOTE(JSON_EXTRACT(sid.qty_seg, CONCAT('$[', nums.n, '].roll')))"))
-        //         ->join('mbm_store_inventory.fabric_color_rolls as fcr', 'fcr.roll_no', '=', 'sinv.roll')
-
-        //         ->where('si.type', 1)
-        //         ->whereNotNull(DB::raw("JSON_UNQUOTE(JSON_EXTRACT(sid.qty_seg, CONCAT('$[', nums.n, '].roll')))"))
-        //         ->whereRaw("COALESCE(
-        //             JSON_UNQUOTE(JSON_EXTRACT(sid.qty_seg, CONCAT('$[', nums.n, '].issuing_qty'))),
-        //             JSON_UNQUOTE(JSON_EXTRACT(sid.qty_seg, CONCAT('$[', nums.n, '].remaining_qty'))),
-        //             JSON_UNQUOTE(JSON_EXTRACT(sid.qty_seg, CONCAT('$[', nums.n, '].qty')))
-        //         ) IS NOT NULL")
-
-        //         // Apply filters
-        //         ->whereBetween('si.issue_date', [$fromDate, $toDate])
-        //         ->when(!empty($input['unit'] ?? []), fn($q) => $q->whereIn('si.unit_id', $input['unit']))
-        //         ->when(!empty($input['buyers'] ?? []), fn($q) => $q->whereIn('si.buyer_id', $input['buyers']))
-
-        //         // Keep LAST issued qty per roll
-        //         ->orderBy('roll')
-        //         ->orderByDesc('si.issue_date')
-        //         ->groupBy(['roll', 'fcr.item_id'])
-        //         ->havingRaw('MAX(last_qty) IS NOT NULL')
-        //         ->get();
-
-        //         $_issuedFabric       = [];
-        //         $_issuedPocketing    = [];
-        //         $_issuedInterlining  = [];
-
-        //         foreach ($dateRangeRollIssueFPI as $row) {
-        //             $roll = $row->roll;
-        //             $qty  = (float) $row->last_qty;
-
-        //             if (in_array($row->item_id, $fabrics)) {
-        //                 $_issuedFabric[$roll] = $qty;
-        //             } elseif (in_array($row->item_id, $pocketings)) {
-        //                 $_issuedPocketing[$roll] = $qty;
-        //             } elseif (in_array($row->item_id, $interlinings)) {
-        //                 $_issuedInterlining[$roll] = $qty;
-        //             }
-        //         }
-
-        //     $dateRangeRollWarehouseBuyerFabric = [];
-        //     $dateRangeRollWarehouseBuyerFabricCount = [];
-        //     $dateRangeRollWarehouseBuyerPocketing = [];
-        //     $dateRangeRollWarehouseBuyerPocketingCount = [];
-        //     $dateRangeRollWarehouseBuyerInterlining = [];
-        //     $dateRangeRollWarehouseBuyerInterliningCount = [];
-
-        //     $dateRangeRollWarehouseBuyer = DB::table("mbm_store_inventory.fabric_color_rolls as fcr")
-        //             ->leftJoin('mbm_store_inventory.st_bin as b', 'fcr.bin_id', '=', 'b.id')
-        //             ->leftJoin('mbm_store_inventory.gate_in as gi', 'fcr.gi_id', '=', 'gi.id')
-        //             ->leftJoin('mr_order_entry as o','fcr.gi_order_id','o.order_id')
-        //             // ->whereNotNull('b.warehouse_id')
-        //             ->where('fcr.inv_yds','>',0)
-        //             ->whereIn('fcr.roll_no',array_keys($dateRangeRollIssue))
-        //             // ->when(isset($input['unit']) && in_array(2,$input['unit']), function($q) {
-        //             //     $q->where("fcr.checked", 1);
-        //             // })
-        //             ->where('gi.packing_status', 2)
-        //             ->selectRaw("COALESCE(o.mr_buyer_b_id,gi.mr_buyer_b_id) as buyer_id,fcr.roll_no,
-        //                 CONCAT_WS('_',IFNULL(b.warehouse_id,0),COALESCE(o.mr_buyer_b_id,gi.mr_buyer_b_id)) as wb_key")
-        //             ->get()
-        //             ->groupBy('wb_key')
-        //             ->map(function ($group, $k) use ($dateRangeRollIssue, $_issuedFabric, $_issuedPocketing, $_issuedInterlining, &$dateRangeRollWarehouseBuyerFabric, &$dateRangeRollWarehouseBuyerPocketing, &$dateRangeRollWarehouseBuyerInterlining, &$dateRangeRollWarehouseBuyerFabricCount, &$dateRangeRollWarehouseBuyerPocketingCount, &$dateRangeRollWarehouseBuyerInterliningCount) {
-        //                 // dd($group);
-        //                 return collect($group)
-        //                     ->pluck('roll_no')
-        //                     ->map(function ($roll) use ($k, $dateRangeRollIssue, $_issuedFabric, $_issuedPocketing, $_issuedInterlining, &$dateRangeRollWarehouseBuyerFabric, &$dateRangeRollWarehouseBuyerPocketing, &$dateRangeRollWarehouseBuyerInterlining, &$dateRangeRollWarehouseBuyerFabricCount, &$dateRangeRollWarehouseBuyerPocketingCount, &$dateRangeRollWarehouseBuyerInterliningCount) {
-        //                         $dateRangeRollWarehouseBuyerFabric[$k][] = isset($_issuedFabric[$roll]) ? (float) $_issuedFabric[$roll] : 0;
-        //                         $dateRangeRollWarehouseBuyerPocketing[$k][] = isset($_issuedPocketing[$roll]) ? (float) $_issuedPocketing[$roll] : 0;
-        //                         $dateRangeRollWarehouseBuyerInterlining[$k][] = isset($_issuedInterlining[$roll]) ? (float) $_issuedInterlining[$roll] : 0;
-
-        //                         if (!isset($dateRangeRollWarehouseBuyerFabricCount[$k])) {
-        //                             $dateRangeRollWarehouseBuyerFabricCount[$k] = 0;
-        //                         }
-
-        //                         if (!isset($dateRangeRollWarehouseBuyerPocketingCount[$k])) {
-        //                             $dateRangeRollWarehouseBuyerPocketingCount[$k] = 0;
-        //                         }
-
-        //                         if (!isset($dateRangeRollWarehouseBuyerInterliningCount[$k])) {
-        //                             $dateRangeRollWarehouseBuyerInterliningCount[$k] = 0;
-        //                         }
-
-        //                         if (isset($_issuedFabric[$roll])) {
-        //                             $dateRangeRollWarehouseBuyerFabricCount[$k]++;
-        //                         }
-
-        //                         if (isset($_issuedPocketing[$roll])) {
-        //                             $dateRangeRollWarehouseBuyerPocketingCount[$k]++;
-        //                         }
-
-        //                         if (isset($_issuedInterlining[$roll])) {
-        //                             $dateRangeRollWarehouseBuyerInterliningCount[$k]++;
-        //                         }
-
-        //                         return isset($dateRangeRollIssue[$roll]) ? (float) $dateRangeRollIssue[$roll] : 0;
-        //                     })
-        //                     // ->map(fn($roll) => isset($dateRangeRollIssue[$roll]) ? (float) $dateRangeRollIssue[$roll] : 0)
-        //                     ->sum();
-        //             })
-        //             ->toArray();
-
-        //     // dd($dateRangeRollWarehouseBuyer, collect($dateRangeRollWarehouseBuyerFabric)->map(function($q) { return collect($q)->sum(); }), collect($dateRangeRollWarehouseBuyerPocketing)->map(function($q) { return collect($q)->sum(); }), collect($dateRangeRollWarehouseBuyerInterlining)->map(function($q) { return collect($q)->sum(); }));
-        //     $dateRangeRollWarehouseBuyerFabric = collect($dateRangeRollWarehouseBuyerFabric)->map(function($q) { return collect($q)->sum(); });
-        //     $dateRangeRollWarehouseBuyerPocketing = collect($dateRangeRollWarehouseBuyerPocketing)->map(function($q) { return collect($q)->sum(); });
-        //     $dateRangeRollWarehouseBuyerInterlining = collect($dateRangeRollWarehouseBuyerInterlining)->map(function($q) { return collect($q)->sum(); });
-
-        //     $dateRangeRollWarehouseBuyerFabricCount = collect($dateRangeRollWarehouseBuyerFabricCount)->map(function($q) { return collect($q)->sum(); });
-        //     $dateRangeRollWarehouseBuyerPocketingCount = collect($dateRangeRollWarehouseBuyerPocketingCount)->map(function($q) { return collect($q)->sum(); });
-        //     $dateRangeRollWarehouseBuyerInterliningCount = collect($dateRangeRollWarehouseBuyerInterliningCount)->map(function($q) { return collect($q)->sum(); });
-        // }
 
         $rollReceived = DB::table('mbm_store_inventory.fabric_color_rolls as fcr')
                 ->selectRaw(
@@ -5647,6 +5107,9 @@ class ReportBuilderController extends Controller
 
                     $openingStockQty = $openingStockQtyFabric + $openingStockQtyPocketing + $openingStockQtyInterlining;
 
+                    $openingDcfFabric = $openingStockItemWise[$wb_key]['fabric_dcf']??[];
+                    $pocketingDcfFabric = $openingStockItemWise[$wb_key]['pocketing_dcf']??[];
+                    $interliningDcfFabric = $openingStockItemWise[$wb_key]['interlining_dcf']??[];
                     
                     $openingStockQtyFabricCount = $openingStockItemWise[$wb_key]['fabric_count'] ?? 0;
                     $openingStockQtyPocketingCount = $openingStockItemWise[$wb_key]['pocketing_count'] ?? 0;
@@ -5669,6 +5132,9 @@ class ReportBuilderController extends Controller
                     // }
                     // dd($openingStock['2_44']);
 
+                    $openingDcfFabric = $openingStockItemWise[$wb_key]['fabric_dcf']??[];
+                    $pocketingDcfFabric = $openingStockItemWise[$wb_key]['pocketing_dcf']??[];
+                    $interliningDcfFabric = $openingStockItemWise[$wb_key]['interlining_dcf']??[];
                     $openingStockQtyFabric = $openingStockItemWise[$wb_key][McatItem::ITEM_FABRIC] ?? 0 - $currentReceivedFabric + ($currenctIssueFabric + $currenctGslIssueFabric);
                     // if ($wb_key == '2_68') {
                     //     rdump("initial: ".$openingStockQtyFabric);
@@ -5747,6 +5213,7 @@ class ReportBuilderController extends Controller
                     $totalDayIssuedInterlining = $issuedInterlining + $gslIssuedInterlining;
 
                     $warehouse_summary['buyers'][$b_id] = [
+                        'dcf_id' => array_merge($openingDcfFabric, $pocketingDcfFabric, $interliningDcfFabric),
                         'b_id' => $b_id,
                         'b_name' => $b_name,
                         // Opening
@@ -6092,7 +5559,7 @@ class ReportBuilderController extends Controller
     public function getRollInformations(Request $request)
     {
         // try {
-           
+        //    dd($request->dcfs);
         
         $start = microtime(true);
         $fields = json_decode($request->fields);
@@ -6101,161 +5568,63 @@ class ReportBuilderController extends Controller
         $request->warehouse;
         $request->item;
 
-        // echo "parse: request <br />";
-        // echo round((microtime(true) - $start) * 1000, 2) . '<br />'; 
-        // dd($fields->date, $fields->unit, $request->type, $request->buyer, $request->warehouse, $request->item);
-
         $FPIItems = (new GateIn2InventoryController())->getCatFabItemList();
-        
-        // echo "get item <br />";
-        // echo round((microtime(true) - $start) * 1000, 2) . '<br />'; 
-        // $fabrics = $FPIItems[McatItem::ITEM_FABRIC]; // 23 refers to Fabric
-        // $pocketings = $FPIItems[McatItem::ITEM_POCKETING]; // 24 refers to pocketing
-        // $interlinings = $FPIItems[McatItem::ITEM_INTERLINING]; // 58 refers to interlining
-        // dd($fabrics);
 
         $articles = article_by_id();
         $items = item_by_id();
         $buyers = buyer_by_id();
 
         if ($request->type == 'opening') {
-            // $inprocess = DB::table('mbm_store_inventory.fabric_color_rolls as fcr')
-            //     ->leftJoin('mbm_store_inventory.st_bin as b', 'fcr.bin_id', '=', 'b.id')
-            //     ->leftJoin('mbm_store_inventory.st_warehouse as w', 'b.warehouse_id', '=', 'w.id')
-            //     ->leftJoin('mbm_store_inventory.gate_in as gi', 'gi.id', '=', 'fcr.gi_id')
-            //     ->leftJoin('mr_order_entry as o1', 'o1.order_id', '=', 'fcr.order_id')
-            //     ->leftJoin('mr_order_entry as o2', 'o2.order_id', '=', 'fcr.gi_order_id')
-            //     ->leftJoin('mbm_store_inventory.st_inventory as invs', 'invs.roll', '=', 'fcr.roll_no')
-            //     ->select([
-            //         'fcr.roll_no as roll',
-            //         DB::raw("COALESCE(o1.order_code, o2.order_code) AS `order`"),
-            //         'fcr.aw_clr_name',
-            //         'fcr.aw_clr_addt_name',
-            //         "fcr.art_id",
-            //         "fcr.item_id",
-            //         DB::raw('COALESCE(o1.mr_buyer_b_id, o2.mr_buyer_b_id, gi.mr_buyer_b_id) as buyer_id'),
-            //         'w.name as warehouse',
-            //         'b.name as bin',
-            //         'gi.challan_no as challan',
-            //         'gi.gate_in_code',
-            //         'gi.package',
-            //         'gi.receive_date',
-            //         DB::raw("COALESCE(NULLIF(fcr.act_yds, 0), fcr.inv_yds) as qty"),
-            //         DB::raw("'Inprocess' AS stage")
-            //     ])
-            //     // Only rolls NOT in inventory
-            //     ->whereNull('invs.roll')
-            //     ->where(DB::raw("COALESCE(NULLIF(fcr.act_yds, 0), fcr.inv_yds)"), '>', 0)
-            //     // Packing status = 2 (in-process)
-            //     ->where('gi.receive_date', '<', $fields->date)
-            //     ->where('gi.packing_status', 2)
-            //     // Unit filters
-            //     ->when(
-            //         !empty($fields->unit ?? []) && in_array(2, $fields->unit ?? []),
-            //         fn($q) => $q->where('fcr.checked', 1)
-            //     )
-            //     ->when(
-            //         !empty($fields->unit ?? []),
-            //         fn($q) => $q->whereIn('fcr.unit_id', $fields->unit)
-            //     )
-            //     // Warehouse filter
-            //     ->when(!empty($request->warehouse), fn($q) => $q->where('b.warehouse_id', $request->warehouse))
-            //     // Buyer filter
-            //     ->when(!empty($request->buyer), fn($q) => $q->where(
-            //         DB::raw('COALESCE(o1.mr_buyer_b_id, o2.mr_buyer_b_id, gi.mr_buyer_b_id)'),
-            //         $request->buyer
-            //     ))
-            //     // Item category filter (e.g. Fabric, Pocketing)
-            //     ->when(
-            //         !empty($request->item) && $request->item != -1,
-            //         fn($q) => $q->whereIn('fcr.item_id', $FPIItems[$request->item] ?? [])
-            //     )
-            //     ->get()->map(function($itm) use ($articles, $items, $buyers) {
-            //         $itm->article = isset($articles[$itm->art_id]) && isset($articles[$itm->art_id]->art_name) ? $articles[$itm->art_id]->art_name : '';
-            //         $itm->item = !empty($itm->item_id) ? $items[$itm->item_id]->item_name : '';
-            //         $itm->buyer = isset($buyers[$itm->buyer_id]) && isset($buyers[$itm->buyer_id]->b_shortname) ? $buyers[$itm->buyer_id]->b_shortname : '';
+            $articles = article_by_id();
+            $items = item_by_id();
+            $buyers = buyer_by_id();
 
-            //         return $itm;
-            //     })->keyBy('roll');
+            $opening = DB::table("mbm_store_transaction.daily_closing_rolls as dcr")
+                        ->select(
+                            'dcr.dcf_id',
+                            'fcr.roll_no as roll',
+                            DB::raw("COALESCE(o1.order_code, o2.order_code) AS `order`"),
+                            'fcr.aw_clr_name',
+                            'fcr.aw_clr_addt_name',
+                            "fcr.art_id",
+                            "fcr.item_id",
+                            DB::raw('COALESCE(o1.mr_buyer_b_id, o2.mr_buyer_b_id, gi.mr_buyer_b_id) as buyer_id'),
+                            'w.name as warehouse',
+                            'b.name as bin',
+                            'gi.challan_no as challan',
+                            'gi.gate_in_code',
+                            'gi.package',
+                            'gi.receive_date',
+                            'dcr.inv_yds as qty'
+                        )
+                        ->leftJoin('mbm_store_inventory.fabric_color_rolls as fcr', 'fcr.roll_no', 'dcr.roll_no')
+                        ->leftJoin('mbm_store_inventory.st_bin as b', 'fcr.bin_id', '=', 'b.id')
+                        ->leftJoin('mbm_store_inventory.st_warehouse as w', 'fcr.warehouse_id', '=', 'w.id')
+                        ->leftJoin('mbm_store_inventory.gate_in as gi', 'gi.id', '=', 'fcr.gi_id')
+                        ->leftJoin('mr_order_entry as o1', 'o1.order_id', '=', 'fcr.order_id')
+                        ->leftJoin('mr_order_entry as o2', 'o2.order_id', '=', 'fcr.gi_order_id')
+                        ->whereIn('dcr.dcf_id', $request->dcfs)
+                        ->get()
+                        ->groupBy('roll')
+                        ->map(function ($rows) {
+                            return $rows->first();
+                        })
+                        ->map(function($itm) use ($articles, $items, $buyers) {
+                            $itm->article = isset($articles[$itm->art_id]) && isset($articles[$itm->art_id]->art_name) ? $articles[$itm->art_id]->art_name : '';
+                            $itm->item = !empty($itm->item_id) ? $items[$itm->item_id]->item_name : '';
+                            $itm->buyer = isset($buyers[$itm->buyer_id]) && isset($buyers[$itm->buyer_id]->b_shortname) ? $buyers[$itm->buyer_id]->b_shortname : '';
 
-            //     // dump($inprocess);
-
-            // $inventory = DB::table('mbm_store_inventory.fabric_color_rolls as fcr')
-            //     ->join('mbm_store_inventory.st_inventory as invs', 'invs.roll', '=', 'fcr.roll_no') // INNER JOIN
-            //     ->leftJoin('mbm_store_inventory.st_bin as bin', 'fcr.bin_id', '=', 'bin.id')
-            //     ->leftJoin('mbm_store_inventory.st_warehouse as w', 'bin.warehouse_id', '=', 'w.id')
-            //     ->leftJoin('mbm_store_inventory.gate_in as gi', 'gi.id', '=', 'fcr.gi_id')
-            //     ->leftJoin('mr_order_entry as o', 'o.order_id', '=', 'invs.order_id')
-            //     ->select([
-            //         'fcr.roll_no as roll',
-            //         'o.order_code as order',
-            //         'fcr.aw_clr_name',
-            //         'fcr.aw_clr_addt_name',
-            //         "fcr.art_id",
-            //         "fcr.item_id",
-            //         DB::raw('COALESCE(o.mr_buyer_b_id, gi.mr_buyer_b_id) as buyer_id'),
-            //         'w.name AS warehouse',
-            //         'bin.name AS bin',
-            //         'gi.challan_no as challan',
-            //         'gi.gate_in_code',
-            //         'gi.package',
-            //         'gi.receive_date',
-            //         'invs.remaining_qty AS qty',
-            //         DB::raw("
-            //             CASE 
-            //                 WHEN invs.roll_stage = 1 THEN 'Inventory'
-            //                 WHEN invs.roll_stage = 2 THEN 'Stock'
-            //                 WHEN invs.roll_stage = 3 THEN 'Leftover'
-            //                 WHEN invs.roll_stage = 99 THEN 'Issued'
-            //                 ELSE 'Unknown'
-            //             END AS stage
-            //         ")
-            //     ])
-            //     ->where('gi.receive_date', '<', $fields->date)
-            //     ->where('invs.remaining_qty', '>', 0)
-            //     ->whereIn('invs.roll_stage', [1,2,3])
-            //     // Unit filters
-            //     ->when(
-            //         !empty($fields->unit ?? []) && in_array(2, $fields->unit ?? []),
-            //         fn($q) => $q->where('fcr.checked', 1)
-            //     )
-            //     ->when(
-            //         !empty($fields->unit ?? []),
-            //         fn($q) => $q->whereIn('fcr.unit_id', $fields->unit)
-            //     )
-            //     // Warehouse
-            //     ->when(!empty($request->warehouse), 
-            //         fn($q) => $q->where('bin.warehouse_id', $request->warehouse)
-            //     )
-            //     // Buyer
-            //     ->when(!empty($request->buyer), 
-            //         fn($q) => $q->where(DB::raw('COALESCE(o.mr_buyer_b_id, gi.mr_buyer_b_id)'), $request->buyer)
-            //     )
-            //     // Item category
-            //     ->when(
-            //         !empty($request->item) && $request->item != -1,
-            //         fn($q) => $q->whereIn('fcr.item_id', $FPIItems[$request->item] ?? [])
-            //     )
-            //     ->get()->map(function($itm) use ($articles, $items, $buyers) {
-            //         $itm->article = isset($articles[$itm->art_id]) && isset($articles[$itm->art_id]->art_name) ? $articles[$itm->art_id]->art_name : '';
-            //         $itm->item = !empty($itm->item_id) ? $items[$itm->item_id]->item_name : '';
-            //         $itm->buyer = isset($buyers[$itm->buyer_id]) && isset($items[$itm->item_id]->item_name) ? $buyers[$itm->buyer_id]->b_shortname : '';
-
-            //         return $itm;
-            //     })->keyBy('roll');
-            //     // dump($inventory);
-
-            // // dd($inprocess, $inventory);
-            // $opening = $inprocess->merge($inventory)->groupBy('stage');
-
-            $opening = $this->_getOpening()->groupBy('stage')->map(function ($item) {
-                return $item->keyBy('roll');
-            });
+                            return $itm;
+                        })->values();
+            // dump($data);
+            // $opening = $this->_getOpening()->groupBy('stage')->map(function ($item) {
+            //     return $item->keyBy('roll');
+            // });
 
             // dd($opening);
 
-            $total = $opening->map(fn($q) => round($q->sum('qty'), 2));
-            $count = $opening->map(fn($q) => $q->count());
+            $total = round($opening->sum('qty'), 2);
+            $count = $opening->count();
             // dd($total, $count);
 
             
@@ -6269,15 +5638,15 @@ class ReportBuilderController extends Controller
                 "data" => [
                     "title" => "Opening Rolls",
                     "details" => $opening->map(function ($item) {
-                        return $item->values();
+                        return collect($item);
                     }),
                     "summary" => [
                         "details" => [
                             "total" => $total,
                             "count" => $count,
                         ],
-                        "total" => $total->sum(),
-                        "count" => $count->sum(),
+                        // "total" => $total->sum(),
+                        // "count" => $count->sum(),
                     ]
                 ]
             ], 200);

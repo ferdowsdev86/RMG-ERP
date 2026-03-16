@@ -1018,7 +1018,7 @@
             </div>
         </div>
         <div v-if="orderDetailsModal" class="modal fade show" id="smallModal" tabindex="-1" role="dialog" style="display: block;background: rgba(0, 0, 0, 0.5);">
-            <div class="modal-dialog modal-md" role="document" style="width: 400px !important;">
+            <div class="modal-dialog modal-lg" role="document" >
                 <div class="modal-content">
                     <div class="modal-header py-2">
                         <h6 class="modal-title font-weight-bold">{{ order_title }}</h6>
@@ -1027,8 +1027,9 @@
                         </button>
                     </div>
                     <div class="modal-body py-2">
-                        <table class="table table-bordered table-sm">
+                        
                             <template v-if="order_details_type == 'Order Receive Details'">
+                                <table class="table table-bordered table-sm">
                                 <thead class="bg-primary text-center">
                                     <tr>
                                         <th>SL</th>
@@ -1046,11 +1047,43 @@
                                     </tr>
                                     <tr  class="text-center">
                                         <td colspan="3" class="text-right"><b>Total</b></td>
-                                        <td><b>{{ order_details.reduce((total,{qty}) => Number(total)+Number(qty||0),0) }}</b></td>
+                                        <td><b>{{ (order_details.reduce((total,{qty}) => Number(total)+Number(qty||0),0)).toFixed(2) }}</b></td>
                                     </tr>
                                 </tbody>
+                                </table>
+                                <template v-if="order_allocated_data.length">
+                                    <h4 style="width: 300px;margin: 0px auto;text-align: center;font-weight: bold;">{{ order_code }} Allocation History</h4>
+                                    <table class="table table-bordered table-sm">
+                                    <thead class="bg-primary text-center">
+                                        <tr>
+                                            <th>SL</th>
+                                            <th>Allocated Order</th>
+                                            <th>Receive Color</th>
+                                            <th>Allocated Color</th>
+                                            <th>Qty (Yds)</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        <tr v-for="(color,i) in order_allocated_data" class="text-center">
+                                            <td>{{ i+1 }}</td>
+                                            <td>{{ color.to_order_code }}</td>
+                                            <td>{{ color.from_clr_name }}</td>
+                                            <td>{{ color.to_clr_name }}</td>
+                                            <td>{{ color.qty }}</td>
+                                        </tr>
+                                        <tr  class="text-center">
+                                            <td colspan="4" class="text-right"><b>Total</b></td>
+                                            <td><b>{{ (order_allocated_data.reduce((total,{qty}) => Number(total)+Number(qty||0),0)).toFixed(2) }}</b></td>
+                                        </tr>
+                                    </tbody>
+                                    </table>
+                                </template>
+                               
+
+
                             </template>
                             <template v-else>
+                                <table class="table table-bordered table-sm">
                                 <thead class="bg-primary text-center">
                                     <tr>
                                         <th>SL</th>
@@ -1066,9 +1099,10 @@
                                     </tr>
                                     <tr  class="text-center">
                                         <td colspan="2" class="text-right"><b>Total</b></td>
-                                        <td><b>{{ order_details.reduce((total,{qty}) => Number(total)+Number(qty||0),0) }}</b></td>
+                                        <td><b>{{ (order_details.reduce((total,{qty}) => Number(total)+Number(qty||0),0)).toFixed(2)}}</b></td>
                                     </tr>
                                 </tbody>
+                                </table>
                             </template>
                             
                         </table>
@@ -1093,6 +1127,7 @@ export default {
             actualQtyModal:false,
             order_title:null,
             order_details:[],
+            order_allocated_data:[],
             actualQtyData:{},
             report_data:{},
             fields:{
@@ -1186,6 +1221,7 @@ export default {
             this.order_title=oc.order_code+' '+title;
             this.orderDetailsModal=true;
             this.order_details=Object.values(title==='Order Receive Details' ? oc.order_rcv_data : oc.order_pi_data);
+            this.order_allocated_data = oc.order_allocated_data;
         },
         closePartReplaceModal()
         {

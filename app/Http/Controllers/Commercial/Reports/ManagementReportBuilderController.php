@@ -3478,7 +3478,7 @@ class ManagementReportBuilderController extends Controller
         $total->overdue_statement_rcv_value     = round(collect($overdue_data)->sum('statement_rcv_total_value'));
         $total->on_time_receive                 = round(collect($rcv_stage_data)->whereBetween('actual_expected_dt',[$this->from_date,$this->to_date])->sum('value'));
         $total->due_receive                     = round($total->rcv_stage_value-$total->on_time_receive);
-        $total->all_receivable_value            = round($total->confirm_stage_value+$total->overdue_value);
+        $total->all_receivable_value            = round($total->confirm_stage_value+ $total->order_stage_value+ $total->po_stage_value +$total->overdue_value);
 
         // $month = date('M',strtotime($this->from_date));
         // $year = date('Y',strtotime($this->from_date));
@@ -3517,10 +3517,13 @@ class ManagementReportBuilderController extends Controller
                 o.order_delivery_date as po_ex_fty,mb.ageing as buyer_ageing,
                 DATE_ADD(o.order_delivery_date, INTERVAL (10 + mb.ageing) DAY) as actual_expected_dt,
                 DATE_FORMAT(DATE_ADD(o.order_delivery_date, INTERVAL (10 + mb.ageing) DAY),'%Y-%m') as expected_month,
-                CURDATE() as expected_dt,DATE_FORMAT(CURDATE(),'%Y-%m') as reporting_month,'ORDER' as stage,COALESCE(sc.ref_contract_no,sc.lc_contract_no) as contract_no,
+                DATE_ADD(CURDATE(), INTERVAL (10 + mb.ageing) DAY) as expected_dt,
+                DATE_FORMAT(DATE_ADD(CURDATE(), INTERVAL (10 + mb.ageing) DAY),'%Y-%m') as reporting_month,
+                'ORDER' as stage,COALESCE(sc.ref_contract_no,sc.lc_contract_no) as contract_no,
                 f.file_no,bk.short_code as bank,fu.hr_unit_short_name as file_unit,
                 null as po_no,null as short_qty,null as excess_qty,null as export_id,null as invoice_no,null as invoice_ex_factory_date,null as bl_date,null as rdt,null as ship_mode")
             ->whereRaw("DATE_ADD(o.order_delivery_date,INTERVAL 1 DAY) BETWEEN ? AND ?",[$this->sixMonthAgoStartDate,$this->current_date])
+            ->whereRaw("(DATE_ADD(CURDATE(), INTERVAL (10 + mb.ageing) DAY)) BETWEEN ? AND ?",[$this->from_date,$this->to_date])
             ->where([['o.order_qty', '>', 0],['o.sample_courier_document','<>',1]])
             ->when($this->unit_id != '',function($q){
                 $q->where('o.unit_id',$this->unit_id);
@@ -3577,7 +3580,7 @@ class ManagementReportBuilderController extends Controller
     private function po_stage_data()
     {
         $start_date = new DateTime('first day of -12 months');
-        $po_shipment_failed = $this->current_date >= $this->from_date && $this->current_date <= $this->to_date ? DB::table('mr_purchase_order as x')
+        $po_shipment_failed =  DB::table('mr_purchase_order as x')
                 ->leftJoin('mr_order_entry as o','x.mr_order_entry_order_id','o.order_id')
                 ->leftJoin('hr_unit as u','o.unit_id','u.hr_unit_id')
                 ->leftJoin('mr_buyer as mb', 'o.mr_buyer_b_id','mb.b_id')
@@ -3595,7 +3598,8 @@ class ManagementReportBuilderController extends Controller
                     COALESCE(ba.ageing,mb.ageing,0) as buyer_ageing,
                     DATE_ADD(x.po_ex_fty, INTERVAL (10 + COALESCE(ba.ageing,mb.ageing,0)) DAY) as actual_expected_dt,
                     DATE_FORMAT(DATE_ADD(x.po_ex_fty, INTERVAL (10 + COALESCE(ba.ageing,mb.ageing,0)) DAY),'%Y-%m') as expected_month,
-                    CURDATE() as expected_dt,DATE_FORMAT(CURDATE(),'%Y-%m') as reporting_month,'PO' as stage,
+                    DATE_ADD(CURDATE(), INTERVAL (10 + COALESCE(ba.ageing,mb.ageing,0)) DAY) as expected_dt,
+                    DATE_FORMAT(DATE_ADD(CURDATE(), INTERVAL (10 + COALESCE(ba.ageing,mb.ageing,0)) DAY),'%Y-%m') as reporting_month,'PO' as stage,
                     COALESCE(sc.ref_contract_no,sc.lc_contract_no) as contract_no,f.file_no,bk.short_code as bank,fu.hr_unit_short_name as file_unit,
                     null as export_id,null as invoice_no,null as short_qty,null as excess_qty,null as invoice_ex_factory_date,null as bl_date,null as rdt,null as ship_mode,
                       '1' as test
@@ -3616,8 +3620,10 @@ class ManagementReportBuilderController extends Controller
                 ->where([['x.po_qty','>',0],['x.is_closed','<>',1],['x.sample_courier_document','<>',1],['x.close_type','<>',1]])
                 ->whereNotNull('x.po_ex_fty')
                 ->whereRaw("DATE_ADD(x.po_ex_fty,INTERVAL 1 DAY) BETWEEN ? AND ?",[$start_date,$this->current_date])
+                ->whereRaw("DATE_ADD(CURDATE(), INTERVAL (10 + COALESCE(ba.ageing,mb.ageing,0)) DAY) BETWEEN ? AND ?",[$this->from_date,$this->to_date])
                 ->orderBy('x.po_ex_fty','asc')
-                ->cursor() : collect([]);
+                ->cursor();
+        // dd($po_shipment_failed->collect()->values());
         $failed_po_ids = $po_shipment_failed->pluck('po_id')->toArray();
         $po_invoice_not_created = DB::table('mr_purchase_order as x')
                 ->leftJoin('mr_order_entry as o','x.mr_order_entry_order_id','o.order_id')
@@ -3666,7 +3672,7 @@ class ManagementReportBuilderController extends Controller
                 ->orderBy('x.po_ex_fty','asc')
                 ->cursor();
         
-        $po_invoice_created_but_invoice_ex_factory_not_given_carry_forwarded =  $this->current_date >= $this->from_date && $this->current_date <= $this->to_date ? DB::table('mr_purchase_order as x')
+        $po_invoice_created_but_invoice_ex_factory_not_given_carry_forwarded =  DB::table('mr_purchase_order as x')
                 ->join('mbmcomm.export_child_po_info as epo','x.po_id','epo.mr_purchase_order_id')
                 ->join('mbmcomm.export_master as e','epo.export_master_id','e.id')
                 ->leftJoin('mbmcomm.export_master as eh','epo.hub_export_master_id','eh.id')
@@ -3691,7 +3697,8 @@ class ManagementReportBuilderController extends Controller
                     null as actual_expected_dt,'yes' as shipment_failed,
                     DATE_ADD(x.po_ex_fty, INTERVAL (10 + COALESCE(ba.ageing,mb.ageing,0)) DAY) as actual_expected_dt,
                     DATE_FORMAT(DATE_ADD(x.po_ex_fty, INTERVAL (10 + COALESCE(ba.ageing,mb.ageing,0)) DAY),'%Y-%m') as expected_month,
-                    CURDATE() as expected_dt,DATE_FORMAT(CURDATE(),'%Y-%m') as reporting_month,
+                    DATE_ADD(CURDATE(), INTERVAL (10 + COALESCE(ba.ageing,mb.ageing,0)) DAY) as expected_dt,
+                    DATE_FORMAT(DATE_ADD(CURDATE(), INTERVAL (10 + COALESCE(ba.ageing,mb.ageing,0)) DAY),'%Y-%m') as reporting_month,
                     'PO' as stage,fu.hr_unit_short_name as file_unit,
                     e.elc_no as contract_no,f.file_no,COALESCE(b.short_code,leanb.short_code) as bank,
                      e.id as export_id,CASE WHEN eh.invoice_no IS NOT NULL THEN CONCAT(e.invoice_no,' (',eh.invoice_no,')') ELSE e.invoice_no END as invoice_no,null as short_qty,null as excess_qty,null as invoice_ex_factory_date,null as bl_date,null as rdt,
@@ -3701,6 +3708,7 @@ class ManagementReportBuilderController extends Controller
                 ->whereIn('o.order_type', $this->order_types)
                 ->where([['x.po_qty','>',0],['x.is_closed','<>',1],['x.sample_courier_document','<>',1],['x.close_type','<>',1]])
                 ->whereRaw("DATE_ADD(x.po_ex_fty,INTERVAL 1 DAY) BETWEEN ? AND ?",[$start_date,$this->current_date])
+                ->whereRaw("DATE_ADD(CURDATE(), INTERVAL (10 + COALESCE(ba.ageing,mb.ageing,0)) DAY) BETWEEN ? AND ?",[$this->from_date,$this->to_date])
                 ->where(function($q){
                     $q->where(function($q2){
                         $q2->where('e.is_hub',1)
@@ -3718,7 +3726,7 @@ class ManagementReportBuilderController extends Controller
                     $q->whereIn('e.buyer_id',$this->buyers);
                 })
                 ->orderBy('x.po_ex_fty','asc')
-                ->cursor() : collect([]);
+                ->cursor();
         $po_invoice = $po_invoice_created_but_invoice_ex_factory_not_given_carry_forwarded->pluck('po_invoice')->toArray();
         $po_invoice_created_but_invoice_ex_factory_not_given = DB::table('mr_purchase_order as x')
                 ->join('mbmcomm.export_child_po_info as epo','x.po_id','epo.mr_purchase_order_id')
@@ -3793,7 +3801,7 @@ class ManagementReportBuilderController extends Controller
     private function invoice_stage_data()
     {
 
-        $po_invoice_created_with_ex_factory_date_but_bl_not_given_carry_forwarded =  $this->current_date >= $this->from_date && $this->current_date <= $this->to_date ? DB::table('mr_purchase_order as x')
+        $po_invoice_created_with_ex_factory_date_but_bl_not_given_carry_forwarded =  DB::table('mr_purchase_order as x')
                 ->join('mbmcomm.export_child_po_info as epo','x.po_id','epo.mr_purchase_order_id')
                 ->join('mbmcomm.export_master as e','epo.export_master_id','e.id')
                 ->leftJoin('mbmcomm.export_master as eh','epo.hub_export_master_id','eh.id')
@@ -3835,7 +3843,16 @@ class ManagementReportBuilderController extends Controller
                     WHEN e.ship_mode_id = '2' THEN ba.shipmode_sea
                     WHEN e.ship_mode_id = '11' THEN ba.shipmode_sea_air
                     ELSE NULL END),ba.ageing,mb.ageing,0)) DAY),'%Y-%m') as expected_month,
-                    CURDATE() as expected_dt,DATE_FORMAT(CURDATE(),'%Y-%m') as reporting_month,
+                    DATE_ADD(CURDATE(), INTERVAL (10 + COALESCE((CASE 
+                    WHEN e.ship_mode_id = '1' THEN ba.shipmode_air
+                    WHEN e.ship_mode_id = '2' THEN ba.shipmode_sea
+                    WHEN e.ship_mode_id = '11' THEN ba.shipmode_sea_air
+                    ELSE NULL END),ba.ageing,mb.ageing,0)) DAY) as expected_dt,
+                    DATE_FORMAT(DATE_ADD(CURDATE(), INTERVAL (10 + COALESCE((CASE 
+                    WHEN e.ship_mode_id = '1' THEN ba.shipmode_air
+                    WHEN e.ship_mode_id = '2' THEN ba.shipmode_sea
+                    WHEN e.ship_mode_id = '11' THEN ba.shipmode_sea_air
+                    ELSE NULL END),ba.ageing,mb.ageing,0)) DAY),'%Y-%m') as reporting_month,
                     'INVOICE' as stage,fu.hr_unit_short_name as file_unit,
                     e.elc_no as contract_no,f.file_no,COALESCE(b.short_code,leanb.short_code) as bank,
                      e.id as export_id,CASE WHEN eh.invoice_no IS NOT NULL THEN CONCAT(e.invoice_no,' (',eh.invoice_no,')') ELSE e.invoice_no END as invoice_no,null as short_qty,null as excess_qty,COALESCE(e.ex_factory_date,e.hub_ex_factory_date) as invoice_ex_factory_date,null as bl_date,null as rdt,
@@ -3849,6 +3866,11 @@ class ManagementReportBuilderController extends Controller
                     WHEN e.ship_mode_id = '2' THEN ba.shipmode_sea
                     WHEN e.ship_mode_id = '11' THEN ba.shipmode_sea_air
                     ELSE NULL END),ba.ageing,mb.ageing,0)) DAY) BETWEEN ? AND ?",[$this->sixMonthAgoStartDate,$this->current_date])
+                ->whereRaw("DATE_ADD(CURDATE(), INTERVAL (10 + COALESCE((CASE 
+                    WHEN e.ship_mode_id = '1' THEN ba.shipmode_air
+                    WHEN e.ship_mode_id = '2' THEN ba.shipmode_sea
+                    WHEN e.ship_mode_id = '11' THEN ba.shipmode_sea_air
+                    ELSE NULL END),ba.ageing,mb.ageing,0)) DAY) BETWEEN ? AND ?",[$this->from_date,$this->to_date])
                 ->where(function($q){
                     $q->where(function($q2){
                         $q2->where('e.is_hub',1)
@@ -3868,8 +3890,7 @@ class ManagementReportBuilderController extends Controller
                 ->orderBy('e.ex_factory_date','asc')
                 ->cursor()
                 ->collect()
-                ->values() : collect([]);
-      
+                ->values() ;
         $po_invoice = $po_invoice_created_with_ex_factory_date_but_bl_not_given_carry_forwarded->pluck('po_invoice')->toArray();
         $po_invoice_created_with_ex_factory_date = DB::table('mr_purchase_order as x')
                 ->join('mbmcomm.export_child_po_info as epo','x.po_id','epo.mr_purchase_order_id')
@@ -3958,7 +3979,7 @@ class ManagementReportBuilderController extends Controller
 
     private function bl_stage_data()
     {
-        $po_invoice_with_bl_date_rdt_not_given_carry_forwarded =  $this->current_date >= $this->from_date && $this->current_date <= $this->to_date ? DB::table('mr_purchase_order as x')
+        $po_invoice_with_bl_date_rdt_not_given_carry_forwarded = DB::table('mr_purchase_order as x')
                 ->join('mbmcomm.export_child_po_info as epo','x.po_id','epo.mr_purchase_order_id')
                 ->join('mbmcomm.export_master as e','epo.export_master_id','e.id')
                 ->leftJoin('mbmcomm.export_master as eh','epo.hub_export_master_id','eh.id')
@@ -3998,6 +4019,12 @@ class ManagementReportBuilderController extends Controller
                      WHEN e.ship_mode_id = '2' THEN ba.shipmode_sea
                      WHEN e.ship_mode_id = '11' THEN ba.shipmode_sea_air
                      ELSE NULL END),ba.ageing,mb.ageing,0)) DAY) as actual_expected_dt,
+                    DATE_ADD(CURDATE(), INTERVAL (COALESCE((CASE 
+                      WHEN e.buyer_id = 44 AND e.bl_date <= '2025-11-30' THEN 90
+                     WHEN e.ship_mode_id = '1' THEN ba.shipmode_air
+                     WHEN e.ship_mode_id = '2' THEN ba.shipmode_sea
+                     WHEN e.ship_mode_id = '11' THEN ba.shipmode_sea_air
+                     ELSE NULL END),ba.ageing,mb.ageing,0)) DAY) as expected_dt,
                      DATE_ADD(e.ex_factory_date, INTERVAL (10 + COALESCE((CASE 
                     WHEN e.ship_mode_id = '1' THEN ba.shipmode_air
                     WHEN e.ship_mode_id = '2' THEN ba.shipmode_sea
@@ -4009,7 +4036,12 @@ class ManagementReportBuilderController extends Controller
                      WHEN e.ship_mode_id = '2' THEN ba.shipmode_sea
                      WHEN e.ship_mode_id = '11' THEN ba.shipmode_sea_air
                      ELSE NULL END),ba.ageing,mb.ageing,0)) DAY),'%Y-%m') as expected_month,
-                    CURDATE() as expected_dt,DATE_FORMAT(CURDATE(),'%Y-%m') as reporting_month,
+                    DATE_FORMAT(DATE_ADD(CURDATE(), INTERVAL (COALESCE((CASE 
+                      WHEN e.buyer_id = 44 AND e.bl_date <= '2025-11-30' THEN 90
+                     WHEN e.ship_mode_id = '1' THEN ba.shipmode_air
+                     WHEN e.ship_mode_id = '2' THEN ba.shipmode_sea
+                     WHEN e.ship_mode_id = '11' THEN ba.shipmode_sea_air
+                     ELSE NULL END),ba.ageing,mb.ageing,0)) DAY),'%Y-%m') as reporting_month,
                     'BL' as stage,fu.hr_unit_short_name as file_unit,
                     e.elc_no as contract_no,f.file_no,COALESCE(b.short_code,leanb.short_code) as bank,
                     e.id as export_id,CASE WHEN eh.invoice_no IS NOT NULL THEN CONCAT(e.invoice_no,' (',eh.invoice_no,')') ELSE e.invoice_no END as invoice_no,null as short_qty,null as excess_qty,e.ex_factory_date as invoice_ex_factory_date,e.bl_date,null as rdt,
@@ -4025,6 +4057,12 @@ class ManagementReportBuilderController extends Controller
                      WHEN e.ship_mode_id = '2' THEN ba.shipmode_sea
                      WHEN e.ship_mode_id = '11' THEN ba.shipmode_sea_air
                      ELSE NULL END),ba.ageing,mb.ageing,0)) DAY) BETWEEN ? AND ?",[$this->sixMonthAgoStartDate,$this->current_date])
+                ->whereRaw("DATE_ADD(CURDATE(), INTERVAL (COALESCE((CASE 
+                      WHEN e.buyer_id = 44 AND e.bl_date <= '2025-11-30' THEN 90
+                     WHEN e.ship_mode_id = '1' THEN ba.shipmode_air
+                     WHEN e.ship_mode_id = '2' THEN ba.shipmode_sea
+                     WHEN e.ship_mode_id = '11' THEN ba.shipmode_sea_air
+                     ELSE NULL END),ba.ageing,mb.ageing,0)) DAY) BETWEEN ? AND ?",[$this->from_date,$this->to_date])
                 ->when($this->unit_id != '',function($q){
                     $q->where('o.unit_id',$this->unit_id);
                 })
@@ -4034,7 +4072,7 @@ class ManagementReportBuilderController extends Controller
                 ->orderBy('e.bl_date','asc')
                 ->cursor()
                 ->collect()
-                ->values() : collect([]);
+                ->values();
        
         $po_invoice =  $po_invoice_with_bl_date_rdt_not_given_carry_forwarded->pluck('po_invoice')->toArray();
         $po_invoice_with_bl_date = DB::table('mr_purchase_order as x')
@@ -4583,11 +4621,11 @@ class ManagementReportBuilderController extends Controller
                         $month_wise_value_increase[$month_key]['total_value'] += $curr->value;
                     }
                 }
-                
+               
                 foreach ($order_stage_removed as $key => &$prev) {
                     if($all_month_order_stage_data->has($key))
                     {
-                        $curr       = $all_month_po_stage_data[$key];
+                        $curr       = $all_month_order_stage_data[$key];
                         $month_key  =  $curr->reporting_month;
                         $prev_reporting_month = $prev->reporting_month;
                         $monthYear  =  date('M-Y',strtotime($curr->reporting_month));
@@ -4843,6 +4881,8 @@ class ManagementReportBuilderController extends Controller
                         
                     }
                 }
+
+              
 
                 foreach ($order_stage_data as $key => &$curr) {
                     if (!$log_order_stage_data->has($key)) continue;

@@ -74,9 +74,9 @@
                             <tbody>
                                  <tr  class="text-center" v-for="(month,i) in report_data.month_wise_data" :key="i">
                                     <th>{{ month.month+'-'+month.year }}</th>
-                                    <th><span>$</span>{{ numberFormat(month.summary.all_stage_prev_value,2) }} ({{ toMillion(month.summary.all_stage_prev_value) }}M)</th>
-                                    <th><span>$</span>{{ numberFormat(month.summary.all_stage_curr_value,2) }} ({{ toMillion(month.summary.all_stage_curr_value) }}M)</th>
-                                    <th  :class="Number(month.summary.all_stage_value_diff) < 0 ? 'text-danger' : ''"><span>$</span>{{ numberFormat(Math.abs(month.summary.all_stage_value_diff),2) }} ({{ numberFormat(Math.abs(toMillion(month.summary.all_stage_curr_value)-toMillion(month.summary.all_stage_prev_value)),2) }}M)</th>
+                                    <th><span>$</span>{{ numberFormat(month.summary.all_stage_prev_value) }} ({{ toMillion(month.summary.all_stage_prev_value) }}M)</th>
+                                    <th><span>$</span>{{ numberFormat(month.summary.all_stage_curr_value) }} ({{ toMillion(month.summary.all_stage_curr_value) }}M)</th>
+                                    <th  :class="Number(month.summary.all_stage_value_diff) < 0 ? 'text-danger' : ''"><span>$</span>{{ numberFormat(Math.abs(month.summary.all_stage_value_diff)) }} ({{ numberFormat(Math.abs(toMillion(month.summary.all_stage_curr_value)-toMillion(month.summary.all_stage_prev_value))) }}M)</th>
                                     <th><span class="badge" :class="month.summary.status_badge">{{ month.summary.status}}</span></th>
                                     <th><button type="button" class="btn btn-xs btn-outline-success" @click="showSummary(month)">View</button></th>
                                 </tr>
@@ -104,8 +104,14 @@
                                                     <td class="text-center">{{ data.month }}</td>
                                                     <td class="text-center">(+)</td>
                                                     <td class="text-center">{{ data.total_qty }}</td>
-                                                    <td class="text-right text-primary cursor-pointer" @click="showDetailsModal('receive_from_previous_month',data.month)">{{ numberFormat(data.total_value,2) }}</td>
+                                                    <td class="text-right text-primary cursor-pointer" @click="showDetailsModal('receive_from_previous_month',data.month)">{{ numberFormat(data.total_value) }}</td>
                                                     <td class="text-center">Shift</td>
+                                                </tr>
+                                                <tr>
+                                                    <th colspan="3" class="text-right">Total</th>
+                                                    <th class="text-center">{{ Object.values(monthData.receive_from_previous_month).reduce((total,{total_qty}) => Number(total) + Number(total_qty||0),0) }}</th>
+                                                    <th class="text-right">{{ numberFormat(Object.values(monthData.receive_from_previous_month).reduce((total,{total_value}) => Number(total) + Number(total_value||0),0)) }}</th>
+                                                    <th></th>
                                                 </tr>
                                             </template>
                                             <template v-if="Object.values(monthData.receive_from_upcoming_month).length">
@@ -114,8 +120,14 @@
                                                     <td class="text-center">{{ data.month }}</td>
                                                     <td class="text-center">(+)</td>
                                                     <td class="text-center">{{ data.total_qty }}</td>
-                                                    <td class="text-right text-primary cursor-pointer" @click="showDetailsModal('receive_from_upcoming_month',data.month)">{{ numberFormat(data.total_value,2) }}</td>
+                                                    <td class="text-right text-primary cursor-pointer" @click="showDetailsModal('receive_from_upcoming_month',data.month)">{{ numberFormat(data.total_value) }}</td>
                                                     <td class="text-center">Shift</td>
+                                                </tr>
+                                                <tr>
+                                                    <th colspan="3" class="text-right">Total</th>
+                                                    <th class="text-center">{{ Object.values(monthData.receive_from_upcoming_month).reduce((total,{total_qty}) => Number(total) + Number(total_qty||0),0) }}</th>
+                                                    <th class="text-right">{{ numberFormat(Object.values(monthData.receive_from_upcoming_month).reduce((total,{total_value}) => Number(total) + Number(total_value||0),0)) }}</th>
+                                                    <th></th>
                                                 </tr>
                                             </template>
                                             
@@ -152,11 +164,17 @@
 
                                                     <td class="text-right text-primary cursor-pointer"
                                                         @click="showDetailsModal('month_wise_value_increase',row.month,row.type.toLowerCase())">
-                                                        {{ numberFormat(row.value,2) }}
+                                                        {{ numberFormat(row.value) }}
                                                     </td>
 
                                                     <td class="text-center">{{ row.type }}</td>
 
+                                                </tr>
+                                                <tr>
+                                                    <th colspan="3" class="text-right">Total</th>
+                                                    <th class="text-center">{{ Object.values(increaseRows).reduce((total,{qty}) => Number(total) + Number(qty||0),0) }}</th>
+                                                    <th class="text-right">{{ numberFormat(Object.values(increaseRows).reduce((total,{value}) => Number(total) + Number(value||0),0)) }}</th>
+                                                    <th></th>
                                                 </tr>
                                             </template>
                                             <template v-if="decreaseRows.length">
@@ -172,11 +190,17 @@
 
                                                     <td class="text-right text-primary cursor-pointer"
                                                         @click="showDetailsModal('month_wise_value_decrease',row.month,row.type.toLowerCase())">
-                                                        {{ numberFormat(row.value,2) }}
+                                                        {{ numberFormat(row.value) }}
                                                     </td>
 
                                                     <td class="text-center">{{ row.type }}</td>
 
+                                                </tr>
+                                                <tr>
+                                                    <th colspan="3" class="text-right">Total</th>
+                                                    <th class="text-center">{{ Object.values(decreaseRows).reduce((total,{qty}) => Number(total) + Number(qty||0),0) }}</th>
+                                                    <th class="text-right">{{ numberFormat(Object.values(decreaseRows).reduce((total,{value}) => Number(total) + Number(value||0),0)) }}</th>
+                                                    <th></th>
                                                 </tr>
                                             </template>
 
@@ -184,8 +208,8 @@
                                             
                                         </tbody>
                                         <tfoot>
-                                            <tr>
-                                                <th colspan="3" class="text-right">Total</th>
+                                            <tr class="bg-primary">
+                                                <th colspan="3" class="text-right">Grand Total</th>
                                                 <th class="text-center">{{ monthData.total_qty }}</th>
                                                 <th class="text-right">{{ numberFormat(monthData.total_val) }}</th>
                                                 <th></th>

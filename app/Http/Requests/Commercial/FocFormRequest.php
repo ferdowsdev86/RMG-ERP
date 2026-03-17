@@ -81,7 +81,13 @@ class FocFormRequest extends CustomFormRequest
             "supplier_sup_id.required" => "The supplier is required",
             "currency_id.required" => "The currency is requied",
         ];
-        if (request()->has('sales_contract_wise_file')) {
+        $focType = data_get(request()->input('foc_data'), '0.foc_type');
+
+        if (
+            request()->has('sales_contract_wise_file') &&
+            $focType !== null &&
+            $focType != '11'
+        ) {
             foreach (request()->sales_contract_wise_file as $key => $value) {
                 $this->rules["sales_contract_wise_file.$key.sales_contract_id"] = ['required'];
                 $this->rules["sales_contract_wise_file.$key.file_id"] = ['required'];

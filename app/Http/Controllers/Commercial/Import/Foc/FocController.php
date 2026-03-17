@@ -230,7 +230,7 @@ class FocController extends Controller
         $uom = uom_by_id();
         $article = article_by_id();
         $color = material_color_by_id();
-        $foc_data = DB::table('mr_foc_item as a')->leftJoin('mr_style as b', 'a.style_id', 'b.stl_id')->select('a.*', 'b.stl_no')->orderBy('a.style_id', 'ASC')->where('a.mr_foc_id', $import_foc_data->mr_foc_id)->get();
+        $foc_data = DB::table('mr_foc_item as a')->leftJoin('mr_style as b', 'a.style_id', 'b.stl_id')->leftJoin('mr_foc as mf', 'a.mr_foc_id', 'mf.id')->select('a.*', 'b.stl_no', 'mf.foc_type')->orderBy('a.style_id', 'ASC')->where('a.mr_foc_id', $import_foc_data->mr_foc_id)->get();
         $com_foc_data = DB::table('mbmcomm.import_foc_item')->where('import_foc_id', $foc_id)->get();
         collect($foc_data)->map(function ($q) use ($com_foc_data, $item, $uom, $article, $color) {
             $com_foc = $com_foc_data->where('mr_foc_item_id', $q->id)->first();
@@ -253,6 +253,7 @@ class FocController extends Controller
             ->where('id', $import_foc_data->mr_foc_id)
             ->orderBy('id', 'asc')
             ->get();
+
         return response()->json($data);
     }
     public function view(int $foc_id){

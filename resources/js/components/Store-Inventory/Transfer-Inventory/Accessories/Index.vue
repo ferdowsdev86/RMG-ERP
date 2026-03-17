@@ -347,11 +347,13 @@
                                             <th>UOM</th>
                                             <th>Transfer Qty</th>
                                             <th style="overflow: visible !important;">Receive Qty <button v-if="master_data.receive_status != 1 && unitPermission.includes(master_data.to_unit_id)" type="button" class="btn btn-sm btn-warning" @click="copyAllReceiveQty()"><i class="fa fa-clone"></i></button></th>
+                                            <th>Remarks</th>
                                         </tr>
                                         <tr class="sticky-head2">
                                             <td style="font-weight: 600 !important;text-align: right;" :colspan="master_data.columns.filter(col => col.visible).length+8">Total</td>
                                             <td style="font-weight: 600 !important;text-align: center;">{{ master_data.accessories.reduce((total,item) => parseInt(total)+parseInt(item.transfer_qty||0),0) }}</td>
                                             <td style="font-weight: 600 !important;text-align: center;">{{ master_data.accessories.reduce((total,item) => parseInt(total)+parseInt(item.receive_qty||0),0) }}</td>
+                                            <td></td>
                                         </tr>
                                     </thead>
                                     <tbody>
@@ -381,6 +383,7 @@
                                                 </template>
                                                
                                             </td>
+                                            <td>{{ acc.remarks }}</td>
                                         </tr>
                                         
                                     </tbody>

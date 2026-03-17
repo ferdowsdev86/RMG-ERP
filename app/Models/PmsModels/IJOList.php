@@ -73,19 +73,22 @@ class IJOList extends BaseModel
         ->leftJoin('pms.iou as iou','po.iou_id','iou.id')
         ->leftJoin('users as u','po.created_by','u.id')
         ->where('q.type','direct-purchase')
-        // ->where(function($q)  use ($includeUsers){
-        //     if(!auth()->user()->hasRole('Super Admin'))
-        //     {
-        //         if(auth()->user()->hasRole('Department-Head') || auth()->user()->hasRole('Purchase-Department'))
-        //         {
-        //             $q->where('po.created_by',auth()->user()->id)->orWhereIn('po.created_by',$includeUsers);
-        //         }elseif (auth()->user()->hasRole('Employee')) {
-        //             $q->where('po.created_by',auth()->user()->id);
-        //         }
-        //     }
-
-        // })
-        ->select('po.*','q.reference_no as quotation_no','s.name','s.code','iou.iou_code','u.name','u.associate_id',
+        ->where(function($q)  use ($includeUsers){
+            // dd(auth()->user()->hasRole('Department-Head'));
+            if(!auth()->user()->hasRole('Super Admin')){
+                if(auth()->user()->hasRole('Department-Head') || auth()->user()->hasRole('Purchase-Department')){
+                    $includeUsers = DB::table('hr_as_basic_info as b')
+                    ->join('users as u', 'u.associate_id', 'b.associate_id')
+                    ->whereIn('b.reporting_to', [auth()->user()->associate_id])
+                    ->pluck('id');
+                    $q->where('po.created_by',auth()->user()->id)->orWhereIn('po.created_by',$includeUsers);
+                    // dd($q->pluck('po.created_by')->unique()->sort()->implode(', '));
+                }elseif (auth()->user()->hasRole('Employee')) {
+                    $q->where('po.created_by',auth()->user()->id);
+                }
+            }
+        })
+        ->select('po.*','q.reference_no as quotation_no','s.sup_name','s.sup_code','iou.iou_code','u.name','u.associate_id',
     DB::raw("(SELECT COUNT(grn.id) FROM pms.goods_received_notes AS grn WHERE grn.purchase_order_id = po.id) AS count_grn"));
 
         //search query

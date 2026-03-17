@@ -31,9 +31,9 @@ class EmployeeAllocationController extends Controller
         return view('hr.setup.employee-allocation.index',compact('units'));
     }
 
-    public function list()
+    public function list(Request $request)
     {
-        $lists = DB::table('hr_line_incentive_list as li')
+        $query = DB::table('hr_line_incentive_list as li')
             ->join('hr_unit as u', 'u.hr_unit_id', '=', 'li.unit_id')
             ->join('hr_line as l', 'l.hr_line_id', '=', 'li.line_id')
             ->leftJoin('hr_line_incentive_list_stage_history as stage', 'stage.id', '=', 'li.stage_id')
@@ -47,13 +47,44 @@ class EmployeeAllocationController extends Controller
                 'stage.is_audit_confirm',
                 'stage.audit_confirm_comment',
                 'stage.audit_confirm_date'
-            )
-            ->get();
+            );
 
-        $units = DB::table('hr_unit')->get();
+        // Apply filters
+        if ($request->filled('unit_id')) {
+            $query->where('li.unit_id', $request->unit_id);
+        }
 
-        return view('hr.setup.employee-allocation.list', compact('lists', 'units'));
-    }
+        if ($request->filled('line_id')) {
+            $query->where('li.line_id', $request->line_id);
+        }
+
+        if ($request->filled('shift')) {
+            $query->where('li.shift', $request->shift);
+        }
+
+        if ($request->filled('bill_date_from') && $request->filled('bill_date_to')) {
+            $query->whereBetween('li.bill_date', [$request->bill_date_from, $request->bill_date_to]);
+        } elseif ($request->filled('bill_date_from')) {
+            $query->where('li.bill_date', '>=', $request->bill_date_from);
+        } elseif ($request->filled('bill_date_to')) {
+            $query->where('li.bill_date', '<=', $request->bill_date_to);
+        }
+
+        // Order by latest first
+        $query->orderBy('li.created_at', 'desc');
+
+        // Paginate results (20 items per page)
+        $lists = $query->paginate(20)->withQueryString();
+
+        $units = DB::table('hr_unit')->whereIn('hr_unit_id',[1,2,3,8])->get();
+        $linesQuery = DB::table('hr_line')->whereIn('opr_id', [2,3]);
+        if ($request->filled('unit_id')) {
+            $linesQuery->where('hr_line_unit_id', $request->unit_id);
+        }
+        $lines = $linesQuery->get();
+
+            return view('hr.setup.employee-allocation.list', compact('lists', 'units', 'lines'));
+        }
 
     public function getLine(Request $request)
     {

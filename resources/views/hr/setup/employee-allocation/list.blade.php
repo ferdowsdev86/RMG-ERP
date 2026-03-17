@@ -23,6 +23,65 @@
     border-left: 4px solid #17a2b8;
   }
 
+  .filter-card {
+    background: white;
+    padding: 20px;
+    border-radius: 8px;
+    box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+  }
+
+  .filter-label {
+    font-weight: 600;
+    color: #495057;
+    margin-bottom: 8px;
+    font-size: 0.9rem;
+  }
+
+  .filter-select, .filter-input {
+    border: 1px solid #ced4da;
+    border-radius: 4px;
+    padding: 8px 12px;
+    width: 100%;
+    transition: all 0.3s;
+  }
+
+  .filter-select:focus, .filter-input:focus {
+    border-color: #17a2b8;
+    outline: none;
+    box-shadow: 0 0 0 0.2rem rgba(23, 162, 184, 0.25);
+  }
+
+  .btn-filter {
+    background: linear-gradient(135deg, #089bab 0%, #17a2b8 100%);
+    color: white;
+    border: none;
+    padding: 10px 20px;
+    border-radius: 4px;
+    cursor: pointer;
+    transition: all 0.3s;
+    font-weight: 600;
+  }
+
+  .btn-filter:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 4px 8px rgba(0,0,0,0.2);
+  }
+
+  .btn-reset {
+    background: #6c757d;
+    color: white;
+    border: none;
+    padding: 10px 20px;
+    border-radius: 4px;
+    cursor: pointer;
+    transition: all 0.3s;
+    font-weight: 600;
+  }
+
+  .btn-reset:hover {
+    background: #5a6268;
+  }
+
   table#incentiveListTable {
     width:100%;
     table-layout:auto;
@@ -94,12 +153,7 @@
     margin: 2px;
   }
 
-  .btn-view:hover {
-    transform: translateY(-2px);
-    box-shadow: 0 4px 8px rgba(0,0,0,0.2);
-  }
-
-  .btn-stage:hover {
+  .btn-view:hover, .btn-stage:hover {
     transform: translateY(-2px);
     box-shadow: 0 4px 8px rgba(0,0,0,0.2);
   }
@@ -109,11 +163,24 @@
     border-radius: 4px;
     font-size: 0.75rem;
     font-weight: bold;
+    display: inline-block;
+    margin: 2px;
   }
 
   .status-pending { background-color: #fff3cd; color: #856404; }
   .status-confirmed { background-color: #d1edff; color: #004085; }
   .status-rejected { background-color: #f8d7da; color: #721c24; }
+
+  .pagination-wrapper {
+    margin-top: 20px;
+    display: flex;
+    justify-content: flex-end;
+  }
+
+  .pagination-info {
+    margin-top: 10px;
+    color: #6c757d;
+  }
 
   .stage-history-section {
     border: 1px solid #dee2e6;
@@ -184,6 +251,69 @@
 
       <div class="report-title">Incentive Allocations List</div>
 
+      <!-- Filter Section -->
+      <div class="filter-section">
+        <div class="filter-card">
+          <form method="GET" action="{{ route('incentive.allocations.list') }}" id="filterForm">
+            <div class="row">
+              <div class="col-md-3">
+                <div class="filter-label">Unit</div>
+                <select name="unit_id" class="filter-select" id="unit_id">
+                  <option value="">All Units</option>
+                  @foreach($units as $unit)
+                    <option value="{{ $unit->hr_unit_id }}" {{ request('unit_id') == $unit->hr_unit_id ? 'selected' : '' }}>
+                      {{ $unit->hr_unit_name }}
+                    </option>
+                  @endforeach
+                </select>
+              </div>
+              
+              <div class="col-md-3">
+                <div class="filter-label">Line</div>
+                <select name="line_id" class="filter-select" id="line_id">
+                  <option value="">All Lines</option>
+                  @foreach($lines as $line)
+                    <option value="{{ $line->hr_line_id }}" {{ request('line_id') == $line->hr_line_id ? 'selected' : '' }}>
+                      {{ $line->hr_line_name }}
+                    </option>
+                  @endforeach
+                </select>
+              </div>
+              
+              <div class="col-md-2">
+                <div class="filter-label">Shift</div>
+                <select name="shift" class="filter-select">
+                  <option value="">All Shifts</option>
+                  <option value="1" {{ request('shift') == '1' ? 'selected' : '' }}>Day</option>
+                  <option value="2" {{ request('shift') == '2' ? 'selected' : '' }}>Night</option>
+                </select>
+              </div>
+              
+              <div class="col-md-2">
+                <div class="filter-label">Bill Date From</div>
+                <input type="date" name="bill_date_from" class="filter-input" value="{{ request('bill_date_from') }}">
+              </div>
+              
+              <div class="col-md-2">
+                <div class="filter-label">Bill Date To</div>
+                <input type="date" name="bill_date_to" class="filter-input" value="{{ request('bill_date_to') }}">
+              </div>
+            </div>
+            
+            <div class="row mt-3">
+              <div class="col-md-12 text-right">
+                <button type="submit" class="btn-filter">
+                  <i class="fa fa-search"></i> Filter
+                </button>
+                <a href="{{ route('incentive.allocations.list') }}" class="btn-reset">
+                  <i class="fa fa-refresh"></i> Reset
+                </a>
+              </div>
+            </div>
+          </form>
+        </div>
+      </div>
+
       <div class="table-responsive">
         <table id="incentiveListTable" class="table table-bordered table-striped">
           <thead>
@@ -205,9 +335,9 @@
           <tbody>
             @forelse($lists as $index => $list)
             <tr>
-              <td>{{ $index + 1 }}</td>
+              <td>{{ $lists->firstItem() + $index }}</td>
               <td>{{ $list->unit_name ?? 'N/A' }}</td>
-              <td>{{ $list->shift ==  2 ? 'Night' : 'Day' }}</td>
+              <td>{{ $list->shift == 2 ? 'Night' : 'Day' }}</td>
               <td>{{ $list->hr_line_name ?? 'N/A' }}</td>
               <td>
                 @if(isset($list->bill_date) && $list->bill_date)
@@ -284,7 +414,7 @@
                 <div class="empty-state">
                   <i class="fa fa-inbox"></i>
                   <h4>No Data Found</h4>
-                  <p>No incentive allocations have been created yet.</p>
+                  <p>No incentive allocations match your filter criteria.</p>
                 </div>
               </td>
             </tr>
@@ -294,11 +424,14 @@
       </div>
 
       @if($lists->count() > 0)
-      <div class="row mt-3">
-        <div class="col-md-6">
+      <div class="row">
+        <div class="col-md-6 pagination-info">
           <div class="dataTables_info">
-            Showing {{ $lists->count() }} entries
+            Showing {{ $lists->firstItem() }} to {{ $lists->lastItem() }} of {{ $lists->total() }} entries
           </div>
+        </div>
+        <div class="col-md-6 pagination-wrapper">
+          {{ $lists->links() }}
         </div>
       </div>
       @endif
@@ -454,6 +587,55 @@
 <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
 <script>
 $(document).ready(function () {
+  // Dynamic line loading based on unit selection
+  $('#unit_id').on('change', function() {
+    var unitId = $(this).val();
+    var lineSelect = $('#line_id');
+    
+    if (unitId) {
+      $.ajax({
+        url: "{{ route('get.lines') }}",
+        type: "GET",
+        data: { unit_id: unitId },
+        success: function(response) {
+          lineSelect.empty();
+          lineSelect.append('<option value="">All Lines</option>');
+          
+          $.each(response, function(key, line) {
+            lineSelect.append('<option value="' + line.id + '">' + line.name + '</option>');
+          });
+          
+          // Restore selected line if exists in request
+          var selectedLine = "{{ request('line_id') }}";
+          if (selectedLine) {
+            lineSelect.val(selectedLine);
+          }
+        }
+      });
+    } else {
+      // Load all lines if no unit selected
+      $.ajax({
+        url: "{{ route('get.lines') }}",
+        type: "GET",
+        data: {},
+        success: function(response) {
+          lineSelect.empty();
+          lineSelect.append('<option value="">All Lines</option>');
+          
+          $.each(response, function(key, line) {
+            lineSelect.append('<option value="' + line.id + '">' + line.name + '</option>');
+          });
+          
+          // Restore selected line if exists in request
+          var selectedLine = "{{ request('line_id') }}";
+          if (selectedLine) {
+            lineSelect.val(selectedLine);
+          }
+        }
+      });
+    }
+  });
+
   let selectedAllocationId = null;
   let selectedUnitName = null;
   let selectedLineName = null;

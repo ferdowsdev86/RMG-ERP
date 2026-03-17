@@ -2299,9 +2299,18 @@ export default {
 
             return filteredPo;
         },
-        toUnits()
-        {
-            return this.inputField.challan_type !== 1 ? this.$parent.attributes.unit : [...this.$parent.attributes.unit,{hr_unit_id:-1,hr_unit_short_name:'Others'}]
+        // toUnits()
+        // {
+        //     return this.inputField.challan_type !== 1 ? this.$parent.attributes.unit : [...this.$parent.attributes.unit,{hr_unit_id:-1,hr_unit_short_name:'Others'}]
+        // },
+        toUnits() {
+            const units = this.$parent.attributes.unit;
+
+            if (![1, 3].includes(this.inputField.challan_type)) {
+                return units;
+            }
+
+            return [...units, { hr_unit_id: -1, hr_unit_short_name: 'Others' }];
         },
         totalRoll() {
             if(parseInt(this.inputField.challan_type) === 3 && parseInt(this.inputField.material_type) === 1 && parseInt(this.inputField.to_unit) !== 16)

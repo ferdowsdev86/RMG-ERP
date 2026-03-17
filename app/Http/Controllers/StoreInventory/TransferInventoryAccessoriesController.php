@@ -208,13 +208,13 @@ class TransferInventoryAccessoriesController extends Controller
         DB::beginTransaction();
         try {
             foreach ($accessories as $acc) {
-                $acc_data = StAccessoriesDetail::where('id', $acc['st_acc_details_id'])->lockForUpdate()->firstOrFail();
+                $acc_data = StAccessoriesDetail::where('id', $acc['st_acc_details_id'])->lockForUpdate()->first();
                 $new_acc_details_id = $new_st_inv_id = null;
                 if($acc_data)
                 {
-                    if($acc_data->receive_qty >= $acc['receive_qty'])
+                    if((float) $acc_data->receive_qty >= (float) $acc['receive_qty'])
                     {
-                        if($acc_data->receive_qty == $acc['receive_qty'])
+                        if((float) $acc_data->receive_qty == (float) $acc['receive_qty'])
                         {
                             $acc_data->unit_id = $challanMaster->to_unit_id;
                         }else{
@@ -235,12 +235,12 @@ class TransferInventoryAccessoriesController extends Controller
                     }
                 }
 
-                $acc_data = StInventory::where('id', $acc['st_inv_id'])->lockForUpdate()->firstOrFail();
+                $acc_data = StInventory::where('id', $acc['st_inv_id'])->lockForUpdate()->first();
                 if($acc_data)
                 {
-                    if($acc_data->remaining_qty >= $acc['receive_qty'])
+                    if((float) $acc_data->remaining_qty >= (float) $acc['receive_qty'])
                     {
-                        if($acc_data->remaining_qty == $acc['receive_qty'])
+                        if((float) $acc_data->remaining_qty == (float) $acc['receive_qty'])
                         {
                             $acc_data->unit_id = $challanMaster->to_unit_id;
                         }else{
@@ -261,7 +261,7 @@ class TransferInventoryAccessoriesController extends Controller
 
 
                 }
-                $challan_acc = PrChallanAccessories::where('id', $acc['id'])->lockForUpdate()->firstOrFail();
+                $challan_acc = PrChallanAccessories::where('id', $acc['id'])->lockForUpdate()->first();
                 if($challan_acc)                {
                     $challan_acc->receive_qty = $acc['receive_qty'];
                     $challan_acc->new_st_inv_id = $new_st_inv_id;
@@ -319,7 +319,7 @@ class TransferInventoryAccessoriesController extends Controller
             foreach ($stockData as $key => $value) {
                 if (isset($existingStocks[$key])) {
                     $stock = $existingStocks[$key];
-                    if($stock->qty == $value)
+                    if((float) $stock->qty == (float) $value)
                     {
                         $stock->qty = 0;
                         $stock->receive_qty = 0;

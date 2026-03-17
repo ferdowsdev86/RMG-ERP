@@ -292,6 +292,10 @@ class ProformaInvoiceController extends Controller
                                         $q->where('a.block_status', "1")->where('a.approval', "0");
                                     }else if($value == 'Rejected'){
                                         $q->where('a.block_status', "1")->where('a.approval', "2");
+                                    }else if($value == 'Audit Pending'){
+                                        $q->where('a.audit_status', "0")->whereIn('a.status', [1,8]);
+                                    }else if($value == 'Audit Rejected'){
+                                        $q->where('a.audit_status', "2");
                                     }else if($value == 'Approval Pending'){
                                         $q->where(function($query) {
                                             $query->where('a.status', "1")

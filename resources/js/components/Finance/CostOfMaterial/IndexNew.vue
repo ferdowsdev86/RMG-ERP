@@ -238,8 +238,9 @@
                                                             <td>{{ item.unit }}</td>
                                                             <td>{{ item.area }}</td>
                                                             <td>{{ item.factory??'-' }}</td>
-                                                            <td>{{ item.lc_contract_no }}</td>
+                                                            
                                                             <td>{{ item.file_no }}</td>
+                                                            <td>{{ item.lc_contract_no }}</td>
                                                             <td>{{ item.buyer }}</td>
                                                             <td>{{ item.br_name }}</td>
                                                             <td class="bg-green-light">{{ item.mbm_order }}</td>

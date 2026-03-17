@@ -31,9 +31,9 @@ class EmployeeAllocationController extends Controller
         return view('hr.setup.employee-allocation.index',compact('units'));
     }
 
-    public function list()
+    public function list(Request $request)
     {
-        $lists = DB::table('hr_line_incentive_list as li')
+        $query = DB::table('hr_line_incentive_list as li')
             ->join('hr_unit as u', 'u.hr_unit_id', '=', 'li.unit_id')
             ->join('hr_line as l', 'l.hr_line_id', '=', 'li.line_id')
             ->leftJoin('hr_line_incentive_list_stage_history as stage', 'stage.id', '=', 'li.stage_id')
@@ -47,14 +47,51 @@ class EmployeeAllocationController extends Controller
                 'stage.is_audit_confirm',
                 'stage.audit_confirm_comment',
                 'stage.audit_confirm_date'
-            )
-            ->get();
+            );
 
-        $units = DB::table('hr_unit')->get();
+        // Apply filters (all optional)
+        if ($request->filled('unit_id')) {
+            $query->where('li.unit_id', $request->unit_id);
+        }
 
-        return view('hr.setup.employee-allocation.list', compact('lists', 'units'));
+        if ($request->filled('line_id')) {
+            $query->where('li.line_id', $request->line_id);
+        }
+
+        if ($request->filled('shift')) {
+            $query->where('li.shift', $request->shift);
+        }
+
+        if ($request->filled('bill_date_from') && $request->filled('bill_date_to')) {
+            $query->whereBetween('li.bill_date', [$request->bill_date_from, $request->bill_date_to]);
+        } elseif ($request->filled('bill_date_from')) {
+            $query->where('li.bill_date', '>=', $request->bill_date_from);
+        } elseif ($request->filled('bill_date_to')) {
+            $query->where('li.bill_date', '<=', $request->bill_date_to);
+        }
+
+        // Order by latest first
+        $query->orderBy('li.created_at', 'desc');
+
+        // Get per page value (default 20)
+        $perPage = $request->get('per_page', 20);
+        // Validate per page value
+        $perPage = in_array($perPage, [20, 30, 50, 100]) ? $perPage : 20;
+
+        // Paginate results
+        $lists = $query->paginate($perPage)->withQueryString();
+
+        $units = DB::table('hr_unit')->whereIn('hr_unit_id',[1,2,3,8])->get();
+        
+        // Get lines based on selected unit or all lines if no unit selected
+        $linesQuery = DB::table('hr_line')->whereIn('opr_id', [2,3]);
+        if ($request->filled('unit_id')) {
+            $linesQuery->where('hr_line_unit_id', $request->unit_id);
+        }
+        $lines = $linesQuery->get();
+
+        return view('hr.setup.employee-allocation.list', compact('lists', 'units', 'lines'));
     }
-
     public function getLine(Request $request)
     {
         $unitId     = $request->unit_id;
@@ -191,6 +228,7 @@ class EmployeeAllocationController extends Controller
             ->havingRaw('COUNT(DISTINCT att_sub.in_date) = ?', [count($dates)]);
         $attendanceEmployees = DB::table('hr_attendance_ceil as att')
             ->join('hr_as_basic_info as emp', 'emp.as_id', '=', 'att.as_id')
+            ->leftjoin('hr_designation as hd', 'hd.hr_designation_id', '=', 'emp.as_designation_id')
             ->joinSub($presentEmployeesSubQuery, 'present_emp', function ($join) {
                 $join->on('present_emp.as_id', '=', 'emp.as_id');
             })
@@ -200,14 +238,14 @@ class EmployeeAllocationController extends Controller
                 DB::raw("JSON_ARRAYAGG(DISTINCT JSON_OBJECT(
                     'id', emp.as_id,
                     'associate_id', emp.associate_id,
-                    'name', emp.as_name
+                    'name', emp.as_name, 'designation', hd.hr_designation_name
                 )) as employees")
             )
             ->whereNotNull('emp.trade_id')
             ->where('att.line_id', $lineId)
             ->where('att.night_flag', $night_flag)
             ->whereIn('att.in_date', $dates)
-             ->groupBy('emp.trade_id', 'att.in_date')
+            ->groupBy('emp.trade_id', 'att.in_date')
             ->get();
         // dd($attendanceEmployees);
         // $attendanceEmployees = DB::table("{$tableName} as att")
@@ -590,6 +628,7 @@ class EmployeeAllocationController extends Controller
             $employees = DB::table('hr_as_basic_info as emp')
                 // ->leftJoin('hr_unit as unit', 'emp.as_unit_id', '=', 'unit.hr_unit_id')
                 // ->leftJoin('hr_line as line', 'emp.as_line_id', '=', 'line.hr_line_id')
+                ->leftjoin('hr_designation as hd', 'hd.hr_designation_id', '=', 'emp.as_designation_id')
                 ->where(function($query) use ($search) {
                     $query->where('emp.as_id', 'LIKE', "%{$search}%")
                         ->orWhere('emp.associate_id', 'LIKE', "%{$search}%")
@@ -599,7 +638,8 @@ class EmployeeAllocationController extends Controller
                 ->select(
                     'emp.as_id as id',
                     'emp.as_name as name',
-                    'emp.associate_id'
+                    'emp.associate_id',
+                    'hd.hr_designation_name as designation'
                 )
                 ->limit(20)
                 ->get();

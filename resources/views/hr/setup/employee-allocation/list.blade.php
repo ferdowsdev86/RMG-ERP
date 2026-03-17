@@ -174,12 +174,66 @@
   .pagination-wrapper {
     margin-top: 20px;
     display: flex;
-    justify-content: flex-end;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
   }
 
   .pagination-info {
-    margin-top: 10px;
     color: #6c757d;
+    font-size: 14px;
+  }
+
+  .per-page-selector {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+
+  .per-page-selector select {
+    padding: 6px 12px;
+    border: 1px solid #ced4da;
+    border-radius: 4px;
+    cursor: pointer;
+    background: white;
+  }
+
+  .per-page-selector select:focus {
+    outline: none;
+    border-color: #17a2b8;
+    box-shadow: 0 0 0 0.2rem rgba(23,162,184,0.25);
+  }
+
+  .pagination-links {
+    display: flex;
+    gap: 5px;
+  }
+
+  .pagination-links .page-link {
+    padding: 8px 12px;
+    border: 1px solid #dee2e6;
+    color: #17a2b8;
+    background: white;
+    border-radius: 4px;
+    text-decoration: none;
+    transition: all 0.3s;
+  }
+
+  .pagination-links .page-link:hover {
+    background: #e3f2fd;
+    border-color: #17a2b8;
+  }
+
+  .pagination-links .active .page-link {
+    background: linear-gradient(135deg, #089bab 0%, #17a2b8 100%);
+    color: white;
+    border-color: #17a2b8;
+  }
+
+  .pagination-links .disabled .page-link {
+    color: #6c757d;
+    pointer-events: none;
+    background: #f8f9fa;
   }
 
   .stage-history-section {
@@ -242,6 +296,21 @@
     font-size: 14px;
     margin-bottom: 0;
   }
+
+  /* Loading Spinner */
+  .line-loading {
+    display: none;
+    position: absolute;
+    right: 25px;
+    top: 35px;
+    color: #17a2b8;
+  }
+
+  /* Table responsive */
+  .table-responsive {
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+  }
 </style>
 @endpush
 
@@ -268,7 +337,7 @@
                 </select>
               </div>
               
-              <div class="col-md-3">
+              <div class="col-md-3" style="position: relative;">
                 <div class="filter-label">Line</div>
                 <select name="line_id" class="filter-select" id="line_id">
                   <option value="">All Lines</option>
@@ -278,6 +347,9 @@
                     </option>
                   @endforeach
                 </select>
+                <div class="line-loading" id="lineLoading">
+                  <i class="fa fa-spinner fa-spin"></i> Loading...
+                </div>
               </div>
               
               <div class="col-md-2">
@@ -302,7 +374,7 @@
             
             <div class="row mt-3">
               <div class="col-md-12 text-right">
-                <button type="submit" class="btn-filter">
+                <button type="submit" class="btn-filter" id="filterSubmitBtn">
                   <i class="fa fa-search"></i> Filter
                 </button>
                 <a href="{{ route('incentive.allocations.list') }}" class="btn-reset">
@@ -424,14 +496,28 @@
       </div>
 
       @if($lists->count() > 0)
-      <div class="row">
-        <div class="col-md-6 pagination-info">
-          <div class="dataTables_info">
-            Showing {{ $lists->firstItem() }} to {{ $lists->lastItem() }} of {{ $lists->total() }} entries
-          </div>
+      <div class="pagination-wrapper">
+        <div class="pagination-info">
+          Showing {{ $lists->firstItem() }} to {{ $lists->lastItem() }} of {{ $lists->total() }} entries
         </div>
-        <div class="col-md-6 pagination-wrapper">
-          {{ $lists->links() }}
+        
+        <div class="d-flex align-items-center gap-3">
+          <!-- Per Page Selector -->
+          <div class="per-page-selector">
+            <span>Show:</span>
+            <select id="perPage" onchange="changePerPage(this.value)">
+              <option value="20" {{ request('per_page', 20) == 20 ? 'selected' : '' }}>20</option>
+              <option value="30" {{ request('per_page') == 30 ? 'selected' : '' }}>30</option>
+              <option value="50" {{ request('per_page') == 50 ? 'selected' : '' }}>50</option>
+              <option value="100" {{ request('per_page') == 100 ? 'selected' : '' }}>100</option>
+            </select>
+            <span>per page</span>
+          </div>
+
+          <!-- Pagination Links -->
+          <div class="pagination-links">
+            {{ $lists->appends(request()->query())->links() }}
+          </div>
         </div>
       </div>
       @endif
@@ -591,50 +677,66 @@ $(document).ready(function () {
   $('#unit_id').on('change', function() {
     var unitId = $(this).val();
     var lineSelect = $('#line_id');
+    var lineLoading = $('#lineLoading');
     
-    if (unitId) {
-      $.ajax({
-        url: "{{ route('get.lines') }}",
-        type: "GET",
-        data: { unit_id: unitId },
-        success: function(response) {
-          lineSelect.empty();
-          lineSelect.append('<option value="">All Lines</option>');
-          
-          $.each(response, function(key, line) {
+    // Store current selected line value
+    var currentLineValue = lineSelect.val();
+    
+    // Show loading spinner
+    lineLoading.show();
+    
+    $.ajax({
+      url: "{{ route('get.lines') }}",
+      type: "GET",
+      data: { unit_id: unitId },
+      dataType: 'json',
+      success: function(response) {
+        lineSelect.empty();
+        lineSelect.append('<option value="">All Lines</option>');
+        
+        if (response.length > 0) {
+          $.each(response, function(index, line) {
             lineSelect.append('<option value="' + line.id + '">' + line.name + '</option>');
           });
-          
-          // Restore selected line if exists in request
-          var selectedLine = "{{ request('line_id') }}";
-          if (selectedLine) {
-            lineSelect.val(selectedLine);
-          }
+          lineSelect.prop('disabled', false);
+        } else {
+          lineSelect.append('<option value="">No lines found</option>');
+          lineSelect.prop('disabled', true);
         }
-      });
-    } else {
-      // Load all lines if no unit selected
-      $.ajax({
-        url: "{{ route('get.lines') }}",
-        type: "GET",
-        data: {},
-        success: function(response) {
-          lineSelect.empty();
-          lineSelect.append('<option value="">All Lines</option>');
-          
-          $.each(response, function(key, line) {
-            lineSelect.append('<option value="' + line.id + '">' + line.name + '</option>');
-          });
-          
-          // Restore selected line if exists in request
-          var selectedLine = "{{ request('line_id') }}";
-          if (selectedLine) {
-            lineSelect.val(selectedLine);
-          }
+        
+        // Restore selected line if it exists in the new options
+        if (currentLineValue) {
+          lineSelect.val(currentLineValue);
         }
-      });
-    }
+        
+        // Hide loading spinner
+        lineLoading.hide();
+      },
+      error: function(xhr, status, error) {
+        console.error('Error loading lines:', error);
+        lineSelect.empty();
+        lineSelect.append('<option value="">All Lines</option>');
+        lineSelect.append('<option value="">Error loading lines</option>');
+        lineSelect.prop('disabled', true);
+        lineLoading.hide();
+        
+        // Show error toast
+        showToast('error', 'Failed to load lines. Please try again.');
+      }
+    });
   });
+
+  // Form validation (optional - just for user convenience)
+  $('#filterForm').on('submit', function(e) {
+    // No validation required - all fields are optional
+    return true;
+  });
+
+  // Trigger unit change on page load if unit is preselected
+  var preselectedUnit = $('#unit_id').val();
+  if (preselectedUnit) {
+    $('#unit_id').trigger('change');
+  }
 
   let selectedAllocationId = null;
   let selectedUnitName = null;
@@ -850,19 +952,22 @@ $(document).ready(function () {
       title: message
     });
   }
-
-  // Alternative method for larger notifications
-  function showAlert(type, message) {
-    Swal.fire({
-      icon: type,
-      title: type === 'success' ? 'Success!' : 'Error!',
-      text: message,
-      confirmButtonColor: type === 'success' ? '#28a745' : '#dc3545',
-      timer: type === 'success' ? 2000 : 3000,
-      showConfirmButton: false
-    });
-  }
 });
+
+// Per page change function
+function changePerPage(value) {
+    // Get current URL parameters
+    const urlParams = new URLSearchParams(window.location.search);
+    
+    // Set new per_page value
+    urlParams.set('per_page', value);
+    
+    // Reset to page 1 when changing per page
+    urlParams.set('page', 1);
+    
+    // Redirect with updated parameters
+    window.location.href = window.location.pathname + '?' + urlParams.toString();
+}
 </script>
 @endpush
 @endsection

@@ -49,7 +49,7 @@ class EmployeeAllocationController extends Controller
                 'stage.audit_confirm_date'
             );
 
-        // Apply filters
+        // Apply filters (all optional)
         if ($request->filled('unit_id')) {
             $query->where('li.unit_id', $request->unit_id);
         }
@@ -73,19 +73,25 @@ class EmployeeAllocationController extends Controller
         // Order by latest first
         $query->orderBy('li.created_at', 'desc');
 
-        // Paginate results (20 items per page)
-        $lists = $query->paginate(20)->withQueryString();
+        // Get per page value (default 20)
+        $perPage = $request->get('per_page', 20);
+        // Validate per page value
+        $perPage = in_array($perPage, [20, 30, 50, 100]) ? $perPage : 20;
+
+        // Paginate results
+        $lists = $query->paginate($perPage)->withQueryString();
 
         $units = DB::table('hr_unit')->whereIn('hr_unit_id',[1,2,3,8])->get();
+        
+        // Get lines based on selected unit or all lines if no unit selected
         $linesQuery = DB::table('hr_line')->whereIn('opr_id', [2,3]);
         if ($request->filled('unit_id')) {
             $linesQuery->where('hr_line_unit_id', $request->unit_id);
         }
         $lines = $linesQuery->get();
 
-            return view('hr.setup.employee-allocation.list', compact('lists', 'units', 'lines'));
-        }
-
+        return view('hr.setup.employee-allocation.list', compact('lists', 'units', 'lines'));
+    }
     public function getLine(Request $request)
     {
         $unitId     = $request->unit_id;

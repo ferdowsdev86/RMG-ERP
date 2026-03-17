@@ -164,21 +164,26 @@
                                             </template>
                                             <template v-if="parseInt(resultData.master_data.challan_type) === 3">
                                                 To Address: <br />
-                                                <template v-if="(resultData.master_data.unit_id == '' || resultData.master_data.unit_id == null) && resultData.master_data.to_unit_id">
-                                                    {{ resultData.master_data.destination_unit }}<br />
-                                                    {{ resultData.master_data.destination_address }}
+                                                <template v-if="resultData.master_data.is_transfer_to_other_unit == '1'">
+                                                    {{ resultData.master_data.to_address }}
                                                 </template>
-                                                <template v-else-if="resultData.master_data.unit_id && parseInt(resultData.master_data.to_unit_id) == 16 && resultData.master_data.os_unit_id">
-                                                    {{ resultData.master_data?.os_unit_info?.unit_name }}<br />
-                                                    {{ resultData.master_data?.os_unit_info?.address }}
-                                                </template>
-                                                <template v-else-if="parseInt(resultData.master_data.os_unit_id) != 16 && resultData.master_data.to_unit_id">
-                                                    {{ resultData.master_data.destination_unit }}<br />
-                                                    {{ resultData.master_data.destination_address }}
-                                                </template>
-                                                <template v-else-if="resultData.master_data.os_unit_id">
-                                                    {{ osUnitLabel }}<br />
-                                                    {{ $parent.attributes.os_units[resultData.master_data.os_unit_id]?.address || '' }}
+                                                <template v-else>
+                                                    <template v-if="(resultData.master_data.unit_id == '' || resultData.master_data.unit_id == null) && resultData.master_data.to_unit_id">
+                                                        {{ resultData.master_data.destination_unit }}<br />
+                                                        {{ resultData.master_data.destination_address }}
+                                                    </template>
+                                                    <template v-else-if="resultData.master_data.unit_id && parseInt(resultData.master_data.to_unit_id) == 16 && resultData.master_data.os_unit_id">
+                                                        {{ resultData.master_data?.os_unit_info?.unit_name }}<br />
+                                                        {{ resultData.master_data?.os_unit_info?.address }}
+                                                    </template>
+                                                    <template v-else-if="parseInt(resultData.master_data.os_unit_id) != 16 && resultData.master_data.to_unit_id">
+                                                        {{ resultData.master_data.destination_unit }}<br />
+                                                        {{ resultData.master_data.destination_address }}
+                                                    </template>
+                                                    <template v-else-if="resultData.master_data.os_unit_id">
+                                                        {{ osUnitLabel }}<br />
+                                                        {{ $parent.attributes.os_units[resultData.master_data.os_unit_id]?.address || '' }}
+                                                    </template>
                                                 </template>
                                             </template>
                                             <template v-else>

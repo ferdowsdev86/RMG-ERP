@@ -116,10 +116,15 @@
     margin-bottom: 8px;
     background: #f8f9fa;
     transition: all 0.3s;
+    cursor: pointer;
   }
   .employee-list-item:hover {
     background: #e9ecef;
     transform: translateX(5px);
+  }
+  .employee-list-item.selected {
+    background-color: #cce5ff;
+    border-color: #004085;
   }
   .remove-employee-btn {
     background: #dc3545;
@@ -277,6 +282,85 @@
     background-color: #ffc107;
     color: black;
   }
+
+  /* New styles for multiple selection */
+  .employee-select-checkbox {
+    margin-right: 10px;
+    cursor: pointer;
+    width: 18px;
+    height: 18px;
+  }
+
+  .employee-list-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 10px 15px;
+    background: linear-gradient(135deg, #e3f2fd 0%, #bbdefb 100%);
+    border-radius: 6px;
+    margin-bottom: 10px;
+  }
+
+  .bulk-actions {
+    display: flex;
+    gap: 10px;
+    margin-bottom: 15px;
+    padding: 12px 15px;
+    background: linear-gradient(135deg, #f8f9fa 0%, #e9ecef 100%);
+    border-radius: 8px;
+    border-left: 4px solid #dc3545;
+    align-items: center;
+    box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+  }
+
+  .bulk-actions .btn {
+    padding: 6px 15px;
+    font-size: 13px;
+  }
+
+  .bulk-actions .btn-danger {
+    background: linear-gradient(135deg, #dc3545 0%, #c82333 100%);
+    border: none;
+    color: white;
+  }
+
+  .bulk-actions .btn-info {
+    background: linear-gradient(135deg, #17a2b8 0%, #138496 100%);
+    border: none;
+    color: white;
+  }
+
+  .bulk-actions .btn-secondary {
+    background: linear-gradient(135deg, #6c757d 0%, #5a6268 100%);
+    border: none;
+    color: white;
+  }
+
+  .bulk-actions .btn:hover:not(:disabled) {
+    transform: translateY(-2px);
+    box-shadow: 0 4px 8px rgba(0, 0, 0, 0.2);
+  }
+
+  .bulk-actions .btn:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+  }
+
+  .selected-count-badge {
+    background: #dc3545;
+    color: white;
+    padding: 4px 12px;
+    border-radius: 20px;
+    font-size: 13px;
+    font-weight: 500;
+  }
+
+  .action-divider {
+    width: 1px;
+    height: 30px;
+    background: #dee2e6;
+    margin: 0 5px;
+  }
 </style>
 @endpush
 
@@ -424,9 +508,27 @@
       <div class="modal-body">
 
         <div class="mb-4">
-          <h6 class="text-primary"><i class="fa fa-list"></i> Current Employees (<span id="currentEmployeeCount" class="badge bg-primary">0</span>)</h6>
-          <div id="currentEmployeesList" class="border rounded p-3" style="max-height: 200px; overflow-y: auto;">
+          <div class="employee-list-header">
+            <h6 class="text-primary mb-0"><i class="fa fa-list"></i> Current Employees (<span id="currentEmployeeCount" class="badge bg-primary">0</span>)</h6>
           </div>
+
+          <!-- Bulk Actions with Select All, Deselect All, and Remove buttons -->
+          <div class="bulk-actions" id="currentBulkActions" style="display: none;">
+            <span class="selected-count-badge" id="selectedCount">0 selected</span>
+            <div class="action-divider"></div>
+            <button type="button" id="selectAllBtn" class="btn btn-info btn-sm">
+              <i class="fa fa-check-square-o"></i> Select All
+            </button>
+            <button type="button" id="deselectAllBtn" class="btn btn-secondary btn-sm">
+              <i class="fa fa-square-o"></i> Deselect All
+            </button>
+            <div class="action-divider"></div>
+            <button type="button" id="removeSelectedBtn" class="btn btn-danger btn-sm" disabled>
+              <i class="fa fa-trash"></i> Remove Selected
+            </button>
+          </div>
+
+          <div id="currentEmployeesList" class="border rounded p-3" style="max-height: 200px; overflow-y: auto;"></div>
         </div>
 
 
@@ -1055,6 +1157,135 @@ $(document).ready(function () {
     return Array.isArray(employees) ? employees : [];
   }
 
+  // Function to update selected employees count and button states
+  function updateSelectedCount() {
+      let selected = $('.current-employee-checkbox:checked').length;
+      $('#selectedCount').text(selected + ' selected');
+      
+      // Enable/disable remove button based on selection
+      if (selected > 0) {
+          $('#removeSelectedBtn').prop('disabled', false);
+      } else {
+          $('#removeSelectedBtn').prop('disabled', true);
+      }
+
+      // Update visual selection
+      $('.employee-list-item').removeClass('selected');
+      $('.current-employee-checkbox:checked').each(function() {
+          $(this).closest('.employee-list-item').addClass('selected');
+      });
+  }
+
+  // Select All button click
+  $('#selectAllBtn').on('click', function() {
+      $('.current-employee-checkbox').prop('checked', true);
+      updateSelectedCount();
+  });
+
+  // Deselect All button click
+  $('#deselectAllBtn').on('click', function() {
+      $('.current-employee-checkbox').prop('checked', false);
+      updateSelectedCount();
+  });
+
+  // Remove selected employees
+  $('#removeSelectedBtn').on('click', function() {
+      let selectedCheckboxes = $('.current-employee-checkbox:checked');
+      
+      if (selectedCheckboxes.length === 0) {
+          Swal.fire({
+              icon: 'warning',
+              title: 'No Selection',
+              text: 'Please select employees to remove',
+              confirmButtonColor: '#089bab'
+          });
+          return;
+      }
+
+      let selectedIndices = [];
+      let selectedEmpNames = [];
+      let employees = getCurrentEmployeesArrayForDate(currentModalContext.tradeId, currentModalContext.date);
+      
+      selectedCheckboxes.each(function() {
+          let index = $(this).data('index');
+          selectedIndices.push(index);
+          if (employees[index]) {
+              selectedEmpNames.push(employees[index].associate_id || employees[index].as_name || 'Unknown');
+          }
+      });
+
+      // Sort indices in descending order to remove from the end first
+      selectedIndices.sort((a, b) => b - a);
+
+      Swal.fire({
+          title: '<div class="text-center"><i class="fa fa-trash text-danger mb-3" style="font-size: 3rem;"></i></div>',
+          html: `
+              <div class="text-center">
+                  <h4 class="text-danger mb-3">Remove Selected Employees?</h4>
+                  <p class="mb-2">You are about to remove <strong>${selectedIndices.length}</strong> employee(s):</p>
+                  <div class="p-2 bg-light rounded" style="max-height: 150px; overflow-y: auto;">
+                      ${selectedEmpNames.map(name => `<div class="small">${name}</div>`).join('')}
+                  </div>
+                  <p class="mt-3 text-warning"><i class="fa fa-exclamation-triangle"></i> This will remove them from all dates!</p>
+              </div>
+          `,
+          showCancelButton: true,
+          confirmButtonText: '<i class="fa fa-trash"></i> Yes, Remove Selected',
+          cancelButtonText: '<i class="fa fa-times"></i> Cancel',
+          confirmButtonColor: '#dc3545',
+          cancelButtonColor: '#6c757d',
+          width: '500px'
+      }).then((result) => {
+          if (result.isConfirmed) {
+              let employees = getCurrentEmployeesArrayForDate(currentModalContext.tradeId, currentModalContext.date);
+              let removedEmployees = [];
+
+              selectedIndices.forEach(index => {
+                  if (index >= 0 && index < employees.length) {
+                      removedEmployees.push(employees[index]);
+                      employees.splice(index, 1);
+                  }
+              });
+
+              // Update employee details for current date
+              employeeDetails[currentModalContext.tradeId][currentModalContext.date] = employees;
+
+              // Remove from all other dates for this trade
+              let allDates = currentData.dates || [];
+              removedEmployees.forEach(removedEmp => {
+                  allDates.forEach(date => {
+                      if (date !== currentModalContext.date && 
+                          employeeDetails[currentModalContext.tradeId] && 
+                          employeeDetails[currentModalContext.tradeId][date]) {
+                          
+                          let dateEmployees = getCurrentEmployeesArrayForDate(currentModalContext.tradeId, date);
+                          let employeeIndex = dateEmployees.findIndex(emp =>
+                              emp.associate_id === removedEmp.associate_id
+                          );
+
+                          if (employeeIndex !== -1) {
+                              dateEmployees.splice(employeeIndex, 1);
+                              employeeDetails[currentModalContext.tradeId][date] = dateEmployees;
+                          }
+                      }
+                  });
+              });
+
+              loadCurrentEmployees();
+              updateAllDateCountsForTrade();
+
+              Swal.fire({
+                  icon: 'success',
+                  title: 'Employees Removed',
+                  text: `${removedEmployees.length} employee(s) removed from all dates`,
+                  confirmButtonColor: '#28a745',
+                  timer: 1500,
+                  showConfirmButton: false
+              });
+          }
+      });
+  });
+
   function loadCurrentEmployees() {
     let employees = getCurrentEmployeesArrayForDate(currentModalContext.tradeId, currentModalContext.date);
 
@@ -1063,27 +1294,51 @@ $(document).ready(function () {
 
     if (employees.length === 0) {
       employeesList.html('<div class="text-muted text-center p-3"><i class="fa fa-users fa-2x mb-2"></i><br>No employees assigned for this date</div>');
+      $('#currentBulkActions').hide();
     } else {
       employees.forEach((emp, index) => {
-        // FIXED: Always use associate_id instead of id
         let empId = emp.associate_id || 'N/A';
         let empName = emp.as_name || emp.name || 'Unknown';
+        let empDes = emp.designation || 'N/A';
 
         employeesList.append(`
-          <div class="employee-list-item">
-            <div>
-              <strong class="text-primary">${empId}</strong> - ${empName}
+          <div class="employee-list-item" data-index="${index}">
+            <div class="d-flex align-items-center w-100">
+              <input type="checkbox" class="employee-select-checkbox current-employee-checkbox" data-index="${index}" data-emp-id="${empId}">
+              <div class="flex-grow-1 ms-2">
+                <strong class="text-primary">${empId}</strong> - ${empName} (${empDes})
+              </div>
+              <button type="button" class="remove-employee-btn" data-index="${index}">
+                <i class="fa fa-trash"></i> Remove
+              </button>
             </div>
-            <button type="button" class="remove-employee-btn" data-index="${index}">
-              <i class="fa fa-trash"></i> Remove
-            </button>
           </div>
         `);
       });
+
+      // Show bulk actions
+      $('#currentBulkActions').show();
+      updateSelectedCount();
     }
 
     $('#currentEmployeeCount').text(employees.length);
   }
+
+  // Individual checkbox change
+  $(document).on('change', '.current-employee-checkbox', function() {
+      updateSelectedCount();
+  });
+
+  // Click on employee list item to toggle checkbox (but not when clicking on remove button)
+  $(document).on('click', '.employee-list-item', function(e) {
+      if ($(e.target).hasClass('remove-employee-btn') || $(e.target).hasClass('employee-select-checkbox')) {
+          return;
+      }
+      
+      let checkbox = $(this).find('.current-employee-checkbox');
+      checkbox.prop('checked', !checkbox.prop('checked'));
+      updateSelectedCount();
+  });
 
   function updateAllDateCountsForTrade() {
     let row = $(`#allocationTable tbody tr[data-trade-index="${currentModalContext.rowIndex}"]`);
@@ -1161,7 +1416,7 @@ $(document).ready(function () {
   }
 
   // New function to add employee to all dates
-  function addEmployeeToAllDates(empId, empName, allDates) {
+  function addEmployeeToAllDates(empId, empName, empDes, allDates) {
       allDates.forEach(date => {
           if (!employeeDetails[currentModalContext.tradeId]) {
               employeeDetails[currentModalContext.tradeId] = {};
@@ -1179,7 +1434,8 @@ $(document).ready(function () {
           if (!exists) {
               dateEmployees.push({
                   associate_id: empId,
-                  as_name: empName
+                  as_name: empName,
+                  designation: empDes
               });
               employeeDetails[currentModalContext.tradeId][date] = dateEmployees;
           }
@@ -1249,44 +1505,65 @@ $(document).ready(function () {
   });
 
 
-  $(document).on('click', '.remove-employee-btn', function () {
+  $(document).on('click', '.remove-employee-btn', function (e) {
+    e.stopPropagation(); // Prevent event bubbling
+    
     let index = $(this).data('index');
     let employees = getCurrentEmployeesArrayForDate(currentModalContext.tradeId, currentModalContext.date);
 
     if (index >= 0 && index < employees.length) {
       let removedEmployee = employees[index];
 
-      // Remove from current date
-      employees.splice(index, 1);
-      employeeDetails[currentModalContext.tradeId][currentModalContext.date] = employees;
-
-      // Remove from all other dates for this trade
-      let allDates = currentData.dates || [];
-      allDates.forEach(date => {
-        if (date !== currentModalContext.date && employeeDetails[currentModalContext.tradeId] && employeeDetails[currentModalContext.tradeId][date]) {
-          let dateEmployees = getCurrentEmployeesArrayForDate(currentModalContext.tradeId, date);
-          // FIXED: Use associate_id for comparison
-          let employeeIndex = dateEmployees.findIndex(emp =>
-            emp.associate_id === removedEmployee.associate_id
-          );
-
-          if (employeeIndex !== -1) {
-            dateEmployees.splice(employeeIndex, 1);
-            employeeDetails[currentModalContext.tradeId][date] = dateEmployees;
-          }
-        }
-      });
-
-      loadCurrentEmployees();
-      updateAllDateCountsForTrade();
-
       Swal.fire({
-        icon: 'success',
-        title: 'Employee Removed',
-        text: `Employee removed from all dates`,
-        confirmButtonColor: '#28a745',
-        timer: 1500,
-        showConfirmButton: false
+          title: '<div class="text-center"><i class="fa fa-trash text-danger mb-3" style="font-size: 3rem;"></i></div>',
+          html: `
+              <div class="text-center">
+                  <h4 class="text-danger mb-3">Remove Employee?</h4>
+                  <p class="mb-2">You are about to remove:</p>
+                  <p class="mb-3"><strong>${removedEmployee.associate_id || 'N/A'} - ${removedEmployee.as_name || removedEmployee.name || 'Unknown'}</strong></p>
+                  <p class="text-warning"><i class="fa fa-exclamation-triangle"></i> This will remove them from all dates!</p>
+              </div>
+          `,
+          showCancelButton: true,
+          confirmButtonText: '<i class="fa fa-trash"></i> Yes, Remove',
+          cancelButtonText: '<i class="fa fa-times"></i> Cancel',
+          confirmButtonColor: '#dc3545',
+          cancelButtonColor: '#6c757d',
+          width: '450px'
+      }).then((result) => {
+          if (result.isConfirmed) {
+              // Remove from current date
+              employees.splice(index, 1);
+              employeeDetails[currentModalContext.tradeId][currentModalContext.date] = employees;
+
+              // Remove from all other dates for this trade
+              let allDates = currentData.dates || [];
+              allDates.forEach(date => {
+                if (date !== currentModalContext.date && employeeDetails[currentModalContext.tradeId] && employeeDetails[currentModalContext.tradeId][date]) {
+                  let dateEmployees = getCurrentEmployeesArrayForDate(currentModalContext.tradeId, date);
+                  let employeeIndex = dateEmployees.findIndex(emp =>
+                    emp.associate_id === removedEmployee.associate_id
+                  );
+
+                  if (employeeIndex !== -1) {
+                    dateEmployees.splice(employeeIndex, 1);
+                    employeeDetails[currentModalContext.tradeId][date] = dateEmployees;
+                  }
+                }
+              });
+
+              loadCurrentEmployees();
+              updateAllDateCountsForTrade();
+
+              Swal.fire({
+                icon: 'success',
+                title: 'Employee Removed',
+                text: `Employee removed from all dates`,
+                confirmButtonColor: '#28a745',
+                timer: 1500,
+                showConfirmButton: false
+              });
+          }
       });
     }
   });
@@ -1314,19 +1591,18 @@ $(document).ready(function () {
       if (response.success && response.employees && response.employees.length > 0) {
         let resultsHtml = '';
         response.employees.forEach(emp => {
-          // FIXED: Always use associate_id instead of id
           let empId = emp.associate_id;
           let empName = emp.as_name || emp.name;
-
+          let empDes = emp.designation;
           resultsHtml += `
             <div class="employee-list-item">
               <div>
-                <strong class="text-success">${empId}</strong> - ${empName}
+                <strong class="text-success">${empId}</strong> - ${empName} (${empDes})
                 ${emp.unit_name ? `<br><small class="text-muted"><i class="fa fa-building"></i> ${emp.unit_name}</small>` : ''}
               </div>
               <button type="button" class="btn btn-success btn-sm add-employee-btn"
                       data-emp-id="${empId}"
-                      data-emp-name="${empName}">
+                      data-emp-name="${empName}" data-emp-des="${empDes}">
                 <i class="fa fa-plus"></i> Add
               </button>
             </div>
@@ -1347,6 +1623,7 @@ $(document).ready(function () {
   $(document).on('click', '.add-employee-btn', async function () {
       let empId = $(this).data('emp-id');
       let empName = $(this).data('emp-name');
+      let empDes = $(this).data('emp-des');
       let allDates = currentData.dates || [];
       let tradeId = currentModalContext.tradeId;
       
@@ -1464,7 +1741,7 @@ $(document).ready(function () {
               }).then((result) => {
                   if (result.isConfirmed) {
                       // Add employee to ALL selected dates
-                      addEmployeeToAllDates(empId, empName, allDates);
+                      addEmployeeToAllDates(empId, empName, empDes, allDates);
                       
                       Swal.fire({
                           icon: 'success',
@@ -1503,6 +1780,13 @@ $(document).ready(function () {
         timer: 1500,
         showConfirmButton: false
     });
+  });
+
+  // Reset selection when modal is closed
+  $('#employeeModal').on('hidden.bs.modal', function() {
+      $('#currentBulkActions').hide();
+      $('.current-employee-checkbox').prop('checked', false);
+      updateSelectedCount();
   });
 
 

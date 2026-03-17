@@ -119,7 +119,7 @@
                                                 </tr>
                                             </template>
                                             
-                                            <template v-if="Object.values(monthData.month_wise_value_increase).length">
+                                            <!-- <template v-if="Object.values(monthData.month_wise_value_increase).length">
                                                 <tr v-for="(data,i) in Object.values(monthData.month_wise_value_increase)" :key="`month_wise_value_increase_${i}`">
                                                     <td v-if="i===0" :rowspan="Object.values(monthData.month_wise_value_increase).length" :style="Object.values(monthData.month_wise_value_increase).length > 1 ? 'vertical-align:top;' : ''">Value Increase</td>
                                                     <td class="text-center">{{ data.month }}</td>
@@ -128,8 +128,8 @@
                                                     <td class="text-right text-primary cursor-pointer" @click="showDetailsModal('month_wise_value_increase',data.month,Number(data.new.total_value) > 0 ? 'new' : 'increase')">{{ numberFormat(data.total_value,2) }}</td>
                                                     <td class="text-center">{{ Number(data.new.total_value) > 0 ? 'New' : 'Increase' }}</td>
                                                 </tr>
-                                            </template>
-                                            <template v-if="Object.values(monthData.month_wise_value_decrease).length">
+                                            </template> -->
+                                            <!-- <template v-if="Object.values(monthData.month_wise_value_decrease).length">
                                                 <tr v-for="(data,i) in Object.values(monthData.month_wise_value_decrease)" :key="`month_wise_value_decrease_${i}`">
                                                     <td v-if="i===0" :rowspan="Object.values(monthData.month_wise_value_decrease).length" :style="Object.values(monthData.month_wise_value_decrease).length > 1 ? 'vertical-align:top;' : ''">Value Decrease</td>
                                                     <td class="text-center">{{ data.month }}</td>
@@ -138,7 +138,49 @@
                                                     <td class="text-right text-primary cursor-pointer" @click="showDetailsModal('month_wise_value_decrease',data.month,Number(data.shift.total_value) > 0 ? 'shift' : (Number(data.decrease.total_value) > 0 ? 'decrease' : 'cancel'))">{{ numberFormat(data.total_value,2) }}</td>
                                                     <td class="text-center">{{ Number(data.shift.total_value) > 0 ? 'Shift' : (Number(data.decrease.total_value) > 0 ? 'Decrease' : 'Cancel') }}</td>
                                                 </tr>
+                                            </template> -->
+                                            <template v-if="increaseRows.length">
+                                                <tr v-for="(row,i) in increaseRows" :key="`increase_${i}`">
+
+                                                    <td v-if="i===0" :rowspan="increaseRows.length" style="vertical-align:top;">
+                                                    Value Increase
+                                                    </td>
+
+                                                    <td class="text-center">{{ row.month }}</td>
+                                                    <td class="text-center">(-)</td>
+                                                    <td class="text-center">{{ row.qty }}</td>
+
+                                                    <td class="text-right text-primary cursor-pointer"
+                                                        @click="showDetailsModal('month_wise_value_increase',row.month,row.type.toLowerCase())">
+                                                        {{ numberFormat(row.value,2) }}
+                                                    </td>
+
+                                                    <td class="text-center">{{ row.type }}</td>
+
+                                                </tr>
                                             </template>
+                                            <template v-if="decreaseRows.length">
+                                                <tr v-for="(row,i) in decreaseRows" :key="`decrease_${i}`">
+
+                                                    <td v-if="i===0" :rowspan="decreaseRows.length" style="vertical-align:top;">
+                                                    Value Decrease
+                                                    </td>
+
+                                                    <td class="text-center">{{ row.month }}</td>
+                                                    <td class="text-center">(-)</td>
+                                                    <td class="text-center">{{ row.qty }}</td>
+
+                                                    <td class="text-right text-primary cursor-pointer"
+                                                        @click="showDetailsModal('month_wise_value_decrease',row.month,row.type.toLowerCase())">
+                                                        {{ numberFormat(row.value,2) }}
+                                                    </td>
+
+                                                    <td class="text-center">{{ row.type }}</td>
+
+                                                </tr>
+                                            </template>
+
+
                                             
                                         </tbody>
                                         <tfoot>
@@ -448,10 +490,20 @@
                                                 <th class="bg-primary text-white text-center sticky-head" style="text-align: center;">Curr Stage</th>
                                             </tr>
                                             <tr>
-                                                <td colspan="16"><b>Total</b></td>
-                                                <td style="text-align: center;"><b>{{ (monthData[details_key][monthKey]?.data[details_stage]).reduce((total,po) => Number(total)+Number(Math.abs(po.diff_qty)),0) }}</b></td>
-                                                <td colspan="2"></td>
-                                                <td style="text-align: right;"><b>{{ numberFormat((monthData[details_key][monthKey]?.data[details_stage]).reduce((total,{value}) => Number(total)+Number(Math.abs(po.diff_value)),0),2) }}</b></td>
+                                                <td colspan="14"><b>Total</b></td>
+                                                <td colspan="3" style="text-align: center;"><b><b>
+                                                    {{ numberFormat((monthData[details_key][monthKey]?.data[details_stage]).reduce((total,po) => Number(total)+
+                                                   (po.modification === 'yes' ? Number(Math.abs(po.diff_qty)) : Number(po.qty)),0),2)  }}
+                                                    ({{ numberFormat((monthData[details_key][monthKey]?.data[details_stage]).reduce((total,po) => Number(total)+Number(po.modification === 'no' ? po.qty : 0),0),2) }}+
+                                                    {{ numberFormat((monthData[details_key][monthKey]?.data[details_stage]).reduce((total,po) => Number(total)+(po.modification === 'yes' ? Number(Math.abs(po.diff_qty)) : 0),0),2) }})
+                                                </b></b></td>
+                                                
+                                                <td colspan="3" style="text-align: right;"><b>
+                                                    {{ numberFormat((monthData[details_key][monthKey]?.data[details_stage]).reduce((total,po) => Number(total)+
+                                                   (po.modification === 'yes' ? Number(Math.abs(po.diff_value)) : Number(po.value)),0),2)  }}
+                                                    ({{ numberFormat((monthData[details_key][monthKey]?.data[details_stage]).reduce((total,po) => Number(total)+Number(po.modification === 'no' ? po.value : 0),0),2) }}+
+                                                    {{ numberFormat((monthData[details_key][monthKey]?.data[details_stage]).reduce((total,po) => Number(total)+(po.modification === 'yes' ? Number(Math.abs(po.diff_value)) : 0),0),2) }})
+                                                </b></td>
                                                 <td colspan="16"></td>
                                             </tr>
                                         </thead>
@@ -492,8 +544,8 @@
                                                         <td class="text-center" style="text-align: center;font-size:11px;">{{ po.invoice_no }}</td>
                                                         <td class="text-center" style="text-align: center;font-size:11px;">{{ po.prev_buyer_ageing }}</td>
                                                         <td class="text-center" style="text-align: center;font-size:11px;">{{ po.buyer_ageing }}</td>
-                                                        <td class="text-center" style="text-align: center;font-size:11px;">{{ po.prev_stage }}</td>
-                                                        <td class="text-center" style="text-align: center;font-size:11px;">{{ po.stage }}</td>
+                                                        <td class="text-center" style="text-align: center;font-size:11px;background: #FFECB3;">{{ po.prev_stage }}</td>
+                                                        <td class="text-center" style="text-align: center;font-size:11px;background: #C8E6C9;">{{ po.stage }}</td>
                                                     </tr>
                                                 </template>
                                         </tbody>
@@ -620,14 +672,16 @@
                                                 <th class="bg-primary text-white text-center sticky-head" style="text-align: center;">Curr Stage</th>
                                             </tr>
                                             <tr>
-                                                <td colspan="16"><b>Total</b></td>
-                                                <td style="text-align: center;"><b>{{ (monthData[details_key][monthKey]?.data[details_stage]).reduce((total,po) => Number(total)+Number(Math.abs(po.diff_qty)),0) }}</b></td>
-                                                <td colspan="2"></td>
-                                                <td style="text-align: right;"><b>
+                                                <td colspan="14"><b>Total</b></td>
+                                                <td colspan="3" style="text-align: center;"><b><b>
                                                     {{ numberFormat((monthData[details_key][monthKey]?.data[details_stage]).reduce((total,po) => Number(total)+
-                                                   ( po.modification === 'no' ? Number(po.value) : Number(Math.abs(po.diff_value)))
-                                                    
-                                                    ,0),2)  }}
+                                                   (po.modification === 'yes' ? Number(Math.abs(po.diff_qty)) : Number(po.qty)),0),2)  }}
+                                                    ({{ numberFormat((monthData[details_key][monthKey]?.data[details_stage]).reduce((total,po) => Number(total)+Number(po.modification === 'no' ? po.qty : 0),0),2) }}+
+                                                    {{ numberFormat((monthData[details_key][monthKey]?.data[details_stage]).reduce((total,po) => Number(total)+(po.modification === 'yes' ? Number(Math.abs(po.diff_qty)) : 0),0),2) }})
+                                                </b></b></td>
+                                                <td colspan="3" style="text-align: right;"><b>
+                                                    {{ numberFormat((monthData[details_key][monthKey]?.data[details_stage]).reduce((total,po) => Number(total)+
+                                                   (po.modification === 'yes' ? Number(Math.abs(po.diff_value)) : Number(po.value)),0),2)  }}
                                                     ({{ numberFormat((monthData[details_key][monthKey]?.data[details_stage]).reduce((total,po) => Number(total)+Number(po.modification === 'no' ? po.value : 0),0),2) }}+
                                                     {{ numberFormat((monthData[details_key][monthKey]?.data[details_stage]).reduce((total,po) => Number(total)+(po.modification === 'yes' ? Number(Math.abs(po.diff_value)) : 0),0),2) }})
                                                 </b></td>
@@ -636,7 +690,7 @@
                                         </thead>
                                         <tbody>
                                             <template v-if="Object.values(monthData[details_key][monthKey].data[details_stage]).length">
-                                                    <tr v-for="(po,j) in (monthData[details_key][monthKey]?.data[details_stage])" :key="`increase_${j}`" style="text-align: center;" :class="po.modification === 'yes' ? 'table-warning' : ''">
+                                                    <tr v-for="(po,j) in (monthData[details_key][monthKey]?.data[details_stage])" :key="`decrease_${j}`" style="text-align: center;">
                                                         <td class="text-center" style="text-align: center;font-size:11px;">{{ j+1 }}</td>
                                                         <td style="text-align: center;font-size:11px;">{{ po.unit }}</td>
                                                         <td style="text-align: center;font-size:11px;">{{ po.buyer }}</td>
@@ -671,8 +725,8 @@
                                                         <td class="text-center" style="text-align: center;font-size:11px;">{{ po.invoice_no }}</td>
                                                         <td class="text-center" style="text-align: center;font-size:11px;">{{ po.prev_buyer_ageing }}</td>
                                                         <td class="text-center" style="text-align: center;font-size:11px;">{{ po.buyer_ageing }}</td>
-                                                        <td class="text-center" style="text-align: center;font-size:11px;">{{ po.prev_stage }}</td>
-                                                        <td class="text-center" style="text-align: center;font-size:11px;">{{ po.stage }}</td>
+                                                        <td class="text-center" style="text-align: center;font-size:11px;background: #FFECB3;">{{ po.prev_stage }}</td>
+                                                        <td class="text-center" style="text-align: center;font-size:11px;background: #C8E6C9;">{{ po.stage }}</td>
                                                     </tr>
                                                 </template>
                                         </tbody>
@@ -727,6 +781,45 @@ export default {
             monthKey:null
         };
     },
+    computed: {
+        increaseRows() {
+            let rows = [];
+
+            if (Object.values(this.monthData.month_wise_value_increase).length) {
+                Object.values(this.monthData.month_wise_value_increase).forEach(d => {
+                    if (Number(d.new.total_value) > 0) {
+                        rows.push({ ...d, type: 'New', qty: d.new.total_qty, value: d.new.total_value });
+                    }
+                    if (Number(d.increase.total_value) > 0) {
+                        rows.push({ ...d, type: 'Increase', qty: d.increase.total_qty, value: d.increase.total_value });
+                    }
+                });
+            }
+
+            return rows;
+        },
+
+        decreaseRows() {
+            let rows = [];
+
+            if (Object.values(this.monthData.month_wise_value_decrease).length) {
+                Object.values(this.monthData.month_wise_value_decrease).forEach(d => {
+                    if (Number(d.shift.total_value) > 0) {
+                        rows.push({ ...d, type: 'Shift', qty: d.shift.total_qty, value: d.shift.total_value });
+                    }
+                    if (Number(d.decrease.total_value) > 0) {
+                        rows.push({ ...d, type: 'Decrease', qty: d.decrease.total_qty, value: d.decrease.total_value });
+                    }
+                    if (Number(d.cancel.total_value) > 0) {
+                        rows.push({ ...d, type: 'Cancel', qty: d.cancel.total_qty, value: d.cancel.total_value });
+                    }
+                });
+            }
+
+            return rows;
+        }
+    },
+
 
     methods: {
         monthYear(date)

@@ -47,13 +47,12 @@ class IJOListController extends BaseController
             $data = [];
             $no = $request->input('start');
             foreach ($list as $value) {
-
                 $no++;
                 $row = [];
                 $row[] = $no;
                 $row[] =  '<a href="javascript:void(0)" onclick="purchaseOrderDetails($(this))" class="font-weight-bold" data-src="'.route('pms.purchase.order-list.show',$value->id).'">'.$value->reference_no.'</a>';
                 $row[] = date('Y-m-d', strtotime($value->po_date));
-                $row[] = $value->name.' ('.$value->code.')';
+                $row[] = $value->sup_name;
                 $row[] = $value->quotation_no;
                 $row[] = $value->total_price;
                 $row[] = $value->vat;

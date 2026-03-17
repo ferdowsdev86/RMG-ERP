@@ -661,6 +661,14 @@ export default {
                         value: "Sent Commercial"
                     },
                     {
+                        label: "Audit Pending",
+                        value: "Audit Pending"
+                    },
+                    {
+                        label: "Audit Rejected",
+                        value: "Audit Rejected"
+                    },
+                    {
                         label: "C&B Pending",
                         value: "C&B Pending"
                     },

@@ -224,7 +224,7 @@ class CFImportBillController extends Controller
         ->orderBy('im.id')
         ->get();
         $foc_list = DB::table('mbmcomm.import_foc as im')
-        ->join('cm_file as f','im.file_id','=','f.id')
+        ->leftJoin('cm_file as f','im.file_id','=','f.id')
         ->select('im.id as import_master_id','im.file_id','f.file_no','im.bl_no','im.epz_id','im.cnf_agent_master_id',
         'im.bl_date','im.package','im.value as pkg_value',DB::raw("2 as bill_type"))
         ->where('f.file_no',"LIKE","%{$search_text}%")
@@ -266,7 +266,7 @@ class CFImportBillController extends Controller
         ->orderBy('im.id')
         ->get();
         $foc_list = DB::table('mbmcomm.import_foc as im')
-        ->join('cm_file as f','im.file_id','=','f.id')
+        ->leftJoin('cm_file as f','im.file_id','=','f.id')
         ->select('im.id as import_master_id','im.file_id','f.file_no','im.bl_no','im.epz_id','im.cnf_agent_master_id',
         'im.bl_date','im.package','im.value as pkg_value',DB::raw("2 as bill_type"))
         ->where('im.bl_no',"LIKE","%{$search_text}%")

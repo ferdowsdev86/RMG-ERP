@@ -96,9 +96,17 @@ class CuttingReconciliationReportController extends Controller
                          FROM mbm_production.bundle_cut_master bcm2
                          WHERE bcm2.cpm_id = bcm1.cpm_id)) as bcm"),
             'cpps.cpm_id', '=', 'bcm.cpm_id')
+        ->join(DB::raw("(
+        SELECT po2.mr_order_entry_order_id, po2.clr_id, SUM(po2.po_qty) as clr_qty
+        FROM mr_purchase_order po2
+        GROUP BY po2.mr_order_entry_order_id, po2.clr_id
+    ) as po_sum"), function($join) {
+        $join->on('o.order_id', '=', 'po_sum.mr_order_entry_order_id')
+             ->on('c.clr_id',   '=', 'po_sum.clr_id');
+    })
         ->selectRaw("o.order_id,o.order_code,o.order_qty,o.order_delivery_date,cpm.unit_id,CONCAT_WS(' ',s.stl_no,ms.se_name) as stl_no,
             GROUP_CONCAT(DISTINCT cpps.cpm_id SEPARATOR ', ') as cpm_id,cc.created_at as close_date,
-            cpm.clr_qty,cpm.total_plan_cut_qty,c.clr_id,
+            po_sum.clr_qty,SUM(cpps.size_extra_qty) as total_plan_cut_qty,c.clr_id,
             CASE WHEN c.clr_addt_name IS NOT NULL THEN CONCAT(c.clr_name,' (',c.clr_addt_name,')') ELSE c.clr_name END as clr_name,
             c.clr_name as color_name,
             c.clr_addt_name as color_addt_name,
@@ -138,6 +146,8 @@ class CuttingReconciliationReportController extends Controller
         ->groupBy('o.order_id','c.clr_id')
         ->orderBy('bcm.created_at','ASC')
         ->get();
+
+        // dd($order_colors);
 
         $order_ids = $order_colors->pluck('order_id')->unique()->all();
         $clr_ids = $order_colors->pluck('clr_id')->unique()->all();
@@ -346,14 +356,18 @@ class CuttingReconciliationReportController extends Controller
                 $q->to_clr_name = $q->to_clr_name ? $q->to_clr_name : $q->from_clr_name;
                 $q->to_clr_id = $q->to_clr_id ? $q->to_clr_id : $q->from_clr_id;
                 $q->group_key = implode('_',[$q->from_order_id,$q->to_order_id,$q->from_clr_id, $q->to_clr_id]);
-                return $q;
+
+                return $q->from_order_id != $q->to_order_id ? $q : null;
             })
+            ->filter()
             ->groupBy('from_order_id')
             ->map(function($q){
             
                 return $q->groupBy('group_key')->map(function($g){
                     $data = $g->first();
                      return (Object)[
+                        'from_order_id' => $data->from_order_id,
+                        'to_order_id' => $data->to_order_id,
                         'from_order_code' => $data->from_order_code,
                         'to_order_code' => $data->to_order_code,
                         'from_clr_name' => $data->from_clr_name,
@@ -376,7 +390,7 @@ class CuttingReconciliationReportController extends Controller
         $ref_order_ids = $store_received_data->pluck('ref_order_id')->unique()->toArray(); 
         $ref_order_codes = count( $ref_order_ids ) > 0 ? DB::table('mr_order_entry')->whereIn('order_id',$ref_order_ids)->pluck('order_code','order_id')->toArray() : [];            
 
-        $store_received_data =    $store_received_data->groupBy('order_id')->map(function($q,$order_id) use ($ref_order_codes){
+        $store_received_data =    $store_received_data->groupBy('order_id')->map(function($q,$order_id) use ($ref_order_codes,$order_allocated_history){
                 $same_orders = $q->filter(function($r){
                     return $r->order_id == $r->ref_order_id;
                 });
@@ -385,35 +399,49 @@ class CuttingReconciliationReportController extends Controller
                 });
                 
                 $order_colors = $same_orders
-                ->groupBy('order_clr_ref_order')
-                ->map(function($c) use ($ref_order_codes){
-                    $clr = $c->first();
+                ->groupBy('order_id')
+                ->map(function($o) use ($ref_order_codes,$order_allocated_history,$not_same_orders){
+                    $order_data = $o->first();
+                    $i = 0;
                     return (object)[
                         'type' => 'same',
-                        'order_id' => $clr->order_id,
-                        'ref_order_id' => $clr->ref_order_id,
-                        'ref_order_code' => $ref_order_codes[$clr->ref_order_id] ?? null,
-                        'clr_id' => $clr->aw_clr_id,
-                        'clr_name' => $clr->clr_name,
-                        'qty' => $c->sum('rcv_qty')
-                    ];
-                })
-                ->merge(
-                    $not_same_orders
-                        ->groupBy('order_clr_ref_order')
-                        ->map(function($c) use ($ref_order_codes){
+                        'order_id' => $order_data->order_id,
+                        'ref_order_id' => $order_data->ref_order_id,
+                        'ref_order_code' => $ref_order_codes[$order_data->ref_order_id] ?? null,
+                        'colors' => $o->groupBy('aw_clr_id')->map(function($c){
                             $clr = $c->first();
                             return (object)[
-                                'type' => 'ref',
-                                'order_id' => $clr->order_id,
-                                'ref_order_id' => $clr->ref_order_id,
-                                'ref_order_code' => $ref_order_codes[$clr->ref_order_id] ?? null,
                                 'clr_id' => $clr->aw_clr_id,
                                 'clr_name' => $clr->clr_name,
-                                'qty' => $c->sum('rcv_qty')
+                                'qty' => $c->sum('rcv_qty'),
+                                
                             ];
-                        })
-                )
+                        })->values(),
+                        'total_same_order_qty' => $o->sum('rcv_qty'),
+                        'total_ref_order_qty' => $not_same_orders->sum('rcv_qty'),
+                        'received_orders' => $not_same_orders
+                            ->groupBy('ref_order_id')
+                            ->map(function($o) use ($ref_order_codes){
+                                $order_data = $o->first();
+                                return (object)[
+                                    'type' => 'ref',
+                                    'order_id' => $order_data->order_id,
+                                    'ref_order_id' => $order_data->ref_order_id,
+                                    'ref_order_code' => $ref_order_codes[$order_data->ref_order_id] ?? null,
+                                    'colors' => $o->groupBy('aw_clr_id')->map(function($c){
+                                        $clr = $c->first();
+                                        return (object)[
+                                            'clr_id' => $clr->aw_clr_id,
+                                            'clr_name' => $clr->clr_name,
+                                            'qty' => $c->sum('rcv_qty'),
+                                            'allocated_orders' => []
+                                        ];
+                                    })->values()
+                                ];
+                            }),
+                        'allocated_orders' => $i == 1 ? ($order_allocated_history[$order_data->order_id] ?? []) : []
+                    ];
+                })
                 ->values();
 
                 return (object)[
@@ -427,7 +455,7 @@ class CuttingReconciliationReportController extends Controller
                             'qty' => $c->sum('rcv_qty')
                         ];
                     }),
-                    'order_colors' => $order_colors
+                    'order_colors' => $order_colors->first()
                 ];
             });
             // dd($store_received_data);

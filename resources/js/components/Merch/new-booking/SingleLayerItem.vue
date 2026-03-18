@@ -623,7 +623,7 @@ export default {
 
             });
 
-            data.qty_yds = total;
+            data.qty_yds = parseFloat(total).toFixed(2);
             data.checked = event.target.checked;
         },
         isRollDisabled(item) {
@@ -701,8 +701,8 @@ export default {
 
             });
 
-            this.stock_details.adjustment_stock[this.roll_info.key].qty_yds = total;
-            this.roll_info.total_yds = total;
+            this.stock_details.adjustment_stock[this.roll_info.key].qty_yds = parseFloat(total).toFixed(2);
+            this.roll_info.total_yds = parseFloat(total).toFixed(2);
         },
         calculateRow(bk_item) {
             // Calculate Required Qty

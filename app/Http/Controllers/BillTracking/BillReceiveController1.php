@@ -1931,7 +1931,7 @@ class BillReceiveController extends Controller
                 ->toArray();
 
                 $foc_data = DB::table('mbmcomm.import_foc as foc')
-                ->join('cm_file as f','foc.file_id','f.id')
+                ->leftJoin('cm_file as f','foc.file_id','f.id')
                 ->leftJoin('mr_supplier as s','foc.supplier_sup_id','s.sup_id')
                 ->leftJoin('cm_sales_contract as sc','foc.sales_contract_id','sc.id')
                 ->select('foc.id as source_id','foc.bl_date as invoice_date','f.hr_unit as unit_id')

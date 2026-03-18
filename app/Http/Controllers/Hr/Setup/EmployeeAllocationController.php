@@ -455,6 +455,8 @@ class EmployeeAllocationController extends Controller
             $savedCount = 0;
             $updatedCount = 0;
 
+
+
             $efficiencyData = $request->efficiency ?? [];
             $dates = $request->dates ?? [];
 
@@ -562,22 +564,36 @@ class EmployeeAllocationController extends Controller
                 if (!empty($allocationData['employees']) && is_array($allocationData['employees'])) {
 
                     foreach ($allocationData['employees'] as $emp) {
-                            if (!is_array($emp) || !isset($emp['id'])) {
-                                $check = DB::table('hr_as_basic_info')->where('associate_id', $emp['associate_id'])->first();
-                            }
-                        DB::table('hr_incentive_bonus')->updateOrInsert(
-                            [
-                                'as_id' => $emp['id'] ?? $check->as_id,
-                                'line_id' => (int) $allocationData['line_id'],
-                                'date' => $allocationData['date'],
-                            ],
-                            [
-                                'amount' => $allocationData['rate'],
-                                'hr_line_incentive_id' => $allocationId,
-                                'updated_at' => now(),
-                                'created_at' => now(),
-                            ]
-                        );
+
+                        $check = null;
+
+                        // If emp is not proper array or id missing, fetch from DB
+                        if (!is_array($emp) || !isset($emp['id'])) {
+                            $check = DB::table('hr_as_basic_info')
+                                ->where('associate_id', $emp['associate_id'])
+                                ->first();
+                        }
+
+                        // Get trade_id safely
+                        $tradeId = $check->trade_id ?? null;
+
+                        // Check trade_id between 9 to 14
+                        if (in_array((int)$tradeId, [9, 10, 11, 12, 13, 14])) {
+
+                            DB::table('hr_incentive_bonus')->updateOrInsert(
+                                [
+                                    'as_id' => $emp['id'] ?? $check->as_id,
+                                    'line_id' => (int) $allocationData['line_id'],
+                                    'date' => $allocationData['date'],
+                                    'hr_line_incentive_id' => $allocationId,
+                                ],
+                                [
+                                    'amount' => $allocationData['rate'],
+                                    'updated_at' => now(),
+                                    'created_at' => now(),
+                                ]
+                            );
+                        }
                     }
                 }
             }
@@ -1254,9 +1270,13 @@ class EmployeeAllocationController extends Controller
                     $employee = DB::table('hr_as_basic_info')
                         ->where('associate_id', $emp['associate_id'])
                         ->first();
-                    
-                    if ($employee) {
-                        DB::table('hr_incentive_bonus')->insert([
+                        // Get trade_id safely
+                    $tradeId = $employee->trade_id ?? null;
+
+                    // Check trade_id between 9 to 14
+                    if (in_array((int)$tradeId, [9, 10, 11, 12, 13, 14]) && $employee) {
+                
+                        DB::table('hr_incentive_bonus')->updateOrInsert([
                             'as_id' => $employee->as_id,
                             'line_id' => (int) $lineId,
                             'date' => $allocationData['date'],

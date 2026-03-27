@@ -784,6 +784,7 @@
                                             <th  style="text-align: center;">Description</th>
                                             <th  style="text-align: center;">Quantity</th>
                                             <th  style="text-align: center;">UOM</th>
+                                            <th  style="text-align: center;">Carton</th>
                                             <th  style="text-align: center;">Remarks</th>
                                         </tr>
                                     </thead>
@@ -801,12 +802,15 @@
                                                 </td>
                                                 <td style="text-align: center;">{{ acc.transfer_qty }}</td>
                                                 <td style="text-align: center;text-transform: uppercase;">{{ acc.uom_id ? $parent.attributes.uom[acc.uom_id]?.label : '' }}</td>
+                                                <td style="text-align: center;">{{ acc.ctn_qty }}</td>
                                                 <td style="text-align: center;">{{ acc.remarks }}</td>
                                             </tr>
                                             <tr>
                                                 <td colspan="3" style="text-align: right;"><b>Total</b></td>
                                                 <td style="text-align: center;"><b>{{ resultData.accessories.reduce((a, b) => parseFloat(a) + parseFloat(b.transfer_qty||0), 0) }}</b></td>
-                                                <td colspan="2"></td>
+                                                <td></td>
+                                                <td style="text-align: center;"><b>{{ resultData.accessories.reduce((a, b) => parseFloat(a) + parseFloat(b.ctn_qty||0), 0) }}</b></td>
+                                                <td></td>
                                             </tr>
                                         </template>
                                     </tbody>
@@ -823,6 +827,7 @@
                                             <th  style="text-align: center;">Description</th>
                                             <th  style="text-align: center;">Quantity</th>
                                             <th  style="text-align: center;">UOM</th>
+                                            <th  style="text-align: center;">Carton</th>
                                             <th  style="text-align: center;">Remarks</th>
                                         </tr>
                                     </thead>
@@ -849,12 +854,15 @@
                                                 </td>
                                                 <td style="text-align: center;">{{ acc.transfer_qty }}</td>
                                                 <td style="text-align: center;text-transform: uppercase;">{{ acc.uom_id ? $parent.attributes.uom[acc.uom_id]?.label : '' }}</td>
+                                                <td style="text-align: center;">{{ acc.ctn_qty }}</td>
                                                 <td style="text-align: center;">{{ acc.remarks }}</td>
                                             </tr>
                                             <tr>
                                                 <td colspan="7" style="text-align: right;"><b>Total</b></td>
                                                 <td style="text-align: center;"><b>{{ resultData.accessories.reduce((a, b) => parseFloat(a) + parseFloat(b.transfer_qty||0), 0) }}</b></td>
-                                                <td colspan="2"></td>
+                                                <td></td>
+                                                <td style="text-align: center;"><b>{{ resultData.accessories.reduce((a, b) => parseFloat(a) + parseFloat(b.ctn_qty||0), 0) }}</b></td>
+                                                <td></td>
                                             </tr>
                                         </template>
                                     </tbody>

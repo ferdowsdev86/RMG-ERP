@@ -1311,7 +1311,7 @@ export default {
             return _data;
           });
 
-          let raw_material_bills = this.options.responseData.filter((el) => el.subject.bill_receive_type == 24);
+          //let raw_material_bills = this.options.responseData.filter((el) => el.subject.bill_receive_type == 24);
           this.options.links = res.data.links;
           this.options.meta = res.data.meta;
           this.options.loader = false;

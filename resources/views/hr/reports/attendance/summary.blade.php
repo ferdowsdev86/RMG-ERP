@@ -215,14 +215,19 @@
 					<th class="center">Absent (%)</th>
 					<th class="center">Leave (%)</th>
 				</tr>
+				<!-- $slevPer = round($sot->l/($sot->t-$sot->a)*100,2); -->
 				@foreach($attSummary as $key => $ot)
 					@php $shiftCount = count($shiftWiseAttSumm[$key]) + 1; $index = 0; @endphp
 					@foreach($shiftWiseAttSumm[$key] as $keys => $sot)
 					<tr>
 						@php 
 							$sctot = $sot->t - $sot->u;
+							$denominator = ($sot->t - $sot->a);
 							$sperot = round(($sot->a/($sctot == 0?1:$sctot))*100,2);
-							$slevPer = round($sot->l/($sot->t-$sot->a)*100,2);
+							$slevPer = round(
+							    $sot->l / ($denominator == 0 ? 1 : $denominator) * 100,
+							    2
+							);
 						@endphp
 						@if($index == 0)
 						<td rowspan="{{ $shiftCount }}">
@@ -247,10 +252,12 @@
 					</tr>
 					@endforeach
 					<tr class="table-info">
+						<!-- $levPer = round($ot->l/($ot->t-$ot->a)*100,2); -->
 						@php 
 							$ctot = $ot->t - $ot->u;
+							$cDenominator = $ot->t - $ot->a;
 							$perot = round(($ot->a/($ctot == 0?1:$ctot))*100,2);
-							$levPer = round($ot->l/($ot->t-$ot->a)*100,2);
+							$levPer = $cDenominator == 0 ? 0 : round(($ot->l / $cDenominator) * 100, 2);
 						@endphp
 						<!-- <td>
 							@if($key == 1) OT @else NonOT @endif

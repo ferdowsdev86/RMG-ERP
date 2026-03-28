@@ -51,7 +51,7 @@
                       <thead>
                         <tr>
                           <th class="sticky-head table-bg-primary" style="text-align:center;" v-if="params.mode !== 'list'">
-                            <input type="checkbox" id="check_all" v-model="isCheckAll" @click='checkAll($event)'>
+                            <!-- <input type="checkbox" id="check_all" v-model="isCheckAll" @click='checkAll($event)'> -->
                           </th>
                           <th class="sticky-head table-bg-primary" style="text-align:center;">Unit</th>
                           <th class="sticky-head table-bg-primary" style="text-align:center;" v-if="params.mode == 'list'">Production&nbsp;Date</th>
@@ -101,7 +101,7 @@
                           <template v-for="(order,i) in result_data">
                             <tr :style="order.bg_color">
                               <td class="text-center" v-if="params.mode !== 'list'">
-                                  <input v-if="parseFloat(order.unit_post_cm) != 0" type="checkbox" v-model="order_ids" :id="'checkbox_'+i" :value="order.order_id" @change='updateCheckall($event, order.order_id)'>
+                                  <!-- <input v-if="parseFloat(order.unit_post_cm) != 0" type="checkbox" v-model="order_ids" :id="'checkbox_'+i" :value="order.order_id" @change='updateCheckall($event, order.order_id)'> -->
                               </td>
                               <td style="text-align:center;">{{ order.unit }}</td>
                               <td style="text-align:center;" v-if="params.mode == 'list'">{{ order.production_date }}</td>
@@ -169,7 +169,7 @@
                       </tbody>
                     </table>
                   </div>
-                  <div class="panel-footer pt-4" v-if="params.mode == 'close_open'">
+                  <!-- <div class="panel-footer pt-4" v-if="params.mode == 'close_open'">
                     <div class='row'>
                       <div class="col-md-6 pr-0">
                           
@@ -186,8 +186,8 @@
                               <button type="button" class="btn btn-outline-success" @click="onClickUpdate()"> <i class="fa fa-save"></i> Update</button>
                           </div>
                       </div>
-                  </div>  
-                  </div>
+                    </div>  
+                  </div> -->
                 </div>  
               </div>
             </div>

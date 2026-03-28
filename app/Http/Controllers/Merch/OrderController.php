@@ -3096,6 +3096,27 @@ class OrderController extends Controller
                 ->where('b.order_id', $id)
                 ->groupBy('a.mr_order_entry_order_id')
                 ->first();
+            // gsl prod
+            $getGslProduction = DB::table('mbm_os.os_daily_productions')
+                ->selectRaw('mr_order_id as order_id, po_id,
+                    SUM(cutting_qty) as cutting_qty, 
+                    SUM(sewing_qty) as sewing_qty,
+                    SUM(wash_qty) as wash_qty, 
+                    SUM(finish_qty) as finish_qty, 
+                    SUM(packing_qty) as packing_qty, 
+                    SUM(ship_qty) as ship_qty
+                ')
+                ->where('mr_order_id', $id)
+                ->groupBy('mr_order_id')
+                ->first();
+            
+            if ($getGslProduction ) {
+                $prodOrd->cutting   += $getGslProduction->cutting_qty;
+                $prodOrd->sewing    += $getGslProduction->sewing_qty;
+                $prodOrd->finishing += $getGslProduction->finish_qty;
+                $prodOrd->packing   += $getGslProduction->packing_qty;
+            }
+            
 
             $shipQty = DB::table('mbmcomm.export_child_po_info')->where('mr_order_entry_order_id', $id)->whereNull('hub_export_master_id')->sum('inv_qty');
      

@@ -9,6 +9,7 @@ use App\Models\Merch\MrBookingMaster;
 use App\Models\StoreInventory\StAccessoriesDetail;
 use App\Models\StoreInventory\StInventory;
 use App\Models\StoreInventory\StockBooking;
+use App\Packages\QueryExtra\QueryExtra;
 use App\Traits\FileUpload;
 use Illuminate\Support\Facades\DB;
 
@@ -258,7 +259,7 @@ class NewBookingService
             ->selectRaw("
                 s.stl_no, o.order_code, i.id, i.order_id, i.unit_id, i.clr_id, i.art_id, i.roll,
                 CONCAT_WS('-', i.clr_id, i.art_id) as clr_art,
-                i.remaining_qty as qty
+                i.remaining_qty as qty, i.qty as receive_qty
             ")
             ->leftJoin('mbm_store_inventory.gate_in as gi', 'i.gate_in_id', 'gi.id')
             ->leftJoin('mr_order_entry as o', 'i.order_id', 'o.order_id')
@@ -292,7 +293,7 @@ class NewBookingService
                         $ord->checked = false;
                         $ord->qty_yds = 0;
                         $ord->rolls = collect($o)->map(function($r){
-                            return collect($r)->only(['id', 'roll', 'qty', 'checked'])->merge(['checked'=>false]);
+                            return collect($r)->only(['id', 'roll', 'qty', 'checked', 'receive_qty'])->merge(['checked'=>false]);
                         });
                         return $ord;
                     })->values();
@@ -310,7 +311,7 @@ class NewBookingService
                 s.stl_no, o.order_code, i.id, i.order_id, i.unit_id, i.clr_id, i.art_id, i.roll,
                 CONCAT_WS('-', i.clr_id, i.art_id) as clr_art,
                 CONCAT_WS('-', i.order_id, i.clr_id) as ord_clr,
-                i.remaining_qty as qty,
+                i.remaining_qty as qty, i.qty as receive_qty,
                 (CASE
                     WHEN o.order_type = '1' THEN 'Bulk'
                     WHEN o.order_type = '2' THEN 'Sample'
@@ -354,7 +355,7 @@ class NewBookingService
                         $ord->total_yds = collect($o->sum('qty'))??0;
                         $ord->order_code = $obj->order_code;
                         $ord->order_type = $obj->order_type;
-                        $ord->order_id = $oKey;
+                        $ord->order_id = $obj->order_id;
                         $ord->stl_no = $obj->stl_no;
                         $ord->clr_name = ($clr->clr_name??null) . ($clr->clr_addt_name ? ' | ' . $clr->clr_addt_name : '');
                         $ord->clr_addt_name = $clr->clr_addt_name??null;
@@ -363,7 +364,7 @@ class NewBookingService
                         $ord->checked = false;
                         $ord->qty_yds = 0;
                         $ord->rolls = collect($o)->map(function($r){
-                            return collect($r)->only(['id', 'roll', 'qty', 'checked'])->merge(['checked'=>false]);
+                            return collect($r)->only(['id', 'roll', 'receive_qty', 'qty', 'checked'])->merge(['checked'=>false]);
                         });
                         return $ord;
                     })->values();
@@ -1559,55 +1560,17 @@ class NewBookingService
                             continue;
                         }
 
-                        if(in_array($item->ref_item, ['fabric', 'pocketing', 'interlining'])) {
+                        if(in_array($item->ref_item, ['fabric', 'pocketing', 'interlining', 'auxiliary fabric'])) {
                             $stockData = json_decode($detail['stock_data'] ?? '[]', true) ?? [];
                             if(!empty($stockData)) {
-                                $rollNo = collect($stockData)
-                                    ->pluck('roll')
-                                    ->filter()
-                                    ->unique()
-                                    ->values()
-                                    ->toArray();
-                                    
-                                // update stock roll
-                                if(count($rollNo) > 0) {
-                                    DB::transaction(function () use ($rollNo, $booking_master_data, $item, $detail) {
-                                        $now = now();
-                                        DB::table('mbm_store_inventory.fabric_color_rolls')
-                                            ->whereIn('roll_no', $rollNo)
-                                            ->update([
-                                                'unit_id'         => $booking_master_data->unit_id,
-                                                'order_id'        => $item->order_id,
-                                                'item_id'         => $item->mr_cat_item_id,
-                                                'aw_clr_id'       => $detail['clr_id'],
-                                                // 'aw_clr_name'     => $item->costing_clr_name,
-                                                'assign_bom_id'   => $item->bom_id,
-                                                'updated_at'      => $now,
-                                                'assign_datetime' => $now,
-                                            ]);
-
-                                        DB::table('mbm_store_inventory.st_inventory')
-                                            ->whereIn('roll', $rollNo)
-                                            ->update([
-                                                'unit_id'     => $booking_master_data->unit_id,
-                                                'order_id'    => $item->order_id,
-                                                'item_id'     => $item->mr_cat_item_id,
-                                                'clr_id'      => $detail['clr_id'],
-                                                // 'clr_id'      => $item->costing_clr_id,
-                                                'bom_id'      => $item->bom_id,
-                                                'booking_qty' => DB::raw('remaining_qty'),
-                                                'roll_stage'  => 1,
-                                            ]);
-
-                                    });
-                                }
-                                $stockRoll = array_merge($stockRoll, $rollNo);
+                                /*$stockRollData = collect($stockData);
+                                $rollNo = $stockRollData->pluck('roll')->filter()->unique()->values()->all();
+                                $stockRoll = array_merge($stockRoll, $rollNo);*/
 
                                 foreach ($stockData as $key => $inv) {
-                                    // dd($inv);
                                     $stockBookInsert[] = [
                                         'sinv_id' => $inv['id'],
-                                        'ref_sinv_id' => $inv['id'],
+                                        'ref_sinv_id' => $inv['ref_id'],
                                         'order_id' => $booking_row[$detail['booking_id']]->order_id ?? null,
                                         'previous_order_id' => $inv['order_id'],
                                         'bom_id' => $booking_row[$detail['booking_id']]->bom_id ?? null,
@@ -1779,9 +1742,7 @@ class NewBookingService
                     return $data['message'] = 'Booking files upload failed!';
                 }
             }
-
-            // dd($stockRoll);
-
+            // dd($stockBookInsert);
             // insert booking stock
             if(count($stockBookInsert) > 0) {
                 StockBooking::insert($stockBookInsert);
@@ -1949,9 +1910,40 @@ class NewBookingService
     }
 
     public function storeSingleLayerBookingDetails($item,$booking_master_data,$booking_data){
+
         $details_data = [];
         $ordInv = [];
-        // dd($item,$booking_master_data,$booking_data);
+
+        $checkedRolls = collect($item->booking_data)
+            ->where('adjustment_yds', '>', 0)
+            ->pluck('adjustment_stock')
+            ->flatten(1)
+            ->pluck('rolls')
+            ->flatten(1)
+            ->filter(function ($roll) {
+                return $roll->checked;
+                    // && (float)$roll->receive_qty > (float)$roll->qty;
+            })
+            ->values();
+        $checkRollNos = $checkedRolls->pluck('roll')->unique()->values();
+        $getFabricColor = [];
+        $getInventory = [];
+        if ($checkRollNos->isNotEmpty()) {
+            $getFabricColor = DB::table('mbm_store_inventory.fabric_color_rolls')
+                ->whereIn('roll_no', $checkRollNos)
+                ->get()
+                ->keyBy('roll_no');
+            $getInventory = DB::table('mbm_store_inventory.st_inventory')
+                ->whereIn('roll', $checkRollNos)
+                ->get()
+                ->keyBy('roll');
+        }
+
+        // $invDelete = [];
+        $invUpdate = [];
+        // $invInsert = [];
+        $fabInsert = [];
+        $fabUpdate = [];
         foreach ($item->booking_data as $data) {
             $adjustmentQty = is_numeric($data->adjustment_yds ?? null)
                 ? (float) $data->adjustment_yds
@@ -1966,12 +1958,121 @@ class NewBookingService
                     foreach ($data->adjustment_stock as $stocks) {
                         foreach ($stocks->rolls as $st_info) {
                             if ($st_info->checked) {
-                                $adjustmentInfo[] = [
-                                    'id' => $st_info->id ?? null,
-                                    'roll' => $st_info->roll ?? null,
-                                    'qty'  => (float) ($st_info->qty ?? 0),
-                                    'order_id' => $stocks->order_id
-                                ];
+                                // data prepare
+                                $fabData = $getFabricColor[$st_info->roll];
+                                $invData = $getInventory[$st_info->roll];
+                                if((float)$st_info->receive_qty > (float)$st_info->qty) {
+                                    $issueYds = round((float)$st_info->receive_qty - (float)$st_info->qty, 2);
+                                    $remainingYds = round((float)$st_info->qty, 2);
+                                    $newRollNo = $st_info->roll.'01';
+                                    // fabric color roll update / insert
+                                    
+                                    $fabArray = (array) $fabData;
+                                    // remove id to allow new insert
+                                    unset($fabArray['id']);
+                                    $fabInsert[] = array_merge($fabArray, [
+                                        'unit_id'          => $booking_master_data['unit_id'],
+                                        'roll_no'          => $newRollNo,
+                                        'inv_yds'          => $remainingYds,
+                                        'act_yds'          => $remainingYds,
+                                        'ref_inv_yds'      => $fabData->inv_yds,
+                                        'ref_act_yds'      => $fabData->act_yds,
+                                        'ref_fcr_id'       => $fabData->id,
+                                        'div_yds'          => $issueYds,
+                                        'inv_mtr'          => round($remainingYds * 0.9144, 2),
+                                        'aw_clr_id'        => $data->clr_id,
+                                        'aw_clr_name'      => $data->clr_name,
+                                        'aw_clr_addt_name' => $data->clr_addt_name,
+                                        'item_id'          => $booking_data['mr_cat_item_id'],
+                                        'assign_bom_id'    => $booking_data['mr_order_bom_costing_booking_id'],
+                                        'order_id'         => $booking_data['order_id'],
+                                        'assign_datetime'  => now(),
+                                        'created_at'       => now(),
+                                        'updated_at'       => now(),
+                                    ]);
+
+                                    $fabUpdate[] = [
+                                        'data' => [
+                                            'unit_id' => $booking_master_data['unit_id'],
+                                            'inv_yds' => $issueYds,
+                                            'act_yds' => $issueYds,
+                                            'inv_mtr' => round($issueYds * 0.9144, 2)
+                                        ],
+                                        'keyval' => $fabData->id
+                                    ];
+                                    // inventory
+                                    
+                                    $invArray = (array) $invData;
+                                    // remove id to allow new insert
+                                    unset($invArray['id']);
+                                    $invInsert = array_merge($invArray, [
+                                        'unit_id'          => $booking_master_data['unit_id'],
+                                        'roll'             => $newRollNo,
+                                        'clr_id'           => $data->clr_id,
+                                        'order_id'         => $booking_data['order_id'],
+                                        'item_id'          => $booking_data['mr_cat_item_id'],
+                                        'bom_id'           => $booking_data['mr_order_bom_costing_booking_id'],
+                                        'qty'              => $remainingYds,
+                                        'remaining_qty'    => $remainingYds,
+                                        'roll_stage'       => 1,
+                                        'issued_qty'       => 0,
+                                        'booking_qty'      => $remainingYds,
+                                        'laysheet_remaining_qty' => null,
+                                        'laysheet_status' => 0,
+                                        'created_at'       => now(),
+                                        'updated_at'       => now(),
+                                    ]);
+                                    $refInvId = DB::table('mbm_store_inventory.st_inventory')->insertGetId($invInsert);
+                                    $invUpdate[] = [
+                                        'data' => [
+                                            'unit_id'       => $booking_master_data['unit_id'],
+                                            'qty'           => $issueYds,
+                                            'remaining_qty' => 0,
+                                            'laysheet_remaining_qty' => 0,
+                                            'issued_qty'    => $issueYds,
+                                            'roll_stage'    => 99,
+                                            'updated_at'    => now(),
+                                        ],
+                                        'keyval' => $invData->id
+                                    ];
+                                } else {
+                                    $fabUpdate[] = [
+                                        'data' => [
+                                            'unit_id'          => $booking_master_data['unit_id'],
+                                            'order_id'         => $booking_data['order_id'],
+                                            'item_id'          => $booking_data['mr_cat_item_id'],
+                                            'aw_clr_id'        => $data->clr_id,
+                                            'aw_clr_name'      => $data->clr_name,
+                                            'aw_clr_addt_name' => $data->clr_addt_name,
+                                            'assign_bom_id'    => $booking_data['mr_order_bom_costing_booking_id'],
+                                            'assign_datetime'  => now(),
+                                            'updated_at'       => now(),
+                                        ],
+                                        'keyval' => $fabData->id
+                                    ];
+
+                                    $invUpdate[] = [
+                                        'data' => [
+                                            'unit_id'     => $booking_master_data['unit_id'],
+                                            'order_id'    => $booking_data['order_id'],
+                                            'item_id'     => $booking_data['mr_cat_item_id'],
+                                            'clr_id'      => $data->clr_id,
+                                            'bom_id'      => $booking_data['mr_order_bom_costing_booking_id'],
+                                            'booking_qty' => $invData->remaining_qty,
+                                            'roll_stage'  => 1,
+                                            'updated_at'  => now(),
+                                        ],
+                                        'keyval' => $invData->id
+                                    ];
+                                    $refInvId = $invData->id;
+                                }
+
+                                $adjustmentInfo[] = collect($st_info)->only(['roll', 'qty', 'order_id', 'receive_qty'])
+                                                ->merge([
+                                                    'id' => $invData->id,
+                                                    'ref_id' => $refInvId,
+                                                    'order_id' => $stocks->order_id
+                                                ]);
 
                                 $ordInv[] = $st_info->roll;
                             }
@@ -2018,7 +2119,37 @@ class NewBookingService
             }
             
         }
-        
+
+        // insert/update
+        if(count($fabInsert) > 0) {
+            collect($fabInsert)->chunk(50)->each(function ($chunk) {
+                DB::table('mbm_store_inventory.fabric_color_rolls')->insertOrIgnore($chunk->toArray());
+            });
+        }
+
+        if(count($fabUpdate) > 0) {
+            $chunkedFab = array_chunk($fabUpdate, 50);
+            foreach ($chunkedFab as $key => $update) {
+                if(count($update) > 0){
+                    (new QueryExtra)
+                    ->table('mbm_store_inventory.fabric_color_rolls')
+                    ->whereKey('id')
+                    ->bulkup($update);
+                }
+            }
+        }
+
+        if(count($invUpdate) > 0) {
+            $chunkedInv = array_chunk($invUpdate, 50);
+            foreach ($chunkedInv as $key => $update) {
+                if(count($update) > 0){
+                    (new QueryExtra)
+                    ->table('mbm_store_inventory.st_inventory')
+                    ->whereKey('id')
+                    ->bulkup($update);
+                }
+            }
+        }
 
         return $details_data;
     }

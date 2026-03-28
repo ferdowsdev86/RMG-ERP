@@ -1017,95 +1017,191 @@
                 </div>
             </div>
         </div>
-        <div v-if="orderDetailsModal" class="modal fade show" id="smallModal" tabindex="-1" role="dialog" style="display: block;background: rgba(0, 0, 0, 0.5);">
-            <div class="modal-dialog modal-lg" role="document" >
+
+        <div v-if="orderDetailsModal" role="dialog" aria-labelledby="right_modal_item" id="right_modal_item"
+            class="modal fade right show" aria-modal="true" style="display: block;background:rgba(0,0,0,0.5);">
+            <div class="modal-dialog modal-lg" role="document" style="width: 95% !important;">
                 <div class="modal-content">
                     <div class="modal-header py-2">
-                        <h6 class="modal-title font-weight-bold">{{ order_title }}</h6>
-                        <button @click="orderDetailsModal=false" type="button" class="close btn-sm" data-dismiss="modal">
-                            <i class="fa fa-times-circle  text-danger"></i>
-                        </button>
+                        <div class="col-md-6 d-flex py-0">
+                            <a class="view prev_btn-job" @click="orderDetailsModal=false" data-toggle="tooltip" data-dismiss="modal"
+                                data-placement="top" title="" data-original-title="Back to List">
+                                <i class="las la-chevron-left"></i>
+                            </a>
+                            <h5 class="modal-title right-modal-title text-center capitalize font-weight-bold"  id="modal-title-right" style="text-transform: capitalize;">{{ order_title }} (Booking Qty : {{ booking_qty }})</h5>
+
+                        </div>
+                        <div class="col-md-6 text-right py-0"></div>
                     </div>
                     <div class="modal-body py-2">
-                        
+                        <div class="col-md-12 p-0" style="height:calc(100vh - 80px);overflow: scroll;">
                             <template v-if="order_details_type == 'Order Receive Details'">
-                                <table class="table table-bordered table-sm">
-                                <thead class="bg-primary text-center">
-                                    <tr>
-                                        <th>SL</th>
-                                        <th>Order No</th>
-                                        <th>Color</th>
-                                        <th>Qty (Yds)</th>
-                                    </tr>
-                                </thead>
-                                <tbody>
-                                    <tr v-for="(color,i) in order_details" class="text-center">
-                                        <td>{{ i+1 }}</td>
-                                        <td>{{ Number(color.order_id) === Number(color.ref_order_id) ? order_code : color.ref_order_code }}</td>
-                                        <td>{{ color.clr_name }}</td>
-                                        <td>{{ color.qty }}</td>
-                                    </tr>
-                                    <tr  class="text-center">
-                                        <td colspan="3" class="text-right"><b>Total</b></td>
-                                        <td><b>{{ (order_details.reduce((total,{qty}) => Number(total)+Number(qty||0),0)).toFixed(2) }}</b></td>
-                                    </tr>
-                                </tbody>
-                                </table>
-                                <template v-if="order_allocated_data.length">
-                                    <h4 style="width: 300px;margin: 0px auto;text-align: center;font-weight: bold;">{{ order_code }} Allocation History</h4>
-                                    <table class="table table-bordered table-sm">
+                                <table class="table table-bordered table-sm w-100 order-table">
                                     <thead class="bg-primary text-center">
-                                        <tr>
-                                            <th>SL</th>
-                                            <th>Allocated Order</th>
-                                            <th>Receive Color</th>
-                                            <th>Allocated Color</th>
+                                        <tr class="sticky-head">
+                                            <th>Order No</th>
+                                            <th>Color</th>
                                             <th>Qty (Yds)</th>
+                                            <th>Receive From Other's</th>
                                         </tr>
+                                       
                                     </thead>
                                     <tbody>
-                                        <tr v-for="(color,i) in order_allocated_data" class="text-center">
-                                            <td>{{ i+1 }}</td>
-                                            <td>{{ color.to_order_code }}</td>
-                                            <td>{{ color.from_clr_name }}</td>
-                                            <td>{{ color.to_clr_name }}</td>
-                                            <td>{{ color.qty }}</td>
-                                        </tr>
+                                        <template v-if="Object.values(order_details.colors).length">
+                                            <template v-for="(clr,c) in Object.values(order_details.colors)">
+                                                <tr class="text-center" :key="`${c}_clr`">
+                                                    <td v-if="c===0" style="vertical-align: top;" :rowspan="Object.values(order_details.colors).length">{{ order_code }}</td>
+                                                    <td >{{ clr.clr_name }}</td>
+                                                    <td class="text-right">{{ clr.qty }}</td>
+                                                    <td  v-if="c===0" style="vertical-align: top;padding: 0 !important;" :rowspan="Object.values(order_details.colors).length">
+                                                        <table v-if="Object.values(order_details.received_orders).length" class="table table-bordered table-sm w-100 m-0">
+                                                            <thead>
+                                                                <tr class="bg-primary">
+                                                                    <th>Order</th>
+                                                                    <th>Color</th>
+                                                                    <th>Qty (Yds)</th>
+                                                                </tr>
+                                                            </thead>
+                                                            <tbody>
+                                                                <template v-for="(ord,o) in Object.values(order_details.received_orders)">
+                                                                    <tr v-for="(clr,c) in Object.values(ord.colors)">
+                                                                        <td v-if="c===0" :rowspan="getOrderRowspan(ord)"> {{ ord.ref_order_code }}</td>
+                                                                        <td>{{ clr.clr_name }}</td>
+                                                                        <td class="text-right">{{ clr.qty }}</td>
+                                                                    </tr>
+                                                                </template>
+                                                            </tbody>
+                                                        </table>
+                                                    </td>
+                                                </tr>
+                                               
+                                            </template>
+                                             <tr class="table-info">
+                                                <td colspan="2"><b>Total</b></td>
+                                                <td class="text-right"><b>{{ order_details.total_same_order_qty }}</b></td>
+                                                <td class="text-right"><b>{{ order_details.total_ref_order_qty }}</b></td>
+                                            </tr>
+                                            <tr class="table-success">
+                                                <td colspan="2"><b>Grand Total</b></td>
+                                                <td></td>
+                                                <td class="text-right"><b>{{ Number(order_details.total_same_order_qty) + Number(order_details.total_ref_order_qty) }}</b></td>
+                                            </tr>
+                                            <tr class="table-warning">
+                                                <td colspan="2"><b>Balance</b></td>
+                                                <td></td>
+                                                <td class="text-right"><b>{{ Number(booking_qty) > (Number(order_details.total_same_order_qty)+Number(order_details.total_ref_order_qty)) ?  
+                                                         Number(booking_qty) - (Number(order_details.total_same_order_qty)+Number(order_details.total_ref_order_qty)) : 0}}</b></td>
+                                            </tr>
+                                        </template>
+                                        <!-- <template v-for="(ord,o) in order_details" >
+                                            <template v-for="(clr,c) in ord.colors" >
+                                                <template v-if="clr.allocated_orders && clr.allocated_orders.length">
+                                                    <template v-for="(color,i) in clr.allocated_orders">
+                                                        <tr class="text-center">
+                                                            <td v-if="c===0 && i===0" class="align-top"
+                                                                :rowspan="getOrderRowspan(ord)">
+                                                                {{ o+1 }}
+                                                            </td>
+                                                            <td v-if="c===0 && i===0" class="align-top"
+                                                                :rowspan="getOrderRowspan(ord)">
+                                                                {{ Number(ord.order_id) === Number(ord.ref_order_id)
+                                                                    ? order_code
+                                                                    : ord.ref_order_code }}
+                                                            </td>
+                                                            <td v-if="i===0" class="align-top"
+                                                                :rowspan="clr.allocated_orders.length">
+                                                                {{ clr.clr_name }}
+                                                            </td>
+                                                            <td v-if="i===0" class="align-top"
+                                                                :rowspan="clr.allocated_orders.length">
+                                                                {{ clr.qty }}
+                                                            </td>
+
+                                                            <td class="align-top">{{ color.to_order_code }}</td>
+                                                            <td class="align-top">{{ color.from_clr_name }}</td>
+                                                            <td class="align-top">{{ color.to_clr_name }}</td>
+                                                            <td class="align-top">{{ color.qty }}</td>
+
+                                                            <td class="align-top" v-if="c===0 && i===0"
+                                                                :rowspan="getOrderRowspan(ord)+1">
+                                                                <b>Total Booking Qty: {{ booking_qty }}</b><br>
+                                                                <b>Total Qty: {{ getOrderTotal(ord) }}</b>
+                                                            </td>
+
+                                                        </tr>
+                                                    </template>
+                                                </template>
+                                                <template v-else>
+
+                                                    <tr class="text-center">
+
+                                                        <td v-if="c===0"
+                                                            :rowspan="getOrderRowspan(ord)">
+                                                            {{ o+1 }}
+                                                        </td>
+
+                                                        <td v-if="c===0"
+                                                            :rowspan="getOrderRowspan(ord)">
+                                                            {{ Number(ord.order_id) === Number(ord.ref_order_id)
+                                                                ? order_code
+                                                                : ord.ref_order_code }}
+                                                        </td>
+
+                                                        <td>{{ clr.clr_name }}</td>
+                                                        <td>{{ clr.qty }}</td>
+                                                        <td colspan="4"></td>
+                                                        <td v-if="c===0"
+                                                            :rowspan="getOrderRowspan(ord)">
+
+                                                        </td>
+
+                                                    </tr>
+
+                                                </template>
+                                                <tr class="text-center"
+                                                    v-if="isLastColor(ord, c)">
+                                                    <td colspan="3" class="text-right"><b>Total</b></td>
+                                                    <td><b>{{ getOrderTotal(ord) }}</b></td>
+                                                    <td colspan="3"></td>
+                                                    <td><b>{{ getAllocatedTotal(ord) }}</b></td>
+                                                </tr>
+                                            </template>
+                                        </template>
                                         <tr  class="text-center">
-                                            <td colspan="4" class="text-right"><b>Total</b></td>
-                                            <td><b>{{ (order_allocated_data.reduce((total,{qty}) => Number(total)+Number(qty||0),0)).toFixed(2) }}</b></td>
-                                        </tr>
+                                            <td colspan="3" class="text-right"><b>Grand Total</b></td>
+                                            <td><b>{{ (order_details.flatMap(ord => ord.colors).reduce((total,{qty}) => Number(total)+Number(qty||0),0)).toFixed(2) }}</b></td>
+                                            <td colspan="5"></td>
+                                        </tr> -->
                                     </tbody>
-                                    </table>
-                                </template>
+                                </table>
                                
 
 
                             </template>
                             <template v-else>
                                 <table class="table table-bordered table-sm">
-                                <thead class="bg-primary text-center">
-                                    <tr>
-                                        <th>SL</th>
-                                        <th>Color</th>
-                                        <th>Qty (Yds)</th>
-                                    </tr>
-                                </thead>
-                                <tbody>
-                                    <tr v-for="(color,i) in order_details" class="text-center">
-                                        <td>{{ i+1 }}</td>
-                                        <td>{{ color.clr_name }}</td>
-                                        <td>{{ color.qty }}</td>
-                                    </tr>
-                                    <tr  class="text-center">
-                                        <td colspan="2" class="text-right"><b>Total</b></td>
-                                        <td><b>{{ (order_details.reduce((total,{qty}) => Number(total)+Number(qty||0),0)).toFixed(2)}}</b></td>
-                                    </tr>
-                                </tbody>
+                                    <thead class="bg-primary text-center">
+                                        <tr>
+                                            <th>SL</th>
+                                            <th>Color</th>
+                                            <th>Qty (Yds)</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        <tr v-for="(color,i) in order_details" class="text-center">
+                                            <td>{{ i+1 }}</td>
+                                            <td>{{ color.clr_name }}</td>
+                                            <td>{{ color.qty }}</td>
+                                        </tr>
+                                        <tr  class="text-center">
+                                            <td colspan="2" class="text-right"><b>Total</b></td>
+                                            <td><b>{{ (order_details.reduce((total,{qty}) => Number(total)+Number(qty||0),0)).toFixed(2)}}</b></td>
+                                        </tr>
+                                    </tbody>
                                 </table>
                             </template>
                             
-                        </table>
+                        </div>
                     </div>
                 </div>
             </div>
@@ -1126,7 +1222,7 @@ export default {
             orderDetailsModal:false,
             actualQtyModal:false,
             order_title:null,
-            order_details:[],
+            order_details:null,
             order_allocated_data:[],
             actualQtyData:{},
             report_data:{},
@@ -1175,6 +1271,7 @@ export default {
             },
             order_details_type:null,
             order_code:null,
+            booking_qty:null
         };
     },
     props: ['units','default_unit','buyers','cutting_permission', 'input'],
@@ -1214,14 +1311,63 @@ export default {
 
     },
     methods: {
+        getOrderRowspan(ord) {
+            let rows = 0;
+
+            ord.colors.forEach(clr => {
+                if (clr.allocated_orders && clr.allocated_orders.length > 0) {
+                    rows += clr.allocated_orders.length;
+                } else {
+                    rows += 1;
+                }
+            });
+
+            return rows;
+        },
+
+        getOrderTotal(ord) {
+            let allocated = 0;
+            let colors = 0;
+
+            ord.colors.forEach(clr => {
+                colors += Number(clr.qty || 0);
+
+                if (clr.allocated_orders && clr.allocated_orders.length) {
+                    allocated += clr.allocated_orders.reduce(
+                        (t, { qty }) => t + Number(qty || 0), 0
+                    );
+                }
+            });
+
+            return (allocated + colors).toFixed(2);
+        },
+
+        isLastColor(ord, c) {
+            return c === ord.colors.length - 1;
+        },
+        getAllocatedTotal(ord) {
+            let total = 0;
+
+            ord.colors.forEach(clr => {
+                if (clr.allocated_orders && clr.allocated_orders.length) {
+                    total += clr.allocated_orders.reduce(
+                        (t, { qty }) => t + Number(qty || 0), 0
+                    );
+                }
+            });
+
+            return total.toFixed(2);
+        },
         showOrderDetails(oc,title)
         {
             this.order_details_type = title;
             this.order_code = oc.order_code;
+            this.booking_qty = oc.order_pi_qty;
             this.order_title=oc.order_code+' '+title;
             this.orderDetailsModal=true;
-            this.order_details=Object.values(title==='Order Receive Details' ? oc.order_rcv_data : oc.order_pi_data);
-            this.order_allocated_data = oc.order_allocated_data;
+            this.order_details = title==='Order Receive Details' ? {} : [];
+            this.order_details= title==='Order Receive Details' ? oc.order_rcv_data : Object.values( oc.order_pi_data);
+            // this.order_allocated_data = oc.order_allocated_data;
         },
         closePartReplaceModal()
         {
@@ -1509,6 +1655,13 @@ export default {
     background: #089bab;
     z-index: 999;
 }
+.sticky-sub-head{
+    position:sticky;
+    top:28px;
+    color: #fff;
+    background: #089bab;
+    z-index: 999;
+}
 .sticky-1{
     position: sticky;
     top: 0;
@@ -1572,5 +1725,17 @@ th, td{
 .custom-table th,
 .custom-table td{
     font-size: 11px !important;
+}
+.order-table th,
+.order-table b,
+.order-table td{
+     font-size: 10px !important;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    max-width: 220px;
+}
+.align-top{
+    vertical-align: top !important;
 }
 </style>

@@ -4246,7 +4246,7 @@ class NewChallanController extends Controller
                 si.id as st_inv_id,g.challan_no,g.gate_in_code,gid.mr_order_bom_costing_booking_id as bom_id,st.stl_no,o.order_code,po.po_no,c.cnt_name,
                 (CASE WHEN cl.clr_addt_name IS NOT NULL THEN CONCAT(cl.clr_name,' (',cl.clr_addt_name,')') ELSE cl.clr_name END) as clr_name,art.art_name,
                 sz.mr_product_pallete_name as size_no,tp.tape_color,sd.shade_name,CONCAT(tx.tex_name,' (',tx.length,'M) ', tx.tex_type) as tex_name,
-                br.name as brand_name,item.item_name,null as transfer_qty,null as os_order_id,null as os_order_code,null as style,null as remarks")
+                br.name as brand_name,item.item_name,null as transfer_qty,null as os_order_id,null as os_order_code,null as style,null as remarks,null as ctn_qty")
             ->whereNotNull('a.barcode')
             ->where('si.unit_id',$request->unit_id)
             ->when($challan_no,fn($q) => $q->where('g.challan_no','LIKE',"%{$challan_no}%"))

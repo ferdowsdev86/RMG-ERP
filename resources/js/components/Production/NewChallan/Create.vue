@@ -1314,7 +1314,8 @@
                                                     <th v-if="inputField.custom_data === 2">BIN Status</th>
                                                     <th>UOM</th>
                                                     <th v-if="inputField.custom_data === 2">Stock Qty</th>
-                                                    <th>Transfer Qty</th>
+                                                    <th>Transfer Qty <button type="button" class="btn btn-sm btn-warning" @click="copyAccData()"><i class="fa fa-clone" aria-hidden="true"></i></button></th>
+                                                    <th>Carton Qty</th>
                                                     <th>Remarks</th>
                                                 </tr>
                                                 <tr v-if="inputField.custom_data === 1" class="table-warning">
@@ -1337,7 +1338,7 @@
                                                     <td>
                                                         <v-select @input="updateUom" :options="Object.values($parent.attributes.uom)" label="label" :reduce="(u => u.value)"></v-select>
                                                     </td>
-                                                    <td colspan="2"></td>
+                                                    <td colspan="3"></td>
                                                 </tr>
                                             </thead>
                                             <tbody>
@@ -1392,17 +1393,27 @@
                                                             @keydown.enter.prevent="focusNext('acc_transfer_qty',i)"
                                                             @keydown.up.prevent="focusPrev('acc_transfer_qty', i)"
                                                             @keydown.down.prevent="focusNext('acc_transfer_qty', i)"
-                                                            @keydown.left.prevent="focusSameRow('acc_remarks', i)"
-                                                            @keydown.right.prevent="focusSameRow('acc_remarks',i)"
+                                                            @keydown.left.prevent="focusSameRow('acc_transfer_qty', i)"
+                                                            @keydown.right.prevent="focusSameRow('acc_ctn_qty',i)"
                                                             :id="`acc_transfer_qty_${i}`" class="form-control text-center" />
+                                                        </td>
+                                                        <td>
+                                                            <input type="number" v-model.number="acc.ctn_qty" min="1" style="min-width:100px;"
+                                                            :ref="`acc_ctn_qty_${i}`" @input="checkAccQty(acc)"
+                                                            @keydown.enter.prevent="focusNext('acc_ctn_qty',i)"
+                                                            @keydown.up.prevent="focusPrev('acc_ctn_qty', i)"
+                                                            @keydown.down.prevent="focusNext('acc_ctn_qty', i)"
+                                                            @keydown.left.prevent="focusSameRow('acc_transfer_qty', i)"
+                                                            @keydown.right.prevent="focusSameRow('acc_remarks',i)"
+                                                            :id="`acc_ctn_qty_${i}`" class="form-control text-center" />
                                                         </td>
                                                         <td>
                                                             <input type="text" v-model="acc.remarks" style="min-width:100px;" :ref="`acc_remarks_${i}`"
                                                             @keydown.enter.prevent="focusNext('acc_remarks',i)"
                                                             @keydown.up.prevent="focusPrev('acc_remarks', i)"
                                                             @keydown.down.prevent="focusNext('acc_remarks', i)"
-                                                            @keydown.left.prevent="focusSameRow('acc_transfer_qty', i)"
-                                                            @keydown.right.prevent="focusSameRow('acc_transfer_qty',i)"
+                                                            @keydown.left.prevent="focusSameRow('acc_ctn_qty', i)"
+                                                            @keydown.right.prevent="focusSameRow('acc_remarks',i)"
                                                             :id="`acc_remarks_${i}`" class="form-control text-center" />
                                                         </td>
                                                     </tr>
@@ -2469,6 +2480,15 @@ export default {
 
     },
     methods: {
+        copyAccData()
+        {
+            if(this.inputField.accessories.length)
+            {
+                this.inputField.accessories.forEach(acc => {
+                    acc.transfer_qty = acc.stock_qty;
+                });
+            }
+        },
         transfer_qty_ck(po){
             if(parseFloat(po.transfer_qty) > parseFloat(po.sewing_qty))
             {

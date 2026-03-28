@@ -2,28 +2,29 @@
 
 namespace App\Services\ProductionTracking;
 
-use Carbon\Carbon;
-use App\Models\Hr\Line;
-use App\Models\Hr\Floor;
-use Illuminate\Http\Request;
-use App\Models\Merch\Operation;
-use App\Models\Merch\PoSizeQty;
-use App\Models\Merch\OrderEntry;
-use App\Models\Merch\ProductSize;
-use Illuminate\Support\Facades\DB;
-use App\Models\Merch\MaterialColor;
-use App\Models\Merch\PurchaseOrder;
-use PhpParser\Node\Expr\Cast\Array_;
-use App\Packages\QueryExtra\QueryExtra;
-use Illuminate\Database\Eloquent\Builder;
-use Illuminate\Support\Facades\Validator;
 use App\Exceptions\UserDisplayableException;
-use App\Models\ProductionTracking\Sewing\DailyLineTarget;
-use App\Models\ProductionTracking\Sewing\DailyProduction;
-use Illuminate\Contracts\Pagination\LengthAwarePaginator;
-use App\Models\ProductionTracking\Sewing\DailyProductionSize;
-use App\Models\ProductionTracking\Sewing\DailyLineTargetDetails;
+use App\Models\Hr\Floor;
+use App\Models\Hr\Line;
+use App\Models\Hr\Unit;
+use App\Models\Merch\MaterialColor;
+use App\Models\Merch\Operation;
+use App\Models\Merch\OrderEntry;
+use App\Models\Merch\PoSizeQty;
+use App\Models\Merch\ProductSize;
+use App\Models\Merch\PurchaseOrder;
 use App\Models\ProductionTracking\Sewing\DailyLineAchivementHistory;
+use App\Models\ProductionTracking\Sewing\DailyLineTarget;
+use App\Models\ProductionTracking\Sewing\DailyLineTargetDetails;
+use App\Models\ProductionTracking\Sewing\DailyProduction;
+use App\Models\ProductionTracking\Sewing\DailyProductionSize;
+use App\Packages\QueryExtra\QueryExtra;
+use Carbon\Carbon;
+use Illuminate\Contracts\Pagination\LengthAwarePaginator;
+use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Validator;
+use PhpParser\Node\Expr\Cast\Array_;
 
 class DailyProductionListService extends BaseService
 {
@@ -1872,22 +1873,38 @@ class DailyProductionListService extends BaseService
                 $currLabel = 'Sewing';
             }
 
-            // ✅ Current Production
+            // ✅ Current Production 
             $currentProductions = DB::table("daily_productions")
-                ->select(
-                    DB::raw("SUM(prod_qty) as total"),
-                    "po_id",
-                    "e_po_no",
-                    "e_clr_name",
-                    "clr_qty"
-                )
-                ->where("prod_unit_id", $request->input['unit_id'])
-                ->where("mr_operation_type_id", $currentOpr)
-                ->where("status", $status[0])
-                ->whereIn("po_id", $groupPoIds)
-                ->groupBy('po_id')
-                ->get()
-                ->keyBy("po_id");
+                    ->select(
+                        DB::raw("SUM(prod_qty) as total"),
+                        "po_id",
+                        "e_po_no",
+                        "e_clr_name",
+                        "clr_qty"
+                    )
+                    ->where("prod_unit_id", $request->input['unit_id'])
+                    ->where("mr_operation_type_id", $currentOpr)
+                    ->where("status", $status[0])
+                    ->whereIn("po_id", $groupPoIds)
+                    ->groupBy('po_id')
+                    ->get()
+                    ->keyBy("po_id");
+
+            if (request()->input['unit_id'] == Unit::CEIL && $type === 'washable') {
+                $currentProductions = DB::table("mr_purchase_order as p")
+                    ->select(
+                        DB::raw("SUM(p.wash_delivery_qty) as total"),
+                        "p.po_id",
+                        "p.po_no as e_po_no",
+                        "c.clr_name as e_clr_name",
+                        "p.po_qty as clr_qty"
+                    )
+                    ->leftJoin("mr_material_color as c", "c.clr_id", "p.clr_id")
+                    ->whereIn("p.po_id", $groupPoIds)
+                    ->groupBy('p.po_id')
+                    ->get()
+                    ->keyBy("po_id");
+            }
 
             // ✅ Next Production
             $nextProductions = DB::table("daily_productions")
@@ -2036,6 +2053,22 @@ class DailyProductionListService extends BaseService
                 ->groupBy('po_id')
                 ->get()
                 ->keyBy("po_id");
+
+            if (request()->input['unit_id'] == Unit::CEIL && $type === 'washable') {
+                $currentProductions = DB::table("mr_purchase_order as p")
+                    ->select(
+                        DB::raw("SUM(p.wash_delivery_qty) as total"),
+                        "p.po_id",
+                        "p.po_no as e_po_no",
+                        "c.clr_name as e_clr_name",
+                        "p.po_qty as clr_qty"
+                    )
+                    ->leftJoin("mr_material_color as c", "c.clr_id", "p.clr_id")
+                    ->whereIn("p.po_id", $groupPoIds)
+                    ->groupBy('p.po_id')
+                    ->get()
+                    ->keyBy("po_id");
+            }
 
             // ✅ Next Production
             $nextProductions = DB::table("daily_productions")

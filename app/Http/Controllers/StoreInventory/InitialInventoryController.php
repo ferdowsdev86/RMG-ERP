@@ -606,6 +606,7 @@ class InitialInventoryController extends Controller
                         ->leftJoin('mr_style as s', 's.stl_id', 'o.mr_style_stl_id')
                         ->where('p.po_id', $poIds)->get()->keyBy('po_id');
           
+                    
                     foreach ($pi['size_details'] as $sd_key => $value) {
                         if($value['receive_qty'] > 0)
                         {
@@ -625,6 +626,7 @@ class InitialInventoryController extends Controller
                                      return response()->json($data);
                                 }
                             }
+
                             $accesoriesDetails[] = [
                                 'gate_in_id'=> $gateIn->id, 
                                 'gate_in_details_id' => $gateInDetails->id, 
@@ -688,7 +690,18 @@ class InitialInventoryController extends Controller
             }else{
                 $data['message'] = 'No PI records found';
             }
-            // dd('ok');
+            if($gateIn->import_master_id && $request->packing_status == 2)
+            {
+                $import_qty = DB::table('mbmcomm.import_child_pi')->where('import_id',$gateIn->import_master_id)->sum('qty');
+                $received_qty = DB::table('mbm_store_inventory.gate_in as gi')
+                ->join("mbm_store_inventory.st_accessories_details as a",'a.gate_in_id','gi.id')
+                ->where('gi.import_master_id',$gateIn->import_master_id)
+                ->sum('receive_qty');
+
+               
+                DB::table('mbmcomm.import_master')->where('id',$gateIn->import_master_id)->update(['store_receive_status' => $received_qty >= $import_qty ? 1 : 2,'packing_status' => 2]);
+            }
+            
             DB::commit();
         } catch (\Exception $e) {
             DB::rollback();
@@ -725,6 +738,7 @@ class InitialInventoryController extends Controller
                 if(!$accesories_details_data->isEmpty())
                 {
                     $acc_code = (int) $accesories_details_data->last()->barcode;
+                    $acc_code++;
                 }else{
                     $acc_code = (int) $this->generateBarcode($gateIn->id);
                 }
@@ -897,7 +911,16 @@ class InitialInventoryController extends Controller
             }else{
                 $data['message'] = 'No PI records found';
             }
-           
+            if($gateIn->import_master_id && $request->packing_status == 2)
+            {
+                $import_qty = DB::table('mbmcomm.import_child_pi')->where('import_id',$gateIn->import_master_id)->sum('qty');
+                $received_qty = DB::table('mbm_store_inventory.gate_in as gi')
+                ->join("mbm_store_inventory.st_accessories_details as a",'a.gate_in_id','gi.id')
+                ->where('gi.import_master_id',$gateIn->import_master_id)
+                ->sum('a.receive_qty');
+                
+                DB::table('mbmcomm.import_master')->where('id',$gateIn->import_master_id)->update(['store_receive_status' => $received_qty >= $import_qty ? 1 : 2,'packing_status' => 2]);
+            }
             DB::commit();
         } catch (\Exception $e) {
             DB::rollback();
@@ -1169,11 +1192,11 @@ class InitialInventoryController extends Controller
 
         if(count($recived_data) > 0)
         {
-             $final_data = collect($recived_data)->merge(collect($pi_data)->whereNotIn('filter_key',$recived_data->pluck('filter_key')->toArray()))->values();
+            $final_data = collect($recived_data)->merge(collect($pi_data)->whereNotIn('filter_key',$recived_data->pluck('filter_key')->toArray()))->values();
         }else{
-             $final_data = $pi_data->values();
+            $final_data = $pi_data->values();
         }
-       
+
         $data = $this->library_data();
         $data['pi_data'] = $final_data;
         $data['gate_in'] = $gate_in;
@@ -1266,9 +1289,23 @@ class InitialInventoryController extends Controller
             cm_pi_zipper_details_id as pi_zipper_details_id, import_child_pi_id, import_child_details_id
         ")
         ->orderBy('id','asc')
-        ->get()
-        ->groupBy('gate_in_details_id')
-        ->toArray();
+        ->get();
+        
+
+        if($gate_in->import_master_id)
+        {
+            $import_child_prev_data = DB::table('mbm_store_inventory.st_accessories_details')
+            ->where('gate_in_id','<>',$gate_in->id)
+            ->whereIn('import_child_pi_id',$acc_details->pluck('import_child_pi_id')->unique()->toArray())
+            ->selectRaw("import_child_pi_id,SUM(receive_qty) as qty")->groupBy('import_child_pi_id')->get()->keyBy('import_child_pi_id');
+
+            $acc_details = $acc_details->map(function($q) use ($import_child_prev_data){
+                $q->prev_rcv_qty = $import_child_prev_data[$q->import_child_pi_id]->qty ?? 0;
+                return $q;
+            });
+        }
+
+        $acc_details = $acc_details->groupBy('gate_in_details_id')->toArray();
 
         $pi_data =   $gate_in_details->map(function($q) use ($acc_details){
             $q->expand = true;
@@ -1532,7 +1569,14 @@ class InitialInventoryController extends Controller
             null as receive_qty,icp.garment_qty as garments_qty,icp.consumption,icp.po_id,cpsd.size_id,null as art_id,
             null as booking_details_id,null as booking_zipper_details_id")
             ->orderBy('icp.id','asc')
-            ->get()
+            ->get();
+        $import_child_prev_data = DB::table('mbm_store_inventory.st_accessories_details')->whereIn('import_child_pi_id',$import_child_details->pluck('import_child_pi_id')->unique()->toArray())
+        ->selectRaw("import_child_pi_id,SUM(receive_qty) as qty")->groupBy('import_child_pi_id')->get()->keyBy('import_child_pi_id');
+
+        $import_child_details =  $import_child_details->map(function($q) use ($import_child_prev_data){
+                $q->prev_rcv_qty = $import_child_prev_data[$q->import_child_pi_id]->qty ?? 0;
+                return $q;
+            })
             ->groupBy('import_child_item_details_id');
    
 

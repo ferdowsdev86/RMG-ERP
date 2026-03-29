@@ -133,7 +133,15 @@
                     <div class="card bg-warning-subtle">
                         <div class="card-body  ">
                             <div class="d-flex align-items-center justify-content-between">
-                                <div class="rounded-circle card-icon bg-warning"><i class="las la-users-cog"></i>
+                                <div class="rounded-circle card-icon bg-warning">
+                                    <a
+                                      data-toggle="tooltip"
+                                      data-placement="top"
+                                      :title="tooltipAbsentText"
+                                      :data-original-title="tooltipAbsentText"
+                                    >
+                                      <i class="las la-users-cog"></i>
+                                    </a>
                                 </div>
                                 <div class="text-center text-warning" style="border-right: 1px solid #ae6d6d; padding-right: 4px;">
                                     <h5 class="text-warning nowrap"> Operator</h5>
@@ -287,6 +295,12 @@
                                             <td class="text-center">{{ numberFormat(load_data?.summary?.salary?.remaining_cost) || 0 }}</td>
                                             <td class="text-center">{{ load_data?.summary?.salary?.remaining_cost_percent || 0 }}%</td>
                                         </tr>
+                                        <!-- <tr>
+                                            <td class="text-center">Advance Partial Cost</td>
+                                            <td></td>
+                                            <td class="text-center">{{ numberFormat(load_data?.summary?.salary?.remaining_cost) || 0 }}</td>
+                                            <td class="text-center">{{ load_data?.summary?.salary?.remaining_cost_percent || 0 }}%</td>
+                                        </tr> -->
                                         
                                     </tbody>
                                     <tfoot>
@@ -935,6 +949,13 @@ export default {
           const currentHour = today.getHours()
 
           return this.fields.report_date === currentDate && currentHour < 22
+        },
+        tooltipAbsentText() {
+            const operatorAbsent = this.load_data?.summary?.operator_absent || 0;
+            const totalAbsent = this.load_data?.summary?.absent || 0;
+            const otherAbsent = totalAbsent - operatorAbsent;
+
+            return `Operator - ${operatorAbsent} , Other - ${otherAbsent}`;
         }
     },
     methods: {
@@ -996,6 +1017,7 @@ export default {
                         ot_amount: 0,
                         other_amount: 0,
                         remaining_cost: 0,
+                        advance_cost: 0,
                         total_payable_percent: 0,
                         salary_payable_percent: 0,
                         attendance_bonus_percent: 0,
@@ -1003,6 +1025,7 @@ export default {
                         ot_amount_percent: 0,
                         other_amount_percent: 0,
                         remaining_cost_percent: 0,
+                        advance_cost_percent: 0,
                     },
                     // other
                     gender: {
@@ -1044,6 +1067,7 @@ export default {
                         summary.salary.incentive_adjust += s.incentive_adjust || 0;
                         summary.salary.ot_amount += s.ot_amount || 0;
                         summary.salary.other_amount += s.other_amount || 0;
+                        summary.salary.advance_cost += s.advance_payment || 0;
                     }
                     /* ------------------------------
                      | Gender summary
@@ -1080,26 +1104,27 @@ export default {
                     ? ((summary.total_mmr_present / summary.present_operator)).toFixed(2)
                     : 0;
                 // salary percent
+                const totalPayable = (summary.salary.total_payable+summary.salary.advance_cost);
                 summary.salary.total_payable_percent = 100;
-                summary.salary.remaining_cost = (summary.salary.total_payable - (summary.salary.salary_payable+summary.salary.ot_amount+summary.salary.other_amount+summary.salary.incentive_adjust+summary.salary.attendance_bonus));
+                summary.salary.remaining_cost = Math.max(0, summary.salary.total_payable - (summary.salary.salary_payable+summary.salary.ot_amount+summary.salary.other_amount+summary.salary.incentive_adjust+summary.salary.attendance_bonus));
 
-                summary.salary.salary_payable_percent = summary.salary.total_payable > 0 & summary.salary.salary_payable > 0
-                                                        ? ((summary.salary.salary_payable / summary.salary.total_payable)*100).toFixed(2)
+                summary.salary.salary_payable_percent = totalPayable > 0 & summary.salary.salary_payable > 0
+                                                        ? ((summary.salary.salary_payable / totalPayable)*100).toFixed(2)
                                                         : 0;
-                summary.salary.attendance_bonus_percent = summary.salary.total_payable > 0 & summary.salary.attendance_bonus > 0
-                                                        ? ((summary.salary.attendance_bonus / summary.salary.total_payable)*100).toFixed(2)
+                summary.salary.attendance_bonus_percent = totalPayable > 0 & summary.salary.attendance_bonus > 0
+                                                        ? ((summary.salary.attendance_bonus / totalPayable)*100).toFixed(2)
                                                         : 0;
-                summary.salary.incentive_adjust_percent = summary.salary.total_payable > 0 & summary.salary.incentive_adjust > 0
-                                                        ? ((summary.salary.incentive_adjust / summary.salary.total_payable)*100).toFixed(2)
+                summary.salary.incentive_adjust_percent = totalPayable > 0 & summary.salary.incentive_adjust > 0
+                                                        ? ((summary.salary.incentive_adjust / totalPayable)*100).toFixed(2)
                                                         : 0;
-                summary.salary.ot_amount_percent = summary.salary.total_payable > 0 & summary.salary.ot_amount > 0
-                                                        ? ((summary.salary.ot_amount / summary.salary.total_payable)*100).toFixed(2)
+                summary.salary.ot_amount_percent = totalPayable > 0 & summary.salary.ot_amount > 0
+                                                        ? ((summary.salary.ot_amount / totalPayable)*100).toFixed(2)
                                                         : 0;
-                summary.salary.other_amount_percent = summary.salary.total_payable > 0 & summary.salary.other_amount > 0
-                                                        ? ((summary.salary.other_amount / summary.salary.total_payable)*100).toFixed(2)
+                summary.salary.other_amount_percent = totalPayable > 0 & summary.salary.other_amount > 0
+                                                        ? ((summary.salary.other_amount / totalPayable)*100).toFixed(2)
                                                         : 0;
-                summary.salary.remaining_cost_percent = summary.salary.total_payable > 0 & summary.salary.remaining_cost > 0
-                                                        ? ((summary.salary.remaining_cost / summary.salary.total_payable)*100).toFixed(2)
+                summary.salary.remaining_cost_percent = totalPayable > 0 & summary.salary.remaining_cost > 0
+                                                        ? ((summary.salary.remaining_cost / totalPayable)*100).toFixed(2)
                                                         : 0;
 
                 this.load_data.summary = summary;
@@ -1628,7 +1653,7 @@ export default {
               });
             };
 
-            chart.getZr().on('mousemove', e => {
+            /*chart.getZr().on('mousemove', e => {
               const { offsetX: x, offsetY: y } = e;
 
               chart.getDom().style.cursor = 'default';
@@ -1672,7 +1697,7 @@ export default {
                 clearLabelHover();
                 activeIndex = null;
               }
-            });
+            });*/
             chart.getZr().on('click', e => {
               const { offsetX: x, offsetY: y } = e;
 

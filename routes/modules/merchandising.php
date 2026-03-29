@@ -1238,6 +1238,7 @@ Route::get('merch/sales_contract/amendment_report_pdf_download_centric/{contract
 Route::get('merch/sales_contract/amendment_report_pdf_download_iac/{contract}', 'Merch\Salescontract\SalesContractController@downloadIac')->name('sales-contract.iac-pdf');
 Route::get('merch/sales_contract/amendment_report_pdf_download_bor/{contract}', 'Merch\Salescontract\SalesContractController@downloadBor')->name('sales-contract.bor-pdf');
 Route::get('merch/sales_contract/amendment_report_pdf_download_orb/{contract}', 'Merch\Salescontract\SalesContractController@downloadOrb')->name('sales-contract.orb-pdf');
+Route::get('merch/sales_contract/amendment_report_pdf_download_liv/{contract}', 'Merch\Salescontract\SalesContractController@downloadLiv')->name('sales-contract.liv-pdf');
 Route::get('merch/sales_contract/sales_contract_entry', 'Merch\Salescontract\SalesContractController@entryForm');
 Route::get('merch/sales_contract/getcontractlist', 'Merch\Salescontract\SalesContractController@getContractList');
 Route::post('merch/sales_contract/sales_contract_store', 'Merch\Salescontract\SalesContractController@salesStore');

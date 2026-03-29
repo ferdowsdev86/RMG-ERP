@@ -731,6 +731,15 @@
                                       </button>
                                   @endif
 
+                                  @if($sales->mr_buyer_b_id == 215 && $sales->lsa_status == 1)
+                                      <button onclick="downloadLivLsa()" name="type" value="liv_sales_contract" type="button"
+                                              data-toggle="tooltip" data-placement="top"
+                                              title="Download APPAREL TO MBM Contract Report"
+                                              class="btn btn-sm btn-success mr-3">
+                                          <i class="las la-file-medical"></i> APPAREL
+                                      </button>
+                                  @endif
+
                                   {{-- Levi's Button: Show only for b_id 68 or 197 --}}
                                   @if($sales->mr_buyer_b_id == 68)
                                       <button type="submit"
@@ -771,6 +780,14 @@
                                               title="Download Orbico Contract Report"
                                               class="btn btn-sm btn-danger mr-3">
                                           <i class="las la-file-pdf"></i> ORBICO
+                                      </button>
+                                  @elseif ($sales->mr_buyer_b_id == 215)
+                                    <button type="button"
+                                              onClick="downloadLiv()"
+                                              data-toggle="tooltip" data-placement="top"
+                                              title="Download LIVERPOOL Contract Report"
+                                              class="btn btn-sm btn-danger mr-3">
+                                          <i class="las la-file-pdf"></i> LIVERPOOL
                                       </button>
                                   @else
                                       <button type="submit"
@@ -1794,6 +1811,16 @@ function downloadOrb() {
 
 function downloadOrbLsa() {
     const url = '{{ route('sales-contract.orb-pdf', $sales->id) }}?lsa=1';
+    window.open(url, '_blank');
+}
+
+function downloadLiv() {
+    const url = '{{ route('sales-contract.liv-pdf', $sales->id) }}';
+    window.open(url, '_blank');
+}
+
+function downloadLivLsa() {
+    const url = '{{ route('sales-contract.liv-pdf', $sales->id) }}?lsa=1';
     window.open(url, '_blank');
 }
 </script>

@@ -275,7 +275,11 @@
                                             <td></td>
                                             <td><b>{{ summary.total_value }}</b></td>
                                             <td colspan="3"></td>
-                                            <td class="text-right"><b>{{ pi_summary.net_fob }}</b></td>
+                                            <td class="text-right"><b>
+                                                <!-- {{ pi_summary.net_fob }} -->
+                                                {{ summary.selling_fob }}
+
+                                            </b></td>
                                             <td colspan="2"></td>
                                             <td><b>{{ pi_summary.net_fob }}</b></td>
                                             <td><b :class="(summary.total_value - pi_summary.total_value) < 0?'text-red':'text-success'">{{ (summary.total_value - pi_summary.total_value).toFixed(2) }}</b></td>
@@ -317,7 +321,7 @@
                                             <td></td>
                                             <td></td>
                                             <td colspan="3"></td>
-                                            <td class="text-right"><b>{{ summary.total_fob }}</b></td>
+                                            <td class="text-right"><b>{{ summary.selling_fob }}</b></td>
                                             <td colspan="4"></td>
                                         </tr>
                                     </tbody>

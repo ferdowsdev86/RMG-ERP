@@ -133,6 +133,8 @@
                                 <th>SL</th>
                                 <th v-for="(column,l) in accItem.columns" :key="l" v-show="column.visible">{{ column.value }}</th>
                                 <th>PI Qty</th>
+                                <th v-if="$parent.fields.import_master_id">Prev Receive Qty</th>
+                                <th v-if="$parent.fields.import_master_id">Remaining Qty</th>
                                 <th>Receive Qty <button type="button" class="btn btn-xs btn-warning"  @click="copyPIQty()"><i class="fa fa-clone cursor-pointer" title="Copy PI Qty"></i></button></th>
                             </tr>
                             <tr v-show="global_fields" class="table-success">
@@ -180,7 +182,7 @@
                                     label="name" :reduce="(item) => item.id" >
                                     </v-select>
                                 </th>
-                                <th colspan="2"></th>
+                                <th :colspan="$parent.fields.import_master_id ? 4 : 2"></th>
                             </tr>
                         </thead>
                         <tbody>
@@ -235,19 +237,21 @@
                                     </td>
                                 </template>
                                 <td><input type="text" v-model="acc_item.pi_qty":disabled="Number($parent.gate_in_packing_status)===2" class="form-control form-control-sm text-center" :ref="`pi_${i}_${index}`"
-    @keydown.enter.prevent="focusNext('pi',i)"
-    @keydown.up.prevent="focusPrev('pi', i)"
-    @keydown.down.prevent="focusNext('pi', i)"
-    @keydown.left.prevent="focusSameRow('receive', i)"
-    @keydown.right.prevent="focusSameRow('receive', i)"
-    ></td>
-                                <td><input type="text" v-model="acc_item.receive_qty":disabled="Number($parent.gate_in_packing_status)===2"  class="form-control form-control-sm text-center" :ref="`receive_${i}_${index}`"
-    @keydown.enter.prevent="focusNext('receive',i)"
-    @keydown.up.prevent="focusPrev('receive', i)"
-    @keydown.down.prevent="focusNext('receive', i)"
-    @keydown.left.prevent="focusSameRow('pi', i)"
-    @keydown.right.prevent="focusSameRow('pi', i)"
-    ></td>
+                                @keydown.enter.prevent="focusNext('pi',i)"
+                                @keydown.up.prevent="focusPrev('pi', i)"
+                                @keydown.down.prevent="focusNext('pi', i)"
+                                @keydown.left.prevent="focusSameRow('receive', i)"
+                                @keydown.right.prevent="focusSameRow('receive', i)"
+                                ></td>
+                                <td class="text-center" v-if="$parent.fields.import_master_id">{{ acc_item.prev_rcv_qty }}</td>
+                                <td class="text-center" v-if="$parent.fields.import_master_id">{{ (Number(acc_item.pi_qty||0) - Number(acc_item.prev_rcv_qty||0)).toFixed(2) }}</td>
+                                <td><input type="text" v-model="acc_item.receive_qty" :disabled="Number($parent.gate_in_packing_status)===2"  class="form-control form-control-sm text-center" :ref="`receive_${i}_${index}`"
+                                @keydown.enter.prevent="focusNext('receive',i)"
+                                @keydown.up.prevent="focusPrev('receive', i)"
+                                @keydown.down.prevent="focusNext('receive', i)"
+                                @keydown.left.prevent="focusSameRow('pi', i)"
+                                @keydown.right.prevent="focusSameRow('pi', i)"
+                                ></td>
                             </tr>
                         </tbody>
                         <tfoot>
@@ -255,6 +259,8 @@
                                 <th :colspan="Number($parent.gate_in_packing_status)!==2 ? 2 : 1">Total</th>
                                 <th v-for="(column,l) in accItem.columns" :key="l" v-show="column.visible"></th> 
                                 <th>{{ total_pi_qty }}</th>
+                                <th class="text-center" v-if="$parent.fields.import_master_id">{{ (accItem.size_details.reduce((total,{prev_rcv_qty}) => Number(total)+Number(prev_rcv_qty||0),0)).toFixed(2) }}</th>
+                                <th class="text-center" v-if="$parent.fields.import_master_id">{{ (accItem.size_details.reduce((total,acc_item) => Number(total)+(Number(acc_item.pi_qty||0) - Number(acc_item.prev_rcv_qty||0)),0)).toFixed(2) }}</th>
                                 <th>{{ total_receive_qty }}</th>
                             </tr>
                         </tfoot>
@@ -314,6 +320,7 @@ export default {
 
     },
     methods: {
+
         resetColumnHide()
         {
             this.accItem.columns.forEach(col => {
@@ -370,9 +377,17 @@ export default {
         },
         copyPIQty()
         {
-            this.accItem.size_details.forEach(acc_item => {
-                acc_item.receive_qty = acc_item.pi_qty;
-            });
+            if(this.$parent.fields.import_master_id)
+            {
+                this.accItem.size_details.forEach(acc_item => {
+                    acc_item.receive_qty = Number(acc_item.pi_qty||0) - Number(acc_item.prev_rcv_qty||0);
+                });
+            }else{
+                this.accItem.size_details.forEach(acc_item => {
+                    acc_item.receive_qty = acc_item.pi_qty;
+                });
+            }
+            
         },
         getRef(name) {
             return Array.isArray(name) ? name[0] : name;

@@ -351,7 +351,7 @@ class DashboardReportController extends Controller
 
             // salary part
             $getSalary = DB::table('hr_monthly_salary as s')
-                ->select('as_id', 'unit_id', 'gross', 'total_payable', 'tiffin_adjust', 'dinner_adjust', 'iftar_adjust', 'night_adjust', 'attendance_bonus', 'incentive_adjust', 'salary_payable',
+                ->select('as_id', 'unit_id', 'gross', 'total_payable', 'partial_amount', 'tiffin_adjust', 'dinner_adjust', 'iftar_adjust', 'night_adjust', 'attendance_bonus', 'incentive_adjust', 'salary_payable',
                     DB::raw('round(ot_hour * ot_rate,2) AS ot_amount'),
                     DB::raw('round(tiffin_adjust+dinner_adjust+iftar_adjust+night_adjust) AS other_amount'),
                 )
@@ -368,10 +368,12 @@ class DashboardReportController extends Controller
                         'salary_payable' => $q->sum('salary_payable'),
                         'attendance_bonus' => $q->sum('attendance_bonus'),
                         'incentive_adjust' => $q->sum('incentive_adjust'),
+                        'advance_payment' => $q->sum('partial_amount'),
                         'ot_amount' => $q->sum('ot_amount'),
                         'other_amount' => $q->sum('other_amount'),
                     ];
                 });
+            // dd($getSalary);
             // department 
             $getDepartmentSummary = $unitWise->map(function ($unitRows, $unitId)
                 use ($getUnit, $departments, $sections, $subSections) {

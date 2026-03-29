@@ -31,7 +31,7 @@ class DashboardReportController extends Controller
         if(isset($request->unit) && $request->unit != null) {
             $unitList = explode(',', $request->unit);
         }else {
-            $unitList = [1,2,3,8,10,19];
+            $unitList = [1,2,3,8,10,20];
         }
         $data['request']['hourly_report'] = false;
         if(isset($request->hourly_report) && $request->hourly_report == 'yes'){
@@ -55,7 +55,13 @@ class DashboardReportController extends Controller
             $data['request']['hourly_report'] = auth()->user()->can('Group Hourly Production');
         }
         $data['request']['unit_list'] = $query->get();
-        // dd($data);
+        if (in_array(12, auth()->user()->location_permissions())) {
+            $data['request']['unit_list']->push([
+                'id' => -1,
+                'name' => 'HO'
+            ]);
+        }
+
         return view('reports.index', $data);
     }
 
@@ -71,6 +77,7 @@ class DashboardReportController extends Controller
             $endDate = $date;
             $params['unit'] = $request->unit;
             $units     = $request->unit;
+
             $employees = DB::table('hr_as_basic_info as b')
                 ->select([
                     'b.as_id',
@@ -142,7 +149,8 @@ class DashboardReportController extends Controller
             }
             $attendance = $attendance->keyBy('as_id');
             // dd($attendance);
-            $getUnit = collect(unit_by_id())->pluck('hr_unit_short_name', 'hr_unit_id');
+            $getUnit = collect(unit_by_id())->pluck('hr_unit_short_name', 'hr_unit_id')->put(-1, 'HO');
+
             $departments = DB::table('hr_department_new')
                 ->select('sequence', 'hr_department_name', 'hr_department_id')
                 ->get()
@@ -186,7 +194,10 @@ class DashboardReportController extends Controller
                     $subSections,
                     $getLocation,$roasterShift, $getShift, $nightAllow, $getFloor, $getLine, $getDesignation
                 ) {
-
+                    // set unit customize
+                    if(in_array($emp->as_location, [12,13])) {
+                        $emp->unit_id = -1;
+                    }
                     $att = $attendance[$emp->as_id] ?? null;
                     $emp->att_status = 'n';
                     $emp->ot_hour = 0;
@@ -246,7 +257,6 @@ class DashboardReportController extends Controller
                 });
             // perpetrate 
             $unitWise = $employees->sortBy('unit_id')->groupBy('unit_id');
-           
 
             /*$ceilEmp= collect($employees)->where('unit_id',2);
             $execlEm = [];
@@ -275,8 +285,6 @@ class DashboardReportController extends Controller
             $embOpr= collect($ceilEmp)->whereIn('new_department_id',[76])->where('new_section_id', 21)->whereIn('new_subsection_id',[52,54])->count();
             dd($sewopr, $finiopr, $revitOpr, $cpuOpr, $embOpr);
             dd(collect($unitWise[2])->where('is_operator', 1)->count());*/
-
-
 
             $unitWiseGender = $unitWise->map(fn ($u) => $u->countBy('gender'));
             $unitWiseOtNonOt = $unitWise->map(fn ($u) => $u->countBy('as_ot'));
@@ -348,12 +356,14 @@ class DashboardReportController extends Controller
                     'operator_absent_percent'  => $operatorAbsent > 0 & $total > 0?round(($operatorAbsent / $total) * 100, 2):0,
                 ];
             });
-
+            
             // salary part
             $getSalary = DB::table('hr_monthly_salary as s')
-                ->select('as_id', 'unit_id', 'gross', 'total_payable', 'partial_amount', 'tiffin_adjust', 'dinner_adjust', 'iftar_adjust', 'night_adjust', 'attendance_bonus', 'incentive_adjust', 'salary_payable',
+                ->select('as_id', 'gross', 'total_payable', 'partial_amount', 'tiffin_adjust', 'dinner_adjust', 'iftar_adjust', 'night_adjust', 'attendance_bonus', 'incentive_adjust', 'salary_payable',
                     DB::raw('round(ot_hour * ot_rate,2) AS ot_amount'),
                     DB::raw('round(tiffin_adjust+dinner_adjust+iftar_adjust+night_adjust) AS other_amount'),
+                    DB::raw("CASE WHEN location_id IN (12,13) THEN '-1' ELSE unit_id END as unit_id"),
+                    // 'unit_id'
                 )
                 // ->leftJoin('hr_salary_add_deduct as d', 's.as_id', 'd.associate_id')
                 ->whereIn('s.unit_id', $units)
@@ -361,6 +371,7 @@ class DashboardReportController extends Controller
                 ->where('s.year', $year)
                 ->where('s.emp_status', 1)
                 ->get();
+
             $getSalary = collect($getSalary)->groupBy('unit_id', true)
                 ->map(function($q){
                     return [
@@ -390,11 +401,11 @@ class DashboardReportController extends Controller
                         $sectionData = $deptRows
                             ->groupBy('new_section_id')
                             ->map(function ($secRows, $secId)
-                                use ($sections, $subSections, &$deptRowspan) {
+                                use ($sections, $subSections, $deptId, &$deptRowspan) {
 
                                 $subSectionData = $secRows
                                     ->groupBy('new_subsection_id')
-                                    ->map(function ($subRows, $subId) use ($subSections) {
+                                    ->map(function ($subRows, $subId) use ($subSections, $deptId, $secId) {
                                         // dd($subRows, $subId, $subSections);
                                         $count = $subRows->count();
 
@@ -408,8 +419,9 @@ class DashboardReportController extends Controller
                                         $salary = $subRowsCollect->sum('gross');
                                         $absent_salary = $subRowsCollect->where('att_status', 'a')->sum('gross');
                                         $absent_pct = ($absent*100)/$count;
-                                        return (object)[
+                                        $subSectionData = (object)[
                                             'subsection_id'   => $subId,
+                                            'name'            => ($subSections[$subId] ?? '(Blank)'),
                                             'subsection_name' =>
                                                 ($subSections[$subId] ?? '(Blank)') . " ({$count})",
                                             'employee'        => $count,
@@ -426,6 +438,17 @@ class DashboardReportController extends Controller
                                             'absent_pct' => number_format($absent_pct, 2),
                                             'absent_salary' => $absent_salary
                                         ];
+                                        $subSectionData->is_operator = 0;
+                                        if(in_array($deptId, [76, 77]) && in_array($secId, [16])) {
+                                            $subSectionData->is_operator = 1;
+                                        } elseif(in_array($deptId, [76]) && in_array($secId, [20])) {
+                                            $subSectionData->is_operator = 1;
+                                        } elseif(in_array($deptId, [76]) && in_array($secId, [17])) {
+                                            $subSectionData->is_operator = 1;
+                                        } elseif(in_array($deptId, [76]) && in_array($secId, [21]) && in_array($subId, [52,54])) {
+                                            $subSectionData->is_operator = 1;
+                                        }
+                                        return $subSectionData;
                                     })
                                     ->values();
 
@@ -435,6 +458,7 @@ class DashboardReportController extends Controller
 
                                 return (object)[
                                     'section_id'   => $secId,
+                                    'name'         => ($sections[$secId] ?? '(Blank)'),
                                     'section_name' =>
                                         ($sections[$secId] ?? '(Blank)') . " ({$sectionCount})",
                                     'rowspan'      => $sectionRowspan,
@@ -449,6 +473,7 @@ class DashboardReportController extends Controller
                         $newDepartmentName = isset($departments[$deptId])?($departments[$deptId]->hr_department_name ?? '(Blank)'):'(Blank)';
                         return (object)[
                             'department_id'   => $deptId,
+                            'name'            => $newDepartmentName,
                             'department_name' =>
                                 $newDepartmentName . " ({$departmentCount})",
                             'rowspan'         => $deptRowspan,
@@ -458,11 +483,11 @@ class DashboardReportController extends Controller
                         ];
                     })
                     ->sortBy('serial')->values();
-
                 $unitCount = $unitRows->count();
 
                 return (object)[
                     'unit_id'   => $unitId,
+                    'name'      => ($getUnit[$unitId] ?? '(Blank)'),
                     'unit_name' =>
                         ($getUnit[$unitId] ?? '(Blank)') . " ({$unitCount})",
                     'rowspan'   => $unitRowspan,
@@ -470,6 +495,7 @@ class DashboardReportController extends Controller
                     'data'      => $departmentData
                 ];
             });
+            // dd($getDepartmentSummary);
             // tree chart data
             /*$tree = [
                 'name' => 'All Units',
@@ -858,7 +884,7 @@ class DashboardReportController extends Controller
             $date  = date('Y-m-d', strtotime($request->report_date));
             $units = $request->units;
 
-            $employees = DB::table('hr_as_basic_info as b')
+            $employeesQuery = DB::table('hr_as_basic_info as b')
                 ->select([
                     'b.new_section_id', 'b.new_subsection_id',
                     DB::raw("IFNULL(s.hr_section_name, '(Blank)') as section"),
@@ -871,10 +897,28 @@ class DashboardReportController extends Controller
                 ])
                 ->leftJoin('hr_section_new as s', 'b.new_section_id', '=', 's.hr_section_id')
                 ->leftJoin('hr_subsection_new as sub', 'b.new_subsection_id', '=', 'sub.hr_subsection_id')
-                ->leftJoin('hr_benefits as ben', 'b.associate_id', '=', 'ben.ben_as_id')
-                ->whereIn('b.as_unit_id', $units)
-                ->where('b.new_department_id', $request->department_id)
-                ->where('b.as_doj', '<=', $date)
+                ->leftJoin('hr_benefits as ben', 'b.associate_id', '=', 'ben.ben_as_id');
+            if(in_array('-1', $units)) {
+                $employeesQuery->where(function ($q) use ($units) {
+                    $q->whereIn('b.as_unit_id', $units)
+                        ->orWhereIn('b.as_location', [12,13]);
+                });
+            } else {
+                $employeesQuery->where(function ($q) use ($units) {
+                    $q->whereIn('b.as_unit_id', $units)
+                        ->whereNotIn('b.as_location', [12,13]);
+                });
+            }
+            // ->whereIn('b.as_unit_id', $units)
+            if((int)$request->department_id > 0) {
+                $employeesQuery->where('b.new_department_id', $request->department_id);
+            } else {
+                $employeesQuery->where(function ($q) {
+                    $q->whereNull('b.new_department_id');
+                });
+            }
+            
+            $employeesQuery->where('b.as_doj', '<=', $date)
                 ->where(function ($q) use ($date) {
                     $q->where('b.as_status', 1)
                       ->orWhere(function ($q) use ($date) {
@@ -882,10 +926,10 @@ class DashboardReportController extends Controller
                             ->where('b.as_status_date', '>', $date);
                       });
                 })
-                ->groupBy('section', 'sub_section')
-                ->get();
-            
-            
+                ->groupBy('section', 'sub_section');
+
+            $employees = $employeesQuery->get();
+            // dd($employees);
             // for pie chart
             $resultSection = [];
             $resultSub = [];
@@ -945,7 +989,7 @@ class DashboardReportController extends Controller
         try {
             $date  = date('Y-m-d', strtotime($request->report_date));
             $units = $request->unit;
-            $employees = DB::table('hr_as_basic_info as b')
+            $employeesQuery = DB::table('hr_as_basic_info as b')
                 ->select([
                     'b.as_unit_id',
                     'b.as_location',
@@ -976,27 +1020,54 @@ class DashboardReportController extends Controller
                 ->leftJoin('hr_location as l', 'b.as_location', '=', 'l.hr_location_id')
                 ->leftJoin('hr_department_new as d', 'b.new_department_id', '=', 'd.hr_department_id')
                 ->leftJoin('hr_section_new as s', 'b.new_section_id', '=', 's.hr_section_id')
-                ->leftJoin('hr_subsection_new as sub', 'b.new_subsection_id', '=', 'sub.hr_subsection_id')
-                ->whereIn('b.as_unit_id', $units)
-                ->where('b.as_doj', '<=', $date)
-                ->where('b.new_department_id', $request->department)
-                ->when(!empty($request->section), function ($query) use($request){
-                    $query->where('b.new_section_id', $request->section);
+                ->leftJoin('hr_subsection_new as sub', 'b.new_subsection_id', '=', 'sub.hr_subsection_id');
+            if(in_array('-1', $units)) {
+                $employeesQuery->where(function ($q) use ($units) {
+                    $q->whereIn('b.as_unit_id', $units)
+                        ->orWhereIn('b.as_location', [12,13]);
+                });
+            } else {
+                $employeesQuery->where(function ($q) use ($units) {
+                    $q->whereIn('b.as_unit_id', $units)
+                        ->whereNotIn('b.as_location', [12,13]);
+                });
+            }
+
+            if((int)$request->department_id > 0) {
+                $employeesQuery->where('b.new_department_id', $request->department_id);
+            } else {
+                $employeesQuery->where(function ($q) {
+                    $q->whereNull('b.new_department_id');
+                });
+            }
+
+                // ->whereIn('b.as_unit_id', $units)
+                // ->where('b.new_department_id', $request->department)
+            $employeesQuery->where('b.as_doj', '<=', $date)
+                ->when(isset($request->section), function ($query) use($request){
+                    if((int)$request->section > 0) {
+                        $query->where('b.new_section_id', $request->section);
+                    } else {
+                        $query->whereNull('b.new_section_id');
+                    }
                 })
-                ->when(!empty($request->subsection), function ($query) use($request){
-                    $query->where('b.new_subsection_id', $request->subsection);
+                ->when(isset($request->subsection), function ($query) use($request){
+                    if((int)$request->subsection > 0) {
+                        $query->where('b.new_subsection_id', $request->subsection);
+                    } else {
+                        $query->whereNull('b.new_subsection_id');
+                    }
                 })
-                // ->where('b.new_section_id', $request->section)
-                // ->where('b.new_subsection_id', $request->subsection)
                 ->where(function ($q) use ($date) {
                     $q->where('b.as_status', 1)
                       ->orWhere(function ($q) use ($date) {
                           $q->whereIn('b.as_status',[2,3,4,5,6,7,8])
                             ->where('b.as_status_date', '>', $date);
                       });
-                })
-                ->orderBy('b.as_unit_id', 'asc')
-                ->get();
+                });
+
+            $employees = $employeesQuery->orderBy('gross', 'desc')->get();
+
             return response()->json([
                 'type' => 'success',
                 'data' => $employees
@@ -1007,5 +1078,10 @@ class DashboardReportController extends Controller
                 'message' => $e->getMessage()
             ]);
         }
+    }
+
+    public function subsectionBreakdown(Request $request)
+    {
+        dd($request->all());
     }
 }

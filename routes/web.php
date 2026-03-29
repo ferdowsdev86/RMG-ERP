@@ -374,6 +374,7 @@ Route::get('/hr/dashboard-report', 'Hr\DashboardReportController@index');
 Route::get('/hr/hr-all-summary-data', 'Hr\DashboardReportController@summaryData');
 Route::get('/hr/department-breakdown-data', 'Hr\DashboardReportController@departmentBreakdown');
 Route::get('/hr/employee-by-subsection', 'Hr\DashboardReportController@employees');
+Route::get('/hr/subsection-breakdown-data', 'Hr\DashboardReportController@subsectionBreakdown');
 
 Route::get('ind_eng/top_sheet_data', 'MachineInventory\TopSheetController@getTopSheetData');
 Route::get('ind_eng/top_sheet_pdf_download', 'MachineInventory\TopSheetController@pdfDownload');

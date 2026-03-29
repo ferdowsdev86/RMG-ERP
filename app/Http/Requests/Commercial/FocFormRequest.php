@@ -84,8 +84,6 @@ class FocFormRequest extends CustomFormRequest
         $focType = data_get(request()->input('foc_data'), '0.foc_type');
 
         if (
-            request()->has('sales_contract_wise_file') &&
-            $focType !== null &&
             $focType != '11'
         ) {
             foreach (request()->sales_contract_wise_file as $key => $value) {

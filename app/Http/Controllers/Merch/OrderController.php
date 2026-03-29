@@ -2803,7 +2803,7 @@ class OrderController extends Controller
                 ->get();
             $bomByIdData = collect($poBomNCosting)->keyBy('id');
 
-            $orderSellingFob = DB::table("mbmcomm.export_child_po_info as ex")
+            /*$orderSellingFob = DB::table("mbmcomm.export_child_po_info as ex")
                     ->select(
                         DB::raw('ROUND(SUM(po.selling_fob * ex.inv_qty) / SUM(ex.inv_qty), 4) AS weighted_fob'),
                         'ex.mr_order_entry_order_id AS order_id',
@@ -2812,7 +2812,47 @@ class OrderController extends Controller
                     ->where('ex.export_master_id', '<>', NULL)
                     ->where('ex.mr_order_entry_order_id', $id)
                     ->groupBy('ex.mr_order_entry_order_id')
-                    ->get()->first()->weighted_fob ?? 0;
+                    ->get()->first()->weighted_fob ?? 0;*/
+            $purchaseOrders = DB::table('mbmcomm.export_child_po_info as a')
+                ->join('mbmcomm.export_master as e', 'a.export_master_id', '=', 'e.id')
+                ->select('a.mr_order_entry_order_id as order_id','a.inv_qty as ship_qty','a.value as ship_value', 'e.buyer_id', 'e.inspection_charge', 'e.pli_discount', 'e.spl_discount', 'e.transport_charge', 'e.total_discount_amount', 'e.invoice_value'
+                )
+                ->when($id, function ($q) use ($id) {
+                    $q->where('a.mr_order_entry_order_id', $id);
+                })
+                ->get()
+                ->map(function ($q) {
+                    if ($q->buyer_id == 51) {
+                        $q->ship_value -= ($q->inspection_charge / 100) * $q->ship_value;
+
+                    } elseif ($q->buyer_id == 44) {
+                        $discount = ($q->pli_discount ?? 0) + ($q->spl_discount ?? 0);
+                        $q->ship_value = $q->ship_value - ($discount / 100 * $q->ship_value)
+                            + ($q->ship_qty * ($q->transport_charge ?? 0));
+
+                    } elseif ($q->buyer_id == 167) {
+                        if ($q->invoice_value > 0) {
+                            $q->ship_value -= $q->ship_value * (($q->total_discount_amount ?? 0) / $q->invoice_value);
+                        }
+
+                    } elseif ($q->buyer_id == 171) {
+                        $q->ship_value -= ($q->ship_value * 0.061);
+                    }
+
+                    return $q;
+                })
+                ->groupBy('order_id')
+                ->mapWithKeys(function($q) {
+                    $totalQty = $q->sum('ship_qty');
+                    $totalValue = $q->sum('ship_value');
+
+                    return [
+                        $q->first()->order_id => ($totalQty > 0 && $totalValue > 0)
+                            ? round($totalValue / $totalQty, 2)
+                            : 0
+                    ];
+                });
+            $orderSellingFob = $purchaseOrders[$id]??0;
 
             // dd($orderSellingFob);
 
@@ -3056,6 +3096,27 @@ class OrderController extends Controller
                 ->where('b.order_id', $id)
                 ->groupBy('a.mr_order_entry_order_id')
                 ->first();
+            // gsl prod
+            $getGslProduction = DB::table('mbm_os.os_daily_productions')
+                ->selectRaw('mr_order_id as order_id, po_id,
+                    SUM(cutting_qty) as cutting_qty, 
+                    SUM(sewing_qty) as sewing_qty,
+                    SUM(wash_qty) as wash_qty, 
+                    SUM(finish_qty) as finish_qty, 
+                    SUM(packing_qty) as packing_qty, 
+                    SUM(ship_qty) as ship_qty
+                ')
+                ->where('mr_order_id', $id)
+                ->groupBy('mr_order_id')
+                ->first();
+            
+            if ($getGslProduction ) {
+                $prodOrd->cutting   += $getGslProduction->cutting_qty;
+                $prodOrd->sewing    += $getGslProduction->sewing_qty;
+                $prodOrd->finishing += $getGslProduction->finish_qty;
+                $prodOrd->packing   += $getGslProduction->packing_qty;
+            }
+            
 
             $shipQty = DB::table('mbmcomm.export_child_po_info')->where('mr_order_entry_order_id', $id)->whereNull('hub_export_master_id')->sum('inv_qty');
      
@@ -3364,7 +3425,7 @@ class OrderController extends Controller
                     END as weighted_avg_selling_fob
                 ')
                 ->value('weighted_avg_selling_fob')??0;*/
-            $sellingFob = DB::table('mbmcomm.export_child_po_info as ex')
+            /*$sellingFob = DB::table('mbmcomm.export_child_po_info as ex')
                 ->leftJoin('mr_purchase_order as po', 'po.po_id', '=', 'ex.mr_purchase_order_id')
                 ->whereNotNull('ex.export_master_id')
                 ->where('ex.mr_order_entry_order_id', $ordId)
@@ -3376,7 +3437,48 @@ class OrderController extends Controller
                     END AS weighted_fob
                 ')
                 ->first()
-                ->weighted_fob ?? 0;
+                ->weighted_fob ?? 0;*/
+            $purchaseOrders = DB::table('mbmcomm.export_child_po_info as a')
+                ->join('mbmcomm.export_master as e', 'a.export_master_id', '=', 'e.id')
+                ->select('a.mr_order_entry_order_id as order_id','a.inv_qty as ship_qty','a.value as ship_value', 'e.buyer_id', 'e.inspection_charge', 'e.pli_discount', 'e.spl_discount', 'e.transport_charge', 'e.total_discount_amount', 'e.invoice_value'
+                )
+                ->when($ordId, function ($q) use ($ordId) {
+                    $q->where('a.mr_order_entry_order_id', $ordId);
+                })
+                ->get()
+                ->map(function ($q) {
+                    if ($q->buyer_id == 51) {
+                        $q->ship_value -= ($q->inspection_charge / 100) * $q->ship_value;
+
+                    } elseif ($q->buyer_id == 44) {
+                        $discount = ($q->pli_discount ?? 0) + ($q->spl_discount ?? 0);
+                        $q->ship_value = $q->ship_value - ($discount / 100 * $q->ship_value)
+                            + ($q->ship_qty * ($q->transport_charge ?? 0));
+
+                    } elseif ($q->buyer_id == 167) {
+                        if ($q->invoice_value > 0) {
+                            $q->ship_value -= $q->ship_value * (($q->total_discount_amount ?? 0) / $q->invoice_value);
+                        }
+
+                    } elseif ($q->buyer_id == 171) {
+                        $q->ship_value -= ($q->ship_value * 0.061);
+                    }
+
+                    return $q;
+                })
+                ->groupBy('order_id')
+                ->mapWithKeys(function($q) {
+                    $totalQty = $q->sum('ship_qty');
+                    $totalValue = $q->sum('ship_value');
+
+                    return [
+                        $q->first()->order_id => ($totalQty > 0 && $totalValue > 0)
+                            ? round($totalValue / $totalQty, 2)
+                            : 0
+                    ];
+                });
+            $sellingFob = $purchaseOrders[$ordId]??0;
+
             // pi
             $getPiData = DB::table('cm_pi_details as pd')
                 ->select('pd.id as pi_details_id', 'pd.pi_qty', 'pd.pi_value', 'pd.mr_order_bom_costing_booking_id as bom_id', 'pd.consumption', 'pd.uom', 'pm.pi_no', 'pm.id', 'pm.ref_pi_id', 'pd.garments_qty')

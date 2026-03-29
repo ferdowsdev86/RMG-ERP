@@ -2,6 +2,9 @@
 
 namespace App\Console\Commands;
 
+use App\Notifications\Merch\NotifyWithEmail;
+use App\User;
+use DB;
 use Illuminate\Console\Command;
 
 class WashBalanceAlertCommand extends Command

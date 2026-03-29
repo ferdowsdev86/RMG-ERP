@@ -24,6 +24,8 @@ class Buyer extends BaseModel
 
     const BUYER_LEVIS = 68;
     const BUYER_CENTRIC = 197;
+    const BUYER_ORBICO = 214;
+    const BUYER_LIVERPOOL = 215;
 
     /**
      * The attributes that aren't mass assignable.

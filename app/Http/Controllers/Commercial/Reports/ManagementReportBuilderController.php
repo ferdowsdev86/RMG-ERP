@@ -1,14 +1,15 @@
 <?php
 namespace App\Http\Controllers\Commercial\Reports;
 
-use Illuminate\Http\Request;
+use App\Exports\Commercial\CommercialManagementReportExport;
 use App\Http\Controllers\Controller;
-use Rap2hpoutre\FastExcel\FastExcel;
-use Illuminate\Support\LazyCollection;
+use App\Models\Commercial\ExportMaster;
 use App\Models\Commercial\SalesContract;
 use App\Models\History\MonthlyReceivableHistory;
-use App\Exports\Commercial\CommercialManagementReportExport;
 use DB, Excel, DateTime, DatePeriod, DateInterval, stdClass;
+use Illuminate\Http\Request;
+use Illuminate\Support\LazyCollection;
+use Rap2hpoutre\FastExcel\FastExcel;
 
 class ManagementReportBuilderController extends Controller
 {
@@ -3511,6 +3512,7 @@ class ManagementReportBuilderController extends Controller
             ->leftJoin('cm_file as f', 'sc.file_no_id','f.id')
             ->leftJoin('bank as bk', 'sc.lc_open_bank_id','bk.id')
             ->leftJoin('hr_unit as fu', 'f.hr_unit','fu.hr_unit_id')
+            ->leftJoin('users as us', 'o.created_by','us.id')
             ->selectRaw("u.hr_unit_short_name as unit,ROUND(IFNULL(boc.agent_fob, 0), 2) as price,
                 DATE_FORMAT(o.order_delivery_date, '%Y-%b') as po_ex_month,'yes' as shipment_failed,o.order_qty as po_qty,
                 mb.b_shortname as buyer,o.order_id,o.order_code,o.order_qty as qty,ROUND(o.order_qty * ROUND(IFNULL(boc.agent_fob, 0), 2),2) as value, 
@@ -3521,7 +3523,8 @@ class ManagementReportBuilderController extends Controller
                 DATE_FORMAT(DATE_ADD(CURDATE(), INTERVAL (10 + mb.ageing) DAY),'%Y-%m') as reporting_month,
                 'ORDER' as stage,COALESCE(sc.ref_contract_no,sc.lc_contract_no) as contract_no,
                 f.file_no,bk.short_code as bank,fu.hr_unit_short_name as file_unit,
-                null as po_no,null as short_qty,null as excess_qty,null as export_id,null as invoice_no,null as invoice_ex_factory_date,null as bl_date,null as rdt,null as ship_mode")
+                null as po_no,null as short_qty,null as excess_qty,null as export_id,null as invoice_no,null as invoice_ex_factory_date,null as bl_date,null as rdt,null as ship_mode,
+                us.name as user,o.created_at")
             ->whereRaw("DATE_ADD(o.order_delivery_date,INTERVAL 1 DAY) BETWEEN ? AND ?",[$this->sixMonthAgoStartDate,$this->current_date])
             ->whereRaw("(DATE_ADD(CURDATE(), INTERVAL (10 + mb.ageing) DAY)) BETWEEN ? AND ?",[$this->from_date,$this->to_date])
             ->where([['o.order_qty', '>', 0],['o.sample_courier_document','<>',1]])
@@ -3548,6 +3551,7 @@ class ManagementReportBuilderController extends Controller
             ->leftJoin('cm_file as f', 'sc.file_no_id','f.id')
             ->leftJoin('bank as bk', 'sc.lc_open_bank_id','bk.id')
             ->leftJoin('hr_unit as fu', 'f.hr_unit','fu.hr_unit_id')
+             ->leftJoin('users as us', 'o.created_by','us.id')
             ->selectRaw("u.hr_unit_short_name as unit,ROUND(IFNULL(boc.agent_fob, 0), 2) as price,
                 DATE_FORMAT(o.order_delivery_date, '%Y-%b') as po_ex_month,'no' as shipment_failed,o.order_qty as po_qty,
                 mb.b_shortname as buyer,o.order_code,o.order_id,o.order_qty as qty, ROUND(o.order_qty * ROUND(IFNULL(boc.agent_fob, 0), 2),2) as value, 
@@ -3557,7 +3561,8 @@ class ManagementReportBuilderController extends Controller
                 DATE_FORMAT(DATE_ADD(o.order_delivery_date, INTERVAL (10 + mb.ageing) DAY),'%Y-%m') as reporting_month,
                 'ORDER' as stage,
                 COALESCE(sc.ref_contract_no,sc.lc_contract_no) as contract_no,f.file_no,bk.short_code as bank,fu.hr_unit_short_name as file_unit,
-                null as po_no,null as short_qty,null as excess_qty,null as export_id,null as invoice_no,null as invoice_ex_factory_date,null as bl_date,null as rdt,null as ship_mode")
+                null as po_no,null as short_qty,null as excess_qty,null as export_id,null as invoice_no,null as invoice_ex_factory_date,null as bl_date,null as rdt,null as ship_mode,
+                us.name as user,o.created_at")
             ->whereRaw("(DATE_ADD(o.order_delivery_date, INTERVAL (10 + mb.ageing) DAY)) BETWEEN ? AND ?",[$this->from_date,$this->to_date])
             ->where([['o.order_qty', '>', 0]])
             ->when($this->unit_id != '',function($q){
@@ -3575,6 +3580,7 @@ class ManagementReportBuilderController extends Controller
             })
             ->cursor();
         $order_data = collect($order_data)->merge($order_shipment_failed)->where('value','>',0);
+
         return $order_data;
     }
 
@@ -3590,6 +3596,7 @@ class ManagementReportBuilderController extends Controller
                     $join->on('ba.buyer_id','=','o.mr_buyer_b_id')->on('ba.country_id','=','des.cnt_id');
                 })
                 ->join('cm_sales_contract as sc', 'o.sales_contract_id','sc.id')
+                ->leftJoin('users as us', 'x.created_by','us.id')
                 ->leftJoin('cm_file as f', 'sc.file_no_id','f.id')
                 ->leftJoin('bank as bk', 'sc.lc_open_bank_id','bk.id')
                 ->leftJoin('hr_unit as fu', 'f.hr_unit','fu.hr_unit_id')
@@ -3603,7 +3610,7 @@ class ManagementReportBuilderController extends Controller
                     DATE_FORMAT(DATE_ADD(CURDATE(), INTERVAL (10 + COALESCE(ba.ageing,mb.ageing,0)) DAY),'%Y-%m') as reporting_month,'PO' as stage,
                     COALESCE(sc.ref_contract_no,sc.lc_contract_no) as contract_no,f.file_no,bk.short_code as bank,fu.hr_unit_short_name as file_unit,
                     null as export_id,null as invoice_no,null as short_qty,null as excess_qty,null as invoice_ex_factory_date,null as bl_date,null as rdt,null as ship_mode,
-                      '1' as test
+                     us.name as user,x.created_at
                 ")
                 ->when($this->unit_id != '',function($q){
                     $q->where('o.unit_id',$this->unit_id);
@@ -3635,6 +3642,7 @@ class ManagementReportBuilderController extends Controller
                     $join->on('ba.buyer_id','=','o.mr_buyer_b_id')->on('ba.country_id','=','des.cnt_id');
                 })
                 ->join('cm_sales_contract as sc', 'o.sales_contract_id','sc.id')
+                ->leftJoin('users as us', 'x.created_by','us.id')
                 ->leftJoin('cm_file as f', 'sc.file_no_id','f.id')
                 ->leftJoin('bank as bk', 'sc.lc_open_bank_id','bk.id')
                 ->leftJoin('hr_unit as fu', 'f.hr_unit','fu.hr_unit_id')
@@ -3649,8 +3657,7 @@ class ManagementReportBuilderController extends Controller
                     'PO' as stage,
                     COALESCE(sc.ref_contract_no,sc.lc_contract_no) as contract_no,f.file_no,bk.short_code as bank,fu.hr_unit_short_name as file_unit,
                      null as export_id,null as invoice_no,null as short_qty,null as excess_qty,null as invoice_ex_factory_date,null as bl_date,null as rdt,null as ship_mode,
-                     '2' as test
-                   
+                   us.name as user,x.created_at
                 ")
                 ->when($this->unit_id != '',function($q){
                     $q->where('o.unit_id',$this->unit_id);
@@ -3681,6 +3688,7 @@ class ManagementReportBuilderController extends Controller
                 ->join('mr_order_entry as o','x.mr_order_entry_order_id','o.order_id')
                 ->join('hr_unit as u','o.unit_id','u.hr_unit_id')
                 ->join('mr_buyer as mb', 'e.buyer_id','mb.b_id')
+                ->join('users as us', 'e.created_by','us.id')
                 ->leftJoin('mbmcomm.setup_shipping_mode as ssm', 'e.ship_mode_id', '=', 'ssm.id')
                 ->leftJoin('mbmcomm.buyer_country_wise_ageing as ba',function($join){
                     $join->on('ba.buyer_id','=','e.buyer_id')->on('ba.country_id','=','des.cnt_id');
@@ -3703,7 +3711,7 @@ class ManagementReportBuilderController extends Controller
                     'PO' as stage,fu.hr_unit_short_name as file_unit,
                     e.elc_no as contract_no,f.file_no,COALESCE(b.short_code,leanb.short_code) as bank,
                      e.id as export_id,CASE WHEN eh.invoice_no IS NOT NULL THEN CONCAT(e.invoice_no,' (',eh.invoice_no,')') ELSE e.invoice_no END as invoice_no,null as short_qty,null as excess_qty,null as invoice_ex_factory_date,null as bl_date,null as rdt,
-                    CONCAT_WS('_',x.po_id,e.id) as po_invoice,ssm.shipping_mode_name as ship_mode,epo.hub_export_master_id,'3' as test
+                    CONCAT_WS('_',x.po_id,e.id) as po_invoice,ssm.shipping_mode_name as ship_mode,epo.hub_export_master_id,us.name as user,epo.created_at,epo.updated_at
                 ")
                 ->whereRaw("(epo.inv_qty - IFNULL(epo.transfer_qty,0)) > 0")
                 ->whereIn('o.order_type', $this->order_types)
@@ -3737,6 +3745,7 @@ class ManagementReportBuilderController extends Controller
                 ->join('mr_order_entry as o','x.mr_order_entry_order_id','o.order_id')
                 ->join('hr_unit as u','o.unit_id','u.hr_unit_id')
                 ->join('mr_buyer as mb', 'e.buyer_id','mb.b_id')
+                ->join('users as us', 'e.created_by','us.id')
                 ->leftJoin('mbmcomm.setup_shipping_mode as ssm', 'e.ship_mode_id', '=', 'ssm.id')
                 ->leftJoin('mbmcomm.buyer_country_wise_ageing as ba',function($join){
                     $join->on('ba.buyer_id','=','e.buyer_id')->on('ba.country_id','=','des.cnt_id');
@@ -3758,7 +3767,7 @@ class ManagementReportBuilderController extends Controller
                     'PO' as stage,fu.hr_unit_short_name as file_unit,
                     e.elc_no as contract_no,f.file_no,COALESCE(b.short_code,leanb.short_code) as bank,
                      e.id as export_id,CASE WHEN eh.invoice_no IS NOT NULL THEN CONCAT(e.invoice_no,' (',eh.invoice_no,')') ELSE e.invoice_no END as invoice_no,null as short_qty,null as excess_qty,null as invoice_ex_factory_date,null as bl_date,null as rdt,
-                     CONCAT_WS('_',x.po_id,e.id) as po_invoice,ssm.shipping_mode_name as ship_mode,epo.hub_export_master_id,'4' as test
+                     CONCAT_WS('_',x.po_id,e.id) as po_invoice,ssm.shipping_mode_name as ship_mode,epo.hub_export_master_id,us.name as user,epo.created_at,epo.updated_at
                 ")
                 ->whereRaw("(epo.inv_qty - IFNULL(epo.transfer_qty,0)) > 0")
                 ->whereIn('o.order_type', $this->order_types)
@@ -4336,10 +4345,7 @@ class ManagementReportBuilderController extends Controller
 
             $current_report_data = $request->input('current_report_data');
 
-            $makeCollection = fn($data, $key) =>
-                collect($data)
-                    ->map(fn($item) => (object) $item)
-                    ->keyBy($key);
+            $makeCollection = fn($data, $key) => collect($data)->map(fn($item) => (object) $item)->keyBy($key);
 
             $order_stage_data   = $makeCollection($current_report_data['order_stage_data'], 'order_id');
             $po_stage_data      = $makeCollection($current_report_data['po_stage_data'], $keyByPoExport);
@@ -4502,10 +4508,42 @@ class ManagementReportBuilderController extends Controller
                 /** Start :: PO Stage monitoring **/
                 $order_stage_added = $order_stage_data->diffKeys($log_order_stage_data);
                 $order_stage_removed = $log_order_stage_data->diffKeys($order_stage_data);
+                $order_ids = array_unique(array_merge($order_stage_added->pluck('order_id')->unique()->filter()->toArray(),$order_stage_removed->pluck('order_id')->unique()->filter()->toArray()));
+                $order_activity_log = DB::table('activity_log as a')
+                ->join('users as u','a.causer_id','u.id')
+                ->whereIn('a.subject_id',$order_ids)
+                ->where('a.log_name', 'order')
+                ->whereRaw("
+                    JSON_UNQUOTE(JSON_EXTRACT(a.properties, '$.attributes.order_delivery_date')) 
+                    != JSON_UNQUOTE(JSON_EXTRACT(a.properties, '$.old.order_delivery_date'))
+                ")
+                ->select('a.created_at','u.name','a.subject_id as order_id',
+                    DB::raw("JSON_UNQUOTE(JSON_EXTRACT(a.properties, '$.old.order_qty')) AS order_qty_old"),
+                    DB::raw("JSON_UNQUOTE(JSON_EXTRACT(a.properties, '$.attributes.order_qty')) AS order_qty_new"),
+                    DB::raw("JSON_UNQUOTE(JSON_EXTRACT(a.properties, '$.old.order_delivery_date')) AS exfty_old"),
+                    DB::raw("JSON_UNQUOTE(JSON_EXTRACT(a.properties, '$.attributes.order_delivery_date')) AS exfty_new"),
+                )
+                ->orderByDesc('a.created_at')
+                ->get()
+                ->groupBy('order_id')
+                ->map(function ($items) {
+                    $latestExFty = collect($items)
+                        ->filter(fn($row) => $row->exfty_old !== $row->exfty_new)
+                        ->sortByDesc('created_at')
+                        ->first();
+                    $latestQty = collect($items)
+                        ->filter(fn($row) => $row->order_qty_old !== $row->order_qty_new)
+                        ->sortByDesc('created_at')
+                        ->first();
+                    return [
+                        'po_ex_fty' => $latestExFty,
+                        'order_qty' => $latestQty,
+                    ];
+                });
 
-               
                 foreach($order_stage_added as $key => &$curr)
                 {
+                   
                     if($all_log_order_stage_data->has($key))
                     {
                         
@@ -4534,6 +4572,11 @@ class ManagementReportBuilderController extends Controller
                         $curr->prev_bl_date = $prev->bl_date;
                         $curr->prev_rdt = $prev->rdt;
                         $curr->prev_buyer_ageing = $prev->buyer_ageing;
+                        if(isset($order_activity_log[$curr->order_id]['po_ex_fty']))
+                        {
+                            $curr->user = $order_activity_log[$curr->order_id]['po_ex_fty']->name ?? null;
+                            $curr->created_at = $order_activity_log[$curr->order_id]['po_ex_fty']->created_at ?? null;
+                        }
                         if($month_key != $curr->reporting_month)
                         {
                             if($month_key > $curr->reporting_month)
@@ -4617,6 +4660,11 @@ class ManagementReportBuilderController extends Controller
                                 ]
                             ];
                         }
+                         if(isset($order_activity_log[$curr->order_id]['po_ex_fty']))
+                        {
+                            $curr->user = $order_activity_log[$curr->order_id]['po_ex_fty']->name ?? null;
+                            $curr->created_at = $order_activity_log[$curr->order_id]['po_ex_fty']->created_at ?? null;
+                        }
                         $month_wise_value_increase[$month_key]['data']['new'][] = $curr;
                         $month_wise_value_increase[$month_key]['new']['total_qty'] += $curr->qty;
                         $month_wise_value_increase[$month_key]['new']['total_value'] += $curr->value;
@@ -4661,6 +4709,12 @@ class ManagementReportBuilderController extends Controller
                         $prev->rdt = $curr->rdt;
                         $prev->prev_buyer_ageing = $prev->buyer_ageing;
                         $prev->buyer_ageing = $curr->buyer_ageing;
+
+                        if(isset($order_activity_log[$curr->order_id]['po_ex_fty']))
+                        {
+                            $curr->user = $order_activity_log[$curr->order_id]['po_ex_fty']->name ?? null;
+                            $curr->created_at = $order_activity_log[$curr->order_id]['po_ex_fty']->created_at ?? null;
+                        }
                         
                         if($month_key == $prev_reporting_month)
                         {
@@ -4983,8 +5037,168 @@ class ManagementReportBuilderController extends Controller
                 $po_stage_added = $po_stage_data->diffKeys($log_po_stage_data);
                 $po_stage_removed = $log_po_stage_data->diffKeys($po_stage_data);
 
+                $po_ids = array_unique(array_merge($po_stage_added->pluck('po_id')->unique()->filter()->toArray(),$po_stage_removed->pluck('po_id')->unique()->filter()->toArray()));
+                $po_invoice_ids = array_unique(array_merge($po_stage_added->pluck('export_id')->unique()->filter()->toArray(),$po_stage_removed->pluck('export_id')->unique()->filter()->toArray()));
+
+                $po_invoice_removed_ids = $po_stage_removed->pluck('export_id')->unique()->filter()->toArray();
+
+                $removedInvoiceData = DB::table('mbmcomm.export_master as e')
+                ->join('users as u','e.created_by','u.id')
+                ->whereIn('e.id', $po_invoice_removed_ids)
+                ->select('e.id', 'e.po_log_activity','u.name')
+                ->get()
+                ->map(function ($q) {
+                    $poLogs = [];
+                    $logs = json_decode($q->po_log_activity ?? '[]', true); 
+
+                    foreach ($logs as $log) {
+                        $action = array_key_first($log);
+
+                        if (!in_array($action, ['update', 'delete'])) continue;
+
+                        $entry = $log[$action];
+                        $data  = $entry['data'];
+                        $user  = $entry['user'];
+                        $date  = $entry['date'];
+
+                        if (empty($data)) continue;
+
+                        $items = isset($data[0]) && is_array($data[0]) ? $data : [$data];
+
+                        foreach ($items as $item) {
+                            $poId = $item['mr_purchase_order_id'];
+
+                            $poLogs[$action][$poId][] = [
+                                'user' => $user,
+                                'date' => $date,
+                            ];
+                        }
+                    }
+
+                    return [
+                        'id'     => $q->id,
+                        'name'     => $q->name,
+                        'delete' => $poLogs['delete'] ?? [],
+                        'update' => $poLogs['update'] ?? [],
+                    ];
+                })
+                ->keyBy('id');
+    
+                $po_closed = DB::table('mr_purchase_order as a')
+                ->join('users as u','a.closed_by','u.id')
+                ->where('a.is_closed',1)
+                ->selectRaw("u.name,a.closing_date,a.po_id")
+                ->get()
+                ->keyBy('po_id');
+
+
+                $po_activity_log = DB::table('activity_log as a')
+                ->join('users as u','a.causer_id','u.id')
+                ->whereIn('a.subject_id',$po_ids)
+                ->where('a.log_name', 'po')
+                ->whereRaw("
+                    JSON_UNQUOTE(JSON_EXTRACT(a.properties, '$.attributes.po_ex_fty')) 
+                    != JSON_UNQUOTE(JSON_EXTRACT(a.properties, '$.old.po_ex_fty'))
+                ")
+                ->select('a.created_at','u.name','a.subject_id as po_id',
+                    DB::raw("JSON_UNQUOTE(JSON_EXTRACT(a.properties, '$.old.po_qty')) AS po_qty_old"),
+                    DB::raw("JSON_UNQUOTE(JSON_EXTRACT(a.properties, '$.attributes.po_qty')) AS po_qty_new"),
+                    DB::raw("JSON_UNQUOTE(JSON_EXTRACT(a.properties, '$.old.selling_fob')) AS selling_old"),
+                    DB::raw("JSON_UNQUOTE(JSON_EXTRACT(a.properties, '$.attributes.selling_fob')) AS selling_new"),
+                    DB::raw("JSON_UNQUOTE(JSON_EXTRACT(a.properties, '$.old.po_ex_fty')) AS exfty_old"),
+                    DB::raw("JSON_UNQUOTE(JSON_EXTRACT(a.properties, '$.attributes.po_ex_fty')) AS exfty_new"),
+                )
+                ->orderByDesc('a.created_at')
+                ->get()
+                ->groupBy('po_id')
+                ->map(function ($items) {
+                    $latestExFty = collect($items)
+                        ->filter(fn($row) => $row->exfty_old !== $row->exfty_new)
+                        ->sortByDesc('created_at')
+                        ->first();
+                    $latestQty = collect($items)
+                        ->filter(fn($row) => $row->po_qty_old !== $row->po_qty_new)
+                        ->sortByDesc('created_at')
+                        ->first();
+                    $latestPrice = collect($items)
+                        ->filter(fn($row) => $row->selling_old !== $row->selling_new)
+                        ->sortByDesc('created_at')
+                        ->first();
+                    return [
+                        'po_ex_fty' => $latestExFty,
+                        'po_qty' => $latestQty,
+                        'price' => $latestPrice,
+                    ];
+                });
+
+                $exFactoryOldExpr = "NULLIF(
+                    NULLIF(JSON_UNQUOTE(JSON_EXTRACT(a.properties, '$.old.ex_factory_date')), 'null'),
+                    ''
+                )";
+                $exFactoryNewExpr = "NULLIF(
+                    NULLIF(JSON_UNQUOTE(JSON_EXTRACT(a.properties, '$.attributes.ex_factory_date')), 'null'),
+                    ''
+                )";
+                // bl
+                $blOldExpr = "NULLIF(
+                    NULLIF(JSON_UNQUOTE(JSON_EXTRACT(a.properties, '$.old.bl_date')), 'null'),
+                    ''
+                )";
+                $blNewExpr = "NULLIF(
+                    NULLIF(JSON_UNQUOTE(JSON_EXTRACT(a.properties, '$.attributes.bl_date')), 'null'),
+                    ''
+                )";
+                $po_invoice_ex_factory_bl_activity_log = DB::table('activity_log as a')
+                ->join('users as u','a.causer_id','u.id')
+                ->whereIn('a.subject_id',$po_invoice_ids)
+                ->where('a.log_name', 'export_invoice')
+                ->where(function ($q) {
+                    $q->whereRaw(
+                            "NULLIF(JSON_UNQUOTE(JSON_EXTRACT(a.properties, '$.attributes.bl_date')), '') <> NULLIF(JSON_UNQUOTE(JSON_EXTRACT(a.properties, '$.old.bl_date')), '')"
+                        )
+                        ->orWhereRaw(
+                            "NULLIF(JSON_UNQUOTE(JSON_EXTRACT(a.properties, '$.attributes.ex_factory_date')), '') <> NULLIF(JSON_UNQUOTE(JSON_EXTRACT(a.properties, '$.old.ex_factory_date')), '')"
+                        );
+                })
+                ->select('a.created_at','u.name','a.subject_id as export_id',
+                    DB::raw("$exFactoryOldExpr AS ex_factory_date_old"),
+                    DB::raw("$exFactoryNewExpr AS ex_factory_date_new"),
+                    DB::raw("$blOldExpr AS bl_date_old"),
+                    DB::raw("$blNewExpr AS bl_date_new")
+                )
+                ->orderByDesc('a.created_at')
+                ->get()
+                ->groupBy('export_id')
+                ->map(function ($items) {
+                    $latestBl = collect($items)
+                        ->filter(fn($row) => $row->bl_date_old !== $row->bl_date_new)
+                        ->sortByDesc('created_at')
+                        ->first();
+
+                    $latestExFactory = collect($items)
+                        ->filter(fn($row) => $row->ex_factory_date_old !== $row->ex_factory_date_new)
+                        ->sortByDesc('created_at')
+                        ->first();
+
+                    return [
+                        'bl_date' => $latestBl,
+                        'ex_factory_date' => $latestExFactory,
+                    ];
+                });
+
+     
+                $po_invoice_rcv_activity_log = DB::table("mbmcomm.cm_bank_advice_child as c")
+                 ->join('users as u','c.created_by','u.id')
+                 ->selectRaw("c.created_at,u.name,c.export_master_id as export_id")
+                 ->whereIn('c.export_master_id',$po_invoice_ids)
+                 ->get()
+                 ->keyBy('export_id');
+
+                // $po_invoice_activity_log = 
+               
                 foreach($po_stage_added as $key => &$curr)
                 {
+                    
                     if($all_log_po_stage_data->has($key))
                     {
                         
@@ -5016,6 +5230,17 @@ class ManagementReportBuilderController extends Controller
                         $curr->modification = 'no';
                         if($month_key != $curr->reporting_month)
                         {
+                            if($curr->export_id)
+                            {
+                                $curr->created_at = $curr->created_at ?? null;
+                            }else{
+                                if(isset($po_activity_log[$curr->po_id]['po_ex_fty']))
+                                {
+                                    $curr->user = $po_activity_log[$curr->po_id]['po_ex_fty']->name ?? null;
+                                    $curr->created_at = $po_activity_log[$curr->po_id]['po_ex_fty']->created_at ?? null;
+                                }
+                                
+                            }
                             if($month_key > $curr->reporting_month)
                             {
                                 // dd($curr,$prev);
@@ -5045,6 +5270,8 @@ class ManagementReportBuilderController extends Controller
                                     $receive_from_previous_month[$month_key]['month'] = $monthYear;
                                 }
                             }
+                            
+                            
                         }else{
                             $total_qty += $curr->qty;
                             $total_val += $curr->value;
@@ -5067,11 +5294,35 @@ class ManagementReportBuilderController extends Controller
                                     ]
                                 ];
                             }
+                             if($curr->export_id)
+                            {
+                                $curr->created_at = $curr->updated_at ?? null;
+                            }else{
+                                if($qty != 0)
+                                {
+                                    if(isset($po_activity_log[$curr->po_id]['po_qty']))
+                                    {
+                                        $curr->user = $po_activity_log[$curr->po_id]['po_qty']->name ?? null;
+                                        $curr->created_at = $po_activity_log[$curr->po_id]['po_qty']->created_at ?? null;
+                                    }
+                                }
+                                if($value != 0)
+                                {
+                                    if(isset($po_activity_log[$curr->po_id]['price']))
+                                    {
+                                        $curr->user = $po_activity_log[$curr->po_id]['price']->name ?? null;
+                                        $curr->created_at = $po_activity_log[$curr->po_id]['price']->created_at ?? null;
+                                    }
+                                    
+                                }
+                            }
                             $month_wise_value_increase[$month_key]['data']['increase'][] = $curr;
                             $month_wise_value_increase[$month_key]['increase']['total_qty'] += $curr->qty;
                             $month_wise_value_increase[$month_key]['increase']['total_value'] += $curr->value;
                             $month_wise_value_increase[$month_key]['total_qty'] += $curr->qty;
                             $month_wise_value_increase[$month_key]['total_value'] += $curr->value;
+
+                           
                         }
                     }else{
                         $total_qty += $curr->qty;
@@ -5098,14 +5349,27 @@ class ManagementReportBuilderController extends Controller
                                 ]
                             ];
                         }
+                         if($curr->export_id)
+                        {
+                            $curr->created_at = $curr->created_at ?? null;
+                        }else{
+                            if(isset($po_activity_log[$curr->po_id]['po_ex_fty']))
+                            {
+                                $curr->user = $po_activity_log[$curr->po_id]['po_ex_fty']->name ?? null;
+                                $curr->created_at = $po_activity_log[$curr->po_id]['po_ex_fty']->created_at ?? null;
+                            }
+                            
+                        }
                         $month_wise_value_increase[$month_key]['data']['new'][] = $curr;
                         $month_wise_value_increase[$month_key]['new']['total_qty'] += $curr->qty;
                         $month_wise_value_increase[$month_key]['new']['total_value'] += $curr->value;
                         $month_wise_value_increase[$month_key]['total_qty'] += $curr->qty;
                         $month_wise_value_increase[$month_key]['total_value'] += $curr->value;
+
+                       
                     }
                 }
-                
+
                 foreach ($po_stage_removed as $key => &$prev) {
 
                     if($all_month_po_stage_data->has($key))
@@ -5173,6 +5437,28 @@ class ManagementReportBuilderController extends Controller
                                         ]
                                     ];
                                 }
+                             if($prev->export_id)
+                                {
+                                    $prev->created_at = $prev->updated_at ?? null;
+                                }else{
+                                    if($qty != 0)
+                                    {
+                                        if(isset($po_activity_log[$prev->po_id]['po_qty']))
+                                        {
+                                            $prev->user = $po_activity_log[$prev->po_id]['po_qty']->name ?? null;
+                                            $prev->created_at = $po_activity_log[$prev->po_id]['po_qty']->created_at ?? null;
+                                        }
+                                    }
+                                    if($value != 0)
+                                    {
+                                        if($po_activity_log[$prev->po_id]['price'])
+                                        {
+                                            $prev->user = $po_activity_log[$prev->po_id]['price']->name ?? null;
+                                            $prev->created_at = $po_activity_log[$prev->po_id]['price']->created_at ?? null;
+                                        }
+                                        
+                                    }
+                                }                                
                             $month_wise_value_decrease[$month_key]['data']['decrease'][] = $prev;
                             $month_wise_value_decrease[$month_key]['decrease']['total_qty'] += $prev->qty;
                             $month_wise_value_decrease[$month_key]['decrease']['total_value'] += $prev->value;
@@ -5207,17 +5493,32 @@ class ManagementReportBuilderController extends Controller
                                     ]
                                 ];
                             }
+                             if($prev->export_id)
+                                {
+                                    $prev->created_at = $prev->created_at ?? null;
+                                }else{
+                                    if(isset($po_activity_log[$prev->po_id]['po_ex_fty']))
+                                    {
+                                        $prev->user = $po_activity_log[$prev->po_id]['po_ex_fty']->name ?? null;
+                                        $prev->created_at = $po_activity_log[$prev->po_id]['po_ex_fty']->created_at ?? null;
+                                    }
+                                    
+                                }
                             $month_wise_value_decrease[$month_key]['data']['shift'][] = $prev;
                             $month_wise_value_decrease[$month_key]['shift']['total_qty'] += $prev->qty;
                             $month_wise_value_decrease[$month_key]['shift']['total_value'] += $prev->value;
                             $month_wise_value_decrease[$month_key]['total_qty'] += $prev->qty;
                             $month_wise_value_decrease[$month_key]['total_value'] += $prev->value;
+
+                            
                         }
                         
 
                     }else {
                         if($all_month_confirm_stage_curr_data->has($key))
                         {
+
+                            
                             $curr = $all_month_confirm_stage_curr_data[$key];
                             $month_key  =  $curr->reporting_month;
                             $prev_reporting_month = $prev->reporting_month;
@@ -5236,6 +5537,7 @@ class ManagementReportBuilderController extends Controller
                             $prev->actual_expected_dt = $prev->expected_dt;
                             $prev->expected_month = $prev->reporting_month;
                             $prev->prev_invoice_no = $prev->invoice_no;
+                            $prev->invoice_no = $curr->invoice_no;
                             $prev->prev_stage = $prev->stage;
                             $prev->stage = $curr->stage;
                             $prev->prev_po_ex_fty = $prev->po_ex_fty;
@@ -5281,11 +5583,64 @@ class ManagementReportBuilderController extends Controller
                                         ]
                                     ];
                                 }
+                                 if($prev->export_id)
+                                {
+                                    if($curr->rdt)
+                                    {
+                                        
+                                        if(isset($po_invoice_rcv_activity_log[$prev->export_id]))
+                                        {
+                                            $prev->user = $po_invoice_rcv_activity_log[$prev->export_id]->name ?? null;
+                                            $prev->created_at = date('Y-m-d h:i A',strtotime($po_invoice_rcv_activity_log[$prev->export_id]->created_at)) ?? null;
+                                        }
+                                    
+                                        
+                                    }elseif($curr->bl_date)
+                                    {
+                                        if(isset($po_invoice_ex_factory_bl_activity_log[$prev->export_id]['bl_date']))
+                                        {
+                                            $prev->user = $po_invoice_ex_factory_bl_activity_log[$prev->export_id]['bl_date']->name ?? null;
+                                            $prev->created_at = date('Y-m-d h:i A',strtotime($po_invoice_ex_factory_bl_activity_log[$prev->export_id]['bl_date']->created_at)) ?? null;
+                                        }
+                                        
+                                    }elseif($curr->invoice_ex_factory_date){
+                                        if(isset($po_invoice_ex_factory_bl_activity_log[$prev->export_id]['ex_factory_date']))
+                                        {
+                                            $prev->user = $po_invoice_ex_factory_bl_activity_log[$prev->export_id]['ex_factory_date']->name ?? null;
+                                            $prev->created_at = date('Y-m-d h:i A',strtotime($po_invoice_ex_factory_bl_activity_log[$prev->export_id]['ex_factory_date']->created_at)) ?? null;
+                                        }
+                                        
+                                    }else{
+                                        $prev->created_at = $prev->updated_at ?? null;
+                                    }
+                                    
+                                }else{
+                                    if($qty != 0)
+                                    {
+                                        if(isset($po_activity_log[$prev->po_id]['po_qty']))
+                                        {
+                                            $prev->user = $po_activity_log[$prev->po_id]['po_qty']->name ?? null;
+                                            $prev->created_at = $po_activity_log[$prev->po_id]['po_qty']->created_at ?? null;
+                                        }
+                                    }
+                                    if($value != 0)
+                                    {
+                                        if(isset($po_activity_log[$prev->po_id]['price']))
+                                        {
+                                            $prev->user = $po_activity_log[$prev->po_id]['price']->name ?? null;
+                                            $prev->created_at = $po_activity_log[$prev->po_id]['price']->created_at ?? null;
+                                        }
+                                        
+                                    }
+                                }
+                             
                                 $month_wise_value_decrease[$month_key]['data']['decrease'][] = $prev;
                                 $month_wise_value_decrease[$month_key]['decrease']['total_qty'] += $prev->qty;
                                 $month_wise_value_decrease[$month_key]['decrease']['total_value'] += $prev->value;
                                 $month_wise_value_decrease[$month_key]['total_qty'] += $prev->qty;
                                 $month_wise_value_decrease[$month_key]['total_value'] +=  $prev->value;
+
+                                
                                         
                             }else{
                                 $total_qty -= $prev->qty;
@@ -5314,11 +5669,80 @@ class ManagementReportBuilderController extends Controller
                                         ]
                                     ];
                                 }
+                                 if($prev->export_id)
+                                {
+                                    if($curr->rdt)
+                                    {
+                                        
+                                        if(isset($po_invoice_rcv_activity_log[$prev->export_id]))
+                                        {
+                                            $prev->user = $po_invoice_rcv_activity_log[$prev->export_id]->name ?? null;
+                                            $prev->created_at = date('Y-m-d h:i A',strtotime($po_invoice_rcv_activity_log[$prev->export_id]->created_at)) ?? null;
+                                        }
+                                    
+                                        
+                                    }elseif($curr->bl_date)
+                                    {
+                                        if(isset($po_invoice_ex_factory_bl_activity_log[$prev->export_id]['bl_date']))
+                                        {
+                                            $prev->user = $po_invoice_ex_factory_bl_activity_log[$prev->export_id]['bl_date']->name ?? null;
+                                            $prev->created_at = date('Y-m-d h:i A',strtotime($po_invoice_ex_factory_bl_activity_log[$prev->export_id]['bl_date']->created_at)) ?? null;
+                                        }
+                                        
+                                    }elseif($curr->invoice_ex_factory_date){
+                                        if(isset($po_invoice_ex_factory_bl_activity_log[$prev->export_id]['ex_factory_date']))
+                                        {
+                                            $prev->user = $po_invoice_ex_factory_bl_activity_log[$prev->export_id]['ex_factory_date']->name ?? null;
+                                            $prev->created_at = date('Y-m-d h:i A',strtotime($po_invoice_ex_factory_bl_activity_log[$prev->export_id]['ex_factory_date']->created_at)) ?? null;
+                                        }
+                                        
+                                    }else{
+                                        $prev->created_at = $prev->updated_at ?? null;
+                                    }
+                                }elseif(!$prev->export_id && $curr->export_id){
+                                    if($curr->rdt)
+                                    {
+                                        
+                                        if(isset($po_invoice_rcv_activity_log[$curr->export_id]))
+                                        {
+                                            $prev->user = $po_invoice_rcv_activity_log[$curr->export_id]->name ?? null;
+                                            $prev->created_at = date('Y-m-d h:i A',strtotime($po_invoice_rcv_activity_log[$curr->export_id]->created_at)) ?? null;
+                                        }
+                                    
+                                        
+                                    }elseif($curr->bl_date)
+                                    {
+                                        if(isset($po_invoice_ex_factory_bl_activity_log[$curr->export_id]['bl_date']))
+                                        {
+                                            $prev->user = $po_invoice_ex_factory_bl_activity_log[$curr->export_id]['bl_date']->name ?? null;
+                                            $prev->created_at = date('Y-m-d h:i A',strtotime($po_invoice_ex_factory_bl_activity_log[$curr->export_id]['bl_date']->created_at)) ?? null;
+                                        }
+                                        
+                                    }elseif($curr->invoice_ex_factory_date){
+                                        if(isset($po_invoice_ex_factory_bl_activity_log[$curr->export_id]['ex_factory_date']))
+                                        {
+                                            $prev->user = $po_invoice_ex_factory_bl_activity_log[$curr->export_id]['ex_factory_date']->name ?? null;
+                                            $prev->created_at = date('Y-m-d h:i A',strtotime($po_invoice_ex_factory_bl_activity_log[$curr->export_id]['ex_factory_date']->created_at)) ?? null;
+                                        }
+                                        
+                                    }else{
+                                        $prev->created_at = $prev->updated_at ?? null;
+                                    }
+                                
+                                }else{
+                                    if(isset($po_activity_log[$prev->po_id]['po_ex_fty']))
+                                    {
+                                        $prev->user = $po_activity_log[$prev->po_id]['po_ex_fty']->name ?? null;
+                                        $prev->created_at = $po_activity_log[$prev->po_id]['po_ex_fty']->created_at ?? null;
+                                    }
+                                    
+                                }
                                 $month_wise_value_decrease[$month_key]['data']['shift'][] = $prev;
                                 $month_wise_value_decrease[$month_key]['shift']['total_qty'] += $prev->qty;
                                 $month_wise_value_decrease[$month_key]['shift']['total_value'] += $prev->value;
                                 $month_wise_value_decrease[$month_key]['total_qty'] += $prev->qty;
                                 $month_wise_value_decrease[$month_key]['total_value'] += $prev->value;
+                               
                             }
 
                         }elseif($all_month_po_stage_data->has($key)){
@@ -5393,11 +5817,35 @@ class ManagementReportBuilderController extends Controller
                                             ]
                                         ];
                                     }
+                                     if($prev->export_id)
+                                {
+                                    $prev->created_at = $prev->updated_at ?? null;
+                                }else{
+                                    if($qty != 0)
+                                    {
+                                        if(isset($po_activity_log[$prev->po_id]['po_qty']))
+                                        {
+                                            $prev->user = $po_activity_log[$prev->po_id]['po_qty']->name ?? null;
+                                            $prev->created_at = $po_activity_log[$prev->po_id]['po_qty']->created_at ?? null;
+                                        }
+                                    }
+                                    if($value != 0)
+                                    {
+                                        if(isset($po_activity_log[$prev->po_id]['price']))
+                                        {
+                                            $prev->user = $po_activity_log[$prev->po_id]['price']->name ?? null;
+                                            $prev->created_at = $po_activity_log[$prev->po_id]['price']->created_at ?? null;
+                                        }
+                                        
+                                    }
+                                }
                                 $month_wise_value_decrease[$month_key]['data']['decrease'][] = $prev;
                                 $month_wise_value_decrease[$month_key]['decrease']['total_qty'] += $prev->qty;
                                 $month_wise_value_decrease[$month_key]['decrease']['total_value'] += $prev->value;
                                 $month_wise_value_decrease[$month_key]['total_qty'] += $prev->qty;
                                 $month_wise_value_decrease[$month_key]['total_value'] += $prev->value;
+
+                                
                                         
                             }else{
                                 $total_qty -= $prev->qty;
@@ -5426,11 +5874,24 @@ class ManagementReportBuilderController extends Controller
                                         ]
                                     ];
                                 }
+                                 if($prev->export_id)
+                                {
+                                    $prev->created_at = $prev->created_at ?? null;
+                                }else{
+                                    if(isset($po_activity_log[$prev->po_id]['po_ex_fty']))
+                                    {
+                                        $prev->user = $po_activity_log[$prev->po_id]['po_ex_fty']->name ?? null;
+                                        $prev->created_at = $po_activity_log[$prev->po_id]['po_ex_fty']->created_at ?? null;
+                                    }
+                                    
+                                }
                                 $month_wise_value_decrease[$month_key]['data']['shift'][] = $prev;
                                 $month_wise_value_decrease[$month_key]['shift']['total_qty'] += $prev->qty;
                                 $month_wise_value_decrease[$month_key]['shift']['total_value'] += $prev->value;
                                 $month_wise_value_decrease[$month_key]['total_qty'] += $prev->qty;
                                 $month_wise_value_decrease[$month_key]['total_value'] += $prev->value;
+
+                               
                             }
 
                         }else{
@@ -5472,11 +5933,18 @@ class ManagementReportBuilderController extends Controller
                                             ]
                                         ];
                                     }
+                                    if(isset($po_closed[$prev->po_id]))
+                                    {
+                                        $prev->user = $po_closed[$prev->po_id]->name ?? null;
+                                        $prev->created_at = $po_closed[$prev->po_id]->closing_date ?? null;
+                                    }
                                     $month_wise_value_decrease[$month_key]['data']['cancel'][] = $prev;
                                     $month_wise_value_decrease[$month_key]['cancel']['total_qty'] += $prev->qty;
                                     $month_wise_value_decrease[$month_key]['cancel']['total_value'] += $prev->value;
                                     $month_wise_value_decrease[$month_key]['total_qty'] += $prev->qty;
                                     $month_wise_value_decrease[$month_key]['total_value'] += $prev->value;
+
+                                    
                                     // $no_tracking_found_po[] = $prev;
                                     continue;
                                 }
@@ -5504,6 +5972,7 @@ class ManagementReportBuilderController extends Controller
                                 $prev->actual_expected_dt = $prev->expected_dt;
                                 $prev->expected_month = $prev->reporting_month;
                                 $prev->prev_invoice_no = $prev->invoice_no;
+                                $prev->invoice_no = $curr->invoice_no;
                                 $prev->prev_stage = $prev->stage;
                                 $prev->stage = $curr->stage;
                                 $prev->prev_po_ex_fty = $prev->po_ex_fty;
@@ -5549,11 +6018,99 @@ class ManagementReportBuilderController extends Controller
                                                 ]
                                             ];
                                         }
+                                        if($prev->export_id && !$curr->export_id){
+                                            
+                                            if(isset($removedInvoiceData[$prev->export_id]['delete'][$prev->po_id]))
+                                            {
+                                                $prev->user = $removedInvoiceData[$prev->export_id]['name'] ?? null;
+                                                $prev->created_at = isset($removedInvoiceData[$prev->export_id]['delete'][$prev->po_id][0]['date']) ? $removedInvoiceData[$prev->export_id]['delete'][$prev->po_id][0]['date'] : null;
+                                            }
+                                        }elseif($prev->export_id && $curr->export_id)
+                                        {
+                                            if($curr->rdt)
+                                            {
+                                                
+                                                if(isset($po_invoice_rcv_activity_log[$prev->export_id]))
+                                                {
+                                                    $prev->user = $po_invoice_rcv_activity_log[$prev->export_id]->name ?? null;
+                                                    $prev->created_at = date('Y-m-d h:i A',strtotime($po_invoice_rcv_activity_log[$prev->export_id]->created_at)) ?? null;
+                                                }
+                                            
+                                                
+                                            }elseif($curr->bl_date)
+                                            {
+                                                if(isset($po_invoice_ex_factory_bl_activity_log[$prev->export_id]['bl_date']))
+                                                {
+                                                    $prev->user = $po_invoice_ex_factory_bl_activity_log[$prev->export_id]['bl_date']->name ?? null;
+                                                    $prev->created_at = date('Y-m-d h:i A',strtotime($po_invoice_ex_factory_bl_activity_log[$prev->export_id]['bl_date']->created_at)) ?? null;
+                                                }
+                                                
+                                            }elseif($curr->invoice_ex_factory_date){
+                                                if(isset($po_invoice_ex_factory_bl_activity_log[$prev->export_id]['ex_factory_date']))
+                                                {
+                                                    $prev->user = $po_invoice_ex_factory_bl_activity_log[$prev->export_id]['ex_factory_date']->name ?? null;
+                                                    $prev->created_at = date('Y-m-d h:i A',strtotime($po_invoice_ex_factory_bl_activity_log[$prev->export_id]['ex_factory_date']->created_at)) ?? null;
+                                                }
+                                                
+                                            }else{
+                                                $prev->created_at = $prev->updated_at ?? null;
+                                            }
+                                        }elseif(!$prev->export_id && $curr->export_id){
+                                            if($curr->rdt)
+                                            {
+                                                
+                                                if(isset($po_invoice_rcv_activity_log[$curr->export_id]))
+                                                {
+                                                    $prev->user = $po_invoice_rcv_activity_log[$curr->export_id]->name ?? null;
+                                                    $prev->created_at = date('Y-m-d h:i A',strtotime($po_invoice_rcv_activity_log[$curr->export_id]->created_at)) ?? null;
+                                                }
+                                            
+                                                
+                                            }elseif($curr->bl_date)
+                                            {
+                                                if(isset($po_invoice_ex_factory_bl_activity_log[$curr->export_id]['bl_date']))
+                                                {
+                                                    $prev->user = $po_invoice_ex_factory_bl_activity_log[$curr->export_id]['bl_date']->name ?? null;
+                                                    $prev->created_at = date('Y-m-d h:i A',strtotime($po_invoice_ex_factory_bl_activity_log[$curr->export_id]['bl_date']->created_at)) ?? null;
+                                                }
+                                                
+                                            }elseif($curr->invoice_ex_factory_date){
+                                                if(isset($po_invoice_ex_factory_bl_activity_log[$curr->export_id]['ex_factory_date']))
+                                                {
+                                                    $prev->user = $po_invoice_ex_factory_bl_activity_log[$curr->export_id]['ex_factory_date']->name ?? null;
+                                                    $prev->created_at = date('Y-m-d h:i A',strtotime($po_invoice_ex_factory_bl_activity_log[$curr->export_id]['ex_factory_date']->created_at)) ?? null;
+                                                }
+                                                
+                                            }else{
+                                                $prev->created_at = $prev->updated_at ?? null;
+                                            }
+                                        
+                                        }else{
+                                            if($qty != 0)
+                                            {
+                                                if(isset($po_activity_log[$prev->po_id]['po_qty']))
+                                                {
+                                                    $prev->user = $po_activity_log[$prev->po_id]['po_qty']->name ?? null;
+                                                    $prev->created_at = $po_activity_log[$prev->po_id]['po_qty']->created_at ?? null;
+                                                }
+                                            }
+                                            if($value != 0)
+                                            {
+                                                if(isset($po_activity_log[$prev->po_id]['price']))
+                                                {
+                                                    $prev->user = $po_activity_log[$prev->po_id]['price']->name ?? null;
+                                                    $prev->created_at = $po_activity_log[$prev->po_id]['price']->created_at ?? null;
+                                                }
+                                                
+                                            }
+                                        }
                                     $month_wise_value_decrease[$month_key]['data']['decrease'][] = $prev;
                                     $month_wise_value_decrease[$month_key]['decrease']['total_qty'] += $prev->qty;
                                     $month_wise_value_decrease[$month_key]['decrease']['total_value'] += $prev->value;
                                     $month_wise_value_decrease[$month_key]['total_qty'] += $prev->qty;
                                     $month_wise_value_decrease[$month_key]['total_value'] += $prev->value;
+
+                                     
                                             
                                     
                                 }else{
@@ -5583,11 +6140,88 @@ class ManagementReportBuilderController extends Controller
                                             ]
                                         ];
                                     }
+                                    if($prev->export_id && !$curr->export_id){
+                                            
+                                            if(isset($removedInvoiceData[$prev->export_id]['delete'][$prev->po_id]))
+                                            {
+                                                $prev->user = $removedInvoiceData[$prev->export_id]['name'] ?? null;
+                                                $prev->created_at = isset($removedInvoiceData[$prev->export_id]['delete'][$prev->po_id][0]['date']) ? $removedInvoiceData[$prev->export_id]['delete'][$prev->po_id][0]['date'] : null;
+                                            }
+                                    }elseif($prev->export_id && $curr->export_id)
+                                    {
+                                        if($curr->rdt)
+                                        {
+                                            
+                                            if(isset($po_invoice_rcv_activity_log[$prev->export_id]))
+                                            {
+                                                $prev->user = $po_invoice_rcv_activity_log[$prev->export_id]->name ?? null;
+                                                $prev->created_at = $po_invoice_rcv_activity_log[$prev->export_id]->created_at ?? null;
+                                            }
+                                        
+                                            
+                                        }elseif($curr->bl_date)
+                                        {
+                                            if(isset($po_invoice_ex_factory_bl_activity_log[$prev->export_id]['bl_date']))
+                                            {
+                                                $prev->user = $po_invoice_ex_factory_bl_activity_log[$prev->export_id]['bl_date']->name ?? null;
+                                                $prev->created_at = $po_invoice_ex_factory_bl_activity_log[$prev->export_id]['bl_date']->created_at ?? null;
+                                            }
+                                            
+                                        }elseif($curr->invoice_ex_factory_date){
+                                            if(isset($po_invoice_ex_factory_bl_activity_log[$prev->export_id]['ex_factory_date']))
+                                            {
+                                                $prev->user = $po_invoice_ex_factory_bl_activity_log[$prev->export_id]['ex_factory_date']->name ?? null;
+                                                $prev->created_at = $po_invoice_ex_factory_bl_activity_log[$prev->export_id]['ex_factory_date']->created_at ?? null;
+                                            }
+                                            
+                                        }else{
+                                            $prev->created_at = $prev->updated_at ?? null;
+                                        }
+                                    }elseif(!$prev->export_id && $curr->export_id){
+                                        if($curr->rdt)
+                                        {
+                                            
+                                            if(isset($po_invoice_rcv_activity_log[$curr->export_id]))
+                                            {
+                                                $prev->user = $po_invoice_rcv_activity_log[$curr->export_id]->name ?? null;
+                                                $prev->created_at =$po_invoice_rcv_activity_log[$curr->export_id]->created_at ?? null;
+                                            }
+                                        
+                                            
+                                        }elseif($curr->bl_date)
+                                        {
+                                            if(isset($po_invoice_ex_factory_bl_activity_log[$curr->export_id]['bl_date']))
+                                            {
+                                                $prev->user = $po_invoice_ex_factory_bl_activity_log[$curr->export_id]['bl_date']->name ?? null;
+                                                $prev->created_at = $po_invoice_ex_factory_bl_activity_log[$curr->export_id]['bl_date']->created_at ?? null;
+                                            }
+                                            
+                                        }elseif($curr->invoice_ex_factory_date){
+                                            if(isset($po_invoice_ex_factory_bl_activity_log[$curr->export_id]['ex_factory_date']))
+                                            {
+                                                $prev->user = $po_invoice_ex_factory_bl_activity_log[$curr->export_id]['ex_factory_date']->name ?? null;
+                                                $prev->created_at = $po_invoice_ex_factory_bl_activity_log[$curr->export_id]['ex_factory_date']->created_at ?? null;
+                                            }
+                                            
+                                        }else{
+                                            $prev->created_at = $prev->updated_at ?? null;
+                                        }
+                                    
+                                    }else{
+                                        if(isset($po_activity_log[$prev->po_id]['po_ex_fty']))
+                                        {
+                                            $prev->user = $po_activity_log[$prev->po_id]['po_ex_fty']->name ?? null;
+                                            $prev->created_at = $po_activity_log[$prev->po_id]['po_ex_fty']->created_at ?? null;
+                                        }
+                                        
+                                    }
                                     $month_wise_value_decrease[$month_key]['data']['shift'][] = $prev;
                                     $month_wise_value_decrease[$month_key]['shift']['total_qty'] += $prev->qty;
                                     $month_wise_value_decrease[$month_key]['shift']['total_value'] += $prev->value;
                                     $month_wise_value_decrease[$month_key]['total_qty'] += $prev->qty;
                                     $month_wise_value_decrease[$month_key]['total_value'] += $prev->value;
+
+                                    
                                 }
                             }else{
                                 dd('ok',$po_data,$prev);
@@ -5621,6 +6255,28 @@ class ManagementReportBuilderController extends Controller
                     $curr->prev_po_ex_fty = $prev->po_ex_fty;
                     $curr->modification = 'yes';
                    
+                      if($curr->export_id)
+                        {
+                            $curr->created_at = $curr->updated_at;
+                        }else{
+                            if($qty != 0)
+                            {
+                                if(isset($po_activity_log[$curr->po_id]['po_qty']))
+                                {
+                                    $curr->user = $po_activity_log[$curr->po_id]['po_qty']->name ?? null;
+                                    $curr->created_at = $po_activity_log[$curr->po_id]['po_qty']->created_at ?? null;
+                                }
+                            }
+                            if($value != 0)
+                            {
+                                if(isset($po_activity_log[$curr->po_id]['price']))
+                                {
+                                    $curr->user = $po_activity_log[$curr->po_id]['price']->name ?? null;
+                                    $curr->created_at = $po_activity_log[$curr->po_id]['price']->created_at ?? null;
+                                }
+                                
+                            }
+                        }
                     if($value > 0)
                     {
                          
@@ -5650,6 +6306,8 @@ class ManagementReportBuilderController extends Controller
                         $month_wise_value_increase[$month_key]['increase']['total_value'] += $value;
                         $month_wise_value_increase[$month_key]['total_qty'] += $qty;
                         $month_wise_value_increase[$month_key]['total_value'] += $value;
+
+                       
                         
                     }elseif($value < 0){
                        
@@ -5687,7 +6345,10 @@ class ManagementReportBuilderController extends Controller
                         $month_wise_value_decrease[$month_key]['total_qty'] += abs($qty);
                         $month_wise_value_decrease[$month_key]['total_value'] += abs($value);
                     }
+                    
                 }
+
+
 
                 // if($month_year == '2026-05')
                 // {
@@ -5699,11 +6360,79 @@ class ManagementReportBuilderController extends Controller
                 /** Start :: Confirm Stage Monitoring **/
                 $confirm_stage_curr_data = $invoice_stage_data->merge($bl_stage_data)->merge($rcv_stage_data)->keyBy('po_invoice');
                 $confirm_stage_prev_data = $log_invoice_stage_data->merge($log_bl_stage_data)->merge($log_rcv_stage_data)->keyBy('po_invoice');
-                
+
+                $invoice_ids = array_unique(array_merge($confirm_stage_curr_data->pluck('export_id')->unique()->filter()->toArray(),$confirm_stage_prev_data->pluck('export_id')->unique()->filter()->toArray()));
+              
+                 // invoice ex-factory
+                $exFactoryOldExpr = "NULLIF(
+                    NULLIF(JSON_UNQUOTE(JSON_EXTRACT(a.properties, '$.old.ex_factory_date')), 'null'),
+                    ''
+                )";
+                $exFactoryNewExpr = "NULLIF(
+                    NULLIF(JSON_UNQUOTE(JSON_EXTRACT(a.properties, '$.attributes.ex_factory_date')), 'null'),
+                    ''
+                )";
+                // bl
+                $blOldExpr = "NULLIF(
+                    NULLIF(JSON_UNQUOTE(JSON_EXTRACT(a.properties, '$.old.bl_date')), 'null'),
+                    ''
+                )";
+                $blNewExpr = "NULLIF(
+                    NULLIF(JSON_UNQUOTE(JSON_EXTRACT(a.properties, '$.attributes.bl_date')), 'null'),
+                    ''
+                )";
+                $invoice_ex_factory_bl_activity_log = DB::table('activity_log as a')
+                ->join('users as u','a.causer_id','u.id')
+                ->whereIn('a.subject_id',$invoice_ids)
+                ->where('a.log_name', 'export_invoice')
+                ->where(function ($q) {
+                    $q->whereRaw(
+                            "NULLIF(JSON_UNQUOTE(JSON_EXTRACT(a.properties, '$.attributes.bl_date')), '') <> NULLIF(JSON_UNQUOTE(JSON_EXTRACT(a.properties, '$.old.bl_date')), '')"
+                        )
+                        ->orWhereRaw(
+                            "NULLIF(JSON_UNQUOTE(JSON_EXTRACT(a.properties, '$.attributes.ex_factory_date')), '') <> NULLIF(JSON_UNQUOTE(JSON_EXTRACT(a.properties, '$.old.ex_factory_date')), '')"
+                        );
+                })
+                ->select('a.created_at','u.name','a.subject_id as export_id',
+                    DB::raw("$exFactoryOldExpr AS ex_factory_date_old"),
+                    DB::raw("$exFactoryNewExpr AS ex_factory_date_new"),
+                    DB::raw("$blOldExpr AS bl_date_old"),
+                    DB::raw("$blNewExpr AS bl_date_new")
+                )
+                ->orderByDesc('a.created_at')
+                ->get()
+                ->groupBy('export_id')
+                ->map(function ($items) {
+                    $latestBl = collect($items)
+                        ->filter(fn($row) => $row->bl_date_old !== $row->bl_date_new)
+                        ->sortByDesc('created_at')
+                        ->first();
+
+                    $latestExFactory = collect($items)
+                        ->filter(fn($row) => $row->ex_factory_date_old !== $row->ex_factory_date_new)
+                        ->sortByDesc('created_at')
+                        ->first();
+
+                    return [
+                        'bl_date' => $latestBl,
+                        'ex_factory_date' => $latestExFactory,
+                    ];
+                });
+
+     
+                $invoice_rcv_activity_log = DB::table("mbmcomm.cm_bank_advice_child as c")
+                 ->join('users as u','c.created_by','u.id')
+                 ->selectRaw("c.created_at,u.name,c.export_master_id as export_id")
+                 ->whereIn('c.export_master_id',$invoice_ids)
+                 ->get()
+                 ->keyBy('export_id');
+        
                 $confirm_stage_added   = $confirm_stage_curr_data->diffKeys($confirm_stage_prev_data); // in curr but not in prev
                 foreach($confirm_stage_added as  $key => &$curr)
                 {
-                    
+                            
+                    // $curr->user = null;
+                    // $curr->created_at = null;
                     if($all_month_confirm_stage_prev_data->has($key))
                     {
                         
@@ -5733,6 +6462,34 @@ class ManagementReportBuilderController extends Controller
                         $curr->prev_rdt = $prev->rdt;
                         $curr->prev_buyer_ageing = $prev->buyer_ageing;
                         $curr->modification = 'no';
+
+
+                        if($curr->rdt)
+                        {
+                            
+                            if(isset($invoice_rcv_activity_log[$curr->export_id]))
+                            {
+                                $curr->user = $invoice_rcv_activity_log[$curr->export_id]->name ?? null;
+                                $curr->created_at =$invoice_rcv_activity_log[$curr->export_id]->created_at ?? null;
+                            }
+                        
+                            
+                        }elseif($curr->bl_date)
+                        {
+                            if(isset($invoice_ex_factory_bl_activity_log[$curr->export_id]['bl_date']))
+                            {
+                                $curr->user = $invoice_ex_factory_bl_activity_log[$curr->export_id]['bl_date']->name ?? null;
+                                $curr->created_at =$invoice_ex_factory_bl_activity_log[$curr->export_id]['bl_date']->created_at ?? null;
+                            }
+                            
+                        }else{
+                            if(isset($invoice_ex_factory_bl_activity_log[$curr->export_id]['ex_factory_date']))
+                            {
+                                $curr->user = $invoice_ex_factory_bl_activity_log[$curr->export_id]['ex_factory_date']->name ?? null;
+                                $curr->created_at =$invoice_ex_factory_bl_activity_log[$curr->export_id]['ex_factory_date']->created_at ?? null;
+                            }
+                            
+                        }
 
                         if($month_key != $curr->reporting_month)
                         {
@@ -5819,6 +6576,30 @@ class ManagementReportBuilderController extends Controller
                         $curr->prev_rdt = $prev->rdt;
                         $curr->prev_buyer_ageing = $prev->buyer_ageing;
                         $curr->modification = 'no';
+                        if($curr->rdt)
+                        {
+                            if(isset($invoice_rcv_activity_log[$curr->export_id]))
+                            {
+                                $curr->user = $invoice_rcv_activity_log[$curr->export_id]->name ?? null;
+                                $curr->created_at = $invoice_rcv_activity_log[$curr->export_id]->created_at ?? null;
+                            }
+                            
+                        }elseif($curr->bl_date)
+                        {
+                            if(isset($invoice_ex_factory_bl_activity_log[$curr->export_id]['bl_date']))
+                            {
+                                $curr->user = $invoice_ex_factory_bl_activity_log[$curr->export_id]['bl_date']->name ?? null;
+                                $curr->created_at = $invoice_ex_factory_bl_activity_log[$curr->export_id]['bl_date']->created_at ?? null;
+                            }
+                            
+                        }else{
+                            if(isset($invoice_ex_factory_bl_activity_log[$curr->export_id]['ex_factory_date']))
+                            {
+                                $curr->user = $invoice_ex_factory_bl_activity_log[$curr->export_id]['ex_factory_date']->name ?? null;
+                                $curr->created_at = $invoice_ex_factory_bl_activity_log[$curr->export_id]['ex_factory_date']->created_at ?? null;
+                            }
+                            
+                        }
                         if($month_key != $curr->reporting_month)
                         {
                             if($month_key > $curr->reporting_month)
@@ -5904,6 +6685,30 @@ class ManagementReportBuilderController extends Controller
                         $curr->prev_rdt = $prev->rdt;
                         $curr->prev_buyer_ageing = $prev->buyer_ageing;
                         $curr->modification = 'no';
+                        if($curr->rdt)
+                        {
+                            if(isset($invoice_rcv_activity_log[$curr->export_id]))
+                            {
+                                $curr->user = $invoice_rcv_activity_log[$curr->export_id]->name ?? null;
+                                $curr->created_at = $invoice_rcv_activity_log[$curr->export_id]->created_at ?? null;
+                            }
+                            
+                        }elseif($curr->bl_date)
+                        {
+                            if(isset($invoice_ex_factory_bl_activity_log[$curr->export_id]['bl_date']))
+                            {
+                                $curr->user = $invoice_ex_factory_bl_activity_log[$curr->export_id]['bl_date']->name ?? null;
+                                $curr->created_at = $invoice_ex_factory_bl_activity_log[$curr->export_id]['bl_date']->created_at ?? null;
+                            }
+                            
+                        }else{
+                            if(isset($invoice_ex_factory_bl_activity_log[$curr->export_id]['ex_factory_date']))
+                            {
+                                $curr->user = $invoice_ex_factory_bl_activity_log[$curr->export_id]['ex_factory_date']->name ?? null;
+                                $curr->created_at = $invoice_ex_factory_bl_activity_log[$curr->export_id]['ex_factory_date']->created_at ?? null;
+                            }
+                            
+                        }
                         if($month_key != $curr->reporting_month)
                         {
                             if($month_key > $curr->reporting_month)
@@ -5968,6 +6773,31 @@ class ManagementReportBuilderController extends Controller
                         $month_key        =  $curr->reporting_month;
                         $monthYear        =  date('M-Y',strtotime($curr->reporting_month));
 
+                        if($curr->rdt)
+                        {
+                            if(isset($invoice_rcv_activity_log[$curr->export_id]))
+                            {
+                                $curr->user = $invoice_rcv_activity_log[$curr->export_id]->name ?? null;
+                                $curr->created_at = $invoice_rcv_activity_log[$curr->export_id]->created_at ?? null;
+                            }
+                            
+                        }elseif($curr->bl_date)
+                        {
+                            if(isset($invoice_ex_factory_bl_activity_log[$curr->export_id]['bl_date']))
+                            {
+                                $curr->user = $invoice_ex_factory_bl_activity_log[$curr->export_id]['bl_date']->name ?? null;
+                                $curr->created_at = $invoice_ex_factory_bl_activity_log[$curr->export_id]['bl_date']->created_at ?? null;
+                            }
+                            
+                        }else{
+                            if(isset($invoice_ex_factory_bl_activity_log[$curr->export_id]['ex_factory_date']))
+                            {
+                                $curr->user = $invoice_ex_factory_bl_activity_log[$curr->export_id]['ex_factory_date']->name ?? null;
+                                $curr->created_at = $invoice_ex_factory_bl_activity_log[$curr->export_id]['ex_factory_date']->created_at ?? null;
+                            }
+                            
+                        }
+
                         if (!isset($month_wise_value_increase[$month_key])) {
                             $month_wise_value_increase[$month_key] = [
                                 'month' => $monthYear,
@@ -5993,11 +6823,18 @@ class ManagementReportBuilderController extends Controller
                         $month_wise_value_increase[$month_key]['total_qty'] += $curr->qty;
                         $month_wise_value_increase[$month_key]['total_value'] += $curr->value;
                     }
+
+                    
                 }
+                // dd($receive_from_upcoming_month);
+
+                // dd($confirm_stage_added->where('invoice_no','CEIL-562-260392'));
 
                 $confirm_stage_removed = $confirm_stage_prev_data->diffKeys($confirm_stage_curr_data); // in prev but not in curr
                 foreach($confirm_stage_removed as $key => &$prev)
                 {
+                    // $prev->user = null;
+                    // $prev->created_at = null;
                     if($all_month_confirm_stage_curr_data->has($key))
                     {
                         $curr       = $all_month_confirm_stage_curr_data[$key];
@@ -6059,6 +6896,30 @@ class ManagementReportBuilderController extends Controller
                                 ]
                             ];
                         }
+                         if($curr->rdt != $prev->rdt)
+                        {
+                            if(isset( $invoice_rcv_activity_log[$prev->export_id]))
+                            {
+                                $prev->user = $invoice_rcv_activity_log[$prev->export_id]->name ?? null;
+                                $prev->created_at = $invoice_rcv_activity_log[$prev->export_id]->created_at ?? null;
+                            }
+                            
+                        }elseif($curr->bl_date != $prev->bl_date)
+                        {
+                            if(isset($invoice_ex_factory_bl_activity_log[$prev->export_id]['bl_date']))
+                            {
+                                $prev->user = $invoice_ex_factory_bl_activity_log[$prev->export_id]['bl_date']->name ?? null;
+                                $prev->created_at = $invoice_ex_factory_bl_activity_log[$prev->export_id]['bl_date']->created_at ?? null;
+                            }
+                            
+                        }else{
+                            if(isset($invoice_ex_factory_bl_activity_log[$prev->export_id]['ex_factory_date']))
+                            {
+                                $prev->user = $invoice_ex_factory_bl_activity_log[$prev->export_id]['ex_factory_date']->name ?? null;
+                                $prev->created_at = $invoice_ex_factory_bl_activity_log[$prev->export_id]['ex_factory_date']->created_at ?? null;
+                            }
+                            
+                        }
                         $month_wise_value_decrease[$month_key]['data']['shift'][] = $prev;
                         $month_wise_value_decrease[$month_key]['shift']['total_qty'] += $prev->qty;
                         $month_wise_value_decrease[$month_key]['shift']['total_value'] += $prev->value;
@@ -6067,8 +6928,8 @@ class ManagementReportBuilderController extends Controller
                         
                         
                     }else{
-                         $total_qty -= $prev->qty;
-                         $total_val -= $prev->value;
+                        $total_qty -= $prev->qty;
+                        $total_val -= $prev->value;
                         $month_key = $prev->reporting_month;
                         $monthYear = date('M-Y', strtotime($month_key));
                         if (!isset($month_wise_value_decrease[$month_key])) {
@@ -6095,6 +6956,30 @@ class ManagementReportBuilderController extends Controller
                                 ]
                             ];
                         }
+                         if($curr->rdt != $prev->rdt)
+                        {
+                            if(isset( $invoice_rcv_activity_log[$prev->export_id]))
+                            {
+                                $prev->user = $invoice_rcv_activity_log[$prev->export_id]->name ?? null;
+                                $prev->created_at = $invoice_rcv_activity_log[$prev->export_id]->created_at ?? null;
+                            }
+                            
+                        }elseif($curr->bl_date != $prev->bl_date)
+                        {
+                            if(isset($invoice_ex_factory_bl_activity_log[$prev->export_id]['bl_date']))
+                            {
+                                $prev->user = $invoice_ex_factory_bl_activity_log[$prev->export_id]['bl_date']->name ?? null;
+                                $prev->created_at = $invoice_ex_factory_bl_activity_log[$prev->export_id]['bl_date']->created_at ?? null;
+                            }
+                            
+                        }else{
+                            if(isset($invoice_ex_factory_bl_activity_log[$prev->export_id]['ex_factory_date']))
+                            {
+                                $prev->user = $invoice_ex_factory_bl_activity_log[$prev->export_id]['ex_factory_date']->name ?? null;
+                                $prev->created_at = $invoice_ex_factory_bl_activity_log[$prev->export_id]['ex_factory_date']->created_at ?? null;
+                            }
+                            
+                        }
                         $month_wise_value_decrease[$month_key]['data']['cancel'][] = $prev;
                         $month_wise_value_decrease[$month_key]['cancel']['total_qty'] += $prev->qty;
                         $month_wise_value_decrease[$month_key]['cancel']['total_value'] += $prev->value;
@@ -6102,9 +6987,12 @@ class ManagementReportBuilderController extends Controller
                         $month_wise_value_decrease[$month_key]['total_value'] += $prev->value;
                         $no_tracking_found_po[] = $prev;
                     }
+                    
                 }
                 
                 foreach ($confirm_stage_curr_data as $key => &$curr) {
+                    // $curr->user = null;
+                    // $curr->created_at = null;
                     if (!$confirm_stage_prev_data->has($key)) continue;
 
                     $prev = $confirm_stage_prev_data[$key];

@@ -1078,7 +1078,7 @@ export default {
                 { key: 'po_qty', title: 'PO Qty', isVisible: false,textAlign:'center' },
                 { key: 'shift_qty', title: 'Shift Qty', isVisible: true,textAlign:'center'  },
                 { key: 'shift_uom_id', title: 'Shift UOM', isVisible: true,textAlign:'center'  },
-                { key: 'carton_qty', title: 'Carton Qty', isVisible: false,textAlign:'center' },
+                { key: 'carton_qty', title: 'Qty', isVisible: false,textAlign:'center' },
                 { key: 'uom', title: 'PKG UOM', isVisible: false,textAlign:'center' },
                 { key: 'invoice', title: 'Invoice', isVisible: false,textAlign:'left' },
                 { key: 'rmks', title: 'Remarks', isVisible: true,textAlign:'left'  }

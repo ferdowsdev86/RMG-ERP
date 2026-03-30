@@ -809,7 +809,7 @@ class CostOfMaterialReportController extends Controller
 
             $q->material_cost_per_unit_order = $q->order_qty > 0 ? $q->total_materials_cost / $q->order_qty : 0;
             // if (request()->criteria != 1)
-            $q->material_cost_per_unit_ship = $request->criteria != 1 && $q->ship_qty > 0 ? $q->total_materials_cost / $q->ship_qty : 0;
+            $q->material_cost_per_unit_ship = $request->criteria != 1 && $q->ship_qty > 0 ? round($q->total_materials_cost / $q->ship_qty,2) : 0;
         
             $q->material_cost_per_unit_production = $request->criteria == 1 && $q->sewing_qty > 0 ? $q->total_materials_cost / $q->sewing_qty : 0;
 
@@ -892,7 +892,8 @@ class CostOfMaterialReportController extends Controller
             // dd($q);
             $q->order_cm_per_unit = $q->post_cm;
             $q->total_order_cm = $q->order_cm_per_unit * $q->order_qty;
-            $q->ship_cm_per_unit = $q->post_cm;
+            // $q->ship_cm_per_unit = $q->post_cm;
+            $q->ship_cm_per_unit = round($q->ship_unit_price - $q->material_cost_per_unit_ship,2);
             $q->total_ship_cm = $q->ship_cm_per_unit*$q->ship_qty;
             // $q->total_order_cm = $q->order_value - $q->total_materials_cost;
             // $q->order_cm_per_unit = $q->order_qty > 0 ? $q->total_order_cm / $q->order_qty : 0;

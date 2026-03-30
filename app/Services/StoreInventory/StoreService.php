@@ -315,6 +315,7 @@ class StoreService extends BaseService
                     'mb.name as brand_name',
                     'sad.pi_uom_id',
                     'mrc.cnt_name',
+                    // 'gid.pi_id', 'gid.booking_id', 'gid.booking_master_id',
                     DB::raw('CONCAT(
                         sad.order_id,"-",
                         IFNULL(sad.mr_cat_item_id,0),"-",
@@ -340,6 +341,7 @@ class StoreService extends BaseService
                 ->leftjoin('mr_thread_brand as mb', 'sad.brand', '=', 'mb.id')
                 ->leftjoin('mr_country as mrc', 'sad.cnt_id', '=', 'mrc.cnt_id')
                 ->leftJoin('mbm_store_inventory.gate_in as gi', 'sad.gate_in_id', '=', 'gi.id')
+                // ->leftJoin('mbm_store_inventory.gate_in_details as gid', 'sad.gate_in_details_id', '=', 'gid.id')
                 ->when($from_date && $to_date, function ($q) use ($from_date, $to_date) {
                     $q->whereBetween('gi.receive_date', [$from_date, $to_date]);
                 })
@@ -364,7 +366,6 @@ class StoreService extends BaseService
                 ->groupBy('grp_key')
                 ->get();
 
-            // dd($query);
             $dirGateIn = collect($query)->where('direct_status', '1')->pluck('gi_id')->flatten()->unique()->all();
             $importMasterIds = collect($query)->where('direct_status', '0')->pluck('import_master_id')->unique()->all();
             $orderInfo = [];
@@ -379,7 +380,8 @@ class StoreService extends BaseService
                         DB::raw('COALESCE(cpsd.clr_id, cpd.clr_id) as clr_id'),
                         'cpd.consumption', 'cpd.mr_cat_item_id as item_id', 'cpd.pi_id',
                         DB::raw('COALESCE(cpsd.pi_qty, cpd.pi_qty) as pi_qty'),
-                        DB::raw("CONCAT_WS('-',cpd.order_id, COALESCE(cpsd.clr_id, cpd.clr_id)) as group_key"),
+                        // DB::raw("CONCAT_WS('-',cpd.order_id, COALESCE(cpsd.clr_id, cpd.clr_id)) as group_key"),
+                        DB::raw("CONCAT_WS('-',cpd.order_id, cpd.mr_cat_item_id, COALESCE(cpsd.clr_id, cpd.clr_id)) as group_key"),
                         'bm.lc_number', 'bm.file_id')
                     ->groupBy(DB::raw('COALESCE(cpsd.id, cpd.id)'))
                     ->get()
@@ -406,7 +408,7 @@ class StoreService extends BaseService
                         'pi.mr_cat_item_id as item_id',
                         'pi.cm_pi_master_id as pi_id',
                         DB::raw('COALESCE(pid.pi_qty, pi.pi_qty) as pi_qty'),
-                        DB::raw("CONCAT_WS('-', pi.order_id, pi.mr_cat_item_id, cpi.unit_id) as group_key"),
+                        DB::raw("CONCAT_WS('-', pi.order_id, pi.mr_cat_item_id,COALESCE(pid.clr_id, pi.clr_id)) as group_key"),
                         // DB::raw("CONCAT_WS('-', pi.order_id, COALESCE(pid.clr_id, pi.clr_id)) as group_key"),
                         'bm.lc_number',
                         'bm.file_id',
@@ -429,6 +431,21 @@ class StoreService extends BaseService
 
             $data = collect([]);
             if (!$query->isEmpty()) {
+                // 
+                $getPiIds = collect($query)->pluck('pi_id')->unique()->filter()->values();
+                $getBookingIds = collect($query)->pluck('booking_master_id')->unique()->filter()->values();
+                $getPi = [];
+                $getBooking = [];
+                if(count($getPiIds) > 0) {
+                    $getPi = DB::table('cm_pi_master')
+                        ->whereIn('id', $getPiIds)
+                        ->pluck('pi_no', 'id');
+                }
+                if(count($getBookingIds) > 0) {
+                    $getBooking = DB::table('mr_booking_masters')
+                        ->whereIn('id', $getBookingIds)
+                        ->pluck('mr_booking_id', 'id');
+                }
                 $supplier = supplier_by_id();
                 $colors = material_color_by_id();
                 $buyers = DB::table('mr_buyer')->pluck('b_shortname', 'b_id');
@@ -440,10 +457,9 @@ class StoreService extends BaseService
                 $file = DB::table('cm_file')->pluck('file_no', 'id');
                 $articles = article_by_id();
                 // DB::raw("CONCAT_WS('-', sad.order_id, sad.mr_cat_item_id, sad.unit_id) as ocu_key"),
-                $data = $query->map(function ($q) use ($supplier, $buyers, $uoms, $orders, $colors, $seasons, $details, $items, $pis, $articles, $file, $unit) {
+                $data = $query->map(function ($q) use ($supplier, $buyers, $uoms, $orders, $colors, $seasons, $details, $items, $pis, $articles, $file, $unit, $getPi, $getBooking) {
 
-                    $pi_details = $details[$q->gi_order_id.'-'.$q->gi_clr_id] ?? [];
-                    // dd( $q);
+                    $pi_details = $details[$q->gi_order_id.'-'.$q->item_id.'-'.$q->gi_clr_id] ?? [];
                     $order_details = $orders[$q->gi_order_id] ?? [];
                     return (array) [
                         "gi_id" => $q->gi_id,
@@ -455,6 +471,7 @@ class StoreService extends BaseService
                         "challan_no" => $q->challan_no,
                         "stl_no" =>  $order_details->stl_no ?? null,
                         "pi_no" => isset($pi_details[0]) && intval($pi_details[0]->pi_id) > 0 && isset($pis[$pi_details[0]->pi_id]) ? $pis[$pi_details[0]->pi_id]['pi_no'] : '',
+                        // "pi_no" => $q->pi_id != null?($getPi[$q->pi_id]??null):$q->booking_master_id != null?($getBooking[$q->booking_master_id]??null):'',
                         "lc_number" => isset($pi_details[0])?$pi_details[0]->lc_number:null,
                         "se_id" => isset($order_details->se_id) && $order_details->se_id != null?($seasons[$order_details->se_id]??null):null,
                         "order_code" =>  $order_details->order_code ?? null,

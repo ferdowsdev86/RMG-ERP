@@ -46,10 +46,10 @@
                         <h6 style=" font-weight: bold; text-align: center; text-transform: capitalize;" >
                             Total Qty: {{ new Intl.NumberFormat('en-IN').format(data.total_qty) }}
                         </h6>
-                        <div class="report-gsp-fixed table-container" id="printArea">
+                        <div class="report-gsp-fixed table-container" id="printArea" style="height: 500px; overflow: auto;">
                             <table class="table table-bordered table-sm" border="1">
                                 <thead class="bg-primary">
-                                    <tr class="text-center">
+                                    <tr class="text-center sticky-head">
                                         <th>SL</th>
                                         <th>Receive Date</th>
                                         <th>Supplier</th>
@@ -260,5 +260,11 @@ table.table.table-bordered.table-sm {
     /* Optional for a cleaner UI */
     table-layout: auto; /* Or fixed, depending on your content */
     white-space: nowrap; /* Prevent text wrapping */
+}
+.sticky-head {
+    position:sticky;
+    top: 0;
+    z-index: 1;
+    background:#089bab; 
 }
 </style>

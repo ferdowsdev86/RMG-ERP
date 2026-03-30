@@ -461,9 +461,14 @@
                   <i class="fa fa-eye"></i> View
                 </button>
                 {{-- edit option --}}
+                @if(auth()->user()->id == $list->created_by)
                 <a href="{{ route('employee.allocations.edit', $list->id) }}" class="btn-view" style="background: #ffc107; color: #000;">
                     <i class="fa fa-edit"></i> Edit
                 </a>
+                @endif
+                {{-- <a href="{{ route('employee.allocations.edit', $list->id) }}" class="btn-view" style="background: #ffc107; color: #000;">
+                    <i class="fa fa-edit"></i> Edit
+                </a> --}}
                 <button type="button" class="btn-stage manage-stage"
                         data-id="{{ $list->id }}"
                         data-unit="{{ $list->unit_name }}"

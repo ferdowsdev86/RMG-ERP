@@ -174,7 +174,7 @@
                 <th class="nowrap" style="background: #b3cde4; padding: 5px 0px; text-align: center;">PC9</th>
                 <th class="nowrap" style="background: #b3cde4; padding: 5px 0px; text-align: center;">Qty</th>
                 <th class="nowrap" style="background: #b3cde4; padding: 5px 0px; text-align: center;">General PO</th>
-                <th class="nowrap" style="background: #b3cde4; padding: 5px 0px; text-align: center;">PO Liverpool</th>
+                {{-- <th class="nowrap" style="background: #b3cde4; padding: 5px 0px; text-align: center;">PO Liverpool</th> --}}
                 <!-- <th class="nowrap" style="background: #b3cde4; padding: 5px 0px; text-align: center;">IAC Buyer</th> -->
                 <th class="nowrap" style="background: #b3cde4; padding: 5px 0px; text-align: center;">Price</th>
                 <th class="nowrap" style="background: #b3cde4; padding: 5px 0px; text-align: center;">Total Value</th>
@@ -198,11 +198,10 @@
             $totalValue += $value->fob * $value->qty;
             @endphp
              <tr>
-                <td style="padding: 5px 0px; text-align: center;">{{ $value->po_no }}</td>
+                <td style="padding: 5px 0px; text-align: center;">{{ $value->ref_po_no }}</td>
                 <td style="padding: 5px 0px; text-align: center;">{{ $value->clr_name }}</td>
                 <td style="padding: 5px 0px; text-align: center;">{{ number_format($value->qty, 0, '.', ',') }}</td>
-                <td style="padding: 5px 0px; text-align: center;">--</td>
-                <td style="padding: 5px 0px; text-align: center;">--</td>
+                <td style="padding: 5px 0px; text-align: center;">{{ $value->po_no }}</td>
                 <!-- <td style="padding: 5px 0px; text-align: center;">DK</td> -->
                 <td style="padding: 5px 5px; text-align: right;">${{ number_format($value->fob, 2, '.', ',') }}</td>
                 <td style="padding: 5px 0px; text-align: center;">${{ number_format($value->fob * $value->qty, 2, '.', ',') }}</td>
@@ -211,9 +210,9 @@
             @endforeach
             <tr>
                 <td style="padding: 5px 0px; text-align: center;" colspan="2">&nbsp;</td>
-                <td style="padding: 5px 0px; text-align: center;">{{ number_format($totalQty, 0, '.', ',') }}</td>
-                <td style="padding: 5px 0px; text-align: center;" colspan="3">&nbsp;</td>
-                <td style="padding: 5px 5px 5px 0px; text-align: center;">${{ number_format($totalValue, 2, '.', ',') }}</td>
+                <td style="padding: 5px 0px; text-align: center;"><b>{{ number_format($totalQty, 0, '.', ',') }}</b></td>
+                <td style="padding: 5px 0px; text-align: center;" colspan="2">&nbsp;</td>
+                <td style="padding: 5px 5px 5px 0px; text-align: center;"><b>${{ number_format($totalValue, 2, '.', ',') }}</b></td>
                 <td style="padding: 5px 0px; text-align: center;">&nbsp;</td>
             </tr>
         </tbody>

@@ -122,21 +122,38 @@
                                   <div class="col-md-4 ">
 
                                       <div class="form-group has-float-label select-search-group has-required">
-                                              {{ Form::select('buyer', $buyer, $sales->mr_buyer_b_id, ['placeholder'=>'Select Buyer','id'=> 'buyer','class'=> 'form-control col-xs-10', 'disabled' => true]) }}
+                                            <select name="buyer" id="buyer" class="form-control col-xs-10" disabled>
+                                                <option value="" selected>Select Buyer</option>
+                                                @foreach($buyer as $key => $value)
+                                                    <option value="{{ $key }}" {{ $key == $sales->mr_buyer_b_id ? 'selected' : '' }}>
+                                                        {{ $value }}
+                                                    </option>
+                                                @endforeach
+                                            </select>
                                             <label for="product" >Buyer </label>
                                             <input type="hidden" name="buyer" value="{{$sales->mr_buyer_b_id}}">
                                       </div>
 
                                       <div class="form-group has-float-label select-search-group has-required">
-                                            {{ Form::select('unit', $unit, $sales->hr_unit_id, ['placeholder'=>'Select','id'=>'unit','class'=> 'form-control col-xs-10', 'data-validation' =>'required', 'disabled' => true]) }}
+                                            <select name="unit" id="unit" class="form-control col-xs-10" data-validation="required" disabled>
+												<option value="" selected>Select</option>
+												@foreach($unit as $key => $value)
+													<option value="{{ $key }}" {{ $key == $sales->hr_unit_id ? 'selected' : '' }}>
+														{{ $value }}
+													</option>
+												@endforeach
+											</select>
                                             <label for="unit" >Unit: </label>
                                       </div>
                                       <div class="form-group has-float-label select-search-group has-required">
-                                          <label class="col-sm-6 control-label no-padding-right" for="contract_no" >Contract Source:<span style="color: red">&#42;</span></label>
+											<label class="col-sm-6 control-label no-padding-right" for="contract_no" >Contract Source:<span style="color: red">&#42;</span></label>
 
-                                          {{ Form::select('contract_no', array('In House'=>'In House', 'Buyer'=>'Buyer'), $sales->contract_no_by, ['placeholder'=>'Select','id'=>'c_number_by','class'=> 'form-control col-xs-10', 'data-validation' => 'required', 'disabled' => true]) }}
-
-                                          <label for="contract_no" >Contract Source: </label>
+											<select name="contract_no" id="c_number_by" class="form-control col-xs-10" data-validation="required" disabled>
+												<option value="" selected>Select</option>
+												<option value="In House" {{ $sales->contract_no_by == 'In House' ? 'selected' : '' }}>In House</option>
+												<option value="Buyer" {{ $sales->contract_no_by == 'Buyer' ? 'selected' : '' }}>Buyer</option>
+											</select>
+											<label for="contract_no" >Contract Source: </label>
 
                                       </div>
                                       @if(($sales->mr_buyer_b_id == 68 || $sales->mr_buyer_b_id == 197) && in_array($sales->lsa_status, [1,2]))
@@ -578,8 +595,12 @@
           <label for="fromDeliverySearch" >From Delivery Date: </label>
       </div>
       <div class="form-group has-float-label select-search-group fif-width">
-          {{ Form::select('brands', $brand, null, ['id'=> 'brands','class'=> 'form-control', 'multiple']) }}
-          <label for="modal-brand" >Brand (multiple): </label>
+          	<select name="brands[]" id="brands" class="form-control" multiple>
+				@foreach($brand as $key => $value)
+					<option value="{{ $key }}">{{ $value }}</option>
+				@endforeach
+			</select>
+          	<label for="modal-brand" >Brand (multiple): </label>
       </div>
       <div class="form-group has-float-label select-search-group">
           <button type="button" class="btn btn-primary" id="generateFilter"><i class="fa fa-search"></i> Generate</button>
@@ -789,6 +810,21 @@
                                               class="btn btn-sm btn-danger mr-3">
                                           <i class="las la-file-pdf"></i> LIVERPOOL
                                       </button>
+                                  @elseif ($sales->mr_buyer_b_id == 206)
+                                    <button type="button"
+                                            onClick="downloadLuckyGsl()"
+                                            data-toggle="tooltip" data-placement="top"
+                                            title="Download GSL Contract Report"
+                                            class="btn btn-sm btn-success mr-3">
+                                        <i class="las la-file-pdf"></i> GSL
+                                    </button>
+                                    <button type="button"
+                                            onClick="downloadLucky()"
+                                            data-toggle="tooltip" data-placement="top"
+                                            title="Download Lucky Buyer Contract Report"
+                                            class="btn btn-sm btn-danger mr-3">
+                                        <i class="las la-file-pdf"></i> Lucky Buyer
+                                    </button>
                                   @else
                                       <button type="submit"
                                               data-toggle="tooltip" data-placement="top"
@@ -1821,6 +1857,16 @@ function downloadLiv() {
 
 function downloadLivLsa() {
     const url = '{{ route('sales-contract.liv-pdf', $sales->id) }}?lsa=1';
+    window.open(url, '_blank');
+}
+
+function downloadLucky() {
+    const url = '{{ route('sales-contract.lucky-pdf', $sales->id) }}';
+    window.open(url, '_blank');
+}
+
+function downloadLuckyGsl() {
+    const url = '{{ route('sales-contract.lucky-pdf', $sales->id) }}?gsl=1';
     window.open(url, '_blank');
 }
 </script>

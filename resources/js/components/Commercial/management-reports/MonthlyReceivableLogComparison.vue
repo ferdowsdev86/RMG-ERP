@@ -239,7 +239,100 @@
                         <div class="col-md-12 p-0" id="printAreaOutside">
                             <div class="panel">
                                 <div class="panel-body pt-0" id="detailArea" style="height:80vh;overflow-y:scroll;">
-                                    <template v-if="['receive_from_previous_month','receive_from_upcoming_month'].includes(details_key)">
+                                    <template v-if="['receive_from_previous_month'].includes(details_key)">
+                                        <table class="table table-sm table-bordered po-table" border="1">
+                                        <thead>
+                                            <tr>
+                                                <th class="bg-primary text-white text-center sticky-head" style="text-align: center;">SL.</th>
+                                                <th class="bg-primary text-white text-center sticky-head" style="text-align: center;">Unit</th>
+                                                <th class="bg-primary text-white text-center sticky-head" style="text-align: center;">Buyer</th>
+                                                <th class="bg-primary text-white text-center sticky-head" style="text-align: center;">Bank</th>
+                                                <th class="bg-primary text-white text-center sticky-head" style="text-align: center;">File No</th>
+                                                <th class="bg-primary text-white text-center sticky-head" style="text-align: center;">As Unit</th>
+                                                <th class="bg-primary text-white text-center sticky-head" style="text-align: center;">Contract No.</th>
+                                                <th class="bg-primary text-white text-center sticky-head" style="text-align: center;">Order No.</th>
+                                                <th class="bg-primary text-white text-center sticky-head" style="text-align: center;">PO No.</th>
+                                                <th class="bg-primary text-white text-center sticky-head" style="text-align: center;">Country</th>
+                                                <th class="bg-primary text-white text-center sticky-head" style="text-align: center;">PO Qty</th>
+                                                <th class="bg-primary text-white text-center sticky-head" style="text-align: center;">Export Qty</th>
+                                                <th class="bg-primary text-white text-center sticky-head" style="text-align: center;">Price</th>
+                                                <th class="bg-primary text-white text-center sticky-head" style="text-align: center;">Value</th>
+                                                <th class="bg-primary text-white text-center sticky-head" style="text-align: center;">Prev. PO Ex-Fty</th>
+                                                <th class="bg-primary text-white text-center sticky-head" style="text-align: center;">Current PO Ex-Fty</th>
+                                                <th class="bg-primary text-white text-center sticky-head" style="text-align: center;">Prev. Expected Date</th>
+                                                <th class="bg-primary text-white text-center sticky-head" style="text-align: center;">Current Expected Date</th>
+                                                <th class="bg-primary text-white text-center sticky-head" style="text-align: center;">Prev. Inv Ex-Fty Date</th>
+                                                <th class="bg-primary text-white text-center sticky-head" style="text-align: center;">Curr .Inv Ex-Fty Date</th>
+                                                <th class="bg-primary text-white text-center sticky-head" style="text-align: center;">Prev. BL Date</th>
+                                                <th class="bg-primary text-white text-center sticky-head" style="text-align: center;">Curr. BL Date</th>
+                                                <th class="bg-primary text-white text-center sticky-head" style="text-align: center;">RDT</th>
+                                                <th class="bg-primary text-white text-center sticky-head" style="text-align: center;">Invoice No.</th>
+                                                <th class="bg-primary text-white text-center sticky-head" style="text-align: center;">Prev. Buyer Ageing</th>
+                                                <th class="bg-primary text-white text-center sticky-head" style="text-align: center;">Curr. Buyer Ageing</th>
+                                                <th class="bg-primary text-white text-center sticky-head" style="text-align: center;">Prev Stage</th>
+                                                <th class="bg-primary text-white text-center sticky-head" style="text-align: center;">Current Stage</th>
+                                                <th class="bg-primary text-white text-center sticky-head" style="text-align: center;">Shipment Failed</th>
+                                                <th class="bg-primary text-white text-center sticky-head" style="text-align: center;">User</th>
+                                                <th class="bg-primary text-white text-center sticky-head" style="text-align: center;">Date</th>
+                                                 <th class="bg-primary text-white text-center sticky-head" style="text-align: center;">Carry Days</th>
+                                                 <th class="bg-primary text-white text-center sticky-head" style="text-align: center;">Remarks</th>
+                                            </tr>
+                                            <tr>
+                                                <td colspan="11"><b>Total</b></td>
+                                                <td style="text-align: center;"><b>{{ (monthData[details_key][monthKey]?.data).reduce((total,{qty}) => Number(total)+Number(qty||0),0) }}</b></td>
+                                                <td></td>
+                                                <td style="text-align: right;"><b>{{ numberFormat((monthData[details_key][monthKey]?.data).reduce((total,{value}) => Number(total)+Number(value||0),0),2) }}</b></td>
+                                                <td colspan="19"></td>
+                                            </tr>
+                                        </thead>
+                                        <tbody>
+                                            <template v-if="Object.values(monthData[details_key][monthKey].data).length">
+                                                    <tr v-for="(po,j) in (monthData[details_key][monthKey]?.data)" :key="`previous_${j}`" style="text-align: center;">
+                                                        <td class="text-center" style="text-align: center;font-size:11px;">{{ j+1 }}</td>
+                                                        <td style="text-align: center;font-size:11px;">{{ po.unit }}</td>
+                                                        <td style="text-align: center;font-size:11px;">{{ po.buyer }}</td>
+                                                        <td style="text-align: center;font-size:11px;">{{ po.bank }}</td>
+                                                        <td style="text-align: center;font-size:11px;">{{ po.file_no }}</td>
+                                                        <td style="text-align: center;font-size:11px;">{{ po.file_unit }}</td>
+                                                        <td style="text-align: center;font-size:11px;">{{ po.contract_no }}</td>
+                                                        <td style="text-align: center;font-size:11px;">{{ po.order_code }}</td>
+                                                        <td style="text-align: center;font-size:11px;">{{ po.po_no }}</td>
+                                                        <td style="text-align: center;font-size:11px;">{{ po.cnt_name }}</td>
+                                                        <td style="text-align: center;font-size:11px;">{{ po.po_qty }}</td>
+                                                        <td style="text-align: center;font-size:11px;">{{ po.qty }} </td>
+                                                        <td style="text-align:right;font-size:11px;">{{ po.price }}</td>
+                                                        <td style="text-align:right;font-size:11px;">{{ po.value }} </td>
+                                                        <td class="text-center" style="text-align: center;font-size:11px;white-space:nowrap;">{{ po.prev_po_ex_fty }}</td>
+                                                        <td class="text-center" style="text-align: center;font-size:11px;white-space:nowrap;" :class="highlighter(po) === 'po' ? 'table-warning' : ''">{{ po.po_ex_fty }} 
+                                                            <!-- {{ po.carry_forwarded === 'yes' && po.po_ex_fty && !po.invoice_ex_factory_date ? ' (Carry Forwarded)' : '' }} -->
+                                                        </td>
+                                                        <td class="text-center" style="text-align: center;font-size:11px;white-space:nowrap;background: #FFECB3;">{{ po.actual_expected_dt }}</td>
+                                                        <td class="text-center" style="text-align: center;font-size:11px;white-space:nowrap;background: #C8E6C9;">{{ po.expected_dt }}</td>
+                                                        <td class="text-center" style="text-align: center;font-size:11px;white-space:nowrap;">{{ po.prev_invoice_ex_factory_date }}</td>
+                                                        <td class="text-center" style="text-align: center;font-size:11px;white-space:nowrap;" :class="highlighter(po) === 'invoice' ? 'table-warning' : ''">{{ po.invoice_ex_factory_date }} 
+                                                            <!-- {{ po.carry_forwarded === 'yes' && po.invoice_ex_factory_date && !po.bl_date ? ' (Carry Forwarded)' : '' }} -->
+                                                        </td>
+                                                        <td class="text-center" style="text-align: center;font-size:11px;white-space:nowrap;">{{ po.prev_bl_date }}</td>
+                                                        <td class="text-center" style="text-align: center;font-size:11px;white-space:nowrap;" :class="highlighter(po) === 'bl' ? 'table-warning' : ''">{{ po.bl_date }} 
+                                                            <!-- {{ po.carry_forwarded === 'yes' && po.bl_date && !po.rdt ? ' (Carry Forwarded)' : '' }} -->
+                                                        </td>
+                                                        <td class="text-center" style="text-align: center;font-size:11px;white-space:nowrap;" :class="highlighter(po) === 'rdt' ? 'table-warning' : ''">{{ po.rdt }}</td>
+                                                        <td class="text-center" style="text-align: center;font-size:11px;">{{ po.invoice_no }}</td>
+                                                        <td class="text-center" style="text-align: center;font-size:11px;">{{ po.prev_buyer_ageing }}</td>
+                                                        <td class="text-center" style="text-align: center;font-size:11px;">{{ po.buyer_ageing }}</td>
+                                                        <td class="text-center" style="text-align: center;font-size:11px;">{{ po.prev_stage }}</td>
+                                                        <td class="text-center" style="text-align: center;font-size:11px;" :class="po.prev_stage != po.stage ? 'table-warning' : ''">{{ po.stage }}</td>
+                                                        <td class="text-center" style="text-align: center;font-size:11px;text-transform: uppercase;" :style="po.shipment_failed === 'yes' ? 'background:#FFCDD2' : ''">{{ po.shipment_failed }}</td>
+                                                         <td class="text-center" style="text-align: center;font-size:11px;">{{ po?.user }}</td>
+                                                         <td class="text-center" style="text-align: center;font-size:11px;">{{ dateFormat(po?.created_at) }}</td>
+                                                         <td class="text-center" style="text-align: center;font-size:11px;">{{  (po.shipment_failed === 'yes' || po.carry_forwarded === 'yes') ? totalDays(po) : '' }}</td>
+                                                         <td class="text-center" style="text-align: center;font-size:11px;">{{  (po.shipment_failed === 'yes' || po.carry_forwarded === 'yes') ? 'Carry Forwarded' : shipmentStatus(po) }}</td>
+                                                    </tr>
+                                                </template>
+                                        </tbody>
+                                        </table>
+                                    </template>
+                                    <template v-if="['receive_from_upcoming_month'].includes(details_key)">
                                         <table class="table table-sm table-bordered po-table" border="1">
                                         <thead>
                                             <tr>
@@ -358,13 +451,15 @@
                                                  <th class="bg-primary text-white text-center sticky-head" style="text-align: center;">Shipment Failed</th>
                                                  <th class="bg-primary text-white text-center sticky-head" style="text-align: center;">User</th>
                                                  <th class="bg-primary text-white text-center sticky-head" style="text-align: center;">Date</th>
+                                                 <th class="bg-primary text-white text-center sticky-head" style="text-align: center;">Carry Days</th>
+                                                 <th class="bg-primary text-white text-center sticky-head" style="text-align: center;">Remarks</th>
                                             </tr>
                                             <tr>
                                                 <td colspan="11"><b>Total</b></td>
                                                 <td style="text-align: center;"><b>{{ (monthData[details_key][monthKey]?.data[details_stage]).reduce((total,{qty}) => Number(total)+Number(qty||0),0) }}</b></td>
                                                 <td></td>
                                                 <td style="text-align: right;"><b>{{ numberFormat((monthData[details_key][monthKey]?.data[details_stage]).reduce((total,{value}) => Number(total)+Number(value||0),0),2) }}</b></td>
-                                                <td colspan="18"></td>
+                                                <td colspan="20"></td>
                                             </tr>
                                         </thead>
                                         <tbody>
@@ -385,13 +480,19 @@
                                                         <td style="text-align:right;font-size:11px;">{{ po.price }}</td>
                                                         <td style="text-align:right;font-size:11px;">{{ po.value }} </td>
                                                         <td class="text-center" style="text-align: center;font-size:11px;white-space:nowrap;">{{ po.prev_po_ex_fty }}</td>
-                                                        <td class="text-center" style="text-align: center;font-size:11px;white-space:nowrap;"  :class="increaseHighlighter(po) === 'po' ? 'table-warning' : ''">{{ po.po_ex_fty }} {{ po.carry_forwarded === 'yes' && !po.bl_date && !po.invoice_ex_factory_date && po.po_ex_fty ? ' (Carry Forwarded)' : '' }}</td>
+                                                        <td class="text-center" style="text-align: center;font-size:11px;white-space:nowrap;"  :class="increaseHighlighter(po) === 'po' ? 'table-warning' : (po.prev_po_ex_fty !== po.po_ex_fty ? 'table-warning' : '')">{{ po.po_ex_fty }} 
+                                                            <!-- {{ po.carry_forwarded === 'yes' && !po.bl_date && !po.invoice_ex_factory_date && po.po_ex_fty ? ' (Carry Forwarded)' : '' }} -->
+                                                        </td>
                                                         <td class="text-center" style="text-align: center;font-size:11px;white-space:nowrap;background: #FFECB3;">{{ po.actual_expected_dt }}</td>
                                                         <td class="text-center" style="text-align: center;font-size:11px;white-space:nowrap;background: #C8E6C9;">{{ po.expected_dt }}</td>
                                                         <td class="text-center" style="text-align: center;font-size:11px;white-space:nowrap;">{{ po.prev_invoice_ex_factory_date }}</td>
-                                                        <td class="text-center" style="text-align: center;font-size:11px;white-space:nowrap;" :class="increaseHighlighter(po) === 'invoice' ? 'table-warning' : ''">{{ po.invoice_ex_factory_date }} {{ po.carry_forwarded === 'yes' && !po.bl_date && po.invoice_ex_factory_date ? ' (Carry Forwarded)' : '' }}</td>
+                                                        <td class="text-center" style="text-align: center;font-size:11px;white-space:nowrap;" :class="increaseHighlighter(po) === 'invoice' ? 'table-warning' : ''">{{ po.invoice_ex_factory_date }} 
+                                                            <!-- {{ po.carry_forwarded === 'yes' && !po.bl_date && po.invoice_ex_factory_date ? ' (Carry Forwarded)' : '' }} -->
+                                                        </td>
                                                         <td class="text-center" style="text-align: center;font-size:11px;white-space:nowrap;">{{ po.prev_bl_date }}</td>
-                                                        <td class="text-center" style="text-align: center;font-size:11px;white-space:nowrap;" :class="increaseHighlighter(po) === 'bl' ? 'table-warning' : ''">{{ po.bl_date }} {{ po.carry_forwarded === 'yes' && po.bl_date && !po.rdt ? ' (Carry Forwarded)' : '' }}</td>
+                                                        <td class="text-center" style="text-align: center;font-size:11px;white-space:nowrap;" :class="increaseHighlighter(po) === 'bl' ? 'table-warning' : ''">{{ po.bl_date }} 
+                                                            <!-- {{ po.carry_forwarded === 'yes' && po.bl_date && !po.rdt ? ' (Carry Forwarded)' : '' }} -->
+                                                        </td>
                                                         <td class="text-center" style="text-align: center;font-size:11px;white-space:nowrap;" :class="increaseHighlighter(po) === 'rdt' ? 'table-warning' : ''">{{ po.rdt }}</td>
                                                         <td class="text-center" style="text-align: center;font-size:11px;">{{ po.prev_invoice_no }}</td>
                                                         <td class="text-center" style="text-align: center;font-size:11px;" :class="(po.prev_invoice_no && po.invoice_no) && (po.prev_invoice_no != po.invoice_no) ? 'table-warning' : ''">{{ po.invoice_no }}</td>
@@ -400,8 +501,10 @@
                                                         <td class="text-center" style="text-align: center;font-size:11px;">{{ po.prev_stage }}</td>
                                                         <td class="text-center" style="text-align: center;font-size:11px;" :class="po.prev_stage !== po.stage ? 'table-warning' : ''">{{ po.stage }}</td>
                                                          <td class="text-center" style="text-align: center;font-size:11px;text-transform: uppercase;" :style="po.shipment_failed === 'yes' ? 'background:#FFCDD2' : ''">{{ po.shipment_failed }}</td>
-                                                         <td class="text-center" style="text-align: center;font-size:11px;">{{  po?.shipment_failed === 'yes' ? 'Carry Forwarded' : po?.user }}</td>
-                                                         <td class="text-center" style="text-align: center;font-size:11px;">{{ po?.shipment_failed === 'yes' ? '' : dateFormat(po?.created_at) }}</td>
+                                                         <td class="text-center" style="text-align: center;font-size:11px;">{{  po?.user }}</td>
+                                                         <td class="text-center" style="text-align: center;font-size:11px;">{{ dateFormat(po?.created_at) }}</td>
+                                                         <td class="text-center" style="text-align: center;font-size:11px;">{{  (po.shipment_failed === 'yes' || po.carry_forwarded === 'yes') ? totalDays(po) : '' }}</td>
+                                                         <td class="text-center" style="text-align: center;font-size:11px;">{{  (po.shipment_failed === 'yes' || po.carry_forwarded === 'yes') ? 'Carry Forwarded' : shipmentStatus(po) }}</td>
                                                     </tr>
                                                 </template>
                                         </tbody>
@@ -847,6 +950,25 @@ export default {
 
 
     methods: {
+        shipmentStatus(po) {
+            const { po_ex_fty, invoice_ex_factory_date } = po;
+
+            if (!po_ex_fty || !invoice_ex_factory_date) return '';
+
+            const poDate      = moment(po_ex_fty, 'YYYY-MM-DD');
+            const invoiceDate = moment(invoice_ex_factory_date, 'YYYY-MM-DD');
+
+            // return poDate.isAfter(invoiceDate) ? 'Early Shipment' : '';
+            return poDate.isAfter(invoiceDate, 'month') ? 'Early Shipment' : '';
+        },
+        totalDays(po)
+        {
+            const { actual_expected_dt, expected_dt } = po;
+
+            if (!actual_expected_dt || !expected_dt) return '';
+
+            return  moment(expected_dt).diff(moment(actual_expected_dt), 'days');
+        },
         dateFormat(date)
         {
             return date ? moment(date).format('YYYY-MM-DD') : null;

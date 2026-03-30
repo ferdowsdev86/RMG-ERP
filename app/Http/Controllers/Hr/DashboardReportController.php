@@ -62,6 +62,8 @@ class DashboardReportController extends Controller
             ]);
         }
 
+        $data['request']['salary_access'] = check_permission('Salary Report');
+
         return view('reports.index', $data);
     }
 
@@ -290,14 +292,15 @@ class DashboardReportController extends Controller
             $unitWiseOtNonOt = $unitWise->map(fn ($u) => $u->countBy('as_ot'));
             
             $unitWiseLocation = $unitWise->map(function($q){
-                return $q->groupBy('as_location')->map(function ($l) {
+                return $q->groupBy('as_location')->map(function ($l, $lk) {
                     return [
+                        'id' => $lk??'(Blank)',
                         'name' => $l->first()->location??'(Blank)',
                         'count' => $l->count()
                     ];
                 });
             });
-            
+            // dd($unitWiseLocation);
             $unitWiseDepartment = $unitWise->map(function ($u) {
                 return $u->groupBy('new_department_id')->map(function ($d, $dk) {
                     return [
@@ -1033,16 +1036,28 @@ class DashboardReportController extends Controller
                 });
             }
 
-            if((int)$request->department_id > 0) {
-                $employeesQuery->where('b.new_department_id', $request->department_id);
-            } else {
-                $employeesQuery->where(function ($q) {
-                    $q->whereNull('b.new_department_id');
-                });
+            if(isset($request->location)) {
+                if((int)$request->location > 0) {
+                    $employeesQuery->where('b.as_location', $request->location);
+                } else {
+                    $employeesQuery->where(function ($q) {
+                        $q->whereNull('b.as_location');
+                    });
+                }
             }
 
-                // ->whereIn('b.as_unit_id', $units)
-                // ->where('b.new_department_id', $request->department)
+            if(isset($request->department)) {
+                if((int)$request->department > 0) {
+                    $employeesQuery->where('b.new_department_id', $request->department);
+                } else {
+                    $employeesQuery->where(function ($q) {
+                        $q->whereNull('b.new_department_id');
+                    });
+                }
+            }
+
+            // ->whereIn('b.as_unit_id', $units)
+            // ->where('b.new_department_id', $request->department)
             $employeesQuery->where('b.as_doj', '<=', $date)
                 ->when(isset($request->section), function ($query) use($request){
                     if((int)$request->section > 0) {

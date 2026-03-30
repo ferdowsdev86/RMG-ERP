@@ -166,10 +166,10 @@
                         <!-- <div class="panel-heading"><h4>Department Wise Details</h4></div> -->
                         <div class="panel-body">
                             <div class="order-table table-responsive" style="max-height: 212px; overflow: auto;">
-                                <table class="table table-striped table-sm production-dashboard-table-responsive  table-bordered w-100 mb-1">
+                                <table class="table table-striped table-sm production-dashboard-table-responsive table-bordered w-100 mb-1">
                                     <thead class="sticky-top">
                                         <tr>
-                                            <th class="text-center bg-custom text-white"><a @click="unitCheckAllBtn" data-placement="top" title="" data-original-title="ALL Unit">All Units</a></th>
+                                            <th class="text-center bg-custom text-white"><a @click="unitCheckAllBtn" data-placement="top" title="" data-original-title="ALL Unit" class="nav-year">All Units</a></th>
                                             <th class="text-center bg-custom text-white">Budget</th>
                                             <th class="text-center bg-custom text-white">OnRoll</th>
                                         </tr>
@@ -1030,9 +1030,17 @@ export default {
     },
     computed: {
         filteredUnits() {
-            return this.unitList.filter(unit => {
-                return this.load_data?.data?.unitWiseEmp?.[unit.id]?.employees > 0;
-            });
+            const order = ['MBM', 'CEIL', 'AQL', 'CEW', 'HO'];
+
+            return this.unitList
+                .filter(unit => {
+                    return this.load_data?.data?.unitWiseEmp?.[unit.id]?.employees > 0;
+                })
+                .sort((a, b) => {
+                    const indexA = order.indexOf(a.name);
+                    const indexB = order.indexOf(b.name);
+                    return (indexA === -1 ? 999 : indexA) - (indexB === -1 ? 999 : indexB);
+                });
         },
         genderStats() {
             const g = this.load_data.summary.gender || { Male: 0, Female: 0 };
@@ -4199,6 +4207,10 @@ export default {
         top: 0;
         z-index: 1020;
         background: #d6e9f9;
+    }
+
+    .sticky-top {
+        z-index: 1 !important;
     }
     
     /*.tree-chart {

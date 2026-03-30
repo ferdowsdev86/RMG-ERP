@@ -272,13 +272,15 @@
                                                 <th class="bg-primary text-white text-center sticky-head" style="text-align: center;">Prev Stage</th>
                                                 <th class="bg-primary text-white text-center sticky-head" style="text-align: center;">Current Stage</th>
                                                 <th class="bg-primary text-white text-center sticky-head" style="text-align: center;">Shipment Failed</th>
+                                                <th class="bg-primary text-white text-center sticky-head" style="text-align: center;">User</th>
+                                                <th class="bg-primary text-white text-center sticky-head" style="text-align: center;">Date</th>
                                             </tr>
                                             <tr>
                                                 <td colspan="11"><b>Total</b></td>
                                                 <td style="text-align: center;"><b>{{ (monthData[details_key][monthKey]?.data).reduce((total,{qty}) => Number(total)+Number(qty||0),0) }}</b></td>
                                                 <td></td>
                                                 <td style="text-align: right;"><b>{{ numberFormat((monthData[details_key][monthKey]?.data).reduce((total,{value}) => Number(total)+Number(value||0),0),2) }}</b></td>
-                                                <td colspan="15"></td>
+                                                <td colspan="17"></td>
                                             </tr>
                                         </thead>
                                         <tbody>
@@ -313,6 +315,8 @@
                                                         <td class="text-center" style="text-align: center;font-size:11px;">{{ po.prev_stage }}</td>
                                                         <td class="text-center" style="text-align: center;font-size:11px;" :class="po.prev_stage != po.stage ? 'table-warning' : ''">{{ po.stage }}</td>
                                                         <td class="text-center" style="text-align: center;font-size:11px;text-transform: uppercase;" :style="po.shipment_failed === 'yes' ? 'background:#FFCDD2' : ''">{{ po.shipment_failed }}</td>
+                                                         <td class="text-center" style="text-align: center;font-size:11px;">{{ po?.user }}</td>
+                                                         <td class="text-center" style="text-align: center;font-size:11px;">{{ dateFormat(po?.created_at) }}</td>
                                                     </tr>
                                                 </template>
                                         </tbody>
@@ -352,13 +356,15 @@
                                                 <th class="bg-primary text-white text-center sticky-head" style="text-align: center;">Prev Stage</th>
                                                 <th class="bg-primary text-white text-center sticky-head" style="text-align: center;">Current Stage</th>
                                                  <th class="bg-primary text-white text-center sticky-head" style="text-align: center;">Shipment Failed</th>
+                                                 <th class="bg-primary text-white text-center sticky-head" style="text-align: center;">User</th>
+                                                 <th class="bg-primary text-white text-center sticky-head" style="text-align: center;">Date</th>
                                             </tr>
                                             <tr>
                                                 <td colspan="11"><b>Total</b></td>
                                                 <td style="text-align: center;"><b>{{ (monthData[details_key][monthKey]?.data[details_stage]).reduce((total,{qty}) => Number(total)+Number(qty||0),0) }}</b></td>
                                                 <td></td>
                                                 <td style="text-align: right;"><b>{{ numberFormat((monthData[details_key][monthKey]?.data[details_stage]).reduce((total,{value}) => Number(total)+Number(value||0),0),2) }}</b></td>
-                                                <td colspan="16"></td>
+                                                <td colspan="18"></td>
                                             </tr>
                                         </thead>
                                         <tbody>
@@ -394,6 +400,8 @@
                                                         <td class="text-center" style="text-align: center;font-size:11px;">{{ po.prev_stage }}</td>
                                                         <td class="text-center" style="text-align: center;font-size:11px;" :class="po.prev_stage !== po.stage ? 'table-warning' : ''">{{ po.stage }}</td>
                                                          <td class="text-center" style="text-align: center;font-size:11px;text-transform: uppercase;" :style="po.shipment_failed === 'yes' ? 'background:#FFCDD2' : ''">{{ po.shipment_failed }}</td>
+                                                         <td class="text-center" style="text-align: center;font-size:11px;">{{  po?.shipment_failed === 'yes' ? 'Carry Forwarded' : po?.user }}</td>
+                                                         <td class="text-center" style="text-align: center;font-size:11px;">{{ po?.shipment_failed === 'yes' ? '' : dateFormat(po?.created_at) }}</td>
                                                     </tr>
                                                 </template>
                                         </tbody>
@@ -426,13 +434,15 @@
                                                 <th class="bg-primary text-white text-center sticky-head" style="text-align: center;">Buyer Ageing</th>
                                                 <th class="bg-primary text-white text-center sticky-head" style="text-align: center;">Stage</th>
                                                 <th class="bg-primary text-white text-center sticky-head" style="text-align: center;">Remarks</th>
+                                                <th class="bg-primary text-white text-center sticky-head" style="text-align: center;">User</th>
+                                                <th class="bg-primary text-white text-center sticky-head" style="text-align: center;">Date</th>
                                             </tr>
                                             <tr>
                                                 <td colspan="11"><b>Total</b></td>
                                                 <td style="text-align: center;"><b>{{ (monthData[details_key][monthKey]?.data[details_stage]).reduce((total,{qty}) => Number(total)+Number(qty||0),0) }}</b></td>
                                                 <td></td>
                                                 <td style="text-align: right;"><b>{{ numberFormat((monthData[details_key][monthKey]?.data[details_stage]).reduce((total,{value}) => Number(total)+Number(value||0),0),2) }}</b></td>
-                                                <td colspan="9"></td>
+                                                <td colspan="11"></td>
                                             </tr>
                                         </thead>
                                         <tbody>
@@ -461,6 +471,8 @@
                                                         <td class="text-center" style="text-align: center;font-size:11px;">{{ po.buyer_ageing }}</td>
                                                         <td class="text-center" style="text-align: center;font-size:11px;">{{ po.stage }}</td>
                                                         <td class="text-center" style="text-align: center;font-size:11px;background: #FFCDD2;">Cancel</td>
+                                                         <td class="text-center" style="text-align: center;font-size:11px;">{{ po?.user }}</td>
+                                                         <td class="text-center" style="text-align: center;font-size:11px;">{{ dateFormat(po?.created_at) }}</td>
                                                     </tr>
                                                 </template>
                                         </tbody>
@@ -492,13 +504,15 @@
                                                 <th class="bg-primary text-white text-center sticky-head" style="text-align: center;">Invoice No.</th>
                                                 <th class="bg-primary text-white text-center sticky-head" style="text-align: center;">Buyer Ageing</th>
                                                 <th class="bg-primary text-white text-center sticky-head" style="text-align: center;">Stage</th>
+                                                <th class="bg-primary text-white text-center sticky-head" style="text-align: center;">User</th>
+                                                <th class="bg-primary text-white text-center sticky-head" style="text-align: center;">Date</th>
                                             </tr>
                                             <tr>
                                                 <td colspan="11"><b>Total</b></td>
                                                 <td style="text-align: center;"><b>{{ (monthData[details_key][monthKey]?.data[details_stage]).reduce((total,{qty}) => Number(total)+Number(qty||0),0) }}</b></td>
                                                 <td></td>
                                                 <td style="text-align: right;"><b>{{ numberFormat((monthData[details_key][monthKey]?.data[details_stage]).reduce((total,{value}) => Number(total)+Number(value||0),0),2) }}</b></td>
-                                                <td colspan="8"></td>
+                                                <td colspan="10"></td>
                                             </tr>
                                         </thead>
                                         <tbody>
@@ -526,6 +540,8 @@
                                                         <td class="text-center" style="text-align: center;font-size:11px;">{{ po.invoice_no }}</td>
                                                         <td class="text-center" style="text-align: center;font-size:11px;">{{ po.buyer_ageing }}</td>
                                                         <td class="text-center" style="text-align: center;font-size:11px;">{{ po.stage }}</td>
+                                                         <td class="text-center" style="text-align: center;font-size:11px;">{{ po?.user }}</td>
+                                                         <td class="text-center" style="text-align: center;font-size:11px;">{{ dateFormat(po?.created_at) }}</td>
                                                     </tr>
                                                 </template>
                                         </tbody>
@@ -570,6 +586,8 @@
                                                 <th class="bg-primary text-white text-center sticky-head" style="text-align: center;">Curr Buyer Ageing</th>
                                                 <th class="bg-primary text-white text-center sticky-head" style="text-align: center;">Prev Stage</th>
                                                 <th class="bg-primary text-white text-center sticky-head" style="text-align: center;">Curr Stage</th>
+                                                <th class="bg-primary text-white text-center sticky-head" style="text-align: center;">User</th>
+                                                <th class="bg-primary text-white text-center sticky-head" style="text-align: center;">Date</th>
                                             </tr>
                                             <tr>
                                                 <td colspan="14"><b>Total</b></td>
@@ -586,7 +604,7 @@
                                                     ({{ numberFormat((monthData[details_key][monthKey]?.data[details_stage]).reduce((total,po) => Number(total)+Number(po.modification === 'no' ? po.value : 0),0),2) }}+
                                                     {{ numberFormat((monthData[details_key][monthKey]?.data[details_stage]).reduce((total,po) => Number(total)+(po.modification === 'yes' ? Number(Math.abs(po.diff_value)) : 0),0),2) }})
                                                 </b></td>
-                                                <td colspan="15"></td>
+                                                <td colspan="17"></td>
                                             </tr>
                                         </thead>
                                         <tbody>
@@ -627,6 +645,8 @@
                                                         <td class="text-center" style="text-align: center;font-size:11px;" :class="Number(po.prev_buyer_ageing) !== Number(po.buyer_ageing) ? 'table-warning' : ''">{{ po.buyer_ageing }}</td>
                                                         <td class="text-center" style="text-align: center;font-size:11px;">{{ po.prev_stage }}</td>
                                                         <td class="text-center" style="text-align: center;font-size:11px;;" :class="po.prev_stage !== po.stage ? 'table-warning' : ''">{{ po.stage }}</td>
+                                                         <td class="text-center" style="text-align: center;font-size:11px;">{{ po?.user }}</td>
+                                                         <td class="text-center" style="text-align: center;font-size:11px;">{{ dateFormat(po?.created_at) }}</td>
                                                     </tr>
                                                 </template>
                                         </tbody>
@@ -672,6 +692,8 @@
                                                 <th class="bg-primary text-white text-center sticky-head" style="text-align: center;">Curr Buyer Ageing</th>
                                                 <th class="bg-primary text-white text-center sticky-head" style="text-align: center;">Prev Stage</th>
                                                 <th class="bg-primary text-white text-center sticky-head" style="text-align: center;">Curr Stage</th>
+                                                <th class="bg-primary text-white text-center sticky-head" style="text-align: center;">User</th>
+                                                <th class="bg-primary text-white text-center sticky-head" style="text-align: center;">Date</th>
                                             </tr>
                                             <tr>
                                                 <td colspan="14"><b>Total</b></td>
@@ -687,7 +709,7 @@
                                                     ({{ numberFormat((monthData[details_key][monthKey]?.data[details_stage]).reduce((total,po) => Number(total)+Number(po.modification === 'no' ? po.value : 0),0),2) }}+
                                                     {{ numberFormat((monthData[details_key][monthKey]?.data[details_stage]).reduce((total,po) => Number(total)+(po.modification === 'yes' ? Number(Math.abs(po.diff_value)) : 0),0),2) }})
                                                 </b></td>
-                                                <td colspan="15"></td>
+                                                <td colspan="17"></td>
                                             </tr>
                                         </thead>
                                         <tbody>
@@ -728,6 +750,8 @@
                                                         <td class="text-center" style="text-align: center;font-size:11px;" :class="Number(po.prev_buyer_ageing) !== Number(po.buyer_ageing) ? 'table-warning' : ''">{{ po.buyer_ageing }}</td>
                                                         <td class="text-center" style="text-align: center;font-size:11px;background: #FFECB3;">{{ po.prev_stage }}</td>
                                                         <td class="text-center" style="text-align: center;font-size:11px;background: #C8E6C9;" :class="po.prev_stage !== po.stage ? 'table-warning' : ''">{{ po.stage }}</td>
+                                                         <td class="text-center" style="text-align: center;font-size:11px;">{{ po?.user }}</td>
+                                                         <td class="text-center" style="text-align: center;font-size:11px;">{{ dateFormat(po?.created_at) }}</td>
                                                     </tr>
                                                 </template>
                                         </tbody>
@@ -823,6 +847,10 @@ export default {
 
 
     methods: {
+        dateFormat(date)
+        {
+            return date ? moment(date).format('YYYY-MM-DD') : null;
+        },
         highlighter(po){
             return po.rdt ? 'rdt' : (po.bl_date ? 'bl' : (po.invoice_ex_factory_date ? 'invoice' : 'po'));
         },

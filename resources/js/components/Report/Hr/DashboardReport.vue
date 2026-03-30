@@ -166,10 +166,10 @@
                         <!-- <div class="panel-heading"><h4>Department Wise Details</h4></div> -->
                         <div class="panel-body">
                             <div class="order-table table-responsive" style="max-height: 212px; overflow: auto;">
-                                <table class="table table-striped table-sm production-dashboard-table-responsive  table-bordered w-100 mb-1">
+                                <table class="table table-striped table-sm production-dashboard-table-responsive table-bordered w-100 mb-1">
                                     <thead class="sticky-top">
                                         <tr>
-                                            <th class="text-center bg-custom text-white"><a @click="unitCheckAllBtn" data-placement="top" title="" data-original-title="ALL Unit">All Units</a></th>
+                                            <th class="text-center bg-custom text-white"><a @click="unitCheckAllBtn" data-placement="top" title="" data-original-title="ALL Unit" class="nav-year">All Units</a></th>
                                             <th class="text-center bg-custom text-white">Budget</th>
                                             <th class="text-center bg-custom text-white">OnRoll</th>
                                         </tr>
@@ -408,6 +408,7 @@
                             <div ref="locationChart" style="height:200px; width:100%;"></div>
                             <div class="location-legend ms-3"></div>        
                         </div>
+                        
                     </div>
                 </div>
             </div>
@@ -662,11 +663,12 @@
                             <h5 class="modal-title right-modal-title text-center capitalize" id="modal-title-common"> Employee List - {{ employeeModal?.title || '' }} </h5>
                         </div>
                         <div class="col-md-4 d-flex justify-content-end">
-                            <div>
+                            <a @click="excelDownload()" class="btn btn-sm btn-success"> <i class="fa fa-file-excel-o"></i> Excel</a>
+                            &nbsp; &nbsp;
                                 <button type="button" class="close" data-dismiss="modal" aria-label="Close">
                                 <span aria-hidden="true">&times;</span>
                                 </button>
-                            </div>
+                            
                         </div>
                     </div>
                 </div>
@@ -679,10 +681,11 @@
                                 </div>
                             </div>
                             <div v-else >
-                                <div class="order-table table-responsive" style="max-height: calc(100vh - 110px)">
+                                <div class="order-table table-responsive" id="printArea" style="max-height: calc(100vh - 110px)">
                                     <table class="table table-bordered" id="main-summary-table">
                                         <thead class="table-primary sticky-top">
                                             <tr>
+                                                <th class="center vertical-align">SL</th>
                                                 <th class="center vertical-align">Unit</th>
                                                 <th class="center vertical-align">Location</th>
                                                 <th class="center vertical-align">ID</th>
@@ -698,7 +701,8 @@
                                         </thead>
 
                                         <tbody>
-                                            <tr v-for="row in employeeModal?.data">
+                                            <tr v-for="(row, i) in employeeModal?.data">
+                                                <td>{{ ++i }}</td>
                                                 <td>{{ row.unit }}</td>
                                                 <td>{{ row.location }}</td>
                                                 <td>{{ row.associate_id }}</td>
@@ -709,7 +713,9 @@
                                                 <td>{{ row.hr_department_name }}</td>
                                                 <td>{{ row.hr_section_name }}</td>
                                                 <td>{{ row.hr_subsection_name }}</td>
-                                                <td>{{ row.gross }}</td>
+                                                <td>
+                                                    <span v-if="attributes.salary_access">{{ row.gross }}</span>
+                                                </td>
                                             </tr>
                                             <tr v-if="employeeModal?.data?.length == 0">
                                                 <td class="text-center" colspan="11"><h4>No data found!</h4></td>
@@ -937,6 +943,7 @@
 
 <script>
 import moment from 'moment';
+import * as XLSX from "xlsx-js-style";
 import * as echarts from 'echarts/core';
 import { BarChart, PieChart, LineChart, CustomChart, SunburstChart, TreeChart } from 'echarts/charts';
 import { TooltipComponent, GridComponent, TitleComponent, LegendComponent, DataZoomComponent, ToolboxComponent, VisualMapComponent } from 'echarts/components';
@@ -983,6 +990,7 @@ export default {
             viewModeName: '',
             loadBusinessMode: 'department',
             filteredSubsections: [],
+            selectedLocation: null,
             selectedDepartment: null,
             selectedSection: null,
             selectedSubSection: null,
@@ -998,7 +1006,8 @@ export default {
                 data: null
             },
             collapsedMap: {},
-            treeChart: null
+            treeChart: null,
+            
         };
     },
     
@@ -1021,9 +1030,17 @@ export default {
     },
     computed: {
         filteredUnits() {
-            return this.unitList.filter(unit => {
-                return this.load_data?.data?.unitWiseEmp?.[unit.id]?.employees > 0;
-            });
+            const order = ['MBM', 'CEIL', 'AQL', 'CEW', 'HO'];
+
+            return this.unitList
+                .filter(unit => {
+                    return this.load_data?.data?.unitWiseEmp?.[unit.id]?.employees > 0;
+                })
+                .sort((a, b) => {
+                    const indexA = order.indexOf(a.name);
+                    const indexB = order.indexOf(b.name);
+                    return (indexA === -1 ? 999 : indexA) - (indexB === -1 ? 999 : indexB);
+                });
         },
         genderStats() {
             const g = this.load_data.summary.gender || { Male: 0, Female: 0 };
@@ -1120,17 +1137,20 @@ export default {
               if (!locations) return;
 
               Object.values(locations).forEach(l => {
+                const name = l.name && l.name.trim() ? l.name : '(Blank)';
+                const id = l.id ?? 0;
                 if (!map[l.name]) {
-                  map[l.name] = 0;
+                  map[l.name] = {
+                    name, 
+                    id,
+                    value: 0
+                  };
                 }
-                map[l.name] += l.count || 0;
+                map[l.name].value += l.count || 0;
               });
             });
 
-            return Object.entries(map).map(([name, value]) => ({
-              name,
-              value
-            }));
+            return Object.values(map);
         },
         total_salary(){
             this.fields.unit.forEach(unit => {
@@ -2426,7 +2446,7 @@ export default {
           chart.setOption({
             tooltip: {
               trigger: 'item',
-              triggerOn: 'mousemove|click', // 🔥 important
+              triggerOn: 'mousemove|click',
               confine: true,
               formatter: ({ name, value, percent }) =>
                 `<b>${name}</b><br/>Employees: ${value}<br/>${percent}%`
@@ -2481,47 +2501,86 @@ export default {
             }]
           });
 
+          chart.off('click');
+
+            chart.on('click', params => {
+                this.selectedLocation = {
+                    id: params.data.id,
+                    name: params.data.name,
+                }
+                this.openEmployeeTable('location');
+            });
           // ===============================
-          // 🔥 LEGEND → TOOLTIP + HIGHLIGHT
+          // LEGEND HOVER TOOLTIP (FINAL FIX)
           // ===============================
-          chart.off('mouseover');
-          chart.off('mouseout');
+          const zr = chart.getZr();
 
-          chart.on('mouseover', params => {
-            if (params.componentType === 'legend') {
-              const index = this.locationSummary.findIndex(
-                i => i.name === params.name
-              );
+          let currentIndex = null;
 
-              if (index !== -1) {
-                // highlight slice
-                chart.dispatchAction({
-                  type: 'highlight',
-                  seriesIndex: 0,
-                  dataIndex: index
-                });
+          zr.on('mousemove', e => {
+            const x = e.offsetX;
+            const y = e.offsetY;
 
-                // 🔥 simulate slice hover
-                chart.dispatchAction({
-                  type: 'showTip',
-                  seriesIndex: 0,
-                  dataIndex: index
-                });
+            const chartWidth = chart.getWidth();
+            const chartHeight = chart.getHeight();
+
+            // legend area (tweak if needed)
+            const legendX = chartWidth - 160;
+            const legendY = chartHeight / 2 - 120;
+            const itemHeight = 28;
+
+            // outside legend → clear
+            if (x < legendX || y < legendY) {
+              if (currentIndex !== null) {
+                chart.dispatchAction({ type: 'downplay', seriesIndex: 0 });
+                chart.dispatchAction({ type: 'hideTip' });
+                currentIndex = null;
               }
+              return;
             }
-          });
 
-          chart.on('mouseout', params => {
-            if (params.componentType === 'legend') {
+            // detect index (approx)
+            const approxIndex = Math.floor((y - legendY) / itemHeight);
+            const approxItem = this.locationSummary[approxIndex];
+
+            if (!approxItem) return;
+
+            // FIX: find real index by name (NO mismatch)
+            const realIndex = this.locationSummary.findIndex(
+              d => d.name === approxItem.name
+            );
+
+            if (realIndex === -1) return;
+
+            if (currentIndex !== realIndex) {
+              // remove previous
               chart.dispatchAction({
                 type: 'downplay',
                 seriesIndex: 0
               });
 
+              // highlight correct slice
               chart.dispatchAction({
-                type: 'hideTip'
+                type: 'highlight',
+                seriesIndex: 0,
+                dataIndex: realIndex
               });
+
+              // show correct tooltip
+              chart.dispatchAction({
+                type: 'showTip',
+                seriesIndex: 0,
+                dataIndex: realIndex
+              });
+
+              currentIndex = realIndex;
             }
+          });
+
+          zr.on('mouseout', () => {
+            chart.dispatchAction({ type: 'downplay', seriesIndex: 0 });
+            chart.dispatchAction({ type: 'hideTip' });
+            currentIndex = null;
           });
 
           // ===============================
@@ -2925,11 +2984,19 @@ export default {
           });
         },
         async openEmployeeTable(clickableParam) {
+            if(clickableParam != 'location') {
+                this.selectedLocation = null;
+            } else {
+                this.selectedDepartment = null;
+                this.selectedSection = null;
+                this.selectedSubSection = null;
+            }
             const payload = {
                 unit: this.fields.unit,
-                department: this.selectedDepartment.id,
+                department: this.selectedDepartment?.id || null,
                 section: this.selectedSection?.id || null,
                 subsection: this.selectedSubSection?.id || null,
+                location: this.selectedLocation?.id || null,
                 report_date: this.fields.report_date
             };
             if(clickableParam == 'Section' && payload.section == null) {
@@ -2941,6 +3008,9 @@ export default {
                     payload.section = 0;
                 }
             }
+            if(clickableParam == 'location' && payload.location == null) {
+                payload.location = 0;
+            }
 
             $('#employeeModal').modal('show');
             this.employeeModal.loading = true;
@@ -2951,6 +3021,10 @@ export default {
             } else if (this.selectedSection?.name) {
               this.employeeModal.title =
                 `${this.selectedDepartment?.name} > ${this.selectedSection.name}`;
+
+            }  else if (this.selectedLocation?.name) {
+              this.employeeModal.title =
+                `${this.selectedLocation.name}`;
 
             } else {
               this.employeeModal.title =
@@ -3680,7 +3754,54 @@ export default {
 
           this.operatorSummaryModal.data = result;
           this.operatorSummaryModal.loading = false;
-        }
+        },
+        excelDownload() {
+          const table = document.getElementById("printArea");
+          const worksheet = XLSX.utils.table_to_sheet(table);
+          const workbook = XLSX.utils.book_new();
+
+          const range = XLSX.utils.decode_range(worksheet["!ref"]);
+
+          for (let R = range.s.r; R <= range.e.r; ++R) {
+            for (let C = range.s.c; C <= range.e.c; ++C) {
+              const cellRef = XLSX.utils.encode_cell({ r: R, c: C });
+              const cell = worksheet[cellRef];
+              if (!cell) continue;
+
+              // ===== STYLE SETTINGS =====
+              const baseBorder = {
+                top: { style: "thin", color: { rgb: "000000" } },
+                bottom: { style: "thin", color: { rgb: "000000" } },
+                left: { style: "thin", color: { rgb: "000000" } },
+                right: { style: "thin", color: { rgb: "000000" } },
+              };
+
+              // Summary header (first row)
+              if (R === 0) {
+                cell.s = {
+                  fill: { fgColor: { rgb: "C6EFCE" } }, // light green
+                  font: { bold: true, color: { rgb: "000000" } },
+                  alignment: { horizontal: "center", vertical: "center", wrapText: true },
+                  border: baseBorder,
+                };
+              }
+              // Body rows
+              else {
+                cell.s = {
+                  border: baseBorder,
+                  alignment: { horizontal: "left", vertical: "center" },
+                };
+              }
+            }
+          }
+
+          // Optional: Auto column width
+          const colCount = range.e.c - range.s.c + 1;
+          worksheet["!cols"] = Array.from({ length: colCount }, () => ({ wch: 15 }));
+
+          XLSX.utils.book_append_sheet(workbook, worksheet, "Sheet1");
+          XLSX.writeFile(workbook, "Employee-List.xlsx");
+        },
         
     },
 };
@@ -4087,6 +4208,11 @@ export default {
         z-index: 1020;
         background: #d6e9f9;
     }
+
+    .sticky-top {
+        z-index: 1 !important;
+    }
+    
     /*.tree-chart {
       width: 100%;
       height: 80vh;

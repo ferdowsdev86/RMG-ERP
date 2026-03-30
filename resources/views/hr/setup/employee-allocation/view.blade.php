@@ -335,7 +335,7 @@
                                 <div class="d-inline-block border-top border-dotted pt-2 px-2">DGM (HRD & M)</div>
                             </div>
                             <div class="text-center mx-2">
-                                <div class="d-inline-block border-top border-dotted pt-2 px-2">GM (IE)</div>
+                                <div class="d-inline-block border-top border-dotted pt-2 px-2">DGM / GM (IE)</div>
                             </div>
                         </div>
 

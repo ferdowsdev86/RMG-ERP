@@ -461,7 +461,7 @@
                   <i class="fa fa-eye"></i> View
                 </button>
                 {{-- edit option --}}
-                @if(auth()->user()->id == $list->created_by)
+                @if(auth()->user()->id == $list->created_by && $list->is_hr_confirm != 'confirmed' || auth()->user()->hasRole('Super Admin'))
                 <a href="{{ route('employee.allocations.edit', $list->id) }}" class="btn-view" style="background: #ffc107; color: #000;">
                     <i class="fa fa-edit"></i> Edit
                 </a>

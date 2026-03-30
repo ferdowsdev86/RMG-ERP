@@ -2857,12 +2857,11 @@ class ExportEntryController extends Controller
                     'po.net_weight', 'po.net_net_weight', 'c.cnt_name','st.stl_id','st.stl_no','m.clr_name',
                     'e.buyer_id as mr_buyer_b_id','po.material_group','po.po_type','byr.apparel_pct',
                     DB::raw("(CASE WHEN po.po_type= 'regular' THEN m.clr_code ELSE po.remarks END) as clr_code"),
-                    'po.re_cycle_flag','po.lot_no','o.prod_unit as unit_id'
+                    'po.re_cycle_flag','po.lot_no','o.prod_unit as unit_id','po.po_delivery_country'
                 )
                 ->selectRaw("(CASE
-                WHEN po.po_delivery_country IN (80,230,55,110,384,44,99,167) THEN 'NON LSA'
-                WHEN o.mr_season_se_id >= 178 AND o.mr_buyer_b_id IN (68,197) AND po.po_delivery_country NOT IN (80,230,55,110,384,44,99,167) THEN 'LSA'
-                WHEN o.mr_season_se_id < 178 AND o.mr_buyer_b_id IN (68,197) THEN o.lsa_status
+                WHEN o.mr_season_se_id >= 178 AND o.mr_buyer_b_id IN (68,197,203,214,215) AND po.po_delivery_country NOT IN (80,230,55,110,384,44,99,167) THEN 'LSA'
+                WHEN o.mr_season_se_id < 178 AND o.mr_buyer_b_id IN (68,197,203,214,215) THEN o.lsa_status
                 WHEN o.lsa_status = 'LSA' THEN 'LSA'
                 ELSE 'NON LSA' END) as lsa_status")
                 ->orderBy('po.po_id')
@@ -2885,12 +2884,11 @@ class ExportEntryController extends Controller
                 'sc.mr_buyer_b_id', 'ord.order_id', 'ord.order_code','po.carton_qty', 'po.carton_size', 'po.cbm', 'po.gross_weight',
                 'po.net_weight', 'po.net_net_weight', 'c.cnt_name','o.additional_cost','o.stl_id','st.stl_no','m.clr_name','byr.apparel_pct',
                 'o.cm_sales_contract_amend_id','po.material_group','po.po_type', DB::raw("(CASE WHEN po.po_type= 'regular' THEN m.clr_code ELSE po.remarks END) as clr_code"),
-                'po.re_cycle_flag','po.lot_no','ord.prod_unit as unit_id'
+                'po.re_cycle_flag','po.lot_no','ord.prod_unit as unit_id','po.po_delivery_country'
             )
             ->selectRaw("(CASE
-            WHEN po.po_delivery_country IN (80,230,55,110,384,44,99,167) THEN 'NON LSA'
-            WHEN ord.mr_season_se_id >= 178 AND ord.mr_buyer_b_id IN (68,197) AND po.po_delivery_country NOT IN (80,230,55,110,384,44,99,167) THEN 'LSA'
-            WHEN ord.mr_season_se_id < 178 AND ord.mr_buyer_b_id IN (68,197) THEN ord.lsa_status
+            WHEN ord.mr_season_se_id >= 178 AND ord.mr_buyer_b_id IN (68,197,203,214,215) AND po.po_delivery_country NOT IN (80,230,55,110,384,44,99,167) THEN 'LSA'
+            WHEN ord.mr_season_se_id < 178 AND ord.mr_buyer_b_id IN (68,197,203,214,215) THEN ord.lsa_status
             WHEN ord.lsa_status = 'LSA' THEN 'LSA'
             ELSE 'NON LSA' END) as lsa_status")
             ->when($type == 3,function($q){
@@ -3040,7 +3038,14 @@ class ExportEntryController extends Controller
                 $po->ffc_code = '';
                 $po->fob_date = $p->fob_date;
                 $po->custom_price = $p->upx;
-                $po->upx = $po->lsa_status == 'LSA' ? number_format($p->upx - ($p->upx * ($p->apparel_pct ?? 0)),2,'.','') : $p->upx;
+                if(in_array($p->mr_buyer_b_id,[68,197,203,214,215]) && in_array($p->po_delivery_country,[80,230,55,110,384,44,99,167]))
+                {
+                    $po->lsa_status = 'LSA';
+                    $po->upx  =  $p->upx;
+                }else{
+                    $po->upx = $po->lsa_status == 'LSA' ? number_format($p->upx - ($p->upx * ($p->apparel_pct ?? 0)),2,'.','') : $p->upx;
+                }
+                
                 $po->actual_upx =  $p->upx;
                 $po->upx_uom = 'Pcs';
                 $po->actual_qty = $p->actual_qty;

@@ -2,18 +2,19 @@
 
 namespace App\Http\Controllers\Merch;
 
-use DB, ACL;
-use DateTime;
-use Illuminate\Http\Request;
-use App\Models\Merch\OrderTNA;
-use App\Models\Merch\OrderEntry;
-use App\Models\Merch\OrderTNAction;
 use App\Http\Controllers\Controller;
 use App\Http\Controllers\Merch\Carbon;
 use App\Models\Commercial\Bank\BankAcceptanceImport;
 use App\Models\Inventory\MrOrderEntry;
 use App\Models\Merch\MrPurchaseOrder;
+use App\Models\Merch\OrderEntry;
+use App\Models\Merch\OrderTNA;
+use App\Models\Merch\OrderTNAction;
+use App\Models\Merch\PurchaseOrder;
+use DateTime;
+use DB, ACL;
 use Dotenv\Result\Success;
+use Illuminate\Http\Request;
 
 class DashboardController extends Controller
 {
@@ -1254,12 +1255,18 @@ class DashboardController extends Controller
     {
         $data['status'] = 'error';
         try {
-            $commonData = [($request->subject === 'order' ? 'order_delivery_date' : 'po_ex_fty') => $request->date];
-            $table = $request->subject === 'order' ? 'mr_order_entry' : 'mr_purchase_order';
-            $idField = $request->subject === 'order' ? 'order_id' : 'po_id';
-            $updated = DB::table($table)
-                ->where($idField, $request->id)
-                ->update($commonData);
+            if($request->subject == 'order')
+            {
+                 $updated = OrderEntry::findOrFail($request->id)->update(['order_delivery_date' => $request->date]);
+            }else{
+                 $updated = PurchaseOrder::findOrFail($request->id)->update(['po_ex_fty' => $request->date]);
+            }
+            // $commonData = [($request->subject === 'order' ? 'order_delivery_date' : 'po_ex_fty') => $request->date];
+            // $table = $request->subject === 'order' ? 'mr_order_entry' : 'mr_purchase_order';
+            // $idField = $request->subject === 'order' ? 'order_id' : 'po_id';
+            // $updated = DB::table($table)
+            //     ->where($idField, $request->id)
+            //     ->update($commonData);
             $data = [
                 'status' => $updated ? 'success' : 'error',
                 'message' => $updated ? 'Updated successfully' : 'Failed to update!'

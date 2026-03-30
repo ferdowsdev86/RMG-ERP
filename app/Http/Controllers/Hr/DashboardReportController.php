@@ -305,7 +305,7 @@ class DashboardReportController extends Controller
                 return $u->groupBy('new_department_id')->map(function ($d, $dk) {
                     return [
                         'id' => $dk??0,
-                        'name'  => ucfirst(strtolower($d->first()->department??'(Blank)')),
+                        'name'  => $d->first()->department??'(Blank)',
                         'count'=> $d->count(),
                         'salary' => $d->sum('gross'),
                         'ot_count' => $d->where('as_ot', 1)->count(),
@@ -939,9 +939,9 @@ class DashboardReportController extends Controller
 
             foreach ($employees as $row) {
                 // dd($row);
-                $section = ucfirst(strtolower($row->section)) ?? '(Blank)';
+                $section = $row->section ?? '(Blank)';
                 
-                $sub = ucfirst(strtolower($row->sub_section)) ?? '(Blank)';
+                $sub = $row->sub_section ?? '(Blank)';
                 $count = (int) $row->total;
 
                 // Section (inner pie)

@@ -11113,6 +11113,7 @@ class GateIn2InventoryController extends Controller
                 ->update([
                     'stock_qty'     => DB::raw('stock_qty + remaining_qty'),
                     'remaining_qty' => 0,
+                    'updated_by'    => auth()->user()->id
                 ]);
             $total_qty = collect($request->acc_items)->sum('remaining_qty');
             $uom_id = collect($request->acc_items)->first()['uom_id'] ?? null;

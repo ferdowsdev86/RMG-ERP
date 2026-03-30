@@ -2860,6 +2860,7 @@ class ExportEntryController extends Controller
                     'po.re_cycle_flag','po.lot_no','o.prod_unit as unit_id'
                 )
                 ->selectRaw("(CASE
+                WHEN po.po_delivery_country IN (80,230,55,110,384,44,99,167) THEN 'NON LSA'
                 WHEN o.mr_season_se_id >= 178 AND o.mr_buyer_b_id IN (68,197) AND po.po_delivery_country NOT IN (80,230,55,110,384,44,99,167) THEN 'LSA'
                 WHEN o.mr_season_se_id < 178 AND o.mr_buyer_b_id IN (68,197) THEN o.lsa_status
                 WHEN o.lsa_status = 'LSA' THEN 'LSA'
@@ -2887,6 +2888,7 @@ class ExportEntryController extends Controller
                 'po.re_cycle_flag','po.lot_no','ord.prod_unit as unit_id'
             )
             ->selectRaw("(CASE
+            WHEN po.po_delivery_country IN (80,230,55,110,384,44,99,167) THEN 'NON LSA'
             WHEN ord.mr_season_se_id >= 178 AND ord.mr_buyer_b_id IN (68,197) AND po.po_delivery_country NOT IN (80,230,55,110,384,44,99,167) THEN 'LSA'
             WHEN ord.mr_season_se_id < 178 AND ord.mr_buyer_b_id IN (68,197) THEN ord.lsa_status
             WHEN ord.lsa_status = 'LSA' THEN 'LSA'

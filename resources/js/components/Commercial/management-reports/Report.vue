@@ -1846,7 +1846,7 @@
                                                         </td>
                                                     </tr>
                                                     <tr>
-                                                        <td class="text-left" ><b>Grant Total</b></td>
+                                                        <td class="text-left" ><b>Grand Total</b></td>
                                                         <td class="text-right"><b>${{ numberFormat(resultData.total.all_receivable_value) }}</b></td>
                                                     </tr>
 
@@ -3937,6 +3937,7 @@ export default {
                     RECEIVE: 3
                 };
 
+                // const bl_stage_data = this.resultData.bl_stage_data.filter(bl => bl.overdue_status === 'no');
                 return [
                     ...Object.values(this.resultData.invoice_stage_data),
                     ...Object.values(this.resultData.bl_stage_data),

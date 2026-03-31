@@ -971,6 +971,7 @@
                 measurement_date: null,
                 is_wash: 0,
                 isMailModalOpen: false,
+                rolls: [],
             };
         },
         mounted(){
@@ -1036,6 +1037,14 @@
             // this.currentUrl = window.location.href;
             // this.number_of_wash = number_of_wash;
 
+
+            const params = new URLSearchParams(window.location.search)
+
+            if (params.has('rolls')) {
+                const rolls = params.get('rolls').split(',')
+                this.rolls = rolls;
+            }
+
         },
         created() {
 
@@ -1081,16 +1090,20 @@
                     article_id: _arts,
                     // rolls: this.attributes.rolls,
                 }
+                if (this.rolls.length > 0) {
+                    params.rolls = this.rolls;
+                }
                 // console.log(params)
 
                 this.params = params;
+
 
                 return `${x}?${$.param({
                     unit_id: window.location.search.replace('?', '').split("&")[0].split("=")[1],
                     challan_id: _gis,
                     color_id: _clrs,
                     article_id: _arts,
-                    // rolls: this.attributes.rolls
+                    rolls: this.rolls
                 })}`;
             },
 

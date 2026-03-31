@@ -139,7 +139,7 @@
                                                     </td>
 
                                                     <td class="text-center">{{ row.month }}</td>
-                                                    <td class="text-center">(-)</td>
+                                                    <td class="text-center">(+)</td>
                                                     <td class="text-center">{{ row.qty }}</td>
 
                                                     <td class="text-right text-primary cursor-pointer"
@@ -158,22 +158,22 @@
                                                 </tr>
                                             </template>
                                             <template v-if="decreaseRows.length">
-                                                <tr v-for="(row,i) in decreaseRows" :key="`decrease_${i}`" :class="row.type === 'Cancel' ? 'table-danger' : ''">
+                                                <tr v-for="(row,i) in decreaseRows" :key="`decrease_${i}`" >
 
                                                     <td v-if="i===0" :rowspan="decreaseRows.length" style="vertical-align:top;">
                                                     Value Decrease
                                                     </td>
 
-                                                    <td class="text-center">{{ row.month }}</td>
-                                                    <td class="text-center">(-)</td>
-                                                    <td class="text-center">{{ row.qty }}</td>
+                                                    <td class="text-center" :class="row.type === 'Cancel' ? 'table-danger' : ''">{{ row.month }}</td>
+                                                    <td class="text-center" :class="row.type === 'Cancel' ? 'table-danger' : ''">(-)</td>
+                                                    <td class="text-center" :class="row.type === 'Cancel' ? 'table-danger' : ''">{{ row.qty }}</td>
 
-                                                    <td class="text-right text-primary cursor-pointer"
+                                                    <td class="text-right text-primary cursor-pointer" :class="row.type === 'Cancel' ? 'table-danger' : ''"
                                                         @click="showDetailsModal('month_wise_value_decrease',row.month,row.type.toLowerCase())">
                                                         {{ numberFormat(Math.round(row.value)) }}
                                                     </td>
 
-                                                    <td class="text-center">{{ row.type }}</td>
+                                                    <td class="text-center" :class="row.type === 'Cancel' ? 'table-danger' : ''">{{ row.type }}</td>
 
                                                 </tr>
                                                 <tr>
@@ -325,7 +325,7 @@
                                                         <td class="text-center" style="text-align: center;font-size:11px;text-transform: uppercase;" :style="po.shipment_failed === 'yes' ? 'background:#FFCDD2' : ''">{{ po.shipment_failed }}</td>
                                                          <td class="text-center" style="text-align: center;font-size:11px;">{{ po?.user }}</td>
                                                          <td class="text-center" style="text-align: center;font-size:11px;">{{ dateFormat(po?.created_at) }}</td>
-                                                         <td class="text-center" style="text-align: center;font-size:11px;">{{  (po.shipment_failed === 'yes' || po.carry_forwarded === 'yes') ? totalDays(po) : '' }}</td>
+                                                         <td class="text-center" style="text-align: center;font-size:11px;">{{  (po.shipment_failed === 'yes' || po.carry_forwarded === 'yes') ? totalDays(po) : totalDays(po) }}</td>
                                                          <td class="text-center" style="text-align: center;font-size:11px;">{{  (po.shipment_failed === 'yes' || po.carry_forwarded === 'yes') ? 'Carry Forwarded' : shipmentStatus(po) }}</td>
                                                     </tr>
                                                 </template>
@@ -503,7 +503,7 @@
                                                          <td class="text-center" style="text-align: center;font-size:11px;text-transform: uppercase;" :style="po.shipment_failed === 'yes' ? 'background:#FFCDD2' : ''">{{ po.shipment_failed }}</td>
                                                          <td class="text-center" style="text-align: center;font-size:11px;">{{  po?.user }}</td>
                                                          <td class="text-center" style="text-align: center;font-size:11px;">{{ dateFormat(po?.created_at) }}</td>
-                                                         <td class="text-center" style="text-align: center;font-size:11px;">{{  (po.shipment_failed === 'yes' || po.carry_forwarded === 'yes') ? totalDays(po) : '' }}</td>
+                                                         <td class="text-center" style="text-align: center;font-size:11px;">{{  (po.shipment_failed === 'yes' || po.carry_forwarded === 'yes') ? totalDays(po) : totalDays(po) }}</td>
                                                          <td class="text-center" style="text-align: center;font-size:11px;">{{  (po.shipment_failed === 'yes' || po.carry_forwarded === 'yes') ? 'Carry Forwarded' : shipmentStatus(po) }}</td>
                                                     </tr>
                                                 </template>
@@ -536,9 +536,9 @@
                                                 <th class="bg-primary text-white text-center sticky-head" style="text-align: center;">Invoice No.</th>
                                                 <th class="bg-primary text-white text-center sticky-head" style="text-align: center;">Buyer Ageing</th>
                                                 <th class="bg-primary text-white text-center sticky-head" style="text-align: center;">Stage</th>
-                                                <th class="bg-primary text-white text-center sticky-head" style="text-align: center;">Remarks</th>
                                                 <th class="bg-primary text-white text-center sticky-head" style="text-align: center;">User</th>
                                                 <th class="bg-primary text-white text-center sticky-head" style="text-align: center;">Date</th>
+                                                <th class="bg-primary text-white text-center sticky-head" style="text-align: center;">Remarks</th>
                                             </tr>
                                             <tr>
                                                 <td colspan="11"><b>Total</b></td>
@@ -573,9 +573,9 @@
                                                         <td class="text-center" style="text-align: center;font-size:11px;">{{ po.invoice_no }}</td>
                                                         <td class="text-center" style="text-align: center;font-size:11px;">{{ po.buyer_ageing }}</td>
                                                         <td class="text-center" style="text-align: center;font-size:11px;">{{ po.stage }}</td>
-                                                        <td class="text-center" style="text-align: center;font-size:11px;background: #FFCDD2;">Cancel</td>
-                                                         <td class="text-center" style="text-align: center;font-size:11px;">{{ po?.user }}</td>
-                                                         <td class="text-center" style="text-align: center;font-size:11px;">{{ dateFormat(po?.created_at) }}</td>
+                                                        <td class="text-center" style="text-align: center;font-size:11px;">{{ po?.user }}</td>
+                                                        <td class="text-center" style="text-align: center;font-size:11px;">{{ dateFormat(po?.created_at) }}</td>
+                                                        <td class="text-center" style="text-align: center;font-size:11px;background: #FFCDD2;">{{ po.stage === 'BL' ? 'Transfer To Overdue' : 'Cancel' }}</td>
                                                     </tr>
                                                 </template>
                                         </tbody>
@@ -963,11 +963,30 @@ export default {
         },
         totalDays(po)
         {
-            const { actual_expected_dt, expected_dt } = po;
+            const currentDate = moment();
+            let expectedDate = '';
+            if(po.carry_forwarded === 'yes' || po.shipment_failed === 'yes')
+            {
+                if(po.bl_date)
+                {
+                     expectedDate = moment(po.bl_date, 'YYYY-MM-DD').add(Number(po.buyer_ageing||0), 'days').format('YYYY-MM-DD');
+                }else if(po.invoice_ex_factory_date)
+                {
+                    expectedDate = moment(po.invoice_ex_factory_date, 'YYYY-MM-DD').add(Number(po.buyer_ageing||0), 'days').format('YYYY-MM-DD');
+                }else if(po.po_ex_fty)
+                {
+                    expectedDate = moment(po.po_ex_fty, 'YYYY-MM-DD').add(Number(po.buyer_ageing||0), 'days').format('YYYY-MM-DD');
+                }
+                return  Math.abs(moment(currentDate).diff(moment(expectedDate), 'days'));
+            }else{
+                if(this.shipmentStatus(po) === 'Early Shipment')
+                {
+                    return  Math.abs(moment(po.invoice_ex_factory_date).diff(moment(po.po_ex_fty), 'days'));
+                }
+                return null;
+            }
 
-            if (!actual_expected_dt || !expected_dt) return '';
-
-            return  moment(expected_dt).diff(moment(actual_expected_dt), 'days');
+            
         },
         dateFormat(date)
         {

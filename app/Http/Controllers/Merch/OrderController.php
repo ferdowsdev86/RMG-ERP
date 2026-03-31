@@ -4755,6 +4755,12 @@ class OrderController extends Controller
                         }else{
                             $bucket['order_qty'] = $bucket['qty'];
                             $bucket['mr_brand_br_id'] = $request->order_info['mr_brand_br_id'];
+                            $bucket['master_order_id'] = $request->master_order_id;
+                            if($bucket['mr_style_stl_id'] == $request->order_info['mr_style_stl_id']) {
+                                $bucket['bom_source_point'] = 'order';
+                            } else {
+                                $bucket['bom_source_point'] = 'style';
+                            }
                             $childOrder = $this->modifySingleInsert($bucket);
                             if($childOrder['type'] == 'error'){
                                 DB::rollBack();
@@ -5102,6 +5108,7 @@ class OrderController extends Controller
 
     public function modifySingleInsert($style)
     {
+        // dd($style);
         // return $request->all();
         $input = $style;
         $data["type"] = "error";
@@ -5157,18 +5164,27 @@ class OrderController extends Controller
             $order = OrderEntry::create($input);
             $orderId = $order->order_id;
 
-            // style BOM & Costing
-            $stlBomCosting = BomCosting::getStyleWiseItem(
-                $input["mr_style_stl_id"],
-                "all"
-            );
+            // style/order BOM & Costing
+            if($input['bom_source_point'] == 'order') {
+                $bomCosting = OrderBomCostingBooking::getOrderBomOrderIdWiseSelectItemIdName(
+                    $input['master_order_id']
+                );
+            } else {
+                $bomCosting = BomCosting::getStyleWiseItem(
+                    $input["mr_style_stl_id"],
+                    "all"
+                );
+            }
+            // dd($bomCosting);
             $order_qty = $input['order_qty'];
             // Order BOM create
-            $orderBOMCosting = collect($stlBomCosting)->map(function ($q) use (
+            $orderBOMCosting = collect($bomCosting)->map(function ($q) use (
                 $orderId, $order_qty, $input
             ) {
                 $bomNCosting = collect($q)->toArray();
-                $bomNCosting["stl_bom_id"] = $bomNCosting["id"];
+                if($input['bom_source_point'] != 'order') {
+                    $bomNCosting["stl_bom_id"] = $bomNCosting["id"];
+                }
                 $extraPer = ($q->consumption * $bomNCosting['extra_percent'])??0;
                 if($extraPer > 0){
                     $extraQty = ($extraPer/100)??0;
@@ -5176,6 +5192,16 @@ class OrderController extends Controller
                 }else{
                     $extra_qty = 0;
                 }
+
+                $bomNCosting['booking_status'] = 0;
+                $bomNCosting['booking_ref_id'] = null;
+                $bomNCosting['issue_flag'] = 0;
+                $bomNCosting['issue_opr'] = null;
+                $bomNCosting['issue_price'] = 0;
+                $bomNCosting['pi_qty'] = 0;
+                $bomNCosting['pi_consumption'] = 0;
+                $bomNCosting['post_value'] = 0;
+
                 $unit_consumption = number_format((float)$extra_qty + $bomNCosting['consumption'], 4, '.', '');
                 $bomNCosting['precost_req_qty'] = number_format((float)$unit_consumption * $order_qty, 4, '.', '');
                 $bomNCosting['garments_qty'] = $order_qty;
@@ -5184,31 +5210,59 @@ class OrderController extends Controller
                 unset($bomNCosting["id"]);
                 return $bomNCosting;
             });
+
             OrderBomCostingBooking::insert($orderBOMCosting->toArray());
-            // style Special operation
-            $getStlSP = OperationCost::getStyleIdWiseSpOperationInfo(
-                $input["mr_style_stl_id"],
-                2
-            )->toArray();
+            // Special operation
+            if($input['bom_source_point'] == 'order') {
+                $getSpOperation = OrderOperationNCost::getOrderIdWiseOperationNCost(
+                    $input['master_order_id']
+                )->toArray();
+            } else {
+                $getSpOperation = OperationCost::getStyleIdWiseSpOperationInfo(
+                    $input["mr_style_stl_id"],
+                    2
+                )->toArray();
+            }
 
             // order Special operation create
-            $orderSP = collect($getStlSP)->map(function ($q) use (
+            $orderSP = collect($getSpOperation)->map(function ($q) use (
                 $input,
                 $orderId
             ) {
                 $sp = collect($q)->toArray();
+                $sp['post_price'] = null;
                 $sp["mr_order_entry_order_id"] = $orderId;
-                unset($sp["style_op_id"]);
+                if($input['bom_source_point'] == 'order') {
+                    unset($sp["order_op_id"]);
+                } else {
+                    unset($sp["style_op_id"]);
+                }
                 return $sp;
             });
+
             OrderOperationNCost::insert($orderSP->toArray());
-            // style other costing
-            $styleOtherCosting = BomOtherCosting::getStyleIdWiseStyleOtherCosting(
-                $input["mr_style_stl_id"]
-            );
+            // other costing
+            if($input['bom_source_point'] == 'order') {
+                $otherCosting = OrderBomOtherCosting::getOrderIdWiseOrderOtherCosting($input['master_order_id']);
+            } else {
+                $otherCosting = BomOtherCosting::getStyleIdWiseStyleOtherCosting(
+                    $input["mr_style_stl_id"]
+                );
+            }
+            
             // order other costing create
-            $ordOtherCosting = collect($styleOtherCosting)->toArray();
+            $ordOtherCosting = collect($otherCosting)->toArray();
             $ordOtherCosting["mr_order_entry_order_id"] = $orderId;
+
+            $ordOtherCosting['post_cm'] = null;
+            $ordOtherCosting['post_testing_cost'] = null;
+            $ordOtherCosting['post_commercial_cost'] = null;
+            $ordOtherCosting['post_tc_cost'] = null;
+            $ordOtherCosting['post_inspection_cost'] = null;
+            $ordOtherCosting['post_freight_cost'] = null;
+            $ordOtherCosting['post_courier_cost'] = null;
+            $ordOtherCosting['post_certificate_cost'] = null;
+            $ordOtherCosting['post_common_ho_cost'] = null;
             unset($ordOtherCosting["id"]);
             OrderBomOtherCosting::insert($ordOtherCosting);
 

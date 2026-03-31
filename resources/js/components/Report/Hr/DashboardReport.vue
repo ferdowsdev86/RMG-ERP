@@ -654,7 +654,7 @@
                                 ref="sunburstChart"
                                 style="width:100%;height:100%"  style="width: 70%; height: 450px; margin: 0 auto;"
                               ></div> -->
-                              <div ref="pieNest" style="width: 1000px; height: 600px; margin: 0 auto; min-width: 800px;"></div>
+                              <div ref="pieNest" style="width: 1000px; height: 850px; margin: 0 auto; min-width: 800px;"></div>
                             </div>
                         </div>
                     </div>
@@ -2912,6 +2912,46 @@ export default {
               0
             );
 
+            // ================= TEXT WRAP =================
+            function wrapText(text, maxLen = 16) {
+              const words = text.split(' ');
+              let lines = [];
+              let current = '';
+
+              words.forEach(w => {
+                if ((current + ' ' + w).trim().length > maxLen) {
+                  lines.push(current);
+                  current = w;
+                } else {
+                  current += (current ? ' ' : '') + w;
+                }
+              });
+
+              if (current) lines.push(current);
+              return lines;
+            }
+
+            const lines = wrapText(department.name, 16);
+            const lineCount = lines.length;
+
+            // ================= DYNAMIC POSITION =================
+            let deptTop = 40;
+            let fontSize = 16;
+
+            if (lineCount >= 2) {
+              deptTop = 37;
+              fontSize = 14;
+            }
+            if (lineCount >= 3) {
+              deptTop = 35;
+              fontSize = 14;
+            }
+
+            if (lineCount >= 4) {
+              deptTop = 30;
+              fontSize = 13;
+            }
+
             const option = {
               animation: true,
               animationDuration: 600,
@@ -2919,21 +2959,24 @@ export default {
 
               /* ================= CENTER TEXT ================= */
               title: {
-                text: 'Department',
+                text: 'Department \n',
                 subtext: department.name,
                 left: '50%',
-                top: '50%',                 // EXACT pie center
+                top: `${deptTop}%`, // 40
                 textAlign: 'center',
                 textVerticalAlign: 'middle',
                 textStyle: {
-                  fontSize: 14,
+                  fontSize: 15,
                   fontWeight: 'bold',
                   color: '#ffffff'
                 },
                 subtextStyle: {
-                  fontSize: 18,
+                  fontSize: `${fontSize}`,
                   fontWeight: 'bold',
-                  color: '#ffffff'
+                  color: '#ffffff',
+                  width: 150,
+                  overflow: 'break',
+                  lineHeight: 18
                 }
               },
 
@@ -2952,37 +2995,6 @@ export default {
                 }
               ],
 
-              /*tooltip: {
-                trigger: 'item',
-                formatter: p => {
-                  const salary = Number(p.data.salary || 0);
-                  const emp = Number(p.data.value || 0);
-                  const otEmp = Number(p.data.ot_employees || 0);
-                  const nonOtEmp = Number(p.data.non_ot_employees || 0);
-                  const salP = totalSalary
-                    ? ((salary / totalSalary) * 100).toFixed(2)
-                    : '0.00';
-                  const empP = totalEmp
-                    ? ((emp / totalEmp) * 100).toFixed(2)
-                    : '0.00';
-                  const otPercent = totalEmp
-                    ? ((otEmp / totalEmp) * 100).toFixed(2)
-                    : '0.00';
-                  const nonOtPercent = totalEmp
-                    ? ((nonOtEmp / totalEmp) * 100).toFixed(2)
-                    : '0.00';
-
-                  return `
-                    <b>${p.name}</b><br/>
-                    Employees: ${emp}<br/>
-                    Employees %: ${empP}%<br/>
-                    Salary: ৳${salary.toLocaleString()}<br/>
-                    Salary %: ${salP}%<br/>
-                    OT Emp: ${otEmp} (${otPercent}%)<br/>
-                    Non-OT Emp: ${nonOtEmp} (${nonOtPercent}%)
-                  `;
-                }
-              },*/
               tooltip: {
                   trigger: 'item',
                   formatter: p => {
@@ -3045,8 +3057,8 @@ export default {
                   id: 'department',
                   name: 'Department',
                   type: 'pie',
-                  radius: [0, '34%'],
-                  center: ['50%', '55%'],
+                  radius: [0, '24%'],
+                  center: ['50%', '43%'],
                   silent: false,
                   cursor: 'pointer',
                   label: { show: false },
@@ -3067,8 +3079,8 @@ export default {
                   id: 'section',
                   name: 'Section',
                   type: 'pie',
-                  radius: ['40%', '70%'],
-                  center: ['50%', '55%'],
+                  radius: ['29%', '50%'],
+                  center: ['50%', '43%'],
 
                   label: {
                     show: true,
@@ -3142,9 +3154,36 @@ export default {
                     }
                   },
 
-                  labelLayout: {
+                  /*labelLayout: {
                     hideOverlap: true
-                  },
+                  },*/
+                  labelLayout: params => {
+                      const chart = this.pieChart;
+                      const width = chart.getWidth();
+                      const height = chart.getHeight();
+
+                      const isLeft = params.labelRect.x < width / 2;
+
+                      let x = isLeft
+                        ? 20
+                        : width - 50;
+
+                      let y = params.labelRect.y;
+
+                      // clamp inside safe vertical area
+                      const topSafe = 40;
+                      const bottomSafe = height - 40;
+
+                      y = Math.max(topSafe, Math.min(bottomSafe, y));
+
+                      return {
+                        x,
+                        y,
+                        align: isLeft ? 'left' : 'right',
+                        verticalAlign: 'middle',
+                        // hideOverlap: true
+                      };
+                    },
 
                   data: this.sections
                 }
@@ -3342,7 +3381,7 @@ export default {
                 text: 'Section',
                 subtext: section,
                 left: '50%',
-                top: '50%',                 // EXACT pie center
+                top: '40%',                 // EXACT pie center
                 textAlign: 'center',
                 textVerticalAlign: 'middle',
                 textStyle: {
@@ -3447,8 +3486,8 @@ export default {
                     id: 'section',
                     name: 'Section',
                     type: 'pie',
-                    radius: [0, '37%'],
-                    center: ['50%', '55%'],
+                    radius: [0, '24%'],
+                    center: ['50%', '43%'],
                     universalTransition: true,
                     /*label: {
                       show: true,
@@ -3473,8 +3512,8 @@ export default {
                     id: 'subsection',
                     name: 'Sub Section',
                     type: 'pie',
-                    radius: ['45%', '70%'], 
-                    center: ['50%', '55%'],
+                    radius: ['29%', '50%'], 
+                    center: ['50%', '43%'],
                     universalTransition: true,
                     label: {
                         alignTo: 'edge',

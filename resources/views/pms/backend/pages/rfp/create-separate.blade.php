@@ -143,6 +143,8 @@
                                         <td>
                                         @if($requisition->type == 5)
                                             {{ isset($values->mconTradingItems->unit) ? $values->mconTradingItems->unit : '' }}
+                                        @elseif($requisition->type == 3)
+                                            {{ isset($values->material->item_uom->uom->measurement_name) ? $values->material->item_uom->uom->measurement_name : '' }}
                                         @else
                                             {{isset($values->product->productUnit->unit_name)?$values->product->productUnit->unit_name:''}}
                                         @endif

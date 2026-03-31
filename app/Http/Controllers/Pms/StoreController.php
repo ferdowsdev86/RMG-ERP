@@ -913,7 +913,7 @@ class StoreController extends Controller
                 'projectTask.subDeliverable.deliverable.project',
                 'reference_requisition',
                 'approvedBy',
-                'items.mconTradingItems','items.material.category'
+                'items.mconTradingItems','items.material'
             ])
             // ->when(isset(auth()->user()->employee->as_unit_id), function($query){
             //     return $query->where('hr_unit_id',auth()->user()->employee->as_unit_id);

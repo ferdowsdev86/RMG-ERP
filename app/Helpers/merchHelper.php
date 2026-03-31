@@ -516,6 +516,7 @@ if(!function_exists('convert_number_to_words')){
         $string=  $fraction = null;
 
         if (strpos($number, '.') !== false) {
+            $number = number_format($number, 2, '.', '');
             list($number, $fraction) = explode('.', $number);
         }
 

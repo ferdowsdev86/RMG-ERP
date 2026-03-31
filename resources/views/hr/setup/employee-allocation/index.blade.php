@@ -1461,7 +1461,7 @@ $(document).ready(function () {
     }
 
     // Check employee trade
-    function checkEmployeeTrade(empId, tradeId, lineId) {
+    function checkEmployeeTrade(empId, tradeId) {
         return new Promise((resolve, reject) => {
             $.ajax({
                 url: "{{ route('check.employee.trade') }}",
@@ -1469,8 +1469,7 @@ $(document).ready(function () {
                 data: {
                     _token: "{{ csrf_token() }}",
                     emp_id: empId,
-                    trade_id: tradeId,
-                    line_id: lineId
+                    trade_id: tradeId
                 },
                 success: function(response) {
                     resolve(response);
@@ -1551,57 +1550,35 @@ $(document).ready(function () {
         let empDes = $(this).data('emp-des');
         let allDates = currentData.dates || [];
         let tradeId = currentModalContext.tradeId;
-        let lineId = currentData.line_id;
 
         let originalText = $(this).html();
         $(this).prop('disabled', true).html('<i class="fa fa-spinner fa-spin"></i> Checking...');
 
         try {
-            let tradeCheck = await checkEmployeeTrade(empId, tradeId, lineId);
+            let tradeCheck = await checkEmployeeTrade(empId, tradeId);
 
-           if (!tradeCheck.success) {
-                            let errorTitle = '';
-                            let errorIcon = '';
-                            let errorMessage = '';
+            if (!tradeCheck.success) {
+                Swal.fire({
+                    icon: 'error',
+                    title: 'Trade Mismatch',
+                    html: `
+                        <div class="text-center">
+                            <i class="fa fa-exclamation-triangle text-warning mb-3" style="font-size: 3rem;"></i>
+                            <h5 class="text-danger">Employee cannot be added!</h5>
+                            <p class="mb-2"><strong>${empName}</strong> (${empId})</p>
+                            <p class="text-muted">${tradeCheck.message || 'Employee trade does not match the selected trade'}</p>
+                            <div class="mt-3 p-2 bg-light rounded">
+                                <small class="text-muted">Expected Trade: <strong>${currentModalContext.tradeName}</strong></small>
+                            </div>
+                        </div>
+                    `,
+                    confirmButtonColor: '#089bab',
+                    confirmButtonText: 'OK'
+                });
 
-                            // Check error type from response
-                            if (tradeCheck.error_type === 'trade_mismatch') {
-                                errorTitle = 'Trade Mismatch';
-                                errorIcon = 'fa-exchange-alt';
-                                errorMessage = tradeCheck.message ||
-                                    'Employee trade does not match the selected trade';
-                            } else if (tradeCheck.error_type === 'line_mismatch') {
-                                errorTitle = 'Line Restriction';
-                                errorIcon = 'fa-map-marker-alt';
-                                errorMessage = tradeCheck.message ||
-                                    'Employee can only work on their assigned line';
-                            } else {
-                                errorTitle = 'Cannot Add Employee';
-                                errorIcon = 'fa-exclamation-triangle';
-                                errorMessage = tradeCheck.message || 'Employee cannot be added';
-                            }
-
-                            Swal.fire({
-                                icon: 'error',
-                                title: errorTitle,
-                                html: `
-            <div class="text-center">
-                <i class="fa ${errorIcon} text-danger mb-3" style="font-size: 3rem;"></i>
-                <h5 class="text-danger">Employee cannot be added!</h5>
-                <p class="mb-2"><strong>${empName}</strong> (${empId})</p>
-                <div class="mt-3 p-3 bg-light rounded text-start">
-                    ${errorMessage.replace(/\n/g, '<br>')}
-                </div>
-            </div>
-        `,
-                                confirmButtonColor: '#dc3545',
-                                confirmButtonText: 'OK'
-                            });
-
-                            // Reset button
-                            $(this).prop('disabled', false).html(originalText);
-                            return;
-                        }
+                $(this).prop('disabled', false).html(originalText);
+                return;
+            }
 
             let attendanceCheck = await checkEmployeeAttendance(empId, allDates);
 
@@ -1631,9 +1608,9 @@ $(document).ready(function () {
                         </div>
                     `,
                     showCancelButton: true,
-                    confirmButtonText: '<i class="fa fa-plus"></i> Add for Present Dates',
+                    // confirmButtonText: '<i class="fa fa-plus"></i> Add for Present Dates',
                     cancelButtonText: '<i class="fa fa-times"></i> Cancel',
-                    confirmButtonColor: '#28a745',
+                    // confirmButtonColor: '#28a745',
                     cancelButtonColor: '#6c757d'
                 }).then((result) => {
                     if (result.isConfirmed) {

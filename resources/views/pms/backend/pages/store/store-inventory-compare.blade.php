@@ -91,6 +91,8 @@
                     }elseif ($requisition->type == 3) {
                         $item_name = isset($item->material->item_name)?$item->material->item_name:'';
                         $item_category = isset($item->material->category)?$item->material->category->mcat_name:'';
+                        $uom = isset($item->material->item_uom->uom->measurement_name)?$item->material->item_uom->uom->measurement_name:'';
+                        $attributes = "";
                     }
 
                     $stockQty = isset($item->product->relInventoryDetails)? collect($item->product->relInventoryDetails)->when(isset(auth()->user()->employee->as_unit_id), function($query){

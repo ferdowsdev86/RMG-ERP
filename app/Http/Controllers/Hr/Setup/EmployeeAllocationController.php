@@ -727,144 +727,52 @@ class EmployeeAllocationController extends Controller
             ], 500);
         }
     }
-    // public function checkTrade(Request $request)
-    // {
-    //     try {
-    //         $empId = $request->emp_id;
-    //         $tradeId = $request->trade_id;
-    //         $lineId = $request->line_id;
-
-    //         dd($lineId);
-
-    //         // dd($empId);
-            
-    //         // Get employee's trade from your employee table
-    //         $employee = DB::table('hr_as_basic_info')
-    //             ->where('associate_id', $empId)
-    //             ->first();
-            
-    //         if (!$employee) {
-    //             return response()->json([
-    //                 'success' => false,
-    //                 'message' => 'Employee not found'
-    //             ]);
-    //         }
-            
-    //         // Check if employee's trade matches
-    //         if ($employee->trade_id != $tradeId) {
-    //             // dd("HI");
-    //             // Get trade names for better error message
-    //             $empTrade = DB::table('hr_trade')->where('id', $employee->trade_id)->value('name');
-    //             $selectedTrade = DB::table('hr_trade')->where('id', $tradeId)->value('name');
-                
-    //             return response()->json([
-    //                 'success' => false,
-    //                 'message' => "Employee trade ({$empTrade}) does not match selected trade ({$selectedTrade})"
-    //             ]);
-    //         }
-            
-    //         return response()->json([
-    //             'success' => true,
-    //             'message' => 'Trade matches'
-    //         ]);
-            
-    //     } catch (\Exception $e) {
-    //         return response()->json([
-    //             'success' => false,
-    //             'message' => 'Error checking trade: ' . $e->getMessage()
-    //         ], 500);
-    //     }
-    // }
-
     public function checkTrade(Request $request)
-{
-    try {
-        $empId = $request->emp_id;
-        $tradeId = $request->trade_id;
-        $selectedLineId = $request->line_id;
+    {
+        try {
+            $empId = $request->emp_id;
+            $tradeId = $request->trade_id;
 
-        // dd($selectedLineId);
-
-        // Get employee's information
-        $employee = DB::table('hr_as_basic_info')
-            ->where('associate_id', $empId)
-            ->first();
-        
-        if (!$employee) {
-            return response()->json([
-                'success' => false,
-                'error_type' => 'not_found',
-                'message' => 'Employee not found'
-            ]);
-        }
-        
-        // Check if employee's trade matches
-        if ($employee->trade_id != $tradeId) {
-            // Get trade names for better error message
-            $empTrade = DB::table('hr_trade')->where('id', $employee->trade_id)->value('name');
-            $selectedTrade = DB::table('hr_trade')->where('id', $tradeId)->value('name');
+            // dd($empId);
             
-            return response()->json([
-                'success' => false,
-                'error_type' => 'trade_mismatch',
-                'message' => "Employee trade ({$empTrade}) does not match selected trade ({$selectedTrade})"
-            ]);
-        }
-        
-        // Check line assignment rules
-        $allowedMultipleLineTrades = [9, 10, 11, 12, 13, 14];
-        $employeeLineId = $employee->as_line_id;
-        
-        // If employee's trade is NOT in the allowed list (9-14)
-        if (!in_array($employee->trade_id, $allowedMultipleLineTrades)) {
-            // Check if employee has an assigned line
-            if ($employeeLineId) {
-                // If employee has an assigned line, it must match the selected line
-                if ($employeeLineId != $selectedLineId) {
-                    // Get line names for better error message
-                    $empLine = DB::table('hr_line')
-                        ->where('hr_line_id', $employeeLineId)
-                        ->value('hr_line_name');
-                    $selectedLine = DB::table('hr_line')
-                        ->where('hr_line_id', $selectedLineId)
-                        ->value('hr_line_name');
-                    
-                    return response()->json([
-                        'success' => false,
-                        'error_type' => 'line_mismatch',
-                        'message' => "This employee can only work on their assigned line: {$empLine}. Cannot assign to line: {$selectedLine}"
-                    ]);
-                }
-            } else {
-                // If employee has no assigned line, they can be assigned to any line
-                // But you might want to restrict this based on business rules
+            // Get employee's trade from your employee table
+            $employee = DB::table('hr_as_basic_info')
+                ->where('associate_id', $empId)
+                ->first();
+            
+            if (!$employee) {
                 return response()->json([
-                    'success' => true,
-                    'error_type' => null,
-                    'message' => 'Employee trade matches and line assignment is allowed'
+                    'success' => false,
+                    'message' => 'Employee not found'
                 ]);
             }
-        } else {
-            // For trades 9-14, allow multiple lines - no line restriction
+            
+            // Check if employee's trade matches
+            if ($employee->trade_id != $tradeId) {
+                // dd("HI");
+                // Get trade names for better error message
+                $empTrade = DB::table('hr_trade')->where('id', $employee->trade_id)->value('name');
+                $selectedTrade = DB::table('hr_trade')->where('id', $tradeId)->value('name');
+                
+                return response()->json([
+                    'success' => false,
+                    'message' => "Employee trade ({$empTrade}) does not match selected trade ({$selectedTrade})"
+                ]);
+            }
+            
             return response()->json([
                 'success' => true,
-                'error_type' => 'system_error',
-                'message' => 'Employee trade matches and can be assigned to multiple lines'
+                'message' => 'Trade matches'
             ]);
+            
+        } catch (\Exception $e) {
+            return response()->json([
+                'success' => false,
+                'message' => 'Error checking trade: ' . $e->getMessage()
+            ], 500);
         }
-        
-        return response()->json([
-            'success' => true,
-            'message' => 'Employee trade matches'
-        ]);
-        
-    } catch (\Exception $e) {
-        return response()->json([
-            'success' => false,
-            'message' => 'Error checking trade: ' . $e->getMessage()
-        ], 500);
     }
-}
+
 
     public function view($id)
     {

@@ -776,6 +776,7 @@ class BillingMasterController extends BaseController
     {
         $bill = $this->model->with(['bill_grn.relGoodsReceivedItems','purchase_order.unit','purchase_order.relPurchaseOrderItems.relProduct.category',
         'purchase_order.purchaseOrderRequisitions.requisition','supplier','creator','auditor','auditor_head','po_amend','IjoSupplier'])->find($id);
+
         return view('pms.backend.pages.billing.bill-details',compact('bill'))->render();
     }
 

@@ -269,31 +269,41 @@
                                         <tr>
                                             <td class="text-center">Salary & Wages</td>
                                             <td></td>
-                                            <td class="text-center">{{ numberFormat(load_data?.summary?.salary?.salary_payable) || 0 }}</td>
+                                            <td class="text-center">
+                                                <template v-if="attributes.salary_access">{{ numberFormat(load_data?.summary?.salary?.salary_payable) || 0 }}</template>
+                                            </td>
                                             <td class="text-center">{{ load_data?.summary?.salary?.salary_payable_percent || 0 || 0 }}%</td>
                                         </tr>
                                         <tr>
                                             <td class="text-center">Overtime</td>
                                             <td></td>
-                                            <td class="text-center">{{ numberFormat(load_data?.summary?.salary?.ot_amount) || 0 }}</td>
+                                            <td class="text-center">
+                                                <template v-if="attributes.salary_access">{{ numberFormat(load_data?.summary?.salary?.ot_amount) || 0 }}</template>
+                                            </td>
                                             <td class="text-center">{{ load_data?.summary?.salary?.ot_amount_percent || 0 || 0 }}%</td>
                                         </tr>
                                         <tr>
                                             <td class="text-center">Allowances(Tiff, Din)</td>
                                             <td></td>
-                                            <td class="text-center">{{ numberFormat(load_data?.summary?.salary?.other_amount) || 0 }}</td>
+                                            <td class="text-center">
+                                                <template v-if="attributes.salary_access">{{ numberFormat(load_data?.summary?.salary?.other_amount) || 0 }}</template>
+                                            </td>
                                             <td class="text-center">{{ load_data?.summary?.salary?.other_amount_percent || 0 || 0 }}%</td>
                                         </tr>
                                         <tr>
                                             <td class="text-center">Attendance Bonus/Incentives</td>
                                             <td></td>
-                                            <td class="text-center">{{ numberFormat(load_data?.summary?.salary?.incentive_adjust) || 0 }}</td>
+                                            <td class="text-center">
+                                                <template v-if="attributes.salary_access">{{ numberFormat(load_data?.summary?.salary?.incentive_adjust) || 0 }}</template>
+                                            </td>
                                             <td class="text-center">{{ load_data?.summary?.salary?.incentive_adjust_percent || 0 }}%</td>
                                         </tr>
                                         <tr>
                                             <td class="text-center">Other Cost</td>
                                             <td></td>
-                                            <td class="text-center">{{ numberFormat(load_data?.summary?.salary?.remaining_cost) || 0 }}</td>
+                                            <td class="text-center">
+                                                <template v-if="attributes.salary_access">{{ numberFormat(load_data?.summary?.salary?.remaining_cost) || 0 }}</template>
+                                            </td>
                                             <td class="text-center">{{ load_data?.summary?.salary?.remaining_cost_percent || 0 }}%</td>
                                         </tr>
                                         <!-- <tr>
@@ -308,7 +318,9 @@
                                         <tr>
                                             <td class="text-center">Total</td>
                                             <td></td>
-                                            <td class="text-center">{{ numberFormat(load_data?.summary?.salary?.total_payable) || 0 }}</td>
+                                            <td class="text-center">
+                                                <template v-if="attributes.salary_access">{{ numberFormat(load_data?.summary?.salary?.total_payable) || 0 }}</template>
+                                            </td>
                                             <td class="text-center">100%</td>
                                         </tr>
                                     </tfoot>
@@ -471,7 +483,13 @@
                                                   :rowspan="load_data.data.getDepartmentSummary[unitId].rowspan"
                                                   class="center align-middle"
                                                 >
-                                                  {{ load_data.data.getDepartmentSummary[unitId].unit_name }}
+                                                    <a class="text-primary"
+                                                        @click="onClickEmpDetails({
+                                                          unitId: unitId
+                                                        })"
+                                                    >
+                                                        {{ load_data.data.getDepartmentSummary[unitId].unit_name }}
+                                                    </a>
                                                 </td>
 
                                                 <!-- DEPARTMENT -->
@@ -480,7 +498,15 @@
                                                   :rowspan="dept.rowspan"
                                                   class="align-middle"
                                                 >
-                                                  {{ dept.department_name }}
+                                                    <a class="text-primary"
+                                                        @click="onClickEmpDetails({
+                                                          unitId: unitId,
+                                                          department: { id: dept.department_id, name: dept.department_name }
+                                                        })"
+                                                    >
+                                                        {{ dept.department_name }}
+                                                    </a>
+                                                  
                                                 </td>
 
                                                 <!-- SECTION -->
@@ -489,12 +515,29 @@
                                                   :rowspan="sec.rowspan"
                                                   class="align-middle"
                                                 >
-                                                  {{ sec.section_name }}
+                                                    <a class="text-primary"
+                                                        @click="onClickEmpDetails({
+                                                          unitId: unitId,
+                                                          department: { id: dept.department_id, name: dept.name },
+                                                          section: { id: sec.section_id, name: sec.section_name }
+                                                        })"
+                                                    >
+                                                        {{ sec.section_name }}
+                                                    </a>
                                                 </td>
 
                                                 <!-- SUB-SECTION -->
                                                 <td>
-                                                  {{ sub.subsection_name }}
+                                                  <a class="text-primary"
+                                                    @click="onClickEmpDetails({
+                                                      unitId: unitId,
+                                                      department: { id: dept.department_id, name: dept.name },
+                                                      section: { id: sec.section_id, name: sec.name },
+                                                      subsection: { id: sub.subsection_id, name: sub.subsection_name }
+                                                    })"
+                                                  >
+                                                    {{ sub.subsection_name }}
+                                                  </a>
                                                 </td>
 
                                                 <!-- EMPLOYEE -->
@@ -504,13 +547,17 @@
 
                                                 <td class="text-center">{{ sub.ot }}</td>
                                                 <td class="text-center">{{ sub.nonot }}</td>
-                                                <td class="text-right">{{ numberFormat(sub.salary) }}</td>
+                                                <td class="text-right">
+                                                    <template v-if="attributes.salary_access">{{ numberFormat(sub.salary) }}</template>
+                                                </td>
                                                 <td class="text-center">{{ sub.present }}</td>
                                                 <td class="text-center">{{ sub.absent }}</td>
                                                 <td v-if="nightAllow" class="text-center">{{ sub.night_absent }}</td>
                                                 <td class="text-center">{{ sub.holiday_leave }}</td>
                                                 <td class="text-center">{{ sub.absent_pct }}</td>
-                                                <td class="text-right text-danger">{{ numberFormat(sub.absent_salary) }}</td>
+                                                <td class="text-right text-danger">
+                                                    <template v-if="attributes.salary_access">{{ numberFormat(sub.absent_salary) }}</template>
+                                                </td>
 
                                               </tr>
                                             </template>
@@ -524,14 +571,16 @@
                                             <th class="text-center">{{ load_data?.summary?.employees || 0 }}</th>
                                             <th class="text-center">{{ otStats.ot.count }}</th>
                                             <th class="text-center">{{ otStats.non_ot.count }}</th>
-                                            <th class="text-right">{{ numberFormat(load_data?.summary?.total_salary) || 0 }}</th>
+                                            <th class="text-right">
+                                                <template v-if="attributes.salary_access">{{ numberFormat(load_data?.summary?.total_salary) || 0 }}</template>
+                                            </th>
                                             <th class="text-center">{{ load_data?.summary?.present || 0 }}</th>
                                             <th class="text-center">{{ load_data?.summary?.absent || 0 }}</th>
                                             <th v-if="nightAllow" class="text-center">{{ load_data?.summary?.night_absent || 0 }}</th>
                                             <th class="text-center">{{ load_data?.summary?.leave_holiday || 0 }}</th>
                                             <th class="text-center">{{ load_data?.summary?.absent_percent || 0 }}</th>
                                             <th class="text-right text-danger">
-                                                {{ numberFormat(load_data?.summary?.absent_salary) || 0 }}
+                                                <template v-if="attributes.salary_access">{{ numberFormat(load_data?.summary?.absent_salary) || 0 }}</template>
                                             </th>
                                         </tr>
                                     </tfoot>
@@ -650,87 +699,6 @@
             </div>
           </div>
         </div>
-        <!-- department -> section -> subsection employee modal -->
-        <div class="modal right fade" id="employeeModal" tabindex="-1" role="dialog" aria-labelledby="employeeModal">
-          <div class="modal-dialog modal-lg right-modal-width" role="document" >
-            <div class="modal-content">
-                <div class="modal-header">
-                    <div class="row w-100">
-                        <div class="col-md-8 d-flex">
-                            <a class="view prev_btn-job" data-toggle="tooltip" @click="closeModal('employeeModal')" data-placement="top" title="" data-original-title="Back to Report">
-                            <i class="las la-chevron-left"></i>
-                            </a>
-                            <h5 class="modal-title right-modal-title text-center capitalize" id="modal-title-common"> Employee List - {{ employeeModal?.title || '' }} </h5>
-                        </div>
-                        <div class="col-md-4 d-flex justify-content-end">
-                            <a @click="excelDownload()" class="btn btn-sm btn-success"> <i class="fa fa-file-excel-o"></i> Excel</a>
-                            &nbsp; &nbsp;
-                                <button type="button" class="close" data-dismiss="modal" aria-label="Close">
-                                <span aria-hidden="true">&times;</span>
-                                </button>
-                            
-                        </div>
-                    </div>
-                </div>
-                <div class="modal-body" style="padding-top: 0;">
-                    <div class="h-min-400">
-                        <div class="modal-content-result" id="content-result-common">
-                            <div v-if="employeeModal.loading" class="ot_section">
-                                <div class="pageload report-section-fixed">
-                                    <div class="animationLoading"><div id="container-loader"><div id="one"></div><div id="two"></div><div id="three"></div></div><div id="four"></div><div id="five"></div><div id="six"></div></div>
-                                </div>
-                            </div>
-                            <div v-else >
-                                <div class="order-table table-responsive" id="printArea" style="max-height: calc(100vh - 110px)">
-                                    <table class="table table-bordered" id="main-summary-table">
-                                        <thead class="table-primary sticky-top">
-                                            <tr>
-                                                <th class="center vertical-align">SL</th>
-                                                <th class="center vertical-align">Unit</th>
-                                                <th class="center vertical-align">Location</th>
-                                                <th class="center vertical-align">ID</th>
-                                                <th class="center vertical-align">Name</th>
-                                                <th class="center vertical-align">OT Status</th>
-                                                <th class="center vertical-align">Gender</th>
-                                                <th class="center vertical-align">Designation</th>
-                                                <th class="center vertical-align">Department</th>
-                                                <th class="center vertical-align">Section</th>
-                                                <th class="center vertical-align">Sub-Section</th>
-                                                <th class="center vertical-align">Salary</th>
-                                            </tr>
-                                        </thead>
-
-                                        <tbody>
-                                            <tr v-for="(row, i) in employeeModal?.data">
-                                                <td>{{ ++i }}</td>
-                                                <td>{{ row.unit }}</td>
-                                                <td>{{ row.location }}</td>
-                                                <td>{{ row.associate_id }}</td>
-                                                <td>{{ row.as_name }}</td>
-                                                <td>{{ row.ot_status }}</td>
-                                                <td>{{ row.gender }}</td>
-                                                <td>{{ row.hr_designation_name }}</td>
-                                                <td>{{ row.hr_department_name }}</td>
-                                                <td>{{ row.hr_section_name }}</td>
-                                                <td>{{ row.hr_subsection_name }}</td>
-                                                <td>
-                                                    <span v-if="attributes.salary_access">{{ row.gross }}</span>
-                                                </td>
-                                            </tr>
-                                            <tr v-if="employeeModal?.data?.length == 0">
-                                                <td class="text-center" colspan="11"><h4>No data found!</h4></td>
-                                            </tr>
-                                        </tbody>
-                                    </table>
-                                </div> 
-                            </div>
-                        </div>
-                    </div>
-                </div>
-
-            </div>
-          </div>
-        </div>
         <!-- operator modal department -> section -> subsection mmr/absent -->
         <div class="modal right fade" id="operatorSummaryModal" tabindex="-1" role="dialog" aria-labelledby="operatorSummaryModal">
           <div class="modal-dialog modal-lg right-modal-operator" role="document" >
@@ -831,17 +799,7 @@
                                                 <template v-if="operatorSummaryModal.category == 'present_mmr'">
                                                     <th class="center vertical-align nowrap">Present Operator</th>
                                                 </template>
-                                                <!-- <th class="center vertical-align">Employee</th>
-
-                                                <th class="center vertical-align">OT</th>
-                                                <th class="center vertical-align">Non OT</th>
-                                                <th class="center vertical-align">Salary</th>
-                                                <th class="center vertical-align">Present</th>
-                                                <th class="center vertical-align">Absent</th>
-                                                <th v-if="nightAllow" class="center vertical-align">Night Shift</th>
-                                                <th class="center vertical-align nowrap">Holiday & Leave</th>
                                                 
-                                                <th class="center vertical-align nowrap">Salary Absent</th> -->
                                             </tr>
                                         </thead>
 
@@ -891,7 +849,16 @@
 
                                                     <!-- SUB-SECTION -->
                                                     <td :style="sub.is_operator == 1?'background: #ffabab; color: #000000;':''">
-                                                      {{ sub.name }}
+                                                        <a
+                                                            @click="onClickEmpDetails({
+                                                              unitId: unitId,
+                                                              department: { id: dept.department_id, name: dept.name },
+                                                              section: { id: sec.section_id, name: sec.name },
+                                                              subsection: { id: sub.subsection_id, name: sub.name }
+                                                            })"
+                                                          >
+                                                            {{ sub.name }}
+                                                        </a>
                                                     </td>
                                                     <template v-if="operatorSummaryModal.category == 'absent'">
                                                         <td class="text-center" :style="sub.is_operator == 1?'background: #ffabab; color: #000000;':''">{{ sub.absent }}</td>
@@ -938,6 +905,90 @@
             </div>
           </div>
         </div>
+        <!-- department -> section -> subsection employee modal -->
+        <div class="modal right fade" id="employeeModal" tabindex="-1" role="dialog" aria-labelledby="employeeModal">
+          <div class="modal-dialog modal-lg right-modal-width" role="document" >
+            <div class="modal-content">
+                <div class="modal-header">
+                    <div class="row w-100">
+                        <div class="col-md-8 d-flex">
+                            <a class="view prev_btn-job" data-toggle="tooltip" @click="closeModal('employeeModal')" data-placement="top" title="" data-original-title="Back to Report">
+                            <i class="las la-chevron-left"></i>
+                            </a>
+                            <h5 class="modal-title right-modal-title text-center capitalize" id="modal-title-common"> Employee List - {{ employeeModal?.title || '' }} </h5>
+                        </div>
+                        <div class="col-md-4 d-flex justify-content-end">
+                            <a @click="excelDownload()" class="btn btn-sm btn-success"> <i class="fa fa-file-excel-o"></i> Excel</a>
+                            &nbsp; &nbsp;
+                                <button type="button" class="close" data-dismiss="modal" aria-label="Close">
+                                <span aria-hidden="true">&times;</span>
+                                </button>
+                            
+                        </div>
+                    </div>
+                </div>
+                <div class="modal-body" style="padding-top: 0;">
+                    <div class="h-min-400">
+                        <div class="modal-content-result" id="content-result-common">
+                            <div v-if="employeeModal.loading" class="ot_section">
+                                <div class="pageload report-section-fixed">
+                                    <div class="animationLoading"><div id="container-loader"><div id="one"></div><div id="two"></div><div id="three"></div></div><div id="four"></div><div id="five"></div><div id="six"></div></div>
+                                </div>
+                            </div>
+                            <div v-else >
+                                <div class="order-table table-responsive" id="printArea" style="max-height: calc(100vh - 110px)">
+                                    <table class="table table-bordered" id="main-summary-table">
+                                        <thead class="table-primary sticky-top">
+                                            <tr>
+                                                <th class="center vertical-align">SL</th>
+                                                <th class="center vertical-align">Unit</th>
+                                                <th class="center vertical-align">Location</th>
+                                                <th class="center vertical-align">ID</th>
+                                                <th class="center vertical-align">Name</th>
+                                                <th class="center vertical-align">OT Status</th>
+                                                <th class="center vertical-align">Gender</th>
+                                                <th class="center vertical-align">Designation</th>
+                                                <th class="center vertical-align">Department</th>
+                                                <th class="center vertical-align">Section</th>
+                                                <th class="center vertical-align">Sub-Section</th>
+                                                <th class="center vertical-align">Salary</th>
+                                            </tr>
+                                        </thead>
+
+                                        <tbody>
+                                            <tr v-for="(row, i) in employeeModal?.data">
+                                                <td>{{ ++i }}</td>
+                                                <td>{{ row.unit }}</td>
+                                                <td>{{ row.location }}</td>
+                                                <td>
+                                                    <a class="text-primary" target="_blank" :href="url+'/hr/recruitment/employee/show/'+row.associate_id">{{ row.associate_id }}</a>
+                                                </td>
+                                                <td>{{ row.as_name }}</td>
+                                                <td>{{ row.ot_status }}</td>
+                                                <td>{{ row.gender }}</td>
+                                                <td>{{ row.hr_designation_name }}</td>
+                                                <td>{{ row.hr_department_name }}</td>
+                                                <td>{{ row.hr_section_name }}</td>
+                                                <td>{{ row.hr_subsection_name }}</td>
+                                                <td>
+                                                    <span v-if="attributes.salary_access">{{ row.gross }}</span>
+                                                </td>
+                                            </tr>
+                                            <tr v-if="employeeModal?.data?.length == 0">
+                                                <td class="text-center" colspan="11"><h4>No data found!</h4></td>
+                                            </tr>
+                                        </tbody>
+                                    </table>
+                                </div> 
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+            </div>
+          </div>
+        </div>
+        
     </div>
 </template>
 
@@ -3997,6 +4048,65 @@ export default {
           XLSX.utils.book_append_sheet(workbook, worksheet, "Sheet1");
           XLSX.writeFile(workbook, "Employee-List.xlsx");
         },
+
+        async onClickEmpDetails({
+          unitId,
+          department = null,
+          section = null,
+          subsection = null
+        }) {
+          const payload = {
+            unit: [unitId],
+            department: department?.id ?? null,
+            section: section?.id ?? null,
+            subsection: subsection?.id ?? null,
+            report_date: this.fields.report_date
+          };
+          if(payload.department == '') {
+            payload.department = 0;
+          }
+          if(payload.section == '') {
+            payload.section = 0;
+          }
+          if(payload.subsection == '') {
+            payload.subsection = 0;
+          }
+          console.log(payload)
+          // Build title cleanly
+          const titleParts = [
+            this.load_data.data.getDepartmentSummary[unitId].name,
+            department?.name,
+            section?.name,
+            subsection?.name
+          ].filter(Boolean);
+
+          this.employeeModal = {
+            ...this.employeeModal,
+            loading: true,
+            title: titleParts.join(' > '),
+            data: null
+          };
+
+          $('#employeeModal').modal('show');
+
+          try {
+            const { data } = await axios.get(
+              `${this.url}/hr/employee-by-subsection`,
+              { params: payload }
+            );
+
+            if (data.type === 'success') {
+              this.employeeModal.data = data.data;
+            } else {
+              $.notify(data.message, data.type);
+            }
+          } catch (error) {
+            console.error(error);
+            $.notify('Something went wrong', 'error');
+          } finally {
+            this.employeeModal.loading = false;
+          }
+        }
         
     },
 };

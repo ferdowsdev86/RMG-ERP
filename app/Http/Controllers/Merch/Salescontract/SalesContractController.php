@@ -6570,7 +6570,6 @@ class SalesContractController extends Controller
 
         return $pdf->stream('sales_contract' . $salesContract->first()->lc_contract_no . '.pdf');
     }
-
     public function downloadIac($contract)
     {
         $salesContract = DB::table('cm_sales_contract as s')
@@ -6664,7 +6663,6 @@ class SalesContractController extends Controller
 
         return $pdf->stream('sales_contract' . $salesContract->first()->lc_contract_no . '.pdf');
     }
-
     public function downloadBor($contract)
     {
         $salesContract = DB::table('cm_sales_contract as s')
@@ -6781,6 +6779,358 @@ class SalesContractController extends Controller
         //     $pdf = PDF::loadView('merch.salescontract.iac_lsa_pdf', compact('data'))
         //         ->setPaper('A4', 'portrait');
         // }
+        $dompdf = $pdf->getDomPDF();
+        $dompdf->set_option('enable_php', true);
+        $pdf->render();
+        $canvas = $dompdf->getCanvas();
+        $canvas->page_text(512, 820, "Page {PAGE_NUM} of {PAGE_COUNT}", null, 9, [0,0,0]);
+
+        return $pdf->stream('sales_contract' . $salesContract->first()->lc_contract_no . '.pdf');
+    }
+    public function downloadOrb($contract)
+    {
+        $salesContract = DB::table('cm_sales_contract as s')
+            ->leftJoin('cm_sales_contract_amend as a', function ($join) {
+                $join->on('a.cm_sales_contract_id', '=', 's.id')
+                    ->whereRaw('a.amend_no = (
+                        SELECT MAX(a2.amend_no)
+                        FROM cm_sales_contract_amend a2
+                        WHERE a2.cm_sales_contract_id = s.id
+                    )');
+            })
+            ->leftJoin("hr_unit as u", "u.hr_unit_id", "s.hr_unit_id")
+            ->leftJoin('cm_sales_contract_order as o', 'o.cm_sales_contract_amend_id', '=', 'a.id')
+            ->join('mr_purchase_order as p', 'p.mr_order_entry_order_id', 'o.mr_order_entry_order_id')
+            // ->leftJoin('mr_order_entry as ord', 'odr.order_id', 'o.mr_order_entry_order_id')
+            ->leftJoin('mr_material_color as c', 'c.clr_id', 'p.clr_id')
+            ->leftJoin('mr_style as st', 'st.stl_id', 'o.stl_id')
+            ->leftJoin('mr_garment_type as g', 'g.gmt_id', 'st.gmt_id')
+            ->leftJoin('mr_country as cn', 'cn.cnt_id', 'p.po_delivery_country')
+            ->where('s.id', $contract)
+            ->select('s.lc_contract_no', 
+                's.ref_contract_no', 
+                DB::raw("DATE_FORMAT(s.contract_issue_date, '%d/%m/%Y') AS contract_issue_date"), 
+                's.lsd', 
+                's.close_date', 
+                DB::raw("DATE_FORMAT(s.apparel_issue_date, '%d/%m/%Y') AS apparel_issue_date"), 
+                's.lsa_status',
+                'a.id as amendment_id',
+                'a.contract_qty as amendment_contract_qty',
+                'a.contract_value as amendment_contract_value',
+                'a.*', 
+                'o.*', 
+                'u.hr_unit_name', 
+                'u.hr_unit_address', 
+                'st.stl_product_name', 
+                'g.gmt_name', 
+                'p.po_no', 
+                DB::raw("CASE WHEN p.po_no IS NOT NULL THEN p.po_no ELSE 'TBA' END as po_no"),
+                'p.po_qty', 
+                DB::raw("CASE WHEN p.po_no IS NOT NULL THEN p.po_qty ELSE o.order_qty END as qty"),
+                'p.po_ex_fty', 
+                DB::raw("CASE WHEN p.po_no IS NOT NULL THEN p.po_ex_fty ELSE o.order_exfactory_date END as ex_factory_date"),
+                'p.selling_fob', 
+                DB::raw("CASE WHEN p.po_no IS NOT NULL THEN p.selling_fob ELSE o.order_fob END as fob"),
+                'p.ship_mode',
+                DB::raw("COALESCE(NULLIF(TRIM(p.others), ''), 0) + 0  as other_price"),
+                'c.clr_name', 
+                'c.clr_addt_name', DB::raw("CASE WHEN cn.cnt_name IS NOT NULL THEN cn.cnt_name ELSE 'TBA' END as cnt_name"), DB::raw("CASE WHEN cn.cnt_code IS NOT NULL THEN cn.cnt_code ELSE 'TBA' END as cnt_code"),
+                's.hs_code',
+                'st.stl_no'
+            )
+            ->get();
+
+        $hsCodeString = $salesContract->first()->hs_code;  // Your value from database or variable
+
+        $hsCodeId = is_array($decoded = json_decode($hsCodeString)) 
+            ? array_map('intval', $decoded)
+            : array_map('intval', array_filter(explode(',', str_replace(['[', ']', '"', "'", ' '], '', $hsCodeString))));
+
+        $hsCode = implode(', ', DB::table("mbmcomm.garment_hs_code")->select('hs_code')->whereIn('id', $hsCodeId)->pluck('hs_code')->toArray());
+        
+        $salesContract = $salesContract->map(function ($item) use ($hsCode) {
+            $item->hs_code = $hsCode;
+
+            return $item;
+        });
+
+        $garments = implode(', ', null_clean_array($salesContract->pluck('gmt_name')->unique()->toArray()));
+
+        $data = [
+            'amend_no' => $salesContract->first()->amend_no,
+            'sales_contract' => $salesContract->first()->lc_contract_no,
+            'ref_contract' => $salesContract->first()->ref_contract_no,
+            'contract_issue_date' => $salesContract->first()->contract_issue_date,
+            'apparel_issue_date' => $salesContract->first()->apparel_issue_date,
+            'last_shipment_date' => $salesContract->first()->lsd,
+            'expire_date' => $salesContract->first()->close_date,
+            'lsa_status' => $salesContract->first()->lsa_status,
+            'garments' => $garments,
+            'unit' => [
+                'name' => $salesContract->first()->hr_unit_name, 
+                'address' => $salesContract->first()->hr_unit_address
+            ],
+            'details' => $salesContract->groupBy('lc_contract_no')->first(),
+            'ship_modes' => implode('/', $salesContract->pluck('ship_mode')->map(function($item) {
+                if (strlen($item) > 0) {
+                    return Str::upper($item);
+                } else {
+                    return false;
+                }
+                
+            })->filter()->unique()->toArray()),
+            'num_to_word' => function ($num) {
+                return convert_number_to_words($num, 'USD');
+            },
+        ];
+
+        // return view('merch.salescontract.orbico.pdf', compact('data'));
+        $pdf = PDF::loadView('merch.salescontract.orbico.pdf', compact('data'))
+                ->setPaper('A4', 'portrait');
+        if (request()->has('lsa') && request()->lsa == 1) {
+            $pdf = PDF::loadView('merch.salescontract.orbico.lsa_pdf', compact('data'))
+                ->setPaper('A4', 'portrait');
+        }
+        $dompdf = $pdf->getDomPDF();
+        $dompdf->set_option('enable_php', true);
+        $pdf->render();
+        $canvas = $dompdf->getCanvas();
+        $canvas->page_text(512, 820, "Page {PAGE_NUM} of {PAGE_COUNT}", null, 9, [0,0,0]);
+
+        return $pdf->stream('sales_contract' . $salesContract->first()->lc_contract_no . '.pdf');
+    }
+
+    public function downloadLiv($contract)
+    {
+        $salesContract = DB::table('cm_sales_contract as s')
+            ->leftJoin('cm_sales_contract_amend as a', function ($join) {
+                $join->on('a.cm_sales_contract_id', '=', 's.id')
+                    ->whereRaw('a.amend_no = (
+                        SELECT MAX(a2.amend_no)
+                        FROM cm_sales_contract_amend a2
+                        WHERE a2.cm_sales_contract_id = s.id
+                    )');
+            })
+            ->leftJoin("hr_unit as u", "u.hr_unit_id", "s.hr_unit_id")
+            ->leftJoin('cm_sales_contract_order as o', 'o.cm_sales_contract_amend_id', '=', 'a.id')
+            ->join('mr_purchase_order as p', 'p.mr_order_entry_order_id', 'o.mr_order_entry_order_id')
+            // ->leftJoin('mr_order_entry as ord', 'odr.order_id', 'o.mr_order_entry_order_id')
+            ->leftJoin('mr_material_color as c', 'c.clr_id', 'p.clr_id')
+            ->leftJoin('mr_style as st', 'st.stl_id', 'o.stl_id')
+            ->leftJoin('mr_garment_type as g', 'g.gmt_id', 'st.gmt_id')
+            ->leftJoin('mr_country as cn', 'cn.cnt_id', 'p.po_delivery_country')
+            ->where('s.id', $contract)
+            ->select('s.lc_contract_no', 
+                's.ref_contract_no', 
+                DB::raw("DATE_FORMAT(s.contract_issue_date, '%d/%m/%Y') AS contract_issue_date"), 
+                's.lsd', 
+                's.close_date', 
+                DB::raw("DATE_FORMAT(s.apparel_issue_date, '%d/%m/%Y') AS apparel_issue_date"), 
+                's.lsa_status',
+                'a.id as amendment_id',
+                'a.contract_qty as amendment_contract_qty',
+                'a.contract_value as amendment_contract_value',
+                'a.*', 
+                'o.*', 
+                'u.hr_unit_name', 
+                'u.hr_unit_address', 
+                'st.stl_product_name', 
+                'g.gmt_name', 
+                'p.po_no', 
+                'p.ref_po_no', 
+                DB::raw("CASE WHEN p.po_no IS NOT NULL THEN p.po_no ELSE 'TBA' END as po_no"),
+                'p.po_qty', 
+                DB::raw("CASE WHEN p.po_no IS NOT NULL THEN p.po_qty ELSE o.order_qty END as qty"),
+                'p.po_ex_fty', 
+                DB::raw("CASE WHEN p.po_no IS NOT NULL THEN p.po_ex_fty ELSE o.order_exfactory_date END as ex_factory_date"),
+                'p.selling_fob', 
+                DB::raw("CASE WHEN p.po_no IS NOT NULL THEN p.selling_fob ELSE o.order_fob END as fob"),
+                'p.ship_mode',
+                DB::raw("COALESCE(NULLIF(TRIM(p.others), ''), 0) + 0  as other_price"),
+                'c.clr_name', 
+                'c.clr_addt_name', DB::raw("CASE WHEN cn.cnt_name IS NOT NULL THEN cn.cnt_name ELSE 'TBA' END as cnt_name"), DB::raw("CASE WHEN cn.cnt_code IS NOT NULL THEN cn.cnt_code ELSE 'TBA' END as cnt_code"),
+                's.hs_code',
+                'st.stl_no'
+            )
+            ->get();
+
+        $hsCodeString = $salesContract->first()->hs_code;  // Your value from database or variable
+
+        $hsCodeId = is_array($decoded = json_decode($hsCodeString)) 
+            ? array_map('intval', $decoded)
+            : array_map('intval', array_filter(explode(',', str_replace(['[', ']', '"', "'", ' '], '', $hsCodeString))));
+
+        $hsCode = implode(', ', DB::table("mbmcomm.garment_hs_code")->select('hs_code')->whereIn('id', $hsCodeId)->pluck('hs_code')->toArray());
+        
+        $salesContract = $salesContract->map(function ($item) use ($hsCode) {
+            $item->hs_code = $hsCode;
+
+            return $item;
+        });
+
+        $garments = implode(', ', null_clean_array($salesContract->pluck('gmt_name')->unique()->toArray()));
+
+        $data = [
+            'amend_no' => $salesContract->first()->amend_no,
+            'sales_contract' => $salesContract->first()->lc_contract_no,
+            'ref_contract' => $salesContract->first()->ref_contract_no,
+            'contract_issue_date' => $salesContract->first()->contract_issue_date,
+            'apparel_issue_date' => $salesContract->first()->apparel_issue_date,
+            'last_shipment_date' => $salesContract->first()->lsd,
+            'expire_date' => $salesContract->first()->close_date,
+            'lsa_status' => $salesContract->first()->lsa_status,
+            'garments' => $garments,
+            'unit' => [
+                'name' => $salesContract->first()->hr_unit_name, 
+                'address' => $salesContract->first()->hr_unit_address
+            ],
+            'details' => $salesContract->groupBy('lc_contract_no')->first(),
+            'ship_modes' => implode('/', $salesContract->pluck('ship_mode')->map(function($item) {
+                if (strlen($item) > 0) {
+                    return Str::upper($item);
+                } else {
+                    return false;
+                }
+                
+            })->filter()->unique()->toArray()),
+            'num_to_word' => function ($num) {
+                return convert_number_to_words($num, 'USD');
+            },
+        ];
+
+        // return view('merch.salescontract.liverpool.pdf', compact('data'));
+        $pdf = PDF::loadView('merch.salescontract.liverpool.pdf', compact('data'))
+                ->setPaper('A4', 'portrait');
+        if (request()->has('lsa') && request()->lsa == 1) {
+            $pdf = PDF::loadView('merch.salescontract.liverpool.lsa_pdf', compact('data'))
+                ->setPaper('A4', 'portrait');
+        }
+        $dompdf = $pdf->getDomPDF();
+        $dompdf->set_option('enable_php', true);
+        $pdf->render();
+        $canvas = $dompdf->getCanvas();
+        $canvas->page_text(512, 820, "Page {PAGE_NUM} of {PAGE_COUNT}", null, 9, [0,0,0]);
+
+        return $pdf->stream('sales_contract' . $salesContract->first()->lc_contract_no . '.pdf');
+    }
+
+    public function downloadLucky(Request $request, $contract)
+    {
+        $salesContract = DB::table('cm_sales_contract as s')
+            ->leftJoin('cm_sales_contract_amend as a', function ($join) {
+                $join->on('a.cm_sales_contract_id', '=', 's.id')
+                    ->whereRaw('a.amend_no = (
+                        SELECT MAX(a2.amend_no)
+                        FROM cm_sales_contract_amend a2
+                        WHERE a2.cm_sales_contract_id = s.id
+                    )');
+            })
+            ->leftJoin("hr_unit as u", "u.hr_unit_id", "s.hr_unit_id")
+            ->leftJoin('cm_sales_contract_order as o', 'o.cm_sales_contract_amend_id', '=', 'a.id')
+            // ->join('mr_purchase_order as p', 'p.mr_order_entry_order_id', 'o.mr_order_entry_order_id')
+            // ->leftJoin('mr_order_entry as ord', 'odr.order_id', 'o.mr_order_entry_order_id')
+            // ->leftJoin('mr_material_color as c', 'c.clr_id', 'p.clr_id')
+            ->leftJoin('mr_style as st', 'st.stl_id', 'o.stl_id')
+            ->leftJoin('mr_garment_type as g', 'g.gmt_id', 'st.gmt_id')
+            // ->leftJoin('mr_country as cn', 'cn.cnt_id', 'p.po_delivery_country')
+            ->where('s.id', $contract)
+            ->select('s.lc_contract_no', 
+                's.ref_contract_no', 
+                DB::raw("DATE_FORMAT(s.contract_issue_date, '%d/%m/%Y') AS contract_issue_date"), 
+                's.lsd', 
+                's.close_date', 
+                DB::raw("DATE_FORMAT(s.apparel_issue_date, '%d/%m/%Y') AS apparel_issue_date"), 
+                's.lsa_status',
+                'a.id as amendment_id',
+                'a.contract_qty as amendment_contract_qty',
+                'a.contract_value as amendment_contract_value',
+                'a.*', 
+                'o.*', 
+                'u.hr_unit_name', 
+                'u.hr_unit_address', 
+                'u.hr_unit_logo', 
+                'st.stl_product_name', 
+                'g.gmt_name', 
+                // 'p.po_no', 
+                // DB::raw("CASE WHEN p.po_no IS NOT NULL THEN p.po_no ELSE 'TBA' END as po_no"),
+                // 'p.po_qty', 
+                DB::raw("o.order_qty as qty"),
+                // 'p.po_ex_fty', 
+                DB::raw("o.order_exfactory_date as ex_factory_date"),
+                // 'p.selling_fob', 
+                DB::raw("o.order_fob as fob"),
+                DB::raw("'SEA/AIR' as ship_mode"),
+                // 'p.ship_mode',
+                // DB::raw("COALESCE(NULLIF(TRIM(p.others), ''), 0) + 0  as other_price"),
+                // 'c.clr_name', 
+                // 'c.clr_addt_name', 
+                DB::raw("'United States' as cnt_name"), 
+                DB::raw("'USA' as cnt_code"),
+                's.hs_code',
+                'st.stl_no',
+                'st.stl_description',
+                'st.stl_garment_description'
+            )
+            ->get();
+
+        // dd($salesContract);
+
+        $hsCodeString = $salesContract->first()->hs_code;  // Your value from database or variable
+
+        $hsCodeId = is_array($decoded = json_decode($hsCodeString)) 
+            ? array_map('intval', $decoded)
+            : array_map('intval', array_filter(explode(',', str_replace(['[', ']', '"', "'", ' '], '', $hsCodeString))));
+
+        $hsCode = implode(', ', DB::table("mbmcomm.garment_hs_code")->select('hs_code')->whereIn('id', $hsCodeId)->pluck('hs_code')->toArray());
+        
+        $salesContract = $salesContract->map(function ($item) use ($hsCode) {
+            $item->hs_code = $hsCode;
+
+            return $item;
+        });
+
+        $garments = implode(', ', null_clean_array($salesContract->pluck('gmt_name')->unique()->toArray()));
+
+        $data = [
+            'amend_no' => $salesContract->first()->amend_no,
+            'sales_contract' => $salesContract->first()->lc_contract_no,
+            'ref_contract' => $salesContract->first()->ref_contract_no,
+            'contract_issue_date' => $salesContract->first()->contract_issue_date,
+            'last_amend_date' => $salesContract->first()->elc_amend_date,
+            'apparel_issue_date' => $salesContract->first()->apparel_issue_date,
+            'last_shipment_date' => $salesContract->first()->lsd,
+            'expire_date' => $salesContract->first()->close_date,
+            'lsa_status' => $salesContract->first()->lsa_status,
+            'garments' => $garments,
+            'hs_code' => $hsCode,
+            'unit' => [
+                'name' => $salesContract->first()->hr_unit_name, 
+                'address' => $salesContract->first()->hr_unit_address, 
+                'logo' => $salesContract->first()->hr_unit_logo
+            ],
+            'details' => $salesContract->groupBy('lc_contract_no')->first(),
+            'ship_modes' => implode('/', $salesContract->pluck('ship_mode')->map(function($item) {
+                if (strlen($item) > 0) {
+                    return Str::upper($item);
+                } else {
+                    return false;
+                }
+                
+            })->filter()->unique()->toArray()),
+            'num_to_word' => function ($num) {
+                return convert_number_to_words($num, 'USD');
+            },
+        ];
+
+        // dd($data);
+
+        // return view('merch.salescontract.lucky.lsa_pdf', compact('data'));
+        $pdf = PDF::loadView('merch.salescontract.lucky.pdf', compact('data'))
+                ->setPaper('A4', 'portrait');
+        if (request()->has('gsl') && request()->gsl == 1) {
+            $pdf = PDF::loadView('merch.salescontract.lucky.lsa_pdf', compact('data'))
+                ->setPaper('A4', 'portrait');
+        }
         $dompdf = $pdf->getDomPDF();
         $dompdf->set_option('enable_php', true);
         $pdf->render();

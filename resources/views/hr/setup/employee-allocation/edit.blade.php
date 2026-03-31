@@ -282,7 +282,7 @@
                 border-radius: 8px;
                 border-left: 4px solid #dc3545;
                 align-items: center;
-                box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+                box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
             }
 
             .bulk-actions .btn {
@@ -369,7 +369,7 @@
                     </div>
 
                     <div id="efficiency-details">
-                        @if($allocationList->efficiency_info)
+                        @if ($allocationList->efficiency_info)
 
                             @php
                                 $effInfo = json_decode($allocationList->efficiency_info, true);
@@ -378,8 +378,7 @@
                                 $minEfficiency = null;
                             @endphp
 
-                            @foreach($effInfo as $eff)
-
+                            @foreach ($effInfo as $eff)
                                 @php
                                     $value = $eff['avg_efficiency'] ?? 0;
 
@@ -395,7 +394,6 @@
                                     <strong>{{ $eff['report_date'] ?? '' }}:</strong>
                                     {{ number_format($value, 2) }}%
                                 </div>
-
                             @endforeach
 
                             @php
@@ -794,7 +792,7 @@
                 function updateSelectedCount() {
                     let selected = $('.current-employee-checkbox:checked').length;
                     $('#selectedCount').text(selected + ' selected');
-                    
+
                     // Enable/disable remove button based on selection
                     if (selected > 0) {
                         $('#removeSelectedBtn').prop('disabled', false);
@@ -829,10 +827,11 @@
                 // Click on employee list item to toggle checkbox
                 $(document).on('click', '.employee-list-item', function(e) {
                     // Don't toggle if clicking on remove button or checkbox itself
-                    if ($(e.target).hasClass('remove-employee-btn') || $(e.target).hasClass('employee-select-checkbox')) {
+                    if ($(e.target).hasClass('remove-employee-btn') || $(e.target).hasClass(
+                            'employee-select-checkbox')) {
                         return;
                     }
-                    
+
                     let checkbox = $(this).find('.current-employee-checkbox');
                     checkbox.prop('checked', !checkbox.prop('checked'));
                     updateSelectedCount();
@@ -841,7 +840,7 @@
                 // Remove selected employees
                 $('#removeSelectedBtn').on('click', function() {
                     let selectedCheckboxes = $('.current-employee-checkbox:checked');
-                    
+
                     if (selectedCheckboxes.length === 0) {
                         Swal.fire({
                             icon: 'warning',
@@ -854,13 +853,15 @@
 
                     let selectedIndices = [];
                     let selectedEmpNames = [];
-                    let employees = getCurrentEmployeesArrayForDate(currentModalContext.tradeId, currentModalContext.date);
-                    
+                    let employees = getCurrentEmployeesArrayForDate(currentModalContext.tradeId,
+                        currentModalContext.date);
+
                     selectedCheckboxes.each(function() {
                         let index = $(this).data('index');
                         selectedIndices.push(index);
                         if (employees[index]) {
-                            selectedEmpNames.push(employees[index].associate_id || employees[index].as_name || 'Unknown');
+                            selectedEmpNames.push(employees[index].associate_id || employees[index]
+                                .as_name || 'Unknown');
                         }
                     });
 
@@ -887,7 +888,8 @@
                         width: '500px'
                     }).then((result) => {
                         if (result.isConfirmed) {
-                            let employees = getCurrentEmployeesArrayForDate(currentModalContext.tradeId, currentModalContext.date);
+                            let employees = getCurrentEmployeesArrayForDate(currentModalContext.tradeId,
+                                currentModalContext.date);
                             let removedEmployees = [];
 
                             selectedIndices.forEach(index => {
@@ -898,24 +900,32 @@
                             });
 
                             // Update employee details for current date
-                            employeeDetails[currentModalContext.tradeId][currentModalContext.date] = employees;
+                            employeeDetails[currentModalContext.tradeId][currentModalContext.date] =
+                                employees;
 
                             // Remove from all other dates for this trade
                             let allDates = selectedDates || [];
                             removedEmployees.forEach(removedEmp => {
                                 allDates.forEach(date => {
-                                    if (date !== currentModalContext.date && 
-                                        employeeDetails[currentModalContext.tradeId] && 
-                                        employeeDetails[currentModalContext.tradeId][date]) {
-                                        
-                                        let dateEmployees = getCurrentEmployeesArrayForDate(currentModalContext.tradeId, date);
-                                        let employeeIndex = dateEmployees.findIndex(emp =>
-                                            emp.associate_id === removedEmp.associate_id
+                                    if (date !== currentModalContext.date &&
+                                        employeeDetails[currentModalContext.tradeId] &&
+                                        employeeDetails[currentModalContext.tradeId][
+                                            date
+                                        ]) {
+
+                                        let dateEmployees =
+                                            getCurrentEmployeesArrayForDate(
+                                                currentModalContext.tradeId, date);
+                                        let employeeIndex = dateEmployees.findIndex(
+                                            emp =>
+                                            emp.associate_id === removedEmp
+                                            .associate_id
                                         );
 
                                         if (employeeIndex !== -1) {
                                             dateEmployees.splice(employeeIndex, 1);
-                                            employeeDetails[currentModalContext.tradeId][date] = dateEmployees;
+                                            employeeDetails[currentModalContext.tradeId]
+                                                [date] = dateEmployees;
                                         }
                                     }
                                 });
@@ -988,7 +998,7 @@
                 }
 
                 // Function to check employee trade
-                function checkEmployeeTrade(empId, tradeId) {
+                function checkEmployeeTrade(empId, tradeId, lineId) {
                     return new Promise((resolve, reject) => {
                         $.ajax({
                             url: "{{ route('check.employee.trade') }}",
@@ -996,7 +1006,8 @@
                             data: {
                                 _token: "{{ csrf_token() }}",
                                 emp_id: empId,
-                                trade_id: tradeId
+                                trade_id: tradeId,
+                                line_id: lineId
                             },
                             success: function(response) {
                                 resolve(response);
@@ -1104,7 +1115,7 @@
                 // Remove single employee button click
                 $(document).on('click', '.remove-employee-btn', function(e) {
                     e.stopPropagation(); // Prevent event bubbling
-                    
+
                     let index = $(this).data('index');
                     let employees = getCurrentEmployeesArrayForDate(currentModalContext.tradeId,
                         currentModalContext.date);
@@ -1132,23 +1143,27 @@
                             if (result.isConfirmed) {
                                 // Remove from current date
                                 employees.splice(index, 1);
-                                employeeDetails[currentModalContext.tradeId][currentModalContext.date] = employees;
+                                employeeDetails[currentModalContext.tradeId][currentModalContext.date] =
+                                    employees;
 
                                 // Remove from all other dates for this trade
                                 let allDates = selectedDates || [];
                                 allDates.forEach(date => {
-                                    if (date !== currentModalContext.date && 
-                                        employeeDetails[currentModalContext.tradeId] && 
+                                    if (date !== currentModalContext.date &&
+                                        employeeDetails[currentModalContext.tradeId] &&
                                         employeeDetails[currentModalContext.tradeId][date]) {
-                                        
-                                        let dateEmployees = getCurrentEmployeesArrayForDate(currentModalContext.tradeId, date);
+
+                                        let dateEmployees = getCurrentEmployeesArrayForDate(
+                                            currentModalContext.tradeId, date);
                                         let employeeIndex = dateEmployees.findIndex(emp =>
-                                            emp.associate_id === removedEmployee.associate_id
+                                            emp.associate_id === removedEmployee
+                                            .associate_id
                                         );
 
                                         if (employeeIndex !== -1) {
                                             dateEmployees.splice(employeeIndex, 1);
-                                            employeeDetails[currentModalContext.tradeId][date] = dateEmployees;
+                                            employeeDetails[currentModalContext.tradeId][date] =
+                                                dateEmployees;
                                         }
                                     }
                                 });
@@ -1232,31 +1247,53 @@
                     let empDes = $(this).data('emp-des');
                     let allDates = selectedDates || [];
                     let tradeId = currentModalContext.tradeId;
+                    let lineId = $('#line_id').val();
 
                     // Show loading state
                     let originalText = $(this).html();
-                    $(this).prop('disabled', true).html('<i class="fa fa-spinner fa-spin"></i> Checking...');
+                    $(this).prop('disabled', true).html(
+                    '<i class="fa fa-spinner fa-spin"></i> Checking...');
 
                     try {
                         // First check if employee's trade matches
-                        let tradeCheck = await checkEmployeeTrade(empId, tradeId);
+                        let tradeCheck = await checkEmployeeTrade(empId, tradeId, lineId);
 
                         if (!tradeCheck.success) {
+                            let errorTitle = '';
+                            let errorIcon = '';
+                            let errorMessage = '';
+
+                            // Check error type from response
+                            if (tradeCheck.error_type === 'trade_mismatch') {
+                                errorTitle = 'Trade Mismatch';
+                                errorIcon = 'fa-exchange-alt';
+                                errorMessage = tradeCheck.message ||
+                                    'Employee trade does not match the selected trade';
+                            } else if (tradeCheck.error_type === 'line_mismatch') {
+                                errorTitle = 'Line Restriction';
+                                errorIcon = 'fa-map-marker-alt';
+                                errorMessage = tradeCheck.message ||
+                                    'Employee can only work on their assigned line';
+                            } else {
+                                errorTitle = 'Cannot Add Employee';
+                                errorIcon = 'fa-exclamation-triangle';
+                                errorMessage = tradeCheck.message || 'Employee cannot be added';
+                            }
+
                             Swal.fire({
                                 icon: 'error',
-                                title: 'Trade Mismatch',
+                                title: errorTitle,
                                 html: `
-                                    <div class="text-center">
-                                        <i class="fa fa-exclamation-triangle text-warning mb-3" style="font-size: 3rem;"></i>
-                                        <h5 class="text-danger">Employee cannot be added!</h5>
-                                        <p class="mb-2"><strong>${empName}</strong> (${empId})</p>
-                                        <p class="text-muted">${tradeCheck.message || 'Employee trade does not match the selected trade'}</p>
-                                        <div class="mt-3 p-2 bg-light rounded">
-                                            <small class="text-muted">Expected Trade: <strong>${currentModalContext.tradeName}</strong></small>
-                                        </div>
-                                    </div>
-                                `,
-                                confirmButtonColor: '#089bab',
+            <div class="text-center">
+                <i class="fa ${errorIcon} text-danger mb-3" style="font-size: 3rem;"></i>
+                <h5 class="text-danger">Employee cannot be added!</h5>
+                <p class="mb-2"><strong>${empName}</strong> (${empId})</p>
+                <div class="mt-3 p-3 bg-light rounded text-start">
+                    ${errorMessage.replace(/\n/g, '<br>')}
+                </div>
+            </div>
+        `,
+                                confirmButtonColor: '#dc3545',
                                 confirmButtonText: 'OK'
                             });
 
@@ -1418,7 +1455,8 @@
                             if (employeeCount > 0) {
                                 let employeesForDate = [];
                                 if (employeeDetails[tradeId] && employeeDetails[tradeId][
-                                    date]) {
+                                        date
+                                    ]) {
                                     employeesForDate = getCurrentEmployeesArrayForDate(tradeId,
                                         date);
                                 }

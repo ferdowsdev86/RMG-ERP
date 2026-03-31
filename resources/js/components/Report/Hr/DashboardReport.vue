@@ -2935,20 +2935,20 @@ export default {
             const lineCount = lines.length;
 
             // ================= DYNAMIC POSITION =================
-            let deptTop = 40;
+            let deptTop = 42;
             let fontSize = 16;
 
             if (lineCount >= 2) {
-              deptTop = 37;
+              deptTop = 39;
               fontSize = 14;
             }
             if (lineCount >= 3) {
-              deptTop = 35;
+              deptTop = 37;
               fontSize = 14;
             }
 
             if (lineCount >= 4) {
-              deptTop = 30;
+              deptTop = 33;
               fontSize = 13;
             }
 
@@ -3371,6 +3371,46 @@ export default {
               0
             );
 
+            // ================= TEXT WRAP =================
+            function wrapText(text, maxLen = 16) {
+              const words = text.split(' ');
+              let lines = [];
+              let current = '';
+
+              words.forEach(w => {
+                if ((current + ' ' + w).trim().length > maxLen) {
+                  lines.push(current);
+                  current = w;
+                } else {
+                  current += (current ? ' ' : '') + w;
+                }
+              });
+
+              if (current) lines.push(current);
+              return lines;
+            }
+
+            const lines = wrapText(section, 16);
+            const lineCount = lines.length;
+
+            // ================= DYNAMIC POSITION =================
+            let deptTop = 42;
+            let fontSize = 16;
+
+            if (lineCount >= 2) {
+              deptTop = 39;
+              fontSize = 14;
+            }
+            if (lineCount >= 3) {
+              deptTop = 37;
+              fontSize = 14;
+            }
+
+            if (lineCount >= 4) {
+              deptTop = 33;
+              fontSize = 13;
+            }
+
             const option = {
               /*title: {
                 text: section,
@@ -3381,7 +3421,7 @@ export default {
                 text: 'Section',
                 subtext: section,
                 left: '50%',
-                top: '40%',                 // EXACT pie center
+                top: `${deptTop}%`,                 // EXACT pie center
                 textAlign: 'center',
                 textVerticalAlign: 'middle',
                 textStyle: {
@@ -3390,9 +3430,12 @@ export default {
                   color: '#ffffff'
                 },
                 subtextStyle: {
-                  fontSize: 18,
+                  fontSize: `${fontSize}`,
                   fontWeight: 'bold',
-                  color: '#ffffff'
+                  color: '#ffffff',
+                  width: 150,
+                  overflow: 'break',
+                  lineHeight: 18
                 }
               },
 

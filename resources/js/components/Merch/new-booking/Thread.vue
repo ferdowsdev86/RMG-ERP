@@ -55,7 +55,7 @@
                   <div style="max-height: 200px; overflow-y: auto;">
                       <div v-for="clr in filteredColors" :key="clr.clr_id"  class="form-check filter-option text-left pl-4">
                           <input type="checkbox" class="form-check-input" :id="'clr_'+clr.clr_id" v-model="selectedColors" :value="clr.clr_id">
-                          <label class="form-check-label font-weight-bold text-dark" :id="'clr_'+clr.clr_id">{{ clr.clr_name }}<span v-if="clr.clr_addt_name"> | {{ clr.clr_addt_name }}</span></label>
+                          <label class="form-check-label font-weight-bold text-dark" :id="'clr_'+clr.clr_id">{{ clr.clr_name || 'Additional' }}<span v-if="clr.clr_addt_name"> | {{ clr.clr_addt_name }}</span></label>
                       </div>
                   </div>
 
@@ -179,7 +179,7 @@
                                     </button>
                                 </td>
                                 <td style="white-space: nowrap;" colspan="14">
-                                  <strong class="text-primary">Color: {{ color.color_text }}</strong> <b class="text-danger" v-if="color.error_msg">({{ color.error_msg }})</b>
+                                  <strong class="text-primary">Color: {{ color.color_text || 'Additional' }}</strong> <b class="text-danger" v-if="color.error_msg">({{ color.error_msg }})</b>
                                 </td>
                               </tr>
                               <template v-for="(shade,s) in color.shades">
@@ -922,7 +922,7 @@ export default {
       filteredColors() {
         if(this.bookingItem.booking_data.length === 0) return [];
         const text = this.searchText.toLowerCase();
-        return this.bookingItem.booking_data.filter(clr => clr.clr_id && clr.clr_id.toLowerCase().includes(text));
+        return this.bookingItem.booking_data.filter(clr => !clr.clr_id || clr.clr_id.toLowerCase().includes(text));
       }
     }
 }

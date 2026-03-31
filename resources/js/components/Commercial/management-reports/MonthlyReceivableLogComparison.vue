@@ -139,7 +139,7 @@
                                                     </td>
 
                                                     <td class="text-center">{{ row.month }}</td>
-                                                    <td class="text-center">(-)</td>
+                                                    <td class="text-center">(+)</td>
                                                     <td class="text-center">{{ row.qty }}</td>
 
                                                     <td class="text-right text-primary cursor-pointer"

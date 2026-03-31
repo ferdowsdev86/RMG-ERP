@@ -471,7 +471,13 @@
                                                   :rowspan="load_data.data.getDepartmentSummary[unitId].rowspan"
                                                   class="center align-middle"
                                                 >
-                                                  {{ load_data.data.getDepartmentSummary[unitId].unit_name }}
+                                                    <a class="text-primary"
+                                                        @click="onClickEmpDetails({
+                                                          unitId: unitId
+                                                        })"
+                                                    >
+                                                        {{ load_data.data.getDepartmentSummary[unitId].unit_name }}
+                                                    </a>
                                                 </td>
 
                                                 <!-- DEPARTMENT -->
@@ -480,7 +486,15 @@
                                                   :rowspan="dept.rowspan"
                                                   class="align-middle"
                                                 >
-                                                  {{ dept.department_name }}
+                                                    <a class="text-primary"
+                                                        @click="onClickEmpDetails({
+                                                          unitId: unitId,
+                                                          department: { id: dept.department_id, name: dept.department_name }
+                                                        })"
+                                                    >
+                                                        {{ dept.department_name }}
+                                                    </a>
+                                                  
                                                 </td>
 
                                                 <!-- SECTION -->
@@ -489,12 +503,29 @@
                                                   :rowspan="sec.rowspan"
                                                   class="align-middle"
                                                 >
-                                                  {{ sec.section_name }}
+                                                    <a class="text-primary"
+                                                        @click="onClickEmpDetails({
+                                                          unitId: unitId,
+                                                          department: { id: dept.department_id, name: dept.name },
+                                                          section: { id: sec.section_id, name: sec.section_name }
+                                                        })"
+                                                    >
+                                                        {{ sec.section_name }}
+                                                    </a>
                                                 </td>
 
                                                 <!-- SUB-SECTION -->
                                                 <td>
-                                                  {{ sub.subsection_name }}
+                                                  <a class="text-primary"
+                                                    @click="onClickEmpDetails({
+                                                      unitId: unitId,
+                                                      department: { id: dept.department_id, name: dept.name },
+                                                      section: { id: sec.section_id, name: sec.name },
+                                                      subsection: { id: sub.subsection_id, name: sub.subsection_name }
+                                                    })"
+                                                  >
+                                                    {{ sub.subsection_name }}
+                                                  </a>
                                                 </td>
 
                                                 <!-- EMPLOYEE -->
@@ -705,7 +736,9 @@
                                                 <td>{{ ++i }}</td>
                                                 <td>{{ row.unit }}</td>
                                                 <td>{{ row.location }}</td>
-                                                <td>{{ row.associate_id }}</td>
+                                                <td>
+                                                    <a class="text-primary" target="_blank" :href="url+'/hr/recruitment/employee/show/'+row.associate_id">{{ row.associate_id }}</a>
+                                                </td>
                                                 <td>{{ row.as_name }}</td>
                                                 <td>{{ row.ot_status }}</td>
                                                 <td>{{ row.gender }}</td>
@@ -3997,6 +4030,65 @@ export default {
           XLSX.utils.book_append_sheet(workbook, worksheet, "Sheet1");
           XLSX.writeFile(workbook, "Employee-List.xlsx");
         },
+
+        async onClickEmpDetails({
+          unitId,
+          department = null,
+          section = null,
+          subsection = null
+        }) {
+          const payload = {
+            unit: [unitId],
+            department: department?.id ?? null,
+            section: section?.id ?? null,
+            subsection: subsection?.id ?? null,
+            report_date: this.fields.report_date
+          };
+          if(payload.department == '') {
+            payload.department = 0;
+          }
+          if(payload.section == '') {
+            payload.section = 0;
+          }
+          if(payload.subsection == '') {
+            payload.subsection = 0;
+          }
+          console.log(payload)
+          // Build title cleanly
+          const titleParts = [
+            this.load_data.data.getDepartmentSummary[unitId].name,
+            department?.name,
+            section?.name,
+            subsection?.name
+          ].filter(Boolean);
+
+          this.employeeModal = {
+            ...this.employeeModal,
+            loading: true,
+            title: titleParts.join(' > '),
+            data: null
+          };
+
+          $('#employeeModal').modal('show');
+
+          try {
+            const { data } = await axios.get(
+              `${this.url}/hr/employee-by-subsection`,
+              { params: payload }
+            );
+
+            if (data.type === 'success') {
+              this.employeeModal.data = data.data;
+            } else {
+              $.notify(data.message, data.type);
+            }
+          } catch (error) {
+            console.error(error);
+            $.notify('Something went wrong', 'error');
+          } finally {
+            this.employeeModal.loading = false;
+          }
+        }
         
     },
 };

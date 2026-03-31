@@ -355,13 +355,15 @@ Export to thebuyer on FOB basis. It is an confirmation to the below purchase ord
         </tr>
         <tr style="border: none;">
             <td style="width:40%; text-align:left; vertical-align:top; border: none; padding: 5px 0px;">
-                <p style="border-top: 1px dotted black; width: 250px; text-align: left; margin-top: 70px;">Authorized Signature</p>
+                <img style="margin-top: 40px;" src="{{ public_path('assets/commercial/images/signature/zahead_original.png')}}" width="100" height="50" alt="No Image">
+                <p style="border-top: 1px dotted black; width: 250px; text-align: left; margin-top: 30px;">Authorized Signature</p>
             </td>
             <td style="width:20%; text-align:center; vertical-align:top; border: none; padding: 5px 0px;">
                 
             </td>
             <td style="width:40%; border: none; padding: 5px 0px;">
-                <p style="border-top: 1px dotted black; width: 250px; text-align: left; margin-top: 70px;">Authorized Signature</p>
+                <img src="{{ public_path('assets/commercial/images/signature/jcp_comm_sc.png')}}" width="270" height="102" alt="No Image">
+                <p style="border-top: 1px dotted black; width: 250px; text-align: left;">Authorized Signature</p>
             </td>
         </tr>
     </table>

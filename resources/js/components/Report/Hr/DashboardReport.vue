@@ -681,89 +681,6 @@
             </div>
           </div>
         </div>
-        <!-- department -> section -> subsection employee modal -->
-        <div class="modal right fade" id="employeeModal" tabindex="-1" role="dialog" aria-labelledby="employeeModal">
-          <div class="modal-dialog modal-lg right-modal-width" role="document" >
-            <div class="modal-content">
-                <div class="modal-header">
-                    <div class="row w-100">
-                        <div class="col-md-8 d-flex">
-                            <a class="view prev_btn-job" data-toggle="tooltip" @click="closeModal('employeeModal')" data-placement="top" title="" data-original-title="Back to Report">
-                            <i class="las la-chevron-left"></i>
-                            </a>
-                            <h5 class="modal-title right-modal-title text-center capitalize" id="modal-title-common"> Employee List - {{ employeeModal?.title || '' }} </h5>
-                        </div>
-                        <div class="col-md-4 d-flex justify-content-end">
-                            <a @click="excelDownload()" class="btn btn-sm btn-success"> <i class="fa fa-file-excel-o"></i> Excel</a>
-                            &nbsp; &nbsp;
-                                <button type="button" class="close" data-dismiss="modal" aria-label="Close">
-                                <span aria-hidden="true">&times;</span>
-                                </button>
-                            
-                        </div>
-                    </div>
-                </div>
-                <div class="modal-body" style="padding-top: 0;">
-                    <div class="h-min-400">
-                        <div class="modal-content-result" id="content-result-common">
-                            <div v-if="employeeModal.loading" class="ot_section">
-                                <div class="pageload report-section-fixed">
-                                    <div class="animationLoading"><div id="container-loader"><div id="one"></div><div id="two"></div><div id="three"></div></div><div id="four"></div><div id="five"></div><div id="six"></div></div>
-                                </div>
-                            </div>
-                            <div v-else >
-                                <div class="order-table table-responsive" id="printArea" style="max-height: calc(100vh - 110px)">
-                                    <table class="table table-bordered" id="main-summary-table">
-                                        <thead class="table-primary sticky-top">
-                                            <tr>
-                                                <th class="center vertical-align">SL</th>
-                                                <th class="center vertical-align">Unit</th>
-                                                <th class="center vertical-align">Location</th>
-                                                <th class="center vertical-align">ID</th>
-                                                <th class="center vertical-align">Name</th>
-                                                <th class="center vertical-align">OT Status</th>
-                                                <th class="center vertical-align">Gender</th>
-                                                <th class="center vertical-align">Designation</th>
-                                                <th class="center vertical-align">Department</th>
-                                                <th class="center vertical-align">Section</th>
-                                                <th class="center vertical-align">Sub-Section</th>
-                                                <th class="center vertical-align">Salary</th>
-                                            </tr>
-                                        </thead>
-
-                                        <tbody>
-                                            <tr v-for="(row, i) in employeeModal?.data">
-                                                <td>{{ ++i }}</td>
-                                                <td>{{ row.unit }}</td>
-                                                <td>{{ row.location }}</td>
-                                                <td>
-                                                    <a class="text-primary" target="_blank" :href="url+'/hr/recruitment/employee/show/'+row.associate_id">{{ row.associate_id }}</a>
-                                                </td>
-                                                <td>{{ row.as_name }}</td>
-                                                <td>{{ row.ot_status }}</td>
-                                                <td>{{ row.gender }}</td>
-                                                <td>{{ row.hr_designation_name }}</td>
-                                                <td>{{ row.hr_department_name }}</td>
-                                                <td>{{ row.hr_section_name }}</td>
-                                                <td>{{ row.hr_subsection_name }}</td>
-                                                <td>
-                                                    <span v-if="attributes.salary_access">{{ row.gross }}</span>
-                                                </td>
-                                            </tr>
-                                            <tr v-if="employeeModal?.data?.length == 0">
-                                                <td class="text-center" colspan="11"><h4>No data found!</h4></td>
-                                            </tr>
-                                        </tbody>
-                                    </table>
-                                </div> 
-                            </div>
-                        </div>
-                    </div>
-                </div>
-
-            </div>
-          </div>
-        </div>
         <!-- operator modal department -> section -> subsection mmr/absent -->
         <div class="modal right fade" id="operatorSummaryModal" tabindex="-1" role="dialog" aria-labelledby="operatorSummaryModal">
           <div class="modal-dialog modal-lg right-modal-operator" role="document" >
@@ -864,17 +781,7 @@
                                                 <template v-if="operatorSummaryModal.category == 'present_mmr'">
                                                     <th class="center vertical-align nowrap">Present Operator</th>
                                                 </template>
-                                                <!-- <th class="center vertical-align">Employee</th>
-
-                                                <th class="center vertical-align">OT</th>
-                                                <th class="center vertical-align">Non OT</th>
-                                                <th class="center vertical-align">Salary</th>
-                                                <th class="center vertical-align">Present</th>
-                                                <th class="center vertical-align">Absent</th>
-                                                <th v-if="nightAllow" class="center vertical-align">Night Shift</th>
-                                                <th class="center vertical-align nowrap">Holiday & Leave</th>
                                                 
-                                                <th class="center vertical-align nowrap">Salary Absent</th> -->
                                             </tr>
                                         </thead>
 
@@ -924,7 +831,16 @@
 
                                                     <!-- SUB-SECTION -->
                                                     <td :style="sub.is_operator == 1?'background: #ffabab; color: #000000;':''">
-                                                      {{ sub.name }}
+                                                        <a
+                                                            @click="onClickEmpDetails({
+                                                              unitId: unitId,
+                                                              department: { id: dept.department_id, name: dept.name },
+                                                              section: { id: sec.section_id, name: sec.name },
+                                                              subsection: { id: sub.subsection_id, name: sub.name }
+                                                            })"
+                                                          >
+                                                            {{ sub.name }}
+                                                        </a>
                                                     </td>
                                                     <template v-if="operatorSummaryModal.category == 'absent'">
                                                         <td class="text-center" :style="sub.is_operator == 1?'background: #ffabab; color: #000000;':''">{{ sub.absent }}</td>
@@ -971,6 +887,90 @@
             </div>
           </div>
         </div>
+        <!-- department -> section -> subsection employee modal -->
+        <div class="modal right fade" id="employeeModal" tabindex="-1" role="dialog" aria-labelledby="employeeModal">
+          <div class="modal-dialog modal-lg right-modal-width" role="document" >
+            <div class="modal-content">
+                <div class="modal-header">
+                    <div class="row w-100">
+                        <div class="col-md-8 d-flex">
+                            <a class="view prev_btn-job" data-toggle="tooltip" @click="closeModal('employeeModal')" data-placement="top" title="" data-original-title="Back to Report">
+                            <i class="las la-chevron-left"></i>
+                            </a>
+                            <h5 class="modal-title right-modal-title text-center capitalize" id="modal-title-common"> Employee List - {{ employeeModal?.title || '' }} </h5>
+                        </div>
+                        <div class="col-md-4 d-flex justify-content-end">
+                            <a @click="excelDownload()" class="btn btn-sm btn-success"> <i class="fa fa-file-excel-o"></i> Excel</a>
+                            &nbsp; &nbsp;
+                                <button type="button" class="close" data-dismiss="modal" aria-label="Close">
+                                <span aria-hidden="true">&times;</span>
+                                </button>
+                            
+                        </div>
+                    </div>
+                </div>
+                <div class="modal-body" style="padding-top: 0;">
+                    <div class="h-min-400">
+                        <div class="modal-content-result" id="content-result-common">
+                            <div v-if="employeeModal.loading" class="ot_section">
+                                <div class="pageload report-section-fixed">
+                                    <div class="animationLoading"><div id="container-loader"><div id="one"></div><div id="two"></div><div id="three"></div></div><div id="four"></div><div id="five"></div><div id="six"></div></div>
+                                </div>
+                            </div>
+                            <div v-else >
+                                <div class="order-table table-responsive" id="printArea" style="max-height: calc(100vh - 110px)">
+                                    <table class="table table-bordered" id="main-summary-table">
+                                        <thead class="table-primary sticky-top">
+                                            <tr>
+                                                <th class="center vertical-align">SL</th>
+                                                <th class="center vertical-align">Unit</th>
+                                                <th class="center vertical-align">Location</th>
+                                                <th class="center vertical-align">ID</th>
+                                                <th class="center vertical-align">Name</th>
+                                                <th class="center vertical-align">OT Status</th>
+                                                <th class="center vertical-align">Gender</th>
+                                                <th class="center vertical-align">Designation</th>
+                                                <th class="center vertical-align">Department</th>
+                                                <th class="center vertical-align">Section</th>
+                                                <th class="center vertical-align">Sub-Section</th>
+                                                <th class="center vertical-align">Salary</th>
+                                            </tr>
+                                        </thead>
+
+                                        <tbody>
+                                            <tr v-for="(row, i) in employeeModal?.data">
+                                                <td>{{ ++i }}</td>
+                                                <td>{{ row.unit }}</td>
+                                                <td>{{ row.location }}</td>
+                                                <td>
+                                                    <a class="text-primary" target="_blank" :href="url+'/hr/recruitment/employee/show/'+row.associate_id">{{ row.associate_id }}</a>
+                                                </td>
+                                                <td>{{ row.as_name }}</td>
+                                                <td>{{ row.ot_status }}</td>
+                                                <td>{{ row.gender }}</td>
+                                                <td>{{ row.hr_designation_name }}</td>
+                                                <td>{{ row.hr_department_name }}</td>
+                                                <td>{{ row.hr_section_name }}</td>
+                                                <td>{{ row.hr_subsection_name }}</td>
+                                                <td>
+                                                    <span v-if="attributes.salary_access">{{ row.gross }}</span>
+                                                </td>
+                                            </tr>
+                                            <tr v-if="employeeModal?.data?.length == 0">
+                                                <td class="text-center" colspan="11"><h4>No data found!</h4></td>
+                                            </tr>
+                                        </tbody>
+                                    </table>
+                                </div> 
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+            </div>
+          </div>
+        </div>
+        
     </div>
 </template>
 

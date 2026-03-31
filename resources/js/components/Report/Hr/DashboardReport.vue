@@ -425,9 +425,9 @@
                             </h4>
                         </div>
                         <div v-if="details_expand" class="panel-body">
-                            <div class="order-table table-responsive">
+                            <div class="order-table table-responsive" style="height: 500px;">
                                 <table class="table table-bordered" id="main-summary-table">
-                                    <thead class="table-info">
+                                    <thead class="table-info sticky-top-operator">
                                         <tr>
                                             <th class="center vertical-align">Unit</th>
                                             <th class="center vertical-align">Department</th>
@@ -518,7 +518,7 @@
                                         </template>
                                       </template>
                                     </tbody>
-                                    <tfoot class="table-info">
+                                    <tfoot class="table-info sticky-bottom">
                                         <tr>
                                             <th class="text-center" colspan="4">Total</th>
                                             <th class="text-center">{{ load_data?.summary?.employees || 0 }}</th>
@@ -2430,7 +2430,7 @@ export default {
             }
           });
         },*/
-        renderLocationChart() {
+        renderLocationChartOld() {
           const el = this.$refs.locationChart;
           if (!el) return;
 
@@ -2473,7 +2473,7 @@ export default {
               radius: ['35%', '80%'],
               center: ['32%', '50%'],
               avoidLabelOverlap: true,
-
+              legendHoverLink: true,
               label: {
                 show: true,
                 position: 'inside',
@@ -2505,10 +2505,12 @@ export default {
 
             chart.on('click', params => {
                 this.selectedLocation = {
-                    id: params.data.id,
-                    name: params.data.name,
+                    id: params?.data?.id || null,
+                    name: params?.data?.name || null,
                 }
-                this.openEmployeeTable('location');
+                if(params?.data?.id) {
+                    this.openEmployeeTable('location');
+                }
             });
           // ===============================
           // LEGEND HOVER TOOLTIP (FINAL FIX)
@@ -2602,7 +2604,196 @@ export default {
             chart.resize();
           });
         },
+        renderLocationChart() {
+          const el = this.$refs.locationChart;
+          if (!el) return;
 
+          // destroy old instance
+          let chart = echarts.getInstanceByDom(el);
+          if (chart) chart.dispose();
+
+          chart = echarts.init(el);
+
+          // ===============================
+          // OPTION
+          // ===============================
+          chart.setOption({
+            tooltip: {
+              trigger: 'item',
+              triggerOn: 'mousemove|click',
+              confine: true,
+              formatter: ({ name, value, percent }) =>
+                `<b>${name}</b><br/>Employees: ${value}<br/>${percent}%`
+            },
+
+            legend: {
+              orient: 'vertical',
+              right: 10,
+              top: 'middle',
+              width: 140,
+              icon: 'rect',
+              itemWidth: 14,
+              itemHeight: 14,
+              itemGap: 14,
+              textStyle: {
+                fontSize: 14,
+                color: '#374151'
+              }
+            },
+
+            series: [{
+              name: 'Employee by Location',
+              type: 'pie',
+              radius: ['35%', '80%'],
+              center: ['32%', '50%'],
+              avoidLabelOverlap: true,
+              legendHoverLink: true,
+
+              label: {
+                show: true,
+                position: 'inside',
+                fontSize: 13,
+                fontWeight: 'bold',
+                color: '#fff',
+                formatter: p => (p.percent >= 6 ? `${p.percent}%` : '')
+              },
+
+              labelLine: { show: false },
+
+              data: this.locationSummary,
+
+              itemStyle: {
+                borderWidth: 2,
+                borderColor: '#fff'
+              },
+
+              emphasis: {
+                scale: true,
+                scaleSize: 8
+              }
+            }]
+          });
+
+          // ===============================
+          // CLICK EVENT
+          // ===============================
+          chart.off('click');
+          chart.on('click', params => {
+            this.selectedLocation = {
+              id: params?.data?.id || null,
+              name: params?.data?.name || null,
+            };
+
+            if (params?.data?.id) {
+              this.openEmployeeTable('location');
+            }
+          });
+
+          // ===============================
+          // LEGEND HOVER TOOLTIP (FINAL FIX)
+          // ===============================
+          const zr = chart.getZr();
+          let currentIndex = null;
+
+          zr.on('mousemove', e => {
+            const x = e.offsetX;
+            const y = e.offsetY;
+
+            const chartWidth = chart.getWidth();
+            const chartHeight = chart.getHeight();
+
+            const legendWidth = 160;
+
+            // match legend config
+            const itemHeight = 14;
+            const itemGap = 14;
+            const rowHeight = itemHeight + itemGap;
+
+            const legendX = chartWidth - legendWidth - 10;
+
+            // FIX: rows instead of items
+            const totalRows = Math.ceil(this.locationSummary.length / 2);
+            const totalHeight = totalRows * rowHeight;
+
+            const legendY = (chartHeight / 2) - (totalHeight / 2);
+
+            // boundary check
+            if (
+              x < legendX ||
+              x > chartWidth ||
+              y < legendY ||
+              y > legendY + totalHeight
+            ) {
+              if (currentIndex !== null) {
+                chart.dispatchAction({ type: 'downplay', seriesIndex: 0 });
+                chart.dispatchAction({ type: 'hideTip' });
+                currentIndex = null;
+              }
+              return;
+            }
+
+            // detect row
+            const rowIndex = Math.floor((y - legendY) / rowHeight);
+
+            // detect column (left/right)
+            const isRightColumn = x > (legendX + legendWidth / 2);
+
+            // correct index
+            let realIndex = isRightColumn
+              ? rowIndex * 2 + 1
+              : rowIndex * 2;
+
+            const item = this.locationSummary[realIndex];
+            if (!item) return;
+
+            if (currentIndex !== realIndex) {
+              chart.dispatchAction({
+                type: 'downplay',
+                seriesIndex: 0
+              });
+
+              chart.dispatchAction({
+                type: 'highlight',
+                seriesIndex: 0,
+                dataIndex: realIndex
+              });
+
+              chart.dispatchAction({
+                type: 'showTip',
+                seriesIndex: 0,
+                dataIndex: realIndex,
+                position: [x, y] // ensure correct tooltip
+              });
+
+              currentIndex = realIndex;
+            }
+          });
+
+          zr.on('mouseout', () => {
+            chart.dispatchAction({ type: 'downplay', seriesIndex: 0 });
+            chart.dispatchAction({ type: 'hideTip' });
+            currentIndex = null;
+          });
+
+          // ===============================
+          // CENTER GRAPHIC (optional)
+          // ===============================
+          chart.setOption({
+            graphic: {
+              type: 'image',
+              left: '26%',
+              top: '50%',
+              z: 10
+            }
+          });
+
+          // ===============================
+          // RESIZE
+          // ===============================
+          window.addEventListener('resize', () => {
+            chart.resize();
+          });
+        },
         openSunburstModal(row) {
           this.department_chart_modal.loader = true;
           this.department_chart_modal.row = row;
@@ -2986,19 +3177,23 @@ export default {
         async openEmployeeTable(clickableParam) {
             if(clickableParam != 'location') {
                 this.selectedLocation = null;
-            } else {
+            }
+            if(clickableParam == 'location') {
                 this.selectedDepartment = null;
                 this.selectedSection = null;
                 this.selectedSubSection = null;
             }
+
             const payload = {
                 unit: this.fields.unit,
-                department: this.selectedDepartment?.id || null,
-                section: this.selectedSection?.id || null,
-                subsection: this.selectedSubSection?.id || null,
-                location: this.selectedLocation?.id || null,
+                department: this.selectedDepartment?.id ?? null,
+                section: this.selectedSection?.id ?? null,
+                subsection: this.selectedSubSection?.id ?? null,
+                location: this.selectedLocation?.id ?? null,
                 report_date: this.fields.report_date
             };
+            // console.log(payload)
+
             if(clickableParam == 'Section' && payload.section == null) {
                 payload.section = 0;
             }
@@ -4212,7 +4407,12 @@ export default {
     .sticky-top {
         z-index: 1 !important;
     }
-    
+    .sticky-bottom{
+        position: sticky;
+        bottom: 0;
+        background: #d6e9f9;
+        z-index: 1;
+    }
     /*.tree-chart {
       width: 100%;
       height: 80vh;

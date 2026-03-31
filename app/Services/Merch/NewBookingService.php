@@ -1510,7 +1510,7 @@ class NewBookingService
                     }
                     
                 }
-
+                
                 if(count($details_info) > 0){
                     $all_details_info = array_merge($all_details_info, $details_info);
                 }
@@ -1913,19 +1913,34 @@ class NewBookingService
 
         $details_data = [];
         $ordInv = [];
-
         $checkedRolls = collect($item->booking_data)
+            ->flatten(1)
+            ->where('adjustment_yds', '>', 0)
+            ->pluck('adjustment_stock')
+            ->filter() // remove null
+            ->flatMap(function ($stocks) {
+                return collect($stocks)->flatMap(function ($stock) {
+                    return collect(data_get($stock, 'rolls', []));
+                });
+            })
+            ->filter(fn ($roll) => is_object($roll))
+            ->where('checked', true)
+            ->values();
+
+        /*$checkedRolls = collect($item->booking_data)
             ->where('adjustment_yds', '>', 0)
             ->pluck('adjustment_stock')
             ->flatten(1)
             ->pluck('rolls')
             ->flatten(1)
             ->filter(function ($roll) {
-                return $roll->checked;
+
+                return isset($roll->checked) && $roll->checked;
                     // && (float)$roll->receive_qty > (float)$roll->qty;
             })
-            ->values();
+            ->values();*/
         $checkRollNos = $checkedRolls->pluck('roll')->unique()->values();
+
         $getFabricColor = [];
         $getInventory = [];
         if ($checkRollNos->isNotEmpty()) {

@@ -269,31 +269,41 @@
                                         <tr>
                                             <td class="text-center">Salary & Wages</td>
                                             <td></td>
-                                            <td class="text-center">{{ numberFormat(load_data?.summary?.salary?.salary_payable) || 0 }}</td>
+                                            <td class="text-center">
+                                                <template v-if="attributes.salary_access">{{ numberFormat(load_data?.summary?.salary?.salary_payable) || 0 }}</template>
+                                            </td>
                                             <td class="text-center">{{ load_data?.summary?.salary?.salary_payable_percent || 0 || 0 }}%</td>
                                         </tr>
                                         <tr>
                                             <td class="text-center">Overtime</td>
                                             <td></td>
-                                            <td class="text-center">{{ numberFormat(load_data?.summary?.salary?.ot_amount) || 0 }}</td>
+                                            <td class="text-center">
+                                                <template v-if="attributes.salary_access">{{ numberFormat(load_data?.summary?.salary?.ot_amount) || 0 }}</template>
+                                            </td>
                                             <td class="text-center">{{ load_data?.summary?.salary?.ot_amount_percent || 0 || 0 }}%</td>
                                         </tr>
                                         <tr>
                                             <td class="text-center">Allowances(Tiff, Din)</td>
                                             <td></td>
-                                            <td class="text-center">{{ numberFormat(load_data?.summary?.salary?.other_amount) || 0 }}</td>
+                                            <td class="text-center">
+                                                <template v-if="attributes.salary_access">{{ numberFormat(load_data?.summary?.salary?.other_amount) || 0 }}</template>
+                                            </td>
                                             <td class="text-center">{{ load_data?.summary?.salary?.other_amount_percent || 0 || 0 }}%</td>
                                         </tr>
                                         <tr>
                                             <td class="text-center">Attendance Bonus/Incentives</td>
                                             <td></td>
-                                            <td class="text-center">{{ numberFormat(load_data?.summary?.salary?.incentive_adjust) || 0 }}</td>
+                                            <td class="text-center">
+                                                <template v-if="attributes.salary_access">{{ numberFormat(load_data?.summary?.salary?.incentive_adjust) || 0 }}</template>
+                                            </td>
                                             <td class="text-center">{{ load_data?.summary?.salary?.incentive_adjust_percent || 0 }}%</td>
                                         </tr>
                                         <tr>
                                             <td class="text-center">Other Cost</td>
                                             <td></td>
-                                            <td class="text-center">{{ numberFormat(load_data?.summary?.salary?.remaining_cost) || 0 }}</td>
+                                            <td class="text-center">
+                                                <template v-if="attributes.salary_access">{{ numberFormat(load_data?.summary?.salary?.remaining_cost) || 0 }}</template>
+                                            </td>
                                             <td class="text-center">{{ load_data?.summary?.salary?.remaining_cost_percent || 0 }}%</td>
                                         </tr>
                                         <!-- <tr>
@@ -308,7 +318,9 @@
                                         <tr>
                                             <td class="text-center">Total</td>
                                             <td></td>
-                                            <td class="text-center">{{ numberFormat(load_data?.summary?.salary?.total_payable) || 0 }}</td>
+                                            <td class="text-center">
+                                                <template v-if="attributes.salary_access">{{ numberFormat(load_data?.summary?.salary?.total_payable) || 0 }}</template>
+                                            </td>
                                             <td class="text-center">100%</td>
                                         </tr>
                                     </tfoot>
@@ -535,13 +547,17 @@
 
                                                 <td class="text-center">{{ sub.ot }}</td>
                                                 <td class="text-center">{{ sub.nonot }}</td>
-                                                <td class="text-right">{{ numberFormat(sub.salary) }}</td>
+                                                <td class="text-right">
+                                                    <template v-if="attributes.salary_access">{{ numberFormat(sub.salary) }}</template>
+                                                </td>
                                                 <td class="text-center">{{ sub.present }}</td>
                                                 <td class="text-center">{{ sub.absent }}</td>
                                                 <td v-if="nightAllow" class="text-center">{{ sub.night_absent }}</td>
                                                 <td class="text-center">{{ sub.holiday_leave }}</td>
                                                 <td class="text-center">{{ sub.absent_pct }}</td>
-                                                <td class="text-right text-danger">{{ numberFormat(sub.absent_salary) }}</td>
+                                                <td class="text-right text-danger">
+                                                    <template v-if="attributes.salary_access">{{ numberFormat(sub.absent_salary) }}</template>
+                                                </td>
 
                                               </tr>
                                             </template>
@@ -555,14 +571,16 @@
                                             <th class="text-center">{{ load_data?.summary?.employees || 0 }}</th>
                                             <th class="text-center">{{ otStats.ot.count }}</th>
                                             <th class="text-center">{{ otStats.non_ot.count }}</th>
-                                            <th class="text-right">{{ numberFormat(load_data?.summary?.total_salary) || 0 }}</th>
+                                            <th class="text-right">
+                                                <template v-if="attributes.salary_access">{{ numberFormat(load_data?.summary?.total_salary) || 0 }}</template>
+                                            </th>
                                             <th class="text-center">{{ load_data?.summary?.present || 0 }}</th>
                                             <th class="text-center">{{ load_data?.summary?.absent || 0 }}</th>
                                             <th v-if="nightAllow" class="text-center">{{ load_data?.summary?.night_absent || 0 }}</th>
                                             <th class="text-center">{{ load_data?.summary?.leave_holiday || 0 }}</th>
                                             <th class="text-center">{{ load_data?.summary?.absent_percent || 0 }}</th>
                                             <th class="text-right text-danger">
-                                                {{ numberFormat(load_data?.summary?.absent_salary) || 0 }}
+                                                <template v-if="attributes.salary_access">{{ numberFormat(load_data?.summary?.absent_salary) || 0 }}</template>
                                             </th>
                                         </tr>
                                     </tfoot>

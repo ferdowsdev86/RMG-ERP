@@ -488,58 +488,115 @@ export default {
             ]);
 
             // Row 2: Column Headers
-            data.push([
-                'Serial', 'Contract Unit', 'Production Unit', 'Factory', 'File No.', 'Contract No.', 'Buyer Name', 'Brand',
-                'ERP Order No.', 'Style', 'Item Name', 'Costing SMV', 'Production SMV',
-                'Order Qty. (Pcs.)', 'Price/ Unit', 'Order Value',
-                'Ship Qty. (Pcs.)', 'FOB/ Unit ($)', 'Ship Value ($)',
-                'Pre-CM/ Unit ($)', 'Total Pre-CM ($) - Order', 'Total Pre-CM ($) - Ship',
-                'Total Fabrics Cost ($)', 'Total Accessories Cost ($)', 'Total Value Added Cost ($)','Total Other Cost ($)',
-                'Total Wash Cost ($)', 'Stone Attachment Cost ($)',
-                'Total Material Cost ($)', 'Material Cost/ Unit-Order', 'Material Cost/ Unit-Shipment',
-                'Total Order CM ($)', 'Total Order CM/ Unit ($)',
-                'Total Ship CM ($)', 'Total Ship CM/ Unit ($)'
-            ]);
+            if (this.fields.criteria == 1) {
+                data.push([
+                    'Serial', 'Contract Unit', 'Production Unit', 'Factory', 'File No.', 'Contract No.', 'Buyer Name', 'Brand',
+                    'ERP Order No.', 'Style', 'Item Name', 'Costing SMV', 'Production SMV',
+                    'Order Qty. (Pcs.)', 'Price/ Unit', 'Order Value',
+                    'Production Qty. (Pcs.)', 'Unit ($)', 'Production Value ($)',
+                    'Pre-CM/ Unit ($)', 'Total Pre-CM ($) - Order', 'Total Pre-CM ($) - Production',
+                    'Total Fabrics Cost ($)', 'Total Accessories Cost ($)', 'Total Value Added Cost ($)','Total Other Cost ($)',
+                    'Total Wash Cost ($)', 'Stone Attachment Cost ($)',
+                    'Total Material Cost ($)', 'Material Cost/ Unit-Order', 'Material Cost/ Unit-Production',
+                    'Total Order CM ($)', 'Total Order CM/ Unit ($)',
+                    'Total Production CM ($)', 'Total Production CM/ Unit ($)'
+                ]);
+            } else {
+                data.push([
+                    'Serial', 'Contract Unit', 'Production Unit', 'Factory', 'File No.', 'Contract No.', 'Buyer Name', 'Brand',
+                    'ERP Order No.', 'Style', 'Item Name', 'Costing SMV', 'Production SMV',
+                    'Order Qty. (Pcs.)', 'Price/ Unit', 'Order Value',
+                    'Ship Qty. (Pcs.)', 'FOB/ Unit ($)', 'Ship Value ($)',
+                    'Pre-CM/ Unit ($)', 'Total Pre-CM ($) - Order', 'Total Pre-CM ($) - Ship',
+                    'Total Fabrics Cost ($)', 'Total Accessories Cost ($)', 'Total Value Added Cost ($)','Total Other Cost ($)',
+                    'Total Wash Cost ($)', 'Stone Attachment Cost ($)',
+                    'Total Material Cost ($)', 'Material Cost/ Unit-Order', 'Material Cost/ Unit-Shipment',
+                    'Total Order CM ($)', 'Total Order CM/ Unit ($)',
+                    'Total Ship CM ($)', 'Total Ship CM/ Unit ($)'
+                ]);
+            }
+
+            
 
             // Detail Rows
             this.report_data.value.forEach((item, index) => {
-                data.push([
-                    index + 1,
-                    item.unit || '',
-                    item.area || '',
-                    item.factory || '',
-                    item.lc_contract_no || '',
-                    item.file_no || '',
-                    item.buyer || '',
-                    item.br_name || '',
-                    item.mbm_order || '',
-                    item.style || '',
-                    item.product_category || '',
-                    item.stl_smv || '',
-                    item.prod_smv || '',
-                    item.order_qty || 0,
-                    item.agent_fob || '',
-                    this.numberFormat(item.order_value || 0, 2),
-                    item.ship_qty || 0,
-                    item.ship_unit_price || '',
-                    item.ship_value || 0,
-                    item.pre_cm || 0,
-                    this.numberFormat(item.pre_cm_order || 0, 2),
-                    this.numberFormat(item.pre_cm_ship || 0, 2),
-                    item.post_fabric_cost || 0,
-                    item.post_accessories_cost || 0,
-                    this.numberFormat(item.value_added_cost_ship || 0, 2),
-                    this.numberFormat(item.other_cost_ship || 0, 2),
-                    item.pre_wash_cost || 0,
-                    item.stone_cost_ship || 0,
-                    item.total_materials_cost || 0,
-                    this.numberFormat(item.material_cost_per_unit_order || 0, 2),
-                    this.numberFormat(item.material_cost_per_unit_ship || 0, 2),
-                    this.numberFormat(item.total_order_cm || 0, 2),
-                    this.numberFormat(item.order_cm_per_unit || 0, 2),
-                    this.numberFormat(item.total_ship_cm || 0, 2),
-                    this.numberFormat(item.ship_cm_per_unit || 0, 2)
-                ]);
+                if (this.fields.criteria == 1) {
+                    data.push([
+                        index + 1,
+                        item.unit || '',
+                        item.area || '',
+                        item.factory || '',
+                        item.lc_contract_no || '',
+                        item.file_no || '',
+                        item.buyer || '',
+                        item.br_name || '',
+                        item.mbm_order || '',
+                        item.style || '',
+                        item.product_category || '',
+                        item.stl_smv || '',
+                        item.prod_smv || '',
+                        item.order_qty || 0,
+                        item.agent_fob || '',
+                        this.numberFormat(item.order_value || 0, 2),
+                        item.sewing_qty || 0,
+                        item.agent_fob || '',
+                        item.prod_value || 0,
+                        item.pre_cm || 0,
+                        this.numberFormat(item.pre_cm_order || 0, 2),
+                        this.numberFormat(item.pre_cm_production || 0, 2),
+                        item.post_fabric_cost || 0,
+                        item.post_accessories_cost || 0,
+                        this.numberFormat(item.value_added_cost_ship || 0, 2),
+                        this.numberFormat(item.other_cost_ship || 0, 2),
+                        item.pre_wash_cost || 0,
+                        item.stone_cost_ship || 0,
+                        item.total_materials_cost || 0,
+                        this.numberFormat(item.material_cost_per_unit_order || 0, 2),
+                        this.numberFormat(item.material_cost_per_unit_production || 0, 2),
+                        this.numberFormat(item.total_order_cm || 0, 2),
+                        this.numberFormat(item.order_cm_per_unit || 0, 2),
+                        this.numberFormat(item.total_production_cm || 0, 2),
+                        this.numberFormat(item.production_cm_per_unit || 0, 2)
+                    ]);
+                } else {
+                    data.push([
+                        index + 1,
+                        item.unit || '',
+                        item.area || '',
+                        item.factory || '',
+                        item.lc_contract_no || '',
+                        item.file_no || '',
+                        item.buyer || '',
+                        item.br_name || '',
+                        item.mbm_order || '',
+                        item.style || '',
+                        item.product_category || '',
+                        item.stl_smv || '',
+                        item.prod_smv || '',
+                        item.order_qty || 0,
+                        item.agent_fob || '',
+                        this.numberFormat(item.order_value || 0, 2),
+                        item.ship_qty || 0,
+                        item.ship_unit_price || '',
+                        item.ship_value || 0,
+                        item.pre_cm || 0,
+                        this.numberFormat(item.pre_cm_order || 0, 2),
+                        this.numberFormat(item.pre_cm_ship || 0, 2),
+                        item.post_fabric_cost || 0,
+                        item.post_accessories_cost || 0,
+                        this.numberFormat(item.value_added_cost_ship || 0, 2),
+                        this.numberFormat(item.other_cost_ship || 0, 2),
+                        item.pre_wash_cost || 0,
+                        item.stone_cost_ship || 0,
+                        item.total_materials_cost || 0,
+                        this.numberFormat(item.material_cost_per_unit_order || 0, 2),
+                        this.numberFormat(item.material_cost_per_unit_ship || 0, 2),
+                        this.numberFormat(item.total_order_cm || 0, 2),
+                        this.numberFormat(item.order_cm_per_unit || 0, 2),
+                        this.numberFormat(item.total_ship_cm || 0, 2),
+                        this.numberFormat(item.ship_cm_per_unit || 0, 2)
+                    ]);
+                }
             });
 
             // Create workbook

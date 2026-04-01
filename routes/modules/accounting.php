@@ -40,7 +40,7 @@ Route::prefix('/accounting')->as('accounting.')->group(function (){
     Route::get('cash-budget-data/{coa_id}', 'Myaccounting\BudgetController@getDataDetails');
     Route::post('cash-budget/data-transfer', 'Myaccounting\BudgetController@dataTransfer');
     Route::post('cash-budget/data-input', 'Myaccounting\BudgetController@dataInput');
-    Route::get('budget/dept-budget-data/{id}', 'Myaccounting\BudgetController@deptBudgetData');
+    Route::get('budget/dept-budget-data', 'Myaccounting\BudgetController@deptBudgetData');
     Route::post('dept-budget-data/store', 'Myaccounting\BudgetController@deptBudgetDataStore');
     Route::get('budget-general-report', 'Myaccounting\BudgetController@generalReport');
     //banking information

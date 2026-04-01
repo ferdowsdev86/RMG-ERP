@@ -9103,9 +9103,21 @@ class GateIn2InventoryController extends Controller
                         DB::raw("CASE WHEN inv.roll_stage = 6 THEN true ELSE false END as is_old"),
                         DB::raw("CASE WHEN inv.roll_stage = 99 THEN true ELSE false END as is_issued"),
                         DB::raw("CASE WHEN fab.is_liability = 1 THEN true ELSE false END as is_liability"),
-                        "fab.roll_type"
+                        "fab.roll_type",
+
+                        // New fields
+                        'st_bin.name as bin',
+                        'st_warehouse.name as warehouse'
                     )
                     ->leftJoin('mbm_store_inventory.fabric_color_rolls as fab', 'inv.roll', 'fab.roll_no')
+                    // Conditional Join for Warehouse & Bin
+                    ->leftJoin('mbm_store_inventory.st_bin as st_bin', function ($join) {
+                        $join->on('st_bin.id', '=', 'fab.bin_id')
+                            ->whereNotNull('fab.bin_id');           // Only join if bin_id exists
+                    })
+                    ->leftJoin('mbm_store_inventory.st_warehouse as st_warehouse', function ($join) {
+                        $join->on('st_warehouse.id', '=', DB::raw('COALESCE(fab.warehouse_id, st_bin.warehouse_id)'));
+                    })
                     ->leftJoin('mbm_store_inventory.gate_in as g', 'g.id', 'inv.gate_in_id')
                     ->where('inv.inspection_type', 'Fabric')
                     ->where('inv.item_id', $request->item_id)

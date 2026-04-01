@@ -29,6 +29,7 @@ class ManagementReportBuilderController extends Controller
     protected $units = [];
     protected $banks = [];
     protected $order_types = [];
+    protected $overdue_po_invoice = [];
 
     public function __construct()
     {
@@ -3448,13 +3449,14 @@ class ManagementReportBuilderController extends Controller
         $this->order_types            = [1,5,7,9,10];
         $this->sixMonthAgoStartDate   = date('Y-m-01',strtotime($this->startDate .' -6 months'));
 
+        $overdue_data       = $this->overdue_data();
         $order_stage_data   = $this->order_stage_data();
         $po_stage_data      = $this->po_stage_data();
         $invoice_stage_data = $this->invoice_stage_data();
         $bl_stage_data      = $this->bl_stage_data();
         $rcv_stage_data     = $this->rcv_stage_data();
-        $overdue_data       = $this->overdue_data();
-        
+        // $bl_stage_data = collect($bl_stage_data)->where('overdue_status','no')->values();
+        // dd(collect($bl_stage_data)->where('overdue_status','yes')->sum('value'));
         $total                                  = (Object) [];
         $total->order_stage_qty                 = collect($order_stage_data)->sum('qty');
         $total->order_stage_value               = round(collect($order_stage_data)->sum('value'));
@@ -3541,6 +3543,8 @@ class ManagementReportBuilderController extends Controller
                 ->whereColumn('po.mr_order_entry_order_id','o.order_id');
             })
             ->cursor();
+
+            // dd($order_shipment_failed->collect()->values());
         
         $shipment_failed_order_ids = $order_shipment_failed->pluck('order_id')->toArray();
         $order_data = DB::table('mr_order_entry as o')
@@ -3853,16 +3857,12 @@ class ManagementReportBuilderController extends Controller
                     WHEN e.ship_mode_id = '2' THEN ba.shipmode_sea
                     WHEN e.ship_mode_id = '11' THEN ba.shipmode_sea_air
                     ELSE NULL END),ba.ageing,mb.ageing,0)) DAY),'%Y-%m') as expected_month,
-                    DATE_ADD(CURDATE(), INTERVAL (10 + COALESCE((CASE 
+                    DATE_ADD(COALESCE(e.ex_factory_date,e.hub_ex_factory_date), INTERVAL (10 + COALESCE((CASE 
                     WHEN e.ship_mode_id = '1' THEN ba.shipmode_air
                     WHEN e.ship_mode_id = '2' THEN ba.shipmode_sea
                     WHEN e.ship_mode_id = '11' THEN ba.shipmode_sea_air
                     ELSE NULL END),ba.ageing,mb.ageing,0)) DAY) as expected_dt,
-                    DATE_FORMAT(DATE_ADD(CURDATE(), INTERVAL (10 + COALESCE((CASE 
-                    WHEN e.ship_mode_id = '1' THEN ba.shipmode_air
-                    WHEN e.ship_mode_id = '2' THEN ba.shipmode_sea
-                    WHEN e.ship_mode_id = '11' THEN ba.shipmode_sea_air
-                    ELSE NULL END),ba.ageing,mb.ageing,0)) DAY),'%Y-%m') as reporting_month,
+                    DATE_FORMAT(CURDATE(),'%Y-%m') as reporting_month,
                     'INVOICE' as stage,fu.hr_unit_short_name as file_unit,
                     e.elc_no as contract_no,f.file_no,COALESCE(b.short_code,leanb.short_code) as bank,
                      e.id as export_id,CASE WHEN eh.invoice_no IS NOT NULL THEN CONCAT(e.invoice_no,' (',eh.invoice_no,')') ELSE e.invoice_no END as invoice_no,null as short_qty,null as excess_qty,
@@ -3877,11 +3877,7 @@ class ManagementReportBuilderController extends Controller
                     WHEN e.ship_mode_id = '2' THEN ba.shipmode_sea
                     WHEN e.ship_mode_id = '11' THEN ba.shipmode_sea_air
                     ELSE NULL END),ba.ageing,mb.ageing,0)) DAY) BETWEEN ? AND ?",[$this->sixMonthAgoStartDate,$this->current_date])
-                ->whereRaw("DATE_ADD(CURDATE(), INTERVAL (10 + COALESCE((CASE 
-                    WHEN e.ship_mode_id = '1' THEN ba.shipmode_air
-                    WHEN e.ship_mode_id = '2' THEN ba.shipmode_sea
-                    WHEN e.ship_mode_id = '11' THEN ba.shipmode_sea_air
-                    ELSE NULL END),ba.ageing,mb.ageing,0)) DAY) BETWEEN ? AND ?",[$this->from_date,$this->to_date])
+                ->whereRaw("CURDATE() BETWEEN ? AND ?",[$this->from_date,$this->to_date])
                 ->where(function($q){
                     $q->where(function($q2){
                         $q2->where('e.is_hub',1)
@@ -3990,103 +3986,94 @@ class ManagementReportBuilderController extends Controller
 
     private function bl_stage_data()
     {
-        $po_invoice_with_bl_date_rdt_not_given_carry_forwarded = DB::table('mr_purchase_order as x')
-                ->join('mbmcomm.export_child_po_info as epo','x.po_id','epo.mr_purchase_order_id')
-                ->join('mbmcomm.export_master as e','epo.export_master_id','e.id')
-                ->leftJoin('mbmcomm.export_master as eh','epo.hub_export_master_id','eh.id')
-                ->join('mr_country as des', 'e.country_id','des.cnt_id')
-                ->join('mr_order_entry as o','x.mr_order_entry_order_id','o.order_id')
-                ->join('hr_unit as u','o.unit_id','u.hr_unit_id')
-                ->join('mr_buyer as mb', 'e.buyer_id','mb.b_id')
-                 ->leftJoin('mbmcomm.setup_shipping_mode as ssm', 'e.ship_mode_id', '=', 'ssm.id')
-                ->leftJoin('mbmcomm.buyer_country_wise_ageing as ba',function($join){
-                    $join->on('ba.buyer_id','=','e.buyer_id')->on('ba.country_id','=','des.cnt_id');
-                })
-                ->join('cm_file as f', 'e.file_id', '=', 'f.id')
-                ->leftJoin('hr_unit as fu','f.hr_unit','=','fu.hr_unit_id')
-                ->leftJoin('cm_sales_contract as s', 'e.cm_sales_contract_id', '=', 's.id')
-                ->leftJoin('bank as b', 's.lc_open_bank_id', '=', 'b.id')
-                ->leftJoin('mbmcomm.elc as elc', 'e.elc_id', '=', 'elc.id')
-                ->leftJoin('bank as leanb', 'elc.lean_bank_id', '=', 'leanb.id')
-                ->selectRaw("u.hr_unit_short_name as unit,mb.b_shortname as buyer,o.order_id,o.order_code,des.cnt_name,x.po_id,x.po_no,x.po_qty,
-                    epo.inv_qty as qty,epo.unit_price as price,epo.value,
-                    DATE_FORMAT(x.po_ex_fty, '%Y-%b') as po_ex_month,x.po_ex_fty,
-                    COALESCE((CASE 
-                    WHEN e.buyer_id = 44 AND e.bl_date <= '2025-11-30' THEN 90
-                    WHEN e.ship_mode_id = '1' THEN ba.shipmode_air
-                    WHEN e.ship_mode_id = '2' THEN ba.shipmode_sea
-                    WHEN e.ship_mode_id = '11' THEN ba.shipmode_sea_air
-                    ELSE NULL END),ba.ageing,mb.ageing,0) as buyer_ageing,
-                    'no' as shipment_failed,
-                    CASE WHEN DATE_FORMAT(DATE_ADD(e.bl_date, INTERVAL (COALESCE((CASE 
-                      WHEN e.buyer_id = 44 AND e.bl_date <= '2025-11-30' THEN 90
-                     WHEN e.ship_mode_id = '1' THEN ba.shipmode_air
-                     WHEN e.ship_mode_id = '2' THEN ba.shipmode_sea
-                     WHEN e.ship_mode_id = '11' THEN ba.shipmode_sea_air
-                     ELSE NULL END),ba.ageing,mb.ageing,0)) DAY),'%Y-%m-%d') <> DATE_FORMAT(CURDATE(),'%Y-%m-%d') THEN 'yes' ELSE 'no' END as carry_forwarded,
-                    DATE_ADD(e.bl_date, INTERVAL (COALESCE((CASE 
-                      WHEN e.buyer_id = 44 AND e.bl_date <= '2025-11-30' THEN 90
-                     WHEN e.ship_mode_id = '1' THEN ba.shipmode_air
-                     WHEN e.ship_mode_id = '2' THEN ba.shipmode_sea
-                     WHEN e.ship_mode_id = '11' THEN ba.shipmode_sea_air
-                     ELSE NULL END),ba.ageing,mb.ageing,0)) DAY) as actual_expected_dt,
-                    DATE_ADD(CURDATE(), INTERVAL (COALESCE((CASE 
-                      WHEN e.buyer_id = 44 AND e.bl_date <= '2025-11-30' THEN 90
-                     WHEN e.ship_mode_id = '1' THEN ba.shipmode_air
-                     WHEN e.ship_mode_id = '2' THEN ba.shipmode_sea
-                     WHEN e.ship_mode_id = '11' THEN ba.shipmode_sea_air
-                     ELSE NULL END),ba.ageing,mb.ageing,0)) DAY) as expected_dt,
-                     DATE_ADD(e.ex_factory_date, INTERVAL (10 + COALESCE((CASE 
-                    WHEN e.ship_mode_id = '1' THEN ba.shipmode_air
-                    WHEN e.ship_mode_id = '2' THEN ba.shipmode_sea
-                    WHEN e.ship_mode_id = '11' THEN ba.shipmode_sea_air
-                    ELSE NULL END),ba.ageing,mb.ageing,0)) DAY) as invoice_expected_dt,
-                    DATE_FORMAT(DATE_ADD(e.bl_date, INTERVAL (COALESCE((CASE 
-                      WHEN e.buyer_id = 44 AND e.bl_date <= '2025-11-30' THEN 90
-                     WHEN e.ship_mode_id = '1' THEN ba.shipmode_air
-                     WHEN e.ship_mode_id = '2' THEN ba.shipmode_sea
-                     WHEN e.ship_mode_id = '11' THEN ba.shipmode_sea_air
-                     ELSE NULL END),ba.ageing,mb.ageing,0)) DAY),'%Y-%m') as expected_month,
-                    DATE_FORMAT(DATE_ADD(CURDATE(), INTERVAL (COALESCE((CASE 
-                      WHEN e.buyer_id = 44 AND e.bl_date <= '2025-11-30' THEN 90
-                     WHEN e.ship_mode_id = '1' THEN ba.shipmode_air
-                     WHEN e.ship_mode_id = '2' THEN ba.shipmode_sea
-                     WHEN e.ship_mode_id = '11' THEN ba.shipmode_sea_air
-                     ELSE NULL END),ba.ageing,mb.ageing,0)) DAY),'%Y-%m') as reporting_month,
-                    'BL' as stage,fu.hr_unit_short_name as file_unit,
-                    e.elc_no as contract_no,f.file_no,COALESCE(b.short_code,leanb.short_code) as bank,
-                    e.id as export_id,CASE WHEN eh.invoice_no IS NOT NULL THEN CONCAT(e.invoice_no,' (',eh.invoice_no,')') ELSE e.invoice_no END as invoice_no,null as short_qty,null as excess_qty,
-                    e.ex_factory_date as invoice_ex_factory_date,e.bl_date,null as rdt,
-                    CONCAT_WS('_',x.po_id,e.id) as po_invoice,ssm.shipping_mode_name as ship_mode,epo.hub_export_master_id
-                ")
-                ->whereNotNull('e.bl_date')
-                ->where('e.dad_status',2)
-                ->whereRaw("(epo.inv_qty - IFNULL(epo.transfer_qty,0)) > 0")
-                ->whereIn('o.order_type', $this->order_types)
-                ->whereRaw("DATE_ADD(e.bl_date, INTERVAL (COALESCE((CASE 
-                      WHEN e.buyer_id = 44 AND e.bl_date <= '2025-11-30' THEN 90
-                     WHEN e.ship_mode_id = '1' THEN ba.shipmode_air
-                     WHEN e.ship_mode_id = '2' THEN ba.shipmode_sea
-                     WHEN e.ship_mode_id = '11' THEN ba.shipmode_sea_air
-                     ELSE NULL END),ba.ageing,mb.ageing,0)) DAY) BETWEEN ? AND ?",[$this->sixMonthAgoStartDate,$this->current_date])
-                ->whereRaw("DATE_ADD(CURDATE(), INTERVAL (COALESCE((CASE 
-                      WHEN e.buyer_id = 44 AND e.bl_date <= '2025-11-30' THEN 90
-                     WHEN e.ship_mode_id = '1' THEN ba.shipmode_air
-                     WHEN e.ship_mode_id = '2' THEN ba.shipmode_sea
-                     WHEN e.ship_mode_id = '11' THEN ba.shipmode_sea_air
-                     ELSE NULL END),ba.ageing,mb.ageing,0)) DAY) BETWEEN ? AND ?",[$this->from_date,$this->to_date])
-                ->when($this->unit_id != '',function($q){
-                    $q->where('o.unit_id',$this->unit_id);
-                })
-                ->when(count($this->buyers) > 0,function($q){
-                    $q->whereIn('e.buyer_id',$this->buyers);
-                })
-                ->orderBy('e.bl_date','asc')
-                ->cursor()
-                ->collect()
-                ->values();
+        // $po_invoice_with_bl_date_rdt_not_given_carry_forwarded = DB::table('mr_purchase_order as x')
+        //         ->join('mbmcomm.export_child_po_info as epo','x.po_id','epo.mr_purchase_order_id')
+        //         ->join('mbmcomm.export_master as e','epo.export_master_id','e.id')
+        //         ->leftJoin('mbmcomm.export_master as eh','epo.hub_export_master_id','eh.id')
+        //         ->join('mr_country as des', 'e.country_id','des.cnt_id')
+        //         ->join('mr_order_entry as o','x.mr_order_entry_order_id','o.order_id')
+        //         ->join('hr_unit as u','o.unit_id','u.hr_unit_id')
+        //         ->join('mr_buyer as mb', 'e.buyer_id','mb.b_id')
+        //          ->leftJoin('mbmcomm.setup_shipping_mode as ssm', 'e.ship_mode_id', '=', 'ssm.id')
+        //         ->leftJoin('mbmcomm.buyer_country_wise_ageing as ba',function($join){
+        //             $join->on('ba.buyer_id','=','e.buyer_id')->on('ba.country_id','=','des.cnt_id');
+        //         })
+        //         ->join('cm_file as f', 'e.file_id', '=', 'f.id')
+        //         ->leftJoin('hr_unit as fu','f.hr_unit','=','fu.hr_unit_id')
+        //         ->leftJoin('cm_sales_contract as s', 'e.cm_sales_contract_id', '=', 's.id')
+        //         ->leftJoin('bank as b', 's.lc_open_bank_id', '=', 'b.id')
+        //         ->leftJoin('mbmcomm.elc as elc', 'e.elc_id', '=', 'elc.id')
+        //         ->leftJoin('bank as leanb', 'elc.lean_bank_id', '=', 'leanb.id')
+        //         ->selectRaw("u.hr_unit_short_name as unit,mb.b_shortname as buyer,o.order_id,o.order_code,des.cnt_name,x.po_id,x.po_no,x.po_qty,
+        //             epo.inv_qty as qty,epo.unit_price as price,epo.value,
+        //             DATE_FORMAT(x.po_ex_fty, '%Y-%b') as po_ex_month,x.po_ex_fty,
+        //             COALESCE((CASE 
+        //             WHEN e.buyer_id = 44 AND e.bl_date <= '2025-11-30' THEN 90
+        //             WHEN e.ship_mode_id = '1' THEN ba.shipmode_air
+        //             WHEN e.ship_mode_id = '2' THEN ba.shipmode_sea
+        //             WHEN e.ship_mode_id = '11' THEN ba.shipmode_sea_air
+        //             ELSE NULL END),ba.ageing,mb.ageing,0) as buyer_ageing,
+        //             'no' as shipment_failed,
+        //             CASE WHEN DATE_FORMAT(DATE_ADD(e.bl_date, INTERVAL (COALESCE((CASE 
+        //               WHEN e.buyer_id = 44 AND e.bl_date <= '2025-11-30' THEN 90
+        //              WHEN e.ship_mode_id = '1' THEN ba.shipmode_air
+        //              WHEN e.ship_mode_id = '2' THEN ba.shipmode_sea
+        //              WHEN e.ship_mode_id = '11' THEN ba.shipmode_sea_air
+        //              ELSE NULL END),ba.ageing,mb.ageing,0)) DAY),'%Y-%m-%d') <> DATE_FORMAT(CURDATE(),'%Y-%m-%d') THEN 'yes' ELSE 'no' END as carry_forwarded,
+        //             DATE_ADD(e.bl_date, INTERVAL (COALESCE((CASE 
+        //               WHEN e.buyer_id = 44 AND e.bl_date <= '2025-11-30' THEN 90
+        //              WHEN e.ship_mode_id = '1' THEN ba.shipmode_air
+        //              WHEN e.ship_mode_id = '2' THEN ba.shipmode_sea
+        //              WHEN e.ship_mode_id = '11' THEN ba.shipmode_sea_air
+        //              ELSE NULL END),ba.ageing,mb.ageing,0)) DAY) as actual_expected_dt,
+        //             DATE_ADD(e.bl_date, INTERVAL (COALESCE((CASE 
+        //               WHEN e.buyer_id = 44 AND e.bl_date <= '2025-11-30' THEN 90
+        //              WHEN e.ship_mode_id = '1' THEN ba.shipmode_air
+        //              WHEN e.ship_mode_id = '2' THEN ba.shipmode_sea
+        //              WHEN e.ship_mode_id = '11' THEN ba.shipmode_sea_air
+        //              ELSE NULL END),ba.ageing,mb.ageing,0)) DAY) as expected_dt,
+        //              DATE_ADD(e.ex_factory_date, INTERVAL (10 + COALESCE((CASE 
+        //             WHEN e.ship_mode_id = '1' THEN ba.shipmode_air
+        //             WHEN e.ship_mode_id = '2' THEN ba.shipmode_sea
+        //             WHEN e.ship_mode_id = '11' THEN ba.shipmode_sea_air
+        //             ELSE NULL END),ba.ageing,mb.ageing,0)) DAY) as invoice_expected_dt,
+        //             DATE_FORMAT(DATE_ADD(e.bl_date, INTERVAL (COALESCE((CASE 
+        //               WHEN e.buyer_id = 44 AND e.bl_date <= '2025-11-30' THEN 90
+        //              WHEN e.ship_mode_id = '1' THEN ba.shipmode_air
+        //              WHEN e.ship_mode_id = '2' THEN ba.shipmode_sea
+        //              WHEN e.ship_mode_id = '11' THEN ba.shipmode_sea_air
+        //              ELSE NULL END),ba.ageing,mb.ageing,0)) DAY),'%Y-%m') as expected_month,
+        //             DATE_FORMAT(CURDATE(),'%Y-%m') as reporting_month,
+        //             'BL' as stage,fu.hr_unit_short_name as file_unit,
+        //             e.elc_no as contract_no,f.file_no,COALESCE(b.short_code,leanb.short_code) as bank,
+        //             e.id as export_id,CASE WHEN eh.invoice_no IS NOT NULL THEN CONCAT(e.invoice_no,' (',eh.invoice_no,')') ELSE e.invoice_no END as invoice_no,null as short_qty,null as excess_qty,
+        //             e.ex_factory_date as invoice_ex_factory_date,e.bl_date,null as rdt,
+        //             CONCAT_WS('_',x.po_id,e.id) as po_invoice,ssm.shipping_mode_name as ship_mode,epo.hub_export_master_id
+        //         ")
+        //         ->whereNotNull('e.bl_date')
+        //         ->where('e.dad_status',2)
+        //         ->whereRaw("(epo.inv_qty - IFNULL(epo.transfer_qty,0)) > 0")
+        //         ->whereIn('o.order_type', $this->order_types)
+        //         ->whereRaw("DATE_ADD(e.bl_date, INTERVAL (COALESCE((CASE 
+        //               WHEN e.buyer_id = 44 AND e.bl_date <= '2025-11-30' THEN 90
+        //              WHEN e.ship_mode_id = '1' THEN ba.shipmode_air
+        //              WHEN e.ship_mode_id = '2' THEN ba.shipmode_sea
+        //              WHEN e.ship_mode_id = '11' THEN ba.shipmode_sea_air
+        //              ELSE NULL END),ba.ageing,mb.ageing,0)) DAY) BETWEEN ? AND ?",[$this->sixMonthAgoStartDate,$this->current_date])
+        //         ->whereRaw("CURDATE() BETWEEN ? AND ?",[$this->from_date,$this->to_date])
+        //         ->when($this->unit_id != '',function($q){
+        //             $q->where('o.unit_id',$this->unit_id);
+        //         })
+        //         ->when(count($this->buyers) > 0,function($q){
+        //             $q->whereIn('e.buyer_id',$this->buyers);
+        //         })
+        //         ->orderBy('e.bl_date','asc')
+        //         ->cursor()
+        //         ->collect()
+        //         ->values();
+                // dd($po_invoice_with_bl_date_rdt_not_given_carry_forwarded);
        
-        $po_invoice =  $po_invoice_with_bl_date_rdt_not_given_carry_forwarded->pluck('po_invoice')->toArray();
+        // $po_invoice =  $po_invoice_with_bl_date_rdt_not_given_carry_forwarded->pluck('po_invoice')->toArray();
         $po_invoice_with_bl_date = DB::table('mr_purchase_order as x')
                 ->join('mbmcomm.export_child_po_info as epo','x.po_id','epo.mr_purchase_order_id')
                 ->join('mbmcomm.export_master as e','epo.export_master_id','e.id')
@@ -4152,12 +4139,12 @@ class ManagementReportBuilderController extends Controller
                      WHEN e.ship_mode_id = '2' THEN ba.shipmode_sea
                      WHEN e.ship_mode_id = '11' THEN ba.shipmode_sea_air
                      ELSE NULL END),ba.ageing,mb.ageing,0)) DAY) BETWEEN ? AND ?",[$this->from_date,$this->to_date])
-                ->whereRaw("DATE_ADD(e.bl_date, INTERVAL (COALESCE((CASE 
-                      WHEN e.buyer_id = 44 AND e.bl_date <= '2025-11-30' THEN 90
-                     WHEN e.ship_mode_id = '1' THEN ba.shipmode_air
-                     WHEN e.ship_mode_id = '2' THEN ba.shipmode_sea
-                     WHEN e.ship_mode_id = '11' THEN ba.shipmode_sea_air
-                     ELSE NULL END),ba.ageing,mb.ageing,0)) DAY) > ?",[$this->current_date])
+                // ->whereRaw("DATE_ADD(e.bl_date, INTERVAL (COALESCE((CASE 
+                //       WHEN e.buyer_id = 44 AND e.bl_date <= '2025-11-30' THEN 90
+                //      WHEN e.ship_mode_id = '1' THEN ba.shipmode_air
+                //      WHEN e.ship_mode_id = '2' THEN ba.shipmode_sea
+                //      WHEN e.ship_mode_id = '11' THEN ba.shipmode_sea_air
+                //      ELSE NULL END),ba.ageing,mb.ageing,0)) DAY) > ?",[$this->current_date])
                 ->when($this->unit_id != '',function($q){
                     $q->where('o.unit_id',$this->unit_id);
                 })
@@ -4167,11 +4154,12 @@ class ManagementReportBuilderController extends Controller
                 ->orderBy('e.bl_date','asc')
                 ->cursor()
                 ->collect()
-                ->whereNotIn('po_invoice',$po_invoice)
+                // ->whereNotIn('po_invoice',$po_invoice)
                 ->values();
    
-        $bl_data = collect($po_invoice_with_bl_date_rdt_not_given_carry_forwarded)->merge($po_invoice_with_bl_date)->sortBy('expected_dt')->values();
-        return $bl_data;
+        // $bl_data = collect($po_invoice_with_bl_date_rdt_not_given_carry_forwarded)->merge($po_invoice_with_bl_date)->sortBy('expected_dt')->values();
+
+        return $po_invoice_with_bl_date;
     }
 
     private function rcv_stage_data()
@@ -4243,7 +4231,7 @@ class ManagementReportBuilderController extends Controller
 
     private function overdue_data()
     {
-        $erp_overdue_po =  $this->current_date >= $this->from_date && $this->current_date <= $this->to_date ? DB::table('mbmcomm.export_child_po_info as epo')
+        $erp_overdue_po = $this->current_date >= $this->from_date && $this->current_date <= $this->to_date ? DB::table('mbmcomm.export_child_po_info as epo')
             ->join('mr_purchase_order as x','epo.mr_purchase_order_id','x.po_id')
             ->join('mr_order_entry as o','x.mr_order_entry_order_id','o.order_id')
             ->join('hr_unit as u','o.unit_id','u.hr_unit_id')
@@ -4270,24 +4258,53 @@ class ManagementReportBuilderController extends Controller
                 WHEN e.ship_mode_id = '1' THEN ba.shipmode_air
                 WHEN e.ship_mode_id = '2' THEN ba.shipmode_sea
                 WHEN e.ship_mode_id = '11' THEN ba.shipmode_sea_air
-                ELSE NULL END),ba.ageing,mb.ageing,0)) DAY) as expected_dt,e.invoice_date,ssm.shipping_mode_name as ship_mode
+                ELSE NULL END),ba.ageing,mb.ageing,0)) DAY) as expected_dt,e.invoice_date,ssm.shipping_mode_name as ship_mode,
+                CONCAT_WS('_',x.po_id,e.id) as po_invoice
             ")
             ->whereNotNull('e.bl_date')
             ->where('e.dad_status',2)
-            ->whereIn('e.lc_type',[1,2])
-            ->whereRaw("DATE_ADD(e.bl_date, INTERVAL (7 + COALESCE((CASE 
-                WHEN e.buyer_id = 44 AND e.bl_date <= '2025-11-30' THEN 90
-                WHEN e.ship_mode_id = '1' THEN ba.shipmode_air
-                WHEN e.ship_mode_id = '2' THEN ba.shipmode_sea
-                WHEN e.ship_mode_id = '11' THEN ba.shipmode_sea_air
-                ELSE NULL END),ba.ageing,mb.ageing,0)) DAY) BETWEEN ? AND ?",['2023-01-01',date('Y-m-d')])
+            // ->whereIn('e.lc_type',[1,2])
+            ->havingRaw("
+                CASE 
+                    WHEN MONTH(expected_dt) = MONTH(CURDATE()) 
+                        AND YEAR(expected_dt) = YEAR(CURDATE())
+                    THEN DATE_ADD(expected_dt, INTERVAL 7 DAY)
+                    ELSE expected_dt
+                END >= ?
+                
+                AND
+                
+                CASE 
+                    WHEN MONTH(expected_dt) = MONTH(CURDATE()) 
+                        AND YEAR(expected_dt) = YEAR(CURDATE())
+                    THEN DATE_ADD(expected_dt, INTERVAL 7 DAY)
+                    ELSE expected_dt
+                END < ?
+            ", ['2023-01-01', date('Y-m-01')])
+
+            // ->whereRaw("DATE_ADD(e.bl_date, INTERVAL (COALESCE((CASE 
+            //     WHEN e.buyer_id = 44 AND e.bl_date <= '2025-11-30' THEN 90
+            //     WHEN e.ship_mode_id = '1' THEN ba.shipmode_air
+            //     WHEN e.ship_mode_id = '2' THEN ba.shipmode_sea
+            //     WHEN e.ship_mode_id = '11' THEN ba.shipmode_sea_air
+            //     ELSE NULL END),ba.ageing,mb.ageing,0)) DAY) >= ? 
+            // AND 
+            // DATE_ADD(e.bl_date, INTERVAL (COALESCE((CASE 
+            //     WHEN e.buyer_id = 44 AND e.bl_date <= '2025-11-30' THEN 90
+            //     WHEN e.ship_mode_id = '1' THEN ba.shipmode_air
+            //     WHEN e.ship_mode_id = '2' THEN ba.shipmode_sea
+            //     WHEN e.ship_mode_id = '11' THEN ba.shipmode_sea_air
+            //     ELSE NULL END),ba.ageing,mb.ageing,0)) DAY) < ?", 
+            // ['2023-01-01', date('Y-m-d')])
             ->when($this->unit_id != '',function($q){
                 $q->where('o.unit_id',$this->unit_id);
             })
             ->when(count($this->buyers) > 0,function($q){
                 $q->whereIn('e.buyer_id',$this->buyers);
             })
-            ->get() : collect([]);
+            ->get()  : collect([]);
+
+        $this->overdue_po_invoice = $erp_overdue_po->pluck('po_invoice')->toArray();
 
         $overDueData = $erp_overdue_po->where('b_id','<>',174)->groupBy('b_id')->map(function($q){
             $bdata = $q->first();
@@ -4541,9 +4558,10 @@ class ManagementReportBuilderController extends Controller
                     ];
                 });
 
+    
+
                 foreach($order_stage_added as $key => &$curr)
                 {
-                   
                     if($all_log_order_stage_data->has($key))
                     {
                         

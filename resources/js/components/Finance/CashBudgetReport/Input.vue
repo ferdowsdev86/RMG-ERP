@@ -116,36 +116,12 @@
                             <template v-if="dt.budgetInputBy">{{ dt.budgetInputBy }}</template>
                           </td>
                           <td>
-                            <span v-if="dt.hodApprovedBy">
-                              {{ dt.hodApprovedBy }}
-                            </span>
-                            <span v-else>
-                              -
-                            </span>
-                            <!-- <span>
-                              {{
-                                (() => {
-                                  const employees =
-                                    dt.childs?.flatMap(c => c.childs || []) || [];
-
-                                  const hod = employees.find(
-                                    e => e.status == 1 && e.hod
-                                  );
-
-                                  return hod
-                                    ? `${hod.hod.name} (${hod.hod.associate_id})`
-                                    : '-';
-                                })()
-                              }}
-                            </span> -->
+                            <span v-if="dt.hodApprovedBy">{{ dt.hodApprovedBy }}</span>
+                            <span v-else> - </span>
                           </td>
-                          <td>                            
-                            <span v-if="dt.budgetApprovedBy">
-                              {{ dt.budgetApprovedBy }}
-                            </span>
-                            <span v-else>
-                              -
-                            </span>
+                          <td>
+                            <span v-if="dt.budgetApprovedBy">{{ dt.budgetApprovedBy }}</span>
+                            <span v-else> - </span>
                           </td>
                           <td class="text-center">
                             <span class="badge badge-warning" v-if="dt.status == 0">
@@ -177,7 +153,7 @@
                               <a
                                 v-if="canEditBudget(dt)"
                                 class="btn btn-sm btn-primary"
-                                @click="getBudgetAmountHistory(dt.id, dt.month)"
+                                @click="getBudgetAmountHistory(dt.id, dt.month, dt)"
                                 ><i class="fa fa-eye"></i
                               ></a>
                             </template>
@@ -199,13 +175,13 @@
                                 >
                                   <a 
                                     class="btn btn-sm btn-primary"
-                                    @click="getBudgetAmountHistory(dt.id, dt.month)"
+                                    @click="getBudgetAmountHistory(dt.id, dt.month, dt)"
                                     ><i class="fa fa-edit"></i
                                   ></a>
                                   <!-- <a
                                     v-if="canEditBudget(dt)"
                                     class="btn btn-sm btn-primary"
-                                    @click="getBudgetAmountHistory(dt.id, dt.month)"
+                                    @click="getBudgetAmountHistory(dt.id, dt.month, dt)"
                                     ><i class="fa fa-edit"></i
                                   ></a> -->
                                 </template>
@@ -221,7 +197,7 @@
                                     <a
                                       v-if="canEditBudget(dt)"
                                       class="btn btn-sm btn-primary"
-                                      @click="getBudgetAmountHistory(dt.id, dt.month)"
+                                      @click="getBudgetAmountHistory(dt.id, dt.month, dt)"
                                       ><i class="fa fa-eye"></i
                                     ></a>
                                   </template>
@@ -373,7 +349,7 @@
                       </template>
                       <template v-else>
                         <template v-for="(dt, i) in child_data">
-                          <tr v-if="dt.coa" :key="i">
+                          <tr v-if="dt.coa_code" :key="i">
                             <td class="text-center">{{ i + 1 }}</td>
                             <td class="text-center">
                               {{ masterData.unit }}
@@ -381,7 +357,7 @@
                             <td class="text-center">
                               {{ masterData.cost_center }}
                             </td>
-                            <td>[{{ dt.coa?.code }}] {{ dt.coa?.name }}</td>
+                            <td>[{{ dt.coa_code }}] {{ dt.coa_name }}</td>
                             <td class="text-right">
                               <span
                                 v-if="
@@ -491,7 +467,7 @@
                   >
                     <i class="fa fa-spin fa-spinner" v-if="dataSubmitLoader"></i>
                     <i v-else class="fa fa-save"></i>
-                    <span>Approve</span>
+                    <span>..Approve..</span>
                   </button>
                 </div>
               </div>
@@ -672,6 +648,9 @@ export default {
       masterData: {},
       view_mode: 0, // 0 = child, 1 = employee
       fields: {
+        user_id: "",
+        unit_id: "",
+        month: "",
         master_id: "",
         action: "input",
         input_data: [],
@@ -822,15 +801,21 @@ export default {
           this.deptDataSubmitLoader = false;
         });
     },
-    async getBudgetAmountHistory(id, month) {
+    async getBudgetAmountHistory(id, month, dt) {
+      // console.log(dt);
       this.dept_budget_loader = true;
       this.dept_budget_modal = true;
       this.dept_budget_data = [];
       this.dept_budget_summary = [];
       this.dept_employees = [];
       this.dept_cash_budget_month = month;
+      let search_items = {
+        month: dt.month,
+        unit_id: dt.unit_id,
+        budget_input_by: dt.budget_input_by
+      };
       await axios
-        .get(`/accounting/budget/dept-budget-data/${id}`)
+        .get(`/accounting/budget/dept-budget-data`, {params: search_items})
         .then((res) => {
           this.dept_budget_data = res.data.rslt;
           this.dept_budget_summary = res.data.summary;
@@ -843,20 +828,39 @@ export default {
         });
     },
     async getBudgetData(row, type = null) {
+      // console.log('N: '+type, row);
       this.view_mode = 0;
       this.budgetInputModal = true;
       this.masterData = row;
-      this.fields.master_id = row.id;
+      
       this.budgetMonth = row.month;
-      this.budgetUnit = row.unit?.hr_unit_short_name;
-      this.budgetCostCenter = row.cost_center?.name;
+      this.budgetUnit = row.unit;
+      this.budgetCostCenter = row.cost_center;
+      this.child_data = [];
+
+      this.fields.master_id = row.id;
+      this.fields.user_id = parseInt(row.budget_input_by);
+      this.fields.unit_id = parseInt(row.unit_id);
+      this.fields.month = row.month;
+
+      // console.log(this.masterData);
+      // console.log(this.attrs.is_approve);
       if (type == "approve" || type == "view") {
-        console.log("row",row);
-        this.child_data = row.childs.map((child) => ({
-          ...child,
-          budget_input_by: parseInt(child.budget_input_by),
-          approved_amount: child.approved_amount ? child.approved_amount : child.budget_amount,
-        }));
+        // console.log("row",row);
+        this.modalLoader = true;
+        await axios
+        .get("/accounting/budget/get-individual-input-data", {
+          params: {id: '', unit_id: row.unit_id, month: row.month, user_id: parseInt(row.budget_input_by) },
+        })
+        .then((res) => {
+          // console.log(res.data);
+          this.child_data = res.data.map((items) => ({
+            ...items,
+            budget_input_by: parseInt(items.budget_input_by),
+            approved_amount: items.approved_amount ? items.approved_amount : items.budget_amount,
+          }));
+          this.modalLoader = false;
+        });
       } else {
         this.modalLoader = true;
         await axios
@@ -864,7 +868,7 @@ export default {
             params: { id: row.id, month: row.month, user_id: this.user_id },
           })
           .then((res) => {
-            console.log(res.data);
+            // console.log(res.data);
             if (this.attrs.action === "input") {
               if (parseFloat(res.data.length) > 0) {
                 this.employee_budget_data = res.data;
@@ -913,15 +917,19 @@ export default {
         }
       }
       this.dataSubmitLoader = true;
+      console.log(this.fields);
       await axios
         .post("/accounting/cash-budget/data-input", this.fields)
         .then((res) => {
           this.dataSubmitLoader = this.budgetInputModal = false;
           this.getData();
           this.fields = {
+            user_id: "",
+            unit_id: "",
+            month: "",
             master_id: "",
             action: "input",
-            input_data: [],
+            input_data: []
           };
         })
         .catch((err) => {

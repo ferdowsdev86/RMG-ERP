@@ -1463,6 +1463,11 @@
                                                                     <th class="bg-primary text-white" style="vertical-align: middle;" width="5%">Shade</th>
                                                                     <th class="bg-primary text-white" style="vertical-align: middle;" width="10%">Roll Qty</th>
                                                                     <th class="bg-primary text-white" style="vertical-align: middle;" width="10%">Remaining Qty</th>
+                                                                    <template v-if="fields.unit == 2">
+                                                                        <th class="bg-primary text-white" style="vertical-align: middle;" width="10%">Warehouse</th>
+                                                                        <th class="bg-primary text-white" style="vertical-align: middle;" width="10%">Bin</th>
+                                                                    </template>
+                                                                    
                                                                 </template>
                                                                 
                                                             </tr>
@@ -1584,6 +1589,11 @@
                                                                     <input v-if="viewType == 'edit' && tab_active != 'issued' && fields.category != 2" type="number" class="form-control" v-model="roll.remaining_qty" @input="calculateRollTotal(tab_active)">
                                                                     <p v-else>{{ roll.remaining_qty }}</p>
                                                                 </td>
+                                                                <template v-if="fields.unit == 2">
+                                                                    <td>{{ roll.warehouse }}</td>
+                                                                    <td>{{ roll.bin }}</td>
+                                                                </template>
+                                                                
                                                             </tr>
                                                             <tr v-if="typeof roll_info.data[tab_active] != 'undefined' && roll_info.data[tab_active].length === 0">
                                                                 <td :colspan="fields.category != 2?9:7" class="text-center">

@@ -4231,7 +4231,7 @@ class ManagementReportBuilderController extends Controller
 
     private function overdue_data()
     {
-        $erp_overdue_po = $this->current_date >= $this->from_date && $this->current_date <= $this->to_date ? DB::table('mbmcomm.export_child_po_info as epo')
+        $erp_overdue_po = DB::table('mbmcomm.export_child_po_info as epo')
             ->join('mr_purchase_order as x','epo.mr_purchase_order_id','x.po_id')
             ->join('mr_order_entry as o','x.mr_order_entry_order_id','o.order_id')
             ->join('hr_unit as u','o.unit_id','u.hr_unit_id')
@@ -4280,7 +4280,7 @@ class ManagementReportBuilderController extends Controller
                     THEN DATE_ADD(expected_dt, INTERVAL 7 DAY)
                     ELSE expected_dt
                 END < ?
-            ", ['2023-01-01', date('Y-m-01')])
+            ", ['2023-01-01', date('Y-m-t', strtotime(date('Y-m-01', strtotime($this->from_date)) . ' -1 day'))])
 
             // ->whereRaw("DATE_ADD(e.bl_date, INTERVAL (COALESCE((CASE 
             //     WHEN e.buyer_id = 44 AND e.bl_date <= '2025-11-30' THEN 90
@@ -4302,7 +4302,7 @@ class ManagementReportBuilderController extends Controller
             ->when(count($this->buyers) > 0,function($q){
                 $q->whereIn('e.buyer_id',$this->buyers);
             })
-            ->get()  : collect([]);
+            ->get();
 
         $this->overdue_po_invoice = $erp_overdue_po->pluck('po_invoice')->toArray();
 

@@ -666,7 +666,7 @@ class CostOfMaterialReportController extends Controller
                                     $q->whereIn('o.unit_id', $unit_ids);
                                 })
                                 ->when(count($buyer_ids) > 0, function($q) use ($buyer_ids){
-                                    $q->whereIn('e.buyer_id', $buyer_ids);
+                                    $q->whereIn('o.mr_buyer_b_id', $buyer_ids);
                                 })
 
                                 ->groupBy('o.order_id')

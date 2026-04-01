@@ -1166,7 +1166,7 @@ class NewBookingService
                 ($item['size_id'] ?? 0),
                 ($item['size_length'] ?? 0),
             ];
-            $booking_key = implode('_', $booking_keys);
+            $booking_key = implode('-', $booking_keys);
             $data['booked_qty'] = $this->otherItemsPreviousBookingData[$item['bom_id']][$booking_key] ?? 0;
         }
 

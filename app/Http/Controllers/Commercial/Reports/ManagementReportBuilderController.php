@@ -3620,7 +3620,7 @@ class ManagementReportBuilderController extends Controller
                     COALESCE(ba.ageing,mb.ageing,0) as buyer_ageing,
                     DATE_ADD(x.po_ex_fty, INTERVAL (10 + COALESCE(ba.ageing,mb.ageing,0)) DAY) as actual_expected_dt,
                     DATE_FORMAT(DATE_ADD(x.po_ex_fty, INTERVAL (10 + COALESCE(ba.ageing,mb.ageing,0)) DAY),'%Y-%m') as expected_month,'yes' as carry_forwarded,
-                    DATE_ADD(CURDATE(), INTERVAL (10 + COALESCE(ba.ageing,mb.ageing,0)) DAY) as expected_dt,
+                    CURDATE() as expected_dt,
                     DATE_FORMAT(DATE_ADD(CURDATE(), INTERVAL (10 + COALESCE(ba.ageing,mb.ageing,0)) DAY),'%Y-%m') as reporting_month,'PO' as stage,
                     COALESCE(sc.ref_contract_no,sc.lc_contract_no) as contract_no,f.file_no,bk.short_code as bank,fu.hr_unit_short_name as file_unit,
                     null as export_id,null as invoice_no,null as short_qty,null as excess_qty,null as invoice_ex_factory_date,null as bl_date,null as rdt,null as ship_mode,
@@ -3867,11 +3867,7 @@ class ManagementReportBuilderController extends Controller
                     WHEN e.ship_mode_id = '2' THEN ba.shipmode_sea
                     WHEN e.ship_mode_id = '11' THEN ba.shipmode_sea_air
                     ELSE NULL END),ba.ageing,mb.ageing,0)) DAY),'%Y-%m') as expected_month,
-                    DATE_ADD(COALESCE(e.ex_factory_date,e.hub_ex_factory_date), INTERVAL (10 + COALESCE((CASE 
-                    WHEN e.ship_mode_id = '1' THEN ba.shipmode_air
-                    WHEN e.ship_mode_id = '2' THEN ba.shipmode_sea
-                    WHEN e.ship_mode_id = '11' THEN ba.shipmode_sea_air
-                    ELSE NULL END),ba.ageing,mb.ageing,0)) DAY) as expected_dt,
+                    CURDATE() as expected_dt,
                     DATE_FORMAT(CURDATE(),'%Y-%m') as reporting_month,
                     'INVOICE' as stage,fu.hr_unit_short_name as file_unit,
                     e.elc_no as contract_no,f.file_no,COALESCE(b.short_code,leanb.short_code) as bank,

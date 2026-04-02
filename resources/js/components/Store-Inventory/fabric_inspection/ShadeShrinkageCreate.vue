@@ -1693,9 +1693,15 @@
                     const urlObj = new URL(currentUrl);
                     const params = new URLSearchParams(urlObj.search);
 
+                    const search = window.location.search;
+
+                    // --- Extract unit_id using regex ---
+                    const unitMatch = search.match(/unit_id=([^&]+)/);
+                    const unit_id = unitMatch ? unitMatch[1] : 1;
+
                     // Build POST data
                     const postData = {
-                        unit_id: params.get('unit_id') || 1,
+                        unit_id: unit_id || 1,
                         challan_id: params.getAll('challan_id[]'),
                         color_id: params.getAll('color_id[]'),
                         article_id: params.getAll('article_id[]'),

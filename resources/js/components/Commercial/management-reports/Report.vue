@@ -1827,8 +1827,15 @@
                                                         <td class="text-right">${{ numberFormat(resultData.total.rcv_stage_value) }}</td>
                                                     </tr>
                                                     <tr>
-                                                        <td class="text-left" > Receivable (Confirm)</td>
-                                                        <td class="text-right">${{ numberFormat(resultData.total.invoice_bl_combine_value ) }}</td>
+                                                        <td class="text-left" > Receivable (Confirm) 
+
+                                                            <small v-if="Number(resultData.total.current_month_overdue) > 0"><br>(7+ Days Overdue Current Month)</small>
+                                                        </td>
+                                                        <td class="text-right">${{ numberFormat(resultData.total.invoice_bl_combine_value ) }}
+                                                             <small class="text-primary" v-if="Number(resultData.total.current_month_overdue) > 0" @click="showCurrentMonthOverDueDetails" style="cursor:pointer">
+                                                                 <br>(${{Number(resultData.total.current_month_overdue)}})
+                                                             </small>
+                                                        </td>
                                                     </tr>
                                                     <tr>
                                                         <td class="text-left" >Receivable (Not Yet Ship)</td>
@@ -4571,6 +4578,12 @@ export default {
         showOverDueDetails()
         {
             this.buyerDetails = this.resultData.overdue_data.flatMap(item => item.invoices).sort((a, b) => b.overdue_days - a.overdue_days);
+
+            this.detailsModal = true;
+        },
+        showCurrentMonthOverDueDetails()
+        {
+            this.buyerDetails = this.resultData.current_month_overdue_data.flatMap(item => item.invoices).sort((a, b) => b.overdue_days - a.overdue_days);
 
             this.detailsModal = true;
         },

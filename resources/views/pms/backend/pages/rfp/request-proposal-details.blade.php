@@ -7,7 +7,7 @@
                     <ul class="list-unstyled mb0">
 
                         <li><strong>{{__('Name') }} :</strong>
-                        {{ $requestProposal->defineToSupplier->pluck('supplier.name')->implode(', ') }}
+                        {{ $requestProposal->defineToSupplier->pluck('supplier.sup_name')->implode(', ') }}
                         </li>
                     </ul>
                 </div>

@@ -1243,7 +1243,7 @@ class NewBookingService
                 ($item['size_id'] ?? 0),
                 ($item['size_length'] ?? 0),
             ];
-            $booking_key = implode('_', $booking_keys);
+            $booking_key = implode('-', $booking_keys);
             $data['booked_qty'] = $this->otherItemsPreviousBookingData[$item['bom_id']][$booking_key] ?? 0;
         }
 
@@ -1875,7 +1875,7 @@ class NewBookingService
                         'crl_id' => $color->clr_id,
                         'clr_id' => $color->clr_id,
                         'tape_id' => $color->tape_id,
-                        'size_id' => $size->mr_product_size_id,
+                        'size_id' => isset($size->mr_product_size_id) ? $size->mr_product_size_id : null,
                         'size_name' => $size->size_name,
                         'mr_product_size_name' => $size->mr_product_size_name,
                         'size_length' => $size->size_length,
@@ -3459,7 +3459,7 @@ class NewBookingService
                             'crl_id' => $color->clr_id,
                             'clr_id' => $color->clr_id,
                             'tape_id' => $color->tape_id,
-                            'size_id' => $size->mr_product_size_id,
+                            'size_id' => isset($size->mr_product_size_id) ? $size->mr_product_size_id : null,
                             'size_name' => $size->size_name,
                             'mr_product_size_name' => $size->mr_product_size_name,
                             'size_length' => $size->size_length,

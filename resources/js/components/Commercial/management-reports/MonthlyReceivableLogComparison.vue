@@ -200,14 +200,7 @@
                                 </div>
                             </div>
                         </div>
-                       
-
-
-
-                       
                     </template>
-                    
-                       
                 </div>
             </div>
         </div>
@@ -695,17 +688,11 @@
                                             <tr>
                                                 <td colspan="14"><b>Total</b></td>
                                                 <td colspan="3" style="text-align: center;"><b><b>
-                                                    {{ numberFormat((monthData[details_key][monthKey]?.data[details_stage]).reduce((total,po) => Number(total)+
-                                                   (po.modification === 'yes' ? Number(Math.abs(po.diff_qty)) : Number(po.qty)),0),2)  }}
-                                                    ({{ numberFormat((monthData[details_key][monthKey]?.data[details_stage]).reduce((total,po) => Number(total)+Number(po.modification === 'no' ? po.qty : 0),0),2) }}+
-                                                    {{ numberFormat((monthData[details_key][monthKey]?.data[details_stage]).reduce((total,po) => Number(total)+(po.modification === 'yes' ? Number(Math.abs(po.diff_qty)) : 0),0),2) }})
+                                                    {{ numberFormat((monthData[details_key][monthKey]?.data[details_stage]).reduce((total,po) => Number(total)+ Number(Math.abs(po.diff_qty)),0),2) }}
                                                 </b></b></td>
                                                 
                                                 <td colspan="3" style="text-align: right;"><b>
-                                                    {{ numberFormat((monthData[details_key][monthKey]?.data[details_stage]).reduce((total,po) => Number(total)+
-                                                   (po.modification === 'yes' ? Number(Math.abs(po.diff_value)) : Number(po.value)),0),2)  }}
-                                                    ({{ numberFormat((monthData[details_key][monthKey]?.data[details_stage]).reduce((total,po) => Number(total)+Number(po.modification === 'no' ? po.value : 0),0),2) }}+
-                                                    {{ numberFormat((monthData[details_key][monthKey]?.data[details_stage]).reduce((total,po) => Number(total)+(po.modification === 'yes' ? Number(Math.abs(po.diff_value)) : 0),0),2) }})
+                                                    {{ numberFormat((monthData[details_key][monthKey]?.data[details_stage]).reduce((total,po) => Number(total)+ Number(Math.abs(po.diff_value)),0),2) }}
                                                 </b></td>
                                                 <td colspan="17"></td>
                                             </tr>
@@ -726,13 +713,13 @@
                                                         <td style="text-align: center;font-size:11px;">{{ po.po_qty }}</td>
                                                         <td style="text-align:right;font-size:11px;">{{ po.prev_price }}</td>
                                                         <td style="text-align:right;font-size:11px;">{{ po.curr_price }}</td>
-                                                        <td style="text-align:right;font-size:11px;">{{ Number(Math.abs(po.diff_price)).toFixed(2) }}</td>
+                                                        <td style="text-align:right;font-size:11px;" :class="Number(Math.abs(po.diff_price)) > 0 ? 'table-danger' : ''">{{ Number(Math.abs(po.diff_price)).toFixed(2) }}</td>
                                                         <td style="text-align:right;font-size:11px;">{{ po.prev_qty }} </td>
                                                         <td style="text-align:right;font-size:11px;">{{ po.curr_qty }} </td>
-                                                        <td style="text-align:right;font-size:11px;">{{ Math.abs(po.diff_qty) }} </td>
+                                                        <td style="text-align:right;font-size:11px;" :class="Number(Math.abs(po.diff_qty)) > 0 ? 'table-danger' : ''">{{ Math.abs(po.diff_qty) }} </td>
                                                         <td style="text-align:right;font-size:11px;">{{ po.prev_value }} </td>
                                                         <td style="text-align:right;font-size:11px;" :class="increaseHighlighter(po) === 'value' ? 'table-warning' : ''">{{ po.curr_value }} </td>
-                                                        <td style="text-align:right;font-size:11px;">{{ Number(Math.abs(po.diff_value)).toFixed(2) }} </td>
+                                                        <td style="text-align:right;font-size:11px;" :class="Number(Math.abs(po.diff_value)) > 0 ? 'table-danger' : ''">{{ Number(Math.abs(po.diff_value)).toFixed(2) }} </td>
                                                         <td class="text-center" style="text-align: center;font-size:11px;white-space:nowrap;">{{ po.prev_po_ex_fty }}</td>
                                                         <td class="text-center" style="text-align: center;font-size:11px;white-space:nowrap;" :class="increaseHighlighter(po) === 'po' ? 'table-warning' : ''">{{ po.po_ex_fty }}</td>
                                                         <td class="text-center" style="text-align: center;font-size:11px;white-space:nowrap;">{{ po.actual_expected_dt }}</td>
@@ -801,16 +788,10 @@
                                             <tr>
                                                 <td colspan="14"><b>Total</b></td>
                                                 <td colspan="3" style="text-align: center;"><b><b>
-                                                    {{ numberFormat((monthData[details_key][monthKey]?.data[details_stage]).reduce((total,po) => Number(total)+
-                                                   (po.modification === 'yes' ? Number(Math.abs(po.diff_qty)) : Number(po.qty)),0),2)  }}
-                                                    ({{ numberFormat((monthData[details_key][monthKey]?.data[details_stage]).reduce((total,po) => Number(total)+Number(po.modification === 'no' ? po.qty : 0),0),2) }}+
-                                                    {{ numberFormat((monthData[details_key][monthKey]?.data[details_stage]).reduce((total,po) => Number(total)+(po.modification === 'yes' ? Number(Math.abs(po.diff_qty)) : 0),0),2) }})
+                                                    {{ numberFormat((monthData[details_key][monthKey]?.data[details_stage]).reduce((total,po) => Number(total)+Number(Math.abs(po.diff_qty)),0),2) }}
                                                 </b></b></td>
                                                 <td colspan="3" style="text-align: right;"><b>
-                                                    {{ numberFormat((monthData[details_key][monthKey]?.data[details_stage]).reduce((total,po) => Number(total)+
-                                                   (po.modification === 'yes' ? Number(Math.abs(po.diff_value)) : Number(po.value)),0),2)  }}
-                                                    ({{ numberFormat((monthData[details_key][monthKey]?.data[details_stage]).reduce((total,po) => Number(total)+Number(po.modification === 'no' ? po.value : 0),0),2) }}+
-                                                    {{ numberFormat((monthData[details_key][monthKey]?.data[details_stage]).reduce((total,po) => Number(total)+(po.modification === 'yes' ? Number(Math.abs(po.diff_value)) : 0),0),2) }})
+                                                  {{ numberFormat((monthData[details_key][monthKey]?.data[details_stage]).reduce((total,po) => Number(total)+Number(Math.abs(po.diff_value)),0),2) }}
                                                 </b></td>
                                                 <td colspan="17"></td>
                                             </tr>
@@ -831,13 +812,13 @@
                                                         <td style="text-align: center;font-size:11px;">{{ po.po_qty }}</td>
                                                         <td style="text-align:right;font-size:11px;">{{ po.prev_price }}</td>
                                                         <td style="text-align:right;font-size:11px;">{{ po.price }}</td>
-                                                        <td style="text-align:right;font-size:11px;">{{ Number(Math.abs(po.diff_price)).toFixed(2) }}</td>
+                                                        <td style="text-align:right;font-size:11px;" :class="Number(Math.abs(po.diff_price)) > 0 ? 'table-danger' : ''">{{ Number(Math.abs(po.diff_price)).toFixed(2) }}</td>
                                                         <td style="text-align:right;font-size:11px;">{{ po.prev_qty }} </td>
                                                         <td style="text-align:right;font-size:11px;">{{ po.curr_qty }} </td>
-                                                        <td style="text-align:right;font-size:11px;">{{ Math.abs(po.diff_qty) }} </td>
+                                                        <td style="text-align:right;font-size:11px;" :class="Number(Math.abs(po.diff_qty)) > 0 ? 'table-danger' : ''">{{ Math.abs(po.diff_qty) }} </td>
                                                         <td style="text-align:right;font-size:11px;">{{ po.prev_value }} </td>
                                                         <td style="text-align:right;font-size:11px;" :class="increaseHighlighter(po) === 'value' ? 'table-warning' : ''">{{ po.curr_value }} </td>
-                                                        <td style="text-align:right;font-size:11px;">{{ Number(Math.abs(po.diff_value)).toFixed(2) }} </td>
+                                                        <td style="text-align:right;font-size:11px;" :class="Number(Math.abs(po.diff_value)) > 0 ? 'table-danger' : ''">{{ Number(Math.abs(po.diff_value)).toFixed(2) }} </td>
                                                         <td class="text-center" style="text-align: center;font-size:11px;white-space:nowrap;">{{ po.prev_po_ex_fty }}</td>
                                                         <td class="text-center" style="text-align: center;font-size:11px;white-space:nowrap;" :class="increaseHighlighter(po) === 'po' ? 'table-warning' : ''">{{ po.po_ex_fty }}</td>
                                                         <td class="text-center" style="text-align: center;font-size:11px;white-space:nowrap;">{{ po.actual_expected_dt }}</td>

@@ -2564,7 +2564,7 @@ class SupportController extends Controller
                         $q->where('b.as_emp_type_id', '!=', 3)
                             ->whereNotIn('b.as_subsection_id', [185, 108])
                             ->whereNotIn('b.as_designation_id', [408, 397, 218, 229, 204, 211, 356, 470, 407, 221, 293, 375, 449, 196, 454, 402, 463])
-                            ->whereNotIn('b.as_department_id', [53, 56, 52]);
+                            ->whereNotIn('b.as_department_id', [53, 56, 52, 54, 55]);
                     });
                 });
             if(!empty($request['exclusion'])) {

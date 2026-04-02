@@ -3866,7 +3866,7 @@ class ManagementReportBuilderController extends Controller
                     'INVOICE' as stage,fu.hr_unit_short_name as file_unit,
                     e.elc_no as contract_no,f.file_no,COALESCE(b.short_code,leanb.short_code) as bank,
                      e.id as export_id,CASE WHEN eh.invoice_no IS NOT NULL THEN CONCAT(e.invoice_no,' (',eh.invoice_no,')') ELSE e.invoice_no END as invoice_no,null as short_qty,null as excess_qty,
-                     e.ex_factory_date as invoice_ex_factory_date,null as bl_date,null as rdt,
+                     COALESCE(e.ex_factory_date,e.hub_ex_factory_date) as invoice_ex_factory_date,null as bl_date,null as rdt,
                      CONCAT_WS('_',x.po_id,e.id) as po_invoice,ssm.shipping_mode_name as ship_mode,epo.hub_export_master_id
                 ")
                 ->whereNull('e.bl_date')
@@ -3943,7 +3943,8 @@ class ManagementReportBuilderController extends Controller
                     ELSE NULL END),ba.ageing,mb.ageing,0)) DAY),'%Y-%m') as reporting_month,
                     'INVOICE' as stage,fu.hr_unit_short_name as file_unit,
                     e.elc_no as contract_no,f.file_no,COALESCE(b.short_code,leanb.short_code) as bank,
-                     e.id as export_id,CASE WHEN eh.invoice_no IS NOT NULL THEN CONCAT(e.invoice_no,' (',eh.invoice_no,')') ELSE e.invoice_no END as invoice_no,null as short_qty,null as excess_qty,COALESCE(e.ex_factory_date,e.hub_ex_factory_date) as invoice_ex_factory_date,null as bl_date,null as rdt,
+                     e.id as export_id,CASE WHEN eh.invoice_no IS NOT NULL THEN CONCAT(e.invoice_no,' (',eh.invoice_no,')') ELSE e.invoice_no END as invoice_no,null as short_qty,null as excess_qty,
+                     COALESCE(e.ex_factory_date,e.hub_ex_factory_date) as invoice_ex_factory_date,null as bl_date,null as rdt,
                      CONCAT_WS('_',x.po_id,e.id) as po_invoice,ssm.shipping_mode_name as ship_mode,epo.hub_export_master_id
                 ")
                 ->whereNull('e.bl_date')
@@ -8055,10 +8056,6 @@ class ManagementReportBuilderController extends Controller
                 ->join('users as u','a.causer_id','u.id')
                 ->whereIn('a.subject_id',$po_ids)
                 ->where('a.log_name', 'po')
-                ->whereRaw("
-                    JSON_UNQUOTE(JSON_EXTRACT(a.properties, '$.attributes.po_ex_fty')) 
-                    != JSON_UNQUOTE(JSON_EXTRACT(a.properties, '$.old.po_ex_fty'))
-                ")
                 ->select('a.created_at','u.name','a.subject_id as po_id',
                     DB::raw("JSON_UNQUOTE(JSON_EXTRACT(a.properties, '$.old.po_qty')) AS po_qty_old"),
                     DB::raw("JSON_UNQUOTE(JSON_EXTRACT(a.properties, '$.attributes.po_qty')) AS po_qty_new"),
@@ -8071,31 +8068,53 @@ class ManagementReportBuilderController extends Controller
                 ->get()
                 ->groupBy('po_id')
                 ->map(function ($items,$key) {
-                    // dd($key);
-                    //  if($key === 60844)
-                    // {
-                    //     dd($po_activity_log[60844]);
-                    // }
-                    $latestExFty = collect($items)
-                        ->filter(fn($row) => $row->exfty_old !== $row->exfty_new)
+                    // $latestExFty = collect($items)
+                    //     ->filter(fn($row) => $row->exfty_old !== $row->exfty_new)
+                    //     ->sortByDesc('created_at')
+                    //     ->first();
+                    // $latestQty = collect($items)
+                    //     ->filter(fn($row) => $row->po_qty_old !== $row->po_qty_new)
+                    //     ->sortByDesc('created_at')
+                    //     ->first();
+                    // $latestPrice = collect($items)
+                    //     ->filter(fn($row) => $row->selling_old !== $row->selling_new)
+                    //     ->sortByDesc('created_at')
+                    //     ->first();
+                    // return [
+                    //     'po_ex_fty' => $latestExFty,
+                    //     'po_qty' => $latestQty,
+                    //     'price' => $latestPrice,
+                    // ];
+                    $latest = collect($items)
+                        ->filter(function ($row) {
+                            return $row->exfty_old !== $row->exfty_new
+                                || $row->po_qty_old !== $row->po_qty_new
+                                || $row->selling_old !== $row->selling_new;
+                        })
                         ->sortByDesc('created_at')
                         ->first();
-                    $latestQty = collect($items)
-                        ->filter(fn($row) => $row->po_qty_old !== $row->po_qty_new)
-                        ->sortByDesc('created_at')
-                        ->first();
-                    $latestPrice = collect($items)
-                        ->filter(fn($row) => $row->selling_old !== $row->selling_new)
-                        ->sortByDesc('created_at')
-                        ->first();
-                    return [
-                        'po_ex_fty' => $latestExFty,
-                        'po_qty' => $latestQty,
-                        'price' => $latestPrice,
-                    ];
-                });
 
-                
+                    if (!$latest) {
+                        return null;
+                    }
+
+                    // Detect which type of change it is
+                    if ($latest->exfty_old !== $latest->exfty_new) {
+                        $type = 'po_ex_fty';
+                    } elseif ($latest->po_qty_old !== $latest->po_qty_new) {
+                        $type = 'po_qty';
+                    } elseif ($latest->selling_old !== $latest->selling_new) {
+                        $type = 'price';
+                    } else {
+                        $type = null;
+                    }
+
+                    return [
+                        'type' => $type,
+                        'data' => $latest
+                    ];
+                })->filter();
+
 
                 $exFactoryOldExpr = "NULLIF(
                     NULLIF(JSON_UNQUOTE(JSON_EXTRACT(a.properties, '$.old.ex_factory_date')), 'null'),
@@ -8203,10 +8222,10 @@ class ManagementReportBuilderController extends Controller
                             {
                                 $curr->created_at = $curr->created_at ?? null;
                             }else{
-                                if(isset($po_activity_log[$curr->po_id]['po_ex_fty']))
+                                if(isset($po_activity_log[$curr->po_id]['data']))
                                 {
-                                    $curr->user = $po_activity_log[$curr->po_id]['po_ex_fty']->name ?? null;
-                                    $curr->created_at = $po_activity_log[$curr->po_id]['po_ex_fty']->created_at ?? null;
+                                    $curr->user = $po_activity_log[$curr->po_id]['data']->name ?? null;
+                                    $curr->created_at = $po_activity_log[$curr->po_id]['data']->created_at ?? null;
                                 }
                             }
                             if($month_key > $curr->reporting_month)
@@ -8330,10 +8349,10 @@ class ManagementReportBuilderController extends Controller
                         {
                             $curr->created_at = $curr->created_at ?? null;
                         }else{
-                            if(isset($po_activity_log[$curr->po_id]['po_ex_fty']))
+                            if(isset($po_activity_log[$curr->po_id]['data']))
                             {
-                                $curr->user = $po_activity_log[$curr->po_id]['po_ex_fty']->name ?? null;
-                                $curr->created_at = $po_activity_log[$curr->po_id]['po_ex_fty']->created_at ?? null;
+                                $curr->user = $po_activity_log[$curr->po_id]['data']->name ?? null;
+                                $curr->created_at = $po_activity_log[$curr->po_id]['data']->created_at ?? null;
                             }
                             
                         }
@@ -8419,10 +8438,10 @@ class ManagementReportBuilderController extends Controller
                         {
                             $prev->created_at = $prev->created_at ?? null;
                         }else{
-                            if(isset($po_activity_log[$prev->po_id]['po_ex_fty']))
+                            if(isset($po_activity_log[$prev->po_id]['data']))
                             {
-                                $prev->user = $po_activity_log[$prev->po_id]['po_ex_fty']->name ?? null;
-                                $prev->created_at = $po_activity_log[$prev->po_id]['po_ex_fty']->created_at ?? null;
+                                $prev->user = $po_activity_log[$prev->po_id]['data']->name ?? null;
+                                $prev->created_at = $po_activity_log[$prev->po_id]['data']->created_at ?? null;
                             }
                             
                         }
@@ -8519,23 +8538,23 @@ class ManagementReportBuilderController extends Controller
                                     }
                                     
                                 }else{
-                                    if($qty != 0)
-                                    {
-                                        if(isset($po_activity_log[$prev->po_id]['po_qty']))
+                                    // if($qty != 0)
+                                    // {
+                                        if(isset($po_activity_log[$prev->po_id]['data']))
                                         {
-                                            $prev->user = $po_activity_log[$prev->po_id]['po_qty']->name ?? null;
-                                            $prev->created_at = $po_activity_log[$prev->po_id]['po_qty']->created_at ?? null;
+                                            $prev->user = $po_activity_log[$prev->po_id]['data']->name ?? null;
+                                            $prev->created_at = $po_activity_log[$prev->po_id]['data']->created_at ?? null;
                                         }
-                                    }
-                                    if($value != 0)
-                                    {
-                                        if(isset($po_activity_log[$prev->po_id]['price']))
-                                        {
-                                            $prev->user = $po_activity_log[$prev->po_id]['price']->name ?? null;
-                                            $prev->created_at = $po_activity_log[$prev->po_id]['price']->created_at ?? null;
-                                        }
+                                    // }
+                                    // if($value != 0)
+                                    // {
+                                    //     if(isset($po_activity_log[$prev->po_id]['price']))
+                                    //     {
+                                    //         $prev->user = $po_activity_log[$prev->po_id]['price']->name ?? null;
+                                    //         $prev->created_at = $po_activity_log[$prev->po_id]['price']->created_at ?? null;
+                                    //     }
                                         
-                                    }
+                                    // }
                                 }
                                 if($value < 0)
                                 {
@@ -8689,10 +8708,10 @@ class ManagementReportBuilderController extends Controller
                                     }
                                 
                                 }else{
-                                    if(isset($po_activity_log[$prev->po_id]['po_ex_fty']))
+                                    if(isset($po_activity_log[$prev->po_id]['data']))
                                     {
-                                        $prev->user = $po_activity_log[$prev->po_id]['po_ex_fty']->name ?? null;
-                                        $prev->created_at = $po_activity_log[$prev->po_id]['po_ex_fty']->created_at ?? null;
+                                        $prev->user = $po_activity_log[$prev->po_id]['data']->name ?? null;
+                                        $prev->created_at = $po_activity_log[$prev->po_id]['data']->created_at ?? null;
                                     }
                                     
                                 }
@@ -8890,23 +8909,23 @@ class ManagementReportBuilderController extends Controller
                                         }
                                     
                                     }else{
-                                        if($qty != 0)
-                                        {
-                                            if(isset($po_activity_log[$prev->po_id]['po_qty']))
+                                        // if($qty != 0)
+                                        // {
+                                            if(isset($po_activity_log[$prev->po_id]['data']))
                                             {
-                                                $prev->user = $po_activity_log[$prev->po_id]['po_qty']->name ?? null;
-                                                $prev->created_at = $po_activity_log[$prev->po_id]['po_qty']->created_at ?? null;
+                                                $prev->user = $po_activity_log[$prev->po_id]['data']->name ?? null;
+                                                $prev->created_at = $po_activity_log[$prev->po_id]['data']->created_at ?? null;
                                             }
-                                        }
-                                        if($value != 0)
-                                        {
-                                            if(isset($po_activity_log[$prev->po_id]['price']))
-                                            {
-                                                $prev->user = $po_activity_log[$prev->po_id]['price']->name ?? null;
-                                                $prev->created_at = $po_activity_log[$prev->po_id]['price']->created_at ?? null;
-                                            }
+                                        // }
+                                        // if($value != 0)
+                                        // {
+                                        //     if(isset($po_activity_log[$prev->po_id]['price']))
+                                        //     {
+                                        //         $prev->user = $po_activity_log[$prev->po_id]['price']->name ?? null;
+                                        //         $prev->created_at = $po_activity_log[$prev->po_id]['price']->created_at ?? null;
+                                        //     }
                                             
-                                        }
+                                        // }
                                     }
 
                                     if($value < 0)
@@ -9068,10 +9087,10 @@ class ManagementReportBuilderController extends Controller
                                         }
                                     
                                     }else{
-                                        if(isset($po_activity_log[$prev->po_id]['po_ex_fty']))
+                                        if(isset($po_activity_log[$prev->po_id]['data']))
                                         {
-                                            $prev->user = $po_activity_log[$prev->po_id]['po_ex_fty']->name ?? null;
-                                            $prev->created_at = $po_activity_log[$prev->po_id]['po_ex_fty']->created_at ?? null;
+                                            $prev->user = $po_activity_log[$prev->po_id]['data']->name ?? null;
+                                            $prev->created_at = $po_activity_log[$prev->po_id]['data']->created_at ?? null;
                                         }
                                         
                                     }
@@ -9337,22 +9356,22 @@ class ManagementReportBuilderController extends Controller
                     {
                         $curr->created_at = $curr->updated_at;
                     }else{
-                        if($qty != 0)
-                        {
-                            if(isset($po_activity_log[$curr->po_id]['po_qty']))
+                        // if($qty != 0)
+                        // {
+                            if(isset($po_activity_log[$curr->po_id]['data']))
                             {
-                                $curr->user = $po_activity_log[$curr->po_id]['po_qty']->name ?? null;
-                                $curr->created_at = $po_activity_log[$curr->po_id]['po_qty']->created_at ?? null;
+                                $curr->user = $po_activity_log[$curr->po_id]['data']->name ?? null;
+                                $curr->created_at = $po_activity_log[$curr->po_id]['data']->created_at ?? null;
                             }
-                        }
-                        if($value != 0)
-                        {
-                            if(isset($po_activity_log[$curr->po_id]['price']))
-                            {
-                                $curr->user = $po_activity_log[$curr->po_id]['price']->name ?? null;
-                                $curr->created_at = $po_activity_log[$curr->po_id]['price']->created_at ?? null;
-                            }  
-                        }
+                        // }
+                        // if($value != 0)
+                        // {
+                        //     if(isset($po_activity_log[$curr->po_id]['price']))
+                        //     {
+                        //         $curr->user = $po_activity_log[$curr->po_id]['price']->name ?? null;
+                        //         $curr->created_at = $po_activity_log[$curr->po_id]['price']->created_at ?? null;
+                        //     }  
+                        // }
                     }
                     if($value == 0) continue;
                     if($value > 0)

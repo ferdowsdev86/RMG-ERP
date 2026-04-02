@@ -3455,8 +3455,16 @@ class ManagementReportBuilderController extends Controller
         $invoice_stage_data = $this->invoice_stage_data();
         $bl_stage_data      = $this->bl_stage_data();
         $rcv_stage_data     = $this->rcv_stage_data();
-        // $bl_stage_data = collect($bl_stage_data)->where('overdue_status','no')->values();
-        // dd(collect($bl_stage_data)->where('overdue_status','yes')->sum('value'));
+
+        $current_month_overdue = $bl_stage_data->filter(function($item) {
+            $expected_plus_7 = date('Y-m-d', strtotime($item->expected_dt . ' +7 days'));
+            return $expected_plus_7 < $this->current_date;
+        })->values();
+
+        $current_month_overdue_invoices = $current_month_overdue->count() > 0 ? $current_month_overdue->pluck('export_id')->unique()->filter()->toArray() : [];
+
+        $current_month_overdue_data = count($current_month_overdue_invoices) > 0 ? $this->current_month_overdue_data($current_month_overdue_invoices) : [];
+        
         $total                                  = (Object) [];
         $total->order_stage_qty                 = collect($order_stage_data)->sum('qty');
         $total->order_stage_value               = round(collect($order_stage_data)->sum('value'));
@@ -3482,6 +3490,8 @@ class ManagementReportBuilderController extends Controller
         $total->on_time_receive                 = round(collect($rcv_stage_data)->whereBetween('actual_expected_dt',[$this->from_date,$this->to_date])->sum('value'));
         $total->due_receive                     = round($total->rcv_stage_value-$total->on_time_receive);
         $total->all_receivable_value            = round($total->confirm_stage_value+ $total->order_stage_value+ $total->po_stage_value +$total->overdue_value);
+        $total->current_month_overdue           = round(collect($current_month_overdue_data)->sum('total_value'));
+   
 
         // $month = date('M',strtotime($this->from_date));
         // $year = date('Y',strtotime($this->from_date));
@@ -3501,7 +3511,7 @@ class ManagementReportBuilderController extends Controller
         //     }
         // }
 
-        return compact('order_stage_data','po_stage_data','invoice_stage_data','bl_stage_data','rcv_stage_data','overdue_data','total');
+        return compact('order_stage_data','po_stage_data','invoice_stage_data','bl_stage_data','rcv_stage_data','overdue_data','total','current_month_overdue_data');
     }
 
     private function order_stage_data()
@@ -4280,23 +4290,9 @@ class ManagementReportBuilderController extends Controller
                         AND YEAR(expected_dt) = YEAR(CURDATE())
                     THEN DATE_ADD(expected_dt, INTERVAL 7 DAY)
                     ELSE expected_dt
-                END < ?
+                END <= ?
             ", ['2023-01-01', date('Y-m-t', strtotime(date('Y-m-01', strtotime($this->from_date)) . ' -1 day'))])
 
-            // ->whereRaw("DATE_ADD(e.bl_date, INTERVAL (COALESCE((CASE 
-            //     WHEN e.buyer_id = 44 AND e.bl_date <= '2025-11-30' THEN 90
-            //     WHEN e.ship_mode_id = '1' THEN ba.shipmode_air
-            //     WHEN e.ship_mode_id = '2' THEN ba.shipmode_sea
-            //     WHEN e.ship_mode_id = '11' THEN ba.shipmode_sea_air
-            //     ELSE NULL END),ba.ageing,mb.ageing,0)) DAY) >= ? 
-            // AND 
-            // DATE_ADD(e.bl_date, INTERVAL (COALESCE((CASE 
-            //     WHEN e.buyer_id = 44 AND e.bl_date <= '2025-11-30' THEN 90
-            //     WHEN e.ship_mode_id = '1' THEN ba.shipmode_air
-            //     WHEN e.ship_mode_id = '2' THEN ba.shipmode_sea
-            //     WHEN e.ship_mode_id = '11' THEN ba.shipmode_sea_air
-            //     ELSE NULL END),ba.ageing,mb.ageing,0)) DAY) < ?", 
-            // ['2023-01-01', date('Y-m-d')])
             ->when($this->unit_id != '',function($q){
                 $q->where('o.unit_id',$this->unit_id);
             })
@@ -4347,6 +4343,84 @@ class ManagementReportBuilderController extends Controller
 
         return $overDueData;
 
+    }
+
+    private function current_month_overdue_data($invoice_ids)
+    {
+        $erp_overdue_po = DB::table('mbmcomm.export_child_po_info as epo')
+            ->join('mr_purchase_order as x','epo.mr_purchase_order_id','x.po_id')
+            ->join('mr_order_entry as o','x.mr_order_entry_order_id','o.order_id')
+            ->join('hr_unit as u','o.unit_id','u.hr_unit_id')
+            ->join('mr_style as st','o.mr_style_stl_id','st.stl_id')
+            ->join('mbmcomm.export_master as e','epo.export_master_id','e.id')
+            ->join('cm_file as f', 'e.file_id', 'f.id')
+            ->join('hr_unit as fu', 'f.hr_unit', 'fu.hr_unit_id')
+            ->join('mr_buyer as mb', 'e.buyer_id', 'mb.b_id')
+             ->leftJoin('mbmcomm.setup_shipping_mode as ssm', 'e.ship_mode_id', '=', 'ssm.id')
+            ->leftJoin('cm_sales_contract as s', 'e.cm_sales_contract_id', 's.id')
+            ->leftJoin('bank as b', 's.lc_open_bank_id', 'b.id')
+            ->leftJoin('mbmcomm.elc as elc', 'e.elc_id', 'elc.id')
+            ->leftJoin('bank as leanb', 'elc.lean_bank_id', 'leanb.id')
+            ->leftJoin('mr_country as des', 'e.country_id', 'des.cnt_id')
+            ->leftJoin('mbmcomm.buyer_country_wise_ageing as ba',function($join){
+                $join->on('ba.buyer_id','=','e.buyer_id')->on('ba.country_id','=','des.cnt_id');
+            })
+            ->selectRaw("u.hr_unit_short_name as unit,mb.b_shortname as buyer,mb.b_id,o.order_id,o.order_code,des.cnt_name,x.po_id,x.po_no,x.po_qty,
+                epo.inv_qty as qty,epo.unit_price,epo.value,f.file_no,fu.hr_unit_short_name as file_unit,e.elc_no as contract_no, e.id as export_id,e.invoice_no,
+                COALESCE(b.short_code,leanb.short_code) as bank,e.total_invoice_value,e.ex_factory_date as invoice_ex_factory_date,e.bl_date,e.statement_date,
+                e.bank_sub_date as bsd,st.stl_no,
+                DATE_ADD(e.bl_date, INTERVAL (COALESCE((CASE 
+                WHEN e.buyer_id = 44 AND e.bl_date <= '2025-11-30' THEN 90
+                WHEN e.ship_mode_id = '1' THEN ba.shipmode_air
+                WHEN e.ship_mode_id = '2' THEN ba.shipmode_sea
+                WHEN e.ship_mode_id = '11' THEN ba.shipmode_sea_air
+                ELSE NULL END),ba.ageing,mb.ageing,0)) DAY) as expected_dt,e.invoice_date,ssm.shipping_mode_name as ship_mode,
+                CONCAT_WS('_',x.po_id,e.id) as po_invoice
+            ")
+            ->whereNotNull('e.bl_date')
+            ->where('e.dad_status',2)
+            ->whereIn('e.id',$invoice_ids)
+            ->get();
+
+        $overDueData = $erp_overdue_po->where('b_id','<>',174)->groupBy('b_id')->map(function($q){
+            $bdata = $q->first();
+            $buyer = (Object)[];
+            $buyer->b_name = $bdata->buyer;
+            $buyer->invoices = $q->groupBy('invoice_no')->map(function($i){
+                $invData = $i->first();
+                $invoice = (Object)[];
+                $invoice->fno = $invData->file_no;
+                $invoice->unit_name= $invData->unit;
+                $invoice->file_unit= $invData->file_unit;
+                $invoice->id = $invData->export_id;
+                $invoice->invno = $invData->invoice_no;
+                $invoice->invdt = $invData->invoice_date;
+                $invoice->b_name = $invData->buyer;
+                $invoice->bnk = $invData->bank;
+                $invoice->value = $invData->total_invoice_value;
+                $invoice->exp_fty_date = $invData->invoice_ex_factory_date;
+                $invoice->bl_date = $invData->bl_date;
+                $invoice->bsd = $invData->bsd;
+                $invoice->cnt_name = $invData->cnt_name;
+                $invoice->expected_dt = $invData->expected_dt;
+                $invoice->statement_date = $invData->statement_date;
+                $invoice->po_list = $i->map(function($p){
+                    return collect($p)->only(['po_no','unit_price','qty','value','order_code','stl_no'])->all();
+                })->values()->all();
+                $startDate = $invoice->expected_dt;
+                $endDate = date('Y-m-d');
+                $date1 = new DateTime($startDate);
+                $date2 = new DateTime($endDate);
+                $invoice->overdue_days  = $date2->diff($date1)->format('%a');
+                return $invoice;
+
+            })->values()->all();
+            $buyer->total_value = round(collect($buyer->invoices)->sum('value'),2);
+            $buyer->statement_rcv_total_value = round(collect($buyer->invoices)->whereNotNull('statement_date')->sum('value'),2);
+            return $buyer;
+        })->sortByDesc('total_value')->values();
+
+        return $overDueData;
     }
 
     public function monthlyReceivableLogDates(Request $request)

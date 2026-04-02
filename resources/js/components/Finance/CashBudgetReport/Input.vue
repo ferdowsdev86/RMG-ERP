@@ -744,13 +744,10 @@ export default {
     const today = new Date();
     const year = today.getFullYear();
     const month = String(today.getMonth() + 1).padStart(2, "0");
-
     // 🔥 set default month (important)
     this.filter.budget_month = `${year}-${month}`;
-
     // update display text
     this.getMonthYear();
-
     this.getData();
   },
   methods: {
@@ -865,7 +862,7 @@ export default {
         this.modalLoader = true;
         await axios
           .get("/accounting/budget/get-individual-input-data", {
-            params: { id: row.id, month: row.month, user_id: this.user_id },
+            params: { id: '', unit_id: row.unit_id, month: row.month, user_id: this.user_id },
           })
           .then((res) => {
             // console.log(res.data);
@@ -959,19 +956,20 @@ export default {
       console.log(this.filter.unit_id, this.unit_cost_centers);
     },
     async getData() {
-      this.data_loader = true;
-      this.budget_data = [];
-      await axios
-        .get("/accounting/budget/input-data", { params: this.filter })
-        .then((res) => {
-          // console.log(res);
-          this.budget_data = res.data.budget_data;
-          console.log(this.budget_data);
-          this.data_loader = false;
-        })
-        .catch((err) => {
-          console.log(err);
-        });
+      if(this.filter.budget_month){
+        this.data_loader = true;
+        this.budget_data = [];
+        await axios
+          .get("/accounting/budget/input-data", { params: this.filter })
+          .then((res) => {
+            this.budget_data = res.data.budget_data;
+            console.log(this.budget_data);
+            this.data_loader = false;
+          })
+          .catch((err) => {
+            console.log(err);
+          });  
+      }
     },
 
     refreshTable() {

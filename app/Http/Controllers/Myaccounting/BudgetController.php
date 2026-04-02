@@ -759,8 +759,7 @@ class BudgetController extends Controller
         return $data;
     }
 
-    public function getIndividualBudgetInputData(Request $req)
-    {
+    public function getIndividualBudgetInputData(Request $req){
         $qry = DB::table('pms.cash_budget_transfer as cbt')
             ->join('pms.cash_budget_transfer_child as cbtc', 'cbtc.cash_budget_transfer_id', 'cbt.id')
             ->join('pms.cash_budget_employee as cbe', 'cbe.cash_budget_transfer_child_id', 'cbtc.id')
@@ -776,15 +775,9 @@ class BudgetController extends Controller
                 'coa.code as coa_code',
                 'cbe.status'
             )
-            // ->where('cbe.budget_amount', '>', 0)
             ->where('cbt.month', $req->month)
+            ->where('cbt.unit_id', $req->unit_id)
             ->where('cbe.budget_input_by', $req->user_id)
-            ->when($req->unit_id, function($q) use ($req){
-                $q->where('cbt.unit_id', $req->unit_id);
-            })
-            ->when($req->id, function($q) use ($req){
-                $q->where('cbt.id', $req->id);
-            })
             ->get();
         return $qry;
     }
@@ -826,6 +819,7 @@ class BudgetController extends Controller
                     'budget_approved_by'
                 ])
                 ->where(function ($q) use ($cc_qry3) {
+                    // dd($cc_qry3);
                     $q->whereIn('cost_center_id', $cc_qry3);
                     if (auth()->user()->can(['Budget HOD Approve'])) {
                         $q->orWhereIn('status', [1, 4]);
@@ -850,43 +844,112 @@ class BudgetController extends Controller
                 ->get();
                 
                 if(auth()->user()->can('Budget Input')){
-                    $data = collect($budgetData)->whereIn('cost_center_id', $cc_qry3);
-                    $budgetData = $data->map(function ($item) use($units, $cost_centers) {
-                        $item['unit'] = $units[$item->unit_id]['hr_unit_short_name'];
-                        $item['cost_center'] = $cost_centers[$item->cost_center_id]['name'];
-                        $hasAnyMatch = false;
-                        $status = $budget_amount = $hod_approved_amount = $approved_amount = 0;
-                        $item['childs'] = collect($item['childs'])->map(function ($child) use (&$hasAnyMatch, &$status, &$budget_amount, &$hod_approved_amount, &$approved_amount) {
-                            
-                            if (empty($child['childs'])) {
-                                return $child;
-                            }
+                    // dd(34);
+                    $budgetData = DB::table('pms.cash_budget_employee as cbe')
+                    ->join('pms.cash_budget_transfer_child as cbtc', 'cbtc.id', 'cbe.cash_budget_transfer_child_id')
+                    ->join('pms.cash_budget_transfer as cbt', 'cbt.id', 'cbtc.cash_budget_transfer_id')
+                    ->join('hr_unit as un', 'un.hr_unit_id', 'cbt.unit_id')
+                    ->join('pms.cost_centres as cc', 'cc.id', 'cbt.cost_center_id')
+                    ->leftJoin('users as u', 'u.id', 'cbe.budget_input_by')
+                    ->leftJoin('users as u1', 'u1.id', 'cbe.budget_approved_by')
+                    ->leftJoin('users as u2', 'u2.id', 'cbe.hod_approved_by')
+                    ->select(
+                        DB::raw('sum(cbe.budget_amount) as budget_amount'),
+                        DB::raw('COALESCE(SUM(cbe.approved_amount), 0) as approved_amount'),
+                        DB::raw('COALESCE(SUM(cbe.hod_approved_amount), 0) as hod_approved_amount'),
+                        'cbt.id',
+                        'cbe.status',
+                        'cbe.created_at',
+                        'cbe.budget_input_by',
+                        'u1.name as budgetApprovedBy',
+                        'cbt.month',
+                        'cbt.cost_center_id',
+                        'cc.name as cost_center',
+                        'u2.name as hodApprovedBy',
+                        'u.name as budgetInputBy',
+                        'u.associate_id',
+                        'un.hr_unit_short_name as unit',
+                        'cbt.unit_id as unit_id'
+                    )
+                    ->where('cbe.budget_amount', '>', 0)
+                    ->when(auth()->user()->can(['Budget Approve']), function($q){
+                        $q->where('cbe.budget_amount', '>', 0);
+                    })
+                    ->when(!$auth_check, function ($q) use ($user_unit_id) {
+                        $q->where('cbt.unit_id', $user_unit_id);
+                    })
+                    ->when(!$auth_check, function ($q) use ($cost_center) {
+                        $q->where('cbt.cost_center_id', $cost_center->id);
+                    })
+                    ->when($req->unit_id, function ($q) use ($req) {
+                        $q->where('cbt.unit_id', $req->unit_id);
+                    })
+                    ->when($req->cost_center_id, function ($q) use ($req) {
+                        $q->where('cbt.cost_center_id', $req->cost_center_id);
+                    })
+                    ->when($req->budget_month, function ($q) use ($req) {
+                        $q->where('cbt.month', $req->budget_month);
+                    })
+                    ->orderBy('cbt.status', 'desc')
+                    ->orderBy('cbt.month', 'desc')
+                    ->whereIn('cbt.cost_center_id', $cc_qry3)
+                    ->groupBy(['cbe.budget_input_by', 'cbt.unit_id'])
+                    ->get();
 
-                            // check if any match exists
-                            $hasMatch = collect($child['childs'])
-                                ->contains(fn ($sub) => $sub['budget_input_by'] == auth()->id());
-                            if ($hasMatch) {
-                                $clc_childs = collect($child['childs'])->where('budget_input_by', auth()->id())
-                                ->values();
-                                $hasAnyMatch = true;
-                                $status = count($child['childs']) > 0 ? $clc_childs[0]['status'] : 0;
-                                $budget_amount += $clc_childs->sum('budget_amount');
-                                $hod_approved_amount += $clc_childs->sum('hod_approved_amount');
-                                $approved_amount += $clc_childs->sum('approved_amount');
-                            }
-
-                            // match থাকলে সব রাখো, না থাকলে empty []
-                            $child['childs'] = $hasMatch ? $child['childs'] : [];
-                            return $child;
-                        })->values();
-                        
-                        $item->has_budget_input = $hasAnyMatch;
-                        $item->status = $status == 1 ? 3 : $status;
-                        $item->budget_amount = $budget_amount;
-                        $item->hod_approved_amount = $hod_approved_amount;
-                        $item->approved_amount = $approved_amount;
+                    $unit_push = [];
+                    $budgetData = $budgetData->map(function ($item) use(&$unit_push){
+                        if ($item->budget_input_by != auth()->id() && !in_array($item->unit_id, $unit_push)){
+                            // make values empty (choose what "empty" means for you)
+                            $item->budget_amount = 0;
+                            $item->approved_amount = 0;
+                            $item->hod_approved_amount = 0;
+                            $item->budget_input_by = NULL;
+                            $item->budgetInputBy = NULL;
+                            $item->status = 0;
+                            $item->hodApprovedBy = NULL;
+                            $item->budgetApprovedBy = NULL; 
+                            array_push($unit_push, $item->unit_id);
+                        }
                         return $item;
                     });
+
+                    // $data = collect($budgetData)->values();
+                    // // dd($data);
+                    // $budgetData = $data->map(function ($item){
+                    //     $hasAnyMatch = false;
+                    //     $status = $budget_amount = $hod_approved_amount = $approved_amount = 0;
+                    //     $item['childs'] = collect($item['childs'])->map(function ($child) use (&$hasAnyMatch, &$status, &$budget_amount, &$hod_approved_amount, &$approved_amount) {
+                            
+                    //         if (empty($child['childs'])) {
+                    //             return $child;
+                    //         }
+
+                    //         // check if any match exists
+                    //         $hasMatch = collect($child['childs'])
+                    //             ->contains(fn ($sub) => $sub['budget_input_by'] == auth()->id());
+                    //         if ($hasMatch) {
+                    //             // dd(auth()->id());
+                    //             $clc_childs = collect($child['childs'])->where('budget_input_by', auth()->id())
+                    //             ->values();
+                    //             $hasAnyMatch = true;
+                    //             $status = count($child['childs']) > 0 ? $clc_childs[0]['status'] : 0;
+                    //             $budget_amount += $clc_childs->sum('budget_amount');
+                    //             $hod_approved_amount += $clc_childs->sum('hod_approved_amount');
+                    //             $approved_amount += $clc_childs->sum('approved_amount');
+                    //         }
+
+                    //         // keep if match, otherewise do empty
+                    //         $child['childs'] = $hasMatch ? $child['childs'] : [];
+                    //         return $child;
+                    //     })->values();
+                        
+                    //     $item->has_budget_input = $hasAnyMatch;
+                    //     $item->status = $status == 1 ? 3 : $status;
+                    //     $item->budget_amount = $budget_amount;
+                    //     $item->hod_approved_amount = $hod_approved_amount;
+                    //     $item->approved_amount = $approved_amount;
+                    //     return $item;
+                    // });
                 } else {
                     $budgetData = collect($budgetData)
                     ->whereIn('cost_center_id', $cc_qry3)

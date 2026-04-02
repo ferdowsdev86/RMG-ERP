@@ -28,9 +28,14 @@
                         </div>
                     </div> -->
                 </li>
-                <li style="width:70%">
+                <li style="width:40%">
                     <div class="panel-body text-center">
                         <h4 class="text-primary"><i class="fa fa-file"></i> HR Dashboard Report</h4>
+                    </div>
+                </li>
+                <li style="width:30%">
+                    <div class="panel-body text-center">
+                        <a v-if="fields.unit.length == 1" @click="openModalAttendance" class="btn btn-sm btn-outline-success"><i class="fa fa-file" aria-hidden="true"></i> {{ selectedUnit?.name }} Attendance Report</a>
                     </div>
                 </li>
            </ul>
@@ -432,9 +437,16 @@
                 <div class="col-12">
                     <div class="panel panel-info">
                         <div class="panel-heading">
-                            <h4>
-                                <i style="font-size: 18px;margin-right: 5px;background:#ececec;" class="fa" @click="details_expand = !details_expand" :class="details_expand ? 'fa-minus-square text-danger' : 'fa-plus-square text-success'"></i> Department Wise Details
-                            </h4>
+                            <div class="row">
+                                <div class="col">
+                                    <h4>
+                                        <i style="font-size: 18px;margin-right: 5px;background:#ececec;" class="fa" @click="details_expand = !details_expand" :class="details_expand ? 'fa-minus-square text-danger' : 'fa-plus-square text-success'"></i> Department Wise Details
+                                    </h4>
+                                </div>
+                                <div class="col text-right">
+                                    <a v-if="fields.unit.length == 1" @click="openModalAttendance" class="btn btn-sm btn-outline-success"><i class="fa fa-file" aria-hidden="true"></i> Attendance Report</a>
+                                </div>
+                            </div>
                         </div>
                         <div v-if="details_expand" class="panel-body">
                             <div class="order-table table-responsive" style="height: 500px;">
@@ -699,6 +711,315 @@
             </div>
           </div>
         </div>
+        <!-- attendance summary chart -->
+        <div class="modal right fade" id="attendanceDetailsModal" tabindex="-1" role="dialog" aria-labelledby="attendanceDetailsModal">
+          <div class="modal-dialog modal-lg right-modal-width" role="document" >
+            <div class="modal-content">
+                <div class="modal-header">
+                    <div class="row w-100">
+                        <div class="col-md-8 d-flex">
+                            <template>
+                                <a class="view prev_btn-job" data-toggle="tooltip" @click="closeModal('attendanceDetailsModal')" data-placement="top" title="" data-original-title="Back to Report">
+                                <i class="las la-chevron-left"></i>
+                                </a>
+                                <h5 class="modal-title right-modal-title text-center capitalize" id="modal-title-common"> Attendance Summary </h5>
+                                <a class="btn btn-sm btn-outline-success ml-5 mr-5" @click="printReport('att-result-content')"><i class="fa fa-print"></i> Print</a>
+                                <a @click="excelDownload('att-result-content', 'Attendance-Report')" class="btn btn-sm btn-outline-primary ml-5 mr-5"><i class="fa fa-file-excel-o"></i> Excel</a>
+                            </template>
+                        </div>
+                        <div class="col-md-4 d-flex justify-content-end">
+                            <div>
+                                <button type="button" class="close" data-dismiss="modal" aria-label="Close">
+                                <span aria-hidden="true">&times;</span>
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="modal-body" style="padding-top: 0;">
+                    <div v-if="attSummaryModal.loading" class="att_section">
+                        <div class="pageload report-section-fixed">
+                            <div class="animationLoading"><div id="container-loader"><div id="one"></div><div id="two"></div><div id="three"></div></div><div id="four"></div><div id="five"></div><div id="six"></div></div>
+                        </div>
+                    </div>
+                    <div v-else class="h-min-400">
+                        <div class="modal-content-result" id="att-result-content" style="margin-top: 10px;">
+                            <div class="container_top_section">
+                                <h3 class="text-center">Daily Attendance Summary Report</h3>
+                                <div class="row">
+                                    <div class="col-4">
+                                        <table class="table table-bordered" style="border: 0px;">
+                                            <tr>
+                                                <td class="table-active fwb">Date</td>
+                                                <td><b class="subhead-right-text">{{ fields.report_date }}</b></td>
+                                            </tr>
+                                            <tr>
+                                                <td class="table-active fwb">Unit</td>
+                                                <td><b class="subhead-right-text">{{ selectedUnit?.name }}</b></td>
+                                            </tr> 
+                                            <tr>
+                                                <td class="table-active fwb">On-roll Operator</td>
+                                                <td><b class="subhead-right-text">{{ load_data?.summary?.operator || 0 }}</b></td>
+                                            </tr>
+                                            <tr>
+                                                <td class="table-active fwb">Present Operator</td>
+                                                <td><b class="subhead-right-text">{{ load_data?.summary?.present_operator || 0 }}</b></td>
+                                            </tr>
+                                            <tr>
+                                                <td class="table-active fwb">On-roll MMR</td>
+                                                <td><b class="subhead-right-text">
+                                                    <a class="text-primary" @click="onClickOprSummaryModal('onroll_mmr')">{{ load_data?.summary?.onroll_mmr || 0 }}</a>
+                                                </b></td>
+                                            </tr>
+                                            <tr>
+                                                <td class="table-active fwb">Present MMR</td>
+                                                <td><b class="subhead-right-text">
+                                                    <a class="text-primary" @click="onClickOprSummaryModal('present_mmr')">{{ load_data?.summary?.present_mmr || 0 }}</a>
+                                                </b></td>
+                                            </tr> 
+                                            <tr>
+                                                <td class="table-active fwb">Operator Absent(%)</td>
+                                                <td><b class="subhead-right-text">{{ load_data?.summary?.operator_absent_percent || 0 }}%</b></td>
+                                            </tr> 
+                                            <tr>
+                                                <td class="table-active fwb">Total Absent(%)</td>
+                                                <td><b class="subhead-right-text">{{ load_data?.summary?.absent_percent || 0 }}%</b></td>
+                                            </tr>        
+                                        </table>
+                                        
+                                    </div>
+                                    <div class="col-8">
+                                        <table class="table table-bordered">
+                                            <thead>
+                                                <tr class="table-success">
+                                                  <th>OT/NonOT</th>
+                                                  <th>Shift</th>
+                                                  <th>Total Employee</th>
+                                                  <th>Present</th>
+                                                  <th>Absent</th>
+                                                  <th>Holiday</th>
+                                                  <th>Leave</th>
+                                                  <th>Absent (%)</th>
+                                                </tr>
+                                            </thead>
+
+                                            <tbody>
+                                                <template v-for="(shifts, key) in attSummaryModal.summary">
+
+                                                  <!-- SHIFT ROWS -->
+                                                  <tr v-for="(row, index) in shifts" :key="index">
+
+                                                    <!-- OT / NON OT -->
+                                                    <td v-if="index === 0" :rowspan="shifts.length + 1">
+                                                      {{ key == 1 ? 'OT' : 'NonOT' }}
+                                                    </td>
+
+                                                    <!-- SHIFT -->
+                                                    <td>{{ index === 1 ? 'Night' : 'Day' }}</td>
+
+                                                    <td>{{ row.emp }}</td>
+                                                    <td>{{ row.present }}</td>
+                                                    <td>{{ row.absent }}</td>
+                                                    <td>{{ row.holiday }}</td>
+                                                    <td>{{ row.leave }}</td>
+                                                    <td>{{ row.absent_pct }}</td>
+                                                  </tr>
+
+                                                  <!-- GROUP TOTAL -->
+                                                  <tr class="table-info">
+                                                    <td><b>Total</b></td>
+
+                                                    <td>{{ groupTotal(shifts).emp }}</td>
+                                                    <td>{{ groupTotal(shifts).present }}</td>
+                                                    <td>{{ groupTotal(shifts).absent }}</td>
+                                                    <td>{{ groupTotal(shifts).holiday }}</td>
+                                                    <td>{{ groupTotal(shifts).leave }}</td>
+                                                    <td>
+                                                      {{ groupAbsent(shifts) }}
+                                                    </td>
+                                                    
+                                                  </tr>
+
+                                                </template>
+
+                                                <!-- FINAL TOTAL -->
+                                                <tr class="table-active">
+                                                  <th colspan="2">Total</th>
+
+                                                  <th>{{ grand.emp }}</th>
+                                                  <th>{{ grand.present }}</th>
+                                                  <th>{{ grand.absent }}</th>
+                                                  <th>{{ grand.holiday }}</th>
+                                                  <th>{{ grand.leave }}</th>
+
+                                                  <th>
+                                                    {{ load_data?.summary?.absent_percent || 0 }}
+                                                  </th>
+                                                </tr>
+
+                                            </tbody>
+                                        </table>
+                                    </div>
+                                </div>
+                            </div>                            
+                            <div class="container_content_section">
+                                <div class="order-table table-responsive print-full-height">
+                                    <table class="table table-bordered" id="main-summary-table">
+                                        <thead class="table-info sticky-top-operator">
+                                            <tr>
+                                                <th class="center vertical-align">Unit</th>
+                                                <th class="center vertical-align">Department</th>
+                                                <th class="center vertical-align">Section</th>
+                                                <th class="center vertical-align">Sub-Section</th>
+                                                <th class="center vertical-align">Employee</th>
+
+                                                <th class="center vertical-align">OT</th>
+                                                <th class="center vertical-align">Non OT</th>
+                                                <th class="center vertical-align">Salary</th>
+                                                <th class="center vertical-align">Present</th>
+                                                <th class="center vertical-align">Absent</th>
+                                                <th v-if="nightAllow" class="center vertical-align">Night Shift</th>
+                                                <th class="center vertical-align nowrap">Holiday & Leave</th>
+                                                <th class="center vertical-align">Absent%</th>
+                                                <th class="center vertical-align nowrap">Salary Absent</th>
+                                            </tr>
+                                        </thead>
+
+                                        <tbody>
+                                          <template v-for="unitId in fields.unit">
+                                            <template
+                                              v-if="load_data?.data?.getDepartmentSummary?.[unitId]"
+                                            >
+                                              <template
+                                                v-for="(dept, deptIndex) in load_data.data.getDepartmentSummary[unitId].data"
+                                                
+                                              >
+                                                <template
+                                                  v-for="(sec, secIndex) in dept.data"
+                                                  
+                                                >
+                                                  <tr
+                                                    v-for="(sub, subIndex) in sec.data"
+                                                    
+                                                  >
+
+                                                    <!-- UNIT -->
+                                                    <td
+                                                      v-if="deptIndex === 0 && secIndex === 0 && subIndex === 0"
+                                                      :rowspan="load_data.data.getDepartmentSummary[unitId].rowspan"
+                                                      class="center align-middle"
+                                                    >
+                                                        <a class="text-primary"
+                                                            @click="onClickEmpDetails({
+                                                              unitId: unitId
+                                                            })"
+                                                        >
+                                                            {{ load_data.data.getDepartmentSummary[unitId].unit_name }}
+                                                        </a>
+                                                    </td>
+
+                                                    <!-- DEPARTMENT -->
+                                                    <td
+                                                      v-if="secIndex === 0 && subIndex === 0"
+                                                      :rowspan="dept.rowspan"
+                                                      class="align-middle"
+                                                    >
+                                                        <a class="text-primary"
+                                                            @click="onClickEmpDetails({
+                                                              unitId: unitId,
+                                                              department: { id: dept.department_id, name: dept.department_name }
+                                                            })"
+                                                        >
+                                                            {{ dept.department_name }}
+                                                        </a>
+                                                      
+                                                    </td>
+
+                                                    <!-- SECTION -->
+                                                    <td
+                                                      v-if="subIndex === 0"
+                                                      :rowspan="sec.rowspan"
+                                                      class="align-middle"
+                                                    >
+                                                        <a class="text-primary"
+                                                            @click="onClickEmpDetails({
+                                                              unitId: unitId,
+                                                              department: { id: dept.department_id, name: dept.name },
+                                                              section: { id: sec.section_id, name: sec.section_name }
+                                                            })"
+                                                        >
+                                                            {{ sec.section_name }}
+                                                        </a>
+                                                    </td>
+
+                                                    <!-- SUB-SECTION -->
+                                                    <td>
+                                                      <a class="text-primary"
+                                                        @click="onClickEmpDetails({
+                                                          unitId: unitId,
+                                                          department: { id: dept.department_id, name: dept.name },
+                                                          section: { id: sec.section_id, name: sec.name },
+                                                          subsection: { id: sub.subsection_id, name: sub.subsection_name }
+                                                        })"
+                                                      >
+                                                        {{ sub.subsection_name }}
+                                                      </a>
+                                                    </td>
+
+                                                    <!-- EMPLOYEE -->
+                                                    <td class="text-right">
+                                                      {{ sub.employee }}
+                                                    </td>
+
+                                                    <td class="text-center">{{ sub.ot }}</td>
+                                                    <td class="text-center">{{ sub.nonot }}</td>
+                                                    <td class="text-right">
+                                                        <template v-if="attributes.salary_access">{{ numberFormat(sub.salary) }}</template>
+                                                    </td>
+                                                    <td class="text-center">{{ sub.present }}</td>
+                                                    <td class="text-center">{{ sub.absent }}</td>
+                                                    <td v-if="nightAllow" class="text-center">{{ sub.night_absent }}</td>
+                                                    <td class="text-center">{{ sub.holiday_leave }}</td>
+                                                    <td class="text-center">{{ sub.absent_pct }}</td>
+                                                    <td class="text-right text-danger">
+                                                        <template v-if="attributes.salary_access">{{ numberFormat(sub.absent_salary) }}</template>
+                                                    </td>
+
+                                                  </tr>
+                                                </template>
+                                              </template>
+                                            </template>
+                                          </template>
+                                        </tbody>
+                                        <tfoot class="table-info sticky-bottom">
+                                            <tr>
+                                                <th class="text-center" colspan="4">Total</th>
+                                                <th class="text-center">{{ load_data?.summary?.employees || 0 }}</th>
+                                                <th class="text-center">{{ otStats.ot.count }}</th>
+                                                <th class="text-center">{{ otStats.non_ot.count }}</th>
+                                                <th class="text-right">
+                                                    <template v-if="attributes.salary_access">{{ numberFormat(load_data?.summary?.total_salary) || 0 }}</template>
+                                                </th>
+                                                <th class="text-center">{{ load_data?.summary?.present || 0 }}</th>
+                                                <th class="text-center">{{ load_data?.summary?.absent || 0 }}</th>
+                                                <th v-if="nightAllow" class="text-center">{{ load_data?.summary?.night_absent || 0 }}</th>
+                                                <th class="text-center">{{ load_data?.summary?.leave_holiday || 0 }}</th>
+                                                <th class="text-center">{{ load_data?.summary?.absent_percent || 0 }}</th>
+                                                <th class="text-right text-danger">
+                                                    <template v-if="attributes.salary_access">{{ numberFormat(load_data?.summary?.absent_salary) || 0 }}</template>
+                                                </th>
+                                            </tr>
+                                        </tfoot>
+                                    </table>
+                                </div>     
+                            </div>                            
+                        </div>
+                    </div>
+                </div>
+
+            </div>
+          </div>
+        </div>
         <!-- operator modal department -> section -> subsection mmr/absent -->
         <div class="modal right fade" id="operatorSummaryModal" tabindex="-1" role="dialog" aria-labelledby="operatorSummaryModal">
           <div class="modal-dialog modal-lg right-modal-operator" role="document" >
@@ -918,7 +1239,7 @@
                             <h5 class="modal-title right-modal-title text-center capitalize" id="modal-title-common"> Employee List - {{ employeeModal?.title || '' }} </h5>
                         </div>
                         <div class="col-md-4 d-flex justify-content-end">
-                            <a @click="excelDownload()" class="btn btn-sm btn-success"> <i class="fa fa-file-excel-o"></i> Excel</a>
+                            <a @click="excelDownload('printArea', 'Employee-List')" class="btn btn-sm btn-success"> <i class="fa fa-file-excel-o"></i> Excel</a>
                             &nbsp; &nbsp;
                                 <button type="button" class="close" data-dismiss="modal" aria-label="Close">
                                 <span aria-hidden="true">&times;</span>
@@ -995,6 +1316,7 @@
 <script>
 import moment from 'moment';
 import * as XLSX from "xlsx-js-style";
+import SimplePrint from "simple-print";
 import * as echarts from 'echarts/core';
 import { BarChart, PieChart, LineChart, CustomChart, SunburstChart, TreeChart } from 'echarts/charts';
 import { TooltipComponent, GridComponent, TitleComponent, LegendComponent, DataZoomComponent, ToolboxComponent, VisualMapComponent } from 'echarts/components';
@@ -1015,9 +1337,10 @@ export default {
             pageLoader: false,
             details_expand: false,
             unitList: [],
+            selectedUnit:null,
             fields: {
                 report_date: '',
-                unit: [1,2,3],
+                unit: [],
             },
             load_data: {
                 loader: true,
@@ -1054,6 +1377,12 @@ export default {
                 loading: false,
                 title: null,
                 category: null,
+                data: null
+            },
+            attSummaryModal: {
+                loading: false,
+                title: null,
+                summary: {},
                 data: null
             },
             collapsedMap: {},
@@ -1246,7 +1575,23 @@ export default {
             const otherAbsent = totalAbsent - operatorAbsent;
 
             return `Operator - ${operatorAbsent} , Other - ${otherAbsent}`;
-        }
+        },
+        grand() {
+          let sum = { emp: 0, present: 0, absent: 0, holiday: 0, leave: 0, night_absent: 0 };
+
+          Object.values(this.attSummaryModal.summary).forEach(shifts => {
+            shifts.forEach(r => {
+              sum.emp += r.emp;
+              sum.present += r.present;
+              sum.absent += r.absent;
+              sum.holiday += r.holiday;
+              sum.leave += r.leave;
+              sum.night_absent += r.night_absent;
+            });
+          });
+
+          return sum;
+        },
     },
     methods: {
 
@@ -3980,6 +4325,7 @@ export default {
         },
         unitChangeBtn(unitId) {
             this.fields.unit = [unitId];
+            this.selectedUnit = this.attributes.units[unitId];
             this.unit_check_all = this.fields.unit.length === this.unitList.length;
             this.loadUnitLoadWiseData();
         },
@@ -3992,6 +4338,7 @@ export default {
                 this.fields.unit = this.unitList.map(unit => Number(unit.id));
             }*/
             this.unit_check_all = true;
+            this.selectedUnit = null;
             this.fields.unit = this.unitList.map(unit => Number(unit.id));
             this.loadUnitLoadWiseData();
         },
@@ -4083,8 +4430,8 @@ export default {
           this.operatorSummaryModal.data = result;
           this.operatorSummaryModal.loading = false;
         },
-        excelDownload() {
-          const table = document.getElementById("printArea");
+        excelDownload(id, reportName) {
+          const table = document.getElementById(id);
           const worksheet = XLSX.utils.table_to_sheet(table);
           const workbook = XLSX.utils.book_new();
 
@@ -4128,7 +4475,7 @@ export default {
           worksheet["!cols"] = Array.from({ length: colCount }, () => ({ wch: 15 }));
 
           XLSX.utils.book_append_sheet(workbook, worksheet, "Sheet1");
-          XLSX.writeFile(workbook, "Employee-List.xlsx");
+          XLSX.writeFile(workbook, reportName+".xlsx");
         },
 
         async onClickEmpDetails({
@@ -4188,8 +4535,42 @@ export default {
           } finally {
             this.employeeModal.loading = false;
           }
-        }
-        
+        },
+
+        openModalAttendance() {
+            $("#attendanceDetailsModal").modal('show');
+            this.attSummaryModal.loading = true;
+            let unit = Object.values(this.fields.unit)[0];
+            this.attSummaryModal.summary = this.load_data.data.attSummary[unit];
+            this.attSummaryModal.loading = false;
+        },
+        groupTotal(shifts) {
+          return shifts.reduce((sum, r) => {
+            sum.emp += r.emp;
+            sum.present += r.present;
+            sum.absent += r.absent;
+            sum.holiday += r.holiday;
+            sum.leave += r.leave;
+            sum.night_absent += r.night_absent;
+            return sum;
+          }, { emp: 0, present: 0, absent: 0, holiday: 0, leave: 0, night_absent: 0 });
+        },
+        groupAbsent(shifts) {
+          const g = this.groupTotal(shifts);
+          const denom = (g.emp - g.night_absent) || 1;
+          return ((g.absent / denom) * 100).toFixed(2);
+        },
+        printReport(id) {
+            var base_url = window.location.origin;
+            var print = new SimplePrint({
+                styles: [
+                    base_url + "/assets/css/bootstrap-5-2-0.css",
+                    base_url + "/assets/css/print/hr/custom-report.css",
+                ],
+                copyTagClasses: true,
+            });
+            print.render(document.getElementById(id));
+        },
     },
 };
 </script>
@@ -4574,7 +4955,7 @@ export default {
     }
     .chartModalContent{
         height:auto;width: 100%;left: 0%;top: 20px;background: #fff;box-shadow: rgb(71 70 70) 0px 0px 5px 2px;border-radius: 10px;min-height: 100px;margin-bottom: 20px;
-    }
+    }   
     .right-modal-width {
         width: 95% !important;
     }
@@ -4604,6 +4985,9 @@ export default {
         bottom: 0;
         background: #d6e9f9;
         z-index: 1;
+    }
+    .print-full-height {
+        height: 500px;
     }
     /*.tree-chart {
       width: 100%;

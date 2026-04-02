@@ -876,12 +876,12 @@
                                                 <th class="center vertical-align">OT</th>
                                                 <th class="center vertical-align">Non OT</th>
                                                 <th class="center vertical-align">Salary</th>
-                                                <th class="center vertical-align">Present</th>
+                                                <!-- <th class="center vertical-align">Present</th> -->
                                                 <th class="center vertical-align">Absent</th>
                                                 <th v-if="nightAllow" class="center vertical-align">Night Shift</th>
                                                 <th class="center vertical-align nowrap">Holiday & Leave</th>
                                                 <th class="center vertical-align">Absent%</th>
-                                                <th class="center vertical-align nowrap">Salary Absent</th>
+                                                <!-- <th class="center vertical-align nowrap">Salary Absent</th> -->
                                             </tr>
                                         </thead>
 
@@ -973,17 +973,17 @@
 
                                                     <td class="text-center">{{ sub.ot }}</td>
                                                     <td class="text-center">{{ sub.nonot }}</td>
-                                                    <td class="text-right">
+                                                    <!-- <td class="text-right">
                                                         <template v-if="attributes.salary_access">{{ numberFormat(sub.salary) }}</template>
-                                                    </td>
+                                                    </td> -->
                                                     <td class="text-center">{{ sub.present }}</td>
                                                     <td class="text-center">{{ sub.absent }}</td>
                                                     <td v-if="nightAllow" class="text-center">{{ sub.night_absent }}</td>
                                                     <td class="text-center">{{ sub.holiday_leave }}</td>
                                                     <td class="text-center">{{ sub.absent_pct }}</td>
-                                                    <td class="text-right text-danger">
+                                                    <!-- <td class="text-right text-danger">
                                                         <template v-if="attributes.salary_access">{{ numberFormat(sub.absent_salary) }}</template>
-                                                    </td>
+                                                    </td> -->
 
                                                   </tr>
                                                 </template>
@@ -997,17 +997,17 @@
                                                 <th class="text-center">{{ load_data?.summary?.employees || 0 }}</th>
                                                 <th class="text-center">{{ otStats.ot.count }}</th>
                                                 <th class="text-center">{{ otStats.non_ot.count }}</th>
-                                                <th class="text-right">
+                                                <!-- <th class="text-right">
                                                     <template v-if="attributes.salary_access">{{ numberFormat(load_data?.summary?.total_salary) || 0 }}</template>
-                                                </th>
+                                                </th> -->
                                                 <th class="text-center">{{ load_data?.summary?.present || 0 }}</th>
                                                 <th class="text-center">{{ load_data?.summary?.absent || 0 }}</th>
                                                 <th v-if="nightAllow" class="text-center">{{ load_data?.summary?.night_absent || 0 }}</th>
                                                 <th class="text-center">{{ load_data?.summary?.leave_holiday || 0 }}</th>
                                                 <th class="text-center">{{ load_data?.summary?.absent_percent || 0 }}</th>
-                                                <th class="text-right text-danger">
+                                                <!-- <th class="text-right text-danger">
                                                     <template v-if="attributes.salary_access">{{ numberFormat(load_data?.summary?.absent_salary) || 0 }}</template>
-                                                </th>
+                                                </th> -->
                                             </tr>
                                         </tfoot>
                                     </table>

@@ -377,72 +377,301 @@ class CostOfMaterialReportController extends Controller
         // $purchaseOrders = DB::table('mbmcomm.export_child_po_info as a')
         
         if($request->criteria == 1) {
-            $purchaseOrders = DB::table('daily_productions as dp')
-                ->leftJoin('mr_order_entry as o', 'dp.order_id', '=', 'o.order_id')
-                ->leftJoin('mbmcomm.export_child_po_info as a', 'a.mr_order_entry_order_id', 'o.order_id')
-                ->leftJoin('mr_order_bom_other_costing as ct', 'ct.mr_order_entry_order_id', 'o.order_id')
-                ->leftJoin('cm_sales_contract as sc', 'sc.id', 'o.sales_contract_id')
-                ->leftJoin('cm_file as fl', 'fl.id', 'sc.file_no_id')
-                // join cm_sales_contract with sales_contract_id
-                ->leftjoin('mr_brand as br', 'br.br_id', '=', 'o.mr_brand_br_id')
-                ->leftjoin('mr_style as st', 'o.mr_style_stl_id', '=', 'st.stl_id')
-                ->leftjoin('mr_purchase_order as d', 'a.mr_purchase_order_id', '=', 'd.po_id')
-                ->leftJoin('mbmcomm.export_master as e', 'a.export_master_id', '=', 'e.id')
-                ->leftJoin('cm_file as f', 'e.file_id', '=', 'f.id')
-                ->leftJoin('mr_country as c', 'e.country_id', '=', 'c.cnt_id')
-                ->leftJoin('mr_material_color as clr', 'd.clr_id', '=', 'clr.clr_id')
-                // ->leftJoin('daily_productions as dp','d.po_id','dp.po_id')
-                ->selectRaw("d.po_id,d.po_no,COALESCE(e.item, st.stl_description) as product_category,st.stl_no as style,o.order_id,o.order_qty,o.mr_buyer_b_id as buyer_id,o.unit_id,
-                    o.prod_unit, o.order_status, o.os_status, 
-                    DATE_FORMAT(STR_TO_DATE(CONCAT(o.order_year, '-', LPAD(o.order_month, 2, '0'), '-01'), '%Y-%m-%d'), '%M') AS month,
-                    o.order_id, o.order_code as mbm_order, o.order_qty, ct.agent_fob, sc.lc_contract_no, fl.file_no, br.br_name, d.po_qty, st.unit_wise_stl_smv, st.unit_wise_production_smv,
-                    REPLACE(FORMAT((d.po_qty * a.unit_price),2),',','') as po_value,c.cnt_name as country,
-                    (CASE WHEN clr.clr_addt_name THEN CONCAT(clr.clr_name,' (',clr.clr_addt_name,')') ELSE clr.clr_name END) as color,
-                    SUM(CASE WHEN dp.mr_operation_type_id = 1 AND dp.status = 'Out' THEN dp.prod_qty ELSE 0 END) as cutting_qty,
-                    SUM(CASE WHEN dp.mr_operation_type_id = 2 AND dp.status = 'Out' THEN dp.prod_qty ELSE 0 END) as sewing_qty,
-                    SUM(CASE WHEN dp.mr_operation_type_id = 9 AND dp.status = 'Out' THEN dp.prod_qty ELSE 0 END) as wash_qty,
-                    SUM(CASE WHEN dp.mr_operation_type_id = 3 AND dp.status = 'Out' THEN dp.prod_qty ELSE 0 END) as finishing_qty,
-                    GROUP_CONCAT(DISTINCT  CASE WHEN dp.mr_operation_type_id = 2 AND dp.status = 'Out' THEN dp.pt_daily_line_target_id END SEPARATOR ', ') as pt_daily_line_target_id,
-                    SUM(a.inv_qty) as ship_qty,
-                    SUM(a.value) as ship_value,
-                    ROUND(SUM(a.value)/SUM(a.inv_qty), 2) as ship_unit_price,
-                    CASE WHEN o.factory_unit_id = 16 THEN o.unit_id WHEN o.factory_unit_id IN (1,2,3) THEN o.factory_unit_id ELSE o.prod_unit END as _unit_id
-                ")
-                // ->where('e.is_hub','<>',1)
-                ->when($request->criteria == 1 && $from_date && $to_date,function($q) use ($from_date,$to_date){
-                    $q->whereBetween('dp.prod_date', [$from_date,$to_date])
-                        ->where('dp.mr_operation_type_id', Line::OPR_SEWING)
-                        ->where('dp.status', 'Out');
-                    // $q->where('dp.prod_date', '<=', $to_date);
-                })
-                ->when($request->criteria == 2 && $from_date && $to_date,function($q) use ($from_date,$to_date){
-                    $q->whereBetween('o.order_delivery_date',[$from_date,$to_date]);
-                })
-                ->when($request->criteria == 3 && $from_date && $to_date,function($q) use ($from_date,$to_date){
-                    $q->whereBetween('e.finance_vessel_sail ',[$from_date,$to_date]);
-                })
-                // ->when(in_array($request->criteria, [2, 3]), function ($q) {
-                //     $q->where('o.order_status', 'Completed');
-                // })
-                ->when(count($unit_ids) == 1 && $unit_ids[0] == -1, function ($q) {
-                    $q->whereIn('o.unit_id', [1, 2, 3]);
-                })
-                ->when(count($unit_ids) > 0 && $unit_ids[0] != -1, function($q) use ($unit_ids){
-                    $q->whereIn('o.unit_id',$unit_ids);
-                })
-                ->when(count($buyer_ids) > 0,function($q) use ($buyer_ids){
-                    $q->whereIn('e.buyer_id',$buyer_ids);
-                })
-                ->when($po_id,function($q) use ($po_id){
-                    $q->where('d.po_id',$po_id);
-                })
-                ->when($order_id,function($q) use ($order_id){
-                    $q->where('o.order_id',$order_id);
-                })
-                // ->where('a.mr_purchase_order_id',43495)
-                ->orderByRaw("STR_TO_DATE(CONCAT(o.order_year, '-', LPAD(o.order_month, 2, '0'), '-01'), '%Y-%m-%d') ASC")
-                ->groupBy('o.order_id')
-                ->get();
+            // $purchaseOrders = DB::table('daily_productions as dp')
+            //     ->leftJoin('mr_order_entry as o', 'dp.order_id', '=', 'o.order_id')
+            //     ->leftJoin('mbmcomm.export_child_po_info as a', 'a.mr_order_entry_order_id', 'o.order_id')
+            //     ->leftJoin('mr_order_bom_other_costing as ct', 'ct.mr_order_entry_order_id', 'o.order_id')
+            //     ->leftJoin('cm_sales_contract as sc', 'sc.id', 'o.sales_contract_id')
+            //     ->leftJoin('cm_file as fl', 'fl.id', 'sc.file_no_id')
+            //     // join cm_sales_contract with sales_contract_id
+            //     ->leftjoin('mr_brand as br', 'br.br_id', '=', 'o.mr_brand_br_id')
+            //     ->leftjoin('mr_style as st', 'o.mr_style_stl_id', '=', 'st.stl_id')
+            //     ->leftjoin('mr_purchase_order as d', 'a.mr_purchase_order_id', '=', 'd.po_id')
+            //     ->leftJoin('mbmcomm.export_master as e', 'a.export_master_id', '=', 'e.id')
+            //     ->leftJoin('cm_file as f', 'e.file_id', '=', 'f.id')
+            //     ->leftJoin('mr_country as c', 'e.country_id', '=', 'c.cnt_id')
+            //     ->leftJoin('mr_material_color as clr', 'd.clr_id', '=', 'clr.clr_id')
+            //     // ->leftJoin('daily_productions as dp','d.po_id','dp.po_id')
+            //     ->selectRaw("d.po_id,d.po_no,COALESCE(e.item, st.stl_description) as product_category,st.stl_no as style,o.order_id,o.order_qty,o.mr_buyer_b_id as buyer_id,o.unit_id,
+            //         o.prod_unit, o.order_status, o.os_status, 
+            //         DATE_FORMAT(STR_TO_DATE(CONCAT(o.order_year, '-', LPAD(o.order_month, 2, '0'), '-01'), '%Y-%m-%d'), '%M') AS month,
+            //         o.order_id, o.order_code as mbm_order, o.order_qty, ct.agent_fob, sc.lc_contract_no, fl.file_no, br.br_name, d.po_qty, st.unit_wise_stl_smv, st.unit_wise_production_smv,
+            //         REPLACE(FORMAT((d.po_qty * a.unit_price),2),',','') as po_value,c.cnt_name as country,
+            //         (CASE WHEN clr.clr_addt_name THEN CONCAT(clr.clr_name,' (',clr.clr_addt_name,')') ELSE clr.clr_name END) as color,
+            //         SUM(CASE WHEN dp.mr_operation_type_id = 1 AND dp.status = 'Out' THEN dp.prod_qty ELSE 0 END) as cutting_qty,
+            //         SUM(CASE WHEN dp.mr_operation_type_id = 2 AND dp.status = 'Out' THEN dp.prod_qty ELSE 0 END) as sewing_qty,
+            //         SUM(CASE WHEN dp.mr_operation_type_id = 9 AND dp.status = 'Out' THEN dp.prod_qty ELSE 0 END) as wash_qty,
+            //         SUM(CASE WHEN dp.mr_operation_type_id = 3 AND dp.status = 'Out' THEN dp.prod_qty ELSE 0 END) as finishing_qty,
+            //         GROUP_CONCAT(DISTINCT  CASE WHEN dp.mr_operation_type_id = 2 AND dp.status = 'Out' THEN dp.pt_daily_line_target_id END SEPARATOR ', ') as pt_daily_line_target_id,
+            //         SUM(a.inv_qty) as ship_qty,
+            //         SUM(a.value) as ship_value,
+            //         ROUND(SUM(a.value)/SUM(a.inv_qty), 2) as ship_unit_price,
+            //         CASE WHEN o.factory_unit_id = 16 THEN o.unit_id WHEN o.factory_unit_id IN (1,2,3) THEN o.factory_unit_id ELSE o.prod_unit END as _unit_id
+            //     ")
+            //     // ->where('e.is_hub','<>',1)
+            //     ->when($request->criteria == 1 && $from_date && $to_date,function($q) use ($from_date,$to_date){
+            //         $q->whereBetween('dp.prod_date', [$from_date,$to_date])
+            //             ->where('dp.mr_operation_type_id', Line::OPR_SEWING)
+            //             ->where('dp.status', 'Out');
+            //         // $q->where('dp.prod_date', '<=', $to_date);
+            //     })
+            //     ->when($request->criteria == 2 && $from_date && $to_date,function($q) use ($from_date,$to_date){
+            //         $q->whereBetween('o.order_delivery_date',[$from_date,$to_date]);
+            //     })
+            //     ->when($request->criteria == 3 && $from_date && $to_date,function($q) use ($from_date,$to_date){
+            //         $q->whereBetween('e.finance_vessel_sail ',[$from_date,$to_date]);
+            //     })
+            //     // ->when(in_array($request->criteria, [2, 3]), function ($q) {
+            //     //     $q->where('o.order_status', 'Completed');
+            //     // })
+            //     ->when(count($unit_ids) == 1 && $unit_ids[0] == -1, function ($q) {
+            //         $q->whereIn('o.unit_id', [1, 2, 3]);
+            //     })
+            //     ->when(count($unit_ids) > 0 && $unit_ids[0] != -1, function($q) use ($unit_ids){
+            //         $q->whereIn('o.unit_id',$unit_ids);
+            //     })
+            //     ->when(count($buyer_ids) > 0,function($q) use ($buyer_ids){
+            //         $q->whereIn('e.buyer_id',$buyer_ids);
+            //     })
+            //     ->when($po_id,function($q) use ($po_id){
+            //         $q->where('d.po_id',$po_id);
+            //     })
+            //     ->when($order_id,function($q) use ($order_id){
+            //         $q->where('o.order_id',$order_id);
+            //     })
+            //     // ->where('a.mr_purchase_order_id',43495)
+            //     ->orderByRaw("STR_TO_DATE(CONCAT(o.order_year, '-', LPAD(o.order_month, 2, '0'), '-01'), '%Y-%m-%d') ASC")
+            //     ->groupBy('o.order_id')
+            //     ->get();
+
+            // $purchaseOrders = DB::table('mr_order_entry as o')
+            //                     ->leftJoin('mr_brand as br', 'br.br_id', '=', 'o.mr_brand_br_id')
+            //                     ->leftJoin('mr_style as st', 'o.mr_style_stl_id', '=', 'st.stl_id')
+            //                     ->leftJoin('mr_order_bom_other_costing as ct', 'ct.mr_order_entry_order_id', 'o.order_id')
+            //                     ->leftJoin('cm_sales_contract as sc', 'sc.id', 'o.sales_contract_id')
+            //                     ->leftJoin('cm_file as fl', 'fl.id', 'sc.file_no_id')
+
+            //                     // Production Subquery (already good)
+            //                     ->leftJoinSub(
+            //                         DB::table('daily_productions')
+            //                             ->select('order_id')
+            //                             ->selectRaw("SUM(CASE WHEN mr_operation_type_id = 1 AND status = 'Out' THEN prod_qty ELSE 0 END) as cutting_qty")
+            //                             ->selectRaw("SUM(CASE WHEN mr_operation_type_id = 2 AND status = 'Out' THEN prod_qty ELSE 0 END) as sewing_qty")
+            //                             ->selectRaw("SUM(CASE WHEN mr_operation_type_id = 9 AND status = 'Out' THEN prod_qty ELSE 0 END) as wash_qty")
+            //                             ->selectRaw("SUM(CASE WHEN mr_operation_type_id = 3 AND status = 'Out' THEN prod_qty ELSE 0 END) as finishing_qty")
+            //                             ->selectRaw("GROUP_CONCAT(DISTINCT CASE WHEN mr_operation_type_id = 2 AND status = 'Out' THEN pt_daily_line_target_id END SEPARATOR ', ') as pt_daily_line_target_id")
+            //                             ->when($request->criteria == 1 && $from_date && $to_date, function ($q) use ($from_date, $to_date) {
+            //                                 $q->whereBetween('prod_date', [$from_date, $to_date])
+            //                                 ->where('mr_operation_type_id', Line::OPR_SEWING)
+            //                                 ->where('status', 'Out');
+            //                             })
+            //                             ->groupBy('order_id'),
+            //                         'prod',
+            //                         'prod.order_id',
+            //                         '=',
+            //                         'o.order_id'
+            //                     )
+
+            //                     // === SHIPMENT / PO Aggregated Subquery (Most Important Fix) ===
+            //                     ->leftJoinSub(
+            //                         DB::table('mbmcomm.export_child_po_info as a')
+            //                             ->leftJoin('mr_purchase_order as d', 'a.mr_purchase_order_id', '=', 'd.po_id')
+            //                             ->leftJoin('mbmcomm.export_master as e', 'a.export_master_id', '=', 'e.id')
+            //                             ->leftJoin('cm_file as f', 'e.file_id', '=', 'f.id')
+            //                             ->leftJoin('mr_country as c', 'e.country_id', '=', 'c.cnt_id')
+            //                             ->leftJoin('mr_material_color as clr', 'd.clr_id', '=', 'clr.clr_id')
+            //                             ->select('a.mr_order_entry_order_id as order_id')
+            //                             ->selectRaw("GROUP_CONCAT(DISTINCT d.po_id) as po_ids")
+            //                             ->selectRaw("GROUP_CONCAT(DISTINCT d.po_no) as po_nos")
+            //                             ->selectRaw("SUM(a.inv_qty) as ship_qty")
+            //                             ->selectRaw("SUM(a.value) as ship_value")
+            //                             ->selectRaw("ROUND(SUM(a.value) / NULLIF(SUM(a.inv_qty), 0), 2) as ship_unit_price")
+            //                             ->selectRaw("MAX(c.cnt_name) as country")                    // or GROUP_CONCAT if multiple
+            //                             ->selectRaw("GROUP_CONCAT(DISTINCT 
+            //                                 CASE WHEN clr.clr_addt_name 
+            //                                     THEN CONCAT(clr.clr_name, ' (', clr.clr_addt_name, ')') 
+            //                                     ELSE clr.clr_name 
+            //                                 END) as colors")
+            //                             ->selectRaw("SUM(d.po_qty) as total_po_qty")
+            //                             ->selectRaw("MAX(COALESCE(e.item, '')) as product_category_from_export")
+            //                             ->groupBy('a.mr_order_entry_order_id'),
+            //                         'ship',
+            //                         'ship.order_id',
+            //                         '=',
+            //                         'o.order_id'
+            //                     )
+
+            //                     ->selectRaw("
+            //                         o.order_id,
+            //                         o.order_code as mbm_order,
+            //                         o.order_qty,
+            //                         o.mr_buyer_b_id as buyer_id,
+            //                         o.unit_id,
+            //                         o.prod_unit,
+            //                         o.order_status,
+            //                         o.os_status,
+            //                         DATE_FORMAT(STR_TO_DATE(CONCAT(o.order_year, '-', LPAD(o.order_month, 2, '0'), '-01'), '%Y-%m-%d'), '%M') AS month,
+
+            //                         br.br_name,
+            //                         st.stl_no as style,
+            //                         st.stl_description,
+            //                         COALESCE(ship.product_category_from_export, st.stl_description) as product_category,
+
+            //                         ct.agent_fob,
+            //                         sc.lc_contract_no,
+            //                         fl.file_no,
+
+            //                         ship.po_ids,
+            //                         ship.po_nos,
+            //                         ship.total_po_qty as po_qty,
+            //                         ship.ship_qty,
+            //                         ship.ship_value,
+            //                         ship.ship_unit_price,
+            //                         ship.country,
+            //                         ship.colors as color,
+
+            //                         COALESCE(prod.cutting_qty, 0) as cutting_qty,
+            //                         COALESCE(prod.sewing_qty, 0) as sewing_qty,
+            //                         COALESCE(prod.wash_qty, 0) as wash_qty,
+            //                         COALESCE(prod.finishing_qty, 0) as finishing_qty,
+            //                         prod.pt_daily_line_target_id,
+
+            //                         CASE WHEN o.factory_unit_id = 16 THEN o.unit_id 
+            //                             WHEN o.factory_unit_id IN (1,2,3) THEN o.factory_unit_id 
+            //                             ELSE o.prod_unit 
+            //                         END as _unit_id
+            //                     ")
+
+            //                     ->when($order_id, function($q) use ($order_id) {
+            //                         $q->where('o.order_id', $order_id);
+            //                     })
+            //                     ->when($request->criteria == 2 && $from_date && $to_date, function($q) use ($from_date, $to_date) {
+            //                         $q->whereBetween('o.order_delivery_date', [$from_date, $to_date]);
+            //                     })
+            //                     ->when($request->criteria == 3 && $from_date && $to_date, function($q) use ($from_date, $to_date) {
+            //                         $q->whereBetween('e.finance_vessel_sail', [$from_date, $to_date]);   // Note: e is now inside subquery
+            //                     })
+
+            //                     ->groupBy('o.order_id')        // Now safe because all aggregations are inside subqueries
+            //                     ->orderByRaw("STR_TO_DATE(CONCAT(o.order_year, '-', LPAD(o.order_month, 2, '0'), '-01'), '%Y-%m-%d') ASC")
+            //                     ->get();
+
+            $purchaseOrders = DB::table('mr_order_entry as o')
+                                ->leftJoin('mr_brand as br', 'br.br_id', '=', 'o.mr_brand_br_id')
+                                ->leftJoin('mr_style as st', 'o.mr_style_stl_id', '=', 'st.stl_id')
+                                ->leftJoin('mr_order_bom_other_costing as ct', 'ct.mr_order_entry_order_id', 'o.order_id')
+                                ->leftJoin('cm_sales_contract as sc', 'sc.id', 'o.sales_contract_id')
+                                ->leftJoin('cm_file as fl', 'fl.id', 'sc.file_no_id')
+                                ->leftJoinSub(
+                                    DB::table('daily_productions as dp')
+                                        ->select('dp.order_id')
+                                        ->selectRaw("SUM(CASE WHEN dp.mr_operation_type_id = 1 AND dp.status = 'Out' THEN dp.prod_qty ELSE 0 END) as cutting_qty")
+                                        ->selectRaw("SUM(CASE WHEN dp.mr_operation_type_id = 2 AND dp.status = 'Out' THEN dp.prod_qty ELSE 0 END) as sewing_qty")
+                                        ->selectRaw("SUM(CASE WHEN dp.mr_operation_type_id = 9 AND dp.status = 'Out' THEN dp.prod_qty ELSE 0 END) as wash_qty")
+                                        ->selectRaw("SUM(CASE WHEN dp.mr_operation_type_id = 3 AND dp.status = 'Out' THEN dp.prod_qty ELSE 0 END) as finishing_qty")
+                                        ->selectRaw("GROUP_CONCAT(DISTINCT CASE WHEN dp.mr_operation_type_id = 2 AND dp.status = 'Out' THEN dp.pt_daily_line_target_id END SEPARATOR ', ') as pt_daily_line_target_id")
+                                        ->when($request->criteria == 1 && $from_date && $to_date, function ($q) use ($from_date, $to_date) {
+                                            $q->whereBetween('dp.prod_date', [$from_date, $to_date])
+                                            ->where('dp.mr_operation_type_id', Line::OPR_SEWING)
+                                            ->where('dp.status', 'Out');
+                                        })
+                                        ->groupBy('dp.order_id'),
+                                    'prod',
+                                    'prod.order_id',
+                                    '=',
+                                    'o.order_id'
+                                )
+                                ->leftJoinSub(
+                                    DB::table('mbmcomm.export_child_po_info as a')
+                                        ->leftJoin('mr_purchase_order as d', 'a.mr_purchase_order_id', '=', 'd.po_id')
+                                        ->leftJoin('mbmcomm.export_master as e', 'a.export_master_id', '=', 'e.id')
+                                        ->leftJoin('mr_country as c', 'e.country_id', '=', 'c.cnt_id')
+                                        ->leftJoin('mr_material_color as clr', 'd.clr_id', '=', 'clr.clr_id')
+
+                                        ->select('a.mr_order_entry_order_id as order_id')
+                                        ->selectRaw('MAX(d.po_id) as po_id')
+                                        ->selectRaw('MAX(d.po_no) as po_no')
+                                        ->selectRaw('SUM(d.po_qty) as po_qty')
+                                        ->selectRaw('SUM(a.inv_qty) as ship_qty')
+                                        ->selectRaw('SUM(a.value) as ship_value')
+                                        ->selectRaw('ROUND(SUM(a.value) / NULLIF(SUM(a.inv_qty), 0), 2) as ship_unit_price')
+                                        ->selectRaw('MAX(c.cnt_name) as country')
+                                        ->selectRaw('MAX(e.item) as product_category_from_export')
+                                        ->selectRaw("GROUP_CONCAT(DISTINCT 
+                                            CASE 
+                                                WHEN clr.clr_addt_name IS NOT NULL AND clr.clr_addt_name <> '' 
+                                                THEN CONCAT(clr.clr_name, ' (', clr.clr_addt_name, ')') 
+                                                ELSE clr.clr_name 
+                                            END SEPARATOR ', ') as color")
+                                        ->selectRaw("REPLACE(FORMAT(SUM(COALESCE(d.po_qty,0) * COALESCE(a.unit_price,0)), 2), ',', '') as po_value")
+
+                                        ->groupBy('a.mr_order_entry_order_id'),
+                                    'ship',
+                                    'ship.order_id',
+                                    '=',
+                                    'o.order_id'
+                                )
+
+                                ->selectRaw("
+                                    ship.po_id,
+                                    ship.po_no,
+                                    COALESCE(ship.product_category_from_export, st.stl_description) as product_category,
+                                    st.stl_no as style,
+                                    o.order_id,
+                                    o.order_qty,
+                                    o.mr_buyer_b_id as buyer_id,
+                                    o.unit_id,
+                                    o.prod_unit,
+                                    o.order_status,
+                                    o.os_status,
+                                    DATE_FORMAT(STR_TO_DATE(CONCAT(o.order_year, '-', LPAD(o.order_month, 2, '0'), '-01'), '%Y-%m-%d'), '%M') AS month,
+                                    o.order_code as mbm_order,
+                                    ct.agent_fob,
+                                    sc.lc_contract_no,
+                                    fl.file_no,
+                                    br.br_name,
+                                    ship.po_qty as po_qty,
+                                    st.unit_wise_stl_smv,
+                                    st.unit_wise_production_smv,
+                                    ship.po_value,
+                                    ship.country,
+                                    ship.color,
+                                    COALESCE(prod.cutting_qty, 0) as cutting_qty,
+                                    COALESCE(prod.sewing_qty, 0) as sewing_qty,
+                                    COALESCE(prod.wash_qty, 0) as wash_qty,
+                                    COALESCE(prod.finishing_qty, 0) as finishing_qty,
+                                    prod.pt_daily_line_target_id,
+                                    ship.ship_qty,
+                                    ship.ship_value,
+                                    ship.ship_unit_price,
+                                    CASE 
+                                        WHEN o.factory_unit_id = 16 THEN o.unit_id 
+                                        WHEN o.factory_unit_id IN (1,2,3) THEN o.factory_unit_id 
+                                        ELSE o.prod_unit 
+                                    END as _unit_id
+                                ")
+                                ->when($order_id, function($q) use ($order_id) {
+                                    $q->where('o.order_id', $order_id);
+                                })
+                                ->when($po_id, function($q) use ($po_id) {
+                                    $q->where('ship.po_id', $po_id);
+                                })
+                                ->when($request->criteria == 2 && $from_date && $to_date, function($q) use ($from_date, $to_date) {
+                                    $q->whereBetween('o.order_delivery_date', [$from_date, $to_date]);
+                                })
+                                ->when(count($unit_ids) == 1 && $unit_ids[0] == -1, function ($q) {
+                                    $q->whereIn('o.unit_id', [1, 2, 3]);
+                                })
+                                ->when(count($unit_ids) > 0 && $unit_ids[0] != -1, function($q) use ($unit_ids){
+                                    $q->whereIn('o.unit_id', $unit_ids);
+                                })
+                                ->when(count($buyer_ids) > 0, function($q) use ($buyer_ids){
+                                    $q->whereIn('o.mr_buyer_b_id', $buyer_ids);
+                                })
+
+                                ->groupBy('o.order_id')
+                                ->orderByRaw("STR_TO_DATE(CONCAT(o.order_year, '-', LPAD(o.order_month, 2, '0'), '-01'), '%Y-%m-%d') ASC")
+                                ->get();
         }else{
             $purchaseOrders = DB::table('mr_order_entry as o')
                 ->join('mbmcomm.export_child_po_info as a', 'a.mr_order_entry_order_id', 'o.order_id')

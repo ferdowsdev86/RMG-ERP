@@ -72,13 +72,13 @@
                                                             class="fa fa-arrow-down" aria-hidden="true"></i></button>
                                                 </div>
                                                 <div class="col-8" style="padding-top: 0px;">
-                                                    <a target="_blank" type="button" class="btn btn-sm btn-danger text-white" data-bs-toggle="tooltip" data-bs-placement="top" data-bs-original-title="MBM Shrinkage Report" :href="`${currentUrl}&action=download&type=3`"> <i class="las la-file-excel"></i></a>
+                                                    <button target="_blank" type="button" class="btn btn-sm btn-danger text-white" data-bs-toggle="tooltip" data-bs-placement="top" data-bs-original-title="MBM Shrinkage Report" @click="downloadPdf(currentUrl, 3)" :href="`${currentUrl}&action=download&type=3`"> <i class="las la-file-excel"></i></button>
 
-                                                    <a target="_blank" type="button" class="btn btn-sm btn-info text-white" data-bs-toggle="tooltip" data-bs-placement="top" data-bs-original-title="MBM Shrinkage Report" :href="`${currentUrl}&action=download&type=2`"> <i class="las la-file-excel"></i></a>
+                                                    <button target="_blank" type="button" class="btn btn-sm btn-info text-white" data-bs-toggle="tooltip" data-bs-placement="top" data-bs-original-title="MBM Shrinkage Report" @click="downloadExcel(currentUrl, 2)" :href="`${currentUrl}&action=download&type=2`"> <i class="las la-file-excel"></i></button>
 
-                                                    <a target="_blank" type="button" class="btn btn-sm btn-success text-white" data-bs-toggle="tooltip" data-bs-placement="top" data-bs-original-title="Shrinkage Report" :href="`${currentUrl}&action=download&type=1`"> <i class="las la-file-excel"></i></a>
+                                                    <button target="_blank" type="button" class="btn btn-sm btn-success text-white" data-bs-toggle="tooltip" data-bs-placement="top" data-bs-original-title="Shrinkage Report" @click="downloadExcel(currentUrl, 1)" :href="`${currentUrl}&action=download&type=1`"> <i class="las la-file-excel"></i></button>
 
-                                                    <a target="_blank" type="button" class="btn btn-sm btn-warning text-white" data-bs-toggle="tooltip" data-bs-placement="top" data-bs-original-title="CEIL Shrinkage Report" :href="`${currentUrl}&action=download&type=4`"> <i class="las la-file-excel"></i></a>
+                                                    <button target="_blank" type="button" class="btn btn-sm btn-warning text-white" data-bs-toggle="tooltip" data-bs-placement="top" data-bs-original-title="CEIL Shrinkage Report" @click="downloadExcel(currentUrl, 4)" :href="`${currentUrl}&action=download&type=4`"> <i class="las la-file-excel"></i></button>
 
                                                     <a @click="allPrint = true" class="btn btn-sm btn-secondary hidden-print text-white" id="slip" data-toggle="tooltip" data-placement="bottom" title="Slip Print" data-original-title="Slip Print">
                                                         <i class="fa fa-barcode" aria-hidden="true"></i>
@@ -1673,6 +1673,77 @@
             }
         },
         methods: {
+            // Download Excel
+            async downloadExcel(currentUrl, type = 2) {
+                await this.downloadFile(currentUrl, type, 'excel');
+            },
+
+            // Download PDF
+            async downloadPdf(currentUrl, type = 2) {
+                await this.downloadFile(currentUrl, type, 'pdf');
+            },
+
+            // Reusable common method
+            async downloadFile(currentUrl, type, fileFormat) {
+                try {
+                    $.notify("Requesting for download...", "info");
+                    console.log(`Downloading ${fileFormat.toUpperCase()} with type:`, type);
+
+                    // Parse the long original GET URL
+                    const urlObj = new URL(currentUrl);
+                    const params = new URLSearchParams(urlObj.search);
+
+                    // Build POST data
+                    const postData = {
+                        unit_id: params.get('unit_id') || 1,
+                        challan_id: params.getAll('challan_id[]'),
+                        color_id: params.getAll('color_id[]'),
+                        article_id: params.getAll('article_id[]'),
+                        rolls: params.getAll('rolls[]'),
+                        action: 'download',
+                        type: type,
+                        format: fileFormat   // 'excel' or 'pdf'
+                    };
+
+                    // Make POST request
+                    const response = await axios.post(
+                        urlObj.origin + urlObj.pathname,   // same endpoint as before
+                        postData,
+                        {
+                        responseType: 'blob',            // Important for files
+                        headers: {
+                            'Content-Type': 'application/json',
+                        }
+                        }
+                    );
+
+                    // Set file extension and MIME type
+                    let fileExtension = 'xlsx';
+                    let mimeType = 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet';
+
+                    if (fileFormat === 'pdf') {
+                        fileExtension = 'pdf';
+                        mimeType = 'application/pdf';
+                    }
+
+                    // Create downloadable blob
+                    const blob = new Blob([response.data], { type: mimeType });
+
+                    const downloadUrl = window.URL.createObjectURL(blob);
+                    const link = document.createElement('a');
+                    link.href = downloadUrl;
+                    link.setAttribute('download', `shade_shrinkage_report_type${type}.${fileExtension}`);
+                    document.body.appendChild(link);
+                    $.notify("Download started!", "success")
+                    link.click();
+                    link.remove();
+                    window.URL.revokeObjectURL(downloadUrl);
+
+                } catch (error) {
+                    console.error(`Failed to download ${fileFormat.toUpperCase()}:`, error);
+                    alert(`Failed to download the ${fileFormat.toUpperCase()} file. Please try again.`);
+                }
+            },
             openMailDispatchModal() {
                 this.isMailModalOpen = true;
             },

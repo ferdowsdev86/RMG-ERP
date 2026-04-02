@@ -2617,8 +2617,14 @@ class TopSheetController extends Controller
                     }
 
                     if (!isset($mtdPlanTarget[$dKey][$item->hr_floor_id][$item->hr_line_id])) { // REPLACE WITH SNAPSHOT
-                        $mtdPlanTarget[$dKey][$item->hr_floor_id][$item->hr_line_id] = !is_null($snapshotPlanTarget) ? $snapshotPlanTarget : $item->plan_target;
+                        $mtdPlanTarget[$dKey][$item->hr_floor_id][$item->hr_line_id] = !is_null($snapshotPlanTarget) ? $snapshotPlanTarget : 0;
+                        
+                        // if ($dKey == '2026-03-29' && $item->hr_floor_id == 89) {
+                        //     dump($item->hr_line_id.' = '. $snapshotPlanTarget . ' | ' .$item->plan_target);
+                        // }
                     }
+
+                    
 
                     if (!isset($mtdOutput[$dKey][$item->hr_floor_id])) {
                         $mtdOutput[$dKey][$item->hr_floor_id] = 0;
@@ -2749,6 +2755,10 @@ class TopSheetController extends Controller
                         $mtdPlanTarget[$dKey][$item->hr_floor_id][$item->hr_line_id] = $item->plan_target;
                     }
 
+                    // if ($dKey == '2026-03-29' && $item->hr_floor_id == 89) {
+                    //     dump($item->hr_line_id.' = '.$item->plan_target);
+                    // }
+
                     if (!isset($mtdOutput[$dKey][$item->hr_floor_id])) {
                         $mtdOutput[$dKey][$item->hr_floor_id] = 0;
                     }
@@ -2844,15 +2854,20 @@ class TopSheetController extends Controller
         })->toArray();
 
         $result = [];
+        // echo "<pre>";
+        // die;
+        // $mtdPlanTarget = collect($mtdPlanTarget)->values()->toArray();
+        // dump($mtdPlanTarget);
         foreach ($mtdPlanTarget as $date => $items) {
             foreach ($items as $id => $value) {
                 if (!isset($result[$id])) {
                     $result[$id] = 0;
                 }
-                $result[$id] += $value;
+                $result[$id] = $result[$id] + $value;
             }
         }
         $mtdPlanTarget = $result;
+        // dd($mtdPlanTarget, true);
         unset($result);
 
 
@@ -3580,6 +3595,7 @@ class TopSheetController extends Controller
             $floorWiseData[$floor_id]['mtd_present_mp'] = $mtdTotalManPower[$floor_id];
             // dd($mtdTotalManPower);
 
+            // dd($currentDateSanpshot);
             if (is_null($currentDateSanpshot)) { // generated
                 $floorWiseData[$floor_id]['plan_target'] = $planTargetByFloor[$floor_id];// if present date data is generated
                 
@@ -3587,6 +3603,7 @@ class TopSheetController extends Controller
                 $mtdPlanTarget[$floor_id] = $mtdPlanTarget[$floor_id] - $floorPlanTarget[$floor_id] + $planTargetByFloor[$floor_id];
             } else { // snapshot
                 $floorWiseData[$floor_id]['plan_target'] = $floorPlanTarget[$floor_id]; // if present date data is snapshot
+                // dump($floor_id, $planTargetByFloor[$floor_id], $mtdPlanTarget[$floor_id]);
             }
 
             // REPLACE WITH SNAPSHOT IF ANY

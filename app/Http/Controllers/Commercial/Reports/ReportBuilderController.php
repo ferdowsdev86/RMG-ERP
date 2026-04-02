@@ -3858,7 +3858,8 @@ class ReportBuilderController extends Controller
             DB::raw("DATE_FORMAT(e.statement_date,'%d-%b-%y') as st_date"),
             DB::raw("DATE_FORMAT(e.eta_destination_date,'%d-%b-%y') as eta_date"),
             DB::raw("DATE_FORMAT(e.payment_due_date,'%d-%b-%y') as pd_date"),
-            DB::raw("DATE_FORMAT(e.certificate_origin_date,'%d-%b-%y') as co_date")
+            DB::raw("DATE_FORMAT(e.certificate_origin_date,'%d-%b-%y') as co_date"),
+            DB::raw("DATE_FORMAT(e.fr_dt,'%d-%b-%y') as fr_date"),
             )
             ->where('e.is_hub','<>',1)
             ->where('e.mr_sample_courier','<>',1)

@@ -990,7 +990,7 @@ class ShadeShrinkageController extends Controller
                 $query = $query->whereIn('fcr.aw_clr_id', $referenceClrIds);
             }
 
-            if (isset($request->rolls)) {
+            if (!empty($request->rolls)) {
                 // $rolls = explode(',', $request->rolls);
 
                 $query = $query->whereIn('fcr.roll_no', $request->rolls);
@@ -1019,6 +1019,8 @@ class ShadeShrinkageController extends Controller
             $data['inspection_data'] = $query->orderBy('shrinkage_group', 'asc')
                                             ->orderBy('shade', 'asc')
                                             ->get();
+
+            // dd(DB::getQueryLog(), $data['inspection_data']);
 
             // dd($data['inspection_data']);
             if (count(null_clean_array($data['inspection_data']->pluck('wash_type')->unique()->toArray())) > 1) {

@@ -200,14 +200,7 @@
                                 </div>
                             </div>
                         </div>
-                       
-
-
-
-                       
                     </template>
-                    
-                       
                 </div>
             </div>
         </div>
@@ -695,17 +688,11 @@
                                             <tr>
                                                 <td colspan="14"><b>Total</b></td>
                                                 <td colspan="3" style="text-align: center;"><b><b>
-                                                    {{ numberFormat((monthData[details_key][monthKey]?.data[details_stage]).reduce((total,po) => Number(total)+
-                                                   (po.modification === 'yes' ? Number(Math.abs(po.diff_qty)) : Number(po.qty)),0),2)  }}
-                                                    ({{ numberFormat((monthData[details_key][monthKey]?.data[details_stage]).reduce((total,po) => Number(total)+Number(po.modification === 'no' ? po.qty : 0),0),2) }}+
-                                                    {{ numberFormat((monthData[details_key][monthKey]?.data[details_stage]).reduce((total,po) => Number(total)+(po.modification === 'yes' ? Number(Math.abs(po.diff_qty)) : 0),0),2) }})
+                                                    {{ numberFormat((monthData[details_key][monthKey]?.data[details_stage]).reduce((total,po) => Number(total)+ Number(Math.abs(po.diff_qty)),0),2) }}
                                                 </b></b></td>
                                                 
                                                 <td colspan="3" style="text-align: right;"><b>
-                                                    {{ numberFormat((monthData[details_key][monthKey]?.data[details_stage]).reduce((total,po) => Number(total)+
-                                                   (po.modification === 'yes' ? Number(Math.abs(po.diff_value)) : Number(po.value)),0),2)  }}
-                                                    ({{ numberFormat((monthData[details_key][monthKey]?.data[details_stage]).reduce((total,po) => Number(total)+Number(po.modification === 'no' ? po.value : 0),0),2) }}+
-                                                    {{ numberFormat((monthData[details_key][monthKey]?.data[details_stage]).reduce((total,po) => Number(total)+(po.modification === 'yes' ? Number(Math.abs(po.diff_value)) : 0),0),2) }})
+                                                    {{ numberFormat((monthData[details_key][monthKey]?.data[details_stage]).reduce((total,po) => Number(total)+ Number(Math.abs(po.diff_value)),0),2) }}
                                                 </b></td>
                                                 <td colspan="17"></td>
                                             </tr>
@@ -801,16 +788,10 @@
                                             <tr>
                                                 <td colspan="14"><b>Total</b></td>
                                                 <td colspan="3" style="text-align: center;"><b><b>
-                                                    {{ numberFormat((monthData[details_key][monthKey]?.data[details_stage]).reduce((total,po) => Number(total)+
-                                                   (po.modification === 'yes' ? Number(Math.abs(po.diff_qty)) : Number(po.qty)),0),2)  }}
-                                                    ({{ numberFormat((monthData[details_key][monthKey]?.data[details_stage]).reduce((total,po) => Number(total)+Number(po.modification === 'no' ? po.qty : 0),0),2) }}+
-                                                    {{ numberFormat((monthData[details_key][monthKey]?.data[details_stage]).reduce((total,po) => Number(total)+(po.modification === 'yes' ? Number(Math.abs(po.diff_qty)) : 0),0),2) }})
+                                                    {{ numberFormat((monthData[details_key][monthKey]?.data[details_stage]).reduce((total,po) => Number(total)+Number(Math.abs(po.diff_qty)),0),2) }}
                                                 </b></b></td>
                                                 <td colspan="3" style="text-align: right;"><b>
-                                                    {{ numberFormat((monthData[details_key][monthKey]?.data[details_stage]).reduce((total,po) => Number(total)+
-                                                   (po.modification === 'yes' ? Number(Math.abs(po.diff_value)) : Number(po.value)),0),2)  }}
-                                                    ({{ numberFormat((monthData[details_key][monthKey]?.data[details_stage]).reduce((total,po) => Number(total)+Number(po.modification === 'no' ? po.value : 0),0),2) }}+
-                                                    {{ numberFormat((monthData[details_key][monthKey]?.data[details_stage]).reduce((total,po) => Number(total)+(po.modification === 'yes' ? Number(Math.abs(po.diff_value)) : 0),0),2) }})
+                                                  {{ numberFormat((monthData[details_key][monthKey]?.data[details_stage]).reduce((total,po) => Number(total)+Number(Math.abs(po.diff_value)),0),2) }}
                                                 </b></td>
                                                 <td colspan="17"></td>
                                             </tr>

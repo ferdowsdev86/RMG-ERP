@@ -643,7 +643,7 @@ class EmployeeAllocationController extends Controller
                         ->orWhere('emp.associate_id', 'LIKE', "%{$search}%")
                         ->orWhere('emp.as_name', 'LIKE', "%{$search}%");
                 })
-                ->where('emp.as_status', 1)
+                // ->where('emp.as_status', 1)
                 ->select(
                     'emp.as_id as id',
                     'emp.as_name as name',

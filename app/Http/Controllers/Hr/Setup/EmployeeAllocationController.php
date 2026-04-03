@@ -781,10 +781,12 @@ class EmployeeAllocationController extends Controller
             $incentiveData = DB::table('hr_line_incentive_list as li')
                 ->join('hr_unit as u', 'u.hr_unit_id', '=', 'li.unit_id')
                 ->leftJoin('hr_line as l', 'l.hr_line_id', '=', 'li.line_id')
+                ->leftJoin('users as us', 'us.id', '=', 'li.created_by')
                 ->select(
                     'li.*',
                     'u.hr_unit_name as unit_name',
-                    'l.*'
+                    'l.*',
+                    'us.name as received_by'
                 )
                 ->where('li.id', $id)
                 ->first();

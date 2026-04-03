@@ -1591,6 +1591,11 @@ export default {
                 });
         },
         color_wise_insertion(item) {
+            if (item.warehouse_id == null && item.receiver_unit_id == 2) {
+                $.notify("Specify warehouse before proceeding initial inventory!", "error");
+
+                return;
+            }
             this.btnLoader = false;
             this.fields = {};
             this.filter_supplier_roll_no = [];

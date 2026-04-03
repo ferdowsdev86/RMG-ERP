@@ -1,0 +1,140 @@
+/* Page setup */
+@page {
+    size: A4;
+    margin: 5mm;
+}
+
+/* PRINT MODE */
+@media print {
+
+    /* Hide unwanted elements */
+    .hidden-print {
+        display: none !important;
+    }
+
+    /* Reset everything */
+    * {
+        overflow: visible !important;
+        box-sizing: border-box;
+        font-family: Poppins, sans-serif;
+        font-size: 9px;
+        line-height: 1.4;
+    }
+
+    html, body {
+        height: auto !important;
+        margin: 0 !important;
+        padding: 0 !important;
+    }
+
+    /* FIX BOOTSTRAP FLEX BREAKING PRINT */
+    .row {
+        display: block !important;
+        width: 100% !important;
+        clear: both;
+      }
+
+      .col-4 {
+        width: 33.33% !important;
+        float: left !important;
+      }
+
+      .col-8 {
+        width: 66.66% !important;
+        float: left !important;
+      }
+
+    /* REMOVE FIXED HEIGHT / SCROLL */
+    /*.table-responsive,
+    .order-table,
+    .container_content_section,
+    .container_top_section,
+    .print-full-height {
+        height: auto !important;
+        max-height: none !important;
+        overflow: visible !important;
+    }*/
+
+    /* FIX HUGE BLANK SPACE ISSUE */
+    .container_top_section,
+    .container_content_section {
+        page-break-inside: auto !important;
+        break-inside: auto !important;
+    }
+    .container_content_section {
+        page-break-before: auto !important;
+        break-before: auto !important;
+    }
+
+    /* TABLE FIXES */
+    table {
+        width: 100% !important;
+        border-collapse: collapse !important;
+        page-break-inside: auto !important;
+    }
+
+    thead {
+        display: table-header-group; /* repeat header on each page */
+    }
+
+    tfoot {
+        display: table-footer-group;
+    }
+
+    tr {
+        page-break-inside: avoid !important;
+        page-break-after: auto;
+    }
+
+    td, th {
+        padding: 4px !important;
+        vertical-align: middle !important;
+    }
+
+    /* REMOVE STICKY (BREAKS PRINT) */
+    .sticky-top,
+    .sticky-bottom,
+    .sticky-top-operator {
+        position: static !important;
+    }
+
+    /* LINK UNDERLINE FIX */
+    a, a * {
+        text-decoration: none !important;
+        color: black !important;
+    }
+
+    /* Optional underline class */
+    .underline, u {
+        text-decoration: underline !important;
+    }
+
+    /* TEXT ALIGN HELPERS */
+    .text-center {
+        text-align: center !important;
+    }
+
+    .text-right {
+        text-align: right !important;
+    }
+
+    .align-middle {
+        vertical-align: middle !important;
+    }
+
+    /* PREVENT ROW SPLITTING */
+    .no-break {
+        page-break-inside: avoid !important;
+    }
+
+    /* OPTIONAL: reduce spacing */
+    h1, h2, h3, h4, h5 {
+        margin: 5px 0 !important;
+    }
+    .table-bordered,
+      .table-bordered td,
+      .table-bordered th {
+        border: 1px solid #ccc !important;
+      }
+
+}

@@ -986,7 +986,7 @@ class ShadeShrinkageController extends Controller
             //     $query = $query->whereIn('fcr.roll_no', $checkedRolls);
             // }
 
-            if (!isset($request->rolls) && (!is_null($referenceClrIds) && count($referenceClrIds) > 0)) {
+            if (empty($request->rolls) && (!empty($referenceClrIds) && count($referenceClrIds) > 0)) {
                 $query = $query->whereIn('fcr.aw_clr_id', $referenceClrIds);
             }
 
@@ -996,7 +996,7 @@ class ShadeShrinkageController extends Controller
                 $query = $query->whereIn('fcr.roll_no', $request->rolls);
             }
 
-            if (count($gateIns) > 0) {
+            if (!empty($gateIns) && count($gateIns) > 0) {
                 $query = $query->whereIn('g.id', $gateIns);
             }
 
@@ -1008,11 +1008,11 @@ class ShadeShrinkageController extends Controller
             //     $query = $query->whereIn('fcr.art_id', $articles);
             // }
 
-            if (!isset($request->rolls) && (!is_null($articles) && count($articles) > 0)) {
+            if (empty($request->rolls) && (!empty($articles) && count($articles) > 0)) {
                 $query = $query->whereIn('fcr.art_id', $articles);
             }
 
-            if (isset($request->order_id)) {
+            if (!empty($request->order_id)) {
                 $query = $query->whereIn('fcr.order_id', $request->order_id);
             }
 

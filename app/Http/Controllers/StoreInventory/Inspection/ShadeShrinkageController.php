@@ -1339,6 +1339,30 @@ class ShadeShrinkageController extends Controller
                 return Excel::download(new ExportFabricInspectionCutMultiNew($data), $filename);
             }
             if ($request->type == FabricWashShrinkage::MBM_SS_REPROT_EXCEL) { // MBM MAIN
+                $funitId     = $request->unit_id;
+                $fchallanIds = $request->challan_id ?? [];
+                $forderIds   = $request->order_id ?? [];
+                $farticleIds = $request->article_id ?? [];
+                $fcolorIds   = $request->color_id ?? [];
+
+                $getFunitId = unit_by_id()[$funitId] ?? null;
+                $getForderId = !empty($forderIds) ? DB::table('mr_order_entry')->where('order_id', $forderIds[0])->first() : null;
+                $getFarticleId = article_by_id()[$farticleIds[0]] ?? null;
+                $getFcolorId = material_color_by_id()[$fcolorIds[0]] ?? null;
+                
+                // Define invalid characters for filenames (cross-platform safe)
+                $invalidChars = ['/', '\\', ':', '*', '?', '"', '<', '>', '|'];
+
+                // Sanitize each component individually or the full filename
+                $filename = str_replace($invalidChars, '_', $getFcolorId->clr_name) 
+                    . '_Color_' . str_replace($invalidChars, '_', $getFcolorId->clr_addt_name) 
+                    . '_PKG_' . str_replace($invalidChars, '_', $data['gate']->first()['package']) 
+                    . '_Unit_' . str_replace($invalidChars, '_', $getFunitId['hr_unit_short_name']) 
+                    . '_Order_' . str_replace($invalidChars, '_', $getForderId->order_code ?? 'n/a')
+                    . '_Article_' . str_replace($invalidChars, '_', $getFarticleId->art_name) ;
+
+                // Or sanitize the complete filename at once (recommended)
+                $filename = str_replace($invalidChars, '_', $filename); // Add extension if needed
                 $filename .= '.xlsx';
 
                 return Excel::download(new ExportFabricInspectionMultiNew($data,  $request->with_use_n_use_balance), $filename);

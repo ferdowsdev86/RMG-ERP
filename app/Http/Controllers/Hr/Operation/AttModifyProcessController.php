@@ -401,6 +401,8 @@ class AttModifyProcessController extends Controller
                         });
                 });
             // dd($getAttendace);
+            $romadarStart = date('Y-m-d', strtotime('2026-02-19'));
+            $romadarEnd = date('Y-m-d', strtotime('2026-03-19'));
             $insertData = [];
             foreach ($getAttendace as $userId => $userAtt) {
                 // Ensure array of objects (avoid collection overhead)
@@ -693,22 +695,35 @@ class AttModifyProcessController extends Controller
                         }else{
                             if($userInfo['as_unit_id'] == 1) {
                                 // Check tiffin bill
-                                if (isset($billForDate[1]) && $attF->out_time > date('Y-m-d H:i:s', strtotime('+12 hours 59 minutes 59 seconds', strtotime($attF->shift_start)))) {
-                                    $attF->tiffin_bill = 35;
-                                }
+                                if(($attF->in_date >= $romadarStart) && ($attF->in_date <= $romadarEnd)){
+                                    if (isset($billForDate[1]) && $attF->out_time > date('Y-m-d H:i:s', strtotime('+13 hours 59 minutes 59 seconds', strtotime($attF->shift_start)))) {
+                                        $attF->tiffin_bill = 35;
+                                    }
+                                    if (isset($billForDate[5]) && $attF->out_time > date('Y-m-d H:i:s', strtotime('+18 hours 29 minutes 59 seconds', strtotime($attF->shift_start)))) {
+                                        $attF->night_bill = $billForDate[5] ?? 0;
+                                    }
+                                } else {
+                                    if (isset($billForDate[1]) && $attF->out_time > date('Y-m-d H:i:s', strtotime('+12 hours 59 minutes 59 seconds', strtotime($attF->shift_start)))) {
+                                        $attF->tiffin_bill = 35;
+                                    }
 
-                                // Check night bill
-                                // if (isset($billForDate[5])) {
-                                //     $attF->night_bill = $billForDate[5] ?? 0;
-                                // }
-                                if (isset($billForDate[5]) && $attF->out_time > date('Y-m-d H:i:s', strtotime('+16 hours 59 minutes 59 seconds', strtotime($attF->shift_start)))) {
-                                    $attF->night_bill = $billForDate[5] ?? 0;
+                                    if (isset($billForDate[5]) && $attF->out_time > date('Y-m-d H:i:s', strtotime('+16 hours 59 minutes 59 seconds', strtotime($attF->shift_start)))) {
+                                        $attF->night_bill = $billForDate[5] ?? 0;
+                                    }
                                 }
+                                
                             } elseif($userInfo['as_unit_id'] == 2) {
                                 // Check night bill
-                                if (isset($billForDate[5]) && $attF->out_time > date('Y-m-d H:i:s', strtotime('+16 hours 59 minutes 59 seconds', strtotime($attF->shift_start)))) {
-                                    $attF->night_bill = 100;
+                                if(($attF->in_date >= $romadarStart) && ($attF->in_date <= $romadarEnd)){
+                                    if (isset($billForDate[5]) && $attF->out_time > date('Y-m-d H:i:s', strtotime('+17 hours 29 minutes 59 seconds', strtotime($attF->shift_start)))) {
+                                        $attF->night_bill = 100;
+                                    }
+                                }else{
+                                    if (isset($billForDate[5]) && $attF->out_time > date('Y-m-d H:i:s', strtotime('+16 hours 59 minutes 59 seconds', strtotime($attF->shift_start)))) {
+                                        $attF->night_bill = 100;
+                                    }
                                 }
+                                
 
                                 // Check tiffin bill
                                 if (isset($billForDate[1])) {

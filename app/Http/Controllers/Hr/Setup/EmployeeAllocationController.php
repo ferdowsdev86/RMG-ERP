@@ -455,10 +455,6 @@ class EmployeeAllocationController extends Controller
             $savedCount = 0;
             $updatedCount = 0;
 
-            dd($allocations);
-
-
-
             $efficiencyData = $request->efficiency ?? [];
             $dates = $request->dates ?? [];
 

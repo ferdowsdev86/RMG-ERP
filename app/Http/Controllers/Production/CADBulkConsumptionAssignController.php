@@ -27,6 +27,7 @@ class CADBulkConsumptionAssignController extends Controller
         $query = OrderEntry::with(['style','color_bulk_consumption'])
                 ->whereHas('po_list')
                 ->whereNoTNull('order_delivery_date')
+                ->where('order_qty', '>', 0)
                 ->where('order_type',1)
 
                 ->when($request->filled('search'), function ($q) use ($request) {

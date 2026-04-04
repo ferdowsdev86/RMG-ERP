@@ -4,151 +4,288 @@
 @section('main-content')
     @push('css')
         <style>
-            .spinner {
-                display: none;
-                text-align: center;
-                padding: 20px;
-            }
+    .spinner {
+        display: none;
+        text-align: center;
+        padding: 20px;
+    }
 
-            .spinner i {
-                font-size: 24px;
-                color: #089bab;
-            }
+    .spinner i {
+        font-size: 24px;
+        color: #089bab;
+    }
 
-            .report-title {
-                font-weight: bold;
-                font-size: 1.5rem;
-                color: #343a40;
-                text-align: center;
-                margin-bottom: 10px;
-                background: linear-gradient(135deg, #089bab 0%, #28a745 100%);
-                -webkit-background-clip: text;
-                -webkit-text-fill-color: transparent;
-                padding: 10px;
-            }
+    .report-title {
+        font-weight: bold;
+        font-size: 1.5rem;
+        color: #343a40;
+        text-align: center;
+        margin-bottom: 10px;
+        background: linear-gradient(135deg, #089bab 0%, #28a745 100%);
+        -webkit-background-clip: text;
+        -webkit-text-fill-color: transparent;
+        padding: 10px;
+    }
 
-            .report-info {
-                padding: 15px 20px;
-                border-radius: 10px;
-                border: 2px solid #1a1919;
-                margin-bottom: 20px;
-                display: flex;
-                justify-content: space-between;
-                font-weight: 500;
-                box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
-            }
+    .report-info {
+        padding: 15px 20px;
+        border-radius: 10px;
+        border: 2px solid #1a1919;
+        margin-bottom: 20px;
+        display: flex;
+        justify-content: space-between;
+        font-weight: 500;
+        box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+    }
 
-            #efficiency-details .eff-block {
-                display: block;
-                padding: 8px 12px;
-                border: 1px solid #089bab;
-                border-radius: 6px;
-                margin-bottom: 5px;
-                background: white;
-                font-weight: 500;
-            }
+    #efficiency-details .eff-block {
+        display: block;
+        padding: 8px 12px;
+        border: 1px solid #089bab;
+        border-radius: 6px;
+        margin-bottom: 5px;
+        background: white;
+        font-weight: 500;
+    }
 
-            table#allocationTable {
-                width: 100%;
-                table-layout: auto;
-                border-radius: 8px;
-                overflow: hidden;
-            }
+    table#allocationTable {
+        width: 100%;
+        table-layout: auto;
+        border-radius: 8px;
+        overflow: hidden;
+    }
 
-            table#allocationTable th,
-            table#allocationTable td {
-                text-align: center;
-                vertical-align: middle;
-                white-space: nowrap;
-                padding: 12px 8px;
-            }
+    table#allocationTable th,
+    table#allocationTable td {
+        text-align: center;
+        vertical-align: middle;
+        white-space: nowrap;
+        padding: 12px 8px;
+    }
 
-            table#allocationTable thead {
-                color: #000;
-                font-weight: 600;
-            }
+    table#allocationTable thead {
+        color: #000;
+        font-weight: 600;
+    }
 
-            table#allocationTable tbody tr:nth-child(even) {
-                background-color: #f8f9fa;
-            }
+    table#allocationTable tbody tr:nth-child(even) {
+        background-color: #f8f9fa;
+    }
 
-            table#allocationTable tbody tr:hover {
-                background-color: #e3f2fd;
-            }
+    table#allocationTable tbody tr:hover {
+        background-color: #e3f2fd;
+    }
 
-            .employee-count-container {
-                display: flex;
-                align-items: center;
-                justify-content: center;
-                gap: 10px;
-            }
+    .employee-count-container {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 10px;
+    }
 
-            .employee-count {
-                font-weight: bold;
-                font-size: 12px;
-                color: #089bab;
-                min-width: 30px;
-            }
+    .employee-count {
+        font-weight: bold;
+        font-size: 12px;
+        color: #089bab;
+        min-width: 30px;
+    }
 
-            .grand-total-row {
-                color: white;
-                font-weight: bold;
-                font-size: 1.1em;
-            }
+    .grand-total-row {
+        color: white;
+        font-weight: bold;
+        font-size: 1.1em;
+    }
 
-            .grand-total-row td {
-                border: none !important;
-                padding: 15px 8px !important;
-            }
+    .grand-total-row td {
+        border: none !important;
+        padding: 15px 8px !important;
+    }
 
-            .text-display {
-                padding: 8px 12px;
-                background: #f8f9fa;
-                border: 1px solid #dee2e6;
-                border-radius: 4px;
-                min-height: 38px;
-                display: flex;
-                align-items: center;
-                justify-content: center;
-                font-weight: 500;
-            }
+    .text-display {
+        padding: 8px 12px;
+        background: #f8f9fa;
+        border: 1px solid #dee2e6;
+        border-radius: 4px;
+        min-height: 38px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-weight: 500;
+    }
 
-            .amount-display {
-                font-weight: bold;
-                color: #28a745;
-                font-size: 1.1em;
-            }
+    .amount-display {
+        font-weight: bold;
+        color: #28a745;
+        font-size: 1.1em;
+    }
 
-            .header-section {
-                padding: 20px;
-                border-radius: 8px;
-                margin-bottom: 20px;
-            }
+    .header-section {
+        padding: 20px;
+        border-radius: 8px;
+        margin-bottom: 20px;
+    }
 
-            .report-info {
-                width: 100%;
-            }
+    .report-info {
+        width: 100%;
+    }
+
+    /* ============================================= */
+    /* ENHANCED PRINT STYLES - FIT TABLE ON ONE PAGE */
+    /* ============================================= */
+    @media print {
+        /* Page settings - use landscape for more horizontal space */
+        @page {
+            size: A4 portrait;
+            margin: 0.3cm;
+        }
+
+        /* Hide non-printable elements */
+        .no-print, .iq-footer, .spinner, .btn, .action-buttons {
+            display: none !important;
+        }
 
 
-            @media print {
-                .no-print {
-                    display: none !important;
-                }
 
-                .iq-footer {
-                    display: none !important;
-                }
+        /* Compact the header section */
+        .header-section {
+            padding: 5px 0;
+            margin-bottom: 5px;
+        }
+        .header-section div[style*="font-size:32px"] {
+            font-size: 20px !important;
+        }
+        .header-section div[style*="font-size:28px"] {
+            font-size: 18px !important;
+        }
 
-                #content-page {
-                    background: #fff !important;
-                }
+        /* Compact report info bar */
+        .report-info {
+            padding: 8px 12px;
+            margin-bottom: 10px;
+            border: 1px solid #ccc;
+        }
+        .report-info .mb-2 {
+            margin-bottom: 4px !important;
+            font-size: 11px;
+        }
+        .eff-block {
+            padding: 4px 8px !important;
+            font-size: 12px !important;
+        }
 
-                /* body {
-                            -webkit-print-color-adjust: exact;
-                            background: #fff;
-                        } */
-            }
-        </style>
+        /* Table styling for print - CRITICAL FOR FITTING ON ONE PAGE */
+        table#allocationTable {
+            width: 100%;
+            table-layout: fixed !important; /* Force fixed layout for better control */
+            border-collapse: collapse;
+            font-size: 11px;
+        }
+
+        table#allocationTable th,
+        table#allocationTable td {
+            padding: 5px 4px !important;
+            font-size: 14px;
+            white-space: normal !important; /* Allow text to wrap instead of nowrap */
+            word-break: break-word;
+            border: 1px solid #ddd;
+        }
+
+        /* Specific column widths - adjust as needed */
+        table#allocationTable th:nth-child(1), /* SL */
+        table#allocationTable td:nth-child(1) {
+            width: 5%;
+        }
+        table#allocationTable th:nth-child(2), /* Trade */
+        table#allocationTable td:nth-child(2) {
+            width: 25%;
+        }
+        table#allocationTable th:nth-child(3), /* No. Of Employee */
+        table#allocationTable td:nth-child(3) {
+            width: 20%;
+        }
+        table#allocationTable th:nth-child(4), /* Days */
+        table#allocationTable td:nth-child(4) {
+            width: 10%;
+        }
+        table#allocationTable th:nth-child(5), /* Rate */
+        table#allocationTable td:nth-child(5) {
+            width: 10%;
+        }
+        table#allocationTable th:nth-child(6), /* Amount */
+        table#allocationTable td:nth-child(6) {
+            width: 15%;
+        }
+        table#allocationTable th:nth-child(7), /* Remark */
+        table#allocationTable td:nth-child(7) {
+            width: 15%;
+        }
+
+        /* Compact the inwords section */
+        .text-left[style*="margin-top:30px"] {
+            margin-top: 10px !important;
+            font-size: 10px !important;
+        }
+
+        /* Signature section - more compact */
+        .d-flex.justify-content-between[style*="margin-top:50px"],
+        .d-flex.justify-content-between[style*="margin-top:60px"] {
+            margin-top: 20px !important;
+        }
+        .d-flex.justify-content-between .text-center {
+            font-size: 9px;
+        }
+        .d-flex.justify-content-between .border-top {
+            border-top: 1px solid #000 !important;
+            padding-top: 4px !important;
+        }
+
+        /* Avoid page breaks inside critical elements */
+        .report-info, table#allocationTable, .text-left, .d-flex {
+            page-break-inside: avoid;
+            break-inside: avoid;
+        }
+
+        /* Force table to stay together on one page if possible */
+        table#allocationTable {
+            page-break-inside: avoid;
+            break-inside: avoid;
+        }
+
+        /* Ensure grand total row stays with table */
+        table#allocationTable tfoot, table#allocationTable .grand-total-row {
+            page-break-before: avoid;
+        }
+
+        /* Hide any overflow that might cause multiple pages */
+        .table-responsive {
+            overflow: visible !important;
+        }
+
+        /* Reduce spacing in various elements */
+        .mb-2, .mt-2, .p-2, .p-3 {
+            margin-bottom: 2px !important;
+            margin-top: 2px !important;
+            padding: 2px !important;
+        }
+
+        /* Compact the main content area */
+        .main-content, .main-content-inner, .page-content {
+            padding: 0 !important;
+            margin: 0 !important;
+        }
+
+        /* Remove box shadows for print */
+        .report-info, .header-section {
+            box-shadow: none !important;
+        }
+
+        /* Style for the grand total row */
+        .grand-total-row td {
+            padding: 5px 4px !important;
+            font-size: 10px;
+        }
+    }
+</style>
     @endpush
 
     <div class="main-content bg-white">
@@ -324,7 +461,7 @@
                             @endif
                         </div>
 
-                        <div class="d-flex justify-content-between" style="margin-top:250px">
+                        <div class="d-flex justify-content-between" style="margin-top:50px">
                             <div class="text-center mx-2">
                                 <div class="d-inline-block border-top border-dotted pt-2 px-2">Prepared By</div>
                             </div>
@@ -342,6 +479,7 @@
                         <div class="d-flex justify-content-between" style="margin-top:60px">
 
                             <div class="text-center mx-2">
+                                <p>{{ $incentiveData->received_by ?? '-' }}</p>
                                 <div class="d-inline-block border-top border-dotted pt-2 px-2">
                                     Received By
                                 </div>

@@ -4238,7 +4238,7 @@ class ManagementReportBuilderController extends Controller
 
     private function overdue_data()
     {
-        $erp_overdue_po = DB::table('mbmcomm.export_child_po_info as epo')
+        $erp_overdue_po = $this->current_date > $this->from_date ?  DB::table('mbmcomm.export_child_po_info as epo')
             ->join('mr_purchase_order as x','epo.mr_purchase_order_id','x.po_id')
             ->join('mr_order_entry as o','x.mr_order_entry_order_id','o.order_id')
             ->join('hr_unit as u','o.unit_id','u.hr_unit_id')
@@ -4295,7 +4295,7 @@ class ManagementReportBuilderController extends Controller
             ->when(count($this->buyers) > 0,function($q){
                 $q->whereIn('e.buyer_id',$this->buyers);
             })
-            ->get();
+            ->get() : collect([]);
 
         $this->overdue_po_invoice = $erp_overdue_po->pluck('po_invoice')->toArray();
 

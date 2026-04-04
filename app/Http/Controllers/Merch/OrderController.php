@@ -3588,7 +3588,7 @@ class OrderController extends Controller
                         $piCount = count($getPI[$q['id']]);
                         $totalPrice = 0;
                         foreach ($getPI[$q['id']] as $key => $pi) {
-                            $totalPrice += ($pi->pi_value/$pi->pi_qty);
+                            $totalPrice += ($pi->pi_value > 0 && $pi->pi_qty > 0)?($pi->pi_value/$pi->pi_qty):0;
                         }
                         $pi_uom = (int)collect($getPI[$q['id']])->pluck('uom')->first();
                         if($totalPrice > 0){

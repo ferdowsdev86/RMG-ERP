@@ -732,13 +732,8 @@ class GroupStatusController extends Controller
         $dateRange = collect($period)->map(fn($d) => $d->toDateString())->reverse()->values();
         $dateRange = array_values(array_diff($dateRange->toArray(), [now()->toDateString()]));
         // dd($dateRange);
-        $unitTables = [
-            1 => 'hr_attendance_mbm',
-            2 => 'hr_attendance_ceil',
-            3 => 'hr_attendance_aql',
-            8 => 'hr_attendance_cew',
-        ];
         $units     = $params['unit'];
+
         // Step 1: Load all employee data, grouped by unit
         $allEmployees = DB::table('hr_as_basic_info')
             ->whereIn('as_unit_id', $units)
@@ -788,17 +783,6 @@ class GroupStatusController extends Controller
                 );
             }
         }
-        /*foreach ($unitTables as $unitId => $table) {
-            $attendanceData = DB::table($table)
-                ->whereBetween('in_date', [$params['startDate'], $params['endDate']])
-                ->select('as_id', 'in_date')
-                ->get()
-                ->groupBy('in_date');
-
-            foreach ($attendanceData as $date => $records) {
-                $allAttendance[$date][$unitId] = $records->pluck('as_id')->toArray();
-            }
-        }*/
 
         // Step 3: Preload all holiday and leave data
         $holidayData = DB::table('holiday_roaster')
@@ -818,6 +802,7 @@ class GroupStatusController extends Controller
         $leaveData = DB::table('hr_leave')
             ->where('leave_from', '<=', $params['endDate'])
             ->where('leave_to', '>=', $params['startDate'])
+            ->where('leave_status', 1)
             ->select('leave_ass_id', 'leave_from', 'leave_to')
             ->get();
 
@@ -835,7 +820,7 @@ class GroupStatusController extends Controller
                     $leaveLookup[$leave->leave_ass_id] = true;
                 }
             }
-
+            // dd($allEmployees);
             foreach ($allEmployees as $unitId => $employees) {
                 // dd($unitId, $emp);
                 $valid = $employees->filter(function ($e) use ($d) {
@@ -845,6 +830,7 @@ class GroupStatusController extends Controller
                            );
                 })->values();
                 $total = $valid->count();
+
                 if ($total === 0) {
                     $results[date('M-d', strtotime($d))][$unitId] = [
                         'unit_id' => $unitId,
@@ -880,7 +866,7 @@ class GroupStatusController extends Controller
                     'absent_count' => $absent,
                     'absent_percent' => round(($absent / $total) * 100, 2),
                 ];
-
+                // dd($results);
             }
         }
 

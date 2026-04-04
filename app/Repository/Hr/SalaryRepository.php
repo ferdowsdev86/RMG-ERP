@@ -782,6 +782,9 @@ class SalaryRepository implements SalaryInterface
                 'grade_id' => $gradeId,
                 'designation_id' => $value['as_designation_id'],
                 'sub_section_id' => $value['as_subsection_id'],
+                'subsection_id' => $value['new_subsection_id'],
+                'section_id' => $value['new_section_id'],
+                'department_id' => $value['new_department_id'],
                 'location_id' => $value['as_location'],
                 'pay_type' => ($value['payStatus'] != 1?$value['bank_name']:''),
                 'gross' => $value['ben_current_salary'],
@@ -828,7 +831,7 @@ class SalaryRepository implements SalaryInterface
     public function employeeMonthlySalaryProcess($asId, $month, $year, $totalDay)
     {
         $data['type'] = 'error';
-        $getEmployee = Employee::where('as_id', $asId)->where('as_status', 1)->first(['as_id', 'as_doj', 'as_unit_id', 'associate_id', 'as_status_date', 'as_ot', 'shift_roaster_status', 'as_emp_type_id', 'as_designation_id', 'as_subsection_id', 'as_location', 'as_status', 'as_gender']);
+        $getEmployee = Employee::where('as_id', $asId)->where('as_status', 1)->first(['as_id', 'as_doj', 'as_unit_id', 'associate_id', 'as_status_date', 'as_ot', 'shift_roaster_status', 'as_emp_type_id', 'as_designation_id', 'as_subsection_id', 'as_location', 'as_status', 'as_gender', 'new_department_id', 'new_section_id', 'new_subsection_id']);
         
         $row['month'] = $month;
         $row['year'] = $year;
@@ -1693,6 +1696,7 @@ class SalaryRepository implements SalaryInterface
                 }
                 $inserts[] = (array)$salary;
             }
+            // dd($inserts);
             if (count($inserts) > 0) {
                 collect($inserts)->chunk(25)->each(function ($chunk) {
                     DB::table('hr_salary_modification')->insertOrIgnore($chunk->toArray());

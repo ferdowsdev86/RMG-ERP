@@ -61,7 +61,7 @@ class DashboardReportController extends Controller
                 'name' => 'HO'
             ]);
         }
-
+        $data['request']['units'] = collect($data['request']['unit_list'])->keyBy('id');
         $data['request']['salary_access'] = check_permission('Salary Report');
 
         return view('reports.index', $data);
@@ -211,6 +211,7 @@ class DashboardReportController extends Controller
                     }
                     // dd($getShift);
                     $emp->shift_flag = $getShift[$emp->shift]??0;
+                    $emp->shift_category = $emp->shift_flag;
                     if($nightAllow == 0) {
                         $emp->shift_flag = 0;
                     }
@@ -388,7 +389,42 @@ class DashboardReportController extends Controller
                     ];
                 });
             // dd($getSalary);
-            // department 
+            // ot nonot summary
+            $getAttSummary = $unitWise->map(function ($otNonOtWise) {
+
+                return $otNonOtWise->groupBy('as_ot')->map(function ($otNonOtData) {
+
+                    return $otNonOtData->groupBy('shift_category')->map(function ($shiftWise) {
+
+                        $emp = $shiftWise->count();
+
+                        // Count statuses in one pass (more efficient)
+                        $statusCounts = $shiftWise->countBy('att_status');
+
+                        $present      = $statusCounts['p'] ?? 0;
+                        $absent       = $statusCounts['a'] ?? 0;
+                        $nightAbsent  = $statusCounts['n'] ?? 0;
+                        $leave        = $statusCounts['l'] ?? 0;
+                        $holiday      = $statusCounts['h'] ?? 0;
+
+                        $absent_pct = $emp > 0 ? ($absent * 100) / $emp : 0;
+
+                        return (object) [
+                            'emp'          => $emp,
+                            'present'      => $present,
+                            'absent'       => $absent,
+                            'night_absent' => $nightAbsent,
+                            'holiday'      => $holiday,
+                            'leave'        => $leave,
+                            'absent_pct'   => number_format($absent_pct, 2),
+                        ];
+                    });
+
+                });
+
+            });
+            
+            // department summary
             $getDepartmentSummary = $unitWise->map(function ($unitRows, $unitId)
                 use ($getUnit, $departments, $sections, $subSections) {
 
@@ -770,6 +806,7 @@ class DashboardReportController extends Controller
                 'unitWiseLocation'   => $unitWiseLocation,
                 'getSalary'          => $getSalary,
                 'tree'               => $tree,
+                'attSummary'         => $getAttSummary,
                 'getDepartmentSummary'   => $getDepartmentSummary,
             ];
             

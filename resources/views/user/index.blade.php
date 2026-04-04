@@ -1295,7 +1295,7 @@
                         </div>
                         @endif
 
-                        @if($user->canany(['Job Card', 'Attendance Report', 'Attendance Consecutive Report', 'Attendance Summary Report', 'Salary Report', 'Employee List']))
+                        @if($user->canany(['Job Card', 'Attendance Report', 'Attendance Consecutive Report', 'Attendance Summary Report', 'Salary Report', 'Employee List', 'HR Dashboard']))
                         <div class="col-lg-12">
                            <div class="iq-card iq-accordion-block m-2">
                               <div class="iq-card-header d-flex justify-content-between p-0 bg-white m-0">
@@ -1308,7 +1308,7 @@
                                   <section id="features">
                                     <div class="container-fluid p-0 text-center">
                                         <div class="row">
-                                            @if($user->can('Salary Report'))
+                                            @if($user->canany(['HR Dashboard', 'Salary Report']))
                                             <div class="col-sm-25 ml-4 mr-0">
                                               <a href="{{ url('hr/dashboard-report') }}">
                                                 <div class="feature-effect-box wow fadeInUp" data-wow-duration="0.4s">

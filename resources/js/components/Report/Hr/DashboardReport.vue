@@ -1936,7 +1936,7 @@ export default {
         },
         async loadAbsentData() {
             this.load_absent_data.loader = true;
-            this.fields.current_date_status = (this.fields.report_date >= this.fields.start_date && this.fields.report_date <= this.fields.end_date) ? 1 : 0;
+            this.fields.current_date_status = (this.fields.report_date >= this.fields.start_date && this.fields.report_date <= this.fields.end_date) && this.today == this.fields.report_date ? 1 : 0;
             await axios.get(this.url+'/production/hr-report-absent-details', {
                 params: this.fields
             })
@@ -1956,24 +1956,30 @@ export default {
         loadUnitAbsentLoadWiseData() {
             if (this.fields.unit.length > 0) {
 
-                // absent count
                 this.load_absent_data.date_wise_absent_summary = {};
+
                 Object.keys(this.load_absent_data.date_wise_absent).forEach(date => {
-                  if (!this.load_absent_data.date_wise_absent_summary[date]) {
-                    this.load_absent_data.date_wise_absent_summary[date] = { absent_count: 0, absent_percent: 0 };
-                  }
+                  this.load_absent_data.date_wise_absent_summary[date] = {
+                    total_count: 0,
+                    absent_count: 0,
+                    absent_percent: 0
+                  };
 
                   this.fields.unit.forEach(unit => {
                     const unitData = this.load_absent_data.date_wise_absent[date][unit] || {};
+
+                    this.load_absent_data.date_wise_absent_summary[date].total_count += unitData.total_count || 0;
                     this.load_absent_data.date_wise_absent_summary[date].absent_count += unitData.absent_count || 0;
-                    this.load_absent_data.date_wise_absent_summary[date].absent_percent += unitData.absent_percent || 0;
                   });
 
-                  const unitCount = this.fields.unit.length;
-                  if (unitCount > 0) {
-                    this.load_absent_data.date_wise_absent_summary[date].absent_percent = parseFloat(
-                      (this.load_absent_data.date_wise_absent_summary[date].absent_percent / unitCount).toFixed(2)
-                    );
+                  const summary = this.load_absent_data.date_wise_absent_summary[date];
+
+                  if (summary.total_count > 0) {
+                    summary.absent_percent = (
+                      (summary.absent_count / summary.total_count) * 100
+                    ).toFixed(2); // keeps 2 decimal places
+                  } else {
+                    summary.absent_percent = 0;
                   }
                 });
 

@@ -124,17 +124,17 @@
                                     <tbody>
                                         <tr v-for="(d) in sortedData">
                                             <td v-for="col in columnSequence">
-                                                <p v-if="col.name === 'name' ||col.name === 'designation' ||col.name === 'department'||col.name === 'service_length'" class="text-block-extra">
+                                                <p v-if="col.name === 'name' ||col.name === 'designation' ||col.name === 'department'|| col.name === 'service_length'" class="text-block-extra">
                                                     <a class="text-black" v-if="col.name === 'name'" :href="base_url+'/hr/recruitment/employee/show/'+d.id" target="_blank" data-toggle="tooltip" data-placement="top" title="" data-original-title="Employee Details">
-                                                        {{ d[col.name] }}
-                                                    </a>
-                                                    <a v-else-if="col.name === 'id'" class="text-black job_card" data-toggle="tooltip" data-placement="top" title="" data-original-title="Job Card">
                                                         {{ d[col.name] }}
                                                     </a>
                                                     <a v-else>
                                                         {{ d[col.name] }}
                                                     </a>
                                                 </p>
+                                                <a v-else-if="col.name === 'id'" @click="showJobCard(d[col.name])" class="job_card text-primary" data-toggle="tooltip" data-placement="top" title="" data-original-title="Job Card">
+                                                    {{ d[col.name] }}
+                                                </a>
                                                 <p v-else>
                                                     {{ d[col.name] }}
                                                 </p>
@@ -182,6 +182,47 @@
                     </div>
                 </div>
             </template>
+
+            <!-- job card preview -->
+            <div class="modal right fade" id="jobcardModal" tabindex="-1" role="dialog" aria-labelledby="jobcardModal">
+              <div class="modal-dialog modal-lg right-modal-width" role="document" >
+                <div class="modal-content">
+                    <div class="modal-header">
+                        <div class="row w-100">
+                            <div class="col-md-8 d-flex">
+                                <a class="view prev_btn-job" data-toggle="tooltip" @click="closeModal('jobcardModal')" data-placement="top" title="" data-original-title="Back to Report">
+                                <i class="las la-chevron-left"></i>
+                                </a>
+                                <h5 class="modal-title right-modal-title text-center capitalize" id="modal-title-common"> Job card </h5>
+                            </div>
+                            <div class="col-md-4 d-flex justify-content-end">
+                                <a @click="excelDownload('printArea', 'Employee-List')" class="btn btn-sm btn-success"> <i class="fa fa-file-excel-o"></i> Excel</a>
+                                &nbsp; &nbsp;
+                                    <button type="button" class="close" data-dismiss="modal" aria-label="Close">
+                                    <span aria-hidden="true">&times;</span>
+                                    </button>
+                                
+                            </div>
+                        </div>
+                    </div>
+                    <div class="modal-body" style="padding-top: 0;">
+                        <div class="h-min-400">
+                            <div class="modal-content-result" id="content-result-common">
+                                <div v-if="jobcardModal.loading" class="ot_section">
+                                    <div class="pageload report-section-fixed">
+                                        <div class="animationLoading"><div id="container-loader"><div id="one"></div><div id="two"></div><div id="three"></div></div><div id="four"></div><div id="five"></div><div id="six"></div></div>
+                                    </div>
+                                </div>
+                                <div v-else >
+                                    <div class="order-table table-responsive" v-html="jobCardHtml"></div> 
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                </div>
+              </div>
+            </div>
         </div>
     </div>
 </template>
@@ -200,11 +241,15 @@
                 loader:true,
                 resultData:[],
                 getData:[],
+                jobCardHtml: null,
                 searchValue: '',
                 sort: {
                     field: '',
                     format: 'text',
                     desc: false
+                },
+                jobcardModal: {
+                    loading: false
                 },
                 totalRec:0,
                 dataCount:0,
@@ -382,7 +427,36 @@
                     console.log(self.urldata)
                 }
                 // console.log(value)
-            }
+            },
+            showJobCard(id) {
+                $('#jobcardModal').modal('show');
+                this.jobcardModal.loading = true;
+                let dateType = this.fields.date_type;
+                let monthYear = '';
+                if(dateType == 'month') {
+                    monthYear = this.fields.year_month;
+                } else {
+                    monthYear = this.fields.from_date.slice(0, 7);
+                }
+                axios.get('/hr/reports/job-card-report', {
+                    params: {
+                        associate: id,
+                        month_year: monthYear
+                    }
+                })
+                .then(response => {
+                    // console.log(response)
+                    this.jobCardHtml = response.data;
+                    this.jobcardModal.loading = false;
+                })
+                .catch(error => {
+                    console.log(error)
+                })
+                    
+            },
+            closeModal(id){
+                $('#'+id).modal('hide');
+            },
         },
         mounted(){
             this.loader = true;

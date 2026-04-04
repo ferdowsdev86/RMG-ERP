@@ -113,7 +113,9 @@
                                     <h3 class="mb-0 text-danger">
                                         {{ load_data?.summary?.absent || 0 }}
                                     </h3>
-                                    <h5 class="text-danger"> Absent</h5>
+                                    <h5 @click="absentDetails" class="text-danger cursor-pointer">
+                                        Absent
+                                    </h5>
                                 </div>
                             </div>
                         </div>
@@ -254,7 +256,7 @@
                 </div>
             </div>
             <div class="row">
-                <div class="col-4">
+                <div class="col-4 pr-0">
                     <div class="panel panel-info">
                         <div class="panel-heading"><h4>Cost Analysis</h4></div>
                         <div class="panel-body">
@@ -428,6 +430,37 @@
                         
                     </div>
                 </div>
+                <!-- <div class="col-2">
+                    <div class="panel mb-0">
+                            <div class="panel-heading">
+                                
+                            </div>
+                            <div class="panel-body position-relative">
+                                <div style="width: 100%; height: 280px; overflow: auto;">
+                                    <table class="table table-sm table-bordered w-100 mb-1">
+                                        <thead class="table-dark">
+                                            <tr class="sticky-head-dark">
+                                                <th class="text-center text-white">Date</th>
+                                                <th class="text-center text-white">Absent</th>
+                                                <th nowrap class="text-center text-white">Absent(%)</th>
+
+                                            </tr>
+                                        </thead>
+                                        <tbody>
+                                            <template v-for="(abs, k) in load_absent_data.date_wise_absent_summary">
+                                                <tr>
+                                                    <td nowrap class="text-center table-active">{{ k }}</td>
+                                                    <td class="text-center">{{ abs.absent_count }}</td>
+                                                    <td class="text-center">{{ parseFloat(abs.absent_percent).toFixed(2) }}%</td>
+                                                </tr>
+                                            </template>
+                                        </tbody>
+                                    </table>
+                                </div>
+                            </div>
+                            <div v-if="load_absent_data.loader" class="overlay"></div>
+                        </div>
+                </div> -->
             </div>
             <!-- <div class="sunburst-modal">
               <div ref="floorChart" style="width: 100%; height: 900px; margin: 0 auto;"></div>
@@ -1020,6 +1053,90 @@
             </div>
           </div>
         </div>
+        <!-- absent details -->
+        <div class="modal right fade" id="absentDetailsModal" tabindex="-1" role="dialog" aria-labelledby="absentDetailsModal">
+          <div class="modal-dialog modal-lg right-modal-absent" role="document" >
+            <div class="modal-content">
+                <div class="modal-header">
+                    <div class="row w-100">
+                        <div class="col-md-8 d-flex">
+                            <template>
+                                <a class="view prev_btn-job" data-toggle="tooltip" @click="closeModal('absentDetailsModal')" data-placement="top" title="" data-original-title="Back to Report">
+                                <i class="las la-chevron-left"></i>
+                                </a>
+                                <h5 class="modal-title right-modal-title text-center capitalize" id="modal-title-common"> Absent Summary </h5>
+                                <!-- <a class="btn btn-sm btn-outline-success ml-5 mr-5" @click="printReport('att-result-content')"><i class="fa fa-print"></i> Print</a>
+                                <a @click="excelDownload('att-result-content', 'Attendance-Report')" class="btn btn-sm btn-outline-primary ml-5 mr-5"><i class="fa fa-file-excel-o"></i> Excel</a> -->
+                            </template>
+                        </div>
+                        <div class="col-md-4 d-flex justify-content-end">
+                            <div>
+                                <button type="button" class="close" data-dismiss="modal" aria-label="Close">
+                                <span aria-hidden="true">&times;</span>
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="modal-body" style="padding-top: 0;">
+                    <div v-if="load_absent_data.loader" class="att_section">
+                        <div class="pageload report-section-fixed">
+                            <div class="animationLoading"><div id="container-loader"><div id="one"></div><div id="two"></div><div id="three"></div></div><div id="four"></div><div id="five"></div><div id="six"></div></div>
+                        </div>
+                    </div>
+                    <div v-else class="h-min-400">
+                        <div class="modal-content-result" id="att-result-content" style="margin-top: 10px;">
+                            <div class="filter-content">
+                                <div class="row">
+                                    <div class="col-5">
+                                        <input type="date" v-model="fields.start_date" class="form-control" placeholder="Enter start date">
+                                    </div>
+                                    <div class="col-5">
+                                        <input type="date" v-model="fields.end_date" :max="today" class="form-control" placeholder="Enter start date">
+                                    </div>
+                                    <div class="col-2">
+                                        <a @click="loadAbsentData" class="btn btn-sm btn-outline-success"><i class="fa fa-search"></i></a>
+                                    </div>
+                                </div>
+                            </div>
+                            <br>
+                            <div class="load_content">
+                                <div style="width: 100%;">
+                                    <table class="table table-sm table-bordered w-100 mb-1">
+                                        <thead class="table-dark">
+                                            <tr class="sticky-head-dark">
+                                                <th class="text-center text-white">Date</th>
+                                                <th class="text-center text-white">Absent</th>
+                                                <th nowrap class="text-center text-white">Absent(%)</th>
+
+                                            </tr>
+                                        </thead>
+                                        <tbody>
+                                            <tr v-if="fields.current_date_status == 1">
+                                                <td nowrap class="text-center table-active">
+                                                  {{ formatDate(fields.report_date) }}
+                                                </td>
+                                                <td class="text-center">{{ load_data?.summary?.absent || 0 }}</td>
+                                                <td class="text-center">{{ load_data?.summary?.absent_percent || 0 }}%</td>
+                                            </tr>
+                                            <template v-for="(abs, k) in load_absent_data.date_wise_absent_summary">
+                                                <tr>
+                                                    <td nowrap class="text-center table-active">{{ k }}</td>
+                                                    <td class="text-center">{{ abs.absent_count }}</td>
+                                                    <td class="text-center">{{ parseFloat(abs.absent_percent).toFixed(2) }}%</td>
+                                                </tr>
+                                            </template>
+                                        </tbody>
+                                    </table>
+                                </div>
+                            </div>                            
+                        </div>
+                    </div>
+                </div>
+
+            </div>
+          </div>
+        </div>
         <!-- operator modal department -> section -> subsection mmr/absent -->
         <div class="modal right fade" id="operatorSummaryModal" tabindex="-1" role="dialog" aria-labelledby="operatorSummaryModal">
           <div class="modal-dialog modal-lg right-modal-operator" role="document" >
@@ -1338,9 +1455,13 @@ export default {
             details_expand: false,
             unitList: [],
             selectedUnit:null,
+            today: new Date().toISOString().split('T')[0],
             fields: {
                 report_date: '',
+                start_date: '',
+                end_date: '',
                 unit: [],
+                current_date_status: 0
             },
             load_data: {
                 loader: true,
@@ -1372,6 +1493,11 @@ export default {
                 loading: false,
                 title: null,
                 data: null
+            },
+            load_absent_data: {
+                loader: true,
+                date_wise_absent: {},
+                date_wise_absent_summary: {},
             },
             operatorSummaryModal: {
                 loading: false,
@@ -1594,7 +1720,11 @@ export default {
         },
     },
     methods: {
-
+        formatDate(date) {
+            const d = new Date(date);
+            const months = ["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"];
+            return `${months[d.getMonth()]}-${String(d.getDate()).padStart(2, '0')}`;
+        },
         urlEncode(){
             const params = new URLSearchParams(this.fields);
             return params.toString();
@@ -1796,6 +1926,65 @@ export default {
                 });
             }
         },*/
+        absentDetails() {
+            // console.log(this.fields)
+            $("#absentDetailsModal").modal('show');
+            const m = moment(this.fields.report_date);
+            this.fields.start_date = m.clone().startOf('month').format('YYYY-MM-DD');
+            this.fields.end_date = m.format('YYYY-MM-DD');
+            this.loadAbsentData();
+        },
+        async loadAbsentData() {
+            this.load_absent_data.loader = true;
+            this.fields.current_date_status = (this.fields.report_date >= this.fields.start_date && this.fields.report_date <= this.fields.end_date) && this.today == this.fields.report_date ? 1 : 0;
+            await axios.get(this.url+'/production/hr-report-absent-details', {
+                params: this.fields
+            })
+            .then(response => {
+                if(response.data.type === 'success'){
+                    this.load_absent_data.date_wise_absent = response.data.data;
+                    this.loadUnitAbsentLoadWiseData();
+                    this.load_absent_data.loader = false;
+                }else{
+                    // console.log(response.data.type);
+                }
+            })
+            .finally(error => {
+                this.load_absent_data.loader = false;
+            })
+        },
+        loadUnitAbsentLoadWiseData() {
+            if (this.fields.unit.length > 0) {
+
+                this.load_absent_data.date_wise_absent_summary = {};
+
+                Object.keys(this.load_absent_data.date_wise_absent).forEach(date => {
+                  this.load_absent_data.date_wise_absent_summary[date] = {
+                    total_count: 0,
+                    absent_count: 0,
+                    absent_percent: 0
+                  };
+
+                  this.fields.unit.forEach(unit => {
+                    const unitData = this.load_absent_data.date_wise_absent[date][unit] || {};
+
+                    this.load_absent_data.date_wise_absent_summary[date].total_count += unitData.total_count || 0;
+                    this.load_absent_data.date_wise_absent_summary[date].absent_count += unitData.absent_count || 0;
+                  });
+
+                  const summary = this.load_absent_data.date_wise_absent_summary[date];
+
+                  if (summary.total_count > 0) {
+                    summary.absent_percent = (
+                      (summary.absent_count / summary.total_count) * 100
+                    ).toFixed(2); // keeps 2 decimal places
+                  } else {
+                    summary.absent_percent = 0;
+                  }
+                });
+
+            }
+        },
         wrapLabel(text, maxLineLength = 16) {
           if (!text) return '';
 
@@ -4969,6 +5158,9 @@ export default {
     }
     .right-modal-operator{
         width: 65% !important;
+    }
+    .right-modal-absent{
+        width: 35% !important;
     }
     .sticky-top-operator {
         position: sticky;

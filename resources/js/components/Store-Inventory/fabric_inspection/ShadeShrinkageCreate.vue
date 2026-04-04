@@ -1684,69 +1684,164 @@
             },
 
             // Reusable common method
+            // async downloadFile(currentUrl, type, fileFormat) {
+            //     try {
+            //         $.notify("Requesting for download...", "info");
+            //         console.log(`Downloading ${fileFormat.toUpperCase()} with type:`, type);
+
+            //         // Parse the long original GET URL
+            //         const urlObj = new URL(currentUrl);
+            //         const params = new URLSearchParams(urlObj.search);
+
+            //         const search = window.location.search;
+
+            //         // --- Extract unit_id using regex ---
+            //         const unitMatch = search.match(/unit_id=([^&]+)/);
+            //         const unit_id = unitMatch ? unitMatch[1] : 1;
+
+            //         // Build POST data
+            //         const postData = {
+            //             unit_id: unit_id || 1,
+            //             challan_id: params.getAll('challan_id[]'),
+            //             color_id: params.getAll('color_id[]'),
+            //             article_id: params.getAll('article_id[]'),
+            //             rolls: params.getAll('rolls[]'),
+            //             action: 'download',
+            //             type: type,
+            //             format: fileFormat   // 'excel' or 'pdf'
+            //         };
+
+            //         // Make POST request
+            //         const response = await axios.post(
+            //             urlObj.origin + urlObj.pathname,   // same endpoint as before
+            //             postData,
+            //             {
+            //             responseType: 'blob',            // Important for files
+            //             headers: {
+            //                 'Content-Type': 'application/json',
+            //             }
+            //             }
+            //         );
+
+            //         // Set file extension and MIME type
+            //         let fileExtension = 'xlsx';
+            //         let mimeType = 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet';
+
+            //         if (fileFormat === 'pdf') {
+            //             fileExtension = 'pdf';
+            //             mimeType = 'application/pdf';
+            //         }
+
+            //         // Create downloadable blob
+            //         const blob = new Blob([response.data], { type: mimeType });
+
+            //         const downloadUrl = window.URL.createObjectURL(blob);
+            //         const link = document.createElement('a');
+            //         link.href = downloadUrl;
+            //         link.setAttribute('download', `shade_shrinkage_report_type${type}.${fileExtension}`);
+            //         document.body.appendChild(link);
+            //         $.notify("Download started!", "success")
+            //         link.click();
+            //         link.remove();
+            //         window.URL.revokeObjectURL(downloadUrl);
+
+            //     } catch (error) {
+            //         console.error(`Failed to download ${fileFormat.toUpperCase()}:`, error);
+            //         alert(`Failed to download the ${fileFormat.toUpperCase()} file. Please try again.`);
+            //     }
+            // },
             async downloadFile(currentUrl, type, fileFormat) {
                 try {
                     $.notify("Requesting for download...", "info");
-                    console.log(`Downloading ${fileFormat.toUpperCase()} with type:`, type);
 
-                    // Parse the long original GET URL
+                    // ---------------------------------------
+                    // 1. Extract the base URL + GET parameters
+                    // ---------------------------------------
                     const urlObj = new URL(currentUrl);
                     const params = new URLSearchParams(urlObj.search);
 
+                    // ---------------------------------------
+                    // 2. Extract unit_id from REAL browser URL
+                    // ---------------------------------------
                     const search = window.location.search;
-
-                    // --- Extract unit_id using regex ---
                     const unitMatch = search.match(/unit_id=([^&]+)/);
                     const unit_id = unitMatch ? unitMatch[1] : 1;
 
-                    // Build POST data
+                    // ---------------------------------------
+                    // 3. Build POST payload from GET params
+                    // ---------------------------------------
                     const postData = {
-                        unit_id: unit_id || 1,
-                        challan_id: params.getAll('challan_id[]'),
-                        color_id: params.getAll('color_id[]'),
-                        article_id: params.getAll('article_id[]'),
-                        rolls: params.getAll('rolls[]'),
-                        action: 'download',
+                        unit_id: unit_id,
+                        challan_id: params.getAll("challan_id[]"),
+                        color_id: params.getAll("color_id[]"),
+                        article_id: params.getAll("article_id[]"),
+                        rolls: params.getAll("rolls[]"),
+                        action: "download",
                         type: type,
-                        format: fileFormat   // 'excel' or 'pdf'
+                        format: fileFormat
                     };
 
-                    // Make POST request
+                    console.log("POST PAYLOAD:", postData);
+
+                    // ---------------------------------------
+                    // 4. Send POST request (expecting file)
+                    // ---------------------------------------
                     const response = await axios.post(
-                        urlObj.origin + urlObj.pathname,   // same endpoint as before
+                        urlObj.origin + urlObj.pathname,
                         postData,
                         {
-                        responseType: 'blob',            // Important for files
-                        headers: {
-                            'Content-Type': 'application/json',
-                        }
+                            responseType: "blob",
+                            headers: {
+                                "Content-Type": "application/json",
+                            }
                         }
                     );
 
-                    // Set file extension and MIME type
-                    let fileExtension = 'xlsx';
-                    let mimeType = 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet';
+                    // ---------------------------------------
+                    // 5. Determine MIME type
+                    // ---------------------------------------
+                    let defaultExtension = fileFormat === "pdf" ? "pdf" : "xlsx";
+                    let defaultMime = fileFormat === "pdf"
+                        ? "application/pdf"
+                        : "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet";
 
-                    if (fileFormat === 'pdf') {
-                        fileExtension = 'pdf';
-                        mimeType = 'application/pdf';
+                    // ---------------------------------------
+                    // 6. Extract filename from Laravel header
+                    // ---------------------------------------
+                    // let serverFilename = `download.${defaultExtension}`;
+                    let cd =
+                        response.headers["content-disposition"] ||
+                        response.headers["Content-Disposition"] || 
+                        response.headers["content-description"]; // fallback if server misconfigured
+
+                    let serverFilename = `download.${defaultExtension}`;
+
+                    if (cd) {
+                        let match = cd.match(/filename="?([^"]+)"?/);
+                        if (match && match[1]) {
+                            serverFilename = match[1];
+                        }
                     }
 
-                    // Create downloadable blob
-                    const blob = new Blob([response.data], { type: mimeType });
-
+                    // ---------------------------------------
+                    // 7. Download file
+                    // ---------------------------------------
+                    const blob = new Blob([response.data], { type: defaultMime });
                     const downloadUrl = window.URL.createObjectURL(blob);
-                    const link = document.createElement('a');
+
+                    const link = document.createElement("a");
                     link.href = downloadUrl;
-                    link.setAttribute('download', `shade_shrinkage_report_type${type}.${fileExtension}`);
+                    link.setAttribute("download", serverFilename);
+
                     document.body.appendChild(link);
-                    $.notify("Download started!", "success")
+                    $.notify("Download started!", "success");
                     link.click();
                     link.remove();
+
                     window.URL.revokeObjectURL(downloadUrl);
 
                 } catch (error) {
-                    console.error(`Failed to download ${fileFormat.toUpperCase()}:`, error);
+                    console.error("Download error:", error);
                     alert(`Failed to download the ${fileFormat.toUpperCase()} file. Please try again.`);
                 }
             },

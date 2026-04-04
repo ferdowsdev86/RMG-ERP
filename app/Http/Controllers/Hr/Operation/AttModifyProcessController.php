@@ -262,7 +262,7 @@ class AttModifyProcessController extends Controller
         // Get users for this chunk
         $usersQuery = Employee::select('as_id', 'as_subsection_id', 'as_ot', 'as_unit_id', 'associate_id', 'as_section_id', 'as_designation_id', 'shift_roaster_status')
             ->where('as_unit_id', $unitId)
-            // ->where('as_id', 32093)
+            // ->where('as_id', 40378)
             ->where(function($q) use ($date) {
                 $q->where('as_status', 1)
                   ->orWhere(function($q2) use ($date) {
@@ -276,7 +276,7 @@ class AttModifyProcessController extends Controller
 
         // Total users count
         $totalUsers = Employee::where('as_unit_id', $unitId)
-            // ->where('as_id', 32093)
+            // ->where('as_id', 40378)
             ->where(function($q) use ($date) {
                 $q->where('as_status', 1)
                   ->orWhere(function($q2) use ($date) {
@@ -307,6 +307,32 @@ class AttModifyProcessController extends Controller
                 '11:00:00' => [
                     ['out_time_start' => '00:00:00', 'out_time_end' => '01:59:59', 'amount' => 30, 'day_offset' => 1],
                     ['out_time_start' => '02:00:00', 'out_time_end' => null, 'amount' => 40, 'day_offset' => 1],
+                ],
+                '14:00:00' => [
+                    ['out_time_start' => '03:00:00', 'out_time_end' => '04:59:59', 'amount' => 30, 'day_offset' => 1],
+                    ['out_time_start' => '05:00:00', 'out_time_end' => null, 'amount' => 40, 'day_offset' => 1],
+                ],
+            ];
+            $ramadanShiftTimeProcessMap = [
+                '06:00:00' => [
+                    ['out_time_start' => '19:30:00', 'out_time_end' => '21:29:59', 'amount' => 30, 'day_offset' => 0],
+                    ['out_time_start' => '21:30:00', 'out_time_end' => null, 'amount' => 40, 'day_offset' => 0],
+                ],
+                '06:30:00' => [
+                    ['out_time_start' => '20:00:00', 'out_time_end' => '21:59:59', 'amount' => 30, 'day_offset' => 0],
+                    ['out_time_start' => '22:00:00', 'out_time_end' => null, 'amount' => 40, 'day_offset' => 0],
+                ],
+                '07:00:00' => [
+                    ['out_time_start' => '20:30:00', 'out_time_end' => '22:29:59', 'amount' => 30, 'day_offset' => 0],
+                    ['out_time_start' => '22:30:00', 'out_time_end' => null, 'amount' => 40, 'day_offset' => 0],
+                ],
+                '08:00:00' => [
+                    ['out_time_start' => '21:30:00', 'out_time_end' => '23:29:59', 'amount' => 30, 'day_offset' => 0],
+                    ['out_time_start' => '23:30:00', 'out_time_end' => null, 'amount' => 40, 'day_offset' => 0],
+                ],
+                '11:00:00' => [
+                    ['out_time_start' => '00:30:00', 'out_time_end' => '02:29:59', 'amount' => 30, 'day_offset' => 1],
+                    ['out_time_start' => '02:30:00', 'out_time_end' => null, 'amount' => 40, 'day_offset' => 1],
                 ],
                 '14:00:00' => [
                     ['out_time_start' => '03:00:00', 'out_time_end' => '04:59:59', 'amount' => 30, 'day_offset' => 1],
@@ -383,7 +409,7 @@ class AttModifyProcessController extends Controller
                 ->addSelect(DB::raw("'0' as tiffin_bill, '0' as dinner_bill, '0' as night_bill, '0' as lunch_bill, '0' as ifter_bill, '0' as modify_flag"))
                 ->whereIn('as_id', $userIds)
                 ->whereBetween('in_date', [$date, $endDate])
-                // ->where('as_id', 32093)
+                // ->where('as_id', 40378)
                 ->orderBy('in_date', 'asc')
                 ->get()
                 ->groupBy('as_id');
@@ -400,11 +426,47 @@ class AttModifyProcessController extends Controller
                             return $dateBills->pluck('amount', 'bill_type');
                         });
                 });
-            // dd($getAttendace);
+            $getShiftCode = collect($getAttendace)->flatten(1)->pluck('hr_shift_code')->unique()->values();
+
+            $getShiftIdByCode = [];
+            $allBreaks = collect();
+
+            if ($getShiftCode->isNotEmpty()) {
+
+                $getShiftIds = DB::table('hr_shift')
+                    ->whereIn('hr_shift_code', $getShiftCode)
+                    ->pluck('hr_shift_id', 'hr_shift_code');
+
+                $getShiftHistoryIds = DB::table('hr_shift_history')
+                    ->whereIn('hr_shift_code', $getShiftCode)
+                    ->pluck('hr_shift_id', 'hr_shift_code');
+
+                $getShiftIdByCode = $getShiftIds
+                    ->merge($getShiftHistoryIds)
+                    ->toArray();
+
+                if (!empty($getShiftIdByCode)) {
+
+                    $startOfMonth = $month . '-01';
+                    $endOfMonth   = date('Y-m-t', strtotime($startOfMonth));
+
+                    $allBreaks = DB::table('hr_shift_extra_break')
+                        ->select('hr_shift_id', 'start_date', 'end_date', 'hr_break_start_time', 'hr_shift_break_time')
+                        ->whereIn('hr_shift_id', $getShiftIdByCode)
+                        ->where(function ($q) use ($startOfMonth, $endOfMonth) {
+                            $q->where('start_date', '<=', $endOfMonth)
+                              ->where('end_date', '>=', $startOfMonth);
+                        })
+                        ->get()
+                        ->groupBy('hr_shift_id');
+                }
+            }
+            // dd($allBreaks, $getShiftCode, $getShiftIdByCode);
             $romadarStart = date('Y-m-d', strtotime('2026-02-19'));
             $romadarEnd = date('Y-m-d', strtotime('2026-03-19'));
             $insertData = [];
             foreach ($getAttendace as $userId => $userAtt) {
+                // dd($userAtt);
                 // Ensure array of objects (avoid collection overhead)
                 if ($userAtt instanceof \Illuminate\Support\Collection) {
                     $userAtt = $userAtt->all();
@@ -533,6 +595,8 @@ class AttModifyProcessController extends Controller
                                 $limitAllow = false;
                                 $ot = (float) $attData->ot_hour;
                                 $attData->o_time = $attData->out_time;
+                                $attDate = $attData->in_date;
+                                $attTsattTs   = strtotime($attDate);
 
                                 $gOtDay = isset($otEmpDays[$userInfo['associate_id']][$attData->in_date]) ? 1 : 0;
                                 $seconds = rand(0, 50);
@@ -635,6 +699,64 @@ class AttModifyProcessController extends Controller
                                         }
                                     }else {
                                         $attData->out_time = date('Y-m-d H:i:s', strtotime("+{$hours} hours {$minutes} minutes {$seconds} seconds", strtotime($attData->shift_end)));
+                                        
+                                        $shiftEnd = strtotime($attData->shift_end);
+
+                                        // OT in seconds
+                                        $otSeconds = ($hours * 3600) + ($minutes * 60) + $seconds;
+
+                                        // Step 1: normal out time (without break)
+                                        $calculatedOut = $shiftEnd + $otSeconds;
+
+                                        // Ramadan condition
+                                        if (($attData->in_date >= $romadarStart) && ($attData->in_date <= $romadarEnd)) {
+
+                                            if (isset($getShiftIdByCode[$attData->hr_shift_code])) {
+
+                                                $shiftId = $getShiftIdByCode[$attData->hr_shift_code];
+                                                $extraBreak = null;
+                                                if ($shiftId && isset($allBreaks[$shiftId])) {
+
+                                                    $extraBreak = $allBreaks[$shiftId]->first(function ($row) use ($attData) {
+                                                        return $row->start_date <= $attData->in_date
+                                                            && $row->end_date >= $attData->in_date;
+                                                    });
+                                                }
+
+                                                if ($extraBreak) {
+
+                                                    // Break start datetime
+                                                    $breakStart = strtotime($attData->in_date . ' ' . $extraBreak->hr_break_start_time);
+                                                    $breakStartAdd = strtotime($attData->in_date . ' ' . $extraBreak->hr_break_start_time . ' +10 minutes');
+                                                    $breakEnd   = $breakStart + ($extraBreak->hr_shift_break_time * 60);
+
+                                                    // Break duration
+                                                    $breakDuration = $extraBreak->hr_shift_break_time * 60;
+
+                                                    // Step 2: Check if OT crosses break start
+                                                    /*if ($calculatedOut > $breakStartAdd) {
+                                                        // Add break time
+                                                        $calculatedOut += $breakDuration;
+                                                        // dd($attData->out_time, date('Y-m-d H:i:s', $calculatedOut), $attData);
+                                                        // Final out time
+                                                        $attData->out_time = date('Y-m-d H:i:s', $calculatedOut);
+                                                    }*/
+                                                    if ($calculatedOut > $breakStartAdd) {
+
+                                                        // Calculate how much OT falls inside break
+                                                        $overlap = min($calculatedOut, $breakEnd) - $breakStart;
+
+                                                        if ($overlap > 0) {
+                                                            // Push that overlap AFTER break
+                                                            $calculatedOut = $breakEnd + ($calculatedOut - $breakStart);
+                                                            $attData->out_time = date('Y-m-d H:i:s', $calculatedOut);
+                                                        }
+                                                    }
+                                                    
+                                                }
+                                            }
+                                            
+                                        }
                                     }
                                 }
 
@@ -730,10 +852,16 @@ class AttModifyProcessController extends Controller
                                     $shiftStartTime = date('H:i:s', strtotime($attF->shift_start));
                                     $outTime        = date('H:i:s', strtotime($attF->out_time));
                                     $tiffinBill     = 0;
+                                    if(($attF->in_date >= $romadarStart) && ($attF->in_date <= $romadarEnd)){
+                                        $shiftTimeData = $ramadanShiftTimeProcessMap[$shiftStartTime]??null;
+                                    }else{
+                                        $shiftTimeData = $shiftTimeProcessMap[$shiftStartTime]??null;
+                                    }
 
-                                    if (!empty($shiftTimeProcessMap[$shiftStartTime])) {
+                                    // if (!empty($shiftTimeProcessMap[$shiftStartTime])) {
+                                    if ($shiftTimeData != null) {
 
-                                        foreach ($shiftTimeProcessMap[$shiftStartTime] as $rule) {
+                                        foreach ($shiftTimeData as $rule) {
                                             $day = $attF->in_date;
                                             $dayOffset = $rule['day_offset'] ?? 0;
                                             $adjustedDate = date('Y-m-d', strtotime("+$dayOffset days", strtotime($day)));

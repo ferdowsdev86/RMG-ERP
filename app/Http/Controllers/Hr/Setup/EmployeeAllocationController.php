@@ -71,7 +71,7 @@ class EmployeeAllocationController extends Controller
         }
 
         // Order by latest first
-        $query->orderBy('li.created_at', 'desc');
+        $query->orderBy('li.id', 'desc');
 
         // Get per page value (default 20)
         $perPage = $request->get('per_page', 20);
@@ -455,8 +455,6 @@ class EmployeeAllocationController extends Controller
             $savedCount = 0;
             $updatedCount = 0;
 
-
-
             $efficiencyData = $request->efficiency ?? [];
             $dates = $request->dates ?? [];
 
@@ -506,6 +504,8 @@ class EmployeeAllocationController extends Controller
             $existing = DB::table('hr_line_incentive_list')
                 ->where('line_id', $payloadForMaster['line_id'])
                 ->where('bill_date', $payloadForMaster['bill_date'])
+                ->where('shift', $payloadForMaster['shift'])
+                ->where('dates', $payloadForMaster['dates'])
                 ->first();
 
             if ($existing) {

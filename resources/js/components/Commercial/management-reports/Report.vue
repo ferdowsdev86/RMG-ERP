@@ -1800,7 +1800,8 @@
                                                     <tr>
                                                         <td colspan="2" class="text-center"><b>Grand Total</b></td>
                                                         <td class="text-left font-weight-bold">
-                                                            <a class="cursor-pointer fwb" @click="onClickBankDetails([], 'Shipment Plan', 'exfactory_month')">{{ numberFormat(resultData.total.all_stage_qty) }}</a>
+                                                            <a class="fwb">{{ numberFormat(resultData.total.all_stage_qty) }}</a>
+                                                            <!-- <a class="cursor-pointer fwb" @click="onClickBankDetails([], 'Shipment Plan', 'exfactory_month')">{{ numberFormat(resultData.total.all_stage_qty) }}</a> -->
                                                             <a @click="showMonthWiseBuyerReceivable = true;showAllBuyerData=true;" class="btn btn-primary btn-xs pull-right" >Buyer Details</a>
                                                         </td>
                                                         <td class="text-right font-weight-bold">
@@ -4697,12 +4698,11 @@ export default {
                 if(category == 'po'){
                     this.bank_details.data = this.resultData.po_stage_bank;
                     this.bank_details.summary = {
-                        'invoice': parseFloat(this.resultData.summary.invoice_stage_value).toFixed(2),
-                        'bl': parseFloat(this.resultData.summary.bl_stage_value).toFixed(2),
-                        'received': parseFloat(this.resultData.summary.export_receive_value).toFixed(2),
-                        'sample_courier': parseFloat(this.resultData.summary.courier_stage_po_value+this.resultData.summary.courier_stage_order_value).toFixed(2),
-                    }
-                    this.bank_details.total_value = parseFloat(this.resultData.summary.invoice_stage_value + this.resultData.summary.bl_stage_value + this.resultData.summary.export_receive_value+this.resultData.summary.courier_stage_po_value+this.resultData.summary.courier_stage_order_value).toFixed(2);
+                        'invoice': parseFloat(this.resultData.total.invoice_stage_value).toFixed(2),
+                        'bl': parseFloat(this.resultData.total.bl_stage_value).toFixed(2),
+                        'received': parseFloat(this.resultData.total.rcv_stage_value).toFixed(2),
+                    };
+                    this.bank_details.total_value = parseFloat(this.resultData.total.invoice_stage_value + this.resultData.total.bl_stage_value + this.resultData.total.rcv_stage_value).toFixed(2);
                 }
             }
 

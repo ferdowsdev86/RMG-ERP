@@ -1255,6 +1255,7 @@ class BillingMasterController extends BaseController
                     if ($entry['success']) {                        
                         $bm = BillingMaster::find($bill->id);
                         $bm->audit_entry_id = $entry['entry']->id;
+                        $bm->status = $bm->bill_amount > 500000 ? '5' : $bm->status;
                         if($ait_amount > 0 && $ait_entry['success']){
                             $bm->audit_entry_id_ait = $ait_entry['entry']->id;
                         }

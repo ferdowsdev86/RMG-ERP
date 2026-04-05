@@ -3,9 +3,9 @@
 namespace App\Http\Controllers\StoreInventory;
 
 use App\Http\Controllers\Controller;
-use Illuminate\Http\Request;
 use App\Packages\QueryExtra\QueryExtra;
-use DB;
+use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
 
 class SupportController extends Controller
 {
@@ -169,7 +169,7 @@ class SupportController extends Controller
                     ->where('inv.order_id', $request->order_id)
                     ->where('inv.item_id', $request->item_id)
                     ->selectRaw("
-                        inv.unit_id, inv.order_id, inv.item_id, inv.clr_id, inv.bom_id, inv.art_id, inv.uom_id, gid.consumption, inv.bin_id,
+                        COALESCE(inv.inp_from_unit_id, inv.unit_id) AS unit_id, inv.order_id, inv.item_id, inv.clr_id, inv.bom_id, inv.art_id, inv.uom_id, gid.consumption, inv.bin_id,
 
                         SUM(CASE WHEN inv.roll_stage = 1 THEN inv.remaining_qty ELSE 0 END) as inv_qty,
                         SUM(CASE WHEN inv.roll_stage = 2 THEN inv.remaining_qty ELSE 0 END) as stock_qty,
@@ -181,7 +181,7 @@ class SupportController extends Controller
 
                         CONCAT_WS(
                             '-',
-                            inv.unit_id,
+                            COALESCE(inv.inp_from_unit_id, inv.unit_id),
                             inv.order_id,
                             inv.item_id,
                             IFNULL(inv.clr_id, 0),
@@ -191,10 +191,11 @@ class SupportController extends Controller
                     ")
                     ->leftJoin('mbm_store_inventory.gate_in_details as gid', 'inv.gate_in_details_id', 'gid.id')
                     ->groupBy(
-                        'inv.unit_id','inv.order_id','inv.item_id','inv.clr_id','inv.bom_id','inv.art_id'
+                        DB::raw("COALESCE(inv.inp_from_unit_id, inv.unit_id)"),'inv.order_id','inv.item_id','inv.clr_id','inv.bom_id','inv.art_id'
                     )
 
                     ->get();
+                    
                 if(count($getInv) > 0) {
                     // get order qty and clr qty
                     $orderQty = DB::table('mr_order_entry')

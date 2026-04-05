@@ -986,7 +986,7 @@
                                                     </td>
 
                                                     <!-- SUB-SECTION -->
-                                                    <td>
+                                                    <td :style="sub.is_operator == 1?'background: #ffabab; color: #000000;':''">
                                                       <a class="text-primary"
                                                         @click="onClickEmpDetails({
                                                           unitId: unitId,

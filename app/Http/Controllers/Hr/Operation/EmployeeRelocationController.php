@@ -390,28 +390,22 @@ class EmployeeRelocationController extends Controller
             if($emp['_hl_new_subsection']) {
                 $upRecord['new_subsection_id'] = $emp['set_subsection_id']??null;
             }
+            $upRecord['updated_by'] = auth()->user()->id;
+            $upRecord['updated_at'] = now();
             $updateData[] =
             [
                 'data' => $upRecord,
                 'keyval' => $emp['as_id']
             ];
+            /*activity()
+                ->causedBy(auth()->user())
+                ->withProperties([
+                    'as_id' => $emp['as_id'],
+                    'changes' => $changes
+                ])
+                ->log('Employee relocation updated');*/
         }
-        // dd($updateData);
-        /*$asIds = $request->input('as_ids');
-
-        $fieldMap = [
-            'set_department_id' => 'new_department_id',
-            'set_section_id'    => 'new_section_id',
-            'set_subsection_id' => 'new_subsection_id',
-        ];
-
-        $updateData = collect($request->input('fields', []))
-            ->only(array_keys($fieldMap))
-            ->mapWithKeys(function ($value, $key) use ($fieldMap) {
-                return [$fieldMap[$key] => $value];
-            })
-            ->filter(fn ($v) => !is_null($v))
-            ->toArray();*/
+        
         if (empty($updateData)) {
             return response()->json([
                 'success' => false,

@@ -3493,6 +3493,39 @@ class ManagementReportBuilderController extends Controller
         $total->current_month_overdue           = round(collect($current_month_overdue_data)->sum('total_value'));
    
 
+        $invoiceBankSummary = $this->summarizeData($invoice_stage_data, 'file_unit', 'value');
+        $blBankSummary = $this->summarizeData($bl_stage_data, 'file_unit', 'value');
+        $receivedBankSummary = $this->summarizeData($rcv_stage_data, 'file_unit', 'value');
+
+        $unitBankData = array_merge(
+            $this->populateUnitBankData($invoiceBankSummary, collect($invoice_stage_data)->pluck('file_unit')->unique(), collect($invoice_stage_data)->pluck('bank')->unique(), 'invoice')->toArray() ?? [],
+            $this->populateUnitBankData($blBankSummary, collect($bl_stage_data)->pluck('file_unit')->unique(), collect($bl_stage_data)->pluck('bank')->unique(), 'bl')->toArray() ?? [],
+            $this->populateUnitBankData($receivedBankSummary, collect($rcv_stage_data)->pluck('file_unit')->unique(), collect($rcv_stage_data)->pluck('bank')->unique(), 'received')->toArray() ?? [],
+        );
+
+        $po_stage_bank = collect($unitBankData)->groupBy('unit', true)->map(function($unitData, $unitName) {
+            $keySummary = collect($unitData)->groupBy('key', true)->map(function($unitBank) {
+                    $stageData = collect($unitBank)->groupBy('stage', true)->map->sum('value');
+                    return [
+                        'unit' => $unitBank->first()['unit'],
+                        'bank' => $unitBank->first()['bank'],
+                        'data' => $stageData,
+                        'total_value' => $stageData->sum() ?? 0
+                    ];
+                })->values();
+            $summary = (object)[
+                'name' => $unitName,
+                'data' => $keySummary,
+                'summary' => collect($unitData)->groupBy('stage', true)->map->sum('value'),
+                'total' => collect($keySummary)->sum('total_value') ?? 0,
+                'count' => collect($keySummary)->count() ?? 1,
+                'serial' => $unitName == 'MBM' ? 1 : ($unitName == 'CEIL' ? 2 : ($unitName == 'AQL' ? 3 : 4))
+            ];
+
+            return $summary;
+        })->sortBy('serial');
+
+        // dd($unitBankData);
         // $month = date('M',strtotime($this->from_date));
         // $year = date('Y',strtotime($this->from_date));
         // if(!MonthlyReceivableHistory::where(['snap_date'=>date('Y-m-d'),'month' => $month, 'year' => $year])->exists())
@@ -3511,7 +3544,7 @@ class ManagementReportBuilderController extends Controller
         //     }
         // }
 
-        return compact('order_stage_data','po_stage_data','invoice_stage_data','bl_stage_data','rcv_stage_data','overdue_data','total','current_month_overdue_data');
+        return compact('order_stage_data','po_stage_data','invoice_stage_data','bl_stage_data','rcv_stage_data','overdue_data','total','current_month_overdue_data','po_stage_bank');
     }
 
     private function order_stage_data()

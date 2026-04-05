@@ -591,13 +591,13 @@ class CuttingReconciliationReportController extends Controller
         $order_unused_rolls = DB::table('mbm_store_inventory.st_inventory')
          ->whereIn('order_id', $order_ids)
          ->whereIn('clr_id', $clr_ids)
-         ->selectRaw("roll as roll_no,order_id,clr_id,CONCAT_WS('_',order_id,clr_id) as order_color,remaining_qty")
+         ->selectRaw("roll as roll_no,order_id,clr_id,CONCAT_WS('_',order_id,clr_id) as order_color,issued_qty as remaining_qty")
          ->where('roll_stage',99)
          ->whereNull('laysheet_remaining_qty')
-         ->where('remaining_qty','>',0)
+         ->where('issued_qty','>',0)
          ->get()
          ->groupBy('order_color');
-        
+        // dd($order_unused_rolls);
         // DB::table('mbm_store_inventory.st_issue as s')
         //         ->join('mbm_store_inventory.st_issue_roll as sr', function ($join) {
         //             $join->on('s.id', '=', 'sr.issue_id')
@@ -659,7 +659,7 @@ class CuttingReconciliationReportController extends Controller
             $colorName = $q->color_name;
             $colorAddtName = $q->color_addt_name;
             $unused_rolls =  collect(isset($order_unused_rolls[$q->order_color]) ? $order_unused_rolls[$q->order_color] : []);
-            
+            // dd($unused_rolls);
             // ->filter(function ($item) use ($colorName, $colorAddtName) {
                     // return stripos($item->clr_name ?? '', $colorName) !== false ||
                     //        stripos($item->clr_name ?? '', $colorAddtName) !== false ||
@@ -680,10 +680,10 @@ class CuttingReconciliationReportController extends Controller
                 $unused_rolls = $unused_rolls->whereNotIn('roll_no',$roll_no_list);
             }
 
-
+            // dd($unused_rolls);
             $unusedRollNo = $unused_rolls->pluck('roll_no')->all();
             // dd($unusedRollNo);
-            $q->unused_rolls_qty = number_format($unused_rolls->sum('qty'),2,'.','');
+            $q->unused_rolls_qty = number_format($unused_rolls->sum('remaining_qty'),2,'.','');
             // $q->unused_rolls_qty = number_format($unused_rolls->sum('qty') - $cpm_rolls->whereIn('roll_no',$unusedRollNo)->where('replaced_qty','>',0)->sum('replaced_qty'),2,'.','');
 
             // dd($unused_rolls->pluck('roll_no')->unique());
@@ -795,21 +795,20 @@ class CuttingReconciliationReportController extends Controller
         ->join('mbm_store_inventory.fabric_color_rolls as f', 'si.roll', '=', 'f.roll_no')
          ->where('si.order_id', $request->order_id)
          ->where('si.clr_id', $request->clr_id)
-         ->selectRaw("si.roll as roll_no,si.order_id,si.clr_id,CONCAT_WS('_',si.order_id,si.clr_id) as order_color,si.remaining_qty,
+         ->selectRaw("si.roll as roll_no,si.order_id,si.clr_id,CONCAT_WS('_',si.order_id,si.clr_id) as order_color,si.issued_qty as remaining_qty,
          f.sup_roll_no,
         f.shade,
         f.shrinkage_group,
         si.qty,
          null as lay,
          null as used_qty,
-         null as remaining_qty,
         null as short_qty,
         null as remarks,
          o.order_code,si.laysheet_remaining_qty,si.qty as stock_qty
          ")
          ->where('si.roll_stage',99)
          ->whereNull('si.laysheet_remaining_qty')
-         ->where('si.remaining_qty','>',0)
+         ->where('si.issued_qty','>',0)
          ->get();
         // $inventory_rolls = collect(DB::table('mbm_store_inventory.st_issue as s')
         // ->join('mbm_store_inventory.st_issue_roll as sr', function ($join) {

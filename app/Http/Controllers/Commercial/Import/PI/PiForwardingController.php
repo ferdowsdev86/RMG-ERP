@@ -375,7 +375,12 @@ class PiForwardingController extends Controller
             });
         })
         ->whereIn('a.status', [1,6,8])
-        ->where([['a.c_n_b_approval', 1],['a.tt_foc_type', '<>',4],['a.pi_status','Active']])
+        // ->where([['a.c_n_b_approval', 1],['a.tt_foc_type', '<>',4],['a.pi_status','Active']])
+        ->where('a.pi_status', 'Active')
+        ->where(function ($query) {
+            $query->where('a.tt_foc_type', '<>', 4)
+                  ->orWhereNull('a.tt_foc_type');
+        })
         // ->when(!auth()->user()->canany(['PI Audit']),function($q){
         //     $q->where('a.audit_status',1);
         // })
@@ -421,8 +426,6 @@ class PiForwardingController extends Controller
             $q->orderByDesc('a.id');
         });
 
-
-
         if ($request->per_page == 'All' && $query->count() > 0) {
             $per_page = $query->count();
         } else if ($request->per_page == 'All' && $query->count() == 0) {
@@ -430,7 +433,7 @@ class PiForwardingController extends Controller
         } else {
             $per_page = $request->per_page;
         }
-
+        
         $query = $query->paginate($per_page);
         $query->getCollection()->transform(function ($item) {
             $item->pi_details = DB::table('cm_pi_details as cpd')

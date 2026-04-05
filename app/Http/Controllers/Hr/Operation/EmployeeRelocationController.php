@@ -376,6 +376,9 @@ class EmployeeRelocationController extends Controller
                 || !empty($row['_hl_new_subsection']);
         });
         $updateData = [];
+        $activityLogs = [];
+        $now = now();
+        $userId = auth()->id();
         foreach ($updatedRecords as $key => $emp) {
             if(!is_array($emp)){
                 $emp = (array)$emp;
@@ -390,20 +393,28 @@ class EmployeeRelocationController extends Controller
             if($emp['_hl_new_subsection']) {
                 $upRecord['new_subsection_id'] = $emp['set_subsection_id']??null;
             }
-            $upRecord['updated_by'] = auth()->user()->id;
-            $upRecord['updated_at'] = now();
+            // activity
+            $activityLogs[] = [
+                'log_name' => 'employee relocation',
+                'description' => 'updated',
+                'subject_type' => "App\Models\Employee",
+                'subject_id' => $emp['as_id'],
+                'causer_type' => get_class(auth()->user()),
+                'causer_id' => $userId,
+                'properties' => json_encode([
+                    'as_id' => $emp['as_id'],
+                    'changes' => $upRecord
+                ]),
+                'created_at' => $now,
+                'updated_at' => $now,
+            ];
+            $upRecord['updated_by'] = $userId;
+            $upRecord['updated_at'] = $now;
             $updateData[] =
             [
                 'data' => $upRecord,
                 'keyval' => $emp['as_id']
             ];
-            /*activity()
-                ->causedBy(auth()->user())
-                ->withProperties([
-                    'as_id' => $emp['as_id'],
-                    'changes' => $changes
-                ])
-                ->log('Employee relocation updated');*/
         }
         
         if (empty($updateData)) {
@@ -428,6 +439,11 @@ class EmployeeRelocationController extends Controller
                     ->whereKey('as_id')
                     ->bulkup($update);
                 }
+            }
+
+            // update activity log
+            foreach (array_chunk($activityLogs, 60) as $chunk) {
+                DB::table('activity_log')->insert($chunk);
             }
 
             DB::commit();

@@ -32,7 +32,7 @@
                 <tbody>
                     @php 
                         $i = 0; $checkerConut = 0; 
-                        $raw_mpi_list = collect($pi_list)->whereIn('pi_type', [2, 3, 4]);
+                        $raw_mpi_list = collect($pi_list)->whereIn('pi_type', [0]);
                     @endphp
                     @if(!empty($raw_mpi_list) && count($raw_mpi_list) > 0)
                         @foreach($raw_mpi_list as $pi)
@@ -144,7 +144,7 @@
                 <tbody>
                     @php 
                         $i = 0; $checkerConut = 0; 
-                        $opi_list = collect($pi_list)->whereNotIn('pi_type', [2, 3, 4]);
+                        $opi_list = collect($pi_list)->whereNotIn('pi_type', [0]);
                     @endphp
                     @if(!empty($opi_list) && count($opi_list) > 0)
                         @foreach($opi_list as $pi2)

@@ -49,6 +49,8 @@ Route::group(['prefix' => 'store_inventory', 'namespace' => 'StoreInventory'], f
     Route::patch('receive-store-challan/{challan}', 'TransferInventoryController@challanReceiveAction');
     Route::patch('reject-store-challan/{challan}', 'TransferInventoryController@challanRejectAction');
 
+    Route::get('challan-rolls/{challan}', 'TransferInventoryController@challanRolls');
+
     //GSL Challan
     Route::resource('gsl-challan', 'GSLChallanController');
     Route::get('gsl-challan-attributes', 'GSLChallanController@attributes');
@@ -692,4 +694,9 @@ Route::group(['prefix' => 'store_inventory/support', 'namespace' => 'StoreInvent
     });
     Route::get('/sync-order-info', 'SupportController@getOrder');
     Route::post('/sync-order-item', 'SupportController@syncItem');
+});
+
+Route::group(['prefix' => 'store_inventory', 'namespace' => 'StoreInventory'], function () {
+    Route::get('get-warehouses', 'WarehouseInventoryController@getWarehouses');
+    Route::get('get-bins', 'WarehouseInventoryController@getBins');
 });

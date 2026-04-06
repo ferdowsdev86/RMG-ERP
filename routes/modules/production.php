@@ -18,6 +18,10 @@ Route::group(['prefix' => 'production'], function () {
         Route::get('cad-bulk-consumption-data', 'CADBulkConsumptionAssignController@dataTable');
         Route::post('cad-bulk-consumption-update', 'CADBulkConsumptionAssignController@update');
         Route::get('cad-bulk-consumption-order-data/{order_id}', 'CADBulkConsumptionAssignController@orderData');
+
+        Route::get('cad-style-consumption-consumption', 'CADBulkConsumptionAssignController@styleIndex');
+        Route::get('cad-style-costing-consumption-data', 'CADBulkConsumptionAssignController@styleData');
+        Route::post('cad-style-costing-consumption-update', 'CADBulkConsumptionAssignController@styleConsUpdate');
         //
         Route::get('/reports/po-wise-production-history','Reports\ManagementReportBuilderController@poBaseProduction');
         Route::get('/reports/po-unit-wise-production-history','Reports\ManagementReportBuilderController@poUnitBaseProduction');

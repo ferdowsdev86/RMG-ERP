@@ -192,7 +192,16 @@
                                                         <button type="button" class="btn btn-xs btn-info" @click="viewData = data, viewChallanId = data.id, viewModal = true">View</button>
                                                         <template v-if="data.is_floating == 1 && unitPermission.includes(data.to_unit_id)">
                                                             <template v-if="data.unit_id">
-                                                                <button v-if="data.unit_id" @click="receiveStoreChallan(data.id, key)" type="button" class="btn btn-xs btn-outline-success">Receive</button>
+                                                                <button 
+                                                                    v-if="data.unit_id" @click="[2, 3].includes(parseInt(data.to_unit_id)) 
+                                                                        ? displayReceiveModal(data.id, data.to_unit_id, key) 
+                                                                        : receiveStoreChallan(data.id, key)" 
+                                                                    type="button" 
+                                                                    class="btn btn-xs btn-outline-success" 
+                                                                    :class="[2, 3].includes(parseInt(data.to_unit_id)) 
+                                                                        ? 'btn-success text-white' 
+                                                                        : 'btn-outline-success'"
+                                                                    >Receive</button>
                                                                 <button @click="rejectStoreChallan(data.id, key)" type="button" class="btn btn-xs btn-outline-danger">Reject</button>
                                                             </template> 
                                                             <template v-else-if="data.os_unit_id">
@@ -215,6 +224,7 @@
                 </div>
                 
                 <ViewModal v-if="viewModal" :data="viewData" :challan_id="viewChallanId" @hideModal="viewModal = false" />
+                <ReceiveModal v-if="receiveModal" :receiving_id="receivingId" :receiving_unit_id="receivingUnit" :challan_key="challanKey" @hideModal="receiveModal = false"></ReceiveModal>
                 <div id="right_modal_item" v-if="editModal" aria-labelledby="right_modal_item" class="modal right fade show"
                     aria-modal="true" style="display: block; background: rgba(0, 0, 0, 0.5)">
                     <div class="modal-dialog modal-lg right-modal-width" role="document" style="width: 95% !important;">
@@ -386,19 +396,21 @@
 
 <script>
     import ViewModal from "@/components/Production/NewChallan/View";
+    import ReceiveModal from "@/components/Store-Inventory/Transfer-Inventory/Receive"
     import Pagination from 'vue-pagination-2';
     import Loader from '@/components/Loader';
     import { http } from '@/http';
 
     export default {
         name: "TransferInventoryList",
-        components: { ViewModal, Pagination, Loader },
+        components: { ViewModal, ReceiveModal, Pagination, Loader },
         // props: [ 'attributes' ],
         data() {
             return {
                 attributes: [],
                 pageLoader: false,
                 viewChallanId: null,
+                receiveModal: false,
                 viewModal: false,
                 editModal:false,
                 btnLoader:false,
@@ -423,6 +435,9 @@
                 search: null,
                 unitPermission: [],
                 master_data: {},
+                receivingId: null,
+                receivingUnit: null,
+                challanKey: null,
             };
         },
 
@@ -455,6 +470,12 @@
         },
 
         methods: {
+            displayReceiveModal(id, receivingUnit, sKey) {
+                this.receivingId = id;
+                this.receivingUnit = receivingUnit;
+                this.challanKey = sKey;
+                this.receiveModal = true;
+            },
             copyAllReceiveQty()
             {
                 if(this.master_data && this.master_data.rolls){

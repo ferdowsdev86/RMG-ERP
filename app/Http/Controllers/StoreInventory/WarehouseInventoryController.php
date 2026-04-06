@@ -2,13 +2,14 @@
 
 namespace App\Http\Controllers\StoreInventory;
 
+use App\Exports\StoreInventory\WarehouseInventoryReportExport;
 use App\Http\Controllers\Controller;
-use Illuminate\Http\Request;
 use App\Models\StoreInventory\WarehouseInventory;
 use App\Services\Common\CommonService;
-use App\Exports\StoreInventory\WarehouseInventoryReportExport;
-use DB, Validator, Excel;
 use Barryvdh\DomPDF\Facade as PDF;
+use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
+use Validator, Excel;
 
 class WarehouseInventoryController extends Controller
 {
@@ -301,5 +302,19 @@ class WarehouseInventoryController extends Controller
             );
             return $pdf->download("warehouse_inventory.pdf");
         }
+    }
+
+    public function getWarehouses(Request $request)
+    {
+        $data = DB::table("mbm_store_inventory.st_warehouse")->select("id as value", "name as label")->where("unit_id", $request->unit_id)->get();
+
+        return response()->json(["data" => $data], 200);
+    }
+
+    public function getBins(Request $request)
+    {
+        $data = DB::table("mbm_store_inventory.st_bin")->select("id as value", "name as label")->where("warehouse_id", $request->warehouse_id)->get();
+
+        return response()->json(["data" => $data], 200);
     }
 }

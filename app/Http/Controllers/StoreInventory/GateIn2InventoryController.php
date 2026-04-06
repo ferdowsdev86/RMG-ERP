@@ -25,15 +25,12 @@ use App\Exceptions\UserDisplayableException;
 use App\Models\StoreInventory\FabricColorRoll;
 use App\Models\StoreInventory\FabricRollDelete;
 use Illuminate\Pagination\LengthAwarePaginator;
-use Illuminate\Http\Resources\Json\JsonResource;
 use App\Http\Resources\AccessoriesGateInResource;
-use Illuminate\Http\Resources\Json\ResourceCollection;
 use Symfony\Component\HttpFoundation\StreamedResponse;
 use App\Exports\StoreInventory\ErpStore\GateInToInventory;
 use App\Exports\StoreInventory\ErpStore\OrderWiseRollInfo;
 use App\Exports\StoreInventory\AccessoriesGateInToInventoryExport;
 use App\Exports\StoreInventory\ErpStore\GateInToInventoryFabricExcel;
-
 
 class GateIn2InventoryController extends Controller
 {
@@ -6066,6 +6063,7 @@ class GateIn2InventoryController extends Controller
                             // "f.gi_order_id as gi_order_id",
                             "bu.b_id as mr_buyer_b_id",
                             "bu.b_shortname",
+                            DB::raw("br.br_name as brand"),
                             "mo.order_code as order_code",
                             "mo.order_month",
                             "mo.order_year",
@@ -6099,6 +6097,7 @@ class GateIn2InventoryController extends Controller
                             "a.construction",
                             "i.id as item_id",
                             "i.item_name",
+                            "i.ref_item",
                             "f.unit_id as roll_unit_id",
                             "gi.id as gi_id",
                             "gi.receive_date",
@@ -6164,6 +6163,7 @@ class GateIn2InventoryController extends Controller
                             // $join->on(DB::raw("IF(f.order_id IS NULL, gi.mr_buyer_b_id, mo.mr_buyer_b_id)"), '=', 'bu.b_id');
                             $join->on(DB::raw("COALESCE(mo.mr_buyer_b_id, gi.mr_buyer_b_id)"), '=', 'bu.b_id');
                         })
+                        ->leftJoin("mr_brand as br", "br.b_id", "mo.mr_brand_br_id")
                         ->leftJoin("mr_style as st", "st.stl_id", "mo.mr_style_stl_id")
                         ->leftJoin("mr_season as se", "se.se_id", "st.mr_season_se_id")
                         ->leftJoin('cm_pi_details as pid', "pid.id", "gid.cm_pi_details_id")
@@ -6284,18 +6284,6 @@ class GateIn2InventoryController extends Controller
                         )
                         ->get();
 
-            // $allRolls = $data->pluck('nci_rolls')
-            //     ->filter()
-            //     ->flatMap(fn($rolls) => explode(', ', $rolls))
-            //     ->unique()
-            //     ->sort();
-
-            // dd($allRolls);
-
-        //    dd($data->sum('liability_qty') + $data->sum('inprocess_qty') + $data->sum('non_qc_inv') + $data->sum('claimed_qty'));
-
-            // dd($data->sum('inprocess_qty') + $data->sum('liability_qty') + $data->sum('non_qc_inv') + $data->sum('claimed_qty'));
-
             foreach ($data as $row) {
                 $key = implode('-', [
                     $row->order_id ?? '-',
@@ -6336,8 +6324,10 @@ class GateIn2InventoryController extends Controller
                     'gi_child_id'               => $row->gi_child_id,
                     'item_id'                   => $row->item_id,
                     'item_name'                 => $row->item_name,
+                    'ref_item'                  => $row->ref_item,
                     'mr_buyer_b_id'             => $row->mr_buyer_b_id,
                     'buyer'                     => $row->b_shortname,
+                    'brand'                     => $row->brand,
                     'order_id'                  => $row->order_id,
                     'order_code'                => $row->order_code,
                     'order_month'               => $row->order_month,
@@ -6419,6 +6409,7 @@ class GateIn2InventoryController extends Controller
                             // DB::raw("COALESCE(bu1.b_id, bu2.b_id) as mr_buyer_b_id"),
                             "bu.b_id as mr_buyer_b_id",
                             "bu.b_shortname as b_shortname",
+                            DB::raw("br.br_name as brand"),
                             "mo.order_id",
                             "mo.order_code as order_code",
                             "mo.order_month",
@@ -6551,6 +6542,7 @@ class GateIn2InventoryController extends Controller
                                     ELSE NULL
                                 END AS additional_aging
                             "),
+                            "i.ref_item"
                             // DB::raw("SUM(inv.issued_qty) as issue"),
                             // "sid.id as sid_id",
                             // DB::raw("GROUP_CONCAT(DISTINCT inv.roll SEPARATOR ', ') as rolls"),
@@ -6582,7 +6574,7 @@ class GateIn2InventoryController extends Controller
                         ->leftJoin("mr_buyer as bu", function ($join) {
                             $join->on(DB::raw("mo.mr_buyer_b_id"), '=', 'bu.b_id');
                         })
-
+                        ->leftJoin("mr_brand as br", "br.b_id", "mo.mr_brand_br_id")
                         ->leftJoin("mr_style as st", "st.stl_id", "mo.mr_style_stl_id")
                         ->leftJoin("mr_season as se", "se.se_id", "st.mr_season_se_id")
                         // ->leftJoin('cm_pi_details as pid', "pid.id", "gid.cm_pi_details_id")
@@ -6783,8 +6775,10 @@ class GateIn2InventoryController extends Controller
                         'gi_child_id'           => $row->gi_child_id,
                         'item_id'               => $row->item_id,
                         'item_name'             => $row->item_name,
+                        'ref_item'              => $row->ref_item,
                         'mr_buyer_b_id'         => $row->mr_buyer_b_id,
                         'buyer'                 => $row->b_shortname,
+                        'brand'                 => $row->brand,
                         'order_id'              => $row->order_id,
                         'order_code'            => $row->order_code,
                         'order_month'           => $row->order_month,
@@ -7247,11 +7241,29 @@ class GateIn2InventoryController extends Controller
             }
         }
 
-        // dd($data);
+        $_orders =  $data->pluck('order_id')->unique()->toArray();
 
-        // dd($groupedData[-1], $groupedData['11438-3701-1785-23-2'], $groupedData);
+        $piQtys = DB::table("cm_pi_master as pi")
+            ->select("pid.order_id", "i.ref_item", DB::raw("SUM(pid.pi_qty) as qty"), DB::raw("CONCAT_WS('-', pid.order_id, i.ref_item) as grp_key"))
+            ->leftJoin("cm_pi_details as pid", "pid.pi_id", "pi.id")
+            ->leftJoin("mr_cat_item as i", "i.id", "pid.mr_cat_item_id")
+            ->where("pi.pi_status", "Active")
+            ->whereIn("i.ref_item", ['fabric', 'pocketing', 'interlining'])
+            ->whereIn("pid.order_id", $_orders)
+            ->whereNotIn("pi.id", function($q) {
+                $q->select("ref_pi_id")
+                ->from("cuttingedgedb.cm_pi_master")
+                ->whereNotNull("ref_pi_id");
+            })
+            ->groupBy("grp_key")
+            ->get()
+            ->keyBy("grp_key");
 
-        // dd("after inv count: " . count($groupedData));
+        $data = $data->map(function($item) use ($piQtys) {
+            $item['pi_qty'] = !empty($piQtys[$item['order_id'].'-'.$item['ref_item']]) ? $piQtys[$item['order_id'].'-'.$item['ref_item']]->qty : 0;
+
+            return $item;
+        });
 
         $buyers = [];
         collect(buyer_by_id())->map(function ($buyer) use (&$buyers) {
@@ -7340,6 +7352,10 @@ class GateIn2InventoryController extends Controller
             'items'             => $items,
             'order_types'       => $orderTypesAttributes,
         ];
+
+        // dd(collect($result['data']['data'])->map(function($item) {
+        //     $item['details']
+        // }));
        
         return response()->json($result, 200);
 

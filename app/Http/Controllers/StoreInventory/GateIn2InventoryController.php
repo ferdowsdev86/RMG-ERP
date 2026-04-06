@@ -6063,7 +6063,7 @@ class GateIn2InventoryController extends Controller
                             // "f.gi_order_id as gi_order_id",
                             "bu.b_id as mr_buyer_b_id",
                             "bu.b_shortname",
-                            "br.br_name as brand",
+                            DB::raw("br.br_name as brand"),
                             "mo.order_code as order_code",
                             "mo.order_month",
                             "mo.order_year",
@@ -6163,7 +6163,7 @@ class GateIn2InventoryController extends Controller
                             // $join->on(DB::raw("IF(f.order_id IS NULL, gi.mr_buyer_b_id, mo.mr_buyer_b_id)"), '=', 'bu.b_id');
                             $join->on(DB::raw("COALESCE(mo.mr_buyer_b_id, gi.mr_buyer_b_id)"), '=', 'bu.b_id');
                         })
-                        ->leftJoin("mr_brand as br", "br.b_id", "bu.b_id")
+                        ->leftJoin("mr_brand as br", "br.b_id", "mo.mr_brand_br_id")
                         ->leftJoin("mr_style as st", "st.stl_id", "mo.mr_style_stl_id")
                         ->leftJoin("mr_season as se", "se.se_id", "st.mr_season_se_id")
                         ->leftJoin('cm_pi_details as pid', "pid.id", "gid.cm_pi_details_id")
@@ -6409,7 +6409,7 @@ class GateIn2InventoryController extends Controller
                             // DB::raw("COALESCE(bu1.b_id, bu2.b_id) as mr_buyer_b_id"),
                             "bu.b_id as mr_buyer_b_id",
                             "bu.b_shortname as b_shortname",
-                            "br.br_name as brand",
+                            DB::raw("br.br_name as brand"),
                             "mo.order_id",
                             "mo.order_code as order_code",
                             "mo.order_month",
@@ -6573,7 +6573,7 @@ class GateIn2InventoryController extends Controller
                         ->leftJoin("mr_buyer as bu", function ($join) {
                             $join->on(DB::raw("mo.mr_buyer_b_id"), '=', 'bu.b_id');
                         })
-                        ->leftJoin("mr_brand as br", "br.b_id", "bu.b_id")
+                        ->leftJoin("mr_brand as br", "br.b_id", "mo.mr_brand_br_id")
                         ->leftJoin("mr_style as st", "st.stl_id", "mo.mr_style_stl_id")
                         ->leftJoin("mr_season as se", "se.se_id", "st.mr_season_se_id")
                         // ->leftJoin('cm_pi_details as pid', "pid.id", "gid.cm_pi_details_id")

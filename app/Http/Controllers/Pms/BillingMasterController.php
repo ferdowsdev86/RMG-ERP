@@ -284,7 +284,7 @@ class BillingMasterController extends BaseController
                 'Department' => isset($requisition->creator->employee->as_department_id) ? $departmens[$requisition->creator->employee->as_department_id]['hr_department_name'] : null,
                 'Audited By' => optional($q->auditor)->name,
                 'Audit Date' => $q->audit_date,
-                'Status' => $q->status == '2' ? 'Approve' : ($q->status == 3 ? 'Rejected' : 'Snet to Audit Head'),
+                'Status' => $q->status == '2' ? 'Approve' : ($q->status == 3 ? 'Rejected' : ($q->status == '5' ? 'Sent to Top Management' : 'Sent to Audit Head')),
                 'Remarks' => $remarks
             ];
         });
@@ -509,6 +509,8 @@ class BillingMasterController extends BaseController
                             $row[] = "<span class='btn btn-sm btn-outline-danger' onclick='bill_history($(this))'  data-id='" . $value->id . "' data-bill='".$value->bill_no."'>Audit Rejected</span>";
                         }elseif ($value->status == 4) {
                             $row[] = "<span class='btn btn-sm btn-outline-info' onclick='bill_history($(this))'  data-id='" . $value->id . "' data-bill='".$value->bill_no."'>Sent To Audit HOD</span>";
+                        }elseif ($value->status == 5) {
+                            $row[] = "<span class='btn btn-sm btn-outline-info' onclick='bill_history($(this))'  data-id='" . $value->id . "' data-bill='".$value->bill_no."'>Sent to Top Management</span>";
                         }
                     }
 
@@ -545,6 +547,8 @@ class BillingMasterController extends BaseController
                             $row[] = "<span class='btn btn-sm btn-outline-danger' onclick='bill_history($(this))'  data-id='" . $value->id . "' data-bill='".$value->bill_no."'>Audit Rejected</span>";
                         }elseif ($value->status == 4) {
                             $row[] = "<span class='btn btn-sm btn-outline-info' onclick='bill_history($(this))'  data-id='" . $value->id . "' data-bill='".$value->bill_no."'>Sent To Audit HOD</span>";
+                        }elseif ($value->status == 5) {
+                            $row[] = "<span class='btn btn-sm btn-outline-info' onclick='bill_history($(this))'  data-id='" . $value->id . "' data-bill='".$value->bill_no."'>Sent to Top Management</span>";
                         }
                     }
                 }else{
@@ -572,8 +576,11 @@ class BillingMasterController extends BaseController
                         $row[] = "<span class='btn btn-sm btn-outline-danger' onclick='bill_history($(this))'  data-id='" . $value->id . "' data-bill='".$value->bill_no."'>Audit Rejected</span>";
                     }elseif ($value->status == 4) {
                         $row[] = "<span class='btn btn-sm btn-outline-info' onclick='bill_history($(this))'  data-id='" . $value->id . "' data-bill='".$value->bill_no."'>Sent To Audit HOD</span>";
+                    }elseif ($value->status == 5) {
+                        $row[] = "<span class='btn btn-sm btn-outline-info' onclick='bill_history($(this))'  data-id='" . $value->id . "' data-bill='".$value->bill_no."'>Sent to Top Management</span>";
                     }
                 }
+
                 $row[] = $value->audited_by ? $value->auditor->name.'<br>('.$value->auditor->associate_id.')' : '';
                 if($value->status == 2 && $value->payment_status == 0)
                 {
@@ -970,10 +977,9 @@ class BillingMasterController extends BaseController
             {
                 $history = json_decode($bill->history);
                 $dateTime = date('d-M-Y h:i:s A');
-                if(auth()->user()->canany(['Bill Approval Audit Head']))
-                {
-                    if($bill->status == 1 && $request->status == 2)
-                    {
+                $bill_status = "";
+                if(auth()->user()->canany(['Bill Approval Audit Head'])){
+                    if($bill->status == 1 && $request->status == 2){
                         $journal_flag = true;
                         $bill->audited_by = auth()->user()->id;
                         $message = 'Bill audited and approved';
@@ -986,6 +992,7 @@ class BillingMasterController extends BaseController
                         $bill->audit_date = date('Y-m-d');
                     }
                     $bill->audit_hod_id = auth()->user()->id;
+                    $bill_status = $bill->bill_amount > 500000 ? '5' : $request->status;
                 }else{
                     if($bill->status == 1 && $request->status == 2)
                     {
@@ -998,44 +1005,41 @@ class BillingMasterController extends BaseController
                     }
                     $bill->audited_by = auth()->user()->id;
                     $bill->audit_date = date('Y-m-d');
+                    $bill_status = $request->status;
                 }
                 $history[] = (Object)[
-                    'status' => $request->status,
+                    'status' => $bill_status,
                     'name' => auth()->user()->name.' ('.auth()->user()->associate_id.')',
                     'remarks' => $request->remarks,
                     'message' => $message,
                     'date' => $dateTime
                 ];
-                $bill->status = $bill->bill_amount > 500000 ? '5' : $request->status;
+                $bill->status = $bill_status;
                 $bill->history = json_encode($history);
-                if($bill->update())
-                {
+                if($bill->update()){
                     $data['status'] = 'success';
                     $data['message'] = $message;
                 }
                 $po = $bill->purchase_order;
                 $exchange_rate = $po->relQuotation->exchange_rate_id;
-                if($journal_flag && empty($po->iou_id) && strpos($po->reference_no, 'IJO') == false)
-                {
-                    $supplier_payment = SupplierPayment::create(
-                        [
-                            'supplier_id' => $bill->supplier_id,
-                            'local_supplier_id' => $bill->local_supplier_id,
-                            'purchase_order_id' => $bill->po_id,
-                            'bill_type' => 'po',
-                            'bill_number' => $bill->bill_no,
-                            'transection_date' => date('Y-m-d H:i:s'),
-                            'transection_type' => 'purchase',
-                            'exchange_rate_id' => $exchange_rate,
-                            'sub_total_amount' => $bill->sub_total_amount,
-                            'vat_amount' => $bill->vat_amount,
-                            'tax_amount' => $bill->tax_amount,
-                            'total_amount' => $bill->bill_amount,
-                            'bill_amount' => $bill->bill_amount,
-                            'bm_id' => $bill->id,
-                            'status' => 'audited'
-                        ]
-                    );
+                if($journal_flag && empty($po->iou_id) && strpos($po->reference_no, 'IJO') == false){
+                    $supplier_payment = SupplierPayment::create([
+                        'supplier_id' => $bill->supplier_id,
+                        'local_supplier_id' => $bill->local_supplier_id,
+                        'purchase_order_id' => $bill->po_id,
+                        'bill_type' => 'po',
+                        'bill_number' => $bill->bill_no,
+                        'transection_date' => date('Y-m-d H:i:s'),
+                        'transection_type' => 'purchase',
+                        'exchange_rate_id' => $exchange_rate,
+                        'sub_total_amount' => $bill->sub_total_amount,
+                        'vat_amount' => $bill->vat_amount,
+                        'tax_amount' => $bill->tax_amount,
+                        'total_amount' => $bill->bill_amount,
+                        'bill_amount' => $bill->bill_amount,
+                        'bm_id' => $bill->id,
+                        'status' => 'audited'
+                    ]);
 
                     $payable_account_id = (isset($bill->supplier->payable_account_id) && $bill->supplier->payable_account_id > 0 ? $bill->supplier->payable_account_id : accountDefaultSettings()['supplier_payable_account']);
                     if($po['project_id'] > 0){
@@ -1281,7 +1285,6 @@ class BillingMasterController extends BaseController
             }else{
                 $data['message'] = "Bill related challan's grn not done!";
             }
-
         } catch (\Throwable $th) {
             DB::rollBack();
             $data['message'] = $th->getMessage();

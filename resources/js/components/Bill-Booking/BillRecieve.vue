@@ -820,7 +820,7 @@
                                     <tbody>
                                         <tr v-for="(inv,i) in fields.commercial_invoice" :key="i">
                                             <td class="text-center">{{ i+1 }}</td>
-                                            <td class="text-center">{{ unitList.find((item) => parseInt(item.hr_unit_id) === parseInt(inv.unit_id)).hr_unit_short_name }}</td>
+                                            <td class="text-center">{{ unitList.find((item) => parseInt(item.hr_unit_id) === parseInt(inv.unit_id))?.hr_unit_short_name }}</td>
                                             <td class="text-center">{{ inv.invoice_no }}</td>
                                             <td class="text-center">{{ inv.invoice_date }}</td>
                                             <td class="text-center">
@@ -1326,7 +1326,7 @@
                                             </td>
 
                                             <td><b>Unit</b></td>
-                                            <td>{{ attributes.unitList.find(item => parseInt(item.hr_unit_id) === parseInt(viewData.unit_id)).hr_unit_short_name }}</td>
+                                            <td>{{ attributes.unitList.find(item => parseInt(item.hr_unit_id) === parseInt(viewData.unit_id))?.hr_unit_short_name }}</td>
                                             <td><b>Amount</b></td>
                                             <td>{{ viewData.currency_data.currency_name }} {{ new Intl.NumberFormat('en-IN').format(viewData.amount) }}</td>
                                         </tr>
@@ -2603,7 +2603,7 @@ export default {
                 this.getSeason();
             }
             this.fields.buyer_id = !this.fields.buyer_id && this.fields.commercial_invoice.length > 0 ? this.fields.commercial_invoice[0]?.buyer_id : this.fields.buyer_id;
-            this.fields.unit_id = !this.fields.unit_id && this.fields.commercial_invoice.length > 0 ? parseInt(this.fields.commercial_invoice[0].unit_id) : this.fields.unit_id;
+            this.fields.unit_id = !this.fields.unit_id && this.fields.commercial_invoice.length > 0 ? (parseInt(this.fields.commercial_invoice[0]?.unit_id) || null) : this.fields.unit_id;
         },
         calculateDollarAmount(inv)
         {

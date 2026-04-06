@@ -1813,7 +1813,8 @@ class RequisitionController extends Controller
                 ->filter()
                 ->unique()
                 ->values();
-            if(count($getReqRoll) > 0) {
+
+            /*if(count($getReqRoll) > 0) {
                 $reqArt = DB::table('mbm_store_inventory.st_inventory')
                     ->whereIn('roll', $getReqRoll)
                     ->whereNotNull('art_id')
@@ -1824,8 +1825,7 @@ class RequisitionController extends Controller
                 if ($reqArt->isNotEmpty()) {
                     $rollDetails = collect($rollDetails)->whereIn('art_id', $reqArt->toArray());
                 }
-            }
-            
+            }*/
 
             // get issue
             // $chunkSize = 100;
@@ -1892,6 +1892,7 @@ class RequisitionController extends Controller
                 $roll->status_filter = $roll->status == ''?'(Blank)':$roll->status;
                 return $roll;
             });
+
             if($ordClrExp[5] != 5) {
                 $rollDetails = collect($rollDetails)->whereIn('req_shrinkage_width', $getShrinkWid);
             }
@@ -1933,7 +1934,6 @@ class RequisitionController extends Controller
                $getGateInInfo->total_req = $getGateInInfo->requisition_qty;
             }
             $getGateInInfo->requisition_base_qty = round(collect($requisitionsGroup)->sum('total_require_qty'), 2)??0;
-
             // summary
             $result['top_summary'] = $getGateInInfo;
             $result['shadeList'] = collect($rollDetails)->sortBy('shade_filter')->pluck('shade_filter')->unique()->values()->toArray()??[];

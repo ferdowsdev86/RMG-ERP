@@ -908,8 +908,8 @@
 
                                                 <th class="center vertical-align">OT</th>
                                                 <th class="center vertical-align">Non OT</th>
-                                                <th class="center vertical-align">Salary</th>
-                                                <!-- <th class="center vertical-align">Present</th> -->
+                                                <!-- <th class="center vertical-align">Salary</th> -->
+                                                <th class="center vertical-align">Present</th>
                                                 <th class="center vertical-align">Absent</th>
                                                 <th v-if="nightAllow" class="center vertical-align">Night Shift</th>
                                                 <th class="center vertical-align nowrap">Holiday & Leave</th>

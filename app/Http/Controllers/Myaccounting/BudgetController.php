@@ -846,7 +846,7 @@ class BudgetController extends Controller
                         $item->cost_center = $cost_centers[$item->cost_center_id]['name'];
                         $hasAnyMatch = false;
                         $status = $budget_amount = $hod_approved_amount = $approved_amount = 0;
-                        $item['childs'] = collect($item['childs'])->map(function ($child) use (&$hasAnyMatch, &$status, &$budget_amount, &$hod_approved_amount, &$approved_amount) {
+                        $item->childs = collect($item['childs'])->map(function ($child) use (&$hasAnyMatch, &$status, &$budget_amount, &$hod_approved_amount, &$approved_amount) {
                             
                             if (empty($child['childs'])) {
                                 return $child;
@@ -870,9 +870,9 @@ class BudgetController extends Controller
                             $child['childs'] = $hasMatch ? $child['childs'] : [];
                             return $child;
                         })->values();
-                        
+
                         $item->has_budget_input = $hasAnyMatch;
-                        $item->status = $status;// == 1 ? 3 : $status;
+                        $item->status = $status; // == 1 ? 3 : $status;
                         $item->budget_amount = $budget_amount;
                         $item->hod_approved_amount = $hod_approved_amount;
                         $item->approved_amount = $approved_amount;

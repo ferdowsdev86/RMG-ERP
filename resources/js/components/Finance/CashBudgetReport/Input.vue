@@ -367,16 +367,9 @@
                         <td class="text-right font-weight-bold">
                           {{ child_total_budget_amount }}
                         </td>
-                        <td
-                          v-if="
-                            action == 'approve' ||
-                            parseInt(masterData.status) === 1 ||
-                            parseInt(masterData.status) === 4
-                          "
-                          class="text-right font-weight-bold"
-                        >
+                        <td class="text-right font-weight-bold">{{ child_total_hod_approved_amount }}
                         </td>
-                        <td>{{ child_total_approved_amount }}</td>
+                        <td class="text-right font-weight-bold">{{ child_total_approved_amount }}</td>
                       </tr>
                     </tfoot>
                   </table>
@@ -673,6 +666,22 @@ export default {
           .toFixed(2);
       }
     },
+    child_total_hod_approved_amount(){
+      if (this.view_mode == 0) {
+        return this.child_data
+          .reduce((sum, row) => {
+            return sum + (parseFloat(row.hod_approved_amount) || 0);
+          }, 0)
+          .toFixed(2);
+      }
+      if (this.view_mode == 1) {
+        return this.employee_budget_data
+          .reduce((sum, row) => {
+            return sum + (parseFloat(row.hod_approved_amount) || 0);
+          }, 0)
+          .toFixed(2);
+      }
+    },
     child_total_approved_amount() {
       if (this.view_mode == 0) {
         return this.child_data
@@ -809,7 +818,6 @@ export default {
           this.modalLoader = false;
         });
       } else {
-        console.log('nuk');
         this.modalLoader = true;
         await axios
           .get("/accounting/budget/get-individual-input-data", {
@@ -822,17 +830,22 @@ export default {
                 this.employee_budget_data = res.data;
                 this.view_mode = 1;
               } else {
-                this.child_data = res.data.map((child) => ({
+                this.child_data = row.childs.map((child) => ({
                   ...child,
                   budget_amount:
                     this.attrs.action == "input" && row.status == 0
                       ? 0
                       : child.budget_amount,
                   budget_input_by: parseInt(child.budget_input_by),
+                  approved_amount: child.approved_amount > 0 ? child.approved_amount : child.budget_amount,
+                  hod_approved_amount: child.hod_approved_amount > 0 ? child.hod_approved_amount : child.budget_amount,
+                  coa_code: child.coa?.code,
+                  coa_name: child.coa?.name,
                 }));
               }
+              console.log(this.child_data);
             } else {
-              this.child_data = res.data.map((child) => ({
+              this.child_data = row.childs.map((child) => ({
                 ...child,
                 budget_input_by: parseInt(child.budget_input_by),
                 approved_amount: child.approved_amount ?? child.budget_amount,

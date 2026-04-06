@@ -34,14 +34,14 @@ $segment5 = request()->segment(5);
                 </li>
                 @endif
                 @if($user->can('CAD Bulk Consumption Assign'))
-                <!-- <li class="@if($segment2 == 'cad-style-consumption-consumption') active @endif">
+                <li class="@if($segment2 == 'cad-style-consumption-consumption') active @endif">
                     <a href="{{ url('production/cad-style-consumption-consumption') }}" class="iq-waves-effect">
                         <i class="las la-list-ul"></i>
                         <span>
                             Costing Cons. Assign
                         </span>
                     </a>
-                </li> -->
+                </li>
                 <li class="@if($segment2 == 'cad-bulk-consumption') active @endif">
                     <a href="{{ url('production/cad-bulk-consumption') }}" class="iq-waves-effect">
                         <i class="las la-list-ul"></i>

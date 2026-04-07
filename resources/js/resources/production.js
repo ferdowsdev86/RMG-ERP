@@ -67,6 +67,7 @@ Vue.component("requisitionlists", require("../components/Store-Inventory/Requisi
 
 Vue.component('pi-list-review', require('./../components/Production/PI/PiReview.vue').default);
 Vue.component("cad-bulk-consumption",require("./../components/Production/CadBulkConsumption/Index.vue").default);
+Vue.component("cad-style-costing-consumption",require("./../components/Production/CadBulkConsumption/StyleCosting.vue").default);
 
 Vue.component('foc-requisition-create', require('../components/Production/Requisition/Create.vue').default);
 Vue.component("focrequisitionlists", require("../components/Store-Inventory/Requisition/List.vue").default);

@@ -1862,8 +1862,8 @@ class BillReceiveController extends Controller
             if($type == 1)
             {
                 $import_data = DB::table('mbmcomm.import_master as im')
-                ->join('mbmcomm.btb_master as btb','im.btb_master_id','btb.id')
-                ->join('cm_file as f','btb.file_id','f.id')
+                ->leftJoin('mbmcomm.btb_master as btb','im.btb_master_id','btb.id')
+                ->leftJoin('cm_file as f','btb.file_id','f.id')
                 ->leftJoin('mbmcomm.setup_inco_term as i','im.inco_term_id','i.id')
                 ->leftJoin('mr_supplier as s','btb.mr_supplier_id','s.sup_id')
                 ->leftJoin(DB::raw('
@@ -1885,7 +1885,7 @@ class BillReceiveController extends Controller
                 ->toArray();
 
                 $foc_data = DB::table('mbmcomm.import_foc as foc')
-                ->join('cm_file as f','foc.file_id','f.id')
+                ->leftJoin('cm_file as f','foc.file_id','f.id')
                 ->leftJoin('mr_supplier as s','foc.supplier_sup_id','s.sup_id')
                 ->leftJoin('cm_sales_contract as sc','foc.sales_contract_id','sc.id')
                 ->select('foc.id as source_id','foc.bl_date as invoice_date','f.hr_unit as unit_id')
@@ -1901,7 +1901,7 @@ class BillReceiveController extends Controller
                 // dd($data);
             }elseif ($type == 2) {
                 $data = DB::table('mbmcomm.export_master as e')
-                ->join('cm_file as f','e.file_id','f.id')
+                ->leftJoin('cm_file as f','e.file_id','f.id')
                 ->select('e.id as source_id','e.invoice_no','e.invoice_date','f.hr_unit as unit_id','e.bl_no','e.bl_date','e.buyer_id')
                 ->selectRaw("null as amount,null as rate,null as dollar_amount")
                 ->addSelect(DB::raw("'App\\\\Models\\\\Commercial\\\\ExportMaster' as source_type"))

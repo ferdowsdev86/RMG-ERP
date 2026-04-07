@@ -191,6 +191,15 @@ class ManagementReportBuilderController extends Controller
                 }
                 return response()->json($result);
             }
+
+            if ($input['report_type'] == 'fund_position_forecasting_report'){
+                $data = $this->fund_position_forecasting_report($input);
+                $urldata = http_build_query($input) . "\n";
+                $result['input']    = $input;
+                $result['data']     = $data;
+                return response()->json($result);
+            }
+
             if ($input['report_type'] == 'monthly_receivable_as_per_plan') {
                 $data = $this->monthly_receivable_as_per_plan_report($input);
                 $urldata = http_build_query($input) . "\n";
@@ -3436,6 +3445,279 @@ class ManagementReportBuilderController extends Controller
         return $data;
     }
 
+    public function fund_position_forecasting_report($input){
+
+        $this->current_date = date('Y-m-d');
+        $this->from_date = isset($input['from_date']) ? $input['from_date'] : date('Y-m-01');
+        $this->to_date = isset($input['to_date']) ? $input['to_date'] : date('Y-m-t',strtotime($this->from_date.' +2 months'));
+
+         //Start :: Payable Data
+        $payable_data = $this->monthly_payable();
+        $payable_carry_forward_data = $this->monthly_payable_carry_forward();
+
+        $payable_value = $payable_data->groupBy('month_year')->map(function($q){
+            return round($q->sum('value'));
+        });
+        $payable_due_value = $payable_carry_forward_data->groupBy('month_year')->map(function($q){
+            return round($q->sum('value'));
+        });
+         //End :: Payable Data
+
+        //Start :: Receivable Data
+        $receivable_data = $this->monthly_receivable_as_per_plan_report($input);
+        
+        $order_stage_value = collect($receivable_data['order_stage_data'])->groupBy('reporting_month')->map(function($q){
+            return round($q->sum('value'));
+        });
+        $po_stage_value = collect($receivable_data['po_stage_data'])->groupBy('reporting_month')->map(function($q){
+            return round($q->sum('value'));
+        });
+        $invoice_stage_value = collect($receivable_data['invoice_stage_data'])->groupBy('reporting_month')->map(function($q){
+            return round($q->sum('value'));
+        });
+        $bl_stage_value = collect($receivable_data['bl_stage_data'])->groupBy('reporting_month')->map(function($q){
+            return round($q->sum('value'));
+        });
+        $rcv_stage_value = collect($receivable_data['rcv_stage_data'])->groupBy('reporting_month')->map(function($q){
+            return round($q->sum('value'));
+        });
+        //End :: Receivable Data
+
+        //Start :: Discounting Data
+        $discounting_data = $this->discounting_adjustment();
+
+        $discount_value = $discounting_data->groupBy('month_year')->map(function($q){
+            return round($q->sum('discount_settlement_amount'));
+        });
+        $adjustment_value = $discounting_data->groupBy('month_year')->map(function($q){
+            return round($q->sum('adjustment_amomunt'));
+        });
+        //End :: Discounting Data
+
+        
+        $months = [];
+        list($total_receivable,$total_payable,$total_discount,$total_adjustment,
+        $total_invoice,$total_bl,$total_received,$total_po,$total_order
+        ) =[0,0,0,0,0,0,0,0,0]; 
+        $month_wise_total = [];
+        $current_date = $this->from_date;
+        while (strtotime($current_date) <= strtotime($this->to_date)) {
+            $start_of_month = date('Y-m-01', strtotime($current_date)); // Start of the month
+            $end_of_month = date('Y-m',strtotime($start_of_month)) == date('Y-m') ? date('Y-m-d') : date('Y-m-t', strtotime($current_date));    // End of the month
+            $month_year = date('Y-m',strtotime($start_of_month));
+            $full_month_name = date('M-Y',strtotime($start_of_month));
+
+
+            $payable = ($payable_value[$month_year] ?? 0)+($payable_due_value[$month_year] ?? 0);
+            $total_payable += $payable;
+
+            $invoice = $invoice_stage_value[$month_year] ?? 0;
+            $total_invoice += $invoice;
+            $bl = $bl_stage_value[$month_year] ?? 0;
+            $total_bl += $bl;
+            $received = $rcv_stage_value[$month_year] ?? 0;
+            $total_received += $received;
+            $po = $po_stage_value[$month_year] ?? 0;
+            $total_po += $po;
+            $order = $order_stage_value[$month_year] ?? 0;
+            $total_order += $order;
+            $total = $invoice + $bl + $received + $po + $order;
+            $total_receivable += $total;
+
+            $receivable_data = compact('invoice','bl','received','po','order','total');
+
+            $discount = ($discount_value[$month_year] ?? 0);
+            $total_discount += $discount;
+
+            $adjustment = ($adjustment_value[$month_year] ?? 0);
+            $total_adjustment += $adjustment;
+
+            $month_wise_total[$month_year] = $total - ($payable + $discount);
+            $months[] = [
+                'start' => $start_of_month,
+                'end' => $end_of_month,
+                'month_year' => $month_year,
+                'month_name' => $full_month_name,
+                'payable' => $payable,
+                'receivable' => $receivable_data,
+                'discount' => $discount,
+                'adjustment' => $adjustment,
+            ];
+            $current_date = date('Y-m-01', strtotime($current_date . ' +1 month'));
+        }
+
+        $grand_total =  $total_receivable - ($total_payable + $total_discount);
+
+        // dd($months, $month_wise_total, $grand_total, $total_invoice, $total_bl, $total_received, $total_po, $total_order);
+
+        return compact('months','month_wise_total','grand_total','total_invoice','total_bl','total_received','total_po','total_order');
+    }
+
+    private function monthly_payable()
+    {
+        $btbTyeps =  [
+            '0' => 'Regular',
+            '1' => 'TT',
+            '3' => 'Chemical',
+            '4' => 'Machinaries',
+            '5' => 'RTGS',
+            '6' => 'Others',
+            '7' => 'Trading',
+        ];
+        $lc_types   = DB::table('mbmcomm.setup_lc_type')->pluck('lc_type_name','id')->toArray();
+        $tenor      = DB::table('mbmcomm.setup_btb_from_date')->pluck('name','id')->toArray();
+        $currencies = DB::table('currencies')->pluck('currency_name','id')->toArray();
+        
+        $data = DB::table("mbmcomm.cm_bank_acceptance_imp as a")
+        ->join('mbmcomm.btb_master as btb','a.btb_master_id','btb.id')
+        ->join('bank as bnk','btb.bank_id','bnk.id')
+        ->join('cm_file as f','btb.file_id','f.id')
+        ->join('hr_unit as u','f.hr_unit','u.hr_unit_id')
+        ->join('mr_supplier as sup','btb.mr_supplier_id','sup.sup_id')
+        ->whereNull('a.dad_date')
+        ->when($this->from_date && $this->to_date,fn($q) => $q->whereBetween('a.due_date',[$this->from_date,$this->to_date]))
+        ->select('btb.id','f.file_no','btb.lc_number','btb.total_amend_amount as lc_value','btb.btb_type','btb.bank_id',
+        'sup.sup_name as supplier_name','bnk.short_code as bank','btb.lc_period as applicant_payment_term_at_bank','sup.cnt_id','f.hr_unit as unit_id','u.hr_unit_short_name as unit',
+        'btb.supplier_period as supplier_payment_term','btb.from_date_id','btb.lc_currency as currency','btb.lc_status as status','btb.lc_type_id','btb.lc_date',
+        'a.bank_bill_no','a.value','a.acceptance_date','a.due_date','a.supplier_due_date','a.exchange_rate','a.acceptance_comm','a.days_of_int','a.interest_rate',
+        'a.interest_amount','a.dad_amount','a.dad_date','a.reimbursement_charge','a.id as acceptance_id',DB::raw("DATE_FORMAT(a.due_date,'%b-%Y') as month_year"),
+        DB::raw("CONCAT_WS('_',f.hr_unit,btb.bank_id,DATE_FORMAT(a.due_date,'%b-%Y')) as grp_key"),
+        DB::raw("DATE_FORMAT(a.due_date,'%Y-%m') as month_year"),
+         DB::raw("CASE WHEN btb.mr_cat_id = '2,3' OR btb.mr_cat_id = '3,2' THEN 'ACC'
+         WHEN btb.mr_cat_id = '1' THEN 'FAB'
+         WHEN btb.mr_cat_id = '2' THEN 'ACC'
+         WHEN btb.mr_cat_id = '3' THEN 'ACC'
+         WHEN btb.mr_cat_id = '4' THEN 'MACHINE'
+         WHEN btb.mr_cat_id = '5' THEN 'CHEMICAL'
+         WHEN btb.mr_cat_id = '6' THEN 'STONE ATTACHMENT'
+         ELSE 'FAB & ACC' END AS item")
+        )
+        ->orderBy('btb.id','asc')
+        ->get();
+
+        $this->units = array_merge($this->units,$data->pluck('unit_id')->unique()->filter()->toArray());
+        $this->banks = array_merge($this->banks,$data->pluck('bank_id')->unique()->filter()->toArray());
+        $acceptanceIds    = $data->pluck('acceptance_id')->toArray();
+        $cntIds           = $data->pluck('cnt_id')->unique()->filter()->toArray();
+        $counties         = DB::table('mr_country')->whereIn('cnt_id',$cntIds)->pluck('cnt_name','cnt_id')->toArray();
+        $imports          = DB::table('mbmcomm.import_master as im')
+        ->leftJoin('mbmcomm.setup_shipping_mode as sm','im.ship_mode_id','sm.id')
+        ->whereIn('im.cm_bank_acpt_id',$acceptanceIds)
+        ->select('im.transp_doc_no1 as bl_no','im.transp_doc_date as bl_date','sm.shipping_mode_name as ship_mode',
+        'im.inv_no as invoice_no','im.inv_date as invoice_date','im.cm_bank_acpt_id','im.container_unstaff_date',
+        'im.package as pkg','im.pkg_value as value','im.fab_qty as fabric_qty','im.assessment as assesment_date','im.delivery as delivery_date')
+        ->get()
+        ->groupBy('cm_bank_acpt_id');
+
+        foreach ($data as $key => &$value) {
+            $value->country         = $counties[$value->cnt_id] ?? null;
+            $value->lc_type         = $lc_types[$value->lc_type_id] ?? null;
+            $value->tenor           = $tenor[$value->from_date_id] ?? null;
+            $value->currency        = $currencies[$value->currency] ?? null;
+            $value->consignments    = $imports[$value->acceptance_id] ?? [];
+            $value->lc_number       = (string) $value->lc_number;
+        }
+
+        return $data;
+    }
+    private function monthly_payable_carry_forward()
+    {
+        if($this->current_date < $this->from_date) return collect([]);
+        $btbTyeps =  [
+            '0' => 'Regular',
+            '1' => 'TT',
+            '3' => 'Chemical',
+            '4' => 'Machinaries',
+            '5' => 'RTGS',
+            '6' => 'Others',
+            '7' => 'Trading',
+        ];
+        $lc_types   = DB::table('mbmcomm.setup_lc_type')->pluck('lc_type_name','id')->toArray();
+        $tenor      = DB::table('mbmcomm.setup_btb_from_date')->pluck('name','id')->toArray();
+        $currencies = DB::table('currencies')->pluck('currency_name','id')->toArray();
+        
+        $data = DB::table("mbmcomm.cm_bank_acceptance_imp as a")
+        ->join('mbmcomm.btb_master as btb','a.btb_master_id','btb.id')
+        ->join('bank as bnk','btb.bank_id','bnk.id')
+        ->join('cm_file as f','btb.file_id','f.id')
+        ->join('hr_unit as u','f.hr_unit','u.hr_unit_id')
+        ->join('mr_supplier as sup','btb.mr_supplier_id','sup.sup_id')
+        ->whereNull('a.dad_date')
+        ->when($this->from_date,fn($q) => $q->whereraw('a.due_date >= ? AND a.due_date < ?',['2024-01-01',$this->from_date]))
+        ->select('btb.id','f.file_no','btb.lc_number','btb.total_amend_amount as lc_value','btb.btb_type','btb.bank_id',
+        'sup.sup_name as supplier_name','bnk.short_code as bank','btb.lc_period as applicant_payment_term_at_bank','sup.cnt_id','f.hr_unit as unit_id','u.hr_unit_short_name as unit',
+        'btb.supplier_period as supplier_payment_term','btb.from_date_id','btb.lc_currency as currency','btb.lc_status as status','btb.lc_type_id','btb.lc_date',
+        'a.bank_bill_no','a.value','a.acceptance_date','a.due_date','a.supplier_due_date','a.exchange_rate','a.acceptance_comm','a.days_of_int','a.interest_rate',
+        'a.interest_amount','a.dad_amount','a.dad_date','a.reimbursement_charge','a.id as acceptance_id',DB::raw("DATE_FORMAT(a.due_date,'%b-%Y') as month_year"),
+        DB::raw("CONCAT_WS('_',f.hr_unit,btb.bank_id,DATE_FORMAT(a.due_date,'%b-%Y')) as grp_key"),
+        DB::raw("DATE_FORMAT(CURDATE(),'%Y-%m') as month_year"),
+         DB::raw("CASE WHEN btb.mr_cat_id = '2,3' OR btb.mr_cat_id = '3,2' THEN 'ACC'
+         WHEN btb.mr_cat_id = '1' THEN 'FAB'
+         WHEN btb.mr_cat_id = '2' THEN 'ACC'
+         WHEN btb.mr_cat_id = '3' THEN 'ACC'
+         WHEN btb.mr_cat_id = '4' THEN 'MACHINE'
+         WHEN btb.mr_cat_id = '5' THEN 'CHEMICAL'
+         WHEN btb.mr_cat_id = '6' THEN 'STONE ATTACHMENT'
+         ELSE 'FAB & ACC' END AS item")
+        )
+        ->orderBy('btb.id','asc')
+        ->get();
+
+        $this->units = array_merge($this->units,$data->pluck('unit_id')->unique()->filter()->toArray());
+        $this->banks = array_merge($this->banks,$data->pluck('bank_id')->unique()->filter()->toArray());
+        $acceptanceIds    = $data->pluck('acceptance_id')->toArray();
+        $cntIds           = $data->pluck('cnt_id')->unique()->filter()->toArray();
+        $counties         = DB::table('mr_country')->whereIn('cnt_id',$cntIds)->pluck('cnt_name','cnt_id')->toArray();
+        $imports          = DB::table('mbmcomm.import_master as im')
+        ->leftJoin('mbmcomm.setup_shipping_mode as sm','im.ship_mode_id','sm.id')
+        ->whereIn('im.cm_bank_acpt_id',$acceptanceIds)
+        ->select('im.transp_doc_no1 as bl_no','im.transp_doc_date as bl_date','sm.shipping_mode_name as ship_mode',
+        'im.inv_no as invoice_no','im.inv_date as invoice_date','im.cm_bank_acpt_id','im.container_unstaff_date',
+        'im.package as pkg','im.pkg_value as value','im.fab_qty as fabric_qty','im.assessment as assesment_date','im.delivery as delivery_date')
+        ->get()
+        ->groupBy('cm_bank_acpt_id');
+
+        foreach ($data as $key => &$value) {
+            $value->country         = $counties[$value->cnt_id] ?? null;
+            $value->lc_type         = $lc_types[$value->lc_type_id] ?? null;
+            $value->tenor           = $tenor[$value->from_date_id] ?? null;
+            $value->currency        = $currencies[$value->currency] ?? null;
+            $value->consignments    = $imports[$value->acceptance_id] ?? [];
+            $value->lc_number       = (string) $value->lc_number;
+        }
+
+        return $data;
+    }
+
+    private function discounting_adjustment()
+    {
+        $discounting_data =  DB::table('mbmcomm.cm_bank_advice_child as bac')
+        ->join('mbmcomm.export_master as e','bac.export_master_id','e.id')
+        ->join('mr_country as des', 'e.country_id','des.cnt_id')
+        ->join('mr_buyer as mb', 'e.buyer_id','mb.b_id')
+        ->join('cm_file as f', 'e.file_id', '=', 'f.id')
+        ->leftJoin('hr_unit as fu','f.hr_unit','=','fu.hr_unit_id')
+        ->leftJoin('cm_sales_contract as s', 'e.cm_sales_contract_id', '=', 's.id')
+        ->leftJoin('bank as b', 's.lc_open_bank_id', '=', 'b.id')
+        ->leftJoin('mbmcomm.elc as elc', 'e.elc_id', '=', 'elc.id')
+        ->leftJoin('bank as leanb', 'elc.lean_bank_id', '=', 'leanb.id')
+        ->when($this->from_date && $this->to_date,fn($q) => $q->whereBetween('bac.rdt',[$this->from_date,$this->to_date]))
+        ->where('discount_settlement_amount','>',0)
+        ->selectRaw("fu.hr_unit_short_name as unit,mb.b_shortname as buyer,des.cnt_name,
+        e.elc_no as contract_no,f.file_no,COALESCE(b.short_code,leanb.short_code) as bank,e.invoice_no,DATE_FORMAT(bac.rdt,'%Y-%m') as month_year,
+        bac.invoice_value,bac.rim_value,bac.fc_amount,bac.cd_amount,bac.fcy_amount,bac.fcc_charge,bac.tax_at_source,
+        bac.rmg_fund,bac.dad_amount,bac.rate,bac.rdt,bac.interest_rate,bac.interest_amount,bac.discount_amount,bac.discount_settlement_amount,bac.stl_amount,bac.bank_charge_amount,
+        ROUND(
+        CAST(IFNULL(bac.fc_amount,0) AS DECIMAL(10,2)) + 
+        CAST(IFNULL(bac.cd_amount,0) AS DECIMAL(10,2)) + 
+        CAST(IFNULL(bac.fcy_amount,0) AS DECIMAL(10,2)) + 
+        CAST(IFNULL(bac.dad_amount,0) AS DECIMAL(10,2)),2
+        ) as adjustment_amomunt")
+        ->get();
+
+        return $discounting_data; 
+    }
+
     public function monthly_receivable_as_per_plan_report($input)
     {
         // $old_data = MonthlyReceivableHistory::findOrFail(14);
@@ -3493,6 +3775,39 @@ class ManagementReportBuilderController extends Controller
         $total->current_month_overdue           = round(collect($current_month_overdue_data)->sum('total_value'));
    
 
+        $invoiceBankSummary = $this->summarizeData($invoice_stage_data, 'file_unit', 'value');
+        $blBankSummary = $this->summarizeData($bl_stage_data, 'file_unit', 'value');
+        $receivedBankSummary = $this->summarizeData($rcv_stage_data, 'file_unit', 'value');
+
+        $unitBankData = array_merge(
+            $this->populateUnitBankData($invoiceBankSummary, collect($invoice_stage_data)->pluck('file_unit')->unique(), collect($invoice_stage_data)->pluck('bank')->unique(), 'invoice')->toArray() ?? [],
+            $this->populateUnitBankData($blBankSummary, collect($bl_stage_data)->pluck('file_unit')->unique(), collect($bl_stage_data)->pluck('bank')->unique(), 'bl')->toArray() ?? [],
+            $this->populateUnitBankData($receivedBankSummary, collect($rcv_stage_data)->pluck('file_unit')->unique(), collect($rcv_stage_data)->pluck('bank')->unique(), 'received')->toArray() ?? [],
+        );
+
+        $po_stage_bank = collect($unitBankData)->groupBy('unit', true)->map(function($unitData, $unitName) {
+            $keySummary = collect($unitData)->groupBy('key', true)->map(function($unitBank) {
+                    $stageData = collect($unitBank)->groupBy('stage', true)->map->sum('value');
+                    return [
+                        'unit' => $unitBank->first()['unit'],
+                        'bank' => $unitBank->first()['bank'],
+                        'data' => $stageData,
+                        'total_value' => $stageData->sum() ?? 0
+                    ];
+                })->values();
+            $summary = (object)[
+                'name' => $unitName,
+                'data' => $keySummary,
+                'summary' => collect($unitData)->groupBy('stage', true)->map->sum('value'),
+                'total' => collect($keySummary)->sum('total_value') ?? 0,
+                'count' => collect($keySummary)->count() ?? 1,
+                'serial' => $unitName == 'MBM' ? 1 : ($unitName == 'CEIL' ? 2 : ($unitName == 'AQL' ? 3 : 4))
+            ];
+
+            return $summary;
+        })->sortBy('serial');
+
+        // dd($unitBankData);
         // $month = date('M',strtotime($this->from_date));
         // $year = date('Y',strtotime($this->from_date));
         // if(!MonthlyReceivableHistory::where(['snap_date'=>date('Y-m-d'),'month' => $month, 'year' => $year])->exists())
@@ -3511,7 +3826,7 @@ class ManagementReportBuilderController extends Controller
         //     }
         // }
 
-        return compact('order_stage_data','po_stage_data','invoice_stage_data','bl_stage_data','rcv_stage_data','overdue_data','total','current_month_overdue_data');
+        return compact('order_stage_data','po_stage_data','invoice_stage_data','bl_stage_data','rcv_stage_data','overdue_data','total','current_month_overdue_data','po_stage_bank');
     }
 
     private function order_stage_data()
@@ -3568,7 +3883,8 @@ class ManagementReportBuilderController extends Controller
              ->leftJoin('users as us', 'o.created_by','us.id')
             ->selectRaw("u.hr_unit_short_name as unit,ROUND(IFNULL(boc.agent_fob, 0), 2) as price,
                 DATE_FORMAT(o.order_delivery_date, '%Y-%b') as po_ex_month,'no' as shipment_failed,o.order_qty as po_qty,
-                mb.b_shortname as buyer,o.order_code,o.order_id,o.order_qty as qty, ROUND(o.order_qty * ROUND(IFNULL(boc.agent_fob, 0), 2),2) as value, 
+                mb.b_shortname as buyer,o.order_code,o.order_id,o.order_qty as qty, 
+                ROUND(CAST(o.order_qty AS DECIMAL(10,2)) * CAST(boc.agent_fob AS DECIMAL(10,2)),2) as value, 
                 o.order_delivery_date as po_ex_fty,mb.ageing as buyer_ageing,null as actual_expected_dt,
                 DATE_ADD(o.order_delivery_date, INTERVAL (10 + mb.ageing) DAY) as expected_dt,
                 DATE_FORMAT(DATE_ADD(o.order_delivery_date, INTERVAL (10 + mb.ageing) DAY),'%Y-%m') as expected_month,
@@ -3615,12 +3931,12 @@ class ManagementReportBuilderController extends Controller
                 ->leftJoin('bank as bk', 'sc.lc_open_bank_id','bk.id')
                 ->leftJoin('hr_unit as fu', 'f.hr_unit','fu.hr_unit_id')
                 ->selectRaw("u.hr_unit_short_name as unit,mb.b_shortname as buyer,o.order_id,o.order_code,des.cnt_name,x.po_id,x.po_no,x.po_qty,x.po_qty as qty,x.selling_fob as price,
-                    ROUND(x.po_qty * x.selling_fob,2) as value,
+                    ROUND(CAST(x.po_qty AS DECIMAL(10,2)) * CAST(x.selling_fob AS DECIMAL(10,2)),2) as value, 
                     'yes' as shipment_failed,DATE_FORMAT(x.po_ex_fty, '%Y-%b') as po_ex_month,x.po_ex_fty,
                     COALESCE(ba.ageing,mb.ageing,0) as buyer_ageing,
                     DATE_ADD(x.po_ex_fty, INTERVAL (10 + COALESCE(ba.ageing,mb.ageing,0)) DAY) as actual_expected_dt,
                     DATE_FORMAT(DATE_ADD(x.po_ex_fty, INTERVAL (10 + COALESCE(ba.ageing,mb.ageing,0)) DAY),'%Y-%m') as expected_month,'yes' as carry_forwarded,
-                    CURDATE() as expected_dt,
+                    DATE_ADD(CURDATE(), INTERVAL (10 + COALESCE(ba.ageing,mb.ageing,0)) DAY) as expected_dt,
                     DATE_FORMAT(DATE_ADD(CURDATE(), INTERVAL (10 + COALESCE(ba.ageing,mb.ageing,0)) DAY),'%Y-%m') as reporting_month,'PO' as stage,
                     COALESCE(sc.ref_contract_no,sc.lc_contract_no) as contract_no,f.file_no,bk.short_code as bank,fu.hr_unit_short_name as file_unit,
                     null as export_id,null as invoice_no,null as short_qty,null as excess_qty,null as invoice_ex_factory_date,null as bl_date,null as rdt,null as ship_mode,
@@ -3645,7 +3961,7 @@ class ManagementReportBuilderController extends Controller
                 ->whereRaw("DATE_ADD(CURDATE(), INTERVAL (10 + COALESCE(ba.ageing,mb.ageing,0)) DAY) BETWEEN ? AND ?",[$this->from_date,$this->to_date])
                 ->orderBy('x.po_ex_fty','asc')
                 ->cursor();
-        // dd($po_shipment_failed->collect()->values());
+        // dd($po_shipment_failed->collect()->where('po_id',63547));
         $failed_po_ids = $po_shipment_failed->pluck('po_id')->toArray();
         $po_invoice_not_created = DB::table('mr_purchase_order as x')
                 ->leftJoin('mr_order_entry as o','x.mr_order_entry_order_id','o.order_id')
@@ -3661,7 +3977,7 @@ class ManagementReportBuilderController extends Controller
                 ->leftJoin('bank as bk', 'sc.lc_open_bank_id','bk.id')
                 ->leftJoin('hr_unit as fu', 'f.hr_unit','fu.hr_unit_id')
                 ->selectRaw("u.hr_unit_short_name as unit,mb.b_shortname as buyer,o.order_id,o.order_code,des.cnt_name,x.po_id,x.po_no,x.po_qty,x.po_qty as qty,x.selling_fob as price,
-                    ROUND(x.po_qty * x.selling_fob,2) as value,
+                ROUND(CAST(x.po_qty AS DECIMAL(10,2)) * CAST(x.selling_fob AS DECIMAL(10,2)),2) as value,    
                     'no' as shipment_failed,DATE_FORMAT(x.po_ex_fty, '%Y-%b') as po_ex_month,x.po_ex_fty,
                     COALESCE(ba.ageing,mb.ageing,0) as buyer_ageing,
                     null as actual_expected_dt,
@@ -3714,7 +4030,11 @@ class ManagementReportBuilderController extends Controller
                 ->leftJoin('mbmcomm.elc as elc', 'e.elc_id', '=', 'elc.id')
                 ->leftJoin('bank as leanb', 'elc.lean_bank_id', '=', 'leanb.id')
                 ->selectRaw("u.hr_unit_short_name as unit,mb.b_shortname as buyer,o.order_id,o.order_code,des.cnt_name,x.po_id,x.po_no,x.po_qty,
-                    (epo.inv_qty - IFNULL(epo.transfer_qty,0)) as qty,epo.unit_price as price,ROUND((epo.inv_qty - IFNULL(epo.transfer_qty,0)) * epo.unit_price,2) as value,
+                    (epo.inv_qty - IFNULL(epo.transfer_qty,0)) as qty,epo.unit_price as price,
+                    ROUND(
+                        (CAST(epo.inv_qty AS DECIMAL(12,4)) - CAST(IFNULL(epo.transfer_qty,0) AS DECIMAL(12,4)))
+                        * CAST(epo.unit_price AS DECIMAL(12,4)),
+                    2) AS value,
                     DATE_FORMAT(x.po_ex_fty, '%Y-%b') as po_ex_month,x.po_ex_fty,
                     COALESCE(ba.ageing,mb.ageing,0) as buyer_ageing,
                     null as actual_expected_dt,'yes' as shipment_failed,
@@ -3771,7 +4091,11 @@ class ManagementReportBuilderController extends Controller
                 ->leftJoin('mbmcomm.elc as elc', 'e.elc_id', '=', 'elc.id')
                 ->leftJoin('bank as leanb', 'elc.lean_bank_id', '=', 'leanb.id')
                 ->selectRaw("u.hr_unit_short_name as unit,mb.b_shortname as buyer,o.order_id,o.order_code,des.cnt_name,x.po_id,x.po_no,x.po_qty,
-                    (epo.inv_qty - IFNULL(epo.transfer_qty,0)) as qty,epo.unit_price as price,ROUND((epo.inv_qty - IFNULL(epo.transfer_qty,0)) * epo.unit_price,2) as value,
+                    (epo.inv_qty - IFNULL(epo.transfer_qty,0)) as qty,epo.unit_price as price,
+                    ROUND(
+                        (CAST(epo.inv_qty AS DECIMAL(12,4)) - CAST(IFNULL(epo.transfer_qty,0) AS DECIMAL(12,4)))
+                        * CAST(epo.unit_price AS DECIMAL(12,4)),
+                    2) AS value,
                     DATE_FORMAT(x.po_ex_fty, '%Y-%b') as po_ex_month,x.po_ex_fty,
                     COALESCE(ba.ageing,mb.ageing,0) as buyer_ageing,
                     null as actual_expected_dt,'no' as shipment_failed,
@@ -3844,7 +4168,11 @@ class ManagementReportBuilderController extends Controller
                 ->leftJoin('mbmcomm.elc as elc', 'e.elc_id', '=', 'elc.id')
                 ->leftJoin('bank as leanb', 'elc.lean_bank_id', '=', 'leanb.id')
                 ->selectRaw("u.hr_unit_short_name as unit,mb.b_shortname as buyer,o.order_id,o.order_code,des.cnt_name,x.po_id,x.po_no,x.po_qty,
-                    (epo.inv_qty - IFNULL(epo.transfer_qty,0)) as qty,epo.unit_price as price,ROUND((epo.inv_qty - IFNULL(epo.transfer_qty,0)) * epo.unit_price,2) as value,
+                    (epo.inv_qty - IFNULL(epo.transfer_qty,0)) as qty,epo.unit_price as price,
+                    ROUND(
+                        (CAST(epo.inv_qty AS DECIMAL(12,4)) - CAST(IFNULL(epo.transfer_qty,0) AS DECIMAL(12,4)))
+                        * CAST(epo.unit_price AS DECIMAL(12,4)),
+                    2) AS value,
                     DATE_FORMAT(x.po_ex_fty, '%Y-%b') as po_ex_month,x.po_ex_fty,
                     COALESCE((CASE 
                     WHEN e.ship_mode_id = '1' THEN ba.shipmode_air
@@ -3924,7 +4252,11 @@ class ManagementReportBuilderController extends Controller
                 ->leftJoin('mbmcomm.elc as elc', 'e.elc_id', '=', 'elc.id')
                 ->leftJoin('bank as leanb', 'elc.lean_bank_id', '=', 'leanb.id')
                 ->selectRaw("u.hr_unit_short_name as unit,mb.b_shortname as buyer,o.order_id,o.order_code,des.cnt_name,x.po_id,x.po_no,x.po_qty,
-                    (epo.inv_qty - IFNULL(epo.transfer_qty,0)) as qty,epo.unit_price as price,ROUND((epo.inv_qty - IFNULL(epo.transfer_qty,0)) * epo.unit_price,2) as value,
+                    (epo.inv_qty - IFNULL(epo.transfer_qty,0)) as qty,epo.unit_price as price,
+                    ROUND(
+                        (CAST(epo.inv_qty AS DECIMAL(12,4)) - CAST(IFNULL(epo.transfer_qty,0) AS DECIMAL(12,4)))
+                        * CAST(epo.unit_price AS DECIMAL(12,4)),
+                    2) AS value,
                     DATE_FORMAT(x.po_ex_fty, '%Y-%b') as po_ex_month,x.po_ex_fty,
                     COALESCE((CASE 
                     WHEN e.ship_mode_id = '1' THEN ba.shipmode_air
@@ -4425,2864 +4757,6 @@ class ManagementReportBuilderController extends Controller
         return response()->json($logs_info);
     }
 
-    //  public function monthlyReceivableLogData(Request $request)
-    // {
-    //     $response['status'] = 'success';
-    //     try {
-    //         $keyByPoExport = fn($item) => $item->po_id . '_' . ($item->export_id ?? 0);
-
-    //         $current_report_data = $request->input('current_report_data');
-
-    //         $makeCollection = fn($data, $key) => collect($data)->map(fn($item) => (object) $item)->keyBy($key);
-
-    //         $order_stage_data   = $makeCollection($current_report_data['order_stage_data'], 'order_id');
-    //         $po_stage_data      = $makeCollection($current_report_data['po_stage_data'], $keyByPoExport);
-    //         $invoice_stage_data = $makeCollection($current_report_data['invoice_stage_data'], $keyByPoExport);
-    //         $bl_stage_data      = $makeCollection($current_report_data['bl_stage_data'], $keyByPoExport);
-    //         $rcv_stage_data     = $makeCollection($current_report_data['rcv_stage_data'], $keyByPoExport);
-
-    //         $total = (object) $current_report_data['total'];
-           
-
-    //         $from_date    = $request->from_date;
-    //         // $to_date      = $request->to_date;
-    //         $to_date      = date('Y-m-t', strtotime('+2 months', strtotime($from_date)));
-    //         $log_date_id  = $request->log_date_id;
-    //         $logIds       = [];
-    //         $selectedLog  = MonthlyReceivableHistory::findOrFail($log_date_id);
-    //         $logs         = MonthlyReceivableHistory::where('snap_date',$selectedLog->snap_date)->selectRaw("id,snap_date,CONCAT_WS('-',month,year) as month_year,from_date,to_date,history")->orderBy('id','asc')->get();
-
-    //         if($logs->isEmpty())
-    //         {
-    //             $response['status'] = 'error';
-    //             $response['message'] = 'No Data Found';
-    //             return response()->json($response);
-    //         }
-            
-    //         $firstFromDate = $logs->first()->from_date ?? null;
-    //         $lastToDate    = $logs->last()->to_date ?? null;
-            
-    //          //All Stage Log Data
-    //         $all_log_order_stage_data = $makeCollection($logs->flatMap(fn($log) => $log->history['order_stage_data']),'order_id');
-    //         $all_log_po_stage_data = $makeCollection($logs->flatMap(fn($log) => $log->history['po_stage_data']),$keyByPoExport);
-    //         $all_log_invoice_stage_data = $logs->flatMap(fn($log) => $log->history['invoice_stage_data'])->map(fn($item) => (object) $item);
-    //         $all_log_bl_stage_data = $logs->flatMap(fn($log) => $log->history['bl_stage_data'])->map(fn($item) => (object) $item);
-    //         $all_log_rcv_stage_data = $logs->flatMap(fn($log) => $log->history['rcv_stage_data'])->map(fn($item) => (object) $item);
-    //         $all_month_confirm_stage_prev_data = collect([
-    //             ...$all_log_invoice_stage_data,...$all_log_bl_stage_data,...$all_log_rcv_stage_data
-    //         ])->keyBy('po_invoice');
-
-    //         //All Stage Current Data
-    //         $allStageCurrentData = $this->monthly_receivable_as_per_plan_report(['unit_id'   => null,'from_date' => $firstFromDate,'to_date'   => $lastToDate,'buyers' => []]);
-    //         $all_month_order_stage_data   = $allStageCurrentData['order_stage_data']->keyBy('order_id');
-    //         $all_month_po_stage_data      = $allStageCurrentData['po_stage_data']->keyBy($keyByPoExport);
-    //         $all_month_invoice_stage_data = $allStageCurrentData['invoice_stage_data'];
-    //         $all_month_bl_stage_data      = $allStageCurrentData['bl_stage_data'];
-    //         $all_month_rcv_stage_data     = $allStageCurrentData['rcv_stage_data'];
-    //         $all_month_confirm_stage_curr_data  = collect([
-    //             ...$all_month_invoice_stage_data,...$all_month_bl_stage_data,...$all_month_rcv_stage_data
-    //         ])->keyBy('po_invoice');
-
-
-    //         $month_wise_data = [];
-    //         $logs_three_month_data =$logs->where('from_date','>=',$from_date)->where('to_date','<=',$to_date)->values();
-           
-    //         foreach($logs_three_month_data as $key2 => $log_info)
-    //         {
-    //             $month_year = date('Y-m',strtotime($log_info->month_year));
-
-    //             $month_wise_data[$month_year] = [
-    //                 'month' => date('M',strtotime($log_info->month_year)),
-    //                 'year'  => date('Y',strtotime($log_info->month_year)),
-    //                 'month_year' => $month_year,
-    //                 'snap_date' => $log_info->snap_date,
-    //                 'from_date' => $log_info->from_date,
-    //                 'to_date'   => $log_info->to_date,
-    //                 'summary' => [],
-    //                 'total_qty' => 0,
-    //                 'total_val' => 0,
-    //                 'receive_from_previous_month' => [],
-    //                 'receive_from_upcoming_month' => [],
-    //                 'month_wise_value_decrease' => [],
-    //                 'month_wise_value_increase' => []
-    //             ];
-            
-    //             $log_order_stage_data   = $makeCollection($log_info->history['order_stage_data'],'order_id');
-    //             $log_po_stage_data      = $makeCollection($log_info->history['po_stage_data'],$keyByPoExport);
-    //             $log_invoice_stage_data = $makeCollection($log_info->history['invoice_stage_data'],$keyByPoExport);
-    //             $log_bl_stage_data      = $makeCollection($log_info->history['bl_stage_data'],$keyByPoExport);
-    //             $log_rcv_stage_data     = $makeCollection($log_info->history['rcv_stage_data'],$keyByPoExport);
-    //             $log_total              = (object) $log_info->history['total'];
-
-                
-    //            if($log_date_id != $log_info->id)
-    //             {
-    //                 $req = [
-    //                     'unit_id'   => null,
-    //                     'from_date' => $log_info->from_date,
-    //                     'to_date'   => $log_info->to_date,
-    //                     'buyers' => []
-    //                 ];
-                    
-    //                 $month_current_data   = $this->monthly_receivable_as_per_plan_report($req);
-    //                 $order_stage_data     = $month_current_data['order_stage_data']->keyBy('order_id');
-    //                 $po_stage_data        = $month_current_data['po_stage_data']->keyBy($keyByPoExport);
-    //                 $invoice_stage_data   = $month_current_data['invoice_stage_data']->keyBy($keyByPoExport);
-    //                 $bl_stage_data        = $month_current_data['bl_stage_data']->keyBy($keyByPoExport);
-    //                 $rcv_stage_data       = $month_current_data['rcv_stage_data']->keyBy($keyByPoExport);
-    //                 $total                = $month_current_data['total'];
-    //             }
-
-    //             $summary = (object)[];
-    //             // Order Stage
-    //             $summary->order_stage_prev_qty = $log_total->order_stage_qty;
-    //             $summary->order_stage_curr_qty = $total->order_stage_qty;
-    //             $summary->order_stage_prev_value = $log_total->order_stage_value;
-    //             $summary->order_stage_curr_value = $total->order_stage_value;
-    //             $summary->order_stage_qty_diff = $summary->order_stage_curr_qty - $summary->order_stage_prev_qty;
-    //             $summary->order_stage_value_diff = $summary->order_stage_curr_value - $summary->order_stage_prev_value;
-    //             //PO Stage
-    //             $summary->po_stage_prev_qty = $log_total->po_stage_qty;
-    //             $summary->po_stage_curr_qty = $total->po_stage_qty;
-    //             $summary->po_stage_prev_value = $log_total->po_stage_value;
-    //             $summary->po_stage_curr_value = $total->po_stage_value;
-    //             $summary->po_stage_qty_diff = $summary->po_stage_curr_qty - $summary->po_stage_prev_qty;
-    //             $summary->po_stage_value_diff = $summary->po_stage_curr_value - $summary->po_stage_prev_value;
-    //             // //Invoice Stage
-    //             // $summary->invoice_stage_prev_qty = $log_total->invoice_stage_qty;
-    //             // $summary->invoice_stage_curr_qty = $total->invoice_stage_qty;
-    //             // $summary->invoice_stage_prev_value = $log_total->invoice_stage_value;
-    //             // $summary->invoice_stage_curr_value = $total->invoice_stage_value;
-    //             // $summary->invoice_stage_qty_diff = $summary->invoice_stage_curr_qty - $summary->invoice_stage_prev_qty;
-    //             // $summary->invoice_stage_value_diff = $summary->invoice_stage_curr_value - $summary->invoice_stage_prev_value;
-    //             // //Invoice Stage
-    //             // $summary->bl_stage_prev_qty = $log_total->bl_stage_qty;
-    //             // $summary->bl_stage_curr_qty = $total->bl_stage_qty;
-    //             // $summary->bl_stage_prev_value = $log_total->bl_stage_value;
-    //             // $summary->bl_stage_curr_value = $total->bl_stage_value;
-    //             // $summary->bl_stage_qty_diff = $summary->bl_stage_curr_qty - $summary->bl_stage_prev_qty;
-    //             // $summary->bl_stage_value_diff = $summary->bl_stage_curr_value - $summary->bl_stage_prev_value;
-    //             // //Receive Stage
-    //             // $summary->rcv_stage_prev_qty = $log_total->rcv_stage_qty;
-    //             // $summary->rcv_stage_curr_qty = $total->rcv_stage_qty;
-    //             // $summary->rcv_stage_prev_value = $log_total->rcv_stage_value;
-    //             // $summary->rcv_stage_curr_value = $total->rcv_stage_value;
-    //             // $summary->rcv_stage_qty_diff = $summary->rcv_stage_curr_qty - $summary->rcv_stage_prev_qty;
-    //             // $summary->rcv_stage_value_diff = $summary->rcv_stage_curr_value - $summary->rcv_stage_prev_value;
-
-    //             $summary->confirm_stage_prev_value = $log_total->confirm_stage_value;
-    //             $summary->confirm_stage_curr_value = $total->confirm_stage_value;
-    //             $summary->confirm_stage_value_diff = $summary->confirm_stage_curr_value - $summary->confirm_stage_prev_value;
-    //             //All Stage
-    //             $summary->all_stage_prev_qty = $log_total->all_stage_qty;
-    //             $summary->all_stage_curr_qty = $total->all_stage_qty;
-    //             $summary->all_stage_prev_value = $log_total->all_stage_value;
-    //             $summary->all_stage_curr_value = $total->all_stage_value;
-    //             $summary->all_stage_qty_diff = $summary->all_stage_curr_qty - $summary->all_stage_prev_qty;
-    //             $summary->all_stage_value_diff = $summary->all_stage_curr_value - $summary->all_stage_prev_value;
-    //             $summary->status = $summary->all_stage_value_diff == 0 ? 'No Change' : ($summary->all_stage_value_diff > 0 ? 'Increase' : 'Decrease');
-    //             $summary->status_badge = $summary->all_stage_value_diff == 0 ? 'badge-warning' : ($summary->all_stage_value_diff > 0 ? 'badge-success' : 'badge-danger');
-
-    //             // dd($summary);
-    //             $month_wise_data[$month_year]['summary'] = $summary;
-
-    //             $receive_from_previous_month = [];
-    //             $receive_from_upcoming_month = [];
-    //             $month_wise_value_decrease = [];
-    //             $month_wise_value_increase = [];
-    //             $same_month_data_keys = [];
-    //             $same_month_order_to_po_keys=[];
-    //             $total_qty = 0;
-    //             $total_val = 0;
-
-    //             /** Start :: PO Stage monitoring **/
-    //             $order_stage_added = $order_stage_data->diffKeys($log_order_stage_data);
-    //             $order_stage_removed = $log_order_stage_data->diffKeys($order_stage_data);
-    //             $order_ids = array_unique(array_merge($order_stage_added->pluck('order_id')->unique()->filter()->toArray(),$order_stage_removed->pluck('order_id')->unique()->filter()->toArray()));
-    //             $order_activity_log = DB::table('activity_log as a')
-    //             ->join('users as u','a.causer_id','u.id')
-    //             ->whereIn('a.subject_id',$order_ids)
-    //             ->where('a.log_name', 'order')
-    //             ->whereRaw("
-    //                 JSON_UNQUOTE(JSON_EXTRACT(a.properties, '$.attributes.order_delivery_date')) 
-    //                 != JSON_UNQUOTE(JSON_EXTRACT(a.properties, '$.old.order_delivery_date'))
-    //             ")
-    //             ->select('a.created_at','u.name','a.subject_id as order_id',
-    //                 DB::raw("JSON_UNQUOTE(JSON_EXTRACT(a.properties, '$.old.order_qty')) AS order_qty_old"),
-    //                 DB::raw("JSON_UNQUOTE(JSON_EXTRACT(a.properties, '$.attributes.order_qty')) AS order_qty_new"),
-    //                 DB::raw("JSON_UNQUOTE(JSON_EXTRACT(a.properties, '$.old.order_delivery_date')) AS exfty_old"),
-    //                 DB::raw("JSON_UNQUOTE(JSON_EXTRACT(a.properties, '$.attributes.order_delivery_date')) AS exfty_new"),
-    //             )
-    //             ->orderByDesc('a.created_at')
-    //             ->get()
-    //             ->groupBy('order_id')
-    //             ->map(function ($items) {
-    //                 $latestExFty = collect($items)
-    //                     ->filter(fn($row) => $row->exfty_old !== $row->exfty_new)
-    //                     ->sortByDesc('created_at')
-    //                     ->first();
-    //                 $latestQty = collect($items)
-    //                     ->filter(fn($row) => $row->order_qty_old !== $row->order_qty_new)
-    //                     ->sortByDesc('created_at')
-    //                     ->first();
-    //                 return [
-    //                     'po_ex_fty' => $latestExFty,
-    //                     'order_qty' => $latestQty,
-    //                 ];
-    //             });
-
-    
-
-    //             foreach($order_stage_added as $key => &$curr)
-    //             {
-    //                 if($all_log_order_stage_data->has($key))
-    //                 {
-                        
-    //                     $prev       = $all_log_order_stage_data[$key];
-    //                     $month_key        =  $prev->reporting_month;
-    //                     $monthYear        =  date('M-Y',strtotime($prev->reporting_month));
-
-    //                     $qty              = $curr->qty - $prev->qty;
-    //                     $value            = $curr->value - $prev->value;
-    //                     $curr->prev_price   = $prev->price;
-    //                     $curr->curr_price   = $curr->price;
-    //                     $curr->diff_price   = $curr->price-$prev->price;
-    //                     $curr->prev_qty   = $prev->qty;
-    //                     $curr->prev_value = $prev->value;
-    //                     $curr->curr_qty   = $curr->qty;
-    //                     $curr->curr_value = $curr->value;
-    //                     $curr->diff_qty   = $qty;
-    //                     $curr->diff_value = $value;
-    //                     $curr->actual_expected_dt = $prev->expected_dt;
-    //                     $curr->expected_month = $prev->reporting_month;
-    //                     $curr->prev_invoice_no = $prev->invoice_no;
-    //                     $curr->prev_stage = $prev->stage;
-    //                     $curr->stage = $curr->stage;
-    //                     $curr->prev_po_ex_fty = $prev->po_ex_fty;
-    //                     $curr->prev_invoice_ex_factory_date = $prev->invoice_ex_factory_date;
-    //                     $curr->prev_bl_date = $prev->bl_date;
-    //                     $curr->prev_rdt = $prev->rdt;
-    //                     $curr->prev_buyer_ageing = $prev->buyer_ageing;
-    //                     if(isset($order_activity_log[$curr->order_id]['po_ex_fty']))
-    //                     {
-    //                         $curr->user = $order_activity_log[$curr->order_id]['po_ex_fty']->name ?? null;
-    //                         $curr->created_at = $order_activity_log[$curr->order_id]['po_ex_fty']->created_at ?? null;
-    //                     }
-    //                     if($month_key != $curr->reporting_month)
-    //                     {
-    //                         if($month_key > $curr->reporting_month)
-    //                         {
-    //                             $total_qty += $curr->qty;
-    //                             $total_val += $curr->value;
-    //                             if(isset($receive_from_upcoming_month[$month_key])){
-    //                                 $receive_from_upcoming_month[$month_key]['data'][] = $curr;
-    //                                 $receive_from_upcoming_month[$month_key]['total_qty'] += $curr->qty;
-    //                                 $receive_from_upcoming_month[$month_key]['total_value'] += $curr->value;
-    //                             }else{
-    //                                 $receive_from_upcoming_month[$month_key]['data'][] = $curr;
-    //                                 $receive_from_upcoming_month[$month_key]['total_qty'] = $curr->qty;
-    //                                 $receive_from_upcoming_month[$month_key]['total_value'] = $curr->value;
-    //                                 $receive_from_upcoming_month[$month_key]['month'] = $monthYear;
-    //                             }
-    //                         }else{
-    //                             $total_qty += $curr->qty;
-    //                             $total_val += $curr->value;
-    //                             if(isset($receive_from_previous_month[$month_key])){
-    //                                 $receive_from_previous_month[$month_key]['data'][] = $curr;
-    //                                 $receive_from_previous_month[$month_key]['total_qty'] += $curr->qty;
-    //                                 $receive_from_previous_month[$month_key]['total_value'] += $curr->value;
-    //                             }else{
-    //                                 $receive_from_previous_month[$month_key]['data'][] = $curr;
-    //                                 $receive_from_previous_month[$month_key]['total_qty'] = $curr->qty;
-    //                                 $receive_from_previous_month[$month_key]['total_value'] = $curr->value;
-    //                                 $receive_from_previous_month[$month_key]['month'] = $monthYear;
-    //                             }
-    //                         }
-    //                     }else{
-    //                         $total_qty += $curr->qty;
-    //                         $total_val += $curr->value;
-    //                         if (!isset($month_wise_value_increase[$month_key])) {
-    //                             $month_wise_value_increase[$month_key] = [
-    //                                 'month' => $monthYear,
-    //                                 'total_qty' => 0,
-    //                                 'total_value' => 0,
-    //                                 'new' => [
-    //                                     'total_qty' => 0,
-    //                                     'total_value' => 0
-    //                                 ],
-    //                                 'increase' => [
-    //                                     'total_qty' => 0,
-    //                                     'total_value' => 0
-    //                                 ],
-    //                                 'data'=> [
-    //                                     'new' => [],
-    //                                     'increase' => [],
-    //                                 ]
-    //                             ];
-    //                         }
-    //                         $month_wise_value_increase[$month_key]['data']['increase'][] = $curr;
-    //                         $month_wise_value_increase[$month_key]['increase']['total_qty'] += $curr->qty;
-    //                         $month_wise_value_increase[$month_key]['increase']['total_value'] += $curr->value;
-    //                         $month_wise_value_increase[$month_key]['total_qty'] += $curr->qty;
-    //                         $month_wise_value_increase[$month_key]['total_value'] += $curr->value;
-    //                     }
-    //                 }else{
-    //                     $total_qty += $curr->qty;
-    //                     $total_val += $curr->value;
-    //                     $month_key        =  $curr->reporting_month;
-    //                     $monthYear        =  date('M-Y',strtotime($curr->reporting_month));
-
-    //                     if (!isset($month_wise_value_increase[$month_key])) {
-    //                         $month_wise_value_increase[$month_key] = [
-    //                             'month' => $monthYear,
-    //                             'total_qty' => 0,
-    //                             'total_value' => 0,
-    //                             'new' => [
-    //                                 'total_qty' => 0,
-    //                                 'total_value' => 0
-    //                             ],
-    //                             'increase' => [
-    //                                 'total_qty' => 0,
-    //                                 'total_value' => 0
-    //                             ],
-    //                             'data'=> [
-    //                                 'new' => [],
-    //                                 'increase' => [],
-    //                             ]
-    //                         ];
-    //                     }
-    //                      if(isset($order_activity_log[$curr->order_id]['po_ex_fty']))
-    //                     {
-    //                         $curr->user = $order_activity_log[$curr->order_id]['po_ex_fty']->name ?? null;
-    //                         $curr->created_at = $order_activity_log[$curr->order_id]['po_ex_fty']->created_at ?? null;
-    //                     }
-    //                     $month_wise_value_increase[$month_key]['data']['new'][] = $curr;
-    //                     $month_wise_value_increase[$month_key]['new']['total_qty'] += $curr->qty;
-    //                     $month_wise_value_increase[$month_key]['new']['total_value'] += $curr->value;
-    //                     $month_wise_value_increase[$month_key]['total_qty'] += $curr->qty;
-    //                     $month_wise_value_increase[$month_key]['total_value'] += $curr->value;
-    //                 }
-    //             }
-               
-    //             foreach ($order_stage_removed as $key => &$prev) {
-
-    //                 if($all_month_order_stage_data->has($key))
-    //                 {
-    //                     $curr       = $all_month_order_stage_data[$key];
-    //                     $month_key  =  $curr->reporting_month;
-    //                     $prev_reporting_month = $prev->reporting_month;
-    //                     $monthYear  =  date('M-Y',strtotime($curr->reporting_month));
-    //                     $qty              = $curr->qty - $prev->qty;
-    //                     $value            = $curr->value - $prev->value;
-    //                     $prev->prev_price   = $prev->price;
-    //                     $prev->curr_price   = $curr->price;
-    //                     $prev->diff_price   = $curr->price-$prev->price;
-    //                     $prev->prev_qty   = $prev->qty;
-    //                     $prev->prev_value = $prev->value;
-    //                     $prev->curr_qty   = $curr->qty;
-    //                     $prev->curr_value = $curr->value;
-    //                     $prev->diff_qty   = $qty;
-    //                     $prev->diff_value = $value;
-    //                     $prev->actual_expected_dt = $prev->expected_dt;
-    //                     $prev->expected_month = $prev->reporting_month;
-    //                     $prev->prev_invoice_no = $prev->invoice_no;
-    //                     $prev->prev_stage = $prev->stage;
-    //                     $prev->stage = $curr->stage;
-    //                     $prev->prev_po_ex_fty = $prev->po_ex_fty;
-    //                     $prev->po_ex_fty = $curr->po_ex_fty;
-    //                     $prev->expected_dt = $curr->expected_dt;
-    //                     $prev->reporting_month = $curr->reporting_month;
-    //                     $prev->prev_invoice_ex_factory_date = $prev->invoice_ex_factory_date;
-    //                     $prev->invoice_ex_factory_date = $curr->invoice_ex_factory_date;
-    //                     $prev->prev_bl_date = $prev->bl_date;
-    //                     $prev->bl_date = $curr->bl_date;
-    //                     $prev->prev_rdt = $prev->rdt;
-    //                     $prev->rdt = $curr->rdt;
-    //                     $prev->prev_buyer_ageing = $prev->buyer_ageing;
-    //                     $prev->buyer_ageing = $curr->buyer_ageing;
-
-    //                     if(isset($order_activity_log[$curr->order_id]['po_ex_fty']))
-    //                     {
-    //                         $curr->user = $order_activity_log[$curr->order_id]['po_ex_fty']->name ?? null;
-    //                         $curr->created_at = $order_activity_log[$curr->order_id]['po_ex_fty']->created_at ?? null;
-    //                     }
-                        
-    //                     if($month_key == $prev_reporting_month)
-    //                     {
-    //                         if($value == 0)
-    //                         {
-    //                             continue;
-    //                         }
-    //                         if($value < 0)
-    //                         {
-    //                             // $total_decrease +=  abs($value);
-    //                             if (!isset($month_wise_value_decrease[$month_key])) {
-    //                                 $month_wise_value_decrease[$month_key] = [
-    //                                     'month' => $monthYear,
-    //                                     'total_qty' => 0,
-    //                                     'total_value' => 0,
-    //                                     'cancel' => [
-    //                                         'total_qty' => 0,
-    //                                         'total_value' => 0
-    //                                     ],
-    //                                     'shift' => [
-    //                                         'total_qty' => 0,
-    //                                         'total_value' => 0
-    //                                     ],
-    //                                     'decrease' => [
-    //                                         'total_qty' => 0,
-    //                                         'total_value' => 0
-    //                                     ],
-    //                                     'data'=> [
-    //                                         'cancel' => [],
-    //                                         'shift' => [],
-    //                                         'decrease' => [],
-    //                                     ]
-    //                                 ];
-    //                             }
-    //                             //  $month_wise_value_decrease[$month_key]['data']['decrease'][] = $prev;
-    //                             // $month_wise_value_decrease[$month_key]['decrease']['total_qty'] = $value > 0 ? ($month_wise_value_decrease[$month_key]['decrease']['total_qty'] + $curr->qty;) : ($month_wise_value_decrease[$month_key]['decrease']['total_qty'] - $qty);
-    //                             $month_wise_value_decrease[$month_key]['decrease']['total_value'] += (float) abs($value);
-    //                             // $month_wise_value_decrease[$month_key]['total_qty'] = $qty > 0 ? ($month_wise_value_decrease[$month_key]['total_qty'] + $qty) : ($month_wise_value_decrease[$month_key]['total_qty'] - $qty);
-    //                             $month_wise_value_decrease[$month_key]['total_value'] += (float) abs($value);
-    //                         }else{
-    //                             // $total_increase +=  abs($value);
-    //                             if (!isset($month_wise_value_increase[$month_key])) {
-    //                                 $month_wise_value_increase[$month_key] = [
-    //                                     'month' => $monthYear,
-    //                                     'total_qty' => 0,
-    //                                     'total_value' => 0,
-    //                                     'new' => [
-    //                                         'total_qty' => 0,
-    //                                         'total_value' => 0
-    //                                     ],
-    //                                     'increase' => [
-    //                                         'total_qty' => 0,
-    //                                         'total_value' => 0
-    //                                     ],
-    //                                     'data'=> [
-    //                                         'new' => [],
-    //                                         'increase' => [],
-    //                                     ]
-    //                                 ];
-    //                             }
-    //                             // $month_wise_value_increase[$month_key]['data']['increase'][] = $prev;
-    //                             // $month_wise_value_increase[$month_key]['increase']['total_qty'] += $qty;
-    //                             $month_wise_value_increase[$month_key]['increase']['total_value'] += $value;
-    //                             // $month_wise_value_increase[$month_key]['total_qty'] += $qty;
-    //                             $month_wise_value_increase[$month_key]['total_value'] += $value;
-    //                         }
-                        
-                        
-                        
-                            
-    //                     }else{
-    //                         $total_qty -= $prev->qty;
-    //                         $total_val -= $prev->value;
-    //                         if (!isset($month_wise_value_decrease[$month_key])) {
-    //                             $month_wise_value_decrease[$month_key] = [
-    //                                 'month' => $monthYear,
-    //                                 'total_qty' => 0,
-    //                                 'total_value' => 0,
-    //                                 'cancel' => [
-    //                                     'total_qty' => 0,
-    //                                     'total_value' => 0
-    //                                 ],
-    //                                 'shift' => [
-    //                                     'total_qty' => 0,
-    //                                     'total_value' => 0
-    //                                 ],
-    //                                 'decrease' => [
-    //                                     'total_qty' => 0,
-    //                                     'total_value' => 0
-    //                                 ],
-    //                                 'data'=> [
-    //                                     'cancel' => [],
-    //                                     'shift' => [],
-    //                                     'decrease' => [],
-    //                                 ]
-    //                             ];
-    //                         }
-    //                         $month_wise_value_decrease[$month_key]['data']['shift'][] = $prev;
-    //                         $month_wise_value_decrease[$month_key]['shift']['total_qty'] += $prev->qty;
-    //                         $month_wise_value_decrease[$month_key]['shift']['total_value'] += $prev->value;
-    //                         $month_wise_value_decrease[$month_key]['total_qty'] += $prev->qty;
-    //                         $month_wise_value_decrease[$month_key]['total_value'] += $prev->value;
-    //                     }
-                        
-
-    //                 }else {
-
-
-    //                     $po_data = $all_month_po_stage_data->where('order_id', $prev->order_id)
-    //                     ->sortBy('reporting_month')->values();
-    //                     if ($po_data->isEmpty()) {
-    //                         // $total_decrease +=  $prev->value;
-    //                         $total_qty -= $prev->qty;
-    //                         $total_val -= $prev->value;
-    //                         $month_key = $prev->reporting_month;
-    //                         $monthYear = date('M-Y', strtotime($month_key));
-    //                         if (!isset($month_wise_value_decrease[$month_key])) {
-    //                             $month_wise_value_decrease[$month_key] = [
-    //                                 'month' => $monthYear,
-    //                                 'total_qty' => 0,
-    //                                 'total_value' => 0,
-    //                                 'cancel' => [
-    //                                     'total_qty' => 0,
-    //                                     'total_value' => 0
-    //                                 ],
-    //                                 'shift' => [
-    //                                     'total_qty' => 0,
-    //                                     'total_value' => 0
-    //                                 ],
-    //                                 'decrease' => [
-    //                                     'total_qty' => 0,
-    //                                     'total_value' => 0
-    //                                 ],
-    //                                 'data'=> [
-    //                                     'cancel' => [],
-    //                                     'shift' => [],
-    //                                     'decrease' => []
-    //                                 ]
-    //                             ];
-    //                         }
-    //                         // $month_wise_value_decrease[$month_key]['data']['cancel'][] = $prev;
-    //                         $month_wise_value_decrease[$month_key]['cancel']['total_qty'] += $prev->qty;
-    //                         $month_wise_value_decrease[$month_key]['cancel']['total_value'] += $prev->value;
-    //                         $month_wise_value_decrease[$month_key]['total_qty'] += $prev->qty;
-    //                         $month_wise_value_decrease[$month_key]['total_value'] += $prev->value;
-    //                         // $no_tracking_found_po[] = $prev;
-    //                         continue;
-    //                     }
-                    
-
-    //                     if(count($po_data) > 0)
-    //                     {
-    //                         foreach($po_data as $po)
-    //                         {
-                                
-    //                             $curr = $po;
-    //                             $month_key  =  $curr->reporting_month;
-    //                             $prev_reporting_month = $prev->reporting_month;
-    //                             $monthYear  =  date('M-Y',strtotime($curr->reporting_month));
-    //                             $value = $curr->value - round($prev->price * $curr->qty,2);
-    //                             $prev->prev_price   = $prev->price;
-    //                             $prev->curr_price   = $curr->price;
-    //                             $prev->diff_price   = $curr->price-$prev->price;
-    //                             $prev->prev_qty   = $curr->qty;
-    //                             $prev->prev_value = round($prev->price * $curr->qty,2);
-    //                             $prev->curr_qty   = $curr->qty;
-    //                             $prev->curr_value = $curr->value;
-    //                             $prev->diff_qty   = 0;
-    //                             $prev->diff_value = $value;
-    //                             $prev->actual_expected_dt = $prev->expected_dt;
-    //                             $prev->expected_month = $prev->reporting_month;
-    //                             $prev->prev_invoice_no = $prev->invoice_no;
-    //                             $prev->prev_stage = $prev->stage;
-    //                             $prev->stage = $curr->stage;
-    //                             $prev->prev_po_ex_fty = $prev->po_ex_fty;
-    //                             $prev->expected_dt = $curr->expected_dt;
-    //                             $prev->reporting_month = $curr->reporting_month;
-    //                             $prev->prev_invoice_ex_factory_date = $prev->invoice_ex_factory_date;
-    //                             $prev->invoice_ex_factory_date = $curr->invoice_ex_factory_date;
-    //                             $prev->prev_bl_date = $prev->bl_date;
-    //                             $prev->bl_date = $curr->bl_date;
-    //                             $prev->prev_rdt = $prev->rdt;
-    //                             $prev->rdt = $curr->rdt;
-    //                             $prev->prev_buyer_ageing = $prev->buyer_ageing;
-    //                             $prev->buyer_ageing = $curr->buyer_ageing;
-    //                             $prev->po_no = $curr->po_no;
-    //                             if($month_key == $prev_reporting_month)
-    //                             {
-    //                                 $same_month_order_to_po_keys[] = $po->po_id.'_0';
-    //                             }
-                               
-                               
-    //                             $total_qty = 0;
-                               
-                                
-    //                             if($month_key == $prev_reporting_month)
-    //                             {
-    //                                  if($value == 0)
-    //                                 {
-    //                                     continue;
-    //                                 }
-    //                                 $total_val += $value;
-    //                                 if($value < 0)
-    //                                 {
-    //                                     // $total_decrease +=  abs($value);
-    //                                     if (!isset($month_wise_value_decrease[$month_key])) {
-    //                                         $month_wise_value_decrease[$month_key] = [
-    //                                             'month' => $monthYear,
-    //                                             'total_qty' => 0,
-    //                                             'total_value' => 0,
-    //                                             'cancel' => [
-    //                                                 'total_qty' => 0,
-    //                                                 'total_value' => 0
-    //                                             ],
-    //                                             'shift' => [
-    //                                                 'total_qty' => 0,
-    //                                                 'total_value' => 0
-    //                                             ],
-    //                                             'decrease' => [
-    //                                                 'total_qty' => 0,
-    //                                                 'total_value' => 0
-    //                                             ],
-    //                                             'data'=> [
-    //                                                 'cancel' => [],
-    //                                                 'shift' => [],
-    //                                                 'decrease' => [],
-    //                                             ]
-    //                                         ];
-    //                                     }
-    //                                     //  $month_wise_value_decrease[$month_key]['data']['decrease'][] = $prev;
-    //                                     // $month_wise_value_decrease[$month_key]['decrease']['total_qty'] = $value > 0 ? ($month_wise_value_decrease[$month_key]['decrease']['total_qty'] + $curr->qty;) : ($month_wise_value_decrease[$month_key]['decrease']['total_qty'] - $qty);
-    //                                     $month_wise_value_decrease[$month_key]['decrease']['total_value'] += (float) abs($value);
-    //                                     // $month_wise_value_decrease[$month_key]['total_qty'] = $qty > 0 ? ($month_wise_value_decrease[$month_key]['total_qty'] + $qty) : ($month_wise_value_decrease[$month_key]['total_qty'] - $qty);
-    //                                     $month_wise_value_decrease[$month_key]['total_value'] += (float) abs($value);
-    //                                 }else{
-    //                                     // $total_increase +=  abs($value);
-    //                                     if (!isset($month_wise_value_increase[$month_key])) {
-    //                                         $month_wise_value_increase[$month_key] = [
-    //                                             'month' => $monthYear,
-    //                                             'total_qty' => 0,
-    //                                             'total_value' => 0,
-    //                                             'new' => [
-    //                                                 'total_qty' => 0,
-    //                                                 'total_value' => 0
-    //                                             ],
-    //                                             'increase' => [
-    //                                                 'total_qty' => 0,
-    //                                                 'total_value' => 0
-    //                                             ],
-    //                                             'data'=> [
-    //                                                 'new' => [],
-    //                                                 'increase' => [],
-    //                                             ]
-    //                                         ];
-    //                                     }
-    //                                     // $month_wise_value_increase[$month_key]['data']['increase'][] = $prev;
-    //                                     // $month_wise_value_increase[$month_key]['increase']['total_qty'] += $qty;
-    //                                     $month_wise_value_increase[$month_key]['increase']['total_value'] += $value;
-    //                                     // $month_wise_value_increase[$month_key]['total_qty'] += $qty;
-    //                                     $month_wise_value_increase[$month_key]['total_value'] += $value;
-    //                                 }
-                                   
-                                        
-    //                             }else{
-    //                                  $total_val -= $prev->prev_value;
-    //                                     // $total_decrease +=  abs($prev->prev_value);
-    //                                 if (!isset($month_wise_value_decrease[$month_key])) {
-    //                                     $month_wise_value_decrease[$month_key] = [
-    //                                         'month' => $monthYear,
-    //                                         'total_qty' => 0,
-    //                                         'total_value' => 0,
-    //                                         'cancel' => [
-    //                                             'total_qty' => 0,
-    //                                             'total_value' => 0
-    //                                         ],
-    //                                         'shift' => [
-    //                                             'total_qty' => 0,
-    //                                             'total_value' => 0
-    //                                         ],
-    //                                         'decrease' => [
-    //                                             'total_qty' => 0,
-    //                                             'total_value' => 0
-    //                                         ],
-    //                                         'data'=> [
-    //                                             'cancel' => [],
-    //                                             'shift' => [],
-    //                                             'decrease' => [],
-    //                                         ]
-    //                                     ];
-    //                                 }
-    //                                 // $month_wise_value_decrease[$month_key]['data']['shift'][] = $prev;
-    //                                 // $month_wise_value_decrease[$month_key]['shift']['total_qty'] = $value > 0 ? ($month_wise_value_decrease[$month_key]['decrease']['total_qty'] + $curr->qty;) : ($month_wise_value_decrease[$month_key]['decrease']['total_qty'] - $qty);
-    //                                 $month_wise_value_decrease[$month_key]['shift']['total_value'] += $prev->prev_value;
-    //                                 // $month_wise_value_decrease[$month_key]['total_qty'] = $qty > 0 ? ($month_wise_value_decrease[$month_key]['total_qty'] + $qty) : ($month_wise_value_decrease[$month_key]['total_qty'] - $qty);
-    //                                 $month_wise_value_decrease[$month_key]['total_value'] += $prev->prev_value;
-                                        
-    //                             }
-    //                         }
-    //                     }
-                        
-    //                 }
-    //             }
-
-    //             foreach ($order_stage_data as $key => &$curr) {
-    //                 if (!$log_order_stage_data->has($key)) continue;
-
-    //                 $prev = $log_order_stage_data[$key];
-
-    //                 $month_key  =  $curr->reporting_month;
-    //                 $monthYear  =  date('M-Y',strtotime($curr->reporting_month));
-    //                 $qty              = $curr->qty - $prev->qty;
-    //                 $value            = $curr->value - $prev->value;
-    //                 $curr->prev_price   = $prev->price;
-    //                 $curr->curr_price   = $curr->price;
-    //                 $curr->diff_price   = $curr->price-$prev->price;
-    //                 $curr->prev_qty   = $prev->qty;
-    //                 $curr->prev_value = $prev->value;
-    //                 $curr->curr_qty   = $curr->qty;
-    //                 $curr->curr_value = $curr->value;
-    //                 $curr->diff_qty   = $qty;
-    //                 $curr->diff_value = $value;
-    //                 $curr->actual_expected_dt = $prev->expected_dt;
-    //                 $curr->expected_month = $prev->reporting_month;
-    //                 $curr->prev_stage = $prev->stage;
-    //                 $curr->prev_po_ex_fty = $prev->po_ex_fty;
-    //                 $curr->modification = 'yes';
-
-    //                 if($value > 0)
-    //                 {
-    //                     $total_qty += $value;
-    //                     $total_val += $value;
-    //                     if (!isset($month_wise_value_increase[$month_key])) {
-    //                         $month_wise_value_increase[$month_key] = [
-    //                             'month' => $monthYear,
-    //                             'total_qty' => 0,
-    //                             'total_value' => 0,
-    //                             'new' => [
-    //                                 'total_qty' => 0,
-    //                                 'total_value' => 0
-    //                             ],
-    //                             'increase' => [
-    //                                 'total_qty' => 0,
-    //                                 'total_value' => 0
-    //                             ],
-    //                             'data'=> [
-    //                                 'new' => [],
-    //                                 'increase' => [],
-    //                             ]
-    //                         ];
-    //                     }
-    //                     $month_wise_value_increase[$month_key]['data']['increase'][] = $curr;
-    //                     $month_wise_value_increase[$month_key]['increase']['total_qty'] += $qty;
-    //                     $month_wise_value_increase[$month_key]['increase']['total_value'] += $value;
-    //                     $month_wise_value_increase[$month_key]['total_qty'] += $qty;
-    //                     $month_wise_value_increase[$month_key]['total_value'] += $value;
-                        
-    //                 }elseif($value < 0){
-    //                      $total_qty += $qty;
-    //                      $total_val += $value;
-    //                     if (!isset($month_wise_value_decrease[$month_key])) {
-    //                         $month_wise_value_decrease[$month_key] = [
-    //                             'month' => $monthYear,
-    //                             'total_qty' => 0,
-    //                             'total_value' => 0,
-    //                             'cancel' => [
-    //                                 'total_qty' => 0,
-    //                                 'total_value' => 0
-    //                             ],
-    //                             'shift' => [
-    //                                 'total_qty' => 0,
-    //                                 'total_value' => 0
-    //                             ],
-    //                             'decrease' => [
-    //                                 'total_qty' => 0,
-    //                                 'total_value' => 0
-    //                             ],
-    //                             'data'=> [
-    //                                 'cancel' => [],
-    //                                 'shift' => [],
-    //                                 'decrease' => [],
-    //                             ]
-    //                         ];
-    //                     }
-    //                     $month_wise_value_decrease[$month_key]['data']['decrease'][] = $curr;
-    //                     $month_wise_value_decrease[$month_key]['decrease']['total_qty'] += abs($qty);
-    //                     $month_wise_value_decrease[$month_key]['decrease']['total_value'] += abs($value);
-
-    //                     $month_wise_value_decrease[$month_key]['total_qty'] += abs($qty);
-    //                     $month_wise_value_decrease[$month_key]['total_value'] += abs($value);
-    //                 }
-    //             }
-    //             /** End :: PO Stage monitoring **/
-
-    //             /** Start :: PO Stage monitoring **/
-    //             $po_stage_added = $po_stage_data->diffKeys($log_po_stage_data);
-    //             $po_stage_removed = $log_po_stage_data->diffKeys($po_stage_data);
-
-    //             $po_ids = array_unique(array_merge($po_stage_added->pluck('po_id')->unique()->filter()->toArray(),$po_stage_removed->pluck('po_id')->unique()->filter()->toArray()));
-    //             $po_invoice_ids = array_unique(array_merge($po_stage_added->pluck('export_id')->unique()->filter()->toArray(),$po_stage_removed->pluck('export_id')->unique()->filter()->toArray()));
-
-    //             $po_invoice_removed_ids = $po_stage_removed->pluck('export_id')->unique()->filter()->toArray();
-
-    //             $removedInvoiceData = DB::table('mbmcomm.export_master as e')
-    //             ->join('users as u','e.created_by','u.id')
-    //             ->whereIn('e.id', $po_invoice_removed_ids)
-    //             ->select('e.id', 'e.po_log_activity','u.name')
-    //             ->get()
-    //             ->map(function ($q) {
-    //                 $poLogs = [];
-    //                 $logs = json_decode($q->po_log_activity ?? '[]', true); 
-
-    //                 foreach ($logs as $log) {
-    //                     $action = array_key_first($log);
-
-    //                     if (!in_array($action, ['update', 'delete'])) continue;
-
-    //                     $entry = $log[$action];
-    //                     $data  = $entry['data'];
-    //                     $user  = $entry['user'];
-    //                     $date  = $entry['date'];
-
-    //                     if (empty($data)) continue;
-
-    //                     $items = isset($data[0]) && is_array($data[0]) ? $data : [$data];
-
-    //                     foreach ($items as $item) {
-    //                         $poId = $item['mr_purchase_order_id'];
-
-    //                         $poLogs[$action][$poId][] = [
-    //                             'user' => $user,
-    //                             'date' => $date,
-    //                         ];
-    //                     }
-    //                 }
-
-    //                 return [
-    //                     'id'     => $q->id,
-    //                     'name'     => $q->name,
-    //                     'delete' => $poLogs['delete'] ?? [],
-    //                     'update' => $poLogs['update'] ?? [],
-    //                 ];
-    //             })
-    //             ->keyBy('id');
-    
-    //             $po_closed = DB::table('mr_purchase_order as a')
-    //             ->join('users as u','a.closed_by','u.id')
-    //             ->where('a.is_closed',1)
-    //             ->selectRaw("u.name,a.closing_date,a.po_id")
-    //             ->get()
-    //             ->keyBy('po_id');
-
-
-    //             $po_activity_log = DB::table('activity_log as a')
-    //             ->join('users as u','a.causer_id','u.id')
-    //             ->whereIn('a.subject_id',$po_ids)
-    //             ->where('a.log_name', 'po')
-    //             ->whereRaw("
-    //                 JSON_UNQUOTE(JSON_EXTRACT(a.properties, '$.attributes.po_ex_fty')) 
-    //                 != JSON_UNQUOTE(JSON_EXTRACT(a.properties, '$.old.po_ex_fty'))
-    //             ")
-    //             ->select('a.created_at','u.name','a.subject_id as po_id',
-    //                 DB::raw("JSON_UNQUOTE(JSON_EXTRACT(a.properties, '$.old.po_qty')) AS po_qty_old"),
-    //                 DB::raw("JSON_UNQUOTE(JSON_EXTRACT(a.properties, '$.attributes.po_qty')) AS po_qty_new"),
-    //                 DB::raw("JSON_UNQUOTE(JSON_EXTRACT(a.properties, '$.old.selling_fob')) AS selling_old"),
-    //                 DB::raw("JSON_UNQUOTE(JSON_EXTRACT(a.properties, '$.attributes.selling_fob')) AS selling_new"),
-    //                 DB::raw("JSON_UNQUOTE(JSON_EXTRACT(a.properties, '$.old.po_ex_fty')) AS exfty_old"),
-    //                 DB::raw("JSON_UNQUOTE(JSON_EXTRACT(a.properties, '$.attributes.po_ex_fty')) AS exfty_new"),
-    //             )
-    //             ->orderByDesc('a.created_at')
-    //             ->get()
-    //             ->groupBy('po_id')
-    //             ->map(function ($items) {
-    //                 $latestExFty = collect($items)
-    //                     ->filter(fn($row) => $row->exfty_old !== $row->exfty_new)
-    //                     ->sortByDesc('created_at')
-    //                     ->first();
-    //                 $latestQty = collect($items)
-    //                     ->filter(fn($row) => $row->po_qty_old !== $row->po_qty_new)
-    //                     ->sortByDesc('created_at')
-    //                     ->first();
-    //                 $latestPrice = collect($items)
-    //                     ->filter(fn($row) => $row->selling_old !== $row->selling_new)
-    //                     ->sortByDesc('created_at')
-    //                     ->first();
-    //                 return [
-    //                     'po_ex_fty' => $latestExFty,
-    //                     'po_qty' => $latestQty,
-    //                     'price' => $latestPrice,
-    //                 ];
-    //             });
-
-    //             $exFactoryOldExpr = "NULLIF(
-    //                 NULLIF(JSON_UNQUOTE(JSON_EXTRACT(a.properties, '$.old.ex_factory_date')), 'null'),
-    //                 ''
-    //             )";
-    //             $exFactoryNewExpr = "NULLIF(
-    //                 NULLIF(JSON_UNQUOTE(JSON_EXTRACT(a.properties, '$.attributes.ex_factory_date')), 'null'),
-    //                 ''
-    //             )";
-    //             // bl
-    //             $blOldExpr = "NULLIF(
-    //                 NULLIF(JSON_UNQUOTE(JSON_EXTRACT(a.properties, '$.old.bl_date')), 'null'),
-    //                 ''
-    //             )";
-    //             $blNewExpr = "NULLIF(
-    //                 NULLIF(JSON_UNQUOTE(JSON_EXTRACT(a.properties, '$.attributes.bl_date')), 'null'),
-    //                 ''
-    //             )";
-    //             $po_invoice_ex_factory_bl_activity_log = DB::table('activity_log as a')
-    //             ->join('users as u','a.causer_id','u.id')
-    //             ->whereIn('a.subject_id',$po_invoice_ids)
-    //             ->where('a.log_name', 'export_invoice')
-    //             ->where(function ($q) {
-    //                 $q->whereRaw(
-    //                         "NULLIF(JSON_UNQUOTE(JSON_EXTRACT(a.properties, '$.attributes.bl_date')), '') <> NULLIF(JSON_UNQUOTE(JSON_EXTRACT(a.properties, '$.old.bl_date')), '')"
-    //                     )
-    //                     ->orWhereRaw(
-    //                         "NULLIF(JSON_UNQUOTE(JSON_EXTRACT(a.properties, '$.attributes.ex_factory_date')), '') <> NULLIF(JSON_UNQUOTE(JSON_EXTRACT(a.properties, '$.old.ex_factory_date')), '')"
-    //                     );
-    //             })
-    //             ->select('a.created_at','u.name','a.subject_id as export_id',
-    //                 DB::raw("$exFactoryOldExpr AS ex_factory_date_old"),
-    //                 DB::raw("$exFactoryNewExpr AS ex_factory_date_new"),
-    //                 DB::raw("$blOldExpr AS bl_date_old"),
-    //                 DB::raw("$blNewExpr AS bl_date_new")
-    //             )
-    //             ->orderByDesc('a.created_at')
-    //             ->get()
-    //             ->groupBy('export_id')
-    //             ->map(function ($items) {
-    //                 $latestBl = collect($items)
-    //                     ->filter(fn($row) => $row->bl_date_old !== $row->bl_date_new)
-    //                     ->sortByDesc('created_at')
-    //                     ->first();
-
-    //                 $latestExFactory = collect($items)
-    //                     ->filter(fn($row) => $row->ex_factory_date_old !== $row->ex_factory_date_new)
-    //                     ->sortByDesc('created_at')
-    //                     ->first();
-
-    //                 return [
-    //                     'bl_date' => $latestBl,
-    //                     'ex_factory_date' => $latestExFactory,
-    //                 ];
-    //             });
-
-     
-    //             $po_invoice_rcv_activity_log = DB::table("mbmcomm.cm_bank_advice_child as c")
-    //              ->join('users as u','c.created_by','u.id')
-    //              ->selectRaw("c.created_at,u.name,c.export_master_id as export_id")
-    //              ->whereIn('c.export_master_id',$po_invoice_ids)
-    //              ->get()
-    //              ->keyBy('export_id');
-
-    //             // $po_invoice_activity_log = 
-               
-    //             foreach($po_stage_added as $key => &$curr)
-    //             {
-    //                 if(in_array($key,$same_month_order_to_po_keys))
-    //                 {
-    //                    continue; 
-    //                 }
-                    
-    //                 if($all_log_po_stage_data->has($key))
-    //                 {
-                        
-    //                     $prev       = $all_log_po_stage_data[$key];
-    //                     $month_key        =  $prev->reporting_month;
-    //                     $monthYear        =  date('M-Y',strtotime($prev->reporting_month));
-
-    //                     $qty              = $curr->qty - $prev->qty;
-    //                     $value            = $curr->value - $prev->value;
-    //                     $curr->prev_price   = $prev->price;
-    //                     $curr->curr_price   = $curr->price;
-    //                     $curr->diff_price   = $curr->price-$prev->price;
-    //                     $curr->prev_qty   = $prev->qty;
-    //                     $curr->prev_value = $prev->value;
-    //                     $curr->curr_qty   = $curr->qty;
-    //                     $curr->curr_value = $curr->value;
-    //                     $curr->diff_qty   = $qty;
-    //                     $curr->diff_value = $value;
-    //                     $curr->actual_expected_dt = $prev->expected_dt;
-    //                     $curr->expected_month = $prev->reporting_month;
-    //                     $curr->prev_invoice_no = $prev->invoice_no;
-    //                     $curr->prev_stage = $prev->stage;
-    //                     $curr->stage = $curr->stage;
-    //                     $curr->prev_po_ex_fty = $prev->po_ex_fty;
-    //                     $curr->prev_invoice_ex_factory_date = $prev->invoice_ex_factory_date;
-    //                     $curr->prev_bl_date = $prev->bl_date;
-    //                     $curr->prev_rdt = $prev->rdt;
-    //                     $curr->prev_buyer_ageing = $prev->buyer_ageing;
-    //                     $curr->modification = 'no';
-    //                     if($month_key != $curr->reporting_month)
-    //                     {
-    //                         if($curr->export_id)
-    //                         {
-    //                             $curr->created_at = $curr->created_at ?? null;
-    //                         }else{
-    //                             if(isset($po_activity_log[$curr->po_id]['po_ex_fty']))
-    //                             {
-    //                                 $curr->user = $po_activity_log[$curr->po_id]['po_ex_fty']->name ?? null;
-    //                                 $curr->created_at = $po_activity_log[$curr->po_id]['po_ex_fty']->created_at ?? null;
-    //                             }
-                                
-    //                         }
-    //                         if($month_key > $curr->reporting_month)
-    //                         {
-    //                             // dd($curr,$prev);
-    //                             $total_qty += $curr->qty;
-    //                             $total_val += $curr->value;
-    //                             if(isset($receive_from_upcoming_month[$month_key])){
-    //                                 $receive_from_upcoming_month[$month_key]['data'][] = $curr;
-    //                                 $receive_from_upcoming_month[$month_key]['total_qty'] += $curr->qty;
-    //                                 $receive_from_upcoming_month[$month_key]['total_value'] += $curr->value;
-    //                             }else{
-    //                                 $receive_from_upcoming_month[$month_key]['data'][] = $curr;
-    //                                 $receive_from_upcoming_month[$month_key]['total_qty'] = $curr->qty;
-    //                                 $receive_from_upcoming_month[$month_key]['total_value'] = $curr->value;
-    //                                 $receive_from_upcoming_month[$month_key]['month'] = $monthYear;
-    //                             }
-    //                         }else{
-    //                             $total_qty += $curr->qty;
-    //                             $total_val += $curr->value;
-    //                             if(isset($receive_from_previous_month[$month_key])){
-    //                                 $receive_from_previous_month[$month_key]['data'][] = $curr;
-    //                                 $receive_from_previous_month[$month_key]['total_qty'] += $curr->qty;
-    //                                 $receive_from_previous_month[$month_key]['total_value'] += $curr->value;
-    //                             }else{
-    //                                 $receive_from_previous_month[$month_key]['data'][] = $curr;
-    //                                 $receive_from_previous_month[$month_key]['total_qty'] = $curr->qty;
-    //                                 $receive_from_previous_month[$month_key]['total_value'] = $curr->value;
-    //                                 $receive_from_previous_month[$month_key]['month'] = $monthYear;
-    //                             }
-    //                         }
-                            
-                            
-    //                     }else{
-    //                         $total_qty += $curr->qty;
-    //                         $total_val += $curr->value;
-    //                         if (!isset($month_wise_value_increase[$month_key])) {
-    //                             $month_wise_value_increase[$month_key] = [
-    //                                 'month' => $monthYear,
-    //                                 'total_qty' => 0,
-    //                                 'total_value' => 0,
-    //                                 'new' => [
-    //                                     'total_qty' => 0,
-    //                                     'total_value' => 0
-    //                                 ],
-    //                                 'increase' => [
-    //                                     'total_qty' => 0,
-    //                                     'total_value' => 0
-    //                                 ],
-    //                                 'data'=> [
-    //                                     'new' => [],
-    //                                     'increase' => [],
-    //                                 ]
-    //                             ];
-    //                         }
-    //                          if($curr->export_id)
-    //                         {
-    //                             $curr->created_at = $curr->updated_at ?? null;
-    //                         }else{
-    //                             if($qty != 0)
-    //                             {
-    //                                 if(isset($po_activity_log[$curr->po_id]['po_qty']))
-    //                                 {
-    //                                     $curr->user = $po_activity_log[$curr->po_id]['po_qty']->name ?? null;
-    //                                     $curr->created_at = $po_activity_log[$curr->po_id]['po_qty']->created_at ?? null;
-    //                                 }
-    //                             }
-    //                             if($value != 0)
-    //                             {
-    //                                 if(isset($po_activity_log[$curr->po_id]['price']))
-    //                                 {
-    //                                     $curr->user = $po_activity_log[$curr->po_id]['price']->name ?? null;
-    //                                     $curr->created_at = $po_activity_log[$curr->po_id]['price']->created_at ?? null;
-    //                                 }
-                                    
-    //                             }
-    //                         }
-    //                         $month_wise_value_increase[$month_key]['data']['increase'][] = $curr;
-    //                         $month_wise_value_increase[$month_key]['increase']['total_qty'] += $curr->qty;
-    //                         $month_wise_value_increase[$month_key]['increase']['total_value'] += $curr->value;
-    //                         $month_wise_value_increase[$month_key]['total_qty'] += $curr->qty;
-    //                         $month_wise_value_increase[$month_key]['total_value'] += $curr->value;
-
-                           
-    //                     }
-    //                 }else{
-    //                     $total_qty += $curr->qty;
-    //                     $total_val += $curr->value;
-    //                     $month_key        =  $curr->reporting_month;
-    //                     $monthYear        =  date('M-Y',strtotime($curr->reporting_month));
-
-    //                     if (!isset($month_wise_value_increase[$month_key])) {
-    //                         $month_wise_value_increase[$month_key] = [
-    //                             'month' => $monthYear,
-    //                             'total_qty' => 0,
-    //                             'total_value' => 0,
-    //                             'new' => [
-    //                                 'total_qty' => 0,
-    //                                 'total_value' => 0
-    //                             ],
-    //                             'increase' => [
-    //                                 'total_qty' => 0,
-    //                                 'total_value' => 0
-    //                             ],
-    //                             'data'=> [
-    //                                 'new' => [],
-    //                                 'increase' => [],
-    //                             ]
-    //                         ];
-    //                     }
-    //                      if($curr->export_id)
-    //                     {
-    //                         $curr->created_at = $curr->created_at ?? null;
-    //                     }else{
-    //                         if(isset($po_activity_log[$curr->po_id]['po_ex_fty']))
-    //                         {
-    //                             $curr->user = $po_activity_log[$curr->po_id]['po_ex_fty']->name ?? null;
-    //                             $curr->created_at = $po_activity_log[$curr->po_id]['po_ex_fty']->created_at ?? null;
-    //                         }
-                            
-    //                     }
-    //                     $month_wise_value_increase[$month_key]['data']['new'][] = $curr;
-    //                     $month_wise_value_increase[$month_key]['new']['total_qty'] += $curr->qty;
-    //                     $month_wise_value_increase[$month_key]['new']['total_value'] += $curr->value;
-    //                     $month_wise_value_increase[$month_key]['total_qty'] += $curr->qty;
-    //                     $month_wise_value_increase[$month_key]['total_value'] += $curr->value;
-
-                       
-    //                 }
-    //             }
-
-    //             foreach ($po_stage_removed as $key => &$prev) {
-
-    //                 if($all_month_po_stage_data->has($key))
-    //                 {
-    //                     $curr       = $all_month_po_stage_data[$key];
-    //                     $month_key  =  $curr->reporting_month;
-    //                     $prev_reporting_month = $prev->reporting_month;
-    //                     $monthYear  =  date('M-Y',strtotime($curr->reporting_month));
-    //                     $qty              = $curr->qty - $prev->qty;
-    //                     $value            = $curr->value - $prev->value;
-    //                     $prev->prev_price   = $prev->price;
-    //                     $prev->curr_price   = $curr->price;
-    //                     $prev->diff_price   = $curr->price-$prev->price;
-    //                     $prev->prev_qty   = $prev->qty;
-    //                     $prev->prev_value = $prev->value;
-    //                     $prev->curr_qty   = $curr->qty;
-    //                     $prev->curr_value = $curr->value;
-    //                     $prev->diff_qty   = $qty;
-    //                     $prev->diff_value = $value;
-    //                     $prev->actual_expected_dt = $prev->expected_dt;
-    //                     $prev->expected_month = $prev->reporting_month;
-    //                     $prev->prev_invoice_no = $prev->invoice_no;
-    //                     $prev->prev_stage = $prev->stage;
-    //                     $prev->stage = $curr->stage;
-    //                     $prev->prev_po_ex_fty = $prev->po_ex_fty;
-    //                     $prev->po_ex_fty = $curr->po_ex_fty;
-    //                     $prev->expected_dt = $curr->expected_dt;
-    //                     $prev->reporting_month = $curr->reporting_month;
-    //                     $prev->prev_invoice_ex_factory_date = $prev->invoice_ex_factory_date;
-    //                     $prev->invoice_ex_factory_date = $curr->invoice_ex_factory_date;
-    //                     $prev->prev_bl_date = $prev->bl_date;
-    //                     $prev->bl_date = $curr->bl_date;
-    //                     $prev->prev_rdt = $prev->rdt;
-    //                     $prev->rdt = $curr->rdt;
-    //                     $prev->prev_buyer_ageing = $prev->buyer_ageing;
-    //                     $prev->buyer_ageing = $curr->buyer_ageing;
-    //                     $prev->modification = 'no';
-    //                      $prev->shipment_failed = $curr->shipment_failed;
-                        
-    //                     if($month_key == $prev_reporting_month)
-    //                     {
-    //                         $total_qty -= $prev->qty;
-    //                         $total_val -= $prev->value;
-    //                         if (!isset($month_wise_value_decrease[$month_key])) {
-    //                                 $month_wise_value_decrease[$month_key] = [
-    //                                     'month' => $monthYear,
-    //                                     'total_qty' => 0,
-    //                                     'total_value' => 0,
-    //                                     'cancel' => [
-    //                                         'total_qty' => 0,
-    //                                         'total_value' => 0
-    //                                     ],
-    //                                     'shift' => [
-    //                                         'total_qty' => 0,
-    //                                         'total_value' => 0
-    //                                     ],
-    //                                     'decrease' => [
-    //                                         'total_qty' => 0,
-    //                                         'total_value' => 0
-    //                                     ],
-    //                                     'data'=> [
-    //                                         'cancel' => [],
-    //                                         'shift' => [],
-    //                                         'decrease' => [],
-    //                                     ]
-    //                                 ];
-    //                             }
-    //                          if($prev->export_id)
-    //                             {
-    //                                 $prev->created_at = $prev->updated_at ?? null;
-    //                             }else{
-    //                                 if($qty != 0)
-    //                                 {
-    //                                     if(isset($po_activity_log[$prev->po_id]['po_qty']))
-    //                                     {
-    //                                         $prev->user = $po_activity_log[$prev->po_id]['po_qty']->name ?? null;
-    //                                         $prev->created_at = $po_activity_log[$prev->po_id]['po_qty']->created_at ?? null;
-    //                                     }
-    //                                 }
-    //                                 if($value != 0)
-    //                                 {
-    //                                     if($po_activity_log[$prev->po_id]['price'])
-    //                                     {
-    //                                         $prev->user = $po_activity_log[$prev->po_id]['price']->name ?? null;
-    //                                         $prev->created_at = $po_activity_log[$prev->po_id]['price']->created_at ?? null;
-    //                                     }
-                                        
-    //                                 }
-    //                             }                                
-    //                         $month_wise_value_decrease[$month_key]['data']['decrease'][] = $prev;
-    //                         $month_wise_value_decrease[$month_key]['decrease']['total_qty'] += $prev->qty;
-    //                         $month_wise_value_decrease[$month_key]['decrease']['total_value'] += $prev->value;
-    //                         $month_wise_value_decrease[$month_key]['total_qty'] += $prev->qty;
-    //                         $month_wise_value_decrease[$month_key]['total_value'] += $prev->value;
-                        
-                            
-    //                     }else{
-    //                         $total_qty -= $prev->qty;
-    //                         $total_val -= $prev->value;
-    //                         if (!isset($month_wise_value_decrease[$month_key])) {
-    //                             $month_wise_value_decrease[$month_key] = [
-    //                                 'month' => $monthYear,
-    //                                 'total_qty' => 0,
-    //                                 'total_value' => 0,
-    //                                 'cancel' => [
-    //                                     'total_qty' => 0,
-    //                                     'total_value' => 0
-    //                                 ],
-    //                                 'shift' => [
-    //                                     'total_qty' => 0,
-    //                                     'total_value' => 0
-    //                                 ],
-    //                                 'decrease' => [
-    //                                     'total_qty' => 0,
-    //                                     'total_value' => 0
-    //                                 ],
-    //                                 'data'=> [
-    //                                     'cancel' => [],
-    //                                     'shift' => [],
-    //                                     'decrease' => [],
-    //                                 ]
-    //                             ];
-    //                         }
-    //                          if($prev->export_id)
-    //                             {
-    //                                 $prev->created_at = $prev->created_at ?? null;
-    //                             }else{
-    //                                 if(isset($po_activity_log[$prev->po_id]['po_ex_fty']))
-    //                                 {
-    //                                     $prev->user = $po_activity_log[$prev->po_id]['po_ex_fty']->name ?? null;
-    //                                     $prev->created_at = $po_activity_log[$prev->po_id]['po_ex_fty']->created_at ?? null;
-    //                                 }
-                                    
-    //                             }
-    //                         $month_wise_value_decrease[$month_key]['data']['shift'][] = $prev;
-    //                         $month_wise_value_decrease[$month_key]['shift']['total_qty'] += $prev->qty;
-    //                         $month_wise_value_decrease[$month_key]['shift']['total_value'] += $prev->value;
-    //                         $month_wise_value_decrease[$month_key]['total_qty'] += $prev->qty;
-    //                         $month_wise_value_decrease[$month_key]['total_value'] += $prev->value;
-
-                            
-    //                     }
-                        
-
-    //                 }else {
-    //                     if($all_month_confirm_stage_curr_data->has($key))
-    //                     {
-
-                            
-    //                         $curr = $all_month_confirm_stage_curr_data[$key];
-    //                         $month_key  =  $curr->reporting_month;
-    //                         $prev_reporting_month = $prev->reporting_month;
-    //                         $monthYear  =  date('M-Y',strtotime($curr->reporting_month));
-    //                         $qty              = $curr->qty - $prev->qty;
-    //                         $value            = $curr->value - $prev->value;
-    //                         $prev->prev_price   = $prev->price;
-    //                         $prev->curr_price   = $curr->price;
-    //                         $prev->diff_price   = $curr->price-$prev->price;
-    //                         $prev->prev_qty   = $prev->qty;
-    //                         $prev->prev_value = $prev->value;
-    //                         $prev->curr_qty   = $curr->qty;
-    //                         $prev->curr_value = $curr->value;
-    //                         $prev->diff_qty   = $qty;
-    //                         $prev->diff_value = $value;
-    //                         $prev->actual_expected_dt = $prev->expected_dt;
-    //                         $prev->expected_month = $prev->reporting_month;
-    //                         $prev->prev_invoice_no = $prev->invoice_no;
-    //                         $prev->invoice_no = $curr->invoice_no;
-    //                         $prev->prev_stage = $prev->stage;
-    //                         $prev->stage = $curr->stage;
-    //                         $prev->prev_po_ex_fty = $prev->po_ex_fty;
-    //                         $prev->po_ex_fty = $curr->po_ex_fty;
-    //                         $prev->expected_dt = $curr->expected_dt;
-    //                         $prev->reporting_month = $curr->reporting_month;
-    //                         $prev->prev_invoice_ex_factory_date = $prev->invoice_ex_factory_date;
-    //                         $prev->invoice_ex_factory_date = $curr->invoice_ex_factory_date;
-    //                         $prev->prev_bl_date = $prev->bl_date;
-    //                         $prev->bl_date = $curr->bl_date;
-    //                         $prev->prev_rdt = $prev->rdt;
-    //                         $prev->rdt = $curr->rdt;
-    //                         $prev->prev_buyer_ageing = $prev->buyer_ageing;
-    //                         $prev->buyer_ageing = $curr->buyer_ageing;
-    //                         $prev->modification = 'no';
-    //                         $prev->shipment_failed = $curr->shipment_failed;
-
-    //                         if($month_key == $prev_reporting_month)
-    //                         {
-    //                            $total_qty -= $prev->qty;
-    //                            $total_val -= $prev->value;
-    //                             if (!isset($month_wise_value_decrease[$month_key])) {
-    //                             $month_wise_value_decrease[$month_key] = [
-    //                                     'month' => $monthYear,
-    //                                     'total_qty' => 0,
-    //                                     'total_value' => 0,
-    //                                     'cancel' => [
-    //                                         'total_qty' => 0,
-    //                                         'total_value' => 0
-    //                                     ],
-    //                                     'shift' => [
-    //                                         'total_qty' => 0,
-    //                                         'total_value' => 0
-    //                                     ],
-    //                                     'decrease' => [
-    //                                         'total_qty' => 0,
-    //                                         'total_value' => 0
-    //                                     ],
-    //                                     'data'=> [
-    //                                         'cancel' => [],
-    //                                         'shift' => [],
-    //                                         'decrease' => [],
-    //                                     ]
-    //                                 ];
-    //                             }
-    //                              if($prev->export_id)
-    //                             {
-    //                                 if($curr->rdt)
-    //                                 {
-                                        
-    //                                     if(isset($po_invoice_rcv_activity_log[$prev->export_id]))
-    //                                     {
-    //                                         $prev->user = $po_invoice_rcv_activity_log[$prev->export_id]->name ?? null;
-    //                                         $prev->created_at = date('Y-m-d h:i A',strtotime($po_invoice_rcv_activity_log[$prev->export_id]->created_at)) ?? null;
-    //                                     }
-                                    
-                                        
-    //                                 }elseif($curr->bl_date)
-    //                                 {
-    //                                     if(isset($po_invoice_ex_factory_bl_activity_log[$prev->export_id]['bl_date']))
-    //                                     {
-    //                                         $prev->user = $po_invoice_ex_factory_bl_activity_log[$prev->export_id]['bl_date']->name ?? null;
-    //                                         $prev->created_at = date('Y-m-d h:i A',strtotime($po_invoice_ex_factory_bl_activity_log[$prev->export_id]['bl_date']->created_at)) ?? null;
-    //                                     }
-                                        
-    //                                 }elseif($curr->invoice_ex_factory_date){
-    //                                     if(isset($po_invoice_ex_factory_bl_activity_log[$prev->export_id]['ex_factory_date']))
-    //                                     {
-    //                                         $prev->user = $po_invoice_ex_factory_bl_activity_log[$prev->export_id]['ex_factory_date']->name ?? null;
-    //                                         $prev->created_at = date('Y-m-d h:i A',strtotime($po_invoice_ex_factory_bl_activity_log[$prev->export_id]['ex_factory_date']->created_at)) ?? null;
-    //                                     }
-                                        
-    //                                 }else{
-    //                                     $prev->created_at = $prev->updated_at ?? null;
-    //                                 }
-                                    
-    //                             }else{
-    //                                 if($qty != 0)
-    //                                 {
-    //                                     if(isset($po_activity_log[$prev->po_id]['po_qty']))
-    //                                     {
-    //                                         $prev->user = $po_activity_log[$prev->po_id]['po_qty']->name ?? null;
-    //                                         $prev->created_at = $po_activity_log[$prev->po_id]['po_qty']->created_at ?? null;
-    //                                     }
-    //                                 }
-    //                                 if($value != 0)
-    //                                 {
-    //                                     if(isset($po_activity_log[$prev->po_id]['price']))
-    //                                     {
-    //                                         $prev->user = $po_activity_log[$prev->po_id]['price']->name ?? null;
-    //                                         $prev->created_at = $po_activity_log[$prev->po_id]['price']->created_at ?? null;
-    //                                     }
-                                        
-    //                                 }
-    //                             }
-                             
-    //                             $month_wise_value_decrease[$month_key]['data']['decrease'][] = $prev;
-    //                             $month_wise_value_decrease[$month_key]['decrease']['total_qty'] += $prev->qty;
-    //                             $month_wise_value_decrease[$month_key]['decrease']['total_value'] += $prev->value;
-    //                             $month_wise_value_decrease[$month_key]['total_qty'] += $prev->qty;
-    //                             $month_wise_value_decrease[$month_key]['total_value'] +=  $prev->value;
-
-                                
-                                        
-    //                         }else{
-    //                             $total_qty -= $prev->qty;
-    //                             $total_val -= $prev->value;
-    //                             if (!isset($month_wise_value_decrease[$month_key])) {
-    //                                 $month_wise_value_decrease[$month_key] = [
-    //                                     'month' => $monthYear,
-    //                                     'total_qty' => 0,
-    //                                     'total_value' => 0,
-    //                                     'cancel' => [
-    //                                         'total_qty' => 0,
-    //                                         'total_value' => 0
-    //                                     ],
-    //                                     'shift' => [
-    //                                         'total_qty' => 0,
-    //                                         'total_value' => 0
-    //                                     ],
-    //                                     'decrease' => [
-    //                                         'total_qty' => 0,
-    //                                         'total_value' => 0
-    //                                     ],
-    //                                     'data'=> [
-    //                                         'cancel' => [],
-    //                                         'shift' => [],
-    //                                         'decrease' => [],
-    //                                     ]
-    //                                 ];
-    //                             }
-    //                              if($prev->export_id)
-    //                             {
-    //                                 if($curr->rdt)
-    //                                 {
-                                        
-    //                                     if(isset($po_invoice_rcv_activity_log[$prev->export_id]))
-    //                                     {
-    //                                         $prev->user = $po_invoice_rcv_activity_log[$prev->export_id]->name ?? null;
-    //                                         $prev->created_at = date('Y-m-d h:i A',strtotime($po_invoice_rcv_activity_log[$prev->export_id]->created_at)) ?? null;
-    //                                     }
-                                    
-                                        
-    //                                 }elseif($curr->bl_date)
-    //                                 {
-    //                                     if(isset($po_invoice_ex_factory_bl_activity_log[$prev->export_id]['bl_date']))
-    //                                     {
-    //                                         $prev->user = $po_invoice_ex_factory_bl_activity_log[$prev->export_id]['bl_date']->name ?? null;
-    //                                         $prev->created_at = date('Y-m-d h:i A',strtotime($po_invoice_ex_factory_bl_activity_log[$prev->export_id]['bl_date']->created_at)) ?? null;
-    //                                     }
-                                        
-    //                                 }elseif($curr->invoice_ex_factory_date){
-    //                                     if(isset($po_invoice_ex_factory_bl_activity_log[$prev->export_id]['ex_factory_date']))
-    //                                     {
-    //                                         $prev->user = $po_invoice_ex_factory_bl_activity_log[$prev->export_id]['ex_factory_date']->name ?? null;
-    //                                         $prev->created_at = date('Y-m-d h:i A',strtotime($po_invoice_ex_factory_bl_activity_log[$prev->export_id]['ex_factory_date']->created_at)) ?? null;
-    //                                     }
-                                        
-    //                                 }else{
-    //                                     $prev->created_at = $prev->updated_at ?? null;
-    //                                 }
-    //                             }elseif(!$prev->export_id && $curr->export_id){
-    //                                 if($curr->rdt)
-    //                                 {
-                                        
-    //                                     if(isset($po_invoice_rcv_activity_log[$curr->export_id]))
-    //                                     {
-    //                                         $prev->user = $po_invoice_rcv_activity_log[$curr->export_id]->name ?? null;
-    //                                         $prev->created_at = date('Y-m-d h:i A',strtotime($po_invoice_rcv_activity_log[$curr->export_id]->created_at)) ?? null;
-    //                                     }
-                                    
-                                        
-    //                                 }elseif($curr->bl_date)
-    //                                 {
-    //                                     if(isset($po_invoice_ex_factory_bl_activity_log[$curr->export_id]['bl_date']))
-    //                                     {
-    //                                         $prev->user = $po_invoice_ex_factory_bl_activity_log[$curr->export_id]['bl_date']->name ?? null;
-    //                                         $prev->created_at = date('Y-m-d h:i A',strtotime($po_invoice_ex_factory_bl_activity_log[$curr->export_id]['bl_date']->created_at)) ?? null;
-    //                                     }
-                                        
-    //                                 }elseif($curr->invoice_ex_factory_date){
-    //                                     if(isset($po_invoice_ex_factory_bl_activity_log[$curr->export_id]['ex_factory_date']))
-    //                                     {
-    //                                         $prev->user = $po_invoice_ex_factory_bl_activity_log[$curr->export_id]['ex_factory_date']->name ?? null;
-    //                                         $prev->created_at = date('Y-m-d h:i A',strtotime($po_invoice_ex_factory_bl_activity_log[$curr->export_id]['ex_factory_date']->created_at)) ?? null;
-    //                                     }
-                                        
-    //                                 }else{
-    //                                     $prev->created_at = $prev->updated_at ?? null;
-    //                                 }
-                                
-    //                             }else{
-    //                                 if(isset($po_activity_log[$prev->po_id]['po_ex_fty']))
-    //                                 {
-    //                                     $prev->user = $po_activity_log[$prev->po_id]['po_ex_fty']->name ?? null;
-    //                                     $prev->created_at = $po_activity_log[$prev->po_id]['po_ex_fty']->created_at ?? null;
-    //                                 }
-                                    
-    //                             }
-    //                             $month_wise_value_decrease[$month_key]['data']['shift'][] = $prev;
-    //                             $month_wise_value_decrease[$month_key]['shift']['total_qty'] += $prev->qty;
-    //                             $month_wise_value_decrease[$month_key]['shift']['total_value'] += $prev->value;
-    //                             $month_wise_value_decrease[$month_key]['total_qty'] += $prev->qty;
-    //                             $month_wise_value_decrease[$month_key]['total_value'] += $prev->value;
-                               
-    //                         }
-
-    //                     }elseif($all_month_po_stage_data->has($key)){
-    //                         $curr = $all_month_po_stage_data[$key];
-    //                         $month_key  =  $curr->reporting_month;
-    //                         $prev_reporting_month = $prev->reporting_month;
-    //                         $monthYear  =  date('M-Y',strtotime($curr->reporting_month));
-    //                         $qty              = $curr->qty - $prev->qty;
-    //                         $value            = $curr->value - $prev->value;
-    //                         $prev->prev_price   = $prev->price;
-    //                         $prev->curr_price   = $curr->price;
-    //                         $prev->diff_price   = $curr->price-$prev->price;
-    //                         $prev->prev_qty   = $prev->qty;
-    //                         $prev->prev_value = $prev->value;
-    //                         $prev->curr_qty   = $curr->qty;
-    //                         $prev->curr_value = $curr->value;
-    //                         $prev->diff_qty   = $qty;
-    //                         $prev->diff_value = $value;
-    //                         $prev->actual_expected_dt = $prev->expected_dt;
-    //                         $prev->expected_month = $prev->reporting_month;
-    //                         $prev->prev_invoice_no = $prev->invoice_no;
-    //                         $prev->prev_stage = $prev->stage;
-    //                         $prev->stage = $curr->stage;
-    //                         $prev->prev_po_ex_fty = $prev->po_ex_fty;
-    //                         $prev->po_ex_fty = $curr->po_ex_fty;
-    //                         $prev->expected_dt = $curr->expected_dt;
-    //                         $prev->reporting_month = $curr->reporting_month;
-    //                         $prev->prev_invoice_ex_factory_date = $prev->invoice_ex_factory_date;
-    //                         $prev->invoice_ex_factory_date = $curr->invoice_ex_factory_date;
-    //                         $prev->prev_bl_date = $prev->bl_date;
-    //                         $prev->bl_date = $curr->bl_date;
-    //                         $prev->prev_rdt = $prev->rdt;
-    //                         $prev->rdt = $curr->rdt;
-    //                         $prev->prev_buyer_ageing = $prev->buyer_ageing;
-    //                         $prev->buyer_ageing = $curr->buyer_ageing;
-    //                         $prev->prev_invoice_ex_factory_date = $prev->invoice_ex_factory_date;
-    //                         $prev->invoice_ex_factory_date = $curr->invoice_ex_factory_date;
-    //                         $prev->prev_bl_date = $prev->bl_date;
-    //                         $prev->bl_date = $curr->bl_date;
-    //                         $prev->prev_rdt = $prev->rdt;
-    //                         $prev->rdt = $curr->rdt;
-    //                         $prev->prev_buyer_ageing = $prev->buyer_ageing;
-    //                         $prev->buyer_ageing = $curr->buyer_ageing;
-    //                         $prev->modification = 'no';
-    //                         $prev->shipment_failed = $curr->shipment_failed;
-
-    //                         if($month_key == $prev_reporting_month)
-    //                         {
-    //                            $total_qty -= $prev->qty;
-    //                            $total_val -= $prev->value;
-    //                             if (!isset($month_wise_value_decrease[$month_key])) {
-    //                                 $month_wise_value_decrease[$month_key] = [
-    //                                         'month' => $monthYear,
-    //                                         'total_qty' => 0,
-    //                                         'total_value' => 0,
-    //                                         'cancel' => [
-    //                                             'total_qty' => 0,
-    //                                             'total_value' => 0
-    //                                         ],
-    //                                         'shift' => [
-    //                                             'total_qty' => 0,
-    //                                             'total_value' => 0
-    //                                         ],
-    //                                         'decrease' => [
-    //                                             'total_qty' => 0,
-    //                                             'total_value' => 0
-    //                                         ],
-    //                                         'data'=> [
-    //                                             'cancel' => [],
-    //                                             'shift' => [],
-    //                                             'decrease' => [],
-    //                                         ]
-    //                                     ];
-    //                                 }
-    //                                  if($prev->export_id)
-    //                             {
-    //                                 $prev->created_at = $prev->updated_at ?? null;
-    //                             }else{
-    //                                 if($qty != 0)
-    //                                 {
-    //                                     if(isset($po_activity_log[$prev->po_id]['po_qty']))
-    //                                     {
-    //                                         $prev->user = $po_activity_log[$prev->po_id]['po_qty']->name ?? null;
-    //                                         $prev->created_at = $po_activity_log[$prev->po_id]['po_qty']->created_at ?? null;
-    //                                     }
-    //                                 }
-    //                                 if($value != 0)
-    //                                 {
-    //                                     if(isset($po_activity_log[$prev->po_id]['price']))
-    //                                     {
-    //                                         $prev->user = $po_activity_log[$prev->po_id]['price']->name ?? null;
-    //                                         $prev->created_at = $po_activity_log[$prev->po_id]['price']->created_at ?? null;
-    //                                     }
-                                        
-    //                                 }
-    //                             }
-    //                             $month_wise_value_decrease[$month_key]['data']['decrease'][] = $prev;
-    //                             $month_wise_value_decrease[$month_key]['decrease']['total_qty'] += $prev->qty;
-    //                             $month_wise_value_decrease[$month_key]['decrease']['total_value'] += $prev->value;
-    //                             $month_wise_value_decrease[$month_key]['total_qty'] += $prev->qty;
-    //                             $month_wise_value_decrease[$month_key]['total_value'] += $prev->value;
-
-                                
-                                        
-    //                         }else{
-    //                             $total_qty -= $prev->qty;
-    //                             $total_val -= $prev->value;
-    //                             if (!isset($month_wise_value_decrease[$month_key])) {
-    //                                 $month_wise_value_decrease[$month_key] = [
-    //                                     'month' => $monthYear,
-    //                                     'total_qty' => 0,
-    //                                     'total_value' => 0,
-    //                                     'cancel' => [
-    //                                         'total_qty' => 0,
-    //                                         'total_value' => 0
-    //                                     ],
-    //                                     'shift' => [
-    //                                         'total_qty' => 0,
-    //                                         'total_value' => 0
-    //                                     ],
-    //                                     'decrease' => [
-    //                                         'total_qty' => 0,
-    //                                         'total_value' => 0
-    //                                     ],
-    //                                     'data'=> [
-    //                                         'cancel' => [],
-    //                                         'shift' => [],
-    //                                         'decrease' => [],
-    //                                     ]
-    //                                 ];
-    //                             }
-    //                              if($prev->export_id)
-    //                             {
-    //                                 $prev->created_at = $prev->created_at ?? null;
-    //                             }else{
-    //                                 if(isset($po_activity_log[$prev->po_id]['po_ex_fty']))
-    //                                 {
-    //                                     $prev->user = $po_activity_log[$prev->po_id]['po_ex_fty']->name ?? null;
-    //                                     $prev->created_at = $po_activity_log[$prev->po_id]['po_ex_fty']->created_at ?? null;
-    //                                 }
-                                    
-    //                             }
-    //                             $month_wise_value_decrease[$month_key]['data']['shift'][] = $prev;
-    //                             $month_wise_value_decrease[$month_key]['shift']['total_qty'] += $prev->qty;
-    //                             $month_wise_value_decrease[$month_key]['shift']['total_value'] += $prev->value;
-    //                             $month_wise_value_decrease[$month_key]['total_qty'] += $prev->qty;
-    //                             $month_wise_value_decrease[$month_key]['total_value'] += $prev->value;
-
-                               
-    //                         }
-
-    //                     }else{
-
-                            
-    //                         $po_data = $all_month_confirm_stage_curr_data
-    //                             ->where('po_id', $prev->po_id)
-    //                             ->sortBy('reporting_month')->values();
-
-    //                         if ($po_data->isEmpty()) {
-    //                             $po_data = $all_month_po_stage_data->where('po_id', $prev->po_id)
-    //                             ->sortBy('reporting_month')->values();
-    //                             if ($po_data->isEmpty()) {
-    //                                 $total_qty -= $prev->qty;
-    //                                 $total_val -= $prev->value;
-    //                                 $month_key = $prev->reporting_month;
-    //                                 $monthYear = date('M-Y', strtotime($month_key));
-    //                                 if (!isset($month_wise_value_decrease[$month_key])) {
-    //                                     $month_wise_value_decrease[$month_key] = [
-    //                                         'month' => $monthYear,
-    //                                         'total_qty' => 0,
-    //                                         'total_value' => 0,
-    //                                         'cancel' => [
-    //                                             'total_qty' => 0,
-    //                                             'total_value' => 0
-    //                                         ],
-    //                                         'shift' => [
-    //                                             'total_qty' => 0,
-    //                                             'total_value' => 0
-    //                                         ],
-    //                                         'decrease' => [
-    //                                             'total_qty' => 0,
-    //                                             'total_value' => 0
-    //                                         ],
-    //                                         'data'=> [
-    //                                             'cancel' => [],
-    //                                             'shift' => [],
-    //                                             'decrease' => []
-    //                                         ]
-    //                                     ];
-    //                                 }
-    //                                 if(isset($po_closed[$prev->po_id]))
-    //                                 {
-    //                                     $prev->user = $po_closed[$prev->po_id]->name ?? null;
-    //                                     $prev->created_at = $po_closed[$prev->po_id]->closing_date ?? null;
-    //                                 }
-    //                                 $month_wise_value_decrease[$month_key]['data']['cancel'][] = $prev;
-    //                                 $month_wise_value_decrease[$month_key]['cancel']['total_qty'] += $prev->qty;
-    //                                 $month_wise_value_decrease[$month_key]['cancel']['total_value'] += $prev->value;
-    //                                 $month_wise_value_decrease[$month_key]['total_qty'] += $prev->qty;
-    //                                 $month_wise_value_decrease[$month_key]['total_value'] += $prev->value;
-
-                                    
-    //                                 // $no_tracking_found_po[] = $prev;
-    //                                 continue;
-    //                             }
-    //                         }
-
-    //                         if(count($po_data) == 1)
-    //                         {
-                                
-    //                             $curr = $po_data[0];
-
-    //                             $month_key  =  $curr->reporting_month;
-    //                             $prev_reporting_month = $prev->reporting_month;
-    //                             $monthYear  =  date('M-Y',strtotime($curr->reporting_month));
-    //                             $qty              = $curr->qty - $prev->qty;
-    //                             $value            = $curr->value - $prev->value;
-    //                             $prev->prev_price   = $prev->price;
-    //                             $prev->curr_price   = $curr->price;
-    //                             $prev->diff_price   = $curr->price-$prev->price;
-    //                             $prev->prev_qty   = $prev->qty;
-    //                             $prev->prev_value = $prev->value;
-    //                             $prev->curr_qty   = $curr->qty;
-    //                             $prev->curr_value = $curr->value;
-    //                             $prev->diff_qty   = $qty;
-    //                             $prev->diff_value = $value;
-    //                             $prev->actual_expected_dt = $prev->expected_dt;
-    //                             $prev->expected_month = $prev->reporting_month;
-    //                             $prev->prev_invoice_no = $prev->invoice_no;
-    //                             $prev->invoice_no = $curr->invoice_no;
-    //                             $prev->prev_stage = $prev->stage;
-    //                             $prev->stage = $curr->stage;
-    //                             $prev->prev_po_ex_fty = $prev->po_ex_fty;
-    //                             $prev->po_ex_fty = $curr->po_ex_fty;
-    //                             $prev->expected_dt = $curr->expected_dt;
-    //                             $prev->reporting_month = $curr->reporting_month;
-    //                             $prev->prev_invoice_ex_factory_date = $prev->invoice_ex_factory_date;
-    //                             $prev->invoice_ex_factory_date = $curr->invoice_ex_factory_date;
-    //                             $prev->prev_bl_date = $prev->bl_date;
-    //                             $prev->bl_date = $curr->bl_date;
-    //                             $prev->prev_rdt = $prev->rdt;
-    //                             $prev->rdt = $curr->rdt;
-    //                             $prev->prev_buyer_ageing = $prev->buyer_ageing;
-    //                             $prev->buyer_ageing = $curr->buyer_ageing;
-    //                             $prev->modification = 'no';
-    //                             $prev->shipment_failed = $curr->shipment_failed;
-
-    //                             if($month_key == $prev_reporting_month)
-    //                             {
-    //                                $total_qty -= $prev->qty;
-    //                                $total_val -= $prev->value;
-    //                                 if (!isset($month_wise_value_decrease[$month_key])) {
-    //                                     $month_wise_value_decrease[$month_key] = [
-    //                                             'month' => $monthYear,
-    //                                             'total_qty' => 0,
-    //                                             'total_value' => 0,
-    //                                             'cancel' => [
-    //                                                 'total_qty' => 0,
-    //                                                 'total_value' => 0
-    //                                             ],
-    //                                             'shift' => [
-    //                                                 'total_qty' => 0,
-    //                                                 'total_value' => 0
-    //                                             ],
-    //                                             'decrease' => [
-    //                                                 'total_qty' => 0,
-    //                                                 'total_value' => 0
-    //                                             ],
-    //                                             'data'=> [
-    //                                                 'cancel' => [],
-    //                                                 'shift' => [],
-    //                                                 'decrease' => [],
-    //                                             ]
-    //                                         ];
-    //                                     }
-    //                                     if($prev->export_id && !$curr->export_id){
-                                            
-    //                                         if(isset($removedInvoiceData[$prev->export_id]['delete'][$prev->po_id]))
-    //                                         {
-    //                                             $prev->user = $removedInvoiceData[$prev->export_id]['name'] ?? null;
-    //                                             $prev->created_at = isset($removedInvoiceData[$prev->export_id]['delete'][$prev->po_id][0]['date']) ? $removedInvoiceData[$prev->export_id]['delete'][$prev->po_id][0]['date'] : null;
-    //                                         }
-    //                                     }elseif($prev->export_id && $curr->export_id)
-    //                                     {
-    //                                         if($curr->rdt)
-    //                                         {
-                                                
-    //                                             if(isset($po_invoice_rcv_activity_log[$prev->export_id]))
-    //                                             {
-    //                                                 $prev->user = $po_invoice_rcv_activity_log[$prev->export_id]->name ?? null;
-    //                                                 $prev->created_at = date('Y-m-d h:i A',strtotime($po_invoice_rcv_activity_log[$prev->export_id]->created_at)) ?? null;
-    //                                             }
-                                            
-                                                
-    //                                         }elseif($curr->bl_date)
-    //                                         {
-    //                                             if(isset($po_invoice_ex_factory_bl_activity_log[$prev->export_id]['bl_date']))
-    //                                             {
-    //                                                 $prev->user = $po_invoice_ex_factory_bl_activity_log[$prev->export_id]['bl_date']->name ?? null;
-    //                                                 $prev->created_at = date('Y-m-d h:i A',strtotime($po_invoice_ex_factory_bl_activity_log[$prev->export_id]['bl_date']->created_at)) ?? null;
-    //                                             }
-                                                
-    //                                         }elseif($curr->invoice_ex_factory_date){
-    //                                             if(isset($po_invoice_ex_factory_bl_activity_log[$prev->export_id]['ex_factory_date']))
-    //                                             {
-    //                                                 $prev->user = $po_invoice_ex_factory_bl_activity_log[$prev->export_id]['ex_factory_date']->name ?? null;
-    //                                                 $prev->created_at = date('Y-m-d h:i A',strtotime($po_invoice_ex_factory_bl_activity_log[$prev->export_id]['ex_factory_date']->created_at)) ?? null;
-    //                                             }
-                                                
-    //                                         }else{
-    //                                             $prev->created_at = $prev->updated_at ?? null;
-    //                                         }
-    //                                     }elseif(!$prev->export_id && $curr->export_id){
-    //                                         if($curr->rdt)
-    //                                         {
-                                                
-    //                                             if(isset($po_invoice_rcv_activity_log[$curr->export_id]))
-    //                                             {
-    //                                                 $prev->user = $po_invoice_rcv_activity_log[$curr->export_id]->name ?? null;
-    //                                                 $prev->created_at = date('Y-m-d h:i A',strtotime($po_invoice_rcv_activity_log[$curr->export_id]->created_at)) ?? null;
-    //                                             }
-                                            
-                                                
-    //                                         }elseif($curr->bl_date)
-    //                                         {
-    //                                             if(isset($po_invoice_ex_factory_bl_activity_log[$curr->export_id]['bl_date']))
-    //                                             {
-    //                                                 $prev->user = $po_invoice_ex_factory_bl_activity_log[$curr->export_id]['bl_date']->name ?? null;
-    //                                                 $prev->created_at = date('Y-m-d h:i A',strtotime($po_invoice_ex_factory_bl_activity_log[$curr->export_id]['bl_date']->created_at)) ?? null;
-    //                                             }
-                                                
-    //                                         }elseif($curr->invoice_ex_factory_date){
-    //                                             if(isset($po_invoice_ex_factory_bl_activity_log[$curr->export_id]['ex_factory_date']))
-    //                                             {
-    //                                                 $prev->user = $po_invoice_ex_factory_bl_activity_log[$curr->export_id]['ex_factory_date']->name ?? null;
-    //                                                 $prev->created_at = date('Y-m-d h:i A',strtotime($po_invoice_ex_factory_bl_activity_log[$curr->export_id]['ex_factory_date']->created_at)) ?? null;
-    //                                             }
-                                                
-    //                                         }else{
-    //                                             $prev->created_at = $prev->updated_at ?? null;
-    //                                         }
-                                        
-    //                                     }else{
-    //                                         if($qty != 0)
-    //                                         {
-    //                                             if(isset($po_activity_log[$prev->po_id]['po_qty']))
-    //                                             {
-    //                                                 $prev->user = $po_activity_log[$prev->po_id]['po_qty']->name ?? null;
-    //                                                 $prev->created_at = $po_activity_log[$prev->po_id]['po_qty']->created_at ?? null;
-    //                                             }
-    //                                         }
-    //                                         if($value != 0)
-    //                                         {
-    //                                             if(isset($po_activity_log[$prev->po_id]['price']))
-    //                                             {
-    //                                                 $prev->user = $po_activity_log[$prev->po_id]['price']->name ?? null;
-    //                                                 $prev->created_at = $po_activity_log[$prev->po_id]['price']->created_at ?? null;
-    //                                             }
-                                                
-    //                                         }
-    //                                     }
-    //                                 $month_wise_value_decrease[$month_key]['data']['decrease'][] = $prev;
-    //                                 $month_wise_value_decrease[$month_key]['decrease']['total_qty'] += $prev->qty;
-    //                                 $month_wise_value_decrease[$month_key]['decrease']['total_value'] += $prev->value;
-    //                                 $month_wise_value_decrease[$month_key]['total_qty'] += $prev->qty;
-    //                                 $month_wise_value_decrease[$month_key]['total_value'] += $prev->value;
-
-                                     
-                                            
-                                    
-    //                             }else{
-    //                                 $total_qty -= $prev->qty;
-    //                                 $total_val -= $prev->value;
-    //                                 if (!isset($month_wise_value_decrease[$month_key])) {
-    //                                     $month_wise_value_decrease[$month_key] = [
-    //                                         'month' => $monthYear,
-    //                                         'total_qty' => 0,
-    //                                         'total_value' => 0,
-    //                                         'cancel' => [
-    //                                             'total_qty' => 0,
-    //                                             'total_value' => 0
-    //                                         ],
-    //                                         'shift' => [
-    //                                             'total_qty' => 0,
-    //                                             'total_value' => 0
-    //                                         ],
-    //                                         'decrease' => [
-    //                                             'total_qty' => 0,
-    //                                             'total_value' => 0
-    //                                         ],
-    //                                         'data'=> [
-    //                                             'cancel' => [],
-    //                                             'shift' => [],
-    //                                             'decrease' => [],
-    //                                         ]
-    //                                     ];
-    //                                 }
-    //                                 if($prev->export_id && !$curr->export_id){
-                                            
-    //                                         if(isset($removedInvoiceData[$prev->export_id]['delete'][$prev->po_id]))
-    //                                         {
-    //                                             $prev->user = $removedInvoiceData[$prev->export_id]['name'] ?? null;
-    //                                             $prev->created_at = isset($removedInvoiceData[$prev->export_id]['delete'][$prev->po_id][0]['date']) ? $removedInvoiceData[$prev->export_id]['delete'][$prev->po_id][0]['date'] : null;
-    //                                         }
-    //                                 }elseif($prev->export_id && $curr->export_id)
-    //                                 {
-    //                                     if($curr->rdt)
-    //                                     {
-                                            
-    //                                         if(isset($po_invoice_rcv_activity_log[$prev->export_id]))
-    //                                         {
-    //                                             $prev->user = $po_invoice_rcv_activity_log[$prev->export_id]->name ?? null;
-    //                                             $prev->created_at = $po_invoice_rcv_activity_log[$prev->export_id]->created_at ?? null;
-    //                                         }
-                                        
-                                            
-    //                                     }elseif($curr->bl_date)
-    //                                     {
-    //                                         if(isset($po_invoice_ex_factory_bl_activity_log[$prev->export_id]['bl_date']))
-    //                                         {
-    //                                             $prev->user = $po_invoice_ex_factory_bl_activity_log[$prev->export_id]['bl_date']->name ?? null;
-    //                                             $prev->created_at = $po_invoice_ex_factory_bl_activity_log[$prev->export_id]['bl_date']->created_at ?? null;
-    //                                         }
-                                            
-    //                                     }elseif($curr->invoice_ex_factory_date){
-    //                                         if(isset($po_invoice_ex_factory_bl_activity_log[$prev->export_id]['ex_factory_date']))
-    //                                         {
-    //                                             $prev->user = $po_invoice_ex_factory_bl_activity_log[$prev->export_id]['ex_factory_date']->name ?? null;
-    //                                             $prev->created_at = $po_invoice_ex_factory_bl_activity_log[$prev->export_id]['ex_factory_date']->created_at ?? null;
-    //                                         }
-                                            
-    //                                     }else{
-    //                                         $prev->created_at = $prev->updated_at ?? null;
-    //                                     }
-    //                                 }elseif(!$prev->export_id && $curr->export_id){
-    //                                     if($curr->rdt)
-    //                                     {
-                                            
-    //                                         if(isset($po_invoice_rcv_activity_log[$curr->export_id]))
-    //                                         {
-    //                                             $prev->user = $po_invoice_rcv_activity_log[$curr->export_id]->name ?? null;
-    //                                             $prev->created_at =$po_invoice_rcv_activity_log[$curr->export_id]->created_at ?? null;
-    //                                         }
-                                        
-                                            
-    //                                     }elseif($curr->bl_date)
-    //                                     {
-    //                                         if(isset($po_invoice_ex_factory_bl_activity_log[$curr->export_id]['bl_date']))
-    //                                         {
-    //                                             $prev->user = $po_invoice_ex_factory_bl_activity_log[$curr->export_id]['bl_date']->name ?? null;
-    //                                             $prev->created_at = $po_invoice_ex_factory_bl_activity_log[$curr->export_id]['bl_date']->created_at ?? null;
-    //                                         }
-                                            
-    //                                     }elseif($curr->invoice_ex_factory_date){
-    //                                         if(isset($po_invoice_ex_factory_bl_activity_log[$curr->export_id]['ex_factory_date']))
-    //                                         {
-    //                                             $prev->user = $po_invoice_ex_factory_bl_activity_log[$curr->export_id]['ex_factory_date']->name ?? null;
-    //                                             $prev->created_at = $po_invoice_ex_factory_bl_activity_log[$curr->export_id]['ex_factory_date']->created_at ?? null;
-    //                                         }
-                                            
-    //                                     }else{
-    //                                         $prev->created_at = $prev->updated_at ?? null;
-    //                                     }
-                                    
-    //                                 }else{
-    //                                     if(isset($po_activity_log[$prev->po_id]['po_ex_fty']))
-    //                                     {
-    //                                         $prev->user = $po_activity_log[$prev->po_id]['po_ex_fty']->name ?? null;
-    //                                         $prev->created_at = $po_activity_log[$prev->po_id]['po_ex_fty']->created_at ?? null;
-    //                                     }
-                                        
-    //                                 }
-    //                                 $month_wise_value_decrease[$month_key]['data']['shift'][] = $prev;
-    //                                 $month_wise_value_decrease[$month_key]['shift']['total_qty'] += $prev->qty;
-    //                                 $month_wise_value_decrease[$month_key]['shift']['total_value'] += $prev->value;
-    //                                 $month_wise_value_decrease[$month_key]['total_qty'] += $prev->qty;
-    //                                 $month_wise_value_decrease[$month_key]['total_value'] += $prev->value;
-
-                                    
-    //                             }
-    //                         }else{
-    //                             dd('ok',$po_data,$prev);
-    //                         }
-    //                     }
-    //                 }
-    //             }
-
-    //             foreach ($po_stage_data as $key => &$curr) {
-    //                 if (!$log_po_stage_data->has($key)) continue;
-
-    //                 $prev = $log_po_stage_data[$key];
-
-    //                 $month_key  =  $curr->reporting_month;
-    //                 $monthYear  =  date('M-Y',strtotime($curr->reporting_month));
-    //                 $qty              = $curr->qty - $prev->qty;
-    //                 $value            = $curr->value - $prev->value;
-    //                 $curr->prev_price   = $prev->price;
-    //                 $curr->curr_price   = $curr->price;
-    //                 $curr->diff_price   = $curr->price-$prev->price;
-    //                 $curr->prev_qty   = $prev->qty;
-    //                 $curr->prev_value = $prev->value;
-    //                 $curr->curr_qty   = $curr->qty;
-    //                 $curr->curr_value = $curr->value;
-    //                 $curr->diff_qty   = $qty;
-    //                 $curr->diff_value = $value;
-    //                 $curr->actual_expected_dt = $prev->expected_dt;
-    //                 $curr->expected_month = $prev->reporting_month;
-    //                 $curr->prev_invoice_no = $prev->invoice_no;
-    //                 $curr->prev_stage = $prev->stage;
-    //                 $curr->prev_po_ex_fty = $prev->po_ex_fty;
-    //                 $curr->modification = 'yes';
-                   
-    //                   if($curr->export_id)
-    //                     {
-    //                         $curr->created_at = $curr->updated_at;
-    //                     }else{
-    //                         if($qty != 0)
-    //                         {
-    //                             if(isset($po_activity_log[$curr->po_id]['po_qty']))
-    //                             {
-    //                                 $curr->user = $po_activity_log[$curr->po_id]['po_qty']->name ?? null;
-    //                                 $curr->created_at = $po_activity_log[$curr->po_id]['po_qty']->created_at ?? null;
-    //                             }
-    //                         }
-    //                         if($value != 0)
-    //                         {
-    //                             if(isset($po_activity_log[$curr->po_id]['price']))
-    //                             {
-    //                                 $curr->user = $po_activity_log[$curr->po_id]['price']->name ?? null;
-    //                                 $curr->created_at = $po_activity_log[$curr->po_id]['price']->created_at ?? null;
-    //                             }
-                                
-    //                         }
-    //                     }
-    //                 if($value > 0)
-    //                 {
-                         
-    //                     $total_qty += $qty;
-    //                     $total_val += $value;
-    //                     if (!isset($month_wise_value_increase[$month_key])) {
-    //                         $month_wise_value_increase[$month_key] = [
-    //                             'month' => $monthYear,
-    //                             'total_qty' => 0,
-    //                             'total_value' => 0,
-    //                             'new' => [
-    //                                 'total_qty' => 0,
-    //                                 'total_value' => 0
-    //                             ],
-    //                             'increase' => [
-    //                                 'total_qty' => 0,
-    //                                 'total_value' => 0
-    //                             ],
-    //                             'data'=> [
-    //                                 'new' => [],
-    //                                 'increase' => [],
-    //                             ]
-    //                         ];
-    //                     }
-    //                     $month_wise_value_increase[$month_key]['data']['increase'][] = $curr;
-    //                     $month_wise_value_increase[$month_key]['increase']['total_qty'] += $qty;
-    //                     $month_wise_value_increase[$month_key]['increase']['total_value'] += $value;
-    //                     $month_wise_value_increase[$month_key]['total_qty'] += $qty;
-    //                     $month_wise_value_increase[$month_key]['total_value'] += $value;
-
-                       
-                        
-    //                 }elseif($value < 0){
-                       
-    //                      $total_qty += $qty;
-    //                      $total_val += $value;
-
-    //                     if (!isset($month_wise_value_decrease[$month_key])) {
-    //                         $month_wise_value_decrease[$month_key] = [
-    //                             'month' => $monthYear,
-    //                             'total_qty' => 0,
-    //                             'total_value' => 0,
-    //                             'cancel' => [
-    //                                 'total_qty' => 0,
-    //                                 'total_value' => 0
-    //                             ],
-    //                             'shift' => [
-    //                                 'total_qty' => 0,
-    //                                 'total_value' => 0
-    //                             ],
-    //                             'decrease' => [
-    //                                 'total_qty' => 0,
-    //                                 'total_value' => 0
-    //                             ],
-    //                             'data'=> [
-    //                                 'cancel' => [],
-    //                                 'shift' => [],
-    //                                 'decrease' => [],
-    //                             ]
-    //                         ];
-    //                     }
-    //                     $month_wise_value_decrease[$month_key]['data']['decrease'][] = $curr;
-    //                     $month_wise_value_decrease[$month_key]['decrease']['total_qty'] += abs($qty);
-    //                     $month_wise_value_decrease[$month_key]['decrease']['total_value'] += abs($value);
-
-    //                     $month_wise_value_decrease[$month_key]['total_qty'] += abs($qty);
-    //                     $month_wise_value_decrease[$month_key]['total_value'] += abs($value);
-    //                 }
-                    
-    //             }
-
-
-
-    //             // if($month_year == '2026-05')
-    //             // {
-    //             //     dd($po_stage_data->count(),$log_po_stage_data->count(),$po_stage_added->count(),$po_stage_removed->count(),$po_stage_added->sum('value'),$po_stage_removed->sum('value'),$total_val);
-    //             // }
-    //             /** End :: PO Stage monitoring **/
-
-
-    //             /** Start :: Confirm Stage Monitoring **/
-    //             $confirm_stage_curr_data = $invoice_stage_data->merge($bl_stage_data)->merge($rcv_stage_data)->keyBy('po_invoice');
-    //             $confirm_stage_prev_data = $log_invoice_stage_data->merge($log_bl_stage_data)->merge($log_rcv_stage_data)->keyBy('po_invoice');
-
-    //             $invoice_ids = array_unique(array_merge($confirm_stage_curr_data->pluck('export_id')->unique()->filter()->toArray(),$confirm_stage_prev_data->pluck('export_id')->unique()->filter()->toArray()));
-              
-    //              // invoice ex-factory
-    //             $exFactoryOldExpr = "NULLIF(
-    //                 NULLIF(JSON_UNQUOTE(JSON_EXTRACT(a.properties, '$.old.ex_factory_date')), 'null'),
-    //                 ''
-    //             )";
-    //             $exFactoryNewExpr = "NULLIF(
-    //                 NULLIF(JSON_UNQUOTE(JSON_EXTRACT(a.properties, '$.attributes.ex_factory_date')), 'null'),
-    //                 ''
-    //             )";
-    //             // bl
-    //             $blOldExpr = "NULLIF(
-    //                 NULLIF(JSON_UNQUOTE(JSON_EXTRACT(a.properties, '$.old.bl_date')), 'null'),
-    //                 ''
-    //             )";
-    //             $blNewExpr = "NULLIF(
-    //                 NULLIF(JSON_UNQUOTE(JSON_EXTRACT(a.properties, '$.attributes.bl_date')), 'null'),
-    //                 ''
-    //             )";
-    //             $invoice_ex_factory_bl_activity_log = DB::table('activity_log as a')
-    //             ->join('users as u','a.causer_id','u.id')
-    //             ->whereIn('a.subject_id',$invoice_ids)
-    //             ->where('a.log_name', 'export_invoice')
-    //             ->where(function ($q) {
-    //                 $q->whereRaw(
-    //                         "NULLIF(JSON_UNQUOTE(JSON_EXTRACT(a.properties, '$.attributes.bl_date')), '') <> NULLIF(JSON_UNQUOTE(JSON_EXTRACT(a.properties, '$.old.bl_date')), '')"
-    //                     )
-    //                     ->orWhereRaw(
-    //                         "NULLIF(JSON_UNQUOTE(JSON_EXTRACT(a.properties, '$.attributes.ex_factory_date')), '') <> NULLIF(JSON_UNQUOTE(JSON_EXTRACT(a.properties, '$.old.ex_factory_date')), '')"
-    //                     );
-    //             })
-    //             ->select('a.created_at','u.name','a.subject_id as export_id',
-    //                 DB::raw("$exFactoryOldExpr AS ex_factory_date_old"),
-    //                 DB::raw("$exFactoryNewExpr AS ex_factory_date_new"),
-    //                 DB::raw("$blOldExpr AS bl_date_old"),
-    //                 DB::raw("$blNewExpr AS bl_date_new")
-    //             )
-    //             ->orderByDesc('a.created_at')
-    //             ->get()
-    //             ->groupBy('export_id')
-    //             ->map(function ($items) {
-    //                 $latestBl = collect($items)
-    //                     ->filter(fn($row) => $row->bl_date_old !== $row->bl_date_new)
-    //                     ->sortByDesc('created_at')
-    //                     ->first();
-
-    //                 $latestExFactory = collect($items)
-    //                     ->filter(fn($row) => $row->ex_factory_date_old !== $row->ex_factory_date_new)
-    //                     ->sortByDesc('created_at')
-    //                     ->first();
-
-    //                 return [
-    //                     'bl_date' => $latestBl,
-    //                     'ex_factory_date' => $latestExFactory,
-    //                 ];
-    //             });
-
-     
-    //             $invoice_rcv_activity_log = DB::table("mbmcomm.cm_bank_advice_child as c")
-    //              ->join('users as u','c.created_by','u.id')
-    //              ->selectRaw("c.created_at,u.name,c.export_master_id as export_id")
-    //              ->whereIn('c.export_master_id',$invoice_ids)
-    //              ->get()
-    //              ->keyBy('export_id');
-        
-    //             $confirm_stage_added   = $confirm_stage_curr_data->diffKeys($confirm_stage_prev_data); // in curr but not in prev
-    //             foreach($confirm_stage_added as  $key => &$curr)
-    //             {
-                            
-    //                 // $curr->user = null;
-    //                 // $curr->created_at = null;
-    //                 if($all_month_confirm_stage_prev_data->has($key))
-    //                 {
-                        
-    //                     $prev       = $all_month_confirm_stage_prev_data[$key];
-    //                     $month_key        =  $prev->reporting_month;
-    //                     $monthYear        =  date('M-Y',strtotime($prev->reporting_month));
-
-    //                     $qty              = $curr->qty - $prev->qty;
-    //                     $value            = $curr->value - $prev->value;
-    //                     $curr->prev_price   = $prev->price;
-    //                     $curr->curr_price   = $curr->price;
-    //                     $curr->diff_price   = $curr->price-$prev->price;
-    //                     $curr->prev_qty   = $prev->qty;
-    //                     $curr->prev_value = $prev->value;
-    //                     $curr->curr_qty   = $curr->qty;
-    //                     $curr->curr_value = $curr->value;
-    //                     $curr->diff_qty   = $qty;
-    //                     $curr->diff_value = $value;
-    //                     $curr->actual_expected_dt = $prev->expected_dt;
-    //                     $curr->expected_month = $prev->reporting_month;
-    //                     $curr->prev_invoice_no = $prev->invoice_no;
-    //                     $curr->prev_stage = $prev->stage;
-    //                     $curr->stage = $curr->stage;
-    //                     $curr->prev_po_ex_fty = $prev->po_ex_fty;
-    //                     $curr->prev_invoice_ex_factory_date = $prev->invoice_ex_factory_date;
-    //                     $curr->prev_bl_date = $prev->bl_date;
-    //                     $curr->prev_rdt = $prev->rdt;
-    //                     $curr->prev_buyer_ageing = $prev->buyer_ageing;
-    //                     $curr->modification = 'no';
-
-
-    //                     if($curr->rdt)
-    //                     {
-                            
-    //                         if(isset($invoice_rcv_activity_log[$curr->export_id]))
-    //                         {
-    //                             $curr->user = $invoice_rcv_activity_log[$curr->export_id]->name ?? null;
-    //                             $curr->created_at =$invoice_rcv_activity_log[$curr->export_id]->created_at ?? null;
-    //                         }
-                        
-                            
-    //                     }elseif($curr->bl_date)
-    //                     {
-    //                         if(isset($invoice_ex_factory_bl_activity_log[$curr->export_id]['bl_date']))
-    //                         {
-    //                             $curr->user = $invoice_ex_factory_bl_activity_log[$curr->export_id]['bl_date']->name ?? null;
-    //                             $curr->created_at =$invoice_ex_factory_bl_activity_log[$curr->export_id]['bl_date']->created_at ?? null;
-    //                         }
-                            
-    //                     }else{
-    //                         if(isset($invoice_ex_factory_bl_activity_log[$curr->export_id]['ex_factory_date']))
-    //                         {
-    //                             $curr->user = $invoice_ex_factory_bl_activity_log[$curr->export_id]['ex_factory_date']->name ?? null;
-    //                             $curr->created_at =$invoice_ex_factory_bl_activity_log[$curr->export_id]['ex_factory_date']->created_at ?? null;
-    //                         }
-                            
-    //                     }
-
-    //                     if($month_key != $curr->reporting_month)
-    //                     {
-    //                         if($month_key > $curr->reporting_month)
-    //                         {
-    //                             $total_qty  += $curr->qty;
-    //                             $total_val  += $curr->value;
-    //                             if(isset($receive_from_upcoming_month[$month_key])){
-    //                                 $receive_from_upcoming_month[$month_key]['data'][] = $curr;
-    //                                 $receive_from_upcoming_month[$month_key]['total_qty'] += $curr->qty;
-    //                                 $receive_from_upcoming_month[$month_key]['total_value'] += $curr->value;
-    //                             }else{
-    //                                 $receive_from_upcoming_month[$month_key]['data'][] = $curr;
-    //                                 $receive_from_upcoming_month[$month_key]['total_qty'] = $curr->qty;
-    //                                 $receive_from_upcoming_month[$month_key]['total_value'] = $curr->value;
-    //                                 $receive_from_upcoming_month[$month_key]['month'] = $monthYear;
-    //                             }
-    //                         }else{
-    //                             $total_qty  += $curr->qty;
-    //                             $total_val  += $curr->value;
-    //                             if(isset($receive_from_previous_month[$month_key])){
-    //                                 $receive_from_previous_month[$month_key]['data'][] = $curr;
-    //                                 $receive_from_previous_month[$month_key]['total_qty'] += $curr->qty;
-    //                                 $receive_from_previous_month[$month_key]['total_value'] += $curr->value;
-    //                             }else{
-    //                                 $receive_from_previous_month[$month_key]['data'][] = $curr;
-    //                                 $receive_from_previous_month[$month_key]['total_qty'] = $curr->qty;
-    //                                 $receive_from_previous_month[$month_key]['total_value'] = $curr->value;
-    //                                 $receive_from_previous_month[$month_key]['month'] = $monthYear;
-    //                             }
-    //                         }
-    //                     }else{
-    //                         $total_qty += $curr->qty;
-    //                         $total_val += $curr->value;
-    //                         if (!isset($month_wise_value_increase[$month_key])) {
-    //                             $month_wise_value_increase[$month_key] = [
-    //                                 'month' => $monthYear,
-    //                                 'total_qty' => 0,
-    //                                 'total_value' => 0,
-    //                                 'new' => [
-    //                                     'total_qty' => 0,
-    //                                     'total_value' => 0
-    //                                 ],
-    //                                 'increase' => [
-    //                                     'total_qty' => 0,
-    //                                     'total_value' => 0
-    //                                 ],
-    //                                 'data'=> [
-    //                                     'new' => [],
-    //                                     'increase' => [],
-    //                                 ]
-    //                             ];
-    //                         }
-    //                         $month_wise_value_increase[$month_key]['data']['increase'][] = $curr;
-    //                         $month_wise_value_increase[$month_key]['increase']['total_qty'] += $curr->qty;
-    //                         $month_wise_value_increase[$month_key]['increase']['total_value'] += $curr->value;
-    //                         $month_wise_value_increase[$month_key]['total_qty'] += $curr->qty;
-    //                         $month_wise_value_increase[$month_key]['total_value'] += $curr->value;
-    //                     }
-    //                 }elseif($all_log_po_stage_data->has($key)){
-                      
-    //                     $prev       = $all_log_po_stage_data[$key];
-    //                     $month_key        =  $prev->reporting_month;
-    //                     $monthYear        =  date('M-Y',strtotime($prev->reporting_month));
-    //                     $qty              = $curr->qty - $prev->qty;
-    //                     $value            = $curr->value - $prev->value;
-    //                     $curr->prev_price   = $prev->price;
-    //                     $curr->curr_price   = $curr->price;
-    //                     $curr->diff_price   = $curr->price-$prev->price;
-    //                     $curr->prev_qty   = $prev->qty;
-    //                     $curr->prev_value = $prev->value;
-    //                     $curr->curr_qty   = $curr->qty;
-    //                     $curr->curr_value = $curr->value;
-    //                     $curr->diff_qty   = $qty;
-    //                     $curr->diff_value = $value;
-    //                     $curr->actual_expected_dt = $prev->expected_dt;
-    //                     $curr->expected_month = $prev->reporting_month;
-    //                     $curr->prev_invoice_no = $prev->invoice_no;
-    //                     $curr->prev_stage = $prev->stage;
-    //                     $curr->stage = $curr->stage;
-    //                     $curr->prev_po_ex_fty = $prev->po_ex_fty;
-    //                     $curr->prev_invoice_ex_factory_date = $prev->invoice_ex_factory_date;
-    //                     $curr->prev_bl_date = $prev->bl_date;
-    //                     $curr->prev_rdt = $prev->rdt;
-    //                     $curr->prev_buyer_ageing = $prev->buyer_ageing;
-    //                     $curr->modification = 'no';
-    //                     if($curr->rdt)
-    //                     {
-    //                         if(isset($invoice_rcv_activity_log[$curr->export_id]))
-    //                         {
-    //                             $curr->user = $invoice_rcv_activity_log[$curr->export_id]->name ?? null;
-    //                             $curr->created_at = $invoice_rcv_activity_log[$curr->export_id]->created_at ?? null;
-    //                         }
-                            
-    //                     }elseif($curr->bl_date)
-    //                     {
-    //                         if(isset($invoice_ex_factory_bl_activity_log[$curr->export_id]['bl_date']))
-    //                         {
-    //                             $curr->user = $invoice_ex_factory_bl_activity_log[$curr->export_id]['bl_date']->name ?? null;
-    //                             $curr->created_at = $invoice_ex_factory_bl_activity_log[$curr->export_id]['bl_date']->created_at ?? null;
-    //                         }
-                            
-    //                     }else{
-    //                         if(isset($invoice_ex_factory_bl_activity_log[$curr->export_id]['ex_factory_date']))
-    //                         {
-    //                             $curr->user = $invoice_ex_factory_bl_activity_log[$curr->export_id]['ex_factory_date']->name ?? null;
-    //                             $curr->created_at = $invoice_ex_factory_bl_activity_log[$curr->export_id]['ex_factory_date']->created_at ?? null;
-    //                         }
-                            
-    //                     }
-    //                     if($month_key != $curr->reporting_month)
-    //                     {
-    //                         if($month_key > $curr->reporting_month)
-    //                         {
-    //                              $total_qty += $curr->qty;
-    //                              $total_val += $curr->value;
-    //                             if(isset($receive_from_upcoming_month[$month_key])){
-    //                                 $receive_from_upcoming_month[$month_key]['data'][] = $curr;
-    //                                 $receive_from_upcoming_month[$month_key]['total_qty'] += $curr->qty;
-    //                                 $receive_from_upcoming_month[$month_key]['total_value'] += $curr->value;
-    //                             }else{
-    //                                 $receive_from_upcoming_month[$month_key]['data'][] = $curr;
-    //                                 $receive_from_upcoming_month[$month_key]['total_qty'] = $curr->qty;
-    //                                 $receive_from_upcoming_month[$month_key]['total_value'] = $curr->value;
-    //                                 $receive_from_upcoming_month[$month_key]['month'] = $monthYear;
-    //                             }
-    //                         }else{
-    //                              $total_qty += $curr->qty;
-    //                              $total_val += $curr->value;
-    //                             if(isset($receive_from_previous_month[$month_key])){
-    //                                 $receive_from_previous_month[$month_key]['data'][] = $curr;
-    //                                 $receive_from_previous_month[$month_key]['total_qty'] += $curr->qty;
-    //                                 $receive_from_previous_month[$month_key]['total_value'] += $curr->value;
-    //                             }else{
-    //                                 $receive_from_previous_month[$month_key]['data'][] = $curr;
-    //                                 $receive_from_previous_month[$month_key]['total_qty'] = $curr->qty;
-    //                                 $receive_from_previous_month[$month_key]['total_value'] = $curr->value;
-    //                                 $receive_from_previous_month[$month_key]['month'] = $monthYear;
-    //                             }
-    //                         }
-    //                     }else{
-    //                          $total_qty += $curr->qty;
-    //                          $total_val += $curr->value;
-    //                         if (!isset($month_wise_value_increase[$month_key])) {
-    //                             $month_wise_value_increase[$month_key] = [
-    //                                 'month' => $monthYear,
-    //                                 'total_qty' => 0,
-    //                                 'total_value' => 0,
-    //                                 'new' => [
-    //                                     'total_qty' => 0,
-    //                                     'total_value' => 0
-    //                                 ],
-    //                                 'increase' => [
-    //                                     'total_qty' => 0,
-    //                                     'total_value' => 0
-    //                                 ],
-    //                                 'data'=> [
-    //                                     'new' => [],
-    //                                     'increase' => [],
-    //                                 ]
-    //                             ];
-    //                         }
-    //                         $month_wise_value_increase[$month_key]['data']['increase'][] = $curr;
-    //                         $month_wise_value_increase[$month_key]['increase']['total_qty'] += $curr->qty;
-    //                         $month_wise_value_increase[$month_key]['increase']['total_value'] += $curr->value;
-    //                         $month_wise_value_increase[$month_key]['total_qty'] += $curr->qty;
-    //                         $month_wise_value_increase[$month_key]['total_value'] += $curr->value;
-    //                     }
-    //                 }elseif($all_log_po_stage_data->has($curr->po_id.'_0')){
-                       
-    //                     $prev       = $all_log_po_stage_data[$curr->po_id.'_0'];
-    //                     $month_key        =  $prev->reporting_month;
-    //                     $monthYear        =  date('M-Y',strtotime($prev->reporting_month));
-    //                     $qty              = $curr->qty - $prev->qty;
-    //                     $value            = $curr->value - $prev->value;
-    //                     $curr->prev_price   = $prev->price;
-    //                     $curr->curr_price   = $curr->price;
-    //                     $curr->diff_price   = $curr->price-$prev->price;
-    //                     $curr->prev_qty   = $prev->qty;
-    //                     $curr->prev_value = $prev->value;
-    //                     $curr->curr_qty   = $curr->qty;
-    //                     $curr->curr_value = $curr->value;
-    //                     $curr->diff_qty   = $qty;
-    //                     $curr->diff_value = $value;
-    //                     $curr->actual_expected_dt = $prev->expected_dt;
-    //                     $curr->expected_month = $prev->reporting_month;
-    //                     $curr->prev_invoice_no = $prev->invoice_no;
-    //                     $curr->prev_stage = $prev->stage;
-    //                     $curr->stage = $curr->stage;
-    //                     $curr->prev_po_ex_fty = $prev->po_ex_fty;
-    //                     $curr->prev_invoice_ex_factory_date = $prev->invoice_ex_factory_date;
-    //                     $curr->prev_bl_date = $prev->bl_date;
-    //                     $curr->prev_rdt = $prev->rdt;
-    //                     $curr->prev_buyer_ageing = $prev->buyer_ageing;
-    //                     $curr->modification = 'no';
-    //                     if($curr->rdt)
-    //                     {
-    //                         if(isset($invoice_rcv_activity_log[$curr->export_id]))
-    //                         {
-    //                             $curr->user = $invoice_rcv_activity_log[$curr->export_id]->name ?? null;
-    //                             $curr->created_at = $invoice_rcv_activity_log[$curr->export_id]->created_at ?? null;
-    //                         }
-                            
-    //                     }elseif($curr->bl_date)
-    //                     {
-    //                         if(isset($invoice_ex_factory_bl_activity_log[$curr->export_id]['bl_date']))
-    //                         {
-    //                             $curr->user = $invoice_ex_factory_bl_activity_log[$curr->export_id]['bl_date']->name ?? null;
-    //                             $curr->created_at = $invoice_ex_factory_bl_activity_log[$curr->export_id]['bl_date']->created_at ?? null;
-    //                         }
-                            
-    //                     }else{
-    //                         if(isset($invoice_ex_factory_bl_activity_log[$curr->export_id]['ex_factory_date']))
-    //                         {
-    //                             $curr->user = $invoice_ex_factory_bl_activity_log[$curr->export_id]['ex_factory_date']->name ?? null;
-    //                             $curr->created_at = $invoice_ex_factory_bl_activity_log[$curr->export_id]['ex_factory_date']->created_at ?? null;
-    //                         }
-                            
-    //                     }
-    //                     if($month_key != $curr->reporting_month)
-    //                     {
-    //                         if($month_key > $curr->reporting_month)
-    //                         {
-    //                              $total_qty += $curr->qty;
-    //                              $total_val += $curr->value;
-    //                             if(isset($receive_from_upcoming_month[$month_key])){
-    //                                 $receive_from_upcoming_month[$month_key]['data'][] = $curr;
-    //                                 $receive_from_upcoming_month[$month_key]['total_qty'] += $curr->qty;
-    //                                 $receive_from_upcoming_month[$month_key]['total_value'] += $curr->value;
-    //                             }else{
-    //                                 $receive_from_upcoming_month[$month_key]['data'][] = $curr;
-    //                                 $receive_from_upcoming_month[$month_key]['total_qty'] = $curr->qty;
-    //                                 $receive_from_upcoming_month[$month_key]['total_value'] = $curr->value;
-    //                                 $receive_from_upcoming_month[$month_key]['month'] = $monthYear;
-    //                             }
-    //                         }else{
-    //                              $total_qty += $curr->qty;
-    //                              $total_val += $curr->value;
-    //                             if(isset($receive_from_previous_month[$month_key])){
-    //                                 $receive_from_previous_month[$month_key]['data'][] = $curr;
-    //                                 $receive_from_previous_month[$month_key]['total_qty'] += $curr->qty;
-    //                                 $receive_from_previous_month[$month_key]['total_value'] += $curr->value;
-    //                             }else{
-    //                                 $receive_from_previous_month[$month_key]['data'][] = $curr;
-    //                                 $receive_from_previous_month[$month_key]['total_qty'] = $curr->qty;
-    //                                 $receive_from_previous_month[$month_key]['total_value'] = $curr->value;
-    //                                 $receive_from_previous_month[$month_key]['month'] = $monthYear;
-    //                             }
-    //                         }
-    //                     }else{
-    //                          $total_qty += $curr->qty;
-    //                          $total_val += $curr->value;
-    //                         if (!isset($month_wise_value_increase[$month_key])) {
-    //                             $month_wise_value_increase[$month_key] = [
-    //                                 'month' => $monthYear,
-    //                                 'total_qty' => 0,
-    //                                 'total_value' => 0,
-    //                                 'new' => [
-    //                                     'total_qty' => 0,
-    //                                     'total_value' => 0
-    //                                 ],
-    //                                 'increase' => [
-    //                                     'total_qty' => 0,
-    //                                     'total_value' => 0
-    //                                 ],
-    //                                 'data'=> [
-    //                                     'new' => [],
-    //                                     'increase' => [],
-    //                                 ]
-    //                             ];
-    //                         }
-    //                         $month_wise_value_increase[$month_key]['data']['increase'][] = $curr;
-    //                         $month_wise_value_increase[$month_key]['increase']['total_qty'] += $curr->qty;
-    //                         $month_wise_value_increase[$month_key]['increase']['total_value'] += $curr->value;
-    //                         $month_wise_value_increase[$month_key]['total_qty'] += $curr->qty;
-    //                         $month_wise_value_increase[$month_key]['total_value'] += $curr->value;
-    //                     }
-    //                 }else{
-    //                      $total_qty += $curr->qty;
-    //                      $total_val += $curr->value;
-    //                     $month_key        =  $curr->reporting_month;
-    //                     $monthYear        =  date('M-Y',strtotime($curr->reporting_month));
-
-    //                     if($curr->rdt)
-    //                     {
-    //                         if(isset($invoice_rcv_activity_log[$curr->export_id]))
-    //                         {
-    //                             $curr->user = $invoice_rcv_activity_log[$curr->export_id]->name ?? null;
-    //                             $curr->created_at = $invoice_rcv_activity_log[$curr->export_id]->created_at ?? null;
-    //                         }
-                            
-    //                     }elseif($curr->bl_date)
-    //                     {
-    //                         if(isset($invoice_ex_factory_bl_activity_log[$curr->export_id]['bl_date']))
-    //                         {
-    //                             $curr->user = $invoice_ex_factory_bl_activity_log[$curr->export_id]['bl_date']->name ?? null;
-    //                             $curr->created_at = $invoice_ex_factory_bl_activity_log[$curr->export_id]['bl_date']->created_at ?? null;
-    //                         }
-                            
-    //                     }else{
-    //                         if(isset($invoice_ex_factory_bl_activity_log[$curr->export_id]['ex_factory_date']))
-    //                         {
-    //                             $curr->user = $invoice_ex_factory_bl_activity_log[$curr->export_id]['ex_factory_date']->name ?? null;
-    //                             $curr->created_at = $invoice_ex_factory_bl_activity_log[$curr->export_id]['ex_factory_date']->created_at ?? null;
-    //                         }
-                            
-    //                     }
-
-    //                     if (!isset($month_wise_value_increase[$month_key])) {
-    //                         $month_wise_value_increase[$month_key] = [
-    //                             'month' => $monthYear,
-    //                             'total_qty' => 0,
-    //                             'total_value' => 0,
-    //                             'new' => [
-    //                                 'total_qty' => 0,
-    //                                 'total_value' => 0
-    //                             ],
-    //                             'increase' => [
-    //                                 'total_qty' => 0,
-    //                                 'total_value' => 0
-    //                             ],
-    //                             'data'=> [
-    //                                 'new' => [],
-    //                                 'increase' => [],
-    //                             ]
-    //                         ];
-    //                     }
-    //                     $month_wise_value_increase[$month_key]['data']['new'][] = $curr;
-    //                     $month_wise_value_increase[$month_key]['new']['total_qty'] += $curr->qty;
-    //                     $month_wise_value_increase[$month_key]['new']['total_value'] += $curr->value;
-    //                     $month_wise_value_increase[$month_key]['total_qty'] += $curr->qty;
-    //                     $month_wise_value_increase[$month_key]['total_value'] += $curr->value;
-    //                 }
-
-                    
-    //             }
-    //             // dd($receive_from_upcoming_month);
-
-    //             // dd($confirm_stage_added->where('invoice_no','CEIL-562-260392'));
-
-    //             $confirm_stage_removed = $confirm_stage_prev_data->diffKeys($confirm_stage_curr_data); // in prev but not in curr
-    //             foreach($confirm_stage_removed as $key => &$prev)
-    //             {
-    //                 // $prev->user = null;
-    //                 // $prev->created_at = null;
-    //                 if($all_month_confirm_stage_curr_data->has($key))
-    //                 {
-    //                     $curr       = $all_month_confirm_stage_curr_data[$key];
-    //                     $month_key  =  $curr->reporting_month;
-    //                     $monthYear  =  date('M-Y',strtotime($curr->reporting_month));
-    //                     $prev_reporting_month = $prev->reporting_month;
-    //                     $qty              = $curr->qty - $prev->qty;
-    //                     $value            = $curr->value - $prev->value;
-    //                     $prev->prev_price   = $prev->price;
-    //                     $prev->curr_price   = $curr->price;
-    //                     $prev->diff_price   = $curr->price-$prev->price;
-    //                     $prev->prev_qty   = $prev->qty;
-    //                     $prev->prev_value = $prev->value;
-    //                     $prev->curr_qty   = $curr->qty;
-    //                     $prev->curr_value = $curr->value;
-    //                     $prev->diff_qty   = $qty;
-    //                     $prev->diff_value = $value;
-    //                     $prev->actual_expected_dt = $prev->expected_dt;
-    //                     $prev->expected_month = $prev->reporting_month;
-    //                     $prev->prev_invoice_no = $prev->invoice_no;
-    //                     $prev->prev_stage = $prev->stage;
-    //                     $prev->stage = $curr->stage;
-    //                     $prev->prev_po_ex_fty = $prev->po_ex_fty;
-    //                     $prev->expected_dt = $curr->expected_dt;
-    //                     $prev->reporting_month = $curr->reporting_month;
-    //                     $prev->prev_invoice_ex_factory_date = $prev->invoice_ex_factory_date;
-    //                     $prev->invoice_ex_factory_date = $curr->invoice_ex_factory_date;
-    //                     $prev->prev_bl_date = $prev->bl_date;
-    //                     $prev->bl_date = $curr->bl_date;
-    //                     $prev->prev_rdt = $prev->rdt;
-    //                     $prev->rdt = $curr->rdt;
-    //                     $prev->prev_buyer_ageing = $prev->buyer_ageing;
-    //                     $prev->buyer_ageing = $curr->buyer_ageing;
-    //                     $prev->carry_forwarded = $curr->carry_forwarded;
-    //                     $prev->modification = 'no';
-
-    //                      $total_qty -= $prev->qty;
-    //                      $total_val -= $prev->value;
-    //                     if (!isset($month_wise_value_decrease[$month_key])) {
-    //                         $month_wise_value_decrease[$month_key] = [
-    //                             'month' => $monthYear,
-    //                             'total_qty' => 0,
-    //                             'total_value' => 0,
-    //                             'cancel' => [
-    //                                 'total_qty' => 0,
-    //                                 'total_value' => 0
-    //                             ],
-    //                             'shift' => [
-    //                                 'total_qty' => 0,
-    //                                 'total_value' => 0
-    //                             ],
-    //                             'decrease' => [
-    //                                 'total_qty' => 0,
-    //                                 'total_value' => 0
-    //                             ],
-    //                             'data'=> [
-    //                                 'cancel' => [],
-    //                                 'shift' => [],
-    //                                 'decrease' => [],
-    //                             ]
-    //                         ];
-    //                     }
-    //                      if($curr->rdt != $prev->rdt)
-    //                     {
-    //                         if(isset( $invoice_rcv_activity_log[$prev->export_id]))
-    //                         {
-    //                             $prev->user = $invoice_rcv_activity_log[$prev->export_id]->name ?? null;
-    //                             $prev->created_at = $invoice_rcv_activity_log[$prev->export_id]->created_at ?? null;
-    //                         }
-                            
-    //                     }elseif($curr->bl_date != $prev->bl_date)
-    //                     {
-    //                         if(isset($invoice_ex_factory_bl_activity_log[$prev->export_id]['bl_date']))
-    //                         {
-    //                             $prev->user = $invoice_ex_factory_bl_activity_log[$prev->export_id]['bl_date']->name ?? null;
-    //                             $prev->created_at = $invoice_ex_factory_bl_activity_log[$prev->export_id]['bl_date']->created_at ?? null;
-    //                         }
-                            
-    //                     }else{
-    //                         if(isset($invoice_ex_factory_bl_activity_log[$prev->export_id]['ex_factory_date']))
-    //                         {
-    //                             $prev->user = $invoice_ex_factory_bl_activity_log[$prev->export_id]['ex_factory_date']->name ?? null;
-    //                             $prev->created_at = $invoice_ex_factory_bl_activity_log[$prev->export_id]['ex_factory_date']->created_at ?? null;
-    //                         }
-                            
-    //                     }
-    //                     $month_wise_value_decrease[$month_key]['data']['shift'][] = $prev;
-    //                     $month_wise_value_decrease[$month_key]['shift']['total_qty'] += $prev->qty;
-    //                     $month_wise_value_decrease[$month_key]['shift']['total_value'] += $prev->value;
-    //                     $month_wise_value_decrease[$month_key]['total_qty'] += $prev->qty;
-    //                     $month_wise_value_decrease[$month_key]['total_value'] += $prev->value;
-                        
-                        
-    //                 }else{
-    //                     $total_qty -= $prev->qty;
-    //                     $total_val -= $prev->value;
-    //                     $month_key = $prev->reporting_month;
-    //                     $monthYear = date('M-Y', strtotime($month_key));
-    //                     if (!isset($month_wise_value_decrease[$month_key])) {
-    //                         $month_wise_value_decrease[$month_key] = [
-    //                             'month' => $monthYear,
-    //                             'total_qty' => 0,
-    //                             'total_value' => 0,
-    //                             'cancel' => [
-    //                                 'total_qty' => 0,
-    //                                 'total_value' => 0
-    //                             ],
-    //                             'shift' => [
-    //                                 'total_qty' => 0,
-    //                                 'total_value' => 0
-    //                             ],
-    //                             'decrease' => [
-    //                                 'total_qty' => 0,
-    //                                 'total_value' => 0
-    //                             ],
-    //                             'data'=> [
-    //                                 'cancel' => [],
-    //                                 'shift' => [],
-    //                                 'decrease' => []
-    //                             ]
-    //                         ];
-    //                     }
-    //                      if($curr->rdt != $prev->rdt)
-    //                     {
-    //                         if(isset( $invoice_rcv_activity_log[$prev->export_id]))
-    //                         {
-    //                             $prev->user = $invoice_rcv_activity_log[$prev->export_id]->name ?? null;
-    //                             $prev->created_at = $invoice_rcv_activity_log[$prev->export_id]->created_at ?? null;
-    //                         }
-                            
-    //                     }elseif($curr->bl_date != $prev->bl_date)
-    //                     {
-    //                         if(isset($invoice_ex_factory_bl_activity_log[$prev->export_id]['bl_date']))
-    //                         {
-    //                             $prev->user = $invoice_ex_factory_bl_activity_log[$prev->export_id]['bl_date']->name ?? null;
-    //                             $prev->created_at = $invoice_ex_factory_bl_activity_log[$prev->export_id]['bl_date']->created_at ?? null;
-    //                         }
-                            
-    //                     }else{
-    //                         if(isset($invoice_ex_factory_bl_activity_log[$prev->export_id]['ex_factory_date']))
-    //                         {
-    //                             $prev->user = $invoice_ex_factory_bl_activity_log[$prev->export_id]['ex_factory_date']->name ?? null;
-    //                             $prev->created_at = $invoice_ex_factory_bl_activity_log[$prev->export_id]['ex_factory_date']->created_at ?? null;
-    //                         }
-                            
-    //                     }
-    //                     $month_wise_value_decrease[$month_key]['data']['cancel'][] = $prev;
-    //                     $month_wise_value_decrease[$month_key]['cancel']['total_qty'] += $prev->qty;
-    //                     $month_wise_value_decrease[$month_key]['cancel']['total_value'] += $prev->value;
-    //                     $month_wise_value_decrease[$month_key]['total_qty'] += $prev->qty;
-    //                     $month_wise_value_decrease[$month_key]['total_value'] += $prev->value;
-    //                     $no_tracking_found_po[] = $prev;
-    //                 }
-                    
-    //             }
-                
-    //             foreach ($confirm_stage_curr_data as $key => &$curr) {
-    //                 // $curr->user = null;
-    //                 // $curr->created_at = null;
-    //                 if (!$confirm_stage_prev_data->has($key)) continue;
-
-    //                 $prev = $confirm_stage_prev_data[$key];
-
-    //                 $month_key  =  $curr->reporting_month;
-    //                 $monthYear  =  date('M-Y',strtotime($curr->reporting_month));
-    //                 $qty              = $curr->qty - $prev->qty;
-    //                 $value            = $curr->value - $prev->value;
-    //                 $curr->prev_price   = $prev->price;
-    //                 $curr->curr_price   = $curr->price;
-    //                 $curr->diff_price   = $curr->price-$prev->price;
-    //                 $curr->prev_qty   = $prev->qty;
-    //                 $curr->prev_value = $prev->value;
-    //                 $curr->curr_qty   = $curr->qty;
-    //                 $curr->curr_value = $curr->value;
-    //                 $curr->diff_qty   = $qty;
-    //                 $curr->diff_value = $value;
-    //                 $curr->actual_expected_dt = $prev->expected_dt;
-    //                 $curr->expected_month = $prev->reporting_month;
-    //                 $curr->prev_invoice_no = $prev->invoice_no;
-    //                 $curr->prev_stage = $prev->stage;
-    //                 $curr->prev_po_ex_fty = $prev->po_ex_fty;
-    //                 $curr->modification = 'yes';
-    //                 if($value > 0)
-    //                 {
-    //                     $total_qty += $qty;
-    //                     $total_val += $value;
-    //                     if (!isset($month_wise_value_increase[$month_key])) {
-    //                         $month_wise_value_increase[$month_key] = [
-    //                             'month' => $monthYear,
-    //                             'total_qty' => 0,
-    //                             'total_value' => 0,
-    //                             'new' => [
-    //                                 'total_qty' => 0,
-    //                                 'total_value' => 0
-    //                             ],
-    //                             'increase' => [
-    //                                 'total_qty' => 0,
-    //                                 'total_value' => 0
-    //                             ],
-    //                             'data'=> [
-    //                                 'new' => [],
-    //                                 'increase' => [],
-    //                             ]
-    //                         ];
-    //                     }
-    //                     $month_wise_value_increase[$month_key]['data']['increase'][] = $curr;
-    //                     $month_wise_value_increase[$month_key]['increase']['total_qty'] += $qty;
-    //                     $month_wise_value_increase[$month_key]['increase']['total_value'] += $value;
-    //                     $month_wise_value_increase[$month_key]['total_qty'] += $qty;
-    //                     $month_wise_value_increase[$month_key]['total_value'] += $value;
-                        
-    //                 }elseif($value < 0){
-    //                      $total_qty += $qty;
-    //                      $total_val += $value;
-    //                     if (!isset($month_wise_value_decrease[$month_key])) {
-    //                         $month_wise_value_decrease[$month_key] = [
-    //                             'month' => $monthYear,
-    //                             'total_qty' => 0,
-    //                             'total_value' => 0,
-    //                             'cancel' => [
-    //                                 'total_qty' => 0,
-    //                                 'total_value' => 0
-    //                             ],
-    //                             'shift' => [
-    //                                 'total_qty' => 0,
-    //                                 'total_value' => 0
-    //                             ],
-    //                             'decrease' => [
-    //                                 'total_qty' => 0,
-    //                                 'total_value' => 0
-    //                             ],
-    //                             'data'=> [
-    //                                 'cancel' => [],
-    //                                 'shift' => [],
-    //                                 'decrease' => [],
-    //                             ]
-    //                         ];
-    //                     }
-    //                     $month_wise_value_decrease[$month_key]['data']['decrease'][] = $curr;
-    //                     $month_wise_value_decrease[$month_key]['decrease']['total_qty'] += abs($qty);
-    //                     $month_wise_value_decrease[$month_key]['decrease']['total_value'] += abs($value);
-
-    //                     $month_wise_value_decrease[$month_key]['total_qty'] += abs($qty);
-    //                     $month_wise_value_decrease[$month_key]['total_value'] += abs($value);
-    //                 }
-    //             }
-    //             /** End :: Confirm Stage Monitoring **/
-
-    //             // if($month_year == '2026-04')
-    //             // {
-    //             //       dd($summary->confirm_stage_prev_value,$summary->confirm_stage_curr_value,$summary->confirm_stage_value_diff,$receive_from_previous_month,
-    //             //     $receive_from_upcoming_month,
-    //             //     $month_wise_value_decrease,
-    //             //     $month_wise_value_increase);
-    //             // }
-
-    //             // if($month_year == '2026-04')
-    //             // {
-    //             //     dd($confirm_stage_curr_data->sum('value'),$confirm_stage_prev_data->sum('value'),$confirm_stage_removed->sum('value'),$confirm_stage_added->sum('value'));
-    //             // }
-                
-
-    //             $month_wise_data[$month_year]['total_qty']    = round(abs($total_qty));
-    //             $month_wise_data[$month_year]['total_val']    = round(abs($total_val));
-    //             $month_wise_data[$month_year]['receive_from_previous_month']    = $receive_from_previous_month;
-    //             $month_wise_data[$month_year]['receive_from_upcoming_month']    = $receive_from_upcoming_month;
-    //             $month_wise_data[$month_year]['month_wise_value_decrease']      = $month_wise_value_decrease;
-    //             $month_wise_data[$month_year]['month_wise_value_increase']      = $month_wise_value_increase;
-    //         }
-    //         // dd($month_wise_data);
-    //         $response['month_wise_data'] = $month_wise_data;
-    //     } catch (\Exception $th) {
-    //         $response['status'] = 'error';
-    //         $response['message'] = $th->getMessage();
-    //     }
-    
-    //     return response()->json($response);
-    // }
 
     public function monthlyReceivableLogData(Request $request)
     {
@@ -7810,9 +5284,9 @@ class ManagementReportBuilderController extends Controller
                         {
                             foreach($po_data as $po)
                             {
-                                // if($po->po_id == 65261)
+                                // if($po->order_id == 35461)
                                 // {
-                                //     dd('ok',$prev,$po,$po_data);
+                                //     dd($prev,$po);
                                 // }
                                 $curr = $po;
                                 $prev_data = (object)[];

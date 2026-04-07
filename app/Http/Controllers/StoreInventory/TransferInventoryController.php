@@ -18,6 +18,7 @@ use Illuminate\Http\Resources\Json\JsonResource;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
 use Maatwebsite\Excel\Facades\Excel;
+use Symfony\Component\HttpFoundation\JsonResponse;
 
 class TransferInventoryController extends Controller
 {
@@ -196,10 +197,171 @@ class TransferInventoryController extends Controller
         ], 200);
     }
 
-    public function challanReceiveAction(PrChallanMaster $challan)
+    public function challanRolls(PrChallanMaster $challan)
+    {
+        $data = DB::table("mbm_store_inventory.transfer_challan_rolls as r")
+                    ->leftJoin('mbm_store_inventory.fabric_color_rolls as f', 'f.id', '=', 'r.fcr_id')
+                    ->leftJoin('mbm_store_inventory.st_inventory as i', 'i.roll', 'f.roll_no')
+                    ->leftJoin('mr_order_entry as o', 'o.order_id', DB::raw("COALESCE(f.order_id, f.gi_order_id)"))
+                    ->leftJoin('mr_material_color as c', 'c.clr_id', 'f.aw_clr_id')
+                    ->leftJoin('mr_article as a', 'a.id', 'f.art_id')
+
+                    // Join warehouse if warehouse_id exists
+                    ->leftJoin('mbm_store_inventory.st_warehouse as w', function ($join) {
+                        $join->on('w.id', '=', 'f.warehouse_id');
+                    })
+
+                    // Join bin if bin_id exists
+                    ->leftJoin('mbm_store_inventory.st_bin as b', function ($join) {
+                        $join->on('b.id', '=', 'f.bin_id');
+                    })
+
+                    // If bin is joined, get its warehouse also
+                    ->leftJoin('mbm_store_inventory.st_warehouse as bw', function ($join) {
+                        $join->on('bw.id', '=', 'b.warehouse_id');
+                    })
+
+                    ->where("r.tc_id", $challan->id)
+
+                    ->select(
+                        'f.id as fcr_id',
+                        'f.roll_no',
+                        'f.inp_from_unit_id',
+                        'f.inp_to_unit_id',
+
+                        // Warehouse either from f OR from bin
+                        DB::raw("COALESCE(w.id, bw.id) AS warehouse_id"),
+                        DB::raw("COALESCE(w.name, bw.name) AS warehouse_name"),
+
+                        // Bin info directly
+                        'b.id as bin_id',
+                        'b.name as bin_name',
+                        DB::raw("COALESCE(i.remaining_qty, f.inv_yds) AS yds"),
+                        'o.order_code',
+                        'c.clr_name',
+                        'c.clr_addt_name',
+                        'a.art_name'
+                    )
+                    ->get()->map(function($item) {
+                        $item->checked = false;
+
+                        return $item;
+                    });
+
+        return response()->json([
+            'data' => $data
+        ], 200);
+    }
+
+    public function challanReceiveAction(Request $request, PrChallanMaster $challan)
     {
         DB::beginTransaction();
-        try {
+        try { 
+            if (!empty($request->receiving_unit)) { // For CEIL and AQL only
+                // Warehouse update start
+                $request->validate([
+                    'receiving_unit' => 'required|integer|in:2,3',
+                    'data' => 'required|array',
+                    'data.*.fcr_id'      => 'required|integer',
+                    'data.*.warehouse_id'=> 'required|integer',
+                    'data.*.bin_id'      => 'required|integer',
+                ], [
+                    'receiving_unit.in' => 'Unit must either be CEIL or AQL.',
+                ]);
+
+                $checkedRows = collect($request->data)->where('checked', true);
+
+                if ($checkedRows->isEmpty()) {
+                    return response()->json([
+                        'status' => 'warning',
+                        'message' => 'No rolls selected to receive.'
+                    ], 422);
+                }
+
+                if (collect($request->data)->count() != $checkedRows->count()) {
+                    return response()->json([
+                        'status' => 'warning',
+                        'message' => 'All the rolls must be checked.'
+                    ], 422);
+                }
+
+                // $warehouseCase = '';
+                // $binCase       = '';
+                // $bindings      = [];
+                // $idPlaceholders = [];
+
+                // foreach ($checkedRows as $row) {
+                //     $id = (int) $row['fcr_id'];
+
+                //     // warehouse_id CASE
+                //     $warehouseCase .= "WHEN ? THEN ? ";
+                //     $bindings[] = $id;                          // id
+                //     $bindings[] = (int) $row['warehouse_id'];   // value
+
+                //     // bin_id CASE
+                //     $binCase .= "WHEN ? THEN ? ";
+                //     $bindings[] = $id;                          // id
+                //     $bindings[] = (int) $row['bin_id'];         // value
+
+                //     $idPlaceholders[] = '?';
+                // }
+
+                // $idsPlaceholder = implode(',', $idPlaceholders);
+
+                // $query = "
+                //     UPDATE fabric_color_rolls
+                //     SET
+                //         warehouse_id = CASE id {$warehouseCase} END,
+                //         bin_id       = CASE id {$binCase} END,
+                //         updated_at   = NOW()
+                //     WHERE id IN ({$idsPlaceholder})
+                // ";
+                // $updated = DB::update($query, $bindings);
+
+                $warehouseCase = '';
+                $binCase       = '';
+
+                $warehouseBindings = [];
+                $binBindings       = [];
+                $whereBindings     = [];
+
+                foreach ($checkedRows as $row) {
+
+                    $id = (int) $row['fcr_id'];
+
+                    // ---- warehouse_id CASE ----
+                    $warehouseCase      .= " WHEN ? THEN ? ";
+                    $warehouseBindings[] = $id;
+                    $warehouseBindings[] = (int) $row['warehouse_id'];
+
+                    // ---- bin_id CASE ----
+                    $binCase        .= " WHEN ? THEN ? ";
+                    $binBindings[]   = $id;
+                    $binBindings[]   = (int) $row['bin_id'];
+
+                    // ---- WHERE IN ----
+                    $whereBindings[] = $id;
+                }
+
+                // Build placeholders for only the WHERE ids
+                $idsPlaceholder = implode(',', array_fill(0, count($whereBindings), '?'));
+
+                $query = "
+                    UPDATE mbm_store_inventory.fabric_color_rolls
+                    SET
+                        warehouse_id = CASE id {$warehouseCase} END,
+                        bin_id       = CASE id {$binCase} END,
+                        updated_at   = NOW()
+                    WHERE id IN ({$idsPlaceholder})
+                ";
+
+                // Final bindings = warehouseCase + binCase + whereIds
+                $bindings = array_merge($warehouseBindings, $binBindings, $whereBindings);
+
+                $updated = DB::update($query, $bindings);
+                // Warehouse update end
+            }
+            
             $challan->store_rcv_status = PrChallanMaster::STORE_RCV_STATUS_RECEIVED;
             $challan->save();
 
@@ -209,6 +371,7 @@ class TransferInventoryController extends Controller
                 ->select('f.id as fcr_id', 'f.roll_no', 'f.inp_from_unit_id', 'f.inp_to_unit_id')->get();
 
             $rolls = $rollData->pluck('roll_no')->toArray();
+
             $operationId = Str::uuid();
             $initialData = DB::table('mbm_store_inventory.fabric_color_rolls as f')
                                 ->select('i.*', DB::raw("COALESCE(i.order_id, f.order_id, f.gi_order_id) as order_id"), 'f.aw_clr_id', 'f.is_liability', 'f.roll_type', 'f.roll_no', 'f.inv_yds', 'f.shade', 'f.shrinkage_group', 'o.mr_buyer_b_id', 'f.inp_from_unit_id', 'f.inp_to_unit_id')
@@ -322,7 +485,7 @@ class TransferInventoryController extends Controller
                 DB::table('mbm_store_inventory.fabric_four_point_defects')->whereIn('fcr_id', $fcrIds)->delete();
 
                 foreach ($rolls as $key => $roll) {
-                    $rollUpdate = FabricColorRoll::where('id',$roll->id)->update([
+                    $data = [
                         'stl_id' => null,'order_id' => null,'po_id' => null,'act_width' => null,'act_yds' => null,
                         'shrinkage_group' => null,'shade' => null,'total_point' => null,'avg_point' => null,
                         'fabric_length' => null,'fp_status' => 0, 'fp_comment' => null,'fp_by' => null,
@@ -336,7 +499,12 @@ class TransferInventoryController extends Controller
                         'unit_id' => $destinationUnitId,
                         'inp_from_unit_id' => null,
                         'inp_to_unit_id' => null,
-                    ]);
+                    ];
+                    if ($destinationUnitId == 1) { // MBM
+                        $data['warehouse_id'] = null;
+                        $data['bin_id'] = null;
+                    }
+                    $rollUpdate = FabricColorRoll::where('id',$roll->id)->update($data);
 
                     if($rollUpdate) {
                         $roll_counter++;
@@ -344,12 +512,19 @@ class TransferInventoryController extends Controller
                 }
             } else {
                 foreach ($rolls as $key => $roll) {
-                    $rollUpdate = FabricColorRoll::where('id', $roll->id)->update([
+                    $data = [
                         'unit_id' => $destinationUnitId, 
                         'inspection_result_id' => $inspection_result_list[$destinationUnitId][$roll->pm_clr_id.'_'.$roll->art_id] ?? null,
                         'inp_from_unit_id' => null,
                         'inp_to_unit_id' => null
-                    ]);
+                    ];
+                    if ($destinationUnitId == 1) { // MBM
+                        $data['warehouse_id'] = null;
+                        $data['bin_id'] = null;
+                    }
+                    $rollUpdate = FabricColorRoll::where('id', $roll->id)->update($data);
+
+                    unset($data);
                     
                     if($rollUpdate) {
                         $roll_counter++;

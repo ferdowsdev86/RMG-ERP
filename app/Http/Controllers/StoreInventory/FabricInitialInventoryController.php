@@ -2,47 +2,49 @@
 
 namespace App\Http\Controllers\StoreInventory;
 
-use Exception;
-use Carbon\Carbon;
-use Illuminate\Http\Request;
-use Barryvdh\DomPDF\Facade\Pdf;
-use App\Models\Merch\CmPiDetail;
-use Illuminate\Support\Facades\DB;
+use App\Exceptions\UserDisplayableException;
+use App\Exports\StoreInventory\HeadCut;
+use App\Exports\StoreInventory\HeadCutGateInWise;
+use App\Exports\StoreInventory\HeadCutGateInWiseMBMFormat;
+use App\Exports\StoreInventory\InitialInventoryExport;
 use App\Http\Controllers\Controller;
-use function GuzzleHttp\Promise\all;
+use App\Http\Resources\QueryBuilderBaseDataTableCollection;
+use App\Http\Resources\StoreInventory\InitialInventoryDataTableCollection;
+use App\Models\Commercial\CmPiMaster;
+use App\Models\Commercial\ImportCfCharge;
+use App\Models\Merch\CmPiDetail;
+use App\Models\PmsModels\Accounts\Entry;
+use App\Models\PmsModels\Accounts\ExchangeRate;
+use App\Models\StoreInventory\AccessoriesInspectionSummary;
+use App\Models\StoreInventory\FabricColor;
+use App\Models\StoreInventory\FabricColorRoll;
+use App\Models\StoreInventory\GateIn;
+use App\Models\StoreInventory\GateInDetails;
+use App\Models\StoreInventory\GateInGrn;
+use App\Models\StoreInventory\InspectionFabric;
+use App\Models\StoreInventory\InspectionFabricDraft;
+use App\Models\StoreInventory\InspectionMaster;
+use App\Models\StoreInventory\InspectionMasterDraft;
+use App\Models\StoreInventory\InspectionResult;
+use App\Models\StoreInventory\Setup\Warehouse;
+use App\Models\StoreInventory\StAccessoriesDetail;
+use App\Models\StoreInventory\StStocks;
+use App\Packages\Pagination\Paginator;
+use App\Packages\QueryExtra\QueryExtra;
+use App\Services\Common\CommonService;
+use App\Services\Finance\FinanceService;
+use App\Services\StoreInventory\HeadCut as HeadcutService;
+use Barryvdh\DomPDF\Facade\Pdf;
+use Carbon\Carbon;
+use Exception;
+use Illuminate\Http\Request;
+use Illuminate\Http\Resources\Json\JsonResource;
+use Illuminate\Support\Facades\Cache;
+use Illuminate\Support\Facades\DB;
 use Maatwebsite\Excel\Facades\Excel;
 use Rap2hpoutre\FastExcel\FastExcel;
-use App\Models\Commercial\CmPiMaster;
-use App\Models\StoreInventory\GateIn;
-use Illuminate\Support\Facades\Cache;
-use App\Packages\Pagination\Paginator;
-use App\Services\Common\CommonService;
-use App\Exports\StoreInventory\HeadCut;
-use App\Models\StoreInventory\StStocks;
-use App\Models\PmsModels\Accounts\Entry;
-use App\Models\StoreInventory\GateInGrn;
-use App\Services\Finance\FinanceService;
-use App\Models\Commercial\ImportCfCharge;
-use App\Models\StoreInventory\FabricColor;
-use App\Packages\QueryExtra\QueryExtra;
-use App\Exceptions\UserDisplayableException;
-use App\Models\StoreInventory\GateInDetails;
-use App\Models\StoreInventory\FabricColorRoll;
-use App\Models\PmsModels\Accounts\ExchangeRate;
-use App\Models\StoreInventory\InspectionFabric;
-use App\Models\StoreInventory\InspectionMaster;
-use App\Models\StoreInventory\InspectionResult;
-use Illuminate\Http\Resources\Json\JsonResource;
-use App\Exports\StoreInventory\HeadCutGateInWise;
-use App\Models\StoreInventory\StAccessoriesDetail;
-use App\Models\StoreInventory\InspectionFabricDraft;
-use App\Models\StoreInventory\InspectionMasterDraft;
-use App\Exports\StoreInventory\InitialInventoryExport;
-use App\Exports\StoreInventory\HeadCutGateInWiseMBMFormat;
-use App\Http\Resources\QueryBuilderBaseDataTableCollection;
-use App\Models\StoreInventory\AccessoriesInspectionSummary;
-use App\Http\Resources\StoreInventory\InitialInventoryDataTableCollection;
-use App\Services\StoreInventory\HeadCut as HeadcutService;
+
+use function GuzzleHttp\Promise\all;
 
 class FabricInitialInventoryController extends Controller
 {
@@ -77,37 +79,117 @@ class FabricInitialInventoryController extends Controller
         return response()->json($result);
     }
 
-    public function setWarehosueToGateIn(GateIn $gateIn, Request $request) 
+    // public function setWarehosueToGateIn1(GateIn $gateIn, Request $request) 
+    // {
+    //     try {
+    //         if (empty($request->warehouse_id)) {
+    //             throw new UserDisplayableException("Warehouse required!");
+    //         }
+
+    //         if (!is_null($gateIn->import_master_id)) { // commercial
+    //             $gateIn->warehouse_id = $request->warehouse_id;
+
+    //             $gateIn->save();
+
+    //             DB::table("mbm_store_inventory.fabric_color_rolls as f")->where("f.gi_id", $gateIn->id)->update(['warehouse_id' => $request->warehouse_id]);
+
+    //             return response()->json(['status' => 'success', 'message' => "Warehouse setting successful!"]);
+    //         } else { // local
+    //             if ($gateIn->packing_status != 2) { // not saved
+    //                 $gateIn->warehouse_id = $request->warehouse_id;
+
+    //                 $gateIn->save();
+
+    //                 DB::table("mbm_store_inventory.fabric_color_rolls as f")->where("f.gi_id", $gateIn->id)->update(['warehouse_id' => $request->warehouse_id]);
+
+    //                 return response()->json(['status' => 'success', 'message' => "Warehouse setting successful!"]);
+    //             } else { // saved
+    //                 if (is_null($gateIn->warehouse_id)) { // if warehouse null allow
+    //                     $gateIn->warehouse_id = $request->warehouse_id;
+
+    //                     $gateIn->save();
+
+    //                     DB::table("mbm_store_inventory.fabric_color_rolls as f")->where("f.gi_id", $gateIn->id)->update(['warehouse_id' => $request->warehouse_id]);
+
+    //                     return response()->json(['status' => 'success', 'message' => "Warehouse setting successful!"]);
+    //                 } else {
+    //                     throw new UserDisplayableException("The local challan has already been saved! Please draft them before setting warehouse.");
+    //                 }
+    //             }
+    //         }
+    //     } catch (Exception $exception) {
+    //         return response()->json(['status' => 'error', 'message' => $exception->getMessage()], 400);
+    //     }
+    // }
+
+    public function setWarehosueToGateIn(GateIn $gateIn, Request $request)
     {
+        DB::beginTransaction();
         try {
             if (empty($request->warehouse_id)) {
                 throw new UserDisplayableException("Warehouse required!");
             }
 
-            if (!is_null($gateIn->import_master_id)) {
-                $gateIn->warehouse_id = $request->warehouse_id;
+            $warehouseId = (int) $request->warehouse_id;
 
-                $gateIn->save();
+            $warehouse = Warehouse::find($warehouseId);
 
-                DB::table("mbm_store_inventory.fabric_color_rolls as f")->where("f.gi_id", $gateIn->id)->update(['warehouse_id' => $request->warehouse_id]);
-
-                return response()->json(['status' => 'success', 'message' => "Warehouse setting successful!"]);
-            } else {
-                if ($gateIn->packing_status != 2) {
-                    $gateIn->warehouse_id = $request->warehouse_id;
-
-                    $gateIn->save();
-
-                    DB::table("mbm_store_inventory.fabric_color_rolls as f")->where("f.gi_id", $gateIn->id)->update(['warehouse_id' => $request->warehouse_id]);
-
-                    return response()->json(['status' => 'success', 'message' => "Warehouse setting successful!"]);
-                } else {
-                    throw new UserDisplayableException("The local challan has already been saved! Please draft them before setting warehouse.");
-                }
+            if (!$warehouse) {
+                throw new UserDisplayableException("Warehouse required!");
             }
+
+            // 🔹 If local + not saved OR warehouse not set → allow
+            // $this->applyWarehouse($gateIn, $warehouse);
+            if (!in_array($warehouse->unit_id, auth()->user()->unit_permissions())) {
+                throw new UserDisplayableException("Unit permission required!");
+            }
+
+            $gateIn->warehouse_id = $warehouse->id;
+            $gateIn->save();
+
+            DB::table("mbm_store_inventory.fabric_color_rolls")
+                ->where("gi_id", $gateIn->id)
+                ->where("unit_id", $warehouse->unit_id)
+                ->where("warehouse_id", NULL)
+                ->update(['warehouse_id' => $warehouse->id]);
+
+            DB::commit();
+
+            return response()->json([
+                'status' => 'success',
+                'message' => "Warehouse setting successful!"
+            ]);
         } catch (Exception $exception) {
-            return response()->json(['status' => 'error', 'message' => $exception->getMessage()], 400);
+            DB::rollBack();
+
+            return response()->json([
+                'status' => 'error',
+                'message' => $exception->getMessage()
+            ], 400);
         }
+    }
+
+    private function applyWarehouse(GateIn $gateIn, Warehouse $warehouse)
+    {
+        if (!in_array($warehouse->unit_id, auth()->user()->unit_permissions())) {
+            throw new UserDisplayableException("Unit permission required!");
+        }
+
+        // dump($gateIn->warehouse_id);
+        $gateIn->warehouse_id = $warehouse->id;
+        $gateIn->save();
+        // dump($gateIn->warehouse_id);
+
+        // dd(DB::table("mbm_store_inventory.fabric_color_rolls")
+        //     ->where("gi_id", $gateIn->id)
+        //     ->where("unit_id", $warehouse->unit_id)
+        //     ->where("warehouse_id", NULL)->get());
+
+        DB::table("mbm_store_inventory.fabric_color_rolls")
+            ->where("gi_id", $gateIn->id)
+            ->where("unit_id", $warehouse->unit_id)
+            ->where("warehouse_id", NULL)
+            ->update(['warehouse_id' => $warehouse->id]);
     }
 
     function list(Request $request)

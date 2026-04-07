@@ -68,9 +68,9 @@ class CuttingReconciliationReportController extends Controller
         ->when($from_shipment_date && $to_shipment_date,function($q) use ($from_shipment_date,$to_shipment_date){
             $q->whereBetween('po.po_ex_fty',[$from_shipment_date,$to_shipment_date]);
         })
-        ->when($unit_id != -1,function($q) use ($unit_id){
-            $q->where('o.unit_id',$unit_id);
-        })
+        // ->when($unit_id != -1,function($q) use ($unit_id){
+        //     $q->where('o.unit_id',$unit_id);
+        // })
         ->when($order_id,function($q) use ($order_id){
             $q->where('o.order_id',$order_id);
         })
@@ -337,9 +337,9 @@ class CuttingReconciliationReportController extends Controller
             ->leftJoin('mbmcomm.export_child_po_info as ec','ec.mr_purchase_order_id','po.po_id')
             ->leftJoin('mbmcomm.export_master as em','ec.export_master_id','em.id')
             ->whereIn('po.mr_order_entry_order_id',$order_ids)
-            ->when($unit_id != -1,function($q) use ($unit_id){
-                $q->where('o.unit_id',$unit_id);
-            })
+            // ->when($unit_id != -1,function($q) use ($unit_id){
+            //     $q->where('o.unit_id',$unit_id);
+            // })
             ->selectRaw("po.po_id,po.mr_order_entry_order_id as order_id,po.po_ex_fty,
             SUM(CASE WHEN ec.hub_export_master_id IS NULL THEN ec.inv_qty ELSE 0 END) as shipped_qty,
             po.clr_id,CONCAT_WS('_',po.mr_order_entry_order_id,po.clr_id) as order_color")

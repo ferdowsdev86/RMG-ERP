@@ -1644,7 +1644,7 @@
                 <div v-else class="row">
                     <div class="col-sm-12 pt-0" id="printImportMonitoringArea">
                         <div class="panel">
-                            ne report
+                            Comming Soon...
                         </div>
                     </div>
                 </div>

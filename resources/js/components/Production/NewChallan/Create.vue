@@ -2505,7 +2505,10 @@ export default {
             //     $.notify(`Transfer quantity cannot be greater than sewing quantity.`,"error");
             //     po.transfer_qty = 0;
             // }
-            if(parseFloat(po.transfer_qty) > parseFloat(ch_balance)){
+            //C2S
+            console.log(po.os_type);
+            console.log(['F', 'F2P'].includes(po.os_type));
+            if(!['F', 'F2P'].includes(po.os_type) && parseFloat(po.transfer_qty) > parseFloat(ch_balance)){
                 $.notify(`Balance not available to do the challan. Balance: `+ch_balance,"error");
                 po.transfer_qty = 0;
             }

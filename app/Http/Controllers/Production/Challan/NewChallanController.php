@@ -4108,6 +4108,18 @@ class NewChallanController extends Controller
         if($hasSearch){
             if($os_unit_id)
             {
+                $challanData = DB::table('mbm_production.pr_challan_child_general')
+                ->select(
+                    'order_id', 
+                    'clr_id', 
+                    DB::raw('SUM(shift_qty) as shift_qty')
+                )
+                ->groupBy('order_id', 'clr_id')
+                ->get()
+                ->keyBy(function ($item) {
+                    return $item->order_id . '_' . $item->clr_id;
+                });
+
                 $purchase_orders = DB::table('mbm_os.os_order_color as oc')
                 ->join('mbm_os.os_orders as o', 'o.id', '=', 'oc.os_order_id')
                 // ->join('mr_purchase_order as po', 'po.po_id', '=', 'oc.po_id')
@@ -4134,7 +4146,11 @@ class NewChallanController extends Controller
                     $q->where('oc.po_no','like',"%{$po_no}%");
                 })
                 ->select('oc.po_id','oc.po_no','oc.clr_qty as po_qty','o.os_order_code as order_code','o.style as stl_no','o.buyer_id','b.b_shortname as b_name','o.odd as po_ex_fty','o.id as order_id','oc.sewing_qty',DB::raw('null as stl_id'),'oc.clr_id',DB::raw("'16' as hr_unit_id"),DB::raw("(CASE WHEN mmc.clr_addt_name IS NOT NULL THEN CONCAT(mmc.clr_name,' (',mmc.clr_addt_name,')') ELSE mmc.clr_name END) as clr_name"),'mmc.clr_code','mmc.clr_addt_name',DB::raw('NULL as transfer_qty'),DB::raw('NULL as remarks'))
-                ->get();
+                ->get()->map(function ($item) use ($challanData) {
+                    $key = $item->order_id . '_' . $item->clr_id;
+                    $item->challan_qty = $challanData[$key]->shift_qty ?? 0;
+                    return $item;
+                });
             }else{
                 $purchase_orders = DB::table('mr_purchase_order as po')
                 ->join('mr_material_color as mmc', 'po.clr_id', '=', 'mmc.clr_id')

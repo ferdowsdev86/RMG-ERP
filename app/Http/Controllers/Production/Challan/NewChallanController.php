@@ -4108,13 +4108,13 @@ class NewChallanController extends Controller
         if($hasSearch){
             if($os_unit_id)
             {
-                $challanData = DB::table('mbm_production.pr_challan_child_general')
+                $challanData = DB::table('mbm_production.pr_challan_child_general as g')
                 ->select(
-                    'order_id', 
-                    'clr_id', 
-                    DB::raw('SUM(shift_qty) as shift_qty')
+                    'g.order_id', 
+                    'g.clr_id', 
+                    DB::raw('SUM(g.shift_qty) as shift_qty')
                 )
-                ->groupBy('order_id', 'clr_id')
+                ->groupBy('g.order_id', 'clr_id')
                 ->get()
                 ->keyBy(function ($item) {
                     return $item->order_id . '_' . $item->clr_id;
@@ -4146,9 +4146,10 @@ class NewChallanController extends Controller
                     $q->where('oc.po_no','like',"%{$po_no}%");
                 })
                 ->select('o.type as os_type','oc.po_id','oc.po_no','oc.clr_qty as po_qty','o.os_order_code as order_code','o.style as stl_no','o.buyer_id','b.b_shortname as b_name','o.odd as po_ex_fty','o.id as order_id','oc.sewing_qty',DB::raw('null as stl_id'),'oc.clr_id',DB::raw("'16' as hr_unit_id"),DB::raw("(CASE WHEN mmc.clr_addt_name IS NOT NULL THEN CONCAT(mmc.clr_name,' (',mmc.clr_addt_name,')') ELSE mmc.clr_name END) as clr_name"),'mmc.clr_code','mmc.clr_addt_name',DB::raw('NULL as transfer_qty'),DB::raw('NULL as remarks'))
-                ->get()->map(function ($item) use ($challanData) {
+                ->get()->map(function ($item) use ($challanData, $unit_id) {
                     $key = $item->order_id . '_' . $item->clr_id;
-                    $item->challan_qty = $challanData[$key]->shift_qty ?? 0;
+                    $item->challan_qty = isset($challanData[$key]) ? $challanData[$key]->shift_qty : 0;
+                    $item->challan_type = $unit_id <> 16 ? '' : 3;
                     return $item;
                 });
             }else{

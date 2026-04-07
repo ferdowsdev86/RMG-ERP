@@ -2497,6 +2497,7 @@ export default {
             }
         },
         transfer_qty_ck(po){
+            console.log(po);
             let challan_qty = po.challan_qty;
             let ch_sewing_qty = po.sewing_qty;
             let ch_balance = Number(ch_sewing_qty) - Number(challan_qty);
@@ -2506,9 +2507,9 @@ export default {
             //     po.transfer_qty = 0;
             // }
             //C2S
-            console.log(po.os_type);
-            console.log(['F', 'F2P'].includes(po.os_type));
-            if(!['F', 'F2P'].includes(po.os_type) && parseFloat(po.transfer_qty) > parseFloat(ch_balance)){
+            // console.log(po.os_type);
+            // console.log(['F', 'F2P'].includes(po.os_type));
+            if(!['F', 'F2P'].includes(po.os_type) && parseInt(po.challan_type) === 3 && parseFloat(po.transfer_qty) > parseFloat(ch_balance)){
                 $.notify(`Balance not available to do the challan. Balance: `+ch_balance,"error");
                 po.transfer_qty = 0;
             }

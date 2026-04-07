@@ -4766,14 +4766,14 @@ class ReportBuilderController extends Controller
         $currentGSLIssueChallan = DB::table("mbm_production.pr_challan_master as gc")
                 ->join('mbm_production.pr_challan_child_general as gcr','gc.id','gcr.pr_challan_master_id')
                 // ->join('mbm_store_inventory.fabric_color_rolls as fcr','gcr.fcr_id','fcr.id')
-                ->leftJoin('mbm_store_inventory.st_bin as b', 'gcr.bin_id', '=', 'b.id')
-                ->leftJoin('mr_order_entry as o', 'gcr.final_order_id', '=', 'o.order_id')
+                ->leftJoin('mr_order_entry as o', DB::raw('COALESCE(gcr.final_order_id, gcr.order_id)'), '=', 'o.order_id')
                 ->leftJoin('mbm_store_inventory.fabric_color_rolls as fcr', 'fcr.roll_no', 'gcr.roll_no')
+                ->leftJoin('mbm_store_inventory.st_bin as b', 'fcr.bin_id', '=', 'b.id')
                 ->leftJoin('mbm_store_inventory.gate_in as gi', 'fcr.gi_id', '=', 'gi.id')
                 ->selectRaw(
-                    "b.warehouse_id,o.mr_buyer_b_id as buyer_id,
+                    "COALESCE(b.warehouse_id, fcr.warehouse_id) as warehouse_id,o.mr_buyer_b_id as buyer_id,
                     SUM(gcr.transfer_qty) as total_qty,
-                    CONCAT_WS('_',IFNULL(b.warehouse_id,0),o.mr_buyer_b_id) as wb_key,
+                    CONCAT_WS('_',IFNULL(COALESCE(b.warehouse_id, fcr.warehouse_id),0),o.mr_buyer_b_id) as wb_key,
                     -- FABRIC
                     GROUP_CONCAT(CASE WHEN fcr.item_id IN (".implode(',', $fabrics).") THEN fcr.roll_no END SEPARATOR ', ') AS fabric_roll_no,
                     SUM(CASE WHEN fcr.item_id IN (".implode(',', $fabrics).") THEN gcr.transfer_qty ELSE 0 END) AS fabric_total_yds,
@@ -4807,6 +4807,8 @@ class ReportBuilderController extends Controller
                 ->groupBy('wb_key')
                 ->get()
                 ->keyBy('wb_key');
+
+            // dd($currentGSLIssueChallan);
 
             // dump($currentGSLIssue['2_44']??0, $currentGSLIssueChallan['2_44']??0);
 

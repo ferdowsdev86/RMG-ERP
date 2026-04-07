@@ -686,6 +686,9 @@ class CuttingReconciliationReportController extends Controller
         $issued_qty = DB::table('mbm_store_inventory.st_inventory')
         ->whereIn('order_id',$order_ids)
         ->whereIn('clr_id',$clr_ids)
+        ->whereNotNull('roll')
+        //  ->where('roll_stage',99)
+         ->where('issued_qty','>',0)
         ->selectRaw("order_id,clr_id,SUM(issued_qty) as issued_qty,CONCAT_WS('_',order_id,clr_id) as order_clr")
         ->groupBy('order_id','clr_id')
         ->get()
@@ -759,6 +762,7 @@ class CuttingReconciliationReportController extends Controller
          ->where('roll_stage',99)
          ->whereNull('laysheet_remaining_qty')
          ->where('issued_qty','>',0)
+         ->whereNotNull('roll')
          ->get()
          ->groupBy('order_color');
         //End :: PO Wise Laysheet & Rolls Information
@@ -833,6 +837,7 @@ class CuttingReconciliationReportController extends Controller
          ->where('roll_stage',99)
          ->whereNull('laysheet_remaining_qty')
          ->where('issued_qty','>',0)
+         ->whereNotNull('roll')
          ->get()
          ->groupBy('order_color');
         //End :: Order Wise Laysheet & Rolls Information
@@ -966,7 +971,7 @@ class CuttingReconciliationReportController extends Controller
         //    dd($q);
             return $q;
         })
-        // ->where('issue_qty','>',0)
+        ->where('issue_qty','>',0)
         ->sortBy('order_id')
         ->values();
         // dd($order_colors );
@@ -1029,6 +1034,7 @@ class CuttingReconciliationReportController extends Controller
         null as remarks,
          o.order_code,si.laysheet_remaining_qty,si.qty as stock_qty
          ")
+         ->whereNotNull('si.roll')
          ->where('si.roll_stage',99)
          ->whereNull('si.laysheet_remaining_qty')
          ->where('si.issued_qty','>',0)

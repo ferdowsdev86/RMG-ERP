@@ -4766,14 +4766,14 @@ class ReportBuilderController extends Controller
         $currentGSLIssueChallan = DB::table("mbm_production.pr_challan_master as gc")
                 ->join('mbm_production.pr_challan_child_general as gcr','gc.id','gcr.pr_challan_master_id')
                 // ->join('mbm_store_inventory.fabric_color_rolls as fcr','gcr.fcr_id','fcr.id')
-                ->leftJoin('mbm_store_inventory.st_bin as b', 'gcr.bin_id', '=', 'b.id')
-                ->leftJoin('mr_order_entry as o', 'gcr.final_order_id', '=', 'o.order_id')
+                ->leftJoin('mr_order_entry as o', DB::raw('COALESCE(gcr.final_order_id, gcr.order_id)'), '=', 'o.order_id')
                 ->leftJoin('mbm_store_inventory.fabric_color_rolls as fcr', 'fcr.roll_no', 'gcr.roll_no')
+                ->leftJoin('mbm_store_inventory.st_bin as b', 'fcr.bin_id', '=', 'b.id')
                 ->leftJoin('mbm_store_inventory.gate_in as gi', 'fcr.gi_id', '=', 'gi.id')
                 ->selectRaw(
-                    "b.warehouse_id,o.mr_buyer_b_id as buyer_id,
+                    "COALESCE(b.warehouse_id, fcr.warehouse_id) as warehouse_id,o.mr_buyer_b_id as buyer_id,
                     SUM(gcr.transfer_qty) as total_qty,
-                    CONCAT_WS('_',IFNULL(b.warehouse_id,0),o.mr_buyer_b_id) as wb_key,
+                    CONCAT_WS('_',IFNULL(COALESCE(b.warehouse_id, fcr.warehouse_id),0),o.mr_buyer_b_id) as wb_key,
                     -- FABRIC
                     GROUP_CONCAT(CASE WHEN fcr.item_id IN (".implode(',', $fabrics).") THEN fcr.roll_no END SEPARATOR ', ') AS fabric_roll_no,
                     SUM(CASE WHEN fcr.item_id IN (".implode(',', $fabrics).") THEN gcr.transfer_qty ELSE 0 END) AS fabric_total_yds,
@@ -4807,6 +4807,8 @@ class ReportBuilderController extends Controller
                 ->groupBy('wb_key')
                 ->get()
                 ->keyBy('wb_key');
+
+            // dd($currentGSLIssueChallan);
 
             // dump($currentGSLIssue['2_44']??0, $currentGSLIssueChallan['2_44']??0);
 
@@ -5563,539 +5565,488 @@ class ReportBuilderController extends Controller
 
     public function getRollInformations(Request $request)
     {
-        // try {
-        //    dd($request->dcfs);
-        
-        $start = microtime(true);
-        $fields = json_decode($request->fields);
-        $request->type;
-        $request->buyer;
-        $request->warehouse;
-        $request->item;
+        try {
+            $start = microtime(true);
+            $fields = json_decode($request->fields);
+            $request->type;
+            $request->buyer;
+            $request->warehouse;
+            $request->item;
 
-        $FPIItems = (new GateIn2InventoryController())->getCatFabItemList();
+            $FPIItems = (new GateIn2InventoryController())->getCatFabItemList();
 
-        $articles = article_by_id();
-        $items = item_by_id();
-        $buyers = buyer_by_id();
-
-        if ($request->type == 'opening') {
             $articles = article_by_id();
             $items = item_by_id();
             $buyers = buyer_by_id();
 
-            $opening = DB::table("mbm_store_transaction.daily_closing_rolls as dcr")
-                        ->select(
-                            'dcr.dcf_id',
-                            'fcr.roll_no as roll',
-                            DB::raw("COALESCE(o1.order_code, o2.order_code) AS `order`"),
-                            'fcr.aw_clr_name',
-                            'fcr.aw_clr_addt_name',
-                            "fcr.art_id",
-                            "fcr.item_id",
-                            DB::raw('COALESCE(o1.mr_buyer_b_id, o2.mr_buyer_b_id, gi.mr_buyer_b_id) as buyer_id'),
-                            'w.name as warehouse',
-                            'b.name as bin',
-                            'gi.challan_no as challan',
-                            'gi.gate_in_code',
-                            'gi.package',
-                            'gi.receive_date',
-                            'dcr.inv_yds as qty'
-                        )
-                        ->leftJoin('mbm_store_inventory.fabric_color_rolls as fcr', 'fcr.roll_no', 'dcr.roll_no')
-                        ->leftJoin('mbm_store_inventory.st_bin as b', 'fcr.bin_id', '=', 'b.id')
-                        ->leftJoin('mbm_store_inventory.st_warehouse as w', 'fcr.warehouse_id', '=', 'w.id')
-                        ->leftJoin('mbm_store_inventory.gate_in as gi', 'gi.id', '=', 'fcr.gi_id')
-                        ->leftJoin('mr_order_entry as o1', 'o1.order_id', '=', 'fcr.order_id')
-                        ->leftJoin('mr_order_entry as o2', 'o2.order_id', '=', 'fcr.gi_order_id')
-                        ->whereIn('dcr.dcf_id', $request->dcfs)
-                        ->get()
-                        ->groupBy('roll')
-                        ->map(function ($rows) {
-                            return $rows->first();
-                        })
-                        ->map(function($itm) use ($articles, $items, $buyers) {
-                            $itm->article = isset($articles[$itm->art_id]) && isset($articles[$itm->art_id]->art_name) ? $articles[$itm->art_id]->art_name : '';
-                            $itm->item = !empty($itm->item_id) ? $items[$itm->item_id]->item_name : '';
-                            $itm->buyer = isset($buyers[$itm->buyer_id]) && isset($buyers[$itm->buyer_id]->b_shortname) ? $buyers[$itm->buyer_id]->b_shortname : '';
+            if ($request->type == 'opening') {
+                $articles = article_by_id();
+                $items = item_by_id();
+                $buyers = buyer_by_id();
 
-                            return $itm;
-                        })->values();
-            // dump($data);
-            // $opening = $this->_getOpening()->groupBy('stage')->map(function ($item) {
-            //     return $item->keyBy('roll');
-            // });
+                if (empty($request->dcfs)) {
+                    throw new UserDisplayableException("Need roll identification!");
+                }
 
-            // dd($opening);
+                $opening = DB::table("mbm_store_transaction.daily_closing_rolls as dcr")
+                            ->select(
+                                'dcr.dcf_id',
+                                'fcr.roll_no as roll',
+                                DB::raw("COALESCE(o1.order_code, o2.order_code) AS `order`"),
+                                'fcr.aw_clr_name',
+                                'fcr.aw_clr_addt_name',
+                                "fcr.art_id",
+                                "fcr.item_id",
+                                DB::raw('COALESCE(o1.mr_buyer_b_id, o2.mr_buyer_b_id, gi.mr_buyer_b_id) as buyer_id'),
+                                'w.name as warehouse',
+                                'b.name as bin',
+                                'gi.challan_no as challan',
+                                'gi.gate_in_code',
+                                'gi.package',
+                                'gi.receive_date',
+                                'dcr.inv_yds as qty'
+                            )
+                            ->leftJoin('mbm_store_inventory.fabric_color_rolls as fcr', 'fcr.roll_no', 'dcr.roll_no')
+                            ->leftJoin('mbm_store_inventory.st_bin as b', 'fcr.bin_id', '=', 'b.id')
+                            ->leftJoin('mbm_store_inventory.st_warehouse as w', 'fcr.warehouse_id', '=', 'w.id')
+                            ->leftJoin('mbm_store_inventory.gate_in as gi', 'gi.id', '=', 'fcr.gi_id')
+                            ->leftJoin('mr_order_entry as o1', 'o1.order_id', '=', 'fcr.order_id')
+                            ->leftJoin('mr_order_entry as o2', 'o2.order_id', '=', 'fcr.gi_order_id')
+                            ->when(!empty($request->dcfs), function ($q) use ($request) {
+                                $q->whereIn('dcr.dcf_id', $request->dcfs);
+                            })
+                            ->get()
+                            ->groupBy('roll')
+                            ->map(function ($rows) {
+                                return $rows->first();
+                            })
+                            ->map(function($itm) use ($articles, $items, $buyers) {
+                                $itm->article = isset($articles[$itm->art_id]) && isset($articles[$itm->art_id]->art_name) ? $articles[$itm->art_id]->art_name : '';
+                                $itm->item = !empty($itm->item_id) ? $items[$itm->item_id]->item_name : '';
+                                $itm->buyer = isset($buyers[$itm->buyer_id]) && isset($buyers[$itm->buyer_id]->b_shortname) ? $buyers[$itm->buyer_id]->b_shortname : '';
 
-            $total = round($opening->sum('qty'), 2);
-            $count = $opening->count();
-            // dd($total, $count);
+                                return $itm;
+                            })->values();
 
-            
-            // echo "parsing data <br />";
-            $executionTime = round((microtime(true) - $start) * 1000, 2);
+                $total = round($opening->sum('qty'), 2);
+                $count = $opening->count();
+                // dd($total, $count);
 
-            return response()->json([
-                "execution_time" => 'getRollInformations executed in ' . $executionTime . ' ms', 
-                "status" => "success",
-                "message" => "Opening rolls retrieve successfully!",
-                "data" => [
-                    "title" => "Opening Rolls",
-                    "details" => $opening->map(function ($item) {
-                        return collect($item);
-                    }),
-                    "summary" => [
-                        "details" => [
-                            "total" => $total,
-                            "count" => $count,
-                        ],
-                        // "total" => $total->sum(),
-                        // "count" => $count->sum(),
+                
+                // echo "parsing data <br />";
+                $executionTime = round((microtime(true) - $start) * 1000, 2);
+
+                return response()->json([
+                    "execution_time" => 'getRollInformations executed in ' . $executionTime . ' ms', 
+                    "status" => "success",
+                    "message" => "Opening rolls retrieve successfully!",
+                    "data" => [
+                        "title" => "Opening Rolls",
+                        "details" => $opening->map(function ($item) {
+                            return collect($item);
+                        }),
+                        "summary" => [
+                            "details" => [
+                                "total" => $total,
+                                "count" => $count,
+                            ],
+                            // "total" => $total->sum(),
+                            // "count" => $count->sum(),
+                        ]
                     ]
-                ]
-            ], 200);
-        }
-
-        if ($request->type == 'closing') {
-            $opening = $this->_getOpening()->keyBy('roll');
-
-            $currentDate = date('Y-m-d');
-
-            if ($fields->date < $currentDate) {
-
+                ], 200);
             }
 
-            // receive
-            $inprocessRcv = DB::table('mbm_store_inventory.fabric_color_rolls as fcr')
-                ->leftJoin('mbm_store_inventory.st_bin as b', 'fcr.bin_id', '=', 'b.id')
-                ->leftJoin('mbm_store_inventory.st_warehouse as w', 'fcr.warehouse_id', '=', 'w.id')
-                ->leftJoin('mbm_store_inventory.gate_in as gi', 'gi.id', '=', 'fcr.gi_id')
-                ->leftJoin('mr_order_entry as o1', 'o1.order_id', '=', 'fcr.order_id')
-                ->leftJoin('mr_order_entry as o2', 'o2.order_id', '=', 'fcr.gi_order_id')
-                ->leftJoin('mbm_store_inventory.st_inventory as invs', 'invs.roll', '=', 'fcr.roll_no')
-                ->select([
-                    'fcr.roll_no as roll',
-                    DB::raw("COALESCE(o1.order_code, o2.order_code) AS `order`"),
-                    'fcr.aw_clr_name',
-                    'fcr.aw_clr_addt_name',
-                    "fcr.art_id",
-                    "fcr.item_id",
-                    DB::raw('COALESCE(o1.mr_buyer_b_id, o2.mr_buyer_b_id, gi.mr_buyer_b_id) as buyer_id'),
-                    'w.name as warehouse',
-                    'b.name as bin',
-                    'gi.challan_no as challan',
-                    'gi.gate_in_code',
-                    'gi.package',
-                    'gi.receive_date',
-                    DB::raw("COALESCE(NULLIF(fcr.act_yds, 0), fcr.inv_yds) as qty"),
-                    DB::raw("'Inprocess' AS stage")
-                ])
-                // Only rolls NOT in inventory
-                ->whereNull('invs.roll')
-                ->where(DB::raw("COALESCE(NULLIF(fcr.act_yds, 0), fcr.inv_yds)"), '>', 0)
-                // Packing status = 2 (in-process)
-                ->where('gi.receive_date', $fields->date)
-                ->where('gi.packing_status', 2)
-                // Unit filters
-                ->when(
-                    !empty($fields->unit ?? []) && in_array(2, $fields->unit ?? []),
-                    fn($q) => $q->where('fcr.checked', 1)
-                )
-                ->when(
-                    !empty($fields->unit ?? []),
-                    fn($q) => $q->whereIn('fcr.unit_id', $fields->unit)
-                )
-                // Warehouse filter
-                ->when(!empty(request()->warehouse), fn($q) => $q->where('b.warehouse_id', request()->warehouse))
-                // Buyer filter
-                ->when(!empty(request()->buyer), fn($q) => $q->where(
-                    DB::raw('COALESCE(o1.mr_buyer_b_id, o2.mr_buyer_b_id, gi.mr_buyer_b_id)'),
-                    request()->buyer
-                ))
-                // Item category filter (e.g. Fabric, Pocketing)
-                ->when(
-                    !empty(request()->item) && request()->item != -1,
-                    fn($q) => $q->whereIn('fcr.item_id', $FPIItems[request()->item] ?? [])
-                )
-                ->get()->map(function($itm) use ($articles, $items, $buyers) {
-                    $itm->article = isset($articles[$itm->art_id]) && isset($articles[$itm->art_id]->art_name) ? $articles[$itm->art_id]->art_name : '';
-                    $itm->item = !empty($itm->item_id) ? $items[$itm->item_id]->item_name : '';
-                    $itm->buyer = isset($buyers[$itm->buyer_id]) && isset($buyers[$itm->buyer_id]->b_shortname) ? $buyers[$itm->buyer_id]->b_shortname : '';
+            if ($request->type == 'closing') {
+                $opening = $this->_getOpening()->keyBy('roll');
 
-                    return $itm;
-                })->keyBy('roll');
+                $currentDate = date('Y-m-d');
 
-                // dump($inprocess);
+                if ($fields->date < $currentDate) {
 
-            $inventoryRcv = DB::table('mbm_store_inventory.fabric_color_rolls as fcr')
-                ->join('mbm_store_inventory.st_inventory as invs', 'invs.roll', '=', 'fcr.roll_no') // INNER JOIN
-                ->leftJoin('mbm_store_inventory.st_bin as bin', 'fcr.bin_id', '=', 'bin.id')
-                ->leftJoin('mbm_store_inventory.st_warehouse as w', 'fcr.warehouse_id', '=', 'w.id')
-                ->leftJoin('mbm_store_inventory.gate_in as gi', 'gi.id', '=', 'fcr.gi_id')
-                ->leftJoin('mr_order_entry as o', 'o.order_id', '=', 'invs.order_id')
-                ->select([
-                    'fcr.roll_no as roll',
-                    'o.order_code as order',
-                    'fcr.aw_clr_name',
-                    'fcr.aw_clr_addt_name',
-                    "fcr.art_id",
-                    "fcr.item_id",
-                    DB::raw('COALESCE(o.mr_buyer_b_id, gi.mr_buyer_b_id) as buyer_id'),
-                    'w.name AS warehouse',
-                    'bin.name AS bin',
-                    'gi.challan_no as challan',
-                    'gi.gate_in_code',
-                    'gi.package',
-                    'gi.receive_date',
-                    'invs.remaining_qty AS qty',
-                    DB::raw("
-                        CASE 
-                            WHEN invs.roll_stage = 1 THEN 'Inventory'
-                            WHEN invs.roll_stage = 2 THEN 'Stock'
-                            WHEN invs.roll_stage = 3 THEN 'Leftover'
-                            WHEN invs.roll_stage = 99 THEN 'Issued'
-                            ELSE 'Unknown'
-                        END AS stage
-                    ")
-                ])
-                ->where('gi.receive_date', $fields->date)
-                // ->where('invs.remaining_qty', '>', 0)
-                ->whereIn('invs.roll_stage', [1,2,3,99])
-                // Unit filters
-                ->when(
-                    !empty($fields->unit ?? []) && in_array(2, $fields->unit ?? []),
-                    fn($q) => $q->where('fcr.checked', 1)
-                )
-                ->when(
-                    !empty($fields->unit ?? []),
-                    fn($q) => $q->whereIn('fcr.unit_id', $fields->unit)
-                )
-                // Warehouse
-                ->when(!empty(request()->warehouse), 
-                    fn($q) => $q->where('bin.warehouse_id', request()->warehouse)
-                )
-                // Buyer
-                ->when(!empty(request()->buyer), 
-                    fn($q) => $q->where(DB::raw('COALESCE(o.mr_buyer_b_id, gi.mr_buyer_b_id)'), request()->buyer)
-                )
-                // Item category
-                ->when(
-                    !empty(request()->item) && request()->item != -1,
-                    fn($q) => $q->whereIn('fcr.item_id', $FPIItems[request()->item] ?? [])
-                )
-                ->get()->map(function($itm) use ($articles, $items, $buyers) {
-                    $itm->article = isset($articles[$itm->art_id]) && isset($articles[$itm->art_id]->art_name) ? $articles[$itm->art_id]->art_name : '';
-                    $itm->item = !empty($itm->item_id) ? $items[$itm->item_id]->item_name : '';
-                    $itm->buyer = isset($buyers[$itm->buyer_id]) && isset($items[$itm->item_id]->item_name) ? $buyers[$itm->buyer_id]->b_shortname : '';
-
-                    return $itm;
-                })->keyBy('roll');
-                // dump($inventory);
-
-            // dd($inprocess, $inventory);
-            $receive = $inprocessRcv->merge($inventoryRcv)->keyBy('roll');
-
-            $openingPlusReceive = $opening->merge($receive)->keyBy('roll');
-            // dump($opening, $receive, $openingPlusReceive);
-            // ->groupBy('stage')->map(function ($item) {
-            //     return $item->keyBy('roll');
-            // });
-                // rdump($openingPlusReceive);
-            // // Opening + Receive
-            // $openingPlusReceive = $opening->mapWithKeys(function ($group, $stage) use ($receive) {
-            //     $result = $group;
-            //     if ($receive->has($stage)) {
-            //         $result = $group->merge($receive->get($stage));
-            //     }
-            //     return [$stage => $result];
-            // })->merge(
-            //     $receive->filter(fn($value, $stage) => !$opening->has($stage))
-            // )->map(function ($item) {
-            //     return $item->keyBy('roll');
-            // });
-
-            // Issue
-            // DB::enableQueryLog();
-            $rollIssue = DB::table('mbm_store_inventory.st_issue_roll as sir')
-                ->join('mbm_store_inventory.st_issue_details as sid','sir.issue_details_id','sid.id')
-                ->join('mbm_store_inventory.st_issue as si', 'sid.issue_id', 'si.id')
-                ->join('mbm_store_inventory.st_inventory as sinv','sir.roll_no','sinv.roll')
-                ->join('mbm_store_inventory.fabric_color_rolls as fcr','sir.roll_no','fcr.roll_no')
-                ->leftJoin('mbm_store_inventory.st_bin as bin', 'fcr.bin_id', '=', 'bin.id')
-                ->leftJoin('mbm_store_inventory.st_warehouse as w', 'fcr.warehouse_id', '=', 'w.id')
-                ->leftJoin('mbm_store_inventory.gate_in as gi', 'fcr.gi_id', '=', 'gi.id')
-                ->leftJoin('mbm_store_inventory.st_bin as b', 'fcr.bin_id', '=', 'b.id')
-                ->leftJoin('mr_order_entry as o', 'o.order_id', '=', 'sinv.order_id')
-                ->select([
-                    'fcr.roll_no as roll',
-                    'o.order_code as order',
-                    'fcr.aw_clr_name',
-                    'fcr.aw_clr_addt_name',
-                    "fcr.art_id",
-                    "fcr.item_id",
-                    DB::raw('COALESCE(o.mr_buyer_b_id, gi.mr_buyer_b_id) as buyer_id'),
-                    'w.name AS warehouse',
-                    'bin.name AS bin',
-                    'gi.challan_no as challan',
-                    'gi.gate_in_code',
-                    'gi.package',
-                    'gi.receive_date',
-                    DB::raw('sinv.qty - IFNULL(sinv.remaining_qty,0) AS qty'),
-                    DB::raw("
-                        CASE 
-                            WHEN sinv.roll_stage = 1 THEN 'Inventory'
-                            WHEN sinv.roll_stage = 2 THEN 'Stock'
-                            WHEN sinv.roll_stage = 3 THEN 'Leftover'
-                            WHEN sinv.roll_stage = 99 THEN 'Issued'
-                            ELSE 'Unknown'
-                        END AS stage
-                    ")
-                ])
-                ->where('si.type',1)
-                ->when($fields->date, function ($q) use ($fields) {
-                    $q->where('si.issue_date', $fields->date);
-                })
-                ->when(
-                    !empty($fields->unit ?? []) && in_array(2, $fields->unit ?? []),
-                    fn($q) => $q->where('fcr.checked', 1)
-                )
-                ->when(
-                    !empty($fields->unit ?? []),
-                    fn($q) => $q->whereIn('fcr.unit_id', $fields->unit)
-                )
-                ->when(
-                    !empty($fields->unit ?? []),
-                    fn($q) => $q->whereIn('si.unit_id', $fields->unit)
-                )
-                ->where('gi.packing_status', 2)
-                ->when(!empty(request()->buyer), 
-                    fn($q) => $q->where(DB::raw('COALESCE(o.mr_buyer_b_id, gi.mr_buyer_b_id)'), request()->buyer)
-                )
-                ->when(!empty(request()->warehouse), 
-                    fn($q) => $q->where('bin.warehouse_id', request()->warehouse)
-                )
-                ->when(
-                    !empty(request()->item) && request()->item != -1,
-                    fn($q) => $q->whereIn('fcr.item_id', $FPIItems[request()->item] ?? [])
-                )
-                ->get()
-                // dd($rollIssue);
-                ->map(function($itm) use ($articles, $items, $buyers) {
-                    $itm->article = isset($articles[$itm->art_id]) && isset($articles[$itm->art_id]->art_name) ? $articles[$itm->art_id]->art_name : '';
-                    $itm->item = !empty($itm->item_id) ? $items[$itm->item_id]->item_name : '';
-                    $itm->buyer = isset($buyers[$itm->buyer_id]) && isset($items[$itm->item_id]->item_name) ? $buyers[$itm->buyer_id]->b_shortname : '';
-
-                    return $itm;
-                })->keyBy('roll');
-            //     ->groupBy('stage')->map(function ($item) {
-            //     return $item->keyBy('roll');
-            // });
-            // dump(DB::getQueryLog());
-            //     dump('---');
-                // rdump($rollIssue);
-
-            $currentGSLIssue = DB::table("mbm_store_inventory.gsl_challans as gc")
-                ->join('mbm_store_inventory.gsl_challan_rolls as gcr','gc.id','gcr.gc_id')
-                // ->join('mbm_store_inventory.fabric_color_rolls as fcr','gcr.fcr_id','fcr.id')
-                ->leftJoin('mbm_store_inventory.st_bin as b', 'gcr.bin_id', '=', 'b.id')
-                ->leftJoin('mbm_store_inventory.st_warehouse as w', 'b.warehouse_id', '=', 'w.id')
-                ->leftJoin('mr_order_entry as o', 'gcr.final_order_id', '=', 'o.order_id')
-                ->leftJoin('mbm_store_inventory.fabric_color_rolls as fcr', 'fcr.roll_no', 'gcr.roll_no')
-                ->leftJoin('mbm_store_inventory.st_inventory as invs', 'invs.roll', 'fcr.roll_no')
-                ->leftJoin('mbm_store_inventory.gate_in as gi', 'fcr.gi_id', '=', 'gi.id')
-                ->select([
-                    'fcr.roll_no as roll',
-                    'o.order_code as order',
-                    'fcr.aw_clr_name',
-                    'fcr.aw_clr_addt_name',
-                    "fcr.art_id",
-                    "fcr.item_id",
-                    DB::raw('COALESCE(o.mr_buyer_b_id, gi.mr_buyer_b_id) as buyer_id'),
-                    'w.name AS warehouse',
-                    'b.name AS bin',
-                    'gi.challan_no as challan',
-                    'gi.gate_in_code',
-                    'gi.package',
-                    'gi.receive_date',
-                    'gcr.transfer_qty AS qty',
-                    DB::raw("
-                        CASE 
-                            WHEN invs.roll_stage = 1 THEN 'Inventory'
-                            WHEN invs.roll_stage = 2 THEN 'Stock'
-                            WHEN invs.roll_stage = 3 THEN 'Leftover'
-                            WHEN invs.roll_stage = 99 THEN 'Issued'
-                            ELSE 'Unknown'
-                        END AS stage
-                    ")
-                ])
-                ->when(
-                    !empty($fields->unit ?? []) && in_array(2, $fields->unit ?? []),
-                    fn($q) => $q->where('fcr.checked', 1)
-                )
-                ->when(
-                    !empty($fields->unit ?? []),
-                    fn($q) => $q->whereIn('gc.user_unit_id', $fields->unit)
-                )
-                ->where('gi.packing_status', 2)
-                // ->when(isset($input['unit']) && count($input['unit']), function ($q) use ($input) {
-                //     $q->whereIn('gc.user_unit_id', $input['unit']);
-                // })
-                ->when($fields->date, function ($q) use ($fields) {
-                    $q->whereBetween('gc.challan_date', [$fields->date.' 00:00:01', $fields->date.' 23:59:59']);
-                })
-                ->when(!empty(request()->warehouse), 
-                    fn($q) => $q->where('b.warehouse_id', request()->warehouse)
-                )
-                // Buyer
-                ->when(!empty(request()->buyer), 
-                    fn($q) => $q->where(DB::raw('COALESCE(o.mr_buyer_b_id, gi.mr_buyer_b_id)'), request()->buyer)
-                )
-                // Item category
-                ->when(
-                    !empty(request()->item) && request()->item != -1,
-                    fn($q) => $q->whereIn('invs.item_id', $FPIItems[request()->item] ?? [])
-                )
-                // ->when(isset($input['warehouse_id']) && !empty($input['warehouse_id']), function ($q) use ($input) {
-                //         $q->where('b.warehouse_id', $input['warehouse_id']);
-                //     })
-                // ->groupBy('wb_key')
-                ->get()
-                ->keyBy('roll');
-        // dump($currentGSLIssue);
-
-        $currentGSLIssueChallan = DB::table("mbm_production.pr_challan_master as gc")
-                ->join('mbm_production.pr_challan_child_general as gcr','gc.id','gcr.pr_challan_master_id')
-                // ->join('mbm_store_inventory.fabric_color_rolls as fcr','gcr.fcr_id','fcr.id')
-                ->leftJoin('mbm_store_inventory.st_bin as b', 'gcr.bin_id', '=', 'b.id')
-                ->leftJoin('mbm_store_inventory.st_warehouse as w', 'b.warehouse_id', '=', 'w.id')
-                ->leftJoin('mr_order_entry as o', 'gcr.final_order_id', '=', 'o.order_id')
-                ->leftJoin('mbm_store_inventory.fabric_color_rolls as fcr', 'fcr.roll_no', 'gcr.roll_no')
-                ->join('mbm_store_inventory.st_inventory as invs', 'invs.roll', '=', 'fcr.roll_no')
-                ->leftJoin('mbm_store_inventory.gate_in as gi', 'fcr.gi_id', '=', 'gi.id')
-                ->select([
-                    'fcr.roll_no as roll',
-                    'o.order_code as order',
-                    'fcr.aw_clr_name',
-                    'fcr.aw_clr_addt_name',
-                    "fcr.art_id",
-                    "fcr.item_id",
-                    DB::raw('COALESCE(o.mr_buyer_b_id, gi.mr_buyer_b_id) as buyer_id'),
-                    'w.name AS warehouse',
-                    'b.name AS bin',
-                    'gi.challan_no as challan',
-                    'gi.gate_in_code',
-                    'gi.package',
-                    'gi.receive_date',
-                    'gcr.transfer_qty AS qty',
-                    DB::raw("
-                        CASE 
-                            WHEN invs.roll_stage = 1 THEN 'Inventory'
-                            WHEN invs.roll_stage = 2 THEN 'Stock'
-                            WHEN invs.roll_stage = 3 THEN 'Leftover'
-                            WHEN invs.roll_stage = 99 THEN 'Issued'
-                            ELSE 'Unknown'
-                        END AS stage
-                    ")
-                ])
-                ->when(
-                    !empty($fields->unit ?? []) && in_array(2, $fields->unit ?? []),
-                    fn($q) => $q->where('fcr.checked', 1)
-                )
-                ->when(
-                    !empty($fields->unit ?? []),
-                    fn($q) => $q->whereIn('gc.unit_id', $fields->unit)
-                )
-                ->where('gi.packing_status', 2)
-                // ->when(isset($input['unit']) && count($input['unit']), function ($q) use ($input) {
-                //     $q->whereIn('gc.unit_id', $input['unit']);
-                // })
-                ->when($fields->date, function ($q) use ($fields) {
-                    $q->whereBetween('gc.challan_date', [$fields->date.' 00:00:01', $fields->date.' 23:59:59']);
-                })
-                ->when(!empty(request()->warehouse), 
-                    fn($q) => $q->where('b.warehouse_id', request()->warehouse)
-                )
-                // Buyer
-                ->when(!empty(request()->buyer), 
-                    fn($q) => $q->where(DB::raw('COALESCE(o.mr_buyer_b_id, gi.mr_buyer_b_id)'), request()->buyer)
-                )
-                // Item category
-                ->when(
-                    !empty(request()->item) && request()->item != -1,
-                    fn($q) => $q->whereIn('invs.item_id', $FPIItems[request()->item] ?? [])
-                )
-                ->get()
-                ->keyBy('roll');
-                // dump($currentGSLIssueChallan);
-
-            // dd($currentGSLIssue, $currentGSLIssueChallan);
-
-            $currentGSLIssueMarged = $currentGSLIssue
-                ->merge($currentGSLIssueChallan)->keyBy('roll');
-
-                // dump($currentGSLIssueMarged);
-
-            $issue = $rollIssue->merge($currentGSLIssueMarged)->keyBy('roll');
-
-            // dump($issue);
-
-            $openingPlusReceive = $openingPlusReceive->map(function ($item, $key) use ($issue) {
-                if ($issue->has($key)) {
-                    $item->qty = $item->qty + $issue->get($key)->qty;
                 }
-                return $item;
-            });
 
-            // rdump($openingPlusReceive[25112011854]); rdump($issue[25112011854]);
+                // receive
+                $inprocessRcv = DB::table('mbm_store_inventory.fabric_color_rolls as fcr')
+                    ->leftJoin('mbm_store_inventory.st_bin as b', 'fcr.bin_id', '=', 'b.id')
+                    ->leftJoin('mbm_store_inventory.st_warehouse as w', 'fcr.warehouse_id', '=', 'w.id')
+                    ->leftJoin('mbm_store_inventory.gate_in as gi', 'gi.id', '=', 'fcr.gi_id')
+                    ->leftJoin('mr_order_entry as o1', 'o1.order_id', '=', 'fcr.order_id')
+                    ->leftJoin('mr_order_entry as o2', 'o2.order_id', '=', 'fcr.gi_order_id')
+                    ->leftJoin('mbm_store_inventory.st_inventory as invs', 'invs.roll', '=', 'fcr.roll_no')
+                    ->select([
+                        'fcr.roll_no as roll',
+                        DB::raw("COALESCE(o1.order_code, o2.order_code) AS `order`"),
+                        'fcr.aw_clr_name',
+                        'fcr.aw_clr_addt_name',
+                        "fcr.art_id",
+                        "fcr.item_id",
+                        DB::raw('COALESCE(o1.mr_buyer_b_id, o2.mr_buyer_b_id, gi.mr_buyer_b_id) as buyer_id'),
+                        'w.name as warehouse',
+                        'b.name as bin',
+                        'gi.challan_no as challan',
+                        'gi.gate_in_code',
+                        'gi.package',
+                        'gi.receive_date',
+                        DB::raw("COALESCE(NULLIF(fcr.act_yds, 0), fcr.inv_yds) as qty"),
+                        DB::raw("'Inprocess' AS stage")
+                    ])
+                    // Only rolls NOT in inventory
+                    ->whereNull('invs.roll')
+                    ->where(DB::raw("COALESCE(NULLIF(fcr.act_yds, 0), fcr.inv_yds)"), '>', 0)
+                    // Packing status = 2 (in-process)
+                    ->where('gi.receive_date', $fields->date)
+                    ->where('gi.packing_status', 2)
+                    // Unit filters
+                    ->when(
+                        !empty($fields->unit ?? []) && in_array(2, $fields->unit ?? []),
+                        fn($q) => $q->where('fcr.checked', 1)
+                    )
+                    ->when(
+                        !empty($fields->unit ?? []),
+                        fn($q) => $q->whereIn('fcr.unit_id', $fields->unit)
+                    )
+                    // Warehouse filter
+                    ->when(!empty(request()->warehouse), fn($q) => $q->where('b.warehouse_id', request()->warehouse))
+                    // Buyer filter
+                    ->when(!empty(request()->buyer), fn($q) => $q->where(
+                        DB::raw('COALESCE(o1.mr_buyer_b_id, o2.mr_buyer_b_id, gi.mr_buyer_b_id)'),
+                        request()->buyer
+                    ))
+                    // Item category filter (e.g. Fabric, Pocketing)
+                    ->when(
+                        !empty(request()->item) && request()->item != -1,
+                        fn($q) => $q->whereIn('fcr.item_id', $FPIItems[request()->item] ?? [])
+                    )
+                    ->get()->map(function($itm) use ($articles, $items, $buyers) {
+                        $itm->article = isset($articles[$itm->art_id]) && isset($articles[$itm->art_id]->art_name) ? $articles[$itm->art_id]->art_name : '';
+                        $itm->item = !empty($itm->item_id) ? $items[$itm->item_id]->item_name : '';
+                        $itm->buyer = isset($buyers[$itm->buyer_id]) && isset($buyers[$itm->buyer_id]->b_shortname) ? $buyers[$itm->buyer_id]->b_shortname : '';
 
-            // rdump("opening count: " . $openingPlusReceive->count());rdump("opening yds: ".$openingPlusReceive->sum('qty'));
-            $closing = $openingPlusReceive->diffKeys($issue);
+                        return $itm;
+                    })->keyBy('roll');
 
-            
-            // rdump("issuing count: " . $issue->count());rdump("issuing yds: ".$issue->sum('qty'));
-            // rdump($closing);
+                $inventoryRcv = DB::table('mbm_store_inventory.fabric_color_rolls as fcr')
+                    ->join('mbm_store_inventory.st_inventory as invs', 'invs.roll', '=', 'fcr.roll_no') // INNER JOIN
+                    ->leftJoin('mbm_store_inventory.st_bin as bin', 'fcr.bin_id', '=', 'bin.id')
+                    ->leftJoin('mbm_store_inventory.st_warehouse as w', 'fcr.warehouse_id', '=', 'w.id')
+                    ->leftJoin('mbm_store_inventory.gate_in as gi', 'gi.id', '=', 'fcr.gi_id')
+                    ->leftJoin('mr_order_entry as o', 'o.order_id', '=', 'invs.order_id')
+                    ->select([
+                        'fcr.roll_no as roll',
+                        'o.order_code as order',
+                        'fcr.aw_clr_name',
+                        'fcr.aw_clr_addt_name',
+                        "fcr.art_id",
+                        "fcr.item_id",
+                        DB::raw('COALESCE(o.mr_buyer_b_id, gi.mr_buyer_b_id) as buyer_id'),
+                        'w.name AS warehouse',
+                        'bin.name AS bin',
+                        'gi.challan_no as challan',
+                        'gi.gate_in_code',
+                        'gi.package',
+                        'gi.receive_date',
+                        'invs.remaining_qty AS qty',
+                        DB::raw("
+                            CASE 
+                                WHEN invs.roll_stage = 1 THEN 'Inventory'
+                                WHEN invs.roll_stage = 2 THEN 'Stock'
+                                WHEN invs.roll_stage = 3 THEN 'Leftover'
+                                WHEN invs.roll_stage = 99 THEN 'Issued'
+                                ELSE 'Unknown'
+                            END AS stage
+                        ")
+                    ])
+                    ->where('gi.receive_date', $fields->date)
+                    // ->where('invs.remaining_qty', '>', 0)
+                    ->whereIn('invs.roll_stage', [1,2,3,99])
+                    // Unit filters
+                    ->when(
+                        !empty($fields->unit ?? []) && in_array(2, $fields->unit ?? []),
+                        fn($q) => $q->where('fcr.checked', 1)
+                    )
+                    ->when(
+                        !empty($fields->unit ?? []),
+                        fn($q) => $q->whereIn('fcr.unit_id', $fields->unit)
+                    )
+                    // Warehouse
+                    ->when(!empty(request()->warehouse), 
+                        fn($q) => $q->where('bin.warehouse_id', request()->warehouse)
+                    )
+                    // Buyer
+                    ->when(!empty(request()->buyer), 
+                        fn($q) => $q->where(DB::raw('COALESCE(o.mr_buyer_b_id, gi.mr_buyer_b_id)'), request()->buyer)
+                    )
+                    // Item category
+                    ->when(
+                        !empty(request()->item) && request()->item != -1,
+                        fn($q) => $q->whereIn('fcr.item_id', $FPIItems[request()->item] ?? [])
+                    )
+                    ->get()->map(function($itm) use ($articles, $items, $buyers) {
+                        $itm->article = isset($articles[$itm->art_id]) && isset($articles[$itm->art_id]->art_name) ? $articles[$itm->art_id]->art_name : '';
+                        $itm->item = !empty($itm->item_id) ? $items[$itm->item_id]->item_name : '';
+                        $itm->buyer = isset($buyers[$itm->buyer_id]) && isset($items[$itm->item_id]->item_name) ? $buyers[$itm->buyer_id]->b_shortname : '';
 
+                        return $itm;
+                    })->keyBy('roll');
 
-            // rdump("closing count: " . $closing->count());rdump("closing yds: ".$closing->sum('qty'));
-            $closing = $closing->groupBy('stage')->map(function ($item) {
-                return $item->keyBy('roll');
-            });
-            // dd($closing);
+                $receive = $inprocessRcv->merge($inventoryRcv)->keyBy('roll');
 
-            $total = $closing->map(fn($q) => round($q->sum('qty'), 2));
-            $count = $closing->map(fn($q) => $q->count());
-            
-            // rdd($count, $total);
-            
-            
-            
-            $executionTime = round((microtime(true) - $start) * 1000, 2);
+                $openingPlusReceive = $opening->merge($receive)->keyBy('roll');
+                
+                $rollIssue = DB::table('mbm_store_inventory.st_issue_roll as sir')
+                    ->join('mbm_store_inventory.st_issue_details as sid','sir.issue_details_id','sid.id')
+                    ->join('mbm_store_inventory.st_issue as si', 'sid.issue_id', 'si.id')
+                    ->join('mbm_store_inventory.st_inventory as sinv','sir.roll_no','sinv.roll')
+                    ->join('mbm_store_inventory.fabric_color_rolls as fcr','sir.roll_no','fcr.roll_no')
+                    ->leftJoin('mbm_store_inventory.st_bin as bin', 'fcr.bin_id', '=', 'bin.id')
+                    ->leftJoin('mbm_store_inventory.st_warehouse as w', 'fcr.warehouse_id', '=', 'w.id')
+                    ->leftJoin('mbm_store_inventory.gate_in as gi', 'fcr.gi_id', '=', 'gi.id')
+                    ->leftJoin('mbm_store_inventory.st_bin as b', 'fcr.bin_id', '=', 'b.id')
+                    ->leftJoin('mr_order_entry as o', 'o.order_id', '=', 'sinv.order_id')
+                    ->select([
+                        'fcr.roll_no as roll',
+                        'o.order_code as order',
+                        'fcr.aw_clr_name',
+                        'fcr.aw_clr_addt_name',
+                        "fcr.art_id",
+                        "fcr.item_id",
+                        DB::raw('COALESCE(o.mr_buyer_b_id, gi.mr_buyer_b_id) as buyer_id'),
+                        'w.name AS warehouse',
+                        'bin.name AS bin',
+                        'gi.challan_no as challan',
+                        'gi.gate_in_code',
+                        'gi.package',
+                        'gi.receive_date',
+                        DB::raw('sinv.qty - IFNULL(sinv.remaining_qty,0) AS qty'),
+                        DB::raw("
+                            CASE 
+                                WHEN sinv.roll_stage = 1 THEN 'Inventory'
+                                WHEN sinv.roll_stage = 2 THEN 'Stock'
+                                WHEN sinv.roll_stage = 3 THEN 'Leftover'
+                                WHEN sinv.roll_stage = 99 THEN 'Issued'
+                                ELSE 'Unknown'
+                            END AS stage
+                        ")
+                    ])
+                    ->where('si.type',1)
+                    ->when($fields->date, function ($q) use ($fields) {
+                        $q->where('si.issue_date', $fields->date);
+                    })
+                    ->when(
+                        !empty($fields->unit ?? []) && in_array(2, $fields->unit ?? []),
+                        fn($q) => $q->where('fcr.checked', 1)
+                    )
+                    ->when(
+                        !empty($fields->unit ?? []),
+                        fn($q) => $q->whereIn('fcr.unit_id', $fields->unit)
+                    )
+                    ->when(
+                        !empty($fields->unit ?? []),
+                        fn($q) => $q->whereIn('si.unit_id', $fields->unit)
+                    )
+                    ->where('gi.packing_status', 2)
+                    ->when(!empty(request()->buyer), 
+                        fn($q) => $q->where(DB::raw('COALESCE(o.mr_buyer_b_id, gi.mr_buyer_b_id)'), request()->buyer)
+                    )
+                    ->when(!empty(request()->warehouse), 
+                        fn($q) => $q->where('bin.warehouse_id', request()->warehouse)
+                    )
+                    ->when(
+                        !empty(request()->item) && request()->item != -1,
+                        fn($q) => $q->whereIn('fcr.item_id', $FPIItems[request()->item] ?? [])
+                    )
+                    ->get()
+                    // dd($rollIssue);
+                    ->map(function($itm) use ($articles, $items, $buyers) {
+                        $itm->article = isset($articles[$itm->art_id]) && isset($articles[$itm->art_id]->art_name) ? $articles[$itm->art_id]->art_name : '';
+                        $itm->item = !empty($itm->item_id) ? $items[$itm->item_id]->item_name : '';
+                        $itm->buyer = isset($buyers[$itm->buyer_id]) && isset($items[$itm->item_id]->item_name) ? $buyers[$itm->buyer_id]->b_shortname : '';
 
-            return response()->json([
-                "execution_time" => 'getRollInformations executed in ' . $executionTime . ' ms', 
-                "status" => "success",
-                "message" => "Opening rolls retrieve successfully!",
-                "data" => [
-                    "title" => "Opening Rolls",
-                    "details" => $closing->map(function ($item) {
-                        return $item->values();
-                    }),
-                    "summary" => [
-                        "details" => [
-                            "total" => $total,
-                            "count" => $count,
-                        ],
-                        "total" => round($total->sum(), 2),
-                        "count" => $count->sum(),
+                        return $itm;
+                    })->keyBy('roll');
+
+                $currentGSLIssue = DB::table("mbm_store_inventory.gsl_challans as gc")
+                    ->join('mbm_store_inventory.gsl_challan_rolls as gcr','gc.id','gcr.gc_id')
+                    // ->join('mbm_store_inventory.fabric_color_rolls as fcr','gcr.fcr_id','fcr.id')
+                    ->leftJoin('mbm_store_inventory.st_bin as b', 'gcr.bin_id', '=', 'b.id')
+                    ->leftJoin('mbm_store_inventory.st_warehouse as w', 'b.warehouse_id', '=', 'w.id')
+                    ->leftJoin('mr_order_entry as o', 'gcr.final_order_id', '=', 'o.order_id')
+                    ->leftJoin('mbm_store_inventory.fabric_color_rolls as fcr', 'fcr.roll_no', 'gcr.roll_no')
+                    ->leftJoin('mbm_store_inventory.st_inventory as invs', 'invs.roll', 'fcr.roll_no')
+                    ->leftJoin('mbm_store_inventory.gate_in as gi', 'fcr.gi_id', '=', 'gi.id')
+                    ->select([
+                        'fcr.roll_no as roll',
+                        'o.order_code as order',
+                        'fcr.aw_clr_name',
+                        'fcr.aw_clr_addt_name',
+                        "fcr.art_id",
+                        "fcr.item_id",
+                        DB::raw('COALESCE(o.mr_buyer_b_id, gi.mr_buyer_b_id) as buyer_id'),
+                        'w.name AS warehouse',
+                        'b.name AS bin',
+                        'gi.challan_no as challan',
+                        'gi.gate_in_code',
+                        'gi.package',
+                        'gi.receive_date',
+                        'gcr.transfer_qty AS qty',
+                        DB::raw("
+                            CASE 
+                                WHEN invs.roll_stage = 1 THEN 'Inventory'
+                                WHEN invs.roll_stage = 2 THEN 'Stock'
+                                WHEN invs.roll_stage = 3 THEN 'Leftover'
+                                WHEN invs.roll_stage = 99 THEN 'Issued'
+                                ELSE 'Unknown'
+                            END AS stage
+                        ")
+                    ])
+                    ->when(
+                        !empty($fields->unit ?? []) && in_array(2, $fields->unit ?? []),
+                        fn($q) => $q->where('fcr.checked', 1)
+                    )
+                    ->when(
+                        !empty($fields->unit ?? []),
+                        fn($q) => $q->whereIn('gc.user_unit_id', $fields->unit)
+                    )
+                    ->where('gi.packing_status', 2)
+                    // ->when(isset($input['unit']) && count($input['unit']), function ($q) use ($input) {
+                    //     $q->whereIn('gc.user_unit_id', $input['unit']);
+                    // })
+                    ->when($fields->date, function ($q) use ($fields) {
+                        $q->whereBetween('gc.challan_date', [$fields->date.' 00:00:01', $fields->date.' 23:59:59']);
+                    })
+                    ->when(!empty(request()->warehouse), 
+                        fn($q) => $q->where('b.warehouse_id', request()->warehouse)
+                    )
+                    // Buyer
+                    ->when(!empty(request()->buyer), 
+                        fn($q) => $q->where(DB::raw('COALESCE(o.mr_buyer_b_id, gi.mr_buyer_b_id)'), request()->buyer)
+                    )
+                    // Item category
+                    ->when(
+                        !empty(request()->item) && request()->item != -1,
+                        fn($q) => $q->whereIn('invs.item_id', $FPIItems[request()->item] ?? [])
+                    )
+                    // ->when(isset($input['warehouse_id']) && !empty($input['warehouse_id']), function ($q) use ($input) {
+                    //         $q->where('b.warehouse_id', $input['warehouse_id']);
+                    //     })
+                    // ->groupBy('wb_key')
+                    ->get()
+                    ->keyBy('roll');
+
+                $currentGSLIssueChallan = DB::table("mbm_production.pr_challan_master as gc")
+                    ->join('mbm_production.pr_challan_child_general as gcr','gc.id','gcr.pr_challan_master_id')
+                    // ->join('mbm_store_inventory.fabric_color_rolls as fcr','gcr.fcr_id','fcr.id')
+                    ->leftJoin('mbm_store_inventory.st_bin as b', 'gcr.bin_id', '=', 'b.id')
+                    ->leftJoin('mbm_store_inventory.st_warehouse as w', 'b.warehouse_id', '=', 'w.id')
+                    ->leftJoin('mr_order_entry as o', 'gcr.final_order_id', '=', 'o.order_id')
+                    ->leftJoin('mbm_store_inventory.fabric_color_rolls as fcr', 'fcr.roll_no', 'gcr.roll_no')
+                    ->join('mbm_store_inventory.st_inventory as invs', 'invs.roll', '=', 'fcr.roll_no')
+                    ->leftJoin('mbm_store_inventory.gate_in as gi', 'fcr.gi_id', '=', 'gi.id')
+                    ->select([
+                        'fcr.roll_no as roll',
+                        'o.order_code as order',
+                        'fcr.aw_clr_name',
+                        'fcr.aw_clr_addt_name',
+                        "fcr.art_id",
+                        "fcr.item_id",
+                        DB::raw('COALESCE(o.mr_buyer_b_id, gi.mr_buyer_b_id) as buyer_id'),
+                        'w.name AS warehouse',
+                        'b.name AS bin',
+                        'gi.challan_no as challan',
+                        'gi.gate_in_code',
+                        'gi.package',
+                        'gi.receive_date',
+                        'gcr.transfer_qty AS qty',
+                        DB::raw("
+                            CASE 
+                                WHEN invs.roll_stage = 1 THEN 'Inventory'
+                                WHEN invs.roll_stage = 2 THEN 'Stock'
+                                WHEN invs.roll_stage = 3 THEN 'Leftover'
+                                WHEN invs.roll_stage = 99 THEN 'Issued'
+                                ELSE 'Unknown'
+                            END AS stage
+                        ")
+                    ])
+                    ->when(
+                        !empty($fields->unit ?? []) && in_array(2, $fields->unit ?? []),
+                        fn($q) => $q->where('fcr.checked', 1)
+                    )
+                    ->when(
+                        !empty($fields->unit ?? []),
+                        fn($q) => $q->whereIn('gc.unit_id', $fields->unit)
+                    )
+                    ->where('gi.packing_status', 2)
+                    // ->when(isset($input['unit']) && count($input['unit']), function ($q) use ($input) {
+                    //     $q->whereIn('gc.unit_id', $input['unit']);
+                    // })
+                    ->when($fields->date, function ($q) use ($fields) {
+                        $q->whereBetween('gc.challan_date', [$fields->date.' 00:00:01', $fields->date.' 23:59:59']);
+                    })
+                    ->when(!empty(request()->warehouse), 
+                        fn($q) => $q->where('b.warehouse_id', request()->warehouse)
+                    )
+                    // Buyer
+                    ->when(!empty(request()->buyer), 
+                        fn($q) => $q->where(DB::raw('COALESCE(o.mr_buyer_b_id, gi.mr_buyer_b_id)'), request()->buyer)
+                    )
+                    // Item category
+                    ->when(
+                        !empty(request()->item) && request()->item != -1,
+                        fn($q) => $q->whereIn('invs.item_id', $FPIItems[request()->item] ?? [])
+                    )
+                    ->get()
+                    ->keyBy('roll');
+
+                $currentGSLIssueMarged = $currentGSLIssue
+                    ->merge($currentGSLIssueChallan)->keyBy('roll');
+
+                $issue = $rollIssue->merge($currentGSLIssueMarged)->keyBy('roll');
+
+                $openingPlusReceive = $openingPlusReceive->map(function ($item, $key) use ($issue) {
+                    if ($issue->has($key)) {
+                        $item->qty = $item->qty + $issue->get($key)->qty;
+                    }
+                    return $item;
+                });
+
+                $closing = $openingPlusReceive->diffKeys($issue);
+
+                $closing = $closing->groupBy('stage')->map(function ($item) {
+                    return $item->keyBy('roll');
+                });
+
+                $total = $closing->map(fn($q) => round($q->sum('qty'), 2));
+                $count = $closing->map(fn($q) => $q->count());
+                
+                $executionTime = round((microtime(true) - $start) * 1000, 2);
+
+                return response()->json([
+                    "execution_time" => 'getRollInformations executed in ' . $executionTime . ' ms', 
+                    "status" => "success",
+                    "message" => "Opening rolls retrieve successfully!",
+                    "data" => [
+                        "title" => "Opening Rolls",
+                        "details" => $closing->map(function ($item) {
+                            return $item->values();
+                        }),
+                        "summary" => [
+                            "details" => [
+                                "total" => $total,
+                                "count" => $count,
+                            ],
+                            "total" => round($total->sum(), 2),
+                            "count" => $count->sum(),
+                        ]
                     ]
-                ]
-            ], 200);
+                ], 200);
+            }
+        } catch (\Exception $th) {
+            return response()->json([
+                'status' => 'error',
+                'message' => $th->getMessage()
+            ], 400);
         }
-        // } catch (\Exception $th) {
-        //     dd($th->getMessage());
-        // }
-        // dd(json_decode($request->fields));
     }
 
     public function rollInformations(Request $request)

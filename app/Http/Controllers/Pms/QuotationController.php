@@ -217,7 +217,108 @@ class QuotationController extends Controller
         }else{
             return $this->backWithError('Quotation already sent for approval');
         }
+    }
 
+    public function store(Request $request)
+    {
+        // dd($request->all());
+        $request->validate([
+            'currency_id' => ['required'],
+            'quotation_date' => ['required', 'date'],
+            // 'reference_no' => 'required|max:15|unique:pms.quotations',
+            "supplier_id"    => "required",
+            "supplier_id.*"  => "exists:mr_supplier,sup_id",
+            "request_proposal_id"    => "required",
+            "request_proposal_id.*"  => "exists:pms.request_proposals,id",
+            'sum_of_subtoal' => 'required',
+            'discount' => 'nullable',
+            'vat' => 'nullable',
+            'gross_price' => 'required',
+            'type' => 'required|in:online,manual',
+        ]);
+
+        $type=$request->type;
+        $modal=Quotations::where([
+            'supplier_id'=>$request->supplier_id,
+            'request_proposal_id'=>$request->request_proposal_id,
+            'type'=>$type
+        ])->first();
+
+        if(!empty($modal)){
+            return $this->backWithError('Already generate a quotation using this supplier!!');
+        }
+
+        DB::beginTransaction();
+        try {
+            $prefix = $request->prefix;
+
+            $refNo =  uniqueCode(16,$prefix,'pms.quotations','id');
+
+            if(Quotations::where('reference_no',$refNo)->exists())
+            {
+                $ref_no = explode('-',$refNo);
+                $refNo = $ref_no[0].'-'.$ref_no[1].'-'.$ref_no[2].'-'.($ref_no+1);
+            }
+
+            $quotationFilePath='';
+            if ($request->hasFile('quotation_file'))
+            {
+                $quotationFilePath=$this->fileUpload($request->file('quotation_file'),'upload/quotation/pdf-file');
+            }
+
+            $quotation=Quotations::create([
+                'supplier_id'=>$request->supplier_id,
+                'request_proposal_id'=>$request->request_proposal_id,
+                'reference_no'=>$refNo,
+                'quotation_date'=>date('Y-m-d',strtotime($request->quotation_date)),
+                'exchange_rate_id'=>getExchangeRates($request->currency_id)['rate']->id,
+                'total_price'=>$request->sum_of_subtoal,
+                'discount'=>$request->discount,
+                'vat'=>$request->vat==null?0:$request->vat,
+                'tax_percentage'=> $request->tax_percentage == 'on' ? $request->tax : '',
+                'tax' => $request->tax_amount,
+                'gross_price'=>$request->gross_price,
+                'status'=>'active',
+                'type'=>$type,
+                'quotation_file'=>$quotationFilePath
+            ]);
+
+            foreach ($request->product_id as $i=>$product_id){
+                $quotationItemsInput[]=[
+                    'quotation_id'=>$quotation->id,
+                    'product_id'=>$product_id,
+                    'unit_price'=>$request->unit_price[$product_id],
+                    'qty'=>$request->qty[$product_id],
+                    'sub_total_price'=>$request->sub_total_price[$product_id],
+                    'discount'=>$request->item_discount_percent[$product_id]==null?0:$request->item_discount_percent[$product_id],
+                    'discount_amount'=>$request->item_discount_amount[$product_id],
+
+                    'vat_percentage' => isset($request->form_data[$product_id]['vat_percentage']) && $request->form_data[$product_id]['vat_percentage'] == 'on' ? $request->product_vat[$product_id] : 0,
+                    'vat' => $request->sub_total_vat_price[$product_id],
+
+                    // 'vat_percentage'=>$request->product_vat[$product_id],
+                    // 'vat'=>$request->sub_total_vat_price[$product_id],
+                    'total_price'=>($request->sub_total_price[$product_id]-$request->item_discount_amount[$product_id])+$request->sub_total_vat_price[$product_id],
+                    'created_at'=>date('Y-m-d h:i:s'),
+                    'product_type' => $request->product_type[$product_id] ?? 1,
+                ];
+            }
+            // dd($quotationItemsInput);
+
+            //Quotation items insert.
+            QuotationsItems::insert($quotationItemsInput);
+
+            if (!is_null($request->payment_term_id)) {
+                $this->storeSupplierPaymentTerm($quotation->id, $request);
+            }
+
+            DB::commit();
+            return $this->backWithSuccess('Quotation Generated Successfully');
+        }
+        catch (Throwable $th){
+            DB::rollback();
+            return $this->backWithError($th->getMessage());
+        }
     }
 
     public function update(Request $request)
@@ -706,103 +807,6 @@ class QuotationController extends Controller
      * @param  \Illuminate\Http\Request  $request
      * @return \Illuminate\Http\Response
      */
-
-    public function store(Request $request)
-    {
-        // dd($request->all());
-        $request->validate([
-            'currency_id' => ['required'],
-            'quotation_date' => ['required', 'date'],
-            // 'reference_no' => 'required|max:15|unique:pms.quotations',
-            "supplier_id"    => "required",
-            "supplier_id.*"  => "exists:mr_supplier,sup_id",
-            "request_proposal_id"    => "required",
-            "request_proposal_id.*"  => "exists:pms.request_proposals,id",
-            'sum_of_subtoal' => 'required',
-            'discount' => 'nullable',
-            'vat' => 'nullable',
-            'gross_price' => 'required',
-            'type' => 'required|in:online,manual',
-        ]);
-
-        $type=$request->type;
-        $modal=Quotations::where([
-            'supplier_id'=>$request->supplier_id,
-            'request_proposal_id'=>$request->request_proposal_id,
-            'type'=>$type
-        ])->first();
-
-        if(!empty($modal)){
-            return $this->backWithError('Already generate a quotation using this supplier!!');
-        }
-
-        DB::beginTransaction();
-        try {
-            $prefix = $request->prefix;
-
-            $refNo =  uniqueCode(16,$prefix,'pms.quotations','id');
-
-            if(Quotations::where('reference_no',$refNo)->exists())
-            {
-                $ref_no = explode('-',$refNo);
-                $refNo = $ref_no[0].'-'.$ref_no[1].'-'.$ref_no[2].'-'.($ref_no+1);
-            }
-
-            $quotationFilePath='';
-            if ($request->hasFile('quotation_file'))
-            {
-                $quotationFilePath=$this->fileUpload($request->file('quotation_file'),'upload/quotation/pdf-file');
-            }
-
-            $quotation=Quotations::create([
-                'supplier_id'=>$request->supplier_id,
-                'request_proposal_id'=>$request->request_proposal_id,
-                'reference_no'=>$refNo,
-                'quotation_date'=>date('Y-m-d',strtotime($request->quotation_date)),
-                'exchange_rate_id'=>getExchangeRates($request->currency_id)['rate']->id,
-                'total_price'=>$request->sum_of_subtoal,
-                'discount'=>$request->discount,
-                'vat'=>$request->vat==null?0:$request->vat,
-                'tax_percentage'=> $request->tax_percentage == 'on' ? $request->tax : '',
-                'tax' => $request->tax_amount,
-                'gross_price'=>$request->gross_price,
-                'status'=>'active',
-                'type'=>$type,
-                'quotation_file'=>$quotationFilePath
-            ]);
-
-            foreach ($request->product_id as $i=>$product_id){
-                $quotationItemsInput[]=[
-                    'quotation_id'=>$quotation->id,
-                    'product_id'=>$product_id,
-                    'unit_price'=>$request->unit_price[$product_id],
-                    'qty'=>$request->qty[$product_id],
-                    'sub_total_price'=>$request->sub_total_price[$product_id],
-                    'discount'=>$request->item_discount_percent[$product_id]==null?0:$request->item_discount_percent[$product_id],
-                    'discount_amount'=>$request->item_discount_amount[$product_id],
-                    'vat_percentage'=>$request->product_vat[$product_id],
-                    'vat'=>$request->sub_total_vat_price[$product_id],
-                    'total_price'=>($request->sub_total_price[$product_id]-$request->item_discount_amount[$product_id])+$request->sub_total_vat_price[$product_id],
-                    'created_at'=>date('Y-m-d h:i:s'),
-                    'product_type' => $request->product_type[$product_id] ?? 1,
-                ];
-            }
-
-            //Quotation items insert.
-            QuotationsItems::insert($quotationItemsInput);
-
-            if (!is_null($request->payment_term_id)) {
-                $this->storeSupplierPaymentTerm($quotation->id, $request);
-            }
-
-            DB::commit();
-            return $this->backWithSuccess('Quotation Generated Successfully');
-        }
-        catch (Throwable $th){
-            DB::rollback();
-            return $this->backWithError($th->getMessage());
-        }
-    }
 
     public function storeSupplierPaymentTerm($quotationId,$request){
      SupplierPaymentTerm::create(

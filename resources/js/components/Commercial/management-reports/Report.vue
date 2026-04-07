@@ -1619,6 +1619,36 @@
             </div>
             <!-- End ::  Monthly Plan Report -->
 
+            <!-- Start :: Fund Position Forecasting Report -->
+            <div v-else-if="fields.report_type === 'fund_position_forecasting_report'">
+                <div class="row" v-if="loader">
+                    <div class="col">
+                        <div class="panel">
+                            <div class="panel-body pt-5">
+                                <div class="pageload report-section-fixed">
+                                    <div class="animationLoading">
+                                        <div id="container-loader">
+                                            <div id="one"></div>
+                                            <div id="two"></div>
+                                            <div id="three"></div>
+                                        </div>
+                                        <div id="four"></div>
+                                        <div id="five"></div>
+                                        <div id="six"></div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div v-else class="row">
+                    <div class="col-sm-12 pt-0" id="printImportMonitoringArea">
+                        <div class="panel">
+                            Comming Soon...
+                        </div>
+                    </div>
+                </div>
+            </div>
             <!-- Start :: Monthly Receivable As Per Plan Report -->
             <div v-else-if="fields.report_type === 'monthly_receivable_as_per_plan'">
                 <div class="row" v-if="loader">

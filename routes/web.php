@@ -363,7 +363,7 @@ Route::get('/production/overall-eff-data', 'Production\GroupStatusController@eff
 Route::get('/production/overall-hr-data', 'Production\GroupStatusController@hrData');
 Route::get('/production/overall-ot-details-report', 'Production\GroupStatusController@otDetailsData');
 Route::get('/production/overall-hr-absent-data', 'Production\GroupStatusController@hrAbsentData');
-Route::get('/production/hr-report-absent-details', 'Production\GroupStatusController@hrAbsentDetailsData');
+
 Route::get('/production/overall-target-achieve-data', 'Production\GroupStatusController@shipData');
 Route::get('/production/buyer-wise-po-list', 'Production\GroupStatusController@byrData');
 Route::get('/production/target-shipment-details', 'Production\GroupStatusController@targetShipDetails');
@@ -376,6 +376,10 @@ Route::get('/hr/hr-all-summary-data', 'Hr\DashboardReportController@summaryData'
 Route::get('/hr/department-breakdown-data', 'Hr\DashboardReportController@departmentBreakdown');
 Route::get('/hr/employee-by-subsection', 'Hr\DashboardReportController@employees');
 Route::get('/hr/subsection-breakdown-data', 'Hr\DashboardReportController@subsectionBreakdown');
+
+Route::post('/hr/absent-chart-category-wise', 'Hr\DashboardReportController@hrAbsentChart');
+
+Route::get('/production/hr-report-absent-details', 'Hr\DashboardReportController@hrAbsentDetailsData');
 
 Route::get('ind_eng/top_sheet_data', 'MachineInventory\TopSheetController@getTopSheetData');
 Route::get('ind_eng/top_sheet_pdf_download', 'MachineInventory\TopSheetController@pdfDownload');

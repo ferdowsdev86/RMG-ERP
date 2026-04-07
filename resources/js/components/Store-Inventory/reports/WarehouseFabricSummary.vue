@@ -1105,6 +1105,11 @@ export default {
                     this.loading = false;
                     console.log(res.data);
                 })
+                .catch(err => {
+                    if (err && err.response && err.response.data && err.response.data.message) {
+                        $.notify(err.response.data.message, "error");
+                    }
+                })
         },
         rollInformation(warehouse_name,buyer_data)
         {

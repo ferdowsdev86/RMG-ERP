@@ -375,6 +375,9 @@ class SalesContractController extends Controller
                 ->whereIn("m.order_id", $amendOderList)
 
                 ->orderBy("m.order_delivery_date", "ASC");
+            if(!empty($amendOderList)) {
+                $amendmentOrderQuery->orWhereIn('m.order_id', $amendOderList);
+            }
             // if ($request->buyer_id != 68 && $request->buyer_id != 44) {
             //     $amendmentOrderQuery->where("m.unit_id", $request->unit_id);
             // }
@@ -529,7 +532,9 @@ class SalesContractController extends Controller
             // if ($request->buyer_id != 68 && $request->buyer_id != 44) {
             //     $query->where("m.unit_id", $request->unit_id);
             // }
-
+            if(!empty($amendOderList)) {
+                $query->orWhereIn('m.order_id', $amendOderList);
+            }
             $orderQuery = $query->get()->keyBy("order_id");
 
             // dd($orderQuery);
@@ -584,7 +589,9 @@ class SalesContractController extends Controller
             // if ($request->buyer_id != 68 && $request->buyer_id != 44) {
             //     $contractOrderQuery->where("m.unit_id", $request->unit_id);
             // }
-
+            if(!empty($amendOderList)) {
+                $contractOrderQuery->orWhereIn('m.order_id', $amendOderList);
+            }
             $salesOrder = $contractOrderQuery->get()->keyBy("order_id");
 
             $orderInfo = array_merge(

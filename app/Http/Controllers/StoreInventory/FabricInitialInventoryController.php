@@ -138,29 +138,27 @@ class FabricInitialInventoryController extends Controller
                 throw new UserDisplayableException("Warehouse required!");
             }
 
-            // // 🔹 Commercial Gate-In → always allowed
-            // if (!is_null($gateIn->import_master_id)) {
-            //     return $this->applyWarehouse($gateIn, $warehouse);
-            // }
-
-            // // 🔹 Local Gate-In
-            // if ($gateIn->packing_status == 2) {  // already saved
-            //     if (!is_null($gateIn->warehouse_id)) {
-            //         throw new UserDisplayableException(
-            //             "The local challan has already been saved! Please draft them before setting warehouse."
-            //         );
-            //     }
-            // }
-
             // 🔹 If local + not saved OR warehouse not set → allow
-            $this->applyWarehouse($gateIn, $warehouse);
+            // $this->applyWarehouse($gateIn, $warehouse);
+            if (!in_array($warehouse->unit_id, auth()->user()->unit_permissions())) {
+                throw new UserDisplayableException("Unit permission required!");
+            }
+
+            $gateIn->warehouse_id = $warehouse->id;
+            $gateIn->save();
+
+            DB::table("mbm_store_inventory.fabric_color_rolls")
+                ->where("gi_id", $gateIn->id)
+                ->where("unit_id", $warehouse->unit_id)
+                ->where("warehouse_id", NULL)
+                ->update(['warehouse_id' => $warehouse->id]);
+
+            DB::commit();
 
             return response()->json([
                 'status' => 'success',
                 'message' => "Warehouse setting successful!"
             ]);
-
-            DB::commit();
         } catch (Exception $exception) {
             DB::rollBack();
 
@@ -177,8 +175,15 @@ class FabricInitialInventoryController extends Controller
             throw new UserDisplayableException("Unit permission required!");
         }
 
+        // dump($gateIn->warehouse_id);
         $gateIn->warehouse_id = $warehouse->id;
         $gateIn->save();
+        // dump($gateIn->warehouse_id);
+
+        // dd(DB::table("mbm_store_inventory.fabric_color_rolls")
+        //     ->where("gi_id", $gateIn->id)
+        //     ->where("unit_id", $warehouse->unit_id)
+        //     ->where("warehouse_id", NULL)->get());
 
         DB::table("mbm_store_inventory.fabric_color_rolls")
             ->where("gi_id", $gateIn->id)

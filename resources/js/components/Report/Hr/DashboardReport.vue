@@ -430,37 +430,7 @@
                         
                     </div>
                 </div>
-                <!-- <div class="col-2">
-                    <div class="panel mb-0">
-                            <div class="panel-heading">
-                                
-                            </div>
-                            <div class="panel-body position-relative">
-                                <div style="width: 100%; height: 280px; overflow: auto;">
-                                    <table class="table table-sm table-bordered w-100 mb-1">
-                                        <thead class="table-dark">
-                                            <tr class="sticky-head-dark">
-                                                <th class="text-center text-white">Date</th>
-                                                <th class="text-center text-white">Absent</th>
-                                                <th nowrap class="text-center text-white">Absent(%)</th>
-
-                                            </tr>
-                                        </thead>
-                                        <tbody>
-                                            <template v-for="(abs, k) in load_absent_data.date_wise_absent_summary">
-                                                <tr>
-                                                    <td nowrap class="text-center table-active">{{ k }}</td>
-                                                    <td class="text-center">{{ abs.absent_count }}</td>
-                                                    <td class="text-center">{{ parseFloat(abs.absent_percent).toFixed(2) }}%</td>
-                                                </tr>
-                                            </template>
-                                        </tbody>
-                                    </table>
-                                </div>
-                            </div>
-                            <div v-if="load_absent_data.loader" class="overlay"></div>
-                        </div>
-                </div> -->
+                
             </div>
             <!-- <div class="sunburst-modal">
               <div ref="floorChart" style="width: 100%; height: 900px; margin: 0 auto;"></div>
@@ -1055,21 +1025,42 @@
         </div>
         <!-- absent details -->
         <div class="modal right fade" id="absentDetailsModal" tabindex="-1" role="dialog" aria-labelledby="absentDetailsModal">
-          <div class="modal-dialog modal-lg right-modal-absent" role="document" >
+          <div class="modal-dialog modal-lg " :class="{
+                    'right-modal-absent': !load_absent_data.display_category,
+                    'right-modal-width': load_absent_data.display_category
+                  }"
+                role="document" >
             <div class="modal-content">
                 <div class="modal-header">
                     <div class="row w-100">
-                        <div class="col-md-8 d-flex">
+                        <div class="col-md-10 d-flex">
                             <template>
                                 <a class="view prev_btn-job" data-toggle="tooltip" @click="closeModal('absentDetailsModal')" data-placement="top" title="" data-original-title="Back to Report">
                                 <i class="las la-chevron-left"></i>
                                 </a>
                                 <h5 class="modal-title right-modal-title text-center capitalize" id="modal-title-common"> Absent Summary </h5>
-                                <!-- <a class="btn btn-sm btn-outline-success ml-5 mr-5" @click="printReport('att-result-content')"><i class="fa fa-print"></i> Print</a>
-                                <a @click="excelDownload('att-result-content', 'Attendance-Report')" class="btn btn-sm btn-outline-primary ml-5 mr-5"><i class="fa fa-file-excel-o"></i> Excel</a> -->
+                                <template v-if="!load_absent_data.loader">
+                                    <a
+                                        @click.prevent="load_absent_data.display_mode !== 'chart' && onClickChangeMode('chart')"
+                                        class="btn btn-sm ml-2 mr-2"
+                                        :class="load_absent_data.display_mode == 'chart' ? 'btn-success' : 'btn-outline-success'"
+                                        :disabled="load_absent_data.display_mode == 'chart'"
+                                    >
+                                        <i class="fa fa-bar-chart" aria-hidden="true"></i> Chart
+                                    </a>
+
+                                    <a
+                                        @click.prevent="load_absent_data.display_mode !== 'table' && onClickChangeMode('table')"
+                                        class="btn btn-sm ml-2 mr-2"
+                                        :class="load_absent_data.display_mode == 'table' ? 'btn-success' : 'btn-outline-success'"
+                                        :disabled="load_absent_data.display_mode == 'table'"
+                                    >
+                                      <i class="fa fa-table" aria-hidden="true"></i> Table
+                                    </a>
+                                </template>
                             </template>
                         </div>
-                        <div class="col-md-4 d-flex justify-content-end">
+                        <div class="col-md-2 d-flex justify-content-end">
                             <div>
                                 <button type="button" class="close" data-dismiss="modal" aria-label="Close">
                                 <span aria-hidden="true">&times;</span>
@@ -1088,19 +1079,39 @@
                         <div class="modal-content-result" id="att-result-content" style="margin-top: 10px;">
                             <div class="filter-content">
                                 <div class="row">
-                                    <div class="col-5">
+                                    <div class="col">
                                         <input type="date" v-model="fields.start_date" class="form-control" placeholder="Enter start date">
                                     </div>
-                                    <div class="col-5">
+                                    <div class="col">
                                         <input type="date" v-model="fields.end_date" :max="today" class="form-control" placeholder="Enter start date">
                                     </div>
                                     <div class="col-2">
                                         <a @click="loadAbsentData" class="btn btn-sm btn-outline-success"><i class="fa fa-search"></i></a>
                                     </div>
+                                    <template v-if="load_absent_data.display_category != null">
+                                        <div class="col-2"></div>
+                                        <div class="col">
+                                            <a
+                                              @click.prevent="load_absent_data.display_category !== 'department' && onClickChangeCategory('department')"
+                                              class="btn btn-sm ml-2 mr-2"
+                                              :class="load_absent_data.display_category == 'department' ? 'btn-primary' : 'btn-outline-primary'"
+                                            >
+                                              <i class="fa fa-area-chart"></i> Department
+                                            </a>
+
+                                            <a
+                                              @click.prevent="load_absent_data.display_category !== 'floor' && onClickChangeCategory('floor')"
+                                              class="btn btn-sm ml-2 mr-2"
+                                              :class="load_absent_data.display_category == 'floor' ? 'btn-primary' : 'btn-outline-primary'"
+                                            >
+                                              <i class="fa fa-area-chart"></i> Floor
+                                            </a>
+                                        </div>
+                                    </template>
                                 </div>
                             </div>
                             <br>
-                            <div class="load_content">
+                            <div v-if="load_absent_data.display_mode == 'table'" class="load_content">
                                 <div style="width: 100%;">
                                     <table class="table table-sm table-bordered w-100 mb-1">
                                         <thead class="table-dark">
@@ -1129,7 +1140,69 @@
                                         </tbody>
                                     </table>
                                 </div>
-                            </div>                            
+                            </div>
+                            <template v-else>
+                                <template v-if="load_absent_data.display_category == null">
+                                    <div>
+                                        <a
+                                          @click.prevent="load_absent_data.display_category !== 'department' && onClickChangeCategory('department')"
+                                          class="btn btn-sm ml-2 mr-2"
+                                          :class="load_absent_data.display_category == 'department' ? 'btn-primary' : 'btn-outline-primary'"
+                                        >
+                                          <i class="fa fa-area-chart"></i> Department
+                                        </a>
+
+                                        <a
+                                          @click.prevent="load_absent_data.display_category !== 'floor' && onClickChangeCategory('floor')"
+                                          class="btn btn-sm ml-2 mr-2"
+                                          :class="load_absent_data.display_category == 'floor' ? 'btn-primary' : 'btn-outline-primary'"
+                                        >
+                                          <i class="fa fa-area-chart"></i> Floor
+                                        </a>
+                                    </div>
+                                </template>
+                                <template v-if="load_absent_data.display_category == 'floor'">
+                                    <div>
+                                        <!-- FLOOR VIEW -->
+                                        <div v-if="load_absent_data.display_category == 'floor'">
+
+                                          <!-- FLOOR TABS -->
+                                          <div class="mb-3">
+                                            <button
+                                              v-for="(floor, index) in load_absent_data.category_wise_data"
+                                              :key="floor.floor + '-' + index"
+                                              @click="selectFloor(index)"
+                                              :class="activeAbsentFloor === index ? 'btn btn-primary' : 'btn btn-outline-primary'"
+                                              class="btn btn-sm mr-2"
+                                            >
+                                              {{ floor.floor }}
+                                            </button>
+                                          </div>
+
+                                          <!-- LINES -->
+                                          <div v-if="currentFloor" style="height: calc(75vh); overflow: auto;">
+                                            <div
+                                              v-for="(line, lIndex) in currentFloor.lines"
+                                              :key="line.line + '-' + lIndex"
+                                              class="mb-5"
+                                            >
+                                              <h5>Line {{ line.line }}</h5>
+
+                                              <div
+                                                :id="'chart-' + activeAbsentFloor + '-' + lIndex"
+                                                :key="'chart-div-' + activeAbsentFloor + '-' + lIndex"
+                                                style="height: 300px;"
+                                              ></div>
+                                            </div>
+                                          </div>
+
+                                        </div>
+                                    </div>
+                                </template>
+                                <template v-if="load_absent_data.display_category == 'department'">
+                                    <p class="text-center text-red">Development not completed</p>
+                                </template>
+                            </template>                           
                         </div>
                     </div>
                 </div>
@@ -1498,6 +1571,9 @@ export default {
                 loader: true,
                 date_wise_absent: {},
                 date_wise_absent_summary: {},
+                display_mode: 'table',
+                display_category: null,
+                category_wise_data: []
             },
             operatorSummaryModal: {
                 loading: false,
@@ -1509,14 +1585,19 @@ export default {
                 loading: false,
                 title: null,
                 summary: {},
-                data: null
+                data: null,
             },
             collapsedMap: {},
             treeChart: null,
-            
+            activeAbsentFloor: 0,
+            chartsAbsentFloor: []
         };
     },
-    
+    watch: {
+        activeAbsentFloor() {
+          this.$nextTick(() => this.renderAbsentFloorCharts());
+        }
+      },
     created() {
         this.unitList = this.attributes.unit_list;
         this.fields.unit = this.unitList.map(unit => Number(unit.id));
@@ -1718,6 +1799,23 @@ export default {
 
           return sum;
         },
+        currentFloor() {
+          return this.load_absent_data.category_wise_data[this.activeAbsentFloor] || null;
+        },
+
+        dynamicRoles() {
+          const rolesSet = new Set();
+
+          this.load_absent_data.category_wise_data.forEach(floor => {
+            floor.lines.forEach(line => {
+              line.dates.forEach(d => {
+                Object.keys(d.roles || {}).forEach(role => rolesSet.add(role));
+              });
+            });
+          });
+
+          return Array.from(rolesSet);
+        }
     },
     methods: {
         formatDate(date) {
@@ -1926,6 +2024,17 @@ export default {
                 });
             }
         },*/
+        getRoleColor(role) {
+            const colors = {
+              'Operator': '#007bff',
+              'IRON': '#28a745',
+              'Others': '#ffc107',
+              'Assistant': '#6c757d',
+              'QUALITY': '#dc3545'
+            };
+            // fallback random color
+            return colors[role] || '#' + Math.floor(Math.random()*16777215).toString(16);
+        },
         absentDetails() {
             // console.log(this.fields)
             $("#absentDetailsModal").modal('show');
@@ -1936,6 +2045,8 @@ export default {
         },
         async loadAbsentData() {
             this.load_absent_data.loader = true;
+            this.load_absent_data.display_mode = 'table';
+            this.load_absent_data.display_category = null;
             this.fields.current_date_status = (this.fields.report_date >= this.fields.start_date && this.fields.report_date <= this.fields.end_date) && this.today == this.fields.report_date ? 1 : 0;
             await axios.get(this.url+'/production/hr-report-absent-details', {
                 params: this.fields
@@ -4760,6 +4871,112 @@ export default {
             });
             print.render(document.getElementById(id));
         },
+        onClickChangeMode(mode) {
+            this.load_absent_data.display_mode = mode;
+            this.load_absent_data.display_category = null;
+        },
+        async onClickChangeCategory(category) {
+            // Prevent duplicate call
+            if (this.load_absent_data.display_category === category) return;
+
+            this.load_absent_data.display_category = category;
+            try {
+
+                // this.loading = true;
+
+                const response = await axios.post(
+                  `${this.url}/hr/absent-chart-category-wise`,
+                  {
+                    fields: this.fields,
+                    category: category,
+                    absent_data: this.load_absent_data.date_wise_absent
+                  }
+                );
+
+                const res = response.data;
+
+                if (res.type !== 'success') {
+                  $.notify(res.message || 'Something went wrong', res.type || 'error');
+                  return;
+                }
+
+                // Store returned data (IMPORTANT — adjust based on API)
+                this.load_absent_data.category_wise_data = res.data || [];
+                this.activeAbsentFloor = 0;
+                this.$nextTick(() => this.renderAbsentFloorCharts());
+
+            } catch (error) {
+                console.error(error);
+
+                let message = 'Failed to load chart data';
+
+                if (error.response?.data?.message) {
+                  message = error.response.data.message;
+                }
+
+                $.notify(message, 'error');
+
+            } finally {
+                // this.loading = false;
+            }
+        },
+        selectFloor(index) {
+          this.activeAbsentFloor = index;
+        },
+        renderAbsentFloorCharts() {
+          const floor = this.currentFloor;
+          if (!floor || !floor.lines) return;
+
+          floor.lines.forEach((line, index) => {
+            const chartId = 'chart-' + this.activeAbsentFloor + '-' + index;
+            const el = document.getElementById(chartId);
+
+            if (!el) return;
+
+            // dispose old instance
+            let chart = echarts.getInstanceByDom(el);
+            if (chart) {
+              chart.dispose();
+            }
+
+            chart = echarts.init(el);
+
+            const dates = line.dates.map(d => d.date);
+
+            // collect roles
+            const rolesSet = new Set();
+            line.dates.forEach(d => {
+              Object.keys(d.roles || {}).forEach(r => rolesSet.add(r));
+            });
+
+            const roles = Array.from(rolesSet);
+
+            const series = roles.map(role => ({
+              name: role,
+              type: 'bar',
+              data: line.dates.map(d => d.roles[role] || 0)
+            }));
+
+            const option = {
+              tooltip: { trigger: 'axis' },
+
+              legend: { data: roles },
+
+              xAxis: {
+                type: 'category',
+                data: dates
+              },
+
+              yAxis: {
+                type: 'value'
+              },
+
+              series
+            };
+
+            chart.setOption(option);
+          });
+        }
     },
 };
 </script>

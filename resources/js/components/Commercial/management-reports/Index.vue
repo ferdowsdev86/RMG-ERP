@@ -740,7 +740,7 @@ export default {
                 { key: "File Wise Bank Account", value: "file_wise_bank_account" },
                 { key: "Monthly Receivable Vs Payable", value: "monthly_receivable_payable" },
                 { key: "Monthly/Yearly Export Summary", value: "export_challan_vs_invoice" },
-                { key: "Fund Position Forecasting Report", value: "fund_position_forecasting_report" },
+                // { key: "Fund Position Forecasting Report", value: "fund_position_forecasting_report" },
             ],
             static_layout_reports:['sales_contract_monitoring','monthly_payable_monitoring','monthly_receivable_monitoring','import_payment_history', 'cash_incentive_monitoring', 'fund_position_summary','overdue_monitoring','monthly_plan', 'monthly_receivable_as_per_plan', 'receivable_vs_shipped', 'file_wise_bank_account','monthly_receivable_payable','export_challan_vs_invoice','fund_position_forecasting_report'],
             dynamic_layout_reports:[]

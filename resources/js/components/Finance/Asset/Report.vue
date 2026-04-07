@@ -90,11 +90,14 @@
               <button class="btn btn-primary btn-sm" @click="getData">
                 <i class="fa fa-search"></i>
               </button>
+              <a @click="excelDownload('mainTable', 'AssetReport')" class="btn btn-primary btn-sm"
+                ><i class="fa fa-file-excel-o"></i> Excel</a
+              >
             </div>
           </div>
           <div class="row">
             <div class="col-lg-12">
-              <table class="table table-bordered">
+              <table class="table table-bordered" id="mainTable">
                 <thead>
                   <tr class="text-center">
                     <th>Sl</th>
@@ -182,7 +185,7 @@
           <div class="content-area p-4">
             <h4 class="font-weight-bold text-center">
               Batch Details
-              <a @click="excelDownload()" class="btn btn-primary btn-sm"
+              <a @click="excelDownload('excelSection', 'BatchItem')" class="btn btn-primary btn-sm"
                 ><i class="fa fa-file-excel-o"></i> Excel</a
               >
             </h4>
@@ -469,8 +472,8 @@ export default {
         a.click();
         setTimeout(function () { window.URL.revokeObjectURL(url); }, 0);
     },*/
-    excelDownload() {
-      const table = document.getElementById("excelSection");
+    excelDownload(id, filename) {
+      const table = document.getElementById(id);
       const worksheet = XLSX.utils.table_to_sheet(table);
       const workbook = XLSX.utils.book_new();
 
@@ -514,7 +517,7 @@ export default {
       worksheet["!cols"] = Array.from({ length: colCount }, () => ({ wch: 15 }));
 
       XLSX.utils.book_append_sheet(workbook, worksheet, "Sheet1");
-      XLSX.writeFile(workbook, "Batch-Item.xlsx");
+      XLSX.writeFile(workbook, filename+".xlsx");
     },
   },
 };

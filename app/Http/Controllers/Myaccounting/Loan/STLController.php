@@ -45,10 +45,10 @@ class STLController extends Controller
             ['bank_account', 'bank_account_id'],
             // ['code', 'code', 'text-center'],
             ['loan_ref', 'name', 'text-center'],
-            ['settlement_date', 'settlement_date', 'text-center'],
+            ['draw_date', 'draw_date', 'text-center'],
+            ['maturity_date', 'maturity_date', 'text-center'],
             ['principal', 'principal', 'text-center'],
-            ['interest_rate', 'interest_rate', 'text-center'],
-            ['number_of_installments', 'number_of_installments', 'text-center'],
+            ['interest_rate', 'interest_rate', 'text-center'],            
             ['status', 'status', 'text-center'],
             ['actions', 'actions', 'text-center']
         );
@@ -63,9 +63,9 @@ class STLController extends Controller
                     // ->addColumn('loan_type', function($loan){
                     //     return $loan->loanType ? $loan->loanType->name : '';
                     // })
-                    ->editColumn('settlement_date', function($loan){
-                        return $loan->satelment_date;
-                    })
+                    // ->editColumn('maturity_date', function($loan){
+                    //     return $loan->maturity_date;
+                    // })
                     ->editColumn('loan_ref', function($loan){
                         return $loan->name;
                     })
@@ -118,65 +118,147 @@ class STLController extends Controller
         return view('accounting.backend.pages.loans.stl.create', $data);
     }
 
-    public function store(Request $request)
-    {
-        $request->validate([
-            'bank_account_id' => 'required',
-            'name' => 'required',
-            'cycle' => 'required',
+    public function store(Request $e){
+        $e->validate([
             'principal' => 'required',
             'interest_rate' => 'required',
-            'number_of_installments' => 'required',
-            'installment_amount' => 'required',
-            'first_instalment_date' => 'required',
-            'interest_calculation_starts_from' => 'required',
+            'draw_date' => 'required',
+            'maturity_date' => 'required',
+            'bank_account_id' => 'required',
+            'name' => 'required',
+            // 'cycle' => 'required',
+            // 'number_of_installments' => 'required',
+            // 'installment_amount' => 'required',
+            // 'first_instalment_date' => 'required',
+            // 'interest_calculation_starts_from' => 'required',
         ]);
 
-        if($request->hasfile('attachments')){
-            $request->validate([
-                'attachments.*' => 'max:10000',
-            ]);
-        }
+        // dd($e->all());
+
+        // if($request->hasfile('attachments')){
+        //     $request->validate([
+        //         'attachments.*' => 'max:10000',
+        //     ]);
+        // }
         // dd($request->all());
         DB::beginTransaction();
         try {
-            // if (intval($request->loan_type_id) == 1) {
-                $reqData = $request->all();
+            $q_1 = date('Y-03-31');
+            $q_2 = date('Y-06-30');
+            $q_3 = date('Y-09-30');
+            $q_4 = date('Y-12-31');
+
+            $draw_date = $e->draw_date;
+            $maturity_date = $e->maturity_date;
+
+            // if (intval($e->loan_type_id) == 1) {
+                $reqData = $e->all();
+                $start = Carbon::parse($reqData['draw_date']);
+                $end   = Carbon::parse($reqData['maturity_date']);
+                $year  = $start->year;
+
+                $schedules = [
+                    Carbon::create($year, 3, 31),
+                    Carbon::create($year, 6, 30),
+                    Carbon::create($year, 9, 30),
+                    Carbon::create($year, 12, 31),
+                ];
+
+                $dd = [];                
+                $method_actual = $start->diffInDays($end, false);
+                $calc_starts_from = $reqData['interest_calculation_starts_from'];
+                $loan_data = [
+                    'loan_type_id' => $reqData['loan_type_id'],
+                    'bank_account_id' => $reqData['bank_account_id'],
+                    'cycle' => $reqData['cycle'],
+                    'name' => $reqData['name'],
+                    'principal' => $reqData['principal'],
+                    'interest_rate' => $reqData['interest_rate'],
+                    'draw_date' => $reqData['draw_date'],
+                    'maturity_date' => $reqData['maturity_date'],
+                    'satelment_date' => $reqData['satelment_date'],
+                    'daily_interest_rate' => $reqData['interest_amount']/$method_actual,
+                    'method_actual' => $method_actual,
+                    'interest_amount' => $reqData['interest_amount'],
+                    'currency_id' => $reqData['currency_id'],
+                    'first_instalment_date' => $reqData['first_instalment_date'],
+                    'interest_calculation_starts_from' => $calc_starts_from
+                ];
+
+                $loan = Loan::create($loan_data);     
+                           
+                $currentStart = $start->copy();
+                foreach ($schedules as $date) {
+                    if ($date->between($start, $end)) {
+                        $days = $currentStart->diffInDays($date);
+                        $dd[] = [
+                            'installment_at' => $date->toDateString(),
+                            'num_of_days' => $days,
+                            'interest_amount' => $days * $reqData['interest_amount']/$method_actual,
+                            'loan_id' => $loan->id
+                        ];
+
+                        // move start forward
+                        $currentStart = $date->copy()->addDay();
+                    }
+                }
+
+                // 👉 After loop, check remaining period
+                if ($currentStart->lte($end)) {
+                    $days = $currentStart->diffInDays($end);
+                    $dd[] = [
+                        'installment_at' => $end->toDateString(),
+                        'num_of_days' => $days,
+                        'interest_amount' => $days * $reqData['interest_amount']/$method_actual,
+                        'loan_id' => $loan->id
+                    ];
+                }
+
+                DB::commit();
+                return response()->json([
+                    'success' => true,
+                    'message' => 'STL Successfully Created'
+                ]);
+                
+                // $loan = [
+
+                // ];
+
+                // $loan = Loan::create($_data);
                 // dd($reqData);
-                $pipe = new Pipeline(app());
-                return $pipe->send($reqData)
-                    ->through([
-                        VerifiesInputForShortTermLoan::class,
-                        CalcShortTermLoan::class,
-                        CreateLoan::class,
-                        CreateInterestQuarterNMonth::class,
-                        CreateLoanJournal::class,
-                        // CreateInstallmentQuarterJournal::class
-                    ])
-                    ->then(function($data) use ($request) {
-                        Log::debug(print_r($data, true));
-                        if (isset($data['loan'])) {
-                            $attachments = [];
-                            if($request->hasfile('attachments')){
-                                foreach($request->file('attachments') as $file){
-                                    array_push($attachments, $this->fileUpload($file, 'upload/loans'));
-                                }
-                            }
+                // $pipe = new Pipeline(app());
+                // return $pipe->send($reqData)
+                //     ->through([
+                //         // VerifiesInputForShortTermLoan::class,
+                //         CalcShortTermLoan::class,
+                //         CreateLoan::class,
+                //         CreateInterestQuarterNMonth::class,
+                //         // CreateLoanJournal::class,
+                //         // CreateInstallmentQuarterJournal::class
+                //     ])
+                //     ->then(function($data) use ($e) {
+                //         Log::debug(print_r($data, true));
+                //         if (isset($data['loan'])) {
+                //             $attachments = [];
+                //             if($e->hasfile('attachments')){
+                //                 foreach($e->file('attachments') as $file){
+                //                     array_push($attachments, $this->fileUpload($file, 'upload/loans'));
+                //                 }
+                //             }
 
-                            $data['loan']->attachments = json_encode($attachments);
-                            $data['loan']->save();
-                        }
+                //             $data['loan']->attachments = json_encode($attachments);
+                //             $data['loan']->save();
+                //         }
 
-                        DB::commit();
+                //         DB::commit();
 
-                        session()->flash('message', "Loan has been saved successfully");
-                        session()->flash('alert-type', 'success');
-                        return response()->json([
-                            'success' => true
-                        ]);
+                //         session()->flash('message', "Loan has been saved successfully");
+                //         session()->flash('alert-type', 'success');
+                //         return response()->json([
+                //             'success' => true
+                //         ]);
 
-                    });
-            // }
+                //     });
 
         } catch (\Throwable $th){
             DB::rollback();

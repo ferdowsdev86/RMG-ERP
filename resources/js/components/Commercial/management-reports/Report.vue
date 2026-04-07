@@ -1642,9 +1642,74 @@
                     </div>
                 </div>
                 <div v-else class="row">
-                    <div class="col-sm-12 pt-0" id="printImportMonitoringArea">
+                    <div class="col-sm-8 mx-auto pt-0" id="printImportMonitoringArea">
                         <div class="panel">
-                            Comming Soon...
+                            <table class="table table-bordered border-0">
+                                <tr>
+                                    <th colspan="6" class="text-center font-weight-bold" style="border-left:0 !important;border-right:0 !important;border-top:0 !important;">
+                                        <h3>Fund Position Forecasting Report</h3>
+                                    </th>
+                                </tr>
+                                <tr class="bg-primary text-center">
+                                    <th class="py-1">Stage</th>
+                                    <th class="py-1"></th>
+                                    <th class="py-1" v-for="(dt,i) in resultData.months">{{ dt.month_name }}</th>
+                                    <th class="py-1">Total</th>
+                                </tr>
+                                <!-- Receivable -->
+                                <tr>
+                                    <td class="section" rowspan="6"><b>Receivable (+)</b></td>
+                                    <td class="left">Invoice</td>
+                                    <td class="text-right" v-for="(month,i) in resultData.months">${{ numberFormat(month.receivable?.invoice) }}</td>
+                                    <td class="text-right font-weight-bold">${{ numberFormat(resultData.total_invoice) }}</td>
+                                </tr>
+                                <tr>
+                                    <td class="left">BL</td>
+                                    <td class="text-right" v-for="(month,i) in resultData.months">${{numberFormat(month.receivable?.bl)}}</td>
+                                    <td class="text-right font-weight-bold">${{ numberFormat(resultData.total_bl) }}</td>
+                                </tr>
+                                <tr>
+                                    <td class="left">Received</td>
+                                    <td class="text-right" v-for="(month,i) in resultData.months">${{numberFormat(month.receivable?.received)}}</td>
+                                    <td class="text-right font-weight-bold">${{ numberFormat(resultData.total_received) }}</td>
+                                </tr>
+                                <tr>
+                                    <td class="left">PO</td>
+                                    <td class="text-right" v-for="(month,i) in resultData.months">${{numberFormat(month.receivable?.po)}}</td>
+                                    <td class="text-right font-weight-bold">${{ numberFormat(resultData.total_po) }}</td>
+                                </tr>
+                                <tr>
+                                    <td class="left">Order</td>
+                                    <td class="text-right" v-for="(month,i) in resultData.months">${{numberFormat(month.receivable?.order)}}</td>
+                                    <td class="text-right font-weight-bold">${{ numberFormat(resultData.total_order) }}</td>
+                                </tr>
+                                <tr>
+                                    <td class="left">Total</td>
+                                    <td class="text-right" v-for="(month,i) in resultData.months">${{numberFormat(month.receivable?.total)}}</td>
+                                    <td class="text-right font-weight-bold">${{ numberFormat(resultData.grand_total) }}</td>
+                                </tr>
+                                <tr>
+                                    <td class="section" colspan="2"><b>Payable (-)</b></td>
+                                    <td class="text-right" v-for="(month,i) in resultData.months">${{numberFormat(month.payable)}}</td>
+                                    <td class="text-right font-weight-bold"></td>
+                                </tr>
+                                <tr>
+                                    <td class="section" colspan="2"><b>Discount/Adjustment (-)</b></td>
+                                    <td class="text-right" v-for="(month,i) in resultData.months">${{numberFormat(month.discount)}}</td>
+                                    <td class="text-right font-weight-bold"></td>
+                                </tr>
+                                <!-- <tr>
+                                    <td class="section" colspan="2"><b>Adjustment (+)</b></td>
+                                    <td class="text-right" v-for="(month,i) in resultData.months">${{numberFormat(month.adjustment)}}</td>
+                                    <td class="text-right font-weight-bold"></td>
+                                </tr> -->
+                                <!-- Grand Total -->
+                                <tr class="bg-primary">
+                                    <td colspan="2"><b>Grand Total</b></td>
+                                    <td class="text-right" v-for="(month,i) in resultData.months"><b>${{numberFormat(resultData.month_wise_total[month.month_year])}}</b></td>
+                                    <td class="text-right"><b>${{numberFormat(resultData.grand_total)}}</b></td>
+                                </tr>
+                            </table>
                         </div>
                     </div>
                 </div>
@@ -4209,6 +4274,10 @@ export default {
             };
         }
 
+    },
+
+    created(){
+        console.log(this.resultData);
     },
 
     methods: {

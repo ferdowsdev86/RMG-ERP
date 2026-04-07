@@ -73,10 +73,6 @@ class ManagementReportBuilderController extends Controller
         return view('commercial.reports.management.index', compact('data'));
     }
 
-    public function fund_position_forecasting_report($input){
-        return $input;
-    }
-
     public function report_data(Request $request)
     {
         $result['type'] = 'success';
@@ -200,6 +196,7 @@ class ManagementReportBuilderController extends Controller
                 $data = $this->fund_position_forecasting_report($input);
                 $urldata = http_build_query($input) . "\n";
                 $result['input']    = $input;
+                $result['data']     = $data;
                 return response()->json($result);
             }
 
@@ -3446,6 +3443,279 @@ class ManagementReportBuilderController extends Controller
         $data['from_month']   = date('F',strtotime($from_date));
         $data['run_time']   = date('l, F d Y').' '.date('h:i A');
         return $data;
+    }
+
+    public function fund_position_forecasting_report($input){
+
+        $this->current_date = date('Y-m-d');
+        $this->from_date = isset($input['from_date']) ? $input['from_date'] : date('Y-m-01');
+        $this->to_date = isset($input['to_date']) ? $input['to_date'] : date('Y-m-t',strtotime($this->from_date.' +2 months'));
+
+         //Start :: Payable Data
+        $payable_data = $this->monthly_payable();
+        $payable_carry_forward_data = $this->monthly_payable_carry_forward();
+
+        $payable_value = $payable_data->groupBy('month_year')->map(function($q){
+            return round($q->sum('value'));
+        });
+        $payable_due_value = $payable_carry_forward_data->groupBy('month_year')->map(function($q){
+            return round($q->sum('value'));
+        });
+         //End :: Payable Data
+
+        //Start :: Receivable Data
+        $receivable_data = $this->monthly_receivable_as_per_plan_report($input);
+        
+        $order_stage_value = collect($receivable_data['order_stage_data'])->groupBy('reporting_month')->map(function($q){
+            return round($q->sum('value'));
+        });
+        $po_stage_value = collect($receivable_data['po_stage_data'])->groupBy('reporting_month')->map(function($q){
+            return round($q->sum('value'));
+        });
+        $invoice_stage_value = collect($receivable_data['invoice_stage_data'])->groupBy('reporting_month')->map(function($q){
+            return round($q->sum('value'));
+        });
+        $bl_stage_value = collect($receivable_data['bl_stage_data'])->groupBy('reporting_month')->map(function($q){
+            return round($q->sum('value'));
+        });
+        $rcv_stage_value = collect($receivable_data['rcv_stage_data'])->groupBy('reporting_month')->map(function($q){
+            return round($q->sum('value'));
+        });
+        //End :: Receivable Data
+
+        //Start :: Discounting Data
+        $discounting_data = $this->discounting_adjustment();
+
+        $discount_value = $discounting_data->groupBy('month_year')->map(function($q){
+            return round($q->sum('discount_settlement_amount'));
+        });
+        $adjustment_value = $discounting_data->groupBy('month_year')->map(function($q){
+            return round($q->sum('adjustment_amomunt'));
+        });
+        //End :: Discounting Data
+
+        
+        $months = [];
+        list($total_receivable,$total_payable,$total_discount,$total_adjustment,
+        $total_invoice,$total_bl,$total_received,$total_po,$total_order
+        ) =[0,0,0,0,0,0,0,0,0]; 
+        $month_wise_total = [];
+        $current_date = $this->from_date;
+        while (strtotime($current_date) <= strtotime($this->to_date)) {
+            $start_of_month = date('Y-m-01', strtotime($current_date)); // Start of the month
+            $end_of_month = date('Y-m',strtotime($start_of_month)) == date('Y-m') ? date('Y-m-d') : date('Y-m-t', strtotime($current_date));    // End of the month
+            $month_year = date('Y-m',strtotime($start_of_month));
+            $full_month_name = date('M-Y',strtotime($start_of_month));
+
+
+            $payable = ($payable_value[$month_year] ?? 0)+($payable_due_value[$month_year] ?? 0);
+            $total_payable += $payable;
+
+            $invoice = $invoice_stage_value[$month_year] ?? 0;
+            $total_invoice += $invoice;
+            $bl = $bl_stage_value[$month_year] ?? 0;
+            $total_bl += $bl;
+            $received = $rcv_stage_value[$month_year] ?? 0;
+            $total_received += $received;
+            $po = $po_stage_value[$month_year] ?? 0;
+            $total_po += $po;
+            $order = $order_stage_value[$month_year] ?? 0;
+            $total_order += $order;
+            $total = $invoice + $bl + $received + $po + $order;
+            $total_receivable += $total;
+
+            $receivable_data = compact('invoice','bl','received','po','order','total');
+
+            $discount = ($discount_value[$month_year] ?? 0);
+            $total_discount += $discount;
+
+            $adjustment = ($adjustment_value[$month_year] ?? 0);
+            $total_adjustment += $adjustment;
+
+            $month_wise_total[$month_year] = $total - ($payable + $discount);
+            $months[] = [
+                'start' => $start_of_month,
+                'end' => $end_of_month,
+                'month_year' => $month_year,
+                'month_name' => $full_month_name,
+                'payable' => $payable,
+                'receivable' => $receivable_data,
+                'discount' => $discount,
+                'adjustment' => $adjustment,
+            ];
+            $current_date = date('Y-m-01', strtotime($current_date . ' +1 month'));
+        }
+
+        $grand_total =  $total_receivable - ($total_payable + $total_discount);
+
+        // dd($months, $month_wise_total, $grand_total, $total_invoice, $total_bl, $total_received, $total_po, $total_order);
+
+        return compact('months','month_wise_total','grand_total','total_invoice','total_bl','total_received','total_po','total_order');
+    }
+
+    private function monthly_payable()
+    {
+        $btbTyeps =  [
+            '0' => 'Regular',
+            '1' => 'TT',
+            '3' => 'Chemical',
+            '4' => 'Machinaries',
+            '5' => 'RTGS',
+            '6' => 'Others',
+            '7' => 'Trading',
+        ];
+        $lc_types   = DB::table('mbmcomm.setup_lc_type')->pluck('lc_type_name','id')->toArray();
+        $tenor      = DB::table('mbmcomm.setup_btb_from_date')->pluck('name','id')->toArray();
+        $currencies = DB::table('currencies')->pluck('currency_name','id')->toArray();
+        
+        $data = DB::table("mbmcomm.cm_bank_acceptance_imp as a")
+        ->join('mbmcomm.btb_master as btb','a.btb_master_id','btb.id')
+        ->join('bank as bnk','btb.bank_id','bnk.id')
+        ->join('cm_file as f','btb.file_id','f.id')
+        ->join('hr_unit as u','f.hr_unit','u.hr_unit_id')
+        ->join('mr_supplier as sup','btb.mr_supplier_id','sup.sup_id')
+        ->whereNull('a.dad_date')
+        ->when($this->from_date && $this->to_date,fn($q) => $q->whereBetween('a.due_date',[$this->from_date,$this->to_date]))
+        ->select('btb.id','f.file_no','btb.lc_number','btb.total_amend_amount as lc_value','btb.btb_type','btb.bank_id',
+        'sup.sup_name as supplier_name','bnk.short_code as bank','btb.lc_period as applicant_payment_term_at_bank','sup.cnt_id','f.hr_unit as unit_id','u.hr_unit_short_name as unit',
+        'btb.supplier_period as supplier_payment_term','btb.from_date_id','btb.lc_currency as currency','btb.lc_status as status','btb.lc_type_id','btb.lc_date',
+        'a.bank_bill_no','a.value','a.acceptance_date','a.due_date','a.supplier_due_date','a.exchange_rate','a.acceptance_comm','a.days_of_int','a.interest_rate',
+        'a.interest_amount','a.dad_amount','a.dad_date','a.reimbursement_charge','a.id as acceptance_id',DB::raw("DATE_FORMAT(a.due_date,'%b-%Y') as month_year"),
+        DB::raw("CONCAT_WS('_',f.hr_unit,btb.bank_id,DATE_FORMAT(a.due_date,'%b-%Y')) as grp_key"),
+        DB::raw("DATE_FORMAT(a.due_date,'%Y-%m') as month_year"),
+         DB::raw("CASE WHEN btb.mr_cat_id = '2,3' OR btb.mr_cat_id = '3,2' THEN 'ACC'
+         WHEN btb.mr_cat_id = '1' THEN 'FAB'
+         WHEN btb.mr_cat_id = '2' THEN 'ACC'
+         WHEN btb.mr_cat_id = '3' THEN 'ACC'
+         WHEN btb.mr_cat_id = '4' THEN 'MACHINE'
+         WHEN btb.mr_cat_id = '5' THEN 'CHEMICAL'
+         WHEN btb.mr_cat_id = '6' THEN 'STONE ATTACHMENT'
+         ELSE 'FAB & ACC' END AS item")
+        )
+        ->orderBy('btb.id','asc')
+        ->get();
+
+        $this->units = array_merge($this->units,$data->pluck('unit_id')->unique()->filter()->toArray());
+        $this->banks = array_merge($this->banks,$data->pluck('bank_id')->unique()->filter()->toArray());
+        $acceptanceIds    = $data->pluck('acceptance_id')->toArray();
+        $cntIds           = $data->pluck('cnt_id')->unique()->filter()->toArray();
+        $counties         = DB::table('mr_country')->whereIn('cnt_id',$cntIds)->pluck('cnt_name','cnt_id')->toArray();
+        $imports          = DB::table('mbmcomm.import_master as im')
+        ->leftJoin('mbmcomm.setup_shipping_mode as sm','im.ship_mode_id','sm.id')
+        ->whereIn('im.cm_bank_acpt_id',$acceptanceIds)
+        ->select('im.transp_doc_no1 as bl_no','im.transp_doc_date as bl_date','sm.shipping_mode_name as ship_mode',
+        'im.inv_no as invoice_no','im.inv_date as invoice_date','im.cm_bank_acpt_id','im.container_unstaff_date',
+        'im.package as pkg','im.pkg_value as value','im.fab_qty as fabric_qty','im.assessment as assesment_date','im.delivery as delivery_date')
+        ->get()
+        ->groupBy('cm_bank_acpt_id');
+
+        foreach ($data as $key => &$value) {
+            $value->country         = $counties[$value->cnt_id] ?? null;
+            $value->lc_type         = $lc_types[$value->lc_type_id] ?? null;
+            $value->tenor           = $tenor[$value->from_date_id] ?? null;
+            $value->currency        = $currencies[$value->currency] ?? null;
+            $value->consignments    = $imports[$value->acceptance_id] ?? [];
+            $value->lc_number       = (string) $value->lc_number;
+        }
+
+        return $data;
+    }
+    private function monthly_payable_carry_forward()
+    {
+        if($this->current_date < $this->from_date) return collect([]);
+        $btbTyeps =  [
+            '0' => 'Regular',
+            '1' => 'TT',
+            '3' => 'Chemical',
+            '4' => 'Machinaries',
+            '5' => 'RTGS',
+            '6' => 'Others',
+            '7' => 'Trading',
+        ];
+        $lc_types   = DB::table('mbmcomm.setup_lc_type')->pluck('lc_type_name','id')->toArray();
+        $tenor      = DB::table('mbmcomm.setup_btb_from_date')->pluck('name','id')->toArray();
+        $currencies = DB::table('currencies')->pluck('currency_name','id')->toArray();
+        
+        $data = DB::table("mbmcomm.cm_bank_acceptance_imp as a")
+        ->join('mbmcomm.btb_master as btb','a.btb_master_id','btb.id')
+        ->join('bank as bnk','btb.bank_id','bnk.id')
+        ->join('cm_file as f','btb.file_id','f.id')
+        ->join('hr_unit as u','f.hr_unit','u.hr_unit_id')
+        ->join('mr_supplier as sup','btb.mr_supplier_id','sup.sup_id')
+        ->whereNull('a.dad_date')
+        ->when($this->from_date,fn($q) => $q->whereraw('a.due_date >= ? AND a.due_date < ?',['2024-01-01',$this->from_date]))
+        ->select('btb.id','f.file_no','btb.lc_number','btb.total_amend_amount as lc_value','btb.btb_type','btb.bank_id',
+        'sup.sup_name as supplier_name','bnk.short_code as bank','btb.lc_period as applicant_payment_term_at_bank','sup.cnt_id','f.hr_unit as unit_id','u.hr_unit_short_name as unit',
+        'btb.supplier_period as supplier_payment_term','btb.from_date_id','btb.lc_currency as currency','btb.lc_status as status','btb.lc_type_id','btb.lc_date',
+        'a.bank_bill_no','a.value','a.acceptance_date','a.due_date','a.supplier_due_date','a.exchange_rate','a.acceptance_comm','a.days_of_int','a.interest_rate',
+        'a.interest_amount','a.dad_amount','a.dad_date','a.reimbursement_charge','a.id as acceptance_id',DB::raw("DATE_FORMAT(a.due_date,'%b-%Y') as month_year"),
+        DB::raw("CONCAT_WS('_',f.hr_unit,btb.bank_id,DATE_FORMAT(a.due_date,'%b-%Y')) as grp_key"),
+        DB::raw("DATE_FORMAT(CURDATE(),'%Y-%m') as month_year"),
+         DB::raw("CASE WHEN btb.mr_cat_id = '2,3' OR btb.mr_cat_id = '3,2' THEN 'ACC'
+         WHEN btb.mr_cat_id = '1' THEN 'FAB'
+         WHEN btb.mr_cat_id = '2' THEN 'ACC'
+         WHEN btb.mr_cat_id = '3' THEN 'ACC'
+         WHEN btb.mr_cat_id = '4' THEN 'MACHINE'
+         WHEN btb.mr_cat_id = '5' THEN 'CHEMICAL'
+         WHEN btb.mr_cat_id = '6' THEN 'STONE ATTACHMENT'
+         ELSE 'FAB & ACC' END AS item")
+        )
+        ->orderBy('btb.id','asc')
+        ->get();
+
+        $this->units = array_merge($this->units,$data->pluck('unit_id')->unique()->filter()->toArray());
+        $this->banks = array_merge($this->banks,$data->pluck('bank_id')->unique()->filter()->toArray());
+        $acceptanceIds    = $data->pluck('acceptance_id')->toArray();
+        $cntIds           = $data->pluck('cnt_id')->unique()->filter()->toArray();
+        $counties         = DB::table('mr_country')->whereIn('cnt_id',$cntIds)->pluck('cnt_name','cnt_id')->toArray();
+        $imports          = DB::table('mbmcomm.import_master as im')
+        ->leftJoin('mbmcomm.setup_shipping_mode as sm','im.ship_mode_id','sm.id')
+        ->whereIn('im.cm_bank_acpt_id',$acceptanceIds)
+        ->select('im.transp_doc_no1 as bl_no','im.transp_doc_date as bl_date','sm.shipping_mode_name as ship_mode',
+        'im.inv_no as invoice_no','im.inv_date as invoice_date','im.cm_bank_acpt_id','im.container_unstaff_date',
+        'im.package as pkg','im.pkg_value as value','im.fab_qty as fabric_qty','im.assessment as assesment_date','im.delivery as delivery_date')
+        ->get()
+        ->groupBy('cm_bank_acpt_id');
+
+        foreach ($data as $key => &$value) {
+            $value->country         = $counties[$value->cnt_id] ?? null;
+            $value->lc_type         = $lc_types[$value->lc_type_id] ?? null;
+            $value->tenor           = $tenor[$value->from_date_id] ?? null;
+            $value->currency        = $currencies[$value->currency] ?? null;
+            $value->consignments    = $imports[$value->acceptance_id] ?? [];
+            $value->lc_number       = (string) $value->lc_number;
+        }
+
+        return $data;
+    }
+
+    private function discounting_adjustment()
+    {
+        $discounting_data =  DB::table('mbmcomm.cm_bank_advice_child as bac')
+        ->join('mbmcomm.export_master as e','bac.export_master_id','e.id')
+        ->join('mr_country as des', 'e.country_id','des.cnt_id')
+        ->join('mr_buyer as mb', 'e.buyer_id','mb.b_id')
+        ->join('cm_file as f', 'e.file_id', '=', 'f.id')
+        ->leftJoin('hr_unit as fu','f.hr_unit','=','fu.hr_unit_id')
+        ->leftJoin('cm_sales_contract as s', 'e.cm_sales_contract_id', '=', 's.id')
+        ->leftJoin('bank as b', 's.lc_open_bank_id', '=', 'b.id')
+        ->leftJoin('mbmcomm.elc as elc', 'e.elc_id', '=', 'elc.id')
+        ->leftJoin('bank as leanb', 'elc.lean_bank_id', '=', 'leanb.id')
+        ->when($this->from_date && $this->to_date,fn($q) => $q->whereBetween('bac.rdt',[$this->from_date,$this->to_date]))
+        ->where('discount_settlement_amount','>',0)
+        ->selectRaw("fu.hr_unit_short_name as unit,mb.b_shortname as buyer,des.cnt_name,
+        e.elc_no as contract_no,f.file_no,COALESCE(b.short_code,leanb.short_code) as bank,e.invoice_no,DATE_FORMAT(bac.rdt,'%Y-%m') as month_year,
+        bac.invoice_value,bac.rim_value,bac.fc_amount,bac.cd_amount,bac.fcy_amount,bac.fcc_charge,bac.tax_at_source,
+        bac.rmg_fund,bac.dad_amount,bac.rate,bac.rdt,bac.interest_rate,bac.interest_amount,bac.discount_amount,bac.discount_settlement_amount,bac.stl_amount,bac.bank_charge_amount,
+        ROUND(
+        CAST(IFNULL(bac.fc_amount,0) AS DECIMAL(10,2)) + 
+        CAST(IFNULL(bac.cd_amount,0) AS DECIMAL(10,2)) + 
+        CAST(IFNULL(bac.fcy_amount,0) AS DECIMAL(10,2)) + 
+        CAST(IFNULL(bac.dad_amount,0) AS DECIMAL(10,2)),2
+        ) as adjustment_amomunt")
+        ->get();
+
+        return $discounting_data; 
     }
 
     public function monthly_receivable_as_per_plan_report($input)

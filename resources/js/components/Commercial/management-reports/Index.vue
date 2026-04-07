@@ -35,7 +35,7 @@
                     </div>
                 </div>
 
-                <div class=" pb-0" :class="fields.report_type !== 'export_challan_vs_invoice' ? 'col-md-2' : ''" :style="fields.report_type === 'export_challan_vs_invoice' ? 'width:120px;margin:0 10px;padding-top:12px;': ''" v-if="!(['cash_incentive_monitoring','fund_position_summary','overdue_monitoring','import_payment_history','file_wise_bank_account']).includes(fields.report_type)">
+                <div class=" pb-0" :class="fields.report_type !== 'export_challan_vs_invoice' ? 'col-md-2' : ''" :style="fields.report_type === 'export_challan_vs_invoice' ? 'width:120px;margin:0 10px;padding-top:12px;': ''" v-if="!(['cash_incentive_monitoring','fund_position_summary','overdue_monitoring','import_payment_history','file_wise_bank_account','fund_position_forecasting_report']).includes(fields.report_type)">
                     <div class="form-group has-float-label select-search-group">
                         <v-select
                             v-model="fields.unit_id"
@@ -127,7 +127,7 @@
                     </div>
                 </div>
 
-                <div class="col-md-2 pb-0" v-if="!(['monthly_payable_monitoring','fund_position_summary','import_payment_history','file_wise_bank_account','monthly_receivable_payable']).includes(fields.report_type)">
+                <div class="col-md-2 pb-0" v-if="!(['monthly_payable_monitoring','fund_position_summary','import_payment_history','file_wise_bank_account','monthly_receivable_payable','fund_position_forecasting_report']).includes(fields.report_type)">
                     <div class="form-group has-float-label select-search-group">
                         <v-select
                             v-model="fields.buyers" multiple
@@ -942,7 +942,7 @@ export default {
                 this.fields.to_date   = this.attributes.current_date;
             }
 
-            if(this.fields.report_type === 'monthly_receivable_payable')
+            if(['monthly_receivable_payable', 'fund_position_forecasting_report'].includes(this.fields.report_type))
             {
                 this.fields.from_date = moment().startOf('month').format('YYYY-MM-DD');
                 this.fields.to_date = moment().add(2, 'months').endOf('month').format('YYYY-MM-DD');

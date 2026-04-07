@@ -3937,6 +3937,7 @@ class StoreIssueController extends Controller
                     DB::raw("CONCAT_WS('-', unit_id, order_id, clr_id, art_id) as stock_keys")
                 )
                 ->whereIn(DB::raw("CONCAT_WS('-', unit_id, order_id, clr_id, art_id)"), $stockKeys)
+                ->where('qty', '>', 0)
                 ->get()
                 ->keyBy('stock_keys');
             $groupRoll = collect($rollsData)->groupBy('stock_key', true);

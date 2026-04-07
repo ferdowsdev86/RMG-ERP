@@ -2,24 +2,25 @@
 
 namespace App\Console;
 
+use App\Console\Commands\AttDeviceToDataSyn;
+use App\Console\Commands\DailyProdTargetCreate;
+use App\Console\Commands\DailyStockReport;
+use App\Console\Commands\DailyStoreReceiveReport;
+use App\Console\Commands\ManualAttLog;
+use App\Console\Commands\OraSynPo;
+use App\Console\Commands\OraSynStlOrd;
+use App\Console\Commands\OrderChangeLog;
+use App\Console\Commands\ShortLeadTimeOrder;
+use App\Console\Commands\StlSmvIncomplete;
+use App\Console\Commands\WashBalanceAlertCommand;
+use App\Jobs\PoShipmentMonitoringEmail;
+use App\Jobs\PoShortCuttingMonitoringEmail;
+use App\Jobs\ProcessDailyActivity;
 use App\Jobs\ProcessOraSynPo;
 use App\Jobs\ProcessOraSynStlOrd;
-use App\Console\Commands\OraSynPo;
-use App\Jobs\ProcessDailyActivity;
-use App\Console\Commands\ManualAttLog;
-use App\Console\Commands\OraSynStlOrd;
-use App\Jobs\PoShipmentMonitoringEmail;
-use App\Console\Commands\OrderChangeLog;
 use App\Jobs\RollLaysheetMonitoringEmail;
-use App\Console\Commands\DailyStockReport;
-use App\Console\Commands\StlSmvIncomplete;
-use App\Jobs\PoShortCuttingMonitoringEmail;
-use Illuminate\Console\Scheduling\Schedule;
-use App\Console\Commands\AttDeviceToDataSyn;
-use App\Console\Commands\ShortLeadTimeOrder;
-use App\Console\Commands\DailyProdTargetCreate;
-use App\Console\Commands\DailyStoreReceiveReport;
 use Illuminate\Console\Command;
+use Illuminate\Console\Scheduling\Schedule;
 use Illuminate\Foundation\Console\Kernel as ConsoleKernel;
 
 class Kernel extends ConsoleKernel
@@ -65,6 +66,7 @@ class Kernel extends ConsoleKernel
         Commands\DispatchNptFactoryHeadMailJob::class,
 
        \App\Console\Commands\AgedFabricMail::class,
+       \App\Console\Commands\WashBalanceAlertCommand::class,
 
         // Commands\InsertProductStatusReportData::class,
         // Commands\FundPositionReport::class,
@@ -159,6 +161,7 @@ class Kernel extends ConsoleKernel
         $schedule->command('generate:monthly-fabric-transaction')
             ->monthlyOn(1, '04:00');
         $schedule->command('generate:daily-fabric-closing')->dailyAt('2:30');
+        $schedule->command('wash-balance:alert')->dailyAt('5:30');
         $schedule->command('email:stock-report')->dailyAt('8:00');
         $schedule->command('command:order-log')->dailyAt('7:55');
         $schedule->command('stl:smv-null')->dailyAt('7:00');
@@ -176,9 +179,9 @@ class Kernel extends ConsoleKernel
                  // ->twiceDaily(10, 15);
         // $schedule->command('queue:work')->everyMinute();
 
-        $schedule->command('loan:stl-monthly-provision')->lastDayOfMonth('05:50');
-        $schedule->command('loan:monthly-provision-journal')->lastDayOfMonth('06:10');
-        $schedule->command('lease:monthly-provision-journal')->lastDayOfMonth('08:10');
+        // $schedule->command('loan:stl-monthly-provision')->lastDayOfMonth('05:50');
+        // $schedule->command('loan:monthly-provision-journal')->lastDayOfMonth('06:10');
+        // $schedule->command('lease:monthly-provision-journal')->lastDayOfMonth('08:10');
         $schedule->command('schedule:asset-depreciation')->lastDayOfMonth('20:10');
         // $schedule->command('loan:update-ltl-principla-with-draw-amount')->lastDayOfMonth('06:20');
         // $schedule->command('loan:ltl-monthly-provision')->lastDayOfMonth('06:30');

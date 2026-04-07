@@ -740,9 +740,9 @@
                                               <li>
                                                   <a href="{{ url('hr/employee-search') }}">Employee Search</a>
                                               </li>
-                                              <li>
+                                              {{-- <li>
                                                   <a href="{{ url('hr/payroll/increment-approval') }}">Increment</a>
-                                              </li>
+                                              </li> --}}
                                               <li>
                                                   <a href="{{ url('hr/reports/employee-summary') }}">Employee Summary</a>
                                               </li>
@@ -752,6 +752,18 @@
                                               <li>
                                                   <a href="{{ url('/hr/dashboard-report') }}">Hr Dashboard</a>
                                               </li>
+                                          </ul>
+                                        </div>
+                                        <div class="module-card hr">
+                                          <div class="module-header">
+                                              <i class="lab la-asymmetrik"></i>
+                                              <span>Approval Process</span>
+                                          </div>
+
+                                          <ul class="hot-links">
+                                            <li>
+                                              <a href="{{ url('merch/approval-section') }}">Process</a>
+                                            </li>
                                           </ul>
                                         </div>
                                         <div class="module-card finance">
@@ -767,13 +779,11 @@
                                                 <li>
                                                     <a href="{{ url('accounting/bank-fund-flow-summary') }}">Cash & Bank Flow Summary</a>
                                                 </li>
-                                                <li>
+                                                {{-- <li>
                                                     <a href="{{ url('/bill-tracking-approval') }}">Bill Approve</a>
-                                                </li>
-                                               
+                                                </li> --}}
                                             </ul>
                                         </div>
-
                                         <div class="module-card comm">
                                             <div class="module-header">
                                                 <i class="fa fa-usd"></i>
@@ -817,9 +827,9 @@
                                             </div>
 
                                             <ul class="hot-links">
-                                                <li>
+                                                {{-- <li>
                                                     <a href="{{ url('merch/approval-section') }}">Approval Process</a>
-                                                </li>
+                                                </li> --}}
                                                 <li>
                                                     <a href="{{ url('merch/reports/builder?report_type=capacity_utilization_prod_unit_base') }}">Capacity Utilization</a>
                                                 </li>
@@ -1285,7 +1295,7 @@
                         </div>
                         @endif
 
-                        @if($user->canany(['Job Card', 'Attendance Report', 'Attendance Consecutive Report', 'Attendance Summary Report', 'Salary Report', 'Employee List']))
+                        @if($user->canany(['Job Card', 'Attendance Report', 'Attendance Consecutive Report', 'Attendance Summary Report', 'Salary Report', 'Employee List', 'HR Dashboard']))
                         <div class="col-lg-12">
                            <div class="iq-card iq-accordion-block m-2">
                               <div class="iq-card-header d-flex justify-content-between p-0 bg-white m-0">
@@ -1298,7 +1308,7 @@
                                   <section id="features">
                                     <div class="container-fluid p-0 text-center">
                                         <div class="row">
-                                            @if($user->can('Salary Report'))
+                                            @if($user->canany(['HR Dashboard', 'Salary Report']))
                                             <div class="col-sm-25 ml-4 mr-0">
                                               <a href="{{ url('hr/dashboard-report') }}">
                                                 <div class="feature-effect-box wow fadeInUp" data-wow-duration="0.4s">
@@ -1612,6 +1622,19 @@
                                                   </div>
                                                     <div class="feature-icon-small">
                                                         <h5>Shipment Cost Analysis</h5>
+                                                    </div>
+                                                </div>
+                                              </a>
+                                            </div>
+
+                                            <div class="col-sm-25  ml-4 mr-0">
+                                              <a href="{{ url('/cutting-reconciliation-report?category=summary') }}">
+                                                <div class="feature-effect-box wow fadeInUp" data-wow-duration="0.4s">
+                                                  <div class="feature-i-small iq-bg-success d-block mauto custom-menu-item-mobile">
+                                                    <i class="las la-file-invoice"></i>
+                                                  </div>
+                                                    <div class="feature-icon-small">
+                                                        <h5>Cutting Reconciliation</h5>
                                                     </div>
                                                 </div>
                                               </a>

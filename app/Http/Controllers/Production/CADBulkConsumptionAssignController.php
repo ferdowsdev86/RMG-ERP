@@ -1,13 +1,14 @@
 <?php
 namespace App\Http\Controllers\Production;
 
-use Illuminate\Http\Request;
-use App\Models\Merch\OrderEntry;
-use Illuminate\Support\Facades\DB;
 use App\Http\Controllers\Controller;
-use Rap2hpoutre\FastExcel\FastExcel;
-use App\Models\Merch\OrderColorConsumption;
 use App\Http\Resources\QueryBuilderBaseDataTableCollection;
+use App\Models\Merch\OrderColorConsumption;
+use App\Models\Merch\OrderEntry;
+use App\Models\Merch\Style;
+use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
+use Rap2hpoutre\FastExcel\FastExcel;
 
 class CADBulkConsumptionAssignController extends Controller
 {
@@ -27,6 +28,7 @@ class CADBulkConsumptionAssignController extends Controller
         $query = OrderEntry::with(['style','color_bulk_consumption'])
                 ->whereHas('po_list')
                 ->whereNoTNull('order_delivery_date')
+                ->where('order_qty', '>', 0)
                 ->where('order_type',1)
 
                 ->when($request->filled('search'), function ($q) use ($request) {
@@ -432,6 +434,105 @@ class CADBulkConsumptionAssignController extends Controller
             }
         } catch (\Throwable $th) {
             $data['message'] = $th->getMessage();
+        }
+        return response()->json($data);
+    }
+
+    public function styleIndex()
+    {
+        $buyers = DB::table('mr_buyer')->select('b_id','b_name')->get()->keyBy('b_id');
+        $units = DB::table('hr_unit')->whereIn('hr_unit_id',[1,2,3])->select('hr_unit_id','hr_unit_short_name')->get()->keyBy('hr_unit_id');
+        $brands = DB::table('mr_brand')->select('br_id','br_name')->get()->keyBy('br_id');
+        $seasons = DB::table('mr_season')->select('se_id','se_name')->get()->keyBy('se_id');
+        return view('production.cad-style-costing-consumption', compact('buyers','units','brands','seasons'));
+    }
+
+    public function styleData(Request $request)
+    {
+        $query = DB::table('mr_style as s')
+            ->select('stl_id', 'stl_no', 'stl_type', 'mr_buyer_b_id', 'prd_type_id', 'gmt_id', 'stl_product_name', 'mr_season_se_id', 'stl_smv', 'gender', 'mr_brand_br_id', 'stl_year', 'costing_consumption', 'ie_unit_id')
+            ->orderBy('stl_id', 'desc')
+            ->when($request->filled('search'), function ($q) use ($request) {
+                $q->where('stl_no', 'like', "%{$request->search}%")
+                    ->orWhere('stl_product_name', 'like', "%{$request->search}%")
+                    ->orWhere('stl_year', 'like', "%{$request->search}%")
+                    ->orWhere('gender', 'like', "%{$request->search}%");
+            })
+            ->when($request->filled('filter'), function ($q) use ($request) {
+                $filter = json_decode($request->filter, true);
+                if ($filter) {
+                    foreach ($filter as $name => $value) {
+                        $value = trim($value);
+                        if (!empty($value)) {
+                            switch ($name) {
+                                case 'stl_no':
+                                    $q->where('stl_no','LIKE',"%". $value."%");
+                                    break;
+                                case 'ie_unit_id':
+                                    $q->where('ie_unit_id', $value);
+                                    break;
+                                case 'mr_buyer_b_id':
+                                    $q->where('mr_buyer_b_id', $value);
+                                    break;
+                                case 'stl_year':
+                                    $q->where('stl_year', $value);
+                                    break;
+                                case 'mr_brand_br_id':
+                                    $q->where('mr_brand_br_id', $value);
+                                    break;
+                                case 'mr_season_se_id':
+                                    $q->where('mr_season_se_id', $value);
+                                    break;
+                                case 'costing_consumption':
+                                    $q->where('costing_consumption', $value);
+                                    break;
+                            }
+                        }
+                    }
+                }
+            });
+
+        /*if ($request->export == 'excel') {
+            return $this->exportToExcel($query);
+        }*/
+
+        $perPage = $request->input('per_page', 15);
+        $results = $perPage === 'All' ? $query->get() : $query->paginate($perPage);
+
+        // $buyerIds = collect($results->items())->pluck('mr_buyer_b_id')->toArray();
+        // $getBuyer = collect(buyer_by_id())->pluck('b_shortname', 'b_id');
+        // $getBrand = collect(brand_by_id())->pluck('br_name', 'br_id');
+        $getProductType = collect(product_type_by_id())->pluck('prd_type_name', 'prd_type_id');
+        $getGarment = collect(product_type_by_id())->pluck('gmt_name', 'gmt_id');
+        // $getSeason = collect(season_by_id())->pluck('se_name', 'se_id');
+        $getUnit = DB::table('hr_unit')->pluck('hr_unit_short_name', 'hr_unit_id');
+
+        $results->getCollection()->transform(function ($q) use ($getProductType, $getGarment){
+            // $q->buyer_name = $getBuyer[$q->mr_buyer_b_id]??null;
+            // $q->brand_name = $getBrand[$q->mr_brand_br_id]??null;
+            $q->product_type = $getProductType[$q->prd_type_id]??null;
+            $q->garment_name = $getGarment[$q->gmt_id]??null;
+            // $q->season_name = $getSeason[$q->mr_season_se_id]??null;
+            // $q->responsible_ie_unit = $getUnit[$q->ie_unit_id]??null;
+            return $q;
+        });
+
+        return new QueryBuilderBaseDataTableCollection($results);
+    }
+
+    public function styleConsUpdate(Request $request)
+    {
+        $data['type'] = 'error';
+        try {
+            $style = Style::findOrFail($request->stl_id);
+
+            $style->update([
+                'costing_consumption' => $request->costing_consumption ?? null
+            ]);
+            $data['type'] = 'success';
+            $data['message'] = 'Successfully updated';
+        } catch (\Exception $e) {
+            $data['message'] = $e->getMessage();
         }
         return response()->json($data);
     }

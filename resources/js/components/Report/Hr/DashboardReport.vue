@@ -28,9 +28,14 @@
                         </div>
                     </div> -->
                 </li>
-                <li style="width:70%">
+                <li style="width:40%">
                     <div class="panel-body text-center">
                         <h4 class="text-primary"><i class="fa fa-file"></i> HR Dashboard Report</h4>
+                    </div>
+                </li>
+                <li style="width:30%">
+                    <div class="panel-body text-center">
+                        <a v-if="fields.unit.length == 1" @click="openModalAttendance" class="btn btn-sm btn-outline-success"><i class="fa fa-file" aria-hidden="true"></i> {{ selectedUnit?.name }} Attendance Report</a>
                     </div>
                 </li>
            </ul>
@@ -108,7 +113,9 @@
                                     <h3 class="mb-0 text-danger">
                                         {{ load_data?.summary?.absent || 0 }}
                                     </h3>
-                                    <h5 class="text-danger"> Absent</h5>
+                                    <h5 @click="absentDetails" class="text-danger cursor-pointer">
+                                        Absent
+                                    </h5>
                                 </div>
                             </div>
                         </div>
@@ -133,7 +140,16 @@
                     <div class="card bg-warning-subtle">
                         <div class="card-body  ">
                             <div class="d-flex align-items-center justify-content-between">
-                                <div class="rounded-circle card-icon bg-warning"><i class="las la-users-cog"></i>
+                                <div class="rounded-circle card-icon bg-warning">
+                                    <a
+                                      @click="onClickOprSummaryModal('absent')"
+                                      data-toggle="tooltip"
+                                      data-placement="top"
+                                      :title="tooltipAbsentText"
+                                      :data-original-title="tooltipAbsentText"
+                                    >
+                                      <i class="las la-users-cog"></i>
+                                    </a>
                                 </div>
                                 <div class="text-center text-warning" style="border-right: 1px solid #ae6d6d; padding-right: 4px;">
                                     <h5 class="text-warning nowrap"> Operator</h5>
@@ -157,17 +173,17 @@
                         <!-- <div class="panel-heading"><h4>Department Wise Details</h4></div> -->
                         <div class="panel-body">
                             <div class="order-table table-responsive" style="max-height: 212px; overflow: auto;">
-                                <table class="table table-striped table-sm production-dashboard-table-responsive  table-bordered w-100 mb-1">
+                                <table class="table table-striped table-sm production-dashboard-table-responsive table-bordered w-100 mb-1">
                                     <thead class="sticky-top">
                                         <tr>
-                                            <th class="text-center bg-custom text-white"><a @click="unitCheckAllBtn" data-placement="top" title="" data-original-title="ALL Unit">All Units</a></th>
+                                            <th class="text-center bg-custom text-white"><a @click="unitCheckAllBtn" data-placement="top" title="" data-original-title="ALL Unit" class="nav-year">All Units</a></th>
                                             <th class="text-center bg-custom text-white">Budget</th>
                                             <th class="text-center bg-custom text-white">OnRoll</th>
                                         </tr>
                                     </thead>
 
                                     <tbody>
-                                        <tr v-for="(unit, u) in unitList">
+                                        <tr v-for="(unit, u) in filteredUnits" :key="unit.id">
                                             <td class="text-center td-padding1"><a @click="unitChangeBtn(unit.id)" :class="['nav-year', { 'nav-year-active': fields.unit.includes(unit.id) && fields.unit.length !== unitList.length }]">{{ unit.name || null }}</a></td>
                                             <td class="text-center td-padding1">{{ load_data?.data?.unitWiseEmp[unit.id]?.budget || 0 }}</td>
                                             <td class="text-center td-padding1">{{ load_data?.data?.unitWiseEmp[unit.id]?.employees || 0 }}</td>
@@ -185,13 +201,13 @@
                                 </div> -->
                                 <div class="text-center text-warning" style="border-right: 1px solid #0796a6; padding-right: 40px;">
                                     <h5 class="fwb text-primary f-14 nowrap"> On-roll</h5>
-                                    <h3 class="mb-0 text-female" data-toggle="tooltip" data-placement="top" :title="'Employees - '+load_data?.summary?.total_mmr_onroll+' , Operator - '+load_data?.summary?.operator" :data-original-title="'Employees - '+load_data?.summary?.total_mmr_onroll+' , Operator - '+load_data?.summary?.operator">
+                                    <h3 @click="onClickOprSummaryModal('onroll_mmr')" class="mb-0 text-female cursor-pointer" data-toggle="tooltip" data-placement="top" :title="'Employees - '+load_data?.summary?.total_mmr_onroll+' , Operator - '+load_data?.summary?.operator" :data-original-title="'Employees - '+load_data?.summary?.total_mmr_onroll+' , Operator - '+load_data?.summary?.operator">
                                        {{ load_data?.summary?.onroll_mmr || 0 }}
                                     </h3>
                                 </div>
                                 <div class="text-end">
                                     <h5 class="fwb text-primary f-14"> Present</h5>
-                                    <h3 class="mb-0 text-female" data-toggle="tooltip" data-placement="top" :title="'Employees - '+load_data?.summary?.total_mmr_present+' , Operator - '+load_data?.summary?.present_operator" :data-original-title="'Employees - '+load_data?.summary?.total_mmr_present+' , Operator - '+load_data?.summary?.present_operator">{{ load_data?.summary?.present_mmr || 0 }}</h3>
+                                    <h3 @click="onClickOprSummaryModal('present_mmr')" class="mb-0 text-female cursor-pointer" data-toggle="tooltip" data-placement="top" :title="'Employees - '+load_data?.summary?.total_mmr_present+' , Operator - '+load_data?.summary?.present_operator" :data-original-title="'Employees - '+load_data?.summary?.total_mmr_present+' , Operator - '+load_data?.summary?.present_operator">{{ load_data?.summary?.present_mmr || 0 }}</h3>
                                 </div>
                             </div>   
                         </div>
@@ -240,7 +256,7 @@
                 </div>
             </div>
             <div class="row">
-                <div class="col-4">
+                <div class="col-4 pr-0">
                     <div class="panel panel-info">
                         <div class="panel-heading"><h4>Cost Analysis</h4></div>
                         <div class="panel-body">
@@ -260,40 +276,58 @@
                                         <tr>
                                             <td class="text-center">Salary & Wages</td>
                                             <td></td>
-                                            <td class="text-center">{{ numberFormat(load_data?.summary?.salary?.salary_payable) || 0 }}</td>
+                                            <td class="text-center">
+                                                <template v-if="attributes.salary_access">{{ numberFormat(load_data?.summary?.salary?.salary_payable) || 0 }}</template>
+                                            </td>
                                             <td class="text-center">{{ load_data?.summary?.salary?.salary_payable_percent || 0 || 0 }}%</td>
                                         </tr>
                                         <tr>
                                             <td class="text-center">Overtime</td>
                                             <td></td>
-                                            <td class="text-center">{{ numberFormat(load_data?.summary?.salary?.ot_amount) || 0 }}</td>
+                                            <td class="text-center">
+                                                <template v-if="attributes.salary_access">{{ numberFormat(load_data?.summary?.salary?.ot_amount) || 0 }}</template>
+                                            </td>
                                             <td class="text-center">{{ load_data?.summary?.salary?.ot_amount_percent || 0 || 0 }}%</td>
                                         </tr>
                                         <tr>
                                             <td class="text-center">Allowances(Tiff, Din)</td>
                                             <td></td>
-                                            <td class="text-center">{{ numberFormat(load_data?.summary?.salary?.other_amount) || 0 }}</td>
+                                            <td class="text-center">
+                                                <template v-if="attributes.salary_access">{{ numberFormat(load_data?.summary?.salary?.other_amount) || 0 }}</template>
+                                            </td>
                                             <td class="text-center">{{ load_data?.summary?.salary?.other_amount_percent || 0 || 0 }}%</td>
                                         </tr>
                                         <tr>
                                             <td class="text-center">Attendance Bonus/Incentives</td>
                                             <td></td>
-                                            <td class="text-center">{{ numberFormat(load_data?.summary?.salary?.incentive_adjust) || 0 }}</td>
+                                            <td class="text-center">
+                                                <template v-if="attributes.salary_access">{{ numberFormat(load_data?.summary?.salary?.incentive_adjust) || 0 }}</template>
+                                            </td>
                                             <td class="text-center">{{ load_data?.summary?.salary?.incentive_adjust_percent || 0 }}%</td>
                                         </tr>
                                         <tr>
                                             <td class="text-center">Other Cost</td>
                                             <td></td>
-                                            <td class="text-center">{{ numberFormat(load_data?.summary?.salary?.remaining_cost) || 0 }}</td>
+                                            <td class="text-center">
+                                                <template v-if="attributes.salary_access">{{ numberFormat(load_data?.summary?.salary?.remaining_cost) || 0 }}</template>
+                                            </td>
                                             <td class="text-center">{{ load_data?.summary?.salary?.remaining_cost_percent || 0 }}%</td>
                                         </tr>
+                                        <!-- <tr>
+                                            <td class="text-center">Advance Partial Cost</td>
+                                            <td></td>
+                                            <td class="text-center">{{ numberFormat(load_data?.summary?.salary?.remaining_cost) || 0 }}</td>
+                                            <td class="text-center">{{ load_data?.summary?.salary?.remaining_cost_percent || 0 }}%</td>
+                                        </tr> -->
                                         
                                     </tbody>
                                     <tfoot>
                                         <tr>
                                             <td class="text-center">Total</td>
                                             <td></td>
-                                            <td class="text-center">{{ numberFormat(load_data?.summary?.salary?.total_payable) || 0 }}</td>
+                                            <td class="text-center">
+                                                <template v-if="attributes.salary_access">{{ numberFormat(load_data?.summary?.salary?.total_payable) || 0 }}</template>
+                                            </td>
                                             <td class="text-center">100%</td>
                                         </tr>
                                     </tfoot>
@@ -393,8 +427,40 @@
                             <div ref="locationChart" style="height:200px; width:100%;"></div>
                             <div class="location-legend ms-3"></div>        
                         </div>
+                        
                     </div>
                 </div>
+                <!-- <div class="col-2">
+                    <div class="panel mb-0">
+                            <div class="panel-heading">
+                                
+                            </div>
+                            <div class="panel-body position-relative">
+                                <div style="width: 100%; height: 280px; overflow: auto;">
+                                    <table class="table table-sm table-bordered w-100 mb-1">
+                                        <thead class="table-dark">
+                                            <tr class="sticky-head-dark">
+                                                <th class="text-center text-white">Date</th>
+                                                <th class="text-center text-white">Absent</th>
+                                                <th nowrap class="text-center text-white">Absent(%)</th>
+
+                                            </tr>
+                                        </thead>
+                                        <tbody>
+                                            <template v-for="(abs, k) in load_absent_data.date_wise_absent_summary">
+                                                <tr>
+                                                    <td nowrap class="text-center table-active">{{ k }}</td>
+                                                    <td class="text-center">{{ abs.absent_count }}</td>
+                                                    <td class="text-center">{{ parseFloat(abs.absent_percent).toFixed(2) }}%</td>
+                                                </tr>
+                                            </template>
+                                        </tbody>
+                                    </table>
+                                </div>
+                            </div>
+                            <div v-if="load_absent_data.loader" class="overlay"></div>
+                        </div>
+                </div> -->
             </div>
             <!-- <div class="sunburst-modal">
               <div ref="floorChart" style="width: 100%; height: 900px; margin: 0 auto;"></div>
@@ -404,14 +470,21 @@
                 <div class="col-12">
                     <div class="panel panel-info">
                         <div class="panel-heading">
-                            <h4>
-                                <i style="font-size: 18px;margin-right: 5px;background:#ececec;" class="fa" @click="details_expand = !details_expand" :class="details_expand ? 'fa-minus-square text-danger' : 'fa-plus-square text-success'"></i> Department Wise Details
-                            </h4>
+                            <div class="row">
+                                <div class="col">
+                                    <h4>
+                                        <i style="font-size: 18px;margin-right: 5px;background:#ececec;" class="fa" @click="details_expand = !details_expand" :class="details_expand ? 'fa-minus-square text-danger' : 'fa-plus-square text-success'"></i> Department Wise Details
+                                    </h4>
+                                </div>
+                                <div class="col text-right">
+                                    <a v-if="fields.unit.length == 1" @click="openModalAttendance" class="btn btn-sm btn-outline-success"><i class="fa fa-file" aria-hidden="true"></i> Attendance Report</a>
+                                </div>
+                            </div>
                         </div>
                         <div v-if="details_expand" class="panel-body">
-                            <div class="order-table table-responsive">
+                            <div class="order-table table-responsive" style="height: 500px;">
                                 <table class="table table-bordered" id="main-summary-table">
-                                    <thead class="table-info">
+                                    <thead class="table-info sticky-top-operator">
                                         <tr>
                                             <th class="center vertical-align">Unit</th>
                                             <th class="center vertical-align">Department</th>
@@ -455,7 +528,13 @@
                                                   :rowspan="load_data.data.getDepartmentSummary[unitId].rowspan"
                                                   class="center align-middle"
                                                 >
-                                                  {{ load_data.data.getDepartmentSummary[unitId].unit_name }}
+                                                    <a class="text-primary"
+                                                        @click="onClickEmpDetails({
+                                                          unitId: unitId
+                                                        })"
+                                                    >
+                                                        {{ load_data.data.getDepartmentSummary[unitId].unit_name }}
+                                                    </a>
                                                 </td>
 
                                                 <!-- DEPARTMENT -->
@@ -464,7 +543,15 @@
                                                   :rowspan="dept.rowspan"
                                                   class="align-middle"
                                                 >
-                                                  {{ dept.department_name }}
+                                                    <a class="text-primary"
+                                                        @click="onClickEmpDetails({
+                                                          unitId: unitId,
+                                                          department: { id: dept.department_id, name: dept.department_name }
+                                                        })"
+                                                    >
+                                                        {{ dept.department_name }}
+                                                    </a>
+                                                  
                                                 </td>
 
                                                 <!-- SECTION -->
@@ -473,12 +560,29 @@
                                                   :rowspan="sec.rowspan"
                                                   class="align-middle"
                                                 >
-                                                  {{ sec.section_name }}
+                                                    <a class="text-primary"
+                                                        @click="onClickEmpDetails({
+                                                          unitId: unitId,
+                                                          department: { id: dept.department_id, name: dept.name },
+                                                          section: { id: sec.section_id, name: sec.section_name }
+                                                        })"
+                                                    >
+                                                        {{ sec.section_name }}
+                                                    </a>
                                                 </td>
 
                                                 <!-- SUB-SECTION -->
                                                 <td>
-                                                  {{ sub.subsection_name }}
+                                                  <a class="text-primary"
+                                                    @click="onClickEmpDetails({
+                                                      unitId: unitId,
+                                                      department: { id: dept.department_id, name: dept.name },
+                                                      section: { id: sec.section_id, name: sec.name },
+                                                      subsection: { id: sub.subsection_id, name: sub.subsection_name }
+                                                    })"
+                                                  >
+                                                    {{ sub.subsection_name }}
+                                                  </a>
                                                 </td>
 
                                                 <!-- EMPLOYEE -->
@@ -488,13 +592,17 @@
 
                                                 <td class="text-center">{{ sub.ot }}</td>
                                                 <td class="text-center">{{ sub.nonot }}</td>
-                                                <td class="text-right">{{ numberFormat(sub.salary) }}</td>
+                                                <td class="text-right">
+                                                    <template v-if="attributes.salary_access">{{ numberFormat(sub.salary) }}</template>
+                                                </td>
                                                 <td class="text-center">{{ sub.present }}</td>
                                                 <td class="text-center">{{ sub.absent }}</td>
                                                 <td v-if="nightAllow" class="text-center">{{ sub.night_absent }}</td>
                                                 <td class="text-center">{{ sub.holiday_leave }}</td>
                                                 <td class="text-center">{{ sub.absent_pct }}</td>
-                                                <td class="text-right text-danger">{{ numberFormat(sub.absent_salary) }}</td>
+                                                <td class="text-right text-danger">
+                                                    <template v-if="attributes.salary_access">{{ numberFormat(sub.absent_salary) }}</template>
+                                                </td>
 
                                               </tr>
                                             </template>
@@ -502,20 +610,22 @@
                                         </template>
                                       </template>
                                     </tbody>
-                                    <tfoot class="table-info">
+                                    <tfoot class="table-info sticky-bottom">
                                         <tr>
                                             <th class="text-center" colspan="4">Total</th>
                                             <th class="text-center">{{ load_data?.summary?.employees || 0 }}</th>
                                             <th class="text-center">{{ otStats.ot.count }}</th>
                                             <th class="text-center">{{ otStats.non_ot.count }}</th>
-                                            <th class="text-right">{{ numberFormat(load_data?.summary?.total_salary) || 0 }}</th>
+                                            <th class="text-right">
+                                                <template v-if="attributes.salary_access">{{ numberFormat(load_data?.summary?.total_salary) || 0 }}</template>
+                                            </th>
                                             <th class="text-center">{{ load_data?.summary?.present || 0 }}</th>
                                             <th class="text-center">{{ load_data?.summary?.absent || 0 }}</th>
                                             <th v-if="nightAllow" class="text-center">{{ load_data?.summary?.night_absent || 0 }}</th>
                                             <th class="text-center">{{ load_data?.summary?.leave_holiday || 0 }}</th>
                                             <th class="text-center">{{ load_data?.summary?.absent_percent || 0 }}</th>
                                             <th class="text-right text-danger">
-                                                {{ numberFormat(load_data?.summary?.absent_salary) || 0 }}
+                                                <template v-if="attributes.salary_access">{{ numberFormat(load_data?.summary?.absent_salary) || 0 }}</template>
                                             </th>
                                         </tr>
                                     </tfoot>
@@ -589,7 +699,7 @@
                                 ref="sunburstChart"
                                 style="width:100%;height:100%"  style="width: 70%; height: 450px; margin: 0 auto;"
                               ></div> -->
-                              <div ref="pieNest" style="width: 1000px; height: 600px; margin: 0 auto; min-width: 800px;"></div>
+                              <div ref="pieNest" style="width: 1000px; height: 850px; margin: 0 auto; min-width: 800px;"></div>
                             </div>
                         </div>
                     </div>
@@ -634,17 +744,410 @@
             </div>
           </div>
         </div>
-        <!-- department -> section -> subsection employee modal -->
-        <div class="modal right fade" id="employeeModal" tabindex="-1" role="dialog" aria-labelledby="employeeModal">
+        <!-- attendance summary chart -->
+        <div class="modal right fade" id="attendanceDetailsModal" tabindex="-1" role="dialog" aria-labelledby="attendanceDetailsModal">
           <div class="modal-dialog modal-lg right-modal-width" role="document" >
             <div class="modal-content">
                 <div class="modal-header">
                     <div class="row w-100">
                         <div class="col-md-8 d-flex">
-                            <a class="view prev_btn-job" data-toggle="tooltip" @click="closeModal('employeeModal')" data-placement="top" title="" data-original-title="Back to Report">
+                            <template>
+                                <a class="view prev_btn-job" data-toggle="tooltip" @click="closeModal('attendanceDetailsModal')" data-placement="top" title="" data-original-title="Back to Report">
+                                <i class="las la-chevron-left"></i>
+                                </a>
+                                <h5 class="modal-title right-modal-title text-center capitalize" id="modal-title-common"> Attendance Summary </h5>
+                                <a class="btn btn-sm btn-outline-success ml-5 mr-5" @click="printReport('att-result-content')"><i class="fa fa-print"></i> Print</a>
+                                <a @click="excelDownload('att-result-content', 'Attendance-Report')" class="btn btn-sm btn-outline-primary ml-5 mr-5"><i class="fa fa-file-excel-o"></i> Excel</a>
+                            </template>
+                        </div>
+                        <div class="col-md-4 d-flex justify-content-end">
+                            <div>
+                                <button type="button" class="close" data-dismiss="modal" aria-label="Close">
+                                <span aria-hidden="true">&times;</span>
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="modal-body" style="padding-top: 0;">
+                    <div v-if="attSummaryModal.loading" class="att_section">
+                        <div class="pageload report-section-fixed">
+                            <div class="animationLoading"><div id="container-loader"><div id="one"></div><div id="two"></div><div id="three"></div></div><div id="four"></div><div id="five"></div><div id="six"></div></div>
+                        </div>
+                    </div>
+                    <div v-else class="h-min-400">
+                        <div class="modal-content-result" id="att-result-content" style="margin-top: 10px;">
+                            <div class="container_top_section">
+                                <h3 class="text-center">Daily Attendance Summary Report</h3>
+                                <div class="row">
+                                    <div class="col-4">
+                                        <table class="table table-bordered" style="border: 0px;">
+                                            <tr>
+                                                <td class="table-active fwb">Date</td>
+                                                <td><b class="subhead-right-text">{{ fields.report_date }}</b></td>
+                                            </tr>
+                                            <tr>
+                                                <td class="table-active fwb">Unit</td>
+                                                <td><b class="subhead-right-text">{{ selectedUnit?.name }}</b></td>
+                                            </tr> 
+                                            <tr>
+                                                <td class="table-active fwb">On-roll Operator</td>
+                                                <td><b class="subhead-right-text">{{ load_data?.summary?.operator || 0 }}</b></td>
+                                            </tr>
+                                            <tr>
+                                                <td class="table-active fwb">Present Operator</td>
+                                                <td><b class="subhead-right-text">{{ load_data?.summary?.present_operator || 0 }}</b></td>
+                                            </tr>
+                                            <tr>
+                                                <td class="table-active fwb">On-roll MMR</td>
+                                                <td><b class="subhead-right-text">
+                                                    <a class="text-primary" @click="onClickOprSummaryModal('onroll_mmr')">{{ load_data?.summary?.onroll_mmr || 0 }}</a>
+                                                </b></td>
+                                            </tr>
+                                            <tr>
+                                                <td class="table-active fwb">Present MMR</td>
+                                                <td><b class="subhead-right-text">
+                                                    <a class="text-primary" @click="onClickOprSummaryModal('present_mmr')">{{ load_data?.summary?.present_mmr || 0 }}</a>
+                                                </b></td>
+                                            </tr> 
+                                            <tr>
+                                                <td class="table-active fwb">Operator Absent(%)</td>
+                                                <td><b class="subhead-right-text">{{ load_data?.summary?.operator_absent_percent || 0 }}%</b></td>
+                                            </tr> 
+                                            <tr>
+                                                <td class="table-active fwb">Total Absent(%)</td>
+                                                <td><b class="subhead-right-text">{{ load_data?.summary?.absent_percent || 0 }}%</b></td>
+                                            </tr>        
+                                        </table>
+                                        
+                                    </div>
+                                    <div class="col-8">
+                                        <table class="table table-bordered">
+                                            <thead>
+                                                <tr class="table-success">
+                                                  <th>OT/NonOT</th>
+                                                  <th>Shift</th>
+                                                  <th>Total Employee</th>
+                                                  <th>Present</th>
+                                                  <th>Absent</th>
+                                                  <th>Holiday</th>
+                                                  <th>Leave</th>
+                                                  <th>Absent (%)</th>
+                                                </tr>
+                                            </thead>
+
+                                            <tbody>
+                                                <template v-for="(shifts, key) in attSummaryModal.summary">
+
+                                                  <!-- SHIFT ROWS -->
+                                                  <tr v-for="(row, index) in shifts" :key="index">
+
+                                                    <!-- OT / NON OT -->
+                                                    <td v-if="index === 0" :rowspan="shifts.length + 1">
+                                                      {{ key == 1 ? 'OT' : 'NonOT' }}
+                                                    </td>
+
+                                                    <!-- SHIFT -->
+                                                    <td>{{ index === 1 ? 'Night' : 'Day' }}</td>
+
+                                                    <td>{{ row.emp }}</td>
+                                                    <td>{{ row.present }}</td>
+                                                    <td>{{ row.absent }}</td>
+                                                    <td>{{ row.holiday }}</td>
+                                                    <td>{{ row.leave }}</td>
+                                                    <td>{{ row.absent_pct }}</td>
+                                                  </tr>
+
+                                                  <!-- GROUP TOTAL -->
+                                                  <tr class="table-info">
+                                                    <td><b>Total</b></td>
+
+                                                    <td>{{ groupTotal(shifts).emp }}</td>
+                                                    <td>{{ groupTotal(shifts).present }}</td>
+                                                    <td>{{ groupTotal(shifts).absent }}</td>
+                                                    <td>{{ groupTotal(shifts).holiday }}</td>
+                                                    <td>{{ groupTotal(shifts).leave }}</td>
+                                                    <td>
+                                                      {{ groupAbsent(shifts) }}
+                                                    </td>
+                                                    
+                                                  </tr>
+
+                                                </template>
+
+                                                <!-- FINAL TOTAL -->
+                                                <tr class="table-active">
+                                                  <th colspan="2">Total</th>
+
+                                                  <th>{{ grand.emp }}</th>
+                                                  <th>{{ grand.present }}</th>
+                                                  <th>{{ grand.absent }}</th>
+                                                  <th>{{ grand.holiday }}</th>
+                                                  <th>{{ grand.leave }}</th>
+
+                                                  <th>
+                                                    {{ load_data?.summary?.absent_percent || 0 }}
+                                                  </th>
+                                                </tr>
+
+                                            </tbody>
+                                        </table>
+                                    </div>
+                                </div>
+                            </div>                            
+                            <div class="container_content_section">
+                                <div class="order-table table-responsive print-full-height">
+                                    <table class="table table-bordered" id="main-summary-table">
+                                        <thead class="table-info sticky-top-operator">
+                                            <tr>
+                                                <th class="center vertical-align">Unit</th>
+                                                <th class="center vertical-align">Department</th>
+                                                <th class="center vertical-align">Section</th>
+                                                <th class="center vertical-align">Sub-Section</th>
+                                                <th class="center vertical-align">Employee</th>
+
+                                                <th class="center vertical-align">OT</th>
+                                                <th class="center vertical-align">Non OT</th>
+                                                <!-- <th class="center vertical-align">Salary</th> -->
+                                                <th class="center vertical-align">Present</th>
+                                                <th class="center vertical-align">Absent</th>
+                                                <th v-if="nightAllow" class="center vertical-align">Night Shift</th>
+                                                <th class="center vertical-align nowrap">Holiday & Leave</th>
+                                                <th class="center vertical-align">Absent%</th>
+                                                <!-- <th class="center vertical-align nowrap">Salary Absent</th> -->
+                                            </tr>
+                                        </thead>
+
+                                        <tbody>
+                                          <template v-for="unitId in fields.unit">
+                                            <template
+                                              v-if="load_data?.data?.getDepartmentSummary?.[unitId]"
+                                            >
+                                              <template
+                                                v-for="(dept, deptIndex) in load_data.data.getDepartmentSummary[unitId].data"
+                                                
+                                              >
+                                                <template
+                                                  v-for="(sec, secIndex) in dept.data"
+                                                  
+                                                >
+                                                  <tr
+                                                    v-for="(sub, subIndex) in sec.data"
+                                                    
+                                                  >
+
+                                                    <!-- UNIT -->
+                                                    <td
+                                                      v-if="deptIndex === 0 && secIndex === 0 && subIndex === 0"
+                                                      :rowspan="load_data.data.getDepartmentSummary[unitId].rowspan"
+                                                      class="center align-middle"
+                                                    >
+                                                        <a class="text-primary"
+                                                            @click="onClickEmpDetails({
+                                                              unitId: unitId
+                                                            })"
+                                                        >
+                                                            {{ load_data.data.getDepartmentSummary[unitId].unit_name }}
+                                                        </a>
+                                                    </td>
+
+                                                    <!-- DEPARTMENT -->
+                                                    <td
+                                                      v-if="secIndex === 0 && subIndex === 0"
+                                                      :rowspan="dept.rowspan"
+                                                      class="align-middle"
+                                                    >
+                                                        <a class="text-primary"
+                                                            @click="onClickEmpDetails({
+                                                              unitId: unitId,
+                                                              department: { id: dept.department_id, name: dept.department_name }
+                                                            })"
+                                                        >
+                                                            {{ dept.department_name }}
+                                                        </a>
+                                                      
+                                                    </td>
+
+                                                    <!-- SECTION -->
+                                                    <td
+                                                      v-if="subIndex === 0"
+                                                      :rowspan="sec.rowspan"
+                                                      class="align-middle"
+                                                    >
+                                                        <a class="text-primary"
+                                                            @click="onClickEmpDetails({
+                                                              unitId: unitId,
+                                                              department: { id: dept.department_id, name: dept.name },
+                                                              section: { id: sec.section_id, name: sec.section_name }
+                                                            })"
+                                                        >
+                                                            {{ sec.section_name }}
+                                                        </a>
+                                                    </td>
+
+                                                    <!-- SUB-SECTION -->
+                                                    <td :style="sub.is_operator == 1?'background: #ffabab; color: #000000;':''">
+                                                      <a class="text-primary"
+                                                        @click="onClickEmpDetails({
+                                                          unitId: unitId,
+                                                          department: { id: dept.department_id, name: dept.name },
+                                                          section: { id: sec.section_id, name: sec.name },
+                                                          subsection: { id: sub.subsection_id, name: sub.subsection_name }
+                                                        })"
+                                                      >
+                                                        {{ sub.subsection_name }}
+                                                      </a>
+                                                    </td>
+
+                                                    <!-- EMPLOYEE -->
+                                                    <td class="text-right">
+                                                      {{ sub.employee }}
+                                                    </td>
+
+                                                    <td class="text-center">{{ sub.ot }}</td>
+                                                    <td class="text-center">{{ sub.nonot }}</td>
+                                                    <!-- <td class="text-right">
+                                                        <template v-if="attributes.salary_access">{{ numberFormat(sub.salary) }}</template>
+                                                    </td> -->
+                                                    <td class="text-center">{{ sub.present }}</td>
+                                                    <td class="text-center">{{ sub.absent }}</td>
+                                                    <td v-if="nightAllow" class="text-center">{{ sub.night_absent }}</td>
+                                                    <td class="text-center">{{ sub.holiday_leave }}</td>
+                                                    <td class="text-center">{{ sub.absent_pct }}</td>
+                                                    <!-- <td class="text-right text-danger">
+                                                        <template v-if="attributes.salary_access">{{ numberFormat(sub.absent_salary) }}</template>
+                                                    </td> -->
+
+                                                  </tr>
+                                                </template>
+                                              </template>
+                                            </template>
+                                          </template>
+                                        </tbody>
+                                        <tfoot class="table-info sticky-bottom">
+                                            <tr>
+                                                <th class="text-center" colspan="4">Total</th>
+                                                <th class="text-center">{{ load_data?.summary?.employees || 0 }}</th>
+                                                <th class="text-center">{{ otStats.ot.count }}</th>
+                                                <th class="text-center">{{ otStats.non_ot.count }}</th>
+                                                <!-- <th class="text-right">
+                                                    <template v-if="attributes.salary_access">{{ numberFormat(load_data?.summary?.total_salary) || 0 }}</template>
+                                                </th> -->
+                                                <th class="text-center">{{ load_data?.summary?.present || 0 }}</th>
+                                                <th class="text-center">{{ load_data?.summary?.absent || 0 }}</th>
+                                                <th v-if="nightAllow" class="text-center">{{ load_data?.summary?.night_absent || 0 }}</th>
+                                                <th class="text-center">{{ load_data?.summary?.leave_holiday || 0 }}</th>
+                                                <th class="text-center">{{ load_data?.summary?.absent_percent || 0 }}</th>
+                                                <!-- <th class="text-right text-danger">
+                                                    <template v-if="attributes.salary_access">{{ numberFormat(load_data?.summary?.absent_salary) || 0 }}</template>
+                                                </th> -->
+                                            </tr>
+                                        </tfoot>
+                                    </table>
+                                </div>     
+                            </div>                            
+                        </div>
+                    </div>
+                </div>
+
+            </div>
+          </div>
+        </div>
+        <!-- absent details -->
+        <div class="modal right fade" id="absentDetailsModal" tabindex="-1" role="dialog" aria-labelledby="absentDetailsModal">
+          <div class="modal-dialog modal-lg right-modal-absent" role="document" >
+            <div class="modal-content">
+                <div class="modal-header">
+                    <div class="row w-100">
+                        <div class="col-md-8 d-flex">
+                            <template>
+                                <a class="view prev_btn-job" data-toggle="tooltip" @click="closeModal('absentDetailsModal')" data-placement="top" title="" data-original-title="Back to Report">
+                                <i class="las la-chevron-left"></i>
+                                </a>
+                                <h5 class="modal-title right-modal-title text-center capitalize" id="modal-title-common"> Absent Summary </h5>
+                                <!-- <a class="btn btn-sm btn-outline-success ml-5 mr-5" @click="printReport('att-result-content')"><i class="fa fa-print"></i> Print</a>
+                                <a @click="excelDownload('att-result-content', 'Attendance-Report')" class="btn btn-sm btn-outline-primary ml-5 mr-5"><i class="fa fa-file-excel-o"></i> Excel</a> -->
+                            </template>
+                        </div>
+                        <div class="col-md-4 d-flex justify-content-end">
+                            <div>
+                                <button type="button" class="close" data-dismiss="modal" aria-label="Close">
+                                <span aria-hidden="true">&times;</span>
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="modal-body" style="padding-top: 0;">
+                    <div v-if="load_absent_data.loader" class="att_section">
+                        <div class="pageload report-section-fixed">
+                            <div class="animationLoading"><div id="container-loader"><div id="one"></div><div id="two"></div><div id="three"></div></div><div id="four"></div><div id="five"></div><div id="six"></div></div>
+                        </div>
+                    </div>
+                    <div v-else class="h-min-400">
+                        <div class="modal-content-result" id="att-result-content" style="margin-top: 10px;">
+                            <div class="filter-content">
+                                <div class="row">
+                                    <div class="col-5">
+                                        <input type="date" v-model="fields.start_date" class="form-control" placeholder="Enter start date">
+                                    </div>
+                                    <div class="col-5">
+                                        <input type="date" v-model="fields.end_date" :max="today" class="form-control" placeholder="Enter start date">
+                                    </div>
+                                    <div class="col-2">
+                                        <a @click="loadAbsentData" class="btn btn-sm btn-outline-success"><i class="fa fa-search"></i></a>
+                                    </div>
+                                </div>
+                            </div>
+                            <br>
+                            <div class="load_content">
+                                <div style="width: 100%;">
+                                    <table class="table table-sm table-bordered w-100 mb-1">
+                                        <thead class="table-dark">
+                                            <tr class="sticky-head-dark">
+                                                <th class="text-center text-white">Date</th>
+                                                <th class="text-center text-white">Absent</th>
+                                                <th nowrap class="text-center text-white">Absent(%)</th>
+
+                                            </tr>
+                                        </thead>
+                                        <tbody>
+                                            <tr v-if="fields.current_date_status == 1">
+                                                <td nowrap class="text-center table-active">
+                                                  {{ formatDate(fields.report_date) }}
+                                                </td>
+                                                <td class="text-center">{{ load_data?.summary?.absent || 0 }}</td>
+                                                <td class="text-center">{{ load_data?.summary?.absent_percent || 0 }}%</td>
+                                            </tr>
+                                            <template v-for="(abs, k) in load_absent_data.date_wise_absent_summary">
+                                                <tr>
+                                                    <td nowrap class="text-center table-active">{{ k }}</td>
+                                                    <td class="text-center">{{ abs.absent_count }}</td>
+                                                    <td class="text-center">{{ parseFloat(abs.absent_percent).toFixed(2) }}%</td>
+                                                </tr>
+                                            </template>
+                                        </tbody>
+                                    </table>
+                                </div>
+                            </div>                            
+                        </div>
+                    </div>
+                </div>
+
+            </div>
+          </div>
+        </div>
+        <!-- operator modal department -> section -> subsection mmr/absent -->
+        <div class="modal right fade" id="operatorSummaryModal" tabindex="-1" role="dialog" aria-labelledby="operatorSummaryModal">
+          <div class="modal-dialog modal-lg right-modal-operator" role="document" >
+            <div class="modal-content">
+                <div class="modal-header">
+                    <div class="row w-100">
+                        <div class="col-md-8 d-flex">
+                            <a class="view prev_btn-job" data-toggle="tooltip" @click="closeModal('operatorSummaryModal')" data-placement="top" title="" data-original-title="Back to Report">
                             <i class="las la-chevron-left"></i>
                             </a>
-                            <h5 class="modal-title right-modal-title text-center capitalize" id="modal-title-common"> Employee List - {{ employeeModal?.title || '' }} </h5>
+                            <h5 class="modal-title right-modal-title text-center capitalize" id="modal-title-common"> {{ operatorSummaryModal.title }} </h5>
                         </div>
                         <div class="col-md-4 d-flex justify-content-end">
                             <div>
@@ -658,16 +1161,224 @@
                 <div class="modal-body" style="padding-top: 0;">
                     <div class="h-min-400">
                         <div class="modal-content-result" id="content-result-common">
+                            <div v-if="operatorSummaryModal.loading" class="ot_section">
+                                <div class="pageload report-section-fixed">
+                                    <div class="animationLoading"><div id="container-loader"><div id="one"></div><div id="two"></div><div id="three"></div></div><div id="four"></div><div id="five"></div><div id="six"></div></div>
+                                </div>
+                            </div>
+                            <div v-else >
+                                <template v-if="operatorSummaryModal.category == 'absent'">
+                                    <div class="row">
+                                        <div class="col-8"></div>
+                                        <div class="col-4">
+                                            <table class="table table-bordered" id="main-summary-table">
+                                                <thead class="table-success">
+                                                    <tr>
+                                                        <th class="center vertical-align">Others</th>
+                                                        <th class="center vertical-align">Operator</th>
+                                                        <th class="center vertical-align">Operator %</th>
+                                                    </tr>
+                                                </thead>
+                                                <tbody>
+                                                    <td class="center vertical-align">{{ parseInt((load_data?.summary?.absent || 0) - (load_data?.summary?.operator_absent || 0))}}</td>
+                                                    <td class="center vertical-align">{{ load_data?.summary?.operator_absent || 0 }}</td>
+                                                    <td class="center vertical-align">{{ load_data?.summary?.operator_absent_percent || 0 }}%</td>
+                                                </tbody>
+                                            </table>
+                                        </div>
+                                    </div>
+                                </template>
+                                <template v-else>
+                                    <div class="row">
+                                        <div class="col-8"></div>
+                                        <div class="col-4">
+                                            <table class="table table-bordered" id="main-summary-table">
+                                                <thead class="table-success">
+                                                    <tr>
+                                                        <th class="center vertical-align">Employees</th>
+                                                        <th class="center vertical-align">Operator</th>
+                                                        <th class="center vertical-align">MMR</th>
+                                                    </tr>
+                                                </thead>
+                                                
+                                                <tbody>
+                                                    <template v-if="operatorSummaryModal.category == 'onroll_mmr'">
+                                                        <td class="center vertical-align">{{ load_data?.summary?.total_mmr_onroll }}</td>
+                                                        <td class="center vertical-align">{{ load_data?.summary?.operator }}</td>
+                                                        <td class="center vertical-align">{{ load_data?.summary?.onroll_mmr || 0 }}</td>
+                                                    </template>
+
+                                                    <template v-if="operatorSummaryModal.category == 'present_mmr'">
+                                                        <td class="center vertical-align">{{ load_data?.summary?.total_mmr_present }}</td>
+                                                        <td class="center vertical-align">{{ load_data?.summary?.present_operator }}</td>
+                                                        <td class="center vertical-align">{{ load_data?.summary?.present_mmr || 0 }}</td>
+                                                    </template>
+                                                </tbody>
+                                            </table>
+                                        </div>
+                                    </div>
+                                </template>
+                                <div class="order-table table-responsive" style="max-height: calc(100vh - 110px)">
+                                    
+                                    <table class="table table-bordered" id="main-summary-table">
+                                        <thead class="table-info">
+                                            <tr class="sticky-top-operator">
+                                                <th class="center vertical-align">Unit</th>
+                                                <th class="center vertical-align">Department</th>
+                                                <th class="center vertical-align">Section</th>
+                                                <th class="center vertical-align">Sub-Section</th>
+                                                <template v-if="operatorSummaryModal.category == 'absent'">
+                                                    <th class="center vertical-align">Absent</th>
+                                                    <th class="center vertical-align">Absent%</th>
+                                                </template>
+                                                <template v-else>
+                                                    <th class="center vertical-align">Operator</th>
+                                                </template>
+                                                <template v-if="operatorSummaryModal.category == 'present_mmr'">
+                                                    <th class="center vertical-align nowrap">Present Operator</th>
+                                                </template>
+                                                
+                                            </tr>
+                                        </thead>
+
+                                        <tbody>
+                                          <template v-for="unitId in fields.unit">
+                                            <template
+                                              v-if="operatorSummaryModal?.data?.[unitId]"
+                                            >
+                                              <template
+                                                v-for="(dept, deptIndex) in operatorSummaryModal?.data?.[unitId].data"
+                                                
+                                              >
+                                                <template
+                                                  v-for="(sec, secIndex) in dept.data"
+                                                  
+                                                >
+                                                  <tr
+                                                    v-for="(sub, subIndex) in sec.data"
+                                                  >
+
+                                                    <!-- UNIT -->
+                                                    <td
+                                                      v-if="deptIndex === 0 && secIndex === 0 && subIndex === 0"
+                                                      :rowspan="operatorSummaryModal.data[unitId].rowspan"
+                                                      class="center align-middle"
+                                                    >
+                                                      {{ operatorSummaryModal.data[unitId].name }}
+                                                    </td>
+
+                                                    <!-- DEPARTMENT -->
+                                                    <td
+                                                      v-if="secIndex === 0 && subIndex === 0"
+                                                      :rowspan="dept.rowspan"
+                                                      class="align-middle"
+                                                    >
+                                                      {{ dept.name }}
+                                                    </td>
+
+                                                    <!-- SECTION -->
+                                                    <td
+                                                      v-if="subIndex === 0"
+                                                      :rowspan="sec.rowspan"
+                                                      class="align-middle"
+                                                    >
+                                                      {{ sec.name }}
+                                                    </td>
+
+                                                    <!-- SUB-SECTION -->
+                                                    <td :style="sub.is_operator == 1?'background: #ffabab; color: #000000;':''">
+                                                        <a
+                                                            @click="onClickEmpDetails({
+                                                              unitId: unitId,
+                                                              department: { id: dept.department_id, name: dept.name },
+                                                              section: { id: sec.section_id, name: sec.name },
+                                                              subsection: { id: sub.subsection_id, name: sub.name }
+                                                            })"
+                                                          >
+                                                            {{ sub.name }}
+                                                        </a>
+                                                    </td>
+                                                    <template v-if="operatorSummaryModal.category == 'absent'">
+                                                        <td class="text-center" :style="sub.is_operator == 1?'background: #ffabab; color: #000000;':''">{{ sub.absent }}</td>
+                                                        <td class="text-center" :style="sub.is_operator == 1?'background: #ffabab; color: #000000;':''">{{ sub.absent_pct }}</td>
+                                                    </template>
+                                                    <template v-else>
+                                                        <td class="text-right">
+                                                          {{ sub.employee }}
+                                                        </td>
+                                                    </template>
+                                                    <template v-if="operatorSummaryModal.category == 'present_mmr'">
+                                                        <td class="text-center">{{ sub.present }}</td>
+                                                    </template>
+
+                                                    <!-- EMPLOYEE -->
+                                                    <!-- <td class="text-right">
+                                                      {{ sub.employee }}
+                                                    </td>
+
+                                                    <td class="text-center">{{ sub.ot }}</td>
+                                                    <td class="text-center">{{ sub.nonot }}</td>
+                                                    <td class="text-right">{{ numberFormat(sub.salary) }}</td>
+                                                    <td class="text-center">{{ sub.present }}</td>
+                                                    
+                                                    <td v-if="nightAllow" class="text-center">{{ sub.night_absent }}</td>
+                                                    <td class="text-center">{{ sub.holiday_leave }}</td>
+                                                    
+                                                    <td class="text-right text-danger">{{ numberFormat(sub.absent_salary) }}</td> -->
+
+                                                  </tr>
+                                                </template>
+                                              </template>
+                                            </template>
+                                          </template>
+                                        </tbody>
+
+                                    </table>
+                                </div> 
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+            </div>
+          </div>
+        </div>
+        <!-- department -> section -> subsection employee modal -->
+        <div class="modal right fade" id="employeeModal" tabindex="-1" role="dialog" aria-labelledby="employeeModal">
+          <div class="modal-dialog modal-lg right-modal-width" role="document" >
+            <div class="modal-content">
+                <div class="modal-header">
+                    <div class="row w-100">
+                        <div class="col-md-8 d-flex">
+                            <a class="view prev_btn-job" data-toggle="tooltip" @click="closeModal('employeeModal')" data-placement="top" title="" data-original-title="Back to Report">
+                            <i class="las la-chevron-left"></i>
+                            </a>
+                            <h5 class="modal-title right-modal-title text-center capitalize" id="modal-title-common"> Employee List - {{ employeeModal?.title || '' }} </h5>
+                        </div>
+                        <div class="col-md-4 d-flex justify-content-end">
+                            <a @click="excelDownload('printArea', 'Employee-List')" class="btn btn-sm btn-success"> <i class="fa fa-file-excel-o"></i> Excel</a>
+                            &nbsp; &nbsp;
+                                <button type="button" class="close" data-dismiss="modal" aria-label="Close">
+                                <span aria-hidden="true">&times;</span>
+                                </button>
+                            
+                        </div>
+                    </div>
+                </div>
+                <div class="modal-body" style="padding-top: 0;">
+                    <div class="h-min-400">
+                        <div class="modal-content-result" id="content-result-common">
                             <div v-if="employeeModal.loading" class="ot_section">
                                 <div class="pageload report-section-fixed">
                                     <div class="animationLoading"><div id="container-loader"><div id="one"></div><div id="two"></div><div id="three"></div></div><div id="four"></div><div id="five"></div><div id="six"></div></div>
                                 </div>
                             </div>
                             <div v-else >
-                                <div class="order-table table-responsive" style="max-height: calc(100vh - 110px)">
+                                <div class="order-table table-responsive" id="printArea" style="max-height: calc(100vh - 110px)">
                                     <table class="table table-bordered" id="main-summary-table">
                                         <thead class="table-primary sticky-top">
                                             <tr>
+                                                <th class="center vertical-align">SL</th>
                                                 <th class="center vertical-align">Unit</th>
                                                 <th class="center vertical-align">Location</th>
                                                 <th class="center vertical-align">ID</th>
@@ -683,10 +1394,13 @@
                                         </thead>
 
                                         <tbody>
-                                            <tr v-for="row in employeeModal?.data">
+                                            <tr v-for="(row, i) in employeeModal?.data">
+                                                <td>{{ ++i }}</td>
                                                 <td>{{ row.unit }}</td>
                                                 <td>{{ row.location }}</td>
-                                                <td>{{ row.associate_id }}</td>
+                                                <td>
+                                                    <a class="text-primary" target="_blank" :href="url+'/hr/recruitment/employee/show/'+row.associate_id">{{ row.associate_id }}</a>
+                                                </td>
                                                 <td>{{ row.as_name }}</td>
                                                 <td>{{ row.ot_status }}</td>
                                                 <td>{{ row.gender }}</td>
@@ -694,7 +1408,9 @@
                                                 <td>{{ row.hr_department_name }}</td>
                                                 <td>{{ row.hr_section_name }}</td>
                                                 <td>{{ row.hr_subsection_name }}</td>
-                                                <td>{{ row.gross }}</td>
+                                                <td>
+                                                    <span v-if="attributes.salary_access">{{ row.gross }}</span>
+                                                </td>
                                             </tr>
                                             <tr v-if="employeeModal?.data?.length == 0">
                                                 <td class="text-center" colspan="11"><h4>No data found!</h4></td>
@@ -710,11 +1426,14 @@
             </div>
           </div>
         </div>
+        
     </div>
 </template>
 
 <script>
 import moment from 'moment';
+import * as XLSX from "xlsx-js-style";
+import SimplePrint from "simple-print";
 import * as echarts from 'echarts/core';
 import { BarChart, PieChart, LineChart, CustomChart, SunburstChart, TreeChart } from 'echarts/charts';
 import { TooltipComponent, GridComponent, TitleComponent, LegendComponent, DataZoomComponent, ToolboxComponent, VisualMapComponent } from 'echarts/components';
@@ -735,9 +1454,14 @@ export default {
             pageLoader: false,
             details_expand: false,
             unitList: [],
+            selectedUnit:null,
+            today: new Date().toISOString().split('T')[0],
             fields: {
                 report_date: '',
-                unit: [1,2,3],
+                start_date: '',
+                end_date: '',
+                unit: [],
+                current_date_status: 0
             },
             load_data: {
                 loader: true,
@@ -761,6 +1485,7 @@ export default {
             viewModeName: '',
             loadBusinessMode: 'department',
             filteredSubsections: [],
+            selectedLocation: null,
             selectedDepartment: null,
             selectedSection: null,
             selectedSubSection: null,
@@ -769,8 +1494,26 @@ export default {
                 title: null,
                 data: null
             },
+            load_absent_data: {
+                loader: true,
+                date_wise_absent: {},
+                date_wise_absent_summary: {},
+            },
+            operatorSummaryModal: {
+                loading: false,
+                title: null,
+                category: null,
+                data: null
+            },
+            attSummaryModal: {
+                loading: false,
+                title: null,
+                summary: {},
+                data: null
+            },
             collapsedMap: {},
-            treeChart: null
+            treeChart: null,
+            
         };
     },
     
@@ -792,6 +1535,19 @@ export default {
         
     },
     computed: {
+        filteredUnits() {
+            const order = ['MBM', 'CEIL', 'AQL', 'CEW', 'HO'];
+
+            return this.unitList
+                .filter(unit => {
+                    return this.load_data?.data?.unitWiseEmp?.[unit.id]?.employees > 0;
+                })
+                .sort((a, b) => {
+                    const indexA = order.indexOf(a.name);
+                    const indexB = order.indexOf(b.name);
+                    return (indexA === -1 ? 999 : indexA) - (indexB === -1 ? 999 : indexB);
+                });
+        },
         genderStats() {
             const g = this.load_data.summary.gender || { Male: 0, Female: 0 };
             const total = g.Male + g.Female || 1;
@@ -887,17 +1643,20 @@ export default {
               if (!locations) return;
 
               Object.values(locations).forEach(l => {
+                const name = l.name && l.name.trim() ? l.name : '(Blank)';
+                const id = l.id ?? 0;
                 if (!map[l.name]) {
-                  map[l.name] = 0;
+                  map[l.name] = {
+                    name, 
+                    id,
+                    value: 0
+                  };
                 }
-                map[l.name] += l.count || 0;
+                map[l.name].value += l.count || 0;
               });
             });
 
-            return Object.entries(map).map(([name, value]) => ({
-              name,
-              value
-            }));
+            return Object.values(map);
         },
         total_salary(){
             this.fields.unit.forEach(unit => {
@@ -935,10 +1694,37 @@ export default {
           const currentHour = today.getHours()
 
           return this.fields.report_date === currentDate && currentHour < 22
-        }
+        },
+        tooltipAbsentText() {
+            const operatorAbsent = this.load_data?.summary?.operator_absent || 0;
+            const totalAbsent = this.load_data?.summary?.absent || 0;
+            const otherAbsent = totalAbsent - operatorAbsent;
+
+            return `Operator - ${operatorAbsent} , Other - ${otherAbsent}`;
+        },
+        grand() {
+          let sum = { emp: 0, present: 0, absent: 0, holiday: 0, leave: 0, night_absent: 0 };
+
+          Object.values(this.attSummaryModal.summary).forEach(shifts => {
+            shifts.forEach(r => {
+              sum.emp += r.emp;
+              sum.present += r.present;
+              sum.absent += r.absent;
+              sum.holiday += r.holiday;
+              sum.leave += r.leave;
+              sum.night_absent += r.night_absent;
+            });
+          });
+
+          return sum;
+        },
     },
     methods: {
-
+        formatDate(date) {
+            const d = new Date(date);
+            const months = ["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"];
+            return `${months[d.getMonth()]}-${String(d.getDate()).padStart(2, '0')}`;
+        },
         urlEncode(){
             const params = new URLSearchParams(this.fields);
             return params.toString();
@@ -996,6 +1782,7 @@ export default {
                         ot_amount: 0,
                         other_amount: 0,
                         remaining_cost: 0,
+                        advance_cost: 0,
                         total_payable_percent: 0,
                         salary_payable_percent: 0,
                         attendance_bonus_percent: 0,
@@ -1003,6 +1790,7 @@ export default {
                         ot_amount_percent: 0,
                         other_amount_percent: 0,
                         remaining_cost_percent: 0,
+                        advance_cost_percent: 0,
                     },
                     // other
                     gender: {
@@ -1044,6 +1832,7 @@ export default {
                         summary.salary.incentive_adjust += s.incentive_adjust || 0;
                         summary.salary.ot_amount += s.ot_amount || 0;
                         summary.salary.other_amount += s.other_amount || 0;
+                        summary.salary.advance_cost += s.advance_payment || 0;
                     }
                     /* ------------------------------
                      | Gender summary
@@ -1080,26 +1869,27 @@ export default {
                     ? ((summary.total_mmr_present / summary.present_operator)).toFixed(2)
                     : 0;
                 // salary percent
+                const totalPayable = (summary.salary.total_payable+summary.salary.advance_cost);
                 summary.salary.total_payable_percent = 100;
-                summary.salary.remaining_cost = (summary.salary.total_payable - (summary.salary.salary_payable+summary.salary.ot_amount+summary.salary.other_amount+summary.salary.incentive_adjust+summary.salary.attendance_bonus));
+                summary.salary.remaining_cost = Math.max(0, totalPayable - (summary.salary.salary_payable+summary.salary.ot_amount+summary.salary.other_amount+summary.salary.incentive_adjust+summary.salary.attendance_bonus+summary.salary.advance_cost));
 
-                summary.salary.salary_payable_percent = summary.salary.total_payable > 0 & summary.salary.salary_payable > 0
-                                                        ? ((summary.salary.salary_payable / summary.salary.total_payable)*100).toFixed(2)
+                summary.salary.salary_payable_percent = totalPayable > 0 & summary.salary.salary_payable > 0
+                                                        ? ((summary.salary.salary_payable / totalPayable)*100).toFixed(2)
                                                         : 0;
-                summary.salary.attendance_bonus_percent = summary.salary.total_payable > 0 & summary.salary.attendance_bonus > 0
-                                                        ? ((summary.salary.attendance_bonus / summary.salary.total_payable)*100).toFixed(2)
+                summary.salary.attendance_bonus_percent = totalPayable > 0 & summary.salary.attendance_bonus > 0
+                                                        ? ((summary.salary.attendance_bonus / totalPayable)*100).toFixed(2)
                                                         : 0;
-                summary.salary.incentive_adjust_percent = summary.salary.total_payable > 0 & summary.salary.incentive_adjust > 0
-                                                        ? ((summary.salary.incentive_adjust / summary.salary.total_payable)*100).toFixed(2)
+                summary.salary.incentive_adjust_percent = totalPayable > 0 & summary.salary.incentive_adjust > 0
+                                                        ? ((summary.salary.incentive_adjust / totalPayable)*100).toFixed(2)
                                                         : 0;
-                summary.salary.ot_amount_percent = summary.salary.total_payable > 0 & summary.salary.ot_amount > 0
-                                                        ? ((summary.salary.ot_amount / summary.salary.total_payable)*100).toFixed(2)
+                summary.salary.ot_amount_percent = totalPayable > 0 & summary.salary.ot_amount > 0
+                                                        ? ((summary.salary.ot_amount / totalPayable)*100).toFixed(2)
                                                         : 0;
-                summary.salary.other_amount_percent = summary.salary.total_payable > 0 & summary.salary.other_amount > 0
-                                                        ? ((summary.salary.other_amount / summary.salary.total_payable)*100).toFixed(2)
+                summary.salary.other_amount_percent = totalPayable > 0 & summary.salary.other_amount > 0
+                                                        ? ((summary.salary.other_amount / totalPayable)*100).toFixed(2)
                                                         : 0;
-                summary.salary.remaining_cost_percent = summary.salary.total_payable > 0 & summary.salary.remaining_cost > 0
-                                                        ? ((summary.salary.remaining_cost / summary.salary.total_payable)*100).toFixed(2)
+                summary.salary.remaining_cost_percent = totalPayable > 0 & summary.salary.remaining_cost > 0
+                                                        ? ((summary.salary.remaining_cost / totalPayable)*100).toFixed(2)
                                                         : 0;
 
                 this.load_data.summary = summary;
@@ -1136,6 +1926,65 @@ export default {
                 });
             }
         },*/
+        absentDetails() {
+            // console.log(this.fields)
+            $("#absentDetailsModal").modal('show');
+            const m = moment(this.fields.report_date);
+            this.fields.start_date = m.clone().startOf('month').format('YYYY-MM-DD');
+            this.fields.end_date = m.format('YYYY-MM-DD');
+            this.loadAbsentData();
+        },
+        async loadAbsentData() {
+            this.load_absent_data.loader = true;
+            this.fields.current_date_status = (this.fields.report_date >= this.fields.start_date && this.fields.report_date <= this.fields.end_date) && this.today == this.fields.report_date ? 1 : 0;
+            await axios.get(this.url+'/production/hr-report-absent-details', {
+                params: this.fields
+            })
+            .then(response => {
+                if(response.data.type === 'success'){
+                    this.load_absent_data.date_wise_absent = response.data.data;
+                    this.loadUnitAbsentLoadWiseData();
+                    this.load_absent_data.loader = false;
+                }else{
+                    // console.log(response.data.type);
+                }
+            })
+            .finally(error => {
+                this.load_absent_data.loader = false;
+            })
+        },
+        loadUnitAbsentLoadWiseData() {
+            if (this.fields.unit.length > 0) {
+
+                this.load_absent_data.date_wise_absent_summary = {};
+
+                Object.keys(this.load_absent_data.date_wise_absent).forEach(date => {
+                  this.load_absent_data.date_wise_absent_summary[date] = {
+                    total_count: 0,
+                    absent_count: 0,
+                    absent_percent: 0
+                  };
+
+                  this.fields.unit.forEach(unit => {
+                    const unitData = this.load_absent_data.date_wise_absent[date][unit] || {};
+
+                    this.load_absent_data.date_wise_absent_summary[date].total_count += unitData.total_count || 0;
+                    this.load_absent_data.date_wise_absent_summary[date].absent_count += unitData.absent_count || 0;
+                  });
+
+                  const summary = this.load_absent_data.date_wise_absent_summary[date];
+
+                  if (summary.total_count > 0) {
+                    summary.absent_percent = (
+                      (summary.absent_count / summary.total_count) * 100
+                    ).toFixed(2); // keeps 2 decimal places
+                  } else {
+                    summary.absent_percent = 0;
+                  }
+                });
+
+            }
+        },
         wrapLabel(text, maxLineLength = 16) {
           if (!text) return '';
 
@@ -1158,7 +2007,17 @@ export default {
         },
         
         renderDepartmentChart() {
-            const chart = echarts.init(this.$refs.departmentChart);
+            // const chart = echarts.init(this.$refs.departmentChart);
+            const el = this.$refs.departmentChart;
+            if (!el) return;
+
+            let chart = echarts.getInstanceByDom(el);
+            if (chart) {
+              chart.dispose();
+            }
+
+            chart = echarts.init(el);
+            this._deptChart = chart;
             
             /*const formatMoneyShort = (value) => {
               if (value >= 1000) {
@@ -1628,7 +2487,7 @@ export default {
               });
             };
 
-            chart.getZr().on('mousemove', e => {
+            /*chart.getZr().on('mousemove', e => {
               const { offsetX: x, offsetY: y } = e;
 
               chart.getDom().style.cursor = 'default';
@@ -1672,7 +2531,7 @@ export default {
                 clearLabelHover();
                 activeIndex = null;
               }
-            });
+            });*/
             chart.getZr().on('click', e => {
               const { offsetX: x, offsetY: y } = e;
 
@@ -2087,7 +2946,7 @@ export default {
           window.addEventListener('resize', () => chart.resize());
         },
 
-        renderLocationChart() {
+        /*renderLocationChart() {
           const chart = echarts.init(this.$refs.locationChart);
 
           chart.setOption({
@@ -2155,8 +3014,371 @@ export default {
               // }
             }
           });
-        },
+        },*/
+        renderLocationChartOld() {
+          const el = this.$refs.locationChart;
+          if (!el) return;
 
+          // destroy old instance
+          let chart = echarts.getInstanceByDom(el);
+          if (chart) chart.dispose();
+
+          chart = echarts.init(el);
+
+          // ===============================
+          // OPTION
+          // ===============================
+          chart.setOption({
+            tooltip: {
+              trigger: 'item',
+              triggerOn: 'mousemove|click',
+              confine: true,
+              formatter: ({ name, value, percent }) =>
+                `<b>${name}</b><br/>Employees: ${value}<br/>${percent}%`
+            },
+
+            legend: {
+              orient: 'vertical',
+              right: 10,
+              top: 'middle',
+              width: 140,
+              icon: 'rect',
+              itemWidth: 14,
+              itemHeight: 14,
+              itemGap: 14,
+              textStyle: {
+                fontSize: 14,
+                color: '#374151'
+              }
+            },
+
+            series: [{
+              name: 'Employee by Location',
+              type: 'pie',
+              radius: ['35%', '80%'],
+              center: ['32%', '50%'],
+              avoidLabelOverlap: true,
+              legendHoverLink: true,
+              label: {
+                show: true,
+                position: 'inside',
+                fontSize: 13,
+                fontWeight: 'bold',
+                color: '#fff',
+                formatter: p => (p.percent >= 6 ? `${p.percent}%` : '')
+              },
+
+              labelLine: {
+                show: false
+              },
+
+              data: this.locationSummary,
+
+              itemStyle: {
+                borderWidth: 2,
+                borderColor: '#fff'
+              },
+
+              emphasis: {
+                scale: true,
+                scaleSize: 8
+              }
+            }]
+          });
+
+          chart.off('click');
+
+            chart.on('click', params => {
+                this.selectedLocation = {
+                    id: params?.data?.id || null,
+                    name: params?.data?.name || null,
+                }
+                if(params?.data?.id) {
+                    this.openEmployeeTable('location');
+                }
+            });
+          // ===============================
+          // LEGEND HOVER TOOLTIP (FINAL FIX)
+          // ===============================
+          const zr = chart.getZr();
+
+          let currentIndex = null;
+
+          zr.on('mousemove', e => {
+            const x = e.offsetX;
+            const y = e.offsetY;
+
+            const chartWidth = chart.getWidth();
+            const chartHeight = chart.getHeight();
+
+            // legend area (tweak if needed)
+            const legendX = chartWidth - 160;
+            const legendY = chartHeight / 2 - 120;
+            const itemHeight = 28;
+
+            // outside legend → clear
+            if (x < legendX || y < legendY) {
+              if (currentIndex !== null) {
+                chart.dispatchAction({ type: 'downplay', seriesIndex: 0 });
+                chart.dispatchAction({ type: 'hideTip' });
+                currentIndex = null;
+              }
+              return;
+            }
+
+            // detect index (approx)
+            const approxIndex = Math.floor((y - legendY) / itemHeight);
+            const approxItem = this.locationSummary[approxIndex];
+
+            if (!approxItem) return;
+
+            // FIX: find real index by name (NO mismatch)
+            const realIndex = this.locationSummary.findIndex(
+              d => d.name === approxItem.name
+            );
+
+            if (realIndex === -1) return;
+
+            if (currentIndex !== realIndex) {
+              // remove previous
+              chart.dispatchAction({
+                type: 'downplay',
+                seriesIndex: 0
+              });
+
+              // highlight correct slice
+              chart.dispatchAction({
+                type: 'highlight',
+                seriesIndex: 0,
+                dataIndex: realIndex
+              });
+
+              // show correct tooltip
+              chart.dispatchAction({
+                type: 'showTip',
+                seriesIndex: 0,
+                dataIndex: realIndex
+              });
+
+              currentIndex = realIndex;
+            }
+          });
+
+          zr.on('mouseout', () => {
+            chart.dispatchAction({ type: 'downplay', seriesIndex: 0 });
+            chart.dispatchAction({ type: 'hideTip' });
+            currentIndex = null;
+          });
+
+          // ===============================
+          // center graphic (optional)
+          // ===============================
+          chart.setOption({
+            graphic: {
+              type: 'image',
+              left: '26%',
+              top: '50%',
+              z: 10
+            }
+          });
+
+          // ===============================
+          // resize
+          // ===============================
+          window.addEventListener('resize', () => {
+            chart.resize();
+          });
+        },
+        renderLocationChart() {
+          const el = this.$refs.locationChart;
+          if (!el) return;
+
+          // destroy old instance
+          let chart = echarts.getInstanceByDom(el);
+          if (chart) chart.dispose();
+
+          chart = echarts.init(el);
+
+          // ===============================
+          // OPTION
+          // ===============================
+          chart.setOption({
+            tooltip: {
+              trigger: 'item',
+              triggerOn: 'mousemove|click',
+              confine: true,
+              formatter: ({ name, value, percent }) =>
+                `<b>${name}</b><br/>Employees: ${value}<br/>${percent}%`
+            },
+
+            legend: {
+              orient: 'vertical',
+              right: 10,
+              top: 'middle',
+              width: 140,
+              icon: 'rect',
+              itemWidth: 14,
+              itemHeight: 14,
+              itemGap: 14,
+              textStyle: {
+                fontSize: 14,
+                color: '#374151'
+              }
+            },
+
+            series: [{
+              name: 'Employee by Location',
+              type: 'pie',
+              radius: ['35%', '80%'],
+              center: ['32%', '50%'],
+              avoidLabelOverlap: true,
+              legendHoverLink: true,
+
+              label: {
+                show: true,
+                position: 'inside',
+                fontSize: 13,
+                fontWeight: 'bold',
+                color: '#fff',
+                formatter: p => (p.percent >= 6 ? `${p.percent}%` : '')
+              },
+
+              labelLine: { show: false },
+
+              data: this.locationSummary,
+
+              itemStyle: {
+                borderWidth: 2,
+                borderColor: '#fff'
+              },
+
+              emphasis: {
+                scale: true,
+                scaleSize: 8
+              }
+            }]
+          });
+
+          // ===============================
+          // CLICK EVENT
+          // ===============================
+          chart.off('click');
+          chart.on('click', params => {
+            this.selectedLocation = {
+              id: params?.data?.id || null,
+              name: params?.data?.name || null,
+            };
+
+            if (params?.data?.id) {
+              this.openEmployeeTable('location');
+            }
+          });
+
+          // ===============================
+          // LEGEND HOVER TOOLTIP (FINAL FIX)
+          // ===============================
+          const zr = chart.getZr();
+          let currentIndex = null;
+
+          zr.on('mousemove', e => {
+            const x = e.offsetX;
+            const y = e.offsetY;
+
+            const chartWidth = chart.getWidth();
+            const chartHeight = chart.getHeight();
+
+            const legendWidth = 160;
+
+            // match legend config
+            const itemHeight = 14;
+            const itemGap = 14;
+            const rowHeight = itemHeight + itemGap;
+
+            const legendX = chartWidth - legendWidth - 10;
+
+            // FIX: rows instead of items
+            const totalRows = Math.ceil(this.locationSummary.length / 2);
+            const totalHeight = totalRows * rowHeight;
+
+            const legendY = (chartHeight / 2) - (totalHeight / 2);
+
+            // boundary check
+            if (
+              x < legendX ||
+              x > chartWidth ||
+              y < legendY ||
+              y > legendY + totalHeight
+            ) {
+              if (currentIndex !== null) {
+                chart.dispatchAction({ type: 'downplay', seriesIndex: 0 });
+                chart.dispatchAction({ type: 'hideTip' });
+                currentIndex = null;
+              }
+              return;
+            }
+
+            // detect row
+            const rowIndex = Math.floor((y - legendY) / rowHeight);
+
+            // detect column (left/right)
+            const isRightColumn = x > (legendX + legendWidth / 2);
+
+            // correct index
+            let realIndex = isRightColumn
+              ? rowIndex * 2 + 1
+              : rowIndex * 2;
+
+            const item = this.locationSummary[realIndex];
+            if (!item) return;
+
+            if (currentIndex !== realIndex) {
+              chart.dispatchAction({
+                type: 'downplay',
+                seriesIndex: 0
+              });
+
+              chart.dispatchAction({
+                type: 'highlight',
+                seriesIndex: 0,
+                dataIndex: realIndex
+              });
+
+              chart.dispatchAction({
+                type: 'showTip',
+                seriesIndex: 0,
+                dataIndex: realIndex,
+                position: [x, y] // ensure correct tooltip
+              });
+
+              currentIndex = realIndex;
+            }
+          });
+
+          zr.on('mouseout', () => {
+            chart.dispatchAction({ type: 'downplay', seriesIndex: 0 });
+            chart.dispatchAction({ type: 'hideTip' });
+            currentIndex = null;
+          });
+
+          // ===============================
+          // CENTER GRAPHIC (optional)
+          // ===============================
+          chart.setOption({
+            graphic: {
+              type: 'image',
+              left: '26%',
+              top: '50%',
+              z: 10
+            }
+          });
+
+          // ===============================
+          // RESIZE
+          // ===============================
+          window.addEventListener('resize', () => {
+            chart.resize();
+          });
+        },
         openSunburstModal(row) {
           this.department_chart_modal.loader = true;
           this.department_chart_modal.row = row;
@@ -2224,6 +3446,46 @@ export default {
               0
             );
 
+            // ================= TEXT WRAP =================
+            function wrapText(text, maxLen = 16) {
+              const words = text.split(' ');
+              let lines = [];
+              let current = '';
+
+              words.forEach(w => {
+                if ((current + ' ' + w).trim().length > maxLen) {
+                  lines.push(current);
+                  current = w;
+                } else {
+                  current += (current ? ' ' : '') + w;
+                }
+              });
+
+              if (current) lines.push(current);
+              return lines;
+            }
+
+            const lines = wrapText(department.name, 16);
+            const lineCount = lines.length;
+
+            // ================= DYNAMIC POSITION =================
+            let deptTop = 42;
+            let fontSize = 16;
+
+            if (lineCount >= 2) {
+              deptTop = 39;
+              fontSize = 14;
+            }
+            if (lineCount >= 3) {
+              deptTop = 37;
+              fontSize = 14;
+            }
+
+            if (lineCount >= 4) {
+              deptTop = 33;
+              fontSize = 13;
+            }
+
             const option = {
               animation: true,
               animationDuration: 600,
@@ -2231,21 +3493,24 @@ export default {
 
               /* ================= CENTER TEXT ================= */
               title: {
-                text: 'Department',
+                text: 'Department \n',
                 subtext: department.name,
                 left: '50%',
-                top: '50%',                 // EXACT pie center
+                top: `${deptTop}%`, // 40
                 textAlign: 'center',
                 textVerticalAlign: 'middle',
                 textStyle: {
-                  fontSize: 14,
+                  fontSize: 15,
                   fontWeight: 'bold',
                   color: '#ffffff'
                 },
                 subtextStyle: {
-                  fontSize: 18,
+                  fontSize: `${fontSize}`,
                   fontWeight: 'bold',
-                  color: '#ffffff'
+                  color: '#ffffff',
+                  width: 150,
+                  overflow: 'break',
+                  lineHeight: 18
                 }
               },
 
@@ -2264,37 +3529,6 @@ export default {
                 }
               ],
 
-              /*tooltip: {
-                trigger: 'item',
-                formatter: p => {
-                  const salary = Number(p.data.salary || 0);
-                  const emp = Number(p.data.value || 0);
-                  const otEmp = Number(p.data.ot_employees || 0);
-                  const nonOtEmp = Number(p.data.non_ot_employees || 0);
-                  const salP = totalSalary
-                    ? ((salary / totalSalary) * 100).toFixed(2)
-                    : '0.00';
-                  const empP = totalEmp
-                    ? ((emp / totalEmp) * 100).toFixed(2)
-                    : '0.00';
-                  const otPercent = totalEmp
-                    ? ((otEmp / totalEmp) * 100).toFixed(2)
-                    : '0.00';
-                  const nonOtPercent = totalEmp
-                    ? ((nonOtEmp / totalEmp) * 100).toFixed(2)
-                    : '0.00';
-
-                  return `
-                    <b>${p.name}</b><br/>
-                    Employees: ${emp}<br/>
-                    Employees %: ${empP}%<br/>
-                    Salary: ৳${salary.toLocaleString()}<br/>
-                    Salary %: ${salP}%<br/>
-                    OT Emp: ${otEmp} (${otPercent}%)<br/>
-                    Non-OT Emp: ${nonOtEmp} (${nonOtPercent}%)
-                  `;
-                }
-              },*/
               tooltip: {
                   trigger: 'item',
                   formatter: p => {
@@ -2357,8 +3591,8 @@ export default {
                   id: 'department',
                   name: 'Department',
                   type: 'pie',
-                  radius: [0, '34%'],
-                  center: ['50%', '55%'],
+                  radius: [0, '24%'],
+                  center: ['50%', '43%'],
                   silent: false,
                   cursor: 'pointer',
                   label: { show: false },
@@ -2379,8 +3613,8 @@ export default {
                   id: 'section',
                   name: 'Section',
                   type: 'pie',
-                  radius: ['40%', '70%'],
-                  center: ['50%', '55%'],
+                  radius: ['29%', '50%'],
+                  center: ['50%', '43%'],
 
                   label: {
                     show: true,
@@ -2454,9 +3688,36 @@ export default {
                     }
                   },
 
-                  labelLayout: {
+                  /*labelLayout: {
                     hideOverlap: true
-                  },
+                  },*/
+                  labelLayout: params => {
+                      const chart = this.pieChart;
+                      const width = chart.getWidth();
+                      const height = chart.getHeight();
+
+                      const isLeft = params.labelRect.x < width / 2;
+
+                      let x = isLeft
+                        ? 20
+                        : width - 50;
+
+                      let y = params.labelRect.y;
+
+                      // clamp inside safe vertical area
+                      const topSafe = 40;
+                      const bottomSafe = height - 40;
+
+                      y = Math.max(topSafe, Math.min(bottomSafe, y));
+
+                      return {
+                        x,
+                        y,
+                        align: isLeft ? 'left' : 'right',
+                        verticalAlign: 'middle',
+                        // hideOverlap: true
+                      };
+                    },
 
                   data: this.sections
                 }
@@ -2485,7 +3746,7 @@ export default {
             // console.log(params.event);
             // department click
             if (params.seriesName === 'Department') {
-              this.openEmployeeTable();
+              this.openEmployeeTable(params.seriesName);
               return;
             }
             
@@ -2505,7 +3766,7 @@ export default {
                 // section and box click
                 if ((target?.type == 'rect' || target?.type == 'tspan')) {
                   // clicked label box
-                  this.openEmployeeTable();
+                  this.openEmployeeTable(params.seriesName);
                   return;
                 }
                 this.openSubSection(params.name);
@@ -2518,7 +3779,7 @@ export default {
               params.seriesName === 'Section'
             ) {
                 this.selectedSubSection = null;
-                this.openEmployeeTable();
+                this.openEmployeeTable(params.seriesName);
                 /*this.viewMode = 'section';
                 this.viewModeName = '';
                 this.selectedSection = null;
@@ -2533,18 +3794,43 @@ export default {
                     id: params.data.id,
                     name: params.name
                 }
-              this.openEmployeeTable();
+              this.openEmployeeTable(params.seriesName);
             }
           });
         },
-        async openEmployeeTable() {
+        async openEmployeeTable(clickableParam) {
+            if(clickableParam != 'location') {
+                this.selectedLocation = null;
+            }
+            if(clickableParam == 'location') {
+                this.selectedDepartment = null;
+                this.selectedSection = null;
+                this.selectedSubSection = null;
+            }
+
             const payload = {
                 unit: this.fields.unit,
-                department: this.selectedDepartment.id,
-                section: this.selectedSection?.id || null,
-                subsection: this.selectedSubSection?.id || null,
+                department: this.selectedDepartment?.id ?? null,
+                section: this.selectedSection?.id ?? null,
+                subsection: this.selectedSubSection?.id ?? null,
+                location: this.selectedLocation?.id ?? null,
                 report_date: this.fields.report_date
             };
+            // console.log(payload)
+
+            if(clickableParam == 'Section' && payload.section == null) {
+                payload.section = 0;
+            }
+            if(clickableParam == 'Sub Section' && payload.subsection == null) {
+                payload.subsection = 0;
+                if(payload.section == null) {
+                    payload.section = 0;
+                }
+            }
+            if(clickableParam == 'location' && payload.location == null) {
+                payload.location = 0;
+            }
+
             $('#employeeModal').modal('show');
             this.employeeModal.loading = true;
             if (this.selectedSubSection?.name) {
@@ -2554,6 +3840,10 @@ export default {
             } else if (this.selectedSection?.name) {
               this.employeeModal.title =
                 `${this.selectedDepartment?.name} > ${this.selectedSection.name}`;
+
+            }  else if (this.selectedLocation?.name) {
+              this.employeeModal.title =
+                `${this.selectedLocation.name}`;
 
             } else {
               this.employeeModal.title =
@@ -2615,6 +3905,46 @@ export default {
               0
             );
 
+            // ================= TEXT WRAP =================
+            function wrapText(text, maxLen = 16) {
+              const words = text.split(' ');
+              let lines = [];
+              let current = '';
+
+              words.forEach(w => {
+                if ((current + ' ' + w).trim().length > maxLen) {
+                  lines.push(current);
+                  current = w;
+                } else {
+                  current += (current ? ' ' : '') + w;
+                }
+              });
+
+              if (current) lines.push(current);
+              return lines;
+            }
+
+            const lines = wrapText(section, 16);
+            const lineCount = lines.length;
+
+            // ================= DYNAMIC POSITION =================
+            let deptTop = 42;
+            let fontSize = 16;
+
+            if (lineCount >= 2) {
+              deptTop = 39;
+              fontSize = 14;
+            }
+            if (lineCount >= 3) {
+              deptTop = 37;
+              fontSize = 14;
+            }
+
+            if (lineCount >= 4) {
+              deptTop = 33;
+              fontSize = 13;
+            }
+
             const option = {
               /*title: {
                 text: section,
@@ -2625,7 +3955,7 @@ export default {
                 text: 'Section',
                 subtext: section,
                 left: '50%',
-                top: '50%',                 // EXACT pie center
+                top: `${deptTop}%`,                 // EXACT pie center
                 textAlign: 'center',
                 textVerticalAlign: 'middle',
                 textStyle: {
@@ -2634,9 +3964,12 @@ export default {
                   color: '#ffffff'
                 },
                 subtextStyle: {
-                  fontSize: 18,
+                  fontSize: `${fontSize}`,
                   fontWeight: 'bold',
-                  color: '#ffffff'
+                  color: '#ffffff',
+                  width: 150,
+                  overflow: 'break',
+                  lineHeight: 18
                 }
               },
 
@@ -2730,8 +4063,8 @@ export default {
                     id: 'section',
                     name: 'Section',
                     type: 'pie',
-                    radius: [0, '37%'],
-                    center: ['50%', '55%'],
+                    radius: [0, '24%'],
+                    center: ['50%', '43%'],
                     universalTransition: true,
                     /*label: {
                       show: true,
@@ -2756,8 +4089,8 @@ export default {
                     id: 'subsection',
                     name: 'Sub Section',
                     type: 'pie',
-                    radius: ['45%', '70%'], 
-                    center: ['50%', '55%'],
+                    radius: ['29%', '50%'], 
+                    center: ['50%', '43%'],
                     universalTransition: true,
                     label: {
                         alignTo: 'edge',
@@ -3181,6 +4514,7 @@ export default {
         },
         unitChangeBtn(unitId) {
             this.fields.unit = [unitId];
+            this.selectedUnit = this.attributes.units[unitId];
             this.unit_check_all = this.fields.unit.length === this.unitList.length;
             this.loadUnitLoadWiseData();
         },
@@ -3193,6 +4527,7 @@ export default {
                 this.fields.unit = this.unitList.map(unit => Number(unit.id));
             }*/
             this.unit_check_all = true;
+            this.selectedUnit = null;
             this.fields.unit = this.unitList.map(unit => Number(unit.id));
             this.loadUnitLoadWiseData();
         },
@@ -3209,7 +4544,222 @@ export default {
             }
             this.loadUnitLoadWiseData();
         },
-        
+
+        onClickOprSummaryModal(category) {
+          $("#operatorSummaryModal").modal('show');
+          this.operatorSummaryModal.loading = true;
+          this.operatorSummaryModal.category = category;
+
+          const result = {};
+
+          if (category == 'absent') {
+            this.operatorSummaryModal.title = 'Absent summary';
+          } else if(category == 'present_mmr') {
+            this.operatorSummaryModal.title = 'MMR Present summary';
+          } else if(category == 'onroll_mmr') {
+            this.operatorSummaryModal.title = 'MMR On-Roll summary';
+          }
+
+          this.fields.unit.forEach(unitId => {
+          const unitData = this.load_data?.data?.getDepartmentSummary?.[unitId];
+          if (!unitData) return;
+
+          const filteredDept = [];
+          let unitRowspan = 0; // UNIT ROWSPAN
+
+          unitData.data.forEach(dept => {
+            const newDept = { ...dept, data: [] };
+            let deptRowspan = 0; // DEPT ROWSPAN
+
+            dept.data.forEach(sec => {
+              const newSec = { ...sec, data: [] };
+
+              sec.data.forEach(sub => {
+                if (category == 'absent') {
+                    if (sub.absent > 0) {
+                      newSec.data.push(sub);
+                    }
+                } else if(category == 'present_mmr') {
+                    if (sub.present > 0 && sub.is_operator == 1) {
+                      newSec.data.push(sub);
+                    }
+                } else if(category == 'onroll_mmr') {
+                    if (sub.is_operator == 1) {
+                      newSec.data.push(sub);
+                    }
+                }
+              });
+
+              // SECTION ROWSPAN
+              if (newSec.data.length > 0) {
+                newSec.rowspan = newSec.data.length;
+                deptRowspan += newSec.rowspan;
+                newDept.data.push(newSec);
+              }
+            });
+
+            // DEPARTMENT ROWSPAN
+            if (newDept.data.length > 0) {
+              newDept.rowspan = deptRowspan;
+              unitRowspan += deptRowspan;
+              filteredDept.push(newDept);
+            }
+          });
+
+          // UNIT ROWSPAN
+          if (filteredDept.length > 0) {
+            result[unitId] = {
+              ...unitData,
+              data: filteredDept,
+              rowspan: unitRowspan
+            };
+          }
+        });
+
+          this.operatorSummaryModal.data = result;
+          this.operatorSummaryModal.loading = false;
+        },
+        excelDownload(id, reportName) {
+          const table = document.getElementById(id);
+          const worksheet = XLSX.utils.table_to_sheet(table);
+          const workbook = XLSX.utils.book_new();
+
+          const range = XLSX.utils.decode_range(worksheet["!ref"]);
+
+          for (let R = range.s.r; R <= range.e.r; ++R) {
+            for (let C = range.s.c; C <= range.e.c; ++C) {
+              const cellRef = XLSX.utils.encode_cell({ r: R, c: C });
+              const cell = worksheet[cellRef];
+              if (!cell) continue;
+
+              // ===== STYLE SETTINGS =====
+              const baseBorder = {
+                top: { style: "thin", color: { rgb: "000000" } },
+                bottom: { style: "thin", color: { rgb: "000000" } },
+                left: { style: "thin", color: { rgb: "000000" } },
+                right: { style: "thin", color: { rgb: "000000" } },
+              };
+
+              // Summary header (first row)
+              if (R === 0) {
+                cell.s = {
+                  fill: { fgColor: { rgb: "C6EFCE" } }, // light green
+                  font: { bold: true, color: { rgb: "000000" } },
+                  alignment: { horizontal: "center", vertical: "center", wrapText: true },
+                  border: baseBorder,
+                };
+              }
+              // Body rows
+              else {
+                cell.s = {
+                  border: baseBorder,
+                  alignment: { horizontal: "left", vertical: "center" },
+                };
+              }
+            }
+          }
+
+          // Optional: Auto column width
+          const colCount = range.e.c - range.s.c + 1;
+          worksheet["!cols"] = Array.from({ length: colCount }, () => ({ wch: 15 }));
+
+          XLSX.utils.book_append_sheet(workbook, worksheet, "Sheet1");
+          XLSX.writeFile(workbook, reportName+".xlsx");
+        },
+
+        async onClickEmpDetails({
+          unitId,
+          department = null,
+          section = null,
+          subsection = null
+        }) {
+          const payload = {
+            unit: [unitId],
+            department: department?.id ?? null,
+            section: section?.id ?? null,
+            subsection: subsection?.id ?? null,
+            report_date: this.fields.report_date
+          };
+          if(payload.department == '') {
+            payload.department = 0;
+          }
+          if(payload.section == '') {
+            payload.section = 0;
+          }
+          if(payload.subsection == '') {
+            payload.subsection = 0;
+          }
+          console.log(payload)
+          // Build title cleanly
+          const titleParts = [
+            this.load_data.data.getDepartmentSummary[unitId].name,
+            department?.name,
+            section?.name,
+            subsection?.name
+          ].filter(Boolean);
+
+          this.employeeModal = {
+            ...this.employeeModal,
+            loading: true,
+            title: titleParts.join(' > '),
+            data: null
+          };
+
+          $('#employeeModal').modal('show');
+
+          try {
+            const { data } = await axios.get(
+              `${this.url}/hr/employee-by-subsection`,
+              { params: payload }
+            );
+
+            if (data.type === 'success') {
+              this.employeeModal.data = data.data;
+            } else {
+              $.notify(data.message, data.type);
+            }
+          } catch (error) {
+            console.error(error);
+            $.notify('Something went wrong', 'error');
+          } finally {
+            this.employeeModal.loading = false;
+          }
+        },
+
+        openModalAttendance() {
+            $("#attendanceDetailsModal").modal('show');
+            this.attSummaryModal.loading = true;
+            let unit = Object.values(this.fields.unit)[0];
+            this.attSummaryModal.summary = this.load_data.data.attSummary[unit];
+            this.attSummaryModal.loading = false;
+        },
+        groupTotal(shifts) {
+          return shifts.reduce((sum, r) => {
+            sum.emp += r.emp;
+            sum.present += r.present;
+            sum.absent += r.absent;
+            sum.holiday += r.holiday;
+            sum.leave += r.leave;
+            sum.night_absent += r.night_absent;
+            return sum;
+          }, { emp: 0, present: 0, absent: 0, holiday: 0, leave: 0, night_absent: 0 });
+        },
+        groupAbsent(shifts) {
+          const g = this.groupTotal(shifts);
+          const denom = (g.emp - g.night_absent) || 1;
+          return ((g.absent / denom) * 100).toFixed(2);
+        },
+        printReport(id) {
+            var base_url = window.location.origin;
+            var print = new SimplePrint({
+                styles: [
+                    base_url + "/assets/css/bootstrap-5-2-0.css",
+                    base_url + "/assets/css/print/hr/custom-report.css",
+                ],
+                copyTagClasses: true,
+            });
+            print.render(document.getElementById(id));
+        },
     },
 };
 </script>
@@ -3594,7 +5144,7 @@ export default {
     }
     .chartModalContent{
         height:auto;width: 100%;left: 0%;top: 20px;background: #fff;box-shadow: rgb(71 70 70) 0px 0px 5px 2px;border-radius: 10px;min-height: 100px;margin-bottom: 20px;
-    }
+    }   
     .right-modal-width {
         width: 95% !important;
     }
@@ -3605,6 +5155,31 @@ export default {
     }
     .tree-chart{
         width: 1000px; height: 900px; margin: 0 auto;
+    }
+    .right-modal-operator{
+        width: 65% !important;
+    }
+    .right-modal-absent{
+        width: 35% !important;
+    }
+    .sticky-top-operator {
+        position: sticky;
+        top: 0;
+        z-index: 1020;
+        background: #d6e9f9;
+    }
+
+    .sticky-top {
+        z-index: 1 !important;
+    }
+    .sticky-bottom{
+        position: sticky;
+        bottom: 0;
+        background: #d6e9f9;
+        z-index: 1;
+    }
+    .print-full-height {
+        height: 500px;
     }
     /*.tree-chart {
       width: 100%;

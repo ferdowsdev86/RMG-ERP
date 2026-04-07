@@ -1049,7 +1049,7 @@ class SupplierLedgerController extends Controller{
         // dd($_30days, $_30days1, $_60days, $_60days1, $_90days);
         $brcv = DB::table('mbm_bt.bill_receive as br')
             ->join('pms.entries as e', 'e.subject_id', 'br.id')
-            ->where('br.status', 9)
+            ->whereIn('br.status', [9, 51, 52])
             ->where('br.supplier_id', '>', 0)
             ->where('e.subject_type', 'Bill Payable')
             ->where('e.date', '>', '2024-10-30')
@@ -1087,7 +1087,7 @@ class SupplierLedgerController extends Controller{
             ->join('pms.purchase_orders as po', 'po.id', 'bm.po_id')
             ->where('e.subject_type', 'po-bill')
             ->where('e.date', '>', '2024-10-30')
-            ->whereIn('bm.status', ['2', '4']) 
+            ->whereIn('bm.status', ['2', '4', '5']) 
             ->whereIn('bm.payment_status', ['0', '1'])
             ->whereNotIn('bm.supplier_id', [0, 2298])
             ->when($supplier_id, function($q) use($supplier_id){
@@ -1110,11 +1110,11 @@ class SupplierLedgerController extends Controller{
                 DB::raw("CONCAT_WS('_',supplier_id,'1') as id"),
                 DB::raw('sum(bm.bill_amount) as bill_amount'),
                 DB::raw('sum(bm.paid_amount) as paid_amount'),
-                DB::raw("sum(case when e.date >= '". $_30days ."' then (bm.bill_amount - bm.vat_amount - bm.tax_amount - bm.paid_amount) else 0 end) as due_30"),
-                DB::raw("sum(case when e.date >= '". $_60days ."' and e.date <= '". $_30days1."' then (bm.bill_amount - bm.vat_amount - bm.tax_amount - bm.paid_amount) else 0 end) as due_60"),
-                DB::raw("sum(case when e.date >= '". $_90days ."' and e.date <= '". $_60days1."' then (bm.bill_amount - bm.vat_amount - bm.tax_amount - bm.paid_amount) else 0 end) as due_90"),
-                DB::raw("sum(case when e.date < '". $_90days ."' and e.date > '2024-10-30' then (bm.bill_amount - bm.vat_amount - bm.tax_amount - bm.paid_amount) else 0 end) as due_120"),
-                DB::raw('sum(bm.bill_amount - bm.vat_amount - bm.tax_amount - bm.paid_amount) as total')
+                DB::raw("sum(case when e.date >= '". $_30days ."' then (e.credit - bm.paid_amount) else 0 end) as due_30"),
+                DB::raw("sum(case when e.date >= '". $_60days ."' and e.date <= '". $_30days1."' then (e.credit - bm.paid_amount) else 0 end) as due_60"),
+                DB::raw("sum(case when e.date >= '". $_90days ."' and e.date <= '". $_60days1."' then (e.credit - bm.paid_amount) else 0 end) as due_90"),
+                DB::raw("sum(case when e.date < '". $_90days ."' and e.date > '2024-10-30' then (e.credit - bm.paid_amount) else 0 end) as due_120"),
+                DB::raw('sum(e.credit - bm.paid_amount) as total')
             )
             ->havingRaw('total > 0')
             ->groupBy(DB::raw("CONCAT_WS('_',supplier_id,'1')"))
@@ -1164,7 +1164,7 @@ class SupplierLedgerController extends Controller{
         //unit summary query
         $brcv_unit_summary = DB::table('mbm_bt.bill_receive as br')
             ->join('pms.entries as e', 'e.subject_id', 'br.id')
-            ->where('br.status', 9)
+            ->whereIn('br.status', [9, 51, 52])
             ->where('br.supplier_id', '>', 0)
             ->where('e.subject_type', 'Bill Payable')
             ->where('e.date', '>', '2024-10-30')
@@ -1210,9 +1210,9 @@ class SupplierLedgerController extends Controller{
             ->join('pms.purchase_orders as po', 'po.id', 'bm.po_id')
             ->where('e.subject_type', 'po-bill')
             ->where('e.date', '>', '2024-10-30')
-            ->whereIn('bm.status', ['2', '4']) 
+            ->whereIn('bm.status', ['2', '4', '5']) 
             ->whereIn('bm.payment_status', ['0', '1'])
-            ->whereNotIn('bm.supplier_id', [0, 12])
+            ->whereNotIn('bm.supplier_id', [0, 2298])
             ->when($supplier_id, function($q) use($supplier_id){
                 $q->where('bm.supplier_id', $supplier_id);
             })
@@ -1234,11 +1234,11 @@ class SupplierLedgerController extends Controller{
                 DB::raw("CONCAT_WS('_',supplier_id,'1') as id"),
                 DB::raw('sum(bm.bill_amount) as bill_amount'),
                 DB::raw('sum(bm.paid_amount) as paid_amount'),
-                DB::raw("sum(case when e.date >= '". $_30days ."' then (bm.bill_amount - bm.vat_amount - bm.tax_amount - bm.paid_amount) else 0 end) as due_30"),
-                DB::raw("sum(case when e.date >= '". $_60days ."' and e.date <= '". $_30days1."' then (bm.bill_amount - bm.vat_amount - bm.tax_amount - bm.paid_amount) else 0 end) as due_60"),
-                DB::raw("sum(case when e.date >= '". $_90days ."' and e.date <= '". $_60days1."' then (bm.bill_amount - bm.vat_amount - bm.tax_amount - bm.paid_amount) else 0 end) as due_90"),
-                DB::raw("sum(case when e.date < '". $_90days ."' and e.date > '2024-10-30' then (bm.bill_amount - bm.vat_amount - bm.tax_amount - bm.paid_amount) else 0 end) as due_120"),
-                DB::raw('sum(bm.bill_amount - bm.vat_amount - bm.tax_amount - bm.paid_amount) as total')
+                DB::raw("sum(case when e.date >= '". $_30days ."' then (e.credit - bm.paid_amount) else 0 end) as due_30"),
+                DB::raw("sum(case when e.date >= '". $_60days ."' and e.date <= '". $_30days1."' then (e.credit - bm.paid_amount) else 0 end) as due_60"),
+                DB::raw("sum(case when e.date >= '". $_90days ."' and e.date <= '". $_60days1."' then (e.credit - bm.paid_amount) else 0 end) as due_90"),
+                DB::raw("sum(case when e.date < '". $_90days ."' and e.date > '2024-10-30' then (e.credit - bm.paid_amount) else 0 end) as due_120"),
+                DB::raw('sum(e.credit - bm.paid_amount) as total')
             )
             ->havingRaw('total > 0')
             ->groupBy(DB::raw("CONCAT_WS('_',supplier_id,'1')"))
@@ -1562,7 +1562,7 @@ class SupplierLedgerController extends Controller{
         
         $brcv = DB::table('mbm_bt.bill_receive as br')
         ->join('pms.entries as e', 'e.subject_id', 'br.id')
-        ->where('br.status', 9)
+        ->whereIn('br.status', [9, 51, 52])
         ->where('br.supplier_id', '>', 0)
         ->where('e.subject_type', 'Bill Payable')
         ->where('e.date', '>', '2024-10-30')
@@ -1646,7 +1646,7 @@ class SupplierLedgerController extends Controller{
             ->join('pms.purchase_orders as po', 'po.id', 'bm.po_id')
             ->where('e.subject_type', 'po-bill')
             ->where('e.date', '>', '2024-10-30')
-            ->whereIn('bm.status', ['2', '4']) 
+            ->whereIn('bm.status', ['2', '4', '5']) 
             ->whereIn('bm.payment_status', ['0', '1'])
             ->whereNotIn('bm.supplier_id', [0, 2298])
             ->when($supplier_id, function($q) use($supplier_id){
@@ -1675,11 +1675,11 @@ class SupplierLedgerController extends Controller{
                 DB::raw("CONCAT_WS('_',supplier_id,'1') as sid"),
                 DB::raw('sum(bm.bill_amount) as bill_amount'),
                 DB::raw('sum(bm.paid_amount) as paid_amount'),
-                DB::raw("sum(case when e.date >= '". $_30days ."' then (bm.bill_amount - bm.vat_amount - bm.tax_amount - bm.paid_amount) else 0 end) as due_30"),
-                DB::raw("sum(case when e.date >= '". $_60days ."' and e.date <= '". $_30days1."' then (bm.bill_amount - bm.vat_amount - bm.tax_amount - bm.paid_amount) else 0 end) as due_60"),
-                DB::raw("sum(case when e.date >= '". $_90days ."' and e.date <= '". $_60days1."' then (bm.bill_amount - bm.vat_amount - bm.tax_amount - bm.paid_amount) else 0 end) as due_90"),
-                DB::raw("sum(case when e.date < '". $_90days ."' and e.date > '2024-10-30' then (bm.bill_amount - bm.vat_amount - bm.tax_amount - bm.paid_amount) else 0 end) as due_120"),
-                DB::raw('sum(bm.bill_amount - bm.vat_amount - bm.tax_amount - bm.paid_amount) as total')
+                DB::raw("sum(case when e.date >= '". $_30days ."' then (e.credit - bm.paid_amount) else 0 end) as due_30"),
+                DB::raw("sum(case when e.date >= '". $_60days ."' and e.date <= '". $_30days1."' then (e.credit - bm.paid_amount) else 0 end) as due_60"),
+                DB::raw("sum(case when e.date >= '". $_90days ."' and e.date <= '". $_60days1."' then (e.credit - bm.paid_amount) else 0 end) as due_90"),
+                DB::raw("sum(case when e.date < '". $_90days ."' and e.date > '2024-10-30' then (e.credit - bm.paid_amount) else 0 end) as due_120"),
+                DB::raw('sum(e.credit - bm.paid_amount) as total')
             )
             ->selectRaw("'po' AS get_bill_type")
             ->havingRaw('total > 0')

@@ -93,6 +93,7 @@
                         <div class='col-lg-2 col-md-2  col-sm-12'>
                             <div class="form-group has-float-label has-required mb-0">
                                 <input type="number" :value="total_booking_qty" min="1" readonly class="form-control text-center font-weight-bold" />
+                                <input type="hidden" :value="total_adjust_qty" min="0" readonly class="form-control text-center font-weight-bold" />
                                 <label for="buyer">Total Booking Qty</label>
                             </div>
                         </div>
@@ -190,6 +191,7 @@ export default {
                 zipper_library_type:2,
                 thread_library_type:1,
                 total_booking_qty:null,
+                total_adjust_qty:0,
                 total_booking_value:null,
                 delivery_date:null,
                 currency_id:null,
@@ -214,6 +216,17 @@ export default {
         {
             this.fields.total_booking_qty = this.fields.items.reduce((total,{total_booking_qty}) => parseFloat(total) + parseFloat(total_booking_qty||0),0);
             return this.fields.total_booking_qty;
+        },
+        total_adjust_qty() {
+            this.fields.total_adjust_qty = this.fields.items.reduce((total, item) => {
+                const bookingTotal = (item?.booking_data || []).reduce(
+                    (sum, b) => sum + parseFloat(b.adjustment_yds || 0),
+                    0
+                );
+                return total + bookingTotal;
+            }, 0);
+
+            return this.fields.total_adjust_qty;
         },
         total_booking_value()
         {
@@ -409,11 +422,11 @@ export default {
                 $.notify("Currency is required","error");
                 return;
             }
-            if(Number(this.fields.total_booking_qty) < 0){
+            if(Number(this.fields.total_booking_qty) < 0 && Number(this.fields.total_adjust_qty) < 0){
                 $.notify("Total booking qty is required","error");
                 return;
             }
-            if(Number(this.fields.total_booking_value) < 0){
+            if(Number(this.fields.total_booking_value) < 0 && Number(this.fields.total_adjust_qty) < 0){
                 $.notify("Total booking value is required","error");
                 return;
             }
@@ -440,13 +453,20 @@ export default {
                 // }
                 if(!item.total_booking_qty || Number(item.total_booking_qty) <= 0)
                 {
-                    $.notify(`Total booking qty is required for item ${item.item || ''} of order no ${item.order_code || '-'}`,"error");
-                    error++;
+                    if(!item.total_adjust_qty || Number(item.total_adjust_qty) <= 0)
+                    {
+                    
+                        $.notify(`Total booking qty is required for item ${item.item || ''} of order no ${item.order_code || '-'}`,"error");
+                        error++;
+                    }
                 }
                 if(!item.total_booking_value || Number(item.total_booking_value) <= 0)
                 {
-                    $.notify(`Total booking value is required for item ${item.item || ''} of order no ${item.order_code || '-'}`,"error");
-                    error++;
+                    if(!item.total_adjust_qty || Number(item.total_adjust_qty) <= 0)
+                    {
+                        $.notify(`Total booking value is required for item ${item.item || ''} of order no ${item.order_code || '-'}`,"error");
+                        error++;
+                    }
                 }
                 if (parseFloat(item.total_booking_consumption) > parseFloat(item.unit_consumption)  && !this.threadItemIds.includes(Number(item.mr_cat_item_id))) {
                     $.notify(`${item.item || ''} of order no ${item.order_code || '-'} booking unit consumption must less than or equal to order unit consumption!`,"error");
@@ -517,7 +537,7 @@ export default {
                 return;
             }
             this.btnLoader = true;
-            axios.post('/merch/new-booking',formData,contentType)
+            await axios.post('/merch/new-booking',formData,contentType)
                 .then(res => {
                     this.btnLoader = false;
                     $.notify(res.data.message,res.data.status);

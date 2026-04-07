@@ -14,18 +14,21 @@ use App\Models\StoreInventory\StStocks;
 use App\Models\StoreInventory\StockBooking;
 use App\Repository\Merch\BookingPiRepository;
 use App\Services\Merch\BookingPiService;
-use Illuminate\Support\Str;
+use App\Services\Merch\NewBookingService;
 use DB,TableActivityLog;
 use Illuminate\Http\Request;
+use Illuminate\Support\Str;
 class OrderBookingController extends Controller
 {
     protected $bookingPiService;
     protected $bookingPiRepository;
+    protected $newBookingService;
 
-    public function __construct(BookingPiService $bookingPiService, BookingPiRepository $bookingPiRepository)
+    public function __construct(BookingPiService $bookingPiService, BookingPiRepository $bookingPiRepository, NewBookingService $newBookingService)
     {
         $this->bookingPiService = $bookingPiService;
         $this->bookingPiRepository = $bookingPiRepository;
+        $this->newBookingService = $newBookingService;
         // ini_set('max_execution_time', 120);
     }
 
@@ -2411,12 +2414,13 @@ class OrderBookingController extends Controller
                     ->pluck('liability_qty', 'order_id');
             }
             // article wise stock
+            // dd($itemDetails);
             $mainFabArtIds = collect($itemDetails)->whereIn('item_sub_category_name', ['Main Fabric', 'Shell Fabric'])->pluck('mr_article_id')->unique()->filter();
             $ordStockQty = [];
             if(count($mainFabArtIds) > 0){
                 $units = DB::table('hr_unit')->pluck('hr_unit_short_name', 'hr_unit_id');
                 $ordStockQty = DB::table('mbm_store_inventory.st_stocks as s')
-                    ->select('s.unit_id', 'o.order_code', 's.order_id', 's.item_id', 's.stock', 's.clr_id', 's.art_id', 'i.roll', 'i.remaining_qty as qty', 's.id as stock_id', DB::raw("CONCAT_WS('-', s.unit_id,s.order_id,s.item_id,s.clr_id,s.art_id) as item_key"), DB::raw("CONCAT_WS('-', s.clr_id,s.art_id) as clr_art"))
+                    ->select('s.unit_id', 'o.order_code', 's.order_id', 's.item_id', 's.stock', 's.clr_id', 's.art_id', 'i.id', 'i.roll', 'i.remaining_qty as qty', 's.id as stock_id', DB::raw("CONCAT_WS('-', s.unit_id,s.order_id,s.item_id,s.clr_id,s.art_id) as item_key"), DB::raw("CONCAT_WS('-', s.clr_id,s.art_id) as clr_art"))
                     ->leftJoin('mr_order_entry as o', 's.order_id', '=', 'o.order_id')
                     ->join('mbm_store_inventory.st_inventory as i', function($join) {
                         $join->on('s.unit_id', '=', 'i.unit_id')
@@ -2431,6 +2435,7 @@ class OrderBookingController extends Controller
                     ->where('s.stock', '>', 0)
                     ->where('s.item_type', 1)
                     ->get();
+
                 $ordStockQty = collect($ordStockQty)->groupBy('clr_art', true)
                     ->map(function($q)use($units, $getColor, $article, $item){
                         return collect($q)->groupBy('stock_id', true)
@@ -2446,7 +2451,7 @@ class OrderBookingController extends Controller
                                 $artClr->checked = false;
                                 $artClr->qty_yds = 0;
                                 $artClr->rolls = collect($i)->map(function($r){
-                                    return collect($r)->only(['roll', 'qty', 'checked'])->merge(['checked'=>false]);
+                                    return collect($r)->only(['id', 'roll', 'qty', 'checked'])->merge(['checked'=>false]);
                                 });
                                 return $artClr;
                             });
@@ -8369,7 +8374,7 @@ class OrderBookingController extends Controller
         try {
             $units = DB::table('hr_unit')->pluck('hr_unit_short_name', 'hr_unit_id');
             $ordStockQty = DB::table('mbm_store_inventory.st_stocks as s')
-                ->select('s.unit_id', 'o.order_code', 's.order_id', 's.item_id', 's.stock', 's.clr_id', 's.art_id', 'i.roll', 'i.remaining_qty as qty', 's.id as stock_id', DB::raw("CONCAT_WS('-', s.unit_id,s.order_id,s.item_id,s.clr_id,s.art_id) as item_key"), DB::raw("CONCAT_WS('-', s.clr_id,s.art_id) as clr_art"))
+                ->select('s.unit_id', 'o.order_code', 's.order_id', 's.item_id', 's.stock', 's.clr_id', 's.art_id', 'i.id', 'i.roll', 'i.remaining_qty as qty', 's.id as stock_id', DB::raw("CONCAT_WS('-', s.unit_id,s.order_id,s.item_id,s.clr_id,s.art_id) as item_key"), DB::raw("CONCAT_WS('-', s.clr_id,s.art_id) as clr_art"))
                 ->leftJoin('mr_order_entry as o', 's.order_id', '=', 'o.order_id')
                 ->join('mbm_store_inventory.st_inventory as i', function($join) {
                     $join->on('s.unit_id', '=', 'i.unit_id')
@@ -8389,6 +8394,7 @@ class OrderBookingController extends Controller
             $item = item_by_id();
             $getColor = material_color_by_id();
             $article = article_by_id();
+            // dd($ordStockQty);
             $ordStockQty = collect($ordStockQty)->groupBy('stock_id', true)
                 ->map(function($i)use($units, $getColor, $article, $item){
                     $obj = collect($i)->first();
@@ -8402,7 +8408,7 @@ class OrderBookingController extends Controller
                     $artClr->checked = false;
                     $artClr->qty_yds = 0;
                     $artClr->rolls = collect($i)->map(function($r){
-                        return collect($r)->only(['roll', 'qty', 'checked'])->merge(['checked'=>false]);
+                        return collect($r)->only(['id', 'roll', 'qty', 'checked'])->merge(['checked'=>false]);
                     });
                     return $artClr;
                 })->values();
@@ -8545,7 +8551,7 @@ class OrderBookingController extends Controller
         return response()->json($po_list);
     }
 
-    public function clrArtStock(Request $request)
+    /*public function clrArtStock(Request $request)
     {
         // dd($request->all());
         try {
@@ -8557,7 +8563,7 @@ class OrderBookingController extends Controller
             }
             $getStock = DB::table('mbm_store_inventory.st_inventory as i')
                 ->selectRaw("
-                    s.stl_no, o.order_code, i.order_id, i.unit_id, i.clr_id, i.art_id, i.roll,
+                    s.stl_no, o.order_code, i.id, i.order_id, i.unit_id, i.clr_id, i.art_id, i.roll,
                     CONCAT_WS('-', i.clr_id, i.art_id) as clr_art,
                     i.remaining_qty as qty
                 ")
@@ -8584,7 +8590,7 @@ class OrderBookingController extends Controller
 
             $getArticles = collect(article_by_id())->pluck('art_name', 'id');
             $getColor = collect(material_color_by_id())->pluck('clr_name', 'clr_id');
-
+            
             $artClr = (object)[];
             $artClr->total_yds = collect($getStock)->sum('qty')??0;
             $artClr->data = collect($getStock)->groupBy('order_id', true)
@@ -8601,10 +8607,47 @@ class OrderBookingController extends Controller
                     $ord->checked = false;
                     $ord->qty_yds = 0;
                     $ord->rolls = collect($o)->map(function($r){
-                        return collect($r)->only(['roll', 'qty', 'checked'])->merge(['checked'=>false]);
+                        return collect($r)->only(['id', 'roll', 'qty', 'checked'])->merge(['checked'=>false]);
                     });
                     return $ord;
                 })->values();
+            return [
+                'type' => 'success',
+                'value' => $artClr
+            ];
+            
+        } catch (\Exception $e) {
+            return [
+                'type' => 'error',
+                'value' => $e->getMessage()
+            ];
+        }
+    }*/
+
+    public function clrArtStock(Request $request)
+    {
+        // dd($request->all());
+        try {
+            if(empty($request->art_id)) {
+                return [
+                    'type' => 'error',
+                    'message' => 'No article select'
+                ];
+            }
+            $reqData = [
+                'unit_id' => $request->unit_id,
+                'supplier_id' => $request->supplier_id,
+            ];
+
+            $getStock = $this->newBookingService->fabricArticleStockData($reqData, [$request->art_id]);
+            $artClr = (object)[];
+            if(isset($getStock[$request->art_id])) {
+                $data = $getStock[$request->art_id]->data??[];
+
+                $artClr->total_yds = collect($data)->sum('total_yds')??0;
+                $artClr->data = $data;
+            }
+            
             return [
                 'type' => 'success',
                 'value' => $artClr

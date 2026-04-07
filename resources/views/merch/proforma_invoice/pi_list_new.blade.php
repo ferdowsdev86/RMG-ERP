@@ -86,7 +86,7 @@
                   </li>
                 @if (request()->segment(2) != 'checking-info' && !isset(request()->query()['referrer']))
                 <li class="top-nav-btn">
-                    <a class="btn btn-sm btn-primary" href="{{ url('merch/pi/create') }}"><i class="las la-plus"></i> Create PI</a>
+                    <a class="btn btn-sm btn-primary" href="{{ url('merch/new-pi/create') }}"><i class="las la-plus"></i> Create PI</a>
                 </li>
                 @endif
 			</ul><!-- /.breadcrumb -->

@@ -184,7 +184,7 @@
                                                                 <th style="background: white; color: inherit;" class="bg-green-light text-right">{{ report_data.total.production_cm_per_unit }}</th>
                                                             </template>
 
-                                                            <th style="background: inherit;">&nbsp;</th>
+                                                            <th style="background: white;">&nbsp;</th>
                                                         </tr>
                                                         <tr style="position: sticky; z-index: 999; top: 28px;">
                                                             <th>Serial</th>
@@ -238,8 +238,9 @@
                                                             <td>{{ item.unit }}</td>
                                                             <td>{{ item.area }}</td>
                                                             <td>{{ item.factory??'-' }}</td>
-                                                            <td>{{ item.lc_contract_no }}</td>
+                                                            
                                                             <td>{{ item.file_no }}</td>
+                                                            <td>{{ item.lc_contract_no }}</td>
                                                             <td>{{ item.buyer }}</td>
                                                             <td>{{ item.br_name }}</td>
                                                             <td class="bg-green-light">{{ item.mbm_order }}</td>

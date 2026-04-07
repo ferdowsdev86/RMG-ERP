@@ -216,7 +216,7 @@
                                                             v-if="row.management_approval_status == '0'"
                                                             class="badge badge-warning"
                                                             :title="`${row.management_reject_reason ?? ''}`">
-                                                            Pending
+                                                            Management Reviewing
                                                         </span>
 
                                                         <span :style="`text-transform: ${column.textTransform}`"
@@ -317,6 +317,12 @@
                                                             <template v-if="hasPermission('PI Audit')">
                                                                 <a v-if="row.audit_status == 0" type="button"
                                                                     class="dropdown-item btn btn-sm btn-secondary hidden-print"
+                                                                    @click="auditModal(row)">
+                                                                    <i class="las la-check-circle"></i>
+                                                                    <span class="text-black">Audit</span>
+                                                                </a>
+                                                                <!-- <a v-if="row.audit_status == 0" type="button"
+                                                                    class="dropdown-item btn btn-sm btn-secondary hidden-print"
                                                                     @click="auditApprove(row)">
                                                                     <i class="las la-check-circle"></i>
                                                                     <span class="text-black">Audit Approve</span>
@@ -326,7 +332,7 @@
                                                                     @click="auditRejectModal(row)">
                                                                     <i class="las la-times-circle"></i>
                                                                     <span class="text-black">Audit Reject</span>
-                                                                </a>
+                                                                </a> -->
                                                             </template>
                                                             <template v-if="attributes.btb_authorization">
                                                                 <a v-if="row.audit_status == 0 && parseInt(row.btb_authorization) === 1"
@@ -555,25 +561,82 @@
 
         <div v-if="audit.modalDisplay" class="modal fade show" id="exampleModal" tabindex="-1"
             aria-labelledby="exampleModalLabel" aria-modal="true" role="dialog" style="display: block;">
-            <div class="modal-dialog">
+            <div class="modal-dialog modal-lg">
                 <div class="modal-content">
                     <div class="modal-header">
-                        <h4 class="modal-title" id="exampleModalLabel"><b>Audit Reject PI: {{ audit.auditable.pi_no
-                                }}</b></h4>
-                        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"
-                            @click="audit.modalDisplay = false"></button>
+                        <h4 class="modal-title" id="exampleModalLabel">
+                            <b>Audit PI No: {{ audit.auditable.pi_no }}</b>
+                        </h4>
+                        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close" @click="audit.modalDisplay = false"></button>
                     </div>
                     <div class="modal-body">
-                        <div class="form-group">
+                        <!-- <div class="form-group">
                             <label for="exampleFormControlTextarea1"><b></b>Rejection Note</b></label>
                             <textarea v-model="audit.rejectionNote" class="form-control my-2"
                                 id="exampleFormControlTextarea1" rows="5"></textarea>
+                        </div> -->                        
+                        <div class="row text-center">
+                            <div class="col-md-5 text-right">
+                                <b class="text-success"> Approve </b>
+                                <input type="checkbox" v-model="audit.pi_approve" @change="approveChanged">
+                            </div>
+                            <div class="col-md-2"></div>
+                            <div class="col-md-5 text-left">
+                                <b class="text-danger"> Reject </b>
+                                <input type="checkbox" v-model="audit.pi_reject" @change="rejectChanged">
+                            </div>
+                        </div>
+                        <div class="row mt-2">
+                            <div class="col-md-12">
+                                <div class="form-group has-float-label" style="margin-bottom: 0px">
+                                    <input class="form-control" v-model="audit.rejectionNote" id="comment">
+                                    <label for="comment">Comment</label>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="row mt-2">
+                            <div class="col-lg-12 pt-0">
+                                <div class="table-responsive" style="height: 300px;">
+                                    <table class="table table-sm table-bordered mb-0">
+                                        <thead>
+                                            <tr class="text-center bg-primary">
+                                                <th class="py-1">Order Number</th>
+                                                <th class="py-1">PI Date</th>
+                                                <th class="py-1">Send Date</th>
+                                                <th class="py-1">Delivery Date</th>
+                                                <th class="py-1">Days</th>
+                                                <th class="py-1">Style</th>
+                                                <th class="py-1">Season</th>
+                                                <th class="py-1">Item</th>
+                                                <th class="py-1">Consumption</th>
+                                                <th class="py-1">Garment Qty</th>
+                                            </tr>
+                                        </thead>
+                                        <tbody>
+                                            <tr v-for="(dt, i) in audit.piInfo" :key="i" :class="-dt.days_diff > 100 ? 'text-danger' : 'text-success'">
+                                                <td class="text-center">{{ dt.order_code }}</td>
+                                                <td class="text-center">{{ dt.pi_date }}</td>
+                                                <td class="text-center">{{ dt.sent_date }}</td>
+                                                <td class="text-center">
+                                                    {{ dt.order_delivery_date }}
+                                                </td>
+                                                <td class="text-center">{{ dt.days_diff }}</td>
+                                                <td class="text-center">{{ dt.stl_no }}</td>
+                                                <td class="text-center">{{ dt.se_name }}</td>
+                                                <td class="text-center">{{ dt.item_name }}</td>
+                                                <td class="text-center">{{ dt.consumption }}</td>
+                                                <td class="text-center">{{ dt.garments_qty }}</td>
+                                            </tr>
+                                        </tbody>
+                                    </table>    
+                                </div>
+                            </div>
                         </div>
                     </div>
                     <div class="modal-footer">
                         <button type="button" class="btn btn-danger" data-bs-dismiss="modal"
                             @click="audit.modalDisplay = false">Close</button>
-                        <button type="button" class="btn btn-warning" @click="auditReject">Reject</button>
+                        <button type="button" class="btn btn-success" :disabled="audit.btnLoader" @click="auditReject"><i class="fa fa-spin fa-spinner" v-if="audit.btnLoader"></i> Submit</button>
                     </div>
                 </div>
             </div>
@@ -825,9 +888,13 @@ export default {
                 filter: {},
             },
             audit: {
+                btnLoader: false,
                 modalDisplay: false,
                 auditable: null,
                 rejectionNote: null,
+                piInfo: [],
+                pi_approve: false,
+                pi_reject: false
             },
             btnLoader: false,
             btnDisable: false
@@ -878,6 +945,16 @@ export default {
 
     },
     methods: {
+        approveChanged() {
+            if (this.audit.pi_approve) {
+                this.audit.pi_reject = false;
+            }
+        },
+        rejectChanged() {
+            if (this.audit.pi_reject) {
+                this.audit.pi_approve = false;
+            }
+        },
         dateFormat(value) {
             return moment(value).format('DD-MMM-YYYY');
         },
@@ -958,27 +1035,37 @@ export default {
             }
 
         },
+        auditModal(pi){
+            console.log(pi);
+            this.audit.piInfo = pi.pi_details;
+            this.audit.auditable = pi;
+            this.audit.modalDisplay = true;
+        },
         auditRejectModal(pi) {
             this.audit.auditable = pi;
             this.audit.modalDisplay = true;
         },
         async auditReject() {
-            if (confirm(`Are you sure you want to reject PI ${this.audit.auditable.pi_no}?`)) {
-                http.patch(`/commercial/import/pi/audit/${this.audit.auditable.id}/reject`, { "notes": this.audit.rejectionNote }).then(res => {
+            this.audit.btnLoader = true;
+            // if (confirm(`Are you sure you want to reject PI ${this.audit.auditable.pi_no}?`)) {
+                http.patch(`/commercial/import/pi/audit/${this.audit.auditable.id}`, {
+                    params: this.audit 
+                }).then(res => {
                     $.notify(res.data.message,res.data.status);
+                    this.audit.btnLoader = false;
                     if (res.status == 200) {
                         let index = this.options.responseData.findIndex(d => d.id == this.audit.auditable.id);
 
                         if (index != -1) {
-                            this.options.responseData[index].audit_status = 2
-                            this.options.responseData[index].audit = 'reject'
+                            this.options.responseData[index].audit_status = res.pi_status;
+                            this.options.responseData[index].audit = res.pi_note;
                         }
 
                         this.audit.auditable = null;
                         this.audit.modalDisplay = false;
                     }
                 })
-            }
+            // }
         },
 
         //Start::DataTable

@@ -1560,7 +1560,7 @@ class StyleController extends Controller
             'thread_library_status',
             'techpack'
         )
-        ->where('mr_season_se_id', '!=', 1)
+        // ->where('mr_season_se_id', '!=', 1)
         ->where('wash_recipe_status', 0)
         ->when($request->filled('search'), function ($q) use ($request) {
             $value = trim($request->search);
@@ -1646,6 +1646,7 @@ class StyleController extends Controller
         }
         $perPage = $request->input('per_page', 20);
         $results = $perPage === 'All' ? $query->get() : $query->paginate($perPage);
+        
         return new QueryBuilderBaseDataTableCollection($results);
     }
 

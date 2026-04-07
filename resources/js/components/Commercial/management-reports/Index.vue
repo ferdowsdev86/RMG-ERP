@@ -239,7 +239,7 @@
                     </div>
                 </template>
                 
-                <div class="col-md-4 pb-0 pt-4" v-if="(['monthly_plan','monthly_receivable_as_per_plan','receivable_vs_shipped','import_payment_history','monthly_receivable_payable']).includes(fields.report_type)">
+                <div class="col-md-4 pb-0 pt-4" v-if="(['monthly_plan','monthly_receivable_as_per_plan','receivable_vs_shipped','import_payment_history','monthly_receivable_payable', 'fund_position_forecasting_report']).includes(fields.report_type)">
                     <div class="row">
                         <div class="col py-0">
                             <div class="form-group has-float-label">
@@ -254,7 +254,7 @@
                                 />
                                 <label for="from_date" v-if="fields.report_type === 'receivable_vs_shipped'">From Expected Date</label>
                                 <label for="from_date" v-else-if="fields.report_type === 'import_payment_history'">From Payment Date</label>
-                                <label for="from_date" v-else-if="fields.report_type === 'monthly_receivable_as_per_plan'">From Expected Date</label>
+                                <label for="from_date" v-else-if="(['monthly_receivable_as_per_plan', 'fund_position_forecasting_report']).includes(fields.report_type)">From Expected Date</label>
                                 <label for="from_date" v-else-if="fields.report_type === 'monthly_receivable_payable'">From Date</label>
                                 <label for="from_date" v-else>From Ex-Fty</label>
                             </div>
@@ -272,7 +272,7 @@
                                 />
                                 <label for="to_date" v-if="fields.report_type === 'receivable_vs_shipped'">To Expected Date</label>
                                 <label for="to_date" v-else-if="fields.report_type === 'import_payment_history'">To Payment Date</label>
-                                <label for="to_date" v-else-if="fields.report_type === 'monthly_receivable_as_per_plan'">To Expected Date</label>
+                                <label for="to_date" v-else-if="(['monthly_receivable_as_per_plan', 'fund_position_forecasting_report']).includes(fields.report_type)">To Expected Date</label>
                                 <label for="to_date" v-else-if="fields.report_type === 'monthly_receivable_payable'">To Date</label>
                                 <label for="to_date" v-else>To Ex-Fty</label>
                             </div>
@@ -287,7 +287,7 @@
                             class="btn btn-primary"
                             @click="filter()"
                         >
-                            <i class="fa fa-search"></i> Generate
+                            <i class="fa fa-search"></i> Generate.
                         </button>
                     </div>
                 </div>
@@ -740,10 +740,9 @@ export default {
                 { key: "File Wise Bank Account", value: "file_wise_bank_account" },
                 { key: "Monthly Receivable Vs Payable", value: "monthly_receivable_payable" },
                 { key: "Monthly/Yearly Export Summary", value: "export_challan_vs_invoice" },
+                { key: "Fund Position Forecasting Report", value: "fund_position_forecasting_report" },
             ],
-            static_layout_reports:['sales_contract_monitoring','monthly_payable_monitoring','monthly_receivable_monitoring','import_payment_history',
-            'cash_incentive_monitoring','fund_position_summary','overdue_monitoring','monthly_plan','monthly_receivable_as_per_plan',
-            'receivable_vs_shipped','file_wise_bank_account','monthly_receivable_payable','export_challan_vs_invoice'],
+            static_layout_reports:['sales_contract_monitoring','monthly_payable_monitoring','monthly_receivable_monitoring','import_payment_history', 'cash_incentive_monitoring', 'fund_position_summary','overdue_monitoring','monthly_plan', 'monthly_receivable_as_per_plan', 'receivable_vs_shipped', 'file_wise_bank_account','monthly_receivable_payable','export_challan_vs_invoice','fund_position_forecasting_report'],
             dynamic_layout_reports:[]
         };
     },
@@ -759,7 +758,7 @@ export default {
             if((['monthly_payable_monitoring','monthly_receivable_monitoring','fund_position_summary','overdue_monitoring']).includes(this.fields.report_type))
             {
                 gnrtBtnClass = 'col-md-6 pb-0';
-            }else if((['monthly_plan','monthly_receivable_as_per_plan','receivable_vs_shipped']).includes(this.fields.report_type))
+            }else if((['monthly_plan','monthly_receivable_as_per_plan','receivable_vs_shipped','fund_position_forecasting_report']).includes(this.fields.report_type))
             {
                 gnrtBtnClass = 'col-md-3 pb-0';
             }else if((['import_payment_history']).includes(this.fields.report_type))
@@ -931,7 +930,7 @@ export default {
                 this.columnSection = false;
             }
 
-            if((['monthly_plan','monthly_receivable_as_per_plan','receivable_vs_shipped','import_payment_history']).includes(this.fields.report_type))
+            if((['monthly_plan','monthly_receivable_as_per_plan','receivable_vs_shipped','import_payment_history','fund_position_forecasting_report']).includes(this.fields.report_type))
             {
                 this.fields.date_type = 1;
                 this.fields.from_date = this.attributes.from_date;
@@ -1078,12 +1077,12 @@ export default {
             this.fields.report_type = this.getType[0]["value"];
             // this.reportChange(this.fields.report_type);
         }
-        if((['monthly_plan','monthly_receivable_as_per_plan','receivable_vs_shipped','monthly_receivable_payable']).includes(this.fields.report_type))
+        if((['monthly_plan','monthly_receivable_as_per_plan','receivable_vs_shipped','monthly_receivable_payable','fund_position_forecasting_report']).includes(this.fields.report_type))
         {
             this.fields.date_type = this.attributes.input.date_type ? this.attributes.input.date_type : 1;
             this.fields.from_date = this.attributes.input.from_date ? this.attributes.input.from_date : this.attributes.from_date;
             this.fields.to_date   = this.attributes.input.to_date ? this.attributes.input.to_date : this.attributes.to_date;
-            if(['monthly_receivable_as_per_plan','monthly_receivable_payable'].includes(this.fields.report_type))
+            if(['monthly_receivable_as_per_plan','monthly_receivable_payable','fund_position_forecasting_report'].includes(this.fields.report_type))
             {
                 this.reportChange(this.fields.report_type);
             }

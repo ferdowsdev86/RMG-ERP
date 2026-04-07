@@ -82,6 +82,11 @@ class NewOperationLibraryController extends Controller
     {
         $data['status'] = 'error';
         try {
+            if(OperationLibrary::where('operation_name', $request->operation_name)->exists())
+            {
+                $data['message'] = $request->operation_name." already exist";
+                return response()->json($data);
+            }
             if(empty($request->id))
             {
                 $result = OperationLibrary::create([

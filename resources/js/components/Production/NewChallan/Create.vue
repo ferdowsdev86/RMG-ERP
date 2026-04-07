@@ -828,6 +828,8 @@
                                                     <th class="bg-primary sticky-head text-center">Color</th>
                                                     <th class="bg-primary sticky-head text-center">PO Qty</th>
                                                     <th class="bg-primary sticky-head text-center">Sewing Qty</th>
+                                                    <th class="bg-primary sticky-head text-center">Challan Qty</th>
+                                                    <th class="bg-primary sticky-head text-center">Balance</th>
                                                     <th class="bg-primary sticky-head text-center">Transfer Qty</th>
                                                     <th class="bg-primary sticky-head text-center" v-if="[8,17].includes(inputField.unit)">Reject Qty</th>
                                                     <th class="bg-primary sticky-head text-center">Remarks</th>
@@ -837,7 +839,7 @@
                                             <tbody>
                                                 <template v-if="inputField.order.length > 0">
                                                     <tr>
-                                                        <td class="sticky-head2 text-right" colspan="8"><b>Total</b></td>
+                                                        <td class="sticky-head2 text-right" colspan="10"><b>Total</b></td>
                                                         <td class="sticky-head2 text-center"><b>{{ inputField.order.reduce((total,item) => parseInt(total) + parseInt(item.transfer_qty||0),0) }}</b></td>
                                                         <td class="sticky-head2 text-center" v-if="[8,17].includes(inputField.unit)"><b>{{ inputField.order.reduce((total,item) => parseInt(total) + parseInt(item.reject_qty||0),0) }}</b></td>
                                                         <td class="sticky-head2" colspan="2"></td>
@@ -852,6 +854,8 @@
                                                         <td class="text-center">{{po.clr_name}}</td>
                                                         <td class="text-center">{{po.po_qty}}</td>
                                                         <td class="text-center">{{ po.sewing_qty }}</td>
+                                                        <td class="text-center">{{ po.challan_qty }}</td>
+                                                        <td class="text-center">{{ Number(po.sewing_qty - po.challan_qty) }}</td>
                                                         <td class="text-center">
                                                             <input type="text" class="form-control text-center" v-model="po.transfer_qty" :id="`wash_qty_${po.po_id}`" @input="transfer_qty_ck(po)" >
                                                         </td>
@@ -866,7 +870,7 @@
 
                                                 </template>
                                                 <template v-else>
-                                                    <tr><td :colspan="[8,17].includes(inputField.unit) ? 12 : 11" class="text-center text-danger font-weight-bold">No Data Available</td></tr>
+                                                    <tr><td :colspan="[8,17].includes(inputField.unit) ? 14 : 13" class="text-center text-danger font-weight-bold">No Data Available</td></tr>
                                                 </template>
                                             </tbody>
                                         </table>
@@ -1314,7 +1318,8 @@
                                                     <th v-if="inputField.custom_data === 2">BIN Status</th>
                                                     <th>UOM</th>
                                                     <th v-if="inputField.custom_data === 2">Stock Qty</th>
-                                                    <th>Transfer Qty</th>
+                                                    <th>Transfer Qty <button type="button" class="btn btn-sm btn-warning" @click="copyAccData()"><i class="fa fa-clone" aria-hidden="true"></i></button></th>
+                                                    <th>Carton Qty</th>
                                                     <th>Remarks</th>
                                                 </tr>
                                                 <tr v-if="inputField.custom_data === 1" class="table-warning">
@@ -1337,7 +1342,7 @@
                                                     <td>
                                                         <v-select @input="updateUom" :options="Object.values($parent.attributes.uom)" label="label" :reduce="(u => u.value)"></v-select>
                                                     </td>
-                                                    <td colspan="2"></td>
+                                                    <td colspan="3"></td>
                                                 </tr>
                                             </thead>
                                             <tbody>
@@ -1392,17 +1397,27 @@
                                                             @keydown.enter.prevent="focusNext('acc_transfer_qty',i)"
                                                             @keydown.up.prevent="focusPrev('acc_transfer_qty', i)"
                                                             @keydown.down.prevent="focusNext('acc_transfer_qty', i)"
-                                                            @keydown.left.prevent="focusSameRow('acc_remarks', i)"
-                                                            @keydown.right.prevent="focusSameRow('acc_remarks',i)"
+                                                            @keydown.left.prevent="focusSameRow('acc_transfer_qty', i)"
+                                                            @keydown.right.prevent="focusSameRow('acc_ctn_qty',i)"
                                                             :id="`acc_transfer_qty_${i}`" class="form-control text-center" />
+                                                        </td>
+                                                        <td>
+                                                            <input type="number" v-model.number="acc.ctn_qty" min="1" style="min-width:100px;"
+                                                            :ref="`acc_ctn_qty_${i}`" @input="checkAccQty(acc)"
+                                                            @keydown.enter.prevent="focusNext('acc_ctn_qty',i)"
+                                                            @keydown.up.prevent="focusPrev('acc_ctn_qty', i)"
+                                                            @keydown.down.prevent="focusNext('acc_ctn_qty', i)"
+                                                            @keydown.left.prevent="focusSameRow('acc_transfer_qty', i)"
+                                                            @keydown.right.prevent="focusSameRow('acc_remarks',i)"
+                                                            :id="`acc_ctn_qty_${i}`" class="form-control text-center" />
                                                         </td>
                                                         <td>
                                                             <input type="text" v-model="acc.remarks" style="min-width:100px;" :ref="`acc_remarks_${i}`"
                                                             @keydown.enter.prevent="focusNext('acc_remarks',i)"
                                                             @keydown.up.prevent="focusPrev('acc_remarks', i)"
                                                             @keydown.down.prevent="focusNext('acc_remarks', i)"
-                                                            @keydown.left.prevent="focusSameRow('acc_transfer_qty', i)"
-                                                            @keydown.right.prevent="focusSameRow('acc_transfer_qty',i)"
+                                                            @keydown.left.prevent="focusSameRow('acc_ctn_qty', i)"
+                                                            @keydown.right.prevent="focusSameRow('acc_remarks',i)"
                                                             :id="`acc_remarks_${i}`" class="form-control text-center" />
                                                         </td>
                                                     </tr>
@@ -2021,8 +2036,6 @@
                                                     <th class="text-center sticky-head" scope="col">Color</th>
                                                     <th class="text-center sticky-head" scope="col">Qty</th>
                                                     <template  v-if="parseInt(inputField.challan_type) === 2">
-                                                        
-                                                        
                                                         <template v-if="[8,17].includes(inputField.unit)">
                                                             <th class="text-center sticky-head">Recieve Qty</th>
                                                             <th class="text-center sticky-head">Delivery Qty</th>
@@ -2038,6 +2051,8 @@
 
                                                     <th class="text-center sticky-head" scope="col" v-if="![2,3].includes(parseInt(inputField.challan_type))">Invoice No</th>
                                                     <th class="text-center sticky-head" scope="col" v-if="![2,3].includes(parseInt(inputField.challan_type))">Invoice Qty</th>
+                                                    <!-- <th class="text-center sticky-head" scope="col" v-if="[3].includes(parseInt(inputField.challan_type))">Challan Qty</th>
+                                                    <th class="text-center sticky-head" scope="col" v-if="[3].includes(parseInt(inputField.challan_type))">Balance</th> -->
                                                 </tr>
                                             </thead>
                                             <tbody>
@@ -2083,6 +2098,9 @@
                                                     </template>
                                                     <td style="white-space: nowrap;" class="text-center" v-if="![2,3].includes(parseInt(inputField.challan_type))">{{ order_item.invoice }}</td>
                                                     <td style="white-space: nowrap;" class="text-center" v-if="![2,3].includes(parseInt(inputField.challan_type))">{{ order_item.inv_qty }}</td>
+
+                                                    <!-- <td style="white-space: nowrap;" class="text-center" v-if="[3].includes(parseInt(inputField.challan_type))">{{ order_item.challan_qty }}</td>
+                                                    <td style="white-space: nowrap;" class="text-center" v-if="[3].includes(parseInt(inputField.challan_type))">{{ Number(order_item.sewing_qty - order_item.challan_qty) }}</td> -->
                                                 </tr>
                                                 </template>
                                             </tbody>
@@ -2469,10 +2487,29 @@ export default {
 
     },
     methods: {
-        transfer_qty_ck(po){
-            if(parseFloat(po.transfer_qty) > parseFloat(po.sewing_qty))
+        copyAccData()
+        {
+            if(this.inputField.accessories.length)
             {
-                $.notify(`Transfer quantity cannot be greater than sewing quantity.`,"error");
+                this.inputField.accessories.forEach(acc => {
+                    acc.transfer_qty = acc.stock_qty;
+                });
+            }
+        },
+        transfer_qty_ck(po){
+            let challan_qty = po.challan_qty;
+            let ch_sewing_qty = po.sewing_qty;
+            let ch_balance = Number(ch_sewing_qty) - Number(challan_qty);
+            // if(parseFloat(po.transfer_qty) > parseFloat(po.sewing_qty))
+            // {
+            //     $.notify(`Transfer quantity cannot be greater than sewing quantity.`,"error");
+            //     po.transfer_qty = 0;
+            // }
+            //C2S
+            console.log(po.os_type);
+            console.log(['F', 'F2P'].includes(po.os_type));
+            if(!['F', 'F2P'].includes(po.os_type) && parseFloat(po.transfer_qty) > parseFloat(ch_balance)){
+                $.notify(`Balance not available to do the challan. Balance: `+ch_balance,"error");
                 po.transfer_qty = 0;
             }
         },

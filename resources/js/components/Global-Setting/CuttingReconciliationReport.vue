@@ -53,7 +53,7 @@
                                 <label for="order_id">Order No.</label>
                             </div>
                         </div>
-                        <div style="width:240px;padding-top: 5px;margin-right:15px;">
+                        <!-- <div style="width:240px;padding-top: 5px;margin-right:15px;">
                             <div class="form-group has-float-label">
                                 <label>Order Delivery Date</label>
                                 <div class="custom-input-div">
@@ -71,7 +71,7 @@
                                     </div>
                                 </div>
                             </div>
-                        </div>
+                        </div> -->
                         <div style="width:240px;padding-top: 5px;margin-right:15px;">
                             <div class="form-group has-float-label">
                                 <label>PO Ex-Fty Date</label>
@@ -79,19 +79,19 @@
                                     <div style="position: relative;margin-right: 5px;">
                                         <input class="form-control text-right" id="from_shipment_date" type="date"
                                             v-model="fields.from_shipment_date" @change="clearOthersDate()"
-                                            style="height: 28px !important;margin-right: 5px;margin-top: 5px;width: 100px;" />
+                                            style="height: 28px !important;margin-right: 5px;margin-top: 5px;width: 110px;" />
                                         <span class="amount-head">From</span>
                                     </div>
                                     <div style="position: relative;">
                                         <input class="form-control text-right" id="to_shipment_date" type="date"
                                             v-model="fields.to_shipment_date" @change="clearOthersDate()"
-                                            style="height: 28px !important;margin-top: 5px;width: 100px;" />
+                                            style="height: 28px !important;margin-top: 5px;width: 110px;" />
                                         <span class="amount-head">To</span>
                                     </div>
                                 </div>
                             </div>
                         </div>
-                        <div style="width:240px;padding-top: 5px;margin-right:15px;">
+                        <!-- <div style="width:240px;padding-top: 5px;margin-right:15px;">
                             <div class="form-group has-float-label">
                                 <label>Cutting Start Date</label>
                                 <div class="custom-input-div">
@@ -109,7 +109,7 @@
                                     </div>
                                 </div>
                             </div>
-                        </div>
+                        </div> -->
 
                         <div style="width:240px;padding-top: 5px;">
                             <div class="form-group has-float-label">
@@ -118,13 +118,13 @@
                                     <div style="position: relative;margin-right: 5px;">
                                         <input class="form-control text-right" id="cut_from_end_date" type="date"
                                             v-model="fields.cut_from_end_date"
-                                            style="height: 28px !important;margin-right: 5px;margin-top: 5px;width: 100px;" />
+                                            style="height: 28px !important;margin-right: 5px;margin-top: 5px;width: 110px;" />
                                         <span class="amount-head">From</span>
                                     </div>
                                     <div style="position: relative;">
                                         <input class="form-control text-right" id="cut_to_end_date" type="date"
                                             v-model="fields.cut_to_end_date"
-                                            style="height: 28px !important;margin-top: 5px;width: 100px;" />
+                                            style="height: 28px !important;margin-top: 5px;width: 110px;" />
                                         <span class="amount-head">To</span>
                                     </div>
                                 </div>
@@ -400,28 +400,23 @@
                                                             <th style="text-align: center;background: #0aa7b8;color:white;" rowspan="2">Delivery Date</th>
                                                             <th style="text-align: center;background: #0aa7b8;color:white;" rowspan="2">Order Qty</th>
                                                             <th style="text-align: center;background: #0aa7b8;color:white;" rowspan="2">Color</th>
-                                                            <th style="text-align: center;background: #0aa7b8;color:white;white-space: nowrap !important;" rowspan="2">Color Qty <br>(Pcs)
-                                                            </th>
-                                                            <th style="text-align: center;background: #0aa7b8;color:white;white-space: nowrap !important;" rowspan="2">Cutting Qty <br>(%)
-                                                                (Pcs)</th>
-                                                            <th style="text-align: center;background: #0aa7b8;color:white;" rowspan="2">Approve Cutting
-                                                                (%)</th>
+
+                                                            <th style="text-align: center;background: #0aa7b8;color:white;white-space: nowrap !important;" rowspan="2">Color Qty <br>(Pcs)</th>
+                                                            <th style="text-align: center;background: #0aa7b8;color:white;white-space: nowrap !important;" rowspan="2">Cutting Qty <br>(Pcs)</th>
+                                                            <th style="text-align: center;background: #0aa7b8;color:white;" rowspan="2">Approve Cutting (%)</th>
+
                                                             <th style="text-align: center;background: #0aa7b8;color:white;" rowspan="2">Costing<br>Consumption</th>
                                                             <th style="text-align: center;background: #0aa7b8;color:white;white-space: nowrap !important;" rowspan="2">Order Wise <br>Booking Consumption</th>
                                                             <th style="text-align: center;background: #0aa7b8;color:white;white-space: nowrap !important;" rowspan="2">Color Wise<br>Booking Consumption</th>
-                                                             <th style="text-align: center;background: #0aa7b8;color:white;" rowspan="2">Bulk <br>Consumption</th>
-
-                                                             <th style="text-align: center;background: #0aa7b8;color:white;white-space: nowrap !important;" rowspan="2">Order Wise Booking<br>Fabric Qty (Yds)</th>
+                                                            <th style="text-align: center;background: #0aa7b8;color:white;" rowspan="2">Bulk <br>Consumption</th>
+                                                            <th style="text-align: center;background: #0aa7b8;color:white;white-space: nowrap !important;" rowspan="2">Order Wise Booking<br>Fabric Qty (Yds)</th>
                                                             <th style="text-align: center;background: #0aa7b8;color:white;white-space: nowrap !important;" rowspan="2">Color Wise Booking<br>Fabric Qty (Yds)</th>
-
-                                                           
-
                                                             <th style="text-align: center;background: #0aa7b8;color:white;white-space: nowrap !important;" rowspan="2">Order Wise Received<br>Fabric Qty (Yds)</th>
                                                             <th style="text-align: center;background: #0aa7b8;color:white;white-space: nowrap !important;" rowspan="2">Color Wise Received<br>Fabric Qty (Yds)</th>
-                                                            <th style="text-align: center;background: #0aa7b8;color:white;white-space: nowrap !important;" rowspan="2">Received<br>Fabric Qty (Yds)</th>
                                                             <th style="text-align: center;background: #0aa7b8;color:white;" rowspan="2">Required Qty(Yds)</th>
                                                             <th style="text-align: center;background: #0aa7b8;color:white;white-space: nowrap !important;" rowspan="2">Issued<br>Fabric Qty (Yds)</th>
-                                                            <th style="text-align: center;background: #0aa7b8;color:white;white-space: nowrap;" colspan="3">Cutting Breakdown</th>
+
+                                                             <th style="text-align: center;background: #0aa7b8;color:white;white-space: nowrap;" colspan="3">Cutting Breakdown</th>
                                                             <th style="text-align: center;background: #0aa7b8;color:white;" rowspan="2">At Actual<br>Fabric Qty (Yds)</th>
                                                             <th style="text-align: center;background: #0aa7b8;color:white;white-space: nowrap;" colspan="3">Fabric usage Breakdown (Yds)</th>
                                                             <th style="text-align: center;background: #0aa7b8;color:white;" rowspan="2">Unused Fabric (Yds)</th>
@@ -429,7 +424,6 @@
                                                             <th style="text-align: center;background: #0aa7b8;color:white;" rowspan="2">End Bit Qty (Yds)</th>
                                                             <th style="text-align: center;background: #0aa7b8;color:white;" rowspan="2">Total Fabric Qty (Yds)</th>
                                                             <th style="text-align: center;background: #0aa7b8;color:white;" rowspan="2">Mismatch Fabric Qty (Yds)</th>
-                                                            <!-- <th style="text-align: center;background: #0aa7b8;color:white;" rowspan="2">Total Fabric Qty (Yds)</th> -->
                                                             <th style="text-align: center;background: #0aa7b8;color:white;" rowspan="2">Cutting Qty (Pcs)</th>
                                                             <th style="text-align: center;background: #0aa7b8;color:white;" rowspan="2">Achieve Cutting (%)</th>
                                                             <th style="text-align: center;background: #0aa7b8;color:white;" rowspan="2">Achieve<br>Consumption</th>
@@ -439,15 +433,16 @@
                                                             <th style="text-align: center;background: #0aa7b8;color:white;" rowspan="2">Start Date</th>
                                                             <th style="text-align: center;background: #0aa7b8;color:white;" rowspan="2">Close Date</th>
                                                         </tr>
+                                                    
+
                                                         <tr class="bg-primary sticky-head2">
                                                             <th style="text-align: center;background: #0aa7b8;color:white;">No of Panel</th>
                                                             <th style="text-align: center;background: #0aa7b8;color:white;">No of Defect</th>
                                                             <th style="text-align: center;background: #0aa7b8;color:white;">Defect (%)</th>
+                                                            
                                                             <th style="text-align: center;background: #0aa7b8;color:white;">Cutting</th>
                                                             <th style="text-align: center;background: #0aa7b8;color:white;">Part Replace</th>
                                                             <th style="text-align: center;background: #0aa7b8;color:white;">Total</th>
-                                                 
-                                                           
                                                         </tr>
                                                     </thead>
                                                     <tbody>
@@ -466,15 +461,20 @@
                                                                 <td style="text-align: center;white-space: nowrap;">
                                                                     {{ oc.order_delivery_date }}</td>
                                                                 <td style="text-align: center;">{{ oc.order_qty }}</td>
-                                                                <td style="text-align: left;white-space: nowrap;overflow: hidden;text-overflow: ellipsis;max-width: 150px;"
-                                                                    :title="oc.clr_name">{{ oc.clr_name }}</td>
-                                                                <td style="text-align: center;background: #deffb8;">{{ oc.clr_qty }}</td>
+                                                                <td class="text-primary cursor-pointer" style="text-align: left;white-space: nowrap;overflow: hidden;text-overflow: ellipsis;max-width: 150px;"
+                                                                    :title="oc.clr_name" @click="showColorPODetails(oc)">{{ oc.clr_name }}</td>
+
+                                                                <!-- Start :: Order Wise Cutting Information -->
+                                                                <td style="text-align: center;background: #deffb8;">{{ oc.order_clr_qty }}</td>
                                                                 <td style="text-align: center;background: #d1f7ff;">
-                                                                    {{ oc.total_plan_cut_qty }}
+                                                                    {{ oc.order_total_plan_cut_qty }}
                                                                 </td>
                                                                 <td style="text-align: center;">
-                                                                    {{ oc.clr_qty_with_pct }}
+                                                                    {{ oc.order_clr_qty_with_pct }}
                                                                 </td>
+                                                                <!-- End :: Order Wise Cutting Information -->
+
+
                                                                 <td style="text-align: center;">
                                                                     {{ parseFloat(oc.costing_consumption).toFixed(4) }}
                                                                 </td>
@@ -509,92 +509,35 @@
                                                                 </td>
                                                                 <td style="text-align: center;">
                                                                     {{
-                                                                        parseFloat(oc.required_qty).toFixed(2)
+                                                                        parseFloat(oc.order_required_qty).toFixed(2)
                                                                     }}
                                                                 </td>
                                                                 <td style="text-align: center;">
                                                                     {{ parseFloat(oc.issue_qty).toFixed(2) }}
                                                                 </td>
-                                                                <td style="text-align: center;">
-                                                                    {{ oc.total_panel }}
-                                                                </td>
-                                                                <td style="text-align: center;">
-                                                                    {{ oc.defect_panel }}
-                                                                </td>
-                                                                <td style="text-align: center;">
-                                                                    {{
-                                                                        oc.defect_pct
-                                                                    }}
-                                                                </td>
-                                                                <td class="text-primary"
-                                                                    style="cursor: pointer;text-align:center;"
-                                                                    @click="showActualQtyDetails(oc)">
-                                                                    {{
-                                                                        (oc.total_fabric_length).toFixed(2)
-                                                                    }}
-                                                                </td>
-                                                                <td style="text-align: center;">
-                                                                    {{ (oc.fabric_used_qty).toFixed(2) }}
-                                                                </td>
-                                                                <td style="text-align: center;" :style="cutting_permission ? 'cursor:pointer;color: #ff7916;' : ''" @click="cutting_permission ? showPartReplaceRolls(oc,i) : null">
 
-                                                                        {{ parseFloat(oc.replaced_qty).toFixed(2) }}
+                                                                <!-- Start :: Order Cutting Breakdown -->
+                                                                <td style="text-align: center;">{{ oc.order_total_panel }}</td>
+                                                                <td style="text-align: center;">{{ oc.order_defect_panel }}</td>
+                                                                <td style="text-align: center;">{{ oc.order_defect_pct }}</td>
+                                                                <td class="text-primary" style="cursor: pointer;text-align:center;" @click="showActualQtyDetails(oc,'order')">{{ (oc.order_total_fabric_length).toFixed(2) }}</td>
+                                                                <td style="text-align: center;">{{ (oc.order_fabric_used_qty).toFixed(2) }}</td>
+                                                                <td style="text-align: center;" :style="cutting_permission ? 'cursor:pointer;color: #ff7916;' : ''" @click="cutting_permission ? showPartReplaceRolls(oc,i) : null">{{ parseFloat(oc.order_replaced_qty).toFixed(2) }}</td>
+                                                                <td style="text-align: center;">{{ (oc.order_total_used_qty).toFixed(2) }}</td>
+                                                                <td style="text-align: center;">{{(oc.order_unused_end_bits).toFixed(2) }}</td>
+                                                                <td style="text-align: center;">{{(oc.order_total_fabric_used_qty).toFixed(2) }}</td>
+                                                                <td style="text-align: center;color:red;"> {{ (oc.order_end_bit).toFixed(2) }}</td>
+                                                                <td style="text-align: center;">{{ (oc.order_total_fabric_qty).toFixed(2) }}</td>
+                                                                <td style="text-align: center;" :style="parseFloat(oc.order_acual_vs_used_diff) > 0 ? 'color:red' : ''"> {{ (oc.order_acual_vs_used_diff).toFixed(2) }}</td>
+                                                                <td style="text-align: center;background: bisque;"> {{ (oc.order_total_cutting_qty).toFixed(2) }}</td>
+                                                                <td style="text-align: center;background: #faffda;" :style="Number(oc.order_total_plan_cut_qty) === Number(oc.order_total_cutting_qty) ? 'color:green;font-weight:bold;':''"> {{ oc.order_cut_qty_with_pct }}</td>
+                                                                <td style="text-align: center;">{{ oc.order_achieve_consumption }}</td>
+                                                                <td style="text-align: center;white-space: nowrap;"  :style="parseFloat(oc.order_access_short) < 0 ? 'color:red' : ''"> {{ oc.order_access_short }}</td>
+                                                                <!-- End :: Order Cutting Breakdown -->
 
-                                                                </td>
-                                                              
-                                                                <td style="text-align: center;">
-                                                                    {{ (oc.total_used_qty).toFixed(2) }}
-                                                                </td>
-                                                                  <td style="text-align: center;">
-                                                                    {{(oc.unused_end_bits).toFixed(2) }}
-                                                                </td>
-                                                                  <td style="text-align: center;">
-                                                                    {{(oc.total_fabric_used_qty).toFixed(2) }}
-                                                                </td>
-                                                                
-                                                                <td style="text-align: center;color:red;">
-                                                                    {{ (oc.end_bit).toFixed(2) }}
-                                                                </td>
-                                                                <td style="text-align: center;">
-                                                                    {{ (oc.total_fabric_qty).toFixed(2) }}
-                                                                </td>
-                                                                <td style="text-align: center;" :style="parseFloat(oc.acual_vs_used_diff) > 0 ? 'color:red' : ''">
-                                                                    {{ (oc.acual_vs_used_diff).toFixed(2) }}
-                                                                </td>
-                                                                <!-- <td style="text-align: center;">
-                                                                    {{ oc.unused_rolls_qty }}
-                                                                </td> -->
-                                                                <td style="text-align: center;background: bisque;">
-                                                                    {{ (oc.total_cutting_qty).toFixed(2) }}
-                                                                </td>
-                                                                <td style="text-align: center;background: #faffda;" :style="Number(oc.total_plan_cut_qty) === Number(oc.total_cutting_qty) ? 'color:green;font-weight:bold;':''">
-                                                                    {{ oc.cut_qty_with_pct }}
-                                                                </td>
-                                                                <td style="text-align: center;">
-                                                                    {{
-                                                                        oc.achieve_consumption
-                                                                    }}
-                                                                </td>
-                                                                <!-- <td style="text-align: center;color: red;">
-                                                                    {{ (oc.unusable_end_bits).toFixed(2) }}
-                                                                </td> -->
-                                                                
-                                                                <!-- <td style="text-align: center;">
-                                                                    {{
-                                                                        (parseFloat(oc.unusable_end_bits||0)+parseFloat(oc.end_bit||0)).toFixed(2)
-                                                                    }}
-                                                                </td> -->
-                                                                <td style="text-align: center;white-space: nowrap;"  :style="parseFloat(oc.access_short) < 0 ? 'color:red' : ''">
-                                                                    {{
-                                                                        oc.access_short
-                                                                    }}
-                                                                </td>
-                                                                <td style="text-align: center; white-space: nowrap;" :class="oc.alert_bg">
-                                                                    {{ dateFormat(oc.last_shipment_date) }}</td>
-                                                                <td style="text-align: center; white-space: nowrap;">
-                                                                    {{ oc.shipped_qty }}</td>
-                                                                <td style="text-align: center; white-space: nowrap;"  :class="oc.alert_bg">
-                                                                    {{ dateFormat(oc.start_date) }}</td>
+                                                                <td style="text-align: center; white-space: nowrap;" :class="oc.alert_bg">  {{ dateFormat(oc.last_shipment_date) }}</td>
+                                                                <td style="text-align: center; white-space: nowrap;"> {{ oc.shipped_qty }}</td>
+                                                                <td style="text-align: center; white-space: nowrap;"  :class="oc.alert_bg"> {{ dateFormat(oc.start_date) }}</td>
                                                                 <td style="text-align: center; white-space: nowrap;"  :class="oc.alert_bg">
                                                                     <template v-if="cutting_permission && !oc.close_date">
                                                                         <div class="d-flex justify-content-between">
@@ -747,7 +690,7 @@
 
                                         <th style="text-align: center;background: #0aa7b8;color:white;white-space: nowrap !important;" rowspan="2">Order Wise Received<br>Fabric Qty (Yds)</th>
                                         <th style="text-align: center;background: #0aa7b8;color:white;white-space: nowrap !important;" rowspan="2">Color Wise Received<br>Fabric Qty (Yds)</th>
-                                        <th style="text-align: center;background: #0aa7b8;color:white;white-space: nowrap !important;" rowspan="2">Received<br>Fabric Qty (Yds)</th>
+                                        <!-- <th style="text-align: center;background: #0aa7b8;color:white;white-space: nowrap !important;" rowspan="2">Received<br>Fabric Qty (Yds)</th> -->
                                         <th style="text-align: center;background: #0aa7b8;color:white;" rowspan="2">Required Qty(Yds)</th>
                                         <th style="text-align: center;background: #0aa7b8;color:white;" rowspan="2">Issued<br>Fabric Qty (Yds)</th>
                                         <th style="text-align: center;background: #0aa7b8;color:white;white-space: nowrap;" colspan="3">Cutting Breakdown</th>
@@ -1017,37 +960,367 @@
                 </div>
             </div>
         </div>
-        <div v-if="orderDetailsModal" class="modal fade show" id="smallModal" tabindex="-1" role="dialog" style="display: block;background: rgba(0, 0, 0, 0.5);">
-            <div class="modal-dialog modal-md" role="document" style="width: 400px !important;">
+
+       
+         <div id="right_modal_item" v-if="colorPoDetailsModal" role="dialog" aria-labelledby="right_modal_item"
+            class="modal right fade show" aria-modal="true" style="display: block; background: rgba(0, 0, 0, 0.5)">
+            <div class="modal-dialog modal-lg right-modal-width" role="document" style="width:100% !important;">
                 <div class="modal-content">
-                    <div class="modal-header py-2">
-                        <h6 class="modal-title font-weight-bold">{{ order_title }}</h6>
-                        <button @click="orderDetailsModal=false" type="button" class="close btn-sm" data-dismiss="modal">
-                            <i class="fa fa-times-circle  text-danger"></i>
-                        </button>
+                    <div class="modal-header">
+                        <div class="col-md-12 d-flex p-0 m-0">
+                            <div class="col-md-3 text-left d-flex p-0">
+                                <a class="view prev_btn-job" @click="colorPoDetailsModal=false" >
+                                    <i class="las la-chevron-left"></i>
+                                </a>
+                                <h5 class="modal-title right-modal-title text-center capitalize" id="modal-title-right">Color PO Details</h5>
+                            </div>
+                        </div>
+
                     </div>
-                    <div class="modal-body py-2">
-                        <table class="table table-bordered table-sm">
-                            <thead class="bg-primary text-center">
-                                <tr>
-                                    <th>SL</th>
-                                    <th>Color</th>
-                                    <th>Qty (Yds)</th>
-                                </tr>
-                            </thead>
-                            <tbody>
-                                <tr v-for="(color,i) in order_details" class="text-center">
-                                    <td>{{ i+1 }}</td>
-                                    <td>{{ color.clr_name }}</td>
-                                    <td>{{ color.qty }}</td>
-                                </tr>
-                            </tbody>
-                        </table>
+                    <div class="modal-body" style="padding-top: 0;">
+                        <div class="report-section-fixed pb-0 pl-40">
+                            <table class="table table-bordered table-hover table-sm custom-table"  border="1" style="width:100%;">
+                                <thead>
+                                        <tr class="bg-primary sticky-head">
+                                            <th style="text-align: center;background: #0aa7b8;color:white;" rowspan="2">Unit</th>
+                                            <th style="text-align: center;background: #0aa7b8;color:white;" rowspan="2">Buyer</th>
+                                            <th style="text-align: center;background: #0aa7b8;color:white;" rowspan="2">Style</th>
+                                            <th style="text-align: center;background: #0aa7b8;color:white;" rowspan="2">Order</th>
+                                            <th style="text-align: center;background: #0aa7b8;color:white;" rowspan="2">Delivery Date</th>
+                                            <th style="text-align: center;background: #0aa7b8;color:white;" rowspan="2">Order Qty</th>
+                                            <th style="text-align: center;background: #0aa7b8;color:white;" rowspan="2">Color</th>
+
+                                            <th style="text-align: center;background: #0aa7b8;color:white;white-space: nowrap !important;" rowspan="2">Color Qty <br>(Pcs)</th>
+                                            <th style="text-align: center;background: #0aa7b8;color:white;white-space: nowrap !important;" rowspan="2">Cutting Qty <br>(Pcs)</th>
+                                            <th style="text-align: center;background: #0aa7b8;color:white;" rowspan="2">Approve Cutting (%)</th>
+
+                                            <th style="text-align: center;background: #0aa7b8;color:white;" rowspan="2">Costing<br>Consumption</th>
+                                            <th style="text-align: center;background: #0aa7b8;color:white;white-space: nowrap !important;" rowspan="2">Order Wise <br>Booking Consumption</th>
+                                            <th style="text-align: center;background: #0aa7b8;color:white;white-space: nowrap !important;" rowspan="2">Color Wise<br>Booking Consumption</th>
+                                            <th style="text-align: center;background: #0aa7b8;color:white;" rowspan="2">Bulk <br>Consumption</th>
+                                            <th style="text-align: center;background: #0aa7b8;color:white;white-space: nowrap !important;" rowspan="2">Order Wise Booking<br>Fabric Qty (Yds)</th>
+                                            <th style="text-align: center;background: #0aa7b8;color:white;white-space: nowrap !important;" rowspan="2">Color Wise Booking<br>Fabric Qty (Yds)</th>
+                                            <th style="text-align: center;background: #0aa7b8;color:white;white-space: nowrap !important;" rowspan="2">Order Wise Received<br>Fabric Qty (Yds)</th>
+                                            <th style="text-align: center;background: #0aa7b8;color:white;white-space: nowrap !important;" rowspan="2">Color Wise Received<br>Fabric Qty (Yds)</th>
+                                            <th style="text-align: center;background: #0aa7b8;color:white;" rowspan="2">Required Qty(Yds)</th>
+                                            <th style="text-align: center;background: #0aa7b8;color:white;white-space: nowrap !important;" rowspan="2">Issued<br>Fabric Qty (Yds)</th>
+                                             <th style="text-align: center;background: #0aa7b8;color:white;" rowspan="2">Fabric Used Qty (yds)</th>
+                                            <!-- <th style="text-align: center;background: #0aa7b8;color:white;white-space: nowrap;" colspan="3">Cutting Breakdown</th>
+                                            <th style="text-align: center;background: #0aa7b8;color:white;" rowspan="2">At Actual<br>Fabric Qty (Yds)</th>
+                                            <th style="text-align: center;background: #0aa7b8;color:white;white-space: nowrap;" colspan="3">Fabric usage Breakdown (Yds)</th>
+                                            <th style="text-align: center;background: #0aa7b8;color:white;" rowspan="2">Unused Fabric (Yds)</th>
+                                            <th style="text-align: center;background: #0aa7b8;color:white;" rowspan="2">Total Fabric Used (Yds)</th>
+                                            <th style="text-align: center;background: #0aa7b8;color:white;" rowspan="2">End Bit Qty (Yds)</th>
+                                            <th style="text-align: center;background: #0aa7b8;color:white;" rowspan="2">Total Fabric Qty (Yds)</th>
+                                            <th style="text-align: center;background: #0aa7b8;color:white;" rowspan="2">Mismatch Fabric Qty (Yds)</th> -->
+                                            <th style="text-align: center;background: #0aa7b8;color:white;" rowspan="2">Cutting Qty (Pcs)</th>
+                                            <th style="text-align: center;background: #0aa7b8;color:white;" rowspan="2">Achieve Cutting (%)</th>
+                                            <th style="text-align: center;background: #0aa7b8;color:white;" rowspan="2">Achieve<br>Consumption</th>
+                                           
+                                            <th style="text-align: center;background: #0aa7b8;color:white;" rowspan="2">Last Shipment Date</th>
+                                            <th style="text-align: center;background: #0aa7b8;color:white;" rowspan="2">Shipped Qty</th>
+                                        </tr>
+
+                                        <!-- <tr class="bg-primary sticky-head2">
+                                            <th style="text-align: center;background: #0aa7b8;color:white;">No of Panel</th>
+                                            <th style="text-align: center;background: #0aa7b8;color:white;">No of Defect</th>
+                                            <th style="text-align: center;background: #0aa7b8;color:white;">Defect (%)</th>
+                                            
+                                            <th style="text-align: center;background: #0aa7b8;color:white;">Cutting</th>
+                                            <th style="text-align: center;background: #0aa7b8;color:white;">Part Replace</th>
+                                            <th style="text-align: center;background: #0aa7b8;color:white;">Total</th>
+                                        </tr> -->
+                                </thead>
+                                <tbody>
+                                    <tr>
+                                        <td style="text-align: center;">
+                                            {{ units.find(u => parseInt(u.hr_unit_id) === parseInt(colorPoDetailsData.unit_id))?.hr_unit_short_name }}
+                                        </td>
+                                        <td style="text-align: left;white-space: nowrap;">
+                                            {{ buyers[colorPoDetailsData.buyer_id] }}</td>
+                                        <td style="text-align: left;white-space: nowrap;">
+                                            {{ colorPoDetailsData.stl_no }}</td>
+                                        <td style="text-align: center;white-space: nowrap;">
+                                            {{ colorPoDetailsData.order_code }}</td>
+                                        <td style="text-align: center;white-space: nowrap;">
+                                            {{ colorPoDetailsData.order_delivery_date }}</td>
+                                        <td style="text-align: center;">{{ colorPoDetailsData.order_qty }}</td>
+                                        <td style="text-align: left;white-space: nowrap;overflow: hidden;text-overflow: ellipsis;max-width: 150px;"
+                                            :title="colorPoDetailsData.clr_name" >{{ colorPoDetailsData.clr_name }}</td>
+
+                                        <!-- Start :: Order Wise Cutting Information -->
+                                        <td style="text-align: center;background: #deffb8;">{{ colorPoDetailsData.clr_qty }}</td>
+                                        <td style="text-align: center;background: #d1f7ff;">
+                                            {{ colorPoDetailsData.total_plan_cut_qty }}
+                                        </td>
+                                        <td style="text-align: center;">
+                                            {{ colorPoDetailsData.clr_qty_with_pct }}
+                                        </td>
+                                        <!-- End :: Order Wise Cutting Information -->
+
+
+                                        <td style="text-align: center;">
+                                            {{ parseFloat(colorPoDetailsData.costing_consumption).toFixed(4) }}
+                                        </td>
+                                        <td style="text-align: center;">
+                                            {{ parseFloat(colorPoDetailsData.order_pi_consumption).toFixed(4) }}
+                                        </td>
+                                        <td style="text-align: center;">
+                                            {{ parseFloat(colorPoDetailsData.clr_pi_consumption).toFixed(4) }}
+                                        </td>
+                                        <td style="text-align: center;">
+                                            {{ parseFloat(colorPoDetailsData.consumption).toFixed(4) }}
+                                        </td>
+                                        <td style="text-align: center;" :class="Number(colorPoDetailsData.order_pi_qty) > 0 ? 'text-primary cursor-pointer' :''" @click="Number(colorPoDetailsData.order_pi_qty) > 0 ? showOrderDetails(colorPoDetailsData,'Order Booking Details') : null">
+                                            {{
+                                                parseFloat(colorPoDetailsData.order_pi_qty).toFixed(2)
+                                            }}
+                                        </td>
+                                        <td style="text-align: center;">
+                                            {{
+                                                parseFloat(colorPoDetailsData.clr_pi_qty).toFixed(2)
+                                            }}
+                                        </td>
+                                        <td style="text-align: center;" :class="Number(colorPoDetailsData.order_rcv_qty) > 0 ? 'text-primary cursor-pointer' :''" @click="Number(colorPoDetailsData.order_rcv_qty) > 0 ? showOrderDetails(colorPoDetailsData,'Order Receive Details') : null">
+                                            {{
+                                                parseFloat(colorPoDetailsData.order_rcv_qty).toFixed(2)
+                                            }}
+                                        </td>
+                                        <td style="text-align: center;">
+                                            {{
+                                                parseFloat(colorPoDetailsData.clr_rcv_qty).toFixed(2)
+                                            }}
+                                        </td>
+                                        <td style="text-align: center;">
+                                            {{
+                                                parseFloat(colorPoDetailsData.required_qty).toFixed(2)
+                                            }}
+                                        </td>
+                                        <td style="text-align: center;">
+                                            {{ Number(colorPoDetailsData.order_required_qty||0) > 0 ? ((Number(colorPoDetailsData.issue_qty||0) / Number(colorPoDetailsData.order_required_qty||0)) * Number(colorPoDetailsData.required_qty||0)).toFixed(2) : '' }}
+                                        </td>
+
+                                        <!-- Start :: Order Cutting Breakdown -->
+                                        <!-- <td style="text-align: center;">{{ colorPoDetailsData.total_panel }}</td>
+                                        <td style="text-align: center;">{{ colorPoDetailsData.defect_panel }}</td>
+                                        <td style="text-align: center;">{{ colorPoDetailsData.defect_pct }}</td>
+                                        <td class="text-primary" style="cursor: pointer;text-align:center;" @click="showActualQtyDetails(colorPoDetailsData,'po')">{{ (colorPoDetailsData.total_fabric_length).toFixed(2) }}</td>
+                                        <td style="text-align: center;">{{ (colorPoDetailsData.fabric_used_qty).toFixed(2) }}</td>
+                                        <td style="text-align: center;" :style="cutting_permission ? 'cursor:pointer;color: #ff7916;' : ''" @click="cutting_permission ? showPartReplaceRolls(colorPoDetailsData) : null">{{ parseFloat(colorPoDetailsData.replaced_qty).toFixed(2) }}</td>
+                                        <td style="text-align: center;">{{ (colorPoDetailsData.total_used_qty).toFixed(2) }}</td>
+                                        <td style="text-align: center;">{{(colorPoDetailsData.unused_end_bits).toFixed(2) }}</td>
+                                        <td style="text-align: center;">{{(colorPoDetailsData.total_fabric_used_qty).toFixed(2) }}</td>
+                                        <td style="text-align: center;color:red;"> {{ (colorPoDetailsData.end_bit).toFixed(2) }}</td>
+                                        <td style="text-align: center;">{{ (colorPoDetailsData.total_fabric_qty).toFixed(2) }}</td>
+                                        <td style="text-align: center;" :style="parseFloat(colorPoDetailsData.acual_vs_used_diff) > 0 ? 'color:red' : ''"> {{ (colorPoDetailsData.acual_vs_used_diff).toFixed(2) }}</td> -->
+                                        <td style="text-align: center;"> {{ (Number(colorPoDetailsData.achieve_consumption||0) * Number(colorPoDetailsData.total_cutting_qty||0)).toFixed(2) }}</td>
+                                        <td style="text-align: center;background: bisque;"> {{ (colorPoDetailsData.total_cutting_qty).toFixed(2) }}</td>
+                                        <td style="text-align: center;background: #faffda;" :style="Number(colorPoDetailsData.total_plan_cut_qty) === Number(colorPoDetailsData.total_cutting_qty) ? 'color:green;font-weight:bold;':''"> {{ colorPoDetailsData.cut_qty_with_pct }}</td>
+                                        <td style="text-align: center;">{{ colorPoDetailsData.achieve_consumption }}</td>
+                                        <!-- <td style="text-align: center;white-space: nowrap;"  :style="parseFloat(colorPoDetailsData.access_short) < 0 ? 'color:red' : ''"> {{ colorPoDetailsData.access_short }}</td> -->
+                                        <!-- End :: Order Cutting Breakdown -->
+
+                                        <td style="text-align: center; white-space: nowrap;" :class="colorPoDetailsData.alert_bg">  {{ dateFormat(colorPoDetailsData.last_shipment_date) }}</td>
+                                        <td style="text-align: center; white-space: nowrap;"> {{ colorPoDetailsData.shipped_qty }}</td>
+
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </div>
                     </div>
                 </div>
             </div>
         </div>
-        <LaysheetDetails v-if="actualQtyModal" :item="actualQtyData" @hideModal="actualQtyModal = false" />
+
+         <div v-if="orderDetailsModal" role="dialog" aria-labelledby="right_modal_item" id="right_modal_item"
+            class="modal fade right show" aria-modal="true" style="display: block;background:rgba(0,0,0,0.5);">
+            <div class="modal-dialog modal-lg" role="document" style="width: 95% !important;">
+                <div class="modal-content">
+                    <div class="modal-header py-2">
+                        <div class="col-md-6 d-flex py-0">
+                            <a class="view prev_btn-job" @click="orderDetailsModal=false" data-toggle="tooltip" data-dismiss="modal"
+                                data-placement="top" title="" data-original-title="Back to List">
+                                <i class="las la-chevron-left"></i>
+                            </a>
+                            <h5 class="modal-title right-modal-title text-center capitalize font-weight-bold"  id="modal-title-right" style="text-transform: capitalize;">{{ order_title }} (Booking Qty : {{ booking_qty }})</h5>
+
+                        </div>
+                        <div class="col-md-6 text-right py-0"></div>
+                    </div>
+                    <div class="modal-body py-2">
+                        <div class="col-md-12 p-0" style="height:calc(100vh - 80px);overflow: scroll;">
+                            <template v-if="order_details_type == 'Order Receive Details'">
+                                <table class="table table-bordered table-sm w-100 order-table">
+                                    <thead class="bg-primary text-center">
+                                        <tr class="sticky-head">
+                                            <th>Order No</th>
+                                            <th>Color</th>
+                                            <th>Qty (Yds)</th>
+                                            <th>Receive From Other's</th>
+                                        </tr>
+                                       
+                                    </thead>
+                                    <tbody>
+                                        <template v-if="Object.values(order_details.colors).length">
+                                            <template v-for="(clr,c) in Object.values(order_details.colors)">
+                                                <tr class="text-center" :key="`${c}_clr`">
+                                                    <td v-if="c===0" style="vertical-align: top;" :rowspan="Object.values(order_details.colors).length">{{ order_code }}</td>
+                                                    <td >{{ clr.clr_name }}</td>
+                                                    <td class="text-right">{{ clr.qty }}</td>
+                                                    <td  v-if="c===0" style="vertical-align: top;padding: 0 !important;" :rowspan="Object.values(order_details.colors).length">
+                                                        <table v-if="Object.values(order_details.received_orders).length" class="table table-bordered table-sm w-100 m-0">
+                                                            <thead>
+                                                                <tr class="bg-primary">
+                                                                    <th>Order</th>
+                                                                    <th>Color</th>
+                                                                    <th>Qty (Yds)</th>
+                                                                </tr>
+                                                            </thead>
+                                                            <tbody>
+                                                                <template v-for="(ord,o) in Object.values(order_details.received_orders)">
+                                                                    <tr v-for="(clr,c) in Object.values(ord.colors)">
+                                                                        <td v-if="c===0" :rowspan="getOrderRowspan(ord)"> {{ ord.ref_order_code }}</td>
+                                                                        <td>{{ clr.clr_name }}</td>
+                                                                        <td class="text-right">{{ (clr.qty).toFixed(2) }}</td>
+                                                                    </tr>
+                                                                </template>
+                                                            </tbody>
+                                                        </table>
+                                                    </td>
+                                                </tr>
+                                               
+                                            </template>
+                                             <tr class="table-info">
+                                                <td colspan="2"><b>Total</b></td>
+                                                <td class="text-right"><b>{{ (order_details.total_same_order_qty).toFixed(2) }}</b></td>
+                                                <td class="text-right"><b>{{ (order_details.total_ref_order_qty).toFixed(2) }}</b></td>
+                                            </tr>
+                                            <tr class="table-success">
+                                                <td colspan="2"><b>Grand Total</b></td>
+                                                <td></td>
+                                                <td class="text-right"><b>{{ (Number(order_details.total_same_order_qty) + Number(order_details.total_ref_order_qty)).toFixed(2) }}</b></td>
+                                            </tr>
+                                            <tr class="table-warning">
+                                                <td colspan="2"><b>Balance</b></td>
+                                                <td></td>
+                                                <td class="text-right"><b>{{ (Number(booking_qty) > (Number(order_details.total_same_order_qty)+Number(order_details.total_ref_order_qty)) ?  
+                                                         Number(booking_qty) - (Number(order_details.total_same_order_qty)+Number(order_details.total_ref_order_qty)) : 0).toFixed(2) }}</b></td>
+                                            </tr>
+                                        </template>
+                                        <!-- <template v-for="(ord,o) in order_details" >
+                                            <template v-for="(clr,c) in ord.colors" >
+                                                <template v-if="clr.allocated_orders && clr.allocated_orders.length">
+                                                    <template v-for="(color,i) in clr.allocated_orders">
+                                                        <tr class="text-center">
+                                                            <td v-if="c===0 && i===0" class="align-top"
+                                                                :rowspan="getOrderRowspan(ord)">
+                                                                {{ o+1 }}
+                                                            </td>
+                                                            <td v-if="c===0 && i===0" class="align-top"
+                                                                :rowspan="getOrderRowspan(ord)">
+                                                                {{ Number(ord.order_id) === Number(ord.ref_order_id)
+                                                                    ? order_code
+                                                                    : ord.ref_order_code }}
+                                                            </td>
+                                                            <td v-if="i===0" class="align-top"
+                                                                :rowspan="clr.allocated_orders.length">
+                                                                {{ clr.clr_name }}
+                                                            </td>
+                                                            <td v-if="i===0" class="align-top"
+                                                                :rowspan="clr.allocated_orders.length">
+                                                                {{ clr.qty }}
+                                                            </td>
+
+                                                            <td class="align-top">{{ color.to_order_code }}</td>
+                                                            <td class="align-top">{{ color.from_clr_name }}</td>
+                                                            <td class="align-top">{{ color.to_clr_name }}</td>
+                                                            <td class="align-top">{{ color.qty }}</td>
+
+                                                            <td class="align-top" v-if="c===0 && i===0"
+                                                                :rowspan="getOrderRowspan(ord)+1">
+                                                                <b>Total Booking Qty: {{ booking_qty }}</b><br>
+                                                                <b>Total Qty: {{ getOrderTotal(ord) }}</b>
+                                                            </td>
+
+                                                        </tr>
+                                                    </template>
+                                                </template>
+                                                <template v-else>
+
+                                                    <tr class="text-center">
+
+                                                        <td v-if="c===0"
+                                                            :rowspan="getOrderRowspan(ord)">
+                                                            {{ o+1 }}
+                                                        </td>
+
+                                                        <td v-if="c===0"
+                                                            :rowspan="getOrderRowspan(ord)">
+                                                            {{ Number(ord.order_id) === Number(ord.ref_order_id)
+                                                                ? order_code
+                                                                : ord.ref_order_code }}
+                                                        </td>
+
+                                                        <td>{{ clr.clr_name }}</td>
+                                                        <td>{{ clr.qty }}</td>
+                                                        <td colspan="4"></td>
+                                                        <td v-if="c===0"
+                                                            :rowspan="getOrderRowspan(ord)">
+
+                                                        </td>
+
+                                                    </tr>
+
+                                                </template>
+                                                <tr class="text-center"
+                                                    v-if="isLastColor(ord, c)">
+                                                    <td colspan="3" class="text-right"><b>Total</b></td>
+                                                    <td><b>{{ getOrderTotal(ord) }}</b></td>
+                                                    <td colspan="3"></td>
+                                                    <td><b>{{ getAllocatedTotal(ord) }}</b></td>
+                                                </tr>
+                                            </template>
+                                        </template>
+                                        <tr  class="text-center">
+                                            <td colspan="3" class="text-right"><b>Grand Total</b></td>
+                                            <td><b>{{ (order_details.flatMap(ord => ord.colors).reduce((total,{qty}) => Number(total)+Number(qty||0),0)).toFixed(2) }}</b></td>
+                                            <td colspan="5"></td>
+                                        </tr> -->
+                                    </tbody>
+                                </table>
+                               
+
+
+                            </template>
+                            <template v-else>
+                                <table class="table table-bordered table-sm">
+                                    <thead class="bg-primary text-center">
+                                        <tr>
+                                            <th>SL</th>
+                                            <th>Color</th>
+                                            <th>Qty (Yds)</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        <tr v-for="(color,i) in order_details" class="text-center">
+                                            <td>{{ i+1 }}</td>
+                                            <td>{{ color.clr_name }}</td>
+                                            <td>{{ color.qty }}</td>
+                                        </tr>
+                                        <tr  class="text-center">
+                                            <td colspan="2" class="text-right"><b>Total</b></td>
+                                            <td><b>{{ (order_details.reduce((total,{qty}) => Number(total)+Number(qty||0),0)).toFixed(2)}}</b></td>
+                                        </tr>
+                                    </tbody>
+                                </table>
+                            </template>
+                            
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <LaysheetDetails v-if="actualQtyModal" :item="actualQtyData" :type="type" @hideModal="actualQtyModal = false" />
     </div>
 </template>
 
@@ -1062,8 +1335,11 @@ export default {
             loader:false,
             orderDetailsModal:false,
             actualQtyModal:false,
+            colorPoDetailsModal:false,
+            colorPoDetailsData:{},
             order_title:null,
-            order_details:[],
+            order_details:null,
+            order_allocated_data:[],
             actualQtyData:{},
             report_data:{},
             fields:{
@@ -1108,7 +1384,11 @@ export default {
                 sup_roll_no:null,
                 shade:null,
                 shrinkage_group:null
-            }
+            },
+            order_details_type:null,
+            order_code:null,
+            booking_qty:null,
+            type:null
         };
     },
     props: ['units','default_unit','buyers','cutting_permission', 'input'],
@@ -1120,7 +1400,7 @@ export default {
     },
     mounted() {
         this.refreshTable();
-        this.getData();
+        // this.getData();
     },
     computed:{
         orderColorRollList()
@@ -1148,11 +1428,68 @@ export default {
 
     },
     methods: {
+        showColorPODetails(oc)
+        {
+            this.colorPoDetailsData = oc;
+            this.colorPoDetailsModal = true;
+        },
+        getOrderRowspan(ord) {
+            let rows = 0;
+
+            ord.colors.forEach(clr => {
+                if (clr.allocated_orders && clr.allocated_orders.length > 0) {
+                    rows += clr.allocated_orders.length;
+                } else {
+                    rows += 1;
+                }
+            });
+
+            return rows;
+        },
+
+        getOrderTotal(ord) {
+            let allocated = 0;
+            let colors = 0;
+
+            ord.colors.forEach(clr => {
+                colors += Number(clr.qty || 0);
+
+                if (clr.allocated_orders && clr.allocated_orders.length) {
+                    allocated += clr.allocated_orders.reduce(
+                        (t, { qty }) => t + Number(qty || 0), 0
+                    );
+                }
+            });
+
+            return (allocated + colors).toFixed(2);
+        },
+
+        isLastColor(ord, c) {
+            return c === ord.colors.length - 1;
+        },
+        getAllocatedTotal(ord) {
+            let total = 0;
+
+            ord.colors.forEach(clr => {
+                if (clr.allocated_orders && clr.allocated_orders.length) {
+                    total += clr.allocated_orders.reduce(
+                        (t, { qty }) => t + Number(qty || 0), 0
+                    );
+                }
+            });
+
+            return total.toFixed(2);
+        },
         showOrderDetails(oc,title)
         {
+            this.order_details_type = title;
+            this.order_code = oc.order_code;
+            this.booking_qty = oc.order_pi_qty;
             this.order_title=oc.order_code+' '+title;
             this.orderDetailsModal=true;
-            this.order_details=Object.values(title==='Order Receive Details' ? oc.order_rcv_data : oc.order_pi_data);
+            this.order_details = title==='Order Receive Details' ? {} : [];
+            this.order_details= title==='Order Receive Details' ? oc.order_rcv_data : Object.values( oc.order_pi_data);
+            // this.order_allocated_data = oc.order_allocated_data;
         },
         closePartReplaceModal()
         {
@@ -1213,7 +1550,7 @@ export default {
         async cutComplete(row,index)
         {
             if(this.btnDisable) return;
-            if(!row.update_colse_date)
+            if(!row.update_close_date)
             {
                 $.notify("Close date is required","error");
             }
@@ -1221,7 +1558,7 @@ export default {
             this.btnDisable = this.btnLoader = true;
 
             await axios.post('/cutting-reconciliation-report/cutting-closed',
-            { order_id: row.order_id,clr_id: row.clr_id, close_date: row.update_colse_date })
+            { order_id: row.order_id,clr_id: row.clr_id, close_date: row.update_close_date })
             .then(response => {
                 this.btnDisable = this.btnLoader = false;
                 $.notify(response.data.message, response.data.status);
@@ -1229,7 +1566,7 @@ export default {
                 {
                     this.cutRowIndex = null;
                     row.close_date = response.data.created_at;
-                    row.update_colse_date = null;
+                    row.update_close_date = null;
                 }
 
             })
@@ -1247,8 +1584,8 @@ export default {
         defaultValueSet()
         {
             this.fields.unit_id = this.default_unit;
-            this.fields.to_order_delivery_date =  moment().format('YYYY-MM-DD');
-            this.fields.from_order_delivery_date =  moment(this.fields.to_order_delivery_date).startOf('month').format('YYYY-MM-DD');
+            // this.fields.to_shipment_date =  moment().format('YYYY-MM-DD');
+            // this.fields.from_shipment_date =  moment(this.fields.to_shipment_date).startOf('month').format('YYYY-MM-DD');
         },
         refreshTable()
         {
@@ -1271,10 +1608,11 @@ export default {
             this.report_data = {};
         },
 
-        showActualQtyDetails(oc)
+        showActualQtyDetails(oc,type)
         {
-            this.actualQtyModal = true;
             this.actualQtyData = {...oc,laysheet_data:[]};
+            this.type = type;
+            this.actualQtyModal = true;
         },
 
         url() {
@@ -1440,6 +1778,13 @@ export default {
     background: #089bab;
     z-index: 999;
 }
+.sticky-sub-head{
+    position:sticky;
+    top:28px;
+    color: #fff;
+    background: #089bab;
+    z-index: 999;
+}
 .sticky-1{
     position: sticky;
     top: 0;
@@ -1503,5 +1848,17 @@ th, td{
 .custom-table th,
 .custom-table td{
     font-size: 11px !important;
+}
+.order-table th,
+.order-table b,
+.order-table td{
+     font-size: 10px !important;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    max-width: 220px;
+}
+.align-top{
+    vertical-align: top !important;
 }
 </style>

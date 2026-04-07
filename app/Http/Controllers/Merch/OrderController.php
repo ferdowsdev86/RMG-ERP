@@ -2803,7 +2803,7 @@ class OrderController extends Controller
                 ->get();
             $bomByIdData = collect($poBomNCosting)->keyBy('id');
 
-            $orderSellingFob = DB::table("mbmcomm.export_child_po_info as ex")
+            /*$orderSellingFob = DB::table("mbmcomm.export_child_po_info as ex")
                     ->select(
                         DB::raw('ROUND(SUM(po.selling_fob * ex.inv_qty) / SUM(ex.inv_qty), 4) AS weighted_fob'),
                         'ex.mr_order_entry_order_id AS order_id',
@@ -2812,7 +2812,47 @@ class OrderController extends Controller
                     ->where('ex.export_master_id', '<>', NULL)
                     ->where('ex.mr_order_entry_order_id', $id)
                     ->groupBy('ex.mr_order_entry_order_id')
-                    ->get()->first()->weighted_fob ?? 0;
+                    ->get()->first()->weighted_fob ?? 0;*/
+            $purchaseOrders = DB::table('mbmcomm.export_child_po_info as a')
+                ->join('mbmcomm.export_master as e', 'a.export_master_id', '=', 'e.id')
+                ->select('a.mr_order_entry_order_id as order_id','a.inv_qty as ship_qty','a.value as ship_value', 'e.buyer_id', 'e.inspection_charge', 'e.pli_discount', 'e.spl_discount', 'e.transport_charge', 'e.total_discount_amount', 'e.invoice_value'
+                )
+                ->when($id, function ($q) use ($id) {
+                    $q->where('a.mr_order_entry_order_id', $id);
+                })
+                ->get()
+                ->map(function ($q) {
+                    if ($q->buyer_id == 51) {
+                        $q->ship_value -= ($q->inspection_charge / 100) * $q->ship_value;
+
+                    } elseif ($q->buyer_id == 44) {
+                        $discount = ($q->pli_discount ?? 0) + ($q->spl_discount ?? 0);
+                        $q->ship_value = $q->ship_value - ($discount / 100 * $q->ship_value)
+                            + ($q->ship_qty * ($q->transport_charge ?? 0));
+
+                    } elseif ($q->buyer_id == 167) {
+                        if ($q->invoice_value > 0) {
+                            $q->ship_value -= $q->ship_value * (($q->total_discount_amount ?? 0) / $q->invoice_value);
+                        }
+
+                    } elseif ($q->buyer_id == 171) {
+                        $q->ship_value -= ($q->ship_value * 0.061);
+                    }
+
+                    return $q;
+                })
+                ->groupBy('order_id')
+                ->mapWithKeys(function($q) {
+                    $totalQty = $q->sum('ship_qty');
+                    $totalValue = $q->sum('ship_value');
+
+                    return [
+                        $q->first()->order_id => ($totalQty > 0 && $totalValue > 0)
+                            ? round($totalValue / $totalQty, 2)
+                            : 0
+                    ];
+                });
+            $orderSellingFob = $purchaseOrders[$id]??0;
 
             // dd($orderSellingFob);
 
@@ -3056,6 +3096,27 @@ class OrderController extends Controller
                 ->where('b.order_id', $id)
                 ->groupBy('a.mr_order_entry_order_id')
                 ->first();
+            // gsl prod
+            $getGslProduction = DB::table('mbm_os.os_daily_productions')
+                ->selectRaw('mr_order_id as order_id, po_id,
+                    SUM(cutting_qty) as cutting_qty, 
+                    SUM(sewing_qty) as sewing_qty,
+                    SUM(wash_qty) as wash_qty, 
+                    SUM(finish_qty) as finish_qty, 
+                    SUM(packing_qty) as packing_qty, 
+                    SUM(ship_qty) as ship_qty
+                ')
+                ->where('mr_order_id', $id)
+                ->groupBy('mr_order_id')
+                ->first();
+            
+            if ($getGslProduction ) {
+                $prodOrd->cutting   += $getGslProduction->cutting_qty;
+                $prodOrd->sewing    += $getGslProduction->sewing_qty;
+                $prodOrd->finishing += $getGslProduction->finish_qty;
+                $prodOrd->packing   += $getGslProduction->packing_qty;
+            }
+            
 
             $shipQty = DB::table('mbmcomm.export_child_po_info')->where('mr_order_entry_order_id', $id)->whereNull('hub_export_master_id')->sum('inv_qty');
      
@@ -3364,7 +3425,7 @@ class OrderController extends Controller
                     END as weighted_avg_selling_fob
                 ')
                 ->value('weighted_avg_selling_fob')??0;*/
-            $sellingFob = DB::table('mbmcomm.export_child_po_info as ex')
+            /*$sellingFob = DB::table('mbmcomm.export_child_po_info as ex')
                 ->leftJoin('mr_purchase_order as po', 'po.po_id', '=', 'ex.mr_purchase_order_id')
                 ->whereNotNull('ex.export_master_id')
                 ->where('ex.mr_order_entry_order_id', $ordId)
@@ -3376,7 +3437,48 @@ class OrderController extends Controller
                     END AS weighted_fob
                 ')
                 ->first()
-                ->weighted_fob ?? 0;
+                ->weighted_fob ?? 0;*/
+            $purchaseOrders = DB::table('mbmcomm.export_child_po_info as a')
+                ->join('mbmcomm.export_master as e', 'a.export_master_id', '=', 'e.id')
+                ->select('a.mr_order_entry_order_id as order_id','a.inv_qty as ship_qty','a.value as ship_value', 'e.buyer_id', 'e.inspection_charge', 'e.pli_discount', 'e.spl_discount', 'e.transport_charge', 'e.total_discount_amount', 'e.invoice_value'
+                )
+                ->when($ordId, function ($q) use ($ordId) {
+                    $q->where('a.mr_order_entry_order_id', $ordId);
+                })
+                ->get()
+                ->map(function ($q) {
+                    if ($q->buyer_id == 51) {
+                        $q->ship_value -= ($q->inspection_charge / 100) * $q->ship_value;
+
+                    } elseif ($q->buyer_id == 44) {
+                        $discount = ($q->pli_discount ?? 0) + ($q->spl_discount ?? 0);
+                        $q->ship_value = $q->ship_value - ($discount / 100 * $q->ship_value)
+                            + ($q->ship_qty * ($q->transport_charge ?? 0));
+
+                    } elseif ($q->buyer_id == 167) {
+                        if ($q->invoice_value > 0) {
+                            $q->ship_value -= $q->ship_value * (($q->total_discount_amount ?? 0) / $q->invoice_value);
+                        }
+
+                    } elseif ($q->buyer_id == 171) {
+                        $q->ship_value -= ($q->ship_value * 0.061);
+                    }
+
+                    return $q;
+                })
+                ->groupBy('order_id')
+                ->mapWithKeys(function($q) {
+                    $totalQty = $q->sum('ship_qty');
+                    $totalValue = $q->sum('ship_value');
+
+                    return [
+                        $q->first()->order_id => ($totalQty > 0 && $totalValue > 0)
+                            ? round($totalValue / $totalQty, 2)
+                            : 0
+                    ];
+                });
+            $sellingFob = $purchaseOrders[$ordId]??0;
+
             // pi
             $getPiData = DB::table('cm_pi_details as pd')
                 ->select('pd.id as pi_details_id', 'pd.pi_qty', 'pd.pi_value', 'pd.mr_order_bom_costing_booking_id as bom_id', 'pd.consumption', 'pd.uom', 'pm.pi_no', 'pm.id', 'pm.ref_pi_id', 'pd.garments_qty')
@@ -3486,7 +3588,7 @@ class OrderController extends Controller
                         $piCount = count($getPI[$q['id']]);
                         $totalPrice = 0;
                         foreach ($getPI[$q['id']] as $key => $pi) {
-                            $totalPrice += ($pi->pi_value/$pi->pi_qty);
+                            $totalPrice += ($pi->pi_value > 0 && $pi->pi_qty > 0)?($pi->pi_value/$pi->pi_qty):0;
                         }
                         $pi_uom = (int)collect($getPI[$q['id']])->pluck('uom')->first();
                         if($totalPrice > 0){
@@ -4653,6 +4755,12 @@ class OrderController extends Controller
                         }else{
                             $bucket['order_qty'] = $bucket['qty'];
                             $bucket['mr_brand_br_id'] = $request->order_info['mr_brand_br_id'];
+                            $bucket['master_order_id'] = $request->master_order_id;
+                            if($bucket['mr_style_stl_id'] == $request->order_info['mr_style_stl_id']) {
+                                $bucket['bom_source_point'] = 'order';
+                            } else {
+                                $bucket['bom_source_point'] = 'style';
+                            }
                             $childOrder = $this->modifySingleInsert($bucket);
                             if($childOrder['type'] == 'error'){
                                 DB::rollBack();
@@ -5000,6 +5108,7 @@ class OrderController extends Controller
 
     public function modifySingleInsert($style)
     {
+        // dd($style);
         // return $request->all();
         $input = $style;
         $data["type"] = "error";
@@ -5055,18 +5164,27 @@ class OrderController extends Controller
             $order = OrderEntry::create($input);
             $orderId = $order->order_id;
 
-            // style BOM & Costing
-            $stlBomCosting = BomCosting::getStyleWiseItem(
-                $input["mr_style_stl_id"],
-                "all"
-            );
+            // style/order BOM & Costing
+            if($input['bom_source_point'] == 'order') {
+                $bomCosting = OrderBomCostingBooking::getOrderBomOrderIdWiseSelectItemIdName(
+                    $input['master_order_id']
+                );
+            } else {
+                $bomCosting = BomCosting::getStyleWiseItem(
+                    $input["mr_style_stl_id"],
+                    "all"
+                );
+            }
+            // dd($bomCosting);
             $order_qty = $input['order_qty'];
             // Order BOM create
-            $orderBOMCosting = collect($stlBomCosting)->map(function ($q) use (
+            $orderBOMCosting = collect($bomCosting)->map(function ($q) use (
                 $orderId, $order_qty, $input
             ) {
                 $bomNCosting = collect($q)->toArray();
-                $bomNCosting["stl_bom_id"] = $bomNCosting["id"];
+                if($input['bom_source_point'] != 'order') {
+                    $bomNCosting["stl_bom_id"] = $bomNCosting["id"];
+                }
                 $extraPer = ($q->consumption * $bomNCosting['extra_percent'])??0;
                 if($extraPer > 0){
                     $extraQty = ($extraPer/100)??0;
@@ -5074,6 +5192,16 @@ class OrderController extends Controller
                 }else{
                     $extra_qty = 0;
                 }
+
+                $bomNCosting['booking_status'] = 0;
+                $bomNCosting['booking_ref_id'] = null;
+                $bomNCosting['issue_flag'] = 0;
+                $bomNCosting['issue_opr'] = null;
+                $bomNCosting['issue_price'] = 0;
+                $bomNCosting['pi_qty'] = 0;
+                $bomNCosting['pi_consumption'] = 0;
+                $bomNCosting['post_value'] = 0;
+
                 $unit_consumption = number_format((float)$extra_qty + $bomNCosting['consumption'], 4, '.', '');
                 $bomNCosting['precost_req_qty'] = number_format((float)$unit_consumption * $order_qty, 4, '.', '');
                 $bomNCosting['garments_qty'] = $order_qty;
@@ -5082,31 +5210,59 @@ class OrderController extends Controller
                 unset($bomNCosting["id"]);
                 return $bomNCosting;
             });
+
             OrderBomCostingBooking::insert($orderBOMCosting->toArray());
-            // style Special operation
-            $getStlSP = OperationCost::getStyleIdWiseSpOperationInfo(
-                $input["mr_style_stl_id"],
-                2
-            )->toArray();
+            // Special operation
+            if($input['bom_source_point'] == 'order') {
+                $getSpOperation = OrderOperationNCost::getOrderIdWiseOperationNCost(
+                    $input['master_order_id']
+                )->toArray();
+            } else {
+                $getSpOperation = OperationCost::getStyleIdWiseSpOperationInfo(
+                    $input["mr_style_stl_id"],
+                    2
+                )->toArray();
+            }
 
             // order Special operation create
-            $orderSP = collect($getStlSP)->map(function ($q) use (
+            $orderSP = collect($getSpOperation)->map(function ($q) use (
                 $input,
                 $orderId
             ) {
                 $sp = collect($q)->toArray();
+                $sp['post_price'] = null;
                 $sp["mr_order_entry_order_id"] = $orderId;
-                unset($sp["style_op_id"]);
+                if($input['bom_source_point'] == 'order') {
+                    unset($sp["order_op_id"]);
+                } else {
+                    unset($sp["style_op_id"]);
+                }
                 return $sp;
             });
+
             OrderOperationNCost::insert($orderSP->toArray());
-            // style other costing
-            $styleOtherCosting = BomOtherCosting::getStyleIdWiseStyleOtherCosting(
-                $input["mr_style_stl_id"]
-            );
+            // other costing
+            if($input['bom_source_point'] == 'order') {
+                $otherCosting = OrderBomOtherCosting::getOrderIdWiseOrderOtherCosting($input['master_order_id']);
+            } else {
+                $otherCosting = BomOtherCosting::getStyleIdWiseStyleOtherCosting(
+                    $input["mr_style_stl_id"]
+                );
+            }
+            
             // order other costing create
-            $ordOtherCosting = collect($styleOtherCosting)->toArray();
+            $ordOtherCosting = collect($otherCosting)->toArray();
             $ordOtherCosting["mr_order_entry_order_id"] = $orderId;
+
+            $ordOtherCosting['post_cm'] = null;
+            $ordOtherCosting['post_testing_cost'] = null;
+            $ordOtherCosting['post_commercial_cost'] = null;
+            $ordOtherCosting['post_tc_cost'] = null;
+            $ordOtherCosting['post_inspection_cost'] = null;
+            $ordOtherCosting['post_freight_cost'] = null;
+            $ordOtherCosting['post_courier_cost'] = null;
+            $ordOtherCosting['post_certificate_cost'] = null;
+            $ordOtherCosting['post_common_ho_cost'] = null;
             unset($ordOtherCosting["id"]);
             OrderBomOtherCosting::insert($ordOtherCosting);
 

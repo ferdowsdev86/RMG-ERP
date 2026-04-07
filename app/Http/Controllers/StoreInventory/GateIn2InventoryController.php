@@ -6463,7 +6463,8 @@ class GateIn2InventoryController extends Controller
 
                             DB::raw("COUNT(CASE WHEN f.checked = 1 THEN 1 END) as checked_rolls"),
 
-                            DB::raw("SUM(inv.remaining_qty + inv.issued_qty) as receive"),
+                            // DB::raw("SUM(inv.remaining_qty + inv.issued_qty) as receive"),
+                            DB::raw("SUM(inv.qty) as receive"),
 
                             // Claimed qty and roll count
                             DB::raw("SUM(CASE WHEN f.roll_type = 2 THEN inv.remaining_qty ELSE 0 END) as claimed_qty"),
@@ -6825,8 +6826,7 @@ class GateIn2InventoryController extends Controller
                         'deleted_qty'           => (float) 0,
                         'deleted_rolls'         => (int) 0,
                         'receive'               => (float) 0,
-                        'issue'                 => $row->issue,
-                        // 'issue'                 => (float) 0,
+                        'issue'                 => (float) 0, // $row->issue,
                         'issue_rolls'           => (int) 0,
                         'rolls'                 => $row->rolls,
                     ];
@@ -6876,7 +6876,8 @@ class GateIn2InventoryController extends Controller
                     //                                                 + $groupedData[$key]['leftover_rolls']
                     //                                                 + $groupedData[$key]['liability_rolls'];
 
-                    $groupedData[$key]['issue']                 = round((float)$row->issue, 2);
+                    // $groupedData[$key]['issue']                 = round((float)$row->issue, 2);
+                    $groupedData[$key]['issue']                 = (float)$groupedData[$key]['issue'] + (float)$row->issue;
                     $groupedData[$key]['issue_rolls']           = (int)$row->issue_rolls;
                     // $groupedData[$key]['issue']                 = $row->issue;
                 }   
@@ -7305,14 +7306,17 @@ class GateIn2InventoryController extends Controller
             $data = $data->groupBy('issue_key')->map(function ($item, $issKey) use ($issuedQty) {
                 return (object) [
                     'details' => $item,
-                    'receive' => $item->sum('store_in_hand') + (isset($issuedQty[$issKey]) ? $issuedQty[$issKey] : 0),
-                    'issued_qty' => isset($issuedQty[$issKey]) ? $issuedQty[$issKey] : 0,
+                    // 'receive' => $item->sum('store_in_hand') + (isset($issuedQty[$issKey]) ? $issuedQty[$issKey] : 0),
+                    'receive' => $item->sum('receive'),
+                    'issued_qty' => $item->sum('issue'),
+                    // 'issued_qty' => isset($issuedQty[$issKey]) ? $issuedQty[$issKey] : 0,
                     'issued_row_span' => $item->count()
                 ];
             })->values();
 
             $summary['issue'] = $data->sum('issued_qty');
-            $summary['receive'] = (float)$data->sum('issued_qty') + (float)$summary['store_in_hand'];
+            // $summary['receive'] = (float)$data->sum('issued_qty') + (float)$summary['store_in_hand'];
+            $summary['receive'] = (float)$data->sum('receive');
 
             // dd($summary['issue'], $summary['store_in_hand'], $summary['receive']);
         }
@@ -7336,7 +7340,7 @@ class GateIn2InventoryController extends Controller
         $executionTime = $end - $start; // Time in seconds
 
         // echo "Execution time: " . round($executionTime, 4) . " seconds";
-
+        // dd($summary);
         $result = [
             'data'              => extract_paginated_response($paginator->toArray()),
             'summary'           => $summary,
@@ -9376,7 +9380,8 @@ class GateIn2InventoryController extends Controller
                 ->get();
 
             $fabricRollBeforeUpdate = DB::table('mbm_store_inventory.fabric_color_rolls')->whereIn('roll_no', $rolls)->get()->keyBy('roll_no');
-            DB::table('mbm_store_inventory.fabric_color_rolls')->whereIn('roll_no', $rolls)->update([
+
+            /*DB::table('mbm_store_inventory.fabric_color_rolls')->whereIn('roll_no', $rolls)->update([
                 'order_id' => $order_id,
                 'aw_clr_id' => $clr_id['clr_id'],
                 'aw_clr_name' => $clr_id['color_name'],
@@ -9384,7 +9389,19 @@ class GateIn2InventoryController extends Controller
                 'assign_bom_id' => $item['bom_id'],
                 'updated_at' => now(),
                 'updated_by' => auth()->user()->id,
-            ]);
+            ]);*/
+            DB::table('mbm_store_inventory.fabric_color_rolls')
+                ->whereIn('roll_no', $rolls)
+                ->update([
+                    'order_id'         => $order_id,
+                    'aw_clr_id'        => $clr_id['clr_id'],
+                    'aw_clr_name'      => $clr_id['color_name'],
+                    'aw_clr_addt_name' => $clr_id['clr_addt_name'],
+                    'assign_bom_id'    => $item['bom_id'],
+                    'assign_datetime'  => DB::raw("CASE WHEN gi_order_id <> {$order_id} THEN NOW() ELSE assign_datetime END"),
+                    'updated_at'       => now(),
+                    'updated_by'       => auth()->user()->id,
+                ]);
             $fabricRollAfterUpdate = DB::table('mbm_store_inventory.fabric_color_rolls')->whereIn('roll_no', $rolls)->get()->keyBy('roll_no');
             TableActivityLog::createLog($operationId, FabricColorRoll::class, 'Roll', 'Roll', $fabricRollAfterUpdate, $fabricRollBeforeUpdate, 'roll_no', ['description' => 'FabricColorRoll updated by Order Change']);
             
@@ -11124,6 +11141,7 @@ class GateIn2InventoryController extends Controller
                 ->update([
                     'stock_qty'     => DB::raw('stock_qty + remaining_qty'),
                     'remaining_qty' => 0,
+                    'updated_by'    => auth()->user()->id
                 ]);
             $total_qty = collect($request->acc_items)->sum('remaining_qty');
             $uom_id = collect($request->acc_items)->first()['uom_id'] ?? null;

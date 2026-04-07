@@ -78,6 +78,10 @@ class IJO extends BaseModel
             {
                 if(auth()->user()->hasRole('Department-Head') || auth()->user()->hasRole('Purchase-Department'))
                 {
+                    $includeUsers = DB::table('hr_as_basic_info as b')
+                    ->join('users as u', 'u.associate_id', 'b.associate_id')
+                    ->whereIn('b.reporting_to', [auth()->user()->associate_id])
+                    ->pluck('id');
                     $q->where('po.created_by',auth()->user()->id)->orWhereIn('po.created_by',$includeUsers);
                 }elseif (auth()->user()->hasRole('Employee')) {
                     $q->where('po.created_by',auth()->user()->id);

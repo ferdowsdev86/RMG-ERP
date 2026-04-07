@@ -152,7 +152,7 @@
                 @php $tCostingValue = 0; @endphp
                 @foreach ($piDetails as $pi)
                     
-                    @if((int) $pi->pi_type === 5)
+                    @if((int) $pIMaster_qry->pi_type === 5)
                         @if((int) $pi->lc_tt_portion === 1)
                         <tr class="text-center">
                             <td>{{ $i++ }}</td>

@@ -99,7 +99,7 @@ class BudgetController extends Controller
                 DB::raw("sum(cbtc.approved_amount) as approved_amount")
             );
             if(!empty($e->unit_id) && in_array(-1, $e->unit_id)){
-                $qry = $qry->groupBy(['cbt.cost_center_id', 'cbtc.coa_id'])->orderBy('cc.name', 'asc');
+                $qry = $qry->groupBy(['cc.name', 'cbtc.coa_id'])->orderBy('cc.name', 'asc');
             } else {
                 $qry = $qry->groupBy(['cbt.unit_id', 'cbt.cost_center_id', 'cbtc.coa_id'])->orderBy('cbt.cost_center_id', 'asc');
             }
@@ -157,9 +157,6 @@ class BudgetController extends Controller
             ->join('pms.entry_items as ei', 'ei.entry_id', 'e.id')
             ->join('pms.cost_centres as cc', 'cc.id', 'ei.cost_centre_id')
             ->where('e.date', 'like', '%' . ($e->budget_month ? $e->budget_month : date('Y-m')) . '%')
-            // ->whereNotIn('e.unit_id', $unit_ids)
-            // ->whereNotIn('ei.chart_of_account_id', $coa_ids)
-            // ->whereNotIn('ei.cost_centre_id', $cost_center_ids)
             ->where('ei.debit_credit', 'D')
             ->select(
                 'e.unit_id',
@@ -305,13 +302,21 @@ class BudgetController extends Controller
             // update employee budget
             foreach ($budgetData as $key => $ftc) {
                 if (isset($ftc['approved_amount'])) {
+                    $app_data = [];                    
+                    if (auth()->user()->can(['Budget HOD Approve'])) {
+                        $app_data['hod_approved_at'] = now();
+                        $app_data['hod_approved_by'] = auth()->id();
+                        $app_data['hod_approved_amount'] = $ftc['approved_amount'] ?? 0;
+                        $app_data['status'] = 4;
+                    } else {
+                        $app_data['approved_amount'] = $ftc['approved_amount'] ?? 0;
+                        $app_data['budget_approved_by'] = auth()->id();
+                        $app_data['budget_approved_at'] = now();
+                        $app_data['status'] = 1;
+                    }
                     $dt = DB::table('pms.cash_budget_employee')
                         ->where('id', $ftc['cbe_id'])
-                        ->update([
-                            'approved_amount' => $ftc['approved_amount'] ?? 0,
-                            'budget_approved_by' => auth()->id(),
-                            'budget_approved_at' => now(),
-                        ]);
+                        ->update($app_data);
                     if (!$dt) {
                         DB::rollBack();
                         $data['message'] = "Something wrong, please reload this page and try again";
@@ -338,11 +343,6 @@ class BudgetController extends Controller
                         ->update([
                             'budget_amount' => $cbtcAmount ?? 0,
                         ]);
-                    // if(!$cbtc) {
-                    //     DB::rollBack();
-                    //     $data['message'] = "Something wrong, please reload this page and try again";
-                    //     return response()->json($data);
-                    // }
                 }
             }
 
@@ -372,15 +372,14 @@ class BudgetController extends Controller
 
             // Determine the final status
             $finalStatus = $allApproved ? 4 : 3;
+            $update_data = [];
+            $update_data['budget_amount'] = collect($cbtcData)->sum() ?? 0;
+            $update_data['status'] = $finalStatus;
 
             // Update the transfer record
             $master = DB::table('pms.cash_budget_transfer')
                 ->where('id', $cbtId)
-                ->update([
-                    'budget_amount' => collect($cbtcData)->sum() ?? 0,
-                    'status' => $finalStatus,
-                ]);
-
+                ->update($update_data);
 
             if (!$master) {
                 DB::rollBack();
@@ -398,15 +397,15 @@ class BudgetController extends Controller
         return response()->json($data);
     }
 
-    public function deptBudgetData($id)
+    public function deptBudgetData(Request $e)
     {
         $associate_id = auth()->user()->employee->associate_id;
         $dept_head = DB::table('hr_as_basic_info as bi')
             ->join('users as u', 'u.associate_id', 'bi.associate_id')
             ->whereIn('bi.reporting_to', [$associate_id])
             ->select('u.id')
-            ->pluck('u.id');
-        // dd(count($dept_head));
+            ->pluck('u.id');//->implode(', ');
+        // dd($dept_head);
         $data['employees'] = DB::table('users')->whereIn('id', $dept_head)->select('name', 'id', 'associate_id')->get()->keyBy('id');
         $is_super_admin = auth()->user()->hasRole('Super Admin');
         $data['rslt'] = [];
@@ -437,12 +436,18 @@ class BudgetController extends Controller
                              END as approved_amount")
                 )
                 ->where('cbe.budget_amount', '>', 0)
-                ->where('cbt.id', $id);
+                ->where('cbt.month', $e->month)
+                ->where('cbt.unit_id', $e->unit_id);
 
             if (!$is_super_admin) {
-                $qryData->whereIn('cbe.budget_input_by', $dept_head);
+                if($e->budget_input_by){
+                    $qryData = $qryData->where('cbe.budget_input_by', $e->budget_input_by);
+                } else {
+                    $qryData = $qryData->whereIn('cbe.budget_input_by', $dept_head);
+                }
             }
             $qry = $qryData->orderBy('u.name')->get();
+            // dd($qry);
 
             $userIds = collect($qry)->pluck('budget_input_by')->unique();
             if (count($userIds) > 0 && $is_super_admin) {
@@ -473,18 +478,46 @@ class BudgetController extends Controller
         DB::beginTransaction();
         try {
             $rows = $req->input_data;
-            $master = CashBudgetTransfer::find($req->master_id);
+            $month = $req->month;
+            $unit_id = $req->unit_id;
+            $user_id = $req->user_id;
+            $master_record = DB::table('pms.cash_budget_transfer as cbt')
+            ->join('pms.cash_budget_transfer_child as cbtc', 'cbtc.cash_budget_transfer_id', 'cbt.id')
+            ->join('pms.cash_budget_employee as cbe', 'cbe.cash_budget_transfer_child_id', 'cbtc.id')
+            ->select(
+                'cbt.id'
+            )
+            ->where('month', $month)
+            ->where('unit_id', $unit_id)
+            ->where('cbe.budget_input_by', $user_id)
+            ->get();
+            $master_id = $master_record ? $master_record[0]->id : $req->master_id;
+            $master = CashBudgetTransfer::find($master_id);
             if (!$master) {
                 return response()->json(['message' => 'Master record not found'], 404);
             }
+            // dd($master_record[0]->id);
             if ($req->view_mode == 0) {
+                if ($req->action == 'approve') {
+                    $cbtc_ids = CashBudgetTransferChild::where('cash_budget_transfer_id', $master_record[0]->id)->pluck('id');
+                    CashBudgetEmployee::whereIn('cash_budget_transfer_child_id', $cbtc_ids)
+                    ->where('budget_input_by', $user_id)
+                    ->update([
+                        'status' => 1,
+                        'budget_approved_by' => auth()->id(),
+                        'budget_approved_at' => now()
+                    ]);
+                }
+                //update cash budget employee data
+                // dd($rows);
                 foreach ($rows as $ftc) {
+                    $cbtc_id = isset($ftc['id']) ? $ftc['id'] : (isset($ftc['cbtc_id']) ? $ftc['cbtc_id'] : '');
                     $budget_amount = 0;
                     if ($req->action == 'input') {
                         $qry = new CashBudgetEmployee;
-                        $qry->cash_budget_transfer_child_id = $ftc['id'];
+                        $qry->cash_budget_transfer_child_id = $cbtc_id;
                         $qry->budget_amount = $ftc['budget_amount'];
-                        $qry->budget_input_by = auth()->user()->id;
+                        $qry->budget_input_by = auth()->id();
                         if ($req->view_mode == 1) {
                             $qry->status = 1;
                         }
@@ -494,14 +527,14 @@ class BudgetController extends Controller
                             return $data;
                         }
                         $budget_amount = DB::table('pms.cash_budget_employee')
-                            ->where('cash_budget_transfer_child_id', $ftc['id'])
+                            ->where('cash_budget_transfer_child_id', $cbtc_id)
                             ->sum('budget_amount');
                     }
 
-                    $child = CashBudgetTransferChild::find($ftc['id']);
+                    $child = CashBudgetTransferChild::find($cbtc_id);
                     if ($req->action == 'approve') {
                         $child->approved_amount = $ftc['approved_amount'];
-                        $child->budget_approved_by = auth()->user()->id;
+                        $child->budget_approved_by = auth()->id();
                         $child->budget_approved_at = now();
                         $child->status = 1;
                     } else if ($req->action == 'input') {
@@ -521,7 +554,7 @@ class BudgetController extends Controller
                         $qry = DB::table('pms.cash_budget_employee')->where('id', $ftc['cbe_id'])
                             ->update([
                                 'budget_amount' => $ftc['budget_amount'],
-                                'status' => $req->view_mode == 1 ? 1 : 0,
+                                'status' => $req->view_mode == 1 ? 3 : 0,
                             ]);
                         if (!$qry) {
                             DB::rollBack();
@@ -532,6 +565,8 @@ class BudgetController extends Controller
                             ->where('cash_budget_transfer_child_id', $ftc['cbtc_id'])
                             ->sum('budget_amount');
                     }
+
+                    $master->status = 3;
 
                     $child = CashBudgetTransferChild::find($ftc['cbtc_id']);
                     if ($req->action == 'approve') {
@@ -553,7 +588,7 @@ class BudgetController extends Controller
 
             // Update master after input
             if ($req->action === 'input') {
-                $totalBudget = CashBudgetTransferChild::where('cash_budget_transfer_id', $req->master_id)
+                $totalBudget = CashBudgetTransferChild::where('cash_budget_transfer_id', $master_id)
                     ->sum('budget_amount');
 
                 $master->budget_amount = $totalBudget;
@@ -562,7 +597,7 @@ class BudgetController extends Controller
             // Approve action: update master record
             if ($req->action == 'approve') {
                 $master->approved_amount = collect($rows)->sum('approved_amount');
-                $master->budget_approved_by = auth()->user()->id;
+                $master->budget_approved_by = auth()->id();
                 $master->budget_approved_at = now();
                 $master->status = 1;
             }
@@ -721,8 +756,7 @@ class BudgetController extends Controller
         return $data;
     }
 
-    public function getIndividualBudgetInputData(Request $req)
-    {
+    public function getIndividualBudgetInputData(Request $req){
         $qry = DB::table('pms.cash_budget_transfer as cbt')
             ->join('pms.cash_budget_transfer_child as cbtc', 'cbtc.cash_budget_transfer_id', 'cbt.id')
             ->join('pms.cash_budget_employee as cbe', 'cbe.cash_budget_transfer_child_id', 'cbtc.id')
@@ -738,10 +772,9 @@ class BudgetController extends Controller
                 'coa.code as coa_code',
                 'cbe.status'
             )
-            // ->where('cbe.budget_amount', '>', 0)
             ->where('cbt.month', $req->month)
+            ->where('cbt.unit_id', $req->unit_id)
             ->where('cbe.budget_input_by', $req->user_id)
-            ->where('cbt.id', $req->id)
             ->get();
         return $qry;
     }
@@ -755,15 +788,18 @@ class BudgetController extends Controller
         $user_unit_id = $info->as_unit_id;
         $user_dept_id = $info->as_department_id;
         $unit_permissions = auth()->user()->unit_permissions();
+        $req['budget_month'] = $req->budget_month ? $req->budget_month : date('Y-m');
         // dd($unit_permissions);
         // dd($user_unit_id, $user_dept_id);
         // $is_super_admin = auth()->user()->hasRole('Super Admin');
         $auth_check = auth()->user()->canany(['Budget', 'Budget Approve', 'Budget Input', 'Budget Transfer']);
         $cost_center = CostCentre::whereIn('hr_unit_id', $unit_permissions)->where('hr_department_id', $user_dept_id)->first();
         $budgetData = [];
-        $cc_qry = CostCentre::where('hr_department_id', $user_dept_id)->first();
+        $cc_qry = CostCentre::where('hr_department_id', $user_dept_id)->first();        
         $cc_qry3 = CostCentre::whereIn('hr_unit_id', $unit_permissions)->where('name', $cc_qry->name)->pluck('id');
-        // dd($cc_qry3);
+        
+        $units = Unit::get()->keyBy('hr_unit_id');
+        $cost_centers = CostCentre::get()->keyBy('id');
         if ($cost_center || $auth_check) {
             // dd($unit_permissions, $cc_qry3, $cc_qry->name);
             if (!auth()->user()->can(['Budget Approve']) && auth()->user()->canany(['Budget', 'Budget Input', 'Budget HOD Approve'])) {
@@ -771,54 +807,15 @@ class BudgetController extends Controller
                 $rep_to = DB::table('hr_as_basic_info')->where('reporting_to', $ass_ids)->pluck('associate_id');
                 $uids = DB::table('users')->whereIn('associate_id', $rep_to)->pluck('id')->toArray();
                 array_push($uids, (string) auth()->user()->id);
-
-                // $qry = DB::table('pms.cash_budget_transfer as cbt')
-                // ->join('pms.cash_budget_transfer_child as cbtc', 'cbtc.cash_budget_transfer_id', 'cbt.id')
-                // ->leftJoin('pms.cash_budget_employee as cbe', 'cbe.cash_budget_transfer_child_id', 'cbtc.id')
-                // ->select('cbt.*')
-                // ->where(function ($q) use ($cc_qry3) {
-                //     $q->whereIn('cbt.cost_center_id', $cc_qry3);
-                //     if (auth()->user()->can(['Budget HOD Approve'])) {
-                //         $q->orWhereIn('cbt.status', [1, 4]);
-                //     }
-                // })
-                // ->whereIn('cbt.unit_id', $unit_permissions)
-                // ->when(auth()->user()->can(['Budget HOD Approve']), function($q) use ($uids){
-                //     $q->whereIn('cbe.budget_input_by', $uids)
-                //     ->where('cbt.budget_amount', '>', 0);
-                // })
-                // ->when(auth()->user()->can(['Budget Input']), function($q) use ($userId){
-                //     $q->where(function ($sub) use ($userId) {
-                //         $sub->where('cbe.budget_input_by', $userId)
-                //             ->orWhereNull('cbe.budget_input_by');
-                //     });
-                // })
-                // ->when($req->unit_id, function ($q) use ($req) {
-                //     $q->where('cbt.unit_id', $req->unit_id);
-                // })
-                // ->when($req->cost_center_id, function ($q) use ($req) {
-                //     $q->where('cbt.cost_center_id', $req->cost_center_id);
-                // })
-                // ->when($req->budget_month, function ($q) use ($req) {
-                //     $q->where('cbt.month', $req->budget_month);
-                // })
-                // ->orderBy('cbt.status', 'asc')
-                // ->orderBy('cbt.month', 'desc')
-                // ->get();
-                // dd($qry);
-
+                // dd($cc_qry3->implode(','));
                 $budgetData = CashBudgetTransfer::with([
                     'childs.coa',
-                    //এখানে permission অনুযায়ী filter হবে
                     'childs.childs',
-                    'unit',
-                    'cost_center',
                     'created_by',
                     'budget_input_by',
                     'budget_approved_by'
                 ])
                 ->where(function ($q) use ($cc_qry3) {
-                    // dd($cc_qry3);
                     $q->whereIn('cost_center_id', $cc_qry3);
                     if (auth()->user()->can(['Budget HOD Approve'])) {
                         $q->orWhereIn('status', [1, 4]);
@@ -829,10 +826,6 @@ class BudgetController extends Controller
                     $q->where('budget_amount', '>', 0)
                     ->whereIn('budget_input_by', $uids);
                 })
-                ->when(auth()->user()->can(['Budget Input']), function($q) use ($userId){
-                    $q->where('budget_input_by', $userId)
-                    ->orWhereNull('budget_input_by');
-                })
                 ->when($req->unit_id, function ($q) use ($req) {
                     $q->where('unit_id', $req->unit_id);
                 })
@@ -845,40 +838,105 @@ class BudgetController extends Controller
                 ->orderBy('status', 'asc')
                 ->orderBy('month', 'desc')
                 ->get();
+                
+                if(auth()->user()->can('Budget Input')){
+                    $data = collect($budgetData)->values();
+                    $budgetData = $data->map(function ($item) use ($units, $cost_centers){
+                        $item->unit = $units[$item->unit_id]['hr_unit_short_name'];
+                        $item->cost_center = $cost_centers[$item->cost_center_id]['name'];
+                        $hasAnyMatch = false;
+                        $status = $budget_amount = $hod_approved_amount = $approved_amount = 0;
+                        $item->childs = collect($item['childs'])->map(function ($child) use (&$hasAnyMatch, &$status, &$budget_amount, &$hod_approved_amount, &$approved_amount) {
+                            
+                            if (empty($child['childs'])) {
+                                return $child;
+                            }
+
+                            // check if any match exists
+                            $hasMatch = collect($child['childs'])
+                                ->contains(fn ($sub) => $sub['budget_input_by'] == auth()->id());
+                            if ($hasMatch) {                                
+                                $clc_childs = collect($child['childs'])->where('budget_input_by', auth()->id())
+                                ->values();
+                                // dd((int) $clc_childs[0]['status']);
+                                $hasAnyMatch = true;
+                                $status = count($child['childs']) > 0 ? (int) $clc_childs[0]['status'] : 0;
+                                $budget_amount += $clc_childs->sum('budget_amount');
+                                $hod_approved_amount += $clc_childs->sum('hod_approved_amount');
+                                $approved_amount += $clc_childs->sum('approved_amount');
+                            }
+
+                            // keep if match, otherewise do empty
+                            $child['childs'] = $hasMatch ? $child['childs'] : [];
+                            return $child;
+                        })->values();
+
+                        $item->has_budget_input = $hasAnyMatch;
+                        $item->status = $status; // == 1 ? 3 : $status;
+                        $item->budget_amount = $budget_amount;
+                        $item->hod_approved_amount = $hod_approved_amount;
+                        $item->approved_amount = $approved_amount;
+                        return $item;
+                    });
+                } else {
+                    $budgetData = collect($budgetData)
+                    ->whereIn('cost_center_id', $cc_qry3)
+                    ->map(function ($item) use($units, $cost_centers) {
+                        $item->unit = $units[$item->unit_id]['hr_unit_short_name'];
+                        $item->cost_center = $cost_centers[$item->cost_center_id]['name'];
+                        return $item;
+                    });
+                }
             } else {
-                $budgetData = CashBudgetTransfer::with([
-                    'childs.coa',
-                    'childs.childs',
-                    'unit',
-                    'cost_center',
-                    'created_by',
-                    'budget_input_by',
-                    'budget_approved_by'
-                ])
+                $budgetData = DB::table('pms.cash_budget_employee as cbe')
+                ->join('pms.cash_budget_transfer_child as cbtc', 'cbtc.id', 'cbe.cash_budget_transfer_child_id')
+                ->join('pms.cash_budget_transfer as cbt', 'cbt.id', 'cbtc.cash_budget_transfer_id')
+                ->join('hr_unit as un', 'un.hr_unit_id', 'cbt.unit_id')
+                ->join('pms.cost_centres as cc', 'cc.id', 'cbt.cost_center_id')
+                ->leftJoin('users as u', 'u.id', 'cbe.budget_input_by')
+                ->leftJoin('users as u1', 'u1.id', 'cbe.budget_approved_by')
+                ->leftJoin('users as u2', 'u2.id', 'cbe.hod_approved_by')
+                ->select(
+                    DB::raw('sum(cbe.budget_amount) as budget_amount'),
+                    DB::raw('COALESCE(SUM(cbe.approved_amount), 0) as approved_amount'),
+                    DB::raw('COALESCE(SUM(cbe.hod_approved_amount), 0) as hod_approved_amount'),
+                    'cbt.id',
+                    'cbe.status',
+                    'cbe.created_at',
+                    'cbe.budget_input_by',
+                    'u1.name as budgetApprovedBy',
+                    'cbt.month',
+                    'cc.name as cost_center',
+                    'u2.name as hodApprovedBy',
+                    'u.name as budgetInputBy',
+                    'u.associate_id',
+                    'un.hr_unit_short_name as unit',
+                    'cbt.unit_id as unit_id'
+                )
+                ->where('cbe.budget_amount', '>', 0)
                 ->when(auth()->user()->can(['Budget Approve']), function($q){
-                    $q->where('budget_amount', '>', 0);
+                    $q->where('cbe.budget_amount', '>', 0);
                 })
                 ->when(!$auth_check, function ($q) use ($user_unit_id) {
-                    $q->where('unit_id', $user_unit_id);
+                    $q->where('cbt.unit_id', $user_unit_id);
                 })
                 ->when(!$auth_check, function ($q) use ($cost_center) {
-                    $q->where('cost_center_id', $cost_center->id);
+                    $q->where('cbt.cost_center_id', $cost_center->id);
                 })
                 ->when($req->unit_id, function ($q) use ($req) {
-                    $q->where('unit_id', $req->unit_id);
+                    $q->where('cbt.unit_id', $req->unit_id);
                 })
                 ->when($req->cost_center_id, function ($q) use ($req) {
-                    $q->where('cost_center_id', $req->cost_center_id);
+                    $q->where('cbt.cost_center_id', $req->cost_center_id);
                 })
                 ->when($req->budget_month, function ($q) use ($req) {
-                    $q->where('month', $req->budget_month);
+                    $q->where('cbt.month', $req->budget_month);
                 })
-                ->orderBy('status', 'asc')
-                ->orderBy('budget_input_by', 'asc')                
-                ->orderBy('month', 'desc')
+                ->orderBy('cbt.status', 'desc')
+                ->orderBy('cbt.month', 'desc')
+                ->groupBy(['cbe.budget_input_by', 'cbt.unit_id'])
                 ->get();
             }
-            // dd($budgetData);
         }
 
         $data = [

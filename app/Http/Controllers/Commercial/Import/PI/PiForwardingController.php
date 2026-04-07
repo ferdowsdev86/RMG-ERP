@@ -375,7 +375,12 @@ class PiForwardingController extends Controller
             });
         })
         ->whereIn('a.status', [1,6,8])
-        ->where([['a.c_n_b_approval', 1],['a.tt_foc_type', '<>',4],['a.pi_status','Active']])
+        // ->where([['a.c_n_b_approval', 1],['a.tt_foc_type', '<>',4],['a.pi_status','Active']])
+        ->where('a.pi_status', 'Active')
+        ->where(function ($query) {
+            $query->where('a.tt_foc_type', '<>', 4)
+                  ->orWhereNull('a.tt_foc_type');
+        })
         // ->when(!auth()->user()->canany(['PI Audit']),function($q){
         //     $q->where('a.audit_status',1);
         // })
@@ -421,8 +426,6 @@ class PiForwardingController extends Controller
             $q->orderByDesc('a.id');
         });
 
-
-
         if ($request->per_page == 'All' && $query->count() > 0) {
             $per_page = $query->count();
         } else if ($request->per_page == 'All' && $query->count() == 0) {
@@ -430,8 +433,32 @@ class PiForwardingController extends Controller
         } else {
             $per_page = $request->per_page;
         }
-
+        
         $query = $query->paginate($per_page);
+        $query->getCollection()->transform(function ($item) {
+            $item->pi_details = DB::table('cm_pi_details as cpd')
+                ->join('cm_pi_master as cpm', 'cpm.id', 'cpd.pi_id')
+                ->join('mr_order_entry as moe', 'moe.order_id', 'cpd.order_id')
+                ->join('mr_cat_item as item', 'item.id', 'cpd.mr_cat_item_id')
+                ->join('mr_style as stl', 'stl.stl_id', 'moe.mr_style_stl_id')
+                ->join('mr_season as se', 'se.se_id', 'moe.mr_season_se_id')
+                ->select(
+                    'moe.order_code',
+                    'moe.order_id',
+                    'moe.order_delivery_date',
+                    'cpm.pi_date',
+                    'cpm.sent_date',
+                    'cpd.consumption',
+                    'cpd.garments_qty',
+                    'item.item_name',
+                    'stl.stl_no',
+                    'se.se_name',
+                    DB::raw('DATEDIFF(cpm.sent_date, moe.order_delivery_date) as days_diff')
+                )
+                ->where('cpd.pi_id', $item->id)
+                ->get();
+            return $item;
+        });
 
         return new PIForwardingResources($query, []);
 
@@ -453,6 +480,115 @@ class PiForwardingController extends Controller
       return response()->json(['message' => $exception->getMessage(), 'status' => 'error'], 400);
     }
   }
+
+  public function piAudit(Request $e, $id){
+    $params = $e->params;
+    $status = $params['pi_approve'] == true ? 1 : ($params['pi_reject'] == true ? 2 : '');
+    if($status == ''){
+      throw new UserDisplayableException("Please select status either approve or reject!");
+    }
+
+    DB::beginTransaction();
+    try {
+      $pi = CmPiMaster::find($id);
+      if ($pi->audit_status == 1) {
+        throw new UserDisplayableException("This pi is already been approved!");
+      }
+      if($status == 1){
+        $history = $pi->audit_history ? json_decode($pi->audit_history) : [];
+        $history[] = [
+          'name' => auth()->user()->name,
+          'status' => 1,
+          'remarks' => 'Audit approved',
+          'date' => date('d-M-Y h:i:s A')
+        ];
+        if ($params['rejectionNote']) {
+          $pi->audit_remarks = $params['rejectionNote'];
+        }
+        $pi->audit_status = 1;
+        $pi->audited_by = auth()->user()->id;
+        $pi->audited_at = date('Y-m-d H:i:s');
+        $pi->audit_history = json_encode($history);
+        $pi->save();
+
+        $approval = null;
+        if(in_array($pi->pi_type,[2,3,4,6])){
+          $approval = $this->ttApprovalProcess($pi);
+          if(!$approval){
+            return response()->json([
+              'message' => 'Failed to send for approval to DMD Sir', 
+              'status' => 'error'
+            ], 400);
+          }
+        }
+      } else if($status == 2){
+        $getPiDetails = DB::table('cm_pi_details')
+          ->select('mr_order_bom_costing_booking_id')
+          ->where('pi_id', $pi->id)
+          ->pluck('mr_order_bom_costing_booking_id')->unique();
+        if(count($getPiDetails) > 0) {
+          DB::table('mr_order_bom_costing_booking')
+            ->whereIn('id', $getPiDetails)
+            ->update(['booking_status' => 0]);
+        }
+        $history = $pi->audit_history ? json_decode($pi->audit_history) : [];
+        $history[] = [
+          'name' => auth()->user()->name,
+          'status' => 1,
+          'remarks' => $params['rejectionNote'] ?? '',
+          'date' => date('d-M-Y h:i:s A')
+        ];
+        if ($params['rejectionNote']) {
+          $pi->audit_remarks = $params['rejectionNote'];
+        }
+        $pi->audit_status = 2;
+        $pi->status = 8; // When audit rejected
+        $pi->audited_by = auth()->user()->id;
+        $pi->audited_at = date('Y-m-d H:i:s');
+        $pi->audit_history = json_encode($history);
+        $pi->save();
+
+        DB::table('mbmcomm.return_history')->insert([
+          'master_id' => $pi->id,
+          'type' => 'pi',
+          'comment' => $params['rejectionNote'],
+          'returned_by' => auth()->user()->id,
+        ]);
+        // sent mail
+        $user = Auth::user();
+        $userName = $user->name;
+        // Notification
+        $sent_by = $pi->sent_by ?? null;
+
+        if ($sent_by) {
+          $return_to = User::where('id', $sent_by)->first();
+          if ($return_to) {
+            $notification_data = [];
+            $notification_data['subject'] = 'Audit Return this below PI';
+            $notification_data['url'] = url('/merch/proforma_invoice/pi_report/' . $pi->id);
+            $notification_data['title'] = 'PI#' . $pi->pi_no . ' Rejected from Audit ' . $userName . ' for this reason- ' . $params['rejectionNote'];
+
+            $return_to->notify((new PiReturn($notification_data))->delay(now()->addSeconds(2)));
+          }
+        }
+      }
+
+      DB::commit();
+      return response()->json([
+        'message' => 'This pi has been '. ($status == 1 ? 'approved' : 'rejected') .' by Audit.', 
+        'status' => 'success',
+        'pi_status' => $status,
+        'pi_note' => $status == 1 ? 'approved' : 'reject'
+      ], 200);
+    } catch (Exception $exception) {
+      DB::rollBack();
+      return response()->json([
+        'message' => $exception->getMessage(), 
+        'status' => 'error'
+      ], 400);
+    }
+  }
+
   public function approve(CmPiMaster $pi)
   {
     DB::beginTransaction();
@@ -488,49 +624,7 @@ class PiForwardingController extends Controller
       return response()->json(['message' => $exception->getMessage(), 'status' => 'error'], 400);
     }
   }
-  
-  private function ttApprovalProcess($pi)
-    {
-        $getProcess = CmPiMaster::getTTProcess();
-        $flag = 1;
-        $approval_id = false;
-        if($getProcess != null && count($getProcess->active_process) > 0){
-            $firstStage = collect($getProcess->active_process)->where('id',32)->first();
-            $users = User::permission($firstStage->permission)->get();
-            $notified_users = [];
-             if(!$users->isEmpty())
-            {
-                foreach ($users as $user) {
-                    array_push($notified_users,$user->id);
-                }
-            }
-            if(count($notified_users) > 0)
-            {
-              $approval = [
-                  'process_id' => $firstStage->id,
-                  'approval_name' => 'pi_tt_payment',
-                  'description' => 'PI TT Payment Approval',
-                  'subject_type' => 'App\Models\Commercial\CmPiMaster',
-                  'subject_id' => $pi->id,
-                  'causer_type' => 'App\User',
-                  'position' => 1,
-                  'stage_status' => $firstStage->serial,
-                  'permission' => $firstStage->permission,
-                  'notified_id' => implode(",",$notified_users),
-                  'created_by' => auth()->user()->id,
-                  'created_at' => date('Y-m-d H:i:s')
-              ];
-              if(!MrCommonApproval::where([['subject_id', $pi->id],['approval_name', 'pi_tt_payment'],['status','0']])->exists())
-              {
-                 $approval_data = MrCommonApproval::create($approval);
-                 $approval_id = $approval_data  ? true : false;
-              }else{
-                $approval_id = true;
-              }
-            }
-        }
-        return $approval_id;
-    }
+
   public function reject(Request $request, CmPiMaster $pi)
   {
     DB::beginTransaction();
@@ -595,6 +689,49 @@ class PiForwardingController extends Controller
       return response()->json(['message' => $exception->getMessage(), 'status' => 'error'], 400);
     }
   }
+  
+  private function ttApprovalProcess($pi)
+    {
+        $getProcess = CmPiMaster::getTTProcess();
+        $flag = 1;
+        $approval_id = false;
+        if($getProcess != null && count($getProcess->active_process) > 0){
+            $firstStage = collect($getProcess->active_process)->where('id',32)->first();
+            $users = User::permission($firstStage->permission)->get();
+            $notified_users = [];
+             if(!$users->isEmpty())
+            {
+                foreach ($users as $user) {
+                    array_push($notified_users,$user->id);
+                }
+            }
+            if(count($notified_users) > 0)
+            {
+              $approval = [
+                  'process_id' => $firstStage->id,
+                  'approval_name' => 'pi_tt_payment',
+                  'description' => 'PI TT Payment Approval',
+                  'subject_type' => 'App\Models\Commercial\CmPiMaster',
+                  'subject_id' => $pi->id,
+                  'causer_type' => 'App\User',
+                  'position' => 1,
+                  'stage_status' => $firstStage->serial,
+                  'permission' => $firstStage->permission,
+                  'notified_id' => implode(",",$notified_users),
+                  'created_by' => auth()->user()->id,
+                  'created_at' => date('Y-m-d H:i:s')
+              ];
+              if(!MrCommonApproval::where([['subject_id', $pi->id],['approval_name', 'pi_tt_payment'],['status','0']])->exists())
+              {
+                 $approval_data = MrCommonApproval::create($approval);
+                 $approval_id = $approval_data  ? true : false;
+              }else{
+                $approval_id = true;
+              }
+            }
+        }
+        return $approval_id;
+    }
 
   public function update(Request $request, $id)
   {

@@ -1619,6 +1619,36 @@
             </div>
             <!-- End ::  Monthly Plan Report -->
 
+            <!-- Start :: Fund Position Forecasting Report -->
+            <div v-else-if="fields.report_type === 'fund_position_forecasting_report'">
+                <div class="row" v-if="loader">
+                    <div class="col">
+                        <div class="panel">
+                            <div class="panel-body pt-5">
+                                <div class="pageload report-section-fixed">
+                                    <div class="animationLoading">
+                                        <div id="container-loader">
+                                            <div id="one"></div>
+                                            <div id="two"></div>
+                                            <div id="three"></div>
+                                        </div>
+                                        <div id="four"></div>
+                                        <div id="five"></div>
+                                        <div id="six"></div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div v-else class="row">
+                    <div class="col-sm-12 pt-0" id="printImportMonitoringArea">
+                        <div class="panel">
+                            Comming Soon...
+                        </div>
+                    </div>
+                </div>
+            </div>
             <!-- Start :: Monthly Receivable As Per Plan Report -->
             <div v-else-if="fields.report_type === 'monthly_receivable_as_per_plan'">
                 <div class="row" v-if="loader">
@@ -1800,7 +1830,8 @@
                                                     <tr>
                                                         <td colspan="2" class="text-center"><b>Grand Total</b></td>
                                                         <td class="text-left font-weight-bold">
-                                                            <a class="cursor-pointer fwb" @click="onClickBankDetails([], 'Shipment Plan', 'exfactory_month')">{{ numberFormat(resultData.total.all_stage_qty) }}</a>
+                                                            <a class="fwb">{{ numberFormat(resultData.total.all_stage_qty) }}</a>
+                                                            <!-- <a class="cursor-pointer fwb" @click="onClickBankDetails([], 'Shipment Plan', 'exfactory_month')">{{ numberFormat(resultData.total.all_stage_qty) }}</a> -->
                                                             <a @click="showMonthWiseBuyerReceivable = true;showAllBuyerData=true;" class="btn btn-primary btn-xs pull-right" >Buyer Details</a>
                                                         </td>
                                                         <td class="text-right font-weight-bold">
@@ -1827,8 +1858,15 @@
                                                         <td class="text-right">${{ numberFormat(resultData.total.rcv_stage_value) }}</td>
                                                     </tr>
                                                     <tr>
-                                                        <td class="text-left" > Receivable (Confirm)</td>
-                                                        <td class="text-right">${{ numberFormat(resultData.total.invoice_bl_combine_value ) }}</td>
+                                                        <td class="text-left" > Receivable (Confirm) 
+
+                                                            <small v-if="Number(resultData.total.current_month_overdue) > 0"><br>(7+ Days Overdue Current Month)</small>
+                                                        </td>
+                                                        <td class="text-right">${{ numberFormat(resultData.total.invoice_bl_combine_value ) }}
+                                                             <small class="text-primary" v-if="Number(resultData.total.current_month_overdue) > 0" @click="showCurrentMonthOverDueDetails" style="cursor:pointer">
+                                                                 <br>(${{Number(resultData.total.current_month_overdue)}})
+                                                             </small>
+                                                        </td>
                                                     </tr>
                                                     <tr>
                                                         <td class="text-left" >Receivable (Not Yet Ship)</td>
@@ -1846,7 +1884,7 @@
                                                         </td>
                                                     </tr>
                                                     <tr>
-                                                        <td class="text-left" ><b>Grant Total</b></td>
+                                                        <td class="text-left" ><b>Grand Total</b></td>
                                                         <td class="text-right"><b>${{ numberFormat(resultData.total.all_receivable_value) }}</b></td>
                                                     </tr>
 
@@ -3937,6 +3975,7 @@ export default {
                     RECEIVE: 3
                 };
 
+                // const bl_stage_data = this.resultData.bl_stage_data.filter(bl => bl.overdue_status === 'no');
                 return [
                     ...Object.values(this.resultData.invoice_stage_data),
                     ...Object.values(this.resultData.bl_stage_data),
@@ -4573,6 +4612,12 @@ export default {
 
             this.detailsModal = true;
         },
+        showCurrentMonthOverDueDetails()
+        {
+            this.buyerDetails = this.resultData.current_month_overdue_data.flatMap(item => item.invoices).sort((a, b) => b.overdue_days - a.overdue_days);
+
+            this.detailsModal = true;
+        },
         resetAll(){
             this.search={
                 b_name:'',
@@ -4683,12 +4728,11 @@ export default {
                 if(category == 'po'){
                     this.bank_details.data = this.resultData.po_stage_bank;
                     this.bank_details.summary = {
-                        'invoice': parseFloat(this.resultData.summary.invoice_stage_value).toFixed(2),
-                        'bl': parseFloat(this.resultData.summary.bl_stage_value).toFixed(2),
-                        'received': parseFloat(this.resultData.summary.export_receive_value).toFixed(2),
-                        'sample_courier': parseFloat(this.resultData.summary.courier_stage_po_value+this.resultData.summary.courier_stage_order_value).toFixed(2),
-                    }
-                    this.bank_details.total_value = parseFloat(this.resultData.summary.invoice_stage_value + this.resultData.summary.bl_stage_value + this.resultData.summary.export_receive_value+this.resultData.summary.courier_stage_po_value+this.resultData.summary.courier_stage_order_value).toFixed(2);
+                        'invoice': parseFloat(this.resultData.total.invoice_stage_value).toFixed(2),
+                        'bl': parseFloat(this.resultData.total.bl_stage_value).toFixed(2),
+                        'received': parseFloat(this.resultData.total.rcv_stage_value).toFixed(2),
+                    };
+                    this.bank_details.total_value = parseFloat(this.resultData.total.invoice_stage_value + this.resultData.total.bl_stage_value + this.resultData.total.rcv_stage_value).toFixed(2);
                 }
             }
 

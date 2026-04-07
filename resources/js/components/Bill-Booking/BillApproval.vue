@@ -221,10 +221,7 @@
                             <template v-else-if="column.key === 'amount'">
                               {{
                                 row.subject?.currency_data?.currency_symbol +
-                                " " +
-                                new Intl.NumberFormat("en-IN", {
-                                  minimumFractionDigits: 2,
-                                }).format(row.subject?.amount || 0)
+                                " " + numberFormat(row.subject?.amount)
                               }}
                             </template>
                             <template v-else-if="column.key === 'sent_by'">
@@ -269,6 +266,9 @@
                                   ? "$ " + row.subject.dollar_amount
                                   : null
                               }}
+                            </template>
+                            <template v-else-if="column.key === 'remarks'">
+                              {{ row.subject?.remarks }}
                             </template>
                             <template v-else-if="
                               column.key === 'courier' &&
@@ -719,7 +719,7 @@
                       <td><b>Amount</b></td>
                       <td>
                         {{ viewData.currency_data.currency_name }}
-                        {{ new Intl.NumberFormat("en-IN").format(viewData.amount) }}
+                        {{ numberFormat(viewData.amount) }}
                       </td>
                     </tr>
                     <tr>
@@ -908,6 +908,7 @@ export default {
       loading: true,
       btnLoader: false,
       btnDisable: false,
+      top_management: false,
       totalDesserts: 0,
       options: {},
       modalData: [],
@@ -1049,7 +1050,7 @@ export default {
             key: "amount",
             isVisible: true,
             orderable: true,
-            textAlign: "center",
+            textAlign: "right",
           },
           {
             title: "USD Amount",
@@ -1079,11 +1080,18 @@ export default {
             title: "Input Date",
             type: "text",
             key: "created_at",
-            isVisible: true,
+            isVisible: this.top_management === true ? true : false,
             orderable: true,
             textAlign: "center",
           },
-
+          {
+            title: "Remarks",
+            type: "text",
+            key: "remarks",
+            isVisible: this.top_management === true ? false : true,
+            orderable: true,
+            textAlign: "center",
+          },
           {
             title: "Action",
             type: "action",
@@ -1143,11 +1151,15 @@ export default {
     this.transportNameViewList = this.attributes.transportNameView;
     console.log(this.attributes.buyers);
     this.options.filter.req_sc = this.attributes.req_sc;
+    this.top_management = this.attributes.top_management;
+    console.log('1: '+this.top_management);
   },
   mounted() {
     this.options.filter.search_text = this.attributes.search_text;
     this.getListData();
     this.options.filter.req_sc = this.attributes.req_sc;
+    this.top_management = this.attributes.top_management;
+    console.log('2: '+this.top_management);
   },
   watch: {
     checkAll: function () {
@@ -1298,6 +1310,8 @@ export default {
 
             return _data;
           });
+
+          //let raw_material_bills = this.options.responseData.filter((el) => el.subject.bill_receive_type == 24);
           this.options.links = res.data.links;
           this.options.meta = res.data.meta;
           this.options.loader = false;
@@ -1478,6 +1492,26 @@ export default {
     dateFormat(date) {
       return moment(date).format("DD-MMM-YY");
     },
+
+    numberFormat(val) {
+      let num = Number(val);
+
+      if (isNaN(num)) {
+          num = 0;
+      }
+
+      if(this.top_management == false){
+          return num.toLocaleString('en-US', {
+            minimumFractionDigits: 0,
+            maximumFractionDigits: 0
+        });
+      } else {
+        return num.toLocaleString('en-US', {
+            minimumFractionDigits: 0,
+            maximumFractionDigits: 2
+        });  
+      }      
+    }
   },
 };
 </script>

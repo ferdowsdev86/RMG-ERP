@@ -104,6 +104,7 @@ class ProformaInvoiceController extends Controller
             'pi_details.item',
             'supplier',
             'created_by',
+            'audited_by',
             'hr_unit'
         ])
         ->when($unit_id, function($q) use($unit_id){
@@ -291,6 +292,10 @@ class ProformaInvoiceController extends Controller
                                         $q->where('a.block_status', "1")->where('a.approval', "0");
                                     }else if($value == 'Rejected'){
                                         $q->where('a.block_status', "1")->where('a.approval', "2");
+                                    }else if($value == 'Audit Pending'){
+                                        $q->where('a.audit_status', "0")->whereIn('a.status', [1,8]);
+                                    }else if($value == 'Audit Rejected'){
+                                        $q->where('a.audit_status', "2");
                                     }else if($value == 'Approval Pending'){
                                         $q->where(function($query) {
                                             $query->where('a.status', "1")
@@ -1038,10 +1043,11 @@ class ProformaInvoiceController extends Controller
                     'moe.order_id',
                     'moe.order_delivery_date',
                     'cpm.pi_date',
-                    DB::raw('DATEDIFF(moe.order_delivery_date, cpm.pi_date) as days_diff')
+                    'cpm.sent_date',
+                    DB::raw('DATEDIFF(moe.order_delivery_date, cpm.sent_date) as days_diff')
                 )
                 ->where('cpd.pi_id', $pi_master->id)
-                ->whereRaw('DATEDIFF(moe.order_delivery_date, cpm.pi_date) >= 100')
+                ->whereRaw('DATEDIFF(moe.order_delivery_date, cpm.sent_date) >= 100')
                 ->get();
             // dd(count($check_100_days));
 

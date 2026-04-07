@@ -2348,7 +2348,7 @@ class OrderPoBookingController extends Controller
                 ->join('mr_booking as mb','bd.booking_id','mb.id')
                 ->join('mr_booking_masters as bm','mb.mr_booking_id','bm.mr_booking_id')
                 ->where('bm.id', $bookingMasterId)
-                ->selectRaw("sb.id,sb.st_stock_id,sb.booking_qty,sb.sinv_id")
+                ->selectRaw("sb.id,sb.st_stock_id,sb.booking_qty,sb.sinv_id,sb.ref_sinv_id")
                 ->get();
            if(!$threadStockBooking->isEmpty()){
                 // $stockData =  $threadStockBooking->groupBy('st_stock_id')->map(function($q,$stock_id){
@@ -2368,8 +2368,16 @@ class OrderPoBookingController extends Controller
                         // foreach ($stData->inventories as $inv) {
                             $stInventoryReUpdate = StInventory::where('id', $stData->sinv_id)->lockForUpdate()->first();
                             $stInventoryReUpdate->stock_qty = $stInventoryReUpdate->stock_qty+$stData->booking_qty;
-                            $stInventoryReUpdate->booking_qty = $stInventoryReUpdate->booking_qty-$stData->booking_qty;
+                            // $stInventoryReUpdate->booking_qty = $stInventoryReUpdate->booking_qty-$stData->booking_qty;
                             $stInventoryReUpdate->save();
+                            $refStInventoryReUpdate = StInventory::where('id', $stData->ref_sinv_id)->lockForUpdate()->first();
+                            // $refStInventoryReUpdate->stock_qty = $refStInventoryReUpdate->stock_qty+$stData->booking_qty;
+                            if($refStInventoryReUpdate)
+                            {
+                                $refStInventoryReUpdate->booking_qty = $refStInventoryReUpdate->booking_qty-$stData->booking_qty;
+                                $refStInventoryReUpdate->save();
+                            }
+                            
                         // }
                     
                     }

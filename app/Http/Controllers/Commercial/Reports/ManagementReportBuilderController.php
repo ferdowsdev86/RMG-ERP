@@ -73,6 +73,10 @@ class ManagementReportBuilderController extends Controller
         return view('commercial.reports.management.index', compact('data'));
     }
 
+    public function fund_position_forecasting_report($input){
+        return $input;
+    }
+
     public function report_data(Request $request)
     {
         $result['type'] = 'success';
@@ -191,6 +195,14 @@ class ManagementReportBuilderController extends Controller
                 }
                 return response()->json($result);
             }
+
+            if ($input['report_type'] == 'fund_position_forecasting_report'){
+                $data = $this->fund_position_forecasting_report($input);
+                $urldata = http_build_query($input) . "\n";
+                $result['input']    = $input;
+                return response()->json($result);
+            }
+
             if ($input['report_type'] == 'monthly_receivable_as_per_plan') {
                 $data = $this->monthly_receivable_as_per_plan_report($input);
                 $urldata = http_build_query($input) . "\n";

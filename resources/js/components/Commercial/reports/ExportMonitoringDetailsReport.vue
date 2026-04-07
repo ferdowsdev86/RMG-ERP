@@ -410,7 +410,7 @@
                                                         <td class="sticky-head" style="text-align: center;border: 1px solid #000 !important;"><b>PAYMENT SUB DT</b></td>
                                                         <td class="sticky-head" style="text-align: center;border: 1px solid #000 !important;"><b>BANK SUB DT</b></td>
                                                         <td class="sticky-head" style="text-align: center;border: 1px solid #000 !important;"><b>PAY. DUE DT</b></td>
-                                                        <td class="sticky-head" style="text-align: center;border: 1px solid #000 !important;"><b>FR DT</b></td>
+                                                        <td class="sticky-head" style="text-align: center;border: 1px solid #000 !important;"><b>RF DT</b></td>
                                                         <td class="sticky-head" style="text-align: center;border: 1px solid #000 !important;"><b>ST DT</b></td>
                                                         <td class="sticky-head" style="text-align: center;border: 1px solid #000 !important;"><b>DP(SEF)</b></td>
                                                         <td class="sticky-head" style="text-align: center;border: 1px solid #000 !important;"><b>DP(BLD)</b></td>
@@ -478,7 +478,7 @@
                                                 <td class="sticky-head" style="text-align: center;border: 1px solid #000 !important;" v-if="report_data.buyer === 'LEVIS'"><b>ETA DT</b></td>
                                                 <td class="sticky-head" style="text-align: center;border: 1px solid #000 !important;"><b>BANK SUB DT</b></td>
                                                 <td class="sticky-head" style="text-align: center;border: 1px solid #000 !important;"><b>PAY. DUE DT</b></td>
-                                                <td class="sticky-head" style="text-align: center;border: 1px solid #000 !important;"><b>FR DT</b></td>
+                                                <td class="sticky-head" style="text-align: center;border: 1px solid #000 !important;"><b>RF DT</b></td>
                                                 <td class="sticky-head" style="text-align: center;border: 1px solid #000 !important;"><b>ST DT</b></td>
                                                 <td class="sticky-head" style="text-align: center;border: 1px solid #000 !important;"><b>DP(SEF)</b></td>
                                                 <td class="sticky-head" style="text-align: center;border: 1px solid #000 !important;" v-if="report_data.buyer === 'LEVIS'"><b>DP(PSEF)</b></td>

@@ -288,7 +288,7 @@ export default {
             }
         }
     },
-    props:['item'],
+    props:['item','type'],
     created() {
         this.detailsLodaer = true;
         this.fetchData();
@@ -355,17 +355,33 @@ export default {
         },
         fetchData()
         {
-            if(this.item.laysheet_id.length > 0)
+            if(this.type === 'order')
             {
-                axios.post('/cutting-reconciliation-laysheet-details', {laysheet_id:this.item.laysheet_id,order_id:this.item.order_id,clr_id:this.item.clr_id,cpm_id:this.item.cpm_id})
-                        .then((res) => {
-                            this.detailsLodaer = false;
-                            this.laysheet_data = res.data;
-                        })
-                        .catch((err) => {
-                            console.log(err);
-                        });
+                if(this.item.order_laysheet_id.length > 0)
+                {
+                    axios.post('/cutting-reconciliation-laysheet-details', {laysheet_id:this.item.order_laysheet_id,order_id:this.item.order_id,clr_id:this.item.clr_id,cpm_id:this.item.order_cpm_id})
+                            .then((res) => {
+                                this.detailsLodaer = false;
+                                this.laysheet_data = res.data;
+                            })
+                            .catch((err) => {
+                                console.log(err);
+                            });
+                }
+            }else{
+                if(this.item.laysheet_id.length > 0)
+                {
+                    axios.post('/cutting-reconciliation-laysheet-details', {laysheet_id:this.item.laysheet_id,order_id:this.item.order_id,clr_id:this.item.clr_id,cpm_id:this.item.cpm_id})
+                            .then((res) => {
+                                this.detailsLodaer = false;
+                                this.laysheet_data = res.data;
+                            })
+                            .catch((err) => {
+                                console.log(err);
+                            });
+                }
             }
+            
         },
         excelDetailsDownload() {
             var myBlob =  new Blob( [$("#report-section-fixed").html()] , {type:'application/vnd.ms-excel'});

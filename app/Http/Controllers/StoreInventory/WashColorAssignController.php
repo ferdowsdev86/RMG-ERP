@@ -719,7 +719,6 @@ class WashColorAssignController extends Controller
     {
         $data['type'] = 'error';
         try {
-            // dd($request->all());
             $filter = $request->search;
             $selectedRolls = $request->selected_rolls;
 
@@ -760,7 +759,7 @@ class WashColorAssignController extends Controller
                 $rolls = collect($rolls)->whereIn('cutable_width_filter', $filter['cutable_widths']);
                 $flag = 1;
             }
-            if (isset($filter['head_cut_status']) && $filter['head_cut_status'] != null && count($filter['head_cut_status']) > 0) {
+            if (isset($filter['head_cut_status']) && $filter['head_cut_status'] != null && in_array($filter['head_cut_status'], ['No', 'Yes'])) {
                 $rolls = collect($rolls)->whereIn('head_cut_status', $filter['head_cut_status']);
                 $flag = 1;
             }
@@ -785,12 +784,14 @@ class WashColorAssignController extends Controller
 
             $data['type'] = 'success';
             $data['values'] = $result;
+
             return response()->json($data, 200);
         } catch (\Exception $e) {
             $data['message'] = $e->getMessage();
             return response()->json($data, 400);
         }
     }
+    
     public function update(Request $request)
     {
         // dd($request->all());

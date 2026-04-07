@@ -196,7 +196,7 @@ class DashboardReportController extends Controller
                     $departments,
                     $sections,
                     $subSections,
-                    $getLocation,$roasterShift, $getShift, $nightAllow, $getFloor, $getLine, $getDesignation
+                    $getLocation,$roasterShift, $getShift, $nightAllow, $getFloor, $getLine, $getDesignation, $date
                 ) {
                     // set unit customize
                     if(in_array($emp->as_location, [12,13])) {
@@ -257,7 +257,18 @@ class DashboardReportController extends Controller
                     } elseif(in_array($emp->new_department_id, [76]) && in_array($emp->new_section_id, [21]) && in_array($emp->new_subsection_id, [52,54])) {
                         $emp->is_operator = 1;
                     }
-
+                    $lineCategory = 'Others';
+                    if($emp->is_operator == 1) {
+                        $lineCategory = 'Operator';
+                    } elseif($emp->new_section_id == 19) {
+                        $lineCategory = 'Assistant';
+                    } elseif(in_array($emp->new_section_id, [18, 23])) {
+                        $lineCategory = 'IRON';
+                    } elseif(in_array($emp->new_section_id, [36, 35])) {
+                        $lineCategory = 'Quality';
+                    }
+                    $emp->line_category = $lineCategory;
+                    $emp->date = $date;
                     return $emp;
                 });
             // perpetrate 
@@ -339,6 +350,31 @@ class DashboardReportController extends Controller
                 $totalPresent = $u->where('att_status','p')->count();
                 $totalMmrPresent = $u->whereNotIn('as_location', [12,13])->where('att_status','p')->count();
                 $totalMmrOnRoll = $u->whereNotIn('as_location', [12,13])->count();
+                $absentList = $u
+                    ->where('att_status', 'a')
+                    ->map(function ($item) {
+                        return collect($item)->only([
+                            'as_doj',
+                            'as_floor_id',
+                            'as_id',
+                            'as_line_id',
+                            'as_location',
+                            'as_status',
+                            'as_status_date',
+                            'associate_id',
+                            'date',
+                            'is_operator',
+                            'line_category',
+                            'new_department_id',
+                            'new_section_id',
+                            'new_subsection_id',
+                            'shift_roaster_status'
+                        ])->merge([
+                            'as_unit_id' => $item->unit_id
+                        ]);
+                    })
+                    ->values();
+
                 $total = $u->count();
                 return [
                     'employees'       => $total,
@@ -360,6 +396,7 @@ class DashboardReportController extends Controller
                     'total_mmr_present' => $totalMmrPresent,
                     'total_mmr_onroll' => $totalMmrOnRoll,
                     'operator_absent_percent'  => $operatorAbsent > 0 & $total > 0?round(($operatorAbsent / $total) * 100, 2):0,
+                    'absent_list'    => $absentList
                 ];
             });
             
@@ -418,7 +455,7 @@ class DashboardReportController extends Controller
                             'night_absent' => $nightAbsent,
                             'holiday'      => $holiday,
                             'leave'        => $leave,
-                            'absent_pct'   => number_format($absent_pct, 2),
+                            'absent_pct'   => number_format($absent_pct, 2)
                         ];
                     });
 
@@ -1357,17 +1394,124 @@ class DashboardReportController extends Controller
 
     public function hrAbsentChart(Request $request)
     {
+        $data['type'] = 'error';
+
+        try {
+
+            $getAbsentData = collect($request->absent_data)
+                ->flatten(1)
+                ->pluck('absent_list')
+                ->flatten(1)
+                ->values();
+
+            $getFloor = collect(floor_by_id())->pluck('hr_floor_name', 'hr_floor_id');
+            $getLine  = collect(line_by_id())->pluck('hr_line_name', 'hr_line_id');
+            $getDepartment = DB::table('hr_department_new')->pluck('hr_department_name', 'hr_department_id');
+            
+            $category = $request->category;
+
+            // LINE WISE (your current)
+            if ($category === 'line') {
+
+                $result = $getAbsentData
+                    ->groupBy('as_floor_id')
+                    ->map(function ($floorGroup, $fKey) use ($getFloor, $getLine) {
+
+                        return [
+                            'floor' => $getFloor[$fKey] ?? '(Blank)',
+
+                            'lines' => $floorGroup
+                                ->groupBy('as_line_id')
+                                ->map(function ($lineGroup, $lKey) use($getLine){
+
+                                    return [
+                                        'line' => $getLine[$lKey]??'(Blank)',
+
+                                        'dates' => $lineGroup
+                                            ->groupBy('date')
+                                            ->sortBy(fn($v, $d) => Carbon::parse($d))
+                                            ->map(function ($dateGroup, $dateKey) {
+
+                                                return [
+                                                    'date' => $dateKey,
+                                                    'roles' => $dateGroup
+                                                        ->groupBy('line_category')
+                                                        ->map(fn($g) => $g->count())
+                                                ];
+                                            })->values()
+                                    ];
+                                })->values()
+                        ];
+                    })->values();
+            }
+
+            // FLOOR WISE
+            elseif ($category === 'floor') {
+
+                $result = $getAbsentData
+                    ->groupBy('as_floor_id')
+                    ->map(function ($floorGroup, $fKey) use ($getFloor) {
+
+                        return [
+                            'name' => $getFloor[$fKey] ?? '(Blank)',
+
+                            'dates' => $floorGroup
+                                ->groupBy('date')
+                                ->sortBy(fn($v, $d) => Carbon::parse($d))
+                                ->map(function ($dateGroup, $dateKey) {
+
+                                    return [
+                                        'date' => $dateKey,
+                                        'roles' => $dateGroup
+                                            ->groupBy('line_category')
+                                            ->map(fn($g) => $g->count())
+                                    ];
+                                })->values()
+                        ];
+                    })->values();
+            }
+
+            // DEPARTMENT WISE
+            elseif ($category === 'department') {
+
+                $result = $getAbsentData
+                    ->groupBy('new_department_id')
+                    ->map(function ($deptGroup, $dKey) use ($getDepartment){
+
+                        return [
+                            'name' => $getDepartment[$dKey]??'(Blank)',
+
+                            'dates' => $deptGroup
+                                ->groupBy('date')
+                                ->sortBy(fn($v, $d) => Carbon::parse($d))
+                                ->map(function ($dateGroup, $dateKey) {
+
+                                    return [
+                                        'date' => $dateKey,
+                                        'roles' => $dateGroup
+                                            ->groupBy('line_category')
+                                            ->map(fn($g) => $g->count())
+                                    ];
+                                })->values()
+                        ];
+                    })->values();
+            }
+
+            $data['data'] = $result;
+            $data['type'] = 'success';
+
+        } catch (\Exception $e) {
+            $data['message'] = $e->getMessage();
+        }
+
+        return response()->json($data);
+    }
+
+    /*public function hrAbsentChart(Request $request)
+    {
         // dd($request->all());
         $data['type'] = 'error';
         try {
-            /*$getAbsentData = collect($request->absent_data)
-                ->map(function ($units) {
-                    return collect($units)
-                        ->pluck('absent_list')
-                        ->flatten(1)
-                        ->values();
-                });*/
-            
             $getAbsentData = collect($request->absent_data)
                 ->flatten(1)
                 ->pluck('absent_list')
@@ -1436,5 +1580,5 @@ class DashboardReportController extends Controller
             $data['message'] = $e->getMessage();
         }
         return response()->json($data);
-    }
+    }*/
 }

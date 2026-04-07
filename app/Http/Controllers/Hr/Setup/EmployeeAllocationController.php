@@ -803,6 +803,7 @@ class EmployeeAllocationController extends Controller
 
             $tradeData = DB::table('hr_line_incentive as lid')
                 ->where('lid.hr_line_incentive_list_id', $id)
+                ->where('lid.amount', '>', 0)
                 ->join('hr_unit as u', 'u.hr_unit_id', '=', 'lid.unit_id')
                 ->groupBy('lid.name')
                 ->orderBy('trade_id')
@@ -1340,5 +1341,131 @@ class EmployeeAllocationController extends Controller
     public function destroy($id)
     {
         //
+    }
+
+    public function getFloor(Request $request)
+    {
+        $floors = DB::table('hr_floor')
+            ->where('hr_floor_unit_id', $request->unit_id)
+            ->get();
+        
+        return response()->json($floors);
+    }
+
+    public function report(Request $request)
+    {
+        // Get units (only specific units as per your requirement)
+        $units = DB::table('hr_unit')->whereIn('hr_unit_id', [1,2,3,8])->get();
+        
+        // Get floors (initially empty or all based on selected unit)
+        $floors = collect();
+        $selectedFloor = null;
+        
+        if ($request->filled('unit_id')) {
+            $floors = DB::table('hr_floor')
+                ->where('hr_floor_unit_id', $request->unit_id)
+                ->get();
+                
+            // Get selected floor name if floor_id is provided
+            if ($request->filled('floor_id')) {
+                $selectedFloor = DB::table('hr_floor')
+                    ->where('hr_floor_id', $request->floor_id)
+                    ->first();
+            }
+        }
+        
+        // Get report data only if filters are applied
+        $reportData = collect();
+        
+        if ($request->filled('unit_id') && $request->filled('date')) {
+            $reportData = $this->getReportData($request);
+        }
+        
+        return view('hr.payroll.incentive.incentive-summary-report', compact('units', 'floors', 'reportData', 'request', 'selectedFloor'));
+    }
+
+    private function getReportData(Request $request)
+    {
+        $query = DB::table('hr_line_incentive_list as hlil')
+            ->leftJoin('hr_line as hl', 'hlil.line_id', '=', 'hl.hr_line_id')
+            ->leftJoin('hr_floor as hf', 'hl.hr_line_floor_id', '=', 'hf.hr_floor_id')
+            ->select(
+                'hlil.line_id',
+                'hl.hr_line_name',
+                'hl.serial',
+                DB::raw('SUM(hlil.total_amount) as total_amount')
+            )
+            ->whereIn('hl.opr_id', [2, 3]);
+
+        // Filters
+        if ($request->filled('unit_id')) {
+            $query->where('hlil.unit_id', $request->unit_id);
+        }
+
+        if ($request->filled('floor_id')) {
+            $query->where('hl.hr_line_floor_id', $request->floor_id);
+        }
+
+        if ($request->filled('shift')) {
+            $query->where('hlil.shift', $request->shift);
+        }
+
+        if ($request->filled('date')) {
+    $date  = $request->date;
+    $half  = $request->get('half', 'all');
+    [$year, $month] = explode('-', $date);
+
+    $prevMonth = date('Y-m', strtotime("{$year}-{$month}-01 -1 month"));
+    $nextMonth = date('Y-m', strtotime("{$year}-{$month}-01 +1 month"));
+
+    if ($half == 'first') {
+        // Include: rows with at least one date in days 01–15 of this month
+        $query->whereRaw(
+            "hlil.dates REGEXP ?",
+            ["{$year}-{$month}-(0[1-9]|1[0-5])"]
+        );
+        // Exclude: spillover rows from previous month's 2nd half
+        $query->whereRaw(
+            "hlil.dates NOT REGEXP ?",
+            ["{$prevMonth}-(1[6-9]|2[0-9]|3[0-1])"]
+        );
+
+    } elseif ($half == 'second') {
+        // Include: rows with at least one date in days 16–31 of this month
+        $query->whereRaw(
+            "hlil.dates REGEXP ?",
+            ["{$year}-{$month}-(1[6-9]|2[0-9]|3[0-1])"]
+        );
+        // Exclude: rows that also contain 1st half dates (they belong to 1st half)
+        $query->whereRaw(
+            "hlil.dates NOT REGEXP ?",
+            ["{$year}-{$month}-(0[1-9]|1[0-5])"]
+        );
+        // Exclude: spillover from previous month's 2nd half
+        $query->whereRaw(
+            "hlil.dates NOT REGEXP ?",
+            ["{$prevMonth}-(1[6-9]|2[0-9]|3[0-1])"]
+        );
+
+    } else {
+        // ALL: full month — include only rows that belong to this month
+        // Must contain at least one date in this month
+        $query->whereRaw(
+            "hlil.dates REGEXP ?",
+            ["{$year}-{$month}-(0[1-9]|[12][0-9]|3[0-1])"]
+        );
+        // Exclude: spillover rows from previous month's 2nd half
+        // e.g. "2026-03-30,31,04-01" should NOT appear in April "All"
+        $query->whereRaw(
+            "hlil.dates NOT REGEXP ?",
+            ["{$prevMonth}-(1[6-9]|2[0-9]|3[0-1])"]
+        );
+    }
+}
+
+        $query->groupBy('hlil.line_id', 'hl.hr_line_name', 'hl.serial')
+            ->orderBy('hl.serial', 'asc');
+
+        return $query->get();
     }
 }

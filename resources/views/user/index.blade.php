@@ -808,6 +808,14 @@
                                                   <a href="{{ url("commercial/management-reports/builder?report_type=monthly_receivable_payable&from_date=$from_date&to_date=$to_date") }}">Monthly Receivable Vs Payable</a>
                                                 </li>
                                                 <li>
+                                                  @php
+                                                    $from_date = date('Y-m-01');
+                                                    $to_date = date('Y-m-t',strtotime($from_date.' +2 month'));
+                                                    $year = date('Y');
+                                                  @endphp
+                                                  <a href="{{ url("commercial/management-reports/builder?report_type=fund_position_forecasting_report&from_date=$from_date&to_date=$to_date") }}">Fund Position Forecasting Report</a>
+                                                </li>
+                                                <li>
                                                   <a href="{{ url("commercial/management-reports/builder?report_type=export_challan_vs_invoice&type=1&unit_type=1&date_type=1&year=$year") }}">Monthly/Yearly Export Summary</a>
                                                 </li>
                                                 <li>

@@ -1089,7 +1089,6 @@
                                         <a @click="loadAbsentData" class="btn btn-sm btn-outline-success"><i class="fa fa-search"></i></a>
                                     </div>
                                     <template v-if="load_absent_data.display_category != null">
-                                        <div class="col-2"></div>
                                         <div class="col">
                                             <a
                                               @click.prevent="load_absent_data.display_category !== 'department' && onClickChangeCategory('department')"
@@ -1105,6 +1104,13 @@
                                               :class="load_absent_data.display_category == 'floor' ? 'btn-primary' : 'btn-outline-primary'"
                                             >
                                               <i class="fa fa-area-chart"></i> Floor
+                                            </a>
+                                            <a
+                                              @click.prevent="load_absent_data.display_category !== 'line' && onClickChangeCategory('line')"
+                                              class="btn btn-sm ml-2 mr-2"
+                                              :class="load_absent_data.display_category == 'line' ? 'btn-primary' : 'btn-outline-primary'"
+                                            >
+                                              <i class="fa fa-area-chart"></i> Line
                                             </a>
                                         </div>
                                     </template>
@@ -1123,13 +1129,13 @@
                                             </tr>
                                         </thead>
                                         <tbody>
-                                            <tr v-if="fields.current_date_status == 1">
+                                            <!-- <tr v-if="fields.current_date_status == 1">
                                                 <td nowrap class="text-center table-active">
                                                   {{ formatDate(fields.report_date) }}
                                                 </td>
                                                 <td class="text-center">{{ load_data?.summary?.absent || 0 }}</td>
                                                 <td class="text-center">{{ load_data?.summary?.absent_percent || 0 }}%</td>
-                                            </tr>
+                                            </tr> -->
                                             <template v-for="(abs, k) in load_absent_data.date_wise_absent_summary">
                                                 <tr>
                                                     <td nowrap class="text-center table-active">{{ k }}</td>
@@ -1159,14 +1165,18 @@
                                         >
                                           <i class="fa fa-area-chart"></i> Floor
                                         </a>
+                                        <a
+                                          @click.prevent="load_absent_data.display_category !== 'line' && onClickChangeCategory('line')"
+                                          class="btn btn-sm ml-2 mr-2"
+                                          :class="load_absent_data.display_category == 'line' ? 'btn-primary' : 'btn-outline-primary'"
+                                        >
+                                          <i class="fa fa-area-chart"></i> Line
+                                        </a>
                                     </div>
                                 </template>
-                                <template v-if="load_absent_data.display_category == 'floor'">
+                                <!-- <template v-if="load_absent_data.display_category == 'floor'">
                                     <div>
-                                        <!-- FLOOR VIEW -->
                                         <div v-if="load_absent_data.display_category == 'floor'">
-
-                                          <!-- FLOOR TABS -->
                                           <div class="mb-3">
                                             <button
                                               v-for="(floor, index) in load_absent_data.category_wise_data"
@@ -1178,8 +1188,6 @@
                                               {{ floor.floor }}
                                             </button>
                                           </div>
-
-                                          <!-- LINES -->
                                           <div v-if="currentFloor" style="height: calc(75vh); overflow: auto;">
                                             <div
                                               v-for="(line, lIndex) in currentFloor.lines"
@@ -1201,7 +1209,47 @@
                                 </template>
                                 <template v-if="load_absent_data.display_category == 'department'">
                                     <p class="text-center text-red">Development not completed</p>
-                                </template>
+                                </template> -->
+                                <!-- TABS -->
+                                <div class="mb-3 mt-3">
+                                    <button
+                                      v-for="(item, index) in load_absent_data.category_wise_data"
+                                      :key="(item.floor || item.name) + '-' + index"
+                                      @click="activeTab = index"
+                                      :class="activeTab === index ? 'btn btn-primary' : 'btn btn-outline-primary'"
+                                      class="btn btn-sm mr-2 mb-2"
+                                    >
+                                      {{ item.floor || item.name }}
+                                    </button>
+                                </div>
+
+                                <!-- LINE MODE -->
+                                <div v-if="load_absent_data.display_category === 'line' && currentItem">
+
+                                    <div
+                                      v-for="(line, lIndex) in currentItem.lines"
+                                      :key="line.line + '-' + lIndex"
+                                      class="mb-5"
+                                    >
+                                      <h5>Line {{ line.line }}</h5>
+
+                                      <div
+                                        :id="'chart-line-' + activeTab + '-' + lIndex"
+                                        style="height:300px;"
+                                      ></div>
+                                    </div>
+
+                                </div>
+
+                                <!-- FLOOR / DEPARTMENT MODE -->
+                                <div v-else-if="currentItem">
+
+                                    <div
+                                      :id="'chart-main-' + activeTab"
+                                      style="height:400px;"
+                                    ></div>
+
+                                </div>
                             </template>                           
                         </div>
                     </div>
@@ -1590,14 +1638,31 @@ export default {
             collapsedMap: {},
             treeChart: null,
             activeAbsentFloor: 0,
-            chartsAbsentFloor: []
+            chartsAbsentFloor: [],
+            activeTab: 0
         };
     },
     watch: {
         activeAbsentFloor() {
-          this.$nextTick(() => this.renderAbsentFloorCharts());
-        }
-      },
+          this.$nextTick(() => this.renderAbsentFloorLineCharts());
+        },
+        'load_absent_data.category_wise_data'(val) {
+            if (val && val.length) {
+              this.$nextTick(() => {
+                setTimeout(() => {
+                  this.renderCharts();
+                }, 0);
+              });
+            }
+        },
+        activeTab() {
+            this.$nextTick(() => {
+              setTimeout(() => {
+                this.renderCharts();
+              }, 0);
+            });
+        },
+    },
     created() {
         this.unitList = this.attributes.unit_list;
         this.fields.unit = this.unitList.map(unit => Number(unit.id));
@@ -1815,6 +1880,9 @@ export default {
           });
 
           return Array.from(rolesSet);
+        },
+        currentItem() {
+            return this.load_absent_data.category_wise_data[this.activeTab] || null;
         }
     },
     methods: {
@@ -2064,7 +2132,7 @@ export default {
                 this.load_absent_data.loader = false;
             })
         },
-        loadUnitAbsentLoadWiseData() {
+        /*loadUnitAbsentLoadWiseData() {
             if (this.fields.unit.length > 0) {
 
                 this.load_absent_data.date_wise_absent_summary = {};
@@ -2095,6 +2163,74 @@ export default {
                 });
 
             }
+        },*/
+        loadUnitAbsentLoadWiseData() {
+            if (!this.fields.unit || this.fields.unit.length === 0) return;
+
+            const units = this.fields.unit;
+
+            // Ensure object exists
+            if (!this.load_absent_data.date_wise_absent) {
+                this.load_absent_data.date_wise_absent = {};
+            }
+
+            // Push today's data
+            if (this.fields.current_date_status == 1) {
+                const today = this.formatDate(this.fields.report_date);
+
+                if (!this.load_absent_data.date_wise_absent[today]) {
+                    this.load_absent_data.date_wise_absent[today] = {};
+                }
+
+                units.forEach(unit => {
+                    const unitData = this.load_data?.data?.unitWiseEmp?.[unit] || {};
+
+                    this.load_absent_data.date_wise_absent[today][unit] = {
+                        total_count: unitData.employees || 0,
+                        absent_count: unitData.absent || 0,
+                        absent_list: unitData.absent_list || [],
+                        absent_percent: unitData.absent_percent || 0,
+                        present_count: unitData.present || 0,
+                        unit_id: unit,
+                        holiday_count: null,
+                        leave_count: null,
+                    };
+                });
+            }
+
+            // Summary calculator
+            const calculateSummary = (dateData) => {
+                let total_count = 0;
+                let absent_count = 0;
+
+                units.forEach(unit => {
+                    const unitData = dateData?.[unit] || {};
+                    total_count += unitData.total_count || 0;
+                    absent_count += unitData.absent_count || 0;
+                });
+
+                return {
+                    total_count,
+                    absent_count,
+                    absent_percent: total_count > 0
+                        ? Number(((absent_count / total_count) * 100).toFixed(2))
+                        : 0
+                };
+            };
+
+            // Convert → sort → rebuild (IMPORTANT FIX)
+            const sortedSummary = Object.entries(this.load_absent_data.date_wise_absent || {})
+                .sort((a, b) => {
+                    //  Ensure your formatDate returns YYYY-MM-DD
+                    return new Date(b[0]) - new Date(a[0]); // DESC
+                })
+                .reduce((acc, [date, dateData]) => {
+                    acc[date] = calculateSummary(dateData);
+                    return acc;
+                }, {});
+
+            // Assign final sorted summary
+            this.load_absent_data.date_wise_absent_summary = sortedSummary;
         },
         wrapLabel(text, maxLineLength = 16) {
           if (!text) return '';
@@ -4903,7 +5039,7 @@ export default {
                 // Store returned data (IMPORTANT — adjust based on API)
                 this.load_absent_data.category_wise_data = res.data || [];
                 this.activeAbsentFloor = 0;
-                this.$nextTick(() => this.renderAbsentFloorCharts());
+                this.$nextTick(() => this.renderAbsentFloorLineCharts());
 
             } catch (error) {
                 console.error(error);
@@ -4923,7 +5059,7 @@ export default {
         selectFloor(index) {
           this.activeAbsentFloor = index;
         },
-        renderAbsentFloorCharts() {
+        renderAbsentFloorLineCharts() {
           const floor = this.currentFloor;
           if (!floor || !floor.lines) return;
 
@@ -4976,6 +5112,126 @@ export default {
 
             chart.setOption(option);
           });
+        },
+        renderCharts() {
+
+          const type = this.load_absent_data.display_category;
+          const item = this.currentItem;
+
+          if (!item) return;
+
+          // COMMON TOOLTIP (WITH TOTAL)
+          const tooltipFormatter = {
+            trigger: 'axis',
+            formatter: function (params) {
+
+              let total = 0;
+              let content = params[0].axisValue + '<br/>';
+
+              params.forEach(item => {
+                total += item.value;
+
+                content += `
+                  <span style="display:inline-block;margin-right:5px;border-radius:10px;width:9px;height:9px;background:${item.color}"></span>
+                  ${item.seriesName}: ${item.value}<br/>
+                `;
+              });
+
+              content += `<b>Total: ${total}</b>`;
+
+              return content;
+            }
+          };
+
+          // =========================
+          // LINE MODE
+          // =========================
+          if (type === 'line') {
+
+            item.lines.forEach((line, lIndex) => {
+
+              const el = document.getElementById('chart-line-' + this.activeTab + '-' + lIndex);
+              if (!el) return;
+
+              let chart = echarts.getInstanceByDom(el);
+              if (chart) chart.dispose();
+
+              chart = echarts.init(el);
+
+              const dates = line.dates.map(d => d.date);
+
+              // collect roles
+              const rolesSet = new Set();
+              line.dates.forEach(d => {
+                Object.keys(d.roles || {}).forEach(r => rolesSet.add(r));
+              });
+
+              const roles = Array.from(rolesSet);
+
+              const series = roles.map(role => ({
+                name: role,
+                type: 'bar',
+                data: line.dates.map(d => d.roles[role] || 0),
+                label: {
+                  show: true,
+                  position: 'top'
+                }
+              }));
+
+              chart.setOption({
+                tooltip: tooltipFormatter,
+                legend: { data: roles },
+                xAxis: { type: 'category', data: dates },
+                yAxis: { type: 'value' },
+                series
+              });
+
+            });
+
+          }
+
+          // =========================
+          // FLOOR / DEPARTMENT MODE
+          // =========================
+          else {
+
+            const el = document.getElementById('chart-main-' + this.activeTab);
+            if (!el) return;
+
+            let chart = echarts.getInstanceByDom(el);
+            if (chart) chart.dispose();
+
+            chart = echarts.init(el);
+
+            const dates = item.dates.map(d => d.date);
+
+            // collect roles
+            const rolesSet = new Set();
+            item.dates.forEach(d => {
+              Object.keys(d.roles || {}).forEach(r => rolesSet.add(r));
+            });
+
+            const roles = Array.from(rolesSet);
+
+            const series = roles.map(role => ({
+              name: role,
+              type: 'bar',
+              data: item.dates.map(d => d.roles[role] || 0),
+              label: {
+                show: true,
+                position: 'top'
+              }
+            }));
+
+            chart.setOption({
+              tooltip: tooltipFormatter,
+              legend: { data: roles },
+              xAxis: { type: 'category', data: dates },
+              yAxis: { type: 'value' },
+              series
+            });
+
+          }
         }
     },
 };

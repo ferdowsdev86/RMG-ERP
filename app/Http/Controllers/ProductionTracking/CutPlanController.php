@@ -738,6 +738,7 @@ class CutPlanController extends Controller
                     ->whereIn('po.mr_order_entry_order_id',$order_id)
                     ->whereIn('po.clr_id',$clr_id)
                     ->where('po.po_qty', ">", 0)
+                    ->whereNotIn('po.po_status', [3])
                     ->when(count($po_id) > 0, function($query) use ($po_id){
                         return $query->whereIn('po.po_id',$po_id);
                     })

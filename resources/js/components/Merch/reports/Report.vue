@@ -5565,6 +5565,19 @@ export default {
         }
     },
     methods: {
+        unitWiseSum(data, col){
+            let total = 0;
+            console.log(data);
+            console.log(col);
+            $.each(data, function(index, val){
+                if(['MBM', 'CEIL', 'AQL'].includes(index)){
+                    $.each(val, function(a, v){
+                        total += v[col]
+                    });
+                }
+            });
+            return total;
+        },
         rightClickMenu(id){
             console.log('h')
         },
@@ -6378,17 +6391,6 @@ export default {
             $.each(data, function(index, val){
                 if(['MBM', 'CEIL', 'AQL'].includes(index) && typeof val[month] !== 'undefined'){
                     total += val[month][col]
-                }
-            });
-            return total;
-        },
-        unitWiseSum(data, col){
-            let total = 0;
-            $.each(data, function(index, val){
-                if(['MBM', 'CEIL', 'AQL'].includes(index)){
-                    $.each(val, function(a, v){
-                        total += v[col]
-                    });
                 }
             });
             return total;

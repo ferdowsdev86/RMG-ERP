@@ -348,7 +348,7 @@ class GroupStatusController extends Controller
                     SUM(non_ot_emp) as total_non_ot_emp,
                     SUM(ot_emp+non_ot_emp) as total_emp
                 ')
-                ->leftJoin('hr_budget_details as bd', 'bm.id', 'bd.budget_id')
+                ->leftJoin('hr_budget_line as bd', 'bm.id', 'bd.budget_id')
                 ->whereNull('bm.end_date')
                 ->whereIn('bm.unit_id', $params['unit'])
                 ->groupBy('bm.unit_id')

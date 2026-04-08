@@ -1,33 +1,33 @@
 <template>
     <div>
         <div class="breadcrumbs ace-save-state  top-nav-btn top-nav-adjust" id="breadcrumbs">
-                    <template v-if="templateType === 'orders-activity'">
-                        <button
-                            v-if="userHasRole('Developer') || userHasRole('Super Admin')"
-                            class="btn btn-sm btn-success text-white"
-                            @click="templateType = ''">
-                            <i class="las la-list-ol"></i> PO List
-                        </button>
-                    </template>
-                    <template v-else>
-                        <button
-                        v-if="userHasRole('Developer') || userHasRole('Super Admin')"
-                        class="btn btn-sm btn-success text-white"
-                        @click="templateType = 'orders-activity'">
-                        <i class="las la-eye"></i> PO Activity
-                        </button>
+            <template v-if="templateType === 'orders-activity'">
+                <button
+                    v-if="userHasRole('Developer') || userHasRole('Super Admin')"
+                    class="btn btn-sm btn-success text-white"
+                    @click="templateType = ''">
+                    <i class="las la-list-ol"></i> PO List
+                </button>
+            </template>
+            <template v-else>
+                <button
+                v-if="userHasRole('Developer') || userHasRole('Super Admin')"
+                class="btn btn-sm btn-success text-white"
+                @click="templateType = 'orders-activity'">
+                <i class="las la-eye"></i> PO Activity
+                </button>
 
-                    </template>
-                    <button
-                        class="btn btn-sm btn-primary text-white"
-                        @click="navigateTo('merch/po/create')">
-                        <i class="las la-plus"></i> PO Order
-                    </button>
-                    <button
-                        class="btn btn-sm btn-primary text-white"
-                        @click="navigateTo('merch/orders')">
-                        <i class="las la-plus"></i> Order List
-                    </button>
+            </template>
+            <button
+                class="btn btn-sm btn-primary text-white"
+                @click="navigateTo('merch/po/create')">
+                <i class="las la-plus"></i> PO Order
+            </button>
+            <button
+                class="btn btn-sm btn-primary text-white"
+                @click="navigateTo('merch/orders')">
+                <i class="las la-plus"></i> Order List
+            </button>
         </div>
         <div v-if="pageLoader" class="panel">
             <div class="panel-body">
@@ -774,7 +774,14 @@ export default {
                     <i class="las la-exclamation-triangle text-yellow f-25"></i>
                     <span class="tooltip-text">PO Not Entry</span>
                 </a>`;
-            } else if (totalPoQty !== row.order_qty) {
+            } else if (row.po_status == 3) {
+                return `<a class="tooltip-container">
+                    <i class="las la-ban text-red f-25"></i>
+                    <span class="tooltip-text">
+                        PO Cancel
+                    </span>
+                </a>`;
+            }  else if (totalPoQty !== row.order_qty) {
                 return `<a class="tooltip-container">
                     <i class="lar la-times-circle text-red f-25"></i>
                     <span class="tooltip-text">

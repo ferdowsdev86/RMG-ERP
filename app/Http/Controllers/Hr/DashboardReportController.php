@@ -473,12 +473,12 @@ class DashboardReportController extends Controller
                             'leave'        => $leave,
                             'absent_pct'   => number_format($absent_pct, 2)
                         ];
-                    });
+                    })->toArray();
 
-                });
+                })->toArray();
 
-            });
-
+            })->toArray();
+            // dd($getAttSummary);
             // department summary
             $getDepartmentSummary = $unitWise->map(function ($unitRows, $unitId)
                 use ($getUnit, $departments, $sections, $subSections, $keyWiseBudet) {
@@ -514,7 +514,7 @@ class DashboardReportController extends Controller
                                         $absent_salary = $subRowsCollect->where('att_status', 'a')->sum('gross');
                                         $absent_pct = ($absent*100)/$count;
                                         $budget = $keyWiseBudet[$unitId.'-'.$deptId.'-'.$secId.'-'.$subId]??[];
-                                        
+
                                         $subSectionData = (object)[
                                             'subsection_id'   => $subId,
                                             'name'            => ($subSections[$subId] ?? '(Blank)'),

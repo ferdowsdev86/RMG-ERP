@@ -160,7 +160,7 @@ class PoModifyController extends Controller
 
             // update po
             $modifyPO->po_no = trim($modifyPO->po_no);
-            $updatePoInfo = collect($modifyPO)->only(['po_no', 'ref_po_no', 'po_qty', 'ref_po_qty', 'po_ex_fty', 'po_delivery_country', 'remarks', 'port_id', 'clr_id', 'country_address', 'others', 'season_code', 'selling_fob', 'vendor_code', 'ship_mode', 'inco_term', 'rfid_requirement', 'po_type', 'buyer_contract'])
+            $updatePoInfo = collect($modifyPO)->only(['po_no', 'ref_po_no', 'po_qty', 'ref_po_qty', 'po_ex_fty', 'po_delivery_country', 'remarks', 'port_id', 'clr_id', 'country_address', 'others', 'season_code', 'selling_fob', 'vendor_code', 'ship_mode', 'inco_term', 'rfid_requirement', 'po_type', 'buyer_contract', 'po_status'])
                 ->merge([
                     'order_id' => $modifyPO->mr_order_entry_order_id,
                     'po_plan' => $request->po_plan,

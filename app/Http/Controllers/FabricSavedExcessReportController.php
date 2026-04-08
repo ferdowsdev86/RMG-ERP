@@ -707,20 +707,13 @@ class FabricSavedExcessReportController extends Controller
                 return $l->first()->defect_panel ?? 0;
             })->sum();
             $cpm_data->total_fabric_used_qty = $q->sum('total_fabric_used_qty');
-            // dd($q->groupBy('roll_no')->map(function($q) use (&$total_actual_roll_qty){
-            //     $firstData = $q->first();
-            //     return collect($firstData)->only(['roll_no','total_fabric_used_qty','remaining_qty'])
-            //     ->merge(['actual_roll_qty' => $firstData->total_fabric_used_qty + $firstData->remaining_qty,'used_qty' => $q->sum('total_fabric_used_qty')]);
-            // })->values());
-            $total_actual_roll_qty = $q->groupBy('roll_no')->map(function($q) use (&$total_actual_roll_qty){
-                $firstData = $q->first();
-                return $firstData->total_fabric_used_qty + $firstData->remaining_qty;
+            $total_actual_roll_qty = $q->sortBy('id')->groupBy('roll_no')->map(function($q) use (&$total_actual_roll_qty){
+                $lastData = $q->last();
+                return $q->sum('total_fabric_used_qty') + $lastData->remaining_qty;
             })->sum();
-            // dd($total_actual_roll_qty);
             $cpm_data->total_actual_roll_qty = $total_actual_roll_qty;
             $cpm_data->roll_list = $q->pluck('roll_no')->unique()->all();
             $cpm_data->laysheet_id = $q->pluck('laysheet_id')->unique()->all();
-            // dd($cpm_data);
             return $cpm_data;
         });
 

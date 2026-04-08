@@ -1412,65 +1412,149 @@ class EmployeeAllocationController extends Controller
 
         if ($request->filled('date')) {
 
-    $date  = $request->date;
-    $half  = $request->get('half', 'all');
+            $date  = $request->date;
+            $half  = $request->get('half', 'all');
 
-    [$year, $month] = explode('-', $date);
-    $currentMonth = "{$year}-{$month}";
+            [$year, $month] = explode('-', $date);
+            $currentMonth = "{$year}-{$month}";
 
-    // Extract 3 dates separately
-    $d1 = "STR_TO_DATE(SUBSTRING_INDEX(hlil.dates, ',', 1), '%Y-%m-%d')";
-    $d2 = "STR_TO_DATE(SUBSTRING_INDEX(SUBSTRING_INDEX(hlil.dates, ',', 2), ',', -1), '%Y-%m-%d')";
-    $d3 = "STR_TO_DATE(SUBSTRING_INDEX(hlil.dates, ',', -1), '%Y-%m-%d')";
+            // Extract 3 dates separately
+            $d1 = "STR_TO_DATE(SUBSTRING_INDEX(hlil.dates, ',', 1), '%Y-%m-%d')";
+            $d2 = "STR_TO_DATE(SUBSTRING_INDEX(SUBSTRING_INDEX(hlil.dates, ',', 2), ',', -1), '%Y-%m-%d')";
+            $d3 = "STR_TO_DATE(SUBSTRING_INDEX(hlil.dates, ',', -1), '%Y-%m-%d')";
 
-    // Count how many dates belong to selected month
-    $monthMatchCount = "
-        (
-            (DATE_FORMAT($d1, '%Y-%m') = '{$currentMonth}') +
-            (DATE_FORMAT($d2, '%Y-%m') = '{$currentMonth}') +
-            (DATE_FORMAT($d3, '%Y-%m') = '{$currentMonth}')
-        )
-    ";
+            // Count how many dates belong to selected month
+            $monthMatchCount = "
+                (
+                    (DATE_FORMAT($d1, '%Y-%m') = '{$currentMonth}') +
+                    (DATE_FORMAT($d2, '%Y-%m') = '{$currentMonth}') +
+                    (DATE_FORMAT($d3, '%Y-%m') = '{$currentMonth}')
+                )
+            ";
 
-    // ✅ Majority condition (at least 2 dates)
-    $query->whereRaw("$monthMatchCount >= 2");
+            // Majority condition (at least 2 dates)
+            $query->whereRaw("$monthMatchCount >= 2");
 
-    // ✅ HALF LOGIC
-    if ($half == 'first') {
+            // HALF LOGIC
+            if ($half == 'first') {
 
-        $query->whereRaw("
-            (
-                (DATE_FORMAT($d1, '%Y-%m') = '{$currentMonth}' AND DAY($d1) BETWEEN 1 AND 15) OR
-                (DATE_FORMAT($d2, '%Y-%m') = '{$currentMonth}' AND DAY($d2) BETWEEN 1 AND 15) OR
-                (DATE_FORMAT($d3, '%Y-%m') = '{$currentMonth}' AND DAY($d3) BETWEEN 1 AND 15)
-            )
-        ");
+                $query->whereRaw("
+                    (
+                        (DATE_FORMAT($d1, '%Y-%m') = '{$currentMonth}' AND DAY($d1) BETWEEN 1 AND 15) OR
+                        (DATE_FORMAT($d2, '%Y-%m') = '{$currentMonth}' AND DAY($d2) BETWEEN 1 AND 15) OR
+                        (DATE_FORMAT($d3, '%Y-%m') = '{$currentMonth}' AND DAY($d3) BETWEEN 1 AND 15)
+                    )
+                ");
 
-    } elseif ($half == 'second') {
+            } elseif ($half == 'second') {
 
-        // Must be in month AND not in first half
-        $query->whereRaw("
-            (
-                (DATE_FORMAT($d1, '%Y-%m') = '{$currentMonth}' AND DAY($d1) BETWEEN 16 AND 31) OR
-                (DATE_FORMAT($d2, '%Y-%m') = '{$currentMonth}' AND DAY($d2) BETWEEN 16 AND 31) OR
-                (DATE_FORMAT($d3, '%Y-%m') = '{$currentMonth}' AND DAY($d3) BETWEEN 16 AND 31)
-            )
-        ");
+                // Must be in month AND not in first half
+                $query->whereRaw("
+                    (
+                        (DATE_FORMAT($d1, '%Y-%m') = '{$currentMonth}' AND DAY($d1) BETWEEN 16 AND 31) OR
+                        (DATE_FORMAT($d2, '%Y-%m') = '{$currentMonth}' AND DAY($d2) BETWEEN 16 AND 31) OR
+                        (DATE_FORMAT($d3, '%Y-%m') = '{$currentMonth}' AND DAY($d3) BETWEEN 16 AND 31)
+                    )
+                ");
 
-        // Exclude if any first-half exists (priority)
-        $query->whereRaw("
-            NOT (
-                (DATE_FORMAT($d1, '%Y-%m') = '{$currentMonth}' AND DAY($d1) BETWEEN 1 AND 15) OR
-                (DATE_FORMAT($d2, '%Y-%m') = '{$currentMonth}' AND DAY($d2) BETWEEN 1 AND 15) OR
-                (DATE_FORMAT($d3, '%Y-%m') = '{$currentMonth}' AND DAY($d3) BETWEEN 1 AND 15)
-            )
-        ");
-    }
-}
+                // Exclude if any first-half exists (priority)
+                $query->whereRaw("
+                    NOT (
+                        (DATE_FORMAT($d1, '%Y-%m') = '{$currentMonth}' AND DAY($d1) BETWEEN 1 AND 15) OR
+                        (DATE_FORMAT($d2, '%Y-%m') = '{$currentMonth}' AND DAY($d2) BETWEEN 1 AND 15) OR
+                        (DATE_FORMAT($d3, '%Y-%m') = '{$currentMonth}' AND DAY($d3) BETWEEN 1 AND 15)
+                    )
+                ");
+            }
+        }
 
         $query->groupBy('hlil.line_id', 'hl.hr_line_name', 'hl.serial')
             ->orderBy('hl.serial', 'asc');
 
         return $query->get();
+    }
+
+    public function delete(Request $request)
+    {
+        try {
+            $id = $request->id;
+            
+            // Validate if ID exists
+            if (!$id) {
+                return response()->json([
+                    'success' => false,
+                    'message' => 'Invalid allocation ID provided.'
+                ], 400);
+            }
+
+            // Step 1: Get the hr_line_incentive_list record
+            $hr_line_incentive_list = DB::table('hr_line_incentive_list')
+                ->where('id', $id)
+                ->first();
+
+            if (!$hr_line_incentive_list) {
+                return response()->json([
+                    'success' => false,
+                    'message' => 'Allocation record not found.'
+                ], 404);
+            }
+
+            // Check if already confirmed - prevent deletion
+            // if ($hr_line_incentive_list->is_hr_confirm == 'confirmed') {
+            //     return response()->json([
+            //         'success' => false,
+            //         'message' => 'Cannot delete confirmed allocation. Please contact HR for assistance.'
+            //     ], 403);
+            // }
+
+            // Step 2: Get all hr_line_incentive IDs from hr_line_incentive table
+            // that belong to this hr_line_incentive_list
+            $hr_line_incentive_ids = DB::table('hr_line_incentive')
+                ->where('hr_line_incentive_list_id', $id)
+                ->pluck('id')
+                ->toArray();
+
+            // Step 3: Delete from hr_incentive_bonus (child table) using the line incentive IDs
+            if (!empty($hr_line_incentive_ids)) {
+                $deletedBonus = DB::table('hr_incentive_bonus')
+                    ->whereIn('hr_line_incentive_id', $hr_line_incentive_ids)
+                    ->delete();
+                
+                \Log::info("Deleted {$deletedBonus} records from hr_incentive_bonus");
+            }
+
+            // Step 4: Delete from hr_line_incentive (middle table)
+            $deletedLineIncentive = DB::table('hr_line_incentive')
+                ->where('hr_line_incentive_list_id', $id)
+                ->delete();
+            
+            \Log::info("Deleted {$deletedLineIncentive} records from hr_line_incentive");
+
+            // Step 5: Delete from hr_line_incentive_list (parent table)
+            $deletedList = DB::table('hr_line_incentive_list')
+                ->where('id', $id)
+                ->delete();
+            
+            \Log::info("Deleted main record from hr_line_incentive_list with ID: {$id}");
+
+            return response()->json([
+                'success' => true,
+                'message' => 'Incentive allocation and all associated data have been deleted successfully.',
+                'deleted_records' => [
+                    'bonus_records' => !empty($hr_line_incentive_ids) ? ($deletedBonus ?? 0) : 0,
+                    'line_incentive_records' => $deletedLineIncentive,
+                    'main_record' => $deletedList
+                ]
+            ]);
+
+        } catch (\Exception $e) {
+            \Log::error('Error deleting incentive allocation: ' . $e->getMessage());
+            \Log::error($e->getTraceAsString());
+            
+            return response()->json([
+                'success' => false,
+                'message' => 'An error occurred while deleting the allocation: ' . $e->getMessage()
+            ], 500);
+        }
     }
 }

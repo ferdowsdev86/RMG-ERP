@@ -126,7 +126,7 @@ class POController extends Controller
         $query = DB::table("mr_purchase_order as po")
             ->select("po.po_no", 'po.ref_po_no', "po.po_qty", "po.remarks", "po.po_ex_fty", "po.po_delivery_country", "po.priority_flag","po.others", 'po.cutting_status',
             "po.country_fob", "po.clr_id", "po.po_id", "po.sent_commercial", "po.po_status", "po.port_id","po.rfid_requirement",
-            "po.selling_fob","o.order_code","o.unit_id","o.prod_unit", "o.mr_buyer_b_id", "o.order_qty", "o.lsa_status", "po.hanger_status", "po.vendor_code","po.ship_priority_flag",
+            "po.selling_fob","o.order_code","o.unit_id","o.prod_unit", "o.mr_buyer_b_id", "o.order_qty", "o.lsa_status", "po.hanger_status", "po.vendor_code","po.ship_priority_flag", 
             DB::raw("CONCAT(s.stl_no,'-', ms.se_name) AS stl_no"), "ms.se_name", "po.mr_order_entry_order_id as order_id")
             ->leftJoin("mr_order_entry as o", "po.mr_order_entry_order_id", "o.order_id")
             ->leftJoin("mr_style as s", "o.mr_style_stl_id", "s.stl_id")
@@ -285,6 +285,7 @@ class POController extends Controller
                     'Value' => $row->country_fob,
                     'Price' => $row->selling_fob,
                     'Ex-fty' => $row->po_ex_fty,
+                    'PO Status' => $row->po_status == 3?'Cancel':'Active',
                     'Sent Commercial' => ($row->sent_commercial == 1 && $row->po_status == 0)
                                          ? 'PO Sent Commercial'
                                          : (($row->sent_commercial == 2 && $row->po_status == 2)

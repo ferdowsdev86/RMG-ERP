@@ -55,7 +55,7 @@
     background: linear-gradient(135deg, #089bab 0%, #17a2b8 100%);
     color: white;
     border: none;
-    padding: 10px 20px;
+    padding: 8px 12px;
     border-radius: 4px;
     cursor: pointer;
     transition: all 0.3s;
@@ -134,6 +134,17 @@
     color: white;
     border: none;
     border-radius: 4px;
+    padding: 4px 8px;
+    font-size: 12px;
+    cursor: pointer;
+    transition: all 0.3s;
+    margin: 2px;
+  }
+  .btn-view-1 {
+    background: #17a2b8;
+    color: white;
+    border: none;
+    border-radius: 4px;
     padding: 6px 12px;
     font-size: 12px;
     cursor: pointer;
@@ -146,7 +157,7 @@
     color: white;
     border: none;
     border-radius: 4px;
-    padding: 6px 12px;
+    padding: 4px 12px;
     font-size: 12px;
     cursor: pointer;
     transition: all 0.3s;
@@ -462,13 +473,15 @@
                 </button>
                 {{-- edit option --}}
                 @if(auth()->user()->id == $list->created_by && $list->is_hr_confirm != 'confirmed' || auth()->user()->hasRole('Super Admin'))
-                <a href="{{ route('employee.allocations.edit', $list->id) }}" class="btn-view" style="background: #ffc107; color: #000;">
+                <a href="{{ route('employee.allocations.edit', $list->id) }}" class="btn-view-1" style="background: #ffc107; color: #000;">
                     <i class="fa fa-edit"></i> Edit
                 </a>
                 @endif
-                {{-- <a href="{{ route('employee.allocations.edit', $list->id) }}" class="btn-view" style="background: #ffc107; color: #000;">
-                    <i class="fa fa-edit"></i> Edit
-                </a> --}}
+                @if(auth()->user()->id == 458 && $list->is_hr_confirm != 'confirmed' || auth()->user()->hasRole('Super Admin'))
+                <a href="javascript:void(0);" class="btn-view-1 delete-allocation" style="background: #d34141; color: #fff;" data-id="{{ $list->id }}">
+                    <i class="fa fa-trash"></i> Delete
+                </a>
+                @endif
                 <button type="button" class="btn-stage manage-stage"
                         data-id="{{ $list->id }}"
                         data-unit="{{ $list->unit_name }}"
@@ -479,7 +492,7 @@
                             'hr_confirm_date' => $list->hr_confirm_date,
                             'is_audit_confirm' => $list->is_audit_confirm,
                             'audit_confirm_comment' => $list->audit_confirm_comment,
-                            'audit_confirm_date' => $list->audit_confirm_date,
+                            'audit_confirm_date' => $list->audit_confirm_date
                         ]) : '{}' }}">
                   <i class="fa fa-cog"></i> Stage
                 </button>
@@ -778,6 +791,68 @@ $(document).ready(function () {
       window.location.href = "{{ url('/hr/payroll/incentive-allocations-sheet') }}/" + selectedAllocationId;
     }
     $('#viewOptionsModal').modal('hide');
+  });
+
+  // Delete allocation with confirmation
+  $(document).on('click', '.delete-allocation', function(e) {
+      e.preventDefault();
+      const allocationId = $(this).data('id');
+      const row = $(this).closest('tr');
+      
+      Swal.fire({
+          title: 'Are you sure?',
+          text: "You won't be able to revert this! This will permanently delete the incentive allocation and all associated employee data.",
+          icon: 'warning',
+          showCancelButton: true,
+          confirmButtonColor: '#d33',
+          cancelButtonColor: '#3085d6',
+          confirmButtonText: 'Yes, delete it!',
+          cancelButtonText: 'Cancel',
+          showLoaderOnConfirm: true,
+          preConfirm: () => {
+              return $.ajax({
+                  url: "{{ route('employee.allocations.delete', '') }}/" + allocationId,
+                  type: 'DELETE',
+                  headers: {
+                      'X-CSRF-TOKEN': $('meta[name="csrf-token"]').attr('content')
+                  },
+                  success: function(response) {
+                      if (response.success) {
+                          // Remove the row from table
+                          row.fadeOut(500, function() {
+                              $(this).remove();
+                              
+                              // Check if table is empty and show empty state
+                              if ($('#incentiveListTable tbody tr:visible').length === 0) {
+                                  location.reload();
+                              }
+                          });
+                          return response;
+                      } else {
+                          throw new Error(response.message || 'Failed to delete allocation');
+                      }
+                  },
+                  error: function(xhr) {
+                      let errorMsg = 'An error occurred while deleting the allocation.';
+                      if (xhr.responseJSON && xhr.responseJSON.message) {
+                          errorMsg = xhr.responseJSON.message;
+                      }
+                      throw new Error(errorMsg);
+                  }
+              });
+          },
+          allowOutsideClick: () => !Swal.isLoading()
+      }).then((result) => {
+          if (result.isConfirmed) {
+              Swal.fire({
+                  title: 'Deleted!',
+                  text: result.value.message || 'The incentive allocation has been deleted successfully.',
+                  icon: 'success',
+                  timer: 2000,
+                  showConfirmButton: false
+              });
+          }
+      });
   });
 
   // Function to check permissions and enable/disable sections

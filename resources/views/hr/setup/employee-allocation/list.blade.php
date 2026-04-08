@@ -551,8 +551,8 @@
           <div class="col-md-6 mb-3">
             <div class="view-option-card" id="viewSummaryOption">
               <i class="fa fa-file-text-o"></i>
-              <h4>Summary View</h4>
-              <p>View consolidated summary of incentive allocation with grouped data and totals</p>
+              <h4>Bill View</h4>
+              <p>View consolidated bill of incentive allocation with grouped data and totals</p>
             </div>
           </div>
           <div class="col-md-6 mb-3">

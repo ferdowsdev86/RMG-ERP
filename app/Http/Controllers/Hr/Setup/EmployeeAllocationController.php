@@ -803,6 +803,7 @@ class EmployeeAllocationController extends Controller
 
             $tradeData = DB::table('hr_line_incentive as lid')
                 ->where('lid.hr_line_incentive_list_id', $id)
+                ->where('lid.amount', '>', 0)
                 ->join('hr_unit as u', 'u.hr_unit_id', '=', 'lid.unit_id')
                 ->groupBy('lid.name')
                 ->orderBy('trade_id')
@@ -1340,5 +1341,136 @@ class EmployeeAllocationController extends Controller
     public function destroy($id)
     {
         //
+    }
+
+    public function getFloor(Request $request)
+    {
+        $floors = DB::table('hr_floor')
+            ->where('hr_floor_unit_id', $request->unit_id)
+            ->get();
+        
+        return response()->json($floors);
+    }
+
+    public function report(Request $request)
+    {
+        // Get units (only specific units as per your requirement)
+        $units = DB::table('hr_unit')->whereIn('hr_unit_id', [1,2,3,8])->get();
+        
+        // Get floors (initially empty or all based on selected unit)
+        $floors = collect();
+        $selectedFloor = null;
+        
+        if ($request->filled('unit_id')) {
+            $floors = DB::table('hr_floor')
+                ->where('hr_floor_unit_id', $request->unit_id)
+                ->get();
+                
+            // Get selected floor name if floor_id is provided
+            if ($request->filled('floor_id')) {
+                $selectedFloor = DB::table('hr_floor')
+                    ->where('hr_floor_id', $request->floor_id)
+                    ->first();
+            }
+        }
+        
+        // Get report data only if filters are applied
+        $reportData = collect();
+        
+        if ($request->filled('unit_id') && $request->filled('date')) {
+            $reportData = $this->getReportData($request);
+        }
+        
+        return view('hr.payroll.incentive.incentive-summary-report', compact('units', 'floors', 'reportData', 'request', 'selectedFloor'));
+    }
+
+    private function getReportData(Request $request)
+    {
+        $query = DB::table('hr_line_incentive_list as hlil')
+            ->leftJoin('hr_line as hl', 'hlil.line_id', '=', 'hl.hr_line_id')
+            ->leftJoin('hr_floor as hf', 'hl.hr_line_floor_id', '=', 'hf.hr_floor_id')
+            ->select(
+                'hlil.line_id',
+                'hl.hr_line_name',
+                'hl.serial',
+                DB::raw('SUM(hlil.total_amount) as total_amount')
+            )
+            ->whereIn('hl.opr_id', [2, 3]);
+
+        // Filters
+        if ($request->filled('unit_id')) {
+            $query->where('hlil.unit_id', $request->unit_id);
+        }
+
+        if ($request->filled('floor_id')) {
+            $query->where('hl.hr_line_floor_id', $request->floor_id);
+        }
+
+        if ($request->filled('shift')) {
+            $query->where('hlil.shift', $request->shift);
+        }
+
+        if ($request->filled('date')) {
+
+    $date  = $request->date;
+    $half  = $request->get('half', 'all');
+
+    [$year, $month] = explode('-', $date);
+    $currentMonth = "{$year}-{$month}";
+
+    // Extract 3 dates separately
+    $d1 = "STR_TO_DATE(SUBSTRING_INDEX(hlil.dates, ',', 1), '%Y-%m-%d')";
+    $d2 = "STR_TO_DATE(SUBSTRING_INDEX(SUBSTRING_INDEX(hlil.dates, ',', 2), ',', -1), '%Y-%m-%d')";
+    $d3 = "STR_TO_DATE(SUBSTRING_INDEX(hlil.dates, ',', -1), '%Y-%m-%d')";
+
+    // Count how many dates belong to selected month
+    $monthMatchCount = "
+        (
+            (DATE_FORMAT($d1, '%Y-%m') = '{$currentMonth}') +
+            (DATE_FORMAT($d2, '%Y-%m') = '{$currentMonth}') +
+            (DATE_FORMAT($d3, '%Y-%m') = '{$currentMonth}')
+        )
+    ";
+
+    // ✅ Majority condition (at least 2 dates)
+    $query->whereRaw("$monthMatchCount >= 2");
+
+    // ✅ HALF LOGIC
+    if ($half == 'first') {
+
+        $query->whereRaw("
+            (
+                (DATE_FORMAT($d1, '%Y-%m') = '{$currentMonth}' AND DAY($d1) BETWEEN 1 AND 15) OR
+                (DATE_FORMAT($d2, '%Y-%m') = '{$currentMonth}' AND DAY($d2) BETWEEN 1 AND 15) OR
+                (DATE_FORMAT($d3, '%Y-%m') = '{$currentMonth}' AND DAY($d3) BETWEEN 1 AND 15)
+            )
+        ");
+
+    } elseif ($half == 'second') {
+
+        // Must be in month AND not in first half
+        $query->whereRaw("
+            (
+                (DATE_FORMAT($d1, '%Y-%m') = '{$currentMonth}' AND DAY($d1) BETWEEN 16 AND 31) OR
+                (DATE_FORMAT($d2, '%Y-%m') = '{$currentMonth}' AND DAY($d2) BETWEEN 16 AND 31) OR
+                (DATE_FORMAT($d3, '%Y-%m') = '{$currentMonth}' AND DAY($d3) BETWEEN 16 AND 31)
+            )
+        ");
+
+        // Exclude if any first-half exists (priority)
+        $query->whereRaw("
+            NOT (
+                (DATE_FORMAT($d1, '%Y-%m') = '{$currentMonth}' AND DAY($d1) BETWEEN 1 AND 15) OR
+                (DATE_FORMAT($d2, '%Y-%m') = '{$currentMonth}' AND DAY($d2) BETWEEN 1 AND 15) OR
+                (DATE_FORMAT($d3, '%Y-%m') = '{$currentMonth}' AND DAY($d3) BETWEEN 1 AND 15)
+            )
+        ");
+    }
+}
+
+        $query->groupBy('hlil.line_id', 'hl.hr_line_name', 'hl.serial')
+            ->orderBy('hl.serial', 'asc');
+
+        return $query->get();
     }
 }

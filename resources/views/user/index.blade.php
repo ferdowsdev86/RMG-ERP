@@ -799,13 +799,21 @@
                                                     <a href="{{ url("commercial/management-reports/builder?report_type=monthly_receivable_as_per_plan&type&from_date=$start_date&to_date=$end_date") }}">Monthly Receivable As Per Plan</a>
                                                 </li>
                                                 
-                                                <li>
+                                                {{-- <li>
                                                   @php
                                                     $from_date = date('Y-m-01');
                                                     $to_date = date('Y-m-t',strtotime($from_date.' +2 month'));
                                                     $year = date('Y');
                                                   @endphp
                                                   <a href="{{ url("commercial/management-reports/builder?report_type=monthly_receivable_payable&from_date=$from_date&to_date=$to_date") }}">Monthly Receivable Vs Payable</a>
+                                                </li> --}}
+                                                <li>
+                                                  @php
+                                                    $from_date = date('Y-m-01');
+                                                    $to_date = date('Y-m-t',strtotime($from_date.' +2 month'));
+                                                    $year = date('Y');
+                                                  @endphp
+                                                  <a href="{{ url("commercial/management-reports/builder?report_type=fund_position_forecasting_report&from_date=$from_date&to_date=$to_date") }}">Fund Position Forecasting Report</a>
                                                 </li>
                                                 <li>
                                                   <a href="{{ url("commercial/management-reports/builder?report_type=export_challan_vs_invoice&type=1&unit_type=1&date_type=1&year=$year") }}">Monthly/Yearly Export Summary</a>
@@ -903,6 +911,9 @@
                                                 </li>
                                                 <li>
                                                     <a href="{{ url('/cutting-reconciliation-report') }}">Cutting Reconciliation Report</a>
+                                                </li>
+                                                <li>
+                                                    <a href="{{ url('/fabric-saved-excess-report') }}">Fabric Saved/Excess Report</a>
                                                 </li>
                                             </ul>
                                         </div>
@@ -2040,6 +2051,20 @@
                                                     </div>
                                                       <div class="feature-icon-small">
                                                           <h5>Cutting Reconciliation Report</h5>
+                                                      </div>
+                                                  </div>
+                                                </a>
+                                            </div>
+                                            @endif
+                                            @if($user->can('Fabric Saved Report'))
+                                            <div class="col-sm-25  ml-4 mr-0">
+                                                <a href="{{ url('/fabric-saved-excess-report') }}">
+                                                  <div class="feature-effect-box wow fadeInUp" data-wow-duration="0.4s">
+                                                    <div class="feature-i-small iq-bg-danger d-block mauto custom-menu-item-mobile">
+                                                      <i class="las la-file-invoice"></i>
+                                                    </div>
+                                                      <div class="feature-icon-small">
+                                                          <h5>Fabric Saved/Excess Report</h5>
                                                       </div>
                                                   </div>
                                                 </a>

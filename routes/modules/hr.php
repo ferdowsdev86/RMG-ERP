@@ -931,10 +931,12 @@ Route::post('/employee-allocations/store', 'Hr\Setup\EmployeeAllocationControlle
 Route::get('/hr/payroll/incentive-allocations-list', 'Hr\Setup\EmployeeAllocationController@list')->name('incentive.allocations.list');
 Route::get('/hr/payroll/incentive-allocations-sheet/{id}', 'Hr\Setup\EmployeeAllocationController@sheet')->name('incentive.allocations.sheet');
 Route::get('/hr/payroll/incentive-allocations-edit/{id}', 'Hr\Setup\EmployeeAllocationController@edit')->name('employee.allocations.edit');
+Route::get('/hr/payroll/incentive-summary-report', 'Hr\Setup\EmployeeAllocationController@report')->name('employee.allocations.report');
 Route::post('/employee-allocations/update', 'Hr\Setup\EmployeeAllocationController@update')->name('employee.allocations.update');
 Route::get('/get-employees', 'Hr\Setup\EmployeeAllocationController@getEmployees')->name('get.employees');
 Route::get('/get-trades', 'Hr\Setup\EmployeeAllocationController@getTrades')->name('get.trades');
 Route::get('/get-lines', 'Hr\Setup\EmployeeAllocationController@getLine')->name('get.lines');
+Route::get('/get-floors', 'Hr\Setup\EmployeeAllocationController@getFloor')->name('get.floors');
 
 Route::post('/check-employee-attendance', 'Hr\Setup\EmployeeAllocationController@checkAttendance')->name('check.employee.attendance');
 Route::post('/check-employee-trade', 'Hr\Setup\EmployeeAllocationController@checkTrade')->name('check.employee.trade');

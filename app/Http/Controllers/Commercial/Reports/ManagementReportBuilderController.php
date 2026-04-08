@@ -3550,7 +3550,7 @@ class ManagementReportBuilderController extends Controller
 
         // dd($months, $month_wise_total, $grand_total, $total_invoice, $total_bl, $total_received, $total_po, $total_order);
 
-        return compact('months','month_wise_total','grand_total','total_invoice','total_bl','total_received','total_po','total_order');
+        return compact('months','month_wise_total','grand_total','total_invoice','total_bl','total_received','total_po','total_order', 'total_payable', 'total_discount', 'total_receivable');
     }
 
     private function monthly_payable()

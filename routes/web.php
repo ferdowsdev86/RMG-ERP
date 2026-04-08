@@ -239,6 +239,10 @@ Route::group(['middleware' => 'auth'], function(){
     Route::post('cutting-reconciliation-report/update-part-replaced-qty','CuttingReconciliationReportController@updatePartReplacedQty');
     Route::post('cutting-reconciliation-laysheet-data-update','CuttingReconciliationReportController@updateLaysheetData');
 
+	
+    Route::get('fabric-saved-excess-report','FabricSavedExcessReportController@index');
+    Route::get('fabric-saved-excess-report-data','FabricSavedExcessReportController@dashboardData');
+
     Route::get('order-reconciliation-report','OrderReconciliationReportController@index');
     Route::get('order-reconciliation-report-data','OrderReconciliationReportController@dashboardData');
 

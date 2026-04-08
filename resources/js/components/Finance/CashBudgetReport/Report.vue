@@ -85,18 +85,14 @@
               <table class="table table-bordered">
                 <thead>
                   <tr>
-                    <th class="text-center py-1 bg-primary" rowspan="2">Sl</th>
-                    <th class="text-center py-1 bg-primary" rowspan="2" v-if="!filter.unit_id.includes(-1)">Unit</th>
-                    <th class="text-center py-1 bg-primary" rowspan="2">Department</th>
-                    <th class="text-center py-1 bg-primary" rowspan="2">Ledger Head</th>
-                    <th class="text-center py-1 bg-primary" colspan="3">
-                      {{ selectedMonth }}
-                    </th>
+                    <th class="text-center" :colspan="!filter.unit_id.includes(-1) ? 5 : 4">{{ selectedMonth }}</th>
                   </tr>
                   <tr>
-                    <th class="text-center py-1 bg-info">Budget</th>
-                    <th class="text-center py-1 bg-success">Original</th>
-                    <th class="text-center py-1 bg-info">Balance</th>
+                    <th class="text-center py-1 bg-primary">Sl</th>
+                    <th class="text-center py-1 bg-primary" v-if="!filter.unit_id.includes(-1)">Unit</th>
+                    <th class="text-center py-1 bg-primary">Department</th>
+                    <th class="text-center py-1 bg-primary">Ledger Head</th>
+                    <th class="text-center py-1 bg-primary">Amount</th>
                   </tr>
                 </thead>
                 <tbody>
@@ -106,15 +102,14 @@
                     <td>{{ dt.department }}</td>
                     <td>[{{ dt.code }}] {{ dt.name }}</td>
                     <td class="text-right">{{ numberFormat(dt.approved_amount) }}</td>
-                    <td class="text-right">{{ numberFormat(dt.actual_amount) }}</td>
-                    <td class="text-right">{{ numberFormat(dt.balance_amount) }}</td>
+                    <!-- <td class="text-right">{{ numberFormat(dt.actual_amount) }}</td>
+                    <td class="text-right">{{ numberFormat(dt.balance_amount) }}</td> -->
                   </tr>
                   <tr>
-                    <td class="text-center" colspan="4" v-if="!filter.unit_id.includes(-1)">Total</td>
-                    <td class="text-center" colspan="3" v-else>Total</td>
+                    <td class="text-center" :colspan="!filter.unit_id.includes(-1) ? 4 : 3">Total</td>
                     <td class="text-right">{{ numberFormat(total_approved_amount) }}</td>
-                    <td class="text-right">{{ numberFormat(total_actual_amount) }}</td>
-                    <td class="text-right">{{ numberFormat(total_balance_amount) }}</td>
+                    <!-- <td class="text-right">{{ numberFormat(total_actual_amount) }}</td>
+                    <td class="text-right">{{ numberFormat(total_balance_amount) }}</td> -->
                   </tr>
                 </tbody>
               </table>

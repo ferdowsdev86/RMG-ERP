@@ -26,6 +26,7 @@ Route::prefix('/accounting')->as('accounting.')->group(function (){
     //bill submitted but not yet audited
     Route::get('bill-submitted-but-not-audited', 'BillTracking\BillTrackingController@billSubmittedButNotAudited');
     //budget
+    Route::get('budget', 'Myaccounting\BudgetController@index');
     Route::get('budget/transfer', 'Myaccounting\BudgetController@budgetTransfer');
     Route::get('budget/transfer-data', 'Myaccounting\BudgetController@budgetTransferData');
     Route::get('budget/input', 'Myaccounting\BudgetController@budgetInput');

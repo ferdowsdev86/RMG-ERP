@@ -86,8 +86,10 @@
 
             @media print {
                 @page {
-                    size: A4 portrait; /* Changed to landscape for more horizontal space */
+                    size: A4 portrait;
+                    /* Changed to landscape for more horizontal space */
                     margin: 1cm;
+
                 }
 
                 .no-print,
@@ -95,6 +97,11 @@
                 .iq-footer,
                 .btn {
                     display: none !important;
+                }
+
+                * {
+                    background: transparent !important;
+                    background-image: none !important;
                 }
 
                 .main-content {
@@ -120,33 +127,35 @@
                     border: none;
                 }
 
-                table#allocationTable {
-                    width: 100%;
-                    table-layout: auto;
-                    font-size: 10px;
-                    page-break-inside: auto;
+                table#allocationTable,
+                table#allocationTable th,
+                table#allocationTable td {
+                    border: 1px solid #000 !important;
+                    border-color: #000 !important;
+                    -webkit-print-color-adjust: exact !important;
+                    print-color-adjust: exact !important;
+                    color-adjust: exact !important;
+                    padding: 4px 2px !important;
+                    line-height: 0.5cm;
                 }
 
-                table#allocationTable th {
-                    margin-top: 40px;
-                    font: 8px;
+                /* Ensure header borders are also black */
+                table#allocationTable thead th {
+                    border: 1px solid #000 !important;
+                    border-color: #000 !important;
+                    background-color: #f2f2f2 !important;
+                    -webkit-print-color-adjust: exact !important;
+                    print-color-adjust: exact !important;
+
                 }
 
-                table#allocationTable td{
-                    white-space: nowrap; /* Keep no-wrap in print */
-                }
-
-                thead {
-                    display: table-header-group;
-                }
-
-                tr {
+                /* Table row borders and page break handling */
+                table#allocationTable tbody tr {
                     page-break-inside: avoid;
+                    page-break-after: auto;
                 }
-                .row {
-                    display: flex;
-                    flex-wrap: wrap;
-                }
+
+
 
                 .col-md-8 {
                     width: 66%;
@@ -162,9 +171,6 @@
     @endpush
 
     <div class="main-content bg-white">
-        <a href="{{ route('incentive.allocations.list') }}" class="btn btn-primary btn-lg px-5 py-3">
-            <i class="fa fa-arrow-left"></i> Back to List
-        </a>
         <div class="main-content-inner">
             <div class="container-fluid">
                 <div class="header-section text-center">
@@ -180,17 +186,16 @@
                                 <!-- Left Side Column -->
                                 <div class="col-md-8">
                                     <div class="mb-2">
-                                        Line No: <span class="text-success"
+                                        <strong>Line No: </strong> <span
                                             id="lineNo">{{ $incentiveData->hr_line_name ?? '-' }}</span>
                                     </div>
                                     <div class="mb-2">
-                                        Buyer Name:
-                                        <span class="text-success" id="buyerName">{{ $incentiveData->buyers ?? '-' }}</span>
+                                        <strong> Buyer Name: </strong>
+                                        <span id="buyerName">{{ $incentiveData->buyers ?? '-' }}</span>
                                     </div>
                                     <div class="mb-2">
-                                        Style No:
-                                        <span class="text-success"
-                                            id="styleNo">{{ $incentiveData->style_nos ?? '-' }}</span>
+                                        <strong>Style No:</strong>
+                                        <span id="styleNo">{{ $incentiveData->style_nos ?? '-' }}</span>
                                     </div>
                                 </div>
 
@@ -275,7 +280,7 @@
                                     <th>{{ \Carbon\Carbon::parse($date)->format('d-m-Y') }}</th>
                                 @endforeach
                                 <th>Amount</th>
-                                <th>Remarks</th>
+                                <th>Signature</th>
                             </tr>
                         </thead>
                         <tbody>
@@ -300,7 +305,7 @@
                                             </td>
                                         @endforeach
                                         <td>{{ number_format($employee['total_amount'], 2) }} Tk</td>
-                                        <td>-</td>
+                                        <td></td>
                                     </tr>
                                 @endforeach
 
@@ -309,7 +314,7 @@
                                     <td colspan="{{ count($dates) + 4 }}" class="text-end" style="text-align: right;">GRAND
                                         TOTAL:</td>
                                     <td>{{ number_format($totalAmount, 2) }} TK</td>
-                                    <td>-</td>
+                                    <td></td>
                                 </tr>
                             @else
                                 <tr>
@@ -343,12 +348,19 @@
                 <!-- Action Buttons -->
                 <div class="row mt-4 no-print">
                     <div class="col-md-12 text-center">
+                        <a href="{{ route('incentive.allocations.list') }}" class="btn btn-primary btn-lg px-5 py-3">
+                            <i class="fa fa-arrow-left"></i> Back to List
+                        </a>
                         <button type="button" class="tn btn-success btn-lg px-5 py-3" id="excelExportBtn">
-                           <i class="fa fa-list"></i> Export to Excel
+                            <i class="fa fa-list"></i> Export to Excel
                         </button>
                         <button type="button" class="btn btn-secondary btn-lg px-5 py-3" onclick="window.print()">
                             <i class="fa fa-print"></i> Print Report
                         </button>
+                        <a href="{{ route('employee.allocation.view', $incentiveData->id) }}"
+                            class="btn btn-warning btn-lg px-5 py-3">
+                            <i class="fa fa-file"></i> Bill View
+                        </a>
                     </div>
                 </div>
             </div>

@@ -13,7 +13,8 @@
 
                         </div>
                         <div class="col-md-6 text-right py-0">
-                            <button type="button" class="btn btn-primary btn-sm text-white mr-3" @click="updateLaysheetData()"><i class="fa" :class="layRollUpdateBtnLoader ? 'fa-spinner fa-spin' : 'fa-save'"></i> Update</button>
+                            <strong class="total-fabric">Total Fabric: {{ laysheet_data.total_actual_fabric_qty }} Yds</strong>
+                            <!-- <button type="button" class="btn btn-primary btn-sm text-white mr-3" @click="updateLaysheetData()"><i class="fa" :class="layRollUpdateBtnLoader ? 'fa-spinner fa-spin' : 'fa-save'"></i> Update</button> -->
                             <button type="button" class="btn btn-sm btn-success hidden-print pull-right"
                                 @click="excelDetailsDownload()" data-toggle="tooltip" data-placement="top" title="Download Excel"
                                 data-original-title="Excel Download">
@@ -67,23 +68,21 @@
                                             <th>Lay</th>
                                             <th>Used (Yds)</th>
                                             <th>End Bit (Yds)</th>
-                                            <th>Actual Qty (Yds)</th>
                                             <th>Access(+)/<br>Short(-) (Yds)</th>
-
-                                            <th>Replaced Part</th>
+                                            <!-- <th>Replaced Part</th>
                                             <th>Total Panel</th>
                                             <th>Defect Panel</th>
                                             <th>Defect (%)</th>
                                             <th>Extra Roll No</th>
                                             <th>Before Replaced Qty (Yds)</th>
-                                            <th>Replaced Qty (Yds)</th>
+                                            <th>Replaced Qty (Yds)</th> -->
                                             <th>Final End Bit (Yds)</th>
                                         </tr>
                                     </thead>
                                     <tbody>
                                             <template v-if="laysheet_data.laysheet.flatMap(item => item.rolls).length === 0">
                                                 <tr>
-                                                    <td colspan="26" class="text-center text-danger"><b>No Data Found</b></td>
+                                                    <td colspan="17" class="text-center text-danger"><b>No Data Found</b></td>
                                                 </tr>
                                             </template>
                                             <template v-else>
@@ -93,40 +92,22 @@
                                                     <td><input type="text" v-model="search.cut_no" style="width: 80px;" class="form-control"></td>
                                                     <td colspan="5"></td>
                                                     <td><input type="text" v-model="search.roll_no" class="form-control"></td>
-                                                    <td colspan="16">
+                                                    <td colspan="8">
                                                         <button type="button" @click="resetSearch()" class="btn btn-sm btn-danger"><i class="fa fa-undo"></i>Reset</button>
                                                     </td>
                                                 </tr>
-                                                <tr class="sticky-head3 bg-white">
-                                                    <td style="text-align: center;" colspan="7"><b>Grand Total
-                                                        <!-- ({{ laysheet_data.laysheet.flatMap(l => l.rolls).reduce((total,{used_qty}) => parseFloat(total)+parseFloat(used_qty||0),0) +
-                                                        laysheet_data.laysheet.flatMap(l => l.rolls).reduce((total,{replaced_qty}) => parseFloat(total)+parseFloat(replaced_qty||0),0) +
-                                                        Object.values(laysheet_data.rolls).reduce((total,{roll_final_end_bit}) => parseFloat(total)+parseFloat(roll_final_end_bit||0),0) }}
-                                                        Yds) -->
-                                                        ({{ parseFloat(laysheet_data.total_actual_roll_qty + laysheet_data.unused_rolls.reduce((total,{qty}) => parseFloat(total)+parseFloat(qty||0),0)).toFixed(2)  }} Yds)
-                                                        &nbsp;
-                                                        &nbsp;
-                                                        &nbsp;
-                                                    </b>
-                                                    </td>
-                                                    <td style="text-align: center;" colspan="5"><b>Total Part Replaced
-                                                        ({{ item.replaced_qty }} Yds)
-                                                        &nbsp;
-                                                        &nbsp;
-                                                        &nbsp;
-                                                    </b>
-                                                    </td>
+                                                <tr class="sticky-head3 table-success">
+                                                    <td style="text-align: right;" colspan="12"><b>Grand Total</b></td>
 
                                                     <td style="text-align: center;">
                                                         <b>{{ laysheet_data.laysheet.flatMap(l => l.rolls).reduce((total,{lay}) => parseFloat(total)+parseFloat(lay||0),0) }}</b>
                                                     </td>
                                                     <td style="text-align: center;">
-                                                        <b>{{ (laysheet_data.laysheet.flatMap(l => l.rolls).reduce((total,{used_qty}) => parseFloat(total)+parseFloat(used_qty||0),0)).toFixed(2) }}</b>
+                                                        <b>{{ (laysheet_data.total_used_qty).toFixed(2) }}</b>
                                                     </td>
-                                                    <td style="text-align: center;"></td>
+                                                    <td style="text-align: center;" colspan="2"></td>
 
-                                                    <td style="text-align: center;"  class="table-success"><b>{{ laysheet_data.total_actual_roll_qty }}</b></td>
-                                                    <td style="text-align: center;">
+                                                    <!-- <td style="text-align: center;">
                                                         <b>{{ (laysheet_data.laysheet.flatMap(l => l.rolls).reduce((total,{short_qty}) => parseFloat(total)+parseFloat(short_qty||0),0)).toFixed(2) }}</b>
                                                     </td>
                                                     <td style="text-align: center;" colspan="2"></td>
@@ -136,9 +117,9 @@
                                                     <td style="text-align: center;" colspan="3"></td>
                                                     <td style="text-align: center;">
                                                         <b>{{ laysheet_data.laysheet.flatMap(l => l.rolls).reduce((total,{replaced_qty}) => parseFloat(total)+parseFloat(replaced_qty||0),0) }}</b>
-                                                    </td>
+                                                    </td> -->
                                                     <td style="text-align: center;">
-                                                        <b>{{ Object.values(laysheet_data.rolls).reduce((total,{roll_final_end_bit,extra_roll_final_end_bit}) => parseFloat(total)+(parseFloat(roll_final_end_bit||0)+parseFloat(extra_roll_final_end_bit||0)),0) }}</b>
+                                                        <b>{{ (laysheet_data.total_end_bit).toFixed(2) }}</b>
                                                     </td>
                                                 </tr>
                                                 <template v-for="(laysheet,i) in layshetData">
@@ -182,9 +163,9 @@
                                                             <td style="text-align: center;background: #deffb8;">{{ roll.used_qty }}</td>
                                                             <td style="text-align: center;background: #ffd8b4;">{{ roll.remaining_qty }}</td>
                                                         </template>
-                                                        <td style="text-align: center;">{{ parseFloat(roll.actual_qty).toFixed(2) }}</td>
+                                                        <!-- <td style="text-align: center;">{{ parseFloat(roll.actual_qty).toFixed(2) }}</td> -->
                                                         <td style="text-align: center;">{{ parseFloat(roll.short_qty).toFixed(2) }}</td>
-                                                        <td style="text-align: center;">{{ roll.part }}</td>
+                                                        <!-- <td style="text-align: center;">{{ roll.part }}</td>
                                                         <td style="text-align: center;">
                                                             {{ roll.total_fabric_cutting_qty*4 }}</td>
                                                         <td style="text-align: center;">{{ roll.defect_panel }}</td>
@@ -195,9 +176,9 @@
                                                             {{ roll.extra_roll_no ? (roll.extra_roll_no+' ('+roll.extra_roll_qty+' Yds)') : '' }}
                                                         </td>
                                                         <td style="text-align: center;">{{ roll.part_stock_qty || 0 }}</td>
-                                                        <td style="text-align: center;">{{ roll.replaced_qty ||0 }}</td>
+                                                        <td style="text-align: center;">{{ roll.replaced_qty ||0 }}</td> -->
                                                         <td style="text-align: center;">
-                                                            {{ parseInt(laysheet_data.rolls[roll.roll_no].ls_id) === parseInt(roll.ls_id) ? laysheet_data.rolls[roll.roll_no].roll_final_end_bit : 0 }}
+                                                            {{ roll.final_end_bit }}
                                                         </td>
                                                     </tr>
                                                     <tr :key="i">
@@ -211,18 +192,18 @@
                                                         </td>
                                                         <td style="text-align: center;"></td>
                                                         <td style="text-align: center;"></td>
-                                                        <td style="text-align: center;">
+                                                        <td style="text-align: center;"></td>
+                                                        <!-- <td style="text-align: center;">
                                                             <b>{{ (laysheet.rolls.reduce((total,{short_qty}) => parseFloat(total)+parseFloat(short_qty||0),0)).toFixed(2) }}</b>
                                                         </td>
                                                         <td style="text-align: center;" colspan="2"></td>
                                                         <td style="text-align: center;">
                                                             <b>{{ laysheet.rolls.reduce((total,{defect_panel}) => parseFloat(total)+parseFloat(defect_panel||0),0) }}</b>
                                                         </td>
-                                                        <td style="text-align: center;" colspan="3"></td>
-                                                        <td style="text-align: center;">
+                                                        <td style="text-align: center;" colspan="3"></td> -->
+                                                        <!-- <td style="text-align: center;">
                                                             <b>{{ laysheet.rolls.reduce((total,{replaced_qty}) => parseFloat(total)+parseFloat(replaced_qty||0),0) }}</b>
-                                                        </td>
-                                                        <td></td>
+                                                        </td> -->
                                                     </tr>
                                                 </template>
                                             </template>
@@ -407,16 +388,20 @@ export default {
 }
 .sticky-head2{
     position:sticky;
-    top:96px;
+    top:74px;
     color: #000;
     background: #fff !important;
     z-index: 999;
 }
 .sticky-head3{
     position:sticky;
-    top:137px;
+    top:115px;
     color: #000;
     background: #fff !important;
     z-index: 999;
+}
+.total-fabric{
+    margin-right: 20px;
+    font-size: 15px;
 }
 </style>

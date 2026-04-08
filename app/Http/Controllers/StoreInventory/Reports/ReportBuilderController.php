@@ -4532,6 +4532,74 @@ class ReportBuilderController extends Controller
             ->get()
             ->keyBy('wb_key');
 
+        $cuttingReturnRelocationOnly = DB::table('mbm_store_inventory.st_return_roll as rr')
+            ->leftJoin('mbm_store_inventory.st_return as r', 'r.id', 'rr.return_id')
+            ->leftJoin('mbm_store_inventory.fabric_color_rolls as f', 'f.roll_no', '=', 'rr.roll_no')
+            ->leftJoin('mbm_store_inventory.st_inventory as i', 'i.roll', '=', 'rr.roll_no')
+            ->leftJoin('mbm_store_inventory.st_bin as b', 'f.bin_id', '=', 'b.id')
+            ->leftJoin('mr_order_entry as o1', 'i.order_id', '=', 'o1.order_id')
+            ->leftJoin('mr_order_entry as o2', 'f.order_id', '=', 'o2.order_id')
+            ->leftJoin('mr_order_entry as o3', 'f.gi_order_id', '=', 'o3.order_id')
+            ->leftJoin('mbm_store_inventory.gate_in as gi', 'gi.id', '=', 'f.gi_id')
+            ->selectRaw("
+                COALESCE(o1.mr_buyer_b_id, o2.mr_buyer_b_id, o3.mr_buyer_b_id) AS buyer_id,
+                COALESCE(b.warehouse_id, 0) AS warehouse_id,
+                
+                -- Total
+                SUM(rr.qty) AS total_qty,
+                COUNT(rr.roll_no) AS total_roll,
+                GROUP_CONCAT(DISTINCT rr.roll_no SEPARATOR ', ') AS roll_no,
+                
+                -- Key for grouping
+                CONCAT_WS('_', COALESCE(b.warehouse_id, 0), COALESCE(o1.mr_buyer_b_id, o2.mr_buyer_b_id, o3.mr_buyer_b_id)) AS wb_key,
+
+                -- OTHER
+                SUM(CASE WHEN f.item_id NOT IN (" . implode(',', $items) . ") THEN rr.qty ELSE 0 END) AS other_total_yds,
+
+                -- FABRIC
+                GROUP_CONCAT(DISTINCT CASE WHEN f.item_id IN (" . implode(',', $fabrics) . ") THEN rr.roll_no END SEPARATOR ', ') AS fabric_roll_no,
+                SUM(CASE WHEN f.item_id IN (" . implode(',', $fabrics) . ") THEN rr.qty ELSE 0 END) AS fabric_total_yds,
+                COUNT(DISTINCT CASE WHEN f.item_id IN (" . implode(',', $fabrics) . ") THEN rr.roll_no END) AS fabric_roll_count,
+
+                -- POCKETING
+                GROUP_CONCAT(DISTINCT CASE WHEN f.item_id IN (" . implode(',', $pocketings) . ") THEN rr.roll_no END SEPARATOR ', ') AS pocketing_roll_no,
+                SUM(CASE WHEN f.item_id IN (" . implode(',', $pocketings) . ") THEN rr.qty ELSE 0 END) AS pocketing_total_yds,
+                COUNT(DISTINCT CASE WHEN f.item_id IN (" . implode(',', $pocketings) . ") THEN rr.roll_no END) AS pocketing_roll_count,
+
+                -- INTERLINING
+                GROUP_CONCAT(DISTINCT CASE WHEN f.item_id IN (" . implode(',', $interlinings) . ") THEN rr.roll_no END SEPARATOR ', ') AS interlining_roll_no,
+                SUM(CASE WHEN f.item_id IN (" . implode(',', $interlinings) . ") THEN rr.qty ELSE 0 END) AS interlining_total_yds,
+                COUNT(DISTINCT CASE WHEN f.item_id IN (" . implode(',', $interlinings) . ") THEN rr.roll_no END) AS interlining_roll_count
+            ")
+            ->when(isset($fromDate) && $fromDate != '', function ($q) use ($fromDate, $toDate) {
+                $q->whereBetween('r.issue_date', [$fromDate, $toDate]); // assuming issue_date is return date
+            })
+            ->when(!empty($input['unit'] ?? []), function ($q) use ($input) {
+                $q->whereIn('r.unit_id', (array)$input['unit']);
+            })
+            // ->when(isset($input['unit']) && in_array(2, (array)$input['unit']), function ($q) {
+            //     $q->where('f.checked', 1);
+            // })
+            ->when(!empty($input['buyers'] ?? []), function ($q) use ($input) {
+                $q->where(function ($qq) use ($input) {
+                    $qq->whereIn('o1.mr_buyer_b_id', (array)$input['buyers'])
+                    ->orWhereIn('o2.mr_buyer_b_id', (array)$input['buyers'])
+                    ->orWhereIn('o3.mr_buyer_b_id', (array)$input['buyers']);
+                });
+            })
+            ->when(!empty($input['warehouse_id'] ?? []), function ($q) use ($input) {
+                $q->whereIn('b.warehouse_id', (array)$input['warehouse_id']);
+            })
+            ->when(!empty($input['bin_id'] ?? []), function ($q) use ($input) {
+                $q->whereIn('f.bin_id', (array)$input['bin_id']);
+            })
+            ->where('gi.packing_status', 2)
+            ->whereNotNull('f.gi_id') // safety
+            ->where('r.issue_no', 'like', 'A%')
+            ->groupBy('wb_key')
+            ->get()
+            ->keyBy('wb_key');
+
         // Fetch issued rolls with created_at
         $issuedRolls = DB::table('mbm_store_inventory.st_issue_roll as sir')
             ->join('mbm_store_inventory.st_issue_details as sid', 'sir.issue_details_id', 'sid.id')
@@ -4990,6 +5058,16 @@ class ReportBuilderController extends Controller
                 $currenctIssuePocketingCount = $dateRangeRollWarehouseBuyerPocketingCount[$wb_key] ?? 0;
                 $currenctIssueInterlining = $dateRangeRollWarehouseBuyerInterlining[$wb_key] ?? 0;
                 $currenctIssueInterliningCount = $dateRangeRollWarehouseBuyerInterliningCount[$wb_key] ?? 0;
+
+                if (isset($cuttingReturnRelocationOnly[$wb_key])) {
+                    // dd('lok');
+                    $currenctIssueFabric = $currenctIssueFabric - $cuttingReturnRelocationOnly[$wb_key]->fabric_total_yds;
+                    $currenctIssueFabricCount = $currenctIssueFabricCount - $cuttingReturnRelocationOnly[$wb_key]->fabric_roll_count;
+                    $currenctIssuePocketing = $currenctIssuePocketing - $cuttingReturnRelocationOnly[$wb_key]->pocketing_total_yds;
+                    $currenctIssuePocketingCount = $currenctIssuePocketingCount - $cuttingReturnRelocationOnly[$wb_key]->pocketing_roll_count;
+                    $currenctIssueInterlining = $currenctIssueInterlining - $cuttingReturnRelocationOnly[$wb_key]->interlining_total_yds;
+                    $currenctIssueInterliningCount = $currenctIssueInterliningCount - $cuttingReturnRelocationOnly[$wb_key]->interlining_roll_count;
+                }
                 
                 $currenct_gsl_issue = $dateRangeGSLIssue[$wb_key]['total_qty'] ?? 0;
                 // if ($wb_key == '2_44') {
@@ -5027,6 +5105,16 @@ class ReportBuilderController extends Controller
                 $issuedFabricCount = $rollIssue[$wb_key]->fabric_roll_count ?? 0;
                 $issuedPocketingCount = $rollIssue[$wb_key]->pocketing_roll_count ?? 0;
                 $issuedInterliningCount = $rollIssue[$wb_key]->interlining_roll_count ?? 0;
+                if (isset($cuttingReturnRelocationOnly[$wb_key])) {
+                    // dd('lok');
+                    $issuedFabric = $issuedFabric - $cuttingReturnRelocationOnly[$wb_key]->fabric_total_yds;
+                    $issuedFabricCount = $issuedFabricCount - $cuttingReturnRelocationOnly[$wb_key]->fabric_roll_count;
+                    $issuedPocketing = $issuedPocketing - $cuttingReturnRelocationOnly[$wb_key]->pocketing_total_yds;
+                    $issuedPocketingCount = $issuedPocketingCount - $cuttingReturnRelocationOnly[$wb_key]->pocketing_roll_count;
+                    $issuedInterlining = $issuedInterlining - $cuttingReturnRelocationOnly[$wb_key]->interlining_total_yds;
+                    $issuedInterliningCount = $issuedInterliningCount - $cuttingReturnRelocationOnly[$wb_key]->interlining_roll_count;
+                }
+                $issued = $issuedFabric + $issuedPocketing + $issuedInterlining;
                 $issuedCount = $issuedFabricCount + $issuedPocketingCount + $issuedInterliningCount;
 
                 $gsl_issued = $currentGSLIssue[$wb_key] ?? 0; // still zero as per your logic
@@ -5127,7 +5215,7 @@ class ReportBuilderController extends Controller
                     //     $openingStock[$wb_key] = 0;
                     // }
                     // $openingStock['2_44'] = 0;
-                    $openingStockQty = (($openingStock[$wb_key] ?? 0) - $current_received) + ($currenct_issue + $currenct_gsl_issue);
+                    // $openingStockQty = (($openingStock[$wb_key] ?? 0) - $current_received) + ($currenct_issue + $currenct_gsl_issue);
 
                     
 
@@ -5173,6 +5261,16 @@ class ReportBuilderController extends Controller
                     $openingStockQtyInterliningCount = $openingStockQtyInterliningCount + ($transferFromFloatingInterliningCount + $transferFromReceivedInterliningCount) - $transferToReceivedInterliningCount;
                     
                     $openingStockQty = $openingStockQtyFabric + $openingStockQtyPocketing + $openingStockQtyInterlining;
+
+                    $openingStockQtyFabric = $openingStockItemWise[$wb_key][McatItem::ITEM_FABRIC] ?? 0;
+                    $openingStockQtyPocketing = $openingStockItemWise[$wb_key][McatItem::ITEM_POCKETING] ?? 0;
+                    $openingStockQtyInterlining = $openingStockItemWise[$wb_key][McatItem::ITEM_INTERLINING] ?? 0;
+
+                    $openingStockQty = $openingStockQtyFabric + $openingStockQtyPocketing + $openingStockQtyInterlining;
+
+                    $openingStockQtyFabricCount = $openingStockItemWise[$wb_key]['fabric_count'] ?? 0;
+                    $openingStockQtyPocketingCount = $openingStockItemWise[$wb_key]['pocketing_count'] ?? 0;
+                    $openingStockQtyInterliningCount = $openingStockItemWise[$wb_key]['interlining_count'] ?? 0;
                     // $openingStk += ($openingStock[$wb_key] ?? 0);
                     // $rcvStk += $current_received;
                     // $issStk += $currenct_issue;

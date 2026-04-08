@@ -268,7 +268,7 @@ class DashboardController extends Controller
         ->toArray();
 
         // unit wise budget manpower
-        $getBudgetMp = DB::table('hr_budget_details as bd')
+        $getBudgetMp = DB::table('hr_budget_line as bd')
             ->select('l.hr_line_floor_id', DB::raw('SUM(bd.man_power) as budget_manpower'))
             ->join('hr_budget_master as bm', 'bm.id', '=', 'bd.budget_id')
             ->join('hr_line as l', 'bd.line_id', '=', 'l.hr_line_id')

@@ -1684,25 +1684,25 @@
                                     <td class="text-right font-weight-bold">${{ numberFormat(resultData.total_order) }}</td>
                                 </tr>
                                 <tr>
-                                    <td class="left">Total</td>
-                                    <td class="text-right" v-for="(month,i) in resultData.months">${{numberFormat(month.receivable?.total)}}</td>
-                                    <td class="text-right font-weight-bold">${{ numberFormat(resultData.grand_total) }}</td>
+                                    <td class="text-center font-weight-bold">Total</td>
+                                    <td class="text-right font-weight-bold" v-for="(month,i) in resultData.months">${{numberFormat(month.receivable?.total)}}</td>
+                                    <td class="text-right font-weight-bold text-green">${{ numberFormat(resultData.total_receivable) }}</td>
                                 </tr>
                                 <tr>
                                     <td class="section" colspan="2"><b>Payable (-)</b></td>
                                     <td class="text-right" v-for="(month,i) in resultData.months">${{numberFormat(month.payable)}}</td>
-                                    <td class="text-right font-weight-bold"></td>
+                                    <td class="text-right font-weight-bold">${{ numberFormat(resultData.total_payable) }}</td>
                                 </tr>
                                 <tr>
-                                    <td class="section" colspan="2"><b>Discount/Adjustment (-)</b></td>
+                                    <td class="section" colspan="2"><b>Discount(-)</b></td>
                                     <td class="text-right" v-for="(month,i) in resultData.months">${{numberFormat(month.discount)}}</td>
-                                    <td class="text-right font-weight-bold"></td>
+                                    <td class="text-right font-weight-bold">${{ numberFormat(resultData.total_discount) }}</td>
                                 </tr>
-                                <!-- <tr>
+                                <tr>
                                     <td class="section" colspan="2"><b>Adjustment (+)</b></td>
                                     <td class="text-right" v-for="(month,i) in resultData.months">${{numberFormat(month.adjustment)}}</td>
-                                    <td class="text-right font-weight-bold"></td>
-                                </tr> -->
+                                    <td class="text-right font-weight-bold">${{ numberFormat(resultData.total_adjustment) }}</td>
+                                </tr>
                                 <!-- Grand Total -->
                                 <tr class="bg-primary">
                                     <td colspan="2"><b>Grand Total</b></td>

@@ -490,7 +490,7 @@ class BudgetController extends Controller
             ->where('unit_id', $unit_id)
             ->where('cbe.budget_input_by', $user_id)
             ->get();
-            $master_id = $master_record ? $master_record[0]->id : $req->master_id;
+            $master_id = count($master_record) > 0 ? $master_record[0]->id : $req->master_id;
             $master = CashBudgetTransfer::find($master_id);
             if (!$master) {
                 return response()->json(['message' => 'Master record not found'], 404);
@@ -575,6 +575,7 @@ class BudgetController extends Controller
                         $child->status = 1;
                     } else if ($req->action == 'input') {
                         $child->budget_amount = $budget_amount;
+                        $child->status = 3;
                     }
 
                     if (!$child->save()) {

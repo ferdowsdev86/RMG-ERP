@@ -302,6 +302,35 @@ class DashboardReportController extends Controller
             dd($sewopr, $finiopr, $revitOpr, $cpuOpr, $embOpr);
             dd(collect($unitWise[2])->where('is_operator', 1)->count());*/
 
+            $getBudget = DB::table('hr_budget_master as bm')
+                ->selectRaw('
+                    bm.unit_id,bd.department_id, bd.section_id, bd.sub_section_id,
+                    ot_emp,
+                    non_ot_emp,
+                    (ot_emp + non_ot_emp) as total_emp,
+                    CONCAT_WS("-", bm.unit_id, bd.department_id, bd.section_id, bd.sub_section_id) as budget_key
+                ')
+                ->leftJoin('hr_budget_details as bd', 'bm.id', '=', 'bd.budget_id')
+                ->whereNull('bm.end_date')
+                ->whereIn('bm.unit_id', $units)
+                ->get();
+            $unitBudet = collect($getBudget)->groupBy('unit_id')
+                ->map(function($u){
+                    return [
+                        'total_ot_emp' => $u->sum('ot_emp'),
+                        'total_non_ot_emp' => $u->sum('non_ot_emp'),
+                        'total_emp' => $u->sum('total_emp'),
+                    ];
+                });
+            $keyWiseBudet = collect($getBudget)->groupBy('budget_key')
+                ->map(function($u){
+                    return [
+                        'total_ot_emp' => $u->sum('ot_emp'),
+                        'total_non_ot_emp' => $u->sum('non_ot_emp'),
+                        'total_emp' => $u->sum('total_emp'),
+                    ];
+                });
+
             $unitWiseGender = $unitWise->map(fn ($u) => $u->countBy('gender'));
             $unitWiseOtNonOt = $unitWise->map(fn ($u) => $u->countBy('as_ot'));
             
@@ -328,21 +357,8 @@ class DashboardReportController extends Controller
                 });
             });
             // dd($unitWiseDepartment);
-            $getBudget = DB::table('hr_budget_master as bm')
-                ->selectRaw('
-                    bm.unit_id,
-                    SUM(ot_emp) as total_ot_emp,
-                    SUM(non_ot_emp) as total_non_ot_emp,
-                    SUM(ot_emp+non_ot_emp) as total_emp
-                ')
-                ->leftJoin('hr_budget_details as bd', 'bm.id', 'bd.budget_id')
-                ->whereNull('bm.end_date')
-                ->whereIn('bm.unit_id', $units)
-                ->groupBy('bm.unit_id')
-                ->get()
-                ->keyBy('unit_id');
 
-            $unitWiseEmp = $unitWise->map(function($u, $uk)use($getBudget){
+            $unitWiseEmp = $unitWise->map(function($u, $uk)use($unitBudet){
                 $absent = $u->where('att_status','a')->count();
                 $operatorAbsent = $u->where('is_operator', 1)->where('att_status','a')->count();
                 $totalOperator = $u->where('is_operator', 1)->count();
@@ -380,7 +396,7 @@ class DashboardReportController extends Controller
                     'employees'       => $total,
                     'operator'        => $totalOperator,
                     'present_operator'=> $totalPresentOperator,
-                    'budget'          => isset($getBudget[$uk])?$getBudget[$uk]->total_emp:0,
+                    'budget'          => isset($unitBudet[$uk])?$unitBudet[$uk]['total_emp']:0,
                     'total_salary'    => $u->sum('gross'),
                     'present_salary'  => $u->where('att_status','!=','a')->sum('gross'),
                     'absent_salary'   => $u->where('att_status','a')->sum('gross'),
@@ -462,28 +478,28 @@ class DashboardReportController extends Controller
                 });
 
             });
-            
+
             // department summary
             $getDepartmentSummary = $unitWise->map(function ($unitRows, $unitId)
-                use ($getUnit, $departments, $sections, $subSections) {
+                use ($getUnit, $departments, $sections, $subSections, $keyWiseBudet) {
 
                 $unitRowspan = 0;
 
                 $departmentData = $unitRows
                     ->groupBy('new_department_id')
                     ->map(function ($deptRows, $deptId)
-                        use ($departments, $sections, $subSections, &$unitRowspan) {
+                        use ($departments, $sections, $subSections, &$unitRowspan, $unitId, $keyWiseBudet) {
 
                         $deptRowspan = 0;
 
                         $sectionData = $deptRows
                             ->groupBy('new_section_id')
                             ->map(function ($secRows, $secId)
-                                use ($sections, $subSections, $deptId, &$deptRowspan) {
+                                use ($sections, $subSections, $deptId, &$deptRowspan, $unitId, $keyWiseBudet) {
 
                                 $subSectionData = $secRows
                                     ->groupBy('new_subsection_id')
-                                    ->map(function ($subRows, $subId) use ($subSections, $deptId, $secId) {
+                                    ->map(function ($subRows, $subId) use ($subSections, $unitId, $deptId, $secId, $keyWiseBudet) {
                                         // dd($subRows, $subId, $subSections);
                                         $count = $subRows->count();
 
@@ -497,6 +513,8 @@ class DashboardReportController extends Controller
                                         $salary = $subRowsCollect->sum('gross');
                                         $absent_salary = $subRowsCollect->where('att_status', 'a')->sum('gross');
                                         $absent_pct = ($absent*100)/$count;
+                                        $budget = $keyWiseBudet[$unitId.'-'.$deptId.'-'.$secId.'-'.$subId]??[];
+                                        
                                         $subSectionData = (object)[
                                             'subsection_id'   => $subId,
                                             'name'            => ($subSections[$subId] ?? '(Blank)'),
@@ -514,7 +532,10 @@ class DashboardReportController extends Controller
                                             'night_absent' => $nightAbsent,
                                             'holiday_leave' => $leave,
                                             'absent_pct' => number_format($absent_pct, 2),
-                                            'absent_salary' => $absent_salary
+                                            'absent_salary' => $absent_salary,
+                                            'total_budget' => $budget['total_emp']??0,
+                                            'total_ot_budget' => $budget['total_ot_emp']??0,
+                                            'total_non_ot_budget' => $budget['total_non_ot_emp']??0,
                                         ];
                                         $subSectionData->is_operator = 0;
                                         if(in_array($deptId, [76, 77]) && in_array($secId, [16])) {
@@ -1403,11 +1424,11 @@ class DashboardReportController extends Controller
                 ->pluck('absent_list')
                 ->flatten(1)
                 ->values();
-
+            // dd($request->absent_data);
             $getFloor = collect(floor_by_id())->pluck('hr_floor_name', 'hr_floor_id');
             $getLine  = collect(line_by_id())->pluck('hr_line_name', 'hr_line_id');
             $getDepartment = DB::table('hr_department_new')->pluck('hr_department_name', 'hr_department_id');
-            
+
             $category = $request->category;
 
             // LINE WISE (your current)

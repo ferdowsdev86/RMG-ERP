@@ -460,6 +460,7 @@
                                             <th class="center vertical-align">Department</th>
                                             <th class="center vertical-align">Section</th>
                                             <th class="center vertical-align">Sub-Section</th>
+                                            <th class="center vertical-align">Budget</th>
                                             <th class="center vertical-align">Employee</th>
 
                                             <th class="center vertical-align">OT</th>
@@ -554,7 +555,9 @@
                                                     {{ sub.subsection_name }}
                                                   </a>
                                                 </td>
-
+                                                <td class="text-right">
+                                                  {{ sub.total_budget }}
+                                                </td>
                                                 <!-- EMPLOYEE -->
                                                 <td class="text-right">
                                                   {{ sub.employee }}
@@ -583,6 +586,7 @@
                                     <tfoot class="table-info sticky-bottom">
                                         <tr>
                                             <th class="text-center" colspan="4">Total</th>
+                                            <th class="text-center">{{ load_data?.summary?.budget || 0 }}</th>
                                             <th class="text-center">{{ load_data?.summary?.employees || 0 }}</th>
                                             <th class="text-center">{{ otStats.ot.count }}</th>
                                             <th class="text-center">{{ otStats.non_ot.count }}</th>
@@ -874,6 +878,7 @@
                                                 <th class="center vertical-align">Department</th>
                                                 <th class="center vertical-align">Section</th>
                                                 <th class="center vertical-align">Sub-Section</th>
+                                                <th class="center vertical-align">Budget</th>
                                                 <th class="center vertical-align">Employee</th>
 
                                                 <th class="center vertical-align">OT</th>
@@ -968,7 +973,9 @@
                                                         {{ sub.subsection_name }}
                                                       </a>
                                                     </td>
-
+                                                    <td class="text-right">
+                                                      {{ sub.total_budget }}
+                                                    </td>
                                                     <!-- EMPLOYEE -->
                                                     <td class="text-right">
                                                       {{ sub.employee }}
@@ -997,6 +1004,7 @@
                                         <tfoot class="table-info sticky-bottom">
                                             <tr>
                                                 <th class="text-center" colspan="4">Total</th>
+                                                <th class="text-center">{{ load_data?.summary?.budget || 0 }}</th>
                                                 <th class="text-center">{{ load_data?.summary?.employees || 0 }}</th>
                                                 <th class="text-center">{{ otStats.ot.count }}</th>
                                                 <th class="text-center">{{ otStats.non_ot.count }}</th>

@@ -1411,55 +1411,60 @@ class EmployeeAllocationController extends Controller
         }
 
         if ($request->filled('date')) {
+
     $date  = $request->date;
     $half  = $request->get('half', 'all');
+
     [$year, $month] = explode('-', $date);
+    $currentMonth = "{$year}-{$month}";
 
-    $prevMonth = date('Y-m', strtotime("{$year}-{$month}-01 -1 month"));
-    $nextMonth = date('Y-m', strtotime("{$year}-{$month}-01 +1 month"));
+    // Extract 3 dates separately
+    $d1 = "STR_TO_DATE(SUBSTRING_INDEX(hlil.dates, ',', 1), '%Y-%m-%d')";
+    $d2 = "STR_TO_DATE(SUBSTRING_INDEX(SUBSTRING_INDEX(hlil.dates, ',', 2), ',', -1), '%Y-%m-%d')";
+    $d3 = "STR_TO_DATE(SUBSTRING_INDEX(hlil.dates, ',', -1), '%Y-%m-%d')";
 
+    // Count how many dates belong to selected month
+    $monthMatchCount = "
+        (
+            (DATE_FORMAT($d1, '%Y-%m') = '{$currentMonth}') +
+            (DATE_FORMAT($d2, '%Y-%m') = '{$currentMonth}') +
+            (DATE_FORMAT($d3, '%Y-%m') = '{$currentMonth}')
+        )
+    ";
+
+    // ✅ Majority condition (at least 2 dates)
+    $query->whereRaw("$monthMatchCount >= 2");
+
+    // ✅ HALF LOGIC
     if ($half == 'first') {
-        // Include: rows with at least one date in days 01–15 of this month
-        $query->whereRaw(
-            "hlil.dates REGEXP ?",
-            ["{$year}-{$month}-(0[1-9]|1[0-5])"]
-        );
-        // Exclude: spillover rows from previous month's 2nd half
-        $query->whereRaw(
-            "hlil.dates NOT REGEXP ?",
-            ["{$prevMonth}-(1[6-9]|2[0-9]|3[0-1])"]
-        );
+
+        $query->whereRaw("
+            (
+                (DATE_FORMAT($d1, '%Y-%m') = '{$currentMonth}' AND DAY($d1) BETWEEN 1 AND 15) OR
+                (DATE_FORMAT($d2, '%Y-%m') = '{$currentMonth}' AND DAY($d2) BETWEEN 1 AND 15) OR
+                (DATE_FORMAT($d3, '%Y-%m') = '{$currentMonth}' AND DAY($d3) BETWEEN 1 AND 15)
+            )
+        ");
 
     } elseif ($half == 'second') {
-        // Include: rows with at least one date in days 16–31 of this month
-        $query->whereRaw(
-            "hlil.dates REGEXP ?",
-            ["{$year}-{$month}-(1[6-9]|2[0-9]|3[0-1])"]
-        );
-        // Exclude: rows that also contain 1st half dates (they belong to 1st half)
-        $query->whereRaw(
-            "hlil.dates NOT REGEXP ?",
-            ["{$year}-{$month}-(0[1-9]|1[0-5])"]
-        );
-        // Exclude: spillover from previous month's 2nd half
-        $query->whereRaw(
-            "hlil.dates NOT REGEXP ?",
-            ["{$prevMonth}-(1[6-9]|2[0-9]|3[0-1])"]
-        );
 
-    } else {
-        // ALL: full month — include only rows that belong to this month
-        // Must contain at least one date in this month
-        $query->whereRaw(
-            "hlil.dates REGEXP ?",
-            ["{$year}-{$month}-(0[1-9]|[12][0-9]|3[0-1])"]
-        );
-        // Exclude: spillover rows from previous month's 2nd half
-        // e.g. "2026-03-30,31,04-01" should NOT appear in April "All"
-        $query->whereRaw(
-            "hlil.dates NOT REGEXP ?",
-            ["{$prevMonth}-(1[6-9]|2[0-9]|3[0-1])"]
-        );
+        // Must be in month AND not in first half
+        $query->whereRaw("
+            (
+                (DATE_FORMAT($d1, '%Y-%m') = '{$currentMonth}' AND DAY($d1) BETWEEN 16 AND 31) OR
+                (DATE_FORMAT($d2, '%Y-%m') = '{$currentMonth}' AND DAY($d2) BETWEEN 16 AND 31) OR
+                (DATE_FORMAT($d3, '%Y-%m') = '{$currentMonth}' AND DAY($d3) BETWEEN 16 AND 31)
+            )
+        ");
+
+        // Exclude if any first-half exists (priority)
+        $query->whereRaw("
+            NOT (
+                (DATE_FORMAT($d1, '%Y-%m') = '{$currentMonth}' AND DAY($d1) BETWEEN 1 AND 15) OR
+                (DATE_FORMAT($d2, '%Y-%m') = '{$currentMonth}' AND DAY($d2) BETWEEN 1 AND 15) OR
+                (DATE_FORMAT($d3, '%Y-%m') = '{$currentMonth}' AND DAY($d3) BETWEEN 1 AND 15)
+            )
+        ");
     }
 }
 

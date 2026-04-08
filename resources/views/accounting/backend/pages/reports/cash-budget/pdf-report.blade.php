@@ -122,18 +122,13 @@
         <table class="table table-bordered">
             <thead>
                 <tr>
-                    <th class="text-center py-1 bg-primary" rowspan="2">Sl</th>
+                    <th class="text-center py-1 bg-primary">Sl</th>
                     @if($arr[0]->units != -1)
-                    <th class="text-center py-1 bg-primary" rowspan="2">Unit</th>
+                    <th class="text-center py-1 bg-primary">Unit</th>
                     @endif
-                    <th class="text-center py-1 bg-primary" rowspan="2">Department</th>
-                    <th class="text-center py-1 bg-primary" rowspan="2">Ledger Head</th>
-                    <th class="text-center py-1 bg-primary" colspan="3"></th>
-                </tr>
-                <tr>
-                    <th class="text-center py-1 bg-info">Budget</th>
-                    <th class="text-center py-1 bg-success">Original</th>
-                    <th class="text-center py-1 bg-info">Balance</th>
+                    <th class="text-center py-1 bg-primary">Department</th>
+                    <th class="text-center py-1 bg-primary">Ledger Head</th>
+                    <th class="text-center py-1 bg-primary">Amount</th>
                 </tr>
             </thead>
             <tbody>
@@ -141,8 +136,8 @@
                 @foreach($arr as $k => $dt)
                 @php 
                     $total_approved_amount += $dt->approved_amount;
-                    $total_actual_amount += $dt->actual_amount;
-                    $total_balance_amount += $dt->balance_amount; 
+                    // $total_actual_amount += $dt->actual_amount;
+                    // $total_balance_amount += $dt->balance_amount; 
                 @endphp
                 <tr>
                     <td class="text-center">{{ $k + 1 }}</td>
@@ -152,8 +147,8 @@
                     <td>{{ $dt->department }}</td>
                     <td>[{{ $dt->code }}] {{ $dt->name }}</td>
                     <td class="text-right">{{ number_format($dt->approved_amount, 2) }}</td>
-                    <td class="text-right">{{ number_format($dt->actual_amount, 2) }}</td>
-                    <td class="text-right">{{ number_format($dt->balance_amount, 2) }}</td>
+                    {{-- <td class="text-right">{{ number_format($dt->actual_amount, 2) }}</td>
+                    <td class="text-right">{{ number_format($dt->balance_amount, 2) }}</td> --}}
                 </tr>
                 @endforeach
                 <tr>
@@ -163,8 +158,8 @@
                     <td class="text-center" colspan="3">Total</td>
                     @endif
                     <td class="text-right">{{ number_format($total_approved_amount, 2) }}</td>
-                    <td class="text-right">{{ number_format($total_actual_amount, 2) }}</td>
-                    <td class="text-right">{{ number_format($total_balance_amount, 2) }}</td>
+                    {{-- <td class="text-right">{{ number_format($total_actual_amount, 2) }}</td>
+                    <td class="text-right">{{ number_format($total_balance_amount, 2) }}</td> --}}
                 </tr>
             </tbody>
         </table>

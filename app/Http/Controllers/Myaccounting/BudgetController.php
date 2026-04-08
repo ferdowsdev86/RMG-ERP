@@ -25,6 +25,23 @@ class BudgetController extends Controller
 
     public function index()
     {
+        $ids = [4982,4973,4972,4971,4970,4967,4966,4965,4964,4963,4962,4959,4958,4957,4956,4955,4954,4953,4952,4951,4950,4949,4948,4947,4946,4945,4944,4943,4942,4941,4940,4939,4938,4937,4936,4935,4934,4933,4932,4931,4930,4929,4928,4927,4926,4925,4924,4923,4922,4921,4920,4919,4918,4917,4916,4915,4914,4913,4912,4911,4910,4909,4908,4907,4906,4905,4904,4903,4902,4901,4900,4899,4898,4897,4896,4895,4894,4893,4892,4891,4890,4889,4888,4887,4886,4885,4884,4712,4711,4710,4709,4708,4707,4706,4705,4704,4703,4702,4701,4700,4699,4698,4697,4696,4695,4694,4693,4692,4691,4690,4689,4688,4637,4636,4635,4634,4633,4632,4631,4630,4629,4628,4627,4626,4625,4624,4623,4622,4607,4606,4605,4604,4603,4602,4601,4600,4599,4598,4597,4596,4595,4594,4593,4592,4336,4335,4334,4333,4332,4331,4330,4329,4328,4327,4326,4325,4324,4323,4322,4321,4188,4187,4186,4185,4184,4183,4182,4181,4180,4179,4178,4177,4176,4175,4174,4173,4172,4171,4170,4169,4168,4167,4166,4165,4164,4163,4162,4161,4160,4159,4158,4157,4156,4155,4154,4141,4140,4139,4138,4137,4136,4011,4010,4009,4008,4007,4006,4005,4004,3931,3930,3929,3928,3927,3926,3925,3924,3923,3922,3921,3920,3919,3918,3917,3916,3915,3914,3913,3912,3911,3867,3700,3699,3698,3697,3696,3695,3694,3693,3692,3691,3648,3647,3646,3645,3644,3643,3642,3641,3640,3639,3638,3637,3636,3635,3634,3633];
+        $qry = CashBudgetEmployee::select(
+            'cash_budget_transfer_child_id',
+            DB::raw("sum(budget_amount) as budget_amount"),
+            DB::raw("sum(hod_approved_amount) as hod_approved_amount"),
+            DB::raw("sum(approved_amount) as approved_amount")
+        )
+        ->whereIn('id', $ids)
+        ->groupBy('cash_budget_transfer_child_id')
+        ->get();
+        foreach($qry as $ftc){
+            $d = CashBudgetTransferChild::find($ftc->cash_budget_transfer_child_id);
+            $d->budget_amount = $ftc->budget_amount;
+            $d->approved_amount = $ftc->approved_amount;
+            $d->save();
+        }
+        return 'done';
         if (auth()->user()->canany(["Cash Budget", "Budget"])) {
             $data['title'] = 'Cash Budget Report';
             $data['units'] = Unit::where('hr_unit_id', '<>', 5)->select('hr_unit_id', 'hr_unit_short_name')->get();
@@ -60,8 +77,7 @@ class BudgetController extends Controller
         return view('accounting.backend.pages.reports.cash-budget.report', compact('data'));
     }
 
-    public function budgetReportData(Request $e)
-    {
+    public function budgetReportData(Request $e){
         $cost_center_id = $e->cost_center_id > 0 ? [$e->cost_center_id] : [];
         $report_type = $e->report_type ? $e->report_type : '';
         if(!empty($e->unit_id) && in_array(-1, $e->unit_id) && $e->cost_center_id > 0){
@@ -69,17 +85,15 @@ class BudgetController extends Controller
             $cost_center_id = $ccs ? CostCentre::where('name', $ccs->name)->pluck('id') : [];
         }
 
-        $qry = DB::table('pms.cash_budget_transfer_child as cbtc')
+        $qry = DB::table('pms.cash_budget_employee as cbe')
+            ->join('pms.cash_budget_transfer_child as cbtc', 'cbtc.id', 'cbe.cash_budget_transfer_child_id')
             ->join('pms.cash_budget_transfer as cbt', 'cbtc.cash_budget_transfer_id', 'cbt.id')
             ->join('pms.chart_of_accounts as coa', 'coa.id', 'cbtc.coa_id')
             ->join('hr_unit as unit', 'unit.hr_unit_id', 'cbt.unit_id')
             ->join('pms.cost_centres as cc', 'cc.id', 'cbt.cost_center_id')
             ->where('cbt.month', ($e->budget_month ? $e->budget_month : date('Y-m')))
-            ->where('cbt.status', 1)
-            ->where('cbtc.status', 1)
-            ->where('cbtc.budget_amount', '>', 0)
-            ->where('cbtc.approved_amount', '>', 0)
-            // ->where('cbtc.coa_id', 382)
+            ->where('cbe.status', 1)
+            ->where('cbe.approved_amount', '>', 0)
             ->when($e->unit_id && !in_array(-1, $e->unit_id), function ($q) use ($e) {
                 $q->whereIn('cbt.unit_id', $e->unit_id);
             })
@@ -95,11 +109,11 @@ class BudgetController extends Controller
                 'unit.hr_unit_short_name as unit',
                 'unit.hr_unit_id as unit_id',
                 'cbtc.coa_id as cbtc_coa_id',
-                DB::raw("sum(cbtc.budget_amount) as budget_amount"),
-                DB::raw("sum(cbtc.approved_amount) as approved_amount")
+                DB::raw("sum(cbe.budget_amount) as budget_amount"),
+                DB::raw("sum(cbe.approved_amount) as approved_amount")
             );
             if(!empty($e->unit_id) && in_array(-1, $e->unit_id)){
-                $qry = $qry->groupBy(['cc.name', 'cbtc.coa_id'])->orderBy('cc.name', 'asc');
+                $qry = $qry->groupBy(['cbtc.coa_id', 'cc.name'])->orderBy('cc.name', 'asc');
             } else {
                 $qry = $qry->groupBy(['cbt.unit_id', 'cbt.cost_center_id', 'cbtc.coa_id'])->orderBy('cbt.cost_center_id', 'asc');
             }
@@ -139,15 +153,15 @@ class BudgetController extends Controller
 
         $arr['budget_data'] = [];
         foreach ($qry as $k => $ftc) {
-            $actual = isset($entries[$k]) ? $entries[$k]->actual_amount : 0;
+            // $actual = isset($entries[$k]) ? $entries[$k]->actual_amount : 0;
             $arr['budget_data'][] = [
                 'unit' => $ftc->unit,
                 'department' => $ftc->department,
                 'code' => $ftc->code,
                 'name' => $ftc->name,
                 'approved_amount' => $ftc->approved_amount,
-                'actual_amount' => $actual,
-                'balance_amount' => isset($entries[$k]) ? $ftc->approved_amount - $entries[$k]->actual_amount : $ftc->approved_amount,
+                // 'actual_amount' => $actual,
+                // 'balance_amount' => isset($entries[$k]) ? $ftc->approved_amount - $entries[$k]->actual_amount : $ftc->approved_amount,
             ];
         }
 
@@ -208,13 +222,15 @@ class BudgetController extends Controller
             $cost_center_id = $ccs ? CostCentre::where('name', $ccs->name)->pluck('id') : [];
         }
 
-        $qry = DB::table('pms.cash_budget_transfer_child as cbtc')
-            ->leftjoin('pms.cash_budget_transfer as cbt', 'cbtc.cash_budget_transfer_id', 'cbt.id')
-            ->leftjoin('pms.chart_of_accounts as coa', 'coa.id', 'cbtc.coa_id')
-            ->leftjoin('hr_unit as unit', 'unit.hr_unit_id', 'cbt.unit_id')
-            ->leftjoin('pms.cost_centres as cc', 'cc.id', 'cbt.cost_center_id')
+        $qry = DB::table('pms.cash_budget_employee as cbe')
+            ->join('pms.cash_budget_transfer_child as cbtc', 'cbtc.id', 'cbe.cash_budget_transfer_child_id')
+            ->join('pms.cash_budget_transfer as cbt', 'cbtc.cash_budget_transfer_id', 'cbt.id')
+            ->join('pms.chart_of_accounts as coa', 'coa.id', 'cbtc.coa_id')
+            ->join('hr_unit as unit', 'unit.hr_unit_id', 'cbt.unit_id')
+            ->join('pms.cost_centres as cc', 'cc.id', 'cbt.cost_center_id')
             ->where('cbt.month', ($budget_month ?? date('Y-m')))
-            ->where('cbtc.approved_amount', '>', 0)
+            ->where('cbe.status', 1)
+            ->where('cbe.approved_amount', '>', 0)
             ->when($unit_ids && !in_array(-1, [$unit_ids]), function ($q) use ($unit_ids) {
                 $q->whereIn('cbt.unit_id', [$unit_ids]);
             })
@@ -229,8 +245,8 @@ class BudgetController extends Controller
                 'cc.id as cost_center_id',
                 'unit.hr_unit_short_name as unit',
                 'unit.hr_unit_id as unit_id',
-                DB::raw("sum(cbtc.budget_amount) as budget_amount"),
-                DB::raw("sum(cbtc.approved_amount) as approved_amount")
+                DB::raw("sum(cbe.budget_amount) as budget_amount"),
+                DB::raw("sum(cbe.approved_amount) as approved_amount")
             );
             if(!empty($unit_ids) && in_array(-1, [$unit_ids])){
                 $qry = $qry->groupBy(['cbtc.coa_id', 'cc.name'])->orderBy('cc.name', 'asc');
@@ -276,8 +292,8 @@ class BudgetController extends Controller
                 'code' => $ftc->code,
                 'name' => $ftc->name,
                 'approved_amount' => $ftc->approved_amount,
-                'actual_amount' => isset($entries[$k]) ? $entries[$k]->actual_amount : 0,
-                'balance_amount' => isset($entries[$k]) ? $ftc->approved_amount - $entries[$k]->actual_amount : $ftc->approved_amount,
+                // 'actual_amount' => isset($entries[$k]) ? $entries[$k]->actual_amount : 0,
+                // 'balance_amount' => isset($entries[$k]) ? $ftc->approved_amount - $entries[$k]->actual_amount : $ftc->approved_amount,
             ];
         }
         

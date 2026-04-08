@@ -907,15 +907,17 @@ class FabricSavedExcessReportController extends Controller
             $data->used_qty = round($q->sum('order_total_fabric_used_qty'));
             $data->remaining_qty = round($q->sum('order_end_bit'));
             $data->cutting_qty = round($q->sum('order_total_cutting_qty'));
-            $data->cutting_percentage = $data->color_qty > 0 ? round(($data->cutting_qty/$data->color_qty)*100,2) : 0;
+            $data->cutting_percentage = round($q->avg('order_cut_qty_with_pct'),2);
             $data->costing_to_booking_diff = $data->booking_qty > 0 && $data->as_per_costing_consumption_req_qty > 0 ? round($data->booking_qty - $data->as_per_costing_consumption_req_qty) : 0;
             $data->booking_to_cad_diff = $data->booking_qty > 0 && $data->as_per_bulk_consumption_req_qty > 0 ? round($data->as_per_bulk_consumption_req_qty - $data->booking_qty) : 0;
-            $data->issued_to_cutting_diff = '';
+            $data->issued_to_cutting_diff = 0;
             if($data->cutting_percentage >= 100)
             {
                 $data->issued_to_cutting_diff = $data->remaining_qty;
             }
+            $data->total_cut_plan = $q->count();
             $data->incomplete_cutting = $q->where('order_cut_qty_with_pct','<',100)->count();
+            $data->cutting_report = $q->values();
             return $data;
         })->sortBy('buyer_id')->values();
         // dd($order_colors );

@@ -348,7 +348,7 @@ class GroupStatusController extends Controller
                     SUM(non_ot_emp) as total_non_ot_emp,
                     SUM(ot_emp+non_ot_emp) as total_emp
                 ')
-                ->leftJoin('hr_budget_line as bd', 'bm.id', 'bd.budget_id')
+                ->leftJoin('hr_budget_details as bd', 'bm.id', 'bd.budget_id')
                 ->whereNull('bm.end_date')
                 ->whereIn('bm.unit_id', $params['unit'])
                 ->groupBy('bm.unit_id')
@@ -446,7 +446,7 @@ class GroupStatusController extends Controller
                     // 'avg_achieve_avg_ot'   => $achieveOtList->count()
                     //     ? round($achieveOtList->avg(), 2)
                     //     : 0,
-                    'avg_achieve_avg_ot'   => round($achieveOtTotal/$achieveEmpTotal, 2),
+                    'avg_achieve_avg_ot'   => $achieveOtTotal > 0 && $achieveEmpTotal > 0?(round($achieveOtTotal/$achieveEmpTotal, 2)):0,
                     'total_achieve_ot_emp' => $achieveEmpTotal,
                     'total_achieve_ot_hour' => $achieveOtTotal,
                 ];
@@ -533,7 +533,7 @@ class GroupStatusController extends Controller
                 $getOtMtdUnitWise, $unitMtdDataMap, $operatorSubsections, $cewData, $getBudget
             ) {
                 $q = $unitWiseEmpData[$uk] ?? [];
-
+                $mmrEmp = collect([]);
                 // $mmrEmp = collect($q)
                 //     ->whereNotIn('as_department_id', [67])
                 //     ->whereNotIn('as_location', [12, 13]);
@@ -543,7 +543,7 @@ class GroupStatusController extends Controller
                         ->whereNotIn('as_location', [12, 13]);
                 }
 
-                $groupSub = $mmrEmp->groupBy('as_subsection_id', true)->map->count();
+                $groupSub = $mmrEmp->groupBy('as_subsection_id', true)->map->count()??0;
                 // dd($groupSub, $unitMtdDataMap[$uk]['att'], $unitWiseEmpData[$uk]);
                 // Calculate total operators from given subsection IDs
                 $opr = collect($operatorSubsections)->sum(function ($subId) use ($groupSub) {

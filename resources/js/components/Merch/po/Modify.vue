@@ -204,6 +204,21 @@
                                         </div>
                                     </div>
                                 </div>
+                                <div class="row">
+                                    <div class="col-sm-2 pr-0">
+                                        <div class="form-group has-float-label mb-0 rfid">
+                                            <v-select
+                                              v-model="po.po_status"
+                                              :options="po_status"
+                                              label="name"
+                                              :reduce="status => status.id"
+                                              :selectable="isSelectable"
+                                              id="po_status">
+                                            </v-select>
+                                            <label for="po_status"> PO Status </label>
+                                        </div>
+                                    </div>
+                                </div>
                             </div>
                         </div>
                         <div class="panel panel-info border-panel border-primary m-3" v-if="(attributes.po_plan > 0 || attributes.po.ref_po_no != '') && parseInt(attributes.po.po_qty) > parseInt(po.po_qty)">
@@ -418,6 +433,12 @@
             return {
                 url: window.location.origin,
                 po_category:['regular', 'ppk'],
+                po_status:[
+                    {name:'Active', id:'0'},
+                    {name:'Booked', id:'1', disabled: true},
+                    {name:'Return Commercial', id:'2', disabled: true},
+                    {name:'Cancel', id:'3'},
+                ],
                 po_ex:['Yes', 'No'],
                 po_hanger:[
                     {name:'Yes', id:'1'},
@@ -445,6 +466,16 @@
             this.po = JSON.parse(JSON.stringify(this.attributes.po));  
         },
         methods:{
+            isSelectable(option) {
+                // If current status is Cancel (3)
+                if (this.po.po_status === '3') {
+                  // Only allow Active (0)
+                  return option.id === '0';
+                }
+
+                // Otherwise all selectable
+                return option.id === '3';
+            },
             manualNewFiles(e){
                 this.manual_new_po_file = e.target.files[0];
             },

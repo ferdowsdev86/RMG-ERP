@@ -528,7 +528,7 @@
                                                                 <td style="text-align: center;">{{(oc.order_total_fabric_used_qty).toFixed(2) }}</td>
                                                                 <td style="text-align: center;color:red;"> {{ (oc.order_end_bit).toFixed(2) }}</td>
                                                                 <td style="text-align: center;">{{ (oc.order_total_fabric_qty).toFixed(2) }}</td>
-                                                                <td style="text-align: center;" :style="parseFloat(oc.order_acual_vs_used_diff) > 0 ? 'color:red' : ''"> {{ (oc.order_acual_vs_used_diff).toFixed(2) }}</td>
+                                                                <td style="text-align: center;" :style="parseInt(oc.order_acual_vs_used_diff) === 0 ? '' : (parseFloat(oc.order_acual_vs_used_diff) > 0 ? 'color:red' : '')"> {{ (parseInt(oc.order_acual_vs_used_diff) === 0 ? 0 :  oc.order_acual_vs_used_diff) }}</td>
                                                                 <td style="text-align: center;background: bisque;"> {{ (oc.order_total_cutting_qty).toFixed(2) }}</td>
                                                                 <td style="text-align: center;background: #faffda;" :style="Number(oc.order_total_plan_cut_qty) === Number(oc.order_total_cutting_qty) ? 'color:green;font-weight:bold;':''"> {{ oc.order_cut_qty_with_pct }}</td>
                                                                 <td style="text-align: center;">{{ oc.order_achieve_consumption }}</td>

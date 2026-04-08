@@ -378,7 +378,7 @@ class AjaxSearchController extends Controller
             $query->orWhereIn('o.order_id', $request->in_orders);
         }
 
-        $query->select('o.order_id', 'o.order_code', 'order_qty','o.mr_style_stl_id','o.unit_id', 's.stl_no', 'o.prod_unit as previous_prod_unit', 'o.prod_unit', 'o.mr_season_se_id', 'o.order_month', 'o.order_year', DB::raw("CONCAT(o.order_year, '-', LPAD(o.order_month, 2, '0')) as yr_mon"), 's.prd_type_id', DB::raw("'0' as qty"), DB::raw("'0' as liability_qty"), 'o.mr_buyer_b_id', 'o.order_ref_no', 'o.order_delivery_date', 'o.pcd', 'o.res_id', 'o.lsa_status', 'o.order_type', 'o.product_no')
+        $query->select('o.order_id', 'o.order_status', 'o.order_code', 'order_qty','o.mr_style_stl_id','o.unit_id', 's.stl_no', 'o.prod_unit as previous_prod_unit', 'o.prod_unit', 'o.mr_season_se_id', 'o.order_month', 'o.order_year', DB::raw("CONCAT(o.order_year, '-', LPAD(o.order_month, 2, '0')) as yr_mon"), 's.prd_type_id', DB::raw("'0' as qty"), DB::raw("'0' as liability_qty"), 'o.mr_buyer_b_id', 'o.order_ref_no', 'o.order_delivery_date', 'o.pcd', 'o.res_id', 'o.lsa_status', 'o.order_type', 'o.product_no')
             ->orderBy('o.order_id', 'desc');
         $orders = $query->take(30)->get();
         

@@ -1,29 +1,29 @@
 <template>
     <div>
         <div class="breadcrumbs ace-save-state  top-nav-btn top-nav-adjust" id="breadcrumbs">
-                    <template v-if="templateType === 'orders-activity'">
-                        <button
-                            v-if="userHasRole('Developer') || userHasRole('Super Admin')"
-                            class="btn btn-sm btn-success text-white"
-                            @click="templateType = ''">
-                            <i class="las la-list-ol"></i> Order List
-                        </button>
-                    </template>
-                    <template v-else>
-                        <button
-                        v-if="userHasRole('Developer') || userHasRole('Super Admin')"
-                        class="btn btn-sm btn-success text-white"
-                        @click="templateType = 'orders-activity'">
-                        <i class="las la-eye"></i> Order Activity
-                        </button>
+            <template v-if="templateType === 'orders-activity'">
+                <button
+                    v-if="userHasRole('Developer') || userHasRole('Super Admin')"
+                    class="btn btn-sm btn-success text-white"
+                    @click="templateType = ''">
+                    <i class="las la-list-ol"></i> Order List
+                </button>
+            </template>
+            <template v-else>
+                <button
+                v-if="userHasRole('Developer') || userHasRole('Super Admin')"
+                class="btn btn-sm btn-success text-white"
+                @click="templateType = 'orders-activity'">
+                <i class="las la-eye"></i> Order Activity
+                </button>
 
-                    </template>
+            </template>
 
-                    <button
-                    class="btn btn-sm btn-primary text-white"
-                    @click="navigateTo('merch/orders/create')">
-                    <i class="las la-plus"></i> Create Order
-                    </button>
+            <button
+            class="btn btn-sm btn-primary text-white"
+            @click="navigateTo('merch/orders/create')">
+            <i class="las la-plus"></i> Create Order
+            </button>
         </div>
         <template v-if="templateType === 'orders-activity'">
           <ordersActivitys></ordersActivitys>
@@ -512,6 +512,13 @@
                                                                     <label :for="'priority-status'+i">Priority</label>
                                                                 </div>
                                                             </div>
+                                                            <div class="col-3">
+                                                                <div class="form-group has-float-label select-search-group">
+                                                                    <v-select v-model="ord.order_status" label="label" :reduce="(ord_status) => ord_status.value" :options="order_status" placeholder="Choose order status..." :id="'order-status'+i"></v-select>
+
+                                                                    <label :for="'order-status'+i">Order Status</label>
+                                                                </div>
+                                                            </div>
                                                         </div>
                                                         <div class="w-100 text-center">
                                                             <h5 class="text-primary" v-html="ord.pcd_msg"></h5>
@@ -867,6 +874,7 @@ export default {
             },
             order_type: [{key:"Bulk",value:'1'},{key:"Sample",value:'2'},{key:"Combined",value:'3'},{key:"SMS",value:'5'},{key:"2nd Quality",value:'7'},{key:"Liability",value:'8'},{key:"Excess Quantity",value:'9'},{key:"Replenishment",value:'10'},{key:"Development",value:'11'}],
             priority_type: [{label:"Regular",value:'N'},{label:"High Value",value:'HV'},{label:"Short Lead-time",value:'SL'},{label:"High Value & Short Lead-time",value:'HV_SL'}],
+            order_status: [{label:"Active",value:'Active'},{label:"Sewing Completed",value:'Sewing Completed'}],
             updateBtn: true,
             dialog: false,
             modalType:'Add',
@@ -1947,6 +1955,7 @@ export default {
                       prod_unit: null,
                       pcd: null,
                       qty: 0,
+                      order_status: 'Active',
                       error_msg: null,
                       po_ids: [],
                       clr_ids: JSON.parse(JSON.stringify(this.order_edit.other_info.clr_ids)),
@@ -2090,6 +2099,7 @@ export default {
 
             if(data != null){
                 // console.log(this.order_edit.other_info.po_ids.length)
+                data.order_status = 'Active';
                 data.clr_ids = JSON.parse(JSON.stringify(this.order_edit.other_info.clr_ids));
                 data.error_msg = '';
                 this.remaining_bucket.push(data);

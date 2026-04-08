@@ -4780,7 +4780,8 @@ class OrderController extends Controller
                             $poExFty = $minExFacPo->po_ex_fty;
                             $poPcdUpdate = date('Y-m-d', strtotime('-21 days', strtotime($poExFty)));
                             $poPcdSet = date('Y-m-d', strtotime('+21 days', strtotime($childOrder['pcd'])));
-                            if($poPcdSet > $poExFty){
+
+                            if($poPcdSet > $poExFty && $bucket['order_status'] != 'Sewing Completed'){
                                 $data['message'] = "PO No - ".$minExFacPo->po_no.", PO Ex-factory date(".$poExFty."), Order No - ".$childOrder['order_code'].", Order PCD date (".$childOrder['pcd']."), PCD should be at least 21 days(".$poPcdUpdate.") as per PO ex factory ";
                                 return $data;
                             }
@@ -4842,6 +4843,7 @@ class OrderController extends Controller
                     DB::table('mr_order_ref_liability')->insert($insertLiability);
                 }
             }
+            
             $data['message'] = 'Successfully updated!';
             $data['type'] = 'success';
             DB::commit();

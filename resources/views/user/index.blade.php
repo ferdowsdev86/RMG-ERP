@@ -913,7 +913,10 @@
                                                     <a href="{{ url('/cutting-reconciliation-report') }}">Cutting Reconciliation Report</a>
                                                 </li>
                                                 <li>
-                                                    <a href="{{ url('/fabric-saved-excess-report') }}">Fabric Saved/Excess Report</a>
+                                                    <a href="{{ url('/fabric-saved-excess-report?type=1') }}">Fabric Saved/Excess Report <small>(Cutting Close)</small></a>
+                                                </li>
+                                                <li>
+                                                    <a href="{{ url('/fabric-saved-excess-report?type=2') }}">Fabric Saved/Excess Report <small>(Shipment)</small></a>
                                                 </li>
                                             </ul>
                                         </div>
@@ -2058,13 +2061,27 @@
                                             @endif
                                             @if($user->can('Fabric Saved Report'))
                                             <div class="col-sm-25  ml-4 mr-0">
-                                                <a href="{{ url('/fabric-saved-excess-report') }}">
+                                                <a href="{{ url('/fabric-saved-excess-report?type=1') }}">
                                                   <div class="feature-effect-box wow fadeInUp" data-wow-duration="0.4s">
                                                     <div class="feature-i-small iq-bg-danger d-block mauto custom-menu-item-mobile">
                                                       <i class="las la-file-invoice"></i>
                                                     </div>
                                                       <div class="feature-icon-small">
-                                                          <h5>Fabric Saved/Excess Report</h5>
+                                                          <h5>Fabric Saved/Excess Report (Cutting Close)</h5>
+                                                      </div>
+                                                  </div>
+                                                </a>
+                                            </div>
+                                            @endif
+                                            @if($user->can('Fabric Saved Report'))
+                                            <div class="col-sm-25  ml-4 mr-0">
+                                                <a href="{{ url('/fabric-saved-excess-report?type=2') }}">
+                                                  <div class="feature-effect-box wow fadeInUp" data-wow-duration="0.4s">
+                                                    <div class="feature-i-small iq-bg-danger d-block mauto custom-menu-item-mobile">
+                                                      <i class="las la-file-invoice"></i>
+                                                    </div>
+                                                      <div class="feature-icon-small">
+                                                          <h5>Fabric Saved/Excess Report (Shipment)</h5>
                                                       </div>
                                                   </div>
                                                 </a>

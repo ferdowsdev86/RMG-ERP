@@ -787,7 +787,7 @@
                                         </template>
                                         <td class="empty-cell"></td>
                                         <td class="cursor-pointer">
-                                            <a class="fwb text-black" v-html="unitWiseSum(resultData.reserveNdevi,'o_qty')">
+                                            <a @click="showOrderDetailsAllReportData()" class="fwb text-black" v-html="unitWiseSum(resultData.reserveNdevi,'o_qty')">
 
                                             </a>
                                         </td>
@@ -807,7 +807,7 @@
                                         </td>
                                         <td class="empty-cell"></td>
                                         <td class="cursor-pointer">
-                                            <a class="fwb text-black" v-html="unitWiseSum(resultData.byrmnthtot,'o_sah')">
+                                            <a class="fwb text-black" @click="showOrderDetailsAllReportData()" v-html="unitWiseSum(resultData.byrmnthtot,'o_sah')">
 
                                             </a>
                                         </td>
@@ -824,7 +824,7 @@
                                                 m, mkey
                                             ) in resultData.months"
                                             :key="mkey">
-                                            <a class="fwb text-black" v-html="unitBuyerWiseSum(resultData.reserveNdevi, m, 'c_qty')">
+                                            <a class="fwb text-black" @click="showOrderDetailsAllReportData()" v-html="unitBuyerWiseSum(resultData.reserveNdevi, m, 'c_qty')">
 
                                             </a>
 
@@ -5565,19 +5565,6 @@ export default {
         }
     },
     methods: {
-        unitWiseSum(data, col){
-            let total = 0;
-            console.log(data);
-            console.log(col);
-            $.each(data, function(index, val){
-                if(['MBM', 'CEIL', 'AQL'].includes(index)){
-                    $.each(val, function(a, v){
-                        total += v[col]
-                    });
-                }
-            });
-            return total;
-        },
         rightClickMenu(id){
             console.log('h')
         },
@@ -6391,6 +6378,17 @@ export default {
             $.each(data, function(index, val){
                 if(['MBM', 'CEIL', 'AQL'].includes(index) && typeof val[month] !== 'undefined'){
                     total += val[month][col]
+                }
+            });
+            return total;
+        },
+        unitWiseSum(data, col){
+            let total = 0;
+            $.each(data, function(index, val){
+                if(['MBM', 'CEIL', 'AQL'].includes(index)){
+                    $.each(val, function(a, v){
+                        total += v[col]
+                    });
                 }
             });
             return total;

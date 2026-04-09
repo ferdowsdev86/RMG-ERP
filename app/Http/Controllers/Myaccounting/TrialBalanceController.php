@@ -55,7 +55,7 @@ class TrialBalanceController extends Controller
             )
             ->whereIn('ei.chart_of_account_id', $ex_rv_coas)
             ->whereNotNull('coa.code')
-            ->whereBetween('e.date', ['2024-11-01', $startDate])
+             ->whereRaw('e.date >= ? AND e.date < ?', ['2024-11-01', $startDate])
             ->when(!empty($unit_id) && !in_array(-1, $unit_id), function($q) use ($unit_id){
                 $q->whereIn('e.unit_id', $unit_id);
             })
@@ -66,7 +66,37 @@ class TrialBalanceController extends Controller
         $trDebit = $trCollections->sum('debit');
         $trCredit = $trCollections->sum('credit');
         $ret_earnings = $trDebit - $trCredit;
+        // $ret_earnings = 0;
 
+        // dd($trDebit, $trCredit, $ret_earnings);
+
+        // $ret_earnings = DB::table('pms.entry_items as ei')
+        //     ->join('pms.entries as e', 'e.id', '=', 'ei.entry_id')
+        //     ->join('pms.chart_of_accounts as coa', 'coa.id', '=', 'ei.chart_of_account_id')
+        //     ->whereRaw('e.date >= ? AND e.date < ?', ['2024-11-01', $startDate])
+        //     ->whereIn(DB::raw('LEFT(coa.code,1)'), ['4','5'])
+        //     ->when(!empty($unit_id) && !in_array(-1, $unit_id), function($q) use ($unit_id){
+        //         $q->whereIn('e.unit_id', $unit_id);
+        //     })
+        //     ->selectRaw("
+        //         SUM(
+        //             CASE 
+        //                 WHEN LEFT(coa.code,1) = '4'
+        //                 THEN CASE 
+        //                         WHEN ei.debit_credit = 'C' THEN ei.amount
+        //                         ELSE -ei.amount
+        //                     END
+
+        //                 WHEN LEFT(coa.code,1) = '5'
+        //                 THEN CASE 
+        //                         WHEN ei.debit_credit = 'D' THEN -ei.amount
+        //                         ELSE ei.amount
+        //                     END
+        //             END
+        //         ) as retained_amount
+        //     ")
+        //     ->value('retained_amount');
+// dd($ret_earnings);
         // DB::table('pms.entries as e')
         // ->join('pms.entry_items as ei', 'ei.entry_id', 'e.id')
         // ->whereIn('ei.chart_of_account_id', $ex_rv_coas)
@@ -83,10 +113,13 @@ class TrialBalanceController extends Controller
         // ->value('amount');
         // dd($ret_earnings);
 
+        $upd = [156, 157, 164, 167, 190, 191, 192, 193, 194, 195, 201, 202, 203, 204, 205, 206, 207, 211, 213, 214, 215, 217, 218, 219, 221];
+        $updStr = implode(',', $upd);
         $openingBalances = DB::table('pms.coa_opening_balances as cob')
             ->leftJoin('pms.chart_of_accounts as coa', 'cob.coa_id', 'coa.id')
+            ->leftJoin('pms.account_groups as accg', 'accg.id', 'coa.account_group_id')
             ->select(
-                'coa.id', 'coa.name', 'coa.code', 'cob.coa_id',
+                 'coa.id','coa.name','coa.code','cob.coa_id','coa.account_group_id',
                 DB::raw("sum(case when cob.balance_type = 'D' then cob.amount else -cob.amount end) as op_bal")
             )
             ->when($unit_id, function ($q) use ($unit_id) {
@@ -95,9 +128,10 @@ class TrialBalanceController extends Controller
             ->where('cob.amount', '>', 0)
             ->groupBy('cob.coa_id')
             ->get()
-            ->keyBy('id');
+            ->keyBy('coa_id');
 
-        $upd = [156, 157, 164, 167, 190, 191, 192, 193, 194, 195, 201, 202, 203, 204, 205, 206, 207, 211, 213, 214, 215, 217, 218, 219, 221];
+        
+      
         $leadger_heads = DB::table('pms.chart_of_accounts as coa')
             ->leftJoin('pms.account_groups as accg', 'accg.id', 'coa.account_group_id')
             ->select(
@@ -134,10 +168,12 @@ class TrialBalanceController extends Controller
         usort($leadger_heads, function($a1, $b1) {
             return strcasecmp($a1->code, $b1->code);
         });
+// dd(collect($leadger_heads)->where('id', 1105));
 
         $openingBalances2 = DB::table('pms.chart_of_accounts as coa')
+        ->leftJoin('pms.account_groups as accg', 'accg.id', 'coa.account_group_id')
             ->select(
-                'coa.id', 'coa.name', 'coa.code',
+               'coa.id','coa.name','coa.code','coa.account_group_id',
                 DB::raw("sum(case when ei.debit_credit = 'D' then ei.amount else -ei.amount end) as op_bal")
             )
             ->leftJoin('pms.entry_items as ei', 'coa.id', 'ei.chart_of_account_id')
@@ -150,7 +186,7 @@ class TrialBalanceController extends Controller
             ->groupBy('coa.id', 'coa.name', 'coa.code')
             ->get()
             ->keyBy('id');
-
+    // dd($openingBalances->where('id', 1105),$openingBalances2->where('id', 1105));
         // Fetch transactions within the period
         $transactions = DB::table('pms.chart_of_accounts as coa')
             ->leftJoin('pms.entry_items as ei', 'coa.id', 'ei.chart_of_account_id')
@@ -190,6 +226,7 @@ class TrialBalanceController extends Controller
             // dd($ret_earnings);
             $arr = [];
             foreach($leadger_heads as $leadger_head){
+
                 $ldg_ob = $tr_debit = $tr_credit = 0;
                 if($leadger_head->id == 1105){
                     $ldg_ob = $ret_earnings;
@@ -260,23 +297,56 @@ class TrialBalanceController extends Controller
             ];
             return $data;
         }
-            
-        $opBals = [];
-        foreach($openingBalances as $op_ftc){
-            $op_bal = 0;
-            if(isset($openingBalances2[$op_ftc->id])){
-                $op_bal = $openingBalances2[$op_ftc->id]->op_bal + $op_ftc->op_bal;
-            } else {
-                $op_bal = $op_ftc->op_bal;
+        // dd(collect([...$openingBalances,...$openingBalances2])->groupBy('id')->map(function($item, $key) use($ret_earnings){
+        //     $op_bal = $item->sum('op_bal');
+        //     if($key == 1105){
+        //         $op_bal += $ret_earnings;
+        //     }
+        //     return [
+        //         'id' => $key,
+        //         'name' => $item->first()->name,
+        //         'code' => $item->first()->code,
+        //         'opening_balance' => $item->sum('op_bal'),
+        //     ];
+        // }));
+        $opBals = collect([...$openingBalances,...$openingBalances2])->groupBy('id')->map(function($item, $key) use($ret_earnings){
+            $op_bal = $item->sum('op_bal');
+            if($key == 1105){
+                $op_bal += $ret_earnings;
             }
-            $opBals[$op_ftc->id] = [
-                'id' => $op_ftc->id,
-                'name' => $op_ftc->name,
-                'code' => $op_ftc->code,
-                'opening_balance' => $op_ftc->id == 1105 ? $op_bal + $ret_earnings : $op_bal,
+            return [
+                'id' => $key,
+                'name' => $item->first()->name,
+                'code' => $item->first()->code,
+                'opening_balance' => $op_bal,
             ];
+        });
+        if (!$opBals->has(1105)) {
+            $opBals->put(1105, [
+                'id' => 1105,
+                'name' => 'Retained Earnings',
+                'code' => '20003',
+                'opening_balance' => $ret_earnings,
+            ]);
         }
-        
+        // dd($opBals->where('id', 290));
+        // dd($opBals->whereIn('id', ['528', '529', '530', '531', '532', '533', '534', '535', '536', '538', '537', '539', '1051', '1052', '1053', '1054', '1055', '1056', '1057', '1058', '1059', '1060', '1061', '1062', '1063', '1064', '1065', '1066', '1067', '1068', '1069', '1070', '1071', '1072', '1073', '1074', '1150', '1151', '1152', '1153', '1154', '1155', '1156', '1157', '1177']));
+        // foreach($openingBalances as $op_ftc){
+        //     $op_bal = 0;
+        //     if(isset($openingBalances2[$op_ftc->id])){
+        //         $op_bal = $openingBalances2[$op_ftc->id]->op_bal + $op_ftc->op_bal;
+        //     } else {
+        //         $op_bal = $op_ftc->op_bal;
+        //     }
+        //     $opBals[$op_ftc->id] = [
+        //         'id' => $op_ftc->id,
+        //         'name' => $op_ftc->name,
+        //         'code' => $op_ftc->code,
+        //         'opening_balance' => $op_ftc->id == 1105 ? $op_bal + $ret_earnings : $op_bal,
+        //     ];
+        // }
+           
+        // dd($leadger_heads[95]);
         return response()->json([
             'accounts' => $leadger_heads,
             'openingBalances' => $opBals,

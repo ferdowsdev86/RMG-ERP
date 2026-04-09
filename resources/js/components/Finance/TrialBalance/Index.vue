@@ -594,54 +594,58 @@ export default {
             this.report_data.accounts.map((account) => {
               let opening_balance = 0;
               if (!account.code.startsWith("50") && !account.code.startsWith("40")) {
+                 
                 if (account.ledgers.length > 0) {
-                  opening_balance =
-                    Math.round(
-                      Object.values(this.report_data.openingBalances)
-                        .filter((item) => account.ledgers.includes(item.id))
-                        .reduce(
-                          (total, { opening_balance }) =>
-                            parseFloat(total) + parseFloat(opening_balance || 0),
-                          0
-                        )
-                    );
+                 
+                  const ledgers = account.ledgers; // [1071, 1074]
+
+                  opening_balance = (Object.values(this.report_data.openingBalances)
+                  .filter(item => ledgers.includes(String(item.id)))
+                  .reduce((sum, item) => sum + Number(item.opening_balance), 0)).toFixed(2);
+
+                  // opening_balance = 
+                  //   Math.round(
+                  //     Object.values(this.report_data.openingBalances)
+                  //       .filter((item) => account.ledgers.includes(item.id))
+                  //       .reduce(
+                  //         (total, { opening_balance }) =>
+                  //           parseFloat(total) + parseFloat(opening_balance || 0),
+                  //         0
+                  //       )
+                  //   );
                 } else {
-                  opening_balance =
-                    Math.round(
-                      this.report_data.openingBalances[account.id]?.opening_balance || 0
-                    );
+                  
+                  opening_balance =  Number(this.report_data.openingBalances[account.id]?.opening_balance ?? 0).toFixed(2);
+                  if(Number(account.id) == 290){
+                    console.log(account.name, opening_balance);
+                  }
                 }
               }
               let debit = 0;
               if (account.ledgers.length > 0) {
                 debit = 
-                  Object.values(this.report_data.transactions)
+                  (Object.values(this.report_data.transactions)
                     .filter((item) => account.ledgers.includes(item.id))
                     .reduce(
                       (total, { debit }) => parseFloat(total) + parseFloat(debit || 0),
                       0
-                    );
+                    )).toFixed(2);
               } else {
-                debit = this.report_data.transactions[account.id]?.debit || 0;
+                debit = Number(this.report_data.transactions[account.id]?.debit || 0).toFixed(2);
               }
               let credit = 0;
               if (account.ledgers.length > 0) {
                 credit = 
-                  Object.values(this.report_data.transactions)
-                    .filter((item) => account.ledgers.includes(item.id))
-                    .reduce(
-                      (total, { credit }) => parseFloat(total) + parseFloat(credit || 0),
-                      0
-                    );
+                    (Object.values(this.report_data.transactions)
+                      .filter((item) => account.ledgers.includes(item.id))
+                      .reduce(
+                        (total, { credit }) => parseFloat(total) + parseFloat(credit || 0),
+                        0
+                      )).toFixed(2);
               } else {
-                credit = this.report_data.transactions[account.id]?.credit || 0;
+                credit = Number(this.report_data.transactions[account.id]?.credit || 0).toFixed(2);
               }
-              const closing_balance =
-                Math.round(
-                  parseFloat(opening_balance || 0) +
-                    parseFloat(debit || 0) -
-                    parseFloat(credit || 0)
-                );
+              const closing_balance = (Number(opening_balance || 0) + Number(debit || 0) - Number(credit || 0)).toFixed(2);
               return {
                 ...account,
                 opening_balance,
@@ -832,7 +836,10 @@ export default {
       return moment(date).format("DD-MMM-YYYY");
     },
     numberFormat(value) {
-      return new Intl.NumberFormat("en-IN").format(parseFloat(value).toFixed(2));
+      return new Intl.NumberFormat("en-IN",{
+    minimumFractionDigits: 2,
+    maximumFractionDigits: 2
+  }).format(Number(value));
     },
     printReport() {
       var base_url = window.location.origin;

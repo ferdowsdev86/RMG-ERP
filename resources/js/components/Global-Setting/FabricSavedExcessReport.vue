@@ -33,17 +33,17 @@
 
                         <div style="width:240px;padding-top: 5px;">
                             <div class="form-group has-float-label">
-                                <label>Cutting Close Date</label>
+                                <label>{{Number(type) === 1 ? 'Cutting Close' : 'Vessel Sail'}} Date</label>
                                 <div class="custom-input-div">
                                     <div style="position: relative;margin-right: 5px;">
-                                        <input class="form-control text-right" id="cut_from_end_date" type="date"
-                                            v-model="fields.cut_from_end_date"
+                                        <input class="form-control text-right" id="from_date" type="date"
+                                            v-model="fields.from_date"
                                             style="height: 28px !important;margin-right: 5px;margin-top: 5px;width: 110px;" />
                                         <span class="amount-head">From</span>
                                     </div>
                                     <div style="position: relative;">
-                                        <input class="form-control text-right" id="cut_to_end_date" type="date"
-                                            v-model="fields.cut_to_end_date"
+                                        <input class="form-control text-right" id="to_date" type="date"
+                                            v-model="fields.to_date"
                                             style="height: 28px !important;margin-top: 5px;width: 110px;" />
                                         <span class="amount-head">To</span>
                                     </div>
@@ -132,10 +132,9 @@
                                                             <td></td>
                                                             <td colspan="7" style="text-align: center;padding: 0;">
                                                                 <h6 class="date_range"
-                                                                    v-if="report_data.cut_from_start_date && report_data.cut_to_start_date"
-                                                                    style="font-weight:bold;margin: 0 0 5px 0;">Cutting
-                                                                    Start Date:
-                                                                    {{ dateFormat(report_data.cut_from_start_date)+' To '+dateFormat(report_data.cut_to_start_date )}}
+                                                                    v-if="report_data.from_date && report_data.to_date"
+                                                                    style="font-weight:bold;margin: 0 0 5px 0;"> Date:
+                                                                    {{ dateFormat(report_data.from_date)+' To '+dateFormat(report_data.to_date )}}
                                                                 </h6>
                                                             </td>
                                                             <td></td>
@@ -164,6 +163,7 @@
                                                         <th>Unit</th>
                                                         <th>Buyer</th>
                                                         <th>Order Color Qty</th>
+                                                        <th v-if="Number(fields.type) === 2">Shipped Qty</th>
                                                         <th>Cutting Plan Qty</th>
                                                         <th>Costing Consumption</th>
                                                         <th>Costing Fabric <br>Required Qty</th>
@@ -194,22 +194,23 @@
                                                                 </td>
                                                                 <td style="text-align: center;white-space: nowrap;">{{ buyers[oc.buyer_id] }}</td>
                                                                 <td style="text-align: center;white-space: nowrap;" class="text-primary cursor-pointer" @click="showCuttingReport(oc)">{{ oc.color_qty }}</td>
+                                                                <td style="text-align: center;white-space: nowrap;" v-if="Number(fields.type) === 2">{{ oc.shipped_qty }}</td>
                                                                 <td style="text-align: center;white-space: nowrap;">{{ oc.cut_plan_qty }}</td>
                                                                 <td style="text-align: center;white-space: nowrap;">{{ oc.costing_consumption }}</td>
                                                                 <td style="text-align: center;white-space: nowrap;">{{ oc.as_per_costing_consumption_req_qty }}</td>
                                                                 <td style="text-align: center;white-space: nowrap;">{{ oc.booking_consumption }}</td>
                                                                 <td style="text-align: center;white-space: nowrap;">{{ oc.as_per_booking_consumption_req_qty }}</td>
                                                                 <td style="text-align: center;white-space: nowrap;">{{ oc.booking_qty }}</td>
-                                                                <td style="text-align: center;white-space: nowrap;font-weight: bold;" :style="Number(costing_to_booking_diff) === 0 ? '' : (Number(costing_to_booking_diff) > 0 ? 'color:red;' : 'color:green;')">{{ Math.abs(oc.costing_to_booking_diff) }}</td>
+                                                                <td style="text-align: center;white-space: nowrap;font-weight: bold;" :style="Number(oc.costing_to_booking_diff) === 0 ? '' : (Number(oc.costing_to_booking_diff) > 0 ? 'color:red;' : 'color:green;')">{{ Math.abs(oc.costing_to_booking_diff) }}</td>
                                                                 <td style="text-align: center;white-space: nowrap;">{{ oc.received_qty }}</td>
                                                                 <td style="text-align: center;white-space: nowrap;">{{ oc.bulk_consumption }}</td>
                                                                 <td style="text-align: center;white-space: nowrap;">{{ oc.as_per_bulk_consumption_req_qty }}</td>
-                                                                <td style="text-align: center;white-space: nowrap;font-weight: bold;" :style="Number(booking_to_cad_diff) === 0 ? '' : (Number(booking_to_cad_diff) > 0 ? 'color:red;' : 'color:green;')">{{ Math.abs(oc.booking_to_cad_diff) }}</td>
+                                                                <td style="text-align: center;white-space: nowrap;font-weight: bold;" :style="Number(oc.booking_to_cad_diff) === 0 ? '' : (Number(oc.booking_to_cad_diff) > 0 ? 'color:red;' : 'color:green;')">{{ Math.abs(oc.booking_to_cad_diff) }}</td>
                                                                 <td style="text-align: center;white-space: nowrap;">{{ oc.issued_qty }}</td>
                                                                 <td style="text-align: center;white-space: nowrap;">{{ oc.used_qty }}</td>
                                                                 <td style="text-align: center;white-space: nowrap;">{{ oc.remaining_qty }}</td>
                                                                 <td style="text-align: center;white-space: nowrap;">{{ oc.cutting_qty }}</td>
-                                                                <td style="text-align: center;white-space: nowrap;font-weight: bold;" :style="Number(issued_to_cutting_diff) === 0 ? '' : (Number(issued_to_cutting_diff) > 0 ? 'color:red;' : 'color:green;')">{{ oc.issued_to_cutting_diff ? (Number(oc.issued_to_cutting_diff) === 0 ? '' : Math.abs(oc.issued_to_cutting_diff)) : null }}</td>
+                                                                <td style="text-align: center;white-space: nowrap;font-weight: bold;" :style="Number(oc.issued_to_cutting_diff) === 0 ? '' : (Number(oc.issued_to_cutting_diff) > 0 ? 'color:red;' : 'color:green;')">{{ oc.issued_to_cutting_diff ? (Number(oc.issued_to_cutting_diff) === 0 ? '' : Math.abs(oc.issued_to_cutting_diff)) : null }}</td>
                                                                 <td style="text-align: center;white-space: nowrap;">{{ oc.cutting_percentage }}%</td>
                                                                 <td style="text-align: center;white-space: nowrap;">{{ oc.total_cut_plan }}</td>
                                                                 <td style="text-align: center;white-space: nowrap;">{{ oc.incomplete_cutting }}</td>
@@ -287,7 +288,7 @@
                                     <th style="text-align: center;background: #0aa7b8;color:white;" rowspan="2">Achieve Cutting (%)</th>
                                     <th style="text-align: center;background: #0aa7b8;color:white;" rowspan="2">Achieve<br>Consumption</th>
                                     <th style="text-align: center;background: #0aa7b8;color:white;" rowspan="2">Fabric <br>Access(+)/Short(-)</th>
-                                    <th style="text-align: center;background: #0aa7b8;color:white;" rowspan="2">Last Shipment Date</th>
+                                    <!-- <th style="text-align: center;background: #0aa7b8;color:white;" rowspan="2">Last Shipment Date</th> -->
                                     <th style="text-align: center;background: #0aa7b8;color:white;" rowspan="2">Shipped Qty</th>
                                     <th style="text-align: center;background: #0aa7b8;color:white;" rowspan="2">Start Date</th>
                                     <th style="text-align: center;background: #0aa7b8;color:white;" rowspan="2">Close Date</th>
@@ -320,8 +321,8 @@
                                         <td style="text-align: center;white-space: nowrap;">
                                             {{ oc.order_delivery_date }}</td>
                                         <td style="text-align: center;">{{ oc.order_qty }}</td>
-                                        <td class="text-primary cursor-pointer" style="text-align: left;white-space: nowrap;overflow: hidden;text-overflow: ellipsis;max-width: 150px;"
-                                            :title="oc.clr_name" @click="showColorPODetails(oc)">{{ oc.clr_name }}</td>
+                                        <td style="text-align: left;white-space: nowrap;overflow: hidden;text-overflow: ellipsis;max-width: 150px;"
+                                            :title="oc.clr_name" >{{ oc.clr_name }}</td>
 
                                         <!-- Start :: Order Wise Cutting Information -->
                                         <td style="text-align: center;background: #deffb8;">{{ oc.order_clr_qty }}</td>
@@ -394,26 +395,18 @@
                                         <td style="text-align: center;white-space: nowrap;"  :style="parseFloat(oc.order_access_short) < 0 ? 'color:red' : ''"> {{ oc.order_access_short }}</td>
                                         <!-- End :: Order Cutting Breakdown -->
 
-                                        <td style="text-align: center; white-space: nowrap;" :class="oc.alert_bg">  {{ dateFormat(oc.last_shipment_date) }}</td>
+                                        <!-- <td style="text-align: center; white-space: nowrap;" :class="oc.alert_bg">  {{ dateFormat(oc.last_shipment_date) }}</td> -->
                                         <td style="text-align: center; white-space: nowrap;"> {{ oc.shipped_qty }}</td>
                                         <td style="text-align: center; white-space: nowrap;"  :class="oc.alert_bg"> {{ dateFormat(oc.start_date) }}</td>
                                         <td style="text-align: center; white-space: nowrap;"  :class="oc.alert_bg">
-                                            <template v-if="cutting_permission && !oc.close_date">
-                                                <div class="d-flex justify-content-between">
-                                                    <input type="datetime-local" v-model="oc.update_colse_date" class="form-control" :class="oc.alert_bg">
-                                                    <button type="button" class="btn btn-sm btn-success ml-3" :disabled="btnDisable && cutRowIndex===i"
-                                                    @click="cutComplete(oc,i)"><i class="fa" :class="btnLoader &&  cutRowIndex===i ? 'fa-spinner fa-spin' : 'fa-save'"></i></button>
-                                                </div>
-                                            </template>
-                                            <template v-else>
+
                                                 {{ dateFormat(oc.close_date) }}
-                                            </template>
                                         </td>
                                     </tr>
                                 </template>
                                 <template v-else>
                                     <tr>
-                                        <td colspan="32" style="text-align: center;color: red;">
+                                        <td colspan="31" style="text-align: center;color: red;">
                                             No Data Available</td>
                                     </tr>
                                 </template>
@@ -449,8 +442,9 @@ export default {
             fields:{
                 unit_id:null,
                 buyer_id:null,
-                cut_from_end_date:null,
-                cut_to_end_date:null,
+                from_date:null,
+                to_date:null,
+                type:null
             },
             buyer_list:[],
             btnDisable:false,
@@ -460,8 +454,9 @@ export default {
             cuttingReportModal:false
         };
     },
-    props: ['units','default_unit','buyers', 'input'],
+    props: ['units','default_unit','buyers', 'input','type'],
     created() {
+        this.fields.type = this.type;
         this.buyer_list = Object.entries(this.buyers).map(([key, value]) => ({
             name: value,
             id: key
@@ -494,17 +489,9 @@ export default {
             this.fields = {
                 unit_id:null,
                 buyer_id:null,
-                cut_from_start_date:null,
-                cut_to_start_date:null,
-                cut_from_end_date:null,
-                cut_to_end_date:null,
-                stl_id:null,
-                order_id:null,
-                clr_id:null,
-                from_shipment_date:null,
-                to_shipment_date:null,
-                from_order_delivery_date:null,
-                to_order_delivery_date:null
+                from_date:null,
+                to_date:null,
+                type:this.type
             };
             this.defaultValueSet();
             this.report_data = {};
@@ -527,6 +514,11 @@ export default {
             {
                 flag = true;
                 $.notify('Please select unit!','error');
+            }
+            if(!this.fields.from_date || !this.fields.to_date)
+            {
+                flag = true;
+                $.notify('Please enter from and to date!','error');
             }
 
             if(!flag)

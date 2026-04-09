@@ -10,6 +10,7 @@
         :default_unit="{{json_encode($default_unit_id)}}"
         :buyers="{{json_encode($buyers)}}"
         :input="{{ json_encode($input) }}"
+        :type="{{ json_encode($type) }}"
          />
     </div>
 </div>

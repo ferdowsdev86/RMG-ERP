@@ -55,7 +55,7 @@
     background: linear-gradient(135deg, #089bab 0%, #17a2b8 100%);
     color: white;
     border: none;
-    padding: 10px 20px;
+    padding: 8px 12px;
     border-radius: 4px;
     cursor: pointer;
     transition: all 0.3s;

@@ -260,6 +260,10 @@
             @endif
 
             @if($user->can('Incentive Bonus Operation'))
+            <li class="@if($segment3 == 'incentive-allocations-audit-list') active @endif"><a  href="{{ url('/hr/payroll/incentive-allocations-audit-list') }}"><i class="las la-users"></i>Incentive Audit Approved List</a></li>
+            @endif
+
+            @if($user->can('Incentive Bonus Operation'))
             <li class="@if($segment3 == 'incentive-summary-report') active @endif"><a  href="{{ url('hr/payroll/incentive-summary-report') }}"><i class="las la-users"></i>Incentive Summary Report</a></li>
             @endif
          </ul>

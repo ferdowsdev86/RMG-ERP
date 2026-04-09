@@ -14,6 +14,7 @@ use App\Models\PmsModels\Grn\GoodsReceivedItem;
 use App\Models\PmsModels\Grn\GoodsReceivedItemStockIn;
 use Illuminate\Support\Facades\Mail;
 use DB,Auth;
+use App\Models\PmsModels\Requisition;
 
 class GateInSlipController extends Controller
 {
@@ -28,6 +29,8 @@ class GateInSlipController extends Controller
                 'id' => $po_id
             ])->first();
 
+            $get_requisition = Requisition::with('requisitionItems')->find($purchaseOrder->purchaseOrderRequisitions[0]['requisition_id']);
+
             $goodReceiveNotes = GoodsReceivedNote::with('relPurchaseOrder','relPurchaseOrder.relQuotation','relGoodsReceivedItems','relGoodsReceivedItems.relProduct')
             ->whereIn('id', ($grn_id > 0 ? [$grn_id] : $purchaseOrder->relGoodReceiveNote->pluck('id')->toArray()))->get();
 
@@ -35,6 +38,7 @@ class GateInSlipController extends Controller
                 'title' => 'Gate in Slip',
                 'purchaseOrder' => $purchaseOrder,
                 'goodReceiveNotes' => $goodReceiveNotes,
+                'requisition' => $get_requisition
 
             ], 'Gate in Slip', 'Gate in Slip', 'a6');
 

@@ -75,18 +75,18 @@
                                 <th>Product</th>
                                 <th>UOM</th>
                                 @if (auth()->user()->hasRole('Super Admin') || auth()->user()->hasRole('Developer'))
-									@if ($without_price == 0)
-										<th>Unit Price
-											({{ isset($grn->relPurchaseOrder->relQuotation->exchangeRate->currency->code) ? $grn->relPurchaseOrder->relQuotation->exchangeRate->currency->code : '' }})
-										</th>
-									@endif
+                                    @if ($without_price == 0)
+                                        <th>Unit Price
+                                            ({{ isset($grn->relPurchaseOrder->relQuotation->exchangeRate->currency->code) ? $grn->relPurchaseOrder->relQuotation->exchangeRate->currency->code : '' }})
+                                        </th>
+                                    @endif
                                     <th>Challan Qty</th>
                                     <th>Received Qty</th>
-									@if ($without_price == 0)
-										<th>Subtotal
-											({{ isset($grn->relPurchaseOrder->relQuotation->exchangeRate->currency->code) ? $grn->relPurchaseOrder->relQuotation->exchangeRate->currency->code : '' }})
-										</th>
-									@endif
+                                    @if ($without_price == 0)
+                                        <th>Subtotal
+                                            ({{ isset($grn->relPurchaseOrder->relQuotation->exchangeRate->currency->code) ? $grn->relPurchaseOrder->relQuotation->exchangeRate->currency->code : '' }})
+                                        </th>
+                                    @endif
                                 @else
                                     @if (!auth()->user()->hasRole('Gate Permission'))
                                         @if ($without_price == 0)
@@ -110,33 +110,62 @@
                         </thead>
                         <tbody>
                             @foreach ($grn->relGoodsReceivedItems as $key => $item)
+                                @php
+                                    $isMaterial = optional($requisition)->type == 3;
+
+                                    // Category
+                                    $category = $isMaterial
+                                        ? $item->relMaterial->category->mcat_name ?? ''
+                                        : $item->relProduct->category->name ?? '';
+
+                                    // Name
+                                    $name = $isMaterial
+                                        ? $item->relMaterial->item_name ?? ''
+                                        : $item->relProduct->name ?? '';
+
+                                    // Unit
+                                    $unit = $isMaterial
+                                        ? $item->relMaterial->item_uom->uom->measurement_name ?? ''
+                                        : $item->relProduct->productUnit->unit_name ?? '';
+                                @endphp
+
                                 <tr>
                                     <td class="text-center">{{ $key + 1 }}</td>
-                                    <td>{{ isset($item->relProduct->category->name) ? $item->relProduct->category->name : '' }}
+
+                                    <td>{{ $category }}</td>
+
+                                    <td>
+                                        {{ $name }}
+                                        @if (!$isMaterial)
+                                            {{ getProductAttributesFaster($item->relProduct) }}
+                                        @endif
                                     </td>
-                                    <td>{{ isset($item->relProduct->name) ? $item->relProduct->name : '' }}
-                                        {{ getProductAttributesFaster($item->relProduct) }}</td>
-                                    <td>{{ isset($item->relProduct->productUnit->unit_name) ? $item->relProduct->productUnit->unit_name : '' }}
-                                    </td>
+
+                                    <td>{{ $unit }}</td>
+
                                     @if (auth()->user()->hasRole('Super Admin') || auth()->user()->hasRole('Developer'))
-										@if ($without_price == 0)
-                                        	<td class="text-right"> {{ systemMoneyFormat($item->unit_amount) }}</td>
-										@endif
+                                        @if ($without_price == 0)
+                                            <td class="text-right">{{ systemMoneyFormat($item->unit_amount) }}</td>
+                                        @endif
+
                                         <td class="text-center">{{ systemDoubleValue($item->challan_qty, 2) }}</td>
                                         <td class="text-center">{{ systemDoubleValue($item->qty, 2) }}</td>
-										@if ($without_price == 0)
-                                        	<td class="text-right">{{ systemMoneyFormat($item->sub_total) }}</td>
-										@endif
+
+                                        @if ($without_price == 0)
+                                            <td class="text-right">{{ systemMoneyFormat($item->sub_total) }}</td>
+                                        @endif
                                     @else
                                         @if (!auth()->user()->hasRole('Gate Permission'))
-											@if ($without_price == 0)
-                                            	<td class="text-right"> {{ systemMoneyFormat($item->unit_amount) }}</td>
-											@endif
+                                            @if ($without_price == 0)
+                                                <td class="text-right">{{ systemMoneyFormat($item->unit_amount) }}</td>
+                                            @endif
+
                                             <td class="text-center">{{ systemDoubleValue($item->challan_qty, 2) }}</td>
                                             <td class="text-center">{{ systemDoubleValue($item->qty, 2) }}</td>
-											@if ($without_price == 0)
-                                            	<td class="text-right">{{ systemMoneyFormat($item->sub_total) }}</td>
-											@endif
+
+                                            @if ($without_price == 0)
+                                                <td class="text-right">{{ systemMoneyFormat($item->sub_total) }}</td>
+                                            @endif
                                         @else
                                             <td class="text-center">{{ systemDoubleValue($item->challan_qty, 2) }}</td>
                                         @endif
@@ -153,20 +182,24 @@
                                     </td>
                                     <td class="text-center">
                                         {{ systemDoubleValue($grn->relGoodsReceivedItems->sum('qty'), 2) }}</td>
-									@if ($without_price == 0)
-										<td class="text-right">{{ systemMoneyFormat($grn->relGoodsReceivedItems->sum('sub_total')) }}</td>
-									@endif
+                                    @if ($without_price == 0)
+                                        <td class="text-right">
+                                            {{ systemMoneyFormat($grn->relGoodsReceivedItems->sum('sub_total')) }}</td>
+                                    @endif
                                 @else
                                     @if (!auth()->user()->hasRole('Gate Permission'))
-                                        <td colspan="{{ 5 - ($without_price == 1 ? 1 : 0) }}" class="text-right">Total</td>
+                                        <td colspan="{{ 5 - ($without_price == 1 ? 1 : 0) }}" class="text-right">Total
+                                        </td>
                                         <td class="text-center">
                                             {{ systemDoubleValue($grn->relGoodsReceivedItems->sum('challan_qty'), 2) }}
                                         </td>
                                         <td class="text-center">
                                             {{ systemDoubleValue($grn->relGoodsReceivedItems->sum('qty'), 2) }}</td>
-										@if ($without_price == 0)
-                                        	<td class="text-right">{{ systemMoneyFormat($grn->relGoodsReceivedItems->sum('sub_total')) }}</td>
-										@endif
+                                        @if ($without_price == 0)
+                                            <td class="text-right">
+                                                {{ systemMoneyFormat($grn->relGoodsReceivedItems->sum('sub_total')) }}
+                                            </td>
+                                        @endif
                                     @else
                                         <td class="text-center">
                                             {{ systemDoubleValue($grn->relGoodsReceivedItems->sum('challan_qty'), 2) }}
@@ -176,30 +209,31 @@
                             </tr>
                             @if (auth()->user()->hasRole('Super Admin') || auth()->user()->hasRole('Developer'))
                                 @if ($without_price == 0)
-									<tr>
-										<td colspan="7" class="text-right">(+) Vat</td>
-										<td class="text-right">{{ systemMoneyFormat($grn->vat) }}</td>
-									</tr>
-									<tr>
-										<td colspan="7" class="text-right"><strong>Total Amount</strong></td>
-										<td class="text-right"><strong>{{ systemMoneyFormat($grn->gross_price) }}</strong>
-										</td>
-									</tr>
-								@endif
+                                    <tr>
+                                        <td colspan="7" class="text-right">(+) Vat</td>
+                                        <td class="text-right">{{ systemMoneyFormat($grn->vat) }}</td>
+                                    </tr>
+                                    <tr>
+                                        <td colspan="7" class="text-right"><strong>Total Amount</strong></td>
+                                        <td class="text-right">
+                                            <strong>{{ systemMoneyFormat($grn->gross_price) }}</strong>
+                                        </td>
+                                    </tr>
+                                @endif
                             @else
                                 @if (!auth()->user()->hasRole('Gate Permission'))
-									@if ($without_price == 0)
-										<tr>
-											<td colspan="7" class="text-right">(+) Vat</td>
-											<td class="text-right">{{ systemMoneyFormat($grn->vat) }}</td>
-										</tr>
-										<tr>
-											<td colspan="7" class="text-right"><strong>Total Amount</strong></td>
-											<td class="text-right">
-												<strong>{{ systemMoneyFormat($grn->gross_price) }}</strong>
-											</td>
-										</tr>
-									@endif
+                                    @if ($without_price == 0)
+                                        <tr>
+                                            <td colspan="7" class="text-right">(+) Vat</td>
+                                            <td class="text-right">{{ systemMoneyFormat($grn->vat) }}</td>
+                                        </tr>
+                                        <tr>
+                                            <td colspan="7" class="text-right"><strong>Total Amount</strong></td>
+                                            <td class="text-right">
+                                                <strong>{{ systemMoneyFormat($grn->gross_price) }}</strong>
+                                            </td>
+                                        </tr>
+                                    @endif
                                 @endif
                             @endif
 

@@ -383,9 +383,30 @@ class GSLChallanController extends Controller
         COALESCE(o.order_code,gio.order_code) as order_code,
         fcr.wash_shrinkage_status,fcr.fp_status,fcr.bin_id,fcr.shade,fcr.shrinkage_group,
         inv.id as st_inv_id,g.package,g.mr_buyer_b_id as buyer_id,(SELECT rfcr.roll_no FROM mbm_store_inventory.fabric_color_rolls as rfcr WHERE rfcr.id = fcr.ref_fcr_id) as ref_roll_no")
-        ->when(!empty($request->order_code), function($q) use ($request){
-            $q->where(function($sub) use ($request){
-                $sub->whereRaw("COALESCE(o.order_code,gio.order_code) LIKE ?", ["%".$request->order_code."%"]);
+        // ->when(!empty($request->order_code), function($q) use ($request){
+        //     $q->where(function($sub) use ($request){
+        //         $sub->whereRaw("COALESCE(o.order_code,gio.order_code) LIKE ?", ["%".$request->order_code."%"]);
+        //     });
+        // })
+        ->when(!empty($request->order_code), function ($q) use ($request) {
+            $q->where(function ($sub) use ($request) {
+
+                // Case 1: Match in o.order_code (PRIORITY)
+                $sub->where(function ($q1) use ($request) {
+                    $q1->whereNotNull('o.order_code')
+                    ->where('o.order_code', 'LIKE', '%' . $request->order_code . '%');
+                })
+
+                // Case 2: Only if o.order_code not matched then search in gio.order_code if found then also check fcr.order_id = fcr.gi_order_id
+                ->orWhere(function ($q2) use ($request) {
+                    $q2->where(function ($checkO) {
+                            $checkO->whereNull('o.order_code')
+                                ->orWhereRaw('o.order_code NOT LIKE ?', ['%' . request()->order_code . '%']);
+                        })
+                    ->where('gio.order_code', 'LIKE', '%' . $request->order_code . '%')
+                    ->whereColumn('fcr.order_id', 'fcr.gi_order_id'); 
+                });
+
             });
         })
         ->when(!empty($request->challan_no),function($q) use ($request){

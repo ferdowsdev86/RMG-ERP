@@ -929,6 +929,7 @@ Route::get('/incentive-allocation/view/{id}', 'Hr\Setup\EmployeeAllocationContro
 Route::get('/search-employees', 'Hr\Setup\EmployeeAllocationController@searchEmployees')->name('search.employees');
 Route::post('/employee-allocations/store', 'Hr\Setup\EmployeeAllocationController@store')->name('employee.allocations.store');
 Route::get('/hr/payroll/incentive-allocations-list', 'Hr\Setup\EmployeeAllocationController@list')->name('incentive.allocations.list');
+Route::get('/hr/payroll/incentive-allocations-audit-list', 'Hr\Setup\EmployeeAllocationController@auditList')->name('incentive.allocations.auditList');
 Route::get('/hr/payroll/incentive-allocations-sheet/{id}', 'Hr\Setup\EmployeeAllocationController@sheet')->name('incentive.allocations.sheet');
 Route::get('/hr/payroll/incentive-allocations-edit/{id}', 'Hr\Setup\EmployeeAllocationController@edit')->name('employee.allocations.edit');
 Route::delete('/hr/payroll/incentive-allocations-delete/{id}', 'Hr\Setup\EmployeeAllocationController@delete')->name('employee.allocations.delete');

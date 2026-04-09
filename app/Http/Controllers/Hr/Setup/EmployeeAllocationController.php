@@ -48,10 +48,108 @@ class EmployeeAllocationController extends Controller
                 'stage.audit_confirm_comment',
                 'stage.audit_confirm_date'
             );
+        
+        $query->where(function ($q) {
+            $q->where('stage.is_hr_confirm', '!=', 'confirmed')
+            ->orWhere('stage.is_audit_confirm', '!=', 'confirmed')
+            ->orWhereNull('stage.is_hr_confirm')
+            ->orWhereNull('stage.is_audit_confirm');
+        });
 
         // Apply filters (all optional)
         if ($request->filled('unit_id')) {
             $query->where('li.unit_id', $request->unit_id);
+        }
+
+        // Add floor filter
+        if ($request->filled('floor_id')) {
+            $query->where('l.hr_line_floor_id', $request->floor_id);
+        }
+
+        if ($request->filled('line_id')) {
+            $query->where('li.line_id', $request->line_id);
+        }
+
+        if ($request->filled('shift')) {
+            $query->where('li.shift', $request->shift);
+        }
+
+        if ($request->filled('bill_date_from') && $request->filled('bill_date_to')) {
+            $query->whereBetween('li.bill_date', [$request->bill_date_from, $request->bill_date_to]);
+        } elseif ($request->filled('bill_date_from')) {
+            $query->where('li.bill_date', '>=', $request->bill_date_from);
+        } elseif ($request->filled('bill_date_to')) {
+            $query->where('li.bill_date', '<=', $request->bill_date_to);
+        }
+
+        // Order by latest first
+        $query->orderBy('li.id', 'desc');
+
+        // Get per page value (default 20)
+        $perPage = $request->get('per_page', 20);
+        // Validate per page value
+        $perPage = in_array($perPage, [20, 30, 50, 100]) ? $perPage : 20;
+
+        // Paginate results
+        $lists = $query->paginate($perPage)->withQueryString();
+
+        $units = DB::table('hr_unit')->whereIn('hr_unit_id',[1,2,3,8])->get();
+
+        // Get floors based on selected unit
+        $floors = collect();
+        if ($request->filled('unit_id')) {
+            $floors = DB::table('hr_floor')
+                ->where('hr_floor_unit_id', $request->unit_id)
+                ->get();
+        }
+        
+        // Get lines based on selected unit and floor
+        $linesQuery = DB::table('hr_line')->whereIn('opr_id', [2,3]);
+        
+        if ($request->filled('unit_id')) {
+            $linesQuery->where('hr_line_unit_id', $request->unit_id);
+        }
+        
+        if ($request->filled('floor_id')) {
+            $linesQuery->where('hr_line_floor_id', $request->floor_id);
+        }
+        
+        $lines = $linesQuery->get();
+
+        return view('hr.setup.employee-allocation.list', compact('lists', 'units', 'lines', 'floors'));
+    }
+
+    public function auditList(Request $request)
+    {
+        $query = DB::table('hr_line_incentive_list as li')
+            ->join('hr_unit as u', 'u.hr_unit_id', '=', 'li.unit_id')
+            ->join('hr_line as l', 'l.hr_line_id', '=', 'li.line_id')
+            ->leftJoin('hr_line_incentive_list_stage_history as stage', 'stage.id', '=', 'li.stage_id')
+            ->select(
+                'li.*',
+                'u.hr_unit_name as unit_name',
+                'l.hr_line_name',
+                'stage.is_hr_confirm',
+                'stage.hr_confirm_comment',
+                'stage.hr_confirm_date',
+                'stage.is_audit_confirm',
+                'stage.audit_confirm_comment',
+                'stage.audit_confirm_date'
+            );
+        
+        $query->where(function ($q) {
+            $q->where('stage.is_hr_confirm', '=', 'confirmed')
+            ->Where('stage.is_audit_confirm', '=', 'confirmed');
+        });
+
+        // Apply filters (all optional)
+        if ($request->filled('unit_id')) {
+            $query->where('li.unit_id', $request->unit_id);
+        }
+
+        // Add floor filter
+        if ($request->filled('floor_id')) {
+            $query->where('l.hr_line_floor_id', $request->floor_id);
         }
 
         if ($request->filled('line_id')) {
@@ -83,23 +181,45 @@ class EmployeeAllocationController extends Controller
 
         $units = DB::table('hr_unit')->whereIn('hr_unit_id',[1,2,3,8])->get();
         
-        // Get lines based on selected unit or all lines if no unit selected
+        // Get floors based on selected unit
+        $floors = collect();
+        if ($request->filled('unit_id')) {
+            $floors = DB::table('hr_floor')
+                ->where('hr_floor_unit_id', $request->unit_id)
+                ->get();
+        }
+        
+        // Get lines based on selected unit and floor
         $linesQuery = DB::table('hr_line')->whereIn('opr_id', [2,3]);
+        
         if ($request->filled('unit_id')) {
             $linesQuery->where('hr_line_unit_id', $request->unit_id);
         }
+        
+        if ($request->filled('floor_id')) {
+            $linesQuery->where('hr_line_floor_id', $request->floor_id);
+        }
+        
         $lines = $linesQuery->get();
 
-        return view('hr.setup.employee-allocation.list', compact('lists', 'units', 'lines'));
+        return view('hr.setup.employee-allocation.audit-list', compact('lists', 'units', 'lines'));
     }
     public function getLine(Request $request)
     {
         $unitId     = $request->unit_id;
+        $floorId    = $request->floor_id;
 
-        $query = DB::table('hr_line')->select('hr_line_id as id', 'hr_line_name as name')->whereIn('opr_id', [2,3]);
+        $query = DB::table('hr_line')
+            ->select('hr_line_id as id', 'hr_line_name as name')
+            ->whereIn('opr_id', [2, 3]);
 
         if ($unitId) {
             $query->where('hr_line_unit_id', $unitId);
+        }
+
+        // Add floor filter if floor_id is provided
+        if ($floorId) {
+            $query->where('hr_line_floor_id', $floorId);
         }
 
         $lines = $query->get();
@@ -1101,236 +1221,236 @@ class EmployeeAllocationController extends Controller
      * @return \Illuminate\Http\Response
      */
     public function update(Request $request)
-{
-    DB::beginTransaction();
-    
-    try {
-        $allocationListId = $request->allocation_list_id;
-        $allocations = $request->allocations;
-        $unitId = $request->unit_id;
-        $lineId = $request->line_id;
-        $updatedCount = 0;
-        $savedCount = 0;
+    {
+        DB::beginTransaction();
         
-        $dates = $request->dates ?? [];
-        $bill_date = $request->bill_date;
-        $shift = $request->shift ?? 1;
-        $efficiencyData = $request->efficiency ?? [];
-        
-        $datesText = is_array($dates) ? implode(',', $dates) : $dates;
-        
-        // Handle efficiency data properly
-        $efficiencyInfo = null;
-        $avgEfficiency = 0;
-        
-        // Check if efficiencyData is not empty
-        if (!empty($efficiencyData)) {
-            // If efficiencyData is a string (JSON), decode it
-            if (is_string($efficiencyData)) {
-                $efficiencyData = json_decode($efficiencyData, true);
+        try {
+            $allocationListId = $request->allocation_list_id;
+            $allocations = $request->allocations;
+            $unitId = $request->unit_id;
+            $lineId = $request->line_id;
+            $updatedCount = 0;
+            $savedCount = 0;
+            
+            $dates = $request->dates ?? [];
+            $bill_date = $request->bill_date;
+            $shift = $request->shift ?? 1;
+            $efficiencyData = $request->efficiency ?? [];
+            
+            $datesText = is_array($dates) ? implode(',', $dates) : $dates;
+            
+            // Handle efficiency data properly
+            $efficiencyInfo = null;
+            $avgEfficiency = 0;
+            
+            // Check if efficiencyData is not empty
+            if (!empty($efficiencyData)) {
+                // If efficiencyData is a string (JSON), decode it
+                if (is_string($efficiencyData)) {
+                    $efficiencyData = json_decode($efficiencyData, true);
+                }
+                
+                // If it's an array/collection after decoding
+                if (is_array($efficiencyData) || is_object($efficiencyData)) {
+                    $efficiencyData = collect($efficiencyData);
+                    
+                    // Calculate average efficiency
+                    $totalEfficiency = $efficiencyData->sum('avg_efficiency');
+                    $effCount = $efficiencyData->count();
+                    $avgEfficiency = $effCount > 0 ? $totalEfficiency / $effCount : 0;
+                    
+                    // Encode for storage
+                    $efficiencyInfo = json_encode($efficiencyData);
+                }
             }
             
-            // If it's an array/collection after decoding
-            if (is_array($efficiencyData) || is_object($efficiencyData)) {
-                $efficiencyData = collect($efficiencyData);
+            // If efficiencyData is empty, try to get from existing record
+            if (empty($efficiencyInfo)) {
+                $existingList = DB::table('hr_line_incentive_list')
+                    ->where('id', $allocationListId)
+                    ->first();
                 
-                // Calculate average efficiency
-                $totalEfficiency = $efficiencyData->sum('avg_efficiency');
-                $effCount = $efficiencyData->count();
-                $avgEfficiency = $effCount > 0 ? $totalEfficiency / $effCount : 0;
-                
-                // Encode for storage
-                $efficiencyInfo = json_encode($efficiencyData);
+                if ($existingList) {
+                    $efficiencyInfo = $existingList->efficiency_info;
+                    $avgEfficiency = $existingList->avg_efficiency;
+                }
             }
-        }
-        
-        // If efficiencyData is empty, try to get from existing record
-        if (empty($efficiencyInfo)) {
+            
+            // Get buyers and styles from allocations
+            $buyers = collect($allocations)
+                ->pluck('buyers')
+                ->filter()
+                ->unique()
+                ->values()
+                ->implode(',');
+            $style_nos = collect($allocations)
+                ->pluck('style_nos')
+                ->filter()
+                ->unique()
+                ->values()
+                ->implode(',');
+            
+            // Update or create the main list record
+            $listData = [
+                'unit_id' => $unitId,
+                'line_id' => $lineId,
+                'buyers' => $buyers,
+                'style_nos' => $style_nos,
+                'bill_date' => $bill_date,
+                'shift' => $shift,
+                'dates' => $datesText,
+                'efficiency_info' => $efficiencyInfo,
+                'avg_efficiency' => $avgEfficiency,
+                'updated_at' => now(),
+            ];
+            
             $existingList = DB::table('hr_line_incentive_list')
                 ->where('id', $allocationListId)
                 ->first();
             
             if ($existingList) {
-                $efficiencyInfo = $existingList->efficiency_info;
-                $avgEfficiency = $existingList->avg_efficiency;
-            }
-        }
-        
-        // Get buyers and styles from allocations
-        $buyers = collect($allocations)
-            ->pluck('buyers')
-            ->filter()
-            ->unique()
-            ->values()
-            ->implode(',');
-        $style_nos = collect($allocations)
-            ->pluck('style_nos')
-            ->filter()
-            ->unique()
-            ->values()
-            ->implode(',');
-        
-        // Update or create the main list record
-        $listData = [
-            'unit_id' => $unitId,
-            'line_id' => $lineId,
-            'buyers' => $buyers,
-            'style_nos' => $style_nos,
-            'bill_date' => $bill_date,
-            'shift' => $shift,
-            'dates' => $datesText,
-            'efficiency_info' => $efficiencyInfo,
-            'avg_efficiency' => $avgEfficiency,
-            'updated_at' => now(),
-        ];
-        
-        $existingList = DB::table('hr_line_incentive_list')
-            ->where('id', $allocationListId)
-            ->first();
-        
-        if ($existingList) {
-            DB::table('hr_line_incentive_list')
-                ->where('id', $allocationListId)
-                ->update($listData);
-        } else {
-            $listData['created_at'] = now();
-            $listData['created_by'] = auth()->id() ?? 1;
-            $allocationListId = DB::table('hr_line_incentive_list')->insertGetId($listData);
-        }
-        
-        // First, get all existing allocations for this list
-        $existingAllocations = EmployeeAllocation::where('hr_line_incentive_list_id', $allocationListId)
-            ->get()
-            ->keyBy(function ($item) {
-                return $item->trade_id . '_' . $item->date;
-            });
-        
-        // Track which combinations we've processed
-        $processedKeys = [];
-        
-        $totalAmount = 0;
-        $totalEmployees = 0;
-        $totalRates = 0;
-        
-        foreach ($allocations as $allocationData) {
-            $key = $allocationData['trade_id'] . '_' . $allocationData['date'];
-            $processedKeys[] = $key;
-            
-            $amount = ($allocationData['rate'] * $allocationData['total_employees']);
-            $totalAmount += $amount;
-            $totalEmployees += $allocationData['total_employees'];
-            $totalRates += $allocationData['rate'];
-            
-            $payload = [
-                'name' => $allocationData['name'],
-                'unit_id' => $unitId,
-                'trade_id' => $allocationData['trade_id'],
-                'line_id' => $lineId,
-                'employees' => json_encode($allocationData['employees']),
-                'amount' => $amount,
-                'date' => $allocationData['date'],
-                'total_employees' => $allocationData['total_employees'],
-                'rate' => $allocationData['rate'],
-                'remark' => $allocationData['remark'] ?? null,
-                'buyers' => $buyers,
-                'style_nos' => $style_nos,
-                'hr_line_incentive_list_id' => $allocationListId,
-                'updated_at' => now(),
-            ];
-            
-            if (isset($existingAllocations[$key])) {
-                // Update existing allocation
-                $existingAllocations[$key]->update($payload);
-                $allocationId = $existingAllocations[$key]->id;
-                $updatedCount++;
+                DB::table('hr_line_incentive_list')
+                    ->where('id', $allocationListId)
+                    ->update($listData);
             } else {
-                // Create new allocation
-                $payload['created_at'] = now();
-                $newAllocation = EmployeeAllocation::create($payload);
-                $allocationId = $newAllocation->id;
-                $savedCount++;
+                $listData['created_at'] = now();
+                $listData['created_by'] = auth()->id() ?? 1;
+                $allocationListId = DB::table('hr_line_incentive_list')->insertGetId($listData);
             }
             
-            // Update incentive bonus records
-            if (!empty($allocationData['employees']) && is_array($allocationData['employees'])) {
-                // First, delete existing records for this date and line and allocation
-                DB::table('hr_incentive_bonus')
-                    ->where('line_id', $lineId)
-                    ->where('date', $allocationData['date'])
-                    ->where('hr_line_incentive_id', $allocationId)
-                    ->delete();
+            // First, get all existing allocations for this list
+            $existingAllocations = EmployeeAllocation::where('hr_line_incentive_list_id', $allocationListId)
+                ->get()
+                ->keyBy(function ($item) {
+                    return $item->trade_id . '_' . $item->date;
+                });
+            
+            // Track which combinations we've processed
+            $processedKeys = [];
+            
+            $totalAmount = 0;
+            $totalEmployees = 0;
+            $totalRates = 0;
+            
+            foreach ($allocations as $allocationData) {
+                $key = $allocationData['trade_id'] . '_' . $allocationData['date'];
+                $processedKeys[] = $key;
                 
-                // Insert new records
-                foreach ($allocationData['employees'] as $emp) {
+                $amount = ($allocationData['rate'] * $allocationData['total_employees']);
+                $totalAmount += $amount;
+                $totalEmployees += $allocationData['total_employees'];
+                $totalRates += $allocationData['rate'];
+                
+                $payload = [
+                    'name' => $allocationData['name'],
+                    'unit_id' => $unitId,
+                    'trade_id' => $allocationData['trade_id'],
+                    'line_id' => $lineId,
+                    'employees' => json_encode($allocationData['employees']),
+                    'amount' => $amount,
+                    'date' => $allocationData['date'],
+                    'total_employees' => $allocationData['total_employees'],
+                    'rate' => $allocationData['rate'],
+                    'remark' => $allocationData['remark'] ?? null,
+                    'buyers' => $buyers,
+                    'style_nos' => $style_nos,
+                    'hr_line_incentive_list_id' => $allocationListId,
+                    'updated_at' => now(),
+                ];
+                
+                if (isset($existingAllocations[$key])) {
+                    // Update existing allocation
+                    $existingAllocations[$key]->update($payload);
+                    $allocationId = $existingAllocations[$key]->id;
+                    $updatedCount++;
+                } else {
+                    // Create new allocation
+                    $payload['created_at'] = now();
+                    $newAllocation = EmployeeAllocation::create($payload);
+                    $allocationId = $newAllocation->id;
+                    $savedCount++;
+                }
+                
+                // Update incentive bonus records
+                if (!empty($allocationData['employees']) && is_array($allocationData['employees'])) {
+                    // First, delete existing records for this date and line and allocation
+                    DB::table('hr_incentive_bonus')
+                        ->where('line_id', $lineId)
+                        ->where('date', $allocationData['date'])
+                        ->where('hr_line_incentive_id', $allocationId)
+                        ->delete();
+                    
+                    // Insert new records
+                    foreach ($allocationData['employees'] as $emp) {
 
-                    $employee = DB::table('hr_as_basic_info')
-                            ->where('associate_id', $emp['associate_id'])
-                            ->first();
+                        $employee = DB::table('hr_as_basic_info')
+                                ->where('associate_id', $emp['associate_id'])
+                                ->first();
 
-                    DB::table('hr_incentive_bonus')->updateOrInsert([
-                                'as_id' => $employee->as_id,
-                                'line_id' => (int) $lineId,
-                                'date' => $allocationData['date'],
-                                'amount' => $allocationData['rate'],
-                                'hr_line_incentive_id' => $allocationId,
-                                'updated_at' => now(),
-                                'created_at' => now(),
-                            ]);
+                        DB::table('hr_incentive_bonus')->updateOrInsert([
+                                    'as_id' => $employee->as_id,
+                                    'line_id' => (int) $lineId,
+                                    'date' => $allocationData['date'],
+                                    'amount' => $allocationData['rate'],
+                                    'hr_line_incentive_id' => $allocationId,
+                                    'updated_at' => now(),
+                                    'created_at' => now(),
+                                ]);
+                    }
                 }
             }
-        }
-        
-        // Delete any allocations that are no longer present
-        foreach ($existingAllocations as $key => $existing) {
-            if (!in_array($key, $processedKeys)) {
-                // Delete related incentive bonus records first
-                DB::table('hr_incentive_bonus')
-                    ->where('hr_line_incentive_id', $existing->id)
-                    ->delete();
-                
-                // Then delete the allocation
-                $existing->delete();
-                $deletedCount = ($deletedCount ?? 0) + 1;
+            
+            // Delete any allocations that are no longer present
+            foreach ($existingAllocations as $key => $existing) {
+                if (!in_array($key, $processedKeys)) {
+                    // Delete related incentive bonus records first
+                    DB::table('hr_incentive_bonus')
+                        ->where('hr_line_incentive_id', $existing->id)
+                        ->delete();
+                    
+                    // Then delete the allocation
+                    $existing->delete();
+                    $deletedCount = ($deletedCount ?? 0) + 1;
+                }
             }
-        }
-        
-        // Calculate averages for the list
-        $dateCount = count($dates);
-        $totalEmployee = $dateCount > 0 ? $totalEmployees / $dateCount : 0;
-        $totalRate = $dateCount > 0 ? $totalRates / $dateCount : 0;
-        
-        // Update the main list with totals
-        DB::table('hr_line_incentive_list')
-            ->where('id', $allocationListId)
-            ->update([
-                'total_amount' => $totalAmount,
-                'total_employee' => $totalEmployee,
-                'rate' => $totalRate,
-                'updated_at' => now()
+            
+            // Calculate averages for the list
+            $dateCount = count($dates);
+            $totalEmployee = $dateCount > 0 ? $totalEmployees / $dateCount : 0;
+            $totalRate = $dateCount > 0 ? $totalRates / $dateCount : 0;
+            
+            // Update the main list with totals
+            DB::table('hr_line_incentive_list')
+                ->where('id', $allocationListId)
+                ->update([
+                    'total_amount' => $totalAmount,
+                    'total_employee' => $totalEmployee,
+                    'rate' => $totalRate,
+                    'updated_at' => now()
+                ]);
+            
+            DB::commit();
+            
+            return response()->json([
+                'success' => true,
+                'message' => "Allocation data updated successfully! New: {$savedCount}, Updated: {$updatedCount}" . (isset($deletedCount) ? ", Deleted: {$deletedCount}" : ""),
+                'data' => [
+                    'saved' => $savedCount,
+                    'updated' => $updatedCount,
+                    'deleted' => $deletedCount ?? 0
+                ]
             ]);
-        
-        DB::commit();
-        
-        return response()->json([
-            'success' => true,
-            'message' => "Allocation data updated successfully! New: {$savedCount}, Updated: {$updatedCount}" . (isset($deletedCount) ? ", Deleted: {$deletedCount}" : ""),
-            'data' => [
-                'saved' => $savedCount,
-                'updated' => $updatedCount,
-                'deleted' => $deletedCount ?? 0
-            ]
-        ]);
-        
-    } catch (\Exception $e) {
-        DB::rollBack();
-        return response()->json([
-            'success' => false,
-            'message' => 'Error updating allocation: ' . $e->getMessage(),
-            'line' => $e->getLine(),
-            'file' => $e->getFile()
-        ], 500);
+            
+        } catch (\Exception $e) {
+            DB::rollBack();
+            return response()->json([
+                'success' => false,
+                'message' => 'Error updating allocation: ' . $e->getMessage(),
+                'line' => $e->getLine(),
+                'file' => $e->getFile()
+            ], 500);
+        }
     }
-}
 
     /**
      * Remove the specified resource from storage.

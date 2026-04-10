@@ -4148,8 +4148,13 @@ class NewChallanController extends Controller
                 ->select('o.type as os_type','oc.po_id','oc.po_no','oc.clr_qty as po_qty','o.os_order_code as order_code','o.style as stl_no','o.buyer_id','b.b_shortname as b_name','o.odd as po_ex_fty','o.id as order_id','oc.sewing_qty',DB::raw('null as stl_id'),'oc.clr_id',DB::raw("'16' as hr_unit_id"),DB::raw("(CASE WHEN mmc.clr_addt_name IS NOT NULL THEN CONCAT(mmc.clr_name,' (',mmc.clr_addt_name,')') ELSE mmc.clr_name END) as clr_name"),'mmc.clr_code','mmc.clr_addt_name',DB::raw('NULL as transfer_qty'),DB::raw('NULL as remarks'))
                 ->get()->map(function ($item) use ($challanData, $unit_id) {
                     $key = $item->order_id . '_' . $item->clr_id;
-                    $item->challan_qty = isset($challanData[$key]) ? $challanData[$key]->shift_qty : 0;
-                    $item->challan_type = $unit_id <> 16 ? '' : 3;
+                    $item->challan_qty = isset($challanData[$key]) 
+                        ? ($challanData[$key]->shift_qty > $item->sewing_qty 
+                            ? $item->sewing_qty 
+                            : 0
+                        ) 
+                        : 0;
+                    $item->balance = $item->challan_qty > $item->sewing_qty ? $item->sewing_qty : $item->sewing_qty - $item->challan_qty;
                     return $item;
                 });
             }else{

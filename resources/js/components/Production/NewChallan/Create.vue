@@ -852,10 +852,10 @@
                                                         <td class="text-center">{{po.po_no}}</td>
                                                         <!-- <td class="text-center">{{po.cnt_name}}</td> -->
                                                         <td class="text-center">{{po.clr_name}}</td>
-                                                        <td class="text-center">{{po.po_qty}}</td>
-                                                        <td class="text-center">{{ po.sewing_qty }}</td>
-                                                        <td class="text-center">{{ po.challan_qty }}</td>
-                                                        <td class="text-center">{{ Number(po.sewing_qty - po.challan_qty) }}</td>
+                                                        <td class="text-center">{{ Number(po.po_qty) }}</td>
+                                                        <td class="text-center">{{ Number(po.sewing_qty) }}</td>
+                                                        <td class="text-center">{{ Number(po.challan_qty) }}</td>
+                                                        <td class="text-center">{{ Number(po.balance) }}</td>
                                                         <td class="text-center">
                                                             <input type="text" class="form-control text-center" v-model="po.transfer_qty" :id="`wash_qty_${po.po_id}`" @input="transfer_qty_ck(po)" >
                                                         </td>
@@ -2501,15 +2501,7 @@ export default {
             let challan_qty = po.challan_qty;
             let ch_sewing_qty = po.sewing_qty;
             let ch_balance = Number(ch_sewing_qty) - Number(challan_qty);
-            // if(parseFloat(po.transfer_qty) > parseFloat(po.sewing_qty))
-            // {
-            //     $.notify(`Transfer quantity cannot be greater than sewing quantity.`,"error");
-            //     po.transfer_qty = 0;
-            // }
-            //C2S
-            // console.log(po.os_type);
-            // console.log(['F', 'F2P'].includes(po.os_type));
-            if(!['F', 'F2P'].includes(po.os_type) && parseInt(po.challan_type) === 3 && parseFloat(po.transfer_qty) > parseFloat(ch_balance)){
+            if(this.inputField.req_type == 'os' && !['F', 'F2P'].includes(po.os_type) && parseFloat(po.transfer_qty) > parseFloat(ch_balance)){
                 $.notify(`Balance not available to do the challan. Balance: `+ch_balance,"error");
                 po.transfer_qty = 0;
             }

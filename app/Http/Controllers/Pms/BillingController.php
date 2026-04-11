@@ -378,6 +378,7 @@ class BillingController extends Controller
                 'purchaseOrderRequisitions.requisition.parentRequisition',
                 'receiver','project',
                 'relPurchaseOrderItems.mconTradingItems',
+                'relPurchaseOrderItems.relMaterial'
             ])->findOrFail($id);
             $get_requisition = Requisition::with('requisitionItems')->find($purchaseOrder->purchaseOrderRequisitions[0]['requisition_id']);
             $payment_terms = [];

@@ -710,6 +710,7 @@ class GRNController extends Controller
         $response=[];
 
         try{
+
             $modal = GoodsReceivedNote::with([
                 'relPurchaseOrder.relQuotation.relSuppliers.SupplierRatings',
                 'relPurchaseOrder.relQuotation.exchangeRate.currency',
@@ -718,10 +719,18 @@ class GRNController extends Controller
                 'relGoodsReceivedItems.relProduct.category.category',
                 'relGoodsReceivedItems.relProduct.attributes.attributeOption.attribute',
             ])->findOrFail($id);
+
+            $requisitionId = optional($modal->relPurchaseOrder->purchaseOrderRequisitions->first())->requisition_id;
+
+            $get_requisition = $requisitionId
+                ? Requisition::with('requisitionItems')->find($requisitionId)
+                : null;
+
             if ($modal) {
                 $body = \Illuminate\Support\Facades\View::make('pms.backend.pages.grn.show',
                     [
                         'grn'=> $modal,
+                        'requisition' => $get_requisition,
                         'without_price' => request()->has('without_price') && request()->without_price == 1 ? 1 : 0
                     ]);
                 $contents = $body->render();

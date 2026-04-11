@@ -3520,11 +3520,11 @@ class ManagementReportBuilderController extends Controller
 
             $invoice_ids =  $this->export_ids[$month_year] ?? [];
             $discounting_data = $this->discounting($invoice_ids);
-            $adjustment_data = $this->adjustment($invoice_ids);
+            // $adjustment_data = $this->adjustment($invoice_ids);
 
             $discount = round($discounting_data->sum('discount_value'));
-            $adjustment =  round($adjustment_data->sum('adjustment_amomunt'));
-
+            // $adjustment =  round($adjustment_data->sum('adjustment_amomunt'));
+            $adjustment = 0;
             $payable = ($payable_value[$month_year] ?? 0)+($payable_due_value[$month_year] ?? 0)+($paid_value[$month_year] ?? 0);
             $total_payable += $payable;
 

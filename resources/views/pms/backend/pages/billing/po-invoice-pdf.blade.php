@@ -517,6 +517,10 @@ $employeeInfo = !is_null($deliveryContact) ? \App\Models\Employee::where('associ
                         $item_uom = isset($item->mconTradingItems->productUnit->unit_name)?$item->mconTradingItems->productUnit->unit_name:'';
                         $item_cat = isset($item->mconTradingItems->category->name)?$item->mconTradingItems->category->name:'';
                     }
+                    if(isset($requisition) && $requisition->type == 3){
+                        $item_name = isset($item->relMaterial->item_name) ? $item->relMaterial->item_name : '';
+                        $item_uom = isset($item->relMaterial->item_uom->uom)?$item->relMaterial->item_uom->uom->measurement_name:'';
+                    }
                 @endphp
                 <tr>
                     <td class="text-center">{{$i++}}</td>

@@ -1301,7 +1301,12 @@
                                              
                                         </div>
                                         <div class="col">
-                                            <b class="text-center">{{ chartTitle }}</b>
+                                          <b
+                                            class="cursor-pointer text-primary"
+                                            @click="onClickChartTitle"
+                                          >
+                                            {{ chartTitle }}
+                                          </b>
                                         </div>
                                     </template>
                                 </div>
@@ -1815,23 +1820,23 @@ export default {
 
           // DEPARTMENT LEVEL
           if (activeLevel === 'department') {
-            if (unitDept) parts.push(unitDept);
+            if (unitDept?.name) parts.push(unitDept.name);
             return parts.length ? parts.join(' > ') : 'All Departments';
           }
 
           // SECTION LEVEL
           if (activeLevel === 'section') {
-            if (unitDept) parts.push(unitDept);
-            if (selectedDept) parts.push(selectedDept);
+            if (unitDept?.name) parts.push(unitDept.name);
+            if (selectedDept?.name) parts.push(selectedDept.name);
 
             return parts.length ? parts.join(' > ') : 'Sections';
           }
 
           // SUBSECTION LEVEL
           if (activeLevel === 'subsection') {
-            if (unitDept) parts.push(unitDept);
-            if (selectedDept) parts.push(selectedDept);
-            if (selectedSection) parts.push(selectedSection);
+            if (unitDept?.name) parts.push(unitDept.name);
+            if (selectedDept?.name) parts.push(selectedDept.name);
+            if (selectedSection?.name) parts.push(selectedSection.name);
 
             return parts.length ? parts.join(' > ') : 'Sub Sections';
           }
@@ -5318,191 +5323,72 @@ export default {
         },
         getBudgetActualChartData() {
 
-            const unitObj = this.load_data?.data?.getDepartmentSummary || {};
+          const unitObj = this.load_data?.data?.getDepartmentSummary || {};
 
-            const unit = this.fields.unit
-              .map(id => unitObj[id])
-              .filter(Boolean);
+          const unit = this.fields.unit
+            .map(id => unitObj[id])
+            .filter(Boolean);
 
-            if (!unit.length) return [];
+          if (!unit.length) return [];
 
-            const level = this.load_budget_actual_data.activeLevel;
+          const {
+            activeLevel,
+            unitDept,
+            selectedDept,
+            selectedSection
+          } = this.load_budget_actual_data;
 
-            // Unit
-            if (level === 'unit') {
-                return unit.map(d => ({
-                  name: d.name,
-                  ot: Number(d.ot || 0),
-                  nonot: Number(d.nonot || 0),
-                  ot_budget: Number(d.ot_budget || 0),
-                  non_ot_budget: Number(d.non_ot_budget || 0)
-                }));
-            }
+          // UNIT
+          if (activeLevel === 'unit') {
+            return unit.map(d => ({
+              id: d.unit_id,
+              name: d.name,
+              ot: Number(d.ot || 0),
+              nonot: Number(d.nonot || 0),
+              ot_budget: Number(d.ot_budget || 0),
+              non_ot_budget: Number(d.non_ot_budget || 0)
+            }));
+          }
 
-            if (level === 'department') {
+          // DEPARTMENT
+          if (activeLevel === 'department') {
 
-              const selectedUnit = this.load_budget_actual_data.unitDept;
-              // If specific unit selected
-              if (selectedUnit) {
-                return unit
-                  .filter(u => (u.name) === selectedUnit)
-                  .flatMap(u => u.data || []);
-              }
-
-              // If no unit selected → show all
-              return unit.flatMap(u => u.data || []);
-            }
-
-            if (level === 'section') {
-
-              const selectedUnit = this.load_budget_actual_data.unitDept;
-              const selectedDept = this.load_budget_actual_data.selectedDept;
-
-              if (!selectedDept) return [];
-              console.log(selectedUnit)
+            if (unitDept?.id) {
               return unit
-                // filter unit if selected
-                .filter(u => !selectedUnit || (u.name) === selectedUnit)
-
-                // go to department
-                .flatMap(u => (u.data || []))
-
-                // filter department
-                .filter(d => d.name === selectedDept)
-
-                // return sections
-                .flatMap(d => d.data || []);
+                .filter(u => u.unit_id === unitDept.id)   // 
+                .flatMap(u => u.data || []);
             }
 
-            if (level === 'subsection') {
+            return unit.flatMap(u => u.data || []);
+          }
 
-              const selectedUnit = this.load_budget_actual_data.unitDept;
-              const selectedDept = this.load_budget_actual_data.selectedDept;
-              const selectedSection = this.load_budget_actual_data.selectedSection;
+          // SECTION
+          if (activeLevel === 'section') {
 
-              if (!selectedDept || !selectedSection) return [];
+            if (!selectedDept?.id) return [];
 
-              return unit
-                // filter unit
-                .filter(u => !selectedUnit || (u.name) === selectedUnit)
+            return unit
+              .filter(u => !unitDept?.id || u.unit_id === unitDept.id)  // 
+              .flatMap(u => (u.data || []))
+              .filter(d => d.department_id === selectedDept.id)        // 
+              .flatMap(d => d.data || []);
+          }
 
-                // department
-                .flatMap(u => (u.data || []))
-                .filter(d => d.name === selectedDept)
+          // SUBSECTION
+          if (activeLevel === 'subsection') {
 
-                // section
-                .flatMap(d => (d.data || []))
-                .filter(sec => sec.name === selectedSection)
+            if (!selectedDept?.id || !selectedSection?.id) return [];
 
-                // subsection
-                .flatMap(sec => sec.data || []);
-            }
+            return unit
+              .filter(u => !unitDept?.id || u.unit_id === unitDept.id) // 
+              .flatMap(u => (u.data || []))
+              .filter(d => d.department_id === selectedDept.id)       // 
+              .flatMap(d => (d.data || []))
+              .filter(sec => sec.section_id === selectedSection.id)   // 
+              .flatMap(sec => sec.data || []);
+          }
 
-            /*if (level === 'section') {
-
-              if (!this.load_budget_actual_data?.selectedDept) return [];
-
-              return unit.flatMap(u =>
-                (u.data || [])
-                  .filter(d => d.name === this.load_budget_actual_data?.selectedDept)
-                  .flatMap(d => d.data || [])
-              );
-            }
-
-            if (level === 'subsection') {
-
-              if (!this.load_budget_actual_data?.selectedDept || !this.load_budget_actual_data?.selectedSection) return [];
-
-              return unit.flatMap(u =>
-                (u.data || [])
-                  .filter(d => d.name === this.load_budget_actual_data?.selectedDept)
-                  .flatMap(d =>
-                    (d.data || [])
-                      .filter(sec => sec.name === this.load_budget_actual_data?.selectedSection)
-                      .flatMap(sec => sec.data || [])
-                  )
-              );
-            }*/
-
-
-            // DEPARTMENT
-            /*if (level === 'department') {
-              return unit.flatMap(u =>
-                (u.data || []).map(d => ({
-                  name: d.name,
-                  ot: Number(d.ot || 0),
-                  nonot: Number(d.nonot || 0),
-                  ot_budget: Number(d.ot_budget || 0),
-                  non_ot_budget: Number(d.non_ot_budget || 0)
-                }))
-              );
-            }
-
-            // SECTION
-            if (level === 'section') {
-
-              const map = {};
-
-              unit.forEach(u => {
-                (u.data || []).forEach(dept => {
-                  (dept.data || []).forEach(sec => {   // correct level
-
-                    if (!map[sec.name]) {
-                      map[sec.name] = {
-                        name: sec.name,
-                        ot: 0,
-                        nonot: 0,
-                        ot_budget: 0,
-                        non_ot_budget: 0
-                      };
-                    }
-
-                    map[sec.name].ot += Number(sec.ot || 0);
-                    map[sec.name].nonot += Number(sec.nonot || 0);
-                    map[sec.name].ot_budget += Number(sec.ot_budget || 0);
-                    map[sec.name].non_ot_budget += Number(sec.non_ot_budget || 0);
-
-                  });
-                });
-              });
-
-              return Object.values(map);
-            }
-
-            // SUBSECTION
-            if (level === 'subsection') {
-
-              const map = {};
-
-              unit.forEach(u => {
-                (u.data || []).forEach(dept => {
-                  (dept.data || []).forEach(sec => {
-                    (sec.data || []).forEach(sub => {   // correct level
-
-                      if (!map[sub.name]) {
-                        map[sub.name] = {
-                          name: sub.name,
-                          ot: 0,
-                          nonot: 0,
-                          ot_budget: 0,
-                          non_ot_budget: 0
-                        };
-                      }
-
-                      map[sub.name].ot += Number(sub.ot || 0);
-                      map[sub.name].nonot += Number(sub.nonot || 0);
-                      map[sub.name].ot_budget += Number(sub.total_ot_budget || 0);
-                      map[sub.name].non_ot_budget += Number(sub.total_non_ot_budget || 0);
-
-                    });
-                  });
-                });
-              });
-
-              return Object.values(map);
-            }*/
-
-            return [];
+          return [];
         },
         scaleValue(v) {
             if (!v) return 0;
@@ -5668,12 +5554,12 @@ export default {
                 ]
               };
               chart.on('click', (params) => {
-
+                  const item = data[params.dataIndex];
                   const name = params.name;
 
                   // Unit → Department
                   if (this.load_budget_actual_data.activeLevel === 'unit') {
-                    this.load_budget_actual_data.unitDept = name;
+                    this.load_budget_actual_data.unitDept = {id: item.id, name: item.name };
                     this.load_budget_actual_data.activeLevel = 'department';
                     this.renderBudgetChart();
                     return;
@@ -5681,7 +5567,7 @@ export default {
 
                   // Department → Section
                   if (this.load_budget_actual_data.activeLevel === 'department') {
-                    this.load_budget_actual_data.selectedDept = name;
+                    this.load_budget_actual_data.selectedDept = {id: item.department_id, name: item.name};
                     this.load_budget_actual_data.activeLevel = 'section';
                     this.renderBudgetChart();
                     return;
@@ -5689,9 +5575,20 @@ export default {
 
                   // Section → Subsection
                   if (this.load_budget_actual_data.activeLevel === 'section') {
-                    this.load_budget_actual_data.selectedSection = name;
+                    this.load_budget_actual_data.selectedSection = {id: item.section_id, name: item.name};;
                     this.load_budget_actual_data.activeLevel = 'subsection';
                     this.renderBudgetChart();
+                    return;
+                  }
+                  if (this.load_budget_actual_data.activeLevel === 'subsection') {
+                    let unitId = this.load_budget_actual_data.unitDept?.id ?? this.selectedUnit?.id;
+                    // send full context
+                    this.onClickEmpDetails({
+                      unitId: unitId,
+                      department: this.load_budget_actual_data.selectedDept,
+                      section: this.load_budget_actual_data.selectedSection,
+                      subsection: { id: item.subsection_id, name: item.name }
+                    });
                     return;
                   }
 
@@ -5724,7 +5621,56 @@ export default {
             this.load_budget_actual_data.selectedDept = null;
             this.load_budget_actual_data.selectedSection = null;
           }
-        }
+        },
+        onClickChartTitle() {
+
+            const {
+              activeLevel,
+              unitDept,
+              selectedDept,
+              selectedSection
+            } = this.load_budget_actual_data;
+
+            const unitId = this.load_budget_actual_data.unitDept?.id ?? this.selectedUnit?.id;
+
+            // CALL BASED ON LEVEL
+            // unit level
+            if (activeLevel === 'unit') {
+              this.onClickEmpDetails({
+                unitId: unitId
+              });
+              return;
+            }
+            // Department level
+            if (activeLevel === 'department') {
+              this.onClickEmpDetails({
+                unitId: unitId,
+                department: this.load_budget_actual_data.selectedDept
+              });
+              return;
+            }
+
+            // Section level
+            if (activeLevel === 'section') {
+              this.onClickEmpDetails({
+                unitId: unitId,
+                department: this.load_budget_actual_data.selectedDept,
+                section: this.load_budget_actual_data.selectedSection,
+              });
+              return;
+            }
+
+            // Subsection level
+            if (activeLevel === 'subsection') {
+              this.onClickEmpDetails({
+                unitId: unitId,
+                department: this.load_budget_actual_data.selectedDept,
+                section: this.load_budget_actual_data.selectedSection,
+              });
+              return;
+            }
+
+          }
     },
 };
 </script>

@@ -238,8 +238,8 @@
                                 </div>
                                 <div class="col-md-2 pb-1">
                                     <div class="form-group mb-0 has-float-label">
-                                        <input :type="parseInt(inputField.challan_type) === 0 || (parseInt(inputField.challan_type) === 3 && parseInt(inputField.rm_garment) === 1 && parseInt(inputField.material_type) === 1 && inputField.os_unit_id) ? 'text' : 'date'" v-model="inputField.challan_date"
-                                            class="form-control text-right" id="challan_date" autocomplete="off" :readonly="parseInt(inputField.challan_type) === 0 || (parseInt(inputField.challan_type) === 3 && parseInt(inputField.rm_garment) === 1 && parseInt(inputField.material_type) === 1 && inputField.os_unit_id) ? true : false"
+                                        <input :type="parseInt(inputField.challan_type) === 0 || (parseInt(inputField.challan_type) === 3 && parseInt(inputField.rm_garment) === 1 && parseInt(inputField.material_type) === 1 && (inputField.os_unit_id || ([1,2,3].includes(Number(inputField.unit)) && [1,2,3].includes(Number(inputField.to_unit))))) ? 'text' : 'date'" v-model="inputField.challan_date"
+                                            class="form-control text-right" id="challan_date" autocomplete="off" :readonly="parseInt(inputField.challan_type) === 0 || (parseInt(inputField.challan_type) === 3 && parseInt(inputField.rm_garment) === 1 && parseInt(inputField.material_type) === 1 && (inputField.os_unit_id || ([1,2,3].includes(Number(inputField.unit)) && [1,2,3].includes(Number(inputField.to_unit))))) ? true : false"
                                              />
                                         <label for="challan_date">Challan Date</label>
                                     </div>
@@ -3211,7 +3211,11 @@ export default {
                     .catch(err => console.error(err))
 
                 const d = new Date();
-                if(parseInt(this.inputField.challan_type) === 0 || (parseInt(this.inputField.challan_type) === 3 && parseInt(this.inputField.rm_garment) === 1 && parseInt(this.inputField.material_type) === 1 && this.inputField.os_unit_id))
+                if(parseInt(this.inputField.challan_type) === 0 || (parseInt(this.inputField.challan_type) === 3 && parseInt(this.inputField.rm_garment) === 1 && parseInt(this.inputField.material_type) === 1 && 
+                (
+                    this.inputField.os_unit_id || 
+                    ([1,2,3].includes(Number(this.inputField.unit)) && [1,2,3].includes(Number(this.inputField.to_unit)))
+                )))
                 {
                     const currentTime = moment().tz('Asia/Dhaka');
                     this.inputField.challan_date = currentTime.format('HH:mm:ss') <= '07:59:59' ? currentTime.subtract(1, 'day').format('YYYY-MM-DD') : currentTime.format('YYYY-MM-DD');
@@ -3224,7 +3228,7 @@ export default {
         },
         gslChallanDate()
         {
-            if(parseInt(this.inputField.challan_type) === 3 && parseInt(this.inputField.rm_garment) === 1 && parseInt(this.inputField.material_type) === 1 && this.inputField.os_unit_id)
+            if(parseInt(this.inputField.challan_type) === 3 && parseInt(this.inputField.rm_garment) === 1 && parseInt(this.inputField.material_type) === 1 && (this.inputField.os_unit_id || ([1,2,3].includes(Number(this.inputField.unit)) && [1,2,3].includes(Number(this.inputField.to_unit)))))
             {
                 const currentTime = moment().tz('Asia/Dhaka');
                 this.inputField.challan_date = currentTime.format('HH:mm:ss') <= '07:59:59' ? currentTime.subtract(1, 'day').format('YYYY-MM-DD') : currentTime.format('YYYY-MM-DD');

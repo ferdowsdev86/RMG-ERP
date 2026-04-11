@@ -111,7 +111,7 @@ class SalaryReportController extends Controller
     public function processSalary($request)
     {
         $getSalary = $this->salary->getSalaryByMonth($request);
-        // dd($getSalary, $request->all());
+
         if(count($getSalary) > 0){
             $getEmployee = collect($this->employee->getEmployeeByAssociateId(['associate_id', 'as_name', 'as_line_id', 'as_floor_id', 'as_oracle_code', 'as_doj', 'as_oracle_sl', 'temp_id', 'as_contact', 'as_gender', 'as_status_date', 'as_id as id']))->keyBy('associate_id');
             $dataRow = $this->salary->getSalaryByFilter($request, $getSalary, $getEmployee);
@@ -313,21 +313,28 @@ class SalaryReportController extends Controller
             $com['location']    = location_by_id();
             $com['line']        = line_by_id();
             $com['floor']       = floor_by_id();
-            $com['department']  = department_by_id();
             $com['designation'] = designation_by_id();
-            
-            $com['section']     = section_by_id();
-            $com['subSection']  = subSection_by_id();
             $com['area']        = area_by_id();
+            $adjustFile = '';
+            if(!empty($request->format) && $request->format == 'new') {
+                $com['department']  = DB::table('hr_department_new')->select('hr_department_id', 'hr_department_name', 'hr_department_name_bn')->get();
+                $com['section']     = DB::table('hr_section_new')->select('hr_section_id', 'hr_section_name', 'hr_section_name_bn')->get();
+                $com['subSection']  = DB::table('hr_subsection_new')->select('hr_subsection_id', 'hr_subsection_name', 'hr_subsec_name_bn')->get();
+                $adjustFile = '-new';
+            }else{
+                $com['department']  = department_by_id();
+                $com['section']     = section_by_id();
+                $com['subSection']  = subSection_by_id();
+            }
             $com['salaryGazette'] = $salaryGazette;
             if(isset($request->sheet) && $request->sheet == '100'){
                 $view = view('hr.operation.salary.payslip_gazette', $com)->render();
                 return response(['view' => $view]);
             }
             if(isset($request->sheet) && $request->sheet == '1'){
-                $view = view('hr.operation.salary.payslip', $com)->render();
+                $view = view('hr.operation.salary.payslip'.$adjustFile, $com)->render();
             }else{
-                $view = view('hr.operation.salary.disbursed', $com)->render();
+                $view = view('hr.operation.salary.disbursed'.$adjustFile, $com)->render();
             }
             return response(['view' => $view]);
         } catch (\Exception $e) {

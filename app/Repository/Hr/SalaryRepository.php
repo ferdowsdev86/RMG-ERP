@@ -92,15 +92,14 @@ class SalaryRepository implements SalaryInterface
 
     public function getSalaryByFilter($input, $dataRow, $employee)
     {
-        
         $subSection = subSection_by_id();
         // $getFoodDeduct = $this->getFoodDeductList($input['year_month']);
         $getDeduct = $this->getDeductList($input['year_month']);
         $getPartialSal = $this->getPartialSalaryList($input['year_month']);
-
+        $format = $input['format']??'old';
         $getGrade = designation_grade_by_id();
         $getDesignation = designation_by_id();
-        return collect($dataRow)->map(function($q) use ($subSection, $employee, $getDeduct, $getGrade, $getDesignation, $getPartialSal) {
+        return collect($dataRow)->map(function($q) use ($subSection, $employee, $getDeduct, $getGrade, $getDesignation, $getPartialSal, $format) {
 
             /*$designationGrade = $getDesignation[$q->designation_id]['grade_id']??'';
             if($designationGrade == ''){

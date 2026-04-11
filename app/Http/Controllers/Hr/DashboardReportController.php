@@ -303,33 +303,34 @@ class DashboardReportController extends Controller
             dd(collect($unitWise[2])->where('is_operator', 1)->count());*/
 
             $getBudget = DB::table('hr_budget_master as bm')
-                ->selectRaw('
-                    bm.unit_id,bd.department_id, bd.section_id, bd.sub_section_id,
-                    ot_emp,
-                    non_ot_emp,
-                    (ot_emp + non_ot_emp) as total_emp,
-                    CONCAT_WS("-", bm.unit_id, bd.department_id, bd.section_id, bd.sub_section_id) as budget_key
-                ')
-                ->leftJoin('hr_budget_details as bd', 'bm.id', '=', 'bd.budget_id')
-                ->whereNull('bm.end_date')
-                ->whereIn('bm.unit_id', $units)
-                ->get();
-            $unitBudet = collect($getBudget)->groupBy('unit_id')
-                ->map(function($u){
-                    return [
-                        'total_ot_emp' => $u->sum('ot_emp'),
-                        'total_non_ot_emp' => $u->sum('non_ot_emp'),
-                        'total_emp' => $u->sum('total_emp'),
-                    ];
-                });
-            $keyWiseBudet = collect($getBudget)->groupBy('budget_key')
-                ->map(function($u){
-                    return [
-                        'total_ot_emp' => $u->sum('ot_emp'),
-                        'total_non_ot_emp' => $u->sum('non_ot_emp'),
-                        'total_emp' => $u->sum('total_emp'),
-                    ];
-                });
+            ->selectRaw('
+                bm.unit_id,
+                bd.department_id,bd.section_id,bd.sub_section_id,bd.ot_emp,bd.non_ot_emp,
+                (bd.ot_emp + bd.non_ot_emp) as total_emp,
+                CONCAT_WS("-", bm.unit_id, bd.department_id) as department_budget_key,
+                CONCAT_WS("-", bm.unit_id, bd.department_id, bd.section_id) as section_budget_key,
+                CONCAT_WS("-", bm.unit_id, bd.department_id, bd.section_id, bd.sub_section_id) as subsection_budget_key
+            ')
+            ->leftJoin('hr_budget_details as bd', 'bm.id', '=', 'bd.budget_id')
+            ->whereNull('bm.end_date')
+            ->whereIn('bm.unit_id', $units)
+            ->get();
+            $collectionBudet = collect($getBudget);
+
+            // reusable function
+            $sumData = fn($group) => $group->map(fn($u) => [
+                'total_ot_emp' => $u->sum('ot_emp'),
+                'total_non_ot_emp' => $u->sum('non_ot_emp'),
+                'total_emp' => $u->sum('total_emp'),
+            ]);
+
+            // all groupings in one place
+            $budgets = [
+                'unit'        => $sumData($collectionBudet->groupBy('unit_id')),
+                'department'  => $sumData($collectionBudet->groupBy('department_budget_key')),
+                'section'     => $sumData($collectionBudet->groupBy('section_budget_key')),
+                'subsection'  => $sumData($collectionBudet->groupBy('subsection_budget_key')),
+            ];
 
             $unitWiseGender = $unitWise->map(fn ($u) => $u->countBy('gender'));
             $unitWiseOtNonOt = $unitWise->map(fn ($u) => $u->countBy('as_ot'));
@@ -358,7 +359,7 @@ class DashboardReportController extends Controller
             });
             // dd($unitWiseDepartment);
 
-            $unitWiseEmp = $unitWise->map(function($u, $uk)use($unitBudet){
+            $unitWiseEmp = $unitWise->map(function($u, $uk)use($budgets){
                 $absent = $u->where('att_status','a')->count();
                 $operatorAbsent = $u->where('is_operator', 1)->where('att_status','a')->count();
                 $totalOperator = $u->where('is_operator', 1)->count();
@@ -396,7 +397,7 @@ class DashboardReportController extends Controller
                     'employees'       => $total,
                     'operator'        => $totalOperator,
                     'present_operator'=> $totalPresentOperator,
-                    'budget'          => isset($unitBudet[$uk])?$unitBudet[$uk]['total_emp']:0,
+                    'budget'          => !empty($budgets['unit']) && !empty($budgets['unit'][$uk])?($budgets[$uk]['total_emp']??0):0,
                     'total_salary'    => $u->sum('gross'),
                     'present_salary'  => $u->where('att_status','!=','a')->sum('gross'),
                     'absent_salary'   => $u->where('att_status','a')->sum('gross'),
@@ -480,26 +481,26 @@ class DashboardReportController extends Controller
             })->toArray();
             // dd($getAttSummary);
             // department summary
-            $getDepartmentSummary = $unitWise->map(function ($unitRows, $unitId)
-                use ($getUnit, $departments, $sections, $subSections, $keyWiseBudet) {
+            /*$getDepartmentSummary = $unitWise->map(function ($unitRows, $unitId)
+                use ($getUnit, $departments, $sections, $subSections, $budgets) {
 
                 $unitRowspan = 0;
 
                 $departmentData = $unitRows
                     ->groupBy('new_department_id')
                     ->map(function ($deptRows, $deptId)
-                        use ($departments, $sections, $subSections, &$unitRowspan, $unitId, $keyWiseBudet) {
+                        use ($departments, $sections, $subSections, &$unitRowspan, $unitId, $budgets) {
 
                         $deptRowspan = 0;
 
                         $sectionData = $deptRows
                             ->groupBy('new_section_id')
                             ->map(function ($secRows, $secId)
-                                use ($sections, $subSections, $deptId, &$deptRowspan, $unitId, $keyWiseBudet) {
+                                use ($sections, $subSections, $deptId, &$deptRowspan, $unitId, $budgets) {
 
                                 $subSectionData = $secRows
                                     ->groupBy('new_subsection_id')
-                                    ->map(function ($subRows, $subId) use ($subSections, $unitId, $deptId, $secId, $keyWiseBudet) {
+                                    ->map(function ($subRows, $subId) use ($subSections, $unitId, $deptId, $secId, $budgets) {
                                         // dd($subRows, $subId, $subSections);
                                         $count = $subRows->count();
 
@@ -513,7 +514,7 @@ class DashboardReportController extends Controller
                                         $salary = $subRowsCollect->sum('gross');
                                         $absent_salary = $subRowsCollect->where('att_status', 'a')->sum('gross');
                                         $absent_pct = ($absent*100)/$count;
-                                        $budget = $keyWiseBudet[$unitId.'-'.$deptId.'-'.$secId.'-'.$subId]??[];
+                                        $budget = !empty($budgets['subsection'])?([$unitId.'-'.$deptId.'-'.$secId.'-'.$subId]??[]):[];
 
                                         $subSectionData = (object)[
                                             'subsection_id'   => $subId,
@@ -593,142 +594,195 @@ class DashboardReportController extends Controller
                     'employee'  => $unitCount,
                     'data'      => $departmentData
                 ];
+            });*/
+            $getBudgetValue = function($type, $key) use ($budgets) {
+                return $budgets[$type][$key] ?? [
+                    'total_emp' => 0,
+                    'total_ot_emp' => 0,
+                    'total_non_ot_emp' => 0,
+                ];
+            };
+
+            // reusable OT/NON-OT calculator
+            $getOtNonOt = function($rows) {
+                $collection = collect($rows);
+                $ot = $collection->sum(fn($r) => $r->as_ot == 1 ? 1 : 0);
+
+                return [
+                    'ot' => $ot,
+                    'nonot' => $collection->count() - $ot
+                ];
+            };
+
+            $getDepartmentSummary = $unitWise->map(function ($unitRows, $unitId)
+            use ($getUnit, $departments, $sections, $subSections, $budgets, $getBudgetValue, $getOtNonOt) {
+
+                $unitRowspan = 0;
+
+                // Unit stats
+                $unitStats = $getOtNonOt($unitRows);
+                $unitBudget = $getBudgetValue('unit', $unitId);
+
+                $departmentData = $unitRows
+                    ->groupBy('new_department_id')
+                    ->map(function ($deptRows, $deptId)
+                    use ($departments, $sections, $subSections, &$unitRowspan, $unitId, $getBudgetValue, $getOtNonOt) {
+
+                        $deptRowspan = 0;
+
+                        // Department stats
+                        $deptStats = $getOtNonOt($deptRows);
+                        $deptKey = $unitId.'-'.$deptId;
+                        $deptBudget = $getBudgetValue('department', $deptKey);
+
+                        $sectionData = $deptRows
+                            ->groupBy('new_section_id')
+                            ->map(function ($secRows, $secId)
+                            use ($sections, $subSections, $deptId, &$deptRowspan, $unitId, $getBudgetValue, $getOtNonOt) {
+
+                                // Section stats
+                                $secStats = $getOtNonOt($secRows);
+                                $secKey = $unitId.'-'.$deptId.'-'.$secId;
+                                $secBudget = $getBudgetValue('section', $secKey);
+
+                                $subSectionData = $secRows
+                                    ->groupBy('new_subsection_id')
+                                    ->map(function ($subRows, $subId)
+                                    use ($subSections, $unitId, $deptId, $secId, $getBudgetValue, $getOtNonOt) {
+
+                                        $count = $subRows->count();
+                                        $subRowsCollect = collect($subRows);
+
+                                        // Subsection stats
+                                        $stats = $getOtNonOt($subRows);
+
+                                        $present = $subRowsCollect->where('att_status', 'p')->count();
+                                        $absent = $subRowsCollect->where('att_status', 'a')->count();
+                                        $nightAbsent = $subRowsCollect->where('att_status', 'n')->count();
+                                        $leave = $subRowsCollect->whereIn('att_status', ['l', 'h'])->count();
+
+                                        $salary = $subRowsCollect->sum('gross');
+                                        $absent_salary = $subRowsCollect->where('att_status', 'a')->sum('gross');
+                                        $absent_pct = $count > 0 ? ($absent * 100) / $count : 0;
+
+                                        // Subsection budget
+                                        $key = $unitId.'-'.$deptId.'-'.$secId.'-'.$subId;
+                                        $budget = $getBudgetValue('subsection', $key);
+
+                                        $data = (object)[
+                                            'subsection_id'   => $subId,
+                                            'name'            => ($subSections[$subId] ?? '(Blank)'),
+                                            'subsection_name' => ($subSections[$subId] ?? '(Blank)') . " ({$count})",
+                                            'employee'        => $count,
+                                            'rowspan'         => 1,
+
+                                            // actual
+                                            'ot' => $stats['ot'],
+                                            'nonot' => $stats['nonot'],
+                                            'salary' => $salary,
+                                            'present' => $present,
+                                            'absent' => $absent,
+                                            'night_absent' => $nightAbsent,
+                                            'holiday_leave' => $leave,
+                                            'absent_pct' => number_format($absent_pct, 2),
+                                            'absent_salary' => $absent_salary,
+
+                                            // budget
+                                            'total_budget' => $budget['total_emp'],
+                                            'total_ot_budget' => $budget['total_ot_emp'],
+                                            'total_non_ot_budget' => $budget['total_non_ot_emp'],
+                                        ];
+
+                                        // operator flag
+                                        $data->is_operator = 0;
+                                        if (
+                                            (in_array($deptId, [76, 77]) && in_array($secId, [16])) ||
+                                            (in_array($deptId, [76]) && in_array($secId, [20,17])) ||
+                                            (in_array($deptId, [76]) && in_array($secId, [21]) && in_array($subId, [52,54]))
+                                        ) {
+                                            $data->is_operator = 1;
+                                        }
+
+                                        return $data;
+                                    })
+                                    ->values();
+
+                                $sectionCount   = $secRows->count();
+                                $sectionRowspan = $subSectionData->count();
+                                $deptRowspan   += $sectionRowspan;
+
+                                return (object)[
+                                    'section_id'   => $secId,
+                                    'name'         => ($sections[$secId] ?? '(Blank)'),
+                                    'section_name' => ($sections[$secId] ?? '(Blank)') . " ({$sectionCount})",
+                                    'rowspan'      => $sectionRowspan,
+                                    'employee'     => $sectionCount,
+
+                                    // stats
+                                    'ot' => $secStats['ot'],
+                                    'nonot' => $secStats['nonot'],
+
+                                    // budget
+                                    'budget' => $secBudget['total_emp'],
+                                    'ot_budget' => $secBudget['total_ot_emp'],
+                                    'non_ot_budget' => $secBudget['total_non_ot_emp'],
+
+                                    'data' => $subSectionData
+                                ];
+                            })
+                            ->values();
+
+                        $departmentCount = $deptRows->count();
+                        $unitRowspan    += $deptRowspan;
+
+                        $deptName = $departments[$deptId]->hr_department_name ?? '(Blank)';
+
+                        return (object)[
+                            'department_id'   => $deptId,
+                            'name'            => $deptName,
+                            'department_name' => $deptName . " ({$departmentCount})",
+                            'rowspan'         => $deptRowspan,
+                            'employee'        => $departmentCount,
+
+                            // stats
+                            'ot' => $deptStats['ot'],
+                            'nonot' => $deptStats['nonot'],
+
+                            // budget
+                            'budget' => $deptBudget['total_emp'],
+                            'ot_budget' => $deptBudget['total_ot_emp'],
+                            'non_ot_budget' => $deptBudget['total_non_ot_emp'],
+
+                            'data' => $sectionData,
+                            'serial' => $departments[$deptId]->sequence ?? 100
+                        ];
+                    })
+                    ->sortBy('serial')
+                    ->values();
+
+                $unitCount = $unitRows->count();
+
+                return (object)[
+                    'unit_id'   => $unitId,
+                    'name'      => ($getUnit[$unitId] ?? '(Blank)'),
+                    'unit_name' => ($getUnit[$unitId] ?? '(Blank)') . " ({$unitCount})",
+                    'rowspan'   => $unitRowspan,
+                    'employee'  => $unitCount,
+
+                    // stats
+                    'ot' => $unitStats['ot'],
+                    'nonot' => $unitStats['nonot'],
+
+                    // budget
+                    'budget' => $unitBudget['total_emp'],
+                    'ot_budget' => $unitBudget['total_ot_emp'],
+                    'non_ot_budget' => $unitBudget['total_non_ot_emp'],
+
+                    'data' => $departmentData
+                ];
             });
             // dd($getDepartmentSummary);
-            // tree chart data
-            /*$tree = [
-                'name' => 'All Units',
-                'children' => []
-            ];
-            foreach ($unitWise as $unitId => $unitRows) {
-
-                $unitNode = [
-                    'name' => $getUnit[$unitId] ?? '(Blank)',
-                    'children' => []
-                ];
-
-                foreach ($unitRows->groupBy('as_floor_id') as $floorId => $floorRows) {
-
-                    $floorNode = [
-                        'name' => $getFloor[$floorId] ?? '(Blank)',
-                        'children' => []
-                    ];
-
-                    foreach ($floorRows->groupBy('as_line_id') as $lineId => $lineRows) {
-
-                        $lineNode = [
-                            'name' => $getLine[$lineId] ?? '(Blank)',
-                            'children' => []
-                        ];
-
-                        foreach ($lineRows->groupBy('new_department_id') as $deptId => $deptRows) {
-
-                            $deptNode = [
-                                'name' => isset($departments[$deptId])?($departments[$deptId]->hr_department_name ?? '(Blank)'):'(Blank)',
-                                'children' => []
-                            ];
-
-                            foreach ($deptRows->groupBy('new_section_id') as $secId => $secRows) {
-                                $deptNode['children'][] = [
-                                    'name' => $sections[$secId] ?? '(Blank)',
-                                    'value' => count($secRows)
-                                ];
-                            }
-
-                            $lineNode['children'][] = $deptNode;
-                        }
-
-                        $floorNode['children'][] = $lineNode;
-                    }
-
-                    $unitNode['children'][] = $floorNode;
-                }
-
-                $tree['children'][$unitId] = $unitNode;
-            }*/
-            /*$tree = [
-                'name' => 'All Units',
-                'level' => 'root',
-                'children' => []
-            ];
-
-            foreach ($unitWise as $unitId => $unitRows) {
-
-                $unitNode = [
-                    'name' => $getUnit[$unitId] ?? '(Blank)',
-                    'level' => 'unit',
-                    'children' => []
-                ];
-
-                foreach ($unitRows->groupBy('as_floor_id') as $floorId => $floorRows) {
-                    // dd($floorRows);
-                    $floorNode = [
-                        'name' => $getFloor[$floorId] ?? '(Blank)',
-                        'level' => 'floor',
-                        'meta' => [
-                            'line_count' => $floorRows->groupBy('as_line_id')->count(),
-                            'salary' => $floorRows->sum('gross'),
-                            'count' => $floorRows->count(),
-                            'ot_emp' => $floorRows->where('as_ot', 1)->count(),
-                            'non_ot_emp' => $floorRows->where('as_ot', 0)->count(),
-                        ],
-                        'children' => []
-                    ];
-
-                    foreach ($floorRows->groupBy('as_line_id') as $lineId => $lineRows) {
-
-                        $lineNode = [
-                            'name' => $getLine[$lineId] ?? '(Blank)',
-                            'level' => 'line',
-                            'meta' => [
-                                'department_count' => $lineRows->groupBy('new_department_id')->count(),
-                                'salary' => $lineRows->sum('gross'),
-                                'count' => $lineRows->count(),
-                                'ot_emp' => $lineRows->where('as_ot', 1)->count(),
-                                'non_ot_emp' => $lineRows->where('as_ot', 0)->count(),
-                            ],
-                            'children' => []
-                        ];
-
-                        foreach ($lineRows->groupBy('new_department_id') as $deptId => $deptRows) {
-
-                            $deptNode = [
-                                'name' => $departments[$deptId]->hr_department_name ?? '(Blank)',
-                                'level' => 'department',
-                                'meta' => [
-                                    'section_count' => $deptRows->groupBy('new_section_id')->count(),
-                                    'salary' => $deptRows->sum('gross'),
-                                    'count' => $deptRows->count(),
-                                    'ot_emp' => $deptRows->where('as_ot', 1)->count(),
-                                    'non_ot_emp' => $deptRows->where('as_ot', 0)->count(),
-                                ],
-                                'children' => []
-                            ];
-
-                            foreach ($deptRows->groupBy('new_section_id') as $secId => $secRows) {
-                                $deptNode['children'][] = [
-                                    'name' => $sections[$secId] ?? '(Blank)',
-                                    'level' => 'section',
-                                    'meta' => [
-                                        'count' => count($secRows),
-                                        'salary' => $secRows->sum('gross'),
-                                        'ot_emp' => $secRows->where('as_ot', 1)->count(),
-                                        'non_ot_emp' => $secRows->where('as_ot', 0)->count(),
-                                    ]
-                                ];
-                            }
-
-                            $lineNode['children'][] = $deptNode;
-                        }
-
-                        $floorNode['children'][] = $lineNode;
-                    }
-
-                    $unitNode['children'][] = $floorNode;
-                }
-
-                $tree['children'][$unitId] = $unitNode;
-            }*/
+            
             $tree = [
                 'name' => 'All Units',
                 'level' => 'root',
@@ -1424,7 +1478,150 @@ class DashboardReportController extends Controller
                 ->pluck('absent_list')
                 ->flatten(1)
                 ->values();
-            // dd($request->absent_data);
+
+            $allDates = collect($request->absent_data)
+                ->keys()
+                ->map(fn($d) => Carbon::parse($d)->format('Y-m-d'))
+                ->sort()
+                ->values();
+            // dd($allDates, $request->absent_data);
+            $getFloor = collect(floor_by_id())->pluck('hr_floor_name', 'hr_floor_id');
+            $getLine  = collect(line_by_id())->pluck('hr_line_name', 'hr_line_id');
+            $getDepartment = DB::table('hr_department_new')->pluck('hr_department_name', 'hr_department_id');
+
+            $category = $request->category;
+
+            // LINE WISE (your current)
+            if ($category === 'line') {
+
+                $result = $getAbsentData
+                    ->groupBy('as_floor_id')
+                    ->map(function ($floorGroup, $fKey) use ($getFloor, $getLine, $allDates) {
+
+                        return [
+                            'floor' => $getFloor[$fKey] ?? '(Blank)',
+
+                            'lines' => $floorGroup
+                                ->groupBy('as_line_id')
+                                ->map(function ($lineGroup, $lKey) use ($getLine, $allDates) {
+
+                                    $grouped = $lineGroup
+                                        ->groupBy('date')
+                                        ->map(function ($dateGroup) {
+                                            return $dateGroup
+                                                ->groupBy('line_category')
+                                                ->map(fn($g) => $g->count());
+                                        });
+
+                                    // fill missing dates
+                                    $dates = $allDates->map(function ($date) use ($grouped) {
+
+                                        $roles = $grouped[$date] ?? collect();
+
+                                        return [
+                                            'date' => $date,
+                                            'roles' => $roles
+                                        ];
+                                    });
+
+                                    return [
+                                        'line' => $getLine[$lKey] ?? '(Blank)',
+                                        'dates' => $dates->values()
+                                    ];
+                                })->values()
+                        ];
+                    })->values();
+            }
+
+            // FLOOR WISE
+            elseif ($category === 'floor') {
+
+                $result = $getAbsentData
+                    ->groupBy('as_floor_id')
+                    ->map(function ($floorGroup, $fKey) use ($getFloor, $allDates) {
+
+                        $grouped = $floorGroup
+                            ->groupBy('date')
+                            ->map(function ($dateGroup) {
+                                return $dateGroup
+                                    ->groupBy('line_category')
+                                    ->map(fn($g) => $g->count());
+                            });
+
+                        // fill missing dates
+                        $dates = $allDates->map(function ($date) use ($grouped) {
+
+                            $roles = $grouped[$date] ?? collect();
+
+                            return [
+                                'date' => $date,
+                                'roles' => $roles
+                            ];
+                        });
+
+                        return [
+                            'name' => $getFloor[$fKey] ?? '(Blank)',
+                            'dates' => $dates->values()
+                        ];
+                    })->values();
+            }
+
+            // DEPARTMENT WISE
+            elseif ($category === 'department') {
+
+                $result = $getAbsentData
+                    ->groupBy('new_department_id')
+                    ->map(function ($deptGroup, $dKey) use ($getDepartment, $allDates) {
+
+                        // group actual data
+                        $grouped = $deptGroup
+                            ->groupBy('date')
+                            ->map(function ($dateGroup) {
+                                return $dateGroup
+                                    ->groupBy('line_category')
+                                    ->map(fn($g) => $g->count());
+                            });
+
+                        // fill missing dates
+                        $dates = $allDates->map(function ($date) use ($grouped) {
+
+                            $roles = $grouped[$date] ?? collect();
+
+                            return [
+                                'date' => $date,
+                                'roles' => $roles
+                            ];
+                        });
+
+                        return [
+                            'name' => $getDepartment[$dKey] ?? '(Blank)',
+                            'dates' => $dates->values()
+                        ];
+                    })->values();
+            }
+
+            $data['data'] = $result;
+            $data['type'] = 'success';
+
+        } catch (\Exception $e) {
+            $data['message'] = $e->getMessage();
+        }
+
+        return response()->json($data);
+    }
+
+    public function hrAbsentChartOld(Request $request)
+    {
+        $data['type'] = 'error';
+
+        try {
+
+            $getAbsentData = collect($request->absent_data)
+                ->flatten(1)
+                ->pluck('absent_list')
+                ->flatten(1)
+                ->values();
+            // dd($allDates, $request->absent_data);
             $getFloor = collect(floor_by_id())->pluck('hr_floor_name', 'hr_floor_id');
             $getLine  = collect(line_by_id())->pluck('hr_line_name', 'hr_line_id');
             $getDepartment = DB::table('hr_department_new')->pluck('hr_department_name', 'hr_department_id');

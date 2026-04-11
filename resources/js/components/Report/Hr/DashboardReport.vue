@@ -581,6 +581,31 @@
 
                                               </tr>
                                             </template>
+                                            <!-- DEPARTMENT TOTAL ROW -->
+                                            <tr class="table-secondary font-weight-bold">
+                                              <td colspan="3" class="text-right">
+                                                Total - {{ dept.name }}
+                                              </td>
+                                              <td class="text-right">{{ dept.budget }}</td>
+                                              <td class="text-right">{{ dept.employee }}</td>
+                                              <td class="text-center">{{ dept.ot }}</td>
+                                              <td class="text-center">{{ dept.nonot }}</td>
+                                              <td class="text-right">
+                                                <template v-if="attributes.salary_access">
+                                                  {{ numberFormat(dept.salary) }}
+                                                </template>
+                                              </td>
+                                              <td class="text-center">{{ dept.present }}</td>
+                                              <td class="text-center">{{ dept.absent }}</td>
+                                              <td v-if="nightAllow" class="text-center">{{ dept.night_absent }}</td>
+                                              <td class="text-center">{{ dept.holiday_leave }}</td>
+                                              <td class="text-center">{{ dept.absent_pct }}</td>
+                                              <td class="text-right text-danger">
+                                                <template v-if="attributes.salary_access">
+                                                  {{ numberFormat(dept.absent_salary) }}
+                                                </template>
+                                              </td>
+                                            </tr>
                                           </template>
                                         </template>
                                       </template>
@@ -813,58 +838,126 @@
                                             </thead>
 
                                             <tbody>
-                                                <template v-for="(shifts, key) in attSummaryModal.summary">
 
-                                                  <!-- SHIFT ROWS -->
-                                                  <tr v-for="(row, index) in shifts" :key="index">
+                                              <!-- LOOP GROUPS (OT / NON-OT) -->
+                                              <template v-for="(group, gIndex) in attSummaryModal?.details">
 
-                                                    <!-- OT / NON OT -->
-                                                    <td v-if="index === 0" :rowspan="shifts.length + 1">
-                                                      {{ key == 1 ? 'OT' : 'NonOT' }}
-                                                    </td>
+                                                <!-- SHIFT ROWS -->
+                                                <tr v-for="(row, index) in group.data" :key="group.name + '-' + index">
 
-                                                    <!-- SHIFT -->
-                                                    <td>{{ index === 1 ? 'Night' : 'Day' }}</td>
+                                                  <!-- OT / NON OT -->
+                                                  <td v-if="index === 0" :rowspan="group.data.length + 1">
+                                                    {{ group.name }}
+                                                  </td>
 
-                                                    <td>{{ row.emp }}</td>
-                                                    <td>{{ row.present }}</td>
-                                                    <td>{{ row.absent }}</td>
-                                                    <td>{{ row.holiday }}</td>
-                                                    <td>{{ row.leave }}</td>
-                                                    <td>{{ row.absent_pct }}</td>
-                                                  </tr>
+                                                  <!-- SHIFT -->
+                                                  <td>{{ row.shift }}</td>
 
-                                                  <!-- GROUP TOTAL -->
-                                                  <tr class="table-info">
-                                                    <td><b>Total</b></td>
-
-                                                    <td>{{ groupTotal(shifts).emp }}</td>
-                                                    <td>{{ groupTotal(shifts).present }}</td>
-                                                    <td>{{ groupTotal(shifts).absent }}</td>
-                                                    <td>{{ groupTotal(shifts).holiday }}</td>
-                                                    <td>{{ groupTotal(shifts).leave }}</td>
-                                                    <td>
-                                                      {{ groupAbsent(shifts) }}
-                                                    </td>
-                                                    
-                                                  </tr>
-
-                                                </template>
-
-                                                <!-- FINAL TOTAL -->
-                                                <tr class="table-active">
-                                                  <th colspan="2">Total</th>
-
-                                                  <th>{{ grand.emp }}</th>
-                                                  <th>{{ grand.present }}</th>
-                                                  <th>{{ grand.absent }}</th>
-                                                  <th>{{ grand.holiday }}</th>
-                                                  <th>{{ grand.leave }}</th>
-
-                                                  <th>
-                                                    {{ load_data?.summary?.absent_percent || 0 }}
-                                                  </th>
+                                                  <td>{{ row.emp }}</td>
+                                                  <td>{{ row.present }}</td>
+                                                  <td>{{ row.absent }}</td>
+                                                  <td>{{ row.holiday }}</td>
+                                                  <td>{{ row.leave }}</td>
+                                                  <td>{{ row.absent_pct }}</td>
                                                 </tr>
+
+                                                <!-- GROUP TOTAL -->
+                                                <tr class="table-info">
+                                                  <td><b>Total</b></td>
+
+                                                  <td>{{ groupTotal(group.data).emp }}</td>
+                                                  <td>{{ groupTotal(group.data).present }}</td>
+                                                  <td>{{ groupTotal(group.data).absent }}</td>
+                                                  <td>{{ groupTotal(group.data).holiday }}</td>
+                                                  <td>{{ groupTotal(group.data).leave }}</td>
+                                                  <td>{{ groupAbsent(group.data) }}</td>
+                                                </tr>
+
+                                              </template>
+
+
+                                              <!--  OT / NON-OT SUMMARY -->
+                                              <!-- <tr class="table-warning">
+                                                <td colspan="2"><b>OT Total</b></td>
+                                                <td>{{ attSummaryModal?.summary?.ot?.emp }}</td>
+                                                <td>{{ attSummaryModal?.summary?.ot?.present }}</td>
+                                                <td>{{ attSummaryModal?.summary?.ot?.absent }}</td>
+                                                <td>{{ attSummaryModal?.summary?.ot?.holiday }}</td>
+                                                <td>{{ attSummaryModal?.summary?.ot?.leave }}</td>
+                                                <td>-</td>
+                                              </tr>
+
+                                              <tr class="table-warning">
+                                                <td colspan="2"><b>Non-OT Total</b></td>
+                                                <td>{{ attSummaryModal?.summary?.non_ot?.emp }}</td>
+                                                <td>{{ attSummaryModal?.summary?.non_ot?.present }}</td>
+                                                <td>{{ attSummaryModal?.summary?.non_ot?.absent }}</td>
+                                                <td>{{ attSummaryModal?.summary?.non_ot?.holiday }}</td>
+                                                <td>{{ attSummaryModal?.summary?.non_ot?.leave }}</td>
+                                                <td>-</td>
+                                              </tr> -->
+
+
+                                              <!--  DAY / NIGHT SUMMARY -->
+                                              <tr class="table-secondary">
+                                                <td colspan="2"><b>Day Total</b></td>
+                                                <td>{{ attSummaryModal?.summary?.day?.emp }}</td>
+                                                <td>{{ attSummaryModal?.summary?.day?.present }}</td>
+                                                <td>{{ attSummaryModal?.summary?.day?.absent }}</td>
+                                                <td>{{ attSummaryModal?.summary?.day?.holiday }}</td>
+                                                <td>{{ attSummaryModal?.summary?.day?.leave }}</td>
+                                                <td>
+                                                    {{ attSummaryModal?.summary?.day?.emp
+                                                      ? ((attSummaryModal.summary.day.absent / attSummaryModal.summary.day.emp) * 100).toFixed(2)
+                                                      : '0.00'
+                                                    }}
+                                                </td>
+                                              </tr>
+
+                                              <tr class="table-secondary">
+                                                <td colspan="2"><b>Night Total</b></td>
+                                                <td>{{ attSummaryModal?.summary?.night?.emp }}</td>
+                                                <td>{{ attSummaryModal?.summary?.night?.present }}</td>
+                                                <td>{{ attSummaryModal?.summary?.night?.absent }}</td>
+                                                <td>{{ attSummaryModal?.summary?.night?.holiday }}</td>
+                                                <td>{{ attSummaryModal?.summary?.night?.leave }}</td>
+                                                <td>
+                                                    {{ attSummaryModal?.summary?.night?.emp
+                                                      ? ((attSummaryModal.summary.night.absent / attSummaryModal.summary.night.emp) * 100).toFixed(2)
+                                                      : '0.00'
+                                                    }}
+                                                </td>
+                                              </tr>
+
+
+                                              <!-- FINAL TOTAL (OPTIONAL if backend provides) -->
+                                              <tr class="bg-primary">
+                                                <th colspan="2">Grand Total</th>
+
+                                                <th>
+                                                  {{ attSummaryModal?.summary?.ot?.emp + attSummaryModal?.summary?.non_ot?.emp }}
+                                                </th>
+
+                                                <th>
+                                                  {{ attSummaryModal?.summary?.ot?.present + attSummaryModal?.summary?.non_ot?.present }}
+                                                </th>
+
+                                                <th>
+                                                  {{ attSummaryModal?.summary?.ot?.absent + attSummaryModal?.summary?.non_ot?.absent }}
+                                                </th>
+
+                                                <th>
+                                                  {{ attSummaryModal?.summary?.ot?.holiday + attSummaryModal?.summary?.non_ot?.holiday }}
+                                                </th>
+
+                                                <th>
+                                                  {{ attSummaryModal?.summary?.ot?.leave + attSummaryModal?.summary?.non_ot?.leave }}
+                                                </th>
+
+                                                <th>
+                                                    {{ load_data?.summary?.absent_percent || 0 }}
+                                                </th>
+                                              </tr>
 
                                             </tbody>
                                         </table>
@@ -999,6 +1092,23 @@
 
                                                   </tr>
                                                 </template>
+                                                <!-- DEPARTMENT TOTAL ROW -->
+                                                <tr class="table-secondary font-weight-bold">
+                                                  <td colspan="3" class="text-right">
+                                                    Total - {{ dept.name }}
+                                                  </td>
+                                                  <td class="text-right">{{ dept.budget }}</td>
+                                                  <td class="text-right">{{ dept.employee }}</td>
+                                                  <td class="text-center">{{ dept.ot }}</td>
+                                                  <td class="text-center">{{ dept.nonot }}</td>
+                                                  
+                                                  <td class="text-center">{{ dept.present }}</td>
+                                                  <td class="text-center">{{ dept.absent }}</td>
+                                                  <td v-if="nightAllow" class="text-center">{{ dept.night_absent }}</td>
+                                                  <td class="text-center">{{ dept.holiday_leave }}</td>
+                                                  <td class="text-center">{{ dept.absent_pct }}</td>
+                                                  
+                                                </tr>
                                               </template>
                                             </template>
                                           </template>
@@ -1301,7 +1411,12 @@
                                              
                                         </div>
                                         <div class="col">
-                                            <b class="text-center">{{ chartTitle }}</b>
+                                          <b
+                                            class="cursor-pointer text-primary"
+                                            @click="onClickChartTitle"
+                                          >
+                                            {{ chartTitle }}
+                                          </b>
                                         </div>
                                     </template>
                                 </div>
@@ -1706,6 +1821,7 @@ export default {
             attSummaryModal: {
                 loading: false,
                 title: null,
+                details: {},
                 summary: {},
                 data: null,
             },
@@ -1815,23 +1931,23 @@ export default {
 
           // DEPARTMENT LEVEL
           if (activeLevel === 'department') {
-            if (unitDept) parts.push(unitDept);
+            if (unitDept?.name) parts.push(unitDept.name);
             return parts.length ? parts.join(' > ') : 'All Departments';
           }
 
           // SECTION LEVEL
           if (activeLevel === 'section') {
-            if (unitDept) parts.push(unitDept);
-            if (selectedDept) parts.push(selectedDept);
+            if (unitDept?.name) parts.push(unitDept.name);
+            if (selectedDept?.name) parts.push(selectedDept.name);
 
             return parts.length ? parts.join(' > ') : 'Sections';
           }
 
           // SUBSECTION LEVEL
           if (activeLevel === 'subsection') {
-            if (unitDept) parts.push(unitDept);
-            if (selectedDept) parts.push(selectedDept);
-            if (selectedSection) parts.push(selectedSection);
+            if (unitDept?.name) parts.push(unitDept.name);
+            if (selectedDept?.name) parts.push(selectedDept.name);
+            if (selectedSection?.name) parts.push(selectedSection.name);
 
             return parts.length ? parts.join(' > ') : 'Sub Sections';
           }
@@ -1962,7 +2078,7 @@ export default {
 
             return `Operator - ${operatorAbsent} , Other - ${otherAbsent}`;
         },
-        grand() {
+        /*grand() {
           let sum = { emp: 0, present: 0, absent: 0, holiday: 0, leave: 0, night_absent: 0 };
 
           Object.values(this.attSummaryModal.summary).forEach(shifts => {
@@ -1977,8 +2093,47 @@ export default {
           });
 
           return sum;
-        },
+        },*/
+        grand() {
+          let sum = {
+            emp: 0,
+            present: 0,
+            absent: 0,
+            holiday: 0,
+            leave: 0,
+            night_absent: 0
+          };
 
+          const summary = this.attSummaryModal.summary || {};
+
+          for (let key in summary) {
+            const shifts = summary[key];
+
+            // handle both array and object
+            if (Array.isArray(shifts)) {
+              shifts.forEach(r => {
+                sum.emp += r.emp || 0;
+                sum.present += r.present || 0;
+                sum.absent += r.absent || 0;
+                sum.holiday += r.holiday || 0;
+                sum.leave += r.leave || 0;
+                sum.night_absent += r.night_absent || 0;
+              });
+            } else {
+              for (let k in shifts) {
+                const r = shifts[k];
+                sum.emp += r.emp || 0;
+                sum.present += r.present || 0;
+                sum.absent += r.absent || 0;
+                sum.holiday += r.holiday || 0;
+                sum.leave += r.leave || 0;
+                sum.night_absent += r.night_absent || 0;
+              }
+            }
+          }
+
+          return sum;
+        },
         dynamicRoles() {
           const rolesSet = new Set();
 
@@ -5089,10 +5244,11 @@ export default {
             $("#attendanceDetailsModal").modal('show');
             this.attSummaryModal.loading = true;
             let unit = Object.values(this.fields.unit)[0];
-            this.attSummaryModal.summary = this.load_data.data.attSummary[unit];
+            this.attSummaryModal.summary = this.load_data.data.attSummary[unit]?.summary;
+            this.attSummaryModal.details = this.load_data.data.attSummary[unit]?.details;
             this.attSummaryModal.loading = false;
         },
-        groupTotal(shifts) {
+        /*groupTotal(shifts) {
           return shifts.reduce((sum, r) => {
             sum.emp += r.emp;
             sum.present += r.present;
@@ -5102,6 +5258,28 @@ export default {
             sum.night_absent += r.night_absent;
             return sum;
           }, { emp: 0, present: 0, absent: 0, holiday: 0, leave: 0, night_absent: 0 });
+        },*/
+        groupTotal(shifts) {
+          let sum = {
+            emp: 0,
+            present: 0,
+            absent: 0,
+            holiday: 0,
+            leave: 0,
+            night_absent: 0
+          };
+
+          for (let key in shifts) {
+            let r = shifts[key];
+            sum.emp += r.emp || 0;
+            sum.present += r.present || 0;
+            sum.absent += r.absent || 0;
+            sum.holiday += r.holiday || 0;
+            sum.leave += r.leave || 0;
+            sum.night_absent += r.night_absent || 0;
+          }
+
+          return sum;
         },
         groupAbsent(shifts) {
           const g = this.groupTotal(shifts);
@@ -5318,191 +5496,72 @@ export default {
         },
         getBudgetActualChartData() {
 
-            const unitObj = this.load_data?.data?.getDepartmentSummary || {};
+          const unitObj = this.load_data?.data?.getDepartmentSummary || {};
 
-            const unit = this.fields.unit
-              .map(id => unitObj[id])
-              .filter(Boolean);
+          const unit = this.fields.unit
+            .map(id => unitObj[id])
+            .filter(Boolean);
 
-            if (!unit.length) return [];
+          if (!unit.length) return [];
 
-            const level = this.load_budget_actual_data.activeLevel;
+          const {
+            activeLevel,
+            unitDept,
+            selectedDept,
+            selectedSection
+          } = this.load_budget_actual_data;
 
-            // Unit
-            if (level === 'unit') {
-                return unit.map(d => ({
-                  name: d.name,
-                  ot: Number(d.ot || 0),
-                  nonot: Number(d.nonot || 0),
-                  ot_budget: Number(d.ot_budget || 0),
-                  non_ot_budget: Number(d.non_ot_budget || 0)
-                }));
-            }
+          // UNIT
+          if (activeLevel === 'unit') {
+            return unit.map(d => ({
+              id: d.unit_id,
+              name: d.name,
+              ot: Number(d.ot || 0),
+              nonot: Number(d.nonot || 0),
+              ot_budget: Number(d.ot_budget || 0),
+              non_ot_budget: Number(d.non_ot_budget || 0)
+            }));
+          }
 
-            if (level === 'department') {
+          // DEPARTMENT
+          if (activeLevel === 'department') {
 
-              const selectedUnit = this.load_budget_actual_data.unitDept;
-              // If specific unit selected
-              if (selectedUnit) {
-                return unit
-                  .filter(u => (u.name) === selectedUnit)
-                  .flatMap(u => u.data || []);
-              }
-
-              // If no unit selected → show all
-              return unit.flatMap(u => u.data || []);
-            }
-
-            if (level === 'section') {
-
-              const selectedUnit = this.load_budget_actual_data.unitDept;
-              const selectedDept = this.load_budget_actual_data.selectedDept;
-
-              if (!selectedDept) return [];
-              console.log(selectedUnit)
+            if (unitDept?.id) {
               return unit
-                // filter unit if selected
-                .filter(u => !selectedUnit || (u.name) === selectedUnit)
-
-                // go to department
-                .flatMap(u => (u.data || []))
-
-                // filter department
-                .filter(d => d.name === selectedDept)
-
-                // return sections
-                .flatMap(d => d.data || []);
+                .filter(u => u.unit_id === unitDept.id)   // 
+                .flatMap(u => u.data || []);
             }
 
-            if (level === 'subsection') {
+            return unit.flatMap(u => u.data || []);
+          }
 
-              const selectedUnit = this.load_budget_actual_data.unitDept;
-              const selectedDept = this.load_budget_actual_data.selectedDept;
-              const selectedSection = this.load_budget_actual_data.selectedSection;
+          // SECTION
+          if (activeLevel === 'section') {
 
-              if (!selectedDept || !selectedSection) return [];
+            if (!selectedDept?.id) return [];
 
-              return unit
-                // filter unit
-                .filter(u => !selectedUnit || (u.name) === selectedUnit)
+            return unit
+              .filter(u => !unitDept?.id || u.unit_id === unitDept.id)  // 
+              .flatMap(u => (u.data || []))
+              .filter(d => d.department_id === selectedDept.id)        // 
+              .flatMap(d => d.data || []);
+          }
 
-                // department
-                .flatMap(u => (u.data || []))
-                .filter(d => d.name === selectedDept)
+          // SUBSECTION
+          if (activeLevel === 'subsection') {
 
-                // section
-                .flatMap(d => (d.data || []))
-                .filter(sec => sec.name === selectedSection)
+            if (!selectedDept?.id || !selectedSection?.id) return [];
 
-                // subsection
-                .flatMap(sec => sec.data || []);
-            }
+            return unit
+              .filter(u => !unitDept?.id || u.unit_id === unitDept.id) // 
+              .flatMap(u => (u.data || []))
+              .filter(d => d.department_id === selectedDept.id)       // 
+              .flatMap(d => (d.data || []))
+              .filter(sec => sec.section_id === selectedSection.id)   // 
+              .flatMap(sec => sec.data || []);
+          }
 
-            /*if (level === 'section') {
-
-              if (!this.load_budget_actual_data?.selectedDept) return [];
-
-              return unit.flatMap(u =>
-                (u.data || [])
-                  .filter(d => d.name === this.load_budget_actual_data?.selectedDept)
-                  .flatMap(d => d.data || [])
-              );
-            }
-
-            if (level === 'subsection') {
-
-              if (!this.load_budget_actual_data?.selectedDept || !this.load_budget_actual_data?.selectedSection) return [];
-
-              return unit.flatMap(u =>
-                (u.data || [])
-                  .filter(d => d.name === this.load_budget_actual_data?.selectedDept)
-                  .flatMap(d =>
-                    (d.data || [])
-                      .filter(sec => sec.name === this.load_budget_actual_data?.selectedSection)
-                      .flatMap(sec => sec.data || [])
-                  )
-              );
-            }*/
-
-
-            // DEPARTMENT
-            /*if (level === 'department') {
-              return unit.flatMap(u =>
-                (u.data || []).map(d => ({
-                  name: d.name,
-                  ot: Number(d.ot || 0),
-                  nonot: Number(d.nonot || 0),
-                  ot_budget: Number(d.ot_budget || 0),
-                  non_ot_budget: Number(d.non_ot_budget || 0)
-                }))
-              );
-            }
-
-            // SECTION
-            if (level === 'section') {
-
-              const map = {};
-
-              unit.forEach(u => {
-                (u.data || []).forEach(dept => {
-                  (dept.data || []).forEach(sec => {   // correct level
-
-                    if (!map[sec.name]) {
-                      map[sec.name] = {
-                        name: sec.name,
-                        ot: 0,
-                        nonot: 0,
-                        ot_budget: 0,
-                        non_ot_budget: 0
-                      };
-                    }
-
-                    map[sec.name].ot += Number(sec.ot || 0);
-                    map[sec.name].nonot += Number(sec.nonot || 0);
-                    map[sec.name].ot_budget += Number(sec.ot_budget || 0);
-                    map[sec.name].non_ot_budget += Number(sec.non_ot_budget || 0);
-
-                  });
-                });
-              });
-
-              return Object.values(map);
-            }
-
-            // SUBSECTION
-            if (level === 'subsection') {
-
-              const map = {};
-
-              unit.forEach(u => {
-                (u.data || []).forEach(dept => {
-                  (dept.data || []).forEach(sec => {
-                    (sec.data || []).forEach(sub => {   // correct level
-
-                      if (!map[sub.name]) {
-                        map[sub.name] = {
-                          name: sub.name,
-                          ot: 0,
-                          nonot: 0,
-                          ot_budget: 0,
-                          non_ot_budget: 0
-                        };
-                      }
-
-                      map[sub.name].ot += Number(sub.ot || 0);
-                      map[sub.name].nonot += Number(sub.nonot || 0);
-                      map[sub.name].ot_budget += Number(sub.total_ot_budget || 0);
-                      map[sub.name].non_ot_budget += Number(sub.total_non_ot_budget || 0);
-
-                    });
-                  });
-                });
-              });
-
-              return Object.values(map);
-            }*/
-
-            return [];
+          return [];
         },
         scaleValue(v) {
             if (!v) return 0;
@@ -5668,12 +5727,12 @@ export default {
                 ]
               };
               chart.on('click', (params) => {
-
+                  const item = data[params.dataIndex];
                   const name = params.name;
 
                   // Unit → Department
                   if (this.load_budget_actual_data.activeLevel === 'unit') {
-                    this.load_budget_actual_data.unitDept = name;
+                    this.load_budget_actual_data.unitDept = {id: item.id, name: item.name };
                     this.load_budget_actual_data.activeLevel = 'department';
                     this.renderBudgetChart();
                     return;
@@ -5681,7 +5740,7 @@ export default {
 
                   // Department → Section
                   if (this.load_budget_actual_data.activeLevel === 'department') {
-                    this.load_budget_actual_data.selectedDept = name;
+                    this.load_budget_actual_data.selectedDept = {id: item.department_id, name: item.name};
                     this.load_budget_actual_data.activeLevel = 'section';
                     this.renderBudgetChart();
                     return;
@@ -5689,9 +5748,20 @@ export default {
 
                   // Section → Subsection
                   if (this.load_budget_actual_data.activeLevel === 'section') {
-                    this.load_budget_actual_data.selectedSection = name;
+                    this.load_budget_actual_data.selectedSection = {id: item.section_id, name: item.name};;
                     this.load_budget_actual_data.activeLevel = 'subsection';
                     this.renderBudgetChart();
+                    return;
+                  }
+                  if (this.load_budget_actual_data.activeLevel === 'subsection') {
+                    let unitId = this.load_budget_actual_data.unitDept?.id ?? this.selectedUnit?.id;
+                    // send full context
+                    this.onClickEmpDetails({
+                      unitId: unitId,
+                      department: this.load_budget_actual_data.selectedDept,
+                      section: this.load_budget_actual_data.selectedSection,
+                      subsection: { id: item.subsection_id, name: item.name }
+                    });
                     return;
                   }
 
@@ -5724,7 +5794,56 @@ export default {
             this.load_budget_actual_data.selectedDept = null;
             this.load_budget_actual_data.selectedSection = null;
           }
-        }
+        },
+        onClickChartTitle() {
+
+            const {
+              activeLevel,
+              unitDept,
+              selectedDept,
+              selectedSection
+            } = this.load_budget_actual_data;
+
+            const unitId = this.load_budget_actual_data.unitDept?.id ?? this.selectedUnit?.id;
+
+            // CALL BASED ON LEVEL
+            // unit level
+            if (activeLevel === 'unit') {
+              this.onClickEmpDetails({
+                unitId: unitId
+              });
+              return;
+            }
+            // Department level
+            if (activeLevel === 'department') {
+              this.onClickEmpDetails({
+                unitId: unitId,
+                department: this.load_budget_actual_data.selectedDept
+              });
+              return;
+            }
+
+            // Section level
+            if (activeLevel === 'section') {
+              this.onClickEmpDetails({
+                unitId: unitId,
+                department: this.load_budget_actual_data.selectedDept,
+                section: this.load_budget_actual_data.selectedSection,
+              });
+              return;
+            }
+
+            // Subsection level
+            if (activeLevel === 'subsection') {
+              this.onClickEmpDetails({
+                unitId: unitId,
+                department: this.load_budget_actual_data.selectedDept,
+                section: this.load_budget_actual_data.selectedSection,
+              });
+              return;
+            }
+
+          }
     },
 };
 </script>

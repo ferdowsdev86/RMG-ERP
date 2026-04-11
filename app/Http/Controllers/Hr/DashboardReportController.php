@@ -393,11 +393,12 @@ class DashboardReportController extends Controller
                     ->values();
 
                 $total = $u->count();
+
                 return [
                     'employees'       => $total,
                     'operator'        => $totalOperator,
                     'present_operator'=> $totalPresentOperator,
-                    'budget'          => !empty($budgets['unit']) && !empty($budgets['unit'][$uk])?($budgets[$uk]['total_emp']??0):0,
+                    'budget'          => !empty($budgets['unit']) && !empty($budgets['unit'][$uk])?($budgets['unit'][$uk]['total_emp']??0):0,
                     'total_salary'    => $u->sum('gross'),
                     'present_salary'  => $u->where('att_status','!=','a')->sum('gross'),
                     'absent_salary'   => $u->where('att_status','a')->sum('gross'),
@@ -416,7 +417,7 @@ class DashboardReportController extends Controller
                     'absent_list'    => $absentList
                 ];
             });
-            
+            // dd($unitWiseEmp);
             // salary part
             $getSalary = DB::table('hr_monthly_salary as s')
                 ->select('as_id', 'gross', 'total_payable', 'partial_amount', 'tiffin_adjust', 'dinner_adjust', 'iftar_adjust', 'night_adjust', 'attendance_bonus', 'incentive_adjust', 'salary_payable',
@@ -446,39 +447,115 @@ class DashboardReportController extends Controller
                 });
             // dd($getSalary);
             // ot nonot summary
-            $getAttSummary = $unitWise->map(function ($otNonOtWise) {
+            /*$getAttSummary = $unitWise->map(function ($otNonOtWise) {
+                return $otNonOtWise->groupBy('as_ot')->map(function ($otNonOtData, $otNonOtKey) {
+                    return [
+                        'name' => $otNonOtKey == 1 ? 'OT' : 'Non-OT',
 
-                return $otNonOtWise->groupBy('as_ot')->map(function ($otNonOtData) {
+                        'data' => $otNonOtData->groupBy('shift_category')->map(function ($shiftWise, $shiftKey) {
 
-                    return $otNonOtData->groupBy('shift_category')->map(function ($shiftWise) {
+                            $emp = $shiftWise->count();
 
-                        $emp = $shiftWise->count();
+                            // Count statuses in one pass
+                            $statusCounts = $shiftWise->countBy('att_status');
 
-                        // Count statuses in one pass (more efficient)
-                        $statusCounts = $shiftWise->countBy('att_status');
+                            $present      = $statusCounts['p'] ?? 0;
+                            $absent       = $statusCounts['a'] ?? 0;
+                            $nightAbsent  = $statusCounts['n'] ?? 0;
+                            $leave        = $statusCounts['l'] ?? 0;
+                            $holiday      = $statusCounts['h'] ?? 0;
 
-                        $present      = $statusCounts['p'] ?? 0;
-                        $absent       = $statusCounts['a'] ?? 0;
-                        $nightAbsent  = $statusCounts['n'] ?? 0;
-                        $leave        = $statusCounts['l'] ?? 0;
-                        $holiday      = $statusCounts['h'] ?? 0;
+                            $absent_pct = $emp > 0 ? ($absent * 100) / $emp : 0;
 
-                        $absent_pct = $emp > 0 ? ($absent * 100) / $emp : 0;
+                            return [
+                                'shift'        => $shiftKey == 1 ? 'Night' : 'Day',
+                                'emp'          => $emp,
+                                'present'      => $present,
+                                'absent'       => $absent,
+                                'night_absent' => $nightAbsent,
+                                'holiday'      => $holiday,
+                                'leave'        => $leave,
+                                'absent_pct'   => number_format($absent_pct, 2)
+                            ];
 
-                        return (object) [
-                            'emp'          => $emp,
-                            'present'      => $present,
-                            'absent'       => $absent,
-                            'night_absent' => $nightAbsent,
-                            'holiday'      => $holiday,
-                            'leave'        => $leave,
-                            'absent_pct'   => number_format($absent_pct, 2)
-                        ];
-                    })->toArray();
+                        })->values()
+                    ];
 
-                })->toArray();
+                })->values();
 
-            })->toArray();
+            });*/
+            $getAttSummary = $unitWise->map(function ($unitData) {
+
+                // Initialize summaries
+                $summary = [
+                    'ot' => ['emp'=>0,'present'=>0,'absent'=>0,'holiday'=>0,'leave'=>0,'night_absent'=>0],
+                    'non_ot' => ['emp'=>0,'present'=>0,'absent'=>0,'holiday'=>0,'leave'=>0,'night_absent'=>0],
+                    'day' => ['emp'=>0,'present'=>0,'absent'=>0,'holiday'=>0,'leave'=>0,'night_absent'=>0],
+                    'night' => ['emp'=>0,'present'=>0,'absent'=>0,'holiday'=>0,'leave'=>0,'night_absent'=>0],
+                ];
+
+                $groups = $unitData->groupBy('as_ot')->map(function ($otNonOtData, $otKey) use (&$summary) {
+
+                    $groupName = $otKey == 1 ? 'OT' : 'Non-OT';
+
+                    return [
+                        'name' => $groupName,
+
+                        'data' => $otNonOtData->groupBy('shift_category')->map(function ($shiftWise, $shiftKey) use (&$summary, $otKey) {
+
+                            $emp = $shiftWise->count();
+                            $statusCounts = $shiftWise->countBy('att_status');
+
+                            $present      = $statusCounts['p'] ?? 0;
+                            $absent       = $statusCounts['a'] ?? 0;
+                            $nightAbsent  = $statusCounts['n'] ?? 0;
+                            $leave        = $statusCounts['l'] ?? 0;
+                            $holiday      = $statusCounts['h'] ?? 0;
+
+                            $absent_pct = $emp > 0 ? ($absent * 100) / $emp : 0;
+
+                            // OT / NON-OT summary
+                            $typeKey = $otKey == 1 ? 'ot' : 'non_ot';
+
+                            $summary[$typeKey]['emp'] += $emp;
+                            $summary[$typeKey]['present'] += $present;
+                            $summary[$typeKey]['absent'] += $absent;
+                            $summary[$typeKey]['holiday'] += $holiday;
+                            $summary[$typeKey]['leave'] += $leave;
+                            $summary[$typeKey]['night_absent'] += $nightAbsent;
+
+                            // DAY / NIGHT summary
+                            $shiftType = $shiftKey == 1 ? 'night' : 'day';
+
+                            $summary[$shiftType]['emp'] += $emp;
+                            $summary[$shiftType]['present'] += $present;
+                            $summary[$shiftType]['absent'] += $absent;
+                            $summary[$shiftType]['holiday'] += $holiday;
+                            $summary[$shiftType]['leave'] += $leave;
+                            $summary[$shiftType]['night_absent'] += $nightAbsent;
+
+                            return [
+                                'shift'        => $shiftKey == 1 ? 'Night' : 'Day',
+                                'emp'          => $emp,
+                                'present'      => $present,
+                                'absent'       => $absent,
+                                'night_absent' => $nightAbsent,
+                                'holiday'      => $holiday,
+                                'leave'        => $leave,
+                                'absent_pct'   => number_format($absent_pct, 2)
+                            ];
+
+                        })->values()
+                    ];
+
+                })->values();
+
+                return [
+                    'details' => $groups,
+                    'summary' => $summary
+                ];
+
+            });
             // dd($getAttSummary);
             // department summary
             /*$getDepartmentSummary = $unitWise->map(function ($unitRows, $unitId)
@@ -689,8 +766,8 @@ class DashboardReportController extends Controller
 
                                             // budget
                                             'total_budget' => $budget['total_emp'],
-                                            'total_ot_budget' => $budget['total_ot_emp'],
-                                            'total_non_ot_budget' => $budget['total_non_ot_emp'],
+                                            'ot_budget' => $budget['total_ot_emp'],
+                                            'non_ot_budget' => $budget['total_non_ot_emp'],
                                         ];
 
                                         // operator flag
@@ -733,7 +810,17 @@ class DashboardReportController extends Controller
                             ->values();
 
                         $departmentCount = $deptRows->count();
-                        $unitRowspan    += $deptRowspan;
+                        $deptRowsCollect = collect($deptRows);
+
+                        $deptPresent = $deptRowsCollect->where('att_status', 'p')->count();
+                        $deptAbsent = $deptRowsCollect->where('att_status', 'a')->count();
+                        $deptNightAbsent = $deptRowsCollect->where('att_status', 'n')->count();
+                        $deptLeave = $deptRowsCollect->whereIn('att_status', ['l', 'h'])->count();
+
+                        $deptSalary = $deptRowsCollect->sum('gross');
+                        $deptAbsentSalary = $deptRowsCollect->where('att_status', 'a')->sum('gross');
+                        $deptAbsentPct = $departmentCount > 0 ? ($deptAbsent * 100) / $departmentCount : 0;
+                        $unitRowspan    += ($deptRowspan +1);
 
                         $deptName = $departments[$deptId]->hr_department_name ?? '(Blank)';
 
@@ -747,6 +834,13 @@ class DashboardReportController extends Controller
                             // stats
                             'ot' => $deptStats['ot'],
                             'nonot' => $deptStats['nonot'],
+                            'salary' => $deptSalary,
+                            'present' => $deptPresent,
+                            'absent' => $deptAbsent,
+                            'night_absent' => $deptNightAbsent,
+                            'holiday_leave' => $deptLeave,
+                            'absent_pct' => number_format($deptAbsentPct, 2),
+                            'absent_salary' => $deptAbsentSalary,
 
                             // budget
                             'budget' => $deptBudget['total_emp'],

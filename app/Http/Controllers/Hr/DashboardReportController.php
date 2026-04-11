@@ -393,11 +393,12 @@ class DashboardReportController extends Controller
                     ->values();
 
                 $total = $u->count();
+                
                 return [
                     'employees'       => $total,
                     'operator'        => $totalOperator,
                     'present_operator'=> $totalPresentOperator,
-                    'budget'          => !empty($budgets['unit']) && !empty($budgets['unit'][$uk])?($budgets[$uk]['total_emp']??0):0,
+                    'budget'          => !empty($budgets['unit']) && !empty($budgets['unit'][$uk])?($budgets['unit'][$uk]['total_emp']??0):0,
                     'total_salary'    => $u->sum('gross'),
                     'present_salary'  => $u->where('att_status','!=','a')->sum('gross'),
                     'absent_salary'   => $u->where('att_status','a')->sum('gross'),
@@ -416,7 +417,7 @@ class DashboardReportController extends Controller
                     'absent_list'    => $absentList
                 ];
             });
-            
+            // dd($unitWiseEmp);
             // salary part
             $getSalary = DB::table('hr_monthly_salary as s')
                 ->select('as_id', 'gross', 'total_payable', 'partial_amount', 'tiffin_adjust', 'dinner_adjust', 'iftar_adjust', 'night_adjust', 'attendance_bonus', 'incentive_adjust', 'salary_payable',

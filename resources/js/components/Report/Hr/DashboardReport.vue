@@ -219,11 +219,13 @@
                         <div class="panel-heading">
                             <div class="row">
                                 <div class="col">
-                                    <h4>Employee by Business Unit</h4>
-                                </div>
-                                <div class="col text-right">
+                                    <a @click="openModalBudgetActualChart" class="btn btn-sm btn-outline-primary"><i class="fa fa-bar-chart" aria-hidden="true"></i> Budget VS Actual</a>
                                     <a @click="openModalLineChart" class="btn btn-sm btn-outline-success"><i class="fa fa-line-chart" aria-hidden="true"></i> Floor Wise</a>
                                 </div>
+                                <div class="col text-right">
+                                    <h4>Employee by Business Unit</h4>
+                                </div>
+                                
                                 <!-- <div class="col text-right">
                                     <a v-if="loadBusinessMode == 'department'" @click="loadBusinessChart('floor')" class="btn btn-sm btn-outline-success"><i class="fa fa-line-chart" aria-hidden="true"></i> Floor Wise</a>
                                     <a v-if="loadBusinessMode == 'floor'" @click="loadBusinessChart('department')" class="btn btn-sm btn-outline-success"><i class="fa fa-line-chart" aria-hidden="true"></i> Department Wise</a>
@@ -1182,42 +1184,7 @@
                                         </a>
                                     </div>
                                 </template>
-                                <!-- <template v-if="load_absent_data.display_category == 'floor'">
-                                    <div>
-                                        <div v-if="load_absent_data.display_category == 'floor'">
-                                          <div class="mb-3">
-                                            <button
-                                              v-for="(floor, index) in load_absent_data.category_wise_data"
-                                              :key="floor.floor + '-' + index"
-                                              @click="selectFloor(index)"
-                                              :class="activeAbsentFloor === index ? 'btn btn-primary' : 'btn btn-outline-primary'"
-                                              class="btn btn-sm mr-2"
-                                            >
-                                              {{ floor.floor }}
-                                            </button>
-                                          </div>
-                                          <div v-if="currentFloor" style="height: calc(75vh); overflow: auto;">
-                                            <div
-                                              v-for="(line, lIndex) in currentFloor.lines"
-                                              :key="line.line + '-' + lIndex"
-                                              class="mb-5"
-                                            >
-                                              <h5>Line {{ line.line }}</h5>
-
-                                              <div
-                                                :id="'chart-' + activeAbsentFloor + '-' + lIndex"
-                                                :key="'chart-div-' + activeAbsentFloor + '-' + lIndex"
-                                                style="height: 300px;"
-                                              ></div>
-                                            </div>
-                                          </div>
-
-                                        </div>
-                                    </div>
-                                </template>
-                                <template v-if="load_absent_data.display_category == 'department'">
-                                    <p class="text-center text-red">Development not completed</p>
-                                </template> -->
+                                
                                 <!-- TABS -->
                                 <div class="mb-3 mt-3">
                                     <button
@@ -1258,6 +1225,98 @@
                                     ></div>
 
                                 </div>
+                            </template>                           
+                        </div>
+                    </div>
+                </div>
+
+            </div>
+          </div>
+        </div>
+        <!-- budget vs actual details -->
+        <div class="modal right fade" id="budgetActualDetailsModal" tabindex="-1" role="dialog" aria-labelledby="budgetActualDetailsModal">
+          <div class="modal-dialog modal-lg right-modal-width" role="document" >
+            <div class="modal-content">
+                <div class="modal-header">
+                    <div class="row w-100">
+                        <div class="col-md-10 d-flex">
+                            <template>
+                                <a class="view prev_btn-job" data-toggle="tooltip" @click="closeModal('budgetActualDetailsModal')" data-placement="top" title="" data-original-title="Back to Report">
+                                <i class="las la-chevron-left"></i>
+                                </a>
+                                <h5 class="modal-title right-modal-title text-center capitalize" id="modal-title-common"> Budget Vs Actual Summary </h5>
+                                
+                            </template>
+                        </div>
+                        <div class="col-md-2 d-flex justify-content-end">
+                            <div>
+                                <button type="button" class="close" data-dismiss="modal" aria-label="Close">
+                                <span aria-hidden="true">&times;</span>
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="modal-body" style="padding-top: 0;">
+                    <div v-if="load_budget_actual_data.loader" class="att_section">
+                        <div class="pageload report-section-fixed">
+                            <div class="animationLoading"><div id="container-loader"><div id="one"></div><div id="two"></div><div id="three"></div></div><div id="four"></div><div id="five"></div><div id="six"></div></div>
+                        </div>
+                    </div>
+                    <div v-else class="h-min-400">
+                        <div class="modal-content-result" id="att-result-content" style="margin-top: 10px;">
+                            <div class="filter-content">
+                                <div class="row">
+                                    <template v-if="load_budget_actual_data.activeLevel != null">
+                                        <div class="col">
+                                            <a v-if="fields?.unit?.length > 1"
+                                              @click.prevent="onChangeBudgetActiveLevel('unit')"
+                                              class="btn btn-sm ml-2 mr-2"
+                                              :class="load_budget_actual_data.activeLevel == 'unit' ? 'btn-primary' : 'btn-outline-primary'"
+                                            >
+                                              <i class="fa fa-area-chart"></i> Unit
+                                            </a>
+                                            <a v-if="['department', 'section', 'subsection'].includes(load_budget_actual_data.activeLevel)"
+                                            @click.prevent="onChangeBudgetActiveLevel('department')"
+                                              class="btn btn-sm ml-2 mr-2"
+                                              :class="load_budget_actual_data.activeLevel == 'department' ? 'btn-primary' : 'btn-outline-primary'"
+                                            >
+                                              <i class="fa fa-area-chart"></i> Department
+                                            </a>
+
+                                            <a v-if="['section', 'subsection'].includes(load_budget_actual_data.activeLevel)"
+                                              @click.prevent="onChangeBudgetActiveLevel('section')"
+                                              class="btn btn-sm ml-2 mr-2"
+                                              :class="load_budget_actual_data.activeLevel == 'section' ? 'btn-primary' : 'btn-outline-primary'"
+                                            >
+                                              <i class="fa fa-area-chart"></i> Section
+                                            </a>
+                                            <a v-if="load_budget_actual_data.activeLevel == 'subsection'"
+                                              @click.prevent="onChangeBudgetActiveLevel('subsection')"
+                                              class="btn btn-sm ml-2 mr-2"
+                                              :class="load_budget_actual_data.activeLevel == 'subsection' ? 'btn-primary' : 'btn-outline-primary'"
+                                            >
+                                              <i class="fa fa-area-chart"></i> Sub Section
+                                            </a>
+                                             
+                                        </div>
+                                        <div class="col">
+                                            <b class="text-center">{{ chartTitle }}</b>
+                                        </div>
+                                    </template>
+                                </div>
+                            </div>
+                            <br>
+                            <!-- <button
+                              v-if="load_budget_actual_data.activeLevel !== 'department'"
+                              @click="goBack"
+                              class="btn btn-sm btn-secondary mb-2"
+                            >
+                              ← Back
+                            </button> -->
+
+                            <template>
+                                <div ref="budgetChart" style="height:600px;"></div>
                             </template>                           
                         </div>
                     </div>
@@ -1631,6 +1690,13 @@ export default {
                 display_category: null,
                 category_wise_data: []
             },
+            load_budget_actual_data: {
+                loader: false,
+                activeLevel: 'department', // default
+                unitDept: null,
+                selectedDept: null,
+                selectedSection: null
+            },
             operatorSummaryModal: {
                 loading: false,
                 title: null,
@@ -1645,15 +1711,12 @@ export default {
             },
             collapsedMap: {},
             treeChart: null,
-            activeAbsentFloor: 0,
             chartsAbsentFloor: [],
             activeTab: 0
         };
     },
     watch: {
-        activeAbsentFloor() {
-          this.$nextTick(() => this.renderAbsentFloorLineCharts());
-        },
+        
         'load_absent_data.category_wise_data'(val) {
             if (val && val.length) {
               this.$nextTick(() => {
@@ -1670,6 +1733,11 @@ export default {
               }, 0);
             });
         },
+        'load_budget_actual_data.activeLevel'() {
+            this.$nextTick(() => {
+              setTimeout(() => this.renderBudgetChart(), 0);
+            });
+        }
     },
     created() {
         this.unitList = this.attributes.unit_list;
@@ -1684,9 +1752,6 @@ export default {
 
         this.fields.report_date = reportDate.format('YYYY-MM-DD');
         this.loadData()
-    },
-    mounted() {
-        
     },
     computed: {
         filteredUnits() {
@@ -1731,6 +1796,47 @@ export default {
                 percent: ((o.non_ot / total) * 100).toFixed(0)
               }
             };
+        },
+        chartTitle() {
+
+          const {
+            activeLevel,
+            unitDept,
+            selectedDept,
+            selectedSection
+          } = this.load_budget_actual_data;
+
+          let parts = [];
+
+          // UNIT LEVEL
+          if (activeLevel === 'unit') {
+            return 'All Units';
+          }
+
+          // DEPARTMENT LEVEL
+          if (activeLevel === 'department') {
+            if (unitDept) parts.push(unitDept);
+            return parts.length ? parts.join(' > ') : 'All Departments';
+          }
+
+          // SECTION LEVEL
+          if (activeLevel === 'section') {
+            if (unitDept) parts.push(unitDept);
+            if (selectedDept) parts.push(selectedDept);
+
+            return parts.length ? parts.join(' > ') : 'Sections';
+          }
+
+          // SUBSECTION LEVEL
+          if (activeLevel === 'subsection') {
+            if (unitDept) parts.push(unitDept);
+            if (selectedDept) parts.push(selectedDept);
+            if (selectedSection) parts.push(selectedSection);
+
+            return parts.length ? parts.join(' > ') : 'Sub Sections';
+          }
+
+          return '';
         },
         /*departmentSummary() {
             const deptMap = {};
@@ -1871,9 +1977,6 @@ export default {
           });
 
           return sum;
-        },
-        currentFloor() {
-          return this.load_absent_data.category_wise_data[this.activeAbsentFloor] || null;
         },
 
         dynamicRoles() {
@@ -2088,6 +2191,7 @@ export default {
             })
             .modal('show');
         },
+        
         /*loadBusinessChart(name) {
             this.loadBusinessMode = name;
             if(name == 'department') {
@@ -5018,6 +5122,7 @@ export default {
         onClickChangeMode(mode) {
             this.load_absent_data.display_mode = mode;
             this.load_absent_data.display_category = null;
+            this.load_absent_data.category_wise_data = [];
         },
         async onClickChangeCategory(category) {
             // Prevent duplicate call
@@ -5046,8 +5151,6 @@ export default {
 
                 // Store returned data (IMPORTANT — adjust based on API)
                 this.load_absent_data.category_wise_data = res.data || [];
-                this.activeAbsentFloor = 0;
-                this.$nextTick(() => this.renderAbsentFloorLineCharts());
 
             } catch (error) {
                 console.error(error);
@@ -5064,63 +5167,7 @@ export default {
                 // this.loading = false;
             }
         },
-        selectFloor(index) {
-          this.activeAbsentFloor = index;
-        },
-        renderAbsentFloorLineCharts() {
-          const floor = this.currentFloor;
-          if (!floor || !floor.lines) return;
-
-          floor.lines.forEach((line, index) => {
-            const chartId = 'chart-' + this.activeAbsentFloor + '-' + index;
-            const el = document.getElementById(chartId);
-
-            if (!el) return;
-
-            // dispose old instance
-            let chart = echarts.getInstanceByDom(el);
-            if (chart) {
-              chart.dispose();
-            }
-
-            chart = echarts.init(el);
-
-            const dates = line.dates.map(d => d.date);
-
-            // collect roles
-            const rolesSet = new Set();
-            line.dates.forEach(d => {
-              Object.keys(d.roles || {}).forEach(r => rolesSet.add(r));
-            });
-
-            const roles = Array.from(rolesSet);
-
-            const series = roles.map(role => ({
-              name: role,
-              type: 'bar',
-              data: line.dates.map(d => d.roles[role] || 0)
-            }));
-
-            const option = {
-              tooltip: { trigger: 'axis' },
-
-              legend: { data: roles },
-
-              xAxis: {
-                type: 'category',
-                data: dates
-              },
-
-              yAxis: {
-                type: 'value'
-              },
-
-              series
-            };
-
-            chart.setOption(option);
-          });
-        },
+        
         renderCharts() {
 
           const type = this.load_absent_data.display_category;
@@ -5212,7 +5259,7 @@ export default {
             chart = echarts.init(el);
 
             const dates = item.dates.map(d => d.date);
-
+            // console.log(dates);
             // collect roles
             const rolesSet = new Set();
             item.dates.forEach(d => {
@@ -5239,6 +5286,443 @@ export default {
               series
             });
 
+          }
+        },
+        goBack() {
+
+          if (this.load_budget_actual_data.activeLevel === 'subsection') {
+            this.load_budget_actual_data.activeLevel = 'section';
+            this.selectedSection = null;
+          } else if (this.load_budget_actual_data.activeLevel === 'section') {
+            this.load_budget_actual_data.activeLevel = 'department';
+            this.load_budget_actual_data.selectedDept = null;
+          }
+
+          this.renderBudgetChart();
+        },
+        openModalBudgetActualChart() {
+            this.load_budget_actual_data.unitDept = null;
+            this.load_budget_actual_data.selectedDept = null;
+            this.load_budget_actual_data.selectedSection = null;
+            if(this.fields?.unit?.length > 1) {
+                this.load_budget_actual_data.activeLevel = 'unit';
+            } else {
+                this.load_budget_actual_data.activeLevel = 'department';
+            }
+            $('#budgetActualDetailsModal')
+                .off('shown.bs.modal')
+                .on('shown.bs.modal', () => {
+                  setTimeout(() => this.renderBudgetChart(), 100);
+                })
+                .modal('show');
+        },
+        getBudgetActualChartData() {
+
+            const unitObj = this.load_data?.data?.getDepartmentSummary || {};
+
+            const unit = this.fields.unit
+              .map(id => unitObj[id])
+              .filter(Boolean);
+
+            if (!unit.length) return [];
+
+            const level = this.load_budget_actual_data.activeLevel;
+
+            // Unit
+            if (level === 'unit') {
+                return unit.map(d => ({
+                  name: d.name,
+                  ot: Number(d.ot || 0),
+                  nonot: Number(d.nonot || 0),
+                  ot_budget: Number(d.ot_budget || 0),
+                  non_ot_budget: Number(d.non_ot_budget || 0)
+                }));
+            }
+
+            if (level === 'department') {
+
+              const selectedUnit = this.load_budget_actual_data.unitDept;
+              // If specific unit selected
+              if (selectedUnit) {
+                return unit
+                  .filter(u => (u.name) === selectedUnit)
+                  .flatMap(u => u.data || []);
+              }
+
+              // If no unit selected → show all
+              return unit.flatMap(u => u.data || []);
+            }
+
+            if (level === 'section') {
+
+              const selectedUnit = this.load_budget_actual_data.unitDept;
+              const selectedDept = this.load_budget_actual_data.selectedDept;
+
+              if (!selectedDept) return [];
+              console.log(selectedUnit)
+              return unit
+                // filter unit if selected
+                .filter(u => !selectedUnit || (u.name) === selectedUnit)
+
+                // go to department
+                .flatMap(u => (u.data || []))
+
+                // filter department
+                .filter(d => d.name === selectedDept)
+
+                // return sections
+                .flatMap(d => d.data || []);
+            }
+
+            if (level === 'subsection') {
+
+              const selectedUnit = this.load_budget_actual_data.unitDept;
+              const selectedDept = this.load_budget_actual_data.selectedDept;
+              const selectedSection = this.load_budget_actual_data.selectedSection;
+
+              if (!selectedDept || !selectedSection) return [];
+
+              return unit
+                // filter unit
+                .filter(u => !selectedUnit || (u.name) === selectedUnit)
+
+                // department
+                .flatMap(u => (u.data || []))
+                .filter(d => d.name === selectedDept)
+
+                // section
+                .flatMap(d => (d.data || []))
+                .filter(sec => sec.name === selectedSection)
+
+                // subsection
+                .flatMap(sec => sec.data || []);
+            }
+
+            /*if (level === 'section') {
+
+              if (!this.load_budget_actual_data?.selectedDept) return [];
+
+              return unit.flatMap(u =>
+                (u.data || [])
+                  .filter(d => d.name === this.load_budget_actual_data?.selectedDept)
+                  .flatMap(d => d.data || [])
+              );
+            }
+
+            if (level === 'subsection') {
+
+              if (!this.load_budget_actual_data?.selectedDept || !this.load_budget_actual_data?.selectedSection) return [];
+
+              return unit.flatMap(u =>
+                (u.data || [])
+                  .filter(d => d.name === this.load_budget_actual_data?.selectedDept)
+                  .flatMap(d =>
+                    (d.data || [])
+                      .filter(sec => sec.name === this.load_budget_actual_data?.selectedSection)
+                      .flatMap(sec => sec.data || [])
+                  )
+              );
+            }*/
+
+
+            // DEPARTMENT
+            /*if (level === 'department') {
+              return unit.flatMap(u =>
+                (u.data || []).map(d => ({
+                  name: d.name,
+                  ot: Number(d.ot || 0),
+                  nonot: Number(d.nonot || 0),
+                  ot_budget: Number(d.ot_budget || 0),
+                  non_ot_budget: Number(d.non_ot_budget || 0)
+                }))
+              );
+            }
+
+            // SECTION
+            if (level === 'section') {
+
+              const map = {};
+
+              unit.forEach(u => {
+                (u.data || []).forEach(dept => {
+                  (dept.data || []).forEach(sec => {   // correct level
+
+                    if (!map[sec.name]) {
+                      map[sec.name] = {
+                        name: sec.name,
+                        ot: 0,
+                        nonot: 0,
+                        ot_budget: 0,
+                        non_ot_budget: 0
+                      };
+                    }
+
+                    map[sec.name].ot += Number(sec.ot || 0);
+                    map[sec.name].nonot += Number(sec.nonot || 0);
+                    map[sec.name].ot_budget += Number(sec.ot_budget || 0);
+                    map[sec.name].non_ot_budget += Number(sec.non_ot_budget || 0);
+
+                  });
+                });
+              });
+
+              return Object.values(map);
+            }
+
+            // SUBSECTION
+            if (level === 'subsection') {
+
+              const map = {};
+
+              unit.forEach(u => {
+                (u.data || []).forEach(dept => {
+                  (dept.data || []).forEach(sec => {
+                    (sec.data || []).forEach(sub => {   // correct level
+
+                      if (!map[sub.name]) {
+                        map[sub.name] = {
+                          name: sub.name,
+                          ot: 0,
+                          nonot: 0,
+                          ot_budget: 0,
+                          non_ot_budget: 0
+                        };
+                      }
+
+                      map[sub.name].ot += Number(sub.ot || 0);
+                      map[sub.name].nonot += Number(sub.nonot || 0);
+                      map[sub.name].ot_budget += Number(sub.total_ot_budget || 0);
+                      map[sub.name].non_ot_budget += Number(sub.total_non_ot_budget || 0);
+
+                    });
+                  });
+                });
+              });
+
+              return Object.values(map);
+            }*/
+
+            return [];
+        },
+        scaleValue(v) {
+            if (!v) return 0;
+
+            if (v <= 10) return v * 5;
+            if (v <= 50) return v * 3;
+            if (v <= 100) return v * 2;
+            if (v <= 500) return v * 1.2;
+
+            return v; // big values unchanged
+        },
+        scaleY(v) {
+          if (!v) return 0;
+
+          //  0–10 → expand (step 5 feel)
+          if (v <= 10) return v * 2;
+
+          // 10–50 → medium (step 10 feel)
+          if (v <= 50) return 20 + (v - 10) * 1;
+
+          // 50–100 → expand (step 20 feel)
+          if (v <= 100) return 50 + (v - 50) * 1.5;
+
+          // 100+ → compress (step 500 feel)
+          return 125 + (v - 100) * 0.1;
+        },
+        
+        reverseScaleY(v) {
+            if (v <= 20) return v / 2;
+
+            if (v <= 60) return 10 + (v - 20) / 1;
+
+            if (v <= 50) return 50 + (v - 60) / 0.2;
+
+            if (v <= 125) return 50 + (v - 50) / 1.5;
+
+            return 100 + (v - 125) / 0.1;
+        },
+        renderBudgetChart() {
+
+            this.$nextTick(() => {
+
+              const el = this.$refs.budgetChart;
+              if (!el) return;
+
+              const data = this.getBudgetActualChartData();
+              if (!data.length) return;
+
+              let chart = echarts.getInstanceByDom(el);
+              if (chart) chart.dispose();
+
+              chart = echarts.init(el);
+
+              const option = {
+
+                tooltip: {
+                  trigger: 'axis',
+                  formatter: (params) => {
+
+                    let content = params[0].axisValue + '<br/>';
+                    let budget = 0;
+                    let actual = 0;
+
+                    params.forEach(p => {
+
+                      const raw = data[p.dataIndex];
+                      let value = 0;
+
+                      if (p.seriesName === 'OT Budget') value = raw.ot_budget;
+                      if (p.seriesName === 'Non-OT Budget') value = raw.non_ot_budget;
+                      if (p.seriesName === 'OT Actual') value = raw.ot;
+                      if (p.seriesName === 'Non-OT Actual') value = raw.nonot;
+
+                      content += `${p.marker} ${p.seriesName}: ${value}<br/>`;
+
+                      if (p.seriesName.includes('Budget')) budget += value;
+                      else actual += value;
+                    });
+
+                    content += `<br/><b>Budget: ${budget}</b>`;
+                    content += `<br/><b>Actual: ${actual}</b>`;
+
+                    return content;
+                  }
+                },
+
+                legend: {
+                  data: ['OT Budget', 'Non-OT Budget', 'OT Actual', 'Non-OT Actual']
+                },
+                /*grid: {
+                  left: 60,
+                  right: 20,
+                  top: 40,
+                  bottom: 100
+                },*/
+                xAxis: {
+                  type: 'category',
+                  data: data.map(d => d.name),
+                  name: this.getXAxisLabel(),
+                  nameLocation: 'start',
+                  nameGap: 25,
+                  // axisLabel: { rotate: 30 }
+                  axisLabel: {
+                    rotate: 20,
+                    interval: 0,
+                    margin: 15,
+                    formatter: function (value) {
+                        if (value.length > 13) {
+                          return value.slice(0, 13) + '...';
+                        }
+                        return value;
+                    }
+                  }
+                },
+
+                yAxis: {
+                    type: 'value',
+                    name: 'No. of Employees',
+                    nameLocation: 'middle',
+                    nameGap: 50,
+                    axisLabel: {
+                        formatter: (value) => {
+                          const real = this.reverseScaleY(value);
+
+                          if (real >= 1000) return Math.round(real / 1000) + 'k';
+                          return Math.round(real);
+                        }
+                    }
+                },
+
+                series: [
+
+                  {
+                    name: 'OT Budget',
+                    type: 'bar',
+                    stack: 'budget',
+                    data: data.map(d => this.scaleY(d.ot_budget)),
+                    barMinHeight: 5
+                  },
+                  {
+                    name: 'Non-OT Budget',
+                    type: 'bar',
+                    stack: 'budget',
+                    data: data.map(d => this.scaleY(d.non_ot_budget)),
+                    barMinHeight: 5
+                  },
+
+                  {
+                    name: 'OT Actual',
+                    type: 'bar',
+                    stack: 'actual',
+                    data: data.map(d => this.scaleY(d.ot)),
+                    barMinHeight: 5
+                  },
+                  {
+                    name: 'Non-OT Actual',
+                    type: 'bar',
+                    stack: 'actual',
+                    data: data.map(d => this.scaleY(d.nonot)),
+                    barMinHeight: 5
+                  }
+
+                ]
+              };
+              chart.on('click', (params) => {
+
+                  const name = params.name;
+
+                  // Unit → Department
+                  if (this.load_budget_actual_data.activeLevel === 'unit') {
+                    this.load_budget_actual_data.unitDept = name;
+                    this.load_budget_actual_data.activeLevel = 'department';
+                    this.renderBudgetChart();
+                    return;
+                  }
+
+                  // Department → Section
+                  if (this.load_budget_actual_data.activeLevel === 'department') {
+                    this.load_budget_actual_data.selectedDept = name;
+                    this.load_budget_actual_data.activeLevel = 'section';
+                    this.renderBudgetChart();
+                    return;
+                  }
+
+                  // Section → Subsection
+                  if (this.load_budget_actual_data.activeLevel === 'section') {
+                    this.load_budget_actual_data.selectedSection = name;
+                    this.load_budget_actual_data.activeLevel = 'subsection';
+                    this.renderBudgetChart();
+                    return;
+                  }
+
+                });
+              chart.setOption(option);
+
+            });
+        },
+        getXAxisLabel() {
+
+            const level = this.load_budget_actual_data.activeLevel;
+
+            if (level === 'unit') return 'Unit';
+            if (level === 'department') return 'Department';
+            if (level === 'section') return 'Section';
+            if (level === 'subsection') return 'Sub Section';
+
+            return '';
+        },
+        onChangeBudgetActiveLevel(level) {
+
+          this.load_budget_actual_data.activeLevel = level;
+
+          if (level === 'department') {
+            this.load_budget_actual_data.selectedSection = null;
+          }
+
+          if (level === 'unit') {
+            this.load_budget_actual_data.unitDept = null; // add this
+            this.load_budget_actual_data.selectedDept = null;
+            this.load_budget_actual_data.selectedSection = null;
           }
         }
     },

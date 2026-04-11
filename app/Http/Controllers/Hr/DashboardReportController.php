@@ -393,7 +393,7 @@ class DashboardReportController extends Controller
                     ->values();
 
                 $total = $u->count();
-                
+
                 return [
                     'employees'       => $total,
                     'operator'        => $totalOperator,
@@ -690,8 +690,8 @@ class DashboardReportController extends Controller
 
                                             // budget
                                             'total_budget' => $budget['total_emp'],
-                                            'total_ot_budget' => $budget['total_ot_emp'],
-                                            'total_non_ot_budget' => $budget['total_non_ot_emp'],
+                                            'ot_budget' => $budget['total_ot_emp'],
+                                            'non_ot_budget' => $budget['total_non_ot_emp'],
                                         ];
 
                                         // operator flag

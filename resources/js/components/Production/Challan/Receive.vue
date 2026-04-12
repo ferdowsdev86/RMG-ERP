@@ -7,7 +7,7 @@
                     <div class="panel-body">
                         <div class="row">
 
-                            <div class="col-sm-12 " :class="(options.filter.from_date && options.filter.to_date) || options.filter.po_no ? 'col-md-5' : 'col-md-8'">
+                            <div class="col-sm-12 " :class="(options.filter.from_date && options.filter.to_date) || options.filter.po_no ? 'col-md-3' : 'col-md-6'">
                                 <div class="btn-group" role="group">
                                     <button id="per-page-dropdown" type="button" class="btn btn-outline-primary btn-sm dropdown-toggle" data-toggle="dropdown" aria-haspopup="true" aria-expanded="false">
                                         {{ checkPerPage !== '' ? checkPerPage : options.request.per_page }}
@@ -69,7 +69,17 @@
                                 <b style="color:orange" class="mr-5">Total Qty: {{ options.responseData.reduce((total,item) => Number(total) + Number(item.shift_qty||0),0) }}</b>
                                 <b class="text-success">Total Received Qty: {{ options.responseData.reduce((total,item) => Number(total) + Number(item.received_qty||0),0) }}</b>
                             </div>
-                            <div class="col-sm-12 col-md-4 d-flex">
+                            <div class="col-sm-12 col-md-6 d-flex">
+                                <div class="form-group has-search mr-3">
+                                    <span class="fa fa-search form-control-feedback"></span>
+                                    <input type="search" class="form-control border-primary search-input" v-model.lazy="options.filter.stl_no" autofocus placeholder="Search By Style..." />
+                                    <!--<span class="fa fa-times form-control-clear"></span>-->
+                                </div>
+                                <div class="form-group has-search mr-3">
+                                    <span class="fa fa-search form-control-feedback"></span>
+                                    <input type="search" class="form-control border-primary search-input" v-model.lazy="options.filter.clr_name" autofocus placeholder="Search By Color..." />
+                                    <!--<span class="fa fa-times form-control-clear"></span>-->
+                                </div>
                                 <div class="form-group has-search mr-3">
                                     <span class="fa fa-search form-control-feedback"></span>
                                     <input type="search" class="form-control border-primary search-input" v-model.lazy="options.filter.po_no" autofocus placeholder="Search By PO..." />
@@ -466,7 +476,9 @@
                         to_unit: "",
                         wash_type:"",
                         receive_status:"",
-                        po_no:""
+                        po_no:"",
+                        stl_no:"",
+                        clr_name:"",
                     },
                 },
                 tableData: [],
@@ -490,6 +502,14 @@
             },
             "options.filter.po_no": function () {
                 this.options.request.per_page = this.options.filter.po_no ? 'All' : 15;
+                this.getListData();
+            },
+            "options.filter.stl_no": function () {
+                this.options.request.per_page = this.options.filter.stl_no ? 'All' : 15;
+                this.getListData();
+            },
+            "options.filter.clr_name": function () {
+                this.options.request.per_page = this.options.filter.clr_name ? 'All' : 15;
                 this.getListData();
             },
             "options.request.search": function () {

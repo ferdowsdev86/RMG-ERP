@@ -194,7 +194,7 @@
                                                                 </td>
                                                                 <td style="text-align: center;white-space: nowrap;">{{ buyers[oc.buyer_id] }}</td>
                                                                 <td style="text-align: center;white-space: nowrap;" class="text-primary cursor-pointer" @click="showCuttingReport(oc)">{{ oc.color_qty }}</td>
-                                                                <td style="text-align: center;white-space: nowrap;" v-if="Number(fields.type) === 2">{{ oc.shipped_qty }}</td>
+                                                                <td style="text-align: center;white-space: nowrap;" class="text-primary cursor-pointer" v-if="Number(fields.type) === 2" @click="showPOReport(oc)">{{ oc.shipped_qty }}</td>
                                                                 <td style="text-align: center;white-space: nowrap;">{{ oc.cut_plan_qty }}</td>
                                                                 <td style="text-align: center;white-space: nowrap;">{{ oc.costing_consumption }}</td>
                                                                 <td style="text-align: center;white-space: nowrap;">{{ oc.as_per_costing_consumption_req_qty }}</td>
@@ -231,7 +231,7 @@
             </div>
         </div>
 
-        <!--Start :: Cutting Report-->
+    <!--Start :: Cutting Report-->
     <div id="right_modal_item" v-if="cuttingReportModal" role="dialog" aria-labelledby="right_modal_item"
         class="modal right fade show" aria-modal="true" style="display: block; background: rgba(0, 0, 0, 0.5)">
         <div class="modal-dialog modal-lg right-modal-width" role="document" style="width:100% !important;">
@@ -419,6 +419,151 @@
         </div>
     </div>
     <!--End :: Cutting Report-->
+    <!--Start :: PO Details Report-->
+    <div id="right_modal_item" v-if="colorPoDetailsModal" role="dialog" aria-labelledby="right_modal_item"
+        class="modal right fade show" aria-modal="true" style="display: block; background: rgba(0, 0, 0, 0.5)">
+        <div class="modal-dialog modal-lg right-modal-width" role="document" style="width:100% !important;">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <div class="col-md-12 d-flex p-0 m-0">
+                        <div class="col-md-3 text-left d-flex p-0">
+                            <a class="view prev_btn-job" @click="colorPoDetailsModal=false" >
+                                <i class="las la-chevron-left"></i>
+                            </a>
+                            <h5 class="modal-title right-modal-title text-center capitalize" id="modal-title-right">PO Details</h5>
+                        </div>
+                    </div>
+
+                </div>
+                <div class="modal-body" style="padding-top: 0;">
+                    <div class="report-section-fixed pb-0 pl-40">
+                        <table class="table table-bordered table-hover table-sm custom-table"  border="1" style="width:100%;">
+                            <thead>
+                                <tr class="bg-primary sticky-head">
+                                    <th style="text-align: center;background: #0aa7b8;color:white;">SL</th>
+                                    <th style="text-align: center;background: #0aa7b8;color:white;">Unit</th>
+                                    <th style="text-align: center;background: #0aa7b8;color:white;">Buyer</th>
+                                    <th style="text-align: center;background: #0aa7b8;color:white;">Style</th>
+                                    <th style="text-align: center;background: #0aa7b8;color:white;">Order</th>
+                                    <th style="text-align: center;background: #0aa7b8;color:white;">Order Qty</th>
+                                    <th style="text-align: center;background: #0aa7b8;color:white;">Color</th>
+
+                                    <th style="text-align: center;background: #0aa7b8;color:white;white-space: nowrap !important;">Color Qty <br>(Pcs)</th>
+                                    <th style="text-align: center;background: #0aa7b8;color:white;white-space: nowrap !important;">PO No</th>
+                                    <th style="text-align: center;background: #0aa7b8;color:white;white-space: nowrap !important;">PO Qty <br>(Pcs)</th>
+                                    <th style="text-align: center;background: #0aa7b8;color:white;white-space: nowrap !important;">Shipped Qty <br>(Pcs)</th>
+                                    
+                                    <th style="text-align: center;">Cutting Plan Qty</th>
+                                    <th style="text-align: center;">Costing Consumption</th>
+                                    <th style="text-align: center;">Costing Fabric <br>Required Qty</th>
+                                    <th style="text-align: center;">Order Booking Consumption</th>
+                                    <th style="text-align: center;">Color Booking Consumption</th>
+                                    <th style="text-align: center;">Booking Fabric <br>Required Qty</th>
+                                    <th style="text-align: center;">Actual Fabric <br>Booking Qty</th>
+                                    <th style="text-align: center;">Costing To Booking<br> Fabric Saved/Excess</th>
+                                    <th style="text-align: center;">Received Qty</th>
+                                    <th style="text-align: center;">Bulk Consumption</th>
+                                    <th style="text-align: center;">Required Qty</th>
+                                    <th style="text-align: center;">Booking To Bulk<br> Fabric Saved/Excess</th>
+                                    <th style="text-align: center;">Issued Qty</th>
+                                    <th style="text-align: center;">Used Qty</th>
+                                    <!-- <th style="text-align: center;">Cutting Saved/Excess</th> -->
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <template v-if="colorPoDetailsData.cutting_report.length > 0">
+                                    <tr><td colspan="25"><b>Inside Data</b></td></tr>
+                                    <template v-for="(oc,i) in colorPoDetailsData.cutting_report">
+                                        <tr v-for="(po,j) in oc.po_data" :key="`${i}_${j}`">
+                                            <td v-if="j===0" :rowspan="oc.po_data.length" style="text-align: center;">{{ i+1 }}</td>
+                                            <td  v-if="j===0" :rowspan="oc.po_data.length" style="text-align: center;">
+                                                {{ units.find(u => parseInt(u.hr_unit_id) === parseInt(oc.unit_id))?.hr_unit_short_name }}
+                                            </td>
+                                            <td  v-if="j===0" :rowspan="oc.po_data.length" style="text-align: left;white-space: nowrap;">
+                                                {{ buyers[oc.buyer_id] }}</td>
+                                            <td  v-if="j===0" :rowspan="oc.po_data.length" style="text-align: left;white-space: nowrap;">
+                                                {{ oc.stl_no }}</td>
+                                            <td  v-if="j===0" :rowspan="oc.po_data.length" style="text-align: center;white-space: nowrap;">
+                                                {{ oc.order_code }}</td>
+                                            <td  v-if="j===0" :rowspan="oc.po_data.length" style="text-align: center;">{{ oc.order_qty }}</td>
+                                            <td  v-if="j===0" :rowspan="oc.po_data.length" style="text-align: left;white-space: nowrap;overflow: hidden;text-overflow: ellipsis;max-width: 150px;"
+                                                :title="oc.clr_name" >{{ oc.clr_name }}</td>
+
+                                            <!-- Start :: Order Wise Cutting Information -->
+                                            <td  v-if="j===0" :rowspan="oc.po_data.length" style="text-align: center;background: #deffb8;">{{ oc.order_clr_qty }}</td>
+                                            <td style="text-align: center;">{{ po.po_no }}</td>
+                                            <td style="text-align: center;">{{ po.po_qty }}</td>
+                                            <td style="text-align: center;background: #F1F8E9;">{{ po.shipped_qty }}</td>
+                                            <td style="text-align: center;">{{ po.plan_qty }}</td>
+                                            <td style="text-align: center;">{{ Number(report_data.costing_data[oc.order_id] ?? 0).toFixed(2) }}</td>
+                                            <td style="text-align: center;">{{ (Number(po.shipped_qty||0) * Number(report_data.costing_data[oc.order_id] ?? 0).toFixed(2)).toFixed(2) }}</td>
+                                            <td style="text-align: center;">{{ Number(report_data.pi_data[oc.order_id]?.consumption ?? 0).toFixed(2) }}</td>
+                                            <td style="text-align: center;">{{ Number(report_data.pi_data[oc.order_id]?.colors[oc.clr_id]?.consumption ?? 0).toFixed(2) }}</td>
+                                            <td style="text-align: center;">{{ (Number(po.shipped_qty||0) * Number(report_data.pi_data[oc.order_id]?.colors[oc.clr_id]?.consumption ?? 0).toFixed(2)).toFixed(2) }}</td>
+                                            <td style="text-align: center;" v-if="j===0" :rowspan="oc.po_data.length">{{ oc.clr_pi_qty }}</td>
+                                            <td style="text-align: center;background: #FFF8E1;font-weight: bold;" :style="Number(costing_to_booking_diff(oc,po)) === 0 ? '' : (Number(costing_to_booking_diff(oc,po)) > 0 ? 'color:red;' : 'color:green;')">{{ Math.abs(costing_to_booking_diff(oc,po)) }}</td>
+                                            <td style="text-align: center;" v-if="j===0" :rowspan="oc.po_data.length">{{ Number(oc.clr_rcv_qty).toFixed(2) }}</td>
+                                            <td style="text-align: center;">{{ Number(oc.consumption).toFixed(2) }}</td>
+                                            <td style="text-align: center;">{{ (Number(po.shipped_qty||0) * Number(oc.consumption||0).toFixed(2)).toFixed(2) }}</td>
+                                            <td style="text-align: center;background: #E1F5FE;font-weight: bold;"  :style="Number(booking_to_cad_diff(oc,po)) === 0 ? '' : (Number(booking_to_cad_diff(oc,po)) > 0 ? 'color:red;' : 'color:green;')">{{ Math.abs(booking_to_cad_diff(oc,po)) }}</td>
+                                            <!-- <td style="text-align: center;" v-if="j===0" :rowspan="oc.po_data.length">{{ oc.issue_qty }}</td> -->
+                                            <td style="text-align: center;" >{{ Number(oc.issue_qty) > 0 && Number(oc.order_clr_qty) > 0 ? (Number(po.shipped_qty) * (Number(oc.issue_qty)/Number(oc.order_clr_qty))).toFixed(2) : 0 }}</td>
+                                            <td style="text-align: center;" >{{ Number(oc.order_fabric_used_qty) > 0 && Number(oc.order_clr_qty) > 0 ? (Number(po.shipped_qty) * (Number(oc.order_fabric_used_qty)/Number(oc.order_clr_qty))).toFixed(2) : 0 }}</td>
+                                           <!-- <td></td> -->
+                                           <!-- <td></td> -->
+                                        </tr>
+                                    </template>
+                                </template>
+                                <template v-if="colorPoDetailsData.outside_data.length > 0">
+                                    <tr><td colspan="26"><b>Outside Data</b></td></tr>
+                                    <template v-for="(oc,i) in colorPoDetailsData.outside_data">
+                                        <tr v-for="(po,j) in oc.po_data" :key="`${i}_${j}`">
+                                            <td v-if="j===0" :rowspan="oc.po_data.length" style="text-align: center;">{{ i+1 }}</td>
+                                            <td  v-if="j===0" :rowspan="oc.po_data.length" style="text-align: center;">
+                                                {{ units.find(u => parseInt(u.hr_unit_id) === parseInt(colorPoDetailsData.unit_id))?.hr_unit_short_name }}
+                                            </td>
+                                            <td  v-if="j===0" :rowspan="oc.po_data.length" style="text-align: left;white-space: nowrap;">
+                                                {{ buyers[colorPoDetailsData.buyer_id] }}</td>
+                                            <td  v-if="j===0" :rowspan="oc.po_data.length" style="text-align: left;white-space: nowrap;">
+                                                {{ oc.stl_no }}</td>
+                                            <td  v-if="j===0" :rowspan="oc.po_data.length" style="text-align: center;white-space: nowrap;">
+                                                {{ oc.order_code }}</td>
+                                            <td  v-if="j===0" :rowspan="oc.po_data.length" style="text-align: center;">{{ oc.order_qty }}</td>
+                                            <td  v-if="j===0" :rowspan="oc.po_data.length" style="text-align: left;white-space: nowrap;overflow: hidden;text-overflow: ellipsis;max-width: 150px;"
+                                                :title="oc.clr_name" >{{ oc.clr_name }}</td>
+
+                                            <!-- Start :: Order Wise Cutting Information -->
+                                            <td  v-if="j===0" :rowspan="oc.po_data.length" style="text-align: center;background: #deffb8;">{{ oc.order_clr_qty }}</td>
+                                            <td style="text-align: center;">{{ po.po_no }}</td>
+                                            <td style="text-align: center;">{{ po.po_qty }}</td>
+                                            <td style="text-align: center;background: #F1F8E9;">{{ po.shipped_qty }}</td>
+                                            <td style="text-align: center;"></td>
+                                            <td style="text-align: center;">{{ Number(report_data.costing_data[oc.order_id] ?? 0).toFixed(2) }}</td>
+                                            <td style="text-align: center;">{{ (Number(po.shipped_qty||0) * Number(report_data.costing_data[oc.order_id] ?? 0).toFixed(2)).toFixed(2) }}</td>
+                                            <td style="text-align: center;">{{ Number(report_data.pi_data[oc.order_id]?.consumption ?? 0).toFixed(2) }}</td>
+                                            <td style="text-align: center;">{{ Number(report_data.pi_data[oc.order_id]?.colors[oc.clr_id]?.consumption ?? 0).toFixed(2) }}</td>
+                                            <td style="text-align: center;">{{ (Number(po.shipped_qty||0) * Number(report_data.pi_data[oc.order_id]?.colors[oc.clr_id]?.consumption ?? 0).toFixed(2)).toFixed(2) }}</td>
+                                            <td style="text-align: center;" v-if="j===0" :rowspan="oc.po_data.length">{{ oc.clr_pi_qty }}</td>
+                                            <td style="text-align: center;background: #FFF8E1;font-weight: bold;" :style="Number(costing_to_booking_diff(oc,po)) === 0 ? '' : (Number(costing_to_booking_diff(oc,po)) > 0 ? 'color:red;' : 'color:green;')">{{ Math.abs(costing_to_booking_diff(oc,po)) }}</td>
+                                            <td style="text-align: center;" v-if="j===0" :rowspan="oc.po_data.length">{{ Number(oc.clr_rcv_qty).toFixed(2) }}</td>
+                                            <td style="text-align: center;">{{ Number(oc.consumption).toFixed(2) }}</td>
+                                            <td style="text-align: center;">{{ (Number(po.shipped_qty||0) * Number(oc.consumption||0).toFixed(2)).toFixed(2) }}</td>
+                                            <td style="text-align: center;background: #E1F5FE;font-weight: bold;"  :style="Number(booking_to_cad_diff(oc,po)) === 0 ? '' : (Number(booking_to_cad_diff(oc,po)) > 0 ? 'color:red;' : 'color:green;')">{{ Math.abs(booking_to_cad_diff(oc,po)) }}</td>
+                                            <!-- <td style="text-align: center;" >{{ Number(oc.order_fabric_used_qty) > 0 && Number(oc.order_clr_qty) > 0 ? (Number(po.shipped_qty) * (Number(oc.order_fabric_used_qty)/Number(oc.order_clr_qty))).toFixed(2) : 0 }}</td> -->
+                                           <td></td>
+                                           <td></td>
+                                        </tr>
+                                    </template>
+                                </template>
+                               
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    <!--End :: PO Details Report-->
     </div>
     
 </template>
@@ -471,11 +616,27 @@ export default {
 
     },
     methods: {
+        costing_to_booking_diff(oc,po){
+            const as_per_costing_consumption_req_qty = (Number(this.report_data.costing_data[oc.order_id] ?? 0) * Number(po.shipped_qty||0)).toFixed(2);
+            const as_per_booking_consumption_req_qty = (Number(this.report_data.pi_data[oc.order_id]?.colors[oc.clr_id]?.consumption ?? 0) * Number(po.shipped_qty||0)).toFixed(2);
+            return Number(as_per_booking_consumption_req_qty) > 0 && Number(as_per_costing_consumption_req_qty) > 0 ? Number(as_per_booking_consumption_req_qty-as_per_costing_consumption_req_qty).toFixed(2) : 0;
+        },
+        booking_to_cad_diff(oc,po){
+            const as_per_booking_consumption_req_qty = (Number(this.report_data.pi_data[oc.order_id]?.colors[oc.clr_id]?.consumption ?? 0) * Number(po.shipped_qty||0)).toFixed(2);
+            const as_per_bulk_consumption_req_qty = (Number(oc.consumption||0) * Number(po.shipped_qty||0)).toFixed(2);
+            
+            return Number(as_per_booking_consumption_req_qty) > 0 && Number(as_per_bulk_consumption_req_qty) > 0 ? Number(as_per_bulk_consumption_req_qty-as_per_booking_consumption_req_qty).toFixed(2) : 0;
+        },
         showCuttingReport(oc)
         {
             this.cutting_report = oc.cutting_report;
             this.cuttingReportModal = true;
 
+        },
+        showPOReport(oc)
+        {
+            this.colorPoDetailsData = oc;
+            this.colorPoDetailsModal = true;
         },
 
         defaultValueSet()
@@ -625,7 +786,7 @@ th, td{
     vertical-align: middle !important;
 }
 .report-section-fixed {
-    height: calc(100vh - 185px);
+    height: calc(100vh - 150px);
     padding-bottom: 10px;
     overflow: auto;
     top: 0;

@@ -174,6 +174,7 @@
             <apmReport v-if="apmReport" :export_data="apmReportData" @hideModal="apmReport = false" />
             <dsvReport v-if="dsvReport" :export_data="dsvReportData" @hideModal="dsvReport = false" />
             <maerskReport v-if="maerskReport" :export_data="maerskReportData" @hideModal="maerskReport = false" />
+            <maersk2Report v-if="maersk2Report" :export_data="maersk2ReportData" @hideModal="maersk2Report = false" />
         </div>
     </div>
 </template>
@@ -181,6 +182,7 @@
     import apmReport from "./apmReport.vue";
     import dsvReport from "./dsvReport.vue";
     import maerskReport from "./maerskReport.vue";
+    import maersk2Report from "./maersk2Report.vue";
 
     export default {
         name: "declaration",
@@ -188,6 +190,7 @@
             apmReport,
             dsvReport,
             maerskReport,
+            maersk2Report,
         },
         data() {
             return {
@@ -200,6 +203,9 @@
 
                 maerskReportData: {},
                 maerskReport: false,
+
+                maersk2ReportData: {},
+                maersk2Report: false,
 
                 dialog: false,
                 loader: false,
@@ -289,6 +295,7 @@
                     { key: 1, value: "MAERSK" },
                     { key: 2, value: "DSV" },
                     { key: 3, value: "APM" },
+                    { key: 4, value: "MAERSK2" },
                 ],
             };
         },
@@ -361,6 +368,10 @@
                         if (item.type == "MAERSK") {
                             this.maerskReportData = response.data;
                             this.maerskReport = true;
+                        }
+                        if (item.type == "MAERSK2") {
+                            this.maersk2ReportData = response.data;
+                            this.maersk2Report = true;
                         }
                         if (item.type == "DSV") {
                             this.dsvReportData = response.data;

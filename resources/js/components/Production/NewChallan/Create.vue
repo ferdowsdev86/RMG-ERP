@@ -123,7 +123,7 @@
                                
                                 <div class="col-md-2 pb-1" v-if="inputField.challan_type && parseInt(inputField.challan_type) === 3">
                                     <div class="form-group mb-0 has-required has-float-label">
-                                        <v-select id="category" class="select-data" v-model="inputField.rm_garment"
+                                        <v-select id="category" class="select-data" v-model="inputField.rm_garment" @input="gslChallanDate"
                                             :options="rm_garments" label="label" :reduce="(item) => item.value"
                                             placeholder="Select Category..."></v-select>
                                         <label for="category">Category</label>
@@ -131,7 +131,7 @@
                                 </div>
                                 <div class="col-md-2 pb-1" v-if="inputField.rm_garment && parseInt(inputField.rm_garment) === 1">
                                     <div class="form-group mb-0 has-required has-float-label">
-                                        <v-select id="item" class="select-data" v-model="inputField.material_type"
+                                        <v-select id="item" class="select-data" v-model="inputField.material_type"  @input="gslChallanDate"
                                             :options="material_types" label="label" :reduce="(item) => item.value"
                                             placeholder="Select Item..."></v-select>
                                         <label for="item">Item</label>
@@ -155,7 +155,7 @@
                                 </div>
                                 <div class="col-md-2 pb-1" v-if="inputField.challan_type && [1,2,3].includes(parseInt(inputField.challan_type))">
                                     <div class="form-group mb-0 has-float-label" :class="[1,2,3].includes(parseInt(inputField.challan_type)) ? 'has-required' : ''">
-                                        <v-select id="to_unit" class="select-data" v-model="inputField.to_unit" @input="checkSameUnit"
+                                        <v-select id="to_unit" class="select-data" v-model="inputField.to_unit" @input="checkSameUnit();gslChallanDate();"
                                             :options="toUnits" label="hr_unit_short_name"
                                              :reduce="(unit) => unit.hr_unit_id"
                                             placeholder="Select Unit..."></v-select>
@@ -193,7 +193,7 @@
                                     <div class="form-group mb-0 has-float-label has-required">
                                         <v-select id="os_unit_id" class="select-data" v-model="inputField.os_unit_id"
                                             :options="Object.values($parent.attributes.os_units)" label="name"
-                                             :reduce="(unit) => unit.id"
+                                             :reduce="(unit) => unit.id" @input="gslChallanDate()"
                                             placeholder="Select Unit..."></v-select>
                                         <label for="os_unit_id">GSL Unit</label>
                                     </div>
@@ -238,8 +238,8 @@
                                 </div>
                                 <div class="col-md-2 pb-1">
                                     <div class="form-group mb-0 has-float-label">
-                                        <input :type="parseInt(inputField.challan_type) === 0 ? 'text' : 'date'" v-model="inputField.challan_date"
-                                            class="form-control text-right" id="challan_date" autocomplete="off" :readonly="parseInt(inputField.challan_type) === 0 ? true : false"
+                                        <input :type="parseInt(inputField.challan_type) === 0 || (parseInt(inputField.challan_type) === 3 && parseInt(inputField.rm_garment) === 1 && parseInt(inputField.material_type) === 1 && (inputField.os_unit_id || ([1,2,3].includes(Number(inputField.unit)) && [1,2,3].includes(Number(inputField.to_unit))))) ? 'text' : 'date'" v-model="inputField.challan_date"
+                                            class="form-control text-right" id="challan_date" autocomplete="off" :readonly="parseInt(inputField.challan_type) === 0 || (parseInt(inputField.challan_type) === 3 && parseInt(inputField.rm_garment) === 1 && parseInt(inputField.material_type) === 1 && (inputField.os_unit_id || ([1,2,3].includes(Number(inputField.unit)) && [1,2,3].includes(Number(inputField.to_unit))))) ? true : false"
                                              />
                                         <label for="challan_date">Challan Date</label>
                                     </div>
@@ -3211,7 +3211,11 @@ export default {
                     .catch(err => console.error(err))
 
                 const d = new Date();
-                if(parseInt(this.inputField.challan_type) === 0)
+                if(parseInt(this.inputField.challan_type) === 0 || (parseInt(this.inputField.challan_type) === 3 && parseInt(this.inputField.rm_garment) === 1 && parseInt(this.inputField.material_type) === 1 && 
+                (
+                    this.inputField.os_unit_id || 
+                    ([1,2,3].includes(Number(this.inputField.unit)) && [1,2,3].includes(Number(this.inputField.to_unit)))
+                )))
                 {
                     const currentTime = moment().tz('Asia/Dhaka');
                     this.inputField.challan_date = currentTime.format('HH:mm:ss') <= '07:59:59' ? currentTime.subtract(1, 'day').format('YYYY-MM-DD') : currentTime.format('YYYY-MM-DD');
@@ -3222,7 +3226,16 @@ export default {
 
             }
         },
-
+        gslChallanDate()
+        {
+            if(parseInt(this.inputField.challan_type) === 3 && parseInt(this.inputField.rm_garment) === 1 && parseInt(this.inputField.material_type) === 1 && (this.inputField.os_unit_id || ([1,2,3].includes(Number(this.inputField.unit)) && [1,2,3].includes(Number(this.inputField.to_unit)))))
+            {
+                const currentTime = moment().tz('Asia/Dhaka');
+                this.inputField.challan_date = currentTime.format('HH:mm:ss') <= '07:59:59' ? currentTime.subtract(1, 'day').format('YYYY-MM-DD') : currentTime.format('YYYY-MM-DD');
+            }else{
+                this.inputField.challan_date = moment().tz('Asia/Dhaka').format('YYYY-MM-DD');
+            }
+        },
         get_transport_sl() {
             this.transports_sl = [];
             this.inputField.tracking_id = null;

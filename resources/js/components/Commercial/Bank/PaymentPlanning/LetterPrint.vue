@@ -114,7 +114,8 @@
                                                 </p>
                                                 <br />
                                                 <p>Dear Sir,</p>
-                                                <p style="text-align: justify;">
+                                                <p>Please find the mention below Invoice List for Sattlement.</p>
+                                                <!-- <p style="text-align: justify;">
                                                     We have learnt from
                                                     yourselves that payment
                                                     against export bill no.
@@ -162,7 +163,29 @@
                                                     {{ dad_amount }} in our
                                                     MARGIN account against the
                                                     subject export L/C.
-                                                </p>
+                                                </p> -->
+                                                <br />
+                                                <table class="table table-bordered table-sm invoice-table" style="width: auto;margin: 0 auto;">
+  
+                                                    <tbody>
+                                                        <tr style="text-align: center;font-weight: bold;">
+                                                            <td style="width:10px;">SL</td>
+                                                            <td>Invoice No.</td>
+                                                            <td>Exp No.</td>
+                                                            <td>Value (USD)</td>
+                                                        </tr>
+                                                        <tr v-for="(inv,i) in item.child_data">
+                                                            <td style="text-align: center;width: 10px;">{{ i+1 }}</td>
+                                                            <td style="text-align: center;">{{ inv.invoice_no }}</td>
+                                                            <td style="text-align: center;">{{ inv.exp_no }}</td>
+                                                            <td style="text-align: right;">{{inv.currency_symbol}}{{ numberFormat(inv.total_invoice_value) }}</td>
+                                                        </tr>
+                                                        <tr>
+                                                            <td colspan="3"  style="text-align: right;"><b>Total Invoice Amount</b></td>
+                                                            <td style="text-align: right;"><b>${{ numberFormat(item.child_data.reduce((total,{total_invoice_value}) => Number(total)+Number(total_invoice_value||0),0)) }}</b></td>
+                                                        </tr>
+                                                    </tbody>
+                                                </table>
                                                 <br />
                                                 <p>
                                                     We request you to settle as
@@ -194,7 +217,7 @@
                                                 </p>
 
                                                 <br />
-                                                <p>Thanking you,</p>
+                                                <p :style="item.child_data.length >= 15 ? 'page-break-before:always;margin-top:80px;' : ''">Thanking you,</p>
                                                 <p>Yours truly,</p>
                                                 <p style="margin-bottom:70px;">
                                                     For
@@ -555,6 +578,10 @@ export default {
 
             print.render(document.getElementById("printAreaOdc"));
         },
+        numberFormat(value)
+        {
+            return Number(value) > 0 ? new Intl.NumberFormat('en-IN', {minimumFractionDigits: 2,}).format(value) : 0;
+        }
     },
 };
 </script>
@@ -615,4 +642,6 @@ p {
 span {
     font-size: 12px;
 }
+.invoice-table th,
+.invoice-table td{border: 1px solid black !important;}
 </style>

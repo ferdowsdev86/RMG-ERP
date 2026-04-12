@@ -360,7 +360,7 @@ class ExportEntryController extends Controller
             $ref_buyer_id = $ref_unit_id = null;
             if(count($request->po_list) > 0)
             {
-                if(collect($request->po_list)->where('lsa_status','LSA')->count() > 0 )
+                if(collect($request->po_list)->where('lsa_status','LSA')->count() > 0 && $request->lc_type != 2)
                 {
                     $lsa_status = 1;
                     $sc = DB::table('cm_sales_contract')->where('id',$request->elc_id)->first();
@@ -804,7 +804,7 @@ class ExportEntryController extends Controller
                 $ref_buyer_id = $ref_unit_id = null;
                 if(count($request->po_list) > 0)
                 {
-                    if(collect($request->po_list)->where('lsa_status','LSA')->count() > 0 )
+                    if(collect($request->po_list)->where('lsa_status','LSA')->count() > 0 && $request->lc_type != 2)
                     {
                         $lsa_status = 1;
                         $sc = DB::table('cm_sales_contract')->where('id',$request->elc_id)->first();

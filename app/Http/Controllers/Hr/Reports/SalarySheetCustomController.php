@@ -28,7 +28,7 @@ class SalarySheetCustomController extends Controller
         return Carbon::parse("1 $month")->month;
     }
 
-    public function index()
+    public function index(Request $request)
     {
         if(auth()->user()->hasRole('Buyer Mode')){
             return redirect('hrm/operation/salary-sheet');
@@ -42,6 +42,9 @@ class SalarySheetCustomController extends Controller
             $data['salaryMax']     = Benefits::getSalaryRangeMax();
             $data['getYear']       = HrMonthlySalary::select('year')->distinct('year')->orderBy('year', 'desc')->pluck('year');
             $data['e_sheet_status'] = DB::table('hr_system_setting')->select('e_sheet_status')->pluck('e_sheet_status')->first()??0;
+            if(!empty($request->format) && $request->format == 'new') {
+                return view('hr.operation.salary.index_new', $data);
+            }
             return view('hr.operation.salary.index', $data);
         } catch(\Exception $e) {
             return back()->with($e->getMessage());

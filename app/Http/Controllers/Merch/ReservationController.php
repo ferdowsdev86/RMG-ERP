@@ -387,6 +387,7 @@ class ReservationController extends Controller
                     'res_year' => date("Y", strtotime($request->res_year_month)),
                     'res_month' => date("m", strtotime($request->res_year_month)),
                     'created_at' => date('Y-m-d H:i:s'),
+                    'created_by' => auth()->user()->id,
                     'res_status' => 1,
                 ]);
                 $statusCode = 201;

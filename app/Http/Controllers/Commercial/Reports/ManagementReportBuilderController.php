@@ -4011,6 +4011,7 @@ class ManagementReportBuilderController extends Controller
                 $q->whereIn('o.mr_buyer_b_id',$this->buyers);
             })
             ->whereIn('o.order_type', $this->order_types)
+            ->where('o.is_closed', '<>',1)
             // ->when(count($shipment_failed_order_ids) > 0,fn($q) => $q->whereNotIn('o.order_id',$shipment_failed_order_ids))
             ->whereNotExists(function ($q) {
                 $q->select(DB::raw(1))

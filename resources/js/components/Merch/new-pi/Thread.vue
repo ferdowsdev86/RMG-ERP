@@ -123,7 +123,7 @@
                                     </button>
                                 </td>
                                 <td style="white-space: nowrap;" colspan="14">
-                                  <strong class="text-primary">Color: {{ color.color_text }}</strong> 
+                                  <strong class="text-primary" style="font-size: 13px !important;">Color: {{ color.color_text }}</strong> 
                                 </td>
                               </tr>
                               <template v-for="(shade,s) in color.shades">

@@ -12,10 +12,20 @@
         }
 
         @page { margin: 100px 40px; }
+        /*@page {
+            margin: 140px 40px 120px 40px;
+        }*/
         #header { position: fixed; left: 0px; top: -100px; right: 0px; height: 80px;  text-align: center; }
         #footer { position: fixed; left: 0px; bottom: -100px; right: 0px; height: 100px;  text-align: center;}
         
         #footer .page:after { content: counter(page, upper-roman); }
+        .buyer-notify ol {
+            page-break-inside: auto;
+        }
+
+        .buyer-notify li {
+            page-break-inside: avoid;
+        }
         td,tr{
          height: 20px !important;
          font-size: 11px;
@@ -104,7 +114,15 @@
         .pagebreak-5 {
             page-break-after: always !important;
         }
-        
+        .no-break {
+            page-break-inside: avoid !important;
+            break-inside: avoid !important;
+        }
+
+        .no-break {
+            page-break-inside: avoid !important;
+            break-inside: avoid !important;
+        }
         
     </style>
 </head>
@@ -336,51 +354,47 @@
             {!! $sales->buyer_terms_conditions_two !!}
         </div>
 
-   
+        
         <h6 style="text-align: center;">TERMS & CONDITIONS OF THIS CONTRACT ARE SPECIFIED HEREUNDER</h6>
         <div class="terms_conditions" style="width:100%; text-align:justify;margin-top:0;margin-bottom:5px;">
             {!! $sales->buyer_terms_conditions_three !!}
         </div>
+        <div class="no-break">
+        
+            <table class="table table-borderless table-authorize" style="margin-top:20px;width:100%;">
+                <tbody>
+                    <tr>
+                        <td style="width:80%">
+                            <b><u>Manufacturer/Exporter</u>:</b><br>
+                            For and on behalf of :<br>
+                            <b>{{ $sales->mr_unit->hr_unit_name }}</b>
+                        </td>
 
-        <table class="table table-borderless table-authorize" style="margin-top:20px;width:100%;">
-               <tbody>
-                  <tr>
-                     <td  style="width:80%">
-                     <b><u>Manufacturer/Exporter</u>:</b><br>
-                     For and on behalf of :<br>
-                     <b>{{ $sales->mr_unit->hr_unit_name }}</b>
-                     </td>
-                
-                     <td  style="width:20%";>
-                     <b><u>Buyer</u>:</b><br>
-                     For and on behalf of :<br>
-                     <b>{{ $sales->buyer_lsa_name }}</b>
-                     </td>
-                  </tr>
-                 
-               </tbody>
+                        <td style="width:20%">
+                            <b><u>Buyer</u>:</b><br>
+                            For and on behalf of :<br>
+                            <b>{{ $sales->buyer_lsa_name }}</b>
+                        </td>
+                    </tr>
+                </tbody>
             </table>
+
             <table class="table table-borderless table-authorize" style="margin-top:10px;width:100%;">
-               <tbody>
-                  <tr>
-                     <td style="width:80%; align-content: end;">
-                        <div  style="width: 100px;  height: 50px; " >
-                    
-                        </div>
-                        <div ><b style="border-top: 1px solid black; ">Authorized Signature</b> </div>
-                    </td>
+                <tbody>
+                    <tr>
+                        <td style="width:80%;">
+                            <div style="width:100px; height:50px;"></div>
+                            <div><b style="border-top:1px solid black;">Authorized Signature</b></div>
+                        </td>
 
-                    <td style="width:20%   text-align: center; ">
-                        <div  style="width: 100px;  height: 50px; " >
-                    
-                        </div>
-
-                        <div ><b style="border-top: 1px solid black; ">Authorized Signature</b> </div>
-                    </td>
-                  </tr>
-                 
-               </tbody>
+                        <td style="width:20%;">
+                            <div style="width:100px; height:50px;"></div>
+                            <div><b style="border-top:1px solid black;">Authorized Signature</b></div>
+                        </td>
+                    </tr>
+                </tbody>
             </table>
+        </div>
     </div>
     
 

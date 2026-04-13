@@ -497,10 +497,11 @@ class DashboardReportController extends Controller
                 $groups = $unitData->groupBy('as_ot')->map(function ($otNonOtData, $otKey) use (&$summary) {
 
                     $groupName = $otKey == 1 ? 'OT' : 'Non-OT';
+                    $keyName = $otKey == 1 ? 'ot' : 'non_ot';
 
                     return [
                         'name' => $groupName,
-
+                        'keyval' => $keyName,
                         'data' => $otNonOtData->groupBy('shift_category')->map(function ($shiftWise, $shiftKey) use (&$summary, $otKey) {
 
                             $emp = $shiftWise->count();
@@ -549,10 +550,10 @@ class DashboardReportController extends Controller
                     ];
 
                 })->values();
-
                 return [
                     'details' => $groups,
-                    'summary' => $summary
+                    'summary' => $summary,
+                    'data' => $unitData
                 ];
 
             });
@@ -1819,78 +1820,39 @@ class DashboardReportController extends Controller
         return response()->json($data);
     }
 
-    /*public function hrAbsentChart(Request $request)
+    public function employeesDetails(Request $request)
     {
         // dd($request->all());
-        $data['type'] = 'error';
         try {
-            $getAbsentData = collect($request->absent_data)
-                ->flatten(1)
-                ->pluck('absent_list')
-                ->flatten(1)
-                ->values();
-
-            $getFloor = collect(floor_by_id())->pluck('hr_floor_name', 'hr_floor_id');
-            $getLine  = collect(line_by_id())->pluck('hr_line_name', 'hr_line_id');
-
-            $getChartData = collect($getAbsentData)
-
-                // FLOOR GROUP + SORT ASC BY FLOOR NAME
-                ->groupBy('as_floor_id')
-                ->sortBy(function ($floorGroup, $fKey) use ($getFloor) {
-                    return $getFloor[$fKey] ?? 'ZZZ';
+            $filtered = collect($request->data)
+                ->when($request->department, fn($c) => $c->where('new_department_id', $request->department))
+                ->when($request->section, fn($c) => $c->where('new_section_id', $request->section))
+                ->when($request->subsection, fn($c) => $c->where('new_subsection_id', $request->subsection))
+                ->when($request->filled('ot_status'), function ($c) use ($request) {
+                    return $c->where('as_ot', $request->ot_status);
                 })
+                ->when($request->shift_status, fn($c) => $c->where('shift_flag', 1))
+                ->when($request->report_type, function ($c) use ($request) {
+                    if ($request->report_type == 'na') {
+                        return $c->where('att_status', 'n');
+                    }
 
-                ->map(function ($floorGroup, $fKey) use ($getFloor, $getLine) {
+                    if ($request->report_type == 'hl') {
+                        return $c->whereIn('att_status', ['h', 'l']);
+                    }
 
-                    return [
-                        'floor' => $getFloor[$fKey] ?? 'N/A',
+                    return $c->where('att_status', $request->report_type);
+                });
 
-                        'lines' => $floorGroup
-                            ->groupBy('as_line_id')
-
-                            // LINE SORT ASC BY LINE NAME
-                            ->sortBy(function ($lineGroup, $lKey) use ($getLine) {
-                                return $getLine[$lKey] ?? 'ZZZ';
-                            })
-
-                            ->map(function ($lineGroup, $lKey) use ($getLine) {
-
-                                return [
-                                    'line' => $getLine[$lKey] ?? 'N/A',
-
-                                    'dates' => $lineGroup
-                                        ->groupBy('date')
-
-                                        // DATE SORT ASC (REAL DATE)
-                                        ->sortBy(function ($item, $dateKey) {
-                                            return Carbon::parse($dateKey);
-                                        })
-
-                                        ->map(function ($dateGroup, $dateKey) {
-
-                                            return [
-                                                'date' => $dateKey,
-
-                                                'roles' => $dateGroup
-                                                    ->groupBy('line_category')
-                                                    ->map(function ($sectionGroup) {
-                                                        return $sectionGroup->count();
-                                                    })
-                                            ];
-                                        })
-                                        ->values()
-                                ];
-                            })
-                            ->values()
-                    ];
-                })
-                ->values();
-            $data['data'] = $getChartData;
-            $data['type'] = 'success';
+            return response()->json([
+                'type' => 'success',
+                'data' => $filtered->values()
+            ]);
         } catch (\Exception $e) {
-            $data['message'] = $e->getMessage();
+            return response()->json([
+                'type' => 'error',
+                'message' => $e->getMessage()
+            ]);
         }
-        return response()->json($data);
-    }*/
+    }
 }

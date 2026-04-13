@@ -816,6 +816,14 @@
                                                 <td><b class="subhead-right-text">{{ load_data?.summary?.operator_absent_percent || 0 }}%</b></td>
                                             </tr> 
                                             <tr>
+                                                <td class="table-active fwb">Day Absent(%)</td>
+                                                <td><b class="subhead-right-text">{{ absentPercent(attSummaryModal?.summary?.day?.emp, attSummaryModal?.summary?.day?.absent) || 0 }}%</b></td>
+                                            </tr> 
+                                            <tr>
+                                                <td class="table-active fwb">Night Absent(%)</td>
+                                                <td><b class="subhead-right-text">{{ absentPercent(attSummaryModal?.summary?.night?.emp, attSummaryModal?.summary?.night?.absent) || 0 }}%</b></td>
+                                            </tr> 
+                                            <tr>
                                                 <td class="table-active fwb">Total Absent(%)</td>
                                                 <td><b class="subhead-right-text">{{ load_data?.summary?.absent_percent || 0 }}%</b></td>
                                             </tr>        
@@ -826,14 +834,14 @@
                                         <table class="table table-bordered">
                                             <thead>
                                                 <tr class="table-success">
-                                                  <th>OT/NonOT</th>
-                                                  <th>Shift</th>
-                                                  <th>Total Employee</th>
-                                                  <th>Present</th>
-                                                  <th>Absent</th>
-                                                  <th>Holiday</th>
-                                                  <th>Leave</th>
-                                                  <th>Absent (%)</th>
+                                                  <th class="p-2">OT/NonOT</th>
+                                                  <th class="p-2">Shift</th>
+                                                  <th class="p-2">Total Employee</th>
+                                                  <th class="p-2">Present</th>
+                                                  <th class="p-2">Absent</th>
+                                                  <th class="p-2">Holiday</th>
+                                                  <th class="p-2">Leave</th>
+                                                  <th class="p-2">Absent (%)</th>
                                                 </tr>
                                             </thead>
 
@@ -865,38 +873,24 @@
                                                 <tr class="table-info">
                                                   <td><b>Total</b></td>
 
-                                                  <td>{{ groupTotal(group.data).emp }}</td>
+                                                  <!-- <td>{{ groupTotal(group.data).emp }}</td>
                                                   <td>{{ groupTotal(group.data).present }}</td>
                                                   <td>{{ groupTotal(group.data).absent }}</td>
                                                   <td>{{ groupTotal(group.data).holiday }}</td>
                                                   <td>{{ groupTotal(group.data).leave }}</td>
-                                                  <td>{{ groupAbsent(group.data) }}</td>
+                                                  <td>{{ groupAbsent(group.data) }}</td> -->
+                                                  <td>{{ attSummaryModal?.summary?.[group.keyval]?.emp }}</td>
+                                                  <td>{{ attSummaryModal?.summary?.[group.keyval]?.present }}</td>
+                                                  <td>{{ attSummaryModal?.summary?.[group.keyval]?.absent }}</td>
+                                                  <td>{{ attSummaryModal?.summary?.[group.keyval]?.holiday }}</td>
+                                                  <td>{{ attSummaryModal?.summary?.[group.keyval]?.leave }}</td>
+                                                  <td>
+                                                    {{ absentPercent(attSummaryModal?.summary?.[group.keyval]?.emp, attSummaryModal?.summary?.[group.keyval]?.absent) }}
+                                                      
+                                                  </td>
                                                 </tr>
 
                                               </template>
-
-
-                                              <!--  OT / NON-OT SUMMARY -->
-                                              <!-- <tr class="table-warning">
-                                                <td colspan="2"><b>OT Total</b></td>
-                                                <td>{{ attSummaryModal?.summary?.ot?.emp }}</td>
-                                                <td>{{ attSummaryModal?.summary?.ot?.present }}</td>
-                                                <td>{{ attSummaryModal?.summary?.ot?.absent }}</td>
-                                                <td>{{ attSummaryModal?.summary?.ot?.holiday }}</td>
-                                                <td>{{ attSummaryModal?.summary?.ot?.leave }}</td>
-                                                <td>-</td>
-                                              </tr>
-
-                                              <tr class="table-warning">
-                                                <td colspan="2"><b>Non-OT Total</b></td>
-                                                <td>{{ attSummaryModal?.summary?.non_ot?.emp }}</td>
-                                                <td>{{ attSummaryModal?.summary?.non_ot?.present }}</td>
-                                                <td>{{ attSummaryModal?.summary?.non_ot?.absent }}</td>
-                                                <td>{{ attSummaryModal?.summary?.non_ot?.holiday }}</td>
-                                                <td>{{ attSummaryModal?.summary?.non_ot?.leave }}</td>
-                                                <td>-</td>
-                                              </tr> -->
-
 
                                               <!--  DAY / NIGHT SUMMARY -->
                                               <tr class="table-secondary">
@@ -907,10 +901,7 @@
                                                 <td>{{ attSummaryModal?.summary?.day?.holiday }}</td>
                                                 <td>{{ attSummaryModal?.summary?.day?.leave }}</td>
                                                 <td>
-                                                    {{ attSummaryModal?.summary?.day?.emp
-                                                      ? ((attSummaryModal.summary.day.absent / attSummaryModal.summary.day.emp) * 100).toFixed(2)
-                                                      : '0.00'
-                                                    }}
+                                                    {{ absentPercent(attSummaryModal?.summary?.day?.emp, attSummaryModal?.summary?.day?.absent) }}
                                                 </td>
                                               </tr>
 
@@ -922,39 +913,36 @@
                                                 <td>{{ attSummaryModal?.summary?.night?.holiday }}</td>
                                                 <td>{{ attSummaryModal?.summary?.night?.leave }}</td>
                                                 <td>
-                                                    {{ attSummaryModal?.summary?.night?.emp
-                                                      ? ((attSummaryModal.summary.night.absent / attSummaryModal.summary.night.emp) * 100).toFixed(2)
-                                                      : '0.00'
-                                                    }}
+                                                    {{ absentPercent(attSummaryModal?.summary?.night?.emp, attSummaryModal?.summary?.night?.absent) }}
                                                 </td>
                                               </tr>
 
 
                                               <!-- FINAL TOTAL (OPTIONAL if backend provides) -->
-                                              <tr class="bg-primary">
-                                                <th colspan="2">Grand Total</th>
+                                              <tr class="bg-primary p-1">
+                                                <th colspan="2" class="text-center p-2">Grand Total</th>
 
-                                                <th>
+                                                <th class="p-2">
                                                   {{ attSummaryModal?.summary?.ot?.emp + attSummaryModal?.summary?.non_ot?.emp }}
                                                 </th>
 
-                                                <th>
+                                                <th class="p-2">
                                                   {{ attSummaryModal?.summary?.ot?.present + attSummaryModal?.summary?.non_ot?.present }}
                                                 </th>
 
-                                                <th>
+                                                <th class="p-2">
                                                   {{ attSummaryModal?.summary?.ot?.absent + attSummaryModal?.summary?.non_ot?.absent }}
                                                 </th>
 
-                                                <th>
+                                                <th class="p-2">
                                                   {{ attSummaryModal?.summary?.ot?.holiday + attSummaryModal?.summary?.non_ot?.holiday }}
                                                 </th>
 
-                                                <th>
+                                                <th class="p-2">
                                                   {{ attSummaryModal?.summary?.ot?.leave + attSummaryModal?.summary?.non_ot?.leave }}
                                                 </th>
 
-                                                <th>
+                                                <th class="p-2">
                                                     {{ load_data?.summary?.absent_percent || 0 }}
                                                 </th>
                                               </tr>
@@ -1073,18 +1061,109 @@
                                                     </td>
                                                     <!-- EMPLOYEE -->
                                                     <td class="text-right">
-                                                      {{ sub.employee }}
+                                                      <a class="text-primary"
+                                                        @click="onClickEmpDetails({
+                                                          unitId: unitId,
+                                                          department: { id: dept.department_id, name: dept.name },
+                                                          section: { id: sec.section_id, name: sec.name },
+                                                          subsection: { id: sub.subsection_id, name: sub.subsection_name }
+                                                        })"
+                                                      >{{ sub.employee }}</a>
                                                     </td>
 
-                                                    <td class="text-center">{{ sub.ot }}</td>
-                                                    <td class="text-center">{{ sub.nonot }}</td>
+                                                    <td class="text-center">
+                                                        <a v-if="sub.ot > 0" class="text-primary"
+                                                        @click="onClickSummaryEmpDetails({
+                                                          unitId: unitId,
+                                                          department: dept.department_id,
+                                                          section: sec.section_id,
+                                                          subsection: sub.subsection_id,
+                                                          ot_status: '1',
+                                                          shift_status: null,
+                                                          report_type: null
+                                                        })">
+                                                            {{ sub.ot }}
+                                                        </a>
+                                                        <p v-else>{{ sub.ot }}</p>
+                                                    </td>
+                                                    <td class="text-center">
+                                                        <a v-if="sub.nonot > 0" class="text-primary"
+                                                        @click="onClickSummaryEmpDetails({
+                                                          unitId: unitId,
+                                                          department: dept.department_id,
+                                                          section: sec.section_id,
+                                                          subsection: sub.subsection_id,
+                                                          ot_status: '0',
+                                                          shift_status: null,
+                                                          report_type: null
+                                                        })">
+                                                            {{ sub.nonot }}
+                                                        </a>
+                                                        <p v-else>{{ sub.nonot }}</p>
+                                                    </td>
                                                     <!-- <td class="text-right">
                                                         <template v-if="attributes.salary_access">{{ numberFormat(sub.salary) }}</template>
                                                     </td> -->
-                                                    <td class="text-center">{{ sub.present }}</td>
-                                                    <td class="text-center">{{ sub.absent }}</td>
-                                                    <td v-if="nightAllow" class="text-center">{{ sub.night_absent }}</td>
-                                                    <td class="text-center">{{ sub.holiday_leave }}</td>
+                                                    <td class="text-center">
+                                                        <a v-if="sub.present > 0" class="text-primary"
+                                                        @click="onClickSummaryEmpDetails({
+                                                          unitId: unitId,
+                                                          department: dept.department_id,
+                                                          section: sec.section_id,
+                                                          subsection: sub.subsection_id,
+                                                          ot_status: null,
+                                                          shift_status: null,
+                                                          report_type: 'p'
+                                                        })">
+                                                            {{ sub.present }}
+                                                        </a>
+                                                        <p v-else>{{ sub.present }}</p>
+                                                    </td>
+                                                    <td class="text-center">
+                                                        <a v-if="sub.absent > 0" class="text-primary"
+                                                        @click="onClickSummaryEmpDetails({
+                                                          unitId: unitId,
+                                                          department: dept.department_id,
+                                                          section: sec.section_id,
+                                                          subsection: sub.subsection_id,
+                                                          ot_status: null,
+                                                          shift_status: null,
+                                                          report_type: 'a'
+                                                        })">
+                                                            {{ sub.absent }}
+                                                        </a>
+                                                        <p v-else>{{ sub.absent }}</p>
+                                                    </td>
+                                                    <td v-if="nightAllow" class="text-center">
+                                                        <a v-if="sub.night_absent > 0" class="text-primary"
+                                                        @click="onClickSummaryEmpDetails({
+                                                          unitId: unitId,
+                                                          department: dept.department_id,
+                                                          section: sec.section_id,
+                                                          subsection: sub.subsection_id,
+                                                          ot_status: null,
+                                                          shift_status: null,
+                                                          report_type: 'na'
+                                                        })">
+                                                            {{ sub.night_absent }}
+                                                        </a>
+                                                        <p v-else>{{ sub.night_absent }}</p>
+                                                    </td>
+                                                    <td class="text-center">
+                                                        <a v-if="sub.holiday_leave > 0" class="text-primary"
+                                                        @click="onClickSummaryEmpDetails({
+                                                          unitId: unitId,
+                                                          department: dept.department_id,
+                                                          section: sec.section_id,
+                                                          subsection: sub.subsection_id,
+                                                          ot_status: null,
+                                                          shift_status: null,
+                                                          report_type: 'hl'
+                                                        })">
+                                                            {{ sub.holiday_leave }}
+                                                        </a>
+                                                        <p v-else>{{ sub.holiday_leave }}</p>
+                                                    </td>
                                                     <td class="text-center">{{ sub.absent_pct }}</td>
                                                     <!-- <td class="text-right text-danger">
                                                         <template v-if="attributes.salary_access">{{ numberFormat(sub.absent_salary) }}</template>
@@ -1094,19 +1173,117 @@
                                                 </template>
                                                 <!-- DEPARTMENT TOTAL ROW -->
                                                 <tr class="table-secondary font-weight-bold">
-                                                  <td colspan="3" class="text-right">
-                                                    Total - {{ dept.name }}
-                                                  </td>
-                                                  <td class="text-right">{{ dept.budget }}</td>
-                                                  <td class="text-right">{{ dept.employee }}</td>
-                                                  <td class="text-center">{{ dept.ot }}</td>
-                                                  <td class="text-center">{{ dept.nonot }}</td>
-                                                  
-                                                  <td class="text-center">{{ dept.present }}</td>
-                                                  <td class="text-center">{{ dept.absent }}</td>
-                                                  <td v-if="nightAllow" class="text-center">{{ dept.night_absent }}</td>
-                                                  <td class="text-center">{{ dept.holiday_leave }}</td>
-                                                  <td class="text-center">{{ dept.absent_pct }}</td>
+                                                    <td colspan="3" class="text-right">
+                                                        Total - {{ dept.name }}
+                                                    </td>
+                                                    <td class="text-right">{{ dept.budget }}</td>
+                                                    <td class="text-right">
+                                                        <a v-if="dept.employee > 0" class="text-primary"
+                                                        @click="onClickSummaryEmpDetails({
+                                                          unitId: unitId,
+                                                          department: dept.department_id,
+                                                          section: null,
+                                                          subsection: null,
+                                                          ot_status: null,
+                                                          shift_status: null,
+                                                          report_type: null
+                                                        })">
+                                                            {{ dept.employee }}
+                                                        </a>
+                                                        <p v-else>{{ dept.employee }}</p>
+                                                    </td>
+                                                    <td class="text-center">
+                                                        <a v-if="dept.ot > 0" class="text-primary"
+                                                        @click="onClickSummaryEmpDetails({
+                                                          unitId: unitId,
+                                                          department: dept.department_id,
+                                                          section: null,
+                                                          subsection: null,
+                                                          ot_status: '1',
+                                                          shift_status: null,
+                                                          report_type: null
+                                                        })">
+                                                            {{ dept.ot }}
+                                                        </a>
+                                                        <p v-else>{{ dept.ot }}</p>
+                                                    </td>
+                                                    <td class="text-center">
+                                                        <a v-if="dept.nonot > 0" class="text-primary"
+                                                        @click="onClickSummaryEmpDetails({
+                                                          unitId: unitId,
+                                                          department: dept.department_id,
+                                                          section: null,
+                                                          subsection: null,
+                                                          ot_status: '0',
+                                                          shift_status: null,
+                                                          report_type: null
+                                                        })">
+                                                            {{ dept.nonot }}
+                                                        </a>
+                                                        <p v-else>{{ dept.nonot }}</p>
+                                                    </td>
+                                                      
+                                                    <td class="text-center">
+                                                         <a v-if="dept.present > 0" class="text-primary"
+                                                        @click="onClickSummaryEmpDetails({
+                                                          unitId: unitId,
+                                                          department: dept.department_id,
+                                                          section: null,
+                                                          subsection: null,
+                                                          ot_status: null,
+                                                          shift_status: null,
+                                                          report_type: 'p'
+                                                        })">
+                                                            {{ dept.present }}
+                                                        </a>
+                                                        <p v-else>{{ dept.present }}</p>
+                                                    </td>
+                                                    <td class="text-center">
+                                                         <a v-if="dept.absent > 0" class="text-primary"
+                                                        @click="onClickSummaryEmpDetails({
+                                                          unitId: unitId,
+                                                          department: dept.department_id,
+                                                          section: null,
+                                                          subsection: null,
+                                                          ot_status: null,
+                                                          shift_status: null,
+                                                          report_type: 'a'
+                                                        })">
+                                                            {{ dept.absent }}
+                                                        </a>
+                                                        <p v-else>{{ dept.absent }}</p>
+                                                    </td>
+                                                    <td v-if="nightAllow" class="text-center">
+                                                         <a v-if="dept.night_absent > 0" class="text-primary"
+                                                        @click="onClickSummaryEmpDetails({
+                                                          unitId: unitId,
+                                                          department: dept.department_id,
+                                                          section: null,
+                                                          subsection: null,
+                                                          ot_status: null,
+                                                          shift_status: null,
+                                                          report_type: 'na'
+                                                        })">
+                                                            {{ dept.night_absent }}
+                                                        </a>
+                                                        <p v-else>{{ dept.night_absent }}</p>
+                                                    </td>
+                                                    <td class="text-center">
+                                                         <a v-if="dept.holiday_leave > 0" class="text-primary"
+                                                        @click="onClickSummaryEmpDetails({
+                                                          unitId: unitId,
+                                                          department: dept.department_id,
+                                                          section: null,
+                                                          subsection: null,
+                                                          ot_status: null,
+                                                          shift_status: null,
+                                                          report_type: 'hl'
+                                                        })">
+                                                            {{ dept.holiday_leave }}
+                                                        </a>
+                                                        <p v-else>{{ dept.holiday_leave }}</p>
+                                                    </td>
+                                                    <td class="text-center">{{ dept.absent_pct }}</td>
                                                   
                                                 </tr>
                                               </template>
@@ -1699,18 +1876,18 @@
                                         <tbody>
                                             <tr v-for="(row, i) in employeeModal?.data">
                                                 <td>{{ ++i }}</td>
-                                                <td>{{ row.unit }}</td>
+                                                <td>{{ row.unit??(selectedUnit?.name) }}</td>
                                                 <td>{{ row.location }}</td>
                                                 <td>
                                                     <a class="text-primary" target="_blank" :href="url+'/hr/recruitment/employee/show/'+row.associate_id">{{ row.associate_id }}</a>
                                                 </td>
                                                 <td>{{ row.as_name }}</td>
-                                                <td>{{ row.ot_status }}</td>
+                                                <td>{{ row.ot_status??(row.as_ot == 1 ?'OT':'Non-OT') }}</td>
                                                 <td>{{ row.gender }}</td>
-                                                <td>{{ row.hr_designation_name }}</td>
-                                                <td>{{ row.hr_department_name }}</td>
-                                                <td>{{ row.hr_section_name }}</td>
-                                                <td>{{ row.hr_subsection_name }}</td>
+                                                <td>{{ row.hr_designation_name??row.designation }}</td>
+                                                <td>{{ row.hr_department_name??row.department }}</td>
+                                                <td>{{ row.hr_section_name??row.section }}</td>
+                                                <td>{{ row.hr_subsection_name??row.subsection }}</td>
                                                 <td>
                                                     <span v-if="attributes.salary_access">{{ row.gross }}</span>
                                                 </td>
@@ -5246,6 +5423,7 @@ export default {
             let unit = Object.values(this.fields.unit)[0];
             this.attSummaryModal.summary = this.load_data.data.attSummary[unit]?.summary;
             this.attSummaryModal.details = this.load_data.data.attSummary[unit]?.details;
+            this.attSummaryModal.data = this.load_data.data.attSummary[unit]?.data;
             this.attSummaryModal.loading = false;
         },
         /*groupTotal(shifts) {
@@ -5285,6 +5463,14 @@ export default {
           const g = this.groupTotal(shifts);
           const denom = (g.emp - g.night_absent) || 1;
           return ((g.absent / denom) * 100).toFixed(2);
+        },
+        absentPercent(emp, absent) {
+          emp = emp || 0;
+          absent = absent || 0;
+
+          if (!emp) return '0.00';
+
+          return ((absent / emp) * 100).toFixed(2);
         },
         printReport(id) {
             var base_url = window.location.origin;
@@ -5843,7 +6029,39 @@ export default {
               return;
             }
 
+        },
+        async onClickSummaryEmpDetails(fields) {
+          console.log(fields);
+
+          this.employeeModal.loading = true;
+
+          try {
+            $('#employeeModal').modal('show');
+
+            const payload = {
+              ...fields,
+              data: this.attSummaryModal?.data || {}
+            };
+
+            const { data } = await axios.post(
+              `${this.url}/hr/employee-by-summary-details`,
+              payload
+            );
+
+            if (data.type === 'success') {
+              this.employeeModal.data = data.data;
+            } else {
+              $.notify(data.message, data.type);
+            }
+
+          } catch (error) {
+            console.error(error);
+            $.notify('Something went wrong', 'error');
+
+          } finally {
+            this.employeeModal.loading = false;
           }
+        }
     },
 };
 </script>

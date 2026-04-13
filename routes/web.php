@@ -379,6 +379,7 @@ Route::get('/hr/dashboard-report', 'Hr\DashboardReportController@index');
 Route::get('/hr/hr-all-summary-data', 'Hr\DashboardReportController@summaryData');
 Route::get('/hr/department-breakdown-data', 'Hr\DashboardReportController@departmentBreakdown');
 Route::get('/hr/employee-by-subsection', 'Hr\DashboardReportController@employees');
+Route::post('/hr/employee-by-summary-details', 'Hr\DashboardReportController@employeesDetails');
 Route::get('/hr/subsection-breakdown-data', 'Hr\DashboardReportController@subsectionBreakdown');
 
 Route::post('/hr/absent-chart-category-wise', 'Hr\DashboardReportController@hrAbsentChart');

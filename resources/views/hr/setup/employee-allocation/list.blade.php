@@ -248,6 +248,42 @@
                 background: white;
             }
 
+             /* View Options Modal */
+            .view-option-card {
+                cursor: pointer;
+                transition: all 0.3s;
+                border: 2px solid transparent;
+                border-radius: 10px;
+                padding: 20px;
+                text-align: center;
+                background: #f8f9fa;
+            }
+
+            .view-option-card:hover {
+                transform: translateY(-5px);
+                box-shadow: 0 5px 15px rgba(0, 0, 0, 0.2);
+                border-color: #17a2b8;
+                background: #fff;
+            }
+
+            .view-option-card i {
+                font-size: 48px;
+                color: #17a2b8;
+                margin-bottom: 15px;
+            }
+
+            .view-option-card h4 {
+                color: #343a40;
+                margin-bottom: 10px;
+                font-weight: 600;
+            }
+
+            .view-option-card p {
+                color: #6c757d;
+                font-size: 14px;
+                margin-bottom: 0;
+            }
+
             .selected-info {
                 background: #e3f2fd;
                 padding: 8px 15px;

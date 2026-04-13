@@ -275,6 +275,9 @@
                 <div class="filter-section">
                     <div class="filter-card">
                         <form method="GET" action="{{ route('incentive.allocations.list') }}" id="filterForm">
+                            @csrf
+                            <!-- Add this hidden field -->
+                            <input type="hidden" name="per_page" id="per_page_hidden" value="{{ request('per_page', 20) }}">
                             <div class="row">
                                 <div class="col-md-3">
                                     <div class="filter-label">Unit</div>
@@ -356,30 +359,31 @@
 
                 <!-- Bulk Action Bar -->
                 @if (auth()->user()->can('Incentive Bonus HR Approver') || auth()->user()->hasRole('Super Admin'))
-                <div class="mb-3" style="display: flex; justify-content: space-between; align-items: center; gap: 15px;">
-                    <div class="selected-info" id="selectedInfo" style="display: none; align-items: center; gap: 5px;">
-                        <i class="fa fa-check-circle"></i>
-                        <span>Selected:</span>
-                        <span id="selectedCount">0</span>
-                        <span>allocation(s)</span>
+                    <div class="mb-3"
+                        style="display: flex; justify-content: space-between; align-items: center; gap: 15px;">
+                        <div class="selected-info" id="selectedInfo" style="display: none; align-items: center; gap: 5px;">
+                            <i class="fa fa-check-circle"></i>
+                            <span>Selected:</span>
+                            <span id="selectedCount">0</span>
+                            <span>allocation(s)</span>
+                        </div>
+                        <div style="flex-shrink: 0;">
+                            <button type="button" class="btn-bulk-approve" id="bulkApproveBtn" disabled
+                                onclick="allApprovedAllocation()">
+                                <i class="fa fa-check-double"></i> Bulk HR Approve
+                            </button>
+                        </div>
                     </div>
-                    <div style="flex-shrink: 0;">
-                        <button type="button" class="btn-bulk-approve" id="bulkApproveBtn" disabled
-                            onclick="allApprovedAllocation()">
-                            <i class="fa fa-check-double"></i> Bulk HR Approve
-                        </button>
-                    </div>
-                </div>
                 @endif
 
                 <div class="table-responsive">
                     <table id="incentiveListTable" class="table table-bordered table-striped">
                         <thead>
                             <tr>
-                               @if (auth()->user()->can('Incentive Bonus HR Approver') || auth()->user()->hasRole('Super Admin'))
-                                <th width="5%">
-                                    <input type="checkbox" id="selectAll" onclick="toggleSelectAll(this)">
-                                </th>
+                                @if (auth()->user()->can('Incentive Bonus HR Approver') || auth()->user()->hasRole('Super Admin'))
+                                    <th width="5%">
+                                        <input type="checkbox" id="selectAll" onclick="toggleSelectAll(this)">
+                                    </th>
                                 @endif
                                 <th>#</th>
                                 <th>Unit Name</th>
@@ -399,13 +403,13 @@
                             @forelse($lists as $index => $list)
                                 <tr>
                                     @if (auth()->user()->can('Incentive Bonus HR Approver') || auth()->user()->hasRole('Super Admin'))
-                                    <td>
-                                        <input type="checkbox" class="allocation-checkbox" value="{{ $list->id }}"
-                                            data-stage-id="{{ $list->stage_id }}"
-                                            data-hr-status="{{ $list->is_hr_confirm ?? 'pending' }}"
-                                            onclick="toggleAllocationCheckbox(this)"
-                                            @if (!is_null($list->stage_id) && $list->is_hr_confirm == 'confirmed') disabled @endif>
-                                    </td>
+                                        <td>
+                                            <input type="checkbox" class="allocation-checkbox" value="{{ $list->id }}"
+                                                data-stage-id="{{ $list->stage_id }}"
+                                                data-hr-status="{{ $list->is_hr_confirm ?? 'pending' }}"
+                                                onclick="toggleAllocationCheckbox(this)"
+                                                @if (!is_null($list->stage_id) && $list->is_hr_confirm == 'confirmed') disabled @endif>
+                                        </td>
                                     @endif
                                     <td>{{ $lists->firstItem() + $index }}</td>
                                     <td>{{ $list->unit_name ?? 'N/A' }}</td>
@@ -1254,6 +1258,21 @@
                 });
             }
         });
+    }
+
+    // Function to change per page value
+    function changePerPage(value) {
+        // Get current URL parameters
+        const urlParams = new URLSearchParams(window.location.search);
+
+        // Set or update the per_page parameter
+        urlParams.set('per_page', value);
+
+        // Reset to page 1 when changing per page
+        urlParams.set('page', '1');
+
+        // Reload the page with new parameters
+        window.location.href = window.location.pathname + '?' + urlParams.toString();
     }
 
     // Optional: Add keyboard shortcut for bulk approve (Ctrl+Shift+A)

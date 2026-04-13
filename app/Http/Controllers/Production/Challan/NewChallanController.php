@@ -4276,7 +4276,7 @@ class NewChallanController extends Controller
             ->when($stl_no,fn($q) => $q->where('st.stl_no','LIKE',"%{$stl_no}%"))
             ->when($clr_name,fn($q) => $q->where('cl.clr_name','LIKE',"%{$clr_name}%")->orWhere('cl.clr_addt_name','LIKE',"%{$clr_name}%"))
             ->where("si.remaining_qty",">",0)
-            ->where("si.roll_stage",1)
+            // ->where("si.roll_stage",1)
             ->get();
 
             $visibilityConditions = [

@@ -2501,7 +2501,7 @@ export default {
             let challan_qty = po.challan_qty;
             let ch_sewing_qty = po.sewing_qty;
             let ch_balance = Number(ch_sewing_qty) - Number(challan_qty);
-            if(this.inputField.req_type == 'os' && !['F', 'F2P'].includes(po.os_type) && parseFloat(po.transfer_qty) > parseFloat(ch_balance)){
+            if((this.inputField.req_type == 'os' && !['F', 'F2P'].includes(po.os_type) && parseFloat(po.transfer_qty) > parseFloat(po.balance)) || parseFloat(po.transfer_qty) > parseFloat(po.balance)){
                 $.notify(`Balance not available to do the challan. Balance: `+ch_balance,"error");
                 po.transfer_qty = 0;
             }

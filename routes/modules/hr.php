@@ -939,6 +939,7 @@ Route::get('/get-employees', 'Hr\Setup\EmployeeAllocationController@getEmployees
 Route::get('/get-trades', 'Hr\Setup\EmployeeAllocationController@getTrades')->name('get.trades');
 Route::get('/get-lines', 'Hr\Setup\EmployeeAllocationController@getLine')->name('get.lines');
 Route::get('/get-floors', 'Hr\Setup\EmployeeAllocationController@getFloor')->name('get.floors');
+Route::post('/bulk-approve', 'Hr\Setup\EmployeeAllocationController@bulkApprove')->name('bulk.approve');
 
 Route::post('/check-employee-attendance', 'Hr\Setup\EmployeeAllocationController@checkAttendance')->name('check.employee.attendance');
 Route::post('/check-employee-trade', 'Hr\Setup\EmployeeAllocationController@checkTrade')->name('check.employee.trade');

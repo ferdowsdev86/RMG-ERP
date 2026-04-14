@@ -3314,7 +3314,7 @@ export default {
                 this.order = [];
                 // if (this.search_po_no.length > 0 || this.search_clr.length > 0 || this.search_style_no.length > 0 || this.search_order_no.length > 0) {
                     this.orderLoader = true;
-                    data = { params: { 'po_no': this.search_po_no,'order_code' : this.search_order_no,'stl_no' : this.search_style_no,'clr_name':this.search_clr,'os_unit_id':this.inputField.os_unit_id,'unit_id':this.inputField.unit } }
+                    data = { params: { 'po_no': this.search_po_no,'order_code' : this.search_order_no,'stl_no' : this.search_style_no,'clr_name':this.search_clr,'os_unit_id':this.inputField.os_unit_id,'unit_id':this.inputField.unit,'type':this.inputField.req_type } }
                     axios.get(`/production/newchallan/garments-po-list`, data)
                     .then((response) => {
                         this.order = response.data;

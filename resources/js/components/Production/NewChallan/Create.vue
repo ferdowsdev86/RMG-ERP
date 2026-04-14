@@ -61,7 +61,7 @@
                         </button>
                         
                         <button type="button" id="splTrackDone" class="btn btn-warning btn-sm text-white  mr-2"
-                            @click="save(3)" :disabled="btnDisable" v-if="inputField.challan_type === 2 || (inputField.challan_type === 3 && parseInt(inputField.material_type) === 1) && parseInt(inputField.to_unit) === 16 && inputField.os_unit_id">
+                            @click="save(3)" :disabled="btnDisable" v-if="inputField.challan_type === 2 || (inputField.challan_type === 3 && [1,2].includes(parseInt(inputField.material_type))) && parseInt(inputField.to_unit) === 16 && inputField.os_unit_id">
                             <i class="fa fa-spinner fa-spin" v-if="btnLoader && btnType === 3"></i><i v-else class="fa fa-file"></i> Draft
                         </button>
                         <button type="button" id="splTrackDone" class="btn btn-primary btn-sm text-white"
@@ -3692,7 +3692,11 @@ export default {
                                 this.inputField.order = [];
                                 this.$parent.getListData();
                                 this.$emit('hideModal');
-                                this.$parent.viewChallanModal(response.data.challan_id);
+                                if(Number(this.inputField.draft_status) === 2)
+                                {
+                                    this.$parent.viewChallanModal(response.data.challan_id);
+                                }
+                                
                             }
                         });
                 } catch (e) {

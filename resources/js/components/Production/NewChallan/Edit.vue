@@ -38,7 +38,7 @@
                     </div>
                     <div class="col-md-6 text-right">
                         <button type="button" id="splTrackDone" class="btn btn-warning btn-sm text-white  mr-2"
-                            @click="save(3)" :disabled="btnDisable" v-if="inputField.challan_type === 2 || (inputField.challan_type === 3 && parseInt(inputField.material_type) === 1) && parseInt(inputField.to_unit) === 16 && inputField.os_unit_id">
+                            @click="save(3)" :disabled="btnDisable" v-if="inputField.challan_type === 2 || (inputField.challan_type === 3 && [1,2].includes(parseInt(inputField.material_type))) && parseInt(inputField.to_unit) === 16 && inputField.os_unit_id">
                             <i class="fa fa-spinner fa-spin" v-if="btnLoader && btnType === 3"></i><i v-else class="fa fa-file"></i> Draft
                         </button>
                         <button type="button" :disabled="btnDisable" id="splTrackDone" class="btn btn-primary btn-sm text-white"
@@ -695,6 +695,144 @@
                                 </div>
                             </template>
                              <!--END :: GSL FABRIC CHALLAN-->
+                            <!--START :: GSL ACCESSORIES CHALLAN-->    
+                             <template v-else-if="(parseInt(inputField.challan_type) === 3 && parseInt(inputField.rm_garment) === 1 && parseInt(inputField.material_type) === 2)">
+                                <div class="row mb-2">
+                                    <div  class="col-md-12 text-right">
+                                        <button type="button" class="btn btn-sm btn-outline-success" @click="accessoriesModal()"><i class="fa fa-plus-circle"></i> Add Item</button>
+                                    </div>
+                                    <div class="px-0 w-100" :style="{overflow: inputField.custom_data === 2 ? 'scroll' : 'visible'}">
+                                        <table class="table table-sm table-bordered">
+                                            <thead>
+                                                <tr class="text-center bg-primary text-white">
+                                                    <th><i class="fa fa-trash text-white"></i></th>
+                                                    <th>Sl</th>
+                                                    <th v-if="inputField.custom_data === 2">Buyer</th>
+                                                    <th v-if="inputField.custom_data === 2">Challan No</th>
+                                                    <th v-if="inputField.custom_data === 2">Acc Code</th>
+                                                    <th>Item</th>
+                                                    <th v-if="parseInt(inputField.to_unit) === 16">GSL Style</th>
+                                                    <th v-if="parseInt(inputField.to_unit) === 16">GSL Order No</th>
+                                                    <th>Style</th>
+                                                    <th>Order No.</th>
+                                                    <template v-if="accessories_columns.length > 0">
+                                                        <th v-for="(column,l) in accessories_columns" :key="l" v-show="column.visible">{{ column.value }}</th>
+                                                    </template>
+                                                    <th v-if="inputField.custom_data === 2">BIN Status</th>
+                                                    <th>UOM</th>
+                                                    <th v-if="inputField.custom_data === 2">Stock Qty</th>
+                                                    <th>Transfer Qty <button type="button" class="btn btn-sm btn-warning" @click="copyAccData()"><i class="fa fa-clone" aria-hidden="true"></i></button></th>
+                                                    <th>Carton Qty</th>
+                                                    <th>Remarks</th>
+                                                </tr>
+                                                <tr v-if="inputField.custom_data === 1" class="table-warning">
+                                                    <td colspan="2"></td>
+                                                    <td>
+                                                        <v-select :options="$parent.attributes.items" @input="updateItem" label="name" :reduce="b => b.id"></v-select>
+                                                    </td>
+                                                    <td v-if="parseInt(inputField.to_unit) === 16">
+                                                        <input type="text" @input="updateGslStyleNo" class="form-control bg-white" />
+                                                    </td>
+                                                    <td v-if="parseInt(inputField.to_unit) === 16">
+                                                        <input type="text" @input="updateGslOrderNo" class="form-control bg-white" />
+                                                    </td>
+                                                    <td colspan="2"></td>
+                                                    <template v-if="accessories_columns.length > 0">
+                                                        <td v-for="(column,l) in accessories_columns" :key="l" v-show="column.visible">
+                                                            <input type="text" @input="updateColumnValue($event,column.key)" class="form-control bg-white" />
+                                                        </td>
+                                                    </template>
+                                                    <td>
+                                                        <v-select @input="updateUom" :options="Object.values($parent.attributes.uom)" label="label" :reduce="(u => u.value)"></v-select>
+                                                    </td>
+                                                    <td colspan="3"></td>
+                                                </tr>
+                                            </thead>
+                                            <tbody>
+                                                <template v-if="inputField.accessories.length">
+                                                    <tr v-for="(acc,i) in inputField.accessories" :key="i">
+                                                        <td><button type="button" class="btn btn-sm btn-danger" @click="inputField.accessories.splice(i,1)"><i class="fa fa-trash"></i></button></td>
+                                                        <td class="text-center">{{ i+1 }}</td>
+                                                        <td style="white-space: nowrap;overflow: hidden;text-overflow: ellipsis;max-width: 100px;" class="text-center" v-if="inputField.custom_data === 2">{{ acc.b_name }}</td>
+                                                        
+                                                        <td style="white-space: nowrap;overflow: hidden;text-overflow: ellipsis;max-width: 100px;" class="text-center" v-if="inputField.custom_data === 2">{{ acc.challan_no }}</td>
+                                                        <td style="white-space: nowrap;overflow: hidden;text-overflow: ellipsis;max-width: 100px;" class="text-center" v-if="inputField.custom_data === 2">{{ acc.barcode }}</td>
+                                                        <td class="text-center">
+                                                            <template v-if="inputField.custom_data === 2">
+                                                                {{ acc.item_name }}
+                                                            </template>
+                                                            <template v-else>
+                                                                <v-select v-model="acc.mr_cat_item_id" :options="$parent.attributes.items" @input="setItemName(acc)" label="name" :reduce="b => b.id" :id="`item_id_${i}`"></v-select>
+                                                            </template>
+                                                            
+                                                        </td>
+                                                        <td style="white-space: nowrap;overflow: hidden;text-overflow: ellipsis;max-width: 100px;"  v-if="parseInt(inputField.to_unit) === 16">
+                                                            <input type="text" v-model="acc.style" style="min-width:100px;" class="form-control" :id="`style_${i}`" />
+                                                        </td>
+                                                        <td style="white-space: nowrap;overflow: hidden;text-overflow: ellipsis;max-width: 100px;"  v-if="parseInt(inputField.to_unit) === 16">
+                                                            <input type="text" v-model="acc.os_order_code" style="min-width:100px;" class="form-control" :id="`os_order_code_${i}`" />
+                                                        </td>
+                                                        <td style="white-space: nowrap;overflow: hidden;text-overflow: ellipsis;max-width: 100px;">
+                                                            <input type="text" v-model="acc.stl_no" style="min-width:100px;" :readonly="inputField.custom_data === 2 ? true : false" class="form-control" :id="`stl_no_${i}`" />
+                                                        </td>
+                                                        <td style="white-space: nowrap;overflow: hidden;text-overflow: ellipsis;max-width: 100px;">
+                                                            <input type="text" v-model="acc.order_code" style="min-width:100px;" :readonly="inputField.custom_data === 2 ? true : false" class="form-control" :id="`order_code_${i}`" />
+                                                        </td>
+                                                        <template v-if="accessories_columns.length > 0">
+                                                            <template v-if="inputField.custom_data === 2">
+                                                                <td v-for="(column,l) in accessories_columns" style="white-space: nowrap;overflow: hidden;text-overflow: ellipsis;max-width: 100px;" :key="`${column.key}_${i}_${l}`" v-show="column.visible" :title="acc[column.key]">{{ acc[column.key] }}</td>
+                                                            </template>
+                                                            <template v-else>
+                                                                <td v-for="(column,l) in accessories_columns" :key="`${i}_${l}`"  v-show="column.visible">
+                                                                    <input type="text" v-model="acc[column.key]" class="form-control" style="min-width:100px;" :id="`${column.key}_${i}_${l}`" >
+                                                                </td>
+                                                            </template>
+                                                        </template>
+                                                        <td  class="text-center" v-if="inputField.custom_data === 2"><span class="badge" :class="`${acc.bin_id ? 'badge-success' : 'badge-danger'}`">{{ acc.bin_id ? 'Yes' : 'No' }}</span></td>
+                                                        <td  class="text-center" v-if="inputField.custom_data === 2">{{ acc.uom_id ? $parent.attributes.uom[acc.uom_id]?.label : '' }}</td>
+                                                        <td  class="text-center" v-else>
+                                                            <v-select v-model="acc.uom_id" :options="Object.values($parent.attributes.uom)" label="label" :reduce="(u => u.value)" :id="`uom_id_${i}`"></v-select>
+                                                        </td>
+                                                        <td  class="text-center" v-if="inputField.custom_data === 2">{{ acc.stock_qty }}</td>
+                                                        <td>
+                                                            <input type="number" v-model.number="acc.transfer_qty" min="1" style="min-width:100px;"
+                                                            :ref="`acc_transfer_qty_${i}`" @input="checkAccQty(acc)"
+                                                            @keydown.enter.prevent="focusNext('acc_transfer_qty',i)"
+                                                            @keydown.up.prevent="focusPrev('acc_transfer_qty', i)"
+                                                            @keydown.down.prevent="focusNext('acc_transfer_qty', i)"
+                                                            @keydown.left.prevent="focusSameRow('acc_transfer_qty', i)"
+                                                            @keydown.right.prevent="focusSameRow('acc_ctn_qty',i)"
+                                                            :id="`acc_transfer_qty_${i}`" class="form-control text-center" />
+                                                        </td>
+                                                        <td>
+                                                            <input type="number" v-model.number="acc.ctn_qty" min="1" style="min-width:100px;"
+                                                            :ref="`acc_ctn_qty_${i}`" @input="checkAccQty(acc)"
+                                                            @keydown.enter.prevent="focusNext('acc_ctn_qty',i)"
+                                                            @keydown.up.prevent="focusPrev('acc_ctn_qty', i)"
+                                                            @keydown.down.prevent="focusNext('acc_ctn_qty', i)"
+                                                            @keydown.left.prevent="focusSameRow('acc_transfer_qty', i)"
+                                                            @keydown.right.prevent="focusSameRow('acc_remarks',i)"
+                                                            :id="`acc_ctn_qty_${i}`" class="form-control text-center" />
+                                                        </td>
+                                                        <td>
+                                                            <input type="text" v-model="acc.remarks" style="min-width:100px;" :ref="`acc_remarks_${i}`"
+                                                            @keydown.enter.prevent="focusNext('acc_remarks',i)"
+                                                            @keydown.up.prevent="focusPrev('acc_remarks', i)"
+                                                            @keydown.down.prevent="focusNext('acc_remarks', i)"
+                                                            @keydown.left.prevent="focusSameRow('acc_ctn_qty', i)"
+                                                            @keydown.right.prevent="focusSameRow('acc_remarks',i)"
+                                                            :id="`acc_remarks_${i}`" class="form-control text-center" />
+                                                        </td>
+                                                    </tr>
+                                                </template>
+                                            </tbody>
+                                        
+                                        </table>
+
+                                    </div>
+                                </div>
+                             </template>
+                             <!--START :: GSL ACCESSORIES CHALLAN-->  
                         </div>
                      
                     </form>
@@ -791,23 +929,23 @@
                             <div class="modal-header pb-0">
                                 <div class="col-md-5 d-flex pt-0">
                                      <a class="view prev_btn-job" @click="dialog2=false" data-toggle="tooltip" data-dismiss="modal"
-                            data-placement="top" title="" data-original-title="Challan List">
-                            <i class="las la-chevron-right"></i>
-                        </a>
+                                        data-placement="top" title="" data-original-title="Challan List">
+                                        <i class="las la-chevron-right"></i>
+                                    </a>
                                     <h4 class="modal-title text-primary ml-2" v-if="(parseInt(inputField.challan_type) === 3 && parseInt(inputField.rm_garment) === 1 && parseInt(inputField.material_type) === 1)">Fabric Roll Information</h4>
                                     <h4 class="modal-title text-primary ml-2" v-else-if="(parseInt(inputField.challan_type) === 3 && parseInt(inputField.rm_garment) === 1 && parseInt(inputField.material_type) === 2)">Accessries Information</h4>
                                     <h4 class="modal-title text-primary ml-2" v-else>{{ parseInt(inputField.challan_type) !== 2 ? 'PO Information' : 'Color Information' }}</h4>
                                 </div>
                                 <div class="col-md-7">
                                     <div class="row" v-if="(parseInt(inputField.challan_type) === 3 && parseInt(inputField.rm_garment) === 1 && (parseInt(inputField.material_type) === 1 || parseInt(inputField.material_type) === 2))">
-                                         <div class="col-md-2 py-0">
+                                         <div class="col-md-2 py-0" v-if="parseInt(inputField.material_type) === 1">
                                             <div class="form-group has-float-label mb-0 mr-2">
                                                 <input type="text" id="total_roll" :value="selectedRolls.length" style="width: 120px;"
                                                     class="form-control text-center" readonly>
                                                 <label for="total_roll">Total Roll</label>
                                             </div>
                                         </div>
-                                        <div class="col-md-2 py-0">
+                                        <div class="col-md-2 py-0" v-if="parseInt(inputField.material_type) === 1">
                                             <div class="form-group has-float-label mb-0 mr-2">
                                                 <input type="text" id="total_roll" :value="selectedRolls.reduce((sum, roll) => parseFloat(sum) + parseFloat(roll.transfer_qty||0), 0)" style="width:150px;"
                                                     class="form-control text-center" readonly>
@@ -1324,6 +1462,8 @@ export default {
             roll_list:[],
             check_all:false,
             rollLoader: false,
+            accessories_columns:[],
+            accessories:[],
         };
     },
     created() {
@@ -1366,6 +1506,11 @@ export default {
                         this.inputField.challan_type_name = "RM/Garments";
                         if(this.inputField.rm_garment == 1 && this.inputField.material_type == 1 && this.inputField.os_unit_id){
                             this.inputField.rolls =  this.resultData.rolls;
+                        }
+                        if(this.inputField.rm_garment == 1 && this.inputField.material_type == 2 && this.inputField.os_unit_id){
+                            this.inputField.accessories =  this.resultData.accessories;
+                            this.inputField.custom_data = 2;
+                            this.accessories_columns = this.resultData.columns;
                         }
                     }
 
@@ -1469,9 +1614,61 @@ export default {
         toUnits()
         {
             return this.inputField.challan_type !== 1 ? this.$parent.attributes.unit : [...this.$parent.attributes.unit,{hr_unit_id:-1,hr_unit_short_name:'Others'}]
-        }
+        },
+        accessoriesList()
+        {
+            let list = this.accessories ?? [];
+
+            // loop over each column that has a filter
+            this.accessories_columns.forEach(col => {
+            if (col.filter && col.filter.trim() !== "") {
+                list = list.filter(acc => {
+                const value = acc[col.key] ? acc[col.key].toString().toLowerCase() : "";
+                return value.includes(col.filter.toLowerCase());
+                });
+            }
+            });
+
+            return list;
+        },
     },
     methods: {
+        checkAccQty(acc)
+        {
+            if(parseFloat(acc.transfer_qty || 0) > parseFloat(acc.stock_qty || 0))
+            {
+                $.notify(`Transfer quantity cannot be greater than stock quantity for ${acc.item_name}.`,"error");
+                acc.transfer_qty = 0;
+            }
+        },
+        copyAccData()
+        {
+            if(this.inputField.accessories.length)
+            {
+                this.inputField.accessories.forEach(acc => {
+                    acc.transfer_qty = acc.stock_qty;
+                });
+            }
+        },
+        selectAllAccessories()
+        {
+            this.check_all = !this.check_all;
+            this.selectedAcc = this.check_all === true ? this.accessoriesList : [];
+        },
+        accessoriesModal(){
+            if(!this.inputField.to_unit)
+            {
+                $.notify("Please select to unit first","error");
+                return
+            }
+            if(this.inputField.to_unit === 16 && !this.inputField.os_unit_id)
+            {
+                 $.notify("Please select transfer GSL unit first","error");
+                return
+            }
+            this.dialog2 = true;
+            this.os_order_id = null;
+        },
          checkQtyCrossed(roll)
         {
             if (parseFloat(roll.transfer_qty || 0) > parseFloat(roll.actual_qty || 0)) {
@@ -1859,6 +2056,43 @@ export default {
                         }
                     }
                 }
+                 if (parseInt(this.inputField.challan_type) === 3 && parseInt(this.inputField.material_type) === 2) {
+                    if (this.inputField.accessories.length === 0) {
+                        $.notify("Select at least one accessories to transfer!", "error");
+                        return;
+                    }
+                    let uom_missing = 0,
+                    transfer_qty_missing = 0,
+                    os_order_code_missing = 0;
+
+                    this.inputField.accessories.forEach(acc => {
+                        if(!acc.uom_id)
+                        {
+                            uom_missing++;
+                            $.notify(`${acc.item_name} uom is required`, "error");
+                            return;
+                        }
+                        if(!acc.transfer_qty || parseFloat(acc.transfer_qty) <= 0)
+                        {
+                            transfer_qty_missing++;
+                            $.notify(`${acc.item_name} ${this.req_type === 'os' ? 'receive' : 'transfer'} qty is required`, "error");
+                            return;
+                        }
+                        if(parseInt(this.inputField.to_unit) === 16)
+                        {
+                            if(!acc.os_order_code)
+                            {
+                                os_order_code_missing++;
+                                $.notify(`${acc.item_name} os order code is required`, "error");
+                                return;
+                            }
+                        }
+                    });
+                    if(uom_missing > 0 || transfer_qty_missing > 0 || os_order_code_missing)
+                    {
+                        return;
+                    }
+                }
                 this.btnDisable = this.btnLoader = true;
                 this.inputField.draft_status = this.btnType === 3 ? 1  : 2;
                 axios
@@ -1994,5 +2228,24 @@ export default {
     left: 0%;
     width: 100% !important;
     height: 100vh;
+}
+.grid-container {
+    display: grid;
+    grid-template-columns: repeat(8, 1fr);
+    gap: 10px; /* spacing between fields */
+    align-items: start;
+}
+
+.grid-item {
+    width: 100%;
+}
+
+.grid-container .form-group {
+    width: 100%;
+}
+
+.grid-container .form-control,
+.grid-container .v-select {
+    width: 100%; /* make inputs/selects stretch */
 }
 </style>

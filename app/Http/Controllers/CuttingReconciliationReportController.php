@@ -269,6 +269,7 @@ class CuttingReconciliationReportController extends Controller
         $order_clr_ids = $order_cut_plan_data->pluck('clr_id')->unique()->filter()->values()->toArray();
         $order_cpm_ids = $order_cut_plan_data->pluck('cpm_id')->unique()->filter()->values()->toArray();
 
+        // dd(implode(',',$order_cpm_ids));
         // $order_cut_plan_po_data = DB::table("mbm_production.cut_plan_po_size as cpps")
         //     ->join('mbm_production.cut_plan_master as cpm','cpps.cpm_id','cpm.id')
         //     ->join('mr_purchase_order as po','cpps.po_id','po.po_id')

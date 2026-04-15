@@ -3769,7 +3769,7 @@
 
                     data.item_ids = this.fields.item_ids;
 
-                    if (!['web', 'excel', 'pdf'].includes(action)) {
+                    if (!['web', 'xlsx', 'pdf'].includes(action)) {
                         const query = decodeURI($.param(data));
 
                         window.open(`/store_inventory/gate-in-to-inventory-report?${query}`);

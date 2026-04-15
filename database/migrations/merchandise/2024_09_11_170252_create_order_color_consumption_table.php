@@ -17,6 +17,7 @@ class CreateOrderColorConsumptionTable extends Migration
             $table->id();
             $table->integer('order_id');
             $table->integer('clr_id');
+            $table->integer('item_id');
             $table->double('bulk_consumption');
             $table->unique(['order_id','clr_id'],'order_clr');
             $table->timestamps();

@@ -593,19 +593,22 @@ class RollUpdateController extends Controller
                     }
                 })
                 ->get()
-                ->mapWithKeys(function ($item) {
+                ->mapWithKeys(function ($item) use ($request) {
                     $qtySeg = json_decode($item->qty_seg, true); // Decode the JSON
                     $roll = null;
+                    $returnable = [];
                     foreach ($qtySeg as $key => $value) {
                         if (isset($value['roll'])) {
-                            $roll = $value['roll'];
-                            break;
+                            $returnable[$value['roll']] = $item;
+                            // $roll = $value['roll'];
+                            // break;
                         }
                     }
-                    if ($roll) {
-                        return [$roll => $item];
-                    }
-                    return [];
+                    return $returnable;
+                    // if ($roll) {
+                    //     return [$roll => $item];
+                    // }
+                    // return [];
                 });
                 
             // Issue

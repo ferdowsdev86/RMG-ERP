@@ -1115,8 +1115,10 @@ class BTBController extends Controller
     public function file_information(int $file_id, int $lc_type)
     {
         // dd($file_id, $lc_type);
-        $cq_pi_type = CmPiMaster::where('file_id', $file_id)->get()->last();
-        $get_pi_type = $cq_pi_type ? $cq_pi_type->pi_type : '';
+        // $cq_pi_type = CmPiMaster::where('file_id', $file_id)->get()->last();
+        // $get_pi_type = $cq_pi_type ? $cq_pi_type->pi_type : '';
+        $get_pi_type = '';
+
         // dd($get_pi_type, $file_id, $lc_type);
         //LC Type 0=Regular,1=TT,2=FOC TT,3=Chemical,4=Machinaris,5=Others
         $pi_data = DB::table("cm_pi_master as pim")
@@ -1141,19 +1143,6 @@ class BTBController extends Controller
         ->where(function($q){
             $q->where('pim.audit_status',1)->orWhere('pim.btb_authorization',2);
         })
-        // ->whereRaw("
-        //     CASE
-        //         WHEN EXISTS (
-        //             SELECT 1
-        //             FROM cm_pi_details
-        //             WHERE cm_pi_details.pi_id = pim.id
-        //             AND cm_pi_details.mr_cat_item_mcat_id = 1
-        //         )
-        //         THEN pim.audit_status = 1
-        //         ELSE TRUE
-        //     END
-        // ")
-        // ->where('pim.audit_status',1)
         ->when($lc_type == 1 || $lc_type == 2, function($q) use ($file_id,$lc_type){
             $q->where('pim.tt_foc_type',1)//1=TT,2=FOC TT PI
             ->where([['sc.file_no_id',$file_id],['pim.btb_status','<>',1]])
@@ -1163,7 +1152,8 @@ class BTBController extends Controller
         })
         ->when($lc_type == 0, function($q) use ($file_id, $get_pi_type){
             $q->where([['pim.tt_foc_type',0],['pim.btb_status','<>',1]])
-            ->whereIn('pim.pi_type', ($get_pi_type ? [$get_pi_type] : [0,1]))
+            // ->whereIn('pim.pi_type', ($get_pi_type ? [$get_pi_type] : [0,1]))
+            ->whereIn('pim.pi_type',  [0,1])
             ->where(function($f) use ($file_id){
                 $f->where('pim.file_id',$file_id)->orWhere('sc.file_no_id',$file_id);
             });//0=Regular,1= Direct Pi
@@ -1255,7 +1245,7 @@ class BTBController extends Controller
             }
             return $q;
         });
-        // dd($pi_data);
+       
 
         $file_data = new stdClass;
         if(!$pi_data->isEmpty())

@@ -501,6 +501,7 @@ class DashboardReportController extends Controller
 
                     return [
                         'name' => $groupName,
+                        'keyid' => $otKey,
                         'keyval' => $keyName,
                         'data' => $otNonOtData->groupBy('shift_category')->map(function ($shiftWise, $shiftKey) use (&$summary, $otKey) {
 
@@ -537,6 +538,7 @@ class DashboardReportController extends Controller
 
                             return [
                                 'shift'        => $shiftKey == 1 ? 'Night' : 'Day',
+                                'shiftid'      => $shiftKey,
                                 'emp'          => $emp,
                                 'present'      => $present,
                                 'absent'       => $absent,
@@ -1831,7 +1833,10 @@ class DashboardReportController extends Controller
                 ->when($request->filled('ot_status'), function ($c) use ($request) {
                     return $c->where('as_ot', $request->ot_status);
                 })
-                ->when($request->shift_status, fn($c) => $c->where('shift_flag', 1))
+                ->when($request->filled('shift_status'), function ($c) use ($request) {
+                    return $c->where('shift_category', $request->shift_status);
+                })
+                // ->when($request->shift_status, fn($c) => $c->where('shift_flag', 1))
                 ->when($request->report_type, function ($c) use ($request) {
                     if ($request->report_type == 'na') {
                         return $c->where('att_status', 'n');
@@ -1843,7 +1848,7 @@ class DashboardReportController extends Controller
 
                     return $c->where('att_status', $request->report_type);
                 });
-
+            // dd($filtered);
             return response()->json([
                 'type' => 'success',
                 'data' => $filtered->values()

@@ -27,6 +27,15 @@
                                         <a v-if="fields.unit != null && parseInt(fields.category) == 1 && fields.has_leftover" style="position:absolute; right:225px; top:10px;" class="btn btn-sm btn-outline-primary" @click="onClickDisposal(3)">
                                             <i class="fa fa-plus"></i> Disposal
                                         </a>
+                                        <template v-if="fields.category == 1 && canAny(['Fabric Inventory Status'])">
+                                            <button @click="getReport('xlsx', 1, true)" class="btn btn-sm btn-success text-white" style="position:absolute; right:330px; top:10px;">
+                                                <i class="las la-file-excel"></i> Excel
+                                            </button>
+                                            <button @click="getReport('pdf', 1, true)" class="btn btn-sm btn-danger text-white" style="position:absolute; right:412px; top:10px;">
+                                                <i class="las la-file-pdf"></i> PDF
+                                            </button>
+                                        </template>
+                                        
                                         <div class="btn-group column-hide-show" role="group" style="position:absolute; right:10px; top:10px;">
                                             <button id="per-page-dropdown" type="button" class="btn btn-outline-primary btn-sm rounded-pill dropdown-toggle" data-toggle="dropdown" aria-haspopup="true" aria-expanded="false">
                                                 <i class="lar la-eye-slash"></i>
@@ -684,6 +693,7 @@
                                                                     Article
                                                                 </th>
                                                                 <th class="vertical-align" rowspan="3" style="background: linear-gradient(to right, #089bab 0, #0db5c8 100%)" v-if="(availableColumn[categoryName].find(({ name }) => name === 'Composition'))?.isVisible">Composition</th>
+                                                                <th class="vertical-align" rowspan="3" style="background: linear-gradient(to right, #089bab 0, #0db5c8 100%)" v-if="(availableColumn[categoryName].find(({ name }) => name === 'Consumption'))?.isVisible">Consumption</th>
 
                                                                 <th class="vertical-align" rowspan="3" style="background: linear-gradient(to right, #089bab 0, #0db5c8 100%)" v-if="(availableColumn[categoryName].find(({ name }) => name === 'PI'))?.isVisible">
                                                                     <input type="text" v-model="search.pi" @keyup.enter="getReport('web', 1, true)" class="form-control bg-white" placeholder="pi" />
@@ -724,6 +734,7 @@
                                                                 </th>
                                                                 <th rowspan="3" style="background: linear-gradient(to right, #089bab 0, #0db5c8 100%)" v-if="(availableColumn[categoryName].find(({ name }) => name === 'Booking Qty'))?.isVisible" class="vertical-align">Booking Qty</th>
                                                                 <th rowspan="3" style="background: linear-gradient(to right, #089bab 0, #0db5c8 100%)" v-if="(availableColumn[categoryName].find(({ name }) => name === 'Receive'))?.isVisible" class="vertical-align">Receive</th>
+                                                                <th rowspan="3" style="background: linear-gradient(to right, #089bab 0, #0db5c8 100%)" v-if="(availableColumn[categoryName].find(({ name }) => name === 'Short/ Ex'))?.isVisible" class="vertical-align">Short/ Ex</th>
                                                                 <!-- + Number((availableColumn[categoryName].find(({ name }) => name === 'Booking')).isVisible) -->
                                                                 <th rowspan="3" class="vertical-align" v-if="(availableColumn[categoryName].find(({ name }) => name === 'In Process'))?.isVisible">In&nbsp;process</th>
                                                                 <th :colspan="Number((availableColumn[categoryName].find(({ name }) => name === 'Inventory'))?.isVisible) + (availableColumn[categoryName].find(({ name }) => name === 'Inventory'))?.isVisible ? 3 : 0" class="text-center" v-if="(availableColumn[categoryName].find(({ name }) => name === 'Inventory')).isVisible">
@@ -801,6 +812,7 @@
                                                                                     Number((availableColumn[categoryName].find(({ name }) => name === 'Season'))?.isVisible) +
                                                                                     Number((availableColumn[categoryName].find(({ name }) => name === 'Article'))?.isVisible) +
                                                                                     Number((availableColumn[categoryName].find(({ name }) => name === 'Composition'))?.isVisible) +
+                                                                                    Number((availableColumn[categoryName].find(({ name }) => name === 'Consumption'))?.isVisible) +
                                                                                     Number((availableColumn[categoryName].find(({ name }) => name === 'PI'))?.isVisible) +
                                                                                     Number((availableColumn[categoryName].find(({ name }) => name === 'Gate In'))?.isVisible) +
                                                                                     Number((availableColumn[categoryName].find(({ name }) => name === 'Challan'))?.isVisible) +
@@ -813,6 +825,7 @@
                                                                         <th class="text-right" v-if="(availableColumn[categoryName].find(({ name }) => name === 'Receive'))?.isVisible">
                                                                             <template v-if="prev_request && prev_request.has_receive == 'true'">{{ numberFormat(summary.receive, 0, '.', ',') }}</template>
                                                                         </th>
+                                                                        <th>&nbsp;</th>
                                                                         <th @click="getFabricSummaryDetails('inprocess', summary.incomplete_stock_qty)" style="cursor: pointer; color: #428eda;" class="text-right" v-if="(availableColumn[categoryName].find(({ name }) => name === 'In Process'))?.isVisible">
                                                                             <template v-if="prev_request && prev_request.has_incomplete == 'true'" :data-inprocess-rolls-count="summary.inprocess_rolls" :data-checked-rolls-count="summary.checked_rolls">{{ numberFormat(summary.incomplete_stock_qty, 0, '.', ',') }}</template>
                                                                         </th>
@@ -890,6 +903,9 @@
                                                                                     </template>
                                                                                     <template v-else>-</template>
                                                                                 </td>
+                                                                                <td class="text-center" v-if="(availableColumn[categoryName].find(({ name }) => name === 'Consumption'))?.isVisible" style="white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 150px; background-color: white;">
+                                                                                    {{ _data.w_cons }}
+                                                                                </td>
                                                                                 <td class="text-center" v-if="(availableColumn[categoryName].find(({ name }) => name === 'PI'))?.isVisible" style="white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 150px; background-color: white;" :title="_data.pi_no">
                                                                                     <!-- <a :href="`pi/view/${_data.pi_id}/?view_type=store_view`" target="_blank">{{ _data.pi_no }}</a> -->
                                                                                     {{ _data.pi_no }}
@@ -918,6 +934,11 @@
 
                                                                                 <td :rowspan="data.issued_row_span" class="text-right" v-if="(availableColumn[categoryName].find(({ name }) => name === 'Receive'))?.isVisible">
                                                                                     {{ numberFormat(data.receive, 2, '.', ',') }}
+                                                                                </td>
+                                                                                <td :rowspan="data.issued_row_span" class="text-right" v-if="(availableColumn[categoryName].find(({ name }) => name === 'Receive'))?.isVisible">
+                                                                                    <span class="text-danger" v-if="_data.pi_qty - data.receive > 0">({{ Math.abs(_data.pi_qty - data.receive) }})</span>
+                                                                                    <span class="text-success" v-if="_data.pi_qty - data.receive < 0">{{ Math.abs(_data.pi_qty - data.receive) }}</span>
+                                                                                    <span class="text-secondary" v-if="_data.pi_qty - data.receive == 0">{{ Math.abs(_data.pi_qty - data.receive) }}</span>
                                                                                 </td>
                                                                                 <td class="text-right" v-if="(availableColumn[categoryName].find(({ name }) => name === 'In Process'))?.isVisible" :data-inprocess-rolls-count="_data.inprocess_rolls??0" :data-checked-rolls-count="_data.checked_rolls??0">
                                                                                     <template v-if="fields.categories == 2">
@@ -2752,6 +2773,7 @@
                         { sl: 32, name: "Season", isVisible: true, isDisabled: false },
                         { sl: 12, name: "Article", isVisible: true, isDisabled: false },
                         { sl: 13, name: "Composition", isVisible: false, isDisabled: false },
+                        { sl: 38, name: "Consumption", isVisible: false, isDisabled: false },
                         { sl: 14, name: "PI", isVisible: false, isDisabled: false },
                         { sl: 15, name: "Gate In", isVisible: false, isDisabled: false },
                         { sl: 16, name: "Challan", isVisible: false, isDisabled: false },
@@ -2768,6 +2790,7 @@
                         { sl: 25, name: "Store In Hand", isVisible: true, isDisabled: false },
                         { sl: 37, name: "Booking Qty", isVisible: true, isDisabled: false },
                         { sl: 26, name: "Receive", isVisible: true, isDisabled: false },
+                        { sl: 26, name: "Short/ Ex", isVisible: true, isDisabled: false },
                         { sl: 27, name: "Issue", isVisible: true, isDisabled: false },
                         { sl: 28, name: "Receive Date", isVisible: true, isDisabled: false },
                         { sl: 29, name: "Claimed Yds.", isVisible: true, isDisabled: false },
@@ -3744,13 +3767,20 @@
                         data.new_response = 1;
                     }
 
-                   data.item_ids = this.fields.item_ids;
+                    data.item_ids = this.fields.item_ids;
 
-                    if (action != 'web') {
+                    if (!['web', 'excel', 'pdf'].includes(action)) {
                         const query = decodeURI($.param(data));
 
                         window.open(`/store_inventory/gate-in-to-inventory-report?${query}`);
-                    } else {
+                    }
+                    if (['xlsx', 'pdf'].includes(action)) {
+                        data.action = action
+                        const query = decodeURI($.param(data));
+
+                        window.open(`/store_inventory/gate-in-to-inventory-report?${query}`);
+                    }
+                    if (action == 'web') {
                         this.loading = true;
 
                         await http.get("/store_inventory/gate-in-to-inventory-report", {

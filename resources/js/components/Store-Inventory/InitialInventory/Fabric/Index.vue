@@ -466,8 +466,8 @@
                                                                                                             <tr v-for="(order,j) in Object.values(pi_clr.orders)" :key="i+'_'+j">
                                                                                                                 <td v-if="j === 0" :rowspan="Object.values(pi_clr.orders).length">
                                                                                                                     <input type="checkbox" :id="`bci_id_${pi_clr.clr_id}`"
-                                                                                                                        :name="`inv_id_${pi_clr.clr_id}`" v-model="color.pi_colors" class="w-20"
-                                                                                                                    :value="pi_clr" />
+                                                                                                                        :name="`inv_id_${pi_clr.clr_id}`" class="w-20"
+                                                                                                                    :checked="isChecked(pi_clr,color)" @change="toggleColor(pi_clr,color)" />
                                                                                                                     </td>
                                                                                                                 <td style="vertical-align: top;" v-if="j === 0" :rowspan="Object.values(pi_clr.orders).length">{{ pi_clr.import_qty }}</td>
                                                                                                                 <td style="vertical-align: top;" v-if="j === 0" :rowspan="Object.values(pi_clr.orders).length">{{ pi_clr.received_qty }}</td>
@@ -1349,6 +1349,19 @@ export default {
 
     },
     methods: {
+        isChecked(item,color) {
+            return color.pi_colors.some(c => c.grp_key === item.grp_key);
+        },
+
+        toggleColor(item,color) {
+            const index = color.pi_colors.findIndex(c => c.grp_key === item.grp_key);
+
+            if (index > -1) {
+            color.pi_colors.splice(index, 1);
+            } else {
+            color.pi_colors.push(item);
+            }
+        },
         openWarehouseModal(item) {
             this.warehouseModalOpen = true;
             this.dataForWarehouseSetting = item;

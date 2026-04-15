@@ -1085,7 +1085,7 @@ class FabricSavedExcessReportController extends Controller
                 'order_total_plan_cut_qty' => $cut_plan_po_plan_data->whereIn('cpm_id', $cpm_id)->where('order_id', $data->order_id)->sum('total_plan_cut_qty'),
                 'order_part_replaced_qty' => $cut_plan_po_plan_data->whereIn('cpm_id', $cpm_id)->where('order_id', $data->order_id)->sum('part_replaced_qty'),
                 'start_date' => $bundle_cut_master_data->whereIn('cpm_id', $cpm_id)->where('start_date', '!=', null)->min('start_date'),
-                'close_date' => $cut_complete_data[$data->order_color]
+                'close_date' => $cut_complete_data[$data->order_color] ?? null
             ];
         })->filter();
 

@@ -2,35 +2,37 @@
 
 namespace App\Http\Controllers\StoreInventory;
 
-use Exception;
-use Carbon\Carbon;
-use TableActivityLog;
-use Illuminate\Support\Str;
-use Illuminate\Support\Arr;
-use Illuminate\Http\Request;
+use App\Exceptions\UserDisplayableException;
+use App\Exports\StoreInventory\AccessoriesGateInToInventoryExport;
+use App\Exports\StoreInventory\ErpStore\FabricInventoryStatus;
+use App\Exports\StoreInventory\ErpStore\GateInToInventory;
+use App\Exports\StoreInventory\ErpStore\GateInToInventoryFabricExcel;
+use App\Exports\StoreInventory\ErpStore\OrderWiseRollInfo;
+use App\Http\Controllers\Controller;
+use App\Http\Resources\AccessoriesGateInResource;
 use App\Models\Merch\McatItem;
 use App\Models\Merch\OrderEntry;
-use Illuminate\Support\Collection;
-use Illuminate\Support\Facades\DB;
-use Illuminate\Support\Facades\Log;
-use App\Http\Controllers\Controller;
-use Illuminate\Support\Facades\Gate;
-use Maatwebsite\Excel\Facades\Excel;
-use App\Models\StoreInventory\GateIn;
-use Illuminate\Support\Facades\Cache;
-use App\Models\StoreInventory\StStocks;
-use App\Packages\QueryExtra\QueryExtra;
-use App\Models\StoreInventory\StInventory;
-use App\Exceptions\UserDisplayableException;
 use App\Models\StoreInventory\FabricColorRoll;
 use App\Models\StoreInventory\FabricRollDelete;
+use App\Models\StoreInventory\GateIn;
+use App\Models\StoreInventory\StInventory;
+use App\Models\StoreInventory\StStocks;
+use App\Packages\QueryExtra\QueryExtra;
+use Barryvdh\DomPDF\Facade\Pdf;
+use Carbon\Carbon;
+use Exception;
+use Illuminate\Http\Request;
 use Illuminate\Pagination\LengthAwarePaginator;
-use App\Http\Resources\AccessoriesGateInResource;
+use Illuminate\Support\Arr;
+use Illuminate\Support\Collection;
+use Illuminate\Support\Facades\Cache;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Gate;
+use Illuminate\Support\Facades\Log;
+use Illuminate\Support\Str;
+use Maatwebsite\Excel\Facades\Excel;
 use Symfony\Component\HttpFoundation\StreamedResponse;
-use App\Exports\StoreInventory\ErpStore\GateInToInventory;
-use App\Exports\StoreInventory\ErpStore\OrderWiseRollInfo;
-use App\Exports\StoreInventory\AccessoriesGateInToInventoryExport;
-use App\Exports\StoreInventory\ErpStore\GateInToInventoryFabricExcel;
+use TableActivityLog;
 
 class GateIn2InventoryController extends Controller
 {
@@ -6111,7 +6113,11 @@ class GateIn2InventoryController extends Controller
                             // "pi.pi_no",
                             DB::raw("GROUP_CONCAT(DISTINCT pi.pi_no SEPARATOR ', ') as pi_no"),
                             DB::raw("CASE WHEN pid.id IS NULL THEN 'N/A' ELSE 'Yes' END as pi"),
-
+                            "pidq.id as pidq_id", 
+                            "pidq.consumption", 
+                            DB::raw("ROUND(SUM(pidq.consumption * pidq.pi_qty) / SUM(pidq.pi_qty), 2) AS weighted_cons"),
+                            "f.gi_pi_id", 
+                            "f.bom_id",
                             DB::raw("COUNT(CASE WHEN f.checked = 1 THEN 1 END) as checked_rolls"),
 
                             DB::raw("SUM(CASE WHEN f.roll_type IN (1, 2, 3) THEN COALESCE(NULLIF(f.act_yds, 0), f.inv_yds) ELSE 0 END) as receive"),
@@ -6163,10 +6169,14 @@ class GateIn2InventoryController extends Controller
                             // $join->on(DB::raw("IF(f.order_id IS NULL, gi.mr_buyer_b_id, mo.mr_buyer_b_id)"), '=', 'bu.b_id');
                             $join->on(DB::raw("COALESCE(mo.mr_buyer_b_id, gi.mr_buyer_b_id)"), '=', 'bu.b_id');
                         })
-                        ->leftJoin("mr_brand as br", "br.b_id", "mo.mr_brand_br_id")
+                        ->leftJoin("mr_brand as br", "br.br_id", "mo.mr_brand_br_id")
                         ->leftJoin("mr_style as st", "st.stl_id", "mo.mr_style_stl_id")
                         ->leftJoin("mr_season as se", "se.se_id", "st.mr_season_se_id")
                         ->leftJoin('cm_pi_details as pid', "pid.id", "gid.cm_pi_details_id")
+                        ->leftJoin('cm_pi_details as pidq', function ($q) {
+                            $q->on('pidq.pi_id', '=', 'f.gi_pi_id')
+                            ->on('pidq.mr_order_bom_costing_booking_id', '=', 'f.bom_id');
+                        })
                         ->leftJoin('cm_pi_master as pi', function ($join) {
                             $join->on(DB::raw("
                                 CASE
@@ -6357,6 +6367,7 @@ class GateIn2InventoryController extends Controller
                     'pi'                        => $row->pi,
                     'pi_id'                     => $row->pi_id,
                     'pi_no'                     => $row->pi_no,
+                    'w_cons'                    => $row->weighted_cons,
                     'liability_qty'             => $row->liability_qty,
                     'liability_rolls'           => $row->liability_rolls,
                     'store_in_hand'             => round((float) $row->inprocess_qty + $row->non_qc_inv + $row->liability_qty,  2),
@@ -6460,6 +6471,16 @@ class GateIn2InventoryController extends Controller
                             // "pi.pi_no",
                             
                             DB::raw("GROUP_CONCAT(DISTINCT pi.pi_no SEPARATOR ', ') as pi_no"),
+
+                            "pidq.id as pidq_id", 
+                            "pidq.consumption", 
+                            DB::raw("ROUND(SUM(pidq.consumption * pidq.pi_qty) / SUM(pidq.pi_qty), 2) AS weighted_cons"),
+                            // DB::raw("ROUND(
+                            //     SUM(DISTINCT pidq.id * (pidq.consumption * pidq.pi_qty)) /
+                            //     NULLIF(SUM(DISTINCT pidq.id * pidq.pi_qty), 0),
+                            // 2) AS weighted_cons"),
+                            "f.gi_pi_id", 
+                            "f.bom_id",
 
                             DB::raw("COUNT(CASE WHEN f.checked = 1 THEN 1 END) as checked_rolls"),
 
@@ -6574,7 +6595,7 @@ class GateIn2InventoryController extends Controller
                         ->leftJoin("mr_buyer as bu", function ($join) {
                             $join->on(DB::raw("mo.mr_buyer_b_id"), '=', 'bu.b_id');
                         })
-                        ->leftJoin("mr_brand as br", "br.b_id", "mo.mr_brand_br_id")
+                        ->leftJoin("mr_brand as br", "br.br_id", "mo.mr_brand_br_id")
                         ->leftJoin("mr_style as st", "st.stl_id", "mo.mr_style_stl_id")
                         ->leftJoin("mr_season as se", "se.se_id", "st.mr_season_se_id")
                         // ->leftJoin('cm_pi_details as pid', "pid.id", "gid.cm_pi_details_id")
@@ -6587,6 +6608,11 @@ class GateIn2InventoryController extends Controller
                                     ELSE NULL
                                 END
                             "), '=', 'pid.id');
+                        })
+
+                        ->leftJoin('cm_pi_details as pidq', function ($q) {
+                            $q->on('pidq.pi_id', '=', 'f.gi_pi_id')
+                            ->on('pidq.mr_order_bom_costing_booking_id', '=', 'f.bom_id');
                         })
 
                         ->leftJoin('cm_pi_master as pi', function ($join) {
@@ -6808,6 +6834,7 @@ class GateIn2InventoryController extends Controller
                         'pi'                    => $row->pi,
                         'pi_id'                 => $row->pi_id,
                         'pi_no'                 => $row->pi_no,
+                        'w_cons'                => $row->weighted_cons,
                         'liability_qty'         => $row->liability_qty,
                         'liability_rolls'       => $row->liability_rolls,
                         'sqc_inventory_qty'     => $row->sqc_inventory_qty,
@@ -6983,7 +7010,6 @@ class GateIn2InventoryController extends Controller
             'sqc_inventory_rolls'   => $collectionOfGrpData->sum('sqc_inventory_rolls'),
             'qc_inventory_qty'      => number_format($collectionOfGrpData->sum('qc_inventory_qty'), 2, '.', ','),
             'qc_inventory_rolls'    => $collectionOfGrpData->sum('qc_inventory_rolls'),
-            'stock_qty'             => number_format($collectionOfGrpData->sum('stock_qty'), 2, '.', ','),
             'stock_qty'             => number_format($collectionOfGrpData->sum('stock_qty'), 2, '.', ','),
             'stock_rolls'           => $collectionOfGrpData->sum('stock_rolls'),
             'leftover'              => number_format($collectionOfGrpData->sum('leftover'), 2, '.', ','),
@@ -7264,6 +7290,52 @@ class GateIn2InventoryController extends Controller
 
             return $item;
         });
+
+        if (request()->has('action') && in_array(request()->action, ['xlsx', 'pdf'])) { 
+            // FABRIC INVENTORY STATUS 
+            $_data = [];
+            $_data[] = [ 'Serial', 'Item Name', 'Composition', 'Order No', 'Style', 'Group Qty', 'Article No', 'Color', 'Cons.', 'Booking', 'Rcvd Qty', 'Short/ Ex', 'Pkg', 'Issue Qty', 'Balance Qty', 'Supplier Name', 'Remarks' ];
+            $serial = 1;
+            collect($data)->map(function($item) use (&$_data, &$serial) {
+                $_data[] = [ 
+                    $serial, 
+                    $item['item_name'], 
+                    $item['composition'], 
+                    $item['order_code'], 
+                    $item['stl_no'],
+                    $item['order_qty'],
+                    $item['art_name'],
+                    $item['color'],
+                    $item['w_cons'],
+                    $item['pi_qty'],
+                    $item['receive'],
+                    $item['pi_qty'] - $item['receive'] != 0 ? abs($item['pi_qty'] - $item['receive']) : '0', // $item['pi_qty'] - $item['receive'] > 0 then "(".abs($item['pi_qty'] - $item['receive']).")" and red color else abs($item['pi_qty'] - $item['receive']) with green color 
+                    $item['package'], 
+                    $item['issue'] != 0 ? $item['issue'] : '0', abs($item['receive'] - $item['issue']), 
+                    $item['sup_name'], 
+                    '' 
+                ];
+
+                $serial++;
+            });
+            
+            $unit = unit_by_id()[request()->unit];
+                
+            if (request()->action == 'xlsx') { 
+                return Excel::download(new FabricInventoryStatus($_data, $unit), 'fabric-inventory-status.xlsx');
+            }
+
+            if (request()->action == 'pdf') {
+                $unit = unit_by_id()[request()->unit];
+
+                $pdf = Pdf::loadView('store_inventory.gate-in-to-inventory.pdf.fabric_inventory_status', [
+                    'data' => $_data,
+                    'unit' => $unit,
+                ])->setPaper('legal', 'landscape');
+
+                return $pdf->download('fabric-inventory-status.pdf');
+            }
+        }
 
         $buyers = [];
         collect(buyer_by_id())->map(function ($buyer) use (&$buyers) {

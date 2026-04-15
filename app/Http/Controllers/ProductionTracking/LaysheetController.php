@@ -83,32 +83,45 @@ class LaysheetController extends Controller
                 {
                     $rolls = LaysheetRoll::where('ls_id',$id)->selectRaw("roll_no,qty,remaining_qty")->lockForUpdate()->get();
                     $uniqueRolls = $rolls->pluck('roll_no')->unique()->filter()->values()->toArray();
-                    $laysheetRollPrevData = DB::table('mbm_production.laysheet_rolls as lr')
-                    ->join('mbm_production.laysheet as l','lr.ls_id','l.id')
-                    ->whereIn("l.status",[1,2,3])
-                    ->where('lr.ls_id','<>',$id)
-                    ->whereIn('lr.roll_no',$uniqueRolls)
-                    ->selectRaw('lr.roll_no, lr.remaining_qty')
-                    ->orderBy('lr.id','asc')
-                    ->lockForUpdate()
-                    ->get()
-                    ->groupBy('roll_no')->map(function($q){
+                     $laysheetRoll = collect(LaysheetRoll::whereIn('roll_no',$uniqueRolls)->orderBy('id','asc')->get())->groupBy('roll_no')->map(function($q){
                         return $q->last()->remaining_qty;
-                    });
-                    $rolls = $rolls->groupBy('roll_no')->map(function($q,$roll_no) use ($laysheetRollPrevData){
-                        return $laysheetRollPrevData[$roll_no] ?? $q->first()->qty;
-                    });
-                 
-                    $st_inv_roll = StInventory::whereIn('roll',$uniqueRolls)->selectRaw('id,roll,qty,remaining_qty,laysheet_status,laysheet_remaining_qty')->lockForUpdate()->get();
+                    })->toArray();
+
+                    $st_inv_roll = StInventory::whereIn('roll',$uniqueRolls)->selectRaw('id,roll,qty,laysheet_status,laysheet_remaining_qty')->lockForUpdate()->get();
                     foreach ($st_inv_roll as $inv) {
-                        $remaining = $rolls[$inv->roll] ?? 0;
-                        // $remaining = $inv->qty - $used;
+                        $remaining = $laysheetRoll[$inv->roll] ?? 0;
                         $inv->update([
-                            'laysheet_status'        => 0,
-                            'laysheet_remaining_qty' => $remaining > 0 ?  $remaining : 0,
+                            'laysheet_status'        => 1,
+                            'laysheet_remaining_qty' => $remaining > 0 ? $remaining : 0,
                         ]);
                     }
-                    StIssueRoll::whereIn('roll_no',$rolls)->update(['laysheet_status' => 0]);
+                    // StIssueRoll::whereIn('roll_no',$uniqueRolls)->update(['laysheet_status' => 1]);
+                    // $laysheetRollPrevData = DB::table('mbm_production.laysheet_rolls as lr')
+                    // ->join('mbm_production.laysheet as l','lr.ls_id','l.id')
+                    // ->whereIn("l.status",[1,2,3])
+                    // ->where('lr.ls_id','<>',$id)
+                    // ->whereIn('lr.roll_no',$uniqueRolls)
+                    // ->selectRaw('lr.roll_no, lr.remaining_qty')
+                    // ->orderBy('lr.id','asc')
+                    // ->lockForUpdate()
+                    // ->get()
+                    // ->groupBy('roll_no')->map(function($q){
+                    //     return $q->last()->remaining_qty;
+                    // });
+                    // $rolls = $rolls->groupBy('roll_no')->map(function($q,$roll_no) use ($laysheetRollPrevData){
+                    //     return $laysheetRollPrevData[$roll_no] ?? $q->first()->qty;
+                    // });
+                 
+                    // $st_inv_roll = StInventory::whereIn('roll',$uniqueRolls)->selectRaw('id,roll,qty,remaining_qty,laysheet_status,laysheet_remaining_qty')->lockForUpdate()->get();
+                    // foreach ($st_inv_roll as $inv) {
+                    //     $remaining = $rolls[$inv->roll] ?? 0;
+                    //     // $remaining = $inv->qty - $used;
+                    //     $inv->update([
+                    //         'laysheet_status'        => 0,
+                    //         'laysheet_remaining_qty' => $remaining > 0 ?  $remaining : 0,
+                    //     ]);
+                    // }
+                    // StIssueRoll::whereIn('roll_no',$rolls)->update(['laysheet_status' => 0]);
                 }
                 $bundle_cut_size_shade = [];
                 $bundle_cut_size = [];
@@ -499,8 +512,6 @@ class LaysheetController extends Controller
     }
 
     public function order_color_issued_rolls(Request $request){
-
-        
         $order_ids = $request->order_ids;
         $color_ids = $request->clr_id;
         $os_order_ids = array_filter($request->os_order_ids);
@@ -537,6 +548,18 @@ class LaysheetController extends Controller
         ->where("si.roll_stage",99)
         ->groupBy('si.roll')
         ->get())->unique('roll_no')->values();
+
+        $rollNo = $inventory_rolls->pluck('roll_no')->unique()->filter()->toArray();
+
+        $laysheetRoll = collect(LaysheetRoll::whereIn('roll_no',$rollNo)->orderBy('id','asc')->get())->groupBy('roll_no')->map(function($q){
+            return $q->last()->remaining_qty;
+        })->toArray();
+
+        $inventory_rolls =  $inventory_rolls->map(function($q) use ($laysheetRoll){
+            $q->qty = $laysheetRoll[$q->roll_no] ?? $q->qty;
+            return $q;
+        });
+
         return response()->json($inventory_rolls);
     }
 
@@ -653,6 +676,21 @@ class LaysheetController extends Controller
                 if(count($rolls) > 0)
                 {
                     LaysheetRoll::insert($rolls);
+
+                    $rollNo = collect($rolls)->pluck('roll_no')->unique()->filter()->toArray();
+                    $laysheetRoll = collect(LaysheetRoll::whereIn('roll_no',$rollNo)->orderBy('id','asc')->get())->groupBy('roll_no')->map(function($q){
+                        return $q->last()->remaining_qty;
+                    })->toArray();
+
+                    $st_inv_roll = StInventory::whereIn('roll',$rollNo)->selectRaw('id,roll,qty,laysheet_status,laysheet_remaining_qty')->lockForUpdate()->get();
+                    foreach ($st_inv_roll as $inv) {
+                        $remaining = $laysheetRoll[$inv->roll] ?? 0;
+                        $inv->update([
+                            'laysheet_status'        => 1,
+                            'laysheet_remaining_qty' => $remaining > 0 ? $remaining : 0,
+                        ]);
+                    }
+                    StIssueRoll::whereIn('roll_no',$rollNo)->update(['laysheet_status' => 1]);
                 }
                 DB::commit();
                 $data['status'] = 'success';
@@ -696,33 +734,18 @@ class LaysheetController extends Controller
                 if($laysheet->update())
                 {
                     $counter = 0;
-                    $laysheetRolls =  LaysheetRoll::where('ls_id',$id)
-                    ->selectRaw('id,roll_no,remaining_qty')
-                    ->orderBy('id','asc')
-                    ->get()->groupBy('roll_no')->map(function($q){
-                        return [
-                            'roll_no' => $q->last()->roll_no,
-                            'remaining_qty' => $q->last()->remaining_qty,
-                        ];
+                    $rolls =  LaysheetRoll::where('ls_id',$id)
+                    ->distinct()
+                    ->pluck('roll_no')
+                    ->toArray();
+
+                    $laysheetRoll = collect(LaysheetRoll::whereIn('roll_no',$rolls)->orderBy('id','asc')->get())->groupBy('roll_no')->map(function($q){
+                        return $q->last()->remaining_qty;
                     })->toArray();
-                    
-                    $rolls = array_keys($laysheetRolls);
-                    
-                    // $rolls = LaysheetRoll::where('ls_id',$id)
-                    // ->pluck('roll_no')
-                    // ->unique()
-                    // ->values()
-                    // ->toArray();
-                    // $laysheetRolls = LaysheetRoll::whereIn('roll_no',$rolls)
-                    // ->selectRaw('roll_no, SUM(used_qty) as used_qty')
-                    // ->groupBy('roll_no')
-                    // ->pluck('used_qty', 'roll_no')
-                    // ->toArray();
                    
-                    $st_inv_roll = StInventory::whereIn('roll',$rolls)->selectRaw('id,roll,qty,laysheet_status,laysheet_remaining_qty')->get();
+                    $st_inv_roll = StInventory::whereIn('roll',$rolls)->selectRaw('id,roll,qty,laysheet_status,laysheet_remaining_qty')->lockForUpdate()->get();
                     foreach ($st_inv_roll as $inv) {
-                        $remaining = $laysheetRolls[$inv->roll]['remaining_qty'] ?? 0;
-                        // $remaining = $inv->qty - $used;
+                        $remaining = $laysheetRoll[$inv->roll] ?? 0;
                         $result = $inv->update([
                             'laysheet_status'        => 1,
                             'laysheet_remaining_qty' => $remaining > 0 ? $remaining : 0,
@@ -1150,30 +1173,27 @@ class LaysheetController extends Controller
             if($laysheet)
             {
                 $prevRolls = collect($laysheet->rolls)->pluck('roll_no')->unique()->toArray();
-                // $prevRollsusedQty = collect($laysheet->rolls)->groupBy('roll_no')->map(function($q){
-                //     return $q->sum('used_qty');
-                // })->toArray();
-                // $laysheetPrevRollsTotalUsed = LaysheetRoll::whereIn('roll_no',$prevRolls)
-                // ->selectRaw('roll_no, SUM(used_qty) as used_qty')
-                // ->groupBy('roll_no')
-                // ->pluck('used_qty', 'roll_no')
-                // ->toArray();
-             
-                // $st_inv_roll = StInventory::whereIn('roll',$prevRolls)->selectRaw('id,roll,qty,laysheet_status,laysheet_remaining_qty')->get();
-                // foreach ($st_inv_roll as $inv) {
-                //     $total_used = $laysheetPrevRollsTotalUsed[$inv->roll] ?? 0;
-                //     $curent_used = $prevRollsusedQty[$inv->roll] ?? 0;
-                //     $remaining = $inv->qty - ($total_used - $curent_used);
-                //     $inv->update([
-                //         'laysheet_status'        => 0,
-                //         'laysheet_remaining_qty' => $remaining > 0 ? (number_format($remaining,2,'.','') == number_format($inv->qty,2,'.','') ? null : $remaining) : 0,
-                //     ]);
-                // }
-                 if(count($removedRolls) > 0)
-                {
-                    LaysheetRoll::whereIn('id',$removedRolls)->where('ls_id',$request->id)->delete();
-                }
                 StIssueRoll::whereIn('roll_no',$prevRolls)->update(['laysheet_status' => 0]);
+                //Update remove rolls information
+                if(count($removedRolls) > 0)
+                {
+                    $removeRollNo = LaysheetRoll::whereIn('id',$removedRolls)->where('ls_id',$request->id)->distinct()->pluck('roll_no')->toArray();
+                    LaysheetRoll::whereIn('id',$removedRolls)->where('ls_id',$request->id)->delete();
+                    $laysheetRemoveRoll = collect(LaysheetRoll::whereIn('roll_no',$removeRollNo)->orderBy('id','asc')->get())->groupBy('roll_no')->map(function($q){
+                        return $q->last()->remaining_qty;
+                    })->toArray();
+
+                    $st_inv_roll = StInventory::whereIn('roll',$removeRollNo)->selectRaw('id,roll,qty,laysheet_status,laysheet_remaining_qty')->lockForUpdate()->get();
+                    foreach ($st_inv_roll as $inv) {
+                        $remaining = $laysheetRemoveRoll[$inv->roll] ?? 0;
+                        $inv->update([
+                            'laysheet_status'        => isset($laysheetRemoveRoll[$inv->roll]) ? 1 : 0,
+                            'laysheet_remaining_qty' => isset($laysheetRemoveRoll[$inv->roll] ) ? $laysheetRemoveRoll[$inv->roll] : null,
+                        ]);
+                    }
+                    StIssueRoll::whereIn('roll_no',$removeRollNo)->update(['laysheet_status' => 0]);
+                }
+                // dd($request->rolls);
                 $datetime = date('Y-m-d H:i:s');
                 foreach ($request->rolls as $value) {
                     // dd($value);
@@ -1183,10 +1203,25 @@ class LaysheetController extends Controller
                     }else{
                         LaysheetRoll::create(collect($value)->except(['total_lay', 'avg_consumption'])->merge(['ls_id' => $laysheet->id,'created_at' => $datetime,'updated_at' => $datetime])->all());
                     }
-                    StInventory::where('roll',$value['roll_no'])->update(['laysheet_status' => 1,'laysheet_remaining_qty' => $value['remaining_qty']]);
+                    
                 }
-               
 
+                //All Current Roll Information Update
+                $rollNo = collect($request->rolls)->pluck('roll_no')->unique()->filter()->toArray();
+                $laysheetRoll = collect(LaysheetRoll::whereIn('roll_no',$rollNo)->orderBy('id','asc')->get())->groupBy('roll_no')->map(function($q){
+                    return $q->last()->remaining_qty;
+                })->toArray();
+
+                $st_inv_roll = StInventory::whereIn('roll',$rollNo)->selectRaw('id,roll,qty,laysheet_status,laysheet_remaining_qty')->lockForUpdate()->get();
+                foreach ($st_inv_roll as $inv) {
+                    $remaining = $laysheetRoll[$inv->roll] ?? 0;
+                    $inv->update([
+                        'laysheet_status'        => 1,
+                        'laysheet_remaining_qty' => $remaining > 0 ? $remaining : 0,
+                    ]);
+                }
+                StIssueRoll::whereIn('roll_no',$rollNo)->update(['laysheet_status' => 1]);
+               
                 DB::commit();
                 $data['status'] = 'success';
                 $data['message'] = 'Laysheet data updated successfully';

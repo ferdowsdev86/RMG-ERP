@@ -13,7 +13,7 @@
 
                         </div>
                         <div class="col-md-6 text-right py-0 d-flex" style="justify-content: end;align-items: center;">
-                            <strong class="total-fabric">Total Fabric: {{ laysheet_data.total_actual_fabric_qty }} Yds <br>(Laysheet Actual Qty: {{ (Number(laysheet_data.total_used_qty)+Number(laysheet_data.total_end_bit)).toFixed(2) }} and Unused Roll Qty: {{ laysheet_data.unused_rolls.reduce((total,{remaining_qty}) => parseFloat(total)+parseFloat(remaining_qty||0),0).toFixed(2) }})</strong>
+                            <strong class="total-fabric">Total Fabric: {{ laysheet_data.total_actual_fabric_qty }} Yds </strong>
                             <!-- <button type="button" class="btn btn-primary btn-sm text-white mr-3" @click="updateLaysheetData()"><i class="fa" :class="layRollUpdateBtnLoader ? 'fa-spinner fa-spin' : 'fa-save'"></i> Update</button> -->
                             <button type="button" class="btn btn-sm btn-success hidden-print pull-right"
                                 @click="excelDetailsDownload()" data-toggle="tooltip" data-placement="top" title="Download Excel"
@@ -67,7 +67,7 @@
                                             <th>Qty (Yds)</th>
                                             <th>Lay</th>
                                             <th>Used (Yds)</th>
-                                            <th>End Bit (Yds)</th>
+                                            <th>Lay End Bit (Yds)</th>
                                             <th>Access(+)/<br>Short(-) (Yds)</th>
                                             <!-- <th>Replaced Part</th>
                                             <th>Total Panel</th>
@@ -76,7 +76,7 @@
                                             <th>Extra Roll No</th>
                                             <th>Before Replaced Qty (Yds)</th>
                                             <th>Replaced Qty (Yds)</th> -->
-                                            <th>Final End Bit (Yds)</th>
+                                            <th>Roll Final<br> End Bit (Yds)</th>
                                         </tr>
                                     </thead>
                                     <tbody>
@@ -97,7 +97,8 @@
                                                     </td>
                                                 </tr>
                                                 <tr class="sticky-head3 table-success">
-                                                    <td style="text-align: right;" colspan="9"><b>Total Laysheet Issued Qty: {{ (laysheet_data.total_issued_qty).toFixed(2) }} and Actual Qty: {{ (Number(laysheet_data.total_used_qty)+Number(laysheet_data.total_end_bit)).toFixed(2) }} (Used Qty: {{ Number(laysheet_data.total_used_qty).toFixed(2) }} and End Bit: {{ Number(laysheet_data.total_end_bit).toFixed(2) }})</b></td>
+                                                    <td style="text-align: right;white-space: nowrap;" colspan="2"><b>Total Issued Qty: {{ (Number(laysheet_data.total_issued_qty)+Number(laysheet_data.unused_rolls.reduce((total,{qty}) => parseFloat(total)+parseFloat(qty||0),0))).toFixed(2) }}</b></td>
+                                                    <td style="text-align: right;white-space: nowrap;" colspan="7"><b>Actual Qty: {{ (Number(laysheet_data.total_used_qty)+Number(laysheet_data.total_end_bit)+Number(laysheet_data.unused_rolls.reduce((total,{remaining_qty}) => parseFloat(total)+parseFloat(remaining_qty||0),0))).toFixed(2) }} (Used Qty: {{ Number(laysheet_data.total_used_qty).toFixed(2) }}, Unused Qty: {{Number(laysheet_data.unused_rolls.reduce((total,{remaining_qty}) => parseFloat(total)+parseFloat(remaining_qty||0),0)).toFixed(2)}}, End Bit: {{ Number(laysheet_data.total_end_bit).toFixed(2) }})</b></td>
                                                     <td style="text-align: right;" colspan="2"><b>Grand Total </b></td>
                                                     <td style="text-align: center;">
                                                         <b>{{ (laysheet_data.total_issued_qty).toFixed(2) }}</b>

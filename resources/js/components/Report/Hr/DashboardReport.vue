@@ -248,11 +248,6 @@
                                     <div ref="departmentChart" class="department-chart-wrapper" style="height: 620px; width: 100%;"></div>    
                                 </div>  
                             </div>
-                            <!-- <div v-if="loadBusinessMode == 'floor'">
-                                <div class="order-table table-responsive" style="height: 300px;">
-                                  <div ref="floorChart" style="height: 500px; width: 100%;"></div>
-                                </div>  
-                            </div> -->
                                       
                         </div>
                     </div>
@@ -5805,7 +5800,7 @@ export default {
             }
         },
         
-        renderCharts() {
+        /*renderCharts() {
 
           const type = this.load_absent_data.display_category;
           const item = this.currentItem;
@@ -5870,13 +5865,45 @@ export default {
                 }
               }));
 
+              // chart.setOption({
+              //   tooltip: tooltipFormatter,
+              //   legend: { data: roles },
+              //   xAxis: { type: 'category', data: dates },
+              //   yAxis: { type: 'value' },
+              //   series
+              // });
               chart.setOption({
-                tooltip: tooltipFormatter,
-                legend: { data: roles },
-                xAxis: { type: 'category', data: dates },
-                yAxis: { type: 'value' },
-                series
-              });
+                  tooltip: tooltipFormatter,
+                  legend: {
+                    data: roles,
+                    top: 10
+                  },
+                  grid: {
+                    left: 40,
+                    right: 20,
+                    top: 60,
+                    bottom: 80,
+                    containLabel: true
+                  },
+                  // dataZoom: [
+                  //   { type: 'inside' },
+                  //   { type: 'slider', height: 18, bottom: 10 }
+                  // ],
+                  xAxis: {
+                    type: 'category',
+                    data: dates,
+                    axisLabel: {
+                      interval: 0,
+                      rotate: 45,
+                      hideOverlap: false
+                    }
+                  },
+                  yAxis: {
+                    type: 'value',
+                    minInterval: 1
+                  },
+                  series
+                });
 
             });
 
@@ -5915,14 +5942,467 @@ export default {
               }
             }));
 
+            // chart.setOption({
+            //   tooltip: tooltipFormatter,
+            //   legend: { data: roles },
+            //   xAxis: { type: 'category', data: dates },
+            //   yAxis: { type: 'value' },
+            //   series
+            // });
             chart.setOption({
-              tooltip: tooltipFormatter,
-              legend: { data: roles },
-              xAxis: { type: 'category', data: dates },
-              yAxis: { type: 'value' },
-              series
+                  tooltip: tooltipFormatter,
+                  legend: {
+                    data: roles,
+                    top: 10
+                  },
+                  grid: {
+                    left: 40,
+                    right: 20,
+                    top: 60,
+                    bottom: 80,
+                    containLabel: true
+                  },
+                  // dataZoom: [
+                  //   { type: 'inside' },
+                  //   { type: 'slider', height: 18, bottom: 10 }
+                  // ],
+                  xAxis: {
+                    type: 'category',
+                    data: dates,
+                    axisLabel: {
+                      interval: 0,
+                      rotate: 45,
+                      hideOverlap: false
+                    }
+                  },
+                  yAxis: {
+                    type: 'value',
+                    minInterval: 1
+                  },
+                  series
+                });
+
+          }
+        },*/
+        renderChartsOld() {
+          const type = this.load_absent_data.display_category;
+          const item = this.currentItem;
+
+          if (!item) return;
+
+          const roleColors = {
+            Operator: '#EE6666',
+            Assistant: '#5470C6',
+            Quality: '#91CC75',
+            IRON: '#FAC858',
+            Others: '#8f66ee'
+          };
+
+          const roleOrder = ['Operator', 'Assistant', 'Quality', 'IRON', 'Others'];
+
+          const tooltipFormatter = {
+              trigger: 'axis',
+              axisPointer: {
+                type: 'shadow'
+              },
+              formatter: function (params) {
+                if (!params || !params.length) return '';
+
+                const sortedParams = [...params].sort((a, b) => (b.value || 0) - (a.value || 0));
+
+                const total = sortedParams.reduce((sum, item) => sum + (Number(item.value) || 0), 0);
+
+                let content = sortedParams[0].axisValue + '<br/>';
+
+                sortedParams.forEach(item => {
+                  const value = Number(item.value) || 0;
+                  const percent = total > 0 ? ((value / total) * 100).toFixed(2) : '0.00';
+
+                  content += `
+                    <span style="display:inline-block;margin-right:5px;border-radius:10px;width:9px;height:9px;background:${item.color}"></span>
+                    ${item.seriesName}: <b>${value}</b> (${percent}%)<br/>
+                  `;
+                });
+
+                content += `<b>Total: ${total}</b>`;
+                return content;
+              }
+            };
+
+          const getOrderedRoles = (rolesSet) => {
+            const foundRoles = Array.from(rolesSet);
+
+            return roleOrder.filter(role => foundRoles.includes(role));
+          };
+
+          const buildSeries = (roles, sourceDates) => {
+            return roles.map(role => ({
+              name: role,
+              type: 'bar',
+              data: sourceDates.map(d => Number((d.roles && d.roles[role]) || 0)),
+              itemStyle: {
+                color: roleColors[role] || '#999'
+              },
+              label: {
+                show: true,
+                position: 'top'
+              }
+            }));
+          };
+
+          const commonOption = (dates, roles, series) => ({
+            tooltip: tooltipFormatter,
+            legend: {
+              data: roles,
+              top: 10,
+              icon: 'roundRect'
+            },
+            grid: {
+              left: 40,
+              right: 20,
+              top: 60,
+              bottom: 80,
+              containLabel: true
+            },
+            /*dataZoom: [
+              { type: 'inside' },
+              { type: 'slider', height: 18, bottom: 10 }
+            ],*/
+            xAxis: {
+              type: 'category',
+              data: dates,
+              axisLabel: {
+                interval: 0,
+                rotate: 45,
+                hideOverlap: false
+              }
+            },
+            yAxis: {
+              type: 'value',
+              minInterval: 1
+            },
+            series
+          });
+
+          if (type === 'line') {
+            item.lines.forEach((line, lIndex) => {
+              const el = document.getElementById('chart-line-' + this.activeTab + '-' + lIndex);
+              if (!el) return;
+
+              let chart = echarts.getInstanceByDom(el);
+              if (chart) chart.dispose();
+
+              chart = echarts.init(el);
+
+              const dates = line.dates.map(d => d.date);
+
+              const rolesSet = new Set();
+              line.dates.forEach(d => {
+                Object.keys(d.roles || {}).forEach(role => rolesSet.add(role));
+              });
+
+              const roles = getOrderedRoles(rolesSet);
+              const series = buildSeries(roles, line.dates);
+
+              chart.setOption(commonOption(dates, roles, series));
+              window.addEventListener('resize', () => chart.resize());
+            });
+          } else {
+            const el = document.getElementById('chart-main-' + this.activeTab);
+            if (!el) return;
+
+            let chart = echarts.getInstanceByDom(el);
+            if (chart) chart.dispose();
+
+            chart = echarts.init(el);
+
+            const dates = item.dates.map(d => d.date);
+
+            const rolesSet = new Set();
+            item.dates.forEach(d => {
+              Object.keys(d.roles || {}).forEach(role => rolesSet.add(role));
             });
 
+            const roles = getOrderedRoles(rolesSet);
+            const series = buildSeries(roles, item.dates);
+
+            chart.setOption(commonOption(dates, roles, series));
+            window.addEventListener('resize', () => chart.resize());
+          }
+        },
+        renderCharts() {
+          const type = this.load_absent_data.display_category;
+          const currentItem = this.currentItem;
+
+          if (!currentItem) return;
+
+          const roleColors = {
+            Operator: '#EE6666',
+            Assistant: '#5470C6',
+            Quality: '#91CC75',
+            IRON: '#FAC858',
+            Others: '#8f66ee'
+          };
+
+          const roleOrder = ['Operator', 'Assistant', 'Quality', 'IRON', 'Others'];
+
+          const getOrderedRoles = (rolesSet) => {
+            const foundRoles = Array.from(rolesSet);
+            return roleOrder.filter(role => foundRoles.includes(role));
+          };
+
+          const getCategoryTitle = (category) => {
+            if (category === 'floor') return 'Floor';
+            if (category === 'department') return 'Department';
+            if (category === 'line') return 'Line';
+            return 'Category';
+          };
+
+          const getCategoryLabel = (row, category) => {
+            if (!row) return 'Unknown';
+
+            if (category === 'floor') {
+              return row.floor || row.name || 'Unknown';
+            }
+
+            if (category === 'department') {
+              return row.name || row.department || 'Unknown';
+            }
+
+            if (category === 'line') {
+              return row.line || row.name || 'Unknown';
+            }
+
+            return row.name || row.floor || row.line || 'Unknown';
+          };
+
+          const buildSeries = (roles, sourceDates) => {
+            return roles.map(role => ({
+              name: role,
+              type: 'bar',
+              data: sourceDates.map(d => Number((d.roles && d.roles[role]) || 0)),
+              itemStyle: {
+                color: roleColors[role] || '#999'
+              },
+              label: {
+                show: true,
+                position: 'top'
+              }
+            }));
+          };
+
+          const makeTooltipFormatter = (chartItem, allData, displayCategory) => {
+            return {
+              trigger: 'item',
+              axisPointer: {
+                type: 'shadow'
+              },
+              formatter: (param) => {
+                if (!param) return '';
+
+                const hoverDate = param.name;
+                const hoverRole = param.seriesName;
+
+                const matchedDate = (chartItem.dates || []).find(d => d.date === hoverDate) || {};
+                const currentRoles = matchedDate.roles || {};
+
+                const categoryLabel = getCategoryTitle(displayCategory);
+                const currentLabel = getCategoryLabel(chartItem, displayCategory);
+
+                if (['floor', 'department', 'line'].includes(displayCategory)) {
+                  const roleAllCategoryTotalMap = {};
+
+                  roleOrder.forEach(role => {
+                    let total = 0;
+
+                    allData.forEach(row => {
+                      const rowDate = (row.dates || []).find(d => d.date === hoverDate);
+                      total += Number((rowDate && rowDate.roles && rowDate.roles[role]) || 0);
+                    });
+
+                    roleAllCategoryTotalMap[role] = total;
+                  });
+
+                  const leftRows = roleOrder.map(role => {
+                    const value = Number(currentRoles[role] || 0);
+                    const allCategoryTotal = roleAllCategoryTotalMap[role] || 0;
+
+                    const allCategoryPercent = allCategoryTotal > 0
+                      ? ((value / allCategoryTotal) * 100).toFixed(2)
+                      : '0.00';
+
+                    return {
+                      role,
+                      value,
+                      color: roleColors[role] || '#ccc',
+                      allCategoryPercent
+                    };
+                  });
+
+                  const leftTotal = leftRows.reduce((sum, row) => sum + row.value, 0);
+
+                  let leftHtml = `
+                    <div style="min-width:240px;">
+                      <div style="font-weight:bold; margin-bottom:6px;">
+                        ${hoverDate} (${currentLabel})
+                      </div>
+                  `;
+
+                  leftRows.forEach(row => {
+                    const percent = leftTotal > 0
+                      ? ((row.value / leftTotal) * 100).toFixed(2)
+                      : '0.00';
+
+                    leftHtml += `
+                      <div>
+                        <span style="display:inline-block;margin-right:5px;border-radius:10px;width:9px;height:9px;background:${row.color}"></span>
+                        ${row.role}: <b>${row.value}</b> (${percent}%) | <b>${row.allCategoryPercent}%</b>
+                      </div>
+                    `;
+                  });
+
+                  leftHtml += `<div style="margin-top:6px;"><b>Total: ${leftTotal}</b></div></div>`;
+
+                  const allCategoryRows = allData
+                    .map(row => {
+                      const label = getCategoryLabel(row, displayCategory);
+                      const rowDate = (row.dates || []).find(d => d.date === hoverDate);
+                      const value = Number((rowDate && rowDate.roles && rowDate.roles[hoverRole]) || 0);
+
+                      return { label, value };
+                    })
+                    .filter(row => row.value > 0)
+                    .sort((a, b) => b.value - a.value);
+
+                  const rightTotal = allCategoryRows.reduce((sum, row) => sum + row.value, 0);
+
+                  let rightHtml = `
+                    <div style="min-width:220px; padding-left:16px; border-left:1px solid #999;">
+                      <div style="font-weight:bold; margin-bottom:6px;">
+                        ${hoverRole} - All ${categoryLabel}
+                      </div>
+                  `;
+
+                  allCategoryRows.forEach(row => {
+                    const percent = rightTotal > 0
+                      ? ((row.value / rightTotal) * 100).toFixed(2)
+                      : '0.00';
+
+                    rightHtml += `
+                      <div>
+                        ${row.label} - <b>${row.value}</b> (${percent}%)
+                      </div>
+                    `;
+                  });
+
+                  rightHtml += `<div style="margin-top:6px;"><b>Total: ${rightTotal}</b></div></div>`;
+
+                  return `
+                    <div style="display:flex; gap:16px;">
+                      ${leftHtml}
+                      ${rightHtml}
+                    </div>
+                  `;
+                }
+
+                const rows = roleOrder.map(role => ({
+                  role,
+                  value: Number(currentRoles[role] || 0),
+                  color: roleColors[role] || '#ccc'
+                }));
+
+                const total = rows.reduce((sum, row) => sum + row.value, 0);
+
+                let html = `
+                  <div style="min-width:220px;">
+                    <div style="font-weight:bold; margin-bottom:6px;">
+                      ${hoverDate}
+                    </div>
+                `;
+
+                rows.forEach(row => {
+                  const percent = total > 0
+                    ? ((row.value / total) * 100).toFixed(2)
+                    : '0.00';
+
+                  html += `
+                    <div>
+                      <span style="display:inline-block;margin-right:5px;border-radius:10px;width:9px;height:9px;background:${row.color}"></span>
+                      ${row.role}: <b>${row.value}</b> (${percent}%)
+                    </div>
+                  `;
+                });
+
+                html += `<div style="margin-top:6px;"><b>Total: ${total}</b></div></div>`;
+
+                return html;
+              }
+            };
+          };
+
+          const commonOption = (dates, roles, series, tooltip) => ({
+            tooltip,
+            legend: {
+              data: roles,
+              top: 10,
+              icon: 'roundRect'
+            },
+            grid: {
+              left: 40,
+              right: 20,
+              top: 60,
+              bottom: 80,
+              containLabel: true
+            },
+            xAxis: {
+              type: 'category',
+              data: dates,
+              axisLabel: {
+                interval: 0,
+                rotate: 45,
+                hideOverlap: false
+              }
+            },
+            yAxis: {
+              type: 'value',
+              minInterval: 1
+            },
+            series
+          });
+
+          const initChart = (el, chartItem, allDataSource, displayCategory) => {
+            if (!el) return;
+
+            let chart = echarts.getInstanceByDom(el);
+            if (chart) chart.dispose();
+
+            chart = echarts.init(el);
+
+            const dates = (chartItem.dates || []).map(d => d.date);
+
+            const rolesSet = new Set();
+            (chartItem.dates || []).forEach(d => {
+              Object.keys(d.roles || {}).forEach(role => rolesSet.add(role));
+            });
+
+            const roles = getOrderedRoles(rolesSet);
+            const series = buildSeries(roles, chartItem.dates || []);
+            const tooltip = makeTooltipFormatter(chartItem, allDataSource, displayCategory);
+
+            chart.setOption(commonOption(dates, roles, series, tooltip));
+            chart.resize();
+
+            return chart;
+          };
+
+          if (type === 'line') {
+            (currentItem.lines || []).forEach((line, lIndex) => {
+              const el = document.getElementById('chart-line-' + this.activeTab + '-' + lIndex);
+              initChart(el, line, currentItem.lines || [], 'line');
+            });
+          } else {
+            const el = document.getElementById('chart-main-' + this.activeTab);
+            initChart(el, currentItem, this.load_absent_data.category_wise_data || [], type);
           }
         },
         goBack() {
@@ -6032,7 +6512,7 @@ export default {
 
             return v; // big values unchanged
         },
-        scaleY(v) {
+        /*scaleY(v) {
           if (!v) return 0;
 
           //  0–10 → expand (step 5 feel)
@@ -6058,6 +6538,27 @@ export default {
             if (v <= 125) return 50 + (v - 50) / 1.5;
 
             return 100 + (v - 125) / 0.1;
+        },*/
+        /*scaleY(v) {
+            if (!v) return 0;
+
+            if (v <= 10) return v * 2;
+
+            if (v <= 50) return 20 + (v - 10) * 1;
+
+            if (v <= 100) return 60 + (v - 50) * 1.5;
+
+            return 135 + (v - 100) * 0.1;
+        },
+
+        reverseScaleY(v) {
+            if (v <= 20) return v / 2;
+
+            if (v <= 60) return 10 + (v - 20);
+
+            if (v <= 135) return 50 + ((v - 60) / 1.5);
+
+            return 100 + ((v - 135) / 0.1);
         },
         renderBudgetChart() {
 
@@ -6073,7 +6574,35 @@ export default {
               if (chart) chart.dispose();
 
               chart = echarts.init(el);
+              const stackedMax = Math.max(
+                  ...data.map(d => {
+                    const budgetTotal = (d.ot_budget || 0) + (d.non_ot_budget || 0);
+                    const actualTotal = (d.ot || 0) + (d.nonot || 0);
 
+                    return Math.max(budgetTotal, actualTotal);
+                  })
+                );
+
+                const scaledMax = this.scaleY(stackedMax);
+                const budgetSeries = data.map(d => {
+                const total = (d.ot_budget || 0) + (d.non_ot_budget || 0);
+                const scaledTotal = this.scaleY(total);
+
+                return {
+                    ot: total ? (scaledTotal * d.ot_budget) / total : 0,
+                    nonot: total ? (scaledTotal * d.non_ot_budget) / total : 0
+                };
+            });
+
+            const actualSeries = data.map(d => {
+                const total = (d.ot || 0) + (d.nonot || 0);
+                const scaledTotal = this.scaleY(total);
+
+                return {
+                    ot: total ? (scaledTotal * d.ot) / total : 0,
+                    nonot: total ? (scaledTotal * d.nonot) / total : 0
+                };
+            });
               const option = {
 
                 tooltip: {
@@ -6110,12 +6639,7 @@ export default {
                 legend: {
                   data: ['OT Budget', 'Non-OT Budget', 'OT Actual', 'Non-OT Actual']
                 },
-                /*grid: {
-                  left: 60,
-                  right: 20,
-                  top: 40,
-                  bottom: 100
-                },*/
+                
                 xAxis: {
                   type: 'category',
                   data: data.map(d => d.name),
@@ -6136,53 +6660,57 @@ export default {
                   }
                 },
 
+                
                 yAxis: {
                     type: 'value',
+                    min: 0,
+                    max: scaledMax,
                     name: 'No. of Employees',
                     nameLocation: 'middle',
                     nameGap: 50,
+                    splitNumber: 6,
                     axisLabel: {
                         formatter: (value) => {
-                          const real = this.reverseScaleY(value);
+                            const real = this.reverseScaleY(value);
 
-                          if (real >= 1000) return Math.round(real / 1000) + 'k';
-                          return Math.round(real);
+                            if (real >= 1000) {
+                                return (real / 1000).toFixed(1).replace('.0', '') + 'k';
+                            }
+
+                            return Math.round(real);
                         }
                     }
                 },
 
                 series: [
-
                   {
                     name: 'OT Budget',
                     type: 'bar',
                     stack: 'budget',
-                    data: data.map(d => this.scaleY(d.ot_budget)),
+                    data: budgetSeries.map(d => d.ot),
                     barMinHeight: 5
                   },
                   {
                     name: 'Non-OT Budget',
                     type: 'bar',
                     stack: 'budget',
-                    data: data.map(d => this.scaleY(d.non_ot_budget)),
+                    data: budgetSeries.map(d => d.nonot),
                     barMinHeight: 5
                   },
-
                   {
                     name: 'OT Actual',
                     type: 'bar',
                     stack: 'actual',
-                    data: data.map(d => this.scaleY(d.ot)),
+                    data: actualSeries.map(d => d.ot),
                     barMinHeight: 5
                   },
                   {
                     name: 'Non-OT Actual',
                     type: 'bar',
                     stack: 'actual',
-                    data: data.map(d => this.scaleY(d.nonot)),
+                    data: actualSeries.map(d => d.nonot),
                     barMinHeight: 5
                   }
-
                 ]
               };
               chart.on('click', (params) => {
@@ -6228,7 +6756,372 @@ export default {
               chart.setOption(option);
 
             });
+        },*/
+        scaleY(v) {
+            if (!v) return 0;
+
+            if (v <= 5) return v * 4;               // 0-5
+            if (v <= 10) return 20 + (v - 5) * 2;   // 5-10
+            if (v <= 50) return 30 + (v - 10) * 1;  // 10-50
+            if (v <= 100) return 70 + (v - 50) * 0.8; // 50-100
+            if (v <= 500) return 110 + (v - 100) * 0.2; // 100-500
+            return 190 + (v - 500) * 0.05;          // 500+
         },
+
+        renderBudgetChart() {
+            this.$nextTick(() => {
+                const el = this.$refs.budgetChart;
+                if (!el) return;
+
+                const data = this.getBudgetActualChartData();
+                if (!data.length) return;
+
+                let chart = echarts.getInstanceByDom(el);
+                if (chart) {
+                    chart.off('click');
+                    chart.dispose();
+                }
+
+                chart = echarts.init(el);
+
+                const gridLeft = 80;
+                const gridRight = 30;
+                const gridTop = 50;
+                const gridBottom = 100;
+
+                const yTickValues = [0, 5, 10, 50, 100, 500, 1000, 1500, 2000, 2500];
+
+                const maxTotal = Math.max(
+                    ...data.map(d => {
+                        const budgetTotal = (Number(d.ot_budget) || 0) + (Number(d.non_ot_budget) || 0);
+                        const actualTotal = (Number(d.ot) || 0) + (Number(d.nonot) || 0);
+                        return Math.max(budgetTotal, actualTotal);
+                    }),
+                    0
+                );
+
+                const finalTickValues = [...yTickValues];
+                let lastTick = finalTickValues[finalTickValues.length - 1];
+
+                while (lastTick < maxTotal) {
+                    lastTick += 500;
+                    finalTickValues.push(lastTick);
+                }
+
+                const finalTickScaled = finalTickValues.map(v => this.scaleY(v));
+                const scaledMax = finalTickScaled[finalTickScaled.length - 1];
+
+                const budgetSeries = data.map(d => {
+                    const ot = Number(d.ot_budget) || 0;
+                    const nonot = Number(d.non_ot_budget) || 0;
+                    const total = ot + nonot;
+                    const scaledTotal = this.scaleY(total);
+
+                    return {
+                        ot: total ? (scaledTotal * ot) / total : 0,
+                        nonot: total ? (scaledTotal * nonot) / total : 0
+                    };
+                });
+
+                const actualSeries = data.map(d => {
+                    const ot = Number(d.ot) || 0;
+                    const nonot = Number(d.nonot) || 0;
+                    const total = ot + nonot;
+                    const scaledTotal = this.scaleY(total);
+
+                    return {
+                        ot: total ? (scaledTotal * ot) / total : 0,
+                        nonot: total ? (scaledTotal * nonot) / total : 0
+                    };
+                });
+
+                const formatTickLabel = (value) => {
+                    if (value >= 1000) {
+                        return (value / 1000).toFixed(value % 1000 === 0 ? 0 : 1) + 'k';
+                    }
+                    return String(value);
+                };
+
+                const buildCustomGraphics = () => {
+                    const graphics = [];
+                    const chartWidth = chart.getWidth();
+                    const lineWidth = chartWidth - gridLeft - gridRight;
+
+                    finalTickScaled.forEach((scaled, index) => {
+                        let y;
+                        try {
+                            y = chart.convertToPixel({ yAxisIndex: 0 }, scaled);
+                        } catch (e) {
+                            return;
+                        }
+
+                        if (!Number.isFinite(y)) return;
+
+                        graphics.push({
+                            type: 'line',
+                            left: gridLeft,
+                            top: y,
+                            shape: {
+                                x1: 0,
+                                y1: 0,
+                                x2: lineWidth,
+                                y2: 0
+                            },
+                            style: {
+                                stroke: '#e5e7eb',
+                                lineWidth: 1
+                            },
+                            silent: true
+                        });
+
+                        graphics.push({
+                            type: 'text',
+                            left: 10,
+                            top: y,
+                            style: {
+                                text: formatTickLabel(finalTickValues[index]),
+                                fill: '#666',
+                                font: '12px sans-serif',
+                                textAlign: 'right',
+                                textVerticalAlign: 'middle'
+                            },
+                            silent: true
+                        });
+                    });
+
+                    // Custom X-axis title under 0
+                    graphics.push({
+                        type: 'text',
+                        left: gridLeft - 80,
+                        bottom: 52,
+                        style: {
+                            text: this.getXAxisLabel(),
+                            fill: '#666',
+                            font: 'bold 13px sans-serif',
+                            textAlign: 'left',
+                            textVerticalAlign: 'top'
+                        },
+                        silent: true
+                    });
+
+                    return graphics;
+                };
+
+                let rafId = null;
+
+                const applyCustomGraphics = () => {
+                    if (chart.isDisposed()) return;
+
+                    if (rafId) {
+                        cancelAnimationFrame(rafId);
+                    }
+
+                    rafId = requestAnimationFrame(() => {
+                        if (chart.isDisposed()) return;
+
+                        chart.setOption(
+                            {
+                                graphic: buildCustomGraphics()
+                            },
+                            { replaceMerge: ['graphic'] }
+                        );
+                    });
+                };
+
+                const option = {
+                    animation: true,
+                    animationDuration: 400,
+                    animationDurationUpdate: 400,
+                    animationEasing: 'cubicOut',
+                    animationEasingUpdate: 'cubicOut',
+
+                    tooltip: {
+                        trigger: 'axis',
+                        formatter: (params) => {
+                            let content = params[0].axisValue + '<br/>';
+                            let budget = 0;
+                            let actual = 0;
+
+                            params.forEach(p => {
+                                const raw = data[p.dataIndex];
+                                let value = 0;
+
+                                if (p.seriesName === 'OT Budget') value = Number(raw.ot_budget) || 0;
+                                if (p.seriesName === 'Non-OT Budget') value = Number(raw.non_ot_budget) || 0;
+                                if (p.seriesName === 'OT Actual') value = Number(raw.ot) || 0;
+                                if (p.seriesName === 'Non-OT Actual') value = Number(raw.nonot) || 0;
+
+                                content += `${p.marker} ${p.seriesName}: ${value}<br/>`;
+
+                                if (p.seriesName.includes('Budget')) {
+                                    budget += value;
+                                } else {
+                                    actual += value;
+                                }
+                            });
+
+                            content += `<br/><b>Budget: ${budget}</b>`;
+                            content += `<br/><b>Actual: ${actual}</b>`;
+
+                            return content;
+                        }
+                    },
+
+                    legend: {
+                        data: ['OT Budget', 'Non-OT Budget', 'OT Actual', 'Non-OT Actual']
+                    },
+
+                    grid: {
+                        left: gridLeft,
+                        right: gridRight,
+                        top: gridTop,
+                        bottom: gridBottom,
+                        containLabel: false
+                    },
+
+                    xAxis: {
+                        type: 'category',
+                        data: data.map(d => d.name),
+                        axisLine: {
+                            show: true
+                        },
+                        axisTick: {
+                            alignWithLabel: true
+                        },
+                        axisLabel: {
+                            rotate: 20,
+                            interval: 0,
+                            margin: 15,
+                            formatter: function (value) {
+                                if (value.length > 13) {
+                                    return value.slice(0, 13) + '...';
+                                }
+                                return value;
+                            }
+                        }
+                    },
+
+                    yAxis: {
+                        type: 'value',
+                        min: 0,
+                        max: scaledMax,
+                        name: 'No. of Employees',
+                        nameLocation: 'middle',
+                        nameGap: 25,
+                        axisLine: {
+                            show: true
+                        },
+                        axisTick: {
+                            show: false
+                        },
+                        axisLabel: {
+                            show: false
+                        },
+                        splitLine: {
+                            show: false
+                        }
+                    },
+
+                    series: [
+                        {
+                            name: 'OT Budget',
+                            type: 'bar',
+                            stack: 'budget',
+                            data: budgetSeries.map(d => d.ot),
+                            barMinHeight: 3
+                        },
+                        {
+                            name: 'Non-OT Budget',
+                            type: 'bar',
+                            stack: 'budget',
+                            data: budgetSeries.map(d => d.nonot),
+                            barMinHeight: 3
+                        },
+                        {
+                            name: 'OT Actual',
+                            type: 'bar',
+                            stack: 'actual',
+                            data: actualSeries.map(d => d.ot),
+                            barMinHeight: 3
+                        },
+                        {
+                            name: 'Non-OT Actual',
+                            type: 'bar',
+                            stack: 'actual',
+                            data: actualSeries.map(d => d.nonot),
+                            barMinHeight: 3
+                        }
+                    ],
+
+                    graphic: []
+                };
+
+                chart.on('click', (params) => {
+                    const item = data[params.dataIndex];
+
+                    if (this.load_budget_actual_data.activeLevel === 'unit') {
+                        this.load_budget_actual_data.unitDept = { id: item.id, name: item.name };
+                        this.load_budget_actual_data.activeLevel = 'department';
+                        this.renderBudgetChart();
+                        return;
+                    }
+
+                    if (this.load_budget_actual_data.activeLevel === 'department') {
+                        this.load_budget_actual_data.selectedDept = {
+                            id: item.department_id,
+                            name: item.name
+                        };
+                        this.load_budget_actual_data.activeLevel = 'section';
+                        this.renderBudgetChart();
+                        return;
+                    }
+
+                    if (this.load_budget_actual_data.activeLevel === 'section') {
+                        this.load_budget_actual_data.selectedSection = {
+                            id: item.section_id,
+                            name: item.name
+                        };
+                        this.load_budget_actual_data.activeLevel = 'subsection';
+                        this.renderBudgetChart();
+                        return;
+                    }
+
+                    if (this.load_budget_actual_data.activeLevel === 'subsection') {
+                        const unitId = this.load_budget_actual_data.unitDept?.id ?? this.selectedUnit?.id;
+
+                        this.onClickEmpDetails({
+                            unitId: unitId,
+                            department: this.load_budget_actual_data.selectedDept,
+                            section: this.load_budget_actual_data.selectedSection,
+                            subsection: { id: item.subsection_id, name: item.name }
+                        });
+                    }
+                });
+
+                chart.setOption(option);
+
+                setTimeout(() => {
+                    applyCustomGraphics();
+                }, 0);
+
+                if (this._budgetChartResizeHandler) {
+                    window.removeEventListener('resize', this._budgetChartResizeHandler);
+                }
+
+                this._budgetChartResizeHandler = () => {
+                    if (chart.isDisposed()) return;
+                    chart.resize();
+
+                    setTimeout(() => {
+                        applyCustomGraphics();
+                    }, 0);
+                };
+
+                window.addEventListener('resize', this._budgetChartResizeHandler);
+                this._budgetChartInstance = chart;
+            });
+        },
+        
         getXAxisLabel() {
 
             const level = this.load_budget_actual_data.activeLevel;

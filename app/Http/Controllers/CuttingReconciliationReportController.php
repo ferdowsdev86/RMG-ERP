@@ -1088,10 +1088,12 @@ class CuttingReconciliationReportController extends Controller
         ->get();
 
         $roll_no_list = $laysheet_rolls->pluck('roll_no')->unique()->all();
-        $total_used_qty = $total_end_bit = 0;
+        $total_issued_qty = $total_used_qty = $total_end_bit = 0;
         $total_fabric_qty = 0;
         $each_roll_last_end_bit = [];
         foreach($laysheet_rolls->sortBy('id')->groupBy('roll_no') as $q){
+            $firstData = $q->first();
+            $total_issued_qty += $firstData->qty;
             $lastData = $q->last();
             $total_used_qty += $q->sum('used_qty');
             $total_end_bit += $lastData->remaining_qty;
@@ -1138,7 +1140,7 @@ class CuttingReconciliationReportController extends Controller
         })->values();
 
         $total_actual_fabric_qty = round($total_used_qty + $total_end_bit + $unused_rolls->sum('remaining_qty'),2);
-        return response()->json(compact('laysheet','unused_rolls','total_used_qty','total_end_bit','total_actual_fabric_qty'));
+        return response()->json(compact('laysheet','unused_rolls','total_used_qty','total_end_bit','total_actual_fabric_qty','total_issued_qty'));
    }
 
    public function cut_complete(Request $request)

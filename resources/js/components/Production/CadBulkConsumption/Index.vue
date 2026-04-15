@@ -565,6 +565,7 @@ export default {
                 bulk_consumption: this.fields.bulk_consumption,
                 colors: this.fields.colors.map(color => ({
                     clr_id: color.clr_id,
+                    item_id: color.item_id,
                     bulk_consumption: color.bulk_consumption
                     // Remove item_id from here as it's not needed for colors
                 }))

@@ -186,10 +186,12 @@ class CADBulkConsumptionAssignController extends Controller
 
             $order_item_consumption = DB::table('order_color_consumption')
                 ->where('order_id', $order_id)
-                ->whereNotNull('item_id')
+                ->where('clr_id', NULL)
                 ->selectRaw("order_id,item_id,bulk_consumption,CONCAT_WS('_',order_id,item_id) as order_item")
                 ->get()
                 ->keyBy('order_item');
+            
+            // dd($order_item_consumption);
 
 
             // Merge bulk_consumption into main collection
@@ -434,6 +436,7 @@ class CADBulkConsumptionAssignController extends Controller
                 $colors[$key]['size_category'] = $sizeCategory;
                 $colors[$key]['size_colspan'] = $sizeColspan;
                 $colors[$key]['bulk_consumption'] = $order_color_consumption[$order_id.'_'.$clr->clr_id]->bulk_consumption ?? null;
+                $colors[$key]['item_id'] = $ord_bom_cost_bk->mr_cat_item_id;
             }
 
             $data['colors'] = $colors;
@@ -520,10 +523,12 @@ class CADBulkConsumptionAssignController extends Controller
                         [
                             'order_id' => $request->order_id,
                             'clr_id' => $color['clr_id'],
+                            'item_id' => $color['item_id']
                         ],
                         [
                             'order_id' => $request->order_id,
                             'clr_id' => $color['clr_id'],
+                            'item_id' => $color['item_id'],
                             'bulk_consumption' => $color['bulk_consumption'] ?? 0,
                             'created_by' => $userId,
                             'updated_by' => $userId,

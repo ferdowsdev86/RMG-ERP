@@ -4107,16 +4107,11 @@ class NewChallanController extends Controller
         $os_unit_id   = isset($request->os_unit_id) ? $request->os_unit_id : null;
         $hasSearch = $po_no || $stl_no || $order_code || $clr_name || $os_unit_id;
         if($hasSearch){
-            if($os_unit_id)
-            {
-               
-
+            if($os_unit_id){
                 $purchase_orders = DB::table('mbm_os.os_order_color as oc')
                 ->join('mbm_os.os_orders as o', 'o.id', '=', 'oc.os_order_id')
-                // ->join('mr_purchase_order as po', 'po.po_id', '=', 'oc.po_id')
                 ->join('mr_material_color as mmc', 'mmc.clr_id', '=', 'oc.clr_id')
                 ->join('mr_buyer as b','b.b_id','o.buyer_id')
-                // ->join('mr_country as c','po.po_delivery_country','c.cnt_id')
                 ->where('o.os_unit_id',$os_unit_id)
                 ->where('o.category', '1')
                 ->whereNotNull('oc.po_no')
@@ -4140,7 +4135,7 @@ class NewChallanController extends Controller
                 'o.os_order_code as order_code','o.style as stl_no','o.buyer_id','b.b_shortname as b_name','o.odd as po_ex_fty',
                 'o.id as order_id','oc.sewing_qty',DB::raw('null as stl_id'),'oc.clr_id',DB::raw("'16' as hr_unit_id"),
                 DB::raw("(CASE WHEN mmc.clr_addt_name IS NOT NULL THEN CONCAT(mmc.clr_name,' (',mmc.clr_addt_name,')') ELSE mmc.clr_name END) as clr_name"),'mmc.clr_code','mmc.clr_addt_name',
-                DB::raw('NULL as transfer_qty'),DB::raw('NULL as remarks'),DB::raw("CONCAT_WS('_',oc.os_order_id,oc.clr_id) as grp_key"))
+                DB::raw('NULL as transfer_qty'),DB::raw('NULL as remarks'),DB::raw("CONCAT_WS('_',oc.os_order_id,oc.clr_id,oc.po_id) as grp_key"))
                 ->get();
 
                 $group_keys = $purchase_orders->pluck('grp_key')->unique()->filter()->toArray();
@@ -4150,34 +4145,37 @@ class NewChallanController extends Controller
                     ->join('mbm_production.pr_challan_master as m','g.pr_challan_master_id','m.id')
                     ->select(
                         'g.order_id',
-                        'g.clr_id',DB::raw("CONCAT_WS('_',g.order_id,g.clr_id) as grp_key"),
-                        DB::raw('SUM(g.shift_qty) as shift_qty')
+                        'g.clr_id',
+                        'g.po_id',
+                        DB::raw('SUM(g.shift_qty) as shift_qty'),
+                        DB::raw("CONCAT_WS('_',g.order_id,g.clr_id,g.po_id) as grp_key")                        
                     )
                     ->where([['m.rm_garment',2],['g.shift_qty','>',0],['m.challan_type',3]])
                     ->whereNull('m.unit_id')
                     ->where('m.os_unit_id',$os_unit_id)
-                    ->whereIn(DB::raw("CONCAT_WS('_',g.order_id,g.clr_id)"), $group_keys)
-                    ->groupBy('g.order_id', 'g.clr_id')
+                    ->whereIn(DB::raw("CONCAT_WS('_',g.order_id,g.clr_id,g.po_id)"), $group_keys)
+                    ->groupBy('g.order_id', 'g.clr_id', 'g.po_id')
                     ->get()
                     ->keyBy('grp_key');
 
-                     $challanSendData = DB::table('mbm_production.pr_challan_child_general as g')
+                    $challanSendData = DB::table('mbm_production.pr_challan_child_general as g')
                     ->join('mbm_production.pr_challan_master as m','g.pr_challan_master_id','m.id')
                     ->select(
                         'g.order_id',
-                        'g.clr_id',DB::raw("CONCAT_WS('_',g.order_id,g.clr_id) as grp_key"),
-                        DB::raw('SUM(g.shift_qty) as shift_qty')
+                        'g.clr_id',
+                        'g.po_id',
+                        DB::raw('SUM(g.shift_qty) as shift_qty'),
+                        DB::raw("CONCAT_WS('_',g.order_id,g.clr_id,g.po_id) as grp_key")                        
                     )
                     ->where([['m.rm_garment',2],['g.shift_qty','>',0],['m.challan_type',3]])
                     ->where('m.unit_id',$unit_id)
                     ->where('m.os_unit_id',$os_unit_id)
-                    ->whereIn(DB::raw("CONCAT_WS('_',g.order_id,g.clr_id)"), $group_keys)
-                    ->groupBy('g.order_id', 'g.clr_id')
+                    ->whereIn(DB::raw("CONCAT_WS('_',g.order_id,g.clr_id,g.po_id)"), $group_keys)
+                    ->groupBy('g.order_id', 'g.clr_id', 'g.po_id')
                     ->get()
                     ->keyBy('grp_key');
-                
+
                 $purchase_orders = $purchase_orders->map(function ($item) use ($challanRcvData, $challanSendData) {
-                  
                     $item->sewing_qty = isset($challanRcvData[$item->grp_key]) ? $challanRcvData[$item->grp_key]->shift_qty : 0;
                     $item->challan_qty = isset($challanSendData[$item->grp_key]) ? $challanSendData[$item->grp_key]->shift_qty : 0;
                     $item->balance = $item->challan_qty > $item->sewing_qty ? 0 : $item->sewing_qty - $item->challan_qty;
@@ -4188,26 +4186,25 @@ class NewChallanController extends Controller
                     ->join('mbm_production.pr_challan_master as m','g.pr_challan_master_id','m.id')
                     ->select(
                         'g.order_id',
-                        'g.clr_id',DB::raw("CONCAT_WS('_',g.order_id,g.clr_id) as grp_key"),
-                        DB::raw('SUM(g.shift_qty) as shift_qty')
+                        'g.clr_id',
+                        'g.po_id',
+                        DB::raw('SUM(g.shift_qty) as shift_qty'),
+                        DB::raw("CONCAT_WS('_',g.order_id,g.clr_id,g.po_id) as grp_key")                        
                     )
                     ->where([['m.rm_garment',2],['g.shift_qty','>',0],['m.challan_type',3]])
                     ->when($type == 'os',fn($q) => $q->whereNull('m.unit_id'))
-                    // ->when($type != 'os' && $unit_id,fn($q) => $q->where('m.unit_id',$unit_id))
                     ->when($os_unit_id,fn($q) => $q->where('m.os_unit_id',$os_unit_id))
-                    ->whereIn(DB::raw("CONCAT_WS('_',g.order_id,g.clr_id)"), $group_keys)
-                    ->groupBy('g.order_id', 'g.clr_id')
+                    ->whereIn(DB::raw("CONCAT_WS('_',g.order_id,g.clr_id,g.po_id)"), $group_keys)
+                    ->groupBy('g.order_id', 'g.clr_id', 'g.po_id')
                     ->get()
                     ->keyBy('grp_key');
                 
                     $purchase_orders = $purchase_orders->map(function ($item) use ($challanData, $unit_id) {
-                    
                         $item->challan_qty = isset($challanData[$item->grp_key]) ? min($challanData[$item->grp_key]->shift_qty, $item->sewing_qty) : 0;
                         $item->balance = $item->challan_qty > $item->sewing_qty ? $item->sewing_qty : $item->sewing_qty - $item->challan_qty;
                         return $item;
                     });
-                }
-                
+                }                
             }else{
                 $purchase_orders = DB::table('mr_purchase_order as po')
                 ->join('mr_material_color as mmc', 'po.clr_id', '=', 'mmc.clr_id')

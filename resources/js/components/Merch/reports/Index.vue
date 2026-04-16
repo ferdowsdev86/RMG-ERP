@@ -1812,6 +1812,7 @@ export default {
                     { sl: 11, name: "smv" },
                     { sl: 12, name: "year" },
                     { sl: 13, name: "gender" },
+                    { sl: 14, name: "cad_consumption" },
                 ];
             } else if (this.fields.report_type === "production_status") {
                 this.styleSection = true;

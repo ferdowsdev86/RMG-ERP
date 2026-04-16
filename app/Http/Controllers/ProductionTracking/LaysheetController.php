@@ -528,7 +528,7 @@ class LaysheetController extends Controller
             si.roll as roll_no,f.sup_roll_no,
             f.shade,
             f.shrinkage_group,
-            COALESCE(si.laysheet_remaining_qty, si.qty) as qty,
+            COALESCE(si.laysheet_remaining_qty, si.issued_qty) as qty,
             null as lay,
             null as used_qty,
             null as remaining_qty,
@@ -568,6 +568,11 @@ class LaysheetController extends Controller
         $data['status'] = 'error';
         DB::beginTransaction();
         try {
+            if(collect($request->rolls)->where('used_qty','<=',0)->count() > 0)
+            {
+                $data['message'] = 'রোল ব্যবহৃত পরিমাণ শূন্য হতে পারবে না।';
+                return response()->json($data);
+            }
             $cut_plan   = CutPlanMaster::find($request->cpm_id);
             $orders     = DB::table('mr_order_entry')->whereIn('order_id',collect($cut_plan->order_data)->pluck('order_id')->unique()->values()->all())->pluck('prod_unit')->toArray();
             $unit_id    = $cut_plan->unit_id;
@@ -611,8 +616,13 @@ class LaysheetController extends Controller
                     "initial_sizes"=> []
                 ];
             }
-            $cutPlanMarker = CutPlanMarker::find($request->cp_marker_id);
-            $cutPlanMarkerStatement = CutPlanMarkerStatement::find($request->cpms_id);
+            $cutPlanMarker = CutPlanMarker::where('id', $request->cp_marker_id)
+                ->lockForUpdate()
+                ->first();
+
+            $cutPlanMarkerStatement = CutPlanMarkerStatement::where('id', $request->cpms_id)
+                ->lockForUpdate()
+                ->first();
             if($cutPlanMarkerStatement->lock_status == 1)
             {
                 $markerStatemtnData = [
@@ -1072,6 +1082,11 @@ class LaysheetController extends Controller
         $data['status'] = 'error';
         DB::beginTransaction();
         try {
+            if(collect($request->rolls)->where('used_qty','<=',0)->count() > 0)
+            {
+                $data['message'] = 'রোল ব্যবহৃত পরিমাণ শূন্য হতে পারবে না।';
+                return response()->json($data);
+            }
             $end_time   = date('H:i:s',strtotime($request->end_time));
             $shrinkage_group = array_unique(array_column($request->rolls, 'shrinkage_group'));
             $currentShade = '';
@@ -1110,8 +1125,15 @@ class LaysheetController extends Controller
                 ];
             }
 
-            $cutPlanMarker = CutPlanMarker::find($request->cp_marker_id);
-            $cutPlanMarkerStatement = CutPlanMarkerStatement::find($request->cpms_id);
+            // $cutPlanMarker = CutPlanMarker::find($request->cp_marker_id);
+            // $cutPlanMarkerStatement = CutPlanMarkerStatement::find($request->cpms_id);
+            $cutPlanMarker = CutPlanMarker::where('id', $request->cp_marker_id)
+                ->lockForUpdate()
+                ->first();
+
+            $cutPlanMarkerStatement = CutPlanMarkerStatement::where('id', $request->cpms_id)
+                ->lockForUpdate()
+                ->first();
             if($cutPlanMarkerStatement->lock_status == 1)
             {
                 $markerStatemtnData = [

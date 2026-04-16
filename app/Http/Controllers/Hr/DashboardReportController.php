@@ -1364,6 +1364,7 @@ class DashboardReportController extends Controller
             
             // day absent
             $date_absent = $this->getDatewiseDetailsAbsent($params);
+            // dd($date_absent);
             return $this->response->jsonRespond($date_absent, '');
         } catch (\Exception $e) {
             return $this->response->jsonRespond([], $e->getMessage(), 'error', 500);
@@ -1586,32 +1587,39 @@ class DashboardReportController extends Controller
         // =========================
         // Employees
         // =========================
-        $employeeRows = DB::table('hr_as_basic_info')
+        $queryEmployeeRows = DB::table('hr_as_basic_info')
             ->whereIn('as_unit_id', $units)
-            ->whereNotIn('as_status', [0])
-            ->select(
-                'as_id',
-                'associate_id',
-                'as_doj',
-                'as_status',
-                'as_status_date',
-                'shift_roaster_status',
-                'as_location',
-                'as_unit_id',
-                'new_department_id',
-                'new_section_id',
-                'new_subsection_id',
-                'as_floor_id',
-                'as_line_id'
-            )
-            ->get();
+            ->whereNotIn('as_status', [0]);
+        if (!in_array('-1', $units)) {
+            $queryEmployeeRows->whereNotIn('as_location', [12, 13]);
+        }
+        $employeeRows = $queryEmployeeRows->select(
+            'as_id',
+            'associate_id',
+            'as_doj',
+            'as_status',
+            'as_status_date',
+            'shift_roaster_status',
+            'as_location',
+            'as_unit_id',
+            'new_department_id',
+            'new_section_id',
+            'new_subsection_id',
+            'as_floor_id',
+            'as_line_id',
+            DB::raw("CASE 
+                WHEN as_location IN (12, 13) THEN '-1' 
+                ELSE CAST(as_unit_id AS CHAR) 
+            END as group_unit_id")
+        )->get();
 
-        $allEmployees = [];
+        $allEmployees = $employeeRows->groupBy('group_unit_id');
+        /*$allEmployees = [];
         foreach ($employeeRows as $row) {
             $groupUnitId = in_array($row->as_location, [12, 13]) ? '-1' : (string) $row->as_unit_id;
             $allEmployees[$groupUnitId][] = $row;
-        }
-
+        }*/
+        // dd($allEmployees);
         // Ensure requested units exist in result
         foreach ($units as $unitId) {
             $unitKey = (string) $unitId;

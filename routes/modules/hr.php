@@ -471,6 +471,11 @@ Route::group(['prefix' => 'hr/operation/','namespace' => 'Hr\TimeAttendance','mi
 	Route::get('holiday-planner-delete/{id}', 'HolidayPlannerController@destroy');
 });
 
+Route::group(['prefix' => 'hr/operation/','namespace' => 'Hr\Operation'], function(){
+	// budget 
+	Route::get('budget', 'BudgetController@index');
+});
+
 Route::get('hr/operation/yearly_holidays', 'Hr\TimeAttendance\YearlyHolidayController@index')->middleware(['permission:Yearly Holiday']);
 Route::post('hr/timeattendance/operation/yearly_holidays/data', 'Hr\TimeAttendance\YearlyHolidayController@getAll')->middleware(['permission:Yearly Holiday']);
 

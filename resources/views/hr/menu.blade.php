@@ -465,6 +465,11 @@
                <a href="{{ url('hr/operation/production-bonus') }}"><i class="las la-list-ul"></i>Production Bonus</a>
             </li>
             @endif
+            @if($user->can('HR Budget'))
+            <li class="@if($segment3 == 'budget') active @endif">
+               <a href="{{ url('hr/operation/budget') }}"><i class="las la-list-ul"></i>Budget</a>
+            </li>
+            @endif
             @if($user->can('Employee Attendance Excel'))
             <li class="@if($segment3 == 'attendance-raw-file') active @endif"><a href="{{ url('hr/operation/attendance-raw-file') }}"><i class="las la-calendar-alt"></i>Attendance Raw File</a></li>
             @endif

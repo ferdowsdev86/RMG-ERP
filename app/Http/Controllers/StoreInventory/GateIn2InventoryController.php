@@ -4002,7 +4002,8 @@ class GateIn2InventoryController extends Controller
                 DB::raw('SUM(CASE WHEN si.roll_stage = 2 THEN COALESCE(si.remaining_qty) ELSE 0 END) as stk_qty'),
                 DB::raw('SUM(CASE WHEN si.roll_stage = 3 THEN COALESCE(si.remaining_qty) ELSE 0 END) as lft_qty'),
                 DB::raw('SUM(si.remaining_qty) as rem_qty'),
-                DB::raw('SUM(d.qty) as receive_qty')
+                DB::raw('SUM(d.qty) as receive_qty'),
+                DB::raw('SUM(d.qty - IFNULL(si.qty, 0)) + SUM(si.remaining_qty) as store_in_hand')
             ])
             ->leftJoin('mbm_store_inventory.gate_in_details as gd', 'gd.gate_in_id', '=', 'g.id')
             ->leftJoin('mbm_store_inventory.st_accessories_details as d', function($join) {

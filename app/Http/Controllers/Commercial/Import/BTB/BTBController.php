@@ -1175,7 +1175,13 @@ class BTBController extends Controller
             ->where([['pim.tt_foc_type',3],['sc.file_no_id',$file_id],['pim.btb_status','<>',1]]);//RTGS PI
         })
         ->when($lc_type == 6, function($q) use ($file_id){
-            $q->where('pim.tt_foc_type',0)->where('pim.pi_type',4)->where([['sc.file_no_id',$file_id],['pim.btb_status','<>',1]]);//Others PI
+            $q->where('pim.tt_foc_type',0)
+            ->where('pim.pi_type',4)
+            ->where('pim.btb_status','<>',1)
+            ->where(function($f) use ($file_id){
+                $f->where('sc.file_no_id',$file_id)->orWhere('pim.file_id',$file_id);
+            });
+            // ->where([['sc.file_no_id',$file_id],['pim.btb_status','<>',1]]);//Others PI
         })
         ->when($lc_type == 7, function($q){
             $q->where('pim.tt_foc_type',0)->where('pim.pi_type',5)->where([['pim.btb_status','<>',1]]);

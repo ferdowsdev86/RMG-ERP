@@ -1741,6 +1741,7 @@ class OrderController extends Controller
         $orderPoQty = DB::table('mr_purchase_order')
             ->select('mr_order_entry_order_id as order_id', DB::raw('SUM(po_qty) as qty'))
             ->whereIn('mr_order_entry_order_id', $ordIds)
+            ->whereNotIn('po_status', [3])
             ->groupBy('mr_order_entry_order_id')
             ->pluck('qty', 'order_id');
         $booking = DB::table('mr_booking')

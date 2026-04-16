@@ -2101,6 +2101,7 @@ class StoreIssueController extends Controller
                 ->whereNotNull('inv.acc_code')
                 ->where('inv.unit_id', $request->unit_id)
                 ->where('inv.order_id', $request->order_id)
+                ->where('inv.lock_status', 0)
                 ->get();
                 // if(isset($request->type) && $request->type != null) {
                 //     $queryStock->where('item_type', $request->type);
@@ -3741,7 +3742,7 @@ class StoreIssueController extends Controller
                         if(count($iRollInfo) == 0){
                             continue;
                         }
-                        
+
                         // Check if total issue quantity meets the condition and add to issueData
                         if ($reqRow->qty >= $tIssueQty || $totalIssCount == $issuekey) {
                             $issueData[] = [

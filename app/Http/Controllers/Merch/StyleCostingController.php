@@ -40,12 +40,14 @@ class StyleCostingController extends Controller
     {
         try {
             $input = $request->all();
+            // dd($id);
             $data['id'] = $id;
-            $style = Style::getStyleIdWiseStyleInfo($id, ['stl_id', 'mr_buyer_b_id', 'stl_type', 'stl_no', 'stl_product_name', 'stl_smv', 'bom_status', 'costing_status', 'stl_description', 'prd_type_id']);
+            $style = Style::getStyleIdWiseStyleInfo($id, ['stl_id', 'mr_buyer_b_id', 'stl_type', 'stl_no', 'stl_product_name', 'stl_smv', 'bom_status', 'costing_status', 'stl_description', 'prd_type_id', 'costing_consumption']);
             if($style == null){
                 toastr()->error("Style Not Found!");
                 return back();
             }
+
             $buyer = buyer_by_id();
             $productType = product_type_by_id();
             $style->buyer_name = $buyer[$style->mr_buyer_b_id]->b_name??'';
@@ -130,6 +132,7 @@ class StyleCostingController extends Controller
     {
         $data['type'] = 'error';
         $input = $request->all();
+        // dd($input);
         try {
             $id = $request->stl_id;
             $parent_stl_id = $request->parent_stl_id??$request->stl_id;
@@ -172,6 +175,7 @@ class StyleCostingController extends Controller
                         $color->text = $getColor[$q->clr_id]->clr_name??'';
                     }
                     $q->item_name = $items[$q->mr_cat_item_id]->item_name??'';
+                    $q->ref_item = $items[$q->mr_cat_item_id]->ref_item??'';
                     $itemDepends = $items[$q->mr_cat_item_id]->dependent_on??0;
                     $q->depends_on = $q->depends_on??$itemDepends;
                     $q->supplier = $supplier;

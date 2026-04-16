@@ -407,6 +407,10 @@
 		                    					<input type="text" class="form-control" v-model="newItem.extra_percent" @input="calPerValue('newItem')">
 		                    					<label for="size">Extra (%)</label>
 		                    				</div>
+		                    				<div v-if="newItem.ref_item == 'fabric'" class="info-box1 has-float-text">
+		                                		<a data-toggle="tooltip" data-placement="top" title="CAD Costing Consumption" data-original-title="CAD Costing Consumption"  class="number fwb">{{ params.style?.costing_consumption || 'Not Set' }}</a>
+		                                		<p>CAD Consumption</p>
+											</div>
 		                    			</div>
 		                    			<div class="col">
 		                    				<div class="form-group has-float-label has-required">
@@ -589,6 +593,11 @@
 		                    					<input type="text" class="form-control" v-model="upItem.extra_percent" @input="calPerValue('upItem')">
 		                    					<label for="size">Extra (%)</label>
 		                    				</div>
+		                    				
+		                    				<div v-if="upItem.ref_item == 'fabric'" class="info-box1 has-float-text">
+		                                		<a data-toggle="tooltip" data-placement="top" title="CAD Costing Consumption" data-original-title="CAD Costing Consumption"  class="number fwb">{{ params.style?.costing_consumption }}</a>
+		                                		<p>CAD Consumption</p>
+											</div>
 		                    			</div>
 		                    			<div class="col">
 		                    				<div class="form-group has-float-label has-required">
@@ -929,6 +938,10 @@
 	        		this.newItem.mcat_id = item.item.mcat_id;
 	        		this.newItem.item_name = item.item.item_name;
 	        		this.newItem.depends_on = item.item.dependent_on;
+	        		this.newItem.ref_item = item.item.ref_item;
+	        		if(this.newItem.ref_item == 'fabric' && parseFloat(this.params.style.costing_consumption) > 0) {
+	        			this.newItem.consumption = this.params.style.costing_consumption;
+	        		}
 	        	}
 	        	
 		    },
@@ -1389,6 +1402,14 @@
     }
     .iq-top-navbar {
 	   z-index: 0 !important;
+	}
+	.has-float-text {
+		position: relative;
+    	width: 145px;
+	}
+
+	.has-float-text p {
+		top: -7px;
 	}
 
 </style>

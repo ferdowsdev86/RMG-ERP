@@ -26,7 +26,7 @@ class CADBulkConsumptionAssignController extends Controller
     public function dataTable(Request $request)
     {
         $query = OrderEntry::with(['style','color_bulk_consumption'])
-                ->whereHas('po_list')
+                // ->whereHas('po_list')
                 ->whereNoTNull('order_delivery_date')
                 ->where('order_qty', '>', 0)
                 ->where('order_type',1)
@@ -223,6 +223,14 @@ class CADBulkConsumptionAssignController extends Controller
             ->where('po.mr_order_entry_order_id',$order_id)
             ->select('c.clr_id','c.clr_name','c.clr_code','c.clr_addt_name')
             ->get();
+            if(count($order_colors) == 0) {
+                $order_colors = DB::table('mr_style_color as s')
+                    ->join('mr_order_entry as o', 's.stl_id', 'o.mr_style_stl_id')
+                    ->join('mr_material_color as c','s.clr_id','c.clr_id')
+                    ->where('o.order_id',$order_id)
+                    ->select('c.clr_id','c.clr_name','c.clr_code','c.clr_addt_name')
+                    ->get();
+            }
 
             // dd($order_colors);
             $total_po = count($order_colors);

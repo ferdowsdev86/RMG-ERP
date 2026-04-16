@@ -1364,7 +1364,7 @@ class ReportBuilderController extends Controller
     protected function styleDetailsReportData($input)
     {
         $wash_types = $this->style_wash_types();
-        // dd($wash_types);
+        // dd($input);
         $year = '';
         if (isset($input['date_type'])) {
             if ($input['date_type'] == 'year') {
@@ -1378,6 +1378,7 @@ class ReportBuilderController extends Controller
                 'b.se_name as season','a.costing_status','a.bom_status',
                 'd.b_name as buyer',
                 'a.gender',
+                'a.costing_consumption as cad_consumption',
                 'f.prd_type_name as product_type',
                 'g.br_name as brand',
                 'h.gmt_name as garment_type',
@@ -1404,29 +1405,28 @@ class ReportBuilderController extends Controller
                     ->where('wsh.mr_operation_opr_id', 9)
                     ->where('wsh.opr_type', 2);
             })
-
-        // ->leftJoin('mr_style_operation_n_cost as wsh', 'a.stl_id', '=', 'wsh.mr_style_stl_id')
             ->where('stl_status', '=', 0)
-            ->when(isset($input['buyer']) && count($input['buyer']) > 0, function ($q) use ($input) {
+            ->when(!empty($input['buyer']), function ($q) use ($input) {
                 $q->whereIn('a.mr_buyer_b_id', $input['buyer']);
             })
-            ->when(isset($input['product_type']) && count($input['product_type']) > 0, function ($q) use ($input) {
+            ->when(!empty($input['product_type']) && is_array($input['product_type']), function ($q) use ($input) {
                 $q->whereIn('a.prd_type_id', $input['product_type']);
             })
-            ->when(isset($input['garment_type']) && count($input['garment_type']) > 0, function ($q) use ($input) {
+            ->when(!empty($input['garment_type']) && is_array($input['garment_type']), function ($q) use ($input) {
                 $q->whereIn('a.gmt_id', $input['garment_type']);
             })
-            ->when(isset($input['brand']) && count($input['brand']) > 0, function ($q) use ($input) {
+            ->when(!empty($input['brand']) && is_array($input['brand']), function ($q) use ($input) {
                 $q->whereIn('a.mr_brand_br_id', $input['brand']);
             })
-            ->when(isset($input['style']) && count($input['style']) > 0, function ($q) use ($input) {
-                $q->whereIn('a.stl_id', $input['style']);
+            ->when(!empty($input['style']), function ($q) use ($input) {
+                $q->where('a.stl_id', $input['style']);
             })
             ->when($year, function ($q) use ($year) {
                 $q->where('a.stl_year', $year);
             })
             ->orderby('a.stl_year', 'desc')
             ->get();
+        // dd($styles);
         $stlIds = collect($styles)->pluck('stl_id');
         // $styleFOB = DB::table('mr_stl_bom_other_costing')
         //     ->whereIn('mr_style_stl_id', $stlIds)
@@ -1765,6 +1765,24 @@ class ReportBuilderController extends Controller
         ->distinct()
         ->groupBy('order_id', 'pt_daily_line_target_id');
 
+        // order wise cad consumption
+        $ordCadCons = DB::table('order_color_consumption as oc')
+            ->leftJoin('mr_cat_item as i', function ($join) {
+                $join->on('oc.item_id', '=', 'i.id');
+            })
+            ->select(
+                'oc.order_id',
+                DB::raw('AVG(oc.bulk_consumption) as consumption')
+            )
+            ->whereIn('oc.order_id', $order_ids)
+            ->where(function ($query) {
+                $query->where('i.ref_item', '=', 'fabric')
+                      ->orWhereNull('oc.item_id');
+            })
+            ->groupBy('oc.order_id')
+            ->pluck('consumption', 'oc.order_id');;
+        // dd($ordCadCons);
+
         // Main query to sum hours and workers
         $order_productions = DB::table('pt_sewing_daily_line_targets as lt')
         ->joinSub($uniqueLineTargets, 'unique_line_targets', function ($join) {
@@ -1834,7 +1852,7 @@ class ReportBuilderController extends Controller
         $orderPoQty = PurchaseOrder::orderWisePoQty();
         $unitsSortingOrder = ['MBM' => 1,'CEIL'=>2,'AQL'=>3,'GSL'=>4];
         $report_data = collect($erpOrders)->map(function ($q) use ($styleFob, $orderFob, $washCost, $wash_types, $input,$orderPoQty,$oracleOrdersFile,
-        $sales_contact_info,$units,$brands,$buyers,$seasons, $productType, $gmtType,$order_productions,$unitsSortingOrder, $getUser) {
+        $sales_contact_info,$units,$brands,$buyers,$seasons, $productType, $gmtType,$order_productions,$unitsSortingOrder, $getUser, $ordCadCons) {
             // $q->cm =  $q->cm != null ? $q->cm : $styleFob[$q->stl_id]->styleCM ?? 0;
             // $q->total_fob = $styleFob[$q->stl_id]->styleFob ?? 0;
             $q->unit = isset($units[$q->unit]) ? $units[$q->unit]['hr_unit_short_name'] : $q->unit;
@@ -1872,6 +1890,7 @@ class ReportBuilderController extends Controller
             $q->working_hour =$order_productions[$q->order_id]->working_hour ?? 0;
             $q->available_minute = $available_minute;
             $q->epm = number_format($epm,4,'.','');
+            $q->cad_consumption = number_format($ordCadCons[$q->order_id], 3, '.', '')??0;
             $q->created_by = $getUser[$q->created_by]??null;
             // dd(($order_productions[$q->order_id]->manpower ?? 0),($order_productions[$q->order_id]->working_hour ?? 0), $q->total_order_cm,$available_minute);
             if(isset($q->stl_id))

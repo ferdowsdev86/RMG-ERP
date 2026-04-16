@@ -1877,6 +1877,7 @@ export default {
                     { sl: 21, name: "wash_type" },
                     { sl: 22, name: "total_fob" },
                     { sl: 23, name: "sah" },
+                    { sl: 24, name: "cad_consumption" },
                     { sl: 24, name: "style_description" },
                     { sl: 25, name: "lsa_status" },
                     { sl: 26, name: "created_at" },

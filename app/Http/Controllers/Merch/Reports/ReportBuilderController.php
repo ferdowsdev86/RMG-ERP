@@ -1765,6 +1765,24 @@ class ReportBuilderController extends Controller
         ->distinct()
         ->groupBy('order_id', 'pt_daily_line_target_id');
 
+        // order wise cad consumption
+        $ordCadCons = DB::table('order_color_consumption as oc')
+            ->leftJoin('mr_cat_item as i', function ($join) {
+                $join->on('oc.item_id', '=', 'i.id');
+            })
+            ->select(
+                'oc.order_id',
+                DB::raw('AVG(oc.bulk_consumption) as consumption')
+            )
+            ->whereIn('oc.order_id', $order_ids)
+            ->where(function ($query) {
+                $query->where('i.ref_item', '=', 'fabric')
+                      ->orWhereNull('oc.item_id');
+            })
+            ->groupBy('oc.order_id')
+            ->pluck('consumption', 'oc.order_id');;
+        // dd($ordCadCons);
+
         // Main query to sum hours and workers
         $order_productions = DB::table('pt_sewing_daily_line_targets as lt')
         ->joinSub($uniqueLineTargets, 'unique_line_targets', function ($join) {
@@ -1834,7 +1852,7 @@ class ReportBuilderController extends Controller
         $orderPoQty = PurchaseOrder::orderWisePoQty();
         $unitsSortingOrder = ['MBM' => 1,'CEIL'=>2,'AQL'=>3,'GSL'=>4];
         $report_data = collect($erpOrders)->map(function ($q) use ($styleFob, $orderFob, $washCost, $wash_types, $input,$orderPoQty,$oracleOrdersFile,
-        $sales_contact_info,$units,$brands,$buyers,$seasons, $productType, $gmtType,$order_productions,$unitsSortingOrder, $getUser) {
+        $sales_contact_info,$units,$brands,$buyers,$seasons, $productType, $gmtType,$order_productions,$unitsSortingOrder, $getUser, $ordCadCons) {
             // $q->cm =  $q->cm != null ? $q->cm : $styleFob[$q->stl_id]->styleCM ?? 0;
             // $q->total_fob = $styleFob[$q->stl_id]->styleFob ?? 0;
             $q->unit = isset($units[$q->unit]) ? $units[$q->unit]['hr_unit_short_name'] : $q->unit;
@@ -1872,6 +1890,7 @@ class ReportBuilderController extends Controller
             $q->working_hour =$order_productions[$q->order_id]->working_hour ?? 0;
             $q->available_minute = $available_minute;
             $q->epm = number_format($epm,4,'.','');
+            $q->cad_consumption = number_format($ordCadCons[$q->order_id], 3, '.', '')??0;
             $q->created_by = $getUser[$q->created_by]??null;
             // dd(($order_productions[$q->order_id]->manpower ?? 0),($order_productions[$q->order_id]->working_hour ?? 0), $q->total_order_cm,$available_minute);
             if(isset($q->stl_id))

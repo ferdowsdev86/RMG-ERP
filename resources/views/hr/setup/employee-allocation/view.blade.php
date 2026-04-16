@@ -138,7 +138,7 @@
                     size: A4 portrait;
                     margin: 0.3cm;
                 }
-                
+
 
                 /* Hide non-printable elements */
                 .no-print,
@@ -344,6 +344,20 @@
     <div class="main-content bg-white">
         <div class="main-content-inner">
             <div class="page-content">
+                <div class="row mt-4 no-print">
+                    <div class="col-md-12 text-center">
+                        <a href="{{ route('incentive.allocations.list') }}" class="btn btn-primary btn-lg px-5 py-3">
+                            <i class="fa fa-arrow-left"></i> Back to List
+                        </a>
+                        <button type="button" class="btn btn-success btn-lg px-5 py-3" onclick="window.print()">
+                            <i class="fa fa-print"></i> Print Report
+                        </button>
+                        <a href="{{ route('incentive.allocations.sheet', $incentiveData->id) }}"
+                            class="btn btn-warning btn-lg px-5 py-3">
+                            <i class="fa fa-file"></i> Sheet View
+                        </a>
+                    </div>
+                </div>
 
                 <div class="header-section">
                     <div class="text-center">
@@ -503,7 +517,9 @@
                             $decimal = round(($grandTotalAmount - $whole) * 100);
                         @endphp
 
-                        <div class="text-left" style="margin-top:10px; font-size: 16px; border: 1px solid #000; padding: 10px; border-radius: 5px;"><strong>Inwords</strong> :
+                        <div class="text-left"
+                            style="margin-top:10px; font-size: 16px; border: 1px solid #000; padding: 10px; border-radius: 5px;">
+                            <strong>Inwords</strong> :
                             {{ numberToWords($whole) }} Taka
                             @if ($decimal > 0)
                                 and {{ numberToWords($decimal) }} Paisa
@@ -541,24 +557,6 @@
                             </div>
 
                         </div>
-
-                        <div class="row mt-4 no-print">
-                            <div class="col-md-12 text-center">
-                                <a href="{{ route('incentive.allocations.list') }}"
-                                    class="btn btn-primary btn-lg px-5 py-3">
-                                    <i class="fa fa-arrow-left"></i> Back to List
-                                </a>
-                                <button type="button" class="btn btn-success btn-lg px-5 py-3" onclick="window.print()">
-                                    <i class="fa fa-print"></i> Print Report
-                                </button>
-                                <a href="{{ route('incentive.allocations.sheet', $incentiveData->id) }}"
-                                    class="btn btn-warning btn-lg px-5 py-3">
-                                    <i class="fa fa-file"></i> Sheet View
-                                </a>
-                            </div>
-                        </div>
-
-
                     </div>
                 </div>
             </div>

@@ -576,7 +576,7 @@ class StyleService
                 }
                 $value['sl'] = $key + 1;
                 // $value['precost_value'] = $value['total'];
-                unset($value['item_name'], $value['mcat_id'], $value['color'], $value['supplier'], $value['article'], $value['unit_of_measurement'], $value['extra_qty'], $value['unit_consumption'], $value['total'], $value['qty']);
+                unset($value['item_name'], $value['mcat_id'], $value['color'], $value['supplier'], $value['article'], $value['unit_of_measurement'], $value['extra_qty'], $value['unit_consumption'], $value['total'], $value['qty'], $value['ref_item']);
 
                 if (isset($value['id']) && $value['id'] != null) {
                     // update

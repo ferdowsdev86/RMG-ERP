@@ -11,6 +11,13 @@ use App\Models\PmsModels\CoaOb;
 use App\Models\PmsModels\SupplierLedgers;
 class TrialBalanceController extends Controller
 {
+    private $opening_date = '2024-11-01';
+    private $unit_id = null;
+    private $from_date = null;
+    private $to_date = null;
+    private $retained_earning_coa_id = 1105;//Retained Earning
+    private $group_id = [156, 157, 164, 167, 190, 191, 192, 193, 194, 195, 201, 202, 203, 204, 205, 206, 207, 211, 213, 214, 215, 217, 218, 219, 221];
+
     public function __construct()
     {
         ini_set('zlib.output_compression', 1);
@@ -30,7 +37,388 @@ class TrialBalanceController extends Controller
         }
     }
 
-    public function report_data(Request $request){
+    public function report_data(Request $request)
+    {
+        $this->unit_id   = $request->unit_id;
+        $this->from_date = isset($request->dateRange[0]) && !empty($request->dateRange[0]) && $request->dateRange[0] !== 'null'
+            ? date('Y-m-d', strtotime($request->dateRange[0])) 
+            : null;
+        $this->to_date = isset($request->dateRange[1]) && !empty($request->dateRange[1]) && $request->dateRange[1] !== 'null'
+            ? date('Y-m-d', strtotime($request->dateRange[1])) 
+            : null;
+
+        $leadgers = DB::table('pms.chart_of_accounts as coa')
+            ->join('pms.account_groups as accg', 'accg.id', 'coa.account_group_id')
+            ->select(
+                'coa.id', 
+                'coa.name', 
+                'coa.code',
+                'coa.account_group_id',
+                'accg.name as account_group_name',
+                'accg.code as account_group_code',
+                DB::raw("LEFT(coa.code,1) as ledger_group_code"),
+                DB::raw("(CASE 
+                WHEN LEFT(coa.code,1) = '1' THEN 'D'
+                WHEN LEFT(coa.code,1) = '2' THEN 'C'
+                WHEN LEFT(coa.code,1) = '3' THEN 'C'
+                WHEN LEFT(coa.code,1) = '4' THEN 'C'
+                WHEN LEFT(coa.code,1) = '5' THEN 'D' 
+                END) as ledger_type")
+            )
+            ->when(!empty($this->unit_id) && $this->unit_id != -1, function($query){
+                $unit_id = $this->unit_id;
+
+                $query->where(function($q) use ($unit_id) {
+                    $q->whereNull('coa.unit_id')
+                    ->orWhereIn('coa.unit_id', (array) $unit_id);
+                });
+            })
+            ->whereNotNull('coa.code')
+            ->whereNotIn('coa.id', [1080])
+            ->orderBy('coa.code', 'asc')
+            ->get()
+            ->groupBy(function ($row) {
+                return in_array($row->account_group_id, $this->group_id)
+                    ? 'group_' . $row->account_group_id   // merge by group
+                    : 'coa_' . $row->id;                 // keep individual
+            })
+            ->map(function ($items) {
+                $first = $items->first();
+                $isGrouped = in_array($first->account_group_id, $this->group_id);
+                return (object) [
+                    'coa_id' => $isGrouped  ? $first->account_group_id  : $first->id,
+                    'coa_name' => $isGrouped ? $first->account_group_name : $first->name,
+                    'coa_code' => $isGrouped ? $first->account_group_code : $first->code,
+                    'account_group_code' => $first->account_group_code,
+                    'account_group_name' => $first->account_group_name,
+                    'account_group_id' => $first->account_group_id,
+                    'ledger_type' => $first->ledger_type,
+                    'ledger_group_code' => $first->ledger_group_code,
+                ];
+            })->values();
+
+        $ret_earning_amount = $this->retain_earning_amount();
+        $opening_amounts = $this->opening_amount();
+        $transactions = $this->transactions();
+// dd($leadgers->groupBy('coa_code')['1020802'], $opening_amounts['1020802']);
+        $reportRows = $leadgers->map(function ($ledger) use ($opening_amounts, $transactions, $ret_earning_amount) {
+            $gkey = $ledger->coa_id.'_'.$ledger->coa_code;
+            $openingAmount = round((float) optional($opening_amounts->get($gkey))->opening_amount,2);
+
+            $transaction = $transactions->get($gkey);
+            $transactionDebit = round((float) optional($transaction)->debit_amount,2);
+            $transactionCredit = round((float) optional($transaction)->credit_amount,2);
+
+            // correct signed transaction by ledger nature
+            $transactionAmount = round($this->getNetAmountByLedgerType(
+                $transactionDebit,
+                $transactionCredit,
+                $ledger->ledger_type
+            ),2);
+
+            // retained earnings add into retained earnings ledger/group only
+            if ((int) $ledger->coa_id === (int) $this->retained_earning_coa_id) {
+                $openingAmount += $ret_earning_amount;
+                // $openingAmount = 0;
+            }
+
+            $closingAmount = round($openingAmount + $transactionAmount,2);
+
+            $openingSplit = $this->splitDebitCredit($openingAmount, $ledger->ledger_type);
+            $closingSplit = $this->splitDebitCredit($closingAmount, $ledger->ledger_type);
+
+            return (object) [
+                'coa_id' => $ledger->coa_id,
+                'coa_name' => $ledger->coa_name,
+                'coa_code' => $ledger->coa_code,
+                'group_code' => $ledger->account_group_code ?? null,
+                'group_name' => $ledger->account_group_name ?? null,
+                'account_group_id' => $ledger->account_group_id,
+                'ledger_type' => $ledger->ledger_type,
+                'ledger_group_code' => $ledger->ledger_group_code,
+
+                'opening_amount' => $openingAmount,
+                'opening_debit' => round($openingSplit['debit'],2),
+                'opening_credit' => round($openingSplit['credit'],2),
+
+                'transaction_amount' => $transactionAmount,
+                'transaction_debit' => round($transactionDebit,2),
+                'transaction_credit' => round($transactionCredit,2),
+
+                'closing_amount' => $closingAmount,
+                'closing_debit' => round($closingSplit['debit'],2),
+                'closing_credit' => round($closingSplit['credit'],2),
+            ];
+        });
+
+        // dd($reportRows->where('ledger_group_code',5)->sum('transaction_debit'),$reportRows->where('ledger_group_code',5)->sum('transaction_credit'));
+
+        $grandTotal = [
+            'opening_debit'      => round($reportRows->sum('opening_debit'), 2),
+            'opening_credit'     => round($reportRows->sum('opening_credit'), 2),
+            'transaction_debit'  => round($reportRows->sum('transaction_debit'), 2),
+            'transaction_credit' => round($reportRows->sum('transaction_credit'), 2),
+            'closing_debit'      => round($reportRows->sum('closing_debit'), 2),
+            'closing_credit'     => round($reportRows->sum('closing_credit'), 2),
+        ];
+
+        return response()->json([
+            'data' => $reportRows,
+            'grand_total' => $grandTotal,
+            'start_date' => $this->from_date,
+            'end_date' => $this->to_date,
+            'unit_name' => implode(',',DB::table('hr_unit')->whereIn('hr_unit_id',$this->unit_id)->pluck('hr_unit_name')->toArray()),
+            'genrated_at' => date('d F, Y h:i: A'),
+        ]);
+    }
+
+    private function retain_earning_amount()
+    {
+        return DB::table('pms.entry_items as ei')
+            ->join('pms.entries as e', 'e.id', '=', 'ei.entry_id')
+            ->join('pms.chart_of_accounts as coa', 'coa.id', '=', 'ei.chart_of_account_id')
+            ->whereRaw('e.date >= ? AND e.date < ?', [$this->opening_date, $this->from_date])
+            ->whereIn(DB::raw('LEFT(coa.code,1)'), ['4','5'])
+            ->when(!empty($this->unit_id) && $this->unit_id != -1, function($q){
+                $q->whereIn('e.unit_id', $this->unit_id);
+            })
+            ->selectRaw("
+                SUM(
+                    CASE 
+                        WHEN LEFT(coa.code,1) = '4'
+                        THEN CASE 
+                                WHEN ei.debit_credit = 'C' THEN ei.amount
+                                ELSE -ei.amount
+                            END
+
+                        WHEN LEFT(coa.code,1) = '5'
+                        THEN CASE 
+                                WHEN ei.debit_credit = 'D' THEN -ei.amount
+                                ELSE ei.amount
+                            END
+                    END
+                ) as retained_amount
+            ")
+            ->value('retained_amount');
+    }
+
+    private function opening_amount()
+    {
+        $coa_opening_balances = DB::table('pms.coa_opening_balances as cob')
+            ->leftJoin('pms.chart_of_accounts as coa', 'cob.coa_id', 'coa.id')
+            ->leftJoin('pms.account_groups as accg', 'accg.id', 'coa.account_group_id')
+            ->select(
+                 'coa.id','coa.name','coa.code','cob.coa_id','coa.account_group_id','accg.name as account_group_name','accg.code as account_group_code',
+                 DB::raw("LEFT(coa.code,1) as ledger_group_code"),
+                DB::raw("SUM(CASE 
+                WHEN LEFT(coa.code,1) = '1' AND cob.balance_type = 'D' THEN cob.amount
+                WHEN LEFT(coa.code,1) = '2' AND cob.balance_type = 'C' THEN cob.amount
+                WHEN LEFT(coa.code,1) = '3' AND cob.balance_type = 'C' THEN cob.amount
+                WHEN LEFT(coa.code,1) = '4' AND cob.balance_type = 'C' THEN cob.amount
+                WHEN LEFT(coa.code,1) = '5' AND cob.balance_type = 'D' THEN cob.amount 
+                ELSE -cob.amount
+                END) as opening_amount"),
+                DB::raw("(CASE 
+                WHEN LEFT(coa.code,1) = '1' THEN 'D'
+                WHEN LEFT(coa.code,1) = '2' THEN 'C'
+                WHEN LEFT(coa.code,1) = '3' THEN 'C'
+                WHEN LEFT(coa.code,1) = '4' THEN 'C'
+                WHEN LEFT(coa.code,1) = '5' THEN 'D' 
+                END) as ledger_type")
+            )
+            ->when(!empty($this->unit_id) && $this->unit_id != -1, function($q){
+                $q->whereIn('cob.unit_id', $this->unit_id);
+            })
+            ->where('cob.amount', '>', 0)
+            ->groupBy('cob.coa_id')
+            ->get();
+
+        $dateRangeOpeningBalance = DB::table('pms.chart_of_accounts as coa')
+        ->leftJoin('pms.account_groups as accg', 'accg.id', 'coa.account_group_id')
+            ->select(
+               'coa.id','coa.name','coa.code','coa.account_group_id','accg.name as account_group_name',
+               'accg.code as account_group_code',
+                DB::raw("LEFT(coa.code,1) as ledger_group_code"),
+                DB::raw("CAST(ROUND(SUM(CASE 
+                        WHEN LEFT(coa.code,1) = '1' AND ei.debit_credit = 'D' THEN ei.amount
+                        WHEN LEFT(coa.code,1) = '2' AND ei.debit_credit = 'C' THEN ei.amount
+                        WHEN LEFT(coa.code,1) = '3' AND ei.debit_credit = 'C' THEN ei.amount
+                        WHEN LEFT(coa.code,1) = '4' THEN 0
+                        WHEN LEFT(coa.code,1) = '5' THEN 0
+                        ELSE -ei.amount
+                    END), 2) AS DECIMAL(25,2)) as opening_amount"),
+                DB::raw("(CASE 
+                WHEN LEFT(coa.code,1) = '1' THEN 'D'
+                WHEN LEFT(coa.code,1) = '2' THEN 'C'
+                WHEN LEFT(coa.code,1) = '3' THEN 'C'
+                WHEN LEFT(coa.code,1) = '4' THEN 'C'
+                WHEN LEFT(coa.code,1) = '5' THEN 'D' 
+                END) as ledger_type")
+            )
+            ->leftJoin('pms.entry_items as ei', 'coa.id', 'ei.chart_of_account_id')
+            ->leftJoin('pms.entries as e','ei.entry_id', 'e.id')
+            ->whereRaw('e.date >= ? AND e.date < ?', [$this->opening_date, $this->from_date])
+            ->when(!empty($this->unit_id) && $this->unit_id != -1, function($q){
+                $q->whereIn('e.unit_id', $this->unit_id);
+            })
+            ->groupBy('coa.id', 'coa.name', 'coa.code','coa.account_group_id','accg.name','accg.code')
+            ->get();
+
+        $rows = $coa_opening_balances->concat($dateRangeOpeningBalance);
+
+        $opening_amount = $rows
+            ->groupBy(function ($row) {
+                return in_array($row->account_group_id, $this->group_id)
+                    ? 'group_' . $row->account_group_id   // merge by group
+                    : 'coa_' . $row->id;                 // keep individual
+            })
+            ->map(function ($items) {
+
+                $first = $items->first();
+
+                $isGrouped = in_array($first->account_group_id, $this->group_id);
+
+                return (object) [
+                    'coa_id' => $isGrouped 
+                                ? $first->account_group_id
+                                : $first->id, 
+                    'coa_code' => $isGrouped 
+                                ? $first->account_group_code
+                                : $first->code, 
+
+                    'coa_name' => $isGrouped
+                                ? $first->account_group_name
+                                : $first->name,
+
+                    'account_group_id' => $first->account_group_id,
+
+                    'gkey' => ($isGrouped ? $first->account_group_id : $first->id).'_'.($isGrouped ? $first->account_group_code : $first->code),
+
+                    'opening_amount' => number_format($items->sum(function ($r) {
+                        return (float) $r->opening_amount;
+                    }),2,'.',''),
+
+                    'ledger_type' => $first->ledger_type,
+                    'ledger_group_code' => $first->ledger_group_code,
+                ];
+            })
+            ->keyBy('gkey');
+        // dd($opening_amount);
+        return $opening_amount;
+    }
+
+    private function transactions()
+    {
+        return DB::table('pms.chart_of_accounts as coa')
+        ->leftJoin('pms.account_groups as accg', 'accg.id', '=', 'coa.account_group_id')
+        ->leftJoin('pms.entry_items as ei', 'coa.id', '=', 'ei.chart_of_account_id')
+        ->leftJoin('pms.entries as e', 'ei.entry_id', '=', 'e.id')
+        ->select(
+            'coa.id',
+            'coa.name',
+            'coa.code',
+            'coa.account_group_id',
+            'accg.name as account_group_name',
+            'accg.code as account_group_code',
+            DB::raw("LEFT(coa.code,1) as ledger_group_code"),
+            DB::raw("
+                CASE
+                    WHEN LEFT(coa.code,1) = '1' THEN 'D'
+                    WHEN LEFT(coa.code,1) = '2' THEN 'C'
+                    WHEN LEFT(coa.code,1) = '3' THEN 'C'
+                    WHEN LEFT(coa.code,1) = '4' THEN 'C'
+                    WHEN LEFT(coa.code,1) = '5' THEN 'D'
+                END as ledger_type
+            "),
+            DB::raw("SUM(CASE WHEN ei.debit_credit = 'D' THEN ei.amount ELSE 0 END) as debit_amount"),
+            DB::raw("SUM(CASE WHEN ei.debit_credit = 'C' THEN ei.amount ELSE 0 END) as credit_amount")
+        )
+        ->whereBetween('e.date', [$this->from_date, $this->to_date])
+        ->when(!empty($this->unit_id) && $this->unit_id != -1, function ($q) {
+            $q->whereIn('e.unit_id', $this->unit_id);
+        })
+        ->groupBy(
+            'coa.id',
+            'coa.name',
+            'coa.code',
+            'coa.account_group_id',
+            'accg.name',
+            'accg.code'
+        )
+        ->get()
+        ->groupBy(function ($row) {
+            return in_array($row->account_group_id, $this->group_id)
+                ? 'group_' . $row->account_group_id
+                : 'coa_' . $row->id;
+        })
+        ->map(function ($items) {
+            $first = $items->first();
+            $isGrouped = in_array($first->account_group_id, $this->group_id);
+
+            $totalDebit = $items->sum(function ($r) {
+                return (float) $r->debit_amount;
+            });
+
+            $totalCredit = $items->sum(function ($r) {
+                return (float) $r->credit_amount;
+            });
+
+            return (object) [
+                'coa_id' => $isGrouped ? $first->account_group_id : $first->id,
+                'coa_name' => $isGrouped ? $first->account_group_name : $first->name,
+                'coa_code' => $isGrouped ? $first->account_group_code : $first->code,
+                'account_group_id' => $first->account_group_id,
+
+                'gkey' => ($isGrouped ? $first->account_group_id : $first->id).'_'.($isGrouped ? $first->account_group_code : $first->code),
+
+                'debit_amount' => $totalDebit,
+                'credit_amount' => $totalCredit,
+
+                'amount' => $totalDebit - $totalCredit, // optional net amount
+                'ledger_type' => $first->ledger_type,
+                'ledger_group_code' => $first->ledger_group_code,
+            ];
+        })
+        ->keyBy('gkey');
+
+    }
+    private function getNetAmountByLedgerType($debit, $credit, $ledgerType)
+    {
+        $debit = (float) $debit;
+        $credit = (float) $credit;
+
+        if ($ledgerType === 'D') {
+            return $debit - $credit;
+        }
+
+        return $credit - $debit;
+    }
+    private function splitDebitCredit($amount, $ledgerType)
+    {
+        $amount = (float) $amount;
+
+        if ($amount == 0) {
+            return [
+                'debit' => 0,
+                'credit' => 0,
+            ];
+        }
+
+        if ($ledgerType === 'D') {
+            return [
+                'debit' => $amount > 0 ? abs($amount) : 0,
+                'credit' => $amount < 0 ? abs($amount) : 0,
+            ];
+        }
+
+        return [
+            'debit' => $amount < 0 ? abs($amount) : 0,
+            'credit' => $amount > 0 ? abs($amount) : 0,
+        ];
+    }
+
+
+    public function report_data2(Request $request){
         $unit_id   = $request->unit_id;
         $startDate = $request->from_date;
         $endDate   = $request->to_date;
@@ -71,33 +459,32 @@ class TrialBalanceController extends Controller
 
         // dd($trDebit, $trCredit, $ret_earnings);
 
-        // $ret_earnings = DB::table('pms.entry_items as ei')
-        //     ->join('pms.entries as e', 'e.id', '=', 'ei.entry_id')
-        //     ->join('pms.chart_of_accounts as coa', 'coa.id', '=', 'ei.chart_of_account_id')
-        //     ->whereRaw('e.date >= ? AND e.date < ?', ['2024-11-01', $startDate])
-        //     ->whereIn(DB::raw('LEFT(coa.code,1)'), ['4','5'])
-        //     ->when(!empty($unit_id) && !in_array(-1, $unit_id), function($q) use ($unit_id){
-        //         $q->whereIn('e.unit_id', $unit_id);
-        //     })
-        //     ->selectRaw("
-        //         SUM(
-        //             CASE 
-        //                 WHEN LEFT(coa.code,1) = '4'
-        //                 THEN CASE 
-        //                         WHEN ei.debit_credit = 'C' THEN ei.amount
-        //                         ELSE -ei.amount
-        //                     END
-
-        //                 WHEN LEFT(coa.code,1) = '5'
-        //                 THEN CASE 
-        //                         WHEN ei.debit_credit = 'D' THEN -ei.amount
-        //                         ELSE ei.amount
-        //                     END
-        //             END
-        //         ) as retained_amount
-        //     ")
-        //     ->value('retained_amount');
-// dd($ret_earnings);
+        $ret_earnings = DB::table('pms.entry_items as ei')
+            ->join('pms.entries as e', 'e.id', '=', 'ei.entry_id')
+            ->join('pms.chart_of_accounts as coa', 'coa.id', '=', 'ei.chart_of_account_id')
+            ->whereRaw('e.date >= ? AND e.date < ?', ['2024-11-01', $startDate])
+            ->whereIn(DB::raw('LEFT(coa.code,1)'), ['4','5'])
+            ->when(!empty($unit_id) && !in_array(-1, $unit_id), function($q) use ($unit_id){
+                $q->whereIn('e.unit_id', $unit_id);
+            })
+            ->selectRaw("
+                SUM(
+                    CASE 
+                        WHEN LEFT(coa.code,1) = '4'
+                        THEN CASE 
+                                WHEN ei.debit_credit = 'C' THEN ei.amount
+                                ELSE -ei.amount
+                            END
+                        WHEN LEFT(coa.code,1) = '5'
+                        THEN CASE 
+                                WHEN ei.debit_credit = 'D' THEN -ei.amount
+                                ELSE ei.amount
+                            END
+                    END
+                ) as retained_amount
+            ")
+            ->value('retained_amount');
+        dd($ret_earnings);
         // DB::table('pms.entries as e')
         // ->join('pms.entry_items as ei', 'ei.entry_id', 'e.id')
         // ->whereIn('ei.chart_of_account_id', $ex_rv_coas)
@@ -169,7 +556,7 @@ class TrialBalanceController extends Controller
         usort($leadger_heads, function($a1, $b1) {
             return strcasecmp($a1->code, $b1->code);
         });
-// dd(collect($leadger_heads)->where('id', 1105));
+        // dd(collect($leadger_heads)->where('id', 1105));
 
         $openingBalances2 = DB::table('pms.chart_of_accounts as coa')
         ->leftJoin('pms.account_groups as accg', 'accg.id', 'coa.account_group_id')
@@ -177,10 +564,10 @@ class TrialBalanceController extends Controller
                'coa.id','coa.name','coa.code','coa.account_group_id',
                 DB::raw("sum(
                 CASE
-        WHEN coa.id = 1105  AND ei.debit_credit = 'C' THEN  ei.amount
-        WHEN coa.id <> 1105 AND ei.debit_credit = 'D' THEN  ei.amount
-        ELSE -ei.amount
-    END) as op_bal")
+            WHEN coa.id = 1105  AND ei.debit_credit = 'C' THEN  ei.amount
+            WHEN coa.id <> 1105 AND ei.debit_credit = 'D' THEN  ei.amount
+            ELSE -ei.amount
+            END) as op_bal")
             )
             ->leftJoin('pms.entry_items as ei', 'coa.id', 'ei.chart_of_account_id')
             ->leftJoin('pms.entries as e','ei.entry_id', 'e.id')
@@ -192,7 +579,7 @@ class TrialBalanceController extends Controller
             ->groupBy('coa.id', 'coa.name', 'coa.code')
             ->get()
             ->keyBy('id');
-    // dd($openingBalances->where('id', 1105),$openingBalances2->where('id', 1105));
+        // dd($openingBalances->where('id', 1105),$openingBalances2->where('id', 1105));
         // Fetch transactions within the period
         $transactions = DB::table('pms.chart_of_accounts as coa')
             ->leftJoin('pms.entry_items as ei', 'coa.id', 'ei.chart_of_account_id')

@@ -1689,12 +1689,14 @@ class StoreIssueController extends Controller
                 $issueExSeg = json_decode('[' . $issueData->qty_seg_issue . ']', true);
                 foreach ($issueExSeg as $key => $segItem) {
                     foreach ($segItem as $key => $value) {
+                        if(isset($value['roll'])) {
+                            $issueSegData[$value['roll']] = [
+                                'roll' => $value['roll'],
+                                'qty' => $value['remaining_qty'],
+                                'issuing_qty' => $value['issuing_qty']??0,
+                            ];
+                        }
                         // dd($value);
-                        $issueSegData[$value['roll']] = [
-                            'roll' => $value['roll'],
-                            'qty' => $value['remaining_qty'],
-                            'issuing_qty' => $value['issuing_qty']??0,
-                        ];
                     }
                 }
             }

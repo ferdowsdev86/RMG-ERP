@@ -157,7 +157,7 @@ Route::prefix('/accounting')->as('accounting.')->group(function (){
     Route::resource('profit-loss','Myaccounting\ProfitLossController');//->middleware('permission:profit-loss|profit-loss-print|profit-loss-pdf|profit-loss-excel');
 
     Route::get('trial-balance','Myaccounting\TrialBalanceController@index')->middleware('permission:trial-balance');
-    Route::post('trial-balance-data','Myaccounting\TrialBalanceController@report_data')->middleware('permission:trial-balance');
+    Route::get('trial-balance-data','Myaccounting\TrialBalanceController@report_data')->middleware('permission:trial-balance');
 
     Route::get('trial-balance-with-cost-center','Myaccounting\TrialBalanceDetailsController@index');
     Route::post('trial-balance-with-cost-center-data','Myaccounting\TrialBalanceDetailsController@report_data');

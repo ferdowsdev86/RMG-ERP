@@ -76,6 +76,7 @@
                                     <th>Article</th>
                                     <th>Depends On</th>
                                     <th>Unit Cons.</th>
+                                    <th>CAD Cons.</th>
                                     <th>UOM</th>
                                     <th>Garments Qty</th>
                                     <th>Required Qty</th>
@@ -146,7 +147,7 @@
                                         <input type="text" class="form-control form-control-sm" v-model="search.art_name"
                                             placeholder="Search...">
                                     </td>
-                                    <td colspan="3"></td>
+                                    <td colspan="4"></td>
                                     <td class="font-weight-bold text-center text-black">{{ total_garments_qty }}</td>
                                     <td class="font-weight-bold text-center text-black">{{ total_required_qty }}</td>
                                     <td></td>
@@ -187,6 +188,11 @@
                                         <td>{{ item.art_name ?? 'N/A' }}</td>
                                         <td>{{ dependsOn(item.depends_on) }}</td>
                                         <td>{{ item.unit_consumption }}</td>
+                                        <td 
+                                          :class="{ 'bg-danger': item.mr_cat_item_mcat_id == '1' && Number(item.cad_consumption || 0) === 0 }"
+                                        >
+                                          {{ Number(item.cad_consumption || 0).toFixed(2) }}
+                                        </td>
                                         <td>{{ item.costing_uom }}</td>
                                         <td>{{ item.order_qty }}</td>
                                         <td>{{ item.required_qty }}</td>

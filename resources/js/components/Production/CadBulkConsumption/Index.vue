@@ -103,7 +103,7 @@
                                                         <tr>
                                                             <td><b>PCD</b></td>
                                                             <td><b>: </b>{{ fields.pcd }}</td>
-                                                            <td><b>Total PO</b></td>
+                                                            <td><b>Total</b></td>
                                                             <td><b>: </b>{{ fields.total_po }}</td>
                                                             <td colspan="4"></td>
                                                         </tr>
@@ -120,7 +120,7 @@
 
                                                         <div class="d-flex justify-content-between">
                                                             <div class="font-weight-bold">Color: {{ color.name }}</div>
-                                                            <div class="font-weight-bold">Total Qty:
+                                                            <div class="font-weight-bold">Total PO Qty:
                                                                 {{color.sizes.reduce((total, { size_order_qty }) =>
                                                                 parseInt(total) + parseInt(size_order_qty||0),0)}}</div>
                                                             <div>
@@ -165,6 +165,9 @@
                                                                         class="text-center sticky-head1  bg-primary">
                                                                         {{ size.size_no }}</th>
                                                                 </tr>
+                                                                <tr v-if="color.sizes.length == 0">
+                                                                    <td class="text-center"><h4>No size found!</h4></td>
+                                                                </tr>
                                                                 <tr>
                                                                     <th colspan="3" class="text-right sticky-head1">
                                                                         <b>Quantity</b>
@@ -192,7 +195,7 @@
                                                                 <th width="5%">#</th>
                                                                 <th width="25%">Item Name</th>
                                                                 <th width="20%">Supplier</th>
-                                                                <th width="15%">Aricle</th>
+                                                                <th width="15%">Article</th>
                                                                 <th width="15%">Unit Consumption</th>
                                                                 <th width="20%">Bulk Consumption</th>
                                                             </tr>
@@ -449,7 +452,7 @@ export default {
         }
     },
     computed: {
-        avgBulkConumption() {
+        /*avgBulkConumption() {
             const total = this.fields.colors.filter(item => parseFloat(item.bulk_consumption) > 0).length;
             if (total > 0) {
                 let total_clr_qty = 0, total_fab_qty = 0;
@@ -464,7 +467,27 @@ export default {
                 return this.fields.bulk_consumption;
             }
             return 0;
+        }*/
+        avgBulkConumption() {
+            const validColors = this.fields.colors.filter(
+                item => item.bulk_consumption !== null && item.bulk_consumption !== undefined && item.bulk_consumption !== ""
+            );
+
+            const total = validColors.length;
+
+            if (total === 0) {
+                this.fields.bulk_consumption = 0;
+                return 0;
+            }
+
+            const sum = validColors.reduce((acc, item) => {
+                return acc + parseFloat(item.bulk_consumption || 0);
+            }, 0);
+
+            this.fields.bulk_consumption = (sum / total).toFixed(3);
+            return this.fields.bulk_consumption;
         }
+          
     },
     methods: {
 

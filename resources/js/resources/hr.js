@@ -20,3 +20,4 @@ Vue.component('hr-dashboard', require('./../components/Hr/Dashboard/Index.vue').
 Vue.component('att-re-generate', require('./../components/Hr/operation/AttReGenerate.vue').default);
 
 Vue.component('employee-relocation', require('./../components/Hr/operation/EmployeeRelocation.vue').default);
+Vue.component('employee-budget', require('./../components/Hr/operation/EmployeeBudget.vue').default);

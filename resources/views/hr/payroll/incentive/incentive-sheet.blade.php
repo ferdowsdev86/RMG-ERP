@@ -88,7 +88,7 @@
                 @page {
                     size: A4 portrait;
                     /* Changed to landscape for more horizontal space */
-                    margin: 1cm;
+                    margin: 0.3cm;
 
                 }
 
@@ -173,6 +173,24 @@
     <div class="main-content bg-white">
         <div class="main-content-inner">
             <div class="container-fluid">
+                <!-- Action Buttons -->
+                <div class="row mt-4 no-print">
+                    <div class="col-md-12 text-center">
+                        <a href="{{ route('incentive.allocations.list') }}" class="btn btn-primary btn-lg px-5 py-3">
+                            <i class="fa fa-arrow-left"></i> Back to List
+                        </a>
+                        <button type="button" class="tn btn-success btn-lg px-5 py-3" id="excelExportBtn">
+                            <i class="fa fa-list"></i> Export to Excel
+                        </button>
+                        <button type="button" class="btn btn-secondary btn-lg px-5 py-3" onclick="window.print()">
+                            <i class="fa fa-print"></i> Print Report
+                        </button>
+                        <a href="{{ route('employee.allocation.view', $incentiveData->id) }}"
+                            class="btn btn-warning btn-lg px-5 py-3">
+                            <i class="fa fa-file"></i> Bill View
+                        </a>
+                    </div>
+                </div>
                 <div class="header-section text-center">
                     <div class="company-name">CUTTING EDGE INDUSTRIES LTD.</div>
                     <div class="incentive-title">PRODUCTION INCENTIVE SHEET</div>
@@ -343,25 +361,6 @@
                         and {{ numberToWords($decimal) }} Paisa
                     @endif
                     Only.
-                </div>
-
-                <!-- Action Buttons -->
-                <div class="row mt-4 no-print">
-                    <div class="col-md-12 text-center">
-                        <a href="{{ route('incentive.allocations.list') }}" class="btn btn-primary btn-lg px-5 py-3">
-                            <i class="fa fa-arrow-left"></i> Back to List
-                        </a>
-                        <button type="button" class="tn btn-success btn-lg px-5 py-3" id="excelExportBtn">
-                            <i class="fa fa-list"></i> Export to Excel
-                        </button>
-                        <button type="button" class="btn btn-secondary btn-lg px-5 py-3" onclick="window.print()">
-                            <i class="fa fa-print"></i> Print Report
-                        </button>
-                        <a href="{{ route('employee.allocation.view', $incentiveData->id) }}"
-                            class="btn btn-warning btn-lg px-5 py-3">
-                            <i class="fa fa-file"></i> Bill View
-                        </a>
-                    </div>
                 </div>
             </div>
         </div>

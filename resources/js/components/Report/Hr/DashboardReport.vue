@@ -221,6 +221,7 @@
                             <div class="row">
                                 <div class="col">
                                     <a @click="openModalBudgetActualChart" class="btn btn-sm btn-outline-primary"><i class="fa fa-bar-chart" aria-hidden="true"></i> Budget VS Actual</a>
+                                    <a @click="absentDetails" class="btn btn-sm btn-outline-danger"><i class="fa fa-table" aria-hidden="true"></i> Absent Analysis</a>
                                     <a @click="openModalLineChart" class="btn btn-sm btn-outline-success"><i class="fa fa-line-chart" aria-hidden="true"></i> Floor Wise</a>
                                 </div>
                                 <div class="col text-right">
@@ -6192,154 +6193,170 @@ export default {
           };
 
           const makeTooltipFormatter = (chartItem, allData, displayCategory) => {
-            return {
-              trigger: 'item',
-              axisPointer: {
-                type: 'shadow'
-              },
-              formatter: (param) => {
-                if (!param) return '';
+              return {
+                trigger: 'item',
+                axisPointer: {
+                  type: 'shadow'
+                },
+                formatter: (param) => {
+                  if (!param) return '';
 
-                const hoverDate = param.name;
-                const hoverRole = param.seriesName;
+                  const hoverDate = param.name;
+                  const hoverRole = param.seriesName;
 
-                const matchedDate = (chartItem.dates || []).find(d => d.date === hoverDate) || {};
-                const currentRoles = matchedDate.roles || {};
+                  const matchedDate = (chartItem.dates || []).find(d => d.date === hoverDate) || {};
+                  const currentRoles = matchedDate.roles || {};
 
-                const categoryLabel = getCategoryTitle(displayCategory);
-                const currentLabel = getCategoryLabel(chartItem, displayCategory);
+                  const categoryLabel = getCategoryTitle(displayCategory);
+                  const currentLabel = getCategoryLabel(chartItem, displayCategory);
 
-                if (['floor', 'department', 'line'].includes(displayCategory)) {
-                  const roleAllCategoryTotalMap = {};
+                  if (['floor', 'department', 'line'].includes(displayCategory)) {
+                    const roleAllCategoryTotalMap = {};
 
-                  roleOrder.forEach(role => {
-                    let total = 0;
+                    roleOrder.forEach(role => {
+                      let total = 0;
 
-                    allData.forEach(row => {
-                      const rowDate = (row.dates || []).find(d => d.date === hoverDate);
-                      total += Number((rowDate && rowDate.roles && rowDate.roles[role]) || 0);
+                      allData.forEach(row => {
+                        const rowDate = (row.dates || []).find(d => d.date === hoverDate);
+                        total += Number((rowDate && rowDate.roles && rowDate.roles[role]) || 0);
+                      });
+
+                      roleAllCategoryTotalMap[role] = total;
                     });
 
-                    roleAllCategoryTotalMap[role] = total;
-                  });
+                    const leftRows = roleOrder.map(role => {
+                      const value = Number(currentRoles[role] || 0);
+                      const allCategoryTotal = roleAllCategoryTotalMap[role] || 0;
 
-                  const leftRows = roleOrder.map(role => {
-                    const value = Number(currentRoles[role] || 0);
-                    const allCategoryTotal = roleAllCategoryTotalMap[role] || 0;
+                      const allCategoryPercent = allCategoryTotal > 0
+                        ? ((value / allCategoryTotal) * 100).toFixed(2)
+                        : '0.00';
 
-                    const allCategoryPercent = allCategoryTotal > 0
-                      ? ((value / allCategoryTotal) * 100).toFixed(2)
-                      : '0.00';
+                      return {
+                        role,
+                        value,
+                        color: roleColors[role] || '#ccc',
+                        allCategoryPercent
+                      };
+                    });
 
-                    return {
-                      role,
-                      value,
-                      color: roleColors[role] || '#ccc',
-                      allCategoryPercent
-                    };
-                  });
+                    const leftTotal = leftRows.reduce((sum, row) => sum + row.value, 0);
 
-                  const leftTotal = leftRows.reduce((sum, row) => sum + row.value, 0);
-
-                  let leftHtml = `
-                    <div style="min-width:240px;">
-                      <div style="font-weight:bold; margin-bottom:6px;">
-                        ${hoverDate} (${currentLabel})
-                      </div>
-                  `;
-
-                  leftRows.forEach(row => {
-                    const percent = leftTotal > 0
-                      ? ((row.value / leftTotal) * 100).toFixed(2)
-                      : '0.00';
-
-                    leftHtml += `
-                      <div>
-                        <span style="display:inline-block;margin-right:5px;border-radius:10px;width:9px;height:9px;background:${row.color}"></span>
-                        ${row.role}: <b>${row.value}</b> (${percent}%) | <b>${row.allCategoryPercent}%</b>
-                      </div>
+                    let leftHtml = `
+                      <div style="min-width:240px;">
+                        <div style="font-weight:bold; margin-bottom:6px;">
+                          ${hoverDate} (${currentLabel})
+                        </div>
                     `;
-                  });
 
-                  leftHtml += `<div style="margin-top:6px;"><b>Total: ${leftTotal}</b></div></div>`;
+                    leftRows.forEach(row => {
+                      const percent = leftTotal > 0
+                        ? ((row.value / leftTotal) * 100).toFixed(2)
+                        : '0.00';
 
-                  const allCategoryRows = allData
-                    .map(row => {
-                      const label = getCategoryLabel(row, displayCategory);
+                      leftHtml += `
+                        <div>
+                          <span style="display:inline-block;margin-right:5px;border-radius:10px;width:9px;height:9px;background:${row.color}"></span>
+                          ${row.role}: <b>${row.value}</b> (${percent}%) | <b>${row.allCategoryPercent}%</b>
+                        </div>
+                      `;
+                    });
+
+                    leftHtml += `<div style="margin-top:6px;"><b>Total: ${leftTotal}</b></div></div>`;
+
+                    const allCategoryRows = allData
+                      .map(row => {
+                        const label = getCategoryLabel(row, displayCategory);
+                        const rowDate = (row.dates || []).find(d => d.date === hoverDate);
+                        const value = Number((rowDate && rowDate.roles && rowDate.roles[hoverRole]) || 0);
+
+                        return { label, value };
+                      })
+                      .filter(row => row.value > 0)
+                      .sort((a, b) => b.value - a.value);
+
+                    const rightTotal = allCategoryRows.reduce((sum, row) => sum + row.value, 0);
+
+                    const allRolesGrandTotal = allData.reduce((sum, row) => {
                       const rowDate = (row.dates || []).find(d => d.date === hoverDate);
-                      const value = Number((rowDate && rowDate.roles && rowDate.roles[hoverRole]) || 0);
+                      const rolesObj = (rowDate && rowDate.roles) || {};
 
-                      return { label, value };
-                    })
-                    .filter(row => row.value > 0)
-                    .sort((a, b) => b.value - a.value);
+                      return sum + roleOrder.reduce((roleSum, role) => {
+                        return roleSum + Number(rolesObj[role] || 0);
+                      }, 0);
+                    }, 0);
 
-                  const rightTotal = allCategoryRows.reduce((sum, row) => sum + row.value, 0);
-
-                  let rightHtml = `
-                    <div style="min-width:220px; padding-left:16px; border-left:1px solid #999;">
-                      <div style="font-weight:bold; margin-bottom:6px;">
-                        ${hoverRole} - All ${categoryLabel}
-                      </div>
-                  `;
-
-                  allCategoryRows.forEach(row => {
-                    const percent = rightTotal > 0
-                      ? ((row.value / rightTotal) * 100).toFixed(2)
+                    const rightTotalPercent = allRolesGrandTotal > 0
+                      ? ((rightTotal / allRolesGrandTotal) * 100).toFixed(2)
                       : '0.00';
+
+                    let rightHtml = `
+                      <div style="min-width:220px; padding-left:16px; border-left:1px solid #999;">
+                        <div style="font-weight:bold; margin-bottom:6px;">
+                          ${hoverRole} - All ${categoryLabel}
+                        </div>
+                    `;
+
+                    allCategoryRows.forEach(row => {
+                      const percent = rightTotal > 0
+                        ? ((row.value / rightTotal) * 100).toFixed(2)
+                        : '0.00';
+
+                      rightHtml += `
+                        <div>
+                          ${row.label} - <b>${row.value}</b> (${percent}%)
+                        </div>
+                      `;
+                    });
 
                     rightHtml += `
+                      <div style="margin-top:6px;">
+                        <b>Total: ${rightTotal} / ${allRolesGrandTotal} (${rightTotalPercent}%)</b>
+                      </div>
+                    </div>`;
+
+                    return `
+                      <div style="display:flex; gap:16px;">
+                        ${leftHtml}
+                        ${rightHtml}
+                      </div>
+                    `;
+                  }
+
+                  const rows = roleOrder.map(role => ({
+                    role,
+                    value: Number(currentRoles[role] || 0),
+                    color: roleColors[role] || '#ccc'
+                  }));
+
+                  const total = rows.reduce((sum, row) => sum + row.value, 0);
+
+                  let html = `
+                    <div style="min-width:220px;">
+                      <div style="font-weight:bold; margin-bottom:6px;">
+                        ${hoverDate}
+                      </div>
+                  `;
+
+                  rows.forEach(row => {
+                    const percent = total > 0
+                      ? ((row.value / total) * 100).toFixed(2)
+                      : '0.00';
+
+                    html += `
                       <div>
-                        ${row.label} - <b>${row.value}</b> (${percent}%)
+                        <span style="display:inline-block;margin-right:5px;border-radius:10px;width:9px;height:9px;background:${row.color}"></span>
+                        ${row.role}: <b>${row.value}</b> (${percent}%)
                       </div>
                     `;
                   });
 
-                  rightHtml += `<div style="margin-top:6px;"><b>Total: ${rightTotal}</b></div></div>`;
+                  html += `<div style="margin-top:6px;"><b>Total: ${total}</b></div></div>`;
 
-                  return `
-                    <div style="display:flex; gap:16px;">
-                      ${leftHtml}
-                      ${rightHtml}
-                    </div>
-                  `;
+                  return html;
                 }
-
-                const rows = roleOrder.map(role => ({
-                  role,
-                  value: Number(currentRoles[role] || 0),
-                  color: roleColors[role] || '#ccc'
-                }));
-
-                const total = rows.reduce((sum, row) => sum + row.value, 0);
-
-                let html = `
-                  <div style="min-width:220px;">
-                    <div style="font-weight:bold; margin-bottom:6px;">
-                      ${hoverDate}
-                    </div>
-                `;
-
-                rows.forEach(row => {
-                  const percent = total > 0
-                    ? ((row.value / total) * 100).toFixed(2)
-                    : '0.00';
-
-                  html += `
-                    <div>
-                      <span style="display:inline-block;margin-right:5px;border-radius:10px;width:9px;height:9px;background:${row.color}"></span>
-                      ${row.role}: <b>${row.value}</b> (${percent}%)
-                    </div>
-                  `;
-                });
-
-                html += `<div style="margin-top:6px;"><b>Total: ${total}</b></div></div>`;
-
-                return html;
-              }
+              };
             };
-          };
-
           const commonOption = (dates, roles, series, tooltip) => ({
             tooltip,
             legend: {

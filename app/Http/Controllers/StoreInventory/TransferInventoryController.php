@@ -536,8 +536,11 @@ class TransferInventoryController extends Controller
                 InspectionResult::whereDoesntHave('rolls')->delete();
             }
 
-            // check bin roll present
-            $bin_rolls = collect($rolls)->whereNotNull('bin_id');
+            // check st_inventory roll present
+            $binnedRoll = DB::table("mbm_store_inventory.st_inventory")->select('roll')->whereIn("roll", $rolls->pluck('roll_no')->toArray())->get()->pluck('roll')->toArray();
+            // dd();
+            $bin_rolls = collect($rolls)->whereIn('roll_no', $binnedRoll);
+            // dd(collect($bin_rolls)->groupBy('stock_key'));
 
             if($bin_rolls->count() > 0) { // binned roll selected
                 $order_stock_groups = collect($bin_rolls)->groupBy('stock_key')->map(function($q){

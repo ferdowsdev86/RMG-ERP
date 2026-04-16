@@ -3663,7 +3663,7 @@ class StoreIssueController extends Controller
                 // ->where('sr.order_id', $ordClrExp[1])
                 ->where('sr.requisition_type', $ordClrExp[5])
                 ->where('srd.clr_id', $ordClrExp[2])
-                ->whereColumn('srd.qty', '>', 'srd.total_issue_qty')
+                // ->whereColumn('srd.qty', '>', 'srd.total_issue_qty')
                 ->orderBy('sr.id', 'asc')
                 ->get();
             $reqArts = collect($requisitions)->pluck('art_id')->unique()->values();
@@ -3741,7 +3741,7 @@ class StoreIssueController extends Controller
                         if(count($iRollInfo) == 0){
                             continue;
                         }
-                        // dd($rollsData);
+                        
                         // Check if total issue quantity meets the condition and add to issueData
                         if ($reqRow->qty >= $tIssueQty || $totalIssCount == $issuekey) {
                             $issueData[] = [

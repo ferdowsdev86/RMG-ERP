@@ -518,25 +518,37 @@ class CADBulkConsumptionAssignController extends Controller
                     if (!isset($color['clr_id'])) {
                         continue;
                     }
-                    
-                    $result = OrderColorConsumption::updateOrCreate(
-                        [
-                            'order_id' => $request->order_id,
-                            'clr_id' => $color['clr_id'],
-                            'item_id' => $color['item_id']
-                        ],
-                        [
-                            'order_id' => $request->order_id,
-                            'clr_id' => $color['clr_id'],
+                    $checkExists = OrderColorConsumption::where('order_id', $request->order_id)
+                        ->where('clr_id', $color['clr_id'])
+                        ->whereNull('item_id')
+                        ->first();
+                    if($checkExists){
+                        $checkExists->update([
                             'item_id' => $color['item_id'],
                             'bulk_consumption' => $color['bulk_consumption'] ?? 0,
-                            'created_by' => $userId,
                             'updated_by' => $userId,
-                        ]
-                    );
-                    
-                    if ($result) {
+                        ]);
                         $colorsUpdated++;
+                        continue;
+                    }else{
+                        $result = OrderColorConsumption::updateOrCreate(
+                            [
+                                'order_id' => $request->order_id,
+                                'clr_id' => $color['clr_id'],
+                                'item_id' => $color['item_id']
+                            ],
+                            [
+                                'order_id' => $request->order_id,
+                                'clr_id' => $color['clr_id'],
+                                'item_id' => $color['item_id'],
+                                'bulk_consumption' => $color['bulk_consumption'] ?? 0,
+                                'created_by' => $userId,
+                                'updated_by' => $userId,
+                            ]
+                        );
+                        if ($result) {
+                            $colorsUpdated++;
+                        }
                     }
                 }
             }

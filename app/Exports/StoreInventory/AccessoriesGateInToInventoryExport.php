@@ -45,6 +45,7 @@ class AccessoriesGateInToInventoryExport implements FromCollection, WithHeadings
         'stock_qty'            => 'Stock',
         'booking_qty'          => 'Booking',
         'receive'              => 'Receive',
+        'store_in_hand'        => 'Store In Hand',
         'receive_date'         => 'Receive Date',
     ];
 
@@ -124,6 +125,7 @@ class AccessoriesGateInToInventoryExport implements FromCollection, WithHeadings
             'stock_qty'            => $this->totals->stock_qty,
             'booking_qty'          => $this->totals->booking_qty,
             'receive'              => $this->totals->receive,
+            'store_in_hand'        => $this->totals->store_in_hand,
             'receive_date'         => '',
         ]);
 

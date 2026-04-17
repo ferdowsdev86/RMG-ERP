@@ -476,31 +476,16 @@
                                  {{ report_data.grand_total.closing_credit }}
                                 </th>
                               </tr>
-                              <!-- <tr class="text-right">
-                                <th colspan="4">Different</th>
-                                <th>{{ numberFormat(totalOpeningBalance - (totalCreditOpeningBalance < 0
-                                        ? -totalCreditOpeningBalance
-                                        : totalCreditOpeningBalance) > 0 ? totalOpeningBalance - (totalCreditOpeningBalance < 0
-                                        ? -totalCreditOpeningBalance
-                                        : totalCreditOpeningBalance) : 0) }}</th>
-                                <th>{{ numberFormat((totalCreditOpeningBalance < 0
-                                        ? -totalCreditOpeningBalance
-                                        : totalCreditOpeningBalance) - totalOpeningBalance > 0 ? (totalCreditOpeningBalance < 0
-                                        ? -totalCreditOpeningBalance
-                                        : totalCreditOpeningBalance) - totalOpeningBalance : 0) }}</th>
-                                <th>{{ numberFormat(totalDebit - totalCredit > 0 ? totalDebit - totalCredit : 0) }}</th>
-                                <th>{{ numberFormat(totalCredit - totalDebit > 0 ? totalCredit - totalDebit : 0) }}</th>
-                                <th>{{ numberFormat(totalClosingBalance - (totalCreditClosingBalance < 0
-                                        ? -totalCreditClosingBalance
-                                        : totalCreditClosingBalance) > 0 ? totalClosingBalance - (totalCreditClosingBalance < 0
-                                        ? -totalCreditClosingBalance
-                                        : totalCreditClosingBalance) : 0) }}</th>
-                                <th>{{ numberFormat((totalCreditClosingBalance < 0
-                                        ? -totalCreditClosingBalance
-                                        : totalCreditClosingBalance) - totalClosingBalance > 0 ? (totalCreditClosingBalance < 0
-                                        ? -totalCreditClosingBalance
-                                        : totalCreditClosingBalance) - totalClosingBalance : 0) }}</th>
-                              </tr> -->
+                              <tr class="text-right sticky-head3">
+                                <th colspan="4">Difference</th>
+                                <th>{{ Number(report_data.grand_total.opening_debit) > Number(report_data.grand_total.opening_credit) ? (Number(report_data.grand_total.opening_debit) - Number(report_data.grand_total.opening_credit)).toFixed(2) : null }}</th>
+                                <th>{{ Number(report_data.grand_total.opening_debit) < Number(report_data.grand_total.opening_credit) ? (Number(report_data.grand_total.opening_credit) - Number(report_data.grand_total.opening_debit)).toFixed(2) : null }}</th>
+                                <th>{{ Number(report_data.grand_total.transaction_debit) > Number(report_data.grand_total.transaction_credit) ? (Number(report_data.grand_total.transaction_debit) - Number(report_data.grand_total.transaction_credit)).toFixed(2) : null }}</th>
+                                <th>{{ Number(report_data.grand_total.transaction_debit) < Number(report_data.grand_total.transaction_credit) ? (Number(report_data.grand_total.transaction_credit) - Number(report_data.grand_total.transaction_debit)).toFixed(2) : null }}</th>
+                                <th>{{ Number(report_data.grand_total.closing_debit) > Number(report_data.grand_total.closing_credit) ? (Number(report_data.grand_total.closing_debit) - Number(report_data.grand_total.closing_credit)).toFixed(2) : null }}</th>
+                                <th>{{ Number(report_data.grand_total.closing_debit) < Number(report_data.grand_total.closing_credit) ? (Number(report_data.grand_total.closing_credit) - Number(report_data.grand_total.closing_debit)).toFixed(2) : null }}</th>
+                           
+                              </tr>
                             </tfoot>
                           </table>
                         </div>
@@ -683,6 +668,11 @@ export default {
   background: #fff;
 }
 .sticky-head2 {
+  position: sticky;
+  bottom: 30px;
+  background: #fff;
+}
+.sticky-head3 {
   position: sticky;
   bottom: 0;
   background: #fff;

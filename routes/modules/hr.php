@@ -474,6 +474,8 @@ Route::group(['prefix' => 'hr/operation/','namespace' => 'Hr\TimeAttendance','mi
 Route::group(['prefix' => 'hr/operation/','namespace' => 'Hr\Operation'], function(){
 	// budget 
 	Route::get('budget', 'BudgetController@index');
+	Route::get('get-load-budget-section', 'BudgetController@loadData');
+	Route::post('budget-update', 'BudgetController@update');
 });
 
 Route::get('hr/operation/yearly_holidays', 'Hr\TimeAttendance\YearlyHolidayController@index')->middleware(['permission:Yearly Holiday']);

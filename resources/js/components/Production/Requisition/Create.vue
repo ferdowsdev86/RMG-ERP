@@ -339,6 +339,7 @@
                                                 <th class="vertical-align"  rowspan="2" style= " width:6% !important">UOM </th>
                                                 <th class="vertical-align"  rowspan="2" style= " width:6% !important">NON QC QTY </th>
                                                 <th class="vertical-align"  style= " width:6% !important" colspan="2">QC QTY </th>
+                                                <th class="vertical-align"  rowspan="2" style= " width:6% !important">Stock QTY </th>
                                             </tr>
                                             <tr class="text-center">
                                                 <th>NON BIN</th>
@@ -349,6 +350,7 @@
                                                 <td class="text-right"><b>{{ itemList.reduce((total,{non_qc_qty}) => parseFloat(total)+parseFloat(non_qc_qty||0),0).toFixed(2) }}</b></td>
                                                 <td class="text-right"><b>{{ itemList.reduce((total,{qc_non_bin_qty}) => parseFloat(total)+parseFloat(qc_non_bin_qty||0),0).toFixed(2) }}</b></td>
                                                 <td class="text-right"><b>{{ itemList.reduce((total,{qc_bin_qty}) => parseFloat(total)+parseFloat(qc_bin_qty||0),0).toFixed(2) }}</b></td>
+                                                <td class="text-right"><b>{{ itemList.reduce((total,{stock_qty}) => parseFloat(stock_qty||0),0).toFixed(2) }}</b></td>
                                             </tr>
                                         </thead>
 
@@ -373,9 +375,10 @@
                                                 <td class="table-warning text-right"> {{ item.non_qc_qty }}</td>
                                                 <td class="table-info text-right"> {{ item.qc_non_bin_qty }}</td>
                                                 <td class="table-success text-right"> {{ item.qc_bin_qty }}</td>
+                                                <td class="table-success text-right"> {{ item.stock_qty }}</td>
                                             </tr>
                                             <tr v-if="itemList.length === 0" >
-                                                <td colspan="6"> <h4 class="text-center"> No item found! </h4></td>
+                                                <td colspan="7"> <h4 class="text-center"> No item found! </h4></td>
                                             </tr>
                                         </tbody>
                                     </table>
@@ -917,7 +920,8 @@
                         }
                     });
 
-                    this.selectedItems[item_key].values[clr_key].shrinkage_width[shrinkage_key].pcs = total;
+                    // this.selectedItems[item_key].values[clr_key].shrinkage_width[shrinkage_key].pcs = total;
+                    this.selectedItems[item_key].shrinkage_width[shrinkage_key].pcs = total;
                 }else{
                     $.each(this.roll_info.data, function(index, val){
                         if(val.checked){

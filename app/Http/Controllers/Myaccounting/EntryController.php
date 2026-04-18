@@ -916,8 +916,8 @@ class EntryController extends Controller
         $data['ids'] = '';
         DB::beginTransaction();
         try{
-            $dr_amount = collect($req->entries)->sum('debit');
-            $cr_amount = collect($req->entries)->sum('credit');
+            $dr_amount = number_format(collect($req->entries)->sum('debit'), 2, '.', '');
+            $cr_amount = number_format(collect($req->entries)->sum('credit'), 2, '.', '');
             if($dr_amount <> $cr_amount){
                 $data['message'] = 'Debit and Credit Balance Mismatch!';
                 return $data;

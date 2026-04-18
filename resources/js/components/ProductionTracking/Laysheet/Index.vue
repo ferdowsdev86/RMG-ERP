@@ -835,7 +835,7 @@
                                                     </template>
                                                     <template v-else>
                                                         <tr>
-                                                            <td colspan="11" class="text-center text-danger">No Roll
+                                                            <td colspan="12" class="text-center text-danger">No Roll
                                                                 Selected</td>
                                                         </tr>
                                                     </template>
@@ -1796,6 +1796,7 @@ export default {
 
         searchOrderColorRoll()
         {
+            this.fields.rolls = [];
             if(this.fields.cpm_id)
             {
                 return new Promise((resolve, reject) =>  {

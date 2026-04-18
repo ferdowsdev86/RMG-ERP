@@ -28,11 +28,97 @@ class LaysheetController extends Controller
     public function __construct()
     {
         ini_set('zlib.output_compression', 1);
-        ini_set('max_execution_time', 1500);
+        ini_set('max_execution_time', 5000);
     }
 
     public function index()
     {
+        
+        // $rolls =[
+          
+        // ];
+        // //   dd(count( $rolls));
+        // DB::beginTransaction();
+        // try{
+        //     $laysheet_rolls = LaysheetRoll::whereIn('roll_no',$rolls)->orderBy('id','asc')->get()->groupBy('roll_no');
+        //     $lay_data = [];
+        //     $problematic_rolls = [];
+        //     foreach($laysheet_rolls as $lay_rolls)
+        //     {
+        //         $roll_sup_qty = collect($lay_rolls)->first()->qty;
+        //         $roll_used_qty = collect($lay_rolls)->sum('used_qty');
+        //         $flag = false;
+        //         if($roll_used_qty > $roll_sup_qty)
+        //         {
+        //             $flag = true;
+        //             $roll_qty = $roll_used_qty;
+        //         }else{
+        //             $roll_used_qty = collect($lay_rolls)->sum('used_qty') + collect($lay_rolls)->last()->remaining_qty;
+        //             if($roll_used_qty > $roll_sup_qty)
+        //             {
+        //                 $flag = true;
+        //                 $roll_qty = collect($lay_rolls)->sum('used_qty');
+        //             }else{
+        //                 $roll_qty = $roll_sup_qty;
+        //             }
+                   
+        //         }
+                
+        //         foreach(collect($lay_rolls)->values() as $key => $roll)
+        //         {
+        //             $qty = $roll_qty;
+        //             if($flag && $key == 0)
+        //             {
+        //                 $end_bit = round($qty - $roll->used_qty,2);
+        //             }elseif(!$flag && $key == 0)
+        //             {
+        //                 // $end_bit = $roll->remaining_qty;
+        //                 $end_bit = round($qty - $roll->used_qty,2);
+        //             }else{
+        //                 $end_bit = round($qty - $roll->used_qty,2);
+        //             }
+                   
+        //             $short_qty = 0;
+        //             if((float)($roll->used_qty+$end_bit) > (float)($key == 0 ? $roll->qty : $qty))
+        //             {
+        //                 $short_qty = round(($roll->used_qty+$end_bit),2) - round(($key == 0 ? $roll->qty : $qty),2);
+        //             }elseif(($roll->used_qty+$end_bit) < ($key == 0 ? $roll->qty : $qty))
+        //             {
+        //                 $short_qty = round(($roll->used_qty+$end_bit),2) - round(($key == 0 ? $roll->qty : $qty),2);
+        //             }
+        //             // echo $key.'=='.$qty.'<br>';
+        //             if($qty > 0 && $end_bit >= 0)
+        //             {
+        //                 LaysheetRoll::findOrFail($roll->id)->update([
+        //                     'qty' => $key == 0 ? $roll->qty : $qty,
+        //                     'used_qty' => $roll->used_qty,
+        //                     'remaining_qty' => $end_bit,
+        //                     'short_qty' => $short_qty,
+        //                     'updated_at' => $roll->updated_at
+        //                 ]);
+        //                 // $lay_data[] = [
+        //                 //     'qty' => $key == 0 ? $roll->qty : $qty,
+        //                 //     'used_qty' => $roll->used_qty,
+        //                 //     'remaining_qty' => $end_bit,
+        //                 //     'short_qty' => $short_qty,
+        //                 //     'updated_at' => $roll->updated_at
+        //                 // ];
+        //                 $roll_qty = $end_bit;
+                        
+        //             }else{
+        //                 // echo $qty.'=='.$end_bit;
+        //                 $problematic_rolls[] = $roll->roll_no;
+        //                 continue;
+        //             }
+        //         }
+        //     }
+        //     DB::commit();
+        // }catch(\Exception $e)
+        // {
+        //     DB::rollBack();
+        //     dd($e->getMessage());
+        // }
+        // dd($lay_data,count($problematic_rolls) > 0 ? implode(',',$problematic_rolls) : []);
         $data['can_approve']= auth()->user()->can('Laysheet Approve') || auth()->user()->hasRole('Super Admin') || auth()->user()->hasRole('Developer') || auth()->user()->hasRole('Data Entry');
         $data['buyers'] = DB::table('mr_buyer')->select('b_id','b_shortname')->get()->keyBy('b_id');
         $data['cutting_tables'] = DB::table('mbm_production.cut_plan_tables')->select('id','unit_id','type','width')->get()->keyBy('id');
@@ -534,7 +620,7 @@ class LaysheetController extends Controller
             null as remaining_qty,
             null as short_qty,
             null as remarks,
-            o.order_id,o.order_code,os.id as os_order_id,os.os_order_code,
+            o.order_id,o.order_code,os.id as os_order_id,os.os_order_code,sid.clr_id,
             AVG(approved_consumption) as avg_consumption
         ")
         ->when(count($os_order_ids) > 0,function($q) use ($os_order_ids){

@@ -34,7 +34,7 @@ class CutPlanController extends Controller
     public function __construct(CutPlanService $cutPlanService)
     {
         ini_set('zlib.output_compression', 1);
-        ini_set('max_execution_time', 800);
+        ini_set('max_execution_time', 2000);
         $this->cutPlanService = $cutPlanService;
     }
 
@@ -110,8 +110,13 @@ class CutPlanController extends Controller
                     CutPlanMarker::whereIn('id', $request->remove_marker)->delete();
                 }
                 unset($request->remove_marker);
-                $orders = DB::table('mr_order_entry')->whereIn('order_id',$request->order_id)->select('order_id','order_code','order_qty','mr_style_stl_id as stl_id')->get()->toArray();
-                $colors = DB::table('mr_material_color')->whereIn('clr_id',$request->clr_id)->select('clr_id','clr_name','clr_addt_name')->get()->toArray();
+                $order_ids = collect($request->po_sizes)->pluck('order_id')->unique()->filter()->toArray();
+                $clr_ids = collect($request->po_sizes)->pluck('clr_id')->unique()->filter()->toArray();
+
+                $orders = DB::table('mr_order_entry')->whereIn('order_id',$order_ids)->select('order_id','order_code','order_qty','mr_style_stl_id as stl_id')->get()->toArray();
+                $colors = DB::table('mr_material_color')->whereIn('clr_id',$clr_ids)->select('clr_id','clr_name','clr_addt_name')->get()->toArray();
+                // $orders = DB::table('mr_order_entry')->whereIn('order_id',$request->order_id)->select('order_id','order_code','order_qty','mr_style_stl_id as stl_id')->get()->toArray();
+                // $colors = DB::table('mr_material_color')->whereIn('clr_id',$request->clr_id)->select('clr_id','clr_name','clr_addt_name')->get()->toArray();
 
                 $master_collection =  collect($request->all())
                 ->except(['id','order_id','clr_id','code','inseams', 'po_lists', 'sizes_group_index','po_sizes','order_data','sizes','markers','order_qty','se_name','sup_name','created_by','updated_by','created_at','updated_at','stl_no','order_code','order_qty','clr_name', 'clr_code_name','b_name','hr_unit_name','unit_id','remaining_plies','order_data','clr_data', 'max_bundle_size','size_category','size_colspan', 'remove_marker'])
@@ -147,6 +152,7 @@ class CutPlanController extends Controller
                 if(count($request->markers) > 0)
                 {
                     foreach ($request->markers as $marker) {
+
                         if(isset($marker['id']) && !empty($marker['id']))
                         {
 
@@ -193,8 +199,13 @@ class CutPlanController extends Controller
                 }
 
                 //Insert Cut Plan Master Data
-                $orders = DB::table('mr_order_entry')->whereIn('order_id',$request->order_id)->select('order_id','order_code','order_qty','mr_style_stl_id as stl_id')->get()->toArray();
-                $colors = DB::table('mr_material_color')->whereIn('clr_id',$request->clr_id)->select('clr_id','clr_name','clr_addt_name')->get()->toArray();
+                $order_ids = collect($request->po_sizes)->pluck('order_id')->unique()->filter()->toArray();
+                $clr_ids = collect($request->po_sizes)->pluck('clr_id')->unique()->filter()->toArray();
+
+                $orders = DB::table('mr_order_entry')->whereIn('order_id',$order_ids)->select('order_id','order_code','order_qty','mr_style_stl_id as stl_id')->get()->toArray();
+                $colors = DB::table('mr_material_color')->whereIn('clr_id',$clr_ids)->select('clr_id','clr_name','clr_addt_name')->get()->toArray();
+                // $orders = DB::table('mr_order_entry')->whereIn('order_id',$request->order_id)->select('order_id','order_code','order_qty','mr_style_stl_id as stl_id')->get()->toArray();
+                // $colors = DB::table('mr_material_color')->whereIn('clr_id',$request->clr_id)->select('clr_id','clr_name','clr_addt_name')->get()->toArray();
 
                 $master_data = CutPlanMaster::create(
                     collect($request->all())
@@ -222,11 +233,13 @@ class CutPlanController extends Controller
                     $serial = 1;
                     foreach ($request->po_sizes as $po) {
                         $po_id = $po['po_id'];
-                        $sizes = collect($po['sizes'])->map(function($item) use ($masterId,$dateTime,$po_id, $serial) {
+                        $order_id = $po['order_id'];
+                        $clr_id = $po['clr_id'];
+                        $sizes = collect($po['sizes'])->map(function($item) use ($masterId,$dateTime,$po_id,$order_id,$clr_id, $serial) {
                             if(isset($item['size_po_key'])){
                                 unset($item['size_po_key']);
                             }
-                            return array_merge($item, ['cpm_id' => $masterId,'po_id'=>$po_id,'created_at'=>$dateTime, 'serial'=>$serial]);
+                            return array_merge($item, ['cpm_id' => $masterId,'po_id'=>$po_id,'order_id'=>$order_id,'clr_id'=>$clr_id,'created_at'=>$dateTime, 'serial'=>$serial]);
                         })->values()->all();
                         CutPlanPoSize::insert($sizes);
                         $serial++;
@@ -259,7 +272,7 @@ class CutPlanController extends Controller
             }else{
                 $data['message'] = 'Failed to save data!';
             }
-
+       
             DB::commit();
         } catch (\Throwable $th) {
             DB::rollback();
@@ -352,7 +365,9 @@ class CutPlanController extends Controller
         $po_sizes = DB::table('mbm_production.cut_plan_po_size as cps')
         ->join('mr_purchase_order as po','cps.po_id','po.po_id')
         ->join('mr_country as c','po.po_delivery_country','c.cnt_id')
-        ->select('cps.*', DB::raw("(CASE WHEN po.po_type = 'regular' THEN po.po_no ELSE CONCAT(po.po_no,' ','(PPK)') END) as po_no"), DB::raw('CASE WHEN po.ref_po_no != "" THEN CASE WHEN po.po_type = "ppk" THEN CONCAT(po.ref_po_no, " (PPK)") ELSE po.ref_po_no END ELSE po.ref_po_no END AS ref_po_no'),'po.ref_po_qty', 'po.mr_order_entry_order_id as order_id',
+        ->select('cps.*', DB::raw("(CASE WHEN po.po_type = 'regular' THEN po.po_no ELSE CONCAT(po.po_no,' ','(PPK)') END) as po_no"), DB::raw('CASE WHEN po.ref_po_no != "" THEN CASE WHEN po.po_type = "ppk" THEN CONCAT(po.ref_po_no, " (PPK)") ELSE po.ref_po_no END ELSE po.ref_po_no END AS ref_po_no'),'po.ref_po_qty',
+         DB::raw("COALESCE(cps.order_id,po.mr_order_entry_order_id) as order_id"),
+         DB::raw("COALESCE(cps.clr_id,po.clr_id) as clr_id"),
         'po.po_qty as total_qty',DB::raw("DATE_SUB(po.po_ex_fty, INTERVAL 7 DAY) as delivery_dt"),'c.cnt_name as country', 'po.cutting_status')
         ->where('cps.cpm_id',$id)
         ->orderBy('cps.serial','asc')
@@ -376,6 +391,8 @@ class CutPlanController extends Controller
             $po_data = collect($q)->first();
             $po = (Object)[];
             $po->po_id = $po_data->po_id;
+            $po->order_id = $po_data->order_id;
+            $po->clr_id = $po_data->clr_id;
             $po->order_code = isset($orderData[$po_data->order_id])?$orderData[$po_data->order_id]->order_code:null;
             $po->serial = $po_data->serial;
             $po->fixed = count($poIds) > 0 && in_array($po->po_id, $poIds)?true:false;
@@ -723,7 +740,7 @@ class CutPlanController extends Controller
                 ->when(count($po_id) > 0, function($query) use ($po_id){
                     return $query->whereIn('osc.po_id',$po_id);
                 })
-                ->select('po.po_id', 'po.cutting_status','po.mr_order_entry_order_id as order_id',
+                ->select('po.po_id', 'po.cutting_status','po.mr_order_entry_order_id as order_id','po.clr_id',
                 DB::raw("(CASE WHEN po.po_type = 'regular' THEN osc.po_no ELSE CONCAT(osc.po_no,' ','(PPK)') END) as po_no"),
                 DB::raw('CASE WHEN po.ref_po_no != "" THEN CASE WHEN po.po_type = "ppk" THEN CONCAT(po.ref_po_no, " (PPK)")
                 ELSE po.ref_po_no END ELSE po.ref_po_no END AS ref_po_no'),'po.ref_po_qty',
@@ -742,7 +759,7 @@ class CutPlanController extends Controller
                     ->when(count($po_id) > 0, function($query) use ($po_id){
                         return $query->whereIn('po.po_id',$po_id);
                     })
-                    ->select('po.po_id', 'po.cutting_status','po.mr_order_entry_order_id as order_id',
+                    ->select('po.po_id', 'po.cutting_status','po.mr_order_entry_order_id as order_id','po.clr_id',
                     DB::raw("(CASE WHEN po.po_type = 'regular' THEN po.po_no ELSE CONCAT(po.po_no,' ','(PPK)') END) as po_no"),
                     DB::raw('CASE WHEN po.ref_po_no != "" THEN CASE WHEN po.po_type = "ppk" THEN CONCAT(po.ref_po_no, " (PPK)") ELSE po.ref_po_no END ELSE po.ref_po_no END AS ref_po_no'),'po.ref_po_qty',
                     'po.po_qty',DB::raw("DATE_SUB(po.po_ex_fty, INTERVAL 7 DAY) as delivery_dt"),'c.cnt_name','po.po_type',
@@ -928,6 +945,8 @@ class CutPlanController extends Controller
             foreach ($po as $key => $value) {
                 $po_size[$value->po_id] = (Object)[
                     'po_id'=> $value->po_id,
+                    'order_id' => $value->order_id,
+                    'clr_id' => $value->clr_id,
                     'cutting_status'=> $value->cutting_status,
                     'po_no'=> $value->po_no,
                     'ref_po_no'=> $value->ref_po_no,
@@ -977,6 +996,8 @@ class CutPlanController extends Controller
             foreach ($po as $key => $value) {
                 $po_size[$value->po_id] = (Object)[
                     'po_id'=> $value->po_id,
+                    'order_id'=> $value->order_id,
+                    'clr_id'=> $value->clr_id,
                     'po_no'=> $value->po_no,
                     'cutting_status'=> $value->cutting_status,
                     'delivery_dt'=> date('d-M-y',strtotime($value->delivery_dt)),
@@ -3808,6 +3829,13 @@ class CutPlanController extends Controller
 
             if($counter > 0)
             {
+                $minDate = DB::table('mbm_production.bundle_cut_master')
+                ->where('cpm_id', $cutPlanMaster->id)
+                ->min('created_at');
+                if ($minDate) {
+                    $cutPlanMaster->bundle_start_date = date('Y-m-d', strtotime($minDate));
+                    $cutPlanMaster->save();
+                }
                 // CutPlanMarker::whereIn('id',$cutMarkerSizeIds)->update(['bg_lock_status' => 1]);
                 DB::commit();
                 $data['status'] = 'success';
@@ -3906,6 +3934,7 @@ class CutPlanController extends Controller
             // get bundle
             $id = $request->id;
             $bundle = BundleCutMaster::findOrFail($id);
+            $cpm_id = $bundle->cpm_id;
             // get/delete bundle_cut_shade
             DB::table('mbm_production.bundle_cut_shade')->where('bcm_id', $bundle->id)->delete();
             // get/delete bundle_cut_size
@@ -3915,11 +3944,21 @@ class CutPlanController extends Controller
             // get/delete bundle_cut_slips
             DB::table('mbm_production.bundle_cut_slips')->where('bcm_id', $bundle->id)->delete();
             // change lock status open cut_plan_marker_statement
-            DB::table('mbm_production.cut_plan_marker_statement')->where('id', $bundle->st_marker_id)->update(['lock_status' => 0]);
+            DB::table('mbm_production.cut_plan_marker_statement')->where('id', $bundle->st_marker_id)->lockForUpdate()->update(['lock_status' => 0]);
             // delete bundle po history
             DB::table('mbm_production.bundle_po_history')->where('bundle_id', $bundle->id)->delete();
             // delete bundle
             $bundle->delete();
+
+            $minDate = DB::table('mbm_production.bundle_cut_master')
+                ->where('cpm_id', $cpm_id)
+                ->min('created_at');
+
+            DB::table('mbm_production.cut_plan_master')
+            ->where('id',  $cpm_id)
+            ->update([
+                'bundle_start_date' => $minDate ? date('Y-m-d', strtotime($minDate)) : null
+            ]);
             $data['type'] = 'success';
             $data['message'] = 'Successfully remove this bundle';
             DB::commit();

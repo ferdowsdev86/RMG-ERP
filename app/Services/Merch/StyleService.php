@@ -576,7 +576,7 @@ class StyleService
                 }
                 $value['sl'] = $key + 1;
                 // $value['precost_value'] = $value['total'];
-                unset($value['item_name'], $value['mcat_id'], $value['color'], $value['supplier'], $value['article'], $value['unit_of_measurement'], $value['extra_qty'], $value['unit_consumption'], $value['total'], $value['qty']);
+                unset($value['item_name'], $value['mcat_id'], $value['color'], $value['supplier'], $value['article'], $value['unit_of_measurement'], $value['extra_qty'], $value['unit_consumption'], $value['total'], $value['qty'], $value['ref_item']);
 
                 if (isset($value['id']) && $value['id'] != null) {
                     // update
@@ -1676,7 +1676,7 @@ class StyleService
             $data['subject'] = 'Oracle purchase order Create/Update issue';
             $data['body'] = 'This is to inform you that there is an Oracle Purchase Order Create/Update problem is - '.$e->getMessage();
             $data['btn_link'] = url('/merch/po');
-            $users = User::whereIn('email',['ali.zinnah@mbm.group', 'ferdows.alam@mbm.group', 'kalam.azad@mbm.group', 'reyad@cuttingedgebd.com'])->get();
+            $users = User::whereIn('email',['ali.zinnah@mbm.group', 'ferdows.alam@mbm.group'])->get();
             if(!$users->isEmpty())
             {
                 foreach ($users as $user) {

@@ -835,7 +835,7 @@
                                                     </template>
                                                     <template v-else>
                                                         <tr>
-                                                            <td colspan="11" class="text-center text-danger">No Roll
+                                                            <td colspan="12" class="text-center text-danger">No Roll
                                                                 Selected</td>
                                                         </tr>
                                                     </template>
@@ -1796,6 +1796,7 @@ export default {
 
         searchOrderColorRoll()
         {
+            this.fields.rolls = [];
             if(this.fields.cpm_id)
             {
                 return new Promise((resolve, reject) =>  {
@@ -1870,7 +1871,8 @@ export default {
         },
         reuseRoll(roll)
         {
-            const rollData = JSON.parse(JSON.stringify(roll));
+            let rollData = JSON.parse(JSON.stringify(roll));
+            rollData.id = null;
             rollData.qty=roll.remaining_qty;
             rollData.lay=null;
             rollData.used_qty=null;
@@ -1878,6 +1880,25 @@ export default {
             rollData.short_qty=null;
             rollData.remarks=null;
             rollData.total_lay=null;
+            rollData.actual_qty = null;
+            rollData.remarks = null;
+            rollData.created_at = null;
+            rollData.updated_at = null;
+            rollData.part = null;
+            rollData.extra_roll_no = null;
+            rollData.extra_roll_qty = null;
+            rollData.extra_roll_remaining_qty = null;
+            rollData.replaced_qty = null;
+            rollData.replaced_by = null;
+            rollData.replace_date = null;
+            rollData.size_data = null;
+            rollData.defect_panel = null;
+            rollData.stock_qty = null;
+            rollData.stock_remaining_qty = null;
+            rollData.os_order_id = null;
+            rollData.os_order_code = null;
+            rollData.part_replace_history = null;
+            rollData.total_panel = null;
             this.fields.rolls.push(rollData);
             this.calculateLay();
         },
@@ -1911,6 +1932,10 @@ export default {
         calculateRollUsedData(roll)
         {
 
+            if(parseFloat(roll.used_qty) <= 0)
+            {
+                this.calculateRollData(roll);
+            }
             if(parseFloat(roll.remaining_qty) < 0)
             {
                 roll.remaining_qty = 0;

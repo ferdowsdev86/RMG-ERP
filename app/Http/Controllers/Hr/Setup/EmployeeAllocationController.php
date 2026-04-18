@@ -243,73 +243,40 @@ class EmployeeAllocationController extends Controller
         return response()->json($trades);
     }
 
-    // public function getEmployees(Request $request)
-    // {
-    //     $unitId   = $request->unit_id;
-    //     $lineId   = $request->line_id;
-    //     $dates    = explode(',', $request->dates);
-    //     $tableName = get_att_table($unitId);
+    private function validateDateConflicts($unitId, $lineId, $shift, $dates)
+    {
+        $existingDateRanges = DB::table('hr_line_incentive_list')
+        ->where('unit_id', $unitId)
+        ->where('line_id', $lineId)
+        ->where('shift', $shift)
+        ->select('dates')
+        ->get();
 
-    //     $employees = DB::table("{$tableName} as att")
-    //         ->join('hr_as_basic_info as emp', 'emp.as_id', '=', 'att.as_id')
-    //         ->select(
-    //             'emp.trade_id',
-    //             'att.in_date as date',
-    //             DB::raw('COUNT(emp.as_id) as total_employees'),
-    //             DB::raw("JSON_ARRAYAGG(JSON_OBJECT('id', emp.as_id, 'name', emp.as_name)) as employees")
-    //         )
-    //         ->whereNotNull('emp.trade_id')
-    //         ->where('emp.as_unit_id', $unitId)
-    //         ->where('att.line_id', $lineId)
-    //         ->whereIn('att.in_date', $dates)
-    //         ->groupBy('emp.trade_id', 'att.in_date')
-    //         ->orderBy('att.in_date')
-    //         ->get();
+        foreach ($existingDateRanges as $range) {
+            $rangeDates = array_map('trim', explode(',', $range->dates));
 
+            $matchedDates = array_intersect($dates, $rangeDates);
 
-    //     $efficiencyData = DB::table('mbm_ie.day_efficiency_snap as snap')
-    //         ->join('mbm_ie.day_efficiency_details as details', function($join) {
-    //             $join->on('snap.id', '=', 'details.des_id');
-    //         })
-    //         ->select(
-    //             'snap.report_date',
-    //             'details.line_id',
-    //             DB::raw('SUM(details.efficiency) as total_efficiency'),
-    //             DB::raw('AVG(details.efficiency) as avg_efficiency'),
-    //             DB::raw('GROUP_CONCAT(DISTINCT details.style_no ORDER BY details.style_no ASC SEPARATOR ",") as style_nos'),
-    //             DB::raw('GROUP_CONCAT(DISTINCT details.buyer ORDER BY details.buyer ASC SEPARATOR ",") as buyers')
-    //         )
-    //         ->where('snap.unit_id', $unitId)
-    //         ->where('details.line_id', $lineId)
-    //         ->whereIn('snap.report_date', $dates)   // filter by selected dates
-    //         ->groupBy('snap.report_date', 'details.line_id')
-    //         ->orderBy('snap.report_date')
-    //         ->orderBy('details.line_id')
-    //         ->get();
+            // CASE 1: No overlap → check next
+            if (empty($matchedDates)) {
+                continue;
+            }
 
+            // CASE 2: Exact match → allow
+            if (count($matchedDates) === count($dates) && count($dates) === count($rangeDates)) {
+                return ['allowed' => true, 'conflicts' => []];
+            }
 
-    //     $sumAvg = $efficiencyData->sum(function($item) {
-    //         return (float) $item->avg_efficiency;
-    //     });
+            // CASE 3: Any overlap but not exact → block
+            return [
+                'allowed' => false,
+                'conflicts' => $matchedDates
+            ];
+        }
 
-    //     $length = $efficiencyData->count();
-
-    //     $rate = $length > 0 ? $sumAvg / $length : 0;
-
-    //     $tradeLevel = DB::table('hr_trade_eff_leave')
-    //             ->where('status', 1)
-    //             ->get()
-    //             ->groupBy('trade_id')
-    //             ->map(function($group) {
-    //                 return $group->values();
-    //             })
-    //             ->mapWithKeys(function($group, $tradeId) {
-    //                 return [(string)$tradeId => $group];
-    //             });
-
-
-    //     return response()->json(['employees'=> $employees, 'efficiencyData' => $efficiencyData, 'rate' => $rate, 'tradeLevel' => $tradeLevel ]);
-    // }
+        // No overlap with any row
+        return ['allowed' => true, 'conflicts' => []];
+    }
 
 
     public function getEmployees(Request $request)
@@ -319,6 +286,18 @@ class EmployeeAllocationController extends Controller
         $lineId   = $request->line_id;
         $dates    = explode(',', $request->dates);
         $tableName = get_att_table($unitId);
+
+        // Validate date conflicts
+        $validation = $this->validateDateConflicts($unitId, $lineId, $shift, $dates);
+        
+        if (!$validation['allowed']) {
+            return response()->json([
+                'success' => false,
+                'message' => 'Some dates already have allocations in other date ranges.',
+                'conflicting_dates' => array_values($validation['conflicts']),
+                'status' => 'conflict'
+            ], 409);
+        }
 
         // dd($shift);
         $night_flag = $shift == 2 ? 1 : 0;

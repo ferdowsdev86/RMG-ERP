@@ -17,11 +17,16 @@
                 <label for="unit"> Unit </label>
               </div>
             </div>
-            <div class="col-md-4">
+            <div class="col-md-2">
               <div class="form-group has-float-label has-required">
-                <DatePicker v-model="fields.dateRange" range format="DD-MMM-YY" value-type="format"
-                          range-separator=" To " start-placeholder="Start date" end-placeholder="End date" :disabled-date="disableFutureDates" />
-                <label for="form_date">Date </label>
+                <input type="date" v-model="fields.from_date" id="from_date" :max="this.current_date" class="form-control">
+                <label for="form_date">From Date </label>
+              </div>
+            </div>
+            <div class="col-md-2">
+              <div class="form-group has-float-label has-required">
+                <input type="date" v-model="fields.to_date" id="from_date" :max="this.current_date" class="form-control">
+                <label for="form_date">To Date </label>
               </div>
             </div>
           
@@ -476,31 +481,16 @@
                                  {{ report_data.grand_total.closing_credit }}
                                 </th>
                               </tr>
-                              <!-- <tr class="text-right">
-                                <th colspan="4">Different</th>
-                                <th>{{ numberFormat(totalOpeningBalance - (totalCreditOpeningBalance < 0
-                                        ? -totalCreditOpeningBalance
-                                        : totalCreditOpeningBalance) > 0 ? totalOpeningBalance - (totalCreditOpeningBalance < 0
-                                        ? -totalCreditOpeningBalance
-                                        : totalCreditOpeningBalance) : 0) }}</th>
-                                <th>{{ numberFormat((totalCreditOpeningBalance < 0
-                                        ? -totalCreditOpeningBalance
-                                        : totalCreditOpeningBalance) - totalOpeningBalance > 0 ? (totalCreditOpeningBalance < 0
-                                        ? -totalCreditOpeningBalance
-                                        : totalCreditOpeningBalance) - totalOpeningBalance : 0) }}</th>
-                                <th>{{ numberFormat(totalDebit - totalCredit > 0 ? totalDebit - totalCredit : 0) }}</th>
-                                <th>{{ numberFormat(totalCredit - totalDebit > 0 ? totalCredit - totalDebit : 0) }}</th>
-                                <th>{{ numberFormat(totalClosingBalance - (totalCreditClosingBalance < 0
-                                        ? -totalCreditClosingBalance
-                                        : totalCreditClosingBalance) > 0 ? totalClosingBalance - (totalCreditClosingBalance < 0
-                                        ? -totalCreditClosingBalance
-                                        : totalCreditClosingBalance) : 0) }}</th>
-                                <th>{{ numberFormat((totalCreditClosingBalance < 0
-                                        ? -totalCreditClosingBalance
-                                        : totalCreditClosingBalance) - totalClosingBalance > 0 ? (totalCreditClosingBalance < 0
-                                        ? -totalCreditClosingBalance
-                                        : totalCreditClosingBalance) - totalClosingBalance : 0) }}</th>
-                              </tr> -->
+                              <tr class="text-right sticky-head3">
+                                <th colspan="4">Difference</th>
+                                <th>{{ Number(report_data.grand_total.opening_debit) > Number(report_data.grand_total.opening_credit) ? (Number(report_data.grand_total.opening_debit) - Number(report_data.grand_total.opening_credit)).toFixed(2) : null }}</th>
+                                <th>{{ Number(report_data.grand_total.opening_debit) < Number(report_data.grand_total.opening_credit) ? (Number(report_data.grand_total.opening_credit) - Number(report_data.grand_total.opening_debit)).toFixed(2) : null }}</th>
+                                <th>{{ Number(report_data.grand_total.transaction_debit) > Number(report_data.grand_total.transaction_credit) ? (Number(report_data.grand_total.transaction_debit) - Number(report_data.grand_total.transaction_credit)).toFixed(2) : null }}</th>
+                                <th>{{ Number(report_data.grand_total.transaction_debit) < Number(report_data.grand_total.transaction_credit) ? (Number(report_data.grand_total.transaction_credit) - Number(report_data.grand_total.transaction_debit)).toFixed(2) : null }}</th>
+                                <th>{{ Number(report_data.grand_total.closing_debit) > Number(report_data.grand_total.closing_credit) ? (Number(report_data.grand_total.closing_debit) - Number(report_data.grand_total.closing_credit)).toFixed(2) : null }}</th>
+                                <th>{{ Number(report_data.grand_total.closing_debit) < Number(report_data.grand_total.closing_credit) ? (Number(report_data.grand_total.closing_credit) - Number(report_data.grand_total.closing_debit)).toFixed(2) : null }}</th>
+                           
+                              </tr>
                             </tfoot>
                           </table>
                         </div>
@@ -518,12 +508,9 @@
 </template>
 
 <script>
-import DatePicker from 'vue2-datepicker';
-import 'vue2-datepicker/index.css';
 import moment from "moment";
 export default {
   name: "TrialBalance",
-  components:{DatePicker},
   data() {
     return {
       loader: false,
@@ -557,7 +544,8 @@ export default {
       },
       fields: {
         unit_id: [],
-        dateRange: []
+        from_date: null,
+        to_date:null
       },
     };
   },
@@ -578,7 +566,7 @@ export default {
         $.notify("Please select unit", "error");
         return;
       }
-      if (!this.fields.dateRange || this.fields.dateRange.length !== 2 ||  !this.fields.dateRange[0] || !this.fields.dateRange[1]) {
+      if (!this.fields.from_date || !this.fields.to_date) {
         $.notify('Date range is required', 'error');
         return;
       }
@@ -683,6 +671,11 @@ export default {
   background: #fff;
 }
 .sticky-head2 {
+  position: sticky;
+  bottom: 30px;
+  background: #fff;
+}
+.sticky-head3 {
   position: sticky;
   bottom: 0;
   background: #fff;

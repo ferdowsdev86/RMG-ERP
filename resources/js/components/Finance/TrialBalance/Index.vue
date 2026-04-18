@@ -17,11 +17,16 @@
                 <label for="unit"> Unit </label>
               </div>
             </div>
-            <div class="col-md-4">
+            <div class="col-md-2">
               <div class="form-group has-float-label has-required">
-                <DatePicker v-model="fields.dateRange" range format="DD-MMM-YY" value-type="format"
-                          range-separator=" To " start-placeholder="Start date" end-placeholder="End date" :disabled-date="disableFutureDates" />
-                <label for="form_date">Date </label>
+                <input type="date" v-model="fields.from_date" id="from_date" :max="this.current_date" class="form-control">
+                <label for="form_date">From Date </label>
+              </div>
+            </div>
+            <div class="col-md-2">
+              <div class="form-group has-float-label has-required">
+                <input type="date" v-model="fields.to_date" id="from_date" :max="this.current_date" class="form-control">
+                <label for="form_date">To Date </label>
               </div>
             </div>
           
@@ -503,12 +508,9 @@
 </template>
 
 <script>
-import DatePicker from 'vue2-datepicker';
-import 'vue2-datepicker/index.css';
 import moment from "moment";
 export default {
   name: "TrialBalance",
-  components:{DatePicker},
   data() {
     return {
       loader: false,
@@ -542,7 +544,8 @@ export default {
       },
       fields: {
         unit_id: [],
-        dateRange: []
+        from_date: null,
+        to_date:null
       },
     };
   },
@@ -563,7 +566,7 @@ export default {
         $.notify("Please select unit", "error");
         return;
       }
-      if (!this.fields.dateRange || this.fields.dateRange.length !== 2 ||  !this.fields.dateRange[0] || !this.fields.dateRange[1]) {
+      if (!this.fields.from_date || !this.fields.to_date) {
         $.notify('Date range is required', 'error');
         return;
       }

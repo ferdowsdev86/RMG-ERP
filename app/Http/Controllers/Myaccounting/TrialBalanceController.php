@@ -41,12 +41,8 @@ class TrialBalanceController extends Controller
     {
         try {
             $this->unit_id   = $request->unit_id;
-            $this->from_date = isset($request->dateRange[0]) && !empty($request->dateRange[0]) && $request->dateRange[0] !== 'null'
-                ? date('Y-m-d', strtotime($request->dateRange[0])) 
-                : null;
-            $this->to_date = isset($request->dateRange[1]) && !empty($request->dateRange[1]) && $request->dateRange[1] !== 'null'
-                ? date('Y-m-d', strtotime($request->dateRange[1])) 
-                : null;
+            $this->from_date = $request->from_date;
+            $this->to_date = $request->to_date;
 
             // $leadgers = DB::table('pms.chart_of_accounts as coa')
             //     ->join('pms.account_groups as accg', 'accg.id', 'coa.account_group_id')
@@ -189,7 +185,7 @@ class TrialBalanceController extends Controller
                 })
                 ->values();
             // dd($ledgers->whereIn('coa_id',$coaIds));
-            // $group_data = $leadgers->groupBy('ledger_group_code')->map(function($q){
+            // $group_data = $ledgers->groupBy('ledger_group_code')->map(function($q){
             //     return (object)[
             //         'debit' => $q->sum('debit_amount'),
             //         'credit' => $q->sum('credit_amount'),

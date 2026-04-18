@@ -879,7 +879,7 @@
 
                                             <ul class="hot-links">
                                                 <li>
-                                                    <a href="{{ url('production/overall-group-status') }}">Group Daily Working Status</a>
+                                                    <a href="{{ url('production/overall-group-status') }}">Group Daily performance report (Production, Efficiency, Attendance)</a>
                                                 </li>
                                                 <li>
                                                     <a href="{{ url('production/management-reports/builder') }}">Production Management Report</a>

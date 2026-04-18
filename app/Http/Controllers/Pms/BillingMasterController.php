@@ -1102,7 +1102,7 @@ class BillingMasterController extends BaseController
                                     }
                                 }
                                 //CEL-FD/2025/C-36/37478
-                                if($service_account_id == 0 || $service_account_id == '' || $service_account_id == null){
+                                if($service_account_id <= 0){
                                     DB::rollback();
                                     $data['status'] = 'error';
                                     $data['message'] = 'No expense ledger find for some products of this service PO';

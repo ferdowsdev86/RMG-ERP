@@ -19,35 +19,23 @@
             </div>
             <div class="col-md-2">
               <div class="form-group has-float-label has-required">
-                <input
-                  type="date"
-                  v-model="fields.from_date"
-                  :max="current_date"
-                  id="form_date"
-                  class="form-control"
-                />
+                <input type="date" v-model="fields.from_date" id="from_date" :max="this.current_date" class="form-control">
                 <label for="form_date">From Date </label>
               </div>
             </div>
             <div class="col-md-2">
               <div class="form-group has-float-label has-required">
-                <input
-                  type="date"
-                  v-model="fields.to_date"
-                  :max="current_date"
-                  id="to_date"
-                  @change="setToDate"
-                  class="form-control"
-                />
-                <label for="to_date">To Date </label>
+                <input type="date" v-model="fields.to_date" id="from_date" :max="this.current_date" class="form-control">
+                <label for="form_date">To Date </label>
               </div>
             </div>
+          
             <div class="col-md-4">
               <div class="form-group">
                 <button
                   type="button"
                   class="btn btn-md btn-primary mr-3"
-                  @click="getTrialBalanceData('')"
+                  @click="getTrialBalanceData()"
                   title="Search"
                 >
                   <i class="fa fa-search"></i> Generate
@@ -242,7 +230,7 @@
                 <template v-else>
                   <div
                     class="col-md-12"
-                    v-if="reportData.flatMap((chunk) => chunk).length > 0"
+                    v-if="report_data.data.length > 0"
                   >
                     <div class="panel">
                       <div class="panel-body" id="report-section">
@@ -276,7 +264,7 @@
                                     class="unit_name"
                                     style="font-weight: bold; margin: 0"
                                   >
-                                    {{ report_data.unit_id }}
+                                    {{ report_data.unit_name }}
                                   </h4>
                                 </td>
                                 <td style="width: 22%"></td>
@@ -412,36 +400,36 @@
                               </tr>
                             </thead>
                             <tbody>
-                              <template>
-                                <template v-for="(report, i) in reportData">
-                                  <tr v-for="(data, j) in report" :key="i + '_' + j">
+                              <template v-if="report_data.data.length">
+                                <template >
+                                  <tr v-for="(data, i) in report_data.data" :key="i">
                                     <td style="text-align: center">
-                                      {{ i * 100 + (j + 1) }}
+                                      {{ i + 1 }}
                                     </td>
                                     <td style="text-align: left; white-space: nowrap">
-                                      {{ data.code }}
+                                      {{ data.coa_code }}
                                     </td>
                                     <td style="text-align: left; white-space: nowrap">
                                       {{ data.group_name }}
                                     </td>
-                                    <td style="text-align: left; white-space: nowrap" :style="data.ledgers.length > 0 ? 'font-weight:bold;' : ''">{{ data.name }}</td>
+                                    <td style="text-align: left; white-space: nowrap" :style="Number(data.group_code) === Number(data.coa_code) ? 'font-weight:bold;' : ''">{{ data.coa_name }}</td>
                                     <td style="text-align: right; white-space: nowrap">
-                                      {{ data.opening_balance > 0 ? numberFormat(data.opening_balance) : 0 }}
+                                      {{ data.opening_debit }}
                                     </td>
                                     <td style="text-align: right; white-space: nowrap">
-                                      {{ data.opening_balance < 0 ? numberFormat(-data.opening_balance) : 0 }}
+                                      {{ data.opening_credit }}
                                     </td>
                                     <td style="text-align: right; white-space: nowrap">
-                                      {{ numberFormat(data.debit) }}
+                                      {{ data.transaction_debit }}
                                     </td>
                                     <td style="text-align: right; white-space: nowrap">
-                                      {{ numberFormat(data.credit) }}
+                                      {{ data.transaction_credit }}
                                     </td>
                                     <td style="text-align: right; white-space: nowrap">
-                                      {{ data.closing_balance > 0 ? numberFormat(data.closing_balance) : 0 }}
+                                      {{ data.closing_debit }}
                                     </td>
                                     <td style="text-align: right; white-space: nowrap">
-                                      {{ data.closing_balance < 0 ? numberFormat(-data.closing_balance) : 0 }}
+                                      {{ data.closing_credit }}
                                     </td>
                                   </tr>
                                 </template>
@@ -460,75 +448,48 @@
                                   class="sticky-head2 bg-primary text-white"
                                   style="text-align: right; font-weight: bold"
                                 >
-                                  {{ numberFormat(totalOpeningBalance) }}
+                                  {{ report_data.grand_total.opening_debit }}
                                 </th>
                                 <th
                                   class="sticky-head2 bg-primary text-white"
                                   style="text-align: right; font-weight: bold"
                                 >
-                                  {{
-                                    numberFormat(
-                                      totalCreditOpeningBalance < 0
-                                        ? -totalCreditOpeningBalance
-                                        : totalCreditOpeningBalance
-                                    )
-                                  }}
+                                  {{ report_data.grand_total.opening_credit }}
                                 </th>
                                 <th
                                   class="sticky-head2 bg-primary text-white"
                                   style="text-align: right; font-weight: bold"
                                 >
-                                  {{ numberFormat(totalDebit) }}
+                                  {{ report_data.grand_total.transaction_debit }}
                                 </th>
                                 <th
                                   class="sticky-head2 bg-primary text-white"
                                   style="text-align: right; font-weight: bold"
                                 >
-                                  {{ numberFormat(totalCredit) }}
+                                  {{ report_data.grand_total.transaction_credit }}
                                 </th>
                                 <th
                                   class="sticky-head2 bg-primary text-white"
                                   style="text-align: right; font-weight: bold"
                                 >
-                                  {{ numberFormat(totalClosingBalance) }}
+                                  {{ report_data.grand_total.closing_debit }}
                                 </th>
                                 <th
                                   class="sticky-head2 bg-primary text-white"
                                   style="text-align: right; font-weight: bold"
                                 >
-                                  {{
-                                    numberFormat(
-                                      totalCreditClosingBalance < 0
-                                        ? -totalCreditClosingBalance
-                                        : totalCreditClosingBalance
-                                    )
-                                  }}
+                                 {{ report_data.grand_total.closing_credit }}
                                 </th>
                               </tr>
-                              <tr class="text-right">
-                                <th colspan="4">Different</th>
-                                <th>{{ numberFormat(totalOpeningBalance - (totalCreditOpeningBalance < 0
-                                        ? -totalCreditOpeningBalance
-                                        : totalCreditOpeningBalance) > 0 ? totalOpeningBalance - (totalCreditOpeningBalance < 0
-                                        ? -totalCreditOpeningBalance
-                                        : totalCreditOpeningBalance) : 0) }}</th>
-                                <th>{{ numberFormat((totalCreditOpeningBalance < 0
-                                        ? -totalCreditOpeningBalance
-                                        : totalCreditOpeningBalance) - totalOpeningBalance > 0 ? (totalCreditOpeningBalance < 0
-                                        ? -totalCreditOpeningBalance
-                                        : totalCreditOpeningBalance) - totalOpeningBalance : 0) }}</th>
-                                <th>{{ numberFormat(totalDebit - totalCredit > 0 ? totalDebit - totalCredit : 0) }}</th>
-                                <th>{{ numberFormat(totalCredit - totalDebit > 0 ? totalCredit - totalDebit : 0) }}</th>
-                                <th>{{ numberFormat(totalClosingBalance - (totalCreditClosingBalance < 0
-                                        ? -totalCreditClosingBalance
-                                        : totalCreditClosingBalance) > 0 ? totalClosingBalance - (totalCreditClosingBalance < 0
-                                        ? -totalCreditClosingBalance
-                                        : totalCreditClosingBalance) : 0) }}</th>
-                                <th>{{ numberFormat((totalCreditClosingBalance < 0
-                                        ? -totalCreditClosingBalance
-                                        : totalCreditClosingBalance) - totalClosingBalance > 0 ? (totalCreditClosingBalance < 0
-                                        ? -totalCreditClosingBalance
-                                        : totalCreditClosingBalance) - totalClosingBalance : 0) }}</th>
+                              <tr class="text-right sticky-head3">
+                                <th colspan="4">Difference</th>
+                                <th>{{ Number(report_data.grand_total.opening_debit) > Number(report_data.grand_total.opening_credit) ? (Number(report_data.grand_total.opening_debit) - Number(report_data.grand_total.opening_credit)).toFixed(2) : null }}</th>
+                                <th>{{ Number(report_data.grand_total.opening_debit) < Number(report_data.grand_total.opening_credit) ? (Number(report_data.grand_total.opening_credit) - Number(report_data.grand_total.opening_debit)).toFixed(2) : null }}</th>
+                                <th>{{ Number(report_data.grand_total.transaction_debit) > Number(report_data.grand_total.transaction_credit) ? (Number(report_data.grand_total.transaction_debit) - Number(report_data.grand_total.transaction_credit)).toFixed(2) : null }}</th>
+                                <th>{{ Number(report_data.grand_total.transaction_debit) < Number(report_data.grand_total.transaction_credit) ? (Number(report_data.grand_total.transaction_credit) - Number(report_data.grand_total.transaction_debit)).toFixed(2) : null }}</th>
+                                <th>{{ Number(report_data.grand_total.closing_debit) > Number(report_data.grand_total.closing_credit) ? (Number(report_data.grand_total.closing_debit) - Number(report_data.grand_total.closing_credit)).toFixed(2) : null }}</th>
+                                <th>{{ Number(report_data.grand_total.closing_debit) < Number(report_data.grand_total.closing_credit) ? (Number(report_data.grand_total.closing_credit) - Number(report_data.grand_total.closing_debit)).toFixed(2) : null }}</th>
+                           
                               </tr>
                             </tfoot>
                           </table>
@@ -567,19 +528,24 @@ export default {
       total_ccr: 0,
 
       report_data: {
-        accounts: [],
-        openingBalances: {},
-        transactions: [],
-        unit_id: "",
+        data: [],
+        grand_total: {
+          opening_debit:0,
+          opening_credit:0,
+          transaction_debit:0,
+          transaction_credit:0,
+          closing_debit:0,
+          closing_credit:0,
+        },
+        unit_name: "",
         start_date: "",
         end_date: "",
         genrated_at: ""
       },
       fields: {
         unit_id: [],
-        from_date: "",
-        to_date: "",
-        new_req: ""
+        from_date: null,
+        to_date:null
       },
     };
   },
@@ -588,224 +554,43 @@ export default {
     this.units.push({ hr_unit_id: -1, hr_unit_name: "All Unit" });
   },
   computed: {
-    reportData() {
-      return this.report_data.accounts.length > 0
-        ? _.chunk(
-            this.report_data.accounts.map((account) => {
-              let opening_balance = 0;
-              if (!account.code.startsWith("50") && !account.code.startsWith("40")) {
-                 
-                if (account.ledgers.length > 0) {
-                 
-                  const ledgers = account.ledgers; // [1071, 1074]
 
-                  opening_balance = (Object.values(this.report_data.openingBalances)
-                  .filter(item => ledgers.includes(String(item.id)))
-                  .reduce((sum, item) => sum + Number(item.opening_balance), 0)).toFixed(2);
-
-                  // opening_balance = 
-                  //   Math.round(
-                  //     Object.values(this.report_data.openingBalances)
-                  //       .filter((item) => account.ledgers.includes(item.id))
-                  //       .reduce(
-                  //         (total, { opening_balance }) =>
-                  //           parseFloat(total) + parseFloat(opening_balance || 0),
-                  //         0
-                  //       )
-                  //   );
-                } else {
-                  
-                  opening_balance =  Number(this.report_data.openingBalances[account.id]?.opening_balance ?? 0).toFixed(2);
-                  if(Number(account.id) == 290){
-                    console.log(account.name, opening_balance);
-                  }
-                }
-              }
-              let debit = 0;
-              if (account.ledgers.length > 0) {
-                debit = 
-                  (Object.values(this.report_data.transactions)
-                    .filter((item) => account.ledgers.includes(item.id))
-                    .reduce(
-                      (total, { debit }) => parseFloat(total) + parseFloat(debit || 0),
-                      0
-                    )).toFixed(2);
-              } else {
-                debit = Number(this.report_data.transactions[account.id]?.debit || 0).toFixed(2);
-              }
-              let credit = 0;
-              if (account.ledgers.length > 0) {
-                credit = 
-                    (Object.values(this.report_data.transactions)
-                      .filter((item) => account.ledgers.includes(item.id))
-                      .reduce(
-                        (total, { credit }) => parseFloat(total) + parseFloat(credit || 0),
-                        0
-                      )).toFixed(2);
-              } else {
-                credit = Number(this.report_data.transactions[account.id]?.credit || 0).toFixed(2);
-              }
-              const closing_balance = (Number(opening_balance || 0) + Number(debit || 0) - Number(credit || 0)).toFixed(2);
-              return {
-                ...account,
-                opening_balance,
-                debit,
-                credit,
-                closing_balance,
-              };
-            }),
-            100
-          )
-        : [];
-    },
-    totalOpeningBalance() {
-      return this.reportData.flatMap((chunk) => chunk).length > 0
-        ? this.reportData
-            .flatMap((chunk) => chunk)
-            .reduce(
-              (sum, account) =>
-                parseFloat(sum) +
-                (account.opening_balance > 0
-                  ? parseFloat(account.opening_balance || 0)
-                  : 0),
-              0
-            )
-        : 0;
-    },
-    totalCreditOpeningBalance() {
-      return this.reportData.flatMap((chunk) => chunk).length > 0
-        ? this.reportData
-            .flatMap((chunk) => chunk)
-            .reduce(
-              (sum, account) =>
-                parseFloat(sum) +
-                (account.opening_balance < 0
-                  ? parseFloat(account.opening_balance || 0)
-                  : 0),
-              0
-            )
-        : 0;
-    },
-    totalDebit() {
-      return this.reportData.flatMap((chunk) => chunk).length > 0
-        ? this.reportData
-            .flatMap((chunk) => chunk)
-            .reduce((sum, account) => parseFloat(sum) + parseFloat(account.debit || 0), 0)
-        : 0;
-    },
-    totalCredit() {
-      return this.reportData.flatMap((chunk) => chunk).length > 0
-        ? this.reportData
-            .flatMap((chunk) => chunk)
-            .reduce(
-              (sum, account) => parseFloat(sum) + parseFloat(account.credit || 0),
-              0
-            )
-        : 0;
-    },
-    totalClosingBalance() {
-      return this.reportData.flatMap((chunk) => chunk).length > 0
-        ? this.reportData
-            .flatMap((chunk) => chunk)
-            .reduce(
-              (sum, account) =>
-                parseFloat(sum) +
-                (account.closing_balance > 0
-                  ? parseFloat(account.closing_balance || 0)
-                  : 0),
-              0
-            )
-        : 0;
-    },
-    totalCreditClosingBalance() {
-      return this.reportData.flatMap((chunk) => chunk).length > 0
-        ? this.reportData
-            .flatMap((chunk) => chunk)
-            .reduce(
-              (sum, account) =>
-                parseFloat(sum) +
-                (account.closing_balance < 0
-                  ? parseFloat(account.closing_balance || 0)
-                  : 0),
-              0
-            )
-        : 0;
-    },
   },
   methods: {
-    async getTrialBalanceData(mval = null) {
-      if(mval == 1){
-        this.fields.new_req = 1;
-        console.log(mval, this.fields);
-      }
-      let flag = false;
+    disableFutureDates(date) {
+      // disable if date is after today
+      return date > new Date()
+    },
+    async getTrialBalanceData() {
       if (!this.fields.unit_id) {
-        flag = true;
-        $.notify("Please select unit!", "error");
+        $.notify("Please select unit", "error");
+        return;
       }
-      if (!this.fields.from_date) {
-        flag = true;
-        $.notify("Please select from date!", "error");
+      if (!this.fields.from_date || !this.fields.to_date) {
+        $.notify('Date range is required', 'error');
+        return;
       }
-      if (!this.fields.to_date) {
-        flag = true;
-        $.notify("Please select to date!", "error");
-      }
-      if (!flag) {
-        this.loader = true;
-        this.report_data = {
-          accounts: [],
-          openingBalances: {},
-          transactions: [],
-          unit_id: "",
-          start_date: "",
-          end_date: "",
-          genrated_at: ""
-        };
-        $("html, body").animate(
-          {
-            scrollTop: $("#report-section-container").offset().top,
-          },
-          2000
-        );
-        await axios
-          .post("/accounting/trial-balance-data", this.fields)
-          .then((res) => {
-            if(mval){
-              this.rspData = res.data.data;
-              this.newData = true;
-              this.unit_id = res.data.unit_id;
-              this.start_date = res.data.start_date;
-              this.end_date = res.data.end_date;
-              this.genrated_at = res.data.genrated_at;
-
-              this.total_odr = res.data.total_odr;
-              this.total_ocr = res.data.total_ocr;
-              this.total_dr = res.data.total_dr;
-              this.total_cr = res.data.total_cr;
-              this.total_cdr = res.data.total_cdr;
-              this.total_ccr = res.data.total_ccr;
-
-              console.log(this.rspData);
-            } else {
-              this.newData = false;
-              this.report_data = {
-                accounts: res.data.accounts,
-                openingBalances: res.data.openingBalances,
-                transactions: res.data.transactions,
-                unit_id: res.data.unit_id,
-                start_date: res.data.start_date,
-                end_date: res.data.end_date,
-                genrated_at: res.data.genrated_at
-              };  
-            }
-            
-            this.loader = false;
-          })
-          .catch((err) => {
-            console.log(err);
-          });
-      }
+      this.loader = true;
+      $("html, body").animate(
+        {
+          scrollTop: $("#report-section-container").offset().top,
+        },
+        2000
+      );
+      await axios
+        .get("/accounting/trial-balance-data",{ params:this.fields})
+        .then((res) => {
+          this.report_data.data = res.data.data;
+          this.report_data.grand_total = res.data.grand_total;
+          this.report_data.start_date = res.data.start_date;
+          this.report_data.end_date = res.data.end_date;
+          this.report_data.unit_name = res.data.unit_name;
+          this.report_data.genrated_at = res.data.genrated_at;
+          this.loader = false;
+        })
+        .catch((err) => {
+          console.log(err);
+        });
     },
 
     refreshTable() {
@@ -858,7 +643,7 @@ export default {
       document.body.appendChild(a);
       a.href = url;
       a.download =
-        this.report_data.unit_id +
+        this.report_data.unit_name +
         "-Trial-Balance-(" +
         (this.dateFormat(this.report_data.start_date) +
           "-To-" +
@@ -886,6 +671,11 @@ export default {
   background: #fff;
 }
 .sticky-head2 {
+  position: sticky;
+  bottom: 30px;
+  background: #fff;
+}
+.sticky-head3 {
   position: sticky;
   bottom: 0;
   background: #fff;

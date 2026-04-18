@@ -67,6 +67,22 @@ class ChallanReceiveController extends Controller
                         ->where('pcg.po_no', 'like', '%' . $request->po_no . '%');
                 });
             })
+            ->when(isset($request->stl_no) && !empty($request->stl_no), function ($q) use ($request) {
+                $q->whereExists(function ($sub) use ($request) {
+                    $sub->select(DB::raw(1))
+                        ->from('mbm_production.pr_challan_child_general as pcg')
+                        ->whereColumn('pcg.pr_challan_master_id', 'pcm.id')
+                        ->where('pcg.stl_no', 'like', '%' . $request->stl_no . '%');
+                });
+            })
+            ->when(isset($request->clr_name) && !empty($request->clr_name), function ($q) use ($request) {
+                $q->whereExists(function ($sub) use ($request) {
+                    $sub->select(DB::raw(1))
+                        ->from('mbm_production.pr_challan_child_general as pcg')
+                        ->whereColumn('pcg.pr_challan_master_id', 'pcm.id')
+                        ->where('pcg.clr_name', 'like', '%' . $request->clr_name . '%');
+                });
+            })
             ->when(isset($request->receive_status) && !empty($request->receive_status), function ($q) use ($request) {
                 if($request->receive_status == 1)
                 {

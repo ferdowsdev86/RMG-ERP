@@ -328,6 +328,13 @@ class BlSurrenderController extends Controller
 
             $data['containers'] = DB::table('mbmcomm.export_child_container')->whereIn('export_master_id',collect($data['export_master'])->pluck('id')->all())->pluck('container_no')->toArray();
 
+            $data['user'] = DB::table('users as user')
+            ->leftJoin('hr_as_basic_info as info','user.associate_id', '=', 'info.associate_id')
+            ->leftJoin('hr_designation as des','info.as_designation_id', '=', 'des.hr_designation_id')
+            ->where('user.id',auth()->user()->id)
+            ->select('user.name as user_name',
+                'des.hr_designation_name as designation_name')
+            ->first();
          return response()->json($data);
     }
 

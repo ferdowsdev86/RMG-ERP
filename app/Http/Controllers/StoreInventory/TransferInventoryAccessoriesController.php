@@ -217,14 +217,17 @@ class TransferInventoryAccessoriesController extends Controller
                         if((float) $acc_data->receive_qty == (float) $acc['receive_qty'])
                         {
                             $acc_data->unit_id = $challanMaster->to_unit_id;
+                            $acc_data->lock_status = 0;
                         }else{
                             $new_acc_data = $acc_data->replicate();
                             $new_acc_data->receive_qty = $acc['receive_qty'];
                             $new_acc_data->barcode = $new_acc_data->barcode.'01';
                             $new_acc_data->unit_id = $challanMaster->to_unit_id;
+                            $new_acc_data->lock_status = 0;
                             $new_acc_data->save();
                             $new_acc_details_id = $new_acc_data->id;
                             $acc_data->receive_qty = $acc_data->receive_qty - $acc['receive_qty'];
+                            $acc_data->lock_status = 0;
                         }
                         $acc_data->save();
                         
@@ -243,14 +246,17 @@ class TransferInventoryAccessoriesController extends Controller
                         if((float) $acc_data->remaining_qty == (float) $acc['receive_qty'])
                         {
                             $acc_data->unit_id = $challanMaster->to_unit_id;
+                            $acc_data->lock_status = 0;
                         }else{
                             $new_acc_inv_data = $acc_data->replicate();
                             $new_acc_inv_data->remaining_qty = $acc['receive_qty'];
                             $new_acc_inv_data->acc_code = $new_acc_inv_data->acc_code.'01';
                             $new_acc_inv_data->unit_id = $challanMaster->to_unit_id;
+                            $new_acc_inv_data->lock_status = 0;
                             $new_acc_inv_data->save();
                             $new_st_inv_id = $new_acc_inv_data->id;
                             $acc_data->remaining_qty = $acc_data->remaining_qty - $acc['receive_qty'];
+                            $acc_data->lock_status = 0;
                         }
                         $acc_data->save();
                     }else{
@@ -271,75 +277,7 @@ class TransferInventoryAccessoriesController extends Controller
                 
                
             }
-             $stockData = $accessories->groupBy('group_key')->map(function($q){
-                return $q->sum('receive_qty');
-            });
-            $groupKeys = $stockData->keys()->toArray();
-
-            $existingStocks = StStocks::select('*', DB::raw("
-                CONCAT(
-                    order_id,'-',
-                    unit_id,'-',
-                    IFNULL(item_id,0),'-',
-                    IFNULL(po_id,0),'-',
-                    IFNULL(cnt_id,0),'-',
-                    IFNULL(clr_id,0),'-',
-                    IFNULL(size_id,0),'-',
-                    IFNULL(tape_id,0),'-',
-                    IFNULL(size_length,0),'-',
-                    IFNULL(shade_id,0),'-',
-                    IFNULL(tex_id,0),'-',
-                    IFNULL(thread_brand,0),'-',
-                    IFNULL(bom_id,0),'-',
-                    IFNULL(art_id,0)
-                ) as group_key
-            "))
-            ->whereIn(DB::raw("
-                CONCAT(
-                    order_id,'-',
-                    unit_id,'-',
-                    IFNULL(item_id,0),'-',
-                    IFNULL(po_id,0),'-',
-                    IFNULL(cnt_id,0),'-',
-                    IFNULL(clr_id,0),'-',
-                    IFNULL(size_id,0),'-',
-                    IFNULL(tape_id,0),'-',
-                    IFNULL(size_length,0),'-',
-                    IFNULL(shade_id,0),'-',
-                    IFNULL(tex_id,0),'-',
-                    IFNULL(thread_brand,0),'-',
-                    IFNULL(bom_id,0),'-',
-                    IFNULL(art_id,0)
-                )
-            "), $groupKeys)
-            ->lockForUpdate()
-            ->get()
-            ->keyBy('group_key');
-
-            foreach ($stockData as $key => $value) {
-                if (isset($existingStocks[$key])) {
-                    $stock = $existingStocks[$key];
-                    if((float) $stock->qty == (float) $value)
-                    {
-                        $stock->qty = 0;
-                        $stock->receive_qty = 0;
-                        $stock->updated_by  = auth()->id();
-                        $stock->save();
-                    }else{
-                        $new_stock = $stock->replicate();
-                        $new_stock->qty = $value;
-                        $new_stock->receive_qty = $value;
-                        $new_stock->unit_id = $challanMaster->to_unit_id;
-                        $new_stock->save();
-
-                        $stock->qty = max(0,$stock->qty - $value);
-                        $stock->receive_qty = max(0,$stock->receive_qty - $value);
-                        $stock->updated_by  = auth()->id();
-                        $stock->save();
-                    }
-                    
-                }
-            }
+            
             $updated = $challanMaster->update([
                 'receive_status' => 1,
                 'received_by' => auth()->id(),

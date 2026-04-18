@@ -61,7 +61,7 @@
                         </button>
                         
                         <button type="button" id="splTrackDone" class="btn btn-warning btn-sm text-white  mr-2"
-                            @click="save(3)" :disabled="btnDisable" v-if="inputField.challan_type === 2 || (inputField.challan_type === 3 && parseInt(inputField.material_type) === 1) && parseInt(inputField.to_unit) === 16 && inputField.os_unit_id">
+                            @click="save(3)" :disabled="btnDisable" v-if="inputField.challan_type === 2 || (inputField.challan_type === 3 && [1,2].includes(parseInt(inputField.material_type))) && parseInt(inputField.to_unit) === 16 && inputField.os_unit_id">
                             <i class="fa fa-spinner fa-spin" v-if="btnLoader && btnType === 3"></i><i v-else class="fa fa-file"></i> Draft
                         </button>
                         <button type="button" id="splTrackDone" class="btn btn-primary btn-sm text-white"
@@ -2663,7 +2663,7 @@ export default {
             let challan_qty = po.challan_qty;
             let ch_sewing_qty = po.sewing_qty;
             let ch_balance = Number(ch_sewing_qty) - Number(challan_qty);
-            if(this.inputField.req_type == 'os' && !['F', 'F2P'].includes(po.os_type) && parseFloat(po.transfer_qty) > parseFloat(ch_balance)){
+            if((this.inputField.req_type == 'os' && !['F', 'F2P'].includes(po.os_type) && parseFloat(po.transfer_qty) > parseFloat(po.balance)) || parseFloat(po.transfer_qty) > parseFloat(po.balance)){
                 $.notify(`Balance not available to do the challan. Balance: `+ch_balance,"error");
                 po.transfer_qty = 0;
             }
@@ -3511,7 +3511,7 @@ export default {
                 this.order = [];
                 // if (this.search_po_no.length > 0 || this.search_clr.length > 0 || this.search_style_no.length > 0 || this.search_order_no.length > 0) {
                     this.orderLoader = true;
-                    data = { params: { 'po_no': this.search_po_no,'order_code' : this.search_order_no,'stl_no' : this.search_style_no,'clr_name':this.search_clr,'os_unit_id':this.inputField.os_unit_id,'unit_id':this.inputField.unit } }
+                    data = { params: { 'po_no': this.search_po_no,'order_code' : this.search_order_no,'stl_no' : this.search_style_no,'clr_name':this.search_clr,'os_unit_id':this.inputField.os_unit_id,'unit_id':this.inputField.unit,'type':this.inputField.req_type } }
                     axios.get(`/production/newchallan/garments-po-list`, data)
                     .then((response) => {
                         this.order = response.data;
@@ -3894,7 +3894,11 @@ export default {
                                 this.inputField.order = [];
                                 this.$parent.getListData();
                                 this.$emit('hideModal');
-                                this.$parent.viewChallanModal(response.data.challan_id);
+                                if(Number(this.inputField.draft_status) === 2)
+                                {
+                                    this.$parent.viewChallanModal(response.data.challan_id);
+                                }
+                                
                             }
                         });
                 } catch (e) {

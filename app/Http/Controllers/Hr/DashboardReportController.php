@@ -497,10 +497,12 @@ class DashboardReportController extends Controller
                 $groups = $unitData->groupBy('as_ot')->map(function ($otNonOtData, $otKey) use (&$summary) {
 
                     $groupName = $otKey == 1 ? 'OT' : 'Non-OT';
+                    $keyName = $otKey == 1 ? 'ot' : 'non_ot';
 
                     return [
                         'name' => $groupName,
-
+                        'keyid' => $otKey,
+                        'keyval' => $keyName,
                         'data' => $otNonOtData->groupBy('shift_category')->map(function ($shiftWise, $shiftKey) use (&$summary, $otKey) {
 
                             $emp = $shiftWise->count();
@@ -536,6 +538,7 @@ class DashboardReportController extends Controller
 
                             return [
                                 'shift'        => $shiftKey == 1 ? 'Night' : 'Day',
+                                'shiftid'      => $shiftKey,
                                 'emp'          => $emp,
                                 'present'      => $present,
                                 'absent'       => $absent,
@@ -549,10 +552,10 @@ class DashboardReportController extends Controller
                     ];
 
                 })->values();
-
                 return [
                     'details' => $groups,
-                    'summary' => $summary
+                    'summary' => $summary,
+                    'data' => $unitData
                 ];
 
             });
@@ -1361,13 +1364,14 @@ class DashboardReportController extends Controller
             
             // day absent
             $date_absent = $this->getDatewiseDetailsAbsent($params);
+            // dd($date_absent);
             return $this->response->jsonRespond($date_absent, '');
         } catch (\Exception $e) {
             return $this->response->jsonRespond([], $e->getMessage(), 'error', 500);
         }
     }
 
-    public function getDatewiseDetailsAbsent($params='')
+    /*public function getDatewiseDetailsAbsent($params='')
     {
         // dd($params);
         $start = microtime(true);
@@ -1404,9 +1408,7 @@ class DashboardReportController extends Controller
         if (in_array(8, $units)) $tables[] = 'hr_attendance_cew';
 
         // default table
-        /*if (!in_array(10, $units)) {
-            $tables[] = 'hr_attendance';
-        }*/
+        
         $tables[] = 'hr_attendance';
 
         foreach ($tables as $table) {
@@ -1497,10 +1499,7 @@ class DashboardReportController extends Controller
                     $isHoliday = in_array($e->associate_id, $dailyHoliday) || ($e->shift_roaster_status == 0 && $isYearlyHoliday);
                     $isLeave = isset($leaveLookup[$e->associate_id]);
 
-                    /*if ($isPresent) $present++;
-                    elseif ($isHoliday) $holiday++;
-                    elseif ($isLeave) $leave++;
-                    else $absent++;*/
+                    
                     if ($isPresent) {
                         $present++;
                     } elseif ($isHoliday) {
@@ -1558,6 +1557,264 @@ class DashboardReportController extends Controller
         $end = microtime(true); // End time
         $executionTime = $end - $start; // Time in seconds
         dd($executionTime, $results);
+        return $results;
+    }*/
+    public function getDatewiseDetailsAbsent($params = [])
+    {
+        $startDate = $params['startDate'];
+        $endDate   = $params['endDate'];
+        $units     = $params['unit'];
+
+        // =========================
+        // Date range
+        // =========================
+        $period = CarbonPeriod::create($startDate, $endDate);
+        $dateRange = [];
+
+        foreach ($period as $date) {
+            $d = $date->toDateString();
+            if ($d !== now()->toDateString()) {
+                $dateRange[] = $d;
+            }
+        }
+
+        $dateRange = array_reverse($dateRange);
+
+        if (empty($dateRange) || empty($units)) {
+            return [];
+        }
+
+        // =========================
+        // Employees
+        // =========================
+        $queryEmployeeRows = DB::table('hr_as_basic_info')
+            ->whereIn('as_unit_id', $units)
+            ->whereNotIn('as_status', [0]);
+        if (!in_array('-1', $units)) {
+            $queryEmployeeRows->whereNotIn('as_location', [12, 13]);
+        }
+        $employeeRows = $queryEmployeeRows->select(
+            'as_id',
+            'associate_id',
+            'as_doj',
+            'as_status',
+            'as_status_date',
+            'shift_roaster_status',
+            'as_location',
+            'as_unit_id',
+            'new_department_id',
+            'new_section_id',
+            'new_subsection_id',
+            'as_floor_id',
+            'as_line_id',
+            DB::raw("CASE 
+                WHEN as_location IN (12, 13) THEN '-1' 
+                ELSE CAST(as_unit_id AS CHAR) 
+            END as group_unit_id")
+        )->get();
+
+        $allEmployees = $employeeRows->groupBy('group_unit_id');
+        /*$allEmployees = [];
+        foreach ($employeeRows as $row) {
+            $groupUnitId = in_array($row->as_location, [12, 13]) ? '-1' : (string) $row->as_unit_id;
+            $allEmployees[$groupUnitId][] = $row;
+        }*/
+        // dd($allEmployees);
+        // Ensure requested units exist in result
+        foreach ($units as $unitId) {
+            $unitKey = (string) $unitId;
+            if (!isset($allEmployees[$unitKey])) {
+                $allEmployees[$unitKey] = [];
+            }
+        }
+
+        // =========================
+        // Attendance lookup
+        // $attendanceLookup[date][as_id] = true
+        // =========================
+        $tables = [];
+
+        if (in_array(1, $units)) $tables[] = 'hr_attendance_mbm';
+        if (in_array(2, $units)) $tables[] = 'hr_attendance_ceil';
+        if (in_array(3, $units)) $tables[] = 'hr_attendance_aql';
+        if (in_array(8, $units)) $tables[] = 'hr_attendance_cew';
+
+        $tables[] = 'hr_attendance';
+
+        $attendanceLookup = [];
+
+        foreach (array_unique($tables) as $table) {
+            DB::table($table)
+                ->whereBetween('in_date', [$startDate, $endDate])
+                ->select('as_id', 'in_date')
+                ->orderBy('in_date')
+                ->chunk(5000, function ($rows) use (&$attendanceLookup) {
+                    foreach ($rows as $row) {
+                        $attendanceLookup[$row->in_date][$row->as_id] = true;
+                    }
+                });
+        }
+
+        // =========================
+        // Holiday lookup
+        // $holidayLookup[date][associate_id] = true
+        // =========================
+        $holidayLookup = [];
+        DB::table('holiday_roaster')
+            ->whereBetween('date', [$startDate, $endDate])
+            ->whereIn('remarks', ['OT', 'Holiday'])
+            ->select('date', 'as_id')
+            ->orderBy('date')
+            ->chunk(5000, function ($rows) use (&$holidayLookup) {
+                foreach ($rows as $row) {
+                    $holidayLookup[$row->date][$row->as_id] = true;
+                }
+            });
+
+        // =========================
+        // Yearly holiday lookup
+        // =========================
+        $yearlyHolidayLookup = DB::table('hr_yearly_holiday_planner')
+            ->whereBetween('hr_yhp_dates_of_holidays', [$startDate, $endDate])
+            ->where('hr_yhp_open_status', 0)
+            ->pluck('hr_yhp_dates_of_holidays')
+            ->flip()
+            ->all();
+
+        // =========================
+        // Leave lookup
+        // $leaveLookup[date][associate_id] = true
+        // =========================
+        $leaveRows = DB::table('hr_leave')
+            ->where('leave_from', '<=', $endDate)
+            ->where('leave_to', '>=', $startDate)
+            ->where('leave_status', 1)
+            ->select('leave_ass_id', 'leave_from', 'leave_to')
+            ->get();
+
+        $leaveLookup = [];
+        foreach ($leaveRows as $leave) {
+            $from = max($leave->leave_from, $startDate);
+            $to   = min($leave->leave_to, $endDate);
+
+            foreach (CarbonPeriod::create($from, $to) as $leaveDate) {
+                $d = $leaveDate->toDateString();
+                $leaveLookup[$d][$leave->leave_ass_id] = true;
+            }
+        }
+
+        // =========================
+        // Results
+        // =========================
+        $results = [];
+
+        foreach ($dateRange as $d) {
+            $resultDateKey = date('M-d', strtotime($d));
+            $presentMap = $attendanceLookup[$d] ?? [];
+            $holidayMap = $holidayLookup[$d] ?? [];
+            $leaveMap   = $leaveLookup[$d] ?? [];
+            $isYearlyHoliday = isset($yearlyHolidayLookup[$d]);
+
+            foreach ($allEmployees as $unitId => $employees) {
+                $total = 0;
+                $present = 0;
+                $holiday = 0;
+                $leave = 0;
+                $absent = 0;
+                $absentList = [];
+
+                foreach ($employees as $e) {
+                    if ($e->as_doj > $d) {
+                        continue;
+                    }
+
+                    if (
+                        !(
+                            $e->as_status == 1 ||
+                            (in_array($e->as_status, [2, 3, 4, 5, 6, 7, 8]) && $e->as_status_date > $d)
+                        )
+                    ) {
+                        continue;
+                    }
+
+                    $total++;
+
+                    $isPresent = isset($presentMap[$e->as_id]);
+                    $isHoliday = isset($holidayMap[$e->associate_id]) || ($e->shift_roaster_status == 0 && $isYearlyHoliday);
+                    $isLeave   = isset($leaveMap[$e->associate_id]);
+
+                    if ($isPresent) {
+                        $present++;
+                        continue;
+                    }
+
+                    if ($isHoliday) {
+                        $holiday++;
+                        continue;
+                    }
+
+                    if ($isLeave) {
+                        $leave++;
+                        continue;
+                    }
+
+                    $absent++;
+
+                    $is_operator = 0;
+                    if (in_array($e->new_department_id, [76, 77]) && in_array($e->new_section_id, [16])) {
+                        $is_operator = 1;
+                    } elseif (in_array($e->new_department_id, [76]) && in_array($e->new_section_id, [20])) {
+                        $is_operator = 1;
+                    } elseif (in_array($e->new_department_id, [76]) && in_array($e->new_section_id, [17])) {
+                        $is_operator = 1;
+                    } elseif (in_array($e->new_department_id, [76]) && in_array($e->new_section_id, [21]) && in_array($e->new_subsection_id, [52, 54])) {
+                        $is_operator = 1;
+                    }
+
+                    $lineCategory = 'Others';
+                    if ($is_operator == 1) {
+                        $lineCategory = 'Operator';
+                    } elseif ($e->new_section_id == 19) {
+                        $lineCategory = 'Assistant';
+                    } elseif (in_array($e->new_section_id, [18, 23])) {
+                        $lineCategory = 'IRON';
+                    } elseif (in_array($e->new_section_id, [36, 35])) {
+                        $lineCategory = 'Quality';
+                    }
+
+                    $absentList[] = [
+                        'as_id' => $e->as_id,
+                        'associate_id' => $e->associate_id,
+                        'as_doj' => $e->as_doj,
+                        'as_status' => $e->as_status,
+                        'as_status_date' => $e->as_status_date,
+                        'shift_roaster_status' => $e->shift_roaster_status,
+                        'as_location' => $e->as_location,
+                        'as_unit_id' => $e->as_unit_id,
+                        'new_department_id' => $e->new_department_id,
+                        'new_section_id' => $e->new_section_id,
+                        'new_subsection_id' => $e->new_subsection_id,
+                        'as_floor_id' => $e->as_floor_id,
+                        'as_line_id' => $e->as_line_id,
+                        'date' => $d,
+                        'line_category' => $lineCategory,
+                        'is_operator' => $is_operator,
+                    ];
+                }
+
+                $results[$resultDateKey][$unitId] = [
+                    'unit_id' => $unitId,
+                    'total_count' => $total,
+                    'present_count' => $present,
+                    'holiday_count' => $holiday,
+                    'leave_count' => $leave,
+                    'absent_count' => $absent,
+                    'absent_percent' => $total > 0 ? round(($absent / $total) * 100, 2) : 0,
+                    'absent_list' => $absentList,
+                ];
+            }
+        }
+
         return $results;
     }
 
@@ -1819,78 +2076,42 @@ class DashboardReportController extends Controller
         return response()->json($data);
     }
 
-    /*public function hrAbsentChart(Request $request)
+    public function employeesDetails(Request $request)
     {
         // dd($request->all());
-        $data['type'] = 'error';
         try {
-            $getAbsentData = collect($request->absent_data)
-                ->flatten(1)
-                ->pluck('absent_list')
-                ->flatten(1)
-                ->values();
-
-            $getFloor = collect(floor_by_id())->pluck('hr_floor_name', 'hr_floor_id');
-            $getLine  = collect(line_by_id())->pluck('hr_line_name', 'hr_line_id');
-
-            $getChartData = collect($getAbsentData)
-
-                // FLOOR GROUP + SORT ASC BY FLOOR NAME
-                ->groupBy('as_floor_id')
-                ->sortBy(function ($floorGroup, $fKey) use ($getFloor) {
-                    return $getFloor[$fKey] ?? 'ZZZ';
+            $filtered = collect($request->data)
+                ->when($request->department, fn($c) => $c->where('new_department_id', $request->department))
+                ->when($request->section, fn($c) => $c->where('new_section_id', $request->section))
+                ->when($request->subsection, fn($c) => $c->where('new_subsection_id', $request->subsection))
+                ->when($request->filled('ot_status'), function ($c) use ($request) {
+                    return $c->where('as_ot', $request->ot_status);
                 })
-
-                ->map(function ($floorGroup, $fKey) use ($getFloor, $getLine) {
-
-                    return [
-                        'floor' => $getFloor[$fKey] ?? 'N/A',
-
-                        'lines' => $floorGroup
-                            ->groupBy('as_line_id')
-
-                            // LINE SORT ASC BY LINE NAME
-                            ->sortBy(function ($lineGroup, $lKey) use ($getLine) {
-                                return $getLine[$lKey] ?? 'ZZZ';
-                            })
-
-                            ->map(function ($lineGroup, $lKey) use ($getLine) {
-
-                                return [
-                                    'line' => $getLine[$lKey] ?? 'N/A',
-
-                                    'dates' => $lineGroup
-                                        ->groupBy('date')
-
-                                        // DATE SORT ASC (REAL DATE)
-                                        ->sortBy(function ($item, $dateKey) {
-                                            return Carbon::parse($dateKey);
-                                        })
-
-                                        ->map(function ($dateGroup, $dateKey) {
-
-                                            return [
-                                                'date' => $dateKey,
-
-                                                'roles' => $dateGroup
-                                                    ->groupBy('line_category')
-                                                    ->map(function ($sectionGroup) {
-                                                        return $sectionGroup->count();
-                                                    })
-                                            ];
-                                        })
-                                        ->values()
-                                ];
-                            })
-                            ->values()
-                    ];
+                ->when($request->filled('shift_status'), function ($c) use ($request) {
+                    return $c->where('shift_category', $request->shift_status);
                 })
-                ->values();
-            $data['data'] = $getChartData;
-            $data['type'] = 'success';
+                // ->when($request->shift_status, fn($c) => $c->where('shift_flag', 1))
+                ->when($request->report_type, function ($c) use ($request) {
+                    if ($request->report_type == 'na') {
+                        return $c->where('att_status', 'n');
+                    }
+
+                    if ($request->report_type == 'hl') {
+                        return $c->whereIn('att_status', ['h', 'l']);
+                    }
+
+                    return $c->where('att_status', $request->report_type);
+                });
+            // dd($filtered);
+            return response()->json([
+                'type' => 'success',
+                'data' => $filtered->values()
+            ]);
         } catch (\Exception $e) {
-            $data['message'] = $e->getMessage();
+            return response()->json([
+                'type' => 'error',
+                'message' => $e->getMessage()
+            ]);
         }
-        return response()->json($data);
-    }*/
+    }
 }

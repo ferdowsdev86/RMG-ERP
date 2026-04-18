@@ -179,7 +179,7 @@
                                     </button>
                                 </td>
                                 <td style="white-space: nowrap;" colspan="14">
-                                  <strong class="text-primary">Color: {{ color.color_text || 'Additional' }}</strong> <b class="text-danger" v-if="color.error_msg">({{ color.error_msg }})</b>
+                                  <strong class="text-primary" style="font-size: 13px !important;">Color: {{ color.color_text || 'Additional' }}</strong> <b class="text-danger" v-if="color.error_msg">({{ color.error_msg }})</b>
                                 </td>
                               </tr>
                               <template v-for="(shade,s) in color.shades">

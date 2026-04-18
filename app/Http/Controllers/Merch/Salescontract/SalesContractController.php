@@ -3792,21 +3792,18 @@ class SalesContractController extends Controller
                 $buyerNotify = '';
                 $i = 0;
                 $j = 0;
-                $buyerNotifyChunk = collect($buyerNotifyData)->chunk(25);
+                $buyerNotifyChunk = collect($buyerNotifyData)->chunk(28);
                 // dd($buyerNotifyChunk);
                 foreach ($buyerNotifyChunk as $key => $bnData) {
                     ++$j;
                     $buyerNotify .= '<div class="pagebreak pagebreak-'.$j.'" style="width:100%;">';
                     foreach ($bnData as $key => $bnd) {
-                        // dd($bnd);
-                        // $i = $i+1;
                         $addressRmvTag = strip_tags($bnd->address);
                         $addressRmvLine = preg_replace('/([\r\n\t])/', '', $addressRmvTag);
                         $buyerNotify .= '<ol style="width:650px;">'.++$i.'. '.$addressRmvLine.'</ol>'.'</br>';
                     }
                     $buyerNotify .= '</ul></div>';
                 }
-                
             }
 
             $new_total_value = 0;

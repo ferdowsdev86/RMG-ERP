@@ -62,13 +62,14 @@
                         </v-select>
                         <label for="mr_article_id">Article</label>
                     </div>
-                    <div v-else class="form-group col-md-2 col-12 has-float-label mb-3">
-                        <input readonly type="text" :value="bookingItem.size" class="form-control" id="width">
-                        <label for="width">Width</label>
+                    <div v-else class="col-md-3 col-12 mb-0">
+                        <!-- <input readonly type="text" :value="bookingItem.size" class="form-control" id="width">
+                        <label for="width">Width</label> -->
+                        <span>Width: <b>{{ bookingItem.size }}</b>, <br> CAD Consumption: <b>{{ bookingItem.cad_consumption }}</b></span>
                     </div>
 
                     <!-- Remarks -->
-                    <div class="form-group col-md-4 col-12 has-float-label mb-3">
+                    <div class="form-group col-md-3 col-12 has-float-label mb-3">
                         <input type="text" v-model="bookingItem.remarks" @input="bookingItem.change_status = true" class="form-control" id="remarks"
                             placeholder="Enter Remarks...">
                         <label for="remarks">Remarks</label>

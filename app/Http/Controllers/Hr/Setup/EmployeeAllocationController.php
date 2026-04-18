@@ -1677,4 +1677,181 @@ class EmployeeAllocationController extends Controller
             ], 500);
         }
     }
+
+    public function bulkApprove(Request $request)
+    {
+        try {
+            $allocationIds = $request->allocation_ids;
+            $comment = $request->comment;
+            
+            // Convert to array if it's a string
+            if (is_string($allocationIds)) {
+                $allocationIds = array_map('trim', explode(',', $allocationIds));
+            }
+            
+            if (empty($allocationIds) || !is_array($allocationIds)) {
+                return response()->json([
+                    'success' => false,
+                    'message' => 'No allocations selected for approval.'
+                ], 400);
+            }
+            
+            // Remove duplicates
+            $allocationIds = array_unique($allocationIds);
+            
+            $successCount = 0;
+            $failedAllocations = [];
+            $alreadyConfirmed = [];
+            
+            DB::beginTransaction();
+            
+            try {
+                foreach ($allocationIds as $allocationId) {
+                    // Get the incentive list
+                    $incentiveList = DB::table('hr_line_incentive_list')
+                        ->where('id', $allocationId)
+                        ->lockForUpdate()
+                        ->first();
+                    
+                    if (!$incentiveList) {
+                        $failedAllocations[] = [
+                            'id' => $allocationId,
+                            'reason' => 'Allocation not found'
+                        ];
+                        continue;
+                    }
+                    
+                    // Check if stage_id is null
+                    if (is_null($incentiveList->stage_id)) {
+                        // Create new stage history record
+                        $stageId = DB::table('hr_line_incentive_list_stage_history')->insertGetId([
+                            'is_hr_confirm' => 'confirmed',
+                            'hr_confirm_comment' => $comment ?? 'Bulk approved by HR',
+                            'hr_confirm_date' => now(),
+                            'is_audit_confirm' => 'pending',
+                            'audit_confirm_comment' => null,
+                            'audit_confirm_date' => null,
+                            'created_at' => now(),
+                            'updated_at' => now(),
+                            'hr_by' => auth()->user()->id
+                        ]);
+                        
+                        // Update the incentive list with stage_id
+                        DB::table('hr_line_incentive_list')
+                            ->where('id', $allocationId)
+                            ->update([
+                                'stage_id' => $stageId,
+                                'updated_at' => now()
+                            ]);
+                        
+                        $successCount++;
+                    } else {
+                        // Stage already exists, check stage history
+                        $existingStage = DB::table('hr_line_incentive_list_stage_history')
+                            ->where('id', $incentiveList->stage_id)
+                            ->first();
+                        
+                        if (!$existingStage) {
+                            // Stage history missing - create new one
+                            $newStageId = DB::table('hr_line_incentive_list_stage_history')->insertGetId([
+                                'is_hr_confirm' => 'confirmed',
+                                'hr_confirm_comment' => $comment ?? 'Bulk approved by HR',
+                                'hr_confirm_date' => now(),
+                                'is_audit_confirm' => 'pending',
+                                'audit_confirm_comment' => null,
+                                'audit_confirm_date' => null,
+                                'created_at' => now(),
+                                'updated_at' => now(),
+                                'hr_by' => auth()->user()->id
+                            ]);
+                            
+                            DB::table('hr_line_incentive_list')
+                                ->where('id', $allocationId)
+                                ->update([
+                                    'stage_id' => $newStageId,
+                                    'updated_at' => now()
+                                ]);
+                            
+                            $successCount++;
+                        } 
+                        elseif ($existingStage->is_hr_confirm == 'confirmed') {
+                            // Already confirmed
+                            $alreadyConfirmed[] = [
+                                'id' => $allocationId,
+                                'date' => $existingStage->hr_confirm_date
+                            ];
+                        }
+                        elseif ($existingStage->is_hr_confirm == 'rejected') {
+                            // Was rejected - update to confirmed
+                            DB::table('hr_line_incentive_list_stage_history')
+                                ->where('id', $incentiveList->stage_id)
+                                ->update([
+                                    'is_hr_confirm' => 'confirmed',
+                                    'hr_confirm_comment' => $comment ?? 'Bulk approved by HR (changed from rejected)',
+                                    'hr_confirm_date' => now(),
+                                    'updated_at' => now(),
+                                    'hr_by' => auth()->user()->id
+                                ]);
+                            
+                            $successCount++;
+                        }
+                        elseif ($existingStage->is_hr_confirm == 'pending') {
+                            // Update pending to confirmed
+                            DB::table('hr_line_incentive_list_stage_history')
+                                ->where('id', $incentiveList->stage_id)
+                                ->update([
+                                    'is_hr_confirm' => 'confirmed',
+                                    'hr_confirm_comment' => $comment ?? 'Bulk approved by HR',
+                                    'hr_confirm_date' => now(),
+                                    'updated_at' => now(),
+                                    'hr_by' => auth()->user()->id
+                                ]);
+                            
+                            $successCount++;
+                        }
+                        else {
+                            $failedAllocations[] = [
+                                'id' => $allocationId,
+                                'reason' => 'Unknown status: ' . $existingStage->is_hr_confirm
+                            ];
+                        }
+                    }
+                }
+                
+                DB::commit();
+                
+            } catch (\Exception $e) {
+                DB::rollBack();
+                throw $e;
+            }
+            
+            $totalCount = count($allocationIds);
+            $message = "Successfully approved {$successCount} out of {$totalCount} allocations.";
+            
+            if (!empty($alreadyConfirmed)) {
+                $confirmedIds = array_column($alreadyConfirmed, 'id');
+                $message .= " Already confirmed: " . implode(', ', $confirmedIds);
+            }
+            
+            if (!empty($failedAllocations)) {
+                $failedIds = array_column($failedAllocations, 'id');
+                $message .= " Failed: " . implode(', ', $failedIds);
+            }
+            
+            return response()->json([
+                'success' => $successCount > 0,
+                'message' => $message,
+                'success_count' => $successCount,
+                'already_confirmed' => $alreadyConfirmed,
+                'failed_allocations' => $failedAllocations
+            ]);
+            
+        } catch (\Exception $e) {
+            \Log::error('Bulk approval error: ' . $e->getMessage());
+            return response()->json([
+                'success' => false,
+                'message' => 'An error occurred while processing bulk approval: ' . $e->getMessage()
+            ], 500);
+        }
+    }
 }

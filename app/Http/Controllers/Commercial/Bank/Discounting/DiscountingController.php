@@ -178,7 +178,7 @@ class DiscountingController extends Controller
                 $bank_discount_accounts =  $this->financeService->bank_coa($value['lc_open_bank_id'],$unit_id);
                 $discount_loan_coa_id = $bank_discount_accounts ? $bank_discount_accounts->discount_acc_id : null;//Discount Loan
 
-                $systemExchangeRates = $this->financeService->current_exchange_rate('USD');
+                $systemExchangeRates = $this->financeService->current_exchange_rate('USD',$request->discount_date);
                 $exchangeRateId = $systemExchangeRates->id;
                 $exchangeRate = $systemExchangeRates->tt_clean_rate;
                 // account journal

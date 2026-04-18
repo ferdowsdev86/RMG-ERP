@@ -4,6 +4,7 @@
 @section('main-content')
     @push('css')
         <style>
+            /* Your existing styles */
             .report-title {
                 font-weight: bold;
                 font-size: 1.5rem;
@@ -82,6 +83,29 @@
 
             .btn-reset:hover {
                 background: #5a6268;
+            }
+
+            .btn-bulk-approve {
+                background: linear-gradient(135deg, #28a745 0%, #20c997 100%);
+                color: white;
+                border: none;
+                padding: 10px 20px;
+                border-radius: 4px;
+                cursor: pointer;
+                transition: all 0.3s;
+                font-weight: 600;
+                margin-left: 10px;
+            }
+
+            .btn-bulk-approve:hover {
+                transform: translateY(-2px);
+                box-shadow: 0 4px 8px rgba(0, 0, 0, 0.2);
+            }
+
+            .btn-bulk-approve:disabled {
+                opacity: 0.6;
+                cursor: not-allowed;
+                transform: none;
             }
 
             table#incentiveListTable {
@@ -224,70 +248,7 @@
                 background: white;
             }
 
-            .per-page-selector select:focus {
-                outline: none;
-                border-color: #17a2b8;
-                box-shadow: 0 0 0 0.2rem rgba(23, 162, 184, 0.25);
-            }
-
-            .pagination-links {
-                display: flex;
-                gap: 5px;
-            }
-
-            .pagination-links .page-link {
-                padding: 8px 12px;
-                border: 1px solid #dee2e6;
-                color: #17a2b8;
-                background: white;
-                border-radius: 4px;
-                text-decoration: none;
-                transition: all 0.3s;
-            }
-
-            .pagination-links .page-link:hover {
-                background: #e3f2fd;
-                border-color: #17a2b8;
-            }
-
-            .pagination-links .active .page-link {
-                background: linear-gradient(135deg, #089bab 0%, #17a2b8 100%);
-                color: white;
-                border-color: #17a2b8;
-            }
-
-            .pagination-links .disabled .page-link {
-                color: #6c757d;
-                pointer-events: none;
-                background: #f8f9fa;
-            }
-
-            .stage-history-section {
-                border: 1px solid #dee2e6;
-                border-radius: 8px;
-                padding: 15px;
-                margin-bottom: 15px;
-                background: #f8f9fa;
-            }
-
-            .stage-history-section h6 {
-                color: #495057;
-                border-bottom: 2px solid #17a2b8;
-                padding-bottom: 8px;
-                margin-bottom: 15px;
-            }
-
-            .disabled-section {
-                opacity: 0.6;
-                pointer-events: none;
-            }
-
-            /* SweetAlert customization */
-            .swal2-popup {
-                font-size: 0.875rem !important;
-            }
-
-            /* View Options Modal */
+             /* View Options Modal */
             .view-option-card {
                 cursor: pointer;
                 transition: all 0.3s;
@@ -323,19 +284,19 @@
                 margin-bottom: 0;
             }
 
-            /* Loading Spinner */
-            .line-loading {
-                display: none;
-                position: absolute;
-                right: 25px;
-                top: 35px;
-                color: #17a2b8;
+            .selected-info {
+                background: #e3f2fd;
+                padding: 8px 15px;
+                border-radius: 4px;
+                color: #089bab;
+                font-weight: 600;
+                margin-right: 15px;
             }
 
-            /* Table responsive */
-            .table-responsive {
-                overflow-x: auto;
-                -webkit-overflow-scrolling: touch;
+            .selected-info span {
+                font-size: 18px;
+                font-weight: bold;
+                color: #17a2b8;
             }
         </style>
     @endpush
@@ -350,6 +311,9 @@
                 <div class="filter-section">
                     <div class="filter-card">
                         <form method="GET" action="{{ route('incentive.allocations.list') }}" id="filterForm">
+                            @csrf
+                            <!-- Add this hidden field -->
+                            <input type="hidden" name="per_page" id="per_page_hidden" value="{{ request('per_page', 20) }}">
                             <div class="row">
                                 <div class="col-md-3">
                                     <div class="filter-label">Unit</div>
@@ -379,7 +343,7 @@
                                     </select>
                                 </div>
 
-                                <div class="col-md-3" style="position: relative;">
+                                <div class="col-md-3">
                                     <div class="filter-label">Line</div>
                                     <select name="line_id" class="filter-select" id="line_id">
                                         <option value="">All Lines</option>
@@ -390,9 +354,6 @@
                                             </option>
                                         @endforeach
                                     </select>
-                                    <div class="line-loading" id="lineLoading">
-                                        <i class="fa fa-spinner fa-spin"></i> Loading...
-                                    </div>
                                 </div>
 
                                 <div class="col-md-2">
@@ -432,10 +393,34 @@
                     </div>
                 </div>
 
+                <!-- Bulk Action Bar -->
+                @if (auth()->user()->can('Incentive Bonus HR Approver') || auth()->user()->hasRole('Super Admin'))
+                    <div class="mb-3"
+                        style="display: flex; justify-content: space-between; align-items: center; gap: 15px;">
+                        <div class="selected-info" id="selectedInfo" style="display: none; align-items: center; gap: 5px;">
+                            <i class="fa fa-check-circle"></i>
+                            <span>Selected:</span>
+                            <span id="selectedCount">0</span>
+                            <span>allocation(s)</span>
+                        </div>
+                        <div style="flex-shrink: 0;">
+                            <button type="button" class="btn-bulk-approve" id="bulkApproveBtn" disabled
+                                onclick="allApprovedAllocation()">
+                                <i class="fa fa-check-double"></i> Bulk HR Approve
+                            </button>
+                        </div>
+                    </div>
+                @endif
+
                 <div class="table-responsive">
                     <table id="incentiveListTable" class="table table-bordered table-striped">
                         <thead>
                             <tr>
+                                @if (auth()->user()->can('Incentive Bonus HR Approver') || auth()->user()->hasRole('Super Admin'))
+                                    <th width="5%">
+                                        <input type="checkbox" id="selectAll" onclick="toggleSelectAll(this)">
+                                    </th>
+                                @endif
                                 <th>#</th>
                                 <th>Unit Name</th>
                                 <th>Shift</th>
@@ -453,6 +438,15 @@
                         <tbody>
                             @forelse($lists as $index => $list)
                                 <tr>
+                                    @if (auth()->user()->can('Incentive Bonus HR Approver') || auth()->user()->hasRole('Super Admin'))
+                                        <td>
+                                            <input type="checkbox" class="allocation-checkbox" value="{{ $list->id }}"
+                                                data-stage-id="{{ $list->stage_id }}"
+                                                data-hr-status="{{ $list->is_hr_confirm ?? 'pending' }}"
+                                                onclick="toggleAllocationCheckbox(this)"
+                                                @if (!is_null($list->stage_id) && $list->is_hr_confirm == 'confirmed') disabled @endif>
+                                        </td>
+                                    @endif
                                     <td>{{ $lists->firstItem() + $index }}</td>
                                     <td>{{ $list->unit_name ?? 'N/A' }}</td>
                                     <td>{{ $list->shift == 2 ? 'Night' : 'Day' }}</td>
@@ -464,12 +458,8 @@
                                             -
                                         @endif
                                     </td>
-                                    <td>
-                                        {{ $list->total_employee ?? 0 }}
-                                    </td>
-                                    <td>
-                                        {{ $list->dates ?? 0 }}
-                                    </td>
+                                    <td>{{ $list->total_employee ?? 0 }}</td>
+                                    <td>{{ $list->dates ?? 0 }}</td>
                                     <td>
                                         @if (isset($list->total_amount) && $list->total_amount)
                                             ৳ {{ number_format($list->total_amount, 2) }}
@@ -504,7 +494,6 @@
                                             data-line="{{ $list->hr_line_name }}" data-bill-date="{{ $list->bill_date }}">
                                             <i class="fa fa-eye"></i> View
                                         </button>
-                                        {{-- edit option --}}
                                         @if (
                                             (auth()->user()->id == $list->created_by && $list->is_hr_confirm != 'confirmed') ||
                                                 auth()->user()->hasRole('Super Admin'))
@@ -519,8 +508,9 @@
                                                 <i class="fa fa-trash"></i> Delete
                                             </a>
                                         @endif
-                                        <button type="button" class="btn-stage manage-stage" data-id="{{ $list->id }}"
-                                            data-unit="{{ $list->unit_name }}" data-line="{{ $list->hr_line_name }}"
+                                        <button type="button" class="btn-stage manage-stage"
+                                            data-id="{{ $list->id }}" data-unit="{{ $list->unit_name }}"
+                                            data-line="{{ $list->hr_line_name }}"
                                             data-stage-data="{{ $list->is_hr_confirm
                                                 ? json_encode([
                                                     'is_hr_confirm' => $list->is_hr_confirm,
@@ -537,7 +527,7 @@
                                 </tr>
                             @empty
                                 <tr>
-                                    <td colspan="12">
+                                    <td colspan="13">
                                         <div class="empty-state">
                                             <i class="fa fa-inbox"></i>
                                             <h4>No Data Found</h4>
@@ -558,7 +548,6 @@
                         </div>
 
                         <div class="d-flex align-items-center gap-3">
-                            <!-- Per Page Selector -->
                             <div class="per-page-selector">
                                 <span>Show:</span>
                                 <select id="perPage" onchange="changePerPage(this.value)">
@@ -571,7 +560,6 @@
                                 <span>per page</span>
                             </div>
 
-                            <!-- Pagination Links -->
                             <div class="pagination-links">
                                 {{ $lists->appends(request()->query())->links() }}
                             </div>
@@ -649,8 +637,7 @@
                             <span id="allocationInfo"></span>
                         </div>
 
-                        <!-- HR Confirmation Section -->
-                        @if (auth()->user()->can('Incentive Bonus HR Approver'))
+                        @if (auth()->user()->can('Incentive Bonus HR Approver') || auth()->user()->hasRole('Super Admin'))
                             <div class="stage-history-section" id="hrSection">
                                 <h6>HR Confirmation</h6>
                                 <div class="form-group">
@@ -675,7 +662,6 @@
                         @endcan
 
                         @if (auth()->user()->can('Incentive Bonus Audit Approver'))
-                            <!-- Audit Confirmation Section -->
                             <div class="stage-history-section" id="auditSection">
                                 <h6>Audit Confirmation</h6>
                                 <div class="form-group">
@@ -699,11 +685,10 @@
                             </div>
                         @endcan
 
-                        <!-- Existing Stage History Display -->
                         <div id="existingStageHistory" style="display: none;">
                             <h6>Current Stage Status</h6>
                             <div class="row">
-                                @if (auth()->user()->can('Incentive Bonus HR Approver'))
+                                @if (auth()->user()->can('Incentive Bonus HR Approver') || auth()->user()->hasRole('Super Admin'))
                                     <div class="col-md-6">
                                         <strong>HR Status:</strong>
                                         <span id="currentHrStatus" class="status-badge status-pending"></span>
@@ -737,46 +722,50 @@
 </div>
 
 @push('js')
-<!-- Include SweetAlert2 -->
 <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
 <script>
+    let selectedAllocationIds = [];
+    let selectedAllocationId = null;
+    let selectedUnitName = null;
+    let selectedLineName = null;
+
     $(document).ready(function() {
         // Function to load floors based on unit selection
         function loadFloors(unitId, selectedFloorId) {
             var floorSelect = $('#floor_id');
-            var floorLoading = $('#floorLoading');
-            
+
             if (unitId) {
                 floorSelect.html('<option value="">Loading...</option>');
                 floorSelect.prop('disabled', true);
-                floorLoading.show();
 
                 $.ajax({
                     url: "{{ route('get.floors') }}",
                     type: "GET",
-                    data: { unit_id: unitId },
+                    data: {
+                        unit_id: unitId
+                    },
                     dataType: 'json',
                     success: function(response) {
                         floorSelect.html('<option value="">All Floors</option>');
-                        
+
                         if (response && response.length > 0) {
                             $.each(response, function(index, floor) {
-                                var selected = (selectedFloorId && selectedFloorId == floor.hr_floor_id) ? 'selected' : '';
-                                floorSelect.append('<option value="' + floor.hr_floor_id + '" ' + selected + '>' + floor.hr_floor_name + '</option>');
+                                var selected = (selectedFloorId && selectedFloorId == floor
+                                    .hr_floor_id) ? 'selected' : '';
+                                floorSelect.append('<option value="' + floor.hr_floor_id +
+                                    '" ' + selected + '>' + floor.hr_floor_name +
+                                    '</option>');
                             });
                             floorSelect.prop('disabled', false);
                         } else {
                             floorSelect.append('<option value="">No floors found</option>');
                             floorSelect.prop('disabled', true);
                         }
-                        
-                        floorLoading.hide();
                     },
                     error: function(xhr, status, error) {
                         console.error('Error loading floors:', error);
                         floorSelect.html('<option value="">Error loading floors</option>');
                         floorSelect.prop('disabled', false);
-                        floorLoading.hide();
                         showToast('error', 'Failed to load floors. Please try again.');
                     }
                 });
@@ -789,104 +778,89 @@
         // Function to load lines based on unit and floor selection
         function loadLines(unitId, floorId, selectedLineId) {
             var lineSelect = $('#line_id');
-            var lineLoading = $('#lineLoading');
-            
+
             lineSelect.html('<option value="">Loading...</option>');
             lineSelect.prop('disabled', true);
-            lineLoading.show();
 
             $.ajax({
                 url: "{{ route('get.lines') }}",
                 type: "GET",
-                data: { 
+                data: {
                     unit_id: unitId,
-                    floor_id: floorId 
+                    floor_id: floorId
                 },
                 dataType: 'json',
                 success: function(response) {
                     lineSelect.html('<option value="">All Lines</option>');
-                    
+
                     if (response && response.length > 0) {
                         $.each(response, function(index, line) {
-                            var selected = (selectedLineId && selectedLineId == line.id) ? 'selected' : '';
-                            lineSelect.append('<option value="' + line.id + '" ' + selected + '>' + line.name + '</option>');
+                            var selected = (selectedLineId && selectedLineId == line.id) ?
+                                'selected' : '';
+                            lineSelect.append('<option value="' + line.id + '" ' +
+                                selected + '>' + line.name + '</option>');
                         });
                         lineSelect.prop('disabled', false);
                     } else {
                         lineSelect.append('<option value="">No lines found</option>');
                         lineSelect.prop('disabled', true);
                     }
-                    
-                    lineLoading.hide();
                 },
                 error: function(xhr, status, error) {
                     console.error('Error loading lines:', error);
                     lineSelect.html('<option value="">Error loading lines</option>');
                     lineSelect.prop('disabled', false);
-                    lineLoading.hide();
                     showToast('error', 'Failed to load lines. Please try again.');
                 }
             });
         }
 
-        // Unit change event - Load floors and lines
+        // Unit change event
         $('#unit_id').on('change', function() {
             var unitId = $(this).val();
             var selectedFloorId = $('#floor_id').val();
             var selectedLineId = $('#line_id').val();
-            
-            // Reset floor and line selects
+
             $('#floor_id').html('<option value="">All Floors</option>').prop('disabled', false);
             $('#line_id').html('<option value="">All Lines</option>').prop('disabled', false);
-            
+
             if (unitId) {
-                // Load floors for selected unit
                 loadFloors(unitId, null);
-                // Load lines for selected unit (without floor filter initially)
                 loadLines(unitId, null, null);
             } else {
-                // If no unit selected, load all lines
                 loadLines(null, null, null);
                 $('#floor_id').html('<option value="">All Floors</option>');
             }
         });
 
-        // Floor change event - Load lines based on selected floor
+        // Floor change event
         $('#floor_id').on('change', function() {
             var floorId = $(this).val();
             var unitId = $('#unit_id').val();
             var selectedLineId = $('#line_id').val();
-            
+
             if (unitId) {
-                // Load lines filtered by unit and floor
                 loadLines(unitId, floorId, selectedLineId);
             } else if (floorId) {
-                // If no unit selected but floor is selected, show message
-                $('#line_id').html('<option value="">Please select a unit first</option>').prop('disabled', true);
+                $('#line_id').html('<option value="">Please select a unit first</option>').prop(
+                    'disabled', true);
                 showToast('warning', 'Please select a unit first to filter lines by floor');
             }
         });
 
-        // Initial load on page ready
+        // Initial load
         var initialUnitId = $('#unit_id').val();
         var initialFloorId = '{{ request('floor_id') }}';
         var initialLineId = '{{ request('line_id') }}';
-        
+
         if (initialUnitId) {
             loadFloors(initialUnitId, initialFloorId);
             loadLines(initialUnitId, initialFloorId, initialLineId);
         } else {
-            // Load all lines if no unit selected
             loadLines(null, null, initialLineId);
         }
 
-        // Form submission
-        $('#filterForm').on('submit', function(e) {
-            // All fields are optional, allow submission
-            return true;
-        });
-
-        // View button click - Show options modal
+        // View button click
         $(document).on('click', '.view-allocation', function() {
             selectedAllocationId = $(this).data('id');
             selectedUnitName = $(this).data('unit');
@@ -902,7 +876,8 @@
         // Summary View Option Click
         $('#viewSummaryOption').on('click', function() {
             if (selectedAllocationId) {
-                window.location.href = "{{ url('/incentive-allocation/view') }}/" + selectedAllocationId;
+                window.location.href = "{{ url('/incentive-allocation/view') }}/" +
+                    selectedAllocationId;
             }
             $('#viewOptionsModal').modal('hide');
         });
@@ -910,12 +885,13 @@
         // Sheet View Option Click
         $('#viewSheetOption').on('click', function() {
             if (selectedAllocationId) {
-                window.location.href = "{{ url('/hr/payroll/incentive-allocations-sheet') }}/" + selectedAllocationId;
+                window.location.href = "{{ url('/hr/payroll/incentive-allocations-sheet') }}/" +
+                    selectedAllocationId;
             }
             $('#viewOptionsModal').modal('hide');
         });
 
-        // Delete allocation with confirmation
+        // Delete allocation
         $(document).on('click', '.delete-allocation', function(e) {
             e.preventDefault();
             const allocationId = $(this).data('id');
@@ -933,26 +909,33 @@
                 showLoaderOnConfirm: true,
                 preConfirm: () => {
                     return $.ajax({
-                        url: "{{ route('employee.allocations.delete', '') }}/" + allocationId,
+                        url: "{{ route('employee.allocations.delete', '') }}/" +
+                            allocationId,
                         type: 'DELETE',
                         headers: {
-                            'X-CSRF-TOKEN': $('meta[name="csrf-token"]').attr('content')
+                            'X-CSRF-TOKEN': $('meta[name="csrf-token"]').attr(
+                                'content')
                         },
                         success: function(response) {
                             if (response.success) {
                                 row.fadeOut(500, function() {
                                     $(this).remove();
-                                    if ($('#incentiveListTable tbody tr:visible').length === 0) {
+                                    if ($(
+                                            '#incentiveListTable tbody tr:visible'
+                                        )
+                                        .length === 0) {
                                         location.reload();
                                     }
                                 });
                                 return response;
                             } else {
-                                throw new Error(response.message || 'Failed to delete allocation');
+                                throw new Error(response.message ||
+                                    'Failed to delete allocation');
                             }
                         },
                         error: function(xhr) {
-                            let errorMsg = 'An error occurred while deleting the allocation.';
+                            let errorMsg =
+                                'An error occurred while deleting the allocation.';
                             if (xhr.responseJSON && xhr.responseJSON.message) {
                                 errorMsg = xhr.responseJSON.message;
                             }
@@ -964,7 +947,8 @@
                 if (result.isConfirmed) {
                     Swal.fire({
                         title: 'Deleted!',
-                        text: result.value.message || 'The incentive allocation has been deleted successfully.',
+                        text: result.value.message ||
+                            'The incentive allocation has been deleted successfully.',
                         icon: 'success',
                         timer: 2000,
                         showConfirmButton: false
@@ -973,7 +957,7 @@
             });
         });
 
-        // Stage History Modal functionality
+        // Stage History Modal
         $(document).on('click', '.manage-stage', function() {
             const allocationId = $(this).data('id');
             const unitName = $(this).data('unit');
@@ -999,12 +983,14 @@
                 $('#audit_confirm_date').val(stageData.audit_confirm_date || '{{ date('Y-m-d') }}');
 
                 $('#currentHrStatus').text(stageData.is_hr_confirm || 'pending')
-                    .removeClass().addClass('status-badge status-' + (stageData.is_hr_confirm || 'pending'));
+                    .removeClass().addClass('status-badge status-' + (stageData.is_hr_confirm ||
+                        'pending'));
                 $('#currentHrDate').text(stageData.hr_confirm_date || 'Not set');
                 $('#currentHrComment').text(stageData.hr_confirm_comment || 'No comment');
 
                 $('#currentAuditStatus').text(stageData.is_audit_confirm || 'pending')
-                    .removeClass().addClass('status-badge status-' + (stageData.is_audit_confirm || 'pending'));
+                    .removeClass().addClass('status-badge status-' + (stageData.is_audit_confirm ||
+                        'pending'));
                 $('#currentAuditDate').text(stageData.audit_confirm_date || 'Not set');
                 $('#currentAuditComment').text(stageData.audit_confirm_comment || 'No comment');
 
@@ -1015,14 +1001,15 @@
                 @can('Incentive Bonus Audit Approver')
                     $('#auditSection').addClass('disabled-section');
                     $('#is_audit_confirm').prop('disabled', true);
-                    $('#auditSection').prepend('<div class="alert alert-warning">Please wait for HR confirmation before proceeding with audit.</div>');
+                    $('#auditSection').prepend(
+                        '<div class="alert alert-warning">Please wait for HR confirmation before proceeding with audit.</div>'
+                    );
                 @endcan
             }
 
             $('#stageHistoryModal').modal('show');
         });
 
-        // Function to check permissions and enable/disable sections
         function checkPermissions(stageData) {
             const hasHrConfirm = stageData.is_hr_confirm && stageData.is_hr_confirm !== 'pending';
             const isHrRejected = stageData.is_hr_confirm === 'rejected';
@@ -1032,9 +1019,13 @@
                     $('#auditSection').addClass('disabled-section');
                     $('#is_audit_confirm').prop('disabled', true);
                     if (!hasHrConfirm) {
-                        $('#auditSection').prepend('<div class="alert alert-warning">Please wait for HR confirmation before proceeding with audit.</div>');
+                        $('#auditSection').prepend(
+                            '<div class="alert alert-warning">Please wait for HR confirmation before proceeding with audit.</div>'
+                        );
                     } else if (isHrRejected) {
-                        $('#auditSection').prepend('<div class="alert alert-danger">HR has rejected this allocation. Audit confirmation is not available.</div>');
+                        $('#auditSection').prepend(
+                            '<div class="alert alert-danger">HR has rejected this allocation. Audit confirmation is not available.</div>'
+                        );
                     }
                 } else {
                     $('#auditSection').removeClass('disabled-section');
@@ -1044,12 +1035,13 @@
 
             @can('Incentive Bonus HR Approver')
                 if (hasHrConfirm) {
-                    $('#hrSection').prepend('<div class="alert alert-info">HR confirmation already completed.</div>');
+                    $('#hrSection').prepend(
+                        '<div class="alert alert-info">HR confirmation already completed.</div>');
                 }
             @endcan
         }
 
-        // Form submission for stage history
+        // Stage history form submission
         $('#stageHistoryForm').on('submit', function(e) {
             e.preventDefault();
 
@@ -1105,15 +1097,18 @@
                     $('#auditSection .alert').remove();
 
                     if (hrStatus === 'rejected') {
-                        $('#auditSection').prepend('<div class="alert alert-danger">HR has rejected this allocation. Audit confirmation is not available.</div>');
+                        $('#auditSection').prepend(
+                            '<div class="alert alert-danger">HR has rejected this allocation. Audit confirmation is not available.</div>'
+                        );
                     } else {
-                        $('#auditSection').prepend('<div class="alert alert-warning">Please wait for HR confirmation before proceeding with audit.</div>');
+                        $('#auditSection').prepend(
+                            '<div class="alert alert-warning">Please wait for HR confirmation before proceeding with audit.</div>'
+                        );
                     }
                 }
             @endcan
         });
 
-        // SweetAlert toast function
         function showToast(type, message) {
             const Toast = Swal.mixin({
                 toast: true,
@@ -1134,13 +1129,197 @@
         }
     });
 
-    // Per page change function
+    // Toggle select all checkboxes - ONLY for enabled (non-disabled) checkboxes
+    function toggleSelectAll(selectAllCheckbox) {
+        // Only select checkboxes that are NOT disabled
+        const checkboxes = document.querySelectorAll('.allocation-checkbox:not(:disabled)');
+
+        if (selectAllCheckbox.checked) {
+            checkboxes.forEach(checkbox => {
+                checkbox.checked = true;
+                const id = checkbox.value;
+                if (!selectedAllocationIds.includes(id)) {
+                    selectedAllocationIds.push(id);
+                }
+            });
+        } else {
+            checkboxes.forEach(checkbox => {
+                checkbox.checked = false;
+            });
+            selectedAllocationIds = [];
+        }
+        updateSelectedCount();
+    }
+
+    // Toggle individual checkbox
+    function toggleAllocationCheckbox(checkbox) {
+        // Don't do anything if checkbox is disabled
+        if (checkbox.disabled) {
+            showToast('warning', 'This allocation is already confirmed and cannot be selected.');
+            return false;
+        }
+
+        if (checkbox.checked) {
+            if (!selectedAllocationIds.includes(checkbox.value)) {
+                selectedAllocationIds.push(checkbox.value);
+            }
+        } else {
+            selectedAllocationIds = selectedAllocationIds.filter(id => id !== checkbox.value);
+            const selectAllCheckbox = document.getElementById('selectAll');
+            if (selectAllCheckbox) {
+                selectAllCheckbox.checked = false;
+            }
+        }
+        updateSelectedCount();
+    }
+
+    // Update selected count display
+    function updateSelectedCount() {
+        const countSpan = document.getElementById('selectedCount');
+        const selectedInfo = document.getElementById('selectedInfo');
+        const bulkApproveBtn = document.getElementById('bulkApproveBtn');
+
+        if (countSpan) {
+            countSpan.textContent = selectedAllocationIds.length;
+        }
+
+        if (selectedInfo) {
+            if (selectedAllocationIds.length > 0) {
+                selectedInfo.style.display = 'flex';
+            } else {
+                selectedInfo.style.display = 'none';
+            }
+        }
+
+        if (bulkApproveBtn) {
+            bulkApproveBtn.disabled = selectedAllocationIds.length === 0;
+        }
+    }
+
+    function allApprovedAllocation() {
+        // Filter out any disabled/confirmed allocations that might have been selected
+        const validSelectedIds = selectedAllocationIds.filter(id => {
+            const checkbox = document.querySelector(`.allocation-checkbox[value="${id}"]`);
+            return checkbox && !checkbox.disabled;
+        });
+
+        if (validSelectedIds.length === 0) {
+            Swal.fire({
+                title: 'No Valid Selection',
+                text: 'No eligible allocations selected for approval. Already confirmed allocations cannot be approved.',
+                icon: 'warning',
+                confirmButtonColor: '#3085d6'
+            });
+            return;
+        }
+
+        // Show confirmation dialog with comments
+        Swal.fire({
+            title: 'Bulk Approval Confirmation',
+            html: `
+            <div class="text-left">
+                <p>You are about to approve <strong>${validSelectedIds.length}</strong> allocation(s).</p>
+                ${selectedAllocationIds.length > validSelectedIds.length ? 
+                    `<div class="alert alert-warning mt-2">
+                        <i class="fa fa-exclamation-triangle"></i> 
+                        ${selectedAllocationIds.length - validSelectedIds.length} already confirmed allocation(s) have been automatically excluded.
+                    </div>` : ''}
+                <div class="form-group mt-3">
+                    <label for="bulkHrComment"><strong>HR Comment (Optional):</strong></label>
+                    <textarea id="bulkHrComment" class="form-control" rows="3" placeholder="Enter comments for bulk approval..."></textarea>
+                </div>
+            </div>
+        `,
+            icon: 'question',
+            showCancelButton: true,
+            confirmButtonColor: '#28a745',
+            cancelButtonColor: '#d33',
+            confirmButtonText: 'Yes, Approve All!',
+            cancelButtonText: 'Cancel',
+            preConfirm: () => {
+                const comment = document.getElementById('bulkHrComment').value;
+                return {
+                    comment: comment
+                };
+            }
+        }).then((result) => {
+            if (result.isConfirmed) {
+                // Show loading
+                Swal.fire({
+                    title: 'Processing...',
+                    text: 'Please wait while we process the bulk approval.',
+                    allowOutsideClick: false,
+                    didOpen: () => {
+                        Swal.showLoading();
+                    }
+                });
+
+                // Send AJAX request with valid IDs only
+                $.ajax({
+                    url: "{{ route('bulk.approve') }}",
+                    type: "POST",
+                    data: {
+                        _token: "{{ csrf_token() }}",
+                        allocation_ids: validSelectedIds,
+                        comment: result.value.comment
+                    },
+                    success: function(response) {
+                        let message = response.message;
+                        let icon = response.success ? 'success' : 'warning';
+
+                        Swal.fire({
+                            title: response.success ? 'Partial Success!' : 'Processed!',
+                            html: message.replace(/\n/g, '<br>'),
+                            icon: icon,
+                            confirmButtonColor: '#28a745',
+                            confirmButtonText: 'OK'
+                        }).then(() => {
+                            if (response.success_count > 0) {
+                                location.reload();
+                            }
+                        });
+                    },
+                    error: function(xhr) {
+                        let errorMessage = 'An error occurred while processing bulk approval.';
+                        if (xhr.responseJSON && xhr.responseJSON.message) {
+                            errorMessage = xhr.responseJSON.message;
+                        }
+                        Swal.fire({
+                            title: 'Error!',
+                            text: errorMessage,
+                            icon: 'error',
+                            confirmButtonColor: '#d33'
+                        });
+                    }
+                });
+            }
+        });
+    }
+
+    // Function to change per page value
     function changePerPage(value) {
+        // Get current URL parameters
         const urlParams = new URLSearchParams(window.location.search);
+
+        // Set or update the per_page parameter
         urlParams.set('per_page', value);
-        urlParams.set('page', 1);
+
+        // Reset to page 1 when changing per page
+        urlParams.set('page', '1');
+
+        // Reload the page with new parameters
         window.location.href = window.location.pathname + '?' + urlParams.toString();
     }
+
+    // Optional: Add keyboard shortcut for bulk approve (Ctrl+Shift+A)
+    document.addEventListener('keydown', function(e) {
+        if (e.ctrlKey && e.shiftKey && e.key === 'A') {
+            e.preventDefault();
+            if (selectedAllocationIds.length > 0) {
+                allApprovedAllocation();
+            }
+        }
+    });
 </script>
 @endpush
 @endsection

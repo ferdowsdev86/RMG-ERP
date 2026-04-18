@@ -26,7 +26,7 @@ class CADBulkConsumptionAssignController extends Controller
     public function dataTable(Request $request)
     {
         $query = OrderEntry::with(['style','color_bulk_consumption'])
-                ->whereHas('po_list')
+                // ->whereHas('po_list')
                 ->whereNoTNull('order_delivery_date')
                 ->where('order_qty', '>', 0)
                 ->where('order_type',1)
@@ -144,15 +144,70 @@ class CADBulkConsumptionAssignController extends Controller
     public function orderData($order_id)
     {
         try {
-            $ord_bom_cost_bk = collect(DB::table('mr_order_bom_costing_booking')
-            ->select('mr_cat_item_id', 'id as bom_cost_bk_id', 'consumption','order_id',
+            $ord_bom_cost_bk = collect(DB::table('mr_order_bom_costing_booking as bom')
+            ->select('mr_cat_item_id', 'bom.id as bom_cost_bk_id', 'consumption','order_id',
             'extra_percent', DB::raw('FORMAT(((consumption * IFNULL(extra_percent,0))/100) + consumption, 4) as unit_consumption'),'size')
+            ->leftJoin('mr_cat_item as mci', 'bom.mr_cat_item_id', '=', 'mci.id')
             ->where('order_id', $order_id)
-            ->where('mr_material_category_mcat_id', 1)
+            ->where('mci.ref_item', 'fabric')
+            // ->where('mr_material_category_mcat_id', 1)
             ->get()
             ->groupBy('order_id'))->map(function($q){
                 return $q->sortByDesc('unit_consumption')->first();
             })->first();
+
+            $others_ord_bom_cost_bk = collect(DB::table('mr_order_bom_costing_booking as bom')
+                ->select(
+                    'mr_cat_item_id',
+                    'mci.item_name',
+                    'ms.sup_name',
+                    'ma.art_name',
+                    'bom.id as bom_cost_bk_id',
+                    'consumption',
+                    'order_id',
+                    'extra_percent',
+                    DB::raw('FORMAT(((consumption * IFNULL(extra_percent,0))/100) + consumption, 4) as unit_consumption'),
+                    'size'
+                )
+                ->leftJoin('mr_cat_item as mci', 'bom.mr_cat_item_id', '=', 'mci.id')
+                ->leftJoin('mr_supplier as ms', 'bom.mr_supplier_sup_id', '=', 'ms.sup_id')
+                ->leftJoin('mr_article as ma', 'bom.mr_article_id', '=', 'ma.id')
+                ->where('order_id', $order_id)
+                ->where(function($q){
+                    $q->where('mci.ref_item', '!=', 'fabric')
+                    ->orWhereNull('mci.ref_item');
+                })
+                ->where('mr_material_category_mcat_id', 1)
+                ->get()
+                ->groupBy('mr_cat_item_id')
+            )->map(function($q){
+                return $q->sortByDesc('unit_consumption')->first();
+            });
+
+            $order_item_consumption = DB::table('order_color_consumption')
+                ->where('order_id', $order_id)
+                ->where('clr_id', NULL)
+                ->selectRaw("order_id,item_id,bulk_consumption,CONCAT_WS('_',order_id,item_id) as order_item")
+                ->get()
+                ->keyBy('order_item');
+            
+            // dd($order_item_consumption);
+
+
+            // Merge bulk_consumption into main collection
+            $others_ord_bom_cost_bk = $others_ord_bom_cost_bk->map(function($item) use ($order_item_consumption) {
+
+                $key = $item->order_id . '_' . $item->mr_cat_item_id;
+
+                $item->bulk_consumption = isset($order_item_consumption[$key])
+                    ? $order_item_consumption[$key]->bulk_consumption
+                    : 0;
+
+                return $item;
+            });
+
+            // dd($others_ord_bom_cost_bk);
+
             $booking_width = DB::table('cm_pi_details')->where([
                 "mr_cat_item_id"=> $ord_bom_cost_bk->mr_cat_item_id,
                 "mr_order_bom_costing_booking_id" => $ord_bom_cost_bk->bom_cost_bk_id,
@@ -168,6 +223,16 @@ class CADBulkConsumptionAssignController extends Controller
             ->where('po.mr_order_entry_order_id',$order_id)
             ->select('c.clr_id','c.clr_name','c.clr_code','c.clr_addt_name')
             ->get();
+            if(count($order_colors) == 0) {
+                $order_colors = DB::table('mr_style_color as s')
+                    ->join('mr_order_entry as o', 's.stl_id', 'o.mr_style_stl_id')
+                    ->join('mr_material_color as c','s.clr_id','c.clr_id')
+                    ->where('o.order_id',$order_id)
+                    ->select('c.clr_id','c.clr_name','c.clr_code','c.clr_addt_name')
+                    ->get();
+            }
+
+            // dd($order_colors);
             $total_po = count($order_colors);
             $order_colors=$order_colors->groupBy('clr_id')->map(function($q){
                 return $q->first();
@@ -379,11 +444,15 @@ class CADBulkConsumptionAssignController extends Controller
                 $colors[$key]['size_category'] = $sizeCategory;
                 $colors[$key]['size_colspan'] = $sizeColspan;
                 $colors[$key]['bulk_consumption'] = $order_color_consumption[$order_id.'_'.$clr->clr_id]->bulk_consumption ?? null;
+                $colors[$key]['item_id'] = $ord_bom_cost_bk->mr_cat_item_id;
             }
+
             $data['colors'] = $colors;
             $data['booking_width'] = $booking_width;
             $data['total_po'] = $total_po;
             $data['cost_cons'] = $ord_bom_cost_bk ? number_format($ord_bom_cost_bk->unit_consumption ?? 0,4,'.','') : 0;
+            $data['others_ord_bom_cost_bk'] = $others_ord_bom_cost_bk;
+
             $data['message'] = count($colors) > 0 ? 'success' : 'error';
         } catch (\Throwable $th) {
             $data['message'] = $th->getMessage();
@@ -391,51 +460,175 @@ class CADBulkConsumptionAssignController extends Controller
         return response()->json($data);
     }
 
+    // public function update(Request $request)
+    // {
+    //     dd($request->all());
+    //     $data['status'] = 'error';
+    //     try {
+    //         $counter = 0;
+    //         $userId = auth()->user()->id;
+    //         foreach ($request->colors as $color) {
+    //             $result = OrderColorConsumption::updateOrCreate([
+    //                 'order_id' => $request->order_id,
+    //                 'clr_id' => $color['clr_id'],
+    //                 'item_id' =>$request->item_id
+    //             ],[
+    //                 'order_id' => $request->order_id,
+    //                 'clr_id' => $color['clr_id'],
+    //                 'item_id' =>$request->item_id,
+    //                 'bulk_consumption' => $color['bulk_consumption'],
+    //                 'created_by' => $userId,
+    //                 'updated_by' => $userId,
+    //             ]);
+    //             if($result)
+    //             {
+    //                 $counter++;
+    //             }
+    //         }
+
+    //         if($counter > 0)
+    //         {
+    //             $order = OrderEntry::find($request->order_id)->update([
+    //                 'bulk_consumption' => $request->bulk_consumption,
+    //                 'cons_updated_by' => $userId,
+    //                 'cons_updated_at' => date('Y-m-d H:i:s'),
+    //             ]);
+    //             if($order)
+    //             {
+    //                 $data['status'] = 'success';
+    //                 $data['message'] = 'Order bulk consumption updated';
+    //             }else{
+    //                 $data['message'] = 'Failed to update order bulk consumption';
+    //             }
+
+    //         }else{
+    //             $data['message'] = 'Failed to update order bulk consumption';
+    //         }
+    //     } catch (\Throwable $th) {
+    //         $data['message'] = $th->getMessage();
+    //     }
+    //     return response()->json($data);
+    // }
+
     public function update(Request $request)
     {
-        $data['status'] = 'error';
+        // dd($request->all());
         try {
-            $counter = 0;
+            DB::beginTransaction();
+            
             $userId = auth()->user()->id;
-            foreach ($request->colors as $color) {
-                $result = OrderColorConsumption::updateOrCreate([
-                    'order_id' => $request->order_id,
-                    'clr_id' => $color['clr_id']
-                ],[
-                    'order_id' => $request->order_id,
-                    'clr_id' => $color['clr_id'],
-                    'bulk_consumption' => $color['bulk_consumption'],
-                    'created_by' => $userId,
-                    'updated_by' => $userId,
-                ]);
-                if($result)
-                {
-                    $counter++;
+            $colorsUpdated = 0;
+            $otherItemsUpdated = 0;
+            
+            // Update color consumptions based on clr_id
+            if ($request->has('colors') && is_array($request->colors)) {
+                foreach ($request->colors as $color) {
+                    if (!isset($color['clr_id'])) {
+                        continue;
+                    }
+                    $checkExists = OrderColorConsumption::where('order_id', $request->order_id)
+                        ->where('clr_id', $color['clr_id'])
+                        ->whereNull('item_id')
+                        ->first();
+                    if($checkExists){
+                        $checkExists->update([
+                            'item_id' => $color['item_id'],
+                            'bulk_consumption' => $color['bulk_consumption'] ?? 0,
+                            'updated_by' => $userId,
+                        ]);
+                        $colorsUpdated++;
+                        continue;
+                    }else{
+                        $result = OrderColorConsumption::updateOrCreate(
+                            [
+                                'order_id' => $request->order_id,
+                                'clr_id' => $color['clr_id'],
+                                'item_id' => $color['item_id']
+                            ],
+                            [
+                                'order_id' => $request->order_id,
+                                'clr_id' => $color['clr_id'],
+                                'item_id' => $color['item_id'],
+                                'bulk_consumption' => $color['bulk_consumption'] ?? 0,
+                                'created_by' => $userId,
+                                'updated_by' => $userId,
+                            ]
+                        );
+                        if ($result) {
+                            $colorsUpdated++;
+                        }
+                    }
                 }
             }
-
-            if($counter > 0)
-            {
-                $order = OrderEntry::find($request->order_id)->update([
-                    'bulk_consumption' => $request->bulk_consumption,
-                    'cons_updated_by' => $userId,
-                    'cons_updated_at' => date('Y-m-d H:i:s'),
-                ]);
-                if($order)
-                {
-                    $data['status'] = 'success';
-                    $data['message'] = 'Order bulk consumption updated';
-                }else{
-                    $data['message'] = 'Failed to update order bulk consumption';
+            
+            // Update other BOM items based on item_id
+            if ($request->has('other_items') && is_array($request->other_items)) {
+                foreach ($request->other_items as $item) {
+                    if (!isset($item['item_id'])) {
+                        continue;
+                    }
+                    
+                    // Update based on item_id instead of bom_cost_bk_id
+                    $result = OrderColorConsumption::updateOrCreate(
+                        [
+                            'order_id' => $request->order_id,
+                            'item_id' => $item['item_id'],
+                        ],
+                        [
+                            'order_id' => $request->order_id,
+                            'item_id' => $item['item_id'],
+                            'bulk_consumption' => $item['bulk_consumption'] ?? 0,
+                            'created_by' => $userId,
+                            'updated_by' => $userId,
+                        ]
+                    );
+                    
+                    if ($result) {
+                        $otherItemsUpdated++;
+                    }
                 }
-
-            }else{
-                $data['message'] = 'Failed to update order bulk consumption';
             }
+            
+            // Update the main order
+            $orderUpdated = false;
+            if ($colorsUpdated > 0 || $otherItemsUpdated > 0 || $request->has('bulk_consumption')) {
+                $order = OrderEntry::find($request->order_id);
+                if ($order) {
+                    $updateData = [
+                        'cons_updated_by' => $userId,
+                        'cons_updated_at' => now(),
+                    ];
+                    
+                    if ($request->has('bulk_consumption')) {
+                        $updateData['bulk_consumption'] = $request->bulk_consumption;
+                    }
+                    
+                    $orderUpdated = $order->update($updateData);
+                }
+            }
+            
+            if ($colorsUpdated > 0 || $otherItemsUpdated > 0 || $orderUpdated) {
+                DB::commit();
+                return response()->json([
+                    'status' => 'success',
+                    'message' => 'Order bulk consumption updated successfully'
+                ]);
+            }
+            
+            DB::rollBack();
+            return response()->json([
+                'status' => 'error',
+                'message' => 'No records were updated'
+            ]);
+            
         } catch (\Throwable $th) {
-            $data['message'] = $th->getMessage();
+            DB::rollBack();
+            \Log::error('Bulk consumption update error: ' . $th->getMessage());
+            return response()->json([
+                'status' => 'error',
+                'message' => 'An error occurred: ' . $th->getMessage()
+            ]);
         }
-        return response()->json($data);
     }
 
     public function styleIndex()

@@ -935,14 +935,22 @@ class FabricSavedExcessReportController extends Controller
             ->join('mr_order_entry as o', 'a.mr_order_entry_order_id', '=', 'o.order_id')
             ->join('mbmcomm.export_master as e', 'a.export_master_id', '=', 'e.id')
             ->join('mr_purchase_order as po', 'a.mr_purchase_order_id', '=', 'po.po_id')
-            ->where('e.is_hub','<>',1)
-            ->whereBetween("e.finance_vessel_sail", [$from_date, $to_date])
+            ->join('mr_material_color as c', 'po.clr_id', '=', 'c.clr_id')
+             ->join('mr_style as s','o.mr_style_stl_id','s.stl_id')
+            ->whereBetween("e.vessel_sail", [$from_date, $to_date])
+            ->when($unit_id != -1,fn($q) => $q->where('o.prod_unit',$unit_id))
             ->when($buyer_id,fn($q) => $q->where('e.buyer_id',$buyer_id))
-            ->selectRaw('po.po_id,o.order_id,po.clr_id,SUM(a.inv_qty) as shipped_qty,e.buyer_id')
+            ->selectRaw("po.po_id,po.po_no,o.order_id,o.order_code,po.clr_id,o.order_qty,
+            CONCAT_WS('_',o.order_id,po.clr_id) as order_color,po.po_qty,SUM(a.inv_qty) as shipped_qty,s.stl_no,
+            e.buyer_id,o.prod_unit as unit_id, CASE WHEN c.clr_addt_name IS NOT NULL THEN CONCAT(c.clr_name,' (',c.clr_addt_name,')') ELSE c.clr_name END as clr_name")
             ->groupBy('po.po_id')
             ->get()
             ->keyBy('po_id');
+        // dd($export_po_data->sum('shipped_qty'));
         $poIds = $export_po_data->keys()->toArray();
+
+        $export_order_ids = $export_po_data->pluck('order_id')->unique()->filter()->toArray();
+        $export_clr_ids = $export_po_data->pluck('clr_id')->unique()->filter()->toArray();
         
         $cut_plan_data = DB::table("mbm_production.cut_plan_po_size as cpps")
             ->join('mbm_production.cut_plan_master as cpm','cpps.cpm_id','cpm.id')
@@ -963,7 +971,7 @@ class FabricSavedExcessReportController extends Controller
                 $q->where('o.mr_buyer_b_id',$buyer_id);
             })
             ->whereIn('cpps.po_id',$poIds)
-            ->selectRaw("cpps.cpm_id,po.mr_order_entry_order_id as order_id,cpps.po_id,
+            ->selectRaw("cpps.cpm_id,po.mr_order_entry_order_id as order_id,cpps.po_id,po.po_no,
             cpm.clr_data,po.clr_id,o.order_code,o.order_qty,o.order_delivery_date,cpm.unit_id,CONCAT_WS(' ',s.stl_no,ms.se_name) as stl_no,o.mr_buyer_b_id as buyer_id,
             CASE WHEN c.clr_addt_name IS NOT NULL THEN CONCAT(c.clr_name,' (',c.clr_addt_name,')') ELSE c.clr_name END as clr_name")
             ->get()
@@ -986,7 +994,7 @@ class FabricSavedExcessReportController extends Controller
         ->join('mr_purchase_order as po','cpps.po_id','po.po_id')
         ->whereIn('cpps.cpm_id',$cpm_ids)
         ->where('cpps.size_qty','>',0)
-        ->selectRaw("cpps.cpm_id,po.mr_order_entry_order_id as order_id,cpps.size_qty as clr_qty,CONCAT_WS('_',po.mr_order_entry_order_id,cpps.po_id,cpps.size_id) as po_size_id")
+        ->selectRaw("cpps.cpm_id,po.mr_order_entry_order_id as order_id,cpps.size_qty as clr_qty,cpps.po_id,po.po_no,CONCAT_WS('_',po.mr_order_entry_order_id,cpps.po_id,cpps.size_id) as po_size_id")
         ->orderByDesc('cpps.cpm_id')
         ->get()
         ->groupBy('po_size_id')->map(function($q){
@@ -994,7 +1002,9 @@ class FabricSavedExcessReportController extends Controller
             return (object)[
                 'cpm_id' => $q->pluck('cpm_id')->toArray(),
                 'order_id' => $data->order_id,
-                'clr_qty' => $data->clr_qty
+                'po_id' => $data->po_id,
+                'po_no' => $data->po_no,
+                'clr_qty' => $data->clr_qty,
             ];
         })->values();
         // dd( $cut_plan_po_clr_data);
@@ -1006,6 +1016,15 @@ class FabricSavedExcessReportController extends Controller
         ->selectRaw("cpps.cpm_id,po.mr_order_entry_order_id as order_id,SUM(cpps.size_extra_qty) as total_plan_cut_qty,cpm.replaced_qty as part_replaced_qty")
         ->groupBy('cpps.cpm_id','po.mr_order_entry_order_id')
         ->get();
+
+        $cut_plan_po_wise_plan_data = DB::table("mbm_production.cut_plan_po_size as cpps")
+        ->join('mbm_production.cut_plan_master as cpm','cpps.cpm_id','cpm.id')
+        ->join('mr_purchase_order as po','cpps.po_id','po.po_id')
+        ->whereIn('cpps.cpm_id',$cpm_ids)
+        ->selectRaw("cpps.po_id,SUM(cpps.size_extra_qty) as total_plan_cut_qty")
+        ->groupBy('cpps.po_id')
+        ->get()
+        ->keyBy('po_id');
 
         $bundle_cut_master_data = DB::table('mbm_production.bundle_cut_master')
         ->whereIn('cpm_id',$cpm_ids)
@@ -1022,15 +1041,26 @@ class FabricSavedExcessReportController extends Controller
         ->toArray();
 
         $order_colors = $cut_plan_data->groupBy('order_color')
-        ->map(function($q) use ($cut_plan_po_clr_data,$cut_plan_po_plan_data,$bundle_cut_master_data,$cut_complete_data,$export_po_data){
+        ->map(function($q) use ($cut_plan_po_clr_data,$cut_plan_po_plan_data,$bundle_cut_master_data,$cut_complete_data,$export_po_data,$cut_plan_po_wise_plan_data){
             $data = $q->first();
-            if(!isset($cut_complete_data[$data->order_color]))
-            {
-                return null;
-            }
+            // if(!isset($cut_complete_data[$data->order_color]))
+            // {
+            //     return null;
+            // }
             $po_id = $q->pluck('po_id')->unique()->filter()->values()->toArray();
             $cpm_id = $q->pluck('cpm_id')->unique()->filter()->values()->toArray();
             $shipped_qty = $export_po_data->whereIn('po_id',$po_id)->sum('shipped_qty');
+            $po_data = [];
+            foreach($po_id as $id)
+            {
+                $po_data[] = [
+                    'po_id' => $id,
+                    'po_no' => $cut_plan_po_clr_data->where('po_id',$id)->first()->po_no,
+                    'po_qty' => $cut_plan_po_clr_data->where('po_id',$id)->sum('clr_qty'),
+                    'shipped_qty' => $export_po_data[$id]->shipped_qty ?? null,
+                    'plan_qty' => $cut_plan_po_wise_plan_data[$id]->total_plan_cut_qty ?? null
+                ];
+            }
             return (object)[
                 'unit_id' => $data->unit_id,
                 'buyer_id' => $data->buyer_id,
@@ -1043,6 +1073,7 @@ class FabricSavedExcessReportController extends Controller
                 'order_qty' => $data->order_qty,
                 'order_delivery_date' => $data->order_delivery_date,
                 'cpm_id' => $cpm_id,
+                'po_id'  => $po_id,
                 'order_clr_qty' => $cut_plan_po_clr_data
                         ->filter(function ($item) use ($cpm_id, $data) {
                             return $item->order_id == $data->order_id
@@ -1050,19 +1081,26 @@ class FabricSavedExcessReportController extends Controller
                         })
                         ->sum('clr_qty'),
                 'shipped_qty' => $shipped_qty,
+                'po_data' => $po_data,
                 'order_total_plan_cut_qty' => $cut_plan_po_plan_data->whereIn('cpm_id', $cpm_id)->where('order_id', $data->order_id)->sum('total_plan_cut_qty'),
                 'order_part_replaced_qty' => $cut_plan_po_plan_data->whereIn('cpm_id', $cpm_id)->where('order_id', $data->order_id)->sum('part_replaced_qty'),
                 'start_date' => $bundle_cut_master_data->whereIn('cpm_id', $cpm_id)->where('start_date', '!=', null)->min('start_date'),
-                'close_date' => $cut_complete_data[$data->order_color]
+                'close_date' => $cut_complete_data[$data->order_color] ?? null
             ];
         })->filter();
 
         $order_ids = $order_colors->pluck('order_id')->unique()->filter()->toArray();
         $clr_ids = $order_colors->pluck('clr_id')->unique()->filter()->toArray();
         $order_cpm_ids = $order_colors->pluck('cpm_id')->flatten()->unique()->values()->toArray();
+
+        // dd(array_diff($poIds,$order_po_ids),$export_po_data->sum('shipped_qty'),$export_po_data->whereIn('po_id',array_diff($poIds,$order_po_ids))->sum('shipped_qty'),$order_colors->sum('shipped_qty'));
+        $plan_and_export_order_id = array_unique(array_merge($order_ids,$export_order_ids));
+        $plan_and_export_clr_id = array_unique(array_merge($clr_ids,$export_clr_ids));
+        
+
         $costing_data = DB::table('mr_order_bom_costing_booking as c')
         ->join('mr_cat_item as i', 'c.mr_cat_item_id', '=', 'i.id')
-        ->whereIn('c.order_id', $order_ids)
+        ->whereIn('c.order_id', $plan_and_export_order_id)
         ->where('i.ref_item', 'fabric')
         ->selectRaw("
             ROUND(((c.consumption * IFNULL(c.extra_percent,1)) / 100) + c.consumption, 4) as consumption,
@@ -1156,8 +1194,8 @@ class FabricSavedExcessReportController extends Controller
 
         $store_order_and_aw_clr_wise_received_data = DB::table('mbm_store_inventory.fabric_color_rolls as fcr')
             ->join('mbm_store_inventory.gate_in as g','fcr.gi_id','g.id')
-            ->whereIn('fcr.order_id', $order_ids)
-            ->whereIn('fcr.aw_clr_id', $clr_ids)
+            ->whereIn('fcr.order_id', $plan_and_export_order_id)
+            ->whereIn('fcr.aw_clr_id', $plan_and_export_clr_id)
             ->where('fcr.unit_id','<>',16)
             ->where('g.packing_status',2)
             ->whereIn('fcr.roll_type',[1,2,3])
@@ -1173,8 +1211,8 @@ class FabricSavedExcessReportController extends Controller
         $store_gi_order_and_gi_clr_wise_received_data = DB::table('mbm_store_inventory.fabric_color_rolls as fcr')
             ->join('mbm_store_inventory.gate_in as g','fcr.gi_id','g.id')
             ->join('mr_material_color as c', 'fcr.gi_clr_id', '=', 'c.clr_id')
-            ->whereIn('fcr.gi_order_id', $order_ids)
-            ->whereIn('fcr.gi_clr_id', $clr_ids)
+            ->whereIn('fcr.gi_order_id', $plan_and_export_order_id)
+            ->whereIn('fcr.gi_clr_id', $plan_and_export_clr_id)
             ->whereNull('fcr.order_id')
             ->whereNull('fcr.aw_clr_id')
              ->where('fcr.unit_id','<>',16)
@@ -1194,7 +1232,7 @@ class FabricSavedExcessReportController extends Controller
             ->join('mr_material_color as c', 'fcr.gi_clr_id', '=', 'c.clr_id')
             ->leftJoin('mr_order_entry as o1','fcr.gi_order_id','o1.order_id')
             ->leftJoin('mr_order_entry as o2','fcr.order_id','o2.order_id')
-            ->whereIn('fcr.gi_order_id', $order_ids)
+            ->whereIn('fcr.gi_order_id', $plan_and_export_order_id)
              ->where('fcr.unit_id','<>',16)
              ->where('g.packing_status',2)
             ->whereIn('fcr.roll_type',[1,2,3])
@@ -1430,11 +1468,20 @@ class FabricSavedExcessReportController extends Controller
         $generated_at   = date('d F, Y h:i: A');
         $generated_by   = auth()->user()->name;
 
+        $order_color_bulk_consumption = DB::table('order_color_consumption')
+        ->whereIn('order_id',$plan_and_export_order_id)
+        ->whereIn('clr_id',$plan_and_export_clr_id)
+        ->selectRaw("CONCAT_WS('_',order_id,clr_id) as order_color,bulk_consumption")
+        ->groupBy('order_color')
+        ->get()
+        ->pluck('bulk_consumption','order_color')
+        ->toArray();
+
         $order_colors = collect($order_colors)->map(function($q) use ($order_color_issue,
             $order_laysheet_rolls,$order_laysheet_roll_end_bits,$order_laysheet_extra_unused_end_bits,$order_unused_rolls,
             $costing_data,$pi_data,$store_received_data,$issued_qty,$order_allocated_history){
 
-            $q->consumption = round($order_color_issue[$q->order_color]->consumption ?? 0,2);
+            $q->consumption = round($order_color_issue[$q->order_color]->consumption ?? $order_color_bulk_consumption[$q->order_color] ?? 0,2);
             $q->issue_qty = $issued_qty[$q->order_color]->issued_qty ?? 0;
 
              //Start :: For Order Wise Laysheet & Rolls Information
@@ -1474,7 +1521,7 @@ class FabricSavedExcessReportController extends Controller
             $q->order_total_fabric_qty = $q->order_total_fabric_used_qty + $q->order_end_bit; 
 
             $q->order_total_fabric_length = $q->order_fabric_actual_qty + $q->order_unused_rolls_qty;
-            $q->order_acual_vs_used_diff = $q->order_total_fabric_length - ($q->order_total_fabric_used_qty +  $q->order_end_bit);
+            $q->order_acual_vs_used_diff = round($q->order_total_fabric_length - ($q->order_total_fabric_used_qty +  $q->order_end_bit),2);
             $q->order_achieve_consumption = $q->order_total_cutting_qty > 0 ? number_format($q->order_total_fabric_used_qty/$q->order_total_cutting_qty,2,'.','') : 0;
             $order_access_short = ((($q->order_total_plan_cut_qty ?? 0 )-($q->order_total_cutting_qty ?? 0))*$q->order_achieve_consumption) > 0 ? number_format(((($q->order_total_plan_cut_qty ?? 0 )-($q->order_total_cutting_qty ?? 0))*$q->order_achieve_consumption) - $q->order_end_bit,2,'.','') : -round($q->order_end_bit,2);
             $q->order_access_short = $order_access_short < 0 ? abs($order_access_short) : -$order_access_short;
@@ -1493,20 +1540,58 @@ class FabricSavedExcessReportController extends Controller
             $q->unit_buyer = $q->unit_id.'_'.$q->buyer_id;
             return $q;
         })
-        ->where('issue_qty','>',0)
+        // ->where('issue_qty','>',0)
         ->sortBy('unit_id')
         ->groupBy('unit_buyer')
-        ->map(function($q){
-            // dd($q->pluck('order_pi_consumption'));
+        ->map(function($q) use ($export_po_data,$costing_data,$pi_data,$store_received_data,$order_color_bulk_consumption){
+            
+            
             $buyer_info = $q->first();
+            $inside_po_ids = $q->pluck('po_id')->flatten()->unique()->values()->toArray();
+            $shipped_po_ids = $export_po_data->where('unit_id',$buyer_info->unit_id)->where('buyer_id',$buyer_info->buyer_id)->pluck("po_id")->unique()->values()->toArray();
+            $outside_po_ids = array_diff($shipped_po_ids,$inside_po_ids);
+            $inside_po_shipped_qty = $q->sum('shipped_qty');
+            // dd($export_po_data->whereIn('po_id',$outside_po_ids),$q[1]);
+            $outside_po_shipped_qty = $export_po_data->whereIn('po_id',$outside_po_ids)->sum('shipped_qty');
+            $inside_po_qty = $q->sum('order_clr_qty');
+            $outside_po_qty = $export_po_data->whereIn('po_id',$outside_po_ids)->sum('po_qty');
+
+            $buyer_export_order_ids = $export_po_data->where('buyer_id',$buyer_info->buyer_id)->where('unit_id',$buyer_info->unit_id)->pluck('order_id')->unique()->filter()->values()->toArray();
+            $matched_costing_consumption = $costing_data->only($buyer_export_order_ids);
+            $matched_pi_consumption = $pi_data->only($buyer_export_order_ids);
+
+            // dd( $matched_costing_consumption,$matched_pi_consumption->pluck('consumption','order_id')->toArray());
+
+            $outside_data = $export_po_data->whereIn('po_id',$outside_po_ids)->groupBy('order_color')->map(function($q) use ($pi_data,$store_received_data,$order_color_bulk_consumption){
+                $order_info = $q->first();
+                return (object)[
+                    'order_id' => $order_info->order_id,
+                    'order_code' => $order_info->order_code,
+                    'order_qty' => $order_info->order_qty,
+                    'stl_no' => $order_info->stl_no,
+                    'clr_id' => $order_info->clr_id,
+                    'clr_name' => $order_info->clr_name,
+                    'order_clr_qty' => $q->sum('po_qty'),
+                    'shipped_qty' => $q->sum('shipped_qty'),
+                    'clr_pi_qty' => $pi_data[$order_info->order_id]->colors[$order_info->clr_id]->qty ??  0,
+                    'clr_rcv_qty' =>  $store_received_data[$order_info->order_id]->colors[$order_info->clr_id]->qty ??  0,
+                    'po_data' => $q,
+                    'consumption' => $order_color_bulk_consumption[$order_info->order_id.'_'.$order_info->clr_id] ?? 0
+                ];
+            });
+
             $data = (object)[];
             $data->unit_id = $buyer_info->unit_id;
             $data->buyer_id = $buyer_info->buyer_id;
-            $data->color_qty = $q->sum('order_clr_qty');
-            $data->shipped_qty = $q->sum('shipped_qty');
+            $data->color_qty = $inside_po_qty + $outside_po_qty;
+            $data->inside_po_qty = $inside_po_qty;
+            $data->outside_po_qty = $outside_po_qty;
+            $data->shipped_qty = $inside_po_shipped_qty + $outside_po_shipped_qty;
+            $data->inside_po_shipped_qty = $inside_po_shipped_qty;
+            $data->outside_po_shipped_qty = $outside_po_shipped_qty;
             $data->cut_plan_qty = $q->sum('order_total_plan_cut_qty');
-            $data->costing_consumption = round($q->avg('costing_consumption'),2);
-            $data->booking_consumption = round($q->where('order_pi_consumption','>',0)->avg('order_pi_consumption'),2);
+            $data->costing_consumption = round($matched_costing_consumption->avg(),2);
+            $data->booking_consumption = round($matched_pi_consumption->where('consumption','>',0)->avg('consumption'),2);
             $data->bulk_consumption = round($q->avg('consumption'),2);
             $data->as_per_costing_consumption_req_qty = round($data->costing_consumption * $data->shipped_qty);
             $data->as_per_booking_consumption_req_qty = round($data->booking_consumption * $data->shipped_qty);
@@ -1528,13 +1613,14 @@ class FabricSavedExcessReportController extends Controller
             $data->total_cut_plan = $q->count();
             $data->incomplete_cutting = $q->where('order_cut_qty_with_pct','<',100)->count();
             $data->cutting_report = $q->values();
+            $data->outside_data = $outside_data->values();
             return $data;
         })->sortBy('buyer_id')->values();
-        // dd($order_colors);
+        // dd($order_colors[0]->cutting_report[1]);
 
         return compact('order_colors',
         'unit_id','from_date',
-        'to_date','generated_at','generated_by');
+        'to_date','generated_at','generated_by','costing_data','pi_data');
     }
 
 

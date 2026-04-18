@@ -656,10 +656,17 @@ class InitialInventoryController extends Controller
                                 'unit_id' => $gateIn->receiver_unit_id,
                                 'receiver_unit_id' => $gateIn->receiver_unit_id,
                                 'bin_id' => $pi['bin_id'],
-                                'booking_details_id' => $value['booking_details_id'], 
-                                'booking_zipper_details_id' => $value['booking_zipper_details_id'], 
-                                'cm_pi_size_details_id' => $value['pi_size_details_id'], 
-                                'cm_pi_zipper_details_id' => $value['pi_zipper_details_id'], 
+                                // 'booking_details_id' => $value['booking_details_id'], 
+                                // 'booking_zipper_details_id' => $value['booking_zipper_details_id'], 
+                                // 'cm_pi_size_details_id' => $value['pi_size_details_id'], 
+                                // 'cm_pi_zipper_details_id' => $value['pi_zipper_details_id'], 
+
+                                'booking_details_id' => isset($value['booking_details_id']) ? $value['booking_details_id'] : null, 
+                                'booking_zipper_details_id' => isset($value['booking_zipper_details_id']) ? $value['booking_zipper_details_id'] : null, 
+                                'cm_pi_size_details_id' => isset($value['pi_size_details_id']) ? $value['pi_size_details_id'] : null, 
+                                'cm_pi_zipper_details_id' => isset($value['pi_zipper_details_id']) ? $value['pi_zipper_details_id'] : null, 
+
+
                                 'import_child_pi_id' => isset($value['import_child_pi_id']) ?  $value['import_child_pi_id'] : null, 
                                 'import_child_details_id'=> isset($value['import_child_item_details_id']) ?  $value['import_child_item_details_id'] : null, 
                                 'created_at' => $date,
@@ -865,10 +872,10 @@ class InitialInventoryController extends Controller
                                             'unit_id' => $gateIn->receiver_unit_id,
                                             'receiver_unit_id' => $gateIn->receiver_unit_id,
                                             'bin_id' => $pi['bin_id'],
-                                            'booking_details_id' => $value['booking_details_id'], 
-                                            'booking_zipper_details_id' => $value['booking_zipper_details_id'], 
-                                            'cm_pi_size_details_id' => $value['pi_size_details_id'], 
-                                            'cm_pi_zipper_details_id' => $value['pi_zipper_details_id'], 
+                                            'booking_details_id' => isset($value['booking_details_id']) ? $value['booking_details_id'] : null, 
+                                            'booking_zipper_details_id' => isset($value['booking_zipper_details_id']) ? $value['booking_zipper_details_id'] : null, 
+                                            'cm_pi_size_details_id' => isset($value['pi_size_details_id']) ? $value['pi_size_details_id'] : null, 
+                                            'cm_pi_zipper_details_id' => isset($value['pi_zipper_details_id']) ? $value['pi_zipper_details_id'] : null, 
                                             'import_child_pi_id' => isset($value['import_child_pi_id']) ?  $value['import_child_pi_id'] : null, 
                                             'import_child_details_id'=> isset($value['import_child_item_details_id']) ?  $value['import_child_item_details_id'] : null, 
                                             'created_at' => $date,
@@ -1553,7 +1560,7 @@ class InitialInventoryController extends Controller
             ")
             ->orderBy('ic.cm_pi_master_id','asc')
             ->orderBy('icd.mr_cat_item_id','asc')
-            ->get();
+            ->cursor();
 
         $this->order_ids = $import_child->pluck('order_id')->unique()->filter()->toArray();
         $this->style_ids = $import_child->pluck('stl_id')->unique()->filter()->toArray();
@@ -1567,17 +1574,17 @@ class InitialInventoryController extends Controller
             icp.tape_id,cpsd.shade_id,cpsd.brand,cpsd.tex_id,icp.clr_id,
             icp.country_id as cnt_id,icp.size_length,cpsd.size_name,icp.mr_product_size_name,icp.qty as pi_qty,
             null as receive_qty,icp.garment_qty as garments_qty,icp.consumption,icp.po_id,cpsd.size_id,null as art_id,
-            null as booking_details_id,null as booking_zipper_details_id")
+            null as booking_details_id,null as booking_zipper_details_id,null as prev_rcv_qty")
             ->orderBy('icp.id','asc')
-            ->get();
-        $import_child_prev_data = DB::table('mbm_store_inventory.st_accessories_details')->whereIn('import_child_pi_id',$import_child_details->pluck('import_child_pi_id')->unique()->toArray())
-        ->selectRaw("import_child_pi_id,SUM(receive_qty) as qty")->groupBy('import_child_pi_id')->get()->keyBy('import_child_pi_id');
+            ->get()->groupBy('import_child_item_details_id');
+        // $import_child_prev_data = DB::table('mbm_store_inventory.st_accessories_details')->whereIn('import_child_pi_id',$import_child_details->pluck('import_child_pi_id')->unique()->toArray())
+        // ->selectRaw("import_child_pi_id,SUM(receive_qty) as qty")->groupBy('import_child_pi_id')->get()->keyBy('import_child_pi_id');
 
-        $import_child_details =  $import_child_details->map(function($q) use ($import_child_prev_data){
-                $q->prev_rcv_qty = $import_child_prev_data[$q->import_child_pi_id]->qty ?? 0;
-                return $q;
-            })
-            ->groupBy('import_child_item_details_id');
+        // $import_child_details =  $import_child_details->map(function($q) use ($import_child_prev_data){
+        //     $q->prev_rcv_qty = $import_child_prev_data[$q->import_child_pi_id]->qty ?? 0;
+        //     return $q;
+        // })
+        // ->groupBy('import_child_item_details_id');
    
 
         $pi_data = $import_child->map(function($q) use ($import_child_details,$gate_in){
@@ -1616,6 +1623,185 @@ class InitialInventoryController extends Controller
         })->filter()->values();
         return $pi_data;
     }
+
+    // public function foreign_pi_data($gate_in)
+    // {
+    //     /*
+    //     |--------------------------------------------------------------------------
+    //     | 1. import_child
+    //     |--------------------------------------------------------------------------
+    //     */
+    //     $import_child = DB::table('mbmcomm.import_child as ic')
+    //         ->join('mbmcomm.import_child_item_details as icd','icd.import_child_id','ic.id')
+    //         ->join('cm_pi_master as pi','ic.cm_pi_master_id','pi.id')
+    //         ->join('cm_pi_details as cpd','icd.cm_pi_details_id','cpd.id')
+    //         ->join('mr_order_entry as o','icd.order_id','o.order_id')
+    //         ->join('mr_style as s','o.mr_style_stl_id','s.stl_id')
+    //         ->join('mr_cat_item as i','i.id','icd.mr_cat_item_id')
+    //         ->where('ic.import_id',$gate_in->import_master_id)
+    //         ->selectRaw("
+    //             ic.id as import_child_id,
+    //             icd.id as import_child_details_id,
+    //             ic.cm_pi_master_id,
+    //             icd.cm_pi_details_id,
+    //             icd.mr_cat_item_id,
+    //             i.item_name,
+    //             i.ref_item,
+    //             pi.pi_no,
+    //             cpd.mr_order_bom_costing_booking_id as bom_id,
+    //             icd.qty as total_pi_qty,
+    //             icd.qty as total_receive_qty,
+    //             icd.uom,
+    //             cpd.art_id,
+    //             cpd.consumption,
+    //             cpd.garments_qty,
+    //             cpd.depends_on,
+    //             o.order_id,
+    //             o.order_code,
+    //             s.stl_id,
+    //             s.stl_no,
+    //             CONCAT('PI No: ',pi.pi_no,' | Order: ',o.order_code,' | Item: ',i.item_name) as filter_name,
+    //             null as booking_master_id,
+    //             null as booking_id,
+    //             CONCAT_WS('_',ic.id,cpd.mr_order_bom_costing_booking_id) as filter_key
+    //         ")
+    //         ->orderBy('ic.cm_pi_master_id','asc')
+    //         ->orderBy('icd.mr_cat_item_id','asc')
+    //         ->get();
+
+    //     if ($import_child->isEmpty()) {
+    //         return collect();
+    //     }
+
+    //     /*
+    //     |--------------------------------------------------------------------------
+    //     | 2. IDs
+    //     |--------------------------------------------------------------------------
+    //     */
+    //     $this->order_ids = $import_child->pluck('order_id')->unique()->filter()->values()->all();
+    //     $this->style_ids = $import_child->pluck('stl_id')->unique()->filter()->values()->all();
+
+    //     $import_child_detail_ids = $import_child->pluck('import_child_details_id')->unique()->values()->all();
+
+    //     /*
+    //     |--------------------------------------------------------------------------
+    //     | 3. import_child_details
+    //     |--------------------------------------------------------------------------
+    //     */
+    //     $import_child_details = DB::table("mbmcomm.import_child_pi as icp")
+    //         ->leftJoin('cm_pi_size_details as cpsd','icp.cm_pi_size_details_id','cpsd.id')
+    //         ->whereIn('icp.import_child_item_details_id',$import_child_detail_ids)
+    //         ->selectRaw("
+    //             icp.id as import_child_pi_id,
+    //             icp.import_child_item_details_id,
+    //             icp.cm_pi_size_details_id as pi_size_details_id,
+    //             icp.tape_id,
+    //             cpsd.shade_id,
+    //             cpsd.brand,
+    //             cpsd.tex_id,
+    //             icp.clr_id,
+    //             icp.country_id as cnt_id,
+    //             icp.size_length,
+    //             cpsd.size_name,
+    //             icp.mr_product_size_name,
+    //             icp.qty as pi_qty,
+    //             icp.garment_qty as garments_qty,
+    //             icp.consumption,
+    //             icp.po_id,
+    //             cpsd.size_id,null as prev_rcv_qty
+    //         ")
+    //         ->orderBy('icp.id','asc')
+    //         ->cursor();
+
+    //     /*
+    //     |--------------------------------------------------------------------------
+    //     | 4. import_child_prev_data (SINGLE QUERY - FIXED)
+    //     |--------------------------------------------------------------------------
+    //     */
+    //     // $import_child_prev_data = DB::table('mbm_store_inventory.st_accessories_details')
+    //     //     ->whereIn(
+    //     //         'import_child_pi_id',
+    //     //         collect($import_child_details)->pluck('import_child_pi_id')->unique()->values()
+    //     //     )
+    //     //     ->selectRaw("import_child_pi_id, SUM(receive_qty) as qty")
+    //     //     ->groupBy('import_child_pi_id')
+    //     //     ->get()
+    //     //     ->keyBy('import_child_pi_id');
+
+    //     /*
+    //     |--------------------------------------------------------------------------
+    //     | 5. attach prev qty
+    //     |--------------------------------------------------------------------------
+    //     */
+    //     // foreach ($import_child_details as $q) {
+    //     //     $q->prev_rcv_qty = $import_child_prev_data[$q->import_child_pi_id]->qty ?? 0;
+    //     // }
+
+    //     /*
+    //     |--------------------------------------------------------------------------
+    //     | 6. manual groupBy (memory efficient)
+    //     |--------------------------------------------------------------------------
+    //     */
+    //     // $grouped_details = [];
+    //     // foreach ($import_child_details as $q) {
+    //     //     $q->prev_rcv_qty = $import_child_prev_data[$q->import_child_pi_id]->qty ?? 0;
+    //     //     $grouped_details[$q->import_child_item_details_id][] = $q;
+    //     // }
+    //     // dd( $grouped_details);
+    //     /*
+    //     |--------------------------------------------------------------------------
+    //     | 7. pi_data
+    //     |--------------------------------------------------------------------------
+    //     */
+    //     $pi_data = [];
+
+    //     foreach ($import_child as $q) {
+
+    //         if (!isset($grouped_details[$q->import_child_details_id])) {
+    //             continue;
+    //         }
+
+    //         $sizeDetails = $grouped_details[$q->import_child_details_id];
+    //         $collection = collect($sizeDetails);
+
+    //         $visibilityConditions = [
+    //             'po_id'       => true,
+    //             'cnt_id'      => $collection->where('cnt_id','>',0)->count() > 0,
+    //             'art_id'      => true,
+    //             'clr_id'      => true,
+    //             'tape_id'     => $collection->where('tape_id','>',0)->count() > 0,
+    //             'size_id'     => $collection->where('size_id','>',0)->count() > 0,
+    //             'size_name'   => $collection->filter(fn($x)=> empty($x->size_id) && !empty($x->size_name))->count() > 0,
+    //             'size_length' => $collection->where('size_length','>',0)->count() > 0,
+    //             'shade_id'    => $collection->where('shade_id','>',0)->count() > 0,
+    //             'brand'       => $collection->where('brand','>',0)->count() > 0,
+    //             'tex_id'      => $collection->where('tex_id','>',0)->count() > 0,
+    //         ];
+
+    //         $q->expand = true;
+    //         $q->checked = $gate_in->packing_status > 0 ? false : true;
+    //         $q->bin_id = null;
+    //         $q->po_source = 1;
+    //         $q->clr_source = 1;
+    //         $q->art_id = $q->art_id > 0 ? (int)$q->art_id : null;
+    //         $q->uom = (int)$q->uom ?? null;
+    //         $q->size_details = $sizeDetails;
+
+    //         $q->columns = array_map(function ($column) use ($visibilityConditions) {
+    //             return [
+    //                 'key' => $column['key'],
+    //                 'value' => $column['value'],
+    //                 'search' => null,
+    //                 'global_value' => null,
+    //                 'visible' => $visibilityConditions[$column['key']] ?? false,
+    //             ];
+    //         }, self::COLUMNS);
+
+    //         $pi_data[] = $q;
+    //     }
+
+    //     return collect($pi_data)->values();
+    // }
 
     public function returnToDraftStage(int $id)
     {

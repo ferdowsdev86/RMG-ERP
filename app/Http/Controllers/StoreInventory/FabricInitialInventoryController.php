@@ -390,7 +390,13 @@ class FabricInitialInventoryController extends Controller
                 return !is_null($item->order_id) || !is_null($item->shrinkage_group) || !is_null($item->shade);
             });
             $q->deletable = count($filtered) > 0 ? false : true;
-            $q->pi_colors = $q->order_color ? json_decode($q->order_color) : [];
+            $pi_colors = $q->order_color ? json_decode($q->order_color) : [];
+            $q->pi_colors = collect($pi_colors)->map(function($q){
+                // dd($q->clr_id,collect($q->orders)->sortBy('pi_id')->pluck('pi_id')->unique()->filter()->toArray(),collect($q->orders)->sortBy('order_id')->pluck('order_id')->toArray());
+                $q->grp_key = implode('_',array_merge([$q->clr_id],collect($q->orders)->sortBy('pi_id')->pluck('pi_id')->unique()->filter()->toArray(),collect($q->orders)->sortBy('order_id')->pluck('order_id')->toArray()));
+                return $q;
+            });
+            // dd($q->pi_colors);
             unset($q->order_color);
             return $q;
         })->values()->all();
@@ -880,13 +886,13 @@ class FabricInitialInventoryController extends Controller
                     $order->gsm = $piOrder->gsm;
 
                     return $order;
-                });
+                })->sortBy('order_id');
                 $clr->import_qty = collect($clr->orders)->sum('import_qty');
                 $clr->received_qty = collect($clr->orders)->sum('received_qty');
                 $clr->remaining_qty = collect($clr->orders)->sum('remaining_qty');
                 $clr->pi_qty_in_yds = collect($clr->orders)->sum('pi_qty_in_yds');
                 $clr->uom_name = collect($clr->orders)->first()->uom_name;
-
+                $clr->grp_key = implode('_',array_merge([$clr->clr_id],collect($clr->orders)->sortBy('pi_id')->pluck('pi_id')->unique()->filter()->toArray(),$clr->orders->pluck('order_id')->toArray()));
                 return $clr;
             })->values();
             // dd($data['pi_clr_order']);
@@ -945,11 +951,12 @@ class FabricInitialInventoryController extends Controller
                     $order->remaining_qty = $order->pi_qty - $order->received_qty > 0 ? ($order->pi_qty - $order->received_qty) : 0;
                     $order->pi_qty_in_yds = $piOrder->pi_qty_in_yds;
                     return $order;
-                });
+                })->sortBy('order_id');
                 $clr->import_qty = collect($clr->orders)->sum('import_qty');
                 $clr->received_qty = collect($clr->orders)->sum('received_qty');
                 $clr->pi_qty_in_yds = collect($clr->orders)->sum('pi_qty_in_yds');
                 $clr->remaining_qty = collect($clr->orders)->sum('remaining_qty');
+                $clr->grp_key = implode('_',array_merge([$clr->clr_id],collect($clr->orders)->sortBy('pi_id')->pluck('pi_id')->unique()->filter()->toArray(),$clr->orders->pluck('order_id')->toArray()));
                 return $clr;
             })->values();
         }
@@ -1533,7 +1540,7 @@ class FabricInitialInventoryController extends Controller
 
     public function packingDataStore(Request $request)
     {
-        // dd($request->pi_color_data);
+        // dd($request->all());
         $data['status'] = 'error';
         DB::beginTransaction();
         try {
@@ -1587,6 +1594,7 @@ class FabricInitialInventoryController extends Controller
             }
 
             $colors = collect($request->colors)->all();
+
             // dd($request->pi_colors);
             $rollId = [];
             $piWiseItem = [];
@@ -1610,6 +1618,7 @@ class FabricInitialInventoryController extends Controller
             $currentRollIds = [];
 
             foreach ($colors as $key => $value) {
+
                 $rolls = collect($value['rolls'] ?? []);
 
                 $colorRollsId = $rolls->whereNotNull('id')->pluck('id')->unique()->values()->toArray();
@@ -1657,10 +1666,12 @@ class FabricInitialInventoryController extends Controller
                 if ($color) {
                     $rolls = collect($value['rolls'])->where('inv_yds', '>', 0)->values();
                     $piColorDetails = collect($value['pi_colors']);
+                //    dd($value['clr_name'],$piColorDetails);
                     $orderDataInfo = [];
                     foreach ($piColorDetails as $key => $piClr) {
                         $orderDataInfo[] = array_values($piClr['orders']);
                     }
+                  
                     $orderDataInfo = collect($orderDataInfo)->flatten(1);
                     $piDataInfo = collect($request->pi_color_data)
                         ->pluck('orders')
@@ -1669,30 +1680,73 @@ class FabricInitialInventoryController extends Controller
                         ->keyBy('order_id')
                         ->all();
 
-                    // dd($orderDataInfo);
+                        // dd($piDataInfo );
+                    // dd($orderDataInfo,$piDataInfo);
+                    $orderDataInfo = $orderDataInfo->transform(function ($q) use ($piDataInfo){
+                        $pi_Data = collect($piDataInfo)->where('order_id',$q['order_id'])->where('pi_id',$q['pi_id'])->first() ?? [];
+                        $q['fabric_qty'] = $q['pi_qty_in_yds'] ?? $q['import_qty'] ?? $q['pi_qty'];
+                        if(!isset($q['source_point']))
+                        {
+                            $q['source_point'] = $pi_Data['source_point'] ?? null;
+                        }
+                        if(!isset($q['item_id']))
+                        {
+                            $q['item_id'] = $pi_Data['item_id'] ?? null;
+                        }
+                        if(!isset($q['booking_id']))
+                        {
+                            $q['booking_id'] = $pi_Data['booking_id'] ?? null;
+                        }
+                        if(!isset($q['bom_id']))
+                        {
+                            $q['bom_id'] = $pi_Data['bom_id'] ?? null;
+                        }
+                        return $q;
+                    })->toArray();
+                    $currentIndex = array_key_first($orderDataInfo);
+                    $lastIndex = array_key_last($orderDataInfo);
+                //   dd($orderDataInfo);
+                    $supplier_rolls = [];
                     $ordInfo = null;
                     foreach ($rolls as $rollKey => $roll) {
                         // dd($roll);
-                        $orderDataInfo = $orderDataInfo->transform(function ($ordClrInfo) use ($roll, &$ordInfo) {
-                            $piQty = (float)($ordClrInfo['pi_qty_in_yds']??$ordClrInfo['pi_qty']);
-                            $invYds = (float)$roll['inv_yds'];
-                            if(empty($ordClrInfo['pi_qty_in_yds']) && $ordClrInfo['pi_qty'] > 0) {
-                                $piQty = $ordClrInfo['pi_qty'];
+                       if(in_array($roll['sup_roll_no'].'_'.$roll['inv_yds'],$supplier_rolls))
+                        {
+                            continue;
+                        }
+                         if($lastIndex >= $currentIndex && $orderDataInfo[$currentIndex]['fabric_qty'] < $roll['inv_yds'])
+                        {
+                            $currentIndex++;
+                        }
+                        if(isset($orderDataInfo[$currentIndex]))
+                        {
+                            if($orderDataInfo[$currentIndex]['fabric_qty'] >= $roll['inv_yds'])
+                            {
+                                $orderDataInfo[$currentIndex]['fabric_qty'] -= $roll['inv_yds'];
+                                $ordInfo = [
+                                    'pi_id' => $orderDataInfo[$currentIndex]['pi_id'],
+                                    'booking_id' => isset($orderDataInfo[$currentIndex]['booking_id']) ? $orderDataInfo[$currentIndex]['booking_id'] : null,
+                                    'source_point' => isset($orderDataInfo[$currentIndex]['source_point']) ? $orderDataInfo[$currentIndex]['source_point'] : 'pi',
+                                    'item_id' => isset($orderDataInfo[$currentIndex]['item_id']) ? $orderDataInfo[$currentIndex]['item_id'] : '',
+                                    'order_id' => $orderDataInfo[$currentIndex]['order_id'],
+                                    'bom_id' => $orderDataInfo[$currentIndex]['bom_id']
+                                ];
                             }
-                            if ($piQty > 0) {
-                                if ($piQty >= $invYds) {
-                                    $ordClrInfo['pi_qty_in_yds'] = $piQty - $invYds;
-                                } else {
-                                    $ordClrInfo['pi_qty_in_yds'] = 0;
-                                }
-                                $ordInfo = $ordClrInfo;
-                                // Only apply roll to one order, so stop further updates
-                                return $ordClrInfo; 
-                            }
+                        }
 
-                            return $ordClrInfo;
-                        });
-                        // dd($orderDataInfo);
+                        if($ordInfo == null && isset($orderDataInfo[$lastIndex])) {
+                            $ordInfo = [
+                                'pi_id' => $orderDataInfo[$lastIndex]['pi_id'],
+                                'booking_id' => isset($orderDataInfo[$lastIndex]['booking_id']) ? $orderDataInfo[$lastIndex]['booking_id'] : null,
+                                'source_point' => isset($orderDataInfo[$lastIndex]['source_point']) ? $orderDataInfo[$lastIndex]['source_point'] : 'pi',
+                                'item_id' => isset($orderDataInfo[$lastIndex]['item_id']) ? $orderDataInfo[$lastIndex]['item_id'] : '',
+                                'order_id' => $orderDataInfo[$lastIndex]['order_id'],
+                                'bom_id' => $orderDataInfo[$lastIndex]['bom_id']
+                            ];
+                        }
+
+                        
+                        // dd($ordInfo);
                         if(!empty($roll['id'])) {
                             $updateData = null;
                             if (empty($roll['order_id']) && empty($roll['shrinkage_group']) && empty($roll['shade'])) {
@@ -1759,11 +1813,7 @@ class FabricInitialInventoryController extends Controller
                             }
                         } else {
                             // dd($roll);
-                            if($ordInfo == null) {
-                                DB::rollback();
-                                $data['message'] = 'Roll wise Order info not found';
-                                return response()->json($data);
-                            }
+                            
 
                             // insert
                             $newRollNo = $rollYear .$last5GateInId. str_pad($rollStart, 3, 00, STR_PAD_LEFT);
@@ -1808,7 +1858,18 @@ class FabricInitialInventoryController extends Controller
                     }
                 }
             }
-            // dd($insertRoll, $updateRoll);
+            // dd($insertRoll, collect($updateRoll)->groupBy(function ($item) {
+            //     return $item['data']['gi_order_id'];
+            // })
+            // ->map(function ($items) {
+            //     // dd($items);
+            //     return [
+            //         'gi_order_id' => $items->first()['data']['gi_order_id'],
+            //         'total_inv_yds' => $items->sum(function ($item) {
+            //             return (float) $item['data']['inv_yds'];
+            //         })
+            //     ];
+            // }));
             if(count($color_old_rolls) > 0) {
                 $rollIdsDiff = array_values(array_diff($color_old_rolls, $currentRollIds));
                 if(count($rollIdsDiff) > 0) {
@@ -1838,7 +1899,7 @@ class FabricInitialInventoryController extends Controller
                     }
                 }
             }
-            
+
             if($gateIn->pi_type == 1 && $request->type == 1) {
                 $rollId = DB::table('mbm_store_inventory.fabric_color_rolls')
                     ->where('gi_id', $gateIn->id)

@@ -112,21 +112,82 @@ class NewBookingService
             ->whereIn('c.mr_supplier_sup_id', $request->mr_supplier_sup_id)
             ->get();
             
-            $orderIds = $query->pluck('order_id')->unique()->toArray();
+            $orderIds = $query->where('ref_item', 'fabric')->pluck('order_id')->unique()->toArray();
             $ordLiabilityQty = DB::table('mr_order_ref_liability')
                     ->select('order_id', DB::raw('SUM(qty) as liability_qty'))
                     ->whereIn('order_id', $orderIds)
                     ->groupBy('order_id')
                     ->pluck('liability_qty', 'order_id');
-            $query = $query->map(function($q) use ($ordLiabilityQty){
+            // cad consumption
+            $cadConsRows = DB::table('order_color_consumption')
+                ->select(
+                    'order_id',
+                    DB::raw("CASE WHEN clr_id IS NULL THEN 'null' ELSE clr_id END as clr_id"),
+                    DB::raw("AVG(bulk_consumption) as bulk_consumption"),
+                    DB::raw("CASE WHEN item_id IS NULL THEN '0' ELSE item_id END as item_id"),
+                    DB::raw("CONCAT_WS('-', order_id, CASE WHEN item_id IS NULL THEN '0' ELSE item_id END) as ord_item")
+                )
+                ->whereIn('order_id', $orderIds)
+                ->groupBy(
+                    'order_id',
+                    DB::raw("CASE WHEN clr_id IS NULL THEN 'null' ELSE clr_id END"),
+                    DB::raw("CASE WHEN item_id IS NULL THEN '0' ELSE item_id END")
+                )
+                ->get();
+            $ordCadCons = $cadConsRows
+                ->groupBy('ord_item')
+                ->map(function ($items) {
+
+                    return [
+                        'avg_consumption' => $items->avg('bulk_consumption'),
+
+                        'has_null_clr' => $items->contains(function ($item) {
+                            return $item->clr_id === 'null';
+                        }),
+
+                        'colors' => $items->mapWithKeys(function ($item) {
+                            return [
+                                $item->clr_id => $item->bulk_consumption
+                            ];
+                        })
+                    ];
+                });
+
+            $query = $query->map(function($q) use ($ordLiabilityQty, $ordCadCons){
 
                 $q->liability_qty = 0;
+                $ordItemKey = $q->order_id . '-' . $q->mr_cat_item_id;
+
+                // Default cad_consumption
+                $q->cad_consumption = 0;
+                $q->cad_consumption_clr = [];
+                $q->has_cons_null_clr = false;
+                if ($ordCadCons->has($ordItemKey)) {
+                    $data = $ordCadCons->get($ordItemKey);
+
+                    $q->cad_consumption = $data['avg_consumption'];
+                    $q->cad_consumption_clr = $data['colors'];
+                    $q->has_cons_null_clr = $data['has_null_clr'];
+                }
+
                 if($q->ref_item == 'fabric')
                 {
                     $q->liability_qty = isset($ordLiabilityQty[$q->order_id]) && $ordLiabilityQty[$q->order_id] > 0 ? $ordLiabilityQty[$q->order_id] : 0;
                     $q->garments_qty = max($q->garments_qty - $q->liability_qty, 0);
+                    // Fallback cad_consumption
+                    if ($q->cad_consumption == 0) {
+                        $fallbackKey = $q->order_id . '-0';
+
+                        if ($ordCadCons->has($fallbackKey)) {
+                            $data = $ordCadCons->get($fallbackKey);
+
+                            $q->cad_consumption = $data['avg_consumption'];
+                            $q->cad_consumption_clr = $data['colors'];
+                            $q->has_cons_null_clr = $data['has_null_clr'];
+                        }
+                    }
                 }
-              
+
                 $q->extra_qty = number_format(($q->consumption * ($q->extra_percent ?? 0)) / 100,4,'.','');
                 $q->unit_consumption = number_format(($q->consumption + $q->extra_qty),4,'.','');
                 if($q->ref_item == 'thread' && $q->size != null && $q->size > 0 && $q->costing_uom != 'Meter'){
@@ -145,6 +206,7 @@ class NewBookingService
     }
 
     public function generateItemBookingData($request){
+        // dd($request->all());
         $data['status'] = 'success';
         try {
             $this->buyer_id               = $request->buyer_id;
@@ -1200,6 +1262,9 @@ class NewBookingService
     }
 
     private function default_booking_data($item){
+        if(isset($item['cad_consumption']) && $item['cad_consumption'] > 0) {
+            $item['unit_consumption'] = number_format($item['cad_consumption'], 2,'.','');
+        }
         $data                       = [];
         $data['clr_id']             = $item['costing_clr_id'] ?? null;
         $data['clr_name']           = $item['costing_clr_name'] ?? null;
@@ -1282,6 +1347,23 @@ class NewBookingService
         // dd($fabricStock, $groupKey, $item, $data);
 
         return $data->groupBy($groupKey)->map(function($grp) use ($groupKey,$item, $fabricStock) {
+            if (!empty($item['cad_consumption']) && $item['cad_consumption'] > 0) {
+                $item['unit_consumption'] = (float) number_format($item['cad_consumption'], 2, '.', '');
+                if (!empty($item['cad_consumption_clr']) && !empty($grp_info->clr_id)) {
+
+                    $clrKey = $grp_info->clr_id;
+                    if (isset($item['cad_consumption_clr'][$clrKey])) {
+                        $item['unit_consumption'] = (float) $item['cad_consumption_clr'][$clrKey];
+                    }
+                    elseif (
+                        !empty($item['has_null_clr']) &&
+                        isset($item['cad_consumption_clr']['null'])
+                    ) {
+                        $item['unit_consumption'] = (float) $item['cad_consumption_clr']['null'];
+                    }
+                }
+            }
+            
             $grp_data                     = [];
             $grp_info                     = $grp->first();
             $grp_data['po_id']            = $grp_info->po_id ?? null;

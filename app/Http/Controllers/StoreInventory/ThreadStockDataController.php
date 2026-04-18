@@ -21,6 +21,7 @@ class ThreadStockDataController extends Controller
     public function reportData(Request $request)
     {
         $stock = DB::table('mbm_store_inventory.st_inventory as si')
+        ->leftJoin('mbm_store_inventory.stock_bookings as sb', 'sb.sinv_id', '=', 'si.id')
         ->join('mr_buyer as b','si.buyer_id','b.b_id')
         ->join('mr_supplier as sup','si.sup_id','sup.sup_id')
         ->join('mr_order_entry as o','si.order_id','o.order_id')
@@ -33,7 +34,16 @@ class ThreadStockDataController extends Controller
             })
         ->where('si.stock_qty','>',0)
         ->selectRaw("si.id,si.shade_id,si.tex_id,si.thread_brand,si.stock_qty as stock,o.order_code,s.shade_name,t.tex_name,t.length,
-        tb.name as thread_brand,TRUNCATE(si.booking_qty,0) as booking_qty,si.buyer_id,b.b_name,sup.sup_name,t.tex_type,u.hr_unit_short_name as unit_name,'1' as status")
+        tb.name as thread_brand,COALESCE(SUM(sb.booking_qty), 0) as booking_qty,si.buyer_id,b.b_name,sup.sup_name,t.tex_type,u.hr_unit_short_name as unit_name,'1' as status")
+        ->groupBy(
+            'si.id',
+            'si.shade_id',
+            'si.tex_id',
+            'si.thread_brand',
+            'si.buyer_id',
+            'si.sup_id',
+            'si.unit_id'
+        )
         ->orderBy('si.shade_id','asc')
         ->orderBy('si.thread_brand','asc')
         ->orderBy('si.tex_id','asc')

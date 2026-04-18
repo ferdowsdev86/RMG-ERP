@@ -77,9 +77,27 @@
                                 @endif
                             </td>
                             <td class="text-center" style="text-align: center;">{{$key+1}}</td>
-                            <td style="text-align: center;">{{isset($item->relProduct->category->name)?$item->relProduct->category->name:''}}</td>
-                            <td>{{isset($item->relProduct->name)?$item->relProduct->name:''}} {{ getProductAttributesFaster($item->relProduct) }}</td>
-                            <td style="text-align: center;">{{isset($item->relProduct->productUnit->unit_name)?$item->relProduct->productUnit->unit_name:''}}</td>
+                            @if($requisition->type == 3)
+                                <td style="text-align: center;">
+                                    {{isset($item->relMaterial->category)?$item->relMaterial->category->mcat_name:''}}
+                                </td>
+                                <td>
+                                    {{isset($item->relMaterial->item_name)?$item->relMaterial->item_name:''}}
+                                </td>
+                                <td style="text-align: center;">
+                                    {{isset($item->relMaterial->item_uom->uom)?$item->relMaterial->item_uom->uom->measurement_name:''}}
+                                </td>
+                            @else
+                                <td style="text-align: center;">
+                                   {{isset($item->relProduct->category->name)?$item->relProduct->category->name:''}}
+                                </td>
+                                <td>
+                                    {{isset($item->relProduct->name)?$item->relProduct->name:''}} {{ getProductAttributesFaster($item->relProduct) }}
+                                </td>
+                                <td style="text-align: center;">
+                                    {{isset($item->relProduct->productUnit->unit_name)?$item->relProduct->productUnit->unit_name:''}}
+                                </td>
+                            @endif
                             @if($item->estimate_unit_price > 0)<td class="text-right" style="text-align: right;">{{systemMoneyFormat($item->estimate_unit_price)}}</td>@endif
                             <td class="text-right" style="text-align: right;">{{systemMoneyFormat($item->unit_price)}}</td>
                             @if($item->estimate_qty > 0)<td class="text-center" style="text-align: center;">{{systemMoneyFormat($item->qty)}}</td>@endif

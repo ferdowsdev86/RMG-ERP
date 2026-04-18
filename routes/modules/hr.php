@@ -471,6 +471,11 @@ Route::group(['prefix' => 'hr/operation/','namespace' => 'Hr\TimeAttendance','mi
 	Route::get('holiday-planner-delete/{id}', 'HolidayPlannerController@destroy');
 });
 
+Route::group(['prefix' => 'hr/operation/','namespace' => 'Hr\Operation'], function(){
+	// budget 
+	Route::get('budget', 'BudgetController@index');
+});
+
 Route::get('hr/operation/yearly_holidays', 'Hr\TimeAttendance\YearlyHolidayController@index')->middleware(['permission:Yearly Holiday']);
 Route::post('hr/timeattendance/operation/yearly_holidays/data', 'Hr\TimeAttendance\YearlyHolidayController@getAll')->middleware(['permission:Yearly Holiday']);
 
@@ -939,6 +944,7 @@ Route::get('/get-employees', 'Hr\Setup\EmployeeAllocationController@getEmployees
 Route::get('/get-trades', 'Hr\Setup\EmployeeAllocationController@getTrades')->name('get.trades');
 Route::get('/get-lines', 'Hr\Setup\EmployeeAllocationController@getLine')->name('get.lines');
 Route::get('/get-floors', 'Hr\Setup\EmployeeAllocationController@getFloor')->name('get.floors');
+Route::post('/bulk-approve', 'Hr\Setup\EmployeeAllocationController@bulkApprove')->name('bulk.approve');
 
 Route::post('/check-employee-attendance', 'Hr\Setup\EmployeeAllocationController@checkAttendance')->name('check.employee.attendance');
 Route::post('/check-employee-trade', 'Hr\Setup\EmployeeAllocationController@checkTrade')->name('check.employee.trade');

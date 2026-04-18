@@ -366,7 +366,7 @@ class PaymentPlanningController extends Controller
                 ->leftJoin('mbmcomm.elc as elc', 'b.elc_id', 'elc.id')
                 ->leftJoin('currencies AS d', 'c.currency_id', 'd.id')
                 ->where('a.cm_export_payment_planning_master_id', $cm_export_payment_planning_master_id)
-                ->select('a.*', 'b.invoice_no', 'b.total_invoice_value', 'b.elc_no as lc_contract_no',
+                ->select('a.*', 'b.invoice_no', 'b.total_invoice_value', 'b.elc_no as lc_contract_no','b.exp_no',
                 DB::raw("COALESCE(d.currency_name,'USD') as currency_name"), DB::raw("COALESCE(d.currency_symbol,'$') as currency_symbol"))
                 ->get();
 

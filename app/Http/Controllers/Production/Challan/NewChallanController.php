@@ -2,37 +2,38 @@
 
 namespace App\Http\Controllers\Production\Challan;
 
-use App\User;
-use Exception;
-use Validator;
-use App\Models\Hr\Unit;
-use Illuminate\Http\Request;
-use Barryvdh\DomPDF\Facade\Pdf;
-use App\Models\Merch\OrderEntry;
-use Illuminate\Support\Facades\DB;
-use App\Http\Controllers\Controller;
-use Illuminate\Support\Facades\Auth;
-use Rap2hpoutre\FastExcel\FastExcel;
-use App\Models\Merch\MrPurchaseOrder;
-use App\Models\Commercial\ExportMaster;
-use App\Models\StoreInventory\StStocks;
-use App\Services\Finance\FinanceService;
-use App\Models\Production\DailyProduction;
-use App\Models\Production\PrChallanMaster;
-use App\Models\StoreInventory\StInventory;
 use App\Exceptions\UserDisplayableException;
+use App\Http\Controllers\Controller;
+use App\Http\Resources\QueryBuilderBaseDataTableCollection;
 use App\Models\BillTracking\TrackingBooking;
-use App\Models\StoreInventory\GateInDetails;
+use App\Models\Commercial\ExportMaster;
+use App\Models\Hr\Unit;
+use App\Models\Merch\MrPurchaseOrder;
+use App\Models\Merch\OrderEntry;
+use App\Models\Merch\PurchaseOrder;
+use App\Models\Production\DailyProduction;
+use App\Models\Production\PrChallanAccessories;
+use App\Models\Production\PrChallanChildGeneral;
+use App\Models\Production\PrChallanMaster;
 use App\Models\Production\PrChallanWashColor;
 use App\Models\StoreInventory\FabricColorRoll;
-use App\Models\Production\PrChallanAccessories;
+use App\Models\StoreInventory\GateInDetails;
 use App\Models\StoreInventory\InspectionResult;
-use App\Models\Production\PrChallanChildGeneral;
 use App\Models\StoreInventory\StAccessoriesDetail;
-use App\Models\StoreInventory\TransferChallanRoll;
+use App\Models\StoreInventory\StInventory;
 use App\Models\StoreInventory\StoreInventoryStocks;
-use App\Http\Resources\QueryBuilderBaseDataTableCollection;
-use App\Models\Merch\PurchaseOrder;
+use App\Models\StoreInventory\StStocks;
+use App\Models\StoreInventory\TransferChallanRoll;
+use App\Services\Finance\FinanceService;
+use App\User;
+use Barryvdh\DomPDF\Facade\Pdf;
+use Exception;
+use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Str;
+use Rap2hpoutre\FastExcel\FastExcel;
+use Validator;
 
 class NewChallanController extends Controller
 {
@@ -964,12 +965,18 @@ class NewChallanController extends Controller
             $clrName =  implode(',',collect($request->rolls)->pluck('clr_name')->unique()->toArray());
             $artName =  implode(',',collect($request->rolls)->pluck('art_name')->unique()->toArray());
 
-            if($request->material_type == 2)
-            {
+            if($request->material_type == 2 && $request->challan_source == 1) {
                 $orderCodes =  implode(', ',collect($request->accessories)->pluck('os_order_code')->unique()->toArray());
                 $styleNo =  implode(', ',collect($request->accessories)->pluck('style')->unique()->toArray());
                 $clrName =  implode(', ',collect($request->accessories)->pluck('clr_name')->filter()->unique()->toArray());
                 $artName =  implode(', ',collect($request->accessories)->pluck('art_name')->filter()->unique()->toArray());
+            }
+
+            if ($request->challan_type == 3 && $request->rm_garment == 1 && $request->material_type == 2 && $request->challan_source == 2) {
+                $orderCodes =  implode(', ',collect($request->purchaseGoods)->pluck('os_order_code')->unique()->toArray());
+                $styleNo =  implode(', ',collect($request->purchaseGoods)->pluck('style')->unique()->toArray());
+                $clrName =  implode(', ',collect($request->purchaseGoods)->pluck('clr_name')->filter()->unique()->toArray());
+                $artName =  implode(', ',collect($request->purchaseGoods)->pluck('art_name')->filter()->unique()->toArray());
             }
 
             $transfer_qty = 0;
@@ -979,9 +986,12 @@ class NewChallanController extends Controller
                 // dd($request->rolls);
                 // $transfer_qty = collect($request->rolls)->sum('transfer_qty');
                 $transfer_qty = collect($request->rolls)->sum('transferable_qty');
-            } elseif ($request->challan_type == 3 && $request->rm_garment == 1 && $request->material_type == 2) {
+            } elseif ($request->challan_type == 3 && $request->rm_garment == 1 && $request->material_type == 2 && $request->challan_source == 1) {
                 // Sum transfer_qty from accessories
                 $transfer_qty = collect($request->accessories)->sum('transfer_qty');
+            } elseif ($request->challan_type == 3 && $request->rm_garment == 1 && $request->material_type == 2 && $request->challan_source == 2) {
+                // Sum transfer_qty from purchase goods
+                $transfer_qty = collect($request->purchaseGoods)->sum('transfer_qty');
             } elseif($request->challan_type == 2){
                 //Wash Challan
                 $transfer_qty = collect($request->order)->sum('transfer_qty');
@@ -994,6 +1004,7 @@ class NewChallanController extends Controller
             if ($request->challan_type == 3 && $request->rm_garment == 1 && $request->material_type == 1 && $request->to_unit != 16 && empty($request->os_unit_id)) {
                 $totalRollQty = collect($request->rolls)->sum('transferable_qty');
             }
+
             $pr_challan_master_id = DB::table('mbm_production.pr_challan_master')->insertGetId([
                 'unit_id' => $request->unit,
                 'mr_buyer_b_id' => $request->buyer,
@@ -1033,12 +1044,16 @@ class NewChallanController extends Controller
                 'draft_status' => $request->draft_status ?? 1,
             ]);
 
+            if ($request->challan_type == 3 && $request->rm_garment == 1 && $request->material_type == 2 && $request->to_unit == 16) {
+                DB::table('mbm_production.pr_challan_master')->where('id', $pr_challan_master_id)->update([
+                    'gsl_challan_source' => $request->challan_source,
+                ]);
+            }
+
             if (isset($request->tracking_id)) {
                 DB::table('tracking_booking')->where('id', $request->tracking_id)->update(['vehicle_no' => $request->vehicle_no, 'truck_load_date' => $request->challan_date]);
             }
 
-            
-            
             if($request->challan_type == 3 && $request->rm_garment == 1 && $request->material_type == 1 && $request->to_unit == -1) {
                 $pr_challan_child_general = [];
                 foreach ($request->order as $order) {
@@ -1776,7 +1791,7 @@ class NewChallanController extends Controller
                     {
                         TransferChallanRoll::insert($challnRolls);
                     }
-                } elseif($request->challan_type == 3 && $request->rm_garment == 1 && $request->material_type == 2) { // ACCESSORIES TRANSFER
+                } elseif($request->challan_type == 3 && $request->rm_garment == 1 && $request->material_type == 2 && $request->challan_source == 1) { // ACCESSORIES TRANSFER [Store Goods]
                     $rcv_accessories = collect($request->accessories)->where('transfer_qty','>',0)->values()->toArray();
                     $accessories = array_map(function($item) use ($pr_challan_master_id){
                         unset($item['id']);
@@ -2126,6 +2141,48 @@ class NewChallanController extends Controller
                             }
                         }
                     }
+                } elseif($request->challan_type == 3 && $request->rm_garment == 1 && $request->material_type == 2) { // ACCESSORIES TRANSFER
+                    $rcv_accessories = collect($request->purchaseGoods)->where('transfer_qty','>',0)->values()->toArray();
+                    $accessories = array_map(function($item) use ($pr_challan_master_id) {
+                        unset($item['id']);
+                        unset($item['sent_qty']);
+                        unset($item['group_key']);
+                        unset($item['challan']);
+                        unset($item['description']);
+                        unset($item['remaining_qty']);
+                        unset($item['ref_item']);
+                        unset($item['stock_id']);
+                        unset($item['tex_length']);
+                        unset($item['uom']);
+                        $item['pr_challan_master_id'] = $pr_challan_master_id;
+
+                        return $item;
+                    }, $rcv_accessories);
+                
+                    if(!empty($accessories)) {
+                        PrChallanAccessories::insert($accessories);
+                    }
+
+                    foreach ($accessories as $item) {
+                        $row = DB::table("pms.goods_received_items_stock_in")
+                            ->where("id", $item['purchase_stock_id'])
+                            ->lockForUpdate()
+                            ->first();
+
+                        if (!$row) {
+                            throw new Exception("Stock not found for " . $item['item_name']);
+                        }
+
+                        if ((float)$row->remaining_qty < (float)$item["transfer_qty"]) {
+                            throw new Exception("Insufficient stock for " . $item['item_name']);
+                        }
+
+                        DB::table("pms.goods_received_items_stock_in")
+                            ->where("id", $item['purchase_stock_id']) 
+                            ->update([
+                                'remaining_qty' => DB::raw("remaining_qty - {$item['transfer_qty']}")
+                            ]);
+                    }
                 } elseif($request->challan_type == 3 && $request->rm_garment == 1 && $request->material_type == 1 && !empty($request->os_unit_id) && $request->req_type == 'os') {
                     $gsl_challan_rolls = [];
                     $fcr_ids = [];
@@ -2199,6 +2256,7 @@ class NewChallanController extends Controller
                     }
                 }
             }
+            
             // dd($request->challan_type == 3 && $request->rm_garment == 1 && $request->material_type == 1 && $request->to_unit == -1);
             $data['challan_id'] = $pr_challan_master_id;
             $data['type'] = 'success';
@@ -2206,6 +2264,7 @@ class NewChallanController extends Controller
             // DB::rollback();
             // dd('ok');
             DB::commit();
+
             return $data;
         } catch (\Exception $e) {
             DB::rollback();
@@ -4301,6 +4360,120 @@ class NewChallanController extends Controller
                 ];
             }, self::COLUMNS);
             return response()->json(compact('accessories','columns'));
+        } catch (\Exception $th) {
+            return response()->json($th->getMessage());
+        }
+        
+
+    }
+
+    public function purchaseGoods(Request $request)
+    {
+        $challan_no   = $request->challan_no ?? null;
+        try {
+            if (!$request->has('challan_no') || empty($request->challan_no)) {
+                throw new UserDisplayableException("Challan no required");
+            }
+
+            $uoms = collect(uom_by_id())->values();
+           
+            $data = DB::table("pms.goods_received_notes as g")
+                        ->select(
+                            "s.id as stock_id",
+                            "g.challan",
+                            "p.item_name as item_name",
+                            "p.id as mr_cat_item_id",
+                            "p.ref_item",
+                            "s.remaining_qty",
+                            "o.order_code",
+                            "o.order_id",
+                            "o.order_qty as garments_qty",
+                            "o.mr_buyer_b_id as b_id",
+                            "b.b_name",
+                            "st.stl_no",
+                            "st.stl_id",
+                            "ss.shade_name",
+                            "ss.id as shade_id",
+                            "tb.name as brand_name",
+                            "tb.id as thread_brand_id",
+                            "t.tex_name", 
+                            "t.id as tex_id",
+                            "t.length as tex_length",
+                            "tp.tape_color",
+                            "tp.id as tape_id",
+                            "ri.size",
+                            "ri.uom",
+                            "bm.consumption"
+                        )
+                        ->join("pms.goods_received_items as i", "i.goods_received_note_id", "g.id")
+                        ->join("pms.goods_received_items_stock_in as s", "s.goods_received_item_id", "i.id")
+                        ->join("mr_cat_item as p", "p.id", "i.product_id")
+                        ->join("pms.purchase_orders as po", "po.id", "g.purchase_order_id")
+                        ->join("pms.quotations as q", "q.id", "po.quotation_id")
+                        ->join("pms.request_proposal_requisitions as rpr", "rpr.request_proposal_id", "q.request_proposal_id")
+                        ->join("pms.requisitions as r", "r.id", "rpr.requisition_id")
+                        ->join("pms.requisition_items as ri", function($q) {
+                            $q->on("ri.requisition_id", "=", "r.id")
+                            ->on("ri.product_id", "=", "i.product_id");
+                        })
+                        ->join("mr_order_bom_costing_booking as bm", "bm.id", "ri.bom_id")
+                        ->join("mr_order_entry as o", "o.order_id", "ri.order_id")
+                        ->join("mr_buyer as b", "b.b_id", "o.mr_buyer_b_id")
+                        ->join("mr_style as st", "st.stl_id", "o.mr_style_stl_id")
+                        ->leftJoin("mr_supplier_shades as ss", "ss.id", "ri.shade_id")
+                        ->leftJoin("mr_thread_brand as tb", "tb.id", "ri.brand_id")
+                        ->leftJoin("mr_tex_count as t", "t.id", "ri.tex_id")
+                        ->leftJoin("mr_tape_color as tp", "tp.id", "ri.tape_color_id")
+                        ->where('g.challan', $request->challan_no)
+                        ->where('i.is_material', true)
+                        ->where('i.quality_ensure', 'approved')
+                        ->get()->map(function($item) use ($uoms) {
+                            $item->transfer_qty = 0;
+                            $item->ctn_qty = 0;
+                            $item->remarks = '';
+                            $item->stock_qty = $item->remaining_qty;
+                            $item->purchase_stock_id = $item->stock_id;
+
+                            $uom = collect($uoms)->filter(function ($uom) use ($item) {
+                                return Str::lower($uom->measurement_name) == Str::lower($item->uom);
+                            })->first();
+
+                            $item->uom_id = !empty($uom) ? $uom->id : null;
+
+                            // dd($uom);
+
+                            $desc = [];
+
+                            if (!empty($item->shade_name)) {
+                                $desc[] = "<b>Shade:</b> {$item->shade_name}";
+                            }
+
+                            if (!empty($item->brand_name)) {
+                                $desc[] = "<b>Brand:</b> {$item->brand_name}";
+                            }
+
+                            if (!empty($item->tex_name)) {
+                                $desc[] = "<b>Tex:</b> {$item->tex_name}";
+                            }
+
+                            if (!empty($item->tex_length)) {
+                                $desc[] = "<b>Tex Len:</b> {$item->tex_length}";
+                            }
+
+                            if (!empty($item->tape_color)) {
+                                $desc[] = "<b>Tape:</b> {$item->tape_color}";
+                            }
+
+                            if (!empty($item->size)) {
+                                $desc[] = "<b>Size:</b> {$item->size}";
+                            }
+
+                            $item->description = implode('<br />', $desc);
+
+                            return $item;
+                        });
+            
+            return response()->json(compact('data'));
         } catch (\Exception $th) {
             return response()->json($th->getMessage());
         }

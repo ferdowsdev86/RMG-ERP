@@ -228,6 +228,14 @@
                                         <label for="buyer">Buyer</label>
                                     </div>
                                 </div>
+                                <div v-if="inputField.challan_type == 3 && inputField.rm_garment == 1 && inputField.material_type == 2 && inputField.to_unit == 16" class="col-md-2 pb-1">
+                                    <div class="form-group mb-0 has-float-label">
+                                        <v-select id="challan_source" class="select-data" v-model="inputField.challan_source"
+                                            :options="[{ value: 1, label: 'Store Challan' }, { value: 2, label: 'Purchase Challan' }]" label="label" :reduce="(buyer) => buyer.value"
+                                            placeholder="Select a Source"></v-select>
+                                        <label for="challan_source">Challan Source</label>
+                                    </div>
+                                </div>
                                 <div class="col-md-2 pb-1">
                                     <div class="form-group mb-0 has-float-label">
                                         <input type="text" id="challan_no" v-model="inputField.challan_no"
@@ -1069,7 +1077,7 @@
                             </template>
                              <!--END :: INTERNAL FABRIC CHALLAN-->
 
-                            <template v-else-if="(parseInt(inputField.challan_type) === 3 && parseInt(inputField.rm_garment) === 1 && parseInt(inputField.material_type) === 2)">
+                            <template v-else-if="(parseInt(inputField.challan_type) === 3 && parseInt(inputField.rm_garment) === 1 && parseInt(inputField.material_type) === 2) && parseInt(inputField.challan_source) === 1">
                                  <!--START :: GSL ACCESSORIES RECEIVE CHALLAN-->
                                 <template v-if="$parent.attributes.req_type == 'os'">
                                     <div class="row">
@@ -1431,6 +1439,99 @@
                                 </template>
                                 <!--END :: GSL ACCESSORIES TRANSFER CHALLAN-->
                             </template>
+                            <template v-else-if="(parseInt(inputField.challan_type) === 3 && parseInt(inputField.rm_garment) === 1 && parseInt(inputField.material_type) === 2) && parseInt(inputField.challan_source) === 2">
+                                lorem {{ parseInt(inputField.challan_source) }}
+                                  <!--START :: GSL ACCESSORIES TRANSFER CHALLAN-->
+                            
+                                <div class="row mb-2">
+                                    <div  class="col-md-12 text-right">
+                                        <button type="button" class="btn btn-sm btn-outline-success" @click="accessoriesModal()"><i class="fa fa-plus-circle"></i> Add Item</button>
+                                    </div>
+                                </div>
+                                <div class="px-0 w-100" :style="{overflow: inputField.custom_data === 2 ? 'scroll' : 'visible'}">
+                                    <table class="table table-sm table-bordered">
+                                        <thead>
+                                            <tr class="text-center bg-primary text-white">
+                                                <th><i class="fa fa-trash text-white"></i></th>
+                                                <th>Sl</th>
+                                                <th>Challan No</th>
+                                                <th>Item</th>
+                                                <th v-if="parseInt(inputField.to_unit) === 16">GSL Style</th>
+                                                <th v-if="parseInt(inputField.to_unit) === 16">GSL Order No</th>
+                                                <th>Style</th>
+                                                <th>Order No.</th>
+                                                <th>Description</th>
+                                                <th>UOM</th>
+                                                <th>Stock Qty</th>
+                                                <th>Transfer Qty <button type="button" class="btn btn-sm btn-warning" @click="copyAccData()"><i class="fa fa-clone" aria-hidden="true"></i></button></th>
+                                                <th>Carton Qty</th>
+                                                <th>Remarks</th>
+                                            </tr>
+                                        </thead>
+                                        <tbody>
+                                            <template v-if="inputField.purchaseGoods.length">
+                                                <tr v-for="(acc,i) in inputField.purchaseGoods" :key="i">
+                                                    <td><button type="button" class="btn btn-sm btn-danger" @click="inputField.purchaseGoods.splice(i,1)"><i class="fa fa-trash"></i></button></td>
+                                                    <td class="text-center">{{ i+1 }}</td>
+                                                    <td style="white-space: nowrap;overflow: hidden;text-overflow: ellipsis;max-width: 100px;" class="text-center">{{ acc.challan }}</td>
+                                                    <td style="white-space: nowrap;overflow: hidden;text-overflow: ellipsis;max-width: 100px;" class="text-center">{{ acc.item_name }}</td>
+                                                    
+                                                    <td style="white-space: nowrap;overflow: hidden;text-overflow: ellipsis;max-width: 100px;"  v-if="parseInt(inputField.to_unit) === 16">
+                                                        {{ acc.style }}
+                                                    </td>
+                                                    <td style="white-space: nowrap;overflow: hidden;text-overflow: ellipsis;max-width: 100px;"  v-if="parseInt(inputField.to_unit) === 16">
+                                                        {{ acc.os_order_code }}
+                                                    </td>
+                                                    <td style="white-space: nowrap;overflow: hidden;text-overflow: ellipsis;max-width: 100px;">
+                                                        {{ acc.stl_no }}
+                                                    </td>
+                                                    <td style="white-space: nowrap;overflow: hidden;text-overflow: ellipsis;max-width: 100px;">
+                                                        {{ acc.order_code }}
+                                                    </td>
+                                                    
+                                                    <td  class="text-center" v-html="acc.description"></td>
+                                                    <td  class="text-center">{{ acc.uom }}</td>
+                                                    <td  class="text-center">{{ acc.remaining_qty }}</td>
+                                                    <td>
+                                                        <input type="number" v-model.number="acc.transfer_qty" min="1" style="min-width:100px;"
+                                                        :ref="`acc_transfer_qty_${i}`" @input="checkAccQty(acc)"
+                                                        @keydown.enter.prevent="focusNext('acc_transfer_qty',i)"
+                                                        @keydown.up.prevent="focusPrev('acc_transfer_qty', i)"
+                                                        @keydown.down.prevent="focusNext('acc_transfer_qty', i)"
+                                                        @keydown.left.prevent="focusSameRow('acc_transfer_qty', i)"
+                                                        @keydown.right.prevent="focusSameRow('acc_ctn_qty',i)"
+                                                        :id="`acc_transfer_qty_${i}`" class="form-control text-center" />
+                                                    </td>
+                                                    <td>
+                                                        <input type="number" v-model.number="acc.ctn_qty" min="1" style="min-width:100px;"
+                                                        :ref="`acc_ctn_qty_${i}`" @input="checkAccQty(acc)"
+                                                        @keydown.enter.prevent="focusNext('acc_ctn_qty',i)"
+                                                        @keydown.up.prevent="focusPrev('acc_ctn_qty', i)"
+                                                        @keydown.down.prevent="focusNext('acc_ctn_qty', i)"
+                                                        @keydown.left.prevent="focusSameRow('acc_transfer_qty', i)"
+                                                        @keydown.right.prevent="focusSameRow('acc_remarks',i)"
+                                                        :id="`acc_ctn_qty_${i}`" class="form-control text-center" />
+                                                    </td>
+                                                    <td>
+                                                        <input type="text" v-model="acc.remarks" style="min-width:100px;" :ref="`acc_remarks_${i}`"
+                                                        @keydown.enter.prevent="focusNext('acc_remarks',i)"
+                                                        @keydown.up.prevent="focusPrev('acc_remarks', i)"
+                                                        @keydown.down.prevent="focusNext('acc_remarks', i)"
+                                                        @keydown.left.prevent="focusSameRow('acc_ctn_qty', i)"
+                                                        @keydown.right.prevent="focusSameRow('acc_remarks',i)"
+                                                        :id="`acc_remarks_${i}`" class="form-control text-center" />
+                                                    </td>
+                                                </tr>
+                                            </template>
+                                        </tbody>
+                                    
+                                    </table>
+
+                                </div>
+                                <button v-if="inputField.custom_data === 1" type="button" class="btn btn-sm btn-outline-success" @click="addMoreAccessories()"><i class="fa fa-plus-circle"></i></button>
+                                
+                                <!--END :: GSL ACCESSORIES TRANSFER CHALLAN-->
+                            </template>
                              <!--START :: GSL FABRIC RECEIVE CHALLAN-->
                             <template v-else-if="(parseInt(inputField.challan_type) === 3 && parseInt(inputField.rm_garment) === 1 && parseInt(inputField.material_type) === 1 && inputField.req_type === 'os')">
                                 <div class="row">
@@ -1727,7 +1828,8 @@
                                     </div>
                                 </div>
                                 <div class="col-md-2 py-0" :class="parseInt(inputField.material_type) === 2 ? 'offset-md-10' : ''">
-                                    <button type="button" class="btn btn-sm btn-success" @click="parseInt(inputField.material_type) === 1 ? confirmRoll() : confirmAccessories()"><i class="fa fa-check-circle"></i>Confirm</button>
+                                    <button v-if="inputField.challan_source == 1" type="button" class="btn btn-sm btn-success" @click="parseInt(inputField.material_type) === 1 ? confirmRoll() : confirmAccessories()"><i class="fa fa-check-circle"></i>Confirm</button>
+                                    <button v-else type="button" class="btn btn-sm btn-success" @click="confirmPurchaseGoods()"><i class="fa fa-check-circle"></i>Confirm</button>
                                 </div>
                             </div>
                         </div>
@@ -1737,14 +1839,15 @@
                         <div class="container-fluid">
                             <div class="col-md-12 pt-3" style="padding-bottom: 60px;">
                                 <div class="row">
-
                                     <template v-if="(parseInt(inputField.challan_type) === 3 && parseInt(inputField.rm_garment) === 1 && parseInt(inputField.material_type) === 1 && parseInt(inputField.to_unit) === 16 && inputField.os_unit_id)">
+                                        
                                         <div class="col-md-2">
                                             <div class="form-group mb-0 has-float-label select-search-group">
                                                 <input type="text" v-model="search_params.challan_no" @keydown.enter="getRollList()" class="form-control">
                                                 <label>Challan No</label>
                                             </div>
                                         </div>
+                                        
                                         <div class="col-md-1">
                                             <div class="form-group mb-0 has-float-label select-search-group">
                                                 <input type="text" v-model="search_params.package" @keydown.enter="getRollList()" class="form-control">
@@ -1778,6 +1881,7 @@
                                                 <label>Order No</label>
                                             </div>
                                         </div>
+                                        
                                         <div class="col-md-1 pb-0 ">
                                             <div class="form-group mb-0 has-float-label">
                                                 <button type="button" class="btn btn-sm btn-outline-danger ml-3"
@@ -1789,52 +1893,54 @@
                                         <div class="grid-container pt-3">
                                             <div class="grid-item">
                                                 <div class="form-group mb-0 has-float-label select-search-group">
-                                                    <input type="text" v-model="acc_search_params.challan_no" @keydown.enter="getAccList()" class="form-control">
+                                                    <input type="text" v-model="acc_search_params.challan_no" @keydown.enter="inputField.challan_source == 1 ? getAccList() : purchaseGoodsList()" class="form-control">
                                                     <label>Challan No</label>
                                                 </div>
                                             </div>
-                                            <div class="grid-item">
-                                                <div class="form-group mb-0 has-float-label select-search-group">
-                                                    <input type="text" v-model="acc_search_params.package" @keydown.enter="getAccList()" class="form-control">
-                                                    <label>Package</label>
+                                            <template v-if="inputField.challan_source == 1">
+                                                <div class="grid-item">
+                                                    <div class="form-group mb-0 has-float-label select-search-group">
+                                                        <input type="text" v-model="acc_search_params.package" @keydown.enter="getAccList()" class="form-control">
+                                                        <label>Package</label>
+                                                    </div>
                                                 </div>
-                                            </div>
-                                            <div class="grid-item">
-                                                <div class="form-group mb-0 has-float-label select-search-group">
-                                                    <!-- <input type="text" v-model="acc_search_params.buyer" @keydown.enter="getAccList()" class="form-control"> -->
-                                                    <v-select v-model="acc_search_params.buyer" :options="Object.values($parent.attributes.buyer)" @input="getAccList()" label="label" :reduce="b=>b.value" id="search_buyer"></v-select>
-                                                    <label>Buyer</label>
+                                                <div class="grid-item">
+                                                    <div class="form-group mb-0 has-float-label select-search-group">
+                                                        <!-- <input type="text" v-model="acc_search_params.buyer" @keydown.enter="getAccList()" class="form-control"> -->
+                                                        <v-select v-model="acc_search_params.buyer" :options="Object.values($parent.attributes.buyer)" @input="getAccList()" label="label" :reduce="b=>b.value" id="search_buyer"></v-select>
+                                                        <label>Buyer</label>
+                                                    </div>
                                                 </div>
-                                            </div>
-                                            <div class="grid-item">
-                                                <div class="form-group mb-0 has-float-label select-search-group">
-                                                    <!-- <input type="text" v-model="acc_search_params.item"  @keydown.enter="getAccList()"
-                                                        class="form-control"> -->
-                                                        <v-select v-model="acc_search_params.item" @input="getAccList()" :options="$parent.attributes.items" label="name" :reduce="i => i.id" id="item"></v-select>
-                                                    <label>Item</label>
+                                                <div class="grid-item">
+                                                    <div class="form-group mb-0 has-float-label select-search-group">
+                                                        <!-- <input type="text" v-model="acc_search_params.item"  @keydown.enter="getAccList()"
+                                                            class="form-control"> -->
+                                                            <v-select v-model="acc_search_params.item" @input="getAccList()" :options="$parent.attributes.items" label="name" :reduce="i => i.id" id="item"></v-select>
+                                                        <label>Item</label>
+                                                    </div>
                                                 </div>
-                                            </div>
-                                            <div class="grid-item">
-                                                <div class="form-group mb-0 has-float-label select-search-group">
-                                                    <input type="text" v-model="acc_search_params.stl_no"  @keydown.enter="getAccList()"
-                                                        class="form-control">
-                                                    <label>Style</label>
+                                                <div class="grid-item">
+                                                    <div class="form-group mb-0 has-float-label select-search-group">
+                                                        <input type="text" v-model="acc_search_params.stl_no"  @keydown.enter="getAccList()"
+                                                            class="form-control">
+                                                        <label>Style</label>
+                                                    </div>
                                                 </div>
-                                            </div>
-                                            <div class="grid-item">
-                                                <div class="form-group mb-0 has-float-label select-search-group">
-                                                    <input type="text" v-model="acc_search_params.order_code"  @keydown.enter="getAccList()"
-                                                        class="form-control">
-                                                    <label>Order No</label>
+                                                <div class="grid-item">
+                                                    <div class="form-group mb-0 has-float-label select-search-group">
+                                                        <input type="text" v-model="acc_search_params.order_code"  @keydown.enter="getAccList()"
+                                                            class="form-control">
+                                                        <label>Order No</label>
+                                                    </div>
                                                 </div>
-                                            </div>
-                                            <div class="grid-item">
-                                                <div class="form-group mb-0 has-float-label select-search-group">
-                                                    <input type="text" v-model="acc_search_params.clr_name"  @keydown.enter="getAccList()"
-                                                        class="form-control">
-                                                    <label>Color</label>
+                                                <div class="grid-item">
+                                                    <div class="form-group mb-0 has-float-label select-search-group">
+                                                        <input type="text" v-model="acc_search_params.clr_name"  @keydown.enter="getAccList()"
+                                                            class="form-control">
+                                                        <label>Color</label>
+                                                    </div>
                                                 </div>
-                                            </div>
+                                            </template>
                                             
                                             <div class="grid-item">
                                                 <div class="form-group mb-0 has-float-label">
@@ -1954,7 +2060,7 @@
                                         </table>
                                     </template>
                                     <template v-else-if="(parseInt(inputField.challan_type) === 3 && parseInt(inputField.rm_garment) === 1 && parseInt(inputField.material_type) === 2)">
-                                        <table class="table table-sm table-bordered table-hover w-100">
+                                        <table v-if="inputField.challan_source == 1" class="table table-sm table-bordered table-hover w-100">
                                             <thead>
                                                 <tr class="sticky-top bg-primary" style="background: aliceblue">
                                                     <th class="text-center sticky-head" scope="col"
@@ -2006,6 +2112,50 @@
                                                             <td class="text-center"><span class="badge" :class="`${acc.bin_id ? 'badge-success' : 'badge-danger'}`">{{ acc.bin_id ? 'Yes' : 'No' }}</span></td>
                                                             <td class="text-center">{{ acc.uom_id ? $parent.attributes.uom[acc.uom_id]?.label : '' }}</td>
                                                             <td class="text-center">{{ acc.stock_qty }}</td>
+                                                        </tr>
+                                                    </template>
+                                                    
+
+                                                </template>
+                                            </tbody>
+                                        </table>
+                                        <table v-else class="table table-sm table-bordered table-hover w-100">
+                                            <thead>
+                                                <tr class="sticky-top bg-primary" style="background: aliceblue">
+                                                    <th class="text-center sticky-head" scope="col"
+                                                        style="width: 12px;padding: 0 5px;">
+                                                        <input style="width: 12px" type="checkbox" v-model="check_all"
+                                                            @click="selectAllPurchaseGoods()" />
+                                                    </th>
+                                                    <th class="text-center sticky-head" scope="col">SL</th>
+                                                    <th class="text-center sticky-head" scope="col">Challan No</th>
+                                                    <th class="text-center sticky-head" scope="col">Item</th>
+                                                    <th class="text-center sticky-head" scope="col">Order No.</th>
+                                                    <th class="text-center sticky-head" scope="col">Description</th>
+                                                    <th class="text-center sticky-head" scope="col">UOM</th>
+                                                    <th class="text-center sticky-head" scope="col">Stock Qty</th>
+                                                </tr>
+                                            </thead>
+                                            <tbody>
+                                                <template v-if="rollLoader">
+                                                    <tr>
+                                                        <td :colspan="7" class="text-center"><i class="fa fa-spinner fa-spin fa-2x text-primary"></i> ...Loading</td>
+                                                    </tr>
+                                                </template>
+                                                <template v-else>
+                                                    <template v-if="purchaseGoods.length">
+                                                        <tr v-for="(acc, index) in purchaseGoods" :key="index">
+                                                            <td>
+                                                                <input type="checkbox" v-model="selectedPurchaseGoods" :value="acc" />
+                                                            </td>
+                                                            <td class="text-center">{{ index+1 }}</td>
+                                                            <td  style="white-space: nowrap;overflow: hidden;text-overflow: ellipsis;max-width: 100px;" class="text-center">{{ acc.challan }}</td>
+                                                            <td  style="white-space: nowrap;overflow: hidden;text-overflow: ellipsis;max-width: 100px;" class="text-center">{{ acc.item }}</td>
+                                                            <td  style="white-space: nowrap;overflow: hidden;text-overflow: ellipsis;max-width: 100px;" class="text-center">{{ acc.order_code }}</td>
+                                                            <td  style="white-space: nowrap;overflow: hidden;text-overflow: ellipsis;max-width: 100px;" class="text-center" v-html="acc.description"></td>
+                                                            <td  style="white-space: nowrap;overflow: hidden;text-overflow: ellipsis;max-width: 100px;" class="text-center">{{ acc.uom }}</td>
+                                                            <td  style="white-space: nowrap;overflow: hidden;text-overflow: ellipsis;max-width: 100px;" class="text-center">{{ acc.received_qty }}</td>
+                                                            
                                                         </tr>
                                                     </template>
                                                     
@@ -2187,7 +2337,9 @@ export default {
                 total_roll_qty:0,
                 req_type: null,
                 send_by: null,
-                outside_receive_type:1
+                outside_receive_type:1,
+                challan_source: 1,
+                purchaseGoods: [],
             },
             wash_types:[{label:'Wash',value:1},{label:'Rewash',value:2},{label:'Rhinestone',value:3},{label:'Return Production',value:4},{label:'Return Sewing',value:5}],
             wash_return_types:[{label:'Wash',value:1},{label:'Rhinestone',value:2}],
@@ -2271,7 +2423,9 @@ export default {
             selectedRolls:[],
             os_order_id:null,
             selectedAcc:[],
-            selected_outside_rolls:null
+            selected_outside_rolls:null,
+            purchaseGoods: [],
+            selectedPurchaseGoods: [],
         };
     },
     created() {
@@ -2487,6 +2641,14 @@ export default {
 
     },
     methods: {
+        async purchaseGoodsList() {
+            this.rollLoader = true;
+            await axios.post(`/production/newchallan/purchase-goods`, this.acc_search_params)
+                .then((res) => {
+                    this.purchaseGoods = res.data.data;
+                    this.rollLoader = false;
+                });
+        },
         copyAccData()
         {
             if(this.inputField.accessories.length)
@@ -2863,6 +3025,36 @@ export default {
             }
 
         },
+        confirmPurchaseGoods()
+        {
+            if(this.inputField.to_unit === 16 && this.inputField.os_unit_id) {
+            // console.log(this.inputField.to_unit, this.inputField.os_unit_id, this.os_order_id)
+                if(this.os_order_id) {
+                    const gsl_order = this.orders.find(order => parseInt(order.id) === parseInt(this.os_order_id));
+                    // console.log(gsl_order)
+                    this.selectedPurchaseGoods.forEach(acc => {
+                        acc.os_order_id = this.os_order_id,
+                        acc.os_order_code = gsl_order.os_order_code;
+                        acc.style = gsl_order.style;
+                    });
+                } else {
+                    $.notify("Please select GSL Order for selected purchase goods","error");
+                    return;
+                }
+            }
+            // console.log(this.selectedPurchaseGoods);
+            if(this.selectedPurchaseGoods.length > 0) {
+                const newGoods = this.selectedPurchaseGoods.filter(newGds =>
+                    !this.inputField.purchaseGoods.some(item => item.stock_id === newGds.stock_id)
+                );
+                this.inputField.purchaseGoods.push(...newGoods);
+                this.selectedPurchaseGoods = [];
+                this.dialog = false;
+            } else {
+                $.notify("Please select purchase goods","error");
+            }
+
+        },
         selectAll()
         {
             this.check_all = !this.check_all;
@@ -2877,6 +3069,11 @@ export default {
             }
             this.dialog = true;
             this.os_order_id = null;
+        },
+        selectAllPurchaseGoods()
+        {
+            this.check_all = !this.check_all;
+            this.selectedPurchaseGoods = this.check_all === true ? this.purchaseGoodsList : [];
         },
         selectAllAccessories()
         {
@@ -3574,8 +3771,13 @@ export default {
                     }
                 }
                 if (parseInt(this.inputField.challan_type) === 3 && parseInt(this.inputField.material_type) === 2) {
-                    if (this.inputField.accessories.length === 0) {
+                    if (this.inputField.challan_source == 1 && this.inputField.accessories.length === 0) {
                         $.notify("Select at least one accessories to transfer!", "error");
+                        return;
+                    }
+
+                    if (this.inputField.challan_source == 2 && this.inputField.purchaseGoods.length === 0) {
+                        $.notify("Select at least one purchased goods to transfer!", "error");
                         return;
                     }
                     let uom_missing = 0,

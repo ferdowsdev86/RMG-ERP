@@ -27,6 +27,7 @@ class GoodsReceivedItemStockIn extends BaseModel
         'reference_no',
         'unit_amount',
         'received_qty',
+        'remaining_qty',
         'sub_total',
         'discount_percentage',
         'discount',

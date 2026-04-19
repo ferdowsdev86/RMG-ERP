@@ -1558,7 +1558,8 @@ class StyleController extends Controller
             'costing_status',
             'stl_status','ie_status',
             'thread_library_status',
-            'techpack'
+            'techpack',
+            'costing_consumption'
         )
         // ->where('mr_season_se_id', '!=', 1)
         ->where('wash_recipe_status', 0)
@@ -1588,6 +1589,13 @@ class StyleController extends Controller
                                     $q->where('bom_status', 0)->where('costing_status', 0);
                                 } else if($value == 'Pending'){
                                     $q->where('bom_status', '>', 1)->where('costing_status','>', 3);
+                                }
+                                break;
+                            case 'costing_consumption':
+                                if($value == 'complete'){
+                                    $q->whereNotNull('costing_consumption');
+                                } else {
+                                    $q->whereNull('costing_consumption');
                                 }
                                 break;
                             case 'thread_library_status':

@@ -97,7 +97,7 @@
                                                     </td>
                                                 </tr>
                                                 <tr class="sticky-head3 table-success">
-                                                    <td style="text-align: right;white-space: nowrap;" colspan="2"><b>Total Issued Qty: {{ (Number(laysheet_data.total_issued_qty)+Number(laysheet_data.unused_rolls.reduce((total,{qty}) => parseFloat(total)+parseFloat(qty||0),0))).toFixed(2) }}</b></td>
+                                                    <td style="text-align: right;white-space: nowrap;" colspan="2"><b>Total Issued Qty: {{ (Number(laysheet_data.total_issued_qty)+Number(laysheet_data.unused_rolls.reduce((total,{remaining_qty}) => parseFloat(total)+parseFloat(remaining_qty||0),0))).toFixed(2) }}</b></td>
                                                     <td style="text-align: right;white-space: nowrap;" colspan="7"><b>Actual Qty: {{ (Number(laysheet_data.total_used_qty)+Number(laysheet_data.total_end_bit)+Number(laysheet_data.unused_rolls.reduce((total,{remaining_qty}) => parseFloat(total)+parseFloat(remaining_qty||0),0))).toFixed(2) }} (Used Qty: {{ Number(laysheet_data.total_used_qty).toFixed(2) }}, Unused Qty: {{Number(laysheet_data.unused_rolls.reduce((total,{remaining_qty}) => parseFloat(total)+parseFloat(remaining_qty||0),0)).toFixed(2)}}, End Bit: {{ Number(laysheet_data.total_end_bit).toFixed(2) }})</b></td>
                                                     <td style="text-align: right;" colspan="2"><b>Grand Total </b></td>
                                                     <td style="text-align: center;">
@@ -223,9 +223,8 @@
                                             <th>Supplier Roll No</th>
                                             <th>Shade</th>
                                             <th>Shrinkage Group</th>
-                                            <th>Qty (Yds)</th>
-                                            <th>Part Replace Qty (Yds)</th>
-                                            <th>End Bit (Yds)</th>
+                                            <!-- <th>Qty (Yds)</th> -->
+                                            <th>Issued Qty (Yds)</th>
                                         </tr>
                                     </thead>
                                     <tbody>
@@ -236,14 +235,14 @@
                                                 <td class="text-center">{{ roll.sup_roll_no }}</td>
                                                 <td class="text-center">{{ roll.shade }}</td>
                                                 <td class="text-center">{{ roll.shrinkage_group }}</td>
-                                                <td class="text-center">{{ roll.qty }}</td>
-                                                <td class="text-center">{{ roll.replaced_qty }}</td>
+                                                <!-- <td class="text-center">{{ roll.qty }}</td> -->
+                                                <!-- <td class="text-center">{{ roll.replaced_qty }}</td> -->
                                                 <td class="text-center">{{ roll.remaining_qty }}</td>
                                             </tr>
                                             <tr>
                                                 <td colspan="5" style="text-align: right;"><b>Total</b></td>
-                                                <td style="text-align: center;" class="table-success"><b>{{ laysheet_data.unused_rolls.reduce((total,{qty}) => parseFloat(total)+parseFloat(qty||0),0).toFixed(2) }}</b></td>
-                                                <td style="text-align: center;"><b>{{ laysheet_data.unused_rolls.reduce((total,{replaced_qty}) => parseFloat(total)+parseFloat(replaced_qty||0),0).toFixed(2) }}</b></td>
+                                                <!-- <td style="text-align: center;" class="table-success"><b>{{ laysheet_data.unused_rolls.reduce((total,{qty}) => parseFloat(total)+parseFloat(qty||0),0).toFixed(2) }}</b></td> -->
+                                                <!-- <td style="text-align: center;"><b>{{ laysheet_data.unused_rolls.reduce((total,{replaced_qty}) => parseFloat(total)+parseFloat(replaced_qty||0),0).toFixed(2) }}</b></td> -->
                                                 <td style="text-align: center;"><b>{{ laysheet_data.unused_rolls.reduce((total,{remaining_qty}) => parseFloat(total)+parseFloat(remaining_qty||0),0).toFixed(2) }}</b></td>
                                             </tr>
                                         </template>

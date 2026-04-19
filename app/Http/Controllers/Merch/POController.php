@@ -820,7 +820,7 @@ class POController extends Controller
             );
             // dd($request->all());
             // PO create
-            $input["country_fob"] = $orderOtherCosting->agent_fob;
+            $input["country_fob"] = $orderOtherCosting->agent_fob??0;
             $input["selling_fob"] = $input["selling_fob"];
             $input["mr_order_entry_order_id"] = $input["order_id"];
             $input['entry_status'] = 0;

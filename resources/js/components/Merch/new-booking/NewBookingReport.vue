@@ -195,8 +195,7 @@
 							<table>
 								<tr>
 									<td class="font-style-red" style="font-size: 14px !important;">
-										No terms & conditions added for supplier {{ $booking_master[0].sup_name ?? ''
-										}}. To
+										No terms & conditions added for supplier {{ booking_master[0].sup_name ?? '' }}. To
 										add booking
 										terms; browse setup->Supplier.
 									</td>

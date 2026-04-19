@@ -1120,7 +1120,8 @@ class NewBookingController extends Controller
                         'd.req_qty',
                         'd.stock_booking_qty',
                         'd.qty',
-                        'obb.bom_term as trade_term'
+                        'obb.bom_term as trade_term',
+                        'd.percentage'
                     )
                     ->leftJoin("mr_booking as b", "b.booking_master_id", "m.id")
                     ->leftJoin("mr_booking_details as d", "d.booking_id", "b.id")

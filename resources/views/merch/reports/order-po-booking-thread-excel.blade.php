@@ -128,6 +128,7 @@
         <th style="font-weight: bold; font-size: 11px; border: 1px solid black;" width="12">Thread Brand</th>
         <th style="font-weight: bold; font-size: 11px; border: 1px solid black;" width="10">Tex</th>
         <th style="font-weight: bold; font-size: 11px; border: 1px solid black;" width="12">Consumption</th>
+        <th style="font-weight: bold; font-size: 11px; border: 1px solid black;" width="12">Extra</th>
         {{--
         <th width="10">Price</th>
         --}}
@@ -228,6 +229,7 @@
                             <td style="font-size: 11px; border: 1px solid black;">{{ isset($thread_brand[$details->brand]) ? $thread_brand[$details->brand]->name : '' }}</td>
                             <td style="font-size: 11px; border: 1px solid black;">{{ isset($details->tex_id) ? $getTex[$details->tex_id]->tex_name : '' }}</td>
                             <td style="font-size: 11px; border: 1px solid black;">{{ $details->unit_consumption??0 }}</td>
+                            <td style="font-size: 11px; border: 1px solid black; text-align: right;">{{ $details->percentage??0 }}%</td>
                             {{--
                             <td>{{ $details->price??0 }}</td>
                             --}}
@@ -260,7 +262,7 @@
 
     <tr class="font-bold text-center">
         @if ($buyer_id == 68)
-            <td colspan="13" class="text-right" style="font-size: 11px; border: 1px solid black; text-align: right;"><b>Total</b>
+            <td colspan="14" class="text-right" style="font-size: 11px; border: 1px solid black; text-align: right;"><b>Total</b>
             </td>
         @elseif ($buyer_id == 44)
             <td colspan="12" class="text-right" style="font-size: 11px; border: 1px solid black; text-align: right;"><b>Total</b>

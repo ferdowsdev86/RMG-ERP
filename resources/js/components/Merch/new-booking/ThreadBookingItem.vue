@@ -31,6 +31,7 @@
               <td>{{ item.remarks ?? '' }}</td>
               <td>{{ item.brand_name ?? '' }}</td>
               <td>{{ item.tex_name ?? '' }}</td>
+              <td class="display-percentage-sign">{{ item.percentage ?? 0 }}</td>
 
               <!-- Required Qty -->
               <td>{{ item.req_qty ?? '' }}</td>
@@ -103,6 +104,7 @@ export default {
         { key: 'remarks', title: 'Remarks' },
         { key: 'brand_name', title: 'Thread Brand' },
         { key: 'tex_name', title: 'Tex' },
+        { key: 'percentage', title: 'Extra' },
         { key: 'req_qty', title: 'Required Qty' },
         { key: 'qty', title: 'Booking Qty' },
         { key: 'stock_booking_qty', title: 'Stock Qty' },
@@ -152,7 +154,7 @@ export default {
 
     colspanBeforeTotals() {
       // Columns before "Required Qty": Serial + Item + Color + Shade + Remarks + Brand + Tex = 7
-      return 7;
+      return 8;
     },
 
     // Grand Totals
@@ -189,5 +191,8 @@ export default {
 }
 .table tbody tr:hover {
   background-color: #e9ecef;
+}
+.display-percentage-sign:after {
+  content: "%";
 }
 </style>

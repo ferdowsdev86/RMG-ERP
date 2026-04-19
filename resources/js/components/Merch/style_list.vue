@@ -206,6 +206,17 @@ export default {
                     render: row => this.attributes.agents[row.local_agent]
                 },
                 {
+                    title: "CAD Consumption",
+                    type: "select",
+                    options: [],
+                    key: "costing_consumption",
+                    isVisible: true,
+                    isFilter: true,
+                    orderable: false,
+                    textAlign: 'center',
+                    width: "100px"
+                },
+                {
                     title: "Style Status",
                     type: "select",
                     options: [],
@@ -355,6 +366,13 @@ export default {
                     {"value" : "Costing Approved", "label" : "Costing Approved"},
                     {"value" : "Costing Rejected", "label" : "Costing Rejected"},
                     {"value" : "Incomplete", "label" : "Incomplete"},
+                ];
+            }
+            const cadConsumptionColumn = this.columns.find(column => column.key === 'costing_consumption');
+            if (cadConsumptionColumn) {
+                cadConsumptionColumn.options = [
+                    {"value" : "incomplete", "label" : "Incomplete"},
+                    {"value" : "complete", "label" : "Complete"},
                 ];
             }
             const threadLibraryStatusColumn = this.columns.find(column => column.key === 'thread_library_status');

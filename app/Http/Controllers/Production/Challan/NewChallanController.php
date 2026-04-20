@@ -1581,6 +1581,14 @@ class NewChallanController extends Controller
                     $newStInv = [];
                     $fcrQty = [];
                     $StInvQty = [];
+
+                    $rollsByRollNo = DB::table('mbm_store_inventory.fabric_color_rolls as f')
+                            ->whereIn('f.id',collect($request->rolls)->pluck('fcr_id')->toArray())
+                            ->selectRaw("f.warehouse_id, f.bin_id as f_bin_id, f.roll_no")
+                            ->orderBy('f.id','asc')
+                            ->get()->keyBy('roll_no');
+                            // dd($rollsByRollNo);
+
                     foreach ($request->rolls as $roll) {
                         if($roll['transfer_qty'] > 0 && (($roll['actual_qty'] - $roll['transfer_qty']) > 0))
                         {
@@ -1591,8 +1599,11 @@ class NewChallanController extends Controller
                         $st_inv_ids[] = $roll['st_inv_id'];
                         $fcrQty[$roll['fcr_id']] = $roll['transfer_qty'];
                         $StInvQty[$roll['st_inv_id']] = $roll['transfer_qty'];
+                        $roll['warehouse_id'] = $rollsByRollNo[$roll['roll_no']]->warehouse_id;
+                        $roll['bin_id'] = $rollsByRollNo[$roll['roll_no']]->f_bin_id;
                         $gsl_challan_rolls[] = collect($roll)->merge(['pr_challan_master_id'=>$pr_challan_master_id,'created_at' => $date])->all();
                     }
+                    
                     if(count($gsl_challan_rolls) > 0)
                     {
                         DB::table('mbm_production.pr_challan_child_general')->insert($gsl_challan_rolls);
@@ -1716,22 +1727,6 @@ class NewChallanController extends Controller
                                             ->all();
                     }
 
-                    DB::table('mbm_production.pr_challan_child_general')->insert( // INSERTING ROLLS TO CHILD GENERAL TABLE
-                        collect($challan_rolls)
-                            ->map(function ($item) { // ASSIGN NEW ELEMENT AND REMOVE SOME ELEMENT FORM $item
-                                // ASSIGNING
-                                $item['transfer_qty'] = $item["transferable_qty"];
-                                
-                                // REMOVING
-                                unset($item["transferable_qty"]);
-                                unset($item["gi_order_id"]);
-                                unset($item["gi_order_code"]);
-                                
-                                return $item;
-                            })
-                            ->toArray()
-                    );
-
                     $rolls = DB::table('mbm_store_inventory.fabric_color_rolls as f')
                             ->join('mbm_store_inventory.fabric_colors as c','f.fc_id','c.id')
                             ->join('mbm_store_inventory.gate_in as g','f.gi_id','g.id')
@@ -1742,12 +1737,32 @@ class NewChallanController extends Controller
                             ->leftJoin('mbm_store_inventory.gate_in_details as gid','f.gi_details_id','gid.id')
                             ->where('f.gi_id',$request->gi_id)
                             ->whereIn('f.id',collect($request->rolls)->pluck('id')->toArray())
-                            ->selectRaw("f.*,c.pm_clr_name,c.pm_clr_addt_name,c.pm_clr_id,c.pm_clr_code, f.aw_clr_id,f.aw_clr_name,
+                            ->selectRaw("f.*, f.bin_id as f_bin_id,c.pm_clr_name,c.pm_clr_addt_name,c.pm_clr_id,c.pm_clr_code, f.aw_clr_id,f.aw_clr_name,
                             f.aw_clr_addt_name, f.aw_clr_code,gid.mr_cat_item_id,g.receiver_unit_id,inv.bin_id,c.art_id as article_id,CONCAT_WS('_',c.pm_clr_id,c.art_id) as color_article,
                             CONCAT(CONCAT(CONCAT(CONCAT(f.order_id,'_',f.aw_clr_id),'_',gid.mr_cat_item_id),'_',f.art_id),'_',g.receiver_unit_id) AS stock_key, 
                             CASE WHEN inv.roll IS NOT NULL THEN inv.remaining_qty ELSE f.inv_yds END as transferable_qty")
                             ->orderBy('f.id','asc')
                             ->get();
+
+                    $rollsByRollNo = $rolls->keyBy('roll_no');
+
+                    DB::table('mbm_production.pr_challan_child_general')->insert( // INSERTING ROLLS TO CHILD GENERAL TABLE
+                        collect($challan_rolls)
+                            ->map(function ($item) use ($rollsByRollNo) { // ASSIGN NEW ELEMENT AND REMOVE SOME ELEMENT FORM $item
+                                // ASSIGNING
+                                $item['transfer_qty'] = $item["transferable_qty"];
+                                $item['warehouse_id'] = $rollsByRollNo[$item['roll_no']]->warehouse_id;
+                                $item['bin_id'] = $rollsByRollNo[$item['roll_no']]->f_bin_id;
+                                
+                                // REMOVING
+                                unset($item["transferable_qty"]);
+                                unset($item["gi_order_id"]);
+                                unset($item["gi_order_code"]);
+                                
+                                return $item;
+                            })
+                            ->toArray()
+                    );
 
                     $bin_rolls = collect($rolls)->whereNotNull('bin_id');
                     // dd($bin_rolls);

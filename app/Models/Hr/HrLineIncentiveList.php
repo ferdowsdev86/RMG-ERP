@@ -18,6 +18,8 @@ class HrLineIncentiveList extends Model
         'buyers',
         'style_nos',
         'bill_date',
+        'half',
+        'half_date',
         'created_by',
         'efficiency_info',
         'avg_efficiency',

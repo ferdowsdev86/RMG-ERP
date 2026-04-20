@@ -1644,6 +1644,7 @@ class NewChallanController extends Controller
                             foreach ($fabricRolls as $key => $fabric_roll) {
                                 $fabric_roll->unit_id = 16;
                                 $fabric_roll->inv_yds = $fcrQty[$fabric_roll->id] ?? $fabric_roll->inv_yds;
+                                $fabric_roll->inv_mtr =  round($fabric_roll->inv_yds * 0.9144,2);
                                 $fabric_roll->act_yds = $fcrQty[$fabric_roll->id] ?? ($fabric_roll->act_yds > 0 ? $fabric_roll->act_yds : null);
                                 $fabric_roll->save();
                             }
@@ -3243,6 +3244,7 @@ class NewChallanController extends Controller
                         foreach ($fabricRolls as $key => $fabric_roll) {
                             $fabric_roll->unit_id = 16;
                             $fabric_roll->inv_yds = $fcrQty[$fabric_roll->id] ?? $fabric_roll->inv_yds;
+                            $fabric_roll->inv_mtr =  round($fabric_roll->inv_yds * 0.9144,2);
                             $fabric_roll->act_yds = $fcrQty[$fabric_roll->id] ?? ($fabric_roll->act_yds > 0 ? $fabric_roll->act_yds : null);
                             $fabric_roll->save();
                         }

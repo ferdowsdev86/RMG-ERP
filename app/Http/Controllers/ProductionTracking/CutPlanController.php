@@ -3135,7 +3135,7 @@ class CutPlanController extends Controller
                                 }
                             }
                         }
-                        CutPlanMarkerStatement::findOrFail($marker->id)->update(['lock_status'=>1]);
+                        CutPlanMarkerStatement::findOrFail($marker->id)->lockForUpdate()->update(['lock_status'=>1]);
                     }
                     $cutMarkerSizeIds[] = $marker->cp_marker_id;
                 }

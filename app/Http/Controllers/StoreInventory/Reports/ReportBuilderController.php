@@ -4913,6 +4913,7 @@ class ReportBuilderController extends Controller
                 //     $q->where("fcr.checked", 1);
                 // })
                 ->where('gi.packing_status', 2)
+                ->where('gc.to_unit_id', 16)
                 ->when(isset($input['unit']) && count($input['unit']), function ($q) use ($input) {
                     $q->whereIn('gc.unit_id', $input['unit']);
                 })
@@ -4926,7 +4927,6 @@ class ReportBuilderController extends Controller
                 ->groupBy('wb_key')
                 ->get()
                 ->keyBy('wb_key');
-
             // dd($currentGSLIssueChallan);
 
             // dump($currentGSLIssue['2_44']??0, $currentGSLIssueChallan['2_44']??0);
@@ -5757,7 +5757,7 @@ class ReportBuilderController extends Controller
                             )
                             ->leftJoin('mbm_store_inventory.fabric_color_rolls as fcr', 'fcr.roll_no', 'dcr.roll_no')
                             ->leftJoin('mbm_store_inventory.st_bin as b', 'fcr.bin_id', '=', 'b.id')
-                            ->leftJoin('mbm_store_inventory.st_warehouse as w', 'fcr.warehouse_id', '=', 'w.id')
+                            ->leftJoin('mbm_store_inventory.st_warehouse as w', 'dcr.warehouse_id', '=', 'w.id')
                             ->leftJoin('mbm_store_inventory.gate_in as gi', 'gi.id', '=', 'fcr.gi_id')
                             ->leftJoin('mr_order_entry as o1', 'o1.order_id', '=', 'fcr.order_id')
                             ->leftJoin('mr_order_entry as o2', 'o2.order_id', '=', 'fcr.gi_order_id')

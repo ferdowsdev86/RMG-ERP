@@ -245,6 +245,158 @@ class DailyClosingService
                                 return $item;
                             });
 
+        // $openingData = DB::table('mbm_store_transaction.daily_closing as dc')
+        //                 ->select(
+        //                     DB::raw("CONCAT_WS('_', rolls_info.warehouse_id, rolls_info.buyer_id) as wb_key"),
+        //                     DB::raw("w.name as warehouse"),
+        //                     DB::raw("b.b_shortname"),
+
+        //                     // ================= FABRIC =================
+        //                     DB::raw("GROUP_CONCAT(CASE WHEN dcf.item_id IN (" . implode(',', $fabrics) . ") THEN rolls_info.fabric_rolls END SEPARATOR ', ') AS fabric_roll_no"),
+        //                     DB::raw("GROUP_CONCAT(CASE WHEN dcf.item_id IN (" . implode(',', $fabrics) . ") THEN rolls_info.fabric_dcf END SEPARATOR ', ') AS fabric_dcf"),
+        //                     DB::raw("
+        //                         SUM(
+        //                             CASE WHEN dcf.item_id IN (" . implode(',', $fabrics) . ")
+        //                             THEN 
+        //                                 COALESCE(dcf.inprocess, 0) +
+        //                                 COALESCE(dcf.non_qc, 0) +
+        //                                 COALESCE(dcf.qc, 0) +
+        //                                 COALESCE(dcf.shade_approved, 0) +
+        //                                 COALESCE(dcf.stock, 0) +
+        //                                 COALESCE(dcf.liability, 0) +
+        //                                 COALESCE(dcf.leftover, 0)
+        //                             ELSE 0 END
+        //                         ) AS fabric_total_yds
+        //                     "),
+        //                     DB::raw("SUM(CASE WHEN dcf.item_id IN (" . implode(',', $fabrics) . ") THEN rolls_info.fabric_count ELSE 0 END) AS fabric_roll_count"),
+
+        //                     // ================= POCKETING =================
+        //                     DB::raw("GROUP_CONCAT(CASE WHEN dcf.item_id IN (" . implode(',', $pocketings) . ") THEN rolls_info.pocketing_rolls END SEPARATOR ', ') AS pocketing_roll_no"),
+        //                     DB::raw("GROUP_CONCAT(CASE WHEN dcf.item_id IN (" . implode(',', $pocketings) . ") THEN rolls_info.pocketing_dcf END SEPARATOR ', ') AS pocketing_dcf"),
+        //                     DB::raw("
+        //                         SUM(
+        //                             CASE WHEN dcf.item_id IN (" . implode(',', $pocketings) . ")
+        //                             THEN 
+        //                                 COALESCE(dcf.inprocess, 0) +
+        //                                 COALESCE(dcf.non_qc, 0) +
+        //                                 COALESCE(dcf.qc, 0) +
+        //                                 COALESCE(dcf.shade_approved, 0) +
+        //                                 COALESCE(dcf.stock, 0) +
+        //                                 COALESCE(dcf.liability, 0) +
+        //                                 COALESCE(dcf.leftover, 0)
+        //                             ELSE 0 END
+        //                         ) AS pocketing_total_yds
+        //                     "),
+        //                     DB::raw("SUM(CASE WHEN dcf.item_id IN (" . implode(',', $pocketings) . ") THEN rolls_info.pocketing_count ELSE 0 END) AS pocketing_roll_count"),
+
+        //                     // ================= INTERLINING =================
+        //                     DB::raw("GROUP_CONCAT(CASE WHEN dcf.item_id IN (" . implode(',', $interlinings) . ") THEN rolls_info.interlining_rolls END SEPARATOR ', ') AS interlining_roll_no"),
+        //                     DB::raw("GROUP_CONCAT(CASE WHEN dcf.item_id IN (" . implode(',', $interlinings) . ") THEN rolls_info.interlining_dcf END SEPARATOR ', ') AS interlining_dcf"),
+        //                     DB::raw("
+        //                         SUM(
+        //                             CASE WHEN dcf.item_id IN (" . implode(',', $interlinings) . ")
+        //                             THEN 
+        //                                 COALESCE(dcf.inprocess, 0) +
+        //                                 COALESCE(dcf.non_qc, 0) +
+        //                                 COALESCE(dcf.qc, 0) +
+        //                                 COALESCE(dcf.shade_approved, 0) +
+        //                                 COALESCE(dcf.stock, 0) +
+        //                                 COALESCE(dcf.liability, 0) +
+        //                                 COALESCE(dcf.leftover, 0)
+        //                             ELSE 0 END
+        //                         ) AS interlining_total_yds
+        //                     "),
+        //                     DB::raw("SUM(CASE WHEN dcf.item_id IN (" . implode(',', $interlinings) . ") THEN rolls_info.interlining_count ELSE 0 END) AS interlining_roll_count")
+        //                 )
+
+        //                 ->join('mbm_store_transaction.daily_closing_fabrics as dcf', 'dcf.dc_id', '=', 'dc.id')
+
+        //                 // ================= FIXED SUBQUERY =================
+        //                 ->join(DB::raw("
+        //                     (
+        //                         SELECT 
+        //                             dcr.dcf_id,
+
+        //                             MAX(dcr.warehouse_id) AS warehouse_id,
+        //                             MAX(dcr.buyer_id) AS buyer_id,
+
+        //                             -- FABRIC
+        //                             GROUP_CONCAT(DISTINCT CASE 
+        //                                 WHEN dcf_inner.item_id IN (" . implode(',', $fabrics) . ") 
+        //                                 THEN dcr.roll_no END SEPARATOR ', ') AS fabric_rolls,
+
+        //                             GROUP_CONCAT(DISTINCT CASE 
+        //                                 WHEN dcf_inner.item_id IN (" . implode(',', $fabrics) . ") 
+        //                                 THEN dcr.dcf_id END SEPARATOR ', ') AS fabric_dcf,
+
+        //                             COUNT(DISTINCT CASE 
+        //                                 WHEN dcf_inner.item_id IN (" . implode(',', $fabrics) . ") 
+        //                                 THEN dcr.roll_no END) AS fabric_count,
+
+        //                             -- POCKETING
+        //                             GROUP_CONCAT(DISTINCT CASE 
+        //                                 WHEN dcf_inner.item_id IN (" . implode(',', $pocketings) . ") 
+        //                                 THEN dcr.roll_no END SEPARATOR ', ') AS pocketing_rolls,
+
+        //                             GROUP_CONCAT(DISTINCT CASE 
+        //                                 WHEN dcf_inner.item_id IN (" . implode(',', $pocketings) . ") 
+        //                                 THEN dcr.dcf_id END SEPARATOR ', ') AS pocketing_dcf,
+
+        //                             COUNT(DISTINCT CASE 
+        //                                 WHEN dcf_inner.item_id IN (" . implode(',', $pocketings) . ") 
+        //                                 THEN dcr.roll_no END) AS pocketing_count,
+
+        //                             -- INTERLINING
+        //                             GROUP_CONCAT(DISTINCT CASE 
+        //                                 WHEN dcf_inner.item_id IN (" . implode(',', $interlinings) . ") 
+        //                                 THEN dcr.roll_no END SEPARATOR ', ') AS interlining_rolls,
+
+        //                             GROUP_CONCAT(DISTINCT CASE 
+        //                                 WHEN dcf_inner.item_id IN (" . implode(',', $interlinings) . ") 
+        //                                 THEN dcr.dcf_id END SEPARATOR ', ') AS interlining_dcf,
+
+        //                             COUNT(DISTINCT CASE 
+        //                                 WHEN dcf_inner.item_id IN (" . implode(',', $interlinings) . ") 
+        //                                 THEN dcr.roll_no END) AS interlining_count
+
+        //                         FROM mbm_store_transaction.daily_closing_rolls dcr
+        //                         INNER JOIN mbm_store_transaction.daily_closing_fabrics dcf_inner 
+        //                             ON dcf_inner.id = dcr.dcf_id
+        //                         INNER JOIN mbm_store_transaction.daily_closing dc_inner
+        //                             ON dc_inner.id = dcf_inner.dc_id
+
+        //                         -- ✅ IMPORTANT FILTER
+        //                         WHERE dc_inner.snap_date = '{$plainDate}'
+        //                         AND dc_inner.unit_id = {$unit}
+
+        //                         GROUP BY dcr.dcf_id
+        //                     ) AS rolls_info
+        //                 "), 'rolls_info.dcf_id', '=', 'dcf.id')
+
+        //                 ->leftJoin('mbm_store_inventory.st_warehouse as w', 'w.id', '=', 'rolls_info.warehouse_id')
+        //                 ->leftJoin('mr_buyer as b', 'b.b_id', '=', 'rolls_info.buyer_id')
+
+        //                 ->where('dc.snap_date', $plainDate)
+        //                 ->where('dc.unit_id', $unit)
+
+        //                 ->when(!empty($params['warehouse_id'] ?? null), function ($q) use ($params) {
+        //                     $q->where('rolls_info.warehouse_id', $params['warehouse_id']);
+        //                 })
+
+        //                 ->when(!empty($params['buyer_id'] ?? []), function ($q) use ($params) {
+        //                     $q->whereIn('rolls_info.buyer_id', $params['buyer_id']);
+        //                 })
+
+        //                 ->groupBy(
+        //                     'rolls_info.warehouse_id',
+        //                     'rolls_info.buyer_id',
+        //                     'w.name',
+        //                     'b.b_shortname'
+        //                 )
+
+        //                 ->get();
+                            // dd(DB::getQueryLog());
+
         // dd($openingData);
 
         // Returning    

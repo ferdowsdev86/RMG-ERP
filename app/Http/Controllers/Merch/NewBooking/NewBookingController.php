@@ -828,8 +828,10 @@ class NewBookingController extends Controller
                             ->select(
                                 DB::raw('ROW_NUMBER() OVER (ORDER BY d.id) as serial'),
                                 'i.item_name as item',
-                                DB::raw('SUM(d.qty) as qty'),
-                                DB::raw('SUM(d.garment_qty) as garment_qty'),
+                                // DB::raw('SUM(d.qty) as qty'),
+                                // DB::raw('SUM(d.garment_qty) as garment_qty'),
+                                DB::raw('d.qty as qty'),
+                                DB::raw('d.garment_qty as garment_qty'),
                                 'b.description',
                                 'd.size_length',
                                 // 'po.po_no as po',
@@ -896,49 +898,49 @@ class NewBookingController extends Controller
                             })
                             ->orderBy('d.id');
 
-        // $rawZipperData = $zipperQuery->get();
+        $rawZipperData = $zipperQuery->get();
         // dd($rawZipperData);
 
-        $rawZipperData = $zipperQuery->get()->map(function ($item) {
-            $item->size_name;
-            $sizeItm = explode(',', $item->mr_product_size_name);
-            // dd($sizeItm);
+        // $rawZipperData = $zipperQuery->get()->map(function ($item) {
+        //     $item->size_name;
+        //     $sizeItm = explode(',', $item->mr_product_size_name);
+        //     // dd($sizeItm);
 
-            // Group by the part before 'x'
-            $grouped = [];
-            foreach ($sizeItm as $size) {
-                if (preg_match('/^(\d+)x(\d+)$/', $size, $matches)) {
-                    $base = $matches[1];  // e.g., "28"
-                    $length = $matches[2]; // e.g., "30"
+        //     // Group by the part before 'x'
+        //     $grouped = [];
+        //     foreach ($sizeItm as $size) {
+        //         if (preg_match('/^(\d+)x(\d+)$/', $size, $matches)) {
+        //             $base = $matches[1];  // e.g., "28"
+        //             $length = $matches[2]; // e.g., "30"
 
-                    if (!isset($grouped[$base])) {
-                        $grouped[$base] = [];
-                    }
-                    $grouped[$base][] = (int)$length;
-                }
-            }
+        //             if (!isset($grouped[$base])) {
+        //                 $grouped[$base] = [];
+        //             }
+        //             $grouped[$base][] = (int)$length;
+        //         }
+        //     }
 
-            // Build the formatted strings
-            $result = [];
-            foreach ($grouped as $base => $lengths) {
-                // Remove duplicates, sort numerically
-                $uniqueLengths = array_unique($lengths);
-                sort($uniqueLengths, SORT_NUMERIC);
+        //     // Build the formatted strings
+        //     $result = [];
+        //     foreach ($grouped as $base => $lengths) {
+        //         // Remove duplicates, sort numerically
+        //         $uniqueLengths = array_unique($lengths);
+        //         sort($uniqueLengths, SORT_NUMERIC);
 
-                $result[] = $base . 'x(' . implode(',', $uniqueLengths) . ')';
-            }
+        //         $result[] = $base . 'x(' . implode(',', $uniqueLengths) . ')';
+        //     }
 
-            // Sort by base size (optional, but looks nice)
-            sort($result, SORT_NATURAL);
+        //     // Sort by base size (optional, but looks nice)
+        //     sort($result, SORT_NATURAL);
 
-            $item->size = implode(', ', $result);
-            // foreach($sizeItm as $key => $size) {
-            //     $sizeItm[$key] = str_replace($item->size_name.'x', '', $size);
-            // }
-            // $item->size = $item->size_name . "x(" . implode(',', $sizeItm) . ")";
+        //     $item->size = implode(', ', $result);
+        //     // foreach($sizeItm as $key => $size) {
+        //     //     $sizeItm[$key] = str_replace($item->size_name.'x', '', $size);
+        //     // }
+        //     // $item->size = $item->size_name . "x(" . implode(',', $sizeItm) . ")";
 
-            return $item;
-        });
+        //     return $item;
+        // });
 
         // $libraryType = $rawZipperData->isNotEmpty() ? $rawZipperData->first()->zipper_library_type : null;
 
@@ -1120,7 +1122,8 @@ class NewBookingController extends Controller
                         'd.req_qty',
                         'd.stock_booking_qty',
                         'd.qty',
-                        'obb.bom_term as trade_term'
+                        'obb.bom_term as trade_term',
+                        'd.percentage'
                     )
                     ->leftJoin("mr_booking as b", "b.booking_master_id", "m.id")
                     ->leftJoin("mr_booking_details as d", "d.booking_id", "b.id")

@@ -1890,7 +1890,12 @@ class ReportBuilderController extends Controller
             $q->working_hour =$order_productions[$q->order_id]->working_hour ?? 0;
             $q->available_minute = $available_minute;
             $q->epm = number_format($epm,4,'.','');
-            $q->cad_consumption = number_format($ordCadCons[$q->order_id], 3, '.', '')??0;
+            if(!empty($ordCadCons[$q->order_id])) {
+                $q->cad_consumption = number_format(($ordCadCons[$q->order_id]), 3, '.', '')??0;
+            } else {
+                $q->cad_consumption = '-';
+            }
+            
             $q->created_by = $getUser[$q->created_by]??null;
             // dd(($order_productions[$q->order_id]->manpower ?? 0),($order_productions[$q->order_id]->working_hour ?? 0), $q->total_order_cm,$available_minute);
             if(isset($q->stl_id))

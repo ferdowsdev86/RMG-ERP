@@ -1552,10 +1552,10 @@ class ReportBuilderController extends Controller
             ->orderBy('si.created_at', 'asc')
             ->get();
 
-        // dump($issued);
+        // dd($issued);
 
         // Fetch returned quantities with proper filters (date range + unit)
-        $returnedQuery = DB::table('mbm_store_inventory.st_return as ret')
+        /*$returnedQuery = DB::table('mbm_store_inventory.st_return as ret')
             ->join('mbm_store_inventory.st_return_details as rdet', 'rdet.issue_id', 'ret.id')
             ->selectRaw("
                 jt.roll_no,
@@ -1585,7 +1585,58 @@ class ReportBuilderController extends Controller
             $returnedQuery->whereIn('ret.unit_id', $input['unit']);
         }
 
-        $returned = collect($returnedQuery->orderBy('ret.created_at', 'ASC')->get());
+        $returned = collect($returnedQuery->orderBy('ret.created_at', 'ASC')->get());*/
+        $returnedQuery = DB::table('mbm_store_inventory.st_return as ret')
+            ->join('mbm_store_inventory.st_return_details as rdet', 'rdet.issue_id', 'ret.id')
+            ->select([
+                'rdet.qty_seg',
+                'rdet.order_id',
+                'rdet.clr_id',
+                'rdet.item_id',
+                'ret.unit_id',
+                DB::raw("CONCAT_WS('-', rdet.order_id, rdet.clr_id, rdet.item_id) as oci_key"),
+                'ret.issue_date as return_date',
+                'ret.created_at'
+            ]);
+
+        // Apply date range filter
+        if (!empty($from_date) && !empty($to_date)) {
+            $returnedQuery->whereBetween('ret.issue_date', [$from_date, $to_date]);
+        }
+
+        // Apply unit filter
+        if (!empty($input['unit'] ?? [])) {
+            $returnedQuery->whereIn('ret.unit_id', $input['unit']);
+        }
+
+        // Fetch and process JSON in PHP
+        $returned = $returnedQuery
+            ->orderBy('ret.created_at', 'ASC')
+            ->get()
+            ->flatMap(function ($row) {
+
+                $segments = json_decode($row->qty_seg, true);
+
+                // Safety check
+                if (!is_array($segments)) {
+                    return [];
+                }
+
+                return collect($segments)->map(function ($seg) use ($row) {
+
+                    return [
+                        'roll_no'       => $seg['roll_no'] ?? null,
+                        'returned_qty'  => $seg['qty'] ?? 0,
+                        'order_id'      => $row->order_id,
+                        'clr_id'        => $row->clr_id,
+                        'item_id'       => $row->item_id,
+                        'unit_id'       => $row->unit_id,
+                        'oci_key'       => $row->oci_key,
+                        'return_date'   => $row->return_date,
+                    ];
+                });
+            })
+            ->values(); // reset keys
 
         // dd($returnedQuery->get());
         // dd($returned);
@@ -4862,6 +4913,7 @@ class ReportBuilderController extends Controller
                 //     $q->where("fcr.checked", 1);
                 // })
                 ->where('gi.packing_status', 2)
+                ->where('gc.to_unit_id', 16)
                 ->when(isset($input['unit']) && count($input['unit']), function ($q) use ($input) {
                     $q->whereIn('gc.unit_id', $input['unit']);
                 })
@@ -4875,7 +4927,6 @@ class ReportBuilderController extends Controller
                 ->groupBy('wb_key')
                 ->get()
                 ->keyBy('wb_key');
-
             // dd($currentGSLIssueChallan);
 
             // dump($currentGSLIssue['2_44']??0, $currentGSLIssueChallan['2_44']??0);
@@ -5706,7 +5757,7 @@ class ReportBuilderController extends Controller
                             )
                             ->leftJoin('mbm_store_inventory.fabric_color_rolls as fcr', 'fcr.roll_no', 'dcr.roll_no')
                             ->leftJoin('mbm_store_inventory.st_bin as b', 'fcr.bin_id', '=', 'b.id')
-                            ->leftJoin('mbm_store_inventory.st_warehouse as w', 'fcr.warehouse_id', '=', 'w.id')
+                            ->leftJoin('mbm_store_inventory.st_warehouse as w', 'dcr.warehouse_id', '=', 'w.id')
                             ->leftJoin('mbm_store_inventory.gate_in as gi', 'gi.id', '=', 'fcr.gi_id')
                             ->leftJoin('mr_order_entry as o1', 'o1.order_id', '=', 'fcr.order_id')
                             ->leftJoin('mr_order_entry as o2', 'o2.order_id', '=', 'fcr.gi_order_id')

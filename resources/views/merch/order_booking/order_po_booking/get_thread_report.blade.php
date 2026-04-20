@@ -64,6 +64,7 @@
                 <th width="5%">Remarks</th>
                 <th width="5%">Thread Brand</th>
                 <th width="10%">Tex</th>
+                <th width="10%">Extra</th>
                 @if($supply_send == 0)
                 <th width="5%">Required qty</th>
                 @endif
@@ -201,6 +202,7 @@
                                         {{ isset($details->tex_id) ? $getTex[$details->tex_id]->tex_name : '' }}
                                         ({{ isset($details->tex_id) ? $getTex[$details->tex_id]->length.'M' : '' }})
                                     </td>
+                                    <td>{{ $details->percentage ?? 0 }}%</td>
                                     @if($supply_send == 0)
                                     <td>{{ $details->req_qty??0 }}</td>
                                     @endif
@@ -222,7 +224,7 @@
             @endif
 
             <tr class="font-bold text-center">
-                <td colspan="8" class="text-right">Total</td>
+                <td colspan="9" class="text-right">Total</td>
                 @if($supply_send == 0)
                 <td>{{ $totalRequired }}</td>
                 @endif

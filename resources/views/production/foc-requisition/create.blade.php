@@ -23,7 +23,6 @@
         </div>
         <div class="page-content">
             <foc-requisition-create :attributes="{{ json_encode($data)}}"></foc-requisition-create>
-            {{-- <focrequisitionlists :attributes="{{ json_encode($data)}}"></focrequisitionlists> --}}
 
 
         </div><!-- /.page-content -->

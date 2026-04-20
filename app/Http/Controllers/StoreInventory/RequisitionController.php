@@ -551,7 +551,7 @@ class RequisitionController extends Controller
             $sizes = size_by_id();
 
             $requisition = StoreInventoryRequisition::with('details')->findOrFail($id);
-
+            // dd($requisition);
             $requisition->requisition_category = requisition_category_by_type($requisition->requisition_type);
             if($requisition->item_type == 1){
                 $requisition->requisition_item = 'Fabric';
@@ -655,7 +655,7 @@ class RequisitionController extends Controller
                 $q->size_length = $q->size_length !=null?', #Length-'.$q->size_length:'';
                 $q->description = $q->clr_name.$q->size_name.$q->tape_name.$q->size_length.$q->shade_name.$q->tex_name;
                 $q->description = ltrim($q->description, ', #');
-                $q->issue_qty = $getIssue[$q->id]??0;
+                $q->issue_qty = $q->total_issue_qty;
                 $q->received_by = isset($user[$q->employee_id]) && isset($user[$q->employee_id]->name) ? $user[$q->employee_id]->name : '';
                 if (strlen($receivedBy) == 0 && strlen($q->received_by) > 0) {
                     $receivedBy = $q->received_by;
@@ -667,6 +667,7 @@ class RequisitionController extends Controller
 
                 return $q;
             });
+
             $requisition->received_by = $receivedBy;
             $requisition->issued_by = $issuedBy;
             $requisition->total_require_qty = round(collect($requisition->details)->sum('total_require_qty'), 2)??0;
@@ -1723,6 +1724,7 @@ class RequisitionController extends Controller
                 ->whereIn('inv.roll_stage', [1,99])
                 ->where('inv.item_id', $ordClrExp[3])
                 ->where('inv.clr_id', $ordClrExp[2]);
+
             if($ordClrExp[5] == 4){
                 $rollDetailsQuery->addSelect(DB::raw("CONCAT_WS('-', f.shrinkage_group, CASE WHEN f.act_width > 0 THEN f.act_width ELSE f.inv_width END, IFNULL(f.shade, '')) as shrinkage_width"));
             }else{
@@ -1730,7 +1732,7 @@ class RequisitionController extends Controller
                 $rollDetailsQuery->addSelect(DB::raw("CONCAT_WS('-', f.shrinkage_group, CASE WHEN f.act_width > 0 THEN f.act_width ELSE f.inv_width END, '') as shrinkage_width"));
             }
             $rollDetails = $rollDetailsQuery->get()->keyBy('roll_no');
-            // dd($rollDetails);
+
             $getRolls = collect($rollDetails)->pluck('roll_no')->unique()->values()->toArray();
             $getGateIds = collect($rollDetails)->pluck('gi_id')->unique()->values()->toArray();
             $getGateInInfo = DB::table('mbm_store_inventory.gate_in as gi')
@@ -1760,8 +1762,14 @@ class RequisitionController extends Controller
                 )
                 ->leftJoin('mbm_store_inventory.st_requisition_details as srd', 'sr.id', '=', 'srd.requisition_id')
                 ->where('sr.requisition_type', $ordClrExp[5])
-                ->where('sr.delivery_status', '!=', 1);
-            if($ordClrExp[5] != 2){//Requistion Type 2 is for bulk fabric
+                ->where('srd.item_id', $ordClrExp[3]);
+                // ->where('sr.delivery_status', '!=', 1);
+            /*if($ordClrExp[5] == 4){
+                $reqQuery->addSelect(DB::raw("CONCAT_WS('-', srd.shrinkage, srd.width, IFNULL(srd.shade, '')) as shrinkage_width"));
+            }else{
+                $reqQuery->addSelect(DB::raw("CONCAT_WS('-', srd.shrinkage, srd.width) as shrinkage_width"));
+            }*/
+            if($ordClrExp[5] != 2){//Requisition Type 2 is for bulk fabric
                 $reqQuery->leftJoin('mbm_store_inventory.st_issue_details as sid', 'srd.id', '=', 'sid.requisition_details_id')
                     ->whereIn('srd.requisition_id', $reqExp)
                     // ->whereColumn('srd.qty', '>', 'srd.total_issue_qty')
@@ -1779,7 +1787,7 @@ class RequisitionController extends Controller
             }
 
             $requisitions = $reqQuery->groupBy('shrinkage_width')->get();
-
+            // dd($requisitions);
             $unitId = $requisitions->first()->unit_id;
 
             $reqRolls = [];
@@ -1800,7 +1808,8 @@ class RequisitionController extends Controller
                     }
                 }
             }
-
+            $reqShrinkWidth = collect($requisitions)->pluck('shrinkage_width')->unique()->values()->toArray();
+            
             if($ordClrExp[5] == 2){
                 $getShrinkWid = collect($requisitions)->pluck('shrinkage_width')->unique()->values();
             }else{
@@ -1814,28 +1823,7 @@ class RequisitionController extends Controller
                 ->unique()
                 ->values();
 
-            /*if(count($getReqRoll) > 0) {
-                $reqArt = DB::table('mbm_store_inventory.st_inventory')
-                    ->whereIn('roll', $getReqRoll)
-                    ->whereNotNull('art_id')
-                    ->where('art_id', '>', 0)
-                    ->distinct()
-                    ->pluck('art_id');
-
-                if ($reqArt->isNotEmpty()) {
-                    $rollDetails = collect($rollDetails)->whereIn('art_id', $reqArt->toArray());
-                }
-            }*/
-
-            // get issue
-            // $chunkSize = 100;
-            // $getIssueRoll = collect();
-            // foreach (array_chunk($getRolls, $chunkSize) as $chunk) {
-            //     $chunkData = DB::table('mbm_store_inventory.st_issue_roll as si')
-            //         ->whereIn('si.roll_no', $chunk)
-            //         ->pluck('roll_no', 'roll_no');
-            //     $getIssueRoll = $getIssueRoll->union($chunkData);
-            // }
+            
             $getIssue = DB::table('mbm_store_inventory.st_issue_details as sid')
                 ->select('qty_seg')
                 ->where('sid.order_id', $ordClrExp[1])
@@ -1862,7 +1850,8 @@ class RequisitionController extends Controller
                 ->where('mr_order_entry_order_id', $ordClrExp[1])
                 ->where('clr_id', $ordClrExp[2])
                 ->sum('po_qty')??0;
-            $rollDetails = collect($rollDetails)->map(function($roll)use($getIssueRoll, $reqRolls){
+            // dd($rollDetails);
+            $rollDetails = collect($rollDetails)->map(function($roll)use($getIssueRoll, $reqRolls, $reqShrinkWidth){
                 $roll->status = '';
                 $roll->req_status = 'No';
                 $roll->issue_status = 'No';
@@ -1880,6 +1869,11 @@ class RequisitionController extends Controller
                 }
                 $roll->approved_consumption = 0;
                 $roll->req_shrinkage_width = $roll->shrinkage_width;
+                $roll->match_shinkage_width = false;
+                if(in_array($roll->shrinkage_width, $reqShrinkWidth)) {
+                    $roll->match_shinkage_width = true;
+                }
+
                 $roll->req_qty = 0;
                 $roll->unit_consumption = 0;
                 if(isset($reqRolls[$roll->roll_no])){
@@ -1892,18 +1886,18 @@ class RequisitionController extends Controller
                 $roll->status_filter = $roll->status == ''?'(Blank)':$roll->status;
                 return $roll;
             });
-
+            // dd($rollDetails);
             if($ordClrExp[5] != 5) {
                 $rollDetails = collect($rollDetails)->whereIn('req_shrinkage_width', $getShrinkWid);
             }
-            if($ordClrExp[5] != 2){
+            /*if($ordClrExp[5] != 2){
                 $requisitionsGroup = collect($requisitions);
                 $getGateInInfo->avg_consumption = round(collect($requisitionsGroup)->avg('approved_consumption'), 2)??0;
                 $getGateInInfo->requisition_qty = round(collect($requisitionsGroup)->sum('total_require_qty'))??0;
                 $getGateInInfo->total_issue = round(collect($requisitionsGroup)->sum('total_issue_qty'),2)??0;
                 $getGateInInfo->requisition_base_issue = $getGateInInfo->total_issue;
             }else{
-                $requisitionsGroup = collect($rollDetails)->where('req_status', 'Yes')->groupBy('req_shrinkage_width', true)
+                $requisitionsGroup = collect($rollDetails)->groupBy('req_shrinkage_width', true)
                     ->map(function($q, $key){
                         $shrinkData = $q->first();
                         $reqShrinkKey = explode('-', $key);
@@ -1923,7 +1917,13 @@ class RequisitionController extends Controller
                 $getGateInInfo->requisition_qty = round(collect($rollDetails)->where('req_status', 'Yes')->sum('req_qty'), 2)??0;
                 $getGateInInfo->total_issue = round(collect($rollDetails)->sum('issue_qty'),2)??0;
                 $getGateInInfo->requisition_base_issue = round(collect($requisitionsGroup)->sum('issued_qty'), 2)??0;
-            }
+            }*/
+
+            $requisitionsGroup = collect($requisitions);
+            $getGateInInfo->avg_consumption = round(collect($requisitionsGroup)->avg('approved_consumption'), 2)??0;
+            $getGateInInfo->requisition_qty = round(collect($requisitionsGroup)->sum('total_require_qty'))??0;
+            $getGateInInfo->total_issue = round(collect($requisitionsGroup)->sum('total_issue_qty'),2)??0;
+            $getGateInInfo->requisition_base_issue = $getGateInInfo->total_issue;
 
             $getGateInInfo->total_req = $getGateInInfo->clr_qty > 0?round($getGateInInfo->clr_qty*$getGateInInfo->avg_consumption,2):$getGateInInfo->requisition_qty;
 
@@ -1937,6 +1937,7 @@ class RequisitionController extends Controller
             // summary
             $result['top_summary'] = $getGateInInfo;
             $result['shadeList'] = collect($rollDetails)->sortBy('shade_filter')->pluck('shade_filter')->unique()->values()->toArray()??[];
+            // dd($rollDetails);
             $result['shrinkageList'] = collect($rollDetails)->sortBy('shrinkage_filter')->pluck('shrinkage_filter')->unique()->values()->toArray()??[];
             $result['widthList'] = collect($rollDetails)->sortBy('width_filter')->pluck('width_filter')->unique()->values()->toArray();
             $result['issueStatusList'] = collect($rollDetails)->pluck('issue_status')->unique()->values()->toArray();

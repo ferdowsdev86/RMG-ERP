@@ -5090,6 +5090,9 @@ class ManagementReportBuilderController extends Controller
                         $curr->prev_bl_date = $prev->bl_date;
                         $curr->prev_rdt = $prev->rdt;
                         $curr->prev_buyer_ageing = $prev->buyer_ageing;
+                        $curr->prev_carry_forwarded = isset($prev->carry_forwarded) ? $prev->carry_forwarded : 'no';
+                        $curr->prev_carry_forwarded_actual_expected_dt = isset($prev->carry_forwarded) && $prev->carry_forwarded == 'yes' ? $prev->actual_expected_dt : null;
+                        $curr->prev_shipment_failed = isset($prev->shipment_failed) ? $prev->shipment_failed : 'no';
                         if(isset($order_activity_log[$curr->order_id]['po_ex_fty']))
                         {
                             $curr->user = $order_activity_log[$curr->order_id]['po_ex_fty']->name ?? null;
@@ -5870,6 +5873,9 @@ class ManagementReportBuilderController extends Controller
                         $curr->prev_rdt = $prev->rdt;
                         $curr->prev_buyer_ageing = $prev->buyer_ageing;
                         $curr->modification = 'no';
+                        $curr->prev_carry_forwarded = isset($prev->carry_forwarded) ? $prev->carry_forwarded : 'no';
+                        $curr->prev_carry_forwarded_actual_expected_dt = isset($prev->carry_forwarded) && $prev->carry_forwarded == 'yes' ? $prev->actual_expected_dt : null;
+                        $curr->prev_shipment_failed = isset($prev->shipment_failed) ? $prev->shipment_failed : 'no';
                         if($month_key != $curr->reporting_month)
                         {
                             if($curr->export_id)
@@ -5914,7 +5920,7 @@ class ManagementReportBuilderController extends Controller
                                 }
                             }
                         }else{
-                            dd('same month checking needs to be done po 1');
+                            // dd('same month checking needs to be done po 1');
                             // $total_increase +=  $curr->value;
                             // $total_qty += $curr->qty;
                             // $total_val += $curr->value;
@@ -7214,6 +7220,9 @@ class ManagementReportBuilderController extends Controller
                         $curr->prev_rdt = $prev->rdt;
                         $curr->prev_buyer_ageing = $prev->buyer_ageing;
                         $curr->modification = 'no';
+                        $curr->prev_carry_forwarded = isset($prev->carry_forwarded) ? $prev->carry_forwarded : 'no';
+                        $curr->prev_carry_forwarded_actual_expected_dt = isset($prev->carry_forwarded) && $prev->carry_forwarded == 'yes' ? $prev->actual_expected_dt : null;
+                        $curr->prev_shipment_failed = isset($prev->shipment_failed) ? $prev->shipment_failed : 'no';
 
 
                         if($curr->rdt)
@@ -7306,6 +7315,7 @@ class ManagementReportBuilderController extends Controller
                     }elseif($all_log_po_stage_data->has($key)){
                         
                         $prev       = $all_log_po_stage_data[$key];
+                       
                         $month_key        =  $prev->reporting_month;
                         $monthYear        =  date('M-Y',strtotime($prev->reporting_month));
                         $qty              = $curr->qty - $prev->qty;
@@ -7330,6 +7340,9 @@ class ManagementReportBuilderController extends Controller
                         $curr->prev_rdt = $prev->rdt;
                         $curr->prev_buyer_ageing = $prev->buyer_ageing;
                         $curr->modification = 'no';
+                        $curr->prev_carry_forwarded = isset($prev->carry_forwarded) ? $prev->carry_forwarded : 'no';
+                        $curr->prev_carry_forwarded_actual_expected_dt = isset($prev->carry_forwarded) && $prev->carry_forwarded == 'yes' ? $prev->actual_expected_dt : null;
+                        $curr->prev_shipment_failed = isset($prev->shipment_failed) ? $prev->shipment_failed : 'no';
                         if($curr->rdt)
                         {
                             if(isset($invoice_rcv_activity_log[$curr->export_id]))
@@ -7441,6 +7454,9 @@ class ManagementReportBuilderController extends Controller
                         $curr->prev_rdt = $prev->rdt;
                         $curr->prev_buyer_ageing = $prev->buyer_ageing;
                         $curr->modification = 'no';
+                        $curr->prev_carry_forwarded = isset($prev->carry_forwarded) ? $prev->carry_forwarded : 'no';
+                        $curr->prev_carry_forwarded_actual_expected_dt = isset($prev->carry_forwarded) && $prev->carry_forwarded == 'yes' ? $prev->actual_expected_dt : null;
+                        $curr->prev_shipment_failed = isset($prev->shipment_failed) ? $prev->shipment_failed : 'no';
                         if($curr->rdt)
                         {
                             if(isset($invoice_rcv_activity_log[$curr->export_id]))

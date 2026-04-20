@@ -11,6 +11,18 @@ class BudgetController extends Controller
     public function index()
     {
         $data['unitList']  = collect(unit_by_id())->whereNotIn('hr_unit_id', [4,5,9,16])->whereIn('hr_unit_id', auth()->user()->unit_permissions())->sortBy('hr_unit_id')->values();
+        $data['department']  = DB::table('hr_department_new')->where('hr_department_status', 1)->orderBy('hr_department_id', 'asc')->get();
+        $data['section']  = DB::table('hr_section_new as a')
+        ->select('a.*', 'b.department_id as department_id')
+        ->leftJoin('hr_department_section as b', 'a.hr_section_id', '=', 'b.section_id')
+        ->where('a.hr_section_status', 1)->orderBy('hr_section_id', 'asc')->get();
+        $data['subsection']  = DB::table('hr_subsection_new as a')
+        ->select('a.*', 'b.department_id as department_id', 'b.section_id as section_id')
+        ->leftJoin('hr_section_subsection as b', function($join) {
+            $join->on('a.hr_subsection_id', '=', 'b.sub_section_id')
+                 ->where('b.sub_section_id', '!=', 0);
+        })
+        ->where('a.hr_subsection_status', 1)->orderBy('a.hr_subsection_id', 'asc')->get();
         $data['budget_modify_flag'] = auth()->user()->can('HR Budget Modify');
         return view('hr/operation/budget/index', compact('data'));
     }
@@ -20,6 +32,10 @@ class BudgetController extends Controller
         try {
             
             $unitId = $request->unit_id;
+            $departmentId = $request->new_department_id;
+            $sectionId = $request->new_section_id;
+            $subSectionId = $request->new_subsection_id;
+                      
 
             /** Employee (structure) data */
             $employeeData = DB::table('hr_section_subsection as ss')
@@ -27,6 +43,15 @@ class BudgetController extends Controller
                 ->leftJoin('hr_section_new as s', 'ss.section_id', '=', 's.hr_section_id')
                 ->leftJoin('hr_subsection_new as ssn', 'ss.sub_section_id', '=', 'ssn.hr_subsection_id')
                 ->where('ss.status', 1)
+                ->when($departmentId, function ($query) use ($departmentId) {
+                    return $query->where('ss.department_id', $departmentId);
+                })
+                ->when($sectionId, function ($query) use ($sectionId) {
+                    return $query->where('ss.section_id', $sectionId);
+                })
+                ->when($subSectionId, function ($query) use ($subSectionId) {
+                    return $query->where('ss.sub_section_id', $subSectionId);
+                })
                 ->orderBy('ss.department_id', 'asc')
                 ->select([
                     'ss.department_id',
@@ -44,6 +69,15 @@ class BudgetController extends Controller
             $budgetData = DB::table('hr_budget_details as bd')
                 ->join('hr_budget_master as bm', 'bd.budget_id', '=', 'bm.id')
                 ->where('bm.unit_id', $unitId)
+                ->when($departmentId, function ($query) use ($departmentId) {
+                    return $query->where('bd.department_id', $departmentId);
+                })
+                ->when($sectionId, function ($query) use ($sectionId) {
+                    return $query->where('bd.section_id', $sectionId);
+                })
+                ->when($subSectionId, function ($query) use ($subSectionId) {
+                    return $query->where('bd.sub_section_id', $subSectionId);
+                })
                 ->select([
                     'bm.unit_id',
                     'bd.ot_emp',

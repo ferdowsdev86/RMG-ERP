@@ -327,6 +327,13 @@ Route::prefix('production')->namespace('ProductionTracking')->group(function (Ro
     Route::post('laysheet-marker-statement-update','LaysheetController@marker_statement_update');
     Route::post('laysheet-barcode-scan','LaysheetController@barcodeScan');
     Route::get('laysheet-rollback/{id}/{type}','LaysheetController@laysheet_rollback');
+    Route::post('laysheet_data_capture','LaysheetController@laysheet_data_capture');
+    Route::get('roll-temp-stage/{roll_no}/{type}','LaysheetController@rollTempStage');
+    Route::post('bulk-remove-roll-from-temp-stage','LaysheetController@bulkRemoveRollFromTempStage');
+    Route::put('store-laysheet-roll-data/{id}','LaysheetController@storeLaysheetRollData');
+    Route::put('remove-laysheet-roll-data/{id}','LaysheetController@removeLaysheetRollData');
+    Route::get('laysheet-roll-data/{id}','LaysheetController@laysheetRollData');
+    Route::post('laysheet-roll-mismatch-data-update','LaysheetController@laysheetRollMismatchDataUpdate');
 
     Route::get('cut-cad-marker-requisition','CutCadMarkerRequisitionController@index');
     Route::get('cut-cad-marker-requisition-data','CutCadMarkerRequisitionController@dataTable');

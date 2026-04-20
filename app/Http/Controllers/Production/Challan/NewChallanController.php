@@ -1611,9 +1611,9 @@ class NewChallanController extends Controller
                                     $newRoll[$roll->roll_no] = $newRollNo;
                                     $clonedRoll = $roll->replicate();
                                     $clonedRoll->roll_no = $newRollNo;
-                                    $clonedRoll->inv_yds = 0;
+                                    $clonedRoll->inv_yds = $rollData['actual_qty'] - ($rollData['transfer_qty'] ?? 0);
                                     $clonedRoll->inv_mtr =  round($clonedRoll->inv_yds * 0.9144,2);
-                                    $clonedRoll->act_yds = $rollData['actual_qty'] - ($rollData['transfer_qty'] ?? 0);
+                                    $clonedRoll->act_yds = null;
                                     $clonedRoll->created_at = $cloneDate;
                                     $clonedRoll->updated_at = $cloneDate;
                                     $clonedRoll->ref_fcr_id = $roll->id;

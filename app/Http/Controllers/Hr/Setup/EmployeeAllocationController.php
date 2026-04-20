@@ -558,6 +558,8 @@ class EmployeeAllocationController extends Controller
             $dates = $request->dates ?? [];
 
             $bill_date = $request->bill_date;
+            $half = $request->half;
+            $half_date = $request->half_date;
 
             // Calculate average efficiency
             $totalEfficiency = array_sum(array_column($efficiencyData, 'avg_efficiency'));
@@ -589,6 +591,8 @@ class EmployeeAllocationController extends Controller
                 'buyers' => $buyers,
                 'style_nos' => $style_nos,
                 'bill_date' => $bill_date,
+                'half' => $half,
+                'half_date' => $half_date,
                 'created_by' => auth()->id() ?? 1,
                 'updated_at' => now(),
                 'efficiency_info' => json_encode($efficiencyData),
@@ -1494,6 +1498,8 @@ class EmployeeAllocationController extends Controller
                 'hlil.line_id',
                 'hl.hr_line_name',
                 'hl.serial',
+                'hlil.half_date',
+                'hlil.half',
                 DB::raw("CASE 
                     WHEN hl.opr_id = 2 THEN 'Sewing' 
                     WHEN hl.opr_id = 3 THEN 'Finishing' 
@@ -1517,59 +1523,15 @@ class EmployeeAllocationController extends Controller
 
         if ($request->filled('date')) {
 
-            $date  = $request->date;
-            $half  = $request->get('half', 'all');
+            $date = $request->date; // format: YYYY-MM
+            $half = $request->get('half', 'all');
 
-            [$year, $month] = explode('-', $date);
-            $currentMonth = "{$year}-{$month}";
+            // Exact match (since DB stores YYYY-MM)
+            $query->where('hlil.half_date', $date);
 
-            // Extract 3 dates separately
-            $d1 = "STR_TO_DATE(SUBSTRING_INDEX(hlil.dates, ',', 1), '%Y-%m-%d')";
-            $d2 = "STR_TO_DATE(SUBSTRING_INDEX(SUBSTRING_INDEX(hlil.dates, ',', 2), ',', -1), '%Y-%m-%d')";
-            $d3 = "STR_TO_DATE(SUBSTRING_INDEX(hlil.dates, ',', -1), '%Y-%m-%d')";
-
-            // Count how many dates belong to selected month
-            $monthMatchCount = "
-                (
-                    (DATE_FORMAT($d1, '%Y-%m') = '{$currentMonth}') +
-                    (DATE_FORMAT($d2, '%Y-%m') = '{$currentMonth}') +
-                    (DATE_FORMAT($d3, '%Y-%m') = '{$currentMonth}')
-                )
-            ";
-
-            // Majority condition (at least 2 dates)
-            $query->whereRaw("$monthMatchCount >= 2");
-
-            // HALF LOGIC
-            if ($half == 'first') {
-
-                $query->whereRaw("
-                    (
-                        (DATE_FORMAT($d1, '%Y-%m') = '{$currentMonth}' AND DAY($d1) BETWEEN 1 AND 15) OR
-                        (DATE_FORMAT($d2, '%Y-%m') = '{$currentMonth}' AND DAY($d2) BETWEEN 1 AND 15) OR
-                        (DATE_FORMAT($d3, '%Y-%m') = '{$currentMonth}' AND DAY($d3) BETWEEN 1 AND 15)
-                    )
-                ");
-
-            } elseif ($half == 'second') {
-
-                // Must be in month AND not in first half
-                $query->whereRaw("
-                    (
-                        (DATE_FORMAT($d1, '%Y-%m') = '{$currentMonth}' AND DAY($d1) BETWEEN 16 AND 31) OR
-                        (DATE_FORMAT($d2, '%Y-%m') = '{$currentMonth}' AND DAY($d2) BETWEEN 16 AND 31) OR
-                        (DATE_FORMAT($d3, '%Y-%m') = '{$currentMonth}' AND DAY($d3) BETWEEN 16 AND 31)
-                    )
-                ");
-
-                // Exclude if any first-half exists (priority)
-                $query->whereRaw("
-                    NOT (
-                        (DATE_FORMAT($d1, '%Y-%m') = '{$currentMonth}' AND DAY($d1) BETWEEN 1 AND 15) OR
-                        (DATE_FORMAT($d2, '%Y-%m') = '{$currentMonth}' AND DAY($d2) BETWEEN 1 AND 15) OR
-                        (DATE_FORMAT($d3, '%Y-%m') = '{$currentMonth}' AND DAY($d3) BETWEEN 1 AND 15)
-                    )
-                ");
+            // Half filter
+            if ($half == '1' || $half == '2') {
+                $query->where('hlil.half', (int) $half);
             }
         }
 

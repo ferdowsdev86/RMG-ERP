@@ -354,14 +354,12 @@
                                 </div>
 
                                 <div class="col-md-3">
-                                    <div class="filter-label">Half (Optional)</div>
+                                    <div class="filter-label">Half</div>
                                     <select name="half" class="filter-select" id="half">
                                         <option value="all" {{ request('half') == 'all' ? 'selected' : '' }}>All
                                         </option>
-                                        <option value="first" {{ request('half') == 'first' ? 'selected' : '' }}>1st Half
-                                            (1st - 15th)</option>
-                                        <option value="second" {{ request('half') == 'second' ? 'selected' : '' }}>2nd Half
-                                            (16th - End)</option>
+                                        <option value="1" {{ request('half') == '1' ? 'selected' : '' }}>1st</option>
+                                        <option value="2" {{ request('half') == '2' ? 'selected' : '' }}>2nd</option>
                                     </select>
                                 </div>
 

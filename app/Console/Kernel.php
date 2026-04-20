@@ -160,7 +160,7 @@ class Kernel extends ConsoleKernel
             ->dailyAt('6:00');
         $schedule->command('generate:monthly-fabric-transaction')
             ->monthlyOn(1, '04:00');
-        $schedule->command('generate:daily-fabric-closing')->dailyAt('2:30');
+        $schedule->command('generate:daily-fabric-closing')->dailyAt('23:55');
         $schedule->command('wash-balance:alert')->dailyAt('5:30');
         $schedule->command('email:stock-report')->dailyAt('8:00');
         $schedule->command('command:order-log')->dailyAt('7:55');

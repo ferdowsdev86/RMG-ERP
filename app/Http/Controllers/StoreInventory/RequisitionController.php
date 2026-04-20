@@ -1724,6 +1724,7 @@ class RequisitionController extends Controller
                 ->whereIn('inv.roll_stage', [1,99])
                 ->where('inv.item_id', $ordClrExp[3])
                 ->where('inv.clr_id', $ordClrExp[2]);
+
             if($ordClrExp[5] == 4){
                 $rollDetailsQuery->addSelect(DB::raw("CONCAT_WS('-', f.shrinkage_group, CASE WHEN f.act_width > 0 THEN f.act_width ELSE f.inv_width END, IFNULL(f.shade, '')) as shrinkage_width"));
             }else{
@@ -1761,7 +1762,8 @@ class RequisitionController extends Controller
                 )
                 ->leftJoin('mbm_store_inventory.st_requisition_details as srd', 'sr.id', '=', 'srd.requisition_id')
                 ->where('sr.requisition_type', $ordClrExp[5])
-                ->where('sr.delivery_status', '!=', 1);
+                ->where('srd.item_id', $ordClrExp[3]);
+                // ->where('sr.delivery_status', '!=', 1);
             /*if($ordClrExp[5] == 4){
                 $reqQuery->addSelect(DB::raw("CONCAT_WS('-', srd.shrinkage, srd.width, IFNULL(srd.shade, '')) as shrinkage_width"));
             }else{
@@ -1821,28 +1823,7 @@ class RequisitionController extends Controller
                 ->unique()
                 ->values();
 
-            /*if(count($getReqRoll) > 0) {
-                $reqArt = DB::table('mbm_store_inventory.st_inventory')
-                    ->whereIn('roll', $getReqRoll)
-                    ->whereNotNull('art_id')
-                    ->where('art_id', '>', 0)
-                    ->distinct()
-                    ->pluck('art_id');
-
-                if ($reqArt->isNotEmpty()) {
-                    $rollDetails = collect($rollDetails)->whereIn('art_id', $reqArt->toArray());
-                }
-            }*/
-
-            // get issue
-            // $chunkSize = 100;
-            // $getIssueRoll = collect();
-            // foreach (array_chunk($getRolls, $chunkSize) as $chunk) {
-            //     $chunkData = DB::table('mbm_store_inventory.st_issue_roll as si')
-            //         ->whereIn('si.roll_no', $chunk)
-            //         ->pluck('roll_no', 'roll_no');
-            //     $getIssueRoll = $getIssueRoll->union($chunkData);
-            // }
+            
             $getIssue = DB::table('mbm_store_inventory.st_issue_details as sid')
                 ->select('qty_seg')
                 ->where('sid.order_id', $ordClrExp[1])
@@ -1869,6 +1850,7 @@ class RequisitionController extends Controller
                 ->where('mr_order_entry_order_id', $ordClrExp[1])
                 ->where('clr_id', $ordClrExp[2])
                 ->sum('po_qty')??0;
+            // dd($rollDetails);
             $rollDetails = collect($rollDetails)->map(function($roll)use($getIssueRoll, $reqRolls, $reqShrinkWidth){
                 $roll->status = '';
                 $roll->req_status = 'No';
@@ -1908,7 +1890,7 @@ class RequisitionController extends Controller
             if($ordClrExp[5] != 5) {
                 $rollDetails = collect($rollDetails)->whereIn('req_shrinkage_width', $getShrinkWid);
             }
-            if($ordClrExp[5] != 2){
+            /*if($ordClrExp[5] != 2){
                 $requisitionsGroup = collect($requisitions);
                 $getGateInInfo->avg_consumption = round(collect($requisitionsGroup)->avg('approved_consumption'), 2)??0;
                 $getGateInInfo->requisition_qty = round(collect($requisitionsGroup)->sum('total_require_qty'))??0;
@@ -1935,7 +1917,13 @@ class RequisitionController extends Controller
                 $getGateInInfo->requisition_qty = round(collect($rollDetails)->where('req_status', 'Yes')->sum('req_qty'), 2)??0;
                 $getGateInInfo->total_issue = round(collect($rollDetails)->sum('issue_qty'),2)??0;
                 $getGateInInfo->requisition_base_issue = round(collect($requisitionsGroup)->sum('issued_qty'), 2)??0;
-            }
+            }*/
+
+            $requisitionsGroup = collect($requisitions);
+            $getGateInInfo->avg_consumption = round(collect($requisitionsGroup)->avg('approved_consumption'), 2)??0;
+            $getGateInInfo->requisition_qty = round(collect($requisitionsGroup)->sum('total_require_qty'))??0;
+            $getGateInInfo->total_issue = round(collect($requisitionsGroup)->sum('total_issue_qty'),2)??0;
+            $getGateInInfo->requisition_base_issue = $getGateInInfo->total_issue;
 
             $getGateInInfo->total_req = $getGateInInfo->clr_qty > 0?round($getGateInInfo->clr_qty*$getGateInInfo->avg_consumption,2):$getGateInInfo->requisition_qty;
 

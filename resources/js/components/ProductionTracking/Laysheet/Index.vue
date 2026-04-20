@@ -104,7 +104,7 @@
                                                         <template v-else-if="index == 10">
                                                             <input type="text" name="filter" id="filter_category" v-model="options.filter.cut_no" class="form-control" autocomplete="off" :placeholder="column.title" style="background: white;width:85px;" />
                                                         </template>
-                                                        <template v-else-if="index == 13">
+                                                        <template v-else-if="index == 14">
                                                             <div class="btn-group column-hide-show" role="group">
                                                                 <a id="per-page-dropdown" type="button" class="dropdown-toggle" data-toggle="dropdown" aria-haspopup="true" aria-expanded="false">
                                                                     {{ column.title }} <i class="fa fa-calendar"></i>
@@ -133,7 +133,7 @@
                                                                 </div>
                                                             </div>
                                                         </template>
-                                                        <template v-else-if="index == 14">
+                                                        <template v-else-if="index == 15">
                                                             <v-select v-model="options.filter.status"
                                                                 :options="laysheet_status"
                                                                 label="key"
@@ -186,7 +186,7 @@
                                                                 {{ JSON.parse(row.order_data).length > 0 ? JSON.parse(row.order_data).reduce((total,item) => parseInt(total) + parseInt(item.order_qty||0),0) : 0 }}
                                                             </template>
                                                             <template v-else-if="column.key == 'clr_name'">
-                                                                {{ JSON.parse(row.clr_data).length > 0 ? JSON.parse(row.clr_data).map(item => item.clr_name+' | '+item.clr_addt_name).join(', ') : '' }}
+                                                                {{ JSON.parse(row.clr_data).length > 0 ? JSON.parse(row.clr_data).map(item => item.clr_name+(item.clr_addt_name ? ` (${item.clr_addt_name})` : '')).join(', ') : '' }}
 
                                                             </template>
                                                             <template v-else-if="column.key == 'b_name'">
@@ -411,7 +411,7 @@
                                     <span aria-hidden="true">&times;</span>
                                 </button>
                             </div>
-                            <div class="col-md-9 text-right p-0" style="display: flex;justify-content: end;">
+                            <div class="col-md-9 text-right p-0" style="display: flex;justify-content: end;align-items: center;">
                                 <strong>{{ fields.st_ls }}</strong>
                                 <div class="form-group has-float-label has-required mr-2">
                                     <input type="date" class="form-control bg-white font-weight-bold text-right"
@@ -464,6 +464,9 @@
                                             </button>
                                             </div>
                                         </div>
+                                        <div class="col-md-12 pt-0">
+                                            <strong class="text-danger">(*) চিহ্নিত ফিল্ডগুলো পূরণ করা বাধ্যতামূলক।</strong>
+                                        </div>
                                         <div class="col-md-10 col-lg-8 pr-0 pt-0">
                                             <div class="form-group has-float-label has-required">
                                                 <v-select v-model="fields.cpm_id" :disabled="fields.id ? true : false" :filterable="true"
@@ -474,7 +477,7 @@
                                                         Type to search Order No. ...
                                                     </template>
                                                 </v-select>
-                                                <label for="order_id">Order No.</label>
+                                                <label for="order_id" class="fs-11">Order No.</label>
                                                 <small v-if="errors.order_id"
                                                     class="text-danger">{{errors.order_id[0]}}</small>
                                             </div>
@@ -482,7 +485,7 @@
 
                                         <div class="col-md-2 col-lg-2 pr-0 pt-0">
                                             <div class="form-group has-float-label has-required">
-                                                <template v-if="fields.id">
+                                                <template v-if="fields.id && modalType === 'Edit'">
                                                     <input type="text" class="form-control" id="cut_no"
                                                     :value="fields.cut_no" readonly />
                                                 </template>
@@ -496,7 +499,7 @@
                                                     </v-select>
                                                 </template>
 
-                                                <label for="cut_plan">Marker No.</label>
+                                                <label for="cut_plan" class="fs-11">Marker No.</label>
                                                 <small v-if="errors.cut_plan"
                                                     class="text-danger">{{errors.cut_plan[0]}}</small>
                                             </div>
@@ -507,7 +510,7 @@
                                                 <input type="text" class="form-control" id="table_no"
                                                     :value="fields.cp_table_id ? attributes.cutting_tables[fields.cp_table_id].type : null"
                                                     autocomplete="off" />
-                                                <label for="table_no">Table</label>
+                                                <label for="table_no" class="fs-11">Table</label>
                                                 <small v-if="errors.table_no"
                                                     class="text-danger">{{ errors.table_no[0] }}</small>
                                             </div>
@@ -517,7 +520,7 @@
                                                 <input type="text" class="form-control" id="table_width"
                                                     :value="fields.cp_table_id ? attributes.cutting_tables[fields.cp_table_id].width : null"
                                                     autocomplete="off" />
-                                                <label for="table_width">Table Width</label>
+                                                <label for="table_width" class="fs-11">Table Width</label>
                                                 <small v-if="errors.table_width"
                                                     class="text-danger">{{ errors.table_no[0] }}</small>
                                             </div>
@@ -526,34 +529,34 @@
                                             <div class="form-group has-float-label" style="margin-bottom: 0px;">
                                                 <input type="number" class="form-control" id="consumption"
                                                     v-model="fields.consumption" autocomplete="off" />
-                                                <label for="consumption">Consumption</label>
+                                                <label for="consumption" class="fs-11">Consumption</label>
                                                 <small v-if="errors.consumption"
                                                     class="text-danger">{{ errors.consumption[0] }}</small>
                                             </div>
                                         </div>
 
                                         <div class="col-md-2 col-lg-1 pr-0 pt-0">
-                                            <div class="form-group has-float-label" style="margin-bottom: 0px;">
+                                            <div class="form-group has-float-label has-required" style="margin-bottom: 0px;">
                                                 <input type="number" class="form-control" id="marker_width"
                                                     v-model="fields.marker_width" autocomplete="off" />
-                                                <label for="marker_width">Marker Width</label>
+                                                <label for="marker_width" class="fs-11">Marker Width</label>
                                                 <small v-if="errors.marker_width"
                                                     class="text-danger">{{ errors.marker_width[0] }}</small>
                                             </div>
                                         </div>
                                         <div class="col-md-2 col-lg-1 pr-0 pt-0">
-                                            <div class="form-group has-float-label" style="margin-bottom: 0px;">
+                                            <div class="form-group has-float-label has-required" style="margin-bottom: 0px;">
                                                 <input type="number" class="form-control" id="marker_efficiency"
                                                     v-model="fields.marker_efficiency" autocomplete="off" />
-                                                <label for="marker_efficiency">Marker Efficiency</label>
+                                                <label for="marker_efficiency" class="fs-11">Marker Efficiency</label>
                                                 <small v-if="errors.marker_efficiency"
                                                     class="text-danger">{{ errors.marker_efficiency[0] }}</small>
                                             </div>
                                         </div>
                                         <div class="col-md-4 col-lg-2 pr-0 pt-0">
-                                            <div class="form-group has-float-label"
+                                            <div class="form-group has-float-label has-required"
                                                 style="margin-bottom: 0px;padding-top: 4px;">
-                                                <label for="marker_length">Marker Length</label>
+                                                <label for="marker_length" class="fs-11">Marker Length</label>
                                                 <div class="custom-input-div">
                                                     <div style="position: relative;margin-right: 5px;">
                                                         <input type="number" class="form-control" id="marker_length"
@@ -571,9 +574,9 @@
                                             </div>
                                         </div>
                                         <div class="col-md-4 col-lg-2 pr-0 pt-0">
-                                            <div class="form-group has-float-label"
+                                            <div class="form-group has-float-label has-required"
                                                 style="margin-bottom: 0px;padding-top: 4px;">
-                                                <label for="marker_length">Lay Length</label>
+                                                <label for="marker_length" class="fs-11">Lay Length</label>
                                                 <div class="custom-input-div">
                                                     <div style="position: relative;margin-right: 5px;">
                                                         <input type="text" class="form-control" id="marker_length"
@@ -592,7 +595,7 @@
                                             <div class="form-group has-float-label" style="margin-bottom: 0px;">
                                                 <input type="text" class="form-control" id="pattern_group"
                                                     v-model="fields.pattern_group" autocomplete="off" />
-                                                <label for="pattern_group">Pattern Group</label>
+                                                <label for="pattern_group" class="fs-11">Pattern Group</label>
                                                 <small v-if="errors.pattern_group"
                                                     class="text-danger">{{ errors.pattern_group[0] }}</small>
                                             </div>
@@ -601,7 +604,7 @@
                                             <div class="form-group has-float-label" style="margin-bottom: 0px;">
                                                 <input type="text" class="form-control" id="sg_group" readonly
                                                     :value="fields.sg_group.join('+')" autocomplete="off" />
-                                                <label for="sg_group">S.G. Group</label>
+                                                <label for="sg_group" class="fs-11">S.G. Group</label>
                                                 <small v-if="errors.sg_group"
                                                     class="text-danger">{{ errors.sg_group[0] }}</small>
                                             </div>
@@ -610,20 +613,20 @@
                                             <div class="form-group has-float-label" style="margin-bottom: 0px;">
                                                 <input type="text" class="form-control" id="parimeter"
                                                     v-model="fields.parimeter" autocomplete="off" />
-                                                <label for="parimeter">Parimeter</label>
+                                                <label for="parimeter" class="fs-11">Parimeter</label>
                                                 <small v-if="errors.parimeter"
                                                     class="text-danger">{{ errors.parimeter[0] }}</small>
                                             </div>
                                         </div>
                                         <div class="col-md-2 col-lg-1 pr-0 pt-0">
-                                            <div class="form-group has-float-label" style="margin-bottom: 0px;">
+                                            <div class="form-group has-float-label has-required" style="margin-bottom: 0px;">
                                                 <div class="custom-input-div">
                                                     <input type="radio" id="shade_type_1"
                                                     v-model="fields.shade_type" autocomplete="off" value="1" /> Twill
                                                     <input type="radio" id="shade_type_2" class="ml-3"
                                                     v-model="fields.shade_type" autocomplete="off" value="2" /> Cot
                                                 </div>
-                                                <label for="parimeter">Lay Type</label>
+                                                <label for="parimeter" class="fs-11">Lay Type</label>
                                             </div>
                                         </div>
                                         <div class="col-md-2 col-lg-1 pr-0 pt-0">
@@ -635,7 +638,7 @@
                                                                 placeholder="Marker Type"
                                                                 style="font-weight: normal;color: #758489;">
                                                             </v-select>
-                                                <label for="parimeter">Marker Type</label>
+                                                <label for="parimeter" class="fs-11">Marker Type</label>
                                             </div>
                                         </div>
 
@@ -754,16 +757,18 @@
                                                         <td colspan="4" class="text-center"><b>Total</b></td>
                                                         <td class="text-center"><b>{{ fields.total_fabric_qty }}</b></td>
                                                         <td class="text-center"><b>{{ fields.total_lay }}</b></td>
-                                                        <td class="text-center"><b>Planned Plys: {{ fields.marker_total_plies }}</b></td>
+                                                        <td class="text-center"><b></b></td>
                                                         <td class="text-center"><b>{{ fields.total_fabric_used_qty }}</b></td>
                                                         <td class="text-center"><b>{{ fields.total_fabric_remaining_qty }}</b></td>
                                                         <td class="text-center"><b>{{ fields.total_fabric_short_qty }}</b></td>
                                                         <td></td>
                                                     </tr>
                                                     <tr class="text-center sticky-2">
-                                                        <th><button class="btn btn-sm btn-outline-danger" type="button"
+                                                        <th>
+                                                            <!-- <button class="btn btn-sm btn-outline-danger" type="button"
                                                                 @click="removeAllRolls()"><i
-                                                                    class="fa fa-trash"></i></button></th>
+                                                                    class="fa fa-trash"></i></button> -->
+                                                        </th>
                                                         <th>SL</th>
                                                         <th>Roll No</th>
                                                         <th>Shade</th>
@@ -782,10 +787,10 @@
                                                         <tr v-for="(roll,i) in fields.rolls" :key="i">
                                                             <td class="text-center">
                                                                 <div class="d-flex justify-content-between">
-                                                                    <button type="button"
+                                                                    <button type="button" :disabled="(rollBtnDisable && i===rollIndex) || (sameRollFirstIndex.includes(i))"
                                                                     class="btn btn-sm btn-outline-warning mr-2" title="Reuse Roll"
                                                                     @click="reuseRoll(roll,i)"><i class="fa fa-arrow-circle-o-down"></i></button>
-                                                                <button type="button" title="Remove Roll"
+                                                                <button type="button" title="Remove Roll" :disabled="(rollBtnDisable && i===rollIndex) || (sameRollFirstIndex.includes(i))"
                                                                     class="btn btn-sm btn-outline-danger"
                                                                     @click="removeRoll(roll,i)"><i
                                                                         class="fa fa-trash"></i></button>
@@ -799,16 +804,16 @@
                                                             <td class="text-center">
                                                                 <div class="d-flex">
                                                                     <button type="button"
-                                                                        class="btn btn-outline-danger btn-sm"
+                                                                        class="btn btn-outline-danger btn-sm" 
                                                                         @click="(roll.lay > 0 ? roll.lay-- : 0);calculateRollData(roll)"
-                                                                        :disabled="parseInt(roll.lay) === 0 ? true : false"><i
+                                                                        :disabled="parseInt(roll.lay) === 0 || sameRollFirstIndex.includes(i) ? true : false"><i
                                                                             class="fa fa-chevron-down"></i></button>
                                                                     <input type="number" v-model="roll.lay"
-                                                                        class="form-control text-center"
+                                                                        class="form-control text-center" :disabled="sameRollFirstIndex.includes(i)"
                                                                         @input="calculateRollData(roll)"
                                                                         :id="`lay_${i}`"
                                                                         style="width: 80px;margin:0 3px;">
-                                                                    <button type="button"
+                                                                    <button type="button" :disabled="sameRollFirstIndex.includes(i)"
                                                                         class="btn btn-outline-success btn-sm"
                                                                         @click="roll.lay++;calculateRollData(roll)"><i
                                                                             class="fa fa-chevron-up"></i></button>
@@ -818,7 +823,7 @@
                                                             <td class="text-center">{{ roll.used_qty }}</td>
                                                             <td class="text-center">
                                                                 <input type="number" v-model.number="roll.remaining_qty"
-                                                                        class="form-control text-center"
+                                                                        class="form-control text-center" :disabled="sameRollFirstIndex.includes(i)"
                                                                         @input="calculateRollUsedData(roll)"
                                                                         :id="`remaining_qty_${i}`" :min="0"
                                                                         style="width: 150px;margin:0 3px;">
@@ -835,8 +840,7 @@
                                                     </template>
                                                     <template v-else>
                                                         <tr>
-                                                            <td colspan="12" class="text-center text-danger">No Roll
-                                                                Selected</td>
+                                                            <td colspan="12" class="text-center text-danger">কোনো রোল নির্বাচিত হয়নি</td>
                                                         </tr>
                                                     </template>
                                                 </tbody>
@@ -870,12 +874,14 @@
                                     <i class="las la-chevron-left"></i>
                                 </a>
                                 <h5 class="modal-title right-modal-title text-center capitalize" id="modal-title-right">Roll List</h5>
-                                <button type="button" class="close  text-white" data-dismiss="modal" aria-label="Close">
-                                    <span aria-hidden="true">&times;</span>
-                                </button>
+                                
                             </div>
-                            <div class="col-md-9 text-right p-0" style="display: flex;justify-content: end;">
-                                <button type="button" class="btn btn-primary btn-sm text-white" @click="confirmRolls"><i class="las la-check"></i> Confirm</button>
+                            <div class="col-md-7 p-0">
+                                <strong class="text-danger">অর্ডার/কালার বা রোলের পরিমাণে সমস্যা হলে ঠিক করে ‘Roll Refresh’ ক্লিক করুন—পেজ রিফ্রেশ দরকার নেই।</strong>
+                            </div>
+                            <div class="col-md-2 text-right p-0" style="display: flex;justify-content: end;">
+                                <button type="button" class="btn btn-success btn-sm text-white mr-3" @click="resyncRoll"><i class="fa fa-refresh"></i> Refresh Roll</button>
+                                <!-- <button type="button" class="btn btn-primary btn-sm text-white" @click="confirmRolls"><i class="las la-check"></i> Confirm</button> -->
                             </div>
                         </div>
 
@@ -890,10 +896,10 @@
                                                 <thead>
                                                     <tr class="text-center sticky-1">
                                                         <th>
-                                                            <div class="custom-control custom-checkbox">
-                                                            <input type="checkbox" class="custom-control-input" id="select_all" v-model="checkAll" @click="select_all()">
-                                                            <label class="custom-control-label" for="select_all"></label>
-                                                        </div>
+                                                            <!-- <div class="custom-control custom-checkbox">
+                                                                <input type="checkbox" class="custom-control-input" id="select_all" v-model="checkAll" @click="select_all()">
+                                                                <label class="custom-control-label" for="select_all"></label>
+                                                            </div> -->
                                                         </th>
                                                         <th>SL</th>
                                                         <th>Roll No</th>
@@ -915,15 +921,24 @@
                                                         <td colspan="2" class="text-right"><button type="button" class="btn btn-sm btn-outline-danger" @click="resetRollSearch"><i class="fa fa-undo" aria-hidden="true"></i> Reset</button></td>
                                                     </tr>
                                                     <template v-if="orderColorRollList.length > 0">
-                                                        <tr v-for="(roll,i) in orderColorRollList" :key="i">
+                                                        <tr v-for="(roll,i) in orderColorRollList" :key="i" :class="roll.temp_stage === 'yes' ? 'table-danger' : ''">
                                                             <td class="text-center">
-                                                                <div class="custom-control custom-checkbox">
-                                                                    <input type="checkbox" class="custom-control-input" :id="`select_all_${roll.roll_no}`" :checked="selectedOrderRolls.includes(roll.roll_no) ? true : false" @change="select_single_item()" v-model="selectedOrderRolls" :value="roll.roll_no">
-                                                                    <label class="custom-control-label" :for="`select_all_${roll.roll_no}`"></label>
-                                                                </div>
+                                                                
+                                                                <template v-if="addedRolls.includes(roll.roll_no)">
+                                                                    <i class="fa fa-check-square text-primary check-icon"></i>
+                                                                </template>
+                                                                <template v-else>
+                                                                    <div class="custom-control custom-checkbox" v-if="roll.temp_stage === 'no'">
+                                                                        <input type="checkbox" class="custom-control-input" :id="`select_all_${roll.roll_no}`" @change="select_single_item(roll.roll_no)">
+                                                                        <label class="custom-control-label" :for="`select_all_${roll.roll_no}`"></label>
+                                                                    </div>
+                                                                </template>
+                                                                    
+                                                                
+
                                                             </td>
                                                             <td class="text-center">{{ i+1 }}</td>
-                                                            <td class="text-center">{{ roll.roll_no }}</td>
+                                                            <td class="text-center">{{ roll.roll_no }} {{ roll.temp_stage === 'yes' ? `(এই রোলটি ব্যবহৃত হচ্ছে ${roll.roll_using_by}) দ্বারা` : '' }}</td>
                                                             <td class="text-center">{{ roll.sup_roll_no }}</td>
                                                             <td class="text-center">{{ roll.shade }}</td>
                                                             <td class="text-center">{{ roll.shrinkage_group }}</td>
@@ -984,6 +999,81 @@
         <PoSizeBreakdownReconciliation v-if="poSizeBreakdownModal" :item="view_data" @hideModal="poSizeBreakdownModal = false" />
         <RollReAllocation v-if="rollReAllocation" :attributes="attributes" @hideModal="rollReAllocation = false"></RollReAllocation>
 
+
+        <div id="right_modal_item" v-if="rollIssueModal" role="dialog" aria-labelledby="right_modal_item"
+            class="modal right fade show" aria-modal="true" style="display: block; background: rgba(0, 0, 0, 0.5)">
+            <div class="modal-dialog modal-lg right-modal-width" role="document" style="width:100% !important;">
+                <div class="modal-content">
+                    <div class="modal-header">
+                        <div class="col-md-12 d-flex p-0 m-0">
+                            <div class="col-md-5 text-left d-flex p-0">
+                                <a class="view prev_btn-job" @click="rollIssueModal = false" >
+                                    <i class="las la-chevron-left"></i>
+                                </a>
+                                <h5 class="modal-title right-modal-title text-center capitalize" id="modal-title-right">Laysheet Rolls Qty and End bit Mismatch</h5>
+                            </div>
+                            <div class="col-md-7 text-right p-0" style="display: flex;justify-content: end;">
+                                <button @click="updateRollQtyandEndbit()" type="button" class="btn btn-sm btn-primary" :disabled="btnLoader"><i v-if="btnLoader"
+                                        class="fa fa-spinner fa-spin"></i><i v-else class="las la-check"></i> Update</button>
+                            </div>
+                        </div>
+
+                    </div>
+                    <div class="modal-body" style="padding-top: 0;">
+                        <div class="col-md-12">
+                            <strong class="text-danger">আপনি এই লেইশিটটি অনুমোদন করতে পারবেন না, কারণ এটি ব্যাক করে ডাটা পরিবর্তন করা হয়েছে। এর ফলে নিচে উল্লেখিত রোলগুলোর পরিমাণ (Roll Qty) এবং অবশিষ্ট পরিমাণ (End Bit Qty)-এ সমস্যা দেখা দিয়েছে। উক্ত রোলগুলোর ডাটা সংশোধন করলে আপনি লেইশিটটি অনুমোদন করতে পারবেন।</strong>
+                        </div>
+                        <div class="col-md-12">
+                            <table class="table table-sm table-bordered">
+                                <thead>
+                                    <tr class="text-center">
+                                        <th>Roll No</th>
+                                        <th>Laysheet No</th>
+                                        <th>Roll Qty (Yds)</th>
+                                        <th>Lay</th>
+                                        <th>Used Qty (Yds)</th>
+                                        <th>End Bit Qty (Yds)</th>
+                                        <th>Access(+)/Short(-) (Yds)</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    <template v-if="Object.values(rollIssueData).length">
+                                        <template v-for="(roll,roll_no) in rollIssueData">
+                                            <tr v-for="(lr,i) in roll" :key="`${roll_no}_${i}`">
+                                                <td class="text-center" v-if="i===0" :rowspan="roll.length" style="vertical-align: top !important;">{{ roll_no }}</td>
+                                                <td class="text-center">{{ lr.ls_id }}</td>
+                                                <td class="text-center" :class="Number(lr.first_status) === 1 ? 'table-danger' : ''">
+                                                    <template v-if="i===0">{{ lr.qty }}</template>
+                                                    <template v-else>
+                                                        <input type="number" v-model="lr.qty" @input="updateRollQty(roll,i)" class="form-control bg-white text-center" :id="`${roll_no}_${i}_qty`">
+                                                    </template>
+                                                    
+                                                </td>
+                                                <td class="text-center">{{ lr.lay }}</td>
+                                                <td><input type="number" v-model="lr.used_qty" @input="updateRollQty(roll,i)" class="form-control bg-white text-center" :id="`${roll_no}_${i}_used_qty`"></input></td>
+                                                <td :class="Number(lr.last_status) === 1 ? 'table-danger' : ''"><input type="number" @input="updateRollEndBitQty(roll,i)" v-model="lr.remaining_qty" class="form-control bg-white text-center" :id="`${roll_no}_${i}_remaining_qty`"></input></td>
+                                                <td><input type="number" v-model="lr.short_qty" class="form-control bg-white text-center" :id="`${roll_no}_${i}_short_qty`"></input></td>
+
+                                            </tr>
+                                            <tr>
+                                                <td colspan="2" class="text-right"><b>{{ roll_no }} Total</b></td>
+                                                <td class="text-center"><b>{{ roll[0]?.qty }}</b></td>
+                                                <td class="text-center"><b>{{ (roll.reduce((total,{lay}) => Number(total)+Number(lay||0),0)) }}</b></td>
+                                                <td class="text-center"><b>{{ (roll.reduce((total,{used_qty}) => Number(total)+Number(used_qty||0),0)).toFixed(2) }}</b></td>
+                                                <td class="text-center"><b>{{ roll[roll.length-1]?.remaining_qty }}</b></td>
+                                                <td class="text-center"><b>
+                                                    {{ rollShortAccess(roll) }}
+                                                </b></td>
+                                            </tr>
+                                        </template>
+                                    </template>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
     </div>
 </template>
 
@@ -1227,7 +1317,7 @@ export default {
             intervalId: null,
             keepAliveInterval:null,
             orderRolls:[],
-            selectedOrderRolls:[],
+            selectedOrderRolls:null,
             checkAll:false,
             rollListModal:false,
             panelModal:false,
@@ -1245,7 +1335,18 @@ export default {
             html5QrCode: null,
             currentFacingMode: 'user',
             isScanning: false,
-            errorMessage:null
+            errorMessage:null,
+            rollIndex:null,
+            rollBtnDisable:false,
+            lockedRollIndex:[],
+            sameRollFirstIndex:[],
+            sameRoll:[],
+            orders_ids:[],
+            os_order_ids:[],
+            clr_id:[],
+            rollIssueModal:false,
+            rollIssueData:[],
+            rollIssueLayId:null
         };
     },
     created(){
@@ -1274,7 +1375,10 @@ export default {
             }
             return [];
         },
-
+        addedRolls()
+        {
+            return this.fields.rolls.length > 0 ? this.fields.rolls.map(roll => roll.roll_no) : [];
+        }
     },
     mounted() {
 
@@ -1357,6 +1461,11 @@ export default {
     },
 
     methods: {
+        rollShortAccess(roll)
+        {
+            const qty = (Number(roll[0]?.qty) - (Number(roll.reduce((total,{used_qty}) => Number(total)+Number(used_qty||0),0))+Number(roll[roll.length-1]?.remaining_qty))).toFixed(2);
+            return Number(qty) > 0 ? -qty : Math.abs(qty);
+        },
         toggleScanner() {
             this.isScanning = !this.isScanning;
             if (this.isScanning) {
@@ -1553,30 +1662,56 @@ export default {
         },
         rollListModalShow()
         {
+            if(!this.fields.marker_width || !this.fields.marker_efficiency || !this.fields.marker_length_yds || !this.fields.lay_length_yds || !this.fields.marker_type)
+            {
+                $.notify("তারকা (*) চিহ্নযুক্ত ইনপুট ফিল্ডগুলো আগে পূরণ করুন।","error");
+                return;
+            }
             this.resetRollSearch();
             this.checkAll = false;
             this.rollListModal = true;
-            this.selectedOrderRolls = this.fields.rolls.length > 0 ? this.fields.rolls.map(item => item.roll_no) : [];
+            this.selectedOrderRolls = null;
         },
-        select_all()
+        // select_all()
+        // {
+        //     this.checkAll = !this.checkAll;
+        //     this.selectedOrderRolls = this.checkAll && this.orderColorRollList.length > 0 ? this.orderColorRollList.map(item => item.roll_no) : [];
+        // },
+        select_single_item(roll_no)
         {
-            this.checkAll = !this.checkAll;
-            this.selectedOrderRolls = this.checkAll && this.orderColorRollList.length > 0 ? this.orderColorRollList.map(item => item.roll_no) : [];
-        },
-        select_single_item()
-        {
-            this.checkAll = this.selectedOrderRolls.length === this.orderColorRollList.length ? true : false;
-        },
-        confirmRolls()
-        {
-            if(this.selectedOrderRolls.length > 0)
-            {
+            
+                const roll_data = this.orderRolls.find(item => roll_no === item.roll_no);
+                const lastIndex = this.fields.rolls.length - 1;
+                if(this.fields.rolls.length > 1)
+                {
+                    
+                    if(Number(this.fields.rolls[lastIndex].lay) <= 0 || Number(this.fields.rolls[lastIndex].used_qty) <= 0)
+                    {
+                        $.notify(`${this.fields.rolls[lastIndex].roll_no} উক্ত রোলের লে এবং ব্যবহৃত কাপড়ের পরিমাণ উল্লেখ করুন আগে।`,'error');
+                        return;
+                    }
+                }
+                if(this.fields.rolls.length > 0 && !this.fields.id)
+                {
+                    this.rollIndex=0;
+                    this.captureLaysheetDataImmediately();
+                }else if(this.fields.rolls.length > 0 && this.fields.id){
+                    this.rollIndex = lastIndex;
+                    const lastRoll = this.fields.rolls[lastIndex];
+                    if (lastRoll && !lastRoll.id)
+                    {
+                        this.storeLaysheetRollData(lastRoll);
+                    }
+                }
+                const exists = this.fields.rolls.some(r => r.roll_no === roll_data.roll_no);
 
-                const roll_data = this.orderRolls.filter(item => this.selectedOrderRolls.includes(item.roll_no));
-                this.fields.rolls.push(...roll_data.filter(item => !this.fields.rolls.some(roll => roll.roll_no === item.roll_no)));
+                if (!exists) {
+                    this.fields.rolls.push({ ...roll_data }); // shallow copy (ok if no deep nested)
+                }
+                this.rollTempStage(this.fields.rolls[this.fields.rolls.length - 1].roll_no,'add');
                 this.calculateLay();
                 this.rollListModal = false;
-            }
+            
         },
         calculateLay()
         {
@@ -1588,9 +1723,10 @@ export default {
                     {
                         roll.lay = parseFloat(this.fields.lay_length) > 0 ? Math.floor(parseFloat(roll.qty)/parseFloat(this.fields.lay_length)) : null;
                         roll.used_qty = (parseFloat(this.fields.lay_length||0) * parseFloat(roll.lay||0)).toFixed(2);
+                        if(Number(roll.used_qty) <= 0) return;
                         roll.remaining_qty = parseFloat(roll.qty||0) - parseFloat(roll.used_qty||0) > 0 ? (parseFloat(roll.qty||0) - parseFloat(roll.used_qty||0)).toFixed(2) : 0;
                         const short_qty = parseFloat(roll.qty||0) - (parseFloat(roll.used_qty||0) + parseFloat(roll.remaining_qty||0));
-                        roll.short_qty = parseFloat(short_qty) > 0 ? -short_qty : Math.abs(short_qty);
+                        roll.short_qty = parseFloat(short_qty) > 0 ? -Number(short_qty).toFixed(2) : Number(Math.abs(short_qty)).toFixed(2);
                     }
 
                 });
@@ -1655,6 +1791,7 @@ export default {
             this.dialog = true;
         },
         addItem(){
+            this.errorMessage = null;
             this.loading = false;
             this.btnLoader = this.btnDisable = false;
             this.resetForm();
@@ -1663,7 +1800,7 @@ export default {
             this.modalType = 'Add';
             this.modalTitle = `Laysheet`;
             this.editIndex = '';
-
+            
         },
         startClock() {
             this.updateClock(); // Initial update
@@ -1690,12 +1827,21 @@ export default {
 
         },
         hideEntryModal() {
-            if(confirm("Are you sure to close this window?"))
+            this.errorMessage = null;
+            const lastIndex = this.fields.rolls.length-1;
+            const roll_info = this.fields.rolls[lastIndex];
+            if(roll_info && !roll_info.id)
             {
-                this.dialog = false;
-                this.stopClock();
-                clearInterval(this.keepAliveInterval);
+                this.errorMessage = `আপনি এই লে-শিটে কিছু তথ্য পরিবর্তন করেছেন। দয়া করে আগে লে-শিটের তথ্য সেভ করুন।`;
+            }else{
+                if(confirm("আপনি কি নিশ্চিত এই উইন্ডোটি বন্ধ করতে চান?"))
+                {
+                    this.dialog = false;
+                    this.stopClock();
+                    clearInterval(this.keepAliveInterval);
+                }
             }
+            
         },
         onOrderSearch(search, loading)
         {
@@ -1824,6 +1970,45 @@ export default {
                 return Promise.resolve(); // Always return a promise
             }
         },
+        resyncRoll()
+        {
+            if(this.fields.cpm_id)
+            {
+                return new Promise((resolve, reject) =>  {
+                    this.orderRolls = [];
+                    this.checkAll = false;
+                    const order = this.order_list.find(o => parseInt(o.cpm_id) === parseInt(this.fields.cpm_id));
+                    if(this.modalType === 'Add')
+                    {
+                        axios.post(`/production/order-color-issued-rolls`, {order_ids:order.order_ids,os_order_ids:order.os_order_ids,clr_id:order.clr_id})
+                                    .then((response) => {
+                                        this.orderRolls = response.data;
+                                        resolve();
+                                    })
+                                    .catch((error) => {
+                                        console.log(error);
+                                        this.errors = true;
+                                        reject(error);
+                                    });
+                    }else{
+                        axios.post(`/production/order-color-issued-rolls`, {order_ids:this.order_ids,os_order_ids:this.os_order_ids,clr_id:this.clr_id})
+                                    .then((response) => {
+                                        this.orderRolls = response.data;
+                                        resolve();
+                                    })
+                                    .catch((error) => {
+                                        console.log(error);
+                                        this.errors = true;
+                                        reject(error);
+                                    });
+                    }
+                    
+
+                });
+            }else {
+                return Promise.resolve(); // Always return a promise
+            }
+        },
 
         markerLengthCalculation()
         {
@@ -1856,8 +2041,10 @@ export default {
 
         removeAllRolls()
         {
+            if(fields.rolls.length === 0) return;
             if(confirm("Are you sure to remove all rolls?"))
             {
+                this.bulkRemoveRollTempStage();
                 this.fields.rolls = [];
                 this.orderRolls.forEach(roll => {
                     roll.lay = null;
@@ -1869,10 +2056,33 @@ export default {
                 this.calculateTotal();
             }
         },
-        reuseRoll(roll)
+        reuseRoll(roll,index)
         {
+            if(Number(roll.lay) <= 0 || Number(roll.used_qty) <= 0)
+            {
+                $.notify(`অনুগ্রহ করে ${roll.roll_no} এই রোলের লে (lay) এবং ব্যবহৃত কাপড়ের পরিমাণ উল্লেখ করুন।`,'error');
+                return;
+            }
+            if(Number(roll.remaining_qty) <= 0)
+            {
+                $.notify(`${roll.roll_no} এই রোলে আর কোনো কাপড় অবশিষ্ট নেই`,'error');
+                return;
+            }
+            const lastIndex = this.fields.rolls.length - 1;
+            if(this.fields.rolls.length > 0 && !this.fields.id)
+            {
+                this.rollIndex = 0;
+                this.captureLaysheetDataImmediately();
+            }else if(this.fields.rolls.length > 0 && this.fields.id){
+                this.rollIndex = lastIndex;
+                const lastRoll = this.fields.rolls[lastIndex];
+                if (lastRoll && !lastRoll.id)
+                {
+                    this.storeLaysheetRollData(lastRoll);
+                }
+            }
             let rollData = JSON.parse(JSON.stringify(roll));
-            rollData.id = null;
+            
             rollData.qty=roll.remaining_qty;
             rollData.lay=null;
             rollData.used_qty=null;
@@ -1899,35 +2109,61 @@ export default {
             rollData.os_order_code = null;
             rollData.part_replace_history = null;
             rollData.total_panel = null;
+            rollData.id = null;
+            delete rollData.id;
+            console.log(rollData);
+            
             this.fields.rolls.push(rollData);
+            this.sameRollFirstIndex.push(index);
             this.calculateLay();
         },
         removeRoll(roll,index)
         {
             if(confirm(`Are you sure to remove roll ${roll.roll_no}?`))
             {
+                this.rollTempStage(roll.roll_no,'delete');
+                const roll_info = this.fields.rolls[index];
+                if(roll_info && roll_info.id)
+                {
+                    console.log(index,roll_info);
+                    
+                    this.rollIndex = index;
+                    this.removeRollFromLaysheet(roll_info);
+                }
                 this.fields.rolls.splice(index,1);
+
+                // 🔥 Check remaining same roll count
+                const remainingSameRolls = this.fields.rolls.filter(item => item.roll_no === roll.roll_no);
+
+                // 👉 If only 1 left → it's original → unlock it
+                if(remainingSameRolls.length === 1)
+                {
+                    const originalIndex = this.sameRollFirstIndex.findIndex(i => {
+                        return this.fields.rolls[i]?.roll_no === roll.roll_no;
+                    });
+
+                    if(originalIndex !== -1)
+                    {
+                        this.sameRollFirstIndex.splice(originalIndex, 1);
+                    }
+                }
+                
                 let rollIndex = this.orderRolls.findIndex(item => item.roll_no === roll.roll_no);
-                this.orderRolls[rollIndex].lay = null;
-                this.orderRolls[rollIndex].used_qty = null;
-                this.orderRolls[rollIndex].remaining_qty = null;
-                this.orderRolls[rollIndex].short_qty = null;
-                this.orderRolls[rollIndex].remarks = null;
+                if(rollIndex !== -1)
+                {
+                    this.orderRolls[rollIndex].lay = null;
+                    this.orderRolls[rollIndex].used_qty = null;
+                    this.orderRolls[rollIndex].remaining_qty = null;
+                    this.orderRolls[rollIndex].short_qty = null;
+                    this.orderRolls[rollIndex].remarks = null;
+                }
+                
                 this.calculateTotal();
+                setTimeout(() => {
+                    this.resyncRoll();
+                }, 1000);
             }
         },
-
-        // calculateRollUsedData(roll)
-        // {
-        //     if(parseFloat(roll.remaining_qty) < 0)
-        //     {
-        //         roll.remaining_qty = 0;
-
-        //     }
-        //     const short_qty = (parseFloat(roll.qty||0) - (parseFloat(roll.used_qty||0) + parseFloat(roll.remaining_qty||0))).toFixed(2);
-        //     roll.short_qty = parseFloat(short_qty) > 0 ? -short_qty : Math.abs(short_qty);
-        //     this.calculateTotal();
-        // },
 
         calculateRollUsedData(roll)
         {
@@ -1945,31 +2181,22 @@ export default {
             const max_qty = parseFloat(roll.qty||0) + (parseFloat(roll.qty||0) * 0.2);
             if(parseFloat(total_qty) > parseFloat(max_qty))
             {
-                $.notify(`Maximum allowed qty is ${max_qty}`,'error');
+                $.notify(`${roll.roll_no} সর্বোচ্চ অনুমোদিত পরিমাণ হচ্ছে ${(max_qty).toFixed(2)}`,'error');
                 roll.remaining_qty = (parseFloat(roll.qty||0) - parseFloat(roll.used_qty||0)).toFixed(2);
+                if(Number(roll.remaining_qty) < 0)
+                {
+                    roll.remaining_qty = 0;
+                }
                 roll.short_qty = null;
                 this.calculateTotal();
                 // this.debounceUpdateRollEndBit(roll,'update');
                 return;
             }
-            roll.short_qty = parseFloat(short_qty) > 0 ? -short_qty : Math.abs(short_qty);
+            roll.short_qty = parseFloat(short_qty) > 0 ? -Number(short_qty).toFixed(2) : Number(Math.abs(short_qty)).toFixed(2);
             this.calculateTotal();
             // this.debounceUpdateRollEndBit(roll,'update');
         },
 
-        // calculateRollData(roll)
-        // {
-        //     roll.used_qty = (parseFloat(this.fields.lay_length||0) * parseFloat(roll.lay||0)).toFixed(2);
-        //     roll.remaining_qty = parseFloat(roll.qty||0) - parseFloat(roll.used_qty||0) > 0 ? (parseFloat(roll.qty||0) - parseFloat(roll.used_qty||0)).toFixed(2) : 0;
-        //     const short_qty = (parseFloat(roll.qty||0) - (parseFloat(roll.used_qty||0) + parseFloat(roll.remaining_qty||0))).toFixed(2);
-        //     roll.short_qty = parseFloat(short_qty) > 0 ? -short_qty : Math.abs(short_qty);
-        //     let ttl_lay = 0;
-        //     this.fields.rolls.forEach(roll => {
-        //         ttl_lay += parseInt(roll.lay||0);
-        //         roll.total_lay = ttl_lay;
-        //     });
-        //     this.calculateTotal();
-        // },
         calculateRollData(roll)
         {
             roll.used_qty = (parseFloat(this.fields.lay_length||0) * parseFloat(roll.lay||0)).toFixed(2);
@@ -1992,7 +2219,7 @@ export default {
                 this.calculateTotal();
                 return;
             }
-            roll.short_qty = parseFloat(short_qty) > 0 ? -short_qty : Math.abs(short_qty);
+            roll.short_qty = parseFloat(short_qty) > 0 ? -Number(short_qty).toFixed(2) : Number(Math.abs(short_qty)).toFixed(2);
             let ttl_lay = 0;
             this.fields.rolls.forEach(roll => {
                 ttl_lay += parseInt(roll.lay||0);
@@ -2007,6 +2234,170 @@ export default {
             this.fields.total_fabric_used_qty = (this.fields.rolls.reduce((total,item) => parseFloat(total) + parseFloat(item.used_qty||0),0)).toFixed(2);
             this.fields.total_fabric_remaining_qty = (this.fields.rolls.reduce((total,item) => parseFloat(total) + parseFloat(item.remaining_qty||0),0)).toFixed(2);
             this.fields.total_fabric_short_qty = (this.fields.rolls.reduce((total,item) => parseFloat(total) + parseFloat(item.short_qty||0),0)).toFixed(2);
+        },
+        rollTempStage(roll_no,type)
+        {
+            if(!roll_no) return;
+            axios.get(`/production/roll-temp-stage/${roll_no}/${type}`)
+                .then((res) => {
+                    if(res.data.status === 'error')
+                    {
+                        $.notify(res.data.message,res.data.status);
+                    }
+                    
+                })
+                .catch((error) => {
+                    console.log(error);
+                });
+        },
+
+        bulkRemoveRollTempStage()
+        {
+            if(this.fields.rolls.length === 0) return;
+            const rolls = this.fields.rolls.map(roll => roll.roll_no);
+            axios.post(`/production/bulk-remove-roll-from-temp-stage`,{
+                id:this.fields.id,
+                total_fabric_qty:this.fields.total_fabric_qty,
+                total_lay:this.fields.total_lay,
+                total_fabric_used_qty:this.fields.total_fabric_used_qty,
+                total_fabric_remaining_qty:this.fields.total_fabric_remaining_qty,
+                rolls:rolls
+            })
+                .then((res) => {
+                    if(res.data.status === 'error')
+                    {
+                        $.notify(res.data.message,res.data.status);
+                    }
+                })
+                .catch((error) => {
+                    console.log(error);
+                });
+        },
+
+        storeLaysheetRollData(roll)
+        {
+            this.rollBtnDisable = true;
+            axios.put(`/production/store-laysheet-roll-data/${this.fields.id}`,{
+                total_fabric_qty:this.fields.total_fabric_qty,
+                total_lay:this.fields.total_lay,
+                total_fabric_used_qty:this.fields.total_fabric_used_qty,
+                total_fabric_remaining_qty:this.fields.total_fabric_remaining_qty,
+                roll_info:roll
+            }).then((res) => {
+                this.rollBtnDisable = false;
+                
+                if(res.data.status === 'error')
+                {
+                    $.notify(res.data.message,res.data.status);
+                }else{
+                    this.fields.rolls[this.rollIndex].id = res.data.id;
+                    // this.lockedRollIndex.push(this.rollIndex);
+                }
+                this.rollIndex = null;
+            })
+            .catch((error) => {
+                console.log(error);
+                this.errors = true;
+            });
+        },
+        removeRollFromLaysheet(roll)
+        {
+            this.rollBtnDisable = true;
+            axios.put(`/production/remove-laysheet-roll-data/${this.fields.id}`,{
+                total_fabric_qty:this.fields.total_fabric_qty,
+                total_lay:this.fields.total_lay,
+                total_fabric_used_qty:this.fields.total_fabric_used_qty,
+                total_fabric_remaining_qty:this.fields.total_fabric_remaining_qty,
+                roll_info:roll
+            }).then((res) => {
+                this.rollBtnDisable = false;
+                
+                if(res.data.status === 'error')
+                {
+                    $.notify(res.data.message,res.data.status);
+                }
+                this.rollIndex = null;
+            })
+            .catch((error) => {
+                console.log(error);
+                this.errors = true;
+            });
+        },
+
+        captureLaysheetDataImmediately()
+        {
+            if(!this.fields.cpm_id)
+            {
+                $.notify("Please select order",'error');
+                return;
+            }
+            if(!this.fields.cpms_id)
+            {
+                $.notify("Please select cut no",'error');
+                return;
+            }
+            if(!this.fields.consumption || this.fields.consumption <= 0)
+            {
+                $.notify("Please enter consumption",'error');
+                return;
+            }
+            if(!this.fields.marker_width)
+            {
+                $.notify("Please enter marker width",'error');
+                return;
+            }
+            if(!this.fields.marker_length)
+            {
+                $.notify("Please enter marker length",'error');
+                return;
+            }
+            if(!this.fields.marker_type)
+            {
+                $.notify("Please select marker type",'error');
+                return;
+            }
+            if(!this.fields.marker_efficiency)
+            {
+                $.notify("Marker efficiency is required",'error');
+                return;
+            }
+            if(this.fields.total_lay <= 0)
+            {
+                $.notify("Total lay must be greater than zero",'error');
+                return;
+            }
+            if(this.fields.rolls.length === 0)
+            {
+                $.notify("Please select roll",'error');
+                return;
+            }
+            this.fields.total_fabric_cutting_qty = parseInt(this.fields.total_cut_qty) * parseInt(this.fields.total_lay);
+            this.btnDisable = true;
+            axios.post(`/production/laysheet_data_capture`,this.fields)
+                    .then((res) => {
+                        this.btnDisable = false;
+                        if(res.data.status === 'success')
+                        {
+                            this.fields.id = res.data.id;
+                            this.fields.rolls.forEach((roll,i) => {
+                                const rollId = res?.data?.roll_ids?.[roll.roll_no];
+
+                                if (rollId && (Number(i)===Number(this.rollIndex))) {
+                                    roll.id = rollId;
+                                }
+                                
+                            });
+                            
+                            this.getListData();
+                        }else{
+                            $.notify(res.data.message,res.data.status);
+                        }
+                        
+                    })
+                    .catch((error) => {
+                        console.log(error);
+                        this.errors = true;
+                    });
         },
 
         save()
@@ -2126,24 +2517,113 @@ export default {
             }
         },
 
+        updateRollQty(roll,i)
+        {
+            const remaining_qty = (Number(roll[i].qty) - Number(roll[i].used_qty||0)).toFixed(2);
+            roll[i].remaining_qty = Number(remaining_qty) > 0 ? remaining_qty : 0;
+            const short_qty = Number(roll[i].qty) - (Number(roll[i].used_qty||0) + Number(roll[i].remaining_qty||0));
+            roll[i].short_qty = Number(short_qty) ? -(short_qty).toFixed(2) : Math.abs(short_qty).toFixed(2);
+            for (let index = i; index < roll.length-1; index++) {
+                roll[index+1].qty = roll[index].remaining_qty;
+                const remaining_qty = (Number(roll[index+1].qty) - Number(roll[index+1].used_qty||0)).toFixed(2);
+                roll[index+1].remaining_qty = Number(remaining_qty) > 0 ? remaining_qty : 0;
+                const short_qty = Number(roll[index+1].qty) - (Number(roll[index+1].used_qty||0) + Number(roll[index+1].remaining_qty||0));
+                roll[index+1].short_qty = Number(short_qty) ? -(short_qty).toFixed(2) : Math.abs(short_qty).toFixed(2);
+            }
+        },
+        updateRollEndBitQty(roll,i)
+        {
+            const short_qty = Number(roll[i].qty) - (Number(roll[i].used_qty||0) + Number(roll[i].remaining_qty||0));
+            roll[i].short_qty = Number(short_qty) ? -(short_qty).toFixed(2) : Math.abs(short_qty).toFixed(2);
+            for (let index = i; index < roll.length-1; index++) {
+                roll[index+1].qty = roll[index].remaining_qty;
+                const remaining_qty = (Number(roll[index+1].qty) - Number(roll[index+1].used_qty||0)).toFixed(2);
+                roll[index+1].remaining_qty = Number(remaining_qty) > 0 ? remaining_qty : 0;
+                const short_qty = Number(roll[index+1].qty) - (Number(roll[index+1].used_qty||0) + Number(roll[index+1].remaining_qty||0));
+                roll[index+1].short_qty = Number(short_qty) ? -(short_qty).toFixed(2) : Math.abs(short_qty).toFixed(2);
+            }
+        },
+
+        updateRollQtyandEndbit()
+        {
+            if(this.btnLoader) return;
+            if(confirm("Are you sure to update this data?"))
+            {
+                this.btnLoader = true;
+                axios.post(`/production/laysheet-roll-mismatch-data-update`,{roll_data:this.rollIssueData})
+                .then((res) => {
+                    this.btnLoader = false;
+                    $.notify(res.data.message,res.data.status);
+                    this.approvalBtnLoader = true;
+                    axios.get(`/production/laysheet-change-status/${this.rollIssueLayId}/2`)
+                        .then((res) => {
+                            this.approvalBtnLoader = false;
+                            $.notify(res.data.message,res.data.status);
+                            if(res.data.status === 'success')
+                            {
+                                this.approvalIndex = null;
+                                this.rollIssueLayId = null;
+                                this.rollIssueModal = false;
+                                this.options.responseData[this.approvalIndex].status = 2;
+                            }
+                        });
+                });
+            }
+            
+        },
+
         changeStatus(status,row,index)
         {
             if(confirm(`Are you sure to ${status === 2 ? 'approve' : 'reject'} laysheet Order ${JSON.parse(row.order_data).length > 0 ? JSON.parse(row.order_data).map(item => item.order_code).join(', ') : ''} Color ${JSON.parse(row.clr_data).length > 0 ? JSON.parse(row.clr_data).map(item => item.clr_name+' | '+item.clr_addt_name).join(', ') : ''} Color Qty: ${row.clr_qty} Cut No. ${row.cut_no}`))
             {
                 this.approvalBtnLoader = true;
                 this.approvalIndex = index;
-                axios.get(`/production/laysheet-change-status/${row.id}/${status}`)
+                if(Number(status) === 2)
+                {
+                    this.rollIssueLayId = row.id;
+                    this.rollIssueData = [];
+                    axios.get(`/production/laysheet-roll-data/${row.id}`)
                     .then((res) => {
                         this.approvalBtnLoader = false;
                         this.approvalIndex = null;
+                        if(res.data.status === 'success'&& Object.values(res.data.rolls).length > 0)
+                        {
+                            this.rollIssueData = res.data.rolls;
+                            this.rollIssueModal = true;
+                        }else if(res.data.status === 'success' && Object.values(res.data.rolls).length === 0){
+                            axios.get(`/production/laysheet-change-status/${row.id}/${status}`)
+                            .then((res) => {
+                                
+                                this.approvalIndex = null;
+                                $.notify(res.data.message,res.data.status);
+                                this.approvalBtnLoader = false;
+                                if(res.data.status === 'success')
+                                {
+                                    this.options.responseData[index].status = status;
+                                }
+                                
+                            });
+                        }else{
+                            $.notify(res.data.message,res.data.status);
+                        }
+                    });
+                }else{
+                    axios.get(`/production/laysheet-change-status/${row.id}/${status}`)
+                    .then((res) => {
+                        
+                        this.approvalIndex = null;
                         $.notify(res.data.message,res.data.status);
+                        this.approvalBtnLoader = false;
                         if(res.data.status === 'success')
                         {
                             this.options.responseData[index].status = status;
                         }
                     });
+                }
+                
             }
         },
+
         laysheetRollback(row,type)
         {
             if(confirm(`Are you sure to back laysheet LS-${row.id} ${type === 2 ? 'draft' : 'approval'} stage`))
@@ -2179,6 +2659,7 @@ export default {
 
         editItem(row,index)
         {
+            this.errorMessage = null;
             this.loading = true;
             this.fields = {
                 id:row.id,
@@ -2228,20 +2709,40 @@ export default {
             this.startClock();
             this.orderRolls = [];
             this.selectedOrderRolls = [];
+            this.lockedRollIndex = [];
+            this.sameRollFirstIndex = [];
             this.checkAll = false;
             this.modalType = 'Edit';
             this.modalTitle = `Laysheet`;
             this.editIndex = index;
             this.dialog = true;
 
+            let same_rolls = [];
+
             axios.get(`/production/laysheet/${this.fields.id}`)
                     .then(res => {
                         let total_lay = 0;
                         this.fields.rolls = res.data.rolls;
-                        this.fields.rolls.forEach(item => {
+                        this.fields.rolls.forEach((item,index) => {
+                            console.log(index);
+                            
                             total_lay  += parseInt(item.lay||0);
                             item.total_lay = parseInt(total_lay);
                             this.selectedOrderRolls.push(item.roll_no);
+                            this.lockedRollIndex.push(index);
+                            if(same_rolls.includes(item.roll_no))
+                            {
+                            
+                                // find first index of this roll_no
+                                const firstIndex = this.fields.rolls.findIndex(r => r.roll_no === item.roll_no);
+
+                                // avoid duplicate push
+                                if (!this.sameRollFirstIndex.includes(firstIndex)) {
+                                    this.sameRollFirstIndex.push(firstIndex);
+                                }
+                            }else{
+                                same_rolls.push(item.roll_no);
+                            }
                         });
                         this.fields.consumption = res.data.cut_plan.order_consumption;
                         this.fields.cp_table_width = res.data.cut_plan.cp_table_width;
@@ -2256,7 +2757,10 @@ export default {
                         });
 
                         const order = this.order_list.find(o => parseInt(o.cpm_id) === parseInt(this.fields.cpm_id));
-                        axios.post(`/production/order-color-issued-rolls`, {order_ids:[...new Set(JSON.parse(row.order_data).map(order => order.order_id))],os_order_ids:[...new Set(JSON.parse(row.order_data).map(order => order.os_order_id))],clr_id:[...new Set(JSON.parse(row.clr_data).map(clr => clr.clr_id))]})
+                        this.order_ids = [...new Set(JSON.parse(row.order_data).map(order => order.order_id))];
+                        this.os_order_ids = [...new Set(JSON.parse(row.order_data).map(order => order.os_order_id))];
+                        this.clr_id = [...new Set(JSON.parse(row.clr_data).map(clr => clr.clr_id))];
+                        axios.post(`/production/order-color-issued-rolls`, {order_ids:this.order_ids,os_order_ids:this.os_order_ids,clr_id:this.clr_id})
                                 .then((response) => {
                                     this.orderRolls = response.data;
                                 })
@@ -2279,12 +2783,14 @@ export default {
                     this.errors = true;
                 });
         },
+
         update()
         {
             if(this.btnDisable)
             {
                 return;
             }
+
             let flag = false;
             if(!this.fields.cpm_id)
             {
@@ -2901,7 +3407,7 @@ tr.sticky-1 td,tr.sticky-2 td,tr.sticky-3 td,tr.sticky-4 td,tr.sticky-1 th,tr.st
 .text-chocolate{
     color: #8D6E63;
   }
-  .icon-input {
+.icon-input {
     position: relative;
 }
 .icon-input i {
@@ -2953,5 +3459,17 @@ span.pull-right.cursor-pointer.position-absolute {
 }
 a.dropdown-item.btn:hover {
     background: #f1f1f1;
+}
+.fs-11{
+    font-size: 11px !important;
+    background-color: white !important;
+    z-index: 999 !important;
+}
+.has-float-label label, .has-float-label>span{left: 7px !important;}
+.check-icon{
+        font-size: 18px;
+    margin-top: 7px;
+    margin-left: -5px;
+    padding: 0;
 }
 </style>

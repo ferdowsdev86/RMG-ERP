@@ -4418,15 +4418,13 @@ class ReportBuilderController extends Controller
                 GROUP_CONCAT(DISTINCT CASE WHEN m.store_rcv_status = 3 AND fcr.item_id IN (".implode(',', $interlinings).") 
                     THEN fcr.roll_no END SEPARATOR ', ') AS interlining_rejected_roll_no,
 
-
-
                 -- All rolls
                 GROUP_CONCAT(DISTINCT fcr.roll_no SEPARATOR ', ') AS roll_no,
                 SUM(c.inv_yds) AS total_qty,
                 COUNT(DISTINCT fcr.roll_no) AS total_roll,
 
                 -- Unique key: warehouse + buyer
-                CONCAT_WS('_', IFNULL(bin.warehouse_id, 0), COALESCE(o.mr_buyer_b_id, gi.mr_buyer_b_id)) AS wb_key,
+                CONCAT_WS('_', COALESCE(c.warehouse_id, fcr.warehouse_id), COALESCE(o.mr_buyer_b_id, gi.mr_buyer_b_id)) AS wb_key,
 
                 -- OTHER ITEMS (not fabric/pocketing/interlining)
                 SUM(CASE WHEN fcr.item_id NOT IN (".implode(',', $items).") THEN c.inv_yds ELSE 0 END) AS other_total_yds,
@@ -4450,16 +4448,18 @@ class ReportBuilderController extends Controller
             ->leftJoin('mbm_store_inventory.fabric_color_rolls as fcr', 'fcr.roll_no', '=', 'c.roll_no')
             ->leftJoin('mbm_store_inventory.st_inventory as i', 'i.roll', '=', 'fcr.roll_no')
             ->leftJoin('mbm_store_inventory.gate_in as gi', 'gi.id', '=', 'fcr.gi_id')
-            ->leftJoin('mbm_store_inventory.st_bin as bin', 'fcr.bin_id', '=', 'bin.id')
+            ->leftJoin('mbm_store_inventory.st_bin as bin', 'fcr.bin_id', '=', DB::raw('COALESCE(c.bin_id, bin.id)'))
+            ->leftJoin('mbm_store_inventory.st_warehouse as w', 'w.id', DB::raw('COALESCE(c.warehouse_id, fcr.warehouse_id)'))
             ->leftJoin('mr_order_entry as o', 'o.order_id', '=', 'c.order_id')
             ->leftJoin('mr_buyer as b', function ($join) {
                 $join->on('b.b_id', '=', DB::raw('COALESCE(o.mr_buyer_b_id, gi.mr_buyer_b_id)'));
             })
+            ->where('c.inv_yds', '>', 0)
             ->where('m.challan_type', PrChallanMaster::CHALLAN_TYPE_STORE)
             ->whereIn('m.unit_id', [Unit::MBM, Unit::CEIL, Unit::AQL])
             ->whereIn('m.to_unit_id', [Unit::MBM, Unit::CEIL, Unit::AQL])
             ->whereBetween('m.challan_date', [$fromDate, $toDate])  // use whereDate for date-only comparison
-            ->groupBy('buyer_id', 'bin.warehouse_id', 'wb_key')  // Essential!
+            ->groupBy('buyer_id', DB::raw("COALESCE(c.warehouse_id, fcr.warehouse_id)"), 'wb_key')  // Essential!
             ->orderBy('wb_key')
             ->get()->keyBy('wb_key');
 
@@ -4839,21 +4839,21 @@ class ReportBuilderController extends Controller
                 ->leftJoin('mbm_store_inventory.st_bin as b', 'fcr.bin_id', '=', 'b.id')
                 ->leftJoin('mbm_store_inventory.gate_in as gi', 'fcr.gi_id', '=', 'gi.id')
                 ->selectRaw(
-                    "COALESCE(b.warehouse_id, fcr.warehouse_id) as warehouse_id,o.mr_buyer_b_id as buyer_id,
+                    "gc.challan_no,gc.challan_date,COALESCE(b.warehouse_id, fcr.warehouse_id) as warehouse_id,o.mr_buyer_b_id as buyer_id,
                     SUM(gcr.transfer_qty) as total_qty,
                     CONCAT_WS('_',IFNULL(COALESCE(b.warehouse_id, fcr.warehouse_id),0),o.mr_buyer_b_id) as wb_key,
                     -- FABRIC
-                    GROUP_CONCAT(CASE WHEN fcr.item_id IN (".implode(',', $fabrics).") THEN fcr.roll_no END SEPARATOR ', ') AS fabric_roll_no,
+                    GROUP_CONCAT(CASE WHEN fcr.item_id IN (".implode(',', $fabrics).") THEN gcr.roll_no END SEPARATOR ', ') AS fabric_roll_no,
                     SUM(CASE WHEN fcr.item_id IN (".implode(',', $fabrics).") THEN gcr.transfer_qty ELSE 0 END) AS fabric_total_yds,
                     COUNT(CASE WHEN fcr.item_id IN (".implode(',', $fabrics).") THEN 1 END) AS fabric_roll_count,
 
                     -- POCKETING
-                    GROUP_CONCAT(CASE WHEN fcr.item_id IN (".implode(',', $pocketings).") THEN fcr.roll_no END SEPARATOR ', ') AS pocketing_roll_no,
+                    GROUP_CONCAT(CASE WHEN fcr.item_id IN (".implode(',', $pocketings).") THEN gcr.roll_no END SEPARATOR ', ') AS pocketing_roll_no,
                     SUM(CASE WHEN fcr.item_id IN (".implode(',', $pocketings).") THEN gcr.transfer_qty ELSE 0 END) AS pocketing_total_yds,
                     COUNT(CASE WHEN fcr.item_id IN (".implode(',', $pocketings).") THEN 1 END) AS pocketing_roll_count,
 
                     -- INTERLINING
-                    GROUP_CONCAT(CASE WHEN fcr.item_id IN (".implode(',', $interlinings).") THEN fcr.roll_no END SEPARATOR ', ') AS interlining_roll_no,
+                    GROUP_CONCAT(CASE WHEN fcr.item_id IN (".implode(',', $interlinings).") THEN gcr.roll_no END SEPARATOR ', ') AS interlining_roll_no,
                     SUM(CASE WHEN fcr.item_id IN (".implode(',', $interlinings).") THEN gcr.transfer_qty ELSE 0 END) AS interlining_total_yds,
                     COUNT(CASE WHEN fcr.item_id IN (".implode(',', $interlinings).") THEN 1 END) AS interlining_roll_count
                     "
@@ -4867,6 +4867,9 @@ class ReportBuilderController extends Controller
                     $q->whereIn('gc.unit_id', $input['unit']);
                 })
                 ->whereBetween('gc.challan_date', [$fromDate, $toDate])
+                ->where('gc.challan_type', 3)
+                ->where('gc.rm_garment', 1)
+                ->where('gc.material_type', 1)
                 ->when(isset($input['warehouse_id']) && !empty($input['warehouse_id']), function ($q) use ($input) {
                     $q->where('b.warehouse_id', $input['warehouse_id']);
                 })

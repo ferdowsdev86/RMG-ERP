@@ -51,6 +51,7 @@ class LineLoadingHourPlanEdgeController extends Controller
                 llhp.man_power,
                 llhp.night_man_power,
                 llhp.opr_id,
+                hl.serial,
                 JSON_ARRAYAGG(
                     JSON_OBJECT(
                         'date', llht.plan_date,
@@ -61,6 +62,8 @@ class LineLoadingHourPlanEdgeController extends Controller
                     )
                 ) AS details
             FROM line_loading_hour_plan_edge AS llhp
+            LEFT JOIN hr_line AS hl 
+                ON hl.hr_line_id = llhp.line_id
             LEFT JOIN line_loading_hour_target_edge AS llht 
                 ON llht.line_loading_hour_plan_id = llhp.id
             WHERE llhp.unit_id = ? 
@@ -68,10 +71,10 @@ class LineLoadingHourPlanEdgeController extends Controller
             GROUP BY 
                 llhp.id, llhp.unit_id, llhp.line_id, llhp.line, 
                 llhp.plan_month_year, llhp.created_at, llhp.updated_at, 
-                llhp.man_power, llhp.opr_id, llhp.night_man_power
-        ", [$request->unit, $request->month]);
+                llhp.man_power, llhp.opr_id, llhp.night_man_power, hl.serial
 
-        // dd($planData);
+            ORDER BY hl.serial ASC
+        ", [$request->unit, $request->month]);
             
         if ($request->ajax()) {
             return view('production.line-loading.partials.hour-plan-edge-data', [
@@ -485,15 +488,36 @@ class LineLoadingHourPlanEdgeController extends Controller
         $daysInMonth = date("t", strtotime($month));     // total days in month
 
         // Build query based on type
-        $planDataTable = DB::SELECT("SELECT * FROM `line_loading_hour_plan_edge` WHERE `unit_id` = $request->unit AND `plan_month_year` =  '2025-07'");
-        
-        // dd($planDataTable);
+        // $planDataTable = DB::SELECT("SELECT * FROM `line_loading_hour_plan_edge` WHERE `unit_id` = $request->unit AND `plan_month_year` =  '2025-07'");
+
+        $planDataTable = DB::table('line_loading_hour_plan_edge as p')
+            ->join('hr_line as l', 'l.hr_line_id', '=', 'p.line_id')
+            ->where('p.unit_id', $request->unit)
+            ->where('p.plan_month_year', '2025-07')
+            ->select(
+                'p.*',
+                'l.serial'
+            )
+            ->orderBy('l.serial', 'asc')
+            ->get();
 
         // dd($request->type);
 
         if ($request->type === "efficiency") {
             // dd("hi");
-            $planDataTable = DB::SELECT("SELECT * FROM `line_loading_hour_plan_edge` WHERE `unit_id` = $request->unit AND `plan_month_year` =  '2025-07' AND `opr_id` = 2");
+            // $planDataTable = DB::SELECT("SELECT * FROM `line_loading_hour_plan_edge` WHERE `unit_id` = $request->unit AND `plan_month_year` =  '2025-07' AND `opr_id` = 2");
+
+            $planDataTable = DB::table('line_loading_hour_plan_edge as p')
+                ->join('hr_line as l', 'l.hr_line_id', '=', 'p.line_id')
+                ->where('p.unit_id', $request->unit)
+                ->where('p.plan_month_year', '2025-07')
+                ->where('p.opr_id', 2)
+                ->select(
+                    'p.*',
+                    'l.serial'
+                )
+                ->orderBy('l.serial', 'asc')
+                ->get();
         }
 
         // Add days to header

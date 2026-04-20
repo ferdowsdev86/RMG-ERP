@@ -1472,6 +1472,8 @@ class EmployeeAllocationController extends Controller
                     ->first();
             }
         }
+
+        // dd($floors);
         
         // Get report data only if filters are applied
         $reportData = collect();
@@ -1492,6 +1494,10 @@ class EmployeeAllocationController extends Controller
                 'hlil.line_id',
                 'hl.hr_line_name',
                 'hl.serial',
+                DB::raw("CASE 
+                    WHEN hl.opr_id = 2 THEN 'Sewing' 
+                    WHEN hl.opr_id = 3 THEN 'Finishing' 
+                 END as opr_name"),
                 DB::raw('SUM(hlil.total_amount) as total_amount')
             )
             ->whereIn('hl.opr_id', [2, 3]);

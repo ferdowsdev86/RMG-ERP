@@ -392,7 +392,18 @@
                         <!-- Company Header -->
                         <div class="report-header">
                             <div class="company-name">Cutting Edge Industries Ltd.</div>
-                            <div class="company-address">Finishing Plant</div>
+                            @php
+                                $oprTypes = collect($reportData)->pluck('opr_name')->unique();
+
+                                if ($oprTypes->count() == 1) {
+                                    $plantName = $oprTypes->first() . ' Plant';
+                                } elseif ($oprTypes->count() > 1) {
+                                    $plantName = 'Sewing & Finishing Plant';
+                                } else {
+                                    $plantName = '';
+                                }
+                            @endphp
+                            <div class="company-address">{{ $plantName }}</div>
                             <div class="company-address">South Salna, Salna Bazaar, Gazipur.</div>
                             @if (request('floor_id') && request('floor_id') != '')
                                 @php

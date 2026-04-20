@@ -435,9 +435,10 @@
                                 if ($date) {
                                     $monthYear = date('F', strtotime($date . '-01'));
                                     $year = date('y', strtotime($date . '-01'));
-                                    if ($half == 'first') {
+                                    if ($half == 1
+                                    ) {
                                         $halfText = '(1st Half)';
-                                    } elseif ($half == 'second') {
+                                    } elseif ($half == 2) {
                                         $halfText = '(2nd Half)';
                                     } else {
                                         $halfText = '(Full Month)';

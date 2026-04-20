@@ -828,7 +828,6 @@ class StoreIssueController extends Controller
             $issue->issued_by = $issue['created_by'] != null?($user[$issue['created_by']]??null):null;
             $issue->receive_by = $empId != null?(DB::table('hr_as_basic_info')->select('as_name')->where('as_id', $empId)->pluck('as_name')->first()):null;
             $issue->buyer_name = $buyer_get->b_shortname??'';
-            // dd($issue);
             $details = collect($issue->details)->map(function ($q) use ($uom,$item,$color, $article,$tapeColor,$getShade) {
                 $requisitionDetails= StoreInventoryRequisitionDetails::where('id', $q->requisition_details_id)->first();
                 $q->item_name = $item[$requisitionDetails->item_id]->item_name;
@@ -840,7 +839,8 @@ class StoreIssueController extends Controller
                 $q->total_issue_stock = $q->stock??'';
                 $q->total_issue_booking = $q->booking_qty??'';
                 $q->available_qty = $requisitionDetails->available_qty??'';
-                $q->total_qty = $requisitionDetails->qty??'';
+                // $q->total_qty = $requisitionDetails->qty??'';
+                $q->total_qty = $q->qty??'';
                 $q->today_issue = $q->qty??'';
                 $seg = [];
                 if($q->qty_seg == null){
@@ -1667,7 +1667,7 @@ class StoreIssueController extends Controller
         $results->getCollection()->transform(function ($q) use ($unit, $buyer, $itemCat, $user, $item, $getIssue, $colors) {
             $seg = json_decode('[' . $q->qty_seg_array . ']', true);
             $q->rolls_no = [];
-            if($q->requisition_type == 2 && is_array($seg)){
+            if(in_array($q->requisition_type, [2,5]) && is_array($seg)){
                 $segData = [];
                 foreach ($seg as $key => $segItem) {
                     foreach ($segItem as $key => $value) {
@@ -1700,7 +1700,7 @@ class StoreIssueController extends Controller
                     }
                 }
             }
-            if($q->requisition_type == 2){
+            if(in_array($q->requisition_type, [2,5])){
                 $sumIssuingQty = round(collect($issueSegData)->sum('issuing_qty')) ?? 0;
                 // dump($sumIssuingQty);
                 $sumQty = round(collect($issueSegData)->sum('qty')) ?? 0;
@@ -3627,6 +3627,423 @@ class StoreIssueController extends Controller
     }
 
     public function issueOrdPendingSave(Request $request)
+    {
+
+        DB::beginTransaction();
+        try {
+            $ordClrExp = explode('-', $request->ord_clr);
+            $os_order_id = $request->os_order_id ?? null;
+
+            if (count($ordClrExp) != 6) {
+                return [
+                    'type' => 'error',
+                    'message' => 'Something wrong, please reload the page and try again'
+                ];
+            }
+            $isBulk = in_array((int) $ordClrExp[5], [2, 5]);
+
+            $issueRolls = collect($request->rolls)
+                ->whereIn('roll_no', (array) $request->selected_roll_ids)
+                ->filter(function ($roll) {
+                    return (float) data_get($roll, 'issuing_qty', 0) > 0;
+                })
+                ->values();
+
+            if ($issueRolls->isEmpty()) {
+                return [
+                    'type' => 'error',
+                    'message' => 'Issue Quantity can not be 0'
+                ];
+            }
+
+            $requisitions = DB::table('mbm_store_inventory.st_requisition as sr')
+                ->select(
+                    'sr.id', 'sr.requisition_no', 'sr.requisition_qty', 'sr.requisition_date', 'sr.status', 'sr.delivery_status', 'sr.requisition_type', 'sr.unit_id', 'sr.buyer_id', 'sr.item_type', 'sr.order_id', 'sr.os_order_id', 'sr.style_id', 'sr.issue_qty as req_issue_qty', 'srd.id as requisition_details_id', 'srd.qty', 'srd.total_issue_qty', 'srd.clr_id', 'srd.art_id', 'srd.uom_id', 'srd.item_id', 'srd.shrinkage', 'srd.width', 'srd.shade', 'srd.approved_consumption',
+                    DB::raw("CONCAT_WS('-', srd.shrinkage, srd.width, IFNULL(srd.shade, '')) as shrinkage_width")
+                )
+                ->leftJoin('mbm_store_inventory.st_requisition_details as srd', 'sr.id', '=', 'srd.requisition_id')
+                ->where('sr.delivery_status', '!=', 1)
+                ->where('sr.unit_id', $ordClrExp[0])
+                ->when(!empty($os_order_id), function ($query) use ($os_order_id) {
+                    return $query->where('sr.os_order_id', $os_order_id);
+                })
+                ->when(empty($os_order_id), function ($query) use ($ordClrExp) {
+                    return $query->where('sr.order_id', $ordClrExp[1]);
+                })
+                ->where('sr.requisition_type', $ordClrExp[5])
+                ->where('srd.clr_id', $ordClrExp[2])
+                ->orderBy('sr.id', 'asc')
+                ->orderBy('srd.id', 'asc')
+                ->lockForUpdate()
+                ->get();
+
+            if ($requisitions->isEmpty()) {
+                DB::rollBack();
+                return [
+                    'type' => 'error',
+                    'message' => 'No pending requisition found'
+                ];
+            }
+
+            $firstReq = $requisitions->first();
+            $issueShrinkageGroup = $issueRolls->groupBy('shrinkage_width', true);
+            $reqShrinkageGroup = $requisitions->groupBy('shrinkage_width', true);
+
+            $employee = DB::table('hr_as_basic_info')
+                ->select('as_floor_id', 'as_department_id', 'as_line_id')
+                ->where('as_id', $request->employee_id)
+                ->first();
+
+            $floorId = $employee->as_floor_id ?? null;
+            $lineId = $employee->as_line_id ?? null;
+            $departmentId = $employee->as_department_id ?? null;
+
+            $preparedIssueDetails = [];
+            $reqDetailUpdateMap = [];
+            $affectedReqIds = [];
+            $invUpdate = [];
+
+            foreach ($issueShrinkageGroup as $shrinkageWidth => $rollGroup) {
+                $reqRows = collect($reqShrinkageGroup->get($shrinkageWidth, []))->values();
+
+                // fallback by same order/os_order + clr_id
+                if ($reqRows->isEmpty()) {
+                    $reqRows = $requisitions
+                        ->where('clr_id', $ordClrExp[2])
+                        ->values();
+                }
+
+                if ($reqRows->isEmpty()) {
+                    DB::rollBack();
+                    return [
+                        'type' => 'error',
+                        'message' => "No requisition found for shrinkage/width or color group: {$shrinkageWidth}/{$ordClrExp[2]}"
+                    ];
+                }
+
+                $groupRollInfo = [];
+                $groupIssuedQty = 0;
+                $groupReqRow = null;
+                $lastMatchedReqRow = null;
+                foreach ($rollGroup as $roll) {
+                    $rollIssueQty = (float) data_get($roll, 'issuing_qty', 0);
+
+                    if ($rollIssueQty <= 0) {
+                        continue;
+                    }
+
+                    $currentIssueValue = $isBulk ? $rollIssueQty : 1;
+                    $matchedReqRow = null;
+                    $currentOpenReqRow = null;
+
+                    foreach ($reqRows as $reqRow) {
+                        $alreadyIssued = (float) $reqRow->total_issue_qty
+                            + ($reqDetailUpdateMap[$reqRow->requisition_details_id] ?? 0);
+
+                        $requiredValue = $isBulk ? (float) $reqRow->qty : 1;
+                        $pendingValue = $requiredValue - $alreadyIssued;
+
+                        // first open requisition detail
+                        if ($pendingValue > 0) {
+                            $currentOpenReqRow = $reqRow;
+                            $matchedReqRow = $reqRow;
+                            $lastMatchedReqRow = $reqRow;
+                            
+                            break;
+                        }
+                        /*else {
+                            dd($reqRow, $alreadyIssued, $pendingValue, $requiredValue, $roll);
+                        }*/
+                    }
+
+                    if (!$matchedReqRow && !$lastMatchedReqRow && count($reqRows) == 0) {
+                        DB::rollBack();
+                        return [
+                            'type' => 'error',
+                            'message' => $isBulk
+                                ? "Roll {$roll['roll_no']} issuing qty {$rollIssueQty} is bigger than current open requisition detail balance"
+                                : "Roll {$roll['roll_no']} can not be matched to current open requisition detail"
+                        ];
+                    }
+                    if (!$matchedReqRow) {
+                        if($lastMatchedReqRow) {
+                            $matchedReqRow = $lastMatchedReqRow;
+                        } else {
+                            $matchedReqRow = collect($reqRows)->first();
+                            $reqDetailUpdateMap[$matchedReqRow->requisition_details_id] = 0;
+                        }
+                    }
+
+                    // dd($matchedReqRow);
+                    $reqDetailUpdateMap[$matchedReqRow->requisition_details_id] = ($reqDetailUpdateMap[$matchedReqRow->requisition_details_id] ?? 0) + $currentIssueValue;
+
+                    $affectedReqIds[$matchedReqRow->id] = $matchedReqRow->id;
+                    $groupIssuedQty += $isBulk ? $rollIssueQty : 1;
+                    $groupReqRow = $matchedReqRow;
+
+                    $groupRollInfo[] = [
+                        'gate_in_id' => $roll['gi_id'] ?? null,
+                        'inventory_id' => $roll['inv_id'] ?? null,
+                        'roll' => $roll['roll_no'] ?? null,
+                        'sup_roll_no' => $roll['sup_roll_no'] ?? null,
+                        'requisition_details_id' => $matchedReqRow->requisition_details_id,
+                        'issuing_qty' => $rollIssueQty,
+                        'issue_value' => $isBulk ? $rollIssueQty : 1,
+                        'remaining_qty' => max(((float) ($roll['remaining_qty'] ?? 0) - $rollIssueQty), 0),
+                        'issued_qty' => ((float) ($roll['issued_qty'] ?? 0) + $rollIssueQty),
+                        'qty' => $roll['qty'] ?? 0,
+                        'shade' => $roll['shade'] ?? null,
+                        'shrinkage_group' => $roll['shrinkage_group'] ?? null,
+                        'fab_width' => $roll['width'] ?? null,
+                        'roll_stage' => $roll['roll_stage'] ?? null,
+                        'package' => $roll['package'] ?? null,
+                    ];
+
+                    $invUpdate[] = [
+                        'data' => [
+                            'remaining_qty' => max(((float) ($roll['remaining_qty'] ?? 0) - $rollIssueQty), 0),
+                            'issued_qty' => ((float) ($roll['issued_qty'] ?? 0) + $rollIssueQty),
+                            'roll_stage' => 99,
+                        ],
+                        'keyval' => $roll['inv_id']
+                    ];
+                }
+
+                if ($groupReqRow) {
+                    $preparedIssueDetails[] = [
+                        'detail' => [
+                            'item_id' => $groupReqRow->item_id,
+                            'order_id' => $groupReqRow->order_id,
+                            'os_order_id' => $groupReqRow->os_order_id,
+                            'clr_id' => $groupReqRow->clr_id,
+                            'uom_id' => $groupReqRow->uom_id,
+                            'shrinkage' => $groupReqRow->shrinkage,
+                            'width' => $groupReqRow->width,
+                            'shade' => $groupReqRow->shade,
+                            'requisition_details_id' => $groupReqRow->requisition_details_id,
+                            'approved_consumption' => $groupReqRow->approved_consumption,
+                            'description' => null,
+                            'req_qty' => $isBulk ? $groupReqRow->qty : 1,
+                            'issue_qty' => $groupIssuedQty,
+                        ],
+                        'rolls' => $groupRollInfo,
+                    ];
+                }
+            }
+
+            if (empty($preparedIssueDetails)) {
+                DB::rollBack();
+                return [
+                    'type' => 'error',
+                    'message' => 'No valid issue details generated'
+                ];
+            }
+
+            if (!empty($invUpdate)) {
+                (new QueryExtra)
+                    ->table('mbm_store_inventory.st_inventory')
+                    ->whereKey('id')
+                    ->bulkup($invUpdate);
+            }
+
+            $artIds = $issueRolls->pluck('art_id')->filter()->unique()->values();
+
+            $getInv = DB::table('mbm_store_inventory.st_inventory as inv')
+                ->when(!empty($os_order_id), function ($query) use ($os_order_id) {
+                    return $query->where('inv.os_order_id', $os_order_id);
+                })
+                ->when(empty($os_order_id), function ($query) use ($ordClrExp) {
+                    return $query->where('inv.order_id', $ordClrExp[1]);
+                })
+                ->where('inv.item_id', $ordClrExp[3])
+                ->where('inv.clr_id', $ordClrExp[2])
+                ->whereIn('inv.art_id', $artIds)
+                ->leftJoin('mbm_store_inventory.gate_in_details as gid', 'inv.gate_in_details_id', 'gid.id')
+                ->selectRaw("
+                    COALESCE(inv.inp_from_unit_id, inv.unit_id) AS unit_id,
+                    inv.order_id, inv.item_id, inv.clr_id, inv.bom_id, inv.art_id, inv.uom_id, gid.consumption, gid.garment_qty, inv.bin_id, inv.os_order_id,
+                    SUM(CASE WHEN inv.roll_stage = 1 THEN inv.remaining_qty ELSE 0 END) as inv_qty,
+                    SUM(CASE WHEN inv.roll_stage = 2 THEN inv.remaining_qty ELSE 0 END) as stock_qty,
+                    SUM(CASE WHEN inv.roll_stage = 3 THEN inv.remaining_qty ELSE 0 END) as leftover_qty,
+                    SUM(inv.qty) as receive_qty,
+                    SUM(inv.issued_qty) as issued_qty,
+                    SUM(inv.booking_qty) as booking_qty
+                ")
+                ->groupBy(
+                    DB::raw("COALESCE(inv.inp_from_unit_id, inv.unit_id)"),
+                    'inv.order_id',
+                    'inv.item_id',
+                    'inv.clr_id',
+                    'inv.art_id',
+                    'inv.os_order_id'
+                )
+                ->first();
+
+            if (!$getInv) {
+                DB::rollBack();
+                return [
+                    'type' => 'error',
+                    'message' => 'Updated inventory summary not found'
+                ];
+            }
+
+            $orderQty = DB::table('mr_order_entry')
+                ->where('order_id', $ordClrExp[1])
+                ->value('order_qty') ?? 0;
+
+            $getStock = StStocks::updateOrCreate(
+                [
+                    'unit_id' => $getInv->unit_id,
+                    'os_order_id' => $getInv->os_order_id,
+                    'order_id' => $getInv->order_id,
+                    'item_id' => $getInv->item_id,
+                    'clr_id' => $getInv->clr_id,
+                    'art_id' => $getInv->art_id,
+                ],
+                [
+                    'qty' => $getInv->inv_qty,
+                    'leftover_qty' => $getInv->leftover_qty,
+                    'garment_qty' => $getInv->garment_qty,
+                    'pi_consumption' => $getInv->consumption,
+                    'uom_id' => $getInv->uom_id,
+                    'item_type' => 1,
+                    'receive_qty' => $getInv->receive_qty,
+                    'issued_qty' => $getInv->issued_qty,
+                    'approved_consumption' => (float) $requisitions->avg('approved_consumption'),
+                    'order_qty' => $orderQty,
+                    'stock' => $getInv->stock_qty,
+                    'booking_qty' => $getInv->booking_qty,
+                ]
+            );
+
+            $issueNo = $this->getIssueNo($firstReq->unit_id, 'R');
+
+            $issue = [
+                'issue_no' => $issueNo,
+                'type' => 1,
+                'unit_id' => $firstReq->unit_id,
+                'buyer_id' => $firstReq->buyer_id,
+                'requisition_id' => $firstReq->id,
+                'style_no' => $request->style_no,
+                'os_style_no' => $request->os_style_no,
+                'order_no' => $request->order_no,
+                'os_order_no' => $request->os_order_no,
+                'issue_date' => $request->issue_date,
+                'issue_qty' => collect($issueRolls)->sum('issuing_qty'),
+                'employee_id' => $request->employee_id,
+                'floor_id' => $floorId,
+                'line_id' => $lineId,
+                'department_id' => $departmentId,
+                'ref_order_id' => $firstReq->order_id,
+                'os_order_id' => $firstReq->os_order_id,
+                'created_by' => auth()->id(),
+                'cutting_floor_id' => $request->cutting_floor ?? null,
+                'sewing_floor_id' => $request->sewing_floor ?? null,
+                'created_at' => now(),
+                'updated_at' => now(),
+            ];
+            
+            $issueId = DB::table('mbm_store_inventory.st_issue')->insertGetId($issue);
+
+            $issueRollData = [];
+
+            foreach ($preparedIssueDetails as $row) {
+                $detail = $row['detail'];
+                $rolls = $row['rolls'];
+                $issueDetailsId = DB::table('mbm_store_inventory.st_issue_details')->insertGetId([
+                    'stock_id' => $getStock->id,
+                    'issue_id' => $issueId,
+                    'item_id' => $detail['item_id'],
+                    'order_id' => $detail['order_id'],
+                    'os_order_id' => $detail['os_order_id'],
+                    'clr_id' => $detail['clr_id'],
+                    'uom_id' => $detail['uom_id'],
+                    'shrinkage' => $detail['shrinkage'],
+                    'width' => $detail['width'],
+                    'shade' => $detail['shade'],
+                    'requisition_details_id' => $detail['requisition_details_id'],
+                    'approved_consumption' => $detail['approved_consumption'],
+                    'description' => $detail['description'],
+                    'qty' => $detail['issue_qty'],
+                    'stock' => $getInv->stock_qty,
+                    'req_qty' => $detail['req_qty'],
+                    'balance_qty' => $getInv->inv_qty,
+                    'balance_stock' => $getInv->stock_qty,
+                    'order_qty' => $orderQty,
+                    'qty_seg' => json_encode($rolls)??[],
+                    'created_at' => now(),
+                    'updated_at' => now(),
+                ]);
+                foreach ($rolls as $roll) {
+                    $issueRollData[] = [
+                        'issue_details_id' => $issueDetailsId,
+                        'issue_id' => $issueId,
+                        'roll_no' => $roll['roll'],
+                        'qty' => $roll['issuing_qty'],
+                        'created_at' => now(),
+                        'updated_at' => now(),
+                    ];
+                }
+            }
+
+            if (!empty($issueRollData)) {
+                DB::table('mbm_store_inventory.st_issue_roll')->insert($issueRollData);
+            }
+
+            foreach ($reqDetailUpdateMap as $reqDetailId => $issueValue) {
+                DB::table('mbm_store_inventory.st_requisition_details')
+                    ->where('id', $reqDetailId)
+                    ->update([
+                        'total_issue_qty' => DB::raw('COALESCE(total_issue_qty, 0) + ' . (float) $issueValue),
+                        'updated_at' => now(),
+                    ]);
+            }
+
+            if (!empty($affectedReqIds)) {
+                $doneCondition = $isBulk
+                    ? 'COALESCE(total_issue_qty,0) >= qty'
+                    : 'COALESCE(total_issue_qty,0) >= 1';
+
+                foreach (array_values($affectedReqIds) as $reqId) {
+                    $summary = DB::table('mbm_store_inventory.st_requisition_details')
+                        ->where('requisition_id', $reqId)
+                        ->selectRaw("
+                            COUNT(*) as total_rows,
+                            SUM(CASE WHEN {$doneCondition} THEN 1 ELSE 0 END) as done_rows,
+                            SUM(COALESCE(total_issue_qty,0)) as total_issue_qty
+                        ")
+                        ->first();
+                    $totalIssueQty = (float) ($summary->total_issue_qty ?? 0);
+                    $isClosed = $summary && $summary->total_rows > 0 && $summary->total_rows == $summary->done_rows;
+                    DB::table('mbm_store_inventory.st_requisition')
+                        ->where('id', $reqId)
+                        ->update([
+                            'issue_qty' => $totalIssueQty,
+                            'delivery_status' => $isClosed ? 1 : ($totalIssueQty > 0 ? 2 : 0),
+                            'updated_at' => now(),
+                        ]);
+                }
+            }
+
+            DB::commit();
+
+            return [
+                'type' => 'success',
+                'message' => 'Issue completed successfully',
+                'url' => url("/store_inventory/store-issue"),
+            ];
+
+        } catch (\Throwable $e) {
+            DB::rollBack();
+
+            return [
+                'type' => 'error',
+                'message' => $e->getMessage()
+            ];
+        }
+    }
+
+    public function issueOrdPendingSaveOld(Request $request)
     {
         $data['type'] = 'error';
         DB::beginTransaction();

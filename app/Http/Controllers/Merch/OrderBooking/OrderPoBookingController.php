@@ -665,7 +665,8 @@ class OrderPoBookingController extends Controller
                 ->leftJoin("mr_style as s", "s.stl_id", "o.mr_style_stl_id")
                 ->leftJoin("mr_booking_masters as m", "m.id", "b.booking_master_id")
                 ->leftJoin("mr_booking_files as f", "f.bm_id", "m.id")
-                ->whereIn('b.mr_booking_id', $bookingIds)
+                // ->whereIn('b.mr_booking_id', $bookingIds)
+                ->whereIn(DB::raw("CAST(b.mr_booking_id AS CHAR)"), $bookingIds)
                 ->where('b.tracking_status', 0)
                 ->get()->map(function ($item) {
                     $item->new_booking = (int) $item->new_booking == 0 ? false : true;

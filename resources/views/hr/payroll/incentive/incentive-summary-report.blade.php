@@ -354,14 +354,12 @@
                                 </div>
 
                                 <div class="col-md-3">
-                                    <div class="filter-label">Half (Optional)</div>
+                                    <div class="filter-label">Half</div>
                                     <select name="half" class="filter-select" id="half">
                                         <option value="all" {{ request('half') == 'all' ? 'selected' : '' }}>All
                                         </option>
-                                        <option value="first" {{ request('half') == 'first' ? 'selected' : '' }}>1st Half
-                                            (1st - 15th)</option>
-                                        <option value="second" {{ request('half') == 'second' ? 'selected' : '' }}>2nd Half
-                                            (16th - End)</option>
+                                        <option value="1" {{ request('half') == '1' ? 'selected' : '' }}>1st</option>
+                                        <option value="2" {{ request('half') == '2' ? 'selected' : '' }}>2nd</option>
                                     </select>
                                 </div>
 
@@ -392,7 +390,18 @@
                         <!-- Company Header -->
                         <div class="report-header">
                             <div class="company-name">Cutting Edge Industries Ltd.</div>
-                            <div class="company-address">Finishing Plant</div>
+                            @php
+                                $oprTypes = collect($reportData)->pluck('opr_name')->unique();
+
+                                if ($oprTypes->count() == 1) {
+                                    $plantName = $oprTypes->first() . ' Plant';
+                                } elseif ($oprTypes->count() > 1) {
+                                    $plantName = 'Sewing & Finishing Plant';
+                                } else {
+                                    $plantName = '';
+                                }
+                            @endphp
+                            <div class="company-address">{{ $plantName }}</div>
                             <div class="company-address">South Salna, Salna Bazaar, Gazipur.</div>
                             @if (request('floor_id') && request('floor_id') != '')
                                 @php

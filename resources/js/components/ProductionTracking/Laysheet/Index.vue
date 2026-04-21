@@ -42,6 +42,7 @@
                                         v-model="barcode" @input="getLaysheetSearch" placeholder="Search By Barcode For Part Replacement" />
                                     <i class="fa fa-barcode"></i>
                                 </div>
+                                <button class="btn btn-primary btn-sm ml-3" @click="rollView">Roll View</button>
                             </div>
 
                             <div class="col-sm-12 col-md-5 col-lg-5 d-flex" style="    justify-content: end;">
@@ -390,6 +391,191 @@
                                 </div>
                             </div>
                         </template>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div id="right_modal_item" v-if="rollViewModal" role="dialog" aria-labelledby="right_modal_item"
+            class="modal right fade show" aria-modal="true" style="display: block; background: rgba(0, 0, 0, 0.5)">
+            <div class="modal-dialog modal-lg right-modal-width" role="document" style="width:100% !important;">
+                <div class="modal-content">
+                    <div class="modal-header">
+                        <div class="col-md-12 d-flex p-0 m-0">
+                            <div class="col-md-3 text-left d-flex p-0">
+                                <a class="view prev_btn-job" @click="rollViewModal = false" >
+                                    <i class="las la-chevron-left"></i>
+                                </a>
+                                <h5 class="modal-title right-modal-title text-center capitalize" id="modal-title-right">
+                                    {{ modalTitle }} </h5>
+                                <button type="button" class="close  text-white" data-dismiss="modal" aria-label="Close">
+                                    <span aria-hidden="true">&times;</span>
+                                </button>
+                            </div>
+                            <div class="col-md-9 text-right p-0" style="display: flex;justify-content: end;align-items: center;">
+                                <button type="button" data-dismiss="modal" class="btn btn-danger btn-sm text-white mr-2"
+                                    @click="rollViewModal = false"><i class="las la-times"></i> Close</button>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="modal-body" style="padding-top: 0;">
+                        <form id="sampleModal">
+                            <div class="modal-body" style="padding: 10px 0 0 0;">
+                                <div class="container-fluid pt-3">
+                                    <div v-if="loading" class="animationLoading row">
+                                        <div id="container-loader">
+                                            <div id="one"></div>
+                                            <div id="two"></div>
+                                            <div id="three"></div>
+                                        </div>
+                                        <div id="four"></div>
+                                        <div id="five"></div>
+                                        <div id="six"></div>
+                                        <div id="seven"></div>
+                                    </div>
+                                    <div class="row" v-else>
+                                        <div class="col-md-12" v-if="errorMessage">
+                                            <div class="alert alert-danger alert-dismissible fade show" role="alert">
+                                            <strong>Warning! </strong> {{ errorMessage }}
+                                            <button type="button" class="close" data-dismiss="alert" aria-label="Close">
+                                                <span aria-hidden="true">&times;</span>
+                                            </button>
+                                            </div>
+                                        </div>
+                                        <div class="col-md-10 col-lg-8 pr-0 pt-0">
+                                            <div class="form-group has-float-label has-required">
+                                                <v-select v-model="fields.cpm_id" :disabled="fields.id ? true : false" :filterable="true"
+                                                    @input="cutPlanData()" :options="order_list"
+                                                    label="order_info" :reduce="(order) =>order.cpm_id" id="order_id"
+                                                    @search="onOrderSearch" placeholder="Search order No. ...">
+                                                    <template slot="no-options">
+                                                        Type to search Order No. ...
+                                                    </template>
+                                                </v-select>
+                                                <label for="order_id" class="fs-11">Order No.</label>
+                                                <small v-if="errors.order_id"
+                                                    class="text-danger">{{errors.order_id[0]}}</small>
+                                            </div>
+                                        </div>
+
+                                        <div class="col-md-2 col-lg-2 pr-0 pt-0">
+                                            <div class="form-group has-float-label has-required">
+                                                <template>
+                                                    <v-select v-model="fields.cpms_id2" @input="getMarkerSizeData()"
+                                                        :options="markers" label="cut_no" :reduce="(marker) =>marker.id"
+                                                        id="cut_plan" placeholder="Search Cut No ...">
+                                                        <template slot="no-options">
+                                                            Type to search cut no ...
+                                                        </template>
+                                                    </v-select>
+                                                </template>
+                                                <label for="cut_plan" class="fs-11">Marker No.</label>
+                                                <small v-if="errors.cut_plan"
+                                                    class="text-danger">{{errors.cut_plan[0]}}</small>
+                                            </div>
+                                        </div>
+                                        <button type="button" class="btn btn-primary btn-sm ml-2" style="height: 32px" @click="roll_search">
+                                            <i class="las la-search"></i>
+                                        </button>
+                                        <!-- <div class="col-md-12 col-lg-12 table-responsive pt-0"
+                                            v-if="Object.keys(markerData).length > 0">
+                                            <table class="table table-bordered table-sm" id="cut-table">
+                                                <thead>
+                                                    <tr
+                                                        v-if="typeof markerData.size_category !== 'undefined' && Object.values(markerData.size_category).length > 1">
+                                                        <th colspan="2" class="text-right sticky-head">&nbsp;</th>
+                                                        <th class="text-center sticky-head" :colspan="cols"
+                                                            v-for="(cols,k) in markerData.size_colspan" :key="k"
+                                                            :style="k=== 'REG'?'background:#fffbe6; border:1px solid #d7cc88':'background:#e6e8ff; border: 1px solid #a8ade3'">
+                                                            {{ k }}</th>
+                                                        <th></th>
+                                                    </tr>
+                                                    <tr v-if="Object.values(markerData.inseams).length > 0">
+                                                        <th colspan="2" class="text-right sticky-head"><b>Inseam</b>
+                                                        </th>
+                                                        <th v-for="(inseam,i) in markerData.inseams" :key="i"
+                                                            :colspan="inseam.colspan" class="text-center sticky-head">
+                                                            {{ inseam.group_no }}</th>
+                                                        <th></th>
+                                                    </tr>
+                                                    <tr v-else>
+                                                        <th colspan="2" class="text-right sticky-head"><b>Inseam</b>
+                                                        </th>
+                                                        <th :colspan="markerData.sizes.length"
+                                                            class="text-center sticky-head"></th>
+                                                        <th></th>
+                                                    </tr>
+                                                    <tr>
+                                                        <th colspan="2" class="text-right sticky-head1"><b><i
+                                                            style="font-size: 18px;margin-right: 32px;" class="fa"
+                                                            @click="po_show = !po_show"
+                                                            :class="po_show ? 'fa-minus-square text-danger' : 'fa-plus-square text-success'"></i> Size</b></th>
+                                                        <th v-for="(size,i) in markerData.sizes" :key="i"
+                                                            class="text-center sticky-head1">{{ size.size_no }}</th>
+                                                        <th class="text-center"><b>Total</b></th>
+                                                    </tr>
+                                                </thead>
+                                                <tbody>
+                                                    <template v-if="Object.values(markerData.po_sizes).length > 0 && po_show">
+                                                        <tr v-for="(item,i) in Object.values(markerData.po_sizes)"
+                                                            :key="i" class="drag-handle" style="cursor:grabbing;">
+                                                            <td class="text-center">{{ i+1 }}</td>
+                                                            <td>{{ item.ref_po_no != null?item.ref_po_no:item.po_no }}
+                                                            </td>
+                                                            <td v-for="(size,j) in item.sizes" :key="i+'_'+j"
+                                                                class="text-center"
+                                                                :style="parseInt(size.size_qty) === 0 ? 'background:#ffbaba;' : ''">
+                                                                {{ size.size_qty }}</td>
+                                                            <td class="text-center" style="font-weight:bold;">
+                                                                {{ item.ref_po_qty > 0?item.ref_po_qty:item.total_qty }}
+                                                            </td>
+                                                        </tr>
+                                                        <tr>
+                                                            <td colspan="2" class="text-right"
+                                                                style="background:#ececec;"><b><i
+                                                                        style="font-size: 18px;margin-right: 32px;"
+                                                                        class="fa" @click="po_expand = !po_expand"
+                                                                        :class="po_expand ? 'fa-minus-square text-danger' : 'fa-plus-square text-success'"></i>
+                                                                    Total Order Qty</b></td>
+                                                            <td v-for="(size,i) in markerData.sizes" :key="i"
+                                                                class="text-center"
+                                                                style="font-weight:bold;background:#ececec;">
+                                                                {{ size.size_order_qty }}</td>
+                                                            <td class="text-center"
+                                                                style="font-weight:bold;background:#ececec;">
+                                                                {{ Object.values(markerData.sizes).reduce((sum, size) => parseInt(sum) + parseInt(size.size_order_qty), 0) }}
+                                                            </td>
+                                                        </tr>
+                                                        <template v-if="po_expand">
+                                                            <tr v-for="(item,i) in Object.values(markerData.po_sizes)"
+                                                                :key="i+'_extra'">
+                                                                <td class="text-center" style="background:#ffd68b;">
+                                                                    {{ i+1 }}</td>
+                                                                <td style="background:#ffd68b;">
+                                                                    {{ item.ref_po_no != null?item.ref_po_no:item.po_no }}
+                                                                </td>
+                                                                <td v-for="(size,j) in item.sizes" :key="i+'_'+j"
+                                                                    class="text-center p-0" style="background:#ffebc7;">
+                                                                    {{ size.size_extra_qty }}
+                                                                </td>
+                                                                <td class="text-center"
+                                                                    style="background:#ffd68b;font-weight:bold;">
+                                                                    {{ item.total_extra_qty }}</td>
+                                                            </tr>
+                                                        </template>
+                                                    </template>
+                                                    <tr>
+                                                        <td class="text-right p-0" colspan="2"><b>Ratio</b></td>
+                                                        <td v-for="(size,i) in markerData.marker_sizes" :key="i+'_msize'" :style="size.cut_qty > 0 ? '' : 'background:rgb(255, 186, 186);'"  class="text-center">{{ size.cut_qty ? size.cut_qty : '' }}</td>
+                                                        <td class="text-center"><b>{{ markerData.marker.total_cut_qty }} Pcs</b></td>
+                                                    </tr>
+                                                </tbody>
+                                            </table>
+                                        </div> -->
+                                    </div>
+                                </div>
+                            </div>
+                        </form>
                     </div>
                 </div>
             </div>
@@ -876,11 +1062,11 @@
                                 <h5 class="modal-title right-modal-title text-center capitalize" id="modal-title-right">Roll List</h5>
                                 
                             </div>
-                            <div class="col-md-7 p-0">
+                            <div class="col-md-7 p-0" v-if="show_me">
                                 <strong class="text-danger">অর্ডার/কালার বা রোলের পরিমাণে সমস্যা হলে ঠিক করে ‘Roll Refresh’ ক্লিক করুন—পেজ রিফ্রেশ দরকার নেই।</strong>
                             </div>
                             <div class="col-md-2 text-right p-0" style="display: flex;justify-content: end;">
-                                <button type="button" class="btn btn-success btn-sm text-white mr-3" @click="resyncRoll"><i class="fa fa-refresh"></i> Refresh Roll</button>
+                                <button v-if="show_me" type="button" class="btn btn-success btn-sm text-white mr-3" @click="resyncRoll"><i class="fa fa-refresh"></i> Refresh Roll</button>
                                 <!-- <button type="button" class="btn btn-primary btn-sm text-white" @click="confirmRolls"><i class="las la-check"></i> Confirm</button> -->
                             </div>
                         </div>
@@ -928,7 +1114,7 @@
                                                                     <i class="fa fa-check-square text-primary check-icon"></i>
                                                                 </template>
                                                                 <template v-else>
-                                                                    <div class="custom-control custom-checkbox" v-if="roll.temp_stage === 'no'">
+                                                                    <div class="custom-control custom-checkbox" v-if="roll.temp_stage === 'no' && show_me">
                                                                         <input type="checkbox" class="custom-control-input" :id="`select_all_${roll.roll_no}`" @change="select_single_item(roll.roll_no)">
                                                                         <label class="custom-control-label" :for="`select_all_${roll.roll_no}`"></label>
                                                                     </div>
@@ -1096,6 +1282,8 @@ export default {
         return {
             base_url:window.location.origin,
             loading:false,
+            show_me: true,
+            rollViewModal: false,
             btnLoader:false,
             btnDisable:false,
             approvalBtnLoader:false,
@@ -1660,6 +1848,14 @@ export default {
                 shrinkage_group:null
             };
         },
+
+        roll_search(){
+            this.resetRollSearch();
+            this.rollListModal = true;
+            this.selectedOrderRolls = null;
+            this.show_me = false;
+        },
+
         rollListModalShow()
         {
             if(!this.fields.marker_width || !this.fields.marker_efficiency || !this.fields.marker_length_yds || !this.fields.lay_length_yds || !this.fields.marker_type)
@@ -1671,6 +1867,7 @@ export default {
             this.checkAll = false;
             this.rollListModal = true;
             this.selectedOrderRolls = null;
+            this.show_me = true;
         },
         // select_all()
         // {
@@ -1751,6 +1948,7 @@ export default {
                 cpm_id:"",
                 cp_marker_id:"",
                 cpms_id:"",
+                cpms_id2: "",
                 table_no:"",
                 marker_no:"",
                 marker_width:"",
@@ -1801,6 +1999,11 @@ export default {
             this.modalTitle = `Laysheet`;
             this.editIndex = '';
             
+        },
+        rollView(){
+            this.rollViewModal = true;
+            this.modalType = 'View';
+            this.modalTitle = `Roll`;
         },
         startClock() {
             this.updateClock(); // Initial update

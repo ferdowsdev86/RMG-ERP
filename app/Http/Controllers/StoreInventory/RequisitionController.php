@@ -1860,12 +1860,15 @@ class RequisitionController extends Controller
                 }elseif($roll->relaxation_status == 2){
                     $roll->status = 'issued for relaxation';
                 }
-                $roll->issue_qty = 0;
+                /*$roll->issue_qty = 0;
                 if(isset($getIssueRoll[$roll->roll_no])){
                     if($roll->remaining_qty == 0) {
                         $roll->issue_status = 'Yes';
                     }
                     $roll->issue_qty = $getIssueRoll[$roll->roll_no]['qty']??0;
+                }*/
+                if($roll->issued_qty > 0) {
+                    $roll->issue_status = 'Yes';
                 }
                 $roll->approved_consumption = 0;
                 $roll->req_shrinkage_width = $roll->shrinkage_width;
@@ -1890,7 +1893,7 @@ class RequisitionController extends Controller
             if($ordClrExp[5] != 5) {
                 $rollDetails = collect($rollDetails)->whereIn('req_shrinkage_width', $getShrinkWid);
             }
-            /*if($ordClrExp[5] != 2){
+            if($ordClrExp[5] != 2){
                 $requisitionsGroup = collect($requisitions);
                 $getGateInInfo->avg_consumption = round(collect($requisitionsGroup)->avg('approved_consumption'), 2)??0;
                 $getGateInInfo->requisition_qty = round(collect($requisitionsGroup)->sum('total_require_qty'))??0;
@@ -1909,21 +1912,22 @@ class RequisitionController extends Controller
                         $p->total_roll = collect($q)->count()??0;
                         $p->total_require_qty = round(collect($q)->sum('req_qty'), 2)??0;
                         $p->available_qty = round(collect($q)->sum('remaining_qty'), 2)??0;
-                        $p->issued_qty = round(collect($q)->sum('issue_qty'), 2)??0;
+                        $p->issued_qty = round(collect($q)->sum('issued_qty'), 2)??0;
                         $p->approved_consumption = $shrinkData->approved_consumption;
                         return $p;
                     });
                 $getGateInInfo->avg_consumption = round(collect($rollDetails)->where('req_status', 'Yes')->avg('approved_consumption'), 2)??0;
-                $getGateInInfo->requisition_qty = round(collect($rollDetails)->where('req_status', 'Yes')->sum('req_qty'), 2)??0;
-                $getGateInInfo->total_issue = round(collect($rollDetails)->sum('issue_qty'),2)??0;
+                // $getGateInInfo->requisition_qty = round(collect($rollDetails)->where('req_status', 'Yes')->sum('req_qty'), 2)??0;
+                $getGateInInfo->total_issue = round(collect($rollDetails)->sum('issued_qty'),2)??0;
                 $getGateInInfo->requisition_base_issue = round(collect($requisitionsGroup)->sum('issued_qty'), 2)??0;
-            }*/
 
-            $requisitionsGroup = collect($requisitions);
-            $getGateInInfo->avg_consumption = round(collect($requisitionsGroup)->avg('approved_consumption'), 2)??0;
-            $getGateInInfo->requisition_qty = round(collect($requisitionsGroup)->sum('total_require_qty'))??0;
-            $getGateInInfo->total_issue = round(collect($requisitionsGroup)->sum('total_issue_qty'),2)??0;
-            $getGateInInfo->requisition_base_issue = $getGateInInfo->total_issue;
+                $requisitionsGroup = collect($requisitions);
+                // dd($requisitionsGroup);
+                $getGateInInfo->avg_consumption = round(collect($requisitionsGroup)->avg('approved_consumption'), 2)??0;
+                $getGateInInfo->requisition_qty = round(collect($requisitionsGroup)->sum('total_require_qty'))??0;
+                // $getGateInInfo->total_issue = round(collect($requisitionsGroup)->sum('total_issue_qty'),2)??0;
+                $getGateInInfo->requisition_base_issue = $getGateInInfo->total_issue;
+            }
 
             $getGateInInfo->total_req = $getGateInInfo->clr_qty > 0?round($getGateInInfo->clr_qty*$getGateInInfo->avg_consumption,2):$getGateInInfo->requisition_qty;
 

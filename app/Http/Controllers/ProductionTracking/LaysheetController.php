@@ -763,6 +763,20 @@ class LaysheetController extends Controller
         return response()->json($data);
     }
 
+    public function tempRollList()
+    {
+        $unit_id = auth()->user()->employee->as_unit_id;
+        $rolls = DB::table('mbm_production.temp_laysheet_rolls as r')
+        ->join('users as u','r.created_by','u.id')
+        ->join('hr_as_basic_info as b','u.associate_id','b.associate_id')
+        ->selectRaw("r.id,r.roll_no,u.name as username,DATE_FORMAT(r.created_at, '%d-%b-%Y %h:%i %p') as datetime")
+        ->when(!auth()->user()->hasRole('Super Admin') && !auth()->user()->hasRole('Developer'),function($q) use ($unit_id){
+            $q->where('b.as_unit_id',$unit_id);
+        })
+        ->get();
+        return response()->json($rolls);
+    }
+
     public function rollTempStage($roll_no,$type)
     {
         $data['status'] = 'error';

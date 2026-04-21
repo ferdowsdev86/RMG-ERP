@@ -334,6 +334,7 @@ Route::prefix('production')->namespace('ProductionTracking')->group(function (Ro
     Route::put('remove-laysheet-roll-data/{id}','LaysheetController@removeLaysheetRollData');
     Route::get('laysheet-roll-data/{id}','LaysheetController@laysheetRollData');
     Route::post('laysheet-roll-mismatch-data-update','LaysheetController@laysheetRollMismatchDataUpdate');
+    Route::get('temp-roll-list','LaysheetController@tempRollList');
 
     Route::get('cut-cad-marker-requisition','CutCadMarkerRequisitionController@index');
     Route::get('cut-cad-marker-requisition-data','CutCadMarkerRequisitionController@dataTable');

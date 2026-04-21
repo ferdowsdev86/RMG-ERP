@@ -106,6 +106,7 @@
                                         <th class="bg-primary text-white" style="vertical-align: middle;" colspan="3" v-if="visibleColumns['day_gsl_issue_yds']">Day GSL Issue Yds</th>
                                         <th class="bg-primary text-white" style="vertical-align: middle;" colspan="3" v-if="visibleColumns['total_day_issue_yds']">Total Day Issue Yds</th>
                                         <th class="bg-primary text-white" style="vertical-align: middle;" colspan="3" v-if="visibleColumns['cutting_return']">Cutting Return</th>
+                                        <th class="bg-primary text-white" style="vertical-align: middle;" colspan="6" v-if="visibleColumns['gsl_return']">GSL Return</th>
                                         <th class="bg-primary text-white" style="vertical-align: middle;" colspan="9" v-if="visibleColumns['transfer_from']">Transfer From (this)</th>
                                         <th class="bg-primary text-white" style="vertical-align: middle;" colspan="9" v-if="visibleColumns['receive_into']">Receive Into (this)</th>
                                         <th class="bg-primary text-white" style="vertical-align: middle;" colspan="5" v-if="visibleColumns['closing']">Closing</th>
@@ -154,6 +155,12 @@
                                             <th class="bg-primary text-white" style="vertical-align: middle;" rowspan="2">Interlining</th>
                                         </template>
 
+                                        <template v-if="visibleColumns['gsl_return']">
+                                            <th class="bg-primary text-white" style="vertical-align: middle;" colspan="2">Fabric</th>
+                                            <th class="bg-primary text-white" style="vertical-align: middle;" colspan="2">Pocketing</th>
+                                            <th class="bg-primary text-white" style="vertical-align: middle;" colspan="2">Interlining</th>
+                                        </template>
+
                                         <template v-if="visibleColumns['transfer_from']">
                                             <th class="bg-primary text-white" style="vertical-align: middle;" colspan="3">Fabric</th>
                                             <th class="bg-primary text-white" style="vertical-align: middle;" colspan="3">Pocketing</th>
@@ -175,6 +182,14 @@
                                         </template>
                                     </tr>
                                     <tr class="text-center sticky-head" style="top: 65px;">
+                                        <template v-if="visibleColumns['gsl_return']">
+                                            <th class="bg-primary text-white">Floating</th>
+                                            <th class="bg-primary text-white">Receive</th>
+                                            <th class="bg-primary text-white">Floating</th>
+                                            <th class="bg-primary text-white">Receive</th>
+                                            <th class="bg-primary text-white">Floating</th>
+                                            <th class="bg-primary text-white">Receive</th>
+                                        </template>
                                         <template v-if="visibleColumns['transfer_from']">
                                             <th class="bg-primary text-white">Floating</th>
                                             <th class="bg-primary text-white">Receive</th>
@@ -251,6 +266,18 @@
                                                     <td style="text-align: center; font-size: 11px;">{{ numberFormat(byr.fabric_issue_return) }}</td>
                                                     <td style="text-align: center; font-size: 11px;">{{ numberFormat(byr.pocketing_issue_return) }}</td>
                                                     <td style="text-align: center; font-size: 11px;">{{ numberFormat(byr.interlining_issue_return) }}</td>
+                                                </template>
+
+                                                <template v-if="visibleColumns['gsl_return']">
+                                                    <!-- GSL Return -->
+                                                    <td style="text-align: center; font-size: 11px;">{{ numberFormat(byr.gsl_return_floating_fabric) }}</td>
+                                                    <td style="text-align: center; font-size: 11px;">{{ numberFormat(byr.gsl_return_received_fabric) }}</td>
+
+                                                    <td style="text-align: center; font-size: 11px;">{{ numberFormat(byr.gsl_return_floating_pocketing) }}</td>
+                                                    <td style="text-align: center; font-size: 11px;">{{ numberFormat(byr.gsl_return_received_pocketing) }}</td>
+
+                                                    <td style="text-align: center; font-size: 11px;">{{ numberFormat(byr.gsl_return_floating_interlining) }}</td>
+                                                    <td style="text-align: center; font-size: 11px;">{{ numberFormat(byr.gsl_return_received_interlining) }}</td>
                                                 </template>
                                                 
                                                 <template v-if="visibleColumns['transfer_from']">
@@ -342,6 +369,15 @@
                                                     <td><b>{{ numberFormat(warehouse.cutting_return_pocketing) }}</b></td>
                                                     <td><b>{{ numberFormat(warehouse.cutting_return_interlining) }}</b></td>
                                                 </template>
+
+                                                <template v-if="visibleColumns['gsl_return']">
+                                                    <td><b>{{ numberFormat(warehouse.gsl_return_floating_fabric) }}</b></td>
+                                                    <td><b>{{ numberFormat(warehouse.gsl_return_received_fabric) }}</b></td>
+                                                    <td><b>{{ numberFormat(warehouse.gsl_return_floating_pocketing) }}</b></td>
+                                                    <td><b>{{ numberFormat(warehouse.gsl_return_received_pocketing) }}</b></td>
+                                                    <td><b>{{ numberFormat(warehouse.gsl_return_floating_interlining) }}</b></td>
+                                                    <td><b>{{ numberFormat(warehouse.gsl_return_received_interlining) }}</b></td>
+                                                </template>
                                                 
                                                 <template v-if="visibleColumns['transfer_from']">
                                                     <td><b>{{ numberFormat(warehouse.transfer_from_floating_fabric) }}</b></td>
@@ -379,7 +415,7 @@
                                         <tr style="background: #d5ffd6;">
                                             <td colspan="2" style="text-align: center;"><b>Grand Total</b></td>
                                             <template v-if="visibleColumns['opening']">
-                                                <td style="text-align: center;"><b>{{ numberFormat(item.data.reduce((total,{opening_count}) => parseFloat(total)+parseFloat(opening_count||0),0)) }}</b></td>
+                                                <td style="text-align: center;"><b>{{ item.data.reduce((total, {opening_count}) => total + Number(opening_count || 0), 0) }}</b></td>
                                                 <td style="text-align: center;"><b>{{ numberFormat(item.data.reduce((total,{total_opening}) => parseFloat(total)+parseFloat(total_opening||0),0)) }}</b></td>
                                                 <td style="text-align: center;"><b>{{ numberFormat(item.data.reduce((total,{total_opening_fabric}) => parseFloat(total)+parseFloat(total_opening_fabric||0),0)) }}</b></td>
                                                 <td style="text-align: center;"><b>{{ numberFormat(item.data.reduce((total,{total_opening_pocketing}) => parseFloat(total)+parseFloat(total_opening_pocketing||0),0)) }}</b></td>
@@ -414,6 +450,14 @@
                                                 <td><b>{{ numberFormat(item.data.reduce((total,{cutting_return_pocketing}) => parseFloat(total)+parseFloat(cutting_return_pocketing||0),0)) }}</b></td>
                                                 <td><b>{{ numberFormat(item.data.reduce((total,{cutting_return_interlining}) => parseFloat(total)+parseFloat(cutting_return_interlining||0),0)) }}</b></td>
                                             </template>
+                                            <template v-if="visibleColumns['gsl_return']">
+                                                <td><b>{{ numberFormat(item.data.reduce((total,{gsl_return_floating_fabric}) => parseFloat(total)+parseFloat(gsl_return_floating_fabric||0),0)) }}</b></td>
+                                                <td><b>{{ numberFormat(item.data.reduce((total,{gsl_return_received_fabric}) => parseFloat(total)+parseFloat(gsl_return_received_fabric||0),0)) }}</b></td>
+                                                <td><b>{{ numberFormat(item.data.reduce((total,{gsl_return_floating_pocketing}) => parseFloat(total)+parseFloat(gsl_return_floating_pocketing||0),0)) }}</b></td>
+                                                <td><b>{{ numberFormat(item.data.reduce((total,{gsl_return_received_pocketing}) => parseFloat(total)+parseFloat(gsl_return_received_pocketing||0),0)) }}</b></td>
+                                                <td><b>{{ numberFormat(item.data.reduce((total,{gsl_return_floating_interlining}) => parseFloat(total)+parseFloat(gsl_return_floating_interlining||0),0)) }}</b></td>
+                                                <td><b>{{ numberFormat(item.data.reduce((total,{gsl_return_received_interlining}) => parseFloat(total)+parseFloat(gsl_return_received_interlining||0),0)) }}</b></td>
+                                            </template>
                                             <template v-if="visibleColumns['transfer_from']">
                                                 <td><b>{{ numberFormat(item.data.reduce((total,{transfer_from_floating_fabric}) => parseFloat(total)+parseFloat(transfer_from_floating_fabric||0),0)) }}</b></td>
                                                 <td><b>{{ numberFormat(item.data.reduce((total,{transfer_from_received_fabric}) => parseFloat(total)+parseFloat(transfer_from_received_fabric||0),0)) }}</b></td>
@@ -437,7 +481,7 @@
                                                 <td><b>{{ numberFormat(item.data.reduce((total,{transfer_to_rejected_interlining}) => parseFloat(total)+parseFloat(transfer_to_rejected_interlining||0),0)) }}</b></td>
                                             </template>
                                             <template v-if="visibleColumns['closing']">
-                                                <td style="text-align: center;"><b>{{ numberFormat(item.data.reduce((total,{closing_count}) => parseFloat(total)+parseFloat(closing_count||0),0)) }}</b></td>
+                                                <td style="text-align: center;"><b>{{ item.data.reduce((total, {closing_count}) => total + Number(closing_count || 0), 0) }}</b></td>
                                                 <td style="text-align: center;"><b>{{ numberFormat(item.data.reduce((total,{total_closing}) => parseFloat(total)+parseFloat(total_closing||0),0)) }}</b></td>
                                                 <td style="text-align: center;"><b>{{ numberFormat(item.data.reduce((total,{total_closing_fabric}) => parseFloat(total)+parseFloat(total_closing_fabric||0),0)) }}</b></td>
                                                 <td style="text-align: center;"><b>{{ numberFormat(item.data.reduce((total,{total_closing_pocketing}) => parseFloat(total)+parseFloat(total_closing_pocketing||0),0)) }}</b></td>
@@ -788,9 +832,10 @@ export default {
                 { sl: 6, key: 'day_gsl_issue_yds', name: "Day GSL Issue Yds", isVisible: true, isDisabled: false },
                 { sl: 7, key: 'total_day_issue_yds', name: "Total Day Issue Yds", isVisible: true, isDisabled: false },
                 { sl: 8, key: 'cutting_return', name: "Cutting Return", isVisible: false, isDisabled: false },
-                { sl: 9, key: 'transfer_from', name: "Transfer From (this)", isVisible: false, isDisabled: false },
-                { sl: 10, key: 'receive_into', name: "Receive into (this)", isVisible: false, isDisabled: false },
-                { sl: 11, key: 'closing', name: "Closing", isVisible: true, isDisabled: false },
+                { sl: 9, key: 'gsl_return', name: "GSL Return", isVisible: true, isDisabled: false },
+                { sl: 10, key: 'transfer_from', name: "Transfer From (this)", isVisible: false, isDisabled: false },
+                { sl: 11, key: 'receive_into', name: "Receive into (this)", isVisible: false, isDisabled: false },
+                { sl: 12, key: 'closing', name: "Closing", isVisible: true, isDisabled: false },
             ],
             isOpen: false,
         };

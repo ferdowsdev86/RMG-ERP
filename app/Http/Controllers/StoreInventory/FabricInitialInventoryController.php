@@ -34,6 +34,7 @@ use App\Packages\QueryExtra\QueryExtra;
 use App\Services\Common\CommonService;
 use App\Services\Finance\FinanceService;
 use App\Services\StoreInventory\HeadCut as HeadcutService;
+use App\Services\StoreInventory\RollReceiveService;
 use Barryvdh\DomPDF\Facade\Pdf;
 use Carbon\Carbon;
 use Exception;
@@ -1617,6 +1618,10 @@ class FabricInitialInventoryController extends Controller
             $updateRoll = [];
             $currentRollIds = [];
 
+            $dataSets = [];
+            $date = $gateIn->receive_date;
+            $time = Carbon::parse($gateIn->created_at)->format('H:i:s');
+
             foreach ($colors as $key => $value) {
 
                 $rolls = collect($value['rolls'] ?? []);
@@ -1817,6 +1822,13 @@ class FabricInitialInventoryController extends Controller
 
                             // insert
                             $newRollNo = $rollYear .$last5GateInId. str_pad($rollStart, 3, 00, STR_PAD_LEFT);
+
+                            $dataSets[] = [
+                                'unit_id' => $gateIn->receiver_unit_id,
+                                'roll_no' => $newRollNo,
+                                'date' => $date,
+                                'time' => $time,
+                            ];
                             // dd($newRollNo, $rollStart, $rollYear, $last5GateInId);
                             $_data = [
                                 'gi_id' => $gateIn->id,
@@ -1858,6 +1870,11 @@ class FabricInitialInventoryController extends Controller
                     }
                 }
             }
+            
+            if ($dataSets > 0) {
+                (new RollReceiveService())->bulkInitialCreate($dataSets);
+            }
+            
             // dd($insertRoll, collect($updateRoll)->groupBy(function ($item) {
             //     return $item['data']['gi_order_id'];
             // })

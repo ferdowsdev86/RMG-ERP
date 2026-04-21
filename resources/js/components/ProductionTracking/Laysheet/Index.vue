@@ -1113,7 +1113,7 @@
                                     </template>
                                     <template v-else>
                                         <tr class="sticky-4">
-                                            <td colspan="4"><input type="search" v-model="tempRollSearch.roll_no" placeholder="Search roll no.." class="form-control" placeholder="Search Roll No"/></td>
+                                            <td colspan="4"><input type="search" v-model="tempRollSearch.roll_no"  class="form-control" placeholder="Search Roll No"/></td>
                                            
                                         </tr>
                                         <template v-if="tempRollList.length">

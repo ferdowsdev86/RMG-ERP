@@ -45,6 +45,8 @@
                             </div>
 
                             <div class="col-sm-12 col-md-5 col-lg-5 d-flex" style="    justify-content: end;">
+                                <button v-if="attributes.can_approve === true" class="btn btn-success btn-sm mr-3" @click="showTempRoll()"><i
+                                        class="fa fa-shopping-basket"></i>Temporary Locked Roll</button>
                                 <button class="btn btn-primary btn-sm mr-3" @click="addItem"><i
                                         class="las la-plus-circle"></i> Add New</button>
                                 <div class="form-group has-search">
@@ -1074,6 +1076,68 @@
                 </div>
             </div>
         </div>
+        <div id="right_modal_item" v-if="tempRollModal" role="dialog" aria-labelledby="right_modal_item"
+            class="modal right fade show" aria-modal="true" style="display: block; background: rgba(0, 0, 0, 0.5)">
+            <div class="modal-dialog modal-lg right-modal-width" role="document" style="width:100% !important;">
+                <div class="modal-content">
+                    <div class="modal-header">
+                        <div class="col-md-12 d-flex p-0 m-0">
+                            <div class="col-md-5 text-left d-flex p-0">
+                                <a class="view prev_btn-job" @click="tempRollModal = false" >
+                                    <i class="las la-chevron-left"></i>
+                                </a>
+                                <h5 class="modal-title right-modal-title text-center capitalize" id="modal-title-right">Temporary Locked Roll List</h5>
+                            </div>
+                            <div class="col-md-7 text-right p-0" style="display: flex;justify-content: end;">
+
+                            </div>
+                        </div>
+
+                    </div>
+                    <div class="modal-body" style="padding-top: 0;">
+                        
+                        <div class="col-md-12">
+                            <table class="table table-sm table-bordered">
+                                <thead>
+                                    <tr class="text-center">
+                                        <th>Roll No</th>
+                                        <th>Added By</th>
+                                        <th>Date & TIme</th>
+                                        <th>Action</th>
+                                    </tr>
+
+                                </thead>
+                                <tbody>
+                                    <template v-if="tempRollLoader">
+                                        <tr><td class="text-center" colspan="4"><i class="fa fa-spinner fa-spin text-primary"></i></td></tr>
+                                    </template>
+                                    <template v-else>
+                                        <tr class="sticky-4">
+                                            <td colspan="4"><input type="search" v-model="tempRollSearch.roll_no" placeholder="Search roll no.." class="form-control" placeholder="Search Roll No"/></td>
+                                           
+                                        </tr>
+                                        <template v-if="tempRollList.length">
+                                            <tr v-for="(roll,i) in tempRollList" :key="`${i}`">
+                                                <td class="text-center">{{ roll.roll_no }}</td>
+                                                <td class="text-center">{{ roll.username }}</td>
+                                                <td class="text-center">{{ roll.datetime }}</td>
+                                                <td class="text-center">
+                                                    <button type="button" title="Remove Roll" :disabled="(rollBtnDisable && i===rollIndex) || (sameRollFirstIndex.includes(i))"
+                                                                    class="btn btn-sm btn-outline-danger"
+                                                                    @click="removeTempRoll(roll.roll_no)"><i
+                                                                        class="fa fa-trash"></i></button>
+                                                </td>
+                                            </tr>
+                                    </template>
+                                    </template>
+                                    
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
     </div>
 </template>
 
@@ -1346,7 +1410,13 @@ export default {
             clr_id:[],
             rollIssueModal:false,
             rollIssueData:[],
-            rollIssueLayId:null
+            rollIssueLayId:null,
+            temp_roll_list:[],
+            tempRollModal:false,
+            tempRollSearch:{
+                roll_no:null
+            },
+            tempRollLoader:false
         };
     },
     created(){
@@ -1363,6 +1433,28 @@ export default {
                         return true;
                     }
                     return Object.entries(this.rollSearch).every(([key, conditionValue]) => {
+                        const itemValue = (item[key] || '').toString().toLowerCase(); // Ensure item[key] is a string
+                        // Check if condition is non-empty before filtering
+                        if ((conditionValue || '').trim() === '') {
+                            return true;
+                        }
+                        return itemValue.includes(conditionValue.toLowerCase().trim());
+                    });
+                });
+                return rollData;
+            }
+            return [];
+        },
+        tempRollList()
+        {
+            if (this.temp_roll_list.length > 0) {
+                const rollData = Array.from(this.temp_roll_list).filter((item) => {
+                    const anyConditionNonEmpty = Object.values(this.tempRollSearch).some(value => (value || '').trim() !== '');
+                    if (!anyConditionNonEmpty) {
+                        // If all conditions are empty, return true for all items
+                        return true;
+                    }
+                    return Object.entries(this.tempRollSearch).every(([key, conditionValue]) => {
                         const itemValue = (item[key] || '').toString().toLowerCase(); // Ensure item[key] is a string
                         // Check if condition is non-empty before filtering
                         if ((conditionValue || '').trim() === '') {
@@ -2250,6 +2342,21 @@ export default {
                     console.log(error);
                 });
         },
+        removeTempRoll(roll_no)
+        {
+            if(!roll_no) return;
+            axios.get(`/production/roll-temp-stage/${roll_no}/delete`)
+                .then((res) => {
+                    if(res.data.status === 'success')
+                    {
+                        this.showTempRoll();
+                    }
+                    
+                })
+                .catch((error) => {
+                    console.log(error);
+                });
+        },
 
         bulkRemoveRollTempStage()
         {
@@ -2655,6 +2762,20 @@ export default {
         {
             this.view_data = row;
             this.partModal = true;
+        },
+
+        showTempRoll()
+        {
+            this.temp_roll_list = [];
+            this.tempRollLoader = true;
+            this.tempRollModal = true;
+            this.tempRollSearch.roll_no = null;
+            axios.get(`/production/temp-roll-list`)
+                    .then((res) => {
+                        this.tempRollLoader = false;
+                        this.temp_roll_list = res.data;
+                        
+                    });
         },
 
         editItem(row,index)

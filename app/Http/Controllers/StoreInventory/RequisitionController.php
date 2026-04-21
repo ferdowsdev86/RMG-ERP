@@ -1930,14 +1930,15 @@ class RequisitionController extends Controller
             }
 
             $getGateInInfo->total_req = $getGateInInfo->clr_qty > 0?round($getGateInInfo->clr_qty*$getGateInInfo->avg_consumption,2):$getGateInInfo->requisition_qty;
-
+            // dd($getGateInInfo->clr_qty, $getGateInInfo->total_req);
             if($getGateInInfo->requisition_qty > $getGateInInfo->total_req){
                $getGateInInfo->requisition_qty = $getGateInInfo->total_req;
             }
-            if($getGateInInfo->total_req > $getGateInInfo->requisition_qty){
+            /*if($getGateInInfo->total_req > $getGateInInfo->requisition_qty){
                $getGateInInfo->total_req = $getGateInInfo->requisition_qty;
-            }
+            }*/
             $getGateInInfo->requisition_base_qty = round(collect($requisitionsGroup)->sum('total_require_qty'), 2)??0;
+            // dd($getGateInInfo);
             // summary
             $result['top_summary'] = $getGateInInfo;
             $result['shadeList'] = collect($rollDetails)->sortBy('shade_filter')->pluck('shade_filter')->unique()->values()->toArray()??[];

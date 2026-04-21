@@ -143,6 +143,7 @@ Route::group(['prefix' => 'production'], function () {
         Route::get('truck_receive', 'NewChallanController@truckReceiveList');
         Route::post('truck_receive_apporve', 'NewChallanController@truckReceiveApporve');
         Route::post('accessories-data', 'NewChallanController@accessories_data');
+        Route::post('purchase-goods', 'NewChallanController@purchaseGoods');
         Route::get('buyer-order-list/{b_id}', 'NewChallanController@buyer_order_list');
         Route::get('buyer-po-list', 'NewChallanController@buyer_po_list');
         Route::get('order-information/{order_id}', 'NewChallanController@order_information');

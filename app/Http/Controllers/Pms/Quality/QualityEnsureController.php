@@ -280,6 +280,7 @@ class QualityEnsureController extends Controller
                                 'reference_no' => $refNo,
                                 'unit_amount' => $model->unit_amount,
                                 'received_qty' => $model->qty,
+                                'remaining_qty' => $model->qty,
                                 'sub_total' => $model->sub_total,
                                 'discount_percentage' => $model->discount_percentage,
                                 'discount' => $model->discount,

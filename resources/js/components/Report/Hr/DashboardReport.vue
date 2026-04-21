@@ -1,45 +1,46 @@
 <template>
     <div>
-        <div class="breadcrumbs ace-save-state" id="breadcrumbs">
-           <ul class="breadcrumb">
-                <li>
-                   <a :href="url+'/'" class="f-25"><i class="ace-icon fa fa-home home-icon"></i></a>
-                </li>
-                <li>
-                 <div class="main-circle  ml-5">
-                     <a @click="onClickOpenNav"><i class="las la-ellipsis-h f-25"></i></a>
-                 </div>
-                </li>
-                <li>
-                    <!-- <div id="unitShow" class="sidepanel production-sidepa">
-                        <div class="row">
-                            <div class="col p-0 mr-1">
-                                
-                                <a data-toggle="tooltip" @click="unitCheckAllBtn" data-placement="top" title="" data-original-title="ALL Unit" :class="unit_check_all === true?'nav-year-active':''" class="nav-year nav-year-all">
-                                    ALL
-                                </a>
-                            </div>
-                            <div class="col p-0 mr-1" v-for="(unit, key) in unitList">
-                                
-                                <a @click="unitChangeBtn(unit.id)" :class="['nav-year', { 'nav-year-active': fields.unit.includes(unit.id) && fields.unit.length !== unitList.length }]" data-toggle="tooltip" data-placement="top" title="" :data-original-title="unit.name">
-                                   {{ unit.name }}
-                                </a>
-                            </div>
-                        </div>
-                    </div> -->
-                </li>
-                <li class="report-width">
-                    <div class="panel-body text-center">
-                        <h4 class="text-primary"><i class="fa fa-file"></i> HR Dashboard Report</h4>
+        <div class="dh-header" id="breadcrumbs">
+            <div class="dh-header-left-accent"></div>
+            <div class="dh-header-content">
+                <!-- Nav actions -->
+                <div class="dh-nav-actions">
+                    <a :href="url+'/'" class="dh-icon-btn" title="Home">
+                        <i class="fa fa-home"></i>
+                    </a>
+                    <a @click="onClickOpenNav" class="dh-icon-btn" title="Navigation Menu">
+                        <i class="las la-bars"></i>
+                    </a>
+                </div>
+
+                <!-- Title block -->
+                <div class="dh-title-block">
+                    <div class="dh-title-icon-wrap">
+                        <i class="las la-users"></i>
                     </div>
-                </li>
-                <li class="att-report-width">
-                    <div class="panel-body text-center">
-                        <a v-if="fields.unit.length == 1" @click="openModalAttendance" class="btn btn-sm btn-outline-success"><i class="fa fa-file" aria-hidden="true"></i> {{ selectedUnit?.name }} Attendance Report</a>
+                    <div>
+                        <div class="dh-title-text">HR Dashboard Report</div>
+                        <div class="dh-title-sub">Human Resources · Live Analytics</div>
                     </div>
-                </li>
-           </ul>
-       </div>
+                </div>
+
+                <!-- Date picker (center) -->
+                <div class="dh-date-wrap">
+                    <i class="las la-calendar dh-date-icon"></i>
+                    <input type="date" v-model="fields.report_date" class="dh-date-input" @input="onChangeDate" />
+                </div>
+
+                <!-- Right actions -->
+                <div class="dh-right-actions">
+                    <a v-if="fields.unit.length == 1"
+                       @click="openModalAttendance"
+                       class="dh-att-btn">
+                        <i class="fa fa-file-text-o"></i>
+                        <span>{{ selectedUnit?.name }} Attendance</span>
+                    </a>
+                </div>
+            </div>
+        </div>
         <div v-if="pageLoader" class="panel">
             <div class="panel-body">
                 <div class="pageload report-section-fixed">
@@ -48,190 +49,181 @@
             </div>
         </div>
         <div v-else>
-            
-            <div class="month_selection">
-                <input type="date" v-model="fields.report_date" class="form-control top-search-month" @input="onChangeDate" style="font-size: 18px; font-weight: bold;" />
-            </div>
             <!-- section start -->
-            <div class="row mt-2">
-                <div class="col pr-1 pb-2">
-                    <div class="card bg-primary-subtle">
-                        <div class="card-body  ">
-                            <div class="d-flex align-items-center justify-content-between">
-                                <div class="rounded-circle card-icon bg-primary"><i class="las la-users"></i>
-                                </div>
-                                <div class="text-end">
-                                    <h3 class="mb-0 text-primary">{{ load_data?.summary?.budget || 0 }}</h3>
-                                    <h5 class="text-primary"> Budget</h5>
-                                </div>
-                            </div>
+            <div class="sc-stats-row">
+
+                <!-- Budget -->
+                <div class="sc-stat-card sc-card-teal">
+                    <div class="sc-card-icon-wrap sc-icon-teal">
+                        <i class="las la-users"></i>
+                    </div>
+                    <div class="sc-card-body">
+                        <div class="sc-card-value">{{ load_data?.summary?.budget || 0 }}</div>
+                        <div class="sc-card-label">Budget</div>
+                    </div>
+                </div>
+
+                <!-- On-Roll -->
+                <div class="sc-stat-card sc-card-blue">
+                    <div class="sc-card-icon-wrap sc-icon-blue">
+                        <i class="las la-user-shield"></i>
+                    </div>
+                    <div class="sc-card-body">
+                        <div class="sc-card-value">{{ load_data?.summary?.employees || 0 }}</div>
+                        <div class="sc-card-label">On-Roll</div>
+                    </div>
+                </div>
+
+                <!-- Present -->
+                <div class="sc-stat-card sc-card-green">
+                    <div class="sc-card-icon-wrap sc-icon-green">
+                        <i class="las la-user-check"></i>
+                    </div>
+                    <div class="sc-card-body">
+                        <div class="sc-card-value">{{ load_data?.summary?.present || 0 }}</div>
+                        <div class="sc-card-label">Present</div>
+                    </div>
+                </div>
+
+                <!-- Leave & Holiday -->
+                <div class="sc-stat-card sc-card-cyan">
+                    <div class="sc-card-icon-wrap sc-icon-cyan">
+                        <i class="las la-calendar-minus"></i>
+                    </div>
+                    <div class="sc-card-body">
+                        <div class="sc-card-value">{{ load_data?.summary?.leave_holiday || 0 }}</div>
+                        <div class="sc-card-label nowrap">Leave &amp; Holiday</div>
+                    </div>
+                </div>
+
+                <!-- Absent (split: Night Shift + Absent) -->
+                <div class="sc-stat-card sc-card-red">
+                    <div class="sc-card-icon-wrap sc-icon-red">
+                        <i class="las la-user-times"></i>
+                    </div>
+                    <div class="sc-card-split">
+                        <div v-if="load_data?.summary?.night_absent > 0" class="sc-split-item sc-split-border">
+                            <div class="sc-card-value sc-val-red">{{ load_data?.summary?.night_absent || 0 }}</div>
+                            <div class="sc-card-label nowrap">Night Shift</div>
+                        </div>
+                        <div class="sc-split-item">
+                            <div class="sc-card-value sc-val-red">{{ load_data?.summary?.absent || 0 }}</div>
+                            <div class="sc-card-label cursor-pointer" @click="absentDetails">Absent</div>
                         </div>
                     </div>
                 </div>
-                <div class="col pr-1">
-                    <div class="card bg-light-subtle">
-                        <div class="card-body  ">
-                            <div class="d-flex align-items-center justify-content-between">
-                                <div class="rounded-circle card-icon bg-light1"><i class="las la-user-shield"></i>
-                                </div>
-                                <div class="text-end text-light1">
-                                    <h3 class="mb-0 text-light">{{ load_data?.summary?.employees || 0 }}</h3>
-                                    <h5 class="text-light"> On-Roll</h5>
-                                </div>
-                            </div>
+
+                <!-- Operator Absent % -->
+                <div class="sc-stat-card sc-card-orange">
+                    <div class="sc-card-icon-wrap sc-icon-orange">
+                        <a @click="onClickOprSummaryModal('absent')" :title="tooltipAbsentText">
+                            <i class="las la-users-cog"></i>
+                        </a>
+                    </div>
+                    <div class="sc-card-split">
+                        <div class="sc-split-item sc-split-border">
+                            <div class="sc-card-value sc-val-orange">{{ load_data?.summary?.operator_absent_percent || 0 }}%</div>
+                            <div class="sc-card-label">Operator</div>
+                        </div>
+                        <div class="sc-split-item">
+                            <div class="sc-card-value sc-val-orange">{{ load_data?.summary?.absent_percent || 0 }}%</div>
+                            <div class="sc-card-label">Absent</div>
                         </div>
                     </div>
                 </div>
-                
-                <div class="col pr-1 pb-2">
-                    <div class="card bg-success-subtle">
-                        <div class="card-body  ">
-                            <div class="d-flex align-items-center justify-content-between">
-                                <div class="rounded-circle card-icon bg-success"><i class="las la-file-powerpoint"></i>
-                                </div>
-                                <div class="text-end text-success">
-                                    <h3 class="mb-0 text-white">{{ load_data?.summary?.present || 0 }}</h3>
-                                    <h5 class="text-white"> Present</h5>
-                                </div>
-                            </div>
-                        </div>
-                    </div>
-                </div>
-                <div class="col pr-1 pb-2">
-                    <div class="card bg-dark-subtle">
-                        <div class="card-body  ">
-                            <div class="d-flex align-items-center justify-content-between">
-                                <div class="rounded-circle card-icon bg-dark1"><i class="las la-user-minus"></i>
-                                </div>
-                                <div class="text-end text-white">
-                                    <h3 class="mb-0 text-white">{{ load_data?.summary?.leave_holiday || 0 }}</h3>
-                                    <h5 class="text-white nowrap"> Leave & Holiday</h5>
-                                </div>
-                            </div>
-                        </div>
-                    </div>
-                </div>
-                <div class="col pr-1 pb-2">
-                    <div class="card bg-danger-subtle ">
-                        <div class="card-body  ">
-                            <div class="d-flex align-items-center justify-content-between">
-                                <div class="rounded-circle card-icon bg-danger"><i class="las la-user-times"></i>
-                                </div>
-                                <div v-if="load_data?.summary?.night_absent > 0" class="text-center text-danger w-50" style="border-right: 1px solid #ae6d6d; padding-right: 4px;">
-                                    <h3 class="mb-0 text-danger">
-                                        {{ load_data?.summary?.night_absent || 0 }}
-                                    </h3>
-                                    <h5 class="text-danger nowrap"> Night Shift</h5>
-                                </div>
-                                <div class="text-center w-50 text-danger">
-                                    <h3 class="mb-0 text-danger">
-                                        {{ load_data?.summary?.absent || 0 }}
-                                    </h3>
-                                    <h5 @click="absentDetails" class="text-danger cursor-pointer">
-                                        Absent
-                                    </h5>
-                                </div>
-                            </div>
-                        </div>
-                    </div>
-                </div>
-                
-                
-                <div class="col pr-1 pb-2">
-                    <div class="card bg-warning-subtle">
-                        <div class="card-body  ">
-                            <div class="d-flex align-items-center justify-content-between">
-                                <div class="rounded-circle card-icon bg-warning">
-                                    <a
-                                      @click="onClickOprSummaryModal('absent')"
-                                      data-toggle="tooltip"
-                                      data-placement="top"
-                                      :title="tooltipAbsentText"
-                                      :data-original-title="tooltipAbsentText"
-                                    >
-                                      <i class="las la-users-cog"></i>
-                                    </a>
-                                </div>
-                                <div class="text-center text-warning w-50" style="border-right: 1px solid #ae6d6d; padding-right: 4px;">
-                                    <h5 class="text-warning nowrap"> Operator</h5>
-                                    <h5 class="mb-0 text-warning">
-                                        {{ load_data?.summary?.operator_absent_percent || 0 }}%
-                                    </h5>
-                                </div>
-                                <div class="text-center w-50">
-                                    <h5 class="text-warning1"> Absent</h5>
-                                    <h5 class="mb-0 text-warning1">{{ load_data?.summary?.absent_percent || 0 }}%</h5>
-                                </div>
-                            </div>
-                        </div>
-                    </div>
-                </div>
+
             </div>
             <!-- section -->
             <div class="row">
                 <div class="col-md-2 col-sm-12 pr-0">
-                    <div class="panel panel-info">
-                        <!-- <div class="panel-heading"><h4>Department Wise Details</h4></div> -->
-                        <div class="panel-body">
-                            <div class="order-table table-responsive" style="max-height: 212px; overflow: auto;">
-                                <table class="table table-striped table-sm production-dashboard-table-responsive table-bordered w-100 mb-1">
-                                    <thead class="sticky-top">
-                                        <tr>
-                                            <th class="text-center bg-custom text-white"><a @click="unitCheckAllBtn" data-placement="top" title="" data-original-title="ALL Unit" class="nav-year">All Units</a></th>
-                                            <th class="text-center bg-custom text-white">Budget</th>
-                                            <th class="text-center bg-custom text-white">OnRoll</th>
-                                        </tr>
-                                    </thead>
 
-                                    <tbody>
-                                        <tr v-for="(unit, u) in filteredUnits" :key="unit.id">
-                                            <td class="text-center td-padding1"><a @click="unitChangeBtn(unit.id)" :class="['nav-year', { 'nav-year-active': fields.unit.includes(unit.id) && fields.unit.length !== unitList.length }]">{{ unit.name || null }}</a></td>
-                                            <td class="text-center td-padding1">{{ load_data?.data?.unitWiseEmp[unit.id]?.budget || 0 }}</td>
-                                            <td class="text-center td-padding1">{{ load_data?.data?.unitWiseEmp[unit.id]?.employees || 0 }}</td>
-                                        </tr>
-                                    </tbody>
-                                </table>
-                            </div>        
+                    <!-- Units Card -->
+                    <div class="lp-card">
+                        <div class="lp-card-header">
+                            <i class="las la-building"></i>
+                            <span>Business Units</span>
+                            <a @click="unitCheckAllBtn" class="lp-all-btn ms-auto">All</a>
+                        </div>
+                        <div class="lp-unit-table-wrap">
+                            <table class="lp-unit-table">
+                                <thead>
+                                    <tr>
+                                        <th>Unit</th>
+                                        <th>Budget</th>
+                                        <th>OnRoll</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    <tr v-for="unit in filteredUnits" :key="unit.id"
+                                        :class="{ 'lp-row-active': fields.unit.includes(unit.id) && fields.unit.length !== unitList.length }"
+                                        @click="unitChangeBtn(unit.id)" class="lp-unit-row">
+                                        <td class="lp-unit-name">{{ unit.name || '—' }}</td>
+                                        <td>{{ load_data?.data?.unitWiseEmp[unit.id]?.budget || 0 }}</td>
+                                        <td>{{ load_data?.data?.unitWiseEmp[unit.id]?.employees || 0 }}</td>
+                                    </tr>
+                                </tbody>
+                            </table>
                         </div>
                     </div>
-                    <div class="panel panel-info">
-                        <div class="panel-heading"><h4>MMR</h4></div>
-                        <div class="panel-body p-3">
-                            <div class="d-flex align-items-center justify-content-between">
-                                <!-- <div class="rounded-circle card-icon bg-warning"><i class="las la-users-cog"></i>
-                                </div> -->
-                                <div class="text-center text-warning w-50" style="border-right: 1px solid #0796a6; padding-right: 40px;">
-                                    <h5 class="fwb text-primary f-14 nowrap"> On-roll</h5>
-                                    <h3 @click="onClickOprSummaryModal('onroll_mmr')" class="mb-0 text-female cursor-pointer" data-toggle="tooltip" data-placement="top" :title="'Employees - '+load_data?.summary?.total_mmr_onroll+' , Operator - '+load_data?.summary?.operator" :data-original-title="'Employees - '+load_data?.summary?.total_mmr_onroll+' , Operator - '+load_data?.summary?.operator">
-                                       {{ load_data?.summary?.onroll_mmr || 0 }}
-                                    </h3>
-                                </div>
-                                <div class="w-50 text-center">
-                                    <h5 class="fwb text-primary f-14"> Present</h5>
-                                    <h3 @click="onClickOprSummaryModal('present_mmr')" class="mb-0 text-female cursor-pointer" data-toggle="tooltip" data-placement="top" :title="'Employees - '+load_data?.summary?.total_mmr_present+' , Operator - '+load_data?.summary?.present_operator" :data-original-title="'Employees - '+load_data?.summary?.total_mmr_present+' , Operator - '+load_data?.summary?.present_operator">{{ load_data?.summary?.present_mmr || 0 }}</h3>
-                                </div>
-                            </div>   
+
+                    <!-- MMR Card -->
+                    <div class="lp-card lp-mmr-card">
+                        <div class="lp-card-header">
+                            <i class="las la-chart-pie"></i>
+                            <span>MMR</span>
+                        </div>
+                        <div class="lp-mmr-body">
+                            <div class="lp-mmr-stat lp-mmr-border"
+                                 @click="onClickOprSummaryModal('onroll_mmr')"
+                                 :title="'Employees - '+load_data?.summary?.total_mmr_onroll+' , Operator - '+load_data?.summary?.operator"
+                                 data-toggle="tooltip" data-placement="top">
+                                <div class="lp-mmr-label">On-roll</div>
+                                <div class="lp-mmr-value lp-val-teal">{{ load_data?.summary?.onroll_mmr || 0 }}</div>
+                            </div>
+                            <div class="lp-mmr-stat"
+                                 @click="onClickOprSummaryModal('present_mmr')"
+                                 :title="'Employees - '+load_data?.summary?.total_mmr_present+' , Operator - '+load_data?.summary?.present_operator"
+                                 data-toggle="tooltip" data-placement="top">
+                                <div class="lp-mmr-label">Present</div>
+                                <div class="lp-mmr-value lp-val-green">{{ load_data?.summary?.present_mmr || 0 }}</div>
+                            </div>
                         </div>
                     </div>
-                    
+
                 </div>
-                <div class="col-md-10 col-sm-12 pr-0">
+                <!-- Action Buttons Panel -->
+                <div class="col-md-2 col-sm-12 pr-0">
+                    <div class="lp-card biz-action-side-panel">
+                        <div class="lp-card-header">
+                            <i class="las la-sliders-h"></i>
+                            <span>Quick Actions</span>
+                        </div>
+                        <div class="biz-side-actions">
+                            <a @click="openModalBudgetActualChart" class="biz-side-btn biz-btn-blue">
+                                <div class="biz-side-icon"><i class="fa fa-bar-chart"></i></div>
+                                <span>Budget VS Actual</span>
+                            </a>
+                            <a @click="absentDetails" class="biz-side-btn biz-btn-red">
+                                <div class="biz-side-icon"><i class="fa fa-table"></i></div>
+                                <span>Absent Analysis</span>
+                            </a>
+                            <a @click="openModalLineChart" class="biz-side-btn biz-btn-green">
+                                <div class="biz-side-icon"><i class="fa fa-line-chart"></i></div>
+                                <span>Floor Wise</span>
+                            </a>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Chart Panel -->
+                <div class="col-md-8 col-sm-12 pr-0">
                     <div class="panel panel-info">
                         <div class="panel-heading">
-                            <div class="row">
-                                <div class="col">
-                                    <a @click="openModalBudgetActualChart" class="btn btn-sm btn-outline-primary"><i class="fa fa-bar-chart" aria-hidden="true"></i> Budget VS Actual</a>
-                                    <a @click="absentDetails" class="btn btn-sm btn-outline-danger"><i class="fa fa-table" aria-hidden="true"></i> Absent Analysis</a>
-                                    <a @click="openModalLineChart" class="btn btn-sm btn-outline-success"><i class="fa fa-line-chart" aria-hidden="true"></i> Floor Wise</a>
+                            <div class="d-flex align-items-center justify-content-between">
+                                <div class="d-flex align-items-center gap-2">
+                                    <i class="las la-building" style="font-size:17px;"></i>
+                                    <span>Employee by Business Unit</span>
                                 </div>
-                                <div class="col text-right">
-                                    <h4>Employee by Business Unit</h4>
-                                </div>
-                                
-                                <!-- <div class="col text-right">
-                                    <a v-if="loadBusinessMode == 'department'" @click="loadBusinessChart('floor')" class="btn btn-sm btn-outline-success"><i class="fa fa-line-chart" aria-hidden="true"></i> Floor Wise</a>
-                                    <a v-if="loadBusinessMode == 'floor'" @click="loadBusinessChart('department')" class="btn btn-sm btn-outline-success"><i class="fa fa-line-chart" aria-hidden="true"></i> Department Wise</a>
-                                </div> -->
                             </div>
                         </div>
                         <div class="panel-body">
@@ -240,16 +232,14 @@
                                     <div class="col">
                                         <h4 class="text-right text-primary fwb"><i class="fa fa-users"></i> Employees</h4>
                                     </div>
-
                                     <div class="col">
                                         <h4 class="text-left text-primary fwb" style="margin-left: 75px;">৳ Salary</h4>
                                     </div>
                                 </div>
-                                <div class="order-table table-responsive" style="max-height: 280px;  overflow: auto">
-                                    <div ref="departmentChart" class="department-chart-wrapper" style="height: 620px; width: 100%;"></div>    
-                                </div>  
+                                <div class="order-table table-responsive" style="max-height: 280px; overflow: auto">
+                                    <div ref="departmentChart" class="department-chart-wrapper" style="height: 620px; width: 100%;"></div>
+                                </div>
                             </div>
-                                      
                         </div>
                     </div>
                 </div>
@@ -2301,6 +2291,9 @@ export default {
             });
         }
     },
+    beforeDestroy() {
+        if (this._deptChartObserver) this._deptChartObserver.disconnect();
+    },
     created() {
         this.unitList = this.attributes.unit_list;
         this.fields.unit = this.unitList.map(unit => Number(unit.id));
@@ -2976,8 +2969,13 @@ export default {
               chart.dispose();
             }
 
-            chart = echarts.init(el);
+            chart = echarts.init(el, null, { renderer: 'canvas' });
             this._deptChart = chart;
+
+            // auto-resize when container width changes
+            if (this._deptChartObserver) this._deptChartObserver.disconnect();
+            this._deptChartObserver = new ResizeObserver(() => { chart.resize(); });
+            this._deptChartObserver.observe(el);
             
             /*const formatMoneyShort = (value) => {
               if (value >= 1000) {
@@ -3045,15 +3043,18 @@ export default {
               ['#fbc531', '#e1a800']
             ];
             const COLORS = [
-                '#26da21', // green
-                '#ffaa30', // orange
-                '#045fd8', // deep blue
-                '#0796a6', // blue
-                '#e3302f', // red
-                '#9C27B0', // Deep Purple
-                '#8abf06', // lime green
-                '#03A9F4', // light blue
-                '#779aba' // light grey
+                '#3b82f6', // modern blue
+                '#10b981', // emerald
+                '#f59e0b', // amber
+                '#ef4444', // red
+                '#8b5cf6', // violet
+                '#06b6d4', // cyan
+                '#f97316', // orange
+                '#84cc16', // lime
+                '#ec4899', // pink
+                '#14b8a6', // teal
+                '#6366f1', // indigo
+                '#e11d48', // rose
             ];
             
             const rows = this.departmentSummary.map(d => ({
@@ -3096,28 +3097,44 @@ export default {
             // chart start 
             let hoveredIndex = null;
             chart.setOption({
-                backgroundColor: '#ffffff',
+                backgroundColor: '#f8fafc',
                 axisPointer: {
                   link: [{ yAxisIndex: 'all' }]
                 },
                 grid: {
-                  left: 250,
-                  right: 120,
-                  top: 15,
-                  bottom: 20
+                  left: '24%',
+                  right: '14%',
+                  top: 20,
+                  bottom: 20,
+                  containLabel: false
                 },
 
                 tooltip: {
                   trigger: 'axis',
-                  axisPointer: { type: 'shadow' },
+                  axisPointer: { type: 'none' },
+                  backgroundColor: '#1e293b',
+                  borderColor: '#334155',
+                  borderWidth: 1,
+                  textStyle: { color: '#f1f5f9', fontSize: 12 },
+                  extraCssText: 'border-radius:10px;box-shadow:0 8px 24px rgba(0,0,0,0.25);padding:10px 14px;',
                   formatter: params => {
                     const r = rows[params[0].dataIndex];
                     return `
-                        <b>${r.name}</b><br/>
-                        Employees: ${r.emp.toLocaleString()}<br/>
-                        Salary: ৳${r.salary.toLocaleString()}<br/>
-                        OT: ${r.ot.toLocaleString()}<br/>
-                        Non-OT: ${r.nonOt.toLocaleString()}<br/>
+                      <div style="font-weight:700;font-size:13px;color:#e2e8f0;margin-bottom:6px;border-bottom:1px solid #334155;padding-bottom:4px">${r.name}</div>
+                      <div style="display:flex;gap:16px;margin-top:4px">
+                        <div>
+                          <div style="color:#94a3b8;font-size:10px;font-weight:600;letter-spacing:.5px">EMPLOYEES</div>
+                          <div style="color:#60a5fa;font-size:14px;font-weight:700">${r.emp.toLocaleString()}</div>
+                        </div>
+                        <div>
+                          <div style="color:#94a3b8;font-size:10px;font-weight:600;letter-spacing:.5px">SALARY</div>
+                          <div style="color:#34d399;font-size:14px;font-weight:700">৳${formatMoneyShort(r.salary)}</div>
+                        </div>
+                        <div>
+                          <div style="color:#94a3b8;font-size:10px;font-weight:600;letter-spacing:.5px">OT / NON-OT</div>
+                          <div style="color:#fbbf24;font-size:13px;font-weight:700">${r.ot} / ${r.nonOt}</div>
+                        </div>
+                      </div>
                     `;
                   }
                 },
@@ -3127,15 +3144,19 @@ export default {
                   min: -100,
                   max: 100,
                   axisLabel: {
-                    formatter: v => Math.abs(v) + '%'
+                    formatter: v => Math.abs(v) + '%',
+                    fontSize: 11,
+                    color: '#94a3b8',
+                    fontWeight: '600'
                   },
-
                   axisTick: { show: false },
+                  axisLine: { show: false },
                   splitLine: {
                     show: true,
                     lineStyle: {
-                      color: '#e5e7eb',
-                      type: 'dashed'
+                      color: '#e2e8f0',
+                      type: 'dashed',
+                      width: 1
                     }
                   }
                 },
@@ -3146,10 +3167,11 @@ export default {
                   data: names,
                   axisLine: { show: false },
                   axisTick: { show: false },
-
                   axisLabel: {
-                    margin: 18,
-                    fontSize: 14,
+                    margin: 16,
+                    fontSize: 11,
+                    fontWeight: '700',
+                    color: '#475569',
                     formatter: (value, index) => {
                       if (index === hoveredIndex) {
                         return `{active|${value}}`;
@@ -3158,8 +3180,9 @@ export default {
                     },
                     rich: {
                       active: {
-                        fontWeight: 'bold',
-                        color: '#111827'
+                        fontWeight: '800',
+                        color: '#0f172a',
+                        fontSize: 12
                       }
                     }
                   }
@@ -3223,12 +3246,13 @@ export default {
                       label: {
                         show: true,
                         position: 'left',
-                        distance: 6,
+                        distance: 8,
                         formatter: p =>
-                          `${p.data.emp.toLocaleString()} (${p.data.percent.toFixed(1)}%)`,
+                          `${p.data.emp.toLocaleString()}  (${p.data.percent.toFixed(1)}%)`,
                         fontSize: 11,
-                        fontWeight: 600,
-                        color: '#1f2937'
+                        fontWeight: '700',
+                        color: '#334155',
+                        fontFamily: 'Inter, system-ui, sans-serif'
                       }
                     },
                   // ================= SALARY (RIGHT) ================= 
@@ -3282,13 +3306,13 @@ export default {
                       label: {
                         show: true,
                         position: 'right',
-                        distance: 6,
-                        formatter: p => {
-                          return `৳${formatMoneyShort(p.data.salary)} (${p.data.percent.toFixed(1)}%)`;
-                        },
+                        distance: 8,
+                        formatter: p =>
+                          `৳${formatMoneyShort(p.data.salary)}  (${p.data.percent.toFixed(1)}%)`,
                         fontSize: 11,
-                        fontWeight: 600,
-                        color: '#1f2937'
+                        fontWeight: '700',
+                        color: '#334155',
+                        fontFamily: 'Inter, system-ui, sans-serif'
                       }
                     },
 
@@ -3318,13 +3342,17 @@ export default {
                         return {
                           type: 'text',
                           style: {
-                            text: `OT: ${r.ot} | Non-OT: ${r.nonOt}`,
+                            text: `OT: ${r.ot}  |  Non-OT: ${r.nonOt}`,
                             x,
                             y,
-                            fill: '#fff',
-                            font: '700 10px sans-serif',
+                            fill: 'rgba(255,255,255,0.93)',
+                            font: '700 10.5px Inter, system-ui, sans-serif',
                             textAlign: 'left',
-                            textVerticalAlign: 'middle'
+                            textVerticalAlign: 'middle',
+                            textShadowBlur: 3,
+                            textShadowColor: 'rgba(0,0,0,0.3)',
+                            textShadowOffsetX: 0,
+                            textShadowOffsetY: 1
                           }
                         };
                       },
@@ -7705,4 +7733,643 @@ export default {
             width: 100%;
         }
     }
+
+    /* ===================== MODERNIZED STYLES ===================== */
+
+    /* Summary stat cards */
+    .card {
+        border-radius: 14px !important;
+        border: none !important;
+        box-shadow: 0 4px 18px rgba(0, 0, 0, 0.09) !important;
+        transition: transform 0.2s ease, box-shadow 0.2s ease;
+        overflow: hidden;
+    }
+    .card:hover {
+        transform: translateY(-3px);
+        box-shadow: 0 10px 28px rgba(0, 0, 0, 0.14) !important;
+    }
+    .card-body {
+        padding: 1rem 1.1rem;
+    }
+    .card-icon {
+        width: 58px;
+        height: 58px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        box-shadow: 0 4px 14px rgba(0, 0, 0, 0.22);
+        flex-shrink: 0;
+    }
+    .card-icon i {
+        font-size: 30px;
+        padding: 0;
+    }
+
+    /* Panel modernization */
+    .panel {
+        border-radius: 14px;
+        border: none;
+        box-shadow: 0 3px 16px rgba(0, 0, 0, 0.08);
+        margin-bottom: 16px;
+        background: #fff;
+        overflow: visible;
+    }
+    .panel-heading {
+        padding: 11px 18px;
+        background: linear-gradient(135deg, #3db8c8 0%, #0796a6 55%, #056975 100%);
+        color: #fff;
+        border-radius: 12px;
+        margin: 8px 8px 0 8px;
+        box-shadow: 0 4px 14px rgba(7, 150, 166, 0.30);
+    }
+    .panel-heading h4,
+    .panel-heading h5 {
+        color: #fff;
+        margin: 0;
+        font-weight: 700;
+        font-size: 14px;
+        letter-spacing: 0.3px;
+    }
+    .panel-body {
+        padding: 10px 12px;
+        background: #fff;
+        border-radius: 0 0 14px 14px;
+    }
+
+    /* Table header gradient */
+    .bg-custom {
+        background: linear-gradient(135deg, #0796a6 0%, #056975 100%) !important;
+        padding-left: 6px;
+        padding-right: 6px;
+        font-weight: 600;
+        letter-spacing: 0.2px;
+        font-size: 11.5px;
+    }
+
+    /* Table row hover */
+    .table tbody tr {
+        transition: background-color 0.15s ease;
+    }
+    .table-striped tbody tr:nth-of-type(odd) {
+        background-color: rgba(7, 150, 166, 0.04);
+    }
+    .table tbody tr:hover {
+        background-color: rgba(7, 150, 166, 0.09) !important;
+    }
+
+    /* Date input */
+    .top-search-month {
+        border-radius: 8px !important;
+        border: 1.5px solid #0796a6 !important;
+        box-shadow: 0 2px 8px rgba(7, 150, 166, 0.18) !important;
+        font-size: 15px !important;
+        font-weight: 600 !important;
+        padding: 5px 10px !important;
+        background: #f0fbfc !important;
+        transition: border-color 0.2s, box-shadow 0.2s;
+    }
+    .top-search-month:focus {
+        outline: none;
+        border-color: #056975 !important;
+        box-shadow: 0 0 0 3px rgba(7, 150, 166, 0.2) !important;
+    }
+
+    /* Nav unit buttons */
+    .nav-year {
+        border-radius: 6px;
+        min-width: 65px;
+        text-align: center;
+        border: 1px solid #b8d8dc;
+        transition: all 0.15s ease;
+        font-size: 12px;
+        font-weight: 500;
+        padding: 3px 8px;
+        display: inline-block;
+    }
+    .nav-year:hover {
+        background: #e0f5f7;
+        color: #0796a6;
+        text-decoration: none;
+        border-color: #0796a6;
+    }
+
+    /* Button modernization */
+    .btn-sm {
+        border-radius: 7px !important;
+        font-weight: 500;
+        font-size: 12px;
+        transition: transform 0.15s ease, box-shadow 0.15s ease;
+    }
+    .btn-sm:hover {
+        transform: translateY(-1px);
+        box-shadow: 0 4px 10px rgba(0, 0, 0, 0.14);
+    }
+
+    /* Summary card subtle background upgrades */
+    .bg-primary-subtle {
+        background: linear-gradient(135deg, #ceebee 0%, #b8e3e8 100%) !important;
+    }
+    .bg-warning-subtle {
+        background: linear-gradient(135deg, #fce1d1 0%, #f9cdb5 100%) !important;
+    }
+    .bg-danger-subtle {
+        background: linear-gradient(135deg, #fbdddd 0%, #f8c8c8 100%) !important;
+    }
+    .bg-success-subtle {
+        background: linear-gradient(135deg, #1ec48e 0%, #17a878 100%) !important;
+    }
+    .bg-dark-subtle {
+        background: linear-gradient(135deg, #4dd2e1 0%, #2dbece 100%) !important;
+    }
+    .bg-light-subtle {
+        background: linear-gradient(135deg, #70afee 0%, #4d97e3 100%) !important;
+    }
+
+    /* Sticky header for dept table */
+    .sticky-top-operator {
+        position: sticky;
+        top: 0;
+        z-index: 1020;
+        background: linear-gradient(135deg, #0796a6 0%, #056975 100%);
+        color: #fff;
+    }
+    .sticky-top-operator th {
+        color: #fff;
+        font-weight: 600;
+        font-size: 12px;
+    }
+    .sticky-bottom {
+        position: sticky;
+        bottom: 0;
+        background: linear-gradient(135deg, #d6e9f9 0%, #c3ddf5 100%);
+        z-index: 1;
+    }
+
+    /* Page section spacing */
+    .row.mt-2 {
+        margin-top: 10px !important;
+    }
+
+    /* ── Dashboard Header ── */
+    .dh-header {
+        display: flex;
+        align-items: stretch;
+        background: #fff;
+        border-radius: 12px;
+        margin-bottom: 12px;
+        box-shadow: 0 4px 20px rgba(7, 150, 166, 0.13), 0 1px 4px rgba(0,0,0,0.06);
+        overflow: hidden;
+        min-height: 56px;
+    }
+    .dh-header-left-accent {
+        width: 6px;
+        flex-shrink: 0;
+        background: linear-gradient(180deg, #0db5c8 0%, #056975 100%);
+        border-radius: 12px 0 0 12px;
+    }
+    .dh-header-content {
+        flex: 1;
+        display: flex;
+        align-items: center;
+        padding: 8px 14px;
+        gap: 12px;
+    }
+    .dh-nav-actions {
+        display: flex;
+        align-items: center;
+        gap: 6px;
+        flex-shrink: 0;
+    }
+    .dh-icon-btn {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        width: 34px;
+        height: 34px;
+        border-radius: 9px;
+        background: #f0fbfc;
+        border: 1.5px solid #c6eaee;
+        color: #0796a6 !important;
+        font-size: 16px;
+        cursor: pointer;
+        text-decoration: none;
+        transition: background 0.15s, border-color 0.15s, transform 0.15s;
+        flex-shrink: 0;
+    }
+    .dh-icon-btn:hover {
+        background: #0796a6;
+        border-color: #0796a6;
+        color: #fff !important;
+        transform: scale(1.06);
+        text-decoration: none;
+    }
+    .dh-title-block {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        flex: 1;
+    }
+    .dh-title-icon-wrap {
+        width: 40px;
+        height: 40px;
+        border-radius: 10px;
+        background: linear-gradient(135deg, #0db5c8, #056975);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        flex-shrink: 0;
+        box-shadow: 0 3px 10px rgba(7, 150, 166, 0.35);
+    }
+    .dh-title-icon-wrap i {
+        font-size: 20px;
+        color: #fff;
+    }
+    .dh-title-text {
+        font-size: 15px;
+        font-weight: 700;
+        color: #1a3c42;
+        letter-spacing: 0.3px;
+        line-height: 1.2;
+    }
+    .dh-title-sub {
+        font-size: 11px;
+        color: #7ab5bc;
+        font-weight: 500;
+        letter-spacing: 0.2px;
+        margin-top: 1px;
+    }
+    .dh-right-actions {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        flex-shrink: 0;
+    }
+    .dh-att-btn {
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        padding: 6px 14px;
+        border-radius: 8px;
+        background: linear-gradient(135deg, #0db5c8, #0796a6);
+        color: #fff !important;
+        font-size: 12px;
+        font-weight: 600;
+        text-decoration: none;
+        cursor: pointer;
+        box-shadow: 0 3px 10px rgba(7, 150, 166, 0.35);
+        transition: box-shadow 0.18s, transform 0.15s;
+        white-space: nowrap;
+    }
+    .dh-att-btn:hover {
+        box-shadow: 0 6px 18px rgba(7, 150, 166, 0.45);
+        transform: translateY(-1px);
+        color: #fff;
+        text-decoration: none;
+    }
+    .dh-date-wrap {
+        display: flex;
+        align-items: center;
+        gap: 7px;
+        background: #f0fbfc;
+        border: 1.5px solid #c6eaee;
+        border-radius: 9px;
+        padding: 5px 12px;
+        transition: border-color 0.18s, box-shadow 0.18s;
+        flex-shrink: 0;
+    }
+    .dh-date-wrap:focus-within {
+        border-color: #0796a6;
+        box-shadow: 0 0 0 3px rgba(7, 150, 166, 0.15);
+    }
+    .dh-date-icon {
+        font-size: 17px;
+        color: #0796a6;
+        flex-shrink: 0;
+    }
+    .dh-date-input {
+        border: none;
+        background: transparent;
+        font-size: 13px;
+        font-weight: 700;
+        color: #1a3c42;
+        outline: none;
+        cursor: pointer;
+        min-width: 130px;
+    }
+
+    /* ── Summary Stat Cards ── */
+    .sc-stats-row {
+        display: flex;
+        gap: 10px;
+        flex-wrap: wrap;
+        margin-bottom: 12px;
+    }
+    .sc-stat-card {
+        flex: 1;
+        min-width: 130px;
+        background: #fff;
+        border-radius: 14px;
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        padding: 12px 14px;
+        box-shadow: 0 2px 12px rgba(0,0,0,0.07);
+        border: 1.5px solid transparent;
+        transition: transform 0.18s, box-shadow 0.18s;
+        overflow: hidden;
+        position: relative;
+    }
+    .sc-stat-card::before {
+        content: '';
+        position: absolute;
+        bottom: 0; left: 0; right: 0;
+        height: 3px;
+        border-radius: 0 0 14px 14px;
+    }
+    .sc-stat-card:hover {
+        transform: translateY(-3px);
+        box-shadow: 0 8px 24px rgba(0,0,0,0.12);
+    }
+    /* per-card accent color */
+    .sc-card-teal  { border-color: #c8eef2; } .sc-card-teal::before  { background: linear-gradient(90deg,#0db5c8,#0796a6); }
+    .sc-card-blue  { border-color: #c2d8f8; } .sc-card-blue::before  { background: linear-gradient(90deg,#3b82f6,#1d4ed8); }
+    .sc-card-green { border-color: #bbf0d8; } .sc-card-green::before { background: linear-gradient(90deg,#10b981,#059669); }
+    .sc-card-cyan  { border-color: #a5e4ec; } .sc-card-cyan::before  { background: linear-gradient(90deg,#06b6d4,#0891b2); }
+    .sc-card-red   { border-color: #fcc2c2; } .sc-card-red::before   { background: linear-gradient(90deg,#ef4444,#dc2626); }
+    .sc-card-orange{ border-color: #fdd8b0; } .sc-card-orange::before{ background: linear-gradient(90deg,#f97316,#ea580c); }
+
+    /* icon circle */
+    .sc-card-icon-wrap {
+        width: 46px;
+        height: 46px;
+        border-radius: 12px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        flex-shrink: 0;
+    }
+    .sc-card-icon-wrap i,
+    .sc-card-icon-wrap a i { font-size: 22px; color: #fff; }
+    .sc-card-icon-wrap a   { display: flex; align-items: center; justify-content: center; }
+    .sc-icon-teal   { background: linear-gradient(135deg,#0db5c8,#0796a6); box-shadow: 0 4px 12px rgba(7,150,166,.35); }
+    .sc-icon-blue   { background: linear-gradient(135deg,#3b82f6,#1d4ed8); box-shadow: 0 4px 12px rgba(59,130,246,.35); }
+    .sc-icon-green  { background: linear-gradient(135deg,#10b981,#059669); box-shadow: 0 4px 12px rgba(16,185,129,.35); }
+    .sc-icon-cyan   { background: linear-gradient(135deg,#06b6d4,#0891b2); box-shadow: 0 4px 12px rgba(6,182,212,.35); }
+    .sc-icon-red    { background: linear-gradient(135deg,#ef4444,#dc2626); box-shadow: 0 4px 12px rgba(239,68,68,.35); }
+    .sc-icon-orange { background: linear-gradient(135deg,#f97316,#ea580c); box-shadow: 0 4px 12px rgba(249,115,22,.35); }
+
+    /* value + label */
+    .sc-card-body   { flex: 1; text-align: right; }
+    .sc-card-value  { font-size: 22px; font-weight: 800; color: #1e293b; line-height: 1.1; letter-spacing: -0.5px; font-family: Inter,system-ui,sans-serif; }
+    .sc-card-label  { font-size: 11px; font-weight: 600; color: #94a3b8; letter-spacing: 0.4px; text-transform: uppercase; margin-top: 2px; }
+    .sc-val-red     { color: #ef4444; }
+    .sc-val-orange  { color: #f97316; }
+
+    /* split cards (Absent / Operator) */
+    .sc-card-split  { display: flex; align-items: center; gap: 8px; flex: 1; justify-content: flex-end; }
+    .sc-split-item  { text-align: center; flex: 1; }
+    .sc-split-border{ border-right: 1.5px solid #f1f5f9; padding-right: 8px; }
+
+    /* ── Left Panel (Units + MMR) ── */
+    .lp-card {
+        background: #fff;
+        border-radius: 14px;
+        box-shadow: 0 2px 14px rgba(0,0,0,0.07);
+        overflow: hidden;
+        margin-bottom: 10px;
+        border: 1.5px solid #e8f4f6;
+    }
+    .lp-card-header {
+        display: flex;
+        align-items: center;
+        gap: 7px;
+        padding: 9px 12px;
+        background: linear-gradient(135deg, #0796a6 0%, #056975 100%);
+        font-size: 12px;
+        font-weight: 700;
+        color: #fff;
+        letter-spacing: 0.3px;
+    }
+    .lp-card-header i { font-size: 15px; opacity: 0.9; }
+    .lp-all-btn {
+        margin-left: auto;
+        background: rgba(255,255,255,0.2);
+        color: #fff !important;
+        border-radius: 6px;
+        padding: 2px 10px;
+        font-size: 11px;
+        font-weight: 700;
+        cursor: pointer;
+        transition: background 0.15s;
+        text-decoration: none;
+    }
+    .lp-all-btn:hover { background: rgba(255,255,255,0.35); text-decoration: none; }
+
+    .lp-unit-table-wrap { max-height: 210px; overflow-y: auto; }
+    .lp-unit-table {
+        width: 100%;
+        border-collapse: collapse;
+        font-size: 11.5px;
+    }
+    .lp-unit-table thead tr {
+        background: #f0fbfc;
+        position: sticky;
+        top: 0;
+        z-index: 1;
+    }
+    .lp-unit-table thead th {
+        padding: 6px 8px;
+        color: #0796a6;
+        font-weight: 700;
+        font-size: 11px;
+        text-align: center;
+        border-bottom: 2px solid #c8eef2;
+        letter-spacing: 0.3px;
+    }
+    .lp-unit-row {
+        cursor: pointer;
+        transition: background 0.13s;
+    }
+    .lp-unit-row td {
+        padding: 6px 8px;
+        text-align: center;
+        color: #475569;
+        border-bottom: 1px solid #f1f5f9;
+        font-weight: 500;
+    }
+    .lp-unit-name { font-weight: 700 !important; color: #1e293b !important; }
+    .lp-unit-row:hover td { background: #f0fbfc; color: #0796a6; }
+    .lp-row-active td {
+        background: linear-gradient(90deg, #e0f7fa, #f0fbfc) !important;
+        color: #0796a6 !important;
+        font-weight: 700 !important;
+    }
+    .lp-row-active .lp-unit-name { color: #056975 !important; }
+
+    /* MMR */
+    .lp-mmr-body {
+        display: flex;
+        align-items: stretch;
+        padding: 12px 10px;
+        gap: 0;
+    }
+    .lp-mmr-stat {
+        flex: 1;
+        text-align: center;
+        cursor: pointer;
+        padding: 6px 8px;
+        border-radius: 10px;
+        transition: background 0.15s;
+    }
+    .lp-mmr-stat:hover { background: #f0fbfc; }
+    .lp-mmr-border { border-right: 2px solid #e8f4f6; }
+    .lp-mmr-label {
+        font-size: 10.5px;
+        font-weight: 700;
+        color: #94a3b8;
+        text-transform: uppercase;
+        letter-spacing: 0.4px;
+        margin-bottom: 4px;
+    }
+    .lp-mmr-value {
+        font-size: 22px;
+        font-weight: 800;
+        font-family: Inter, system-ui, sans-serif;
+        letter-spacing: -0.5px;
+        line-height: 1;
+    }
+    .lp-val-teal  { color: #0796a6; }
+    .lp-val-green { color: #10b981; }
+
+    /* ── Quick Actions Side Panel ── */
+    .biz-action-side-panel { height: 100%; }
+    .biz-side-actions {
+        display: flex;
+        flex-direction: column;
+        gap: 10px;
+        padding: 12px 10px;
+    }
+    .biz-side-btn {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        padding: 10px 12px;
+        border-radius: 10px;
+        font-size: 12px;
+        font-weight: 700;
+        cursor: pointer;
+        text-decoration: none;
+        color: #fff !important;
+        transition: transform 0.18s, box-shadow 0.18s, opacity 0.15s;
+        border: none;
+        width: 100%;
+    }
+    .biz-side-btn:hover {
+        transform: translateY(-2px);
+        opacity: 0.92;
+        text-decoration: none;
+        box-shadow: 0 6px 18px rgba(0,0,0,0.18);
+    }
+    .biz-side-icon {
+        width: 30px;
+        height: 30px;
+        border-radius: 8px;
+        background: rgba(255,255,255,0.22);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        flex-shrink: 0;
+        font-size: 14px;
+    }
+    .biz-side-btn.biz-btn-blue  { background: linear-gradient(135deg, #3b82f6, #1d4ed8); box-shadow: 0 3px 10px rgba(59,130,246,0.35); }
+    .biz-side-btn.biz-btn-red   { background: linear-gradient(135deg, #ef4444, #dc2626); box-shadow: 0 3px 10px rgba(239,68,68,0.35); }
+    .biz-side-btn.biz-btn-green { background: linear-gradient(135deg, #10b981, #059669); box-shadow: 0 3px 10px rgba(16,185,129,0.35); }
+
+    /* ── Business Unit Panel Heading ── */
+    .biz-panel-heading {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        padding: 10px 16px;
+        background: #fff;
+        border-bottom: 2px solid #e8f7f9;
+        flex-wrap: wrap;
+        gap: 10px;
+    }
+    .biz-panel-actions {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        flex-wrap: wrap;
+    }
+    .biz-action-btn {
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        padding: 6px 14px;
+        border-radius: 8px;
+        font-size: 12px;
+        font-weight: 600;
+        cursor: pointer;
+        text-decoration: none;
+        border: 2px solid transparent;
+        transition: all 0.18s ease;
+        white-space: nowrap;
+    }
+    .biz-action-btn i {
+        font-size: 13px;
+    }
+    .biz-btn-blue {
+        background: linear-gradient(135deg, #3b82f6, #1d4ed8);
+        color: #fff;
+        border-color: transparent;
+        box-shadow: 0 3px 10px rgba(59,130,246,0.35);
+    }
+    .biz-btn-blue:hover {
+        background: linear-gradient(135deg, #2563eb, #1e40af);
+        color: #fff;
+        box-shadow: 0 6px 16px rgba(59,130,246,0.45);
+        transform: translateY(-2px);
+        text-decoration: none;
+    }
+    .biz-btn-red {
+        background: linear-gradient(135deg, #ef4444, #dc2626);
+        color: #fff;
+        border-color: transparent;
+        box-shadow: 0 3px 10px rgba(239,68,68,0.35);
+    }
+    .biz-btn-red:hover {
+        background: linear-gradient(135deg, #dc2626, #b91c1c);
+        color: #fff;
+        box-shadow: 0 6px 16px rgba(239,68,68,0.45);
+        transform: translateY(-2px);
+        text-decoration: none;
+    }
+    .biz-btn-green {
+        background: linear-gradient(135deg, #10b981, #059669);
+        color: #fff;
+        border-color: transparent;
+        box-shadow: 0 3px 10px rgba(16,185,129,0.35);
+    }
+    .biz-btn-green:hover {
+        background: linear-gradient(135deg, #059669, #047857);
+        color: #fff;
+        box-shadow: 0 6px 16px rgba(16,185,129,0.45);
+        transform: translateY(-2px);
+        text-decoration: none;
+    }
+    .biz-panel-title {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        font-size: 14px;
+        font-weight: 700;
+        color: #1a3c42;
+        letter-spacing: 0.3px;
+    }
+    .biz-panel-title i {
+        font-size: 18px;
+        color: #0796a6;
+    }
+    /* ============================================================= */
 </style>

@@ -558,7 +558,7 @@ class NewBookingService
             ->join('mr_country as cnt','po.po_delivery_country','cnt.cnt_id')
             ->join('mr_material_color as clr','po.clr_id','clr.clr_id')
             ->selectRaw("po.mr_order_entry_order_id as order_id,po.po_id,po.po_no,cnt.cnt_id,cnt.cnt_name,po.po_qty,po.remarks,
-            clr.clr_id,clr.clr_name,clr.clr_addt_name,CONCAT(clr.clr_name,IFNULL(CONCAT(' | ', clr.clr_addt_name), '')) as color_text,
+            clr.clr_id,clr.clr_name,clr.clr_addt_name,CONCAT(clr.clr_name,IFNULL(CONCAT(' | ', clr.clr_addt_name), '')) as color_text,clr.tape_clr_id,
             CONCAT_WS('_',po.po_no,clr.clr_name)  as po_no_clr_name,
             CONCAT_WS('_',po.po_id,clr.clr_name)  as po_id_clr_name,
             CONCAT_WS('_',clr.clr_name,po.po_no)  as clr_name_po_no,
@@ -891,7 +891,7 @@ class NewBookingService
             $po_clr_data['clr_id']              = $clr_info->clr_id;
             $po_clr_data['clr_name']            = $clr_info->clr_name;
             $po_clr_data['clr_addt_name']       = $clr_info->clr_addt_name;
-            $po_clr_data['tape_id']             = null;
+            $po_clr_data['tape_id']             = $this->buyer_id == 68 ? $clr_info->tape_clr_id : null;
             $po_clr_data['color_text']          = $po_no.' | '.$clr_info->color_text;
             $po_clr_data['garments_qty']        = $clr->sum('po_qty');
             $po_clr_data['unit_consumption']    = $item['unit_consumption'];

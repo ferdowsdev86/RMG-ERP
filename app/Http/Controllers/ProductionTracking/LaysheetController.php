@@ -593,12 +593,12 @@ class LaysheetController extends Controller
         ->pluck('u.name','t.roll_no')
         ->toArray();
 
-        $laysheetRoll = collect(LaysheetRoll::whereIn('roll_no',$rollNo)->orderBy('id','asc')->get())->groupBy('roll_no')->map(function($q){
-            return $q->last()->remaining_qty;
-        })->toArray();
+        // $laysheetRoll = collect(LaysheetRoll::whereIn('roll_no',$rollNo)->orderBy('id','asc')->get())->groupBy('roll_no')->map(function($q){
+        //     return $q->last()->remaining_qty;
+        // })->toArray();
 
-        $inventory_rolls =  $inventory_rolls->map(function($q) use ($laysheetRoll,$tempRoll){
-            $q->qty = $laysheetRoll[$q->roll_no] ?? $q->qty;
+        $inventory_rolls =  $inventory_rolls->map(function($q) use ($tempRoll){
+            // $q->qty = $laysheetRoll[$q->roll_no] ?? $q->qty;
             $q->temp_stage = isset($tempRoll[$q->roll_no]) ? 'yes' : 'no';
             $q->roll_using_by = isset($tempRoll[$q->roll_no]) ? $tempRoll[$q->roll_no] : null;
             return $q;
@@ -761,6 +761,20 @@ class LaysheetController extends Controller
             $data['message'] = $e->getMessage();
         }
         return response()->json($data);
+    }
+
+    public function tempRollList()
+    {
+        $unit_id = auth()->user()->employee->as_unit_id;
+        $rolls = DB::table('mbm_production.temp_laysheet_rolls as r')
+        ->join('users as u','r.created_by','u.id')
+        ->join('hr_as_basic_info as b','u.associate_id','b.associate_id')
+        ->selectRaw("r.id,r.roll_no,u.name as username,DATE_FORMAT(r.created_at, '%d-%b-%Y %h:%i %p') as datetime")
+        ->when(!auth()->user()->hasRole('Super Admin') && !auth()->user()->hasRole('Developer'),function($q) use ($unit_id){
+            $q->where('b.as_unit_id',$unit_id);
+        })
+        ->get();
+        return response()->json($rolls);
     }
 
     public function rollTempStage($roll_no,$type)

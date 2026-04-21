@@ -593,12 +593,12 @@ class LaysheetController extends Controller
         ->pluck('u.name','t.roll_no')
         ->toArray();
 
-        $laysheetRoll = collect(LaysheetRoll::whereIn('roll_no',$rollNo)->orderBy('id','asc')->get())->groupBy('roll_no')->map(function($q){
-            return $q->last()->remaining_qty;
-        })->toArray();
+        // $laysheetRoll = collect(LaysheetRoll::whereIn('roll_no',$rollNo)->orderBy('id','asc')->get())->groupBy('roll_no')->map(function($q){
+        //     return $q->last()->remaining_qty;
+        // })->toArray();
 
-        $inventory_rolls =  $inventory_rolls->map(function($q) use ($laysheetRoll,$tempRoll){
-            $q->qty = $laysheetRoll[$q->roll_no] ?? $q->qty;
+        $inventory_rolls =  $inventory_rolls->map(function($q) use ($tempRoll){
+            // $q->qty = $laysheetRoll[$q->roll_no] ?? $q->qty;
             $q->temp_stage = isset($tempRoll[$q->roll_no]) ? 'yes' : 'no';
             $q->roll_using_by = isset($tempRoll[$q->roll_no]) ? $tempRoll[$q->roll_no] : null;
             return $q;

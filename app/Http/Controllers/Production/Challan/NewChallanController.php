@@ -2003,6 +2003,7 @@ class NewChallanController extends Controller
                                             if($acc_data->receive_qty >= $acc['transfer_qty'])
                                             {
                                                 $acc_data->receive_qty = $acc_data->receive_qty - $acc['transfer_qty'];
+                                                $acc_data->lock_status = 1;
                                                 $acc_data->save();
                                             }else{
                                                 DB::rollBack();
@@ -2017,6 +2018,7 @@ class NewChallanController extends Controller
                                             if($acc_data->remaining_qty >= ($acc['transfer_qty'] ?? 0))
                                             {
                                                 $acc_data->remaining_qty = $acc_data->remaining_qty - ($acc['transfer_qty'] ?? 0);
+                                                $acc_data->lock_status = 1;
                                                 $acc_data->save();
                                             }else{
                                                 DB::rollBack();
@@ -2025,23 +2027,23 @@ class NewChallanController extends Controller
                                             }
                                         }
                                     }
-                                    $gi_child_data = collect($rcv_accessories)->groupBy('gate_in_details_id')->map(function($q){
-                                        return $q->sum('transfer_qty');
-                                    })->toArray();
-                                    if(count($gi_child_data) > 0)
-                                    {
-                                        foreach ($gi_child_data as $id => $value) {
-                                            $gi_child = GateInDetails::where('id', $id)->lockForUpdate()->firstOrFail();
-                                            if($gi_child)
-                                            {
-                                                if($gi_child->receive_qty >= $value)
-                                                {
-                                                    $gi_child->receive_qty = $gi_child->receive_qty - $value;
-                                                    $gi_child->save();
-                                                }
-                                            }
-                                        }
-                                    }
+                                    // $gi_child_data = collect($rcv_accessories)->groupBy('gate_in_details_id')->map(function($q){
+                                    //     return $q->sum('transfer_qty');
+                                    // })->toArray();
+                                    // if(count($gi_child_data) > 0)
+                                    // {
+                                    //     foreach ($gi_child_data as $id => $value) {
+                                    //         $gi_child = GateInDetails::where('id', $id)->lockForUpdate()->firstOrFail();
+                                    //         if($gi_child)
+                                    //         {
+                                    //             if($gi_child->receive_qty >= $value)
+                                    //             {
+                                    //                 $gi_child->receive_qty = $gi_child->receive_qty - $value;
+                                    //                 $gi_child->save();
+                                    //             }
+                                    //         }
+                                    //     }
+                                    // }
 
                                 
                         
@@ -3343,6 +3345,7 @@ class NewChallanController extends Controller
                                     if($acc_data->receive_qty >= $acc['transfer_qty'])
                                     {
                                         $acc_data->receive_qty = $acc_data->receive_qty - $acc['transfer_qty'];
+                                        $acc_data->lock_status = 1;
                                         $acc_data->save();
                                     }else{
                                         DB::rollBack();
@@ -3357,6 +3360,7 @@ class NewChallanController extends Controller
                                     if($acc_data->remaining_qty >= ($acc['transfer_qty'] ?? 0))
                                     {
                                         $acc_data->remaining_qty = $acc_data->remaining_qty - ($acc['transfer_qty'] ?? 0);
+                                        $acc_data->lock_status = 1;
                                         $acc_data->save();
                                     }else{
                                         DB::rollBack();
@@ -3365,23 +3369,23 @@ class NewChallanController extends Controller
                                     }
                                 }
                             }
-                            $gi_child_data = collect($rcv_accessories)->groupBy('gate_in_details_id')->map(function($q){
-                                return $q->sum('transfer_qty');
-                            })->toArray();
-                            if(count($gi_child_data) > 0)
-                            {
-                                foreach ($gi_child_data as $id => $value) {
-                                    $gi_child = GateInDetails::where('id', $id)->lockForUpdate()->firstOrFail();
-                                    if($gi_child)
-                                    {
-                                        if($gi_child->receive_qty >= $value)
-                                        {
-                                            $gi_child->receive_qty = $gi_child->receive_qty - $value;
-                                            $gi_child->save();
-                                        }
-                                    }
-                                }
-                            }
+                            // $gi_child_data = collect($rcv_accessories)->groupBy('gate_in_details_id')->map(function($q){
+                            //     return $q->sum('transfer_qty');
+                            // })->toArray();
+                            // if(count($gi_child_data) > 0)
+                            // {
+                            //     foreach ($gi_child_data as $id => $value) {
+                            //         $gi_child = GateInDetails::where('id', $id)->lockForUpdate()->firstOrFail();
+                            //         if($gi_child)
+                            //         {
+                            //             if($gi_child->receive_qty >= $value)
+                            //             {
+                            //                 $gi_child->receive_qty = $gi_child->receive_qty - $value;
+                            //                 $gi_child->save();
+                            //             }
+                            //         }
+                            //     }
+                            // }
                         }
                     }
                 }

@@ -432,6 +432,18 @@
                 background: #dee2e6;
                 margin: 0 5px;
             }
+
+            /* Chrome, Safari, Edge */
+            input.rate::-webkit-outer-spin-button,
+            input.rate::-webkit-inner-spin-button {
+                -webkit-appearance: none;
+                margin: 0;
+            }
+
+            /* Firefox */
+            input.rate {
+                -moz-appearance: textfield;
+            }
         </style>
     @endpush
 
@@ -441,7 +453,7 @@
 
                 <div class="page-content mx-3">
                     <div class="row mb-4 p-3 border rounded selection-row">
-                        <div class="col-md-2">
+                        <div class="col-md-3">
                             <div class="form-group">
                                 <label for="global_unit" class="text-primary"><i class="fa fa-building"></i> Select
                                     Unit</label>
@@ -464,12 +476,12 @@
                             </div>
                         </div>
 
-                        <div class="col-md-2">
+                        <div class="col-md-3">
                             <div class="form-group">
                                 <label for="dates" class="text-primary"><i class="fa fa-calendar"></i> Select
                                     Dates</label>
                                 <input type="text" id="dates" class="form-control"
-                                    placeholder="Select multiple dates">
+                                    placeholder="Select multiple dates" autocomplete="off">
                             </div>
                         </div>
 
@@ -486,7 +498,24 @@
                         <div class="col-md-2">
                             <div class="form-group">
                                 <label for="dates" class="text-primary"><i class="fa fa-calendar"></i> Bill Date</label>
-                                <input type="text" id="bill_date" class="form-control" placeholder="Select bill date">
+                                <input type="text" id="bill_date" class="form-control" placeholder="Select bill date" autocomplete="off">
+                            </div>
+                        </div>
+
+                        <div class="col-md-2">
+                            <div class="form-group">
+                                <label for="half" class="text-primary"><i class="fa fa-layer-group"></i>Half</label>
+                                <select id="half" class="form-control required">
+                                    <option value="1">1st</option>
+                                    <option value="2">2nd</option>
+                                </select>
+                            </div>
+                        </div>
+
+                        <div class="col-md-2">
+                            <div class="form-group">
+                                <label for="half_date" class="text-primary"><i class="fa fa-calendar"></i> Half Month & Year</label>
+                                <input type="month" id="half_date" class="form-control" value="{{ request('date') ? request('date') : '' }}" placeholder="Select half date" autocomplete="off" required>
                             </div>
                         </div>
 
@@ -713,14 +742,17 @@
                     let line = $('#global_line').val();
                     let shift = $('#shift').val();
                     let dates = $('#dates').val();
+                    let bill_date = $('#bill_date').val();
+                    let half = $('#half').val();
+                    let half_date = $('#half_date').val();
 
                     let datesArray = dates ? dates.split(',') : [];
 
-                    if (!unit || !line || !dates || !shift) {
+                    if (!unit || !line || !dates || !shift || !bill_date || !half || !half_date) {
                         Swal.fire({
                             icon: 'warning',
                             title: 'Missing Information',
-                            text: 'Please select unit, line, shift, and dates',
+                            text: 'Please select unit, line, shift, dates, bill date, half and half date',
                             confirmButtonColor: '#089bab'
                         });
                         return;
@@ -1122,12 +1154,12 @@
                         // Worksheet 1: Employee List (FIXED)
                         // =========================
 
-                        let lineNo = $('#global_line option:selected').text().trim(); 
+                        let lineNo = $('#global_line option:selected').text().trim();
                         let headerTitle = `Line No: ${lineNo}`;
 
                         let employeeListData = [
-                            [headerTitle],  // Top line
-                            [],             // Empty row (spacing)
+                            [headerTitle], // Top line
+                            [], // Empty row (spacing)
                             ['Trade', 'Date', 'Associate ID', 'Employee Name', 'Employee Designation']
                         ];
 
@@ -1998,6 +2030,8 @@
                         line_id: currentData.line_id,
                         dates: currentData.dates,
                         bill_date: bill_date,
+                        half: $('#half').val(),
+                        half_date: $('#half_date').val(),
                         shift: $('#shift').val(),
                         efficiency: efficiencyArray
                     };

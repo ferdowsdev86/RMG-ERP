@@ -191,7 +191,7 @@
                                                     <td>
                                                         <button type="button" class="btn btn-xs btn-info" @click="viewData = data, viewChallanId = data.id, viewModal = true">View</button>
                                                         <template v-if="data.is_floating == 1 && unitPermission.includes(data.to_unit_id)">
-                                                            <template v-if="data.unit_id">
+                                                            <template v-if="Number(data.unit_id) > 0">
                                                                 <button 
                                                                     v-if="data.unit_id" @click="[2, 3].includes(parseInt(data.to_unit_id)) 
                                                                         ? displayReceiveModal(data.id, data.to_unit_id, key) 

@@ -1867,7 +1867,7 @@ class RequisitionController extends Controller
                     }
                     $roll->issue_qty = $getIssueRoll[$roll->roll_no]['qty']??0;
                 }*/
-                if($roll->issued_qty > 0) {
+                if($roll->issued_qty > 0 && $roll->remaining_qty == 0) {
                     $roll->issue_status = 'Yes';
                 }
                 $roll->approved_consumption = 0;
@@ -1900,7 +1900,7 @@ class RequisitionController extends Controller
                 $getGateInInfo->total_issue = round(collect($requisitionsGroup)->sum('total_issue_qty'),2)??0;
                 $getGateInInfo->requisition_base_issue = $getGateInInfo->total_issue;
             }else{
-                $requisitionsGroup = collect($rollDetails)->groupBy('req_shrinkage_width', true)
+                $rollRequisitionGroup = collect($rollDetails)->groupBy('req_shrinkage_width', true)
                     ->map(function($q, $key){
                         $shrinkData = $q->first();
                         $reqShrinkKey = explode('-', $key);
@@ -1919,7 +1919,7 @@ class RequisitionController extends Controller
                 $getGateInInfo->avg_consumption = round(collect($rollDetails)->where('req_status', 'Yes')->avg('approved_consumption'), 2)??0;
                 // $getGateInInfo->requisition_qty = round(collect($rollDetails)->where('req_status', 'Yes')->sum('req_qty'), 2)??0;
                 $getGateInInfo->total_issue = round(collect($rollDetails)->sum('issued_qty'),2)??0;
-                $getGateInInfo->requisition_base_issue = round(collect($requisitionsGroup)->sum('issued_qty'), 2)??0;
+                $getGateInInfo->requisition_base_issue = round(collect($rollRequisitionGroup)->sum('issued_qty'), 2)??0;
 
                 $requisitionsGroup = collect($requisitions);
                 // dd($requisitionsGroup);
@@ -1928,7 +1928,7 @@ class RequisitionController extends Controller
                 // $getGateInInfo->total_issue = round(collect($requisitionsGroup)->sum('total_issue_qty'),2)??0;
                 $getGateInInfo->requisition_base_issue = $getGateInInfo->total_issue;
             }
-
+            // dd($requisitionsGroup);
             $getGateInInfo->total_req = $getGateInInfo->clr_qty > 0?round($getGateInInfo->clr_qty*$getGateInInfo->avg_consumption,2):$getGateInInfo->requisition_qty;
             // dd($getGateInInfo->clr_qty, $getGateInInfo->total_req);
             if($getGateInInfo->requisition_qty > $getGateInInfo->total_req){

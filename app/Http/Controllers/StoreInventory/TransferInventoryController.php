@@ -11,7 +11,9 @@ use App\Models\StoreInventory\InspectionResult;
 use App\Models\StoreInventory\StInventory;
 use App\Models\StoreInventory\StoreInventoryStocks;
 use App\Models\StoreInventory\StStocks;
+use App\Services\StoreInventory\RollReceiveService;
 use App\Services\StoreInventory\TransferInventoryService;
+use Carbon\Carbon;
 use Exception;
 use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\JsonResource;
@@ -438,6 +440,23 @@ class TransferInventoryController extends Controller
                         CASE WHEN inv.roll IS NOT NULL THEN inv.remaining_qty ELSE f.inv_yds END as transferable_qty, g.id as gi_id")
                         ->orderBy('f.id','asc')
                         ->get();
+
+            $dataSets = [];
+            $carbonInstance = Carbon::now();
+            $date = $carbonInstance->format('Y-m-d');
+            $time = $carbonInstance->format('H:i:s');
+            $rolls->map(function ($roll) use (&$dataSets, $destinationUnitId, $date, $time) {
+                $dataSets[] = [
+                    'unit_id' => $destinationUnitId,
+                    'roll_no' => $roll->roll_no,
+                    'date' => $date,
+                    'time' => $time,
+                ];
+            });
+
+            if ($dataSets > 0) {
+                (new RollReceiveService())->bulkTransferCreate($dataSets);
+            }
 
             $gateInId = $rolls->pluck('gi_id')->first();
 

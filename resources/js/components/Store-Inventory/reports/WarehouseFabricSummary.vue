@@ -832,7 +832,7 @@ export default {
                 { sl: 6, key: 'day_gsl_issue_yds', name: "Day GSL Issue Yds", isVisible: true, isDisabled: false },
                 { sl: 7, key: 'total_day_issue_yds', name: "Total Day Issue Yds", isVisible: true, isDisabled: false },
                 { sl: 8, key: 'cutting_return', name: "Cutting Return", isVisible: false, isDisabled: false },
-                { sl: 9, key: 'gsl_return', name: "GSL Return", isVisible: true, isDisabled: false },
+                { sl: 9, key: 'gsl_return', name: "GSL Return", isVisible: false, isDisabled: false },
                 { sl: 10, key: 'transfer_from', name: "Transfer From (this)", isVisible: false, isDisabled: false },
                 { sl: 11, key: 'receive_into', name: "Receive into (this)", isVisible: false, isDisabled: false },
                 { sl: 12, key: 'closing', name: "Closing", isVisible: true, isDisabled: false },

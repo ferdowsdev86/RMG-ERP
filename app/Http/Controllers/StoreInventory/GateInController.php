@@ -2,31 +2,33 @@
 
 namespace App\Http\Controllers\StoreInventory;
 
-use Image;
-use Validator;
-use Illuminate\Http\Request;
-use Barryvdh\DomPDF\Facade\Pdf;
-use Illuminate\Support\Facades\DB;
-use App\Http\Controllers\Controller;
-use Maatwebsite\Excel\Facades\Excel;
-use Rap2hpoutre\FastExcel\FastExcel;
-use App\Models\StoreInventory\GateIn;
-use App\Services\Common\CommonService;
-use App\Models\Commercial\ImportMaster;
 use App\Exceptions\UserDisplayableException;
-use App\Exports\StoreInventory\GateInExport;
-use App\Models\StoreInventory\GateInDetails;
-use App\Models\StoreInventory\InspectionFabric;
-use App\Models\StoreInventory\InspectionMaster;
-use App\Models\StoreInventory\StAccessoriesDetail;
-use App\Models\StoreInventory\AccessoriesInspection;
-use App\Models\StoreInventory\InspectionFabricSummary;
 use App\Exports\StoreInventory\GateIn\GateInDetailsExport;
+use App\Exports\StoreInventory\GateInExport;
+use App\Http\Controllers\Controller;
 use App\Http\Resources\StoreInventory\GateInDataTableCollection;
 use App\Models\Commercial\FabricColor as CommercialFabricColor;
+use App\Models\Commercial\ImportMaster;
+use App\Models\StoreInventory\AccessoriesInspection;
 use App\Models\StoreInventory\FabricColor;
 use App\Models\StoreInventory\FabricColorRoll;
+use App\Models\StoreInventory\GateIn;
+use App\Models\StoreInventory\GateInDetails;
+use App\Models\StoreInventory\InspectionFabric;
+use App\Models\StoreInventory\InspectionFabricSummary;
+use App\Models\StoreInventory\InspectionMaster;
 use App\Models\StoreInventory\InspectionResult;
+use App\Models\StoreInventory\StAccessoriesDetail;
+use App\Services\Common\CommonService;
+use App\Services\StoreInventory\RollReceiveService;
+use Barryvdh\DomPDF\Facade\Pdf;
+use Carbon\Carbon;
+use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
+use Image;
+use Maatwebsite\Excel\Facades\Excel;
+use Rap2hpoutre\FastExcel\FastExcel;
+use Validator;
 
 class GateInController extends Controller
 {
@@ -632,6 +634,11 @@ class GateInController extends Controller
                     });
                     // ->pluck('article_id','pm_clr_id')->toArray();
                     $inspection_result = [];
+
+                    $dataSets = [];
+                    $date = $sData->receive_date;
+                    $time = Carbon::parse($sData->created_at)->format('H:i:s');
+
                     foreach ($inspection_result_data as $value) {
                         $inspectionData = InspectionResult::create([
                             'gi_id' => $gate_in_id,
@@ -773,6 +780,14 @@ class GateInController extends Controller
                                                     'bom_id' => $bom_id,
                                                     'item_id' => $itemId
                                                 ])->all();
+
+                                                $dataSets[] = [
+                                                    'unit_id' => $sData->receiver_unit_id,
+                                                    'roll_no' => $newRollNo,
+                                                    'date' => $date,
+                                                    'time' => $time,
+                                                ];
+
                                                 $roll = FabricColorRoll::create($rollData);
                                                 if($roll)
                                                 {
@@ -785,6 +800,11 @@ class GateInController extends Controller
                                 }
                             }
                         }
+
+                        if ($dataSets > 0) {
+                            (new RollReceiveService())->bulkInitialCreate($dataSets);
+                        }
+                        
                         if($count_color == count($packing_data))
                         {
                             GateIn::findOrFail($gate_in_id)->update(['gi_type' => 2,'status' => 1,'packing_status' => 2,'color_source' =>  $master_data->color_source]);//gi_type = 2 package wise roll entry, status=1 inventory, package_status = 0 Initial Stage

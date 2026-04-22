@@ -453,8 +453,9 @@
                             <table class="table table-bordered">
                                 <thead>
                                     <tr>
-                                        <th width="5%">SL</th>
-                                        <th width="70%">Line</th>
+                                        <th width="10%">SL</th>
+                                        <th width="40%">Line</th>
+                                        <th width="25%">Number of Bill</th>
                                         <th width="25%">Total Amount</th>
                                     </tr>
                                 </thead>
@@ -464,7 +465,8 @@
                                         @php $grandTotal += $item->total_amount; @endphp
                                         <tr>
                                             <td>{{ $index + 1 }}</td>
-                                            <td>{{ $item->hr_line_name ?? 'N/A' }}</td>
+                                            <td>{{ 'Line-' }}{{ $item->hr_line_name ?? 'N/A' }}</td>
+                                            <td>{{ $item->total_quantity ?? 0 }}</td>
                                             <td>{{ number_format($item->total_amount ?? 0, 0) }}</td>
                                         </tr>
                                     @endforeach
@@ -472,6 +474,7 @@
                                 <tfoot>
                                     <tr style="font-weight: bold;">
                                         <td colspan="2" class="text-end"><strong>Total:</strong></td>
+                                        <td><strong>{{ $reportData->sum('total_quantity') }}</strong></td>
                                         <td><strong>{{ number_format($grandTotal, 0) }}</strong></td>
                                     </tr>
                                 </tfoot>

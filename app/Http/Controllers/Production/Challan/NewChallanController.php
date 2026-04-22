@@ -3714,7 +3714,7 @@ class NewChallanController extends Controller
                     ->groupBy('a.id');
             }
 
-            $challan_master = $queryMaster->select('a.*', 'b.b_shortname', 'c.shipping_mode_name')
+            $challan_master = $queryMaster->select('a.*', 'b.b_shortname', 'b.b_address', 'c.shipping_mode_name')
                 ->orderBy('a.challan_date','asc')
                 ->get();
             // dd($challan_master);
@@ -3790,8 +3790,9 @@ class NewChallanController extends Controller
             }else{
                 $challan_childQuery = DB::table('mbm_production.pr_challan_child_general as a')
                 ->leftJoin('mr_order_entry as o','a.order_id','o.order_id')
+                ->leftJoin('mr_buyer as mb','a.buyer_id','mb.b_id')
                 ->whereIn('a.pr_challan_master_id', $challan_master_ids)
-                ->select('a.*','o.mr_buyer_b_id as b_id', DB::raw('@cnt_name := null AS cnt_name'), DB::raw('@country_fob := null AS country_fob'));
+                ->select('a.*', 'mb.b_shortname as b_name', 'mb.b_address','o.mr_buyer_b_id as b_id', DB::raw('@cnt_name := null AS cnt_name'), DB::raw('@country_fob := null AS country_fob'));
                 if($input->challan_type == 2) {
                     if(!empty($input->order_id)) {
                         $challan_childQuery->where('o.order_id',  $input->order_id);

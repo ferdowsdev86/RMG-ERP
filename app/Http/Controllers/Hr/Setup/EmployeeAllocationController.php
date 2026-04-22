@@ -1504,7 +1504,8 @@ class EmployeeAllocationController extends Controller
                     WHEN hl.opr_id = 2 THEN 'Sewing' 
                     WHEN hl.opr_id = 3 THEN 'Finishing' 
                  END as opr_name"),
-                DB::raw('SUM(hlil.total_amount) as total_amount')
+                DB::raw('SUM(hlil.total_amount) as total_amount'),
+                DB::raw('COUNT(hlil.line_id) as total_quantity')
             )
             ->whereIn('hl.opr_id', [2, 3]);
 

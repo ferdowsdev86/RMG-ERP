@@ -42,6 +42,7 @@
                                         v-model="barcode" @input="getLaysheetSearch" placeholder="Search By Barcode For Part Replacement" />
                                     <i class="fa fa-barcode"></i>
                                 </div>
+                                <button class="btn btn-primary btn-sm ml-3" @click="rollView">Roll View</button>
                             </div>
 
                             <div class="col-sm-12 col-md-5 col-lg-5 d-flex" style="    justify-content: end;">
@@ -392,6 +393,96 @@
                                 </div>
                             </div>
                         </template>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div id="right_modal_item" v-if="rollViewModal" role="dialog" aria-labelledby="right_modal_item"
+            class="modal right fade show" aria-modal="true" style="display: block; background: rgba(0, 0, 0, 0.5)">
+            <div class="modal-dialog modal-lg right-modal-width" role="document" style="width:100% !important;">
+                <div class="modal-content">
+                    <div class="modal-header">
+                        <div class="col-md-12 d-flex p-0 m-0">
+                            <div class="col-md-3 text-left d-flex p-0">
+                                <a class="view prev_btn-job" @click="rollViewModal = false" >
+                                    <i class="las la-chevron-left"></i>
+                                </a>
+                                <h5 class="modal-title right-modal-title text-center capitalize" id="modal-title-right">
+                                    {{ modalTitle }} </h5>
+                                <button type="button" class="close  text-white" data-dismiss="modal" aria-label="Close">
+                                    <span aria-hidden="true">&times;</span>
+                                </button>
+                            </div>
+                            <div class="col-md-9 text-right p-0" style="display: flex;justify-content: end;align-items: center;">
+                                <button type="button" data-dismiss="modal" class="btn btn-danger btn-sm text-white mr-2"
+                                    @click="rollViewModal = false"><i class="las la-times"></i> Close</button>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="modal-body" style="padding-top: 0;">
+                        <form id="sampleModal">
+                            <div class="modal-body" style="padding: 10px 0 0 0;">
+                                <div class="container-fluid pt-3">
+                                    <div v-if="loading" class="animationLoading row">
+                                        <div id="container-loader">
+                                            <div id="one"></div>
+                                            <div id="two"></div>
+                                            <div id="three"></div>
+                                        </div>
+                                        <div id="four"></div>
+                                        <div id="five"></div>
+                                        <div id="six"></div>
+                                        <div id="seven"></div>
+                                    </div>
+                                    <div class="row" v-else>
+                                        <div class="col-md-12" v-if="errorMessage">
+                                            <div class="alert alert-danger alert-dismissible fade show" role="alert">
+                                            <strong>Warning! </strong> {{ errorMessage }}
+                                            <button type="button" class="close" data-dismiss="alert" aria-label="Close">
+                                                <span aria-hidden="true">&times;</span>
+                                            </button>
+                                            </div>
+                                        </div>
+                                        <div class="col-md-10 col-lg-8 pr-0 pt-0">
+                                            <div class="form-group has-float-label has-required">
+                                                <v-select v-model="fields2.cpm_id" :disabled="fields2.id ? true : false" :filterable="true"
+                                                    @input="cutPlanData(1)" :options="order_list"
+                                                    label="order_info" :reduce="(order) =>order.cpm_id" id="order_id"
+                                                    @search="onOrderSearch" placeholder="Search order No. ...">
+                                                    <template slot="no-options">
+                                                        Type to search Order No. ...
+                                                    </template>
+                                                </v-select>
+                                                <label for="order_id" class="fs-11">Order No.</label>
+                                                <small v-if="errors.order_id"
+                                                    class="text-danger">{{errors.order_id[0]}}</small>
+                                            </div>
+                                        </div>
+
+                                        <div class="col-md-2 col-lg-2 pr-0 pt-0">
+                                            <div class="form-group has-float-label has-required">
+                                                <template>
+                                                    <v-select v-model="fields2.cpms_id" @input="getMarkerSizeData()"
+                                                        :options="markers" label="cut_no" :reduce="(marker) =>marker.id"
+                                                        id="cut_plan" placeholder="Search Cut No ...">
+                                                        <template slot="no-options">
+                                                            Type to search cut no ...
+                                                        </template>
+                                                    </v-select>
+                                                </template>
+                                                <label for="cut_plan" class="fs-11">Marker No.</label>
+                                                <small v-if="errors.cut_plan"
+                                                    class="text-danger">{{errors.cut_plan[0]}}</small>
+                                            </div>
+                                        </div>
+                                        <button type="button" class="btn btn-primary btn-sm ml-2" style="height: 32px" @click="roll_search">
+                                            <i class="las la-search"></i>
+                                        </button>
+                                    </div>
+                                </div>
+                            </div>
+                        </form>
                     </div>
                 </div>
             </div>
@@ -759,7 +850,7 @@
                                                         <td colspan="4" class="text-center"><b>Total</b></td>
                                                         <td class="text-center"><b>{{ fields.total_fabric_qty }}</b></td>
                                                         <td class="text-center"><b>{{ fields.total_lay }}</b></td>
-                                                        <td class="text-center"><b></b></td>
+                                                        <td class="text-center"><b>Planned Plys: {{ fields.marker_total_plies }}</b></td>
                                                         <td class="text-center"><b>{{ fields.total_fabric_used_qty }}</b></td>
                                                         <td class="text-center"><b>{{ fields.total_fabric_remaining_qty }}</b></td>
                                                         <td class="text-center"><b>{{ fields.total_fabric_short_qty }}</b></td>
@@ -878,11 +969,11 @@
                                 <h5 class="modal-title right-modal-title text-center capitalize" id="modal-title-right">Roll List</h5>
                                 
                             </div>
-                            <div class="col-md-7 p-0">
+                            <div class="col-md-7 p-0" v-if="show_me">
                                 <strong class="text-danger">অর্ডার/কালার বা রোলের পরিমাণে সমস্যা হলে ঠিক করে ‘Roll Refresh’ ক্লিক করুন—পেজ রিফ্রেশ দরকার নেই।</strong>
                             </div>
                             <div class="col-md-2 text-right p-0" style="display: flex;justify-content: end;">
-                                <button type="button" class="btn btn-success btn-sm text-white mr-3" @click="resyncRoll"><i class="fa fa-refresh"></i> Refresh Roll</button>
+                                <button v-if="show_me" type="button" class="btn btn-success btn-sm text-white mr-3" @click="resyncRoll"><i class="fa fa-refresh"></i> Refresh Roll</button>
                                 <!-- <button type="button" class="btn btn-primary btn-sm text-white" @click="confirmRolls"><i class="las la-check"></i> Confirm</button> -->
                             </div>
                         </div>
@@ -930,7 +1021,7 @@
                                                                     <i class="fa fa-check-square text-primary check-icon"></i>
                                                                 </template>
                                                                 <template v-else>
-                                                                    <div class="custom-control custom-checkbox" v-if="roll.temp_stage === 'no'">
+                                                                    <div class="custom-control custom-checkbox" v-if="roll.temp_stage === 'no' && show_me">
                                                                         <input type="checkbox" class="custom-control-input" :id="`select_all_${roll.roll_no}`" @change="select_single_item(roll.roll_no)">
                                                                         <label class="custom-control-label" :for="`select_all_${roll.roll_no}`"></label>
                                                                     </div>
@@ -1160,6 +1251,8 @@ export default {
         return {
             base_url:window.location.origin,
             loading:false,
+            show_me: true,
+            rollViewModal: false,
             btnLoader:false,
             btnDisable:false,
             approvalBtnLoader:false,
@@ -1176,6 +1269,7 @@ export default {
             modalTitle:'',
             order_consumption:'',
             fields:{},
+            fields2: {},
             markerData:{},
             view_data:{},
             errors:{},
@@ -1752,6 +1846,14 @@ export default {
                 shrinkage_group:null
             };
         },
+
+        roll_search(){
+            this.resetRollSearch();
+            this.rollListModal = true;
+            this.selectedOrderRolls = null;
+            this.show_me = false;
+        },
+
         rollListModalShow()
         {
             if(!this.fields.marker_width || !this.fields.marker_efficiency || !this.fields.marker_length_yds || !this.fields.lay_length_yds || !this.fields.marker_type)
@@ -1763,6 +1865,7 @@ export default {
             this.checkAll = false;
             this.rollListModal = true;
             this.selectedOrderRolls = null;
+            this.show_me = true;
         },
         // select_all()
         // {
@@ -1837,6 +1940,11 @@ export default {
         resetForm()
         {
             this.po_show= false;
+            this.fields2 = {
+                id: '',
+                cpm_id: '',
+                cpms_id2: ''
+            },
             this.fields = {
                 id:"",
                 laysheet_date:this.attributes.current_date,
@@ -1893,6 +2001,11 @@ export default {
             this.modalTitle = `Laysheet`;
             this.editIndex = '';
             
+        },
+        rollView(){
+            this.rollViewModal = true;
+            this.modalType = 'View';
+            this.modalTitle = `Roll`;
         },
         startClock() {
             this.updateClock(); // Initial update
@@ -1959,17 +2072,18 @@ export default {
             }
         },
 
-        getCutPlanMarker()
+        getCutPlanMarker(val = null)
         {
-            if(this.fields.cpm_id)
+            if(this.fields.cpm_id || val == 1)
             {
                 this.errorMessage = null;
+                let fcpm_id = val == 1 ? this.fields2.cpm_id : this.fields.cpm_id;
                 return new Promise((resolve, reject) =>  {
-                    const order = this.order_list.find(o => parseInt(o.cpm_id) === parseInt(this.fields.cpm_id));
+                    const order = this.order_list.find(o => parseInt(o.cpm_id) === parseInt(fcpm_id));
                     this.fields.consumption = order.consumption;
                     this.fields.cp_table_width = order.cp_table_width;
                     this.fields.cp_table_id = order.cp_table_id;
-                    axios.get(`/production/laysheet-cut-marker-list/${this.fields.cpm_id}`)
+                    axios.get(`/production/laysheet-cut-marker-list/${fcpm_id}`)
                         .then((response) => {
                             if(response.data.status === 'success')
                             {
@@ -1992,9 +2106,9 @@ export default {
             }
         },
 
-        cutPlanData(){
-            this.getCutPlanMarker().then(() => {
-                this.searchOrderColorRoll();
+        cutPlanData(val = null){
+            this.getCutPlanMarker(val).then(() => {
+                this.searchOrderColorRoll(val);
             });
         },
 
@@ -2032,30 +2146,33 @@ export default {
             }
         },
 
-        searchOrderColorRoll()
+        searchOrderColorRoll(val = null)
         {
             this.fields.rolls = [];
-            if(this.fields.cpm_id)
+            if(this.fields.cpm_id || val == 1)
             {
                 return new Promise((resolve, reject) =>  {
                     this.orderRolls = [];
                     this.selectedOrderRolls = [];
                     this.checkAll = false;
-                    const order = this.order_list.find(o => parseInt(o.cpm_id) === parseInt(this.fields.cpm_id));
+                    let fcpm_id = val == 1 ? this.fields2.cpm_id : this.fields.cpm_id;
+                    console.log(fcpm_id);
+                    const order = this.order_list.find(o => parseInt(o.cpm_id) === parseInt(fcpm_id));
+                    console.log(order);
                     axios.post(`/production/order-color-issued-rolls`, {order_ids:order.order_ids,os_order_ids:order.os_order_ids,clr_id:order.clr_id})
-                                .then((response) => {
-                                    this.orderRolls = response.data;
-                                    const validConsumption = this.orderRolls.find(roll => roll.avg_consumption > 0);
-                                    this.fields.consumption = parseFloat(
-                                      validConsumption ? validConsumption.avg_consumption : this.fields.consumption
-                                    ).toFixed(2);
-                                    resolve();
-                                })
-                                .catch((error) => {
-                                    console.log(error);
-                                    this.errors = true;
-                                    reject(error);
-                                });
+                    .then((response) => {
+                        this.orderRolls = response.data;
+                        const validConsumption = this.orderRolls.find(roll => roll.avg_consumption > 0);
+                        this.fields.consumption = parseFloat(
+                            validConsumption ? validConsumption.avg_consumption : this.fields.consumption
+                        ).toFixed(2);
+                        resolve();
+                    })
+                    .catch((error) => {
+                        console.log(error);
+                        this.errors = true;
+                        reject(error);
+                    });
 
                 });
             }else {

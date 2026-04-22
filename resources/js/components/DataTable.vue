@@ -1022,6 +1022,10 @@ export default {
     dataUrl: String,
     columns: Array,
     exports: Object,
+    screen_type: {
+        type: [Number, String],
+        default: null
+    }
   },
   emits: ["add-new"],
   mounted() {

@@ -52,6 +52,10 @@
                                                     echo implode(',', $package);
                                                 @endphp
                                             </p>
+                                            @if($relaxation->category == 'requisition')
+                                            <p><b>Cutting Qty :</b> &nbsp;{{ $relaxation->cutting_qty }}</p>
+                                            <p><b>Gross Consumption:</b> &nbsp;{{ $relaxation->consumption }}</p>
+                                            @endif
                                         </div>
                                         <div class="col-5 text-center">
                                             @if($relaxation->category == 'issue')
@@ -61,15 +65,19 @@
                                             @endif
                                         </div>
                                         <div class="col-3 text-right">
-                                            <p><b>REQ. DATE :</b> 
+                                            <p><b>Requisition Date :</b> 
                                                 @if($relaxation->category == 'issue')
                                                 {{ $relaxation->requisition_date }}
                                                 @else
                                                 {{ $relaxation->created_at }}
                                                 @endif
                                             </p>
-                                            <p><b>REQ#NO :</b> &nbsp;{{ $relaxation->requisition_no }}</p>
-                                            <p><b>REQ. Qty :</b> &nbsp;{{ $relaxation->requisition_qty }}</p>
+                                            <p><b>Requisition No:</b> &nbsp;{{ $relaxation->requisition_no }}</p>
+                                            
+                                            @if($relaxation->category == 'requisition')
+                                            <p><b>Required Qty :</b> &nbsp;{{ $relaxation->required_qty }}</p>
+                                            @endif
+                                            <p><b>Requisition Qty :</b> &nbsp;{{ $relaxation->requisition_qty }}</p>
                                         </div>
                                     </div>
 
@@ -115,16 +123,24 @@
                                                     @foreach($relaxation->rolls as $roll)
                                                     <tr>
                                                         <td> {{ ++$i }}</td>
+                                                        @if($relaxation->category == 'requisition' && $relaxation->order_code)
+                                                        <td>{{ $relaxation->order_code }}</td>
+                                                        @else
                                                         @if ($roll->gi_order_code == $roll->order_code)
                                                             <td> {{ $roll->order_code }} </td>
                                                         @else
                                                             <td title="Gate In order -> Assigned Order"> {{ $roll->gi_order_code }} <i class="las la-arrow-right"></i> {{ $roll->order_code }} </td>
                                                         @endif
-
-                                                        @if ($roll->gi_clr_name == $roll->aw_clr_name)
-                                                            <td> {{ $roll->gi_clr_name }} </td>
+                                                        @endif
+                                                        
+                                                        @if($relaxation->category == 'requisition' && $roll->clr_name)
+                                                        <td>{{ $roll->clr_name }}</td>
                                                         @else
-                                                            <td title="Gate In Color -> Assigned Color"> {{ $roll->gi_clr_name }} <i class="las la-arrow-right"></i> {{ $roll->aw_clr_name }} </td>
+                                                            @if ($roll->gi_clr_name == $roll->aw_clr_name)
+                                                                <td> {{ $roll->gi_clr_name }} </td>
+                                                            @else
+                                                                <td title="Gate In Color -> Assigned Color"> {{ $roll->gi_clr_name }} <i class="las la-arrow-right"></i> {{ $roll->aw_clr_name }} </td>
+                                                            @endif
                                                         @endif
 
                                                         <!-- <td> {{ $roll->clr_name }}</td> -->

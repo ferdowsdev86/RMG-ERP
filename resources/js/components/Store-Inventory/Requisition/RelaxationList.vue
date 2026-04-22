@@ -87,7 +87,7 @@
                                             
                                             <div class="col-sm-4 pb-0">
                                                 <div class="form-group has-float-label">
-                                                    <v-select v-model="fields.clr_id" multiple :options="colorList" label="clr_name" :reduce="(clr) =>clr.id" id="clr_id" placeholder="Search Color ...">
+                                                    <v-select v-model="fields.clr_id" multiple :options="colorList" label="clr_name" :reduce="(clr) =>clr.clr_id" id="clr_id" placeholder="Search Color ...">
                                                         <template slot="no-options">
                                                             Type to search color ...
                                                         </template>
@@ -106,6 +106,12 @@
                                     <div class="panel panel-info border-panel border-dashed">
                                         <div class="panel-heading">
                                             <div class="row">
+                                                <div class="col-2">
+                                                    <div class="form-group has-float-label has-required">
+                                                        <input type="number" v-model="fields.order_qty" class="form-control text-right" readonly="">
+                                                        <label for="">Order Qty (Yds)</label>
+                                                    </div>
+                                                </div>
                                                 <div class="col-2">
                                                     <div class="form-group has-float-label has-required">
                                                         <input type="number" :disabled="roll_ids.length > 0 ? true : false" v-model="fields.cutting_qty" @input="totalRequiredQty()" class="form-control text-right">
@@ -130,7 +136,7 @@
                                                         <label for="issueDate"> Requisition Date</label>
                                                     </div>
                                                 </div>
-                                                <div class="col-4 text-right pa-7">
+                                                <div class="col-2 text-right pa-7">
                                                     <div class="submit-invoice invoice-save-btn pull-right">
                                                         <button type="button" :disabled="roll_ids.length > 0 || btnLoader ? false : true" class="btn btn-outline-success" @click="formSubmit()"> <i class="fa fa-save"></i> Create</button>
                                                     </div>
@@ -148,7 +154,7 @@
                                                     <div class="roll-summary-bar">
                                                         <div class="summary-chip total-chip">
                                                             <div class="chip-label">Total Rolls</div>
-                                                            <div class="chip-value">{{ result?.rolls.length ?? 0 }}</div>
+                                                            <div class="chip-value">{{ Object.keys(result).length > 0  ? result.rolls.length : 0 }}</div>
                                                             <div class="chip-meta">{{ total_filter_yds }} yds</div>
                                                         </div>
 
@@ -252,7 +258,7 @@
                                                             
                                                         </thead>
                                                         <tbody class="xyz-body">
-                                                            <template v-if="Object.keys(result.rolls).length > 0">
+                                                            <template v-if="Object.keys(result).length > 0">
                                                                 <tr  v-for="(roll, r) in result.rolls" :key="r" :class="Number(roll.relaxation_status) === 2?'table-success':(Number(roll.relaxation_status) === 1 ? 'table-warning' : '')">
                                                                     <td class="text-center">
                                                                         <input v-if="Number(roll.relaxation_status) === 0" type="checkbox" v-model="roll.checked" :id="'checkbox_'+roll.roll_no" @change="onChangeRelaxRoll($event, roll)" style="width:20px; height: 20px;">
@@ -306,7 +312,7 @@
                                                     Details
                                                 </div>
                                                 <div class="col-3 text-center">
-                                                    <b class="text-success">Total Rolls: {{ result.rolls.length }}, Total yds: {{ total_filter_yds }}</b>
+                                                    <b class="text-success">Total Rolls: {{ Object.keys(result).length > 0  ? result.rolls.length : 0 }}, Total yds: {{ total_filter_yds }}</b>
                                                 </div>
                                                 <div class="col-3 text-center" >
                                                     <b class="text-red">Selected Rolls: {{ roll_ids.length }}, Total selected yds: {{ total_issued_selected_yds }}</b>
@@ -446,6 +452,7 @@
 </template>
 
 <script>
+import { isLength } from 'lodash';
 import DataTable from '../../DataTable.vue';
 export default {
     name: "StoreReqRelaxationList",
@@ -515,6 +522,7 @@ export default {
                 requisition_date: null,
                 requisition_id: null,
                 requisition_qty: 0,
+                order_qty:null
             },
             search: {
                 colors: null,
@@ -712,7 +720,7 @@ export default {
             // } else {
             //     return '0.00';
             // }
-            if (typeof this.result.rolls !== 'undefined' && this.result.rolls.length > 0) {
+            if (Object.keys(this.result).length > 0) {
                 return this.result.rolls.reduce((yds, val) => {
                     yds += parseFloat(val.inv_yds||0) || parseFloat(val.qty||0);  // Ensure act_yds is a number
                     return yds; // Always return yds
@@ -762,6 +770,7 @@ export default {
         {
             if(this.fields.order_id)
             {
+                this.fields.order_qty = this.order_list.find(ord => Number(ord.order_id) === Number(this.fields.order_id))?.order_qty ?? 0;
                 this.colorList = [];
                 this.fields.consumption = null;
                 axios.get(`/store_inventory/requisition/order-wise-colors/${this.fields.unit_id}/${this.fields.order_id}`)
@@ -820,6 +829,7 @@ export default {
                 $.notify("Please select order","error");
                 return;
             }
+            this.resultFlag = false;
             this.itemLoading = true;
             this.result = [];
             await axios.get(`/store_inventory/requisition/relaxation-roll-list`,{params:{

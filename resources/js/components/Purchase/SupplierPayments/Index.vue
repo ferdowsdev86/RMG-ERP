@@ -488,9 +488,33 @@
                                           <b>:</b>
                                         </td>
                                         <td class="text-right">
-                                          <b>{{ payment.po_amount }}</b>
+                                          <b>{{ numberFormat(payment.po_amount) }}</b>
                                         </td>
                                       </tr>
+                                      <tr>
+                                          <td class="text-left"><b>Advance Amount</b></td>
+                                          <td class="text-center" style="width: 5%">
+                                            <b>:</b>
+                                          </td>
+                                          <td class="text-right">
+                                            <b>{{
+                                              numberFormat(payment.advance_amount)
+                                            }}</b>
+                                          </td>
+                                        </tr>
+                                        <tr>
+                                          <td class="text-left">
+                                            <b>Advance Adjustments</b>
+                                          </td>
+                                          <td class="text-center" style="width: 5%">
+                                            <b>:</b>
+                                          </td>
+                                          <td class="text-right">
+                                            <b>{{
+                                              numberFormat(payment.advance_adjustment)
+                                            }}</b>
+                                          </td>
+                                        </tr>
                                     </tbody>
                                   </table>
                                 </td>
@@ -669,30 +693,6 @@
                                           </td>
                                           <td class="text-right">
                                             <b>{{ numberFormat(payment.paid_amount) }}</b>
-                                          </td>
-                                        </tr>
-                                        <tr>
-                                          <td class="text-left"><b>Advance Amount</b></td>
-                                          <td class="text-center" style="width: 5%">
-                                            <b>:</b>
-                                          </td>
-                                          <td class="text-right">
-                                            <b>{{
-                                              numberFormat(payment.advance_amount)
-                                            }}</b>
-                                          </td>
-                                        </tr>
-                                        <tr>
-                                          <td class="text-left">
-                                            <b>Advance Adjustments</b>
-                                          </td>
-                                          <td class="text-center" style="width: 5%">
-                                            <b>:</b>
-                                          </td>
-                                          <td class="text-right">
-                                            <b>{{
-                                              numberFormat(payment.advance_adjustment)
-                                            }}</b>
                                           </td>
                                         </tr>
                                         <tr>

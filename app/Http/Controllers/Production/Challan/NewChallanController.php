@@ -4212,16 +4212,35 @@ class NewChallanController extends Controller
                 ->when($po_no,function($q) use ($po_no){
                     $q->where('oc.po_no','like',"%{$po_no}%");
                 })
-                ->select('o.type as os_type','oc.os_order_id','oc.po_id','oc.po_no','oc.clr_qty as po_qty',
-                'o.os_order_code as order_code','o.style as stl_no','o.buyer_id','b.b_shortname as b_name','o.odd as po_ex_fty',
-                'o.id as order_id','oc.sewing_qty',DB::raw('null as stl_id'),'oc.clr_id',DB::raw("'16' as hr_unit_id"),
-                DB::raw("(CASE WHEN mmc.clr_addt_name IS NOT NULL THEN CONCAT(mmc.clr_name,' (',mmc.clr_addt_name,')') ELSE mmc.clr_name END) as clr_name"),'mmc.clr_code','mmc.clr_addt_name',
-                DB::raw('NULL as transfer_qty'),DB::raw('NULL as remarks'),DB::raw("CONCAT_WS('_',oc.os_order_id,oc.clr_id,oc.po_id) as grp_key"))
+                ->select(
+                    'o.type as os_type',
+                    'oc.os_order_id',
+                    'oc.po_id',
+                    'oc.po_no',
+                    'oc.clr_qty as po_qty',
+                    'o.os_order_code as order_code',
+                    'o.style as stl_no',
+                    'o.buyer_id',
+                    'b.b_shortname as b_name',
+                    'o.odd as po_ex_fty',
+                    'o.id as order_id',
+                    'oc.sewing_qty',                    
+                    'oc.clr_id',
+                    'mmc.clr_code',
+                    'mmc.clr_addt_name',
+                    DB::raw('null as stl_id'),
+                    DB::raw("'16' as hr_unit_id"),
+                    DB::raw("(CASE WHEN mmc.clr_addt_name IS NOT NULL THEN CONCAT(mmc.clr_name,' (',mmc.clr_addt_name,')') ELSE mmc.clr_name END) as clr_name"),                    
+                    DB::raw('NULL as transfer_qty'),
+                    DB::raw('NULL as remarks'),
+                    DB::raw("CONCAT_WS('_',oc.os_order_id,oc.clr_id,oc.po_id) as grp_key")
+                )
                 ->get();
 
                 $group_keys = $purchase_orders->pluck('grp_key')->unique()->filter()->toArray();
                 if($unit_id && $type != 'os')
                 {
+                    //gsl to ceil
                     $challanRcvData = DB::table('mbm_production.pr_challan_child_general as g')
                     ->join('mbm_production.pr_challan_master as m','g.pr_challan_master_id','m.id')
                     ->select(
@@ -4239,6 +4258,7 @@ class NewChallanController extends Controller
                     ->get()
                     ->keyBy('grp_key');
 
+                    //ceil to gsl
                     $challanSendData = DB::table('mbm_production.pr_challan_child_general as g')
                     ->join('mbm_production.pr_challan_master as m','g.pr_challan_master_id','m.id')
                     ->select(

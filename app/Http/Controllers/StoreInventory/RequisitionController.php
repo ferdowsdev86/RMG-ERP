@@ -1262,6 +1262,163 @@ class RequisitionController extends Controller
             }else{
                 $requisition->ref_order_code = '';
             }
+            // dd($requisition);
+            $detailsCollection = collect($requisition->details);
+            $os_order_id = $requisition['os_order_id'];
+            $orderId = $requisition['order_id'];
+            $requisitionType = $requisition->requisition_type;
+            $itemId = $detailsCollection->pluck('item_id')->first();
+            $clrId = $detailsCollection->pluck('clr_id')->first();
+            $requisition->cutting_percentage = $detailsCollection->pluck('cutting_percentage')->first();
+            $requisition->garment_qty = $detailsCollection->pluck('garment_qty')->first();
+            $requisition->unit_consumption = $detailsCollection->pluck('unit_consumption')->first();
+            // total issue
+            $rollDetailsQuery = DB::table('mbm_store_inventory.st_inventory as inv')
+                ->where('inv.unit_id', $requisition->unit_id)
+                ->when(!empty($os_order_id), function ($query) use ($os_order_id) {
+                    return $query->where('inv.os_order_id', $os_order_id);
+                })
+                ->when(empty($os_order_id), function ($query) use ($orderId) {
+                    return $query->where('inv.order_id', $orderId);
+                })
+                ->where('inv.item_id', $itemId)
+                ->where('inv.clr_id', $clrId);
+
+            $requisition->total_issued = $rollDetailsQuery->sum('issued_qty')??0;
+            // already approve consumption
+            $reqQuery = DB::table('mbm_store_inventory.st_requisition as sr')
+                ->selectRaw("
+                    sr.require_garment,
+                    SUM(COALESCE(srd.require_garment, 0)) as total_gmt,
+                    SUM(COALESCE(srd.require_garment, 0) * COALESCE(srd.approved_consumption, 0)) as total_require,
+                    ROUND(
+                        SUM(COALESCE(srd.require_garment, 0) * COALESCE(srd.approved_consumption, 0))
+                        / NULLIF(SUM(COALESCE(srd.require_garment, 0)), 0),
+                        4
+                    ) as avg_consumption
+                ")
+                ->leftJoin('mbm_store_inventory.st_requisition_details as srd', 'sr.id', '=', 'srd.requisition_id')
+                ->where('sr.requisition_type', $requisitionType)
+                ->where('srd.item_id', $itemId)
+                ->where('srd.approved_consumption', '>', 0)
+                ->whereNotIn('sr.id', [$requisition->id]);
+            if($requisitionType != 2){ //Requisition Type 2 is for bulk fabric
+                $reqQuery->leftJoin('mbm_store_inventory.st_issue_details as sid', 'srd.id', '=', 'sid.requisition_details_id')
+                    ->addSelect(DB::raw('ROUND(SUM(COALESCE(sid.qty + sid.stock, 0))) as issued_qty'));
+            }
+            $reqQuery->where('sr.unit_id', $requisition->unit_id)
+                ->when(!empty($os_order_id), function ($query) use ($os_order_id) {
+                    return $query->where('sr.os_order_id', $os_order_id);
+                })
+                ->when(empty($os_order_id), function ($query) use ($orderId) {
+                    return $query->where('sr.order_id', $orderId);
+                })
+                ->where('srd.clr_id', $clrId);
+            $previousRequisitions = $reqQuery->first()??null;
+            $requisition->consumption_data = $previousRequisitions;
+            $requisition->avg_consumption = $previousRequisitions->avg_consumption??0;
+            $requisition->weighted_avg_consumption = $previousRequisitions->avg_consumption??0;
+            $requisition->current_consumption = 0;
+            $requisition->special_approve = false;
+            $requisition->total_require_qty = round($requisition->avg_consumption*$requisition->garment_qty);
+            // dd($requisition);
+            $inventoryQuery = DB::table('mbm_store_inventory.st_inventory as inv')
+                ->select('inv.id', 'inv.roll','inv.remaining_qty',
+                    DB::raw("CONCAT(CONCAT(CONCAT(CONCAT(inv.item_id, '-', inv.clr_id), '-', IFNULL (fab.art_id, '')), '-', IFNULL (fab.shrinkage_group, '')), '-',(CASE WHEN fab.act_width > 0 THEN fab.act_width ELSE fab.inv_width END)) as item_shirnk")
+                )
+                ->leftJoin('mbm_store_inventory.fabric_color_rolls as fab', 'inv.roll', 'fab.roll_no')
+                ->where('inv.order_id', $requisition->order_id)
+                ->where('inv.remaining_qty', '>', 0)
+                ->whereIn('inv.roll_stage', [1,2])
+                ->get()
+                ->groupBy('item_shirnk', true);
+
+            $requisition->details = collect($requisition->details)->map(function($q)use($items, $colors, $articles, $uoms, $shades, $texs, $tapes, $sizes, $request, $inventoryQuery){
+                $q->item_name = $items[$q->item_id]->item_name;
+                $clr_name = '';
+                if($q->clr_id != null && $q->clr_id != ''){
+                    $clr = $colors[$q->clr_id]->clr_name??'';
+                    $clrAdd = $colors[$q->clr_id]->clr_addt_name??'';
+                    $clr_name = '#Color-'.$clr.' | '.$clrAdd;
+                    $clr_name =  rtrim($clr_name, ' | ');
+                }
+                $q->clr_name = $clr_name;
+                $q->uom_name = $q->uom_id !=null && $q->uom_id != '0'?$uoms[$q->uom_id]->measurement_name:'';
+                // $art_name = $q->art_id !=null?$articles[$q->art_id]->art_name:'';
+                $q->art_name = $q->art_id !=null?$articles[$q->art_id]->art_name:'';
+                $q->shade_name = $q->shade_id !=null?', #shade-'.$shades[$q->shade_id]->shade_name:'';
+                $q->tex_name = $q->tex_id !=null?', #tex-'.$texs[$q->tex_id]->tex_name:'';
+                $q->tape_name = $q->tape_id !=null?', #tape-'.$tapes[$q->tape_id]->tape_color:'';
+                $q->size_name = $q->size_id !=null?', #size-'.$sizes[$q->size_id]->mr_product_pallete_name:'';
+                $q->size_length_size = $q->size_length;
+                $q->size_length = $q->size_length !=null?', #Length-'.$q->size_length:'';
+                $q->description = $q->clr_name.$q->size_name.$q->tape_name.$q->size_length.$q->shade_name.$q->tex_name;
+                $q->description = ltrim($q->description, ', #');
+                // $q->order_qty = $q->order_qty > 0?$q->order_qty:$request->order_qty;
+                $keys = $q->item_id.'-'.$q->clr_id.'-'.$q->art_id.'-'.$q->shrinkage.'-'.$q->width;
+                $q->no_of_roll = isset($inventoryQuery[$keys]) ? $inventoryQuery[$keys]->count():0;
+                $q->total_yds = isset($inventoryQuery[$keys]) ? $inventoryQuery[$keys]->sum('remaining_qty'):0;
+                if($q->qty_seg != null){
+                    $qtySeg = (array)json_decode($q->qty_seg);
+                    $q->requisition_no_of_roll = count($qtySeg);
+                }else{
+                    $q->requisition_no_of_roll = 0;
+                }
+                $q->requisition_yds = $q->total_require_qty;
+                unset($q->clr_name, $q->shade_name, $q->tex_name, $q->tape_name, $q->size_name);
+                return $q;
+            })->sortBy('item_id')->groupBy('item_id', true)->map(function($q){
+                $item = (object)[];
+                $item->item_name = $q->first()->item_name;
+                $item->uom_name = $q->first()->uom_name;
+                $item->art_name = $q->first()->art_name;
+                $item->pi_consumption = $q->first()->pi_consumption;
+                $item->approved_consumption = '';
+                $item->values = $q->sortBy('description');
+                $item->t_count = $q->count()??1;
+                $item->total_qty = $q->sum('remaining_qty')??0;
+                $item->total_stock = $q->sum('stock')??0;
+                return $item;
+            });
+
+           $requisition->item_name = collect($requisition->details)->pluck('item_name')->unique()->implode(',') ?? '';
+            // dd($requisition->details);
+            $data['value'] = $requisition;
+            $data['type'] = 'success';
+        } catch (\Exception $e) {
+            $data['message'] = $e->getMessage();
+        }
+        return response()->json($data);
+    }
+
+    public function requisitionReviewOld(Request $request)
+    {
+        $data['type'] = 'error';
+        try {
+            $items = item_by_id();
+            $colors = material_color_by_id();
+            $articles = article_by_id();
+            $uoms = uom_by_id();
+            $shades = thread_shade_by_id();
+            $texs = thread_tex_by_id();
+            $tapes = tape_color_by_id();
+            $sizes = size_by_id();
+
+            $requisition = StoreInventoryRequisition::with('details')->where('requisition_no', $request->requisition_no)->first();
+            $requisition->requisition_category = requisition_category_by_type($requisition->requisition_type);
+            if($requisition->item_type == 1){
+                $requisition->requisition_item = 'Fabric';
+            }elseif($requisition->item_type == 2){
+                $requisition->requisition_item = 'Accessories';
+            }else{
+                $requisition->requisition_item = 'Both';
+            }
+            $requisition->order_code = DB::table('mr_order_entry')->where('order_id', $requisition->order_id)->pluck('order_code')->first()??'';
+            if($requisition->ref_order_id != null && $requisition->ref_order_id != $requisition->order_id){
+                $requisition->ref_order_code = DB::table('mr_order_entry')->where('order_id', $requisition->ref_order_id)->pluck('order_code')->first()??'';
+            }else{
+                $requisition->ref_order_code = '';
+            }
 
             $inventoryQuery = DB::table('mbm_store_inventory.st_inventory as inv')
                 ->select('inv.id', 'inv.roll','inv.remaining_qty',
@@ -1376,8 +1533,9 @@ class RequisitionController extends Controller
                 'approve_by' => auth()->user()->id,
                 'updated_by' => auth()->user()->id,
                 'require_garment' => $totalReqGarment,
+                'special_approve' => $requisition['special_approve']??0
             ];
-
+            // dd($updateData);
             if ($totalReqQty > 0) {
                 $updateData['requisition_qty'] = $totalReqQty;
             }
@@ -1787,7 +1945,33 @@ class RequisitionController extends Controller
             }
 
             $requisitions = $reqQuery->groupBy('shrinkage_width')->get();
-            // dd($requisitions);
+
+            $requsitionQuery = DB::table('mbm_store_inventory.st_requisition as sr')
+                ->selectRaw("
+                    MAX(srd.garment_qty) as garment_qty,
+                    MAX(sr.special_approve) as special_approve,
+                    SUM(COALESCE(srd.require_garment, 0)) as total_gmt,
+                    SUM(COALESCE(srd.require_garment, 0) * COALESCE(srd.approved_consumption, 0)) as total_require,
+                    ROUND(
+                        SUM(COALESCE(srd.require_garment, 0) * COALESCE(srd.approved_consumption, 0))
+                        / NULLIF(SUM(COALESCE(srd.require_garment, 0)), 0),
+                        4
+                    ) as avg_consumption
+                ")
+                ->leftJoin('mbm_store_inventory.st_requisition_details as srd', 'sr.id', '=', 'srd.requisition_id')
+                ->where('sr.requisition_type', $ordClrExp[5])
+                ->where('srd.item_id', $ordClrExp[3])
+                ->where('srd.approved_consumption', '>', 0)
+                ->where('sr.unit_id', $ordClrExp[0])
+                ->when(!empty($os_order_id), function ($query) use ($os_order_id) {
+                    return $query->where('sr.os_order_id', $os_order_id);
+                })
+                ->when(empty($os_order_id), function ($query) use ($ordClrExp) {
+                    return $query->where('sr.order_id', $ordClrExp[1]);
+                })
+                ->where('srd.clr_id', $ordClrExp[2]);
+            $requsitionDataSummary = $requsitionQuery->first()??null;
+
             $unitId = $requisitions->first()->unit_id;
 
             $reqRolls = [];
@@ -1923,24 +2107,32 @@ class RequisitionController extends Controller
 
                 $requisitionsGroup = collect($requisitions);
                 // dd($requisitionsGroup);
-                $getGateInInfo->avg_consumption = round(collect($requisitionsGroup)->avg('approved_consumption'), 2)??0;
+                // $getGateInInfo->avg_consumption = round(collect($requisitionsGroup)->avg('approved_consumption'), 2)??0;
+                $getGateInInfo->avg_consumption = ($requsitionDataSummary->avg_consumption??(round(collect($requisitionsGroup)->avg('approved_consumption'), 2)??0));
                 $getGateInInfo->requisition_qty = round(collect($requisitionsGroup)->sum('total_require_qty'))??0;
                 // $getGateInInfo->total_issue = round(collect($requisitionsGroup)->sum('total_issue_qty'),2)??0;
                 $getGateInInfo->requisition_base_issue = $getGateInInfo->total_issue;
             }
-            // dd($requisitionsGroup);
+
+            if(!empty($requsitionDataSummary->garment_qty) && $requsitionDataSummary->garment_qty > 0) {
+                $getGateInInfo->clr_qty = $requsitionDataSummary->garment_qty;
+            }
             $getGateInInfo->total_req = $getGateInInfo->clr_qty > 0?round($getGateInInfo->clr_qty*$getGateInInfo->avg_consumption,2):$getGateInInfo->requisition_qty;
-            // dd($getGateInInfo->clr_qty, $getGateInInfo->total_req);
+            
             if($getGateInInfo->requisition_qty > $getGateInInfo->total_req){
                $getGateInInfo->requisition_qty = $getGateInInfo->total_req;
             }
             /*if($getGateInInfo->total_req > $getGateInInfo->requisition_qty){
                $getGateInInfo->total_req = $getGateInInfo->requisition_qty;
             }*/
+            if(!in_array($ordClrExp[5], [2,5])) {
+                $getGateInInfo->total_req = $getGateInInfo->requisition_qty;
+            }
             $getGateInInfo->requisition_base_qty = round(collect($requisitionsGroup)->sum('total_require_qty'), 2)??0;
             // dd($getGateInInfo);
             // summary
-            $result['top_summary'] = $getGateInInfo;
+            $result['top_summary'] = array_merge((array)$getGateInInfo, (array)$requsitionDataSummary);
+            // dd($result['top_summary']);
             $result['shadeList'] = collect($rollDetails)->sortBy('shade_filter')->pluck('shade_filter')->unique()->values()->toArray()??[];
             // dd($rollDetails);
             $result['shrinkageList'] = collect($rollDetails)->sortBy('shrinkage_filter')->pluck('shrinkage_filter')->unique()->values()->toArray()??[];

@@ -213,8 +213,8 @@ class AccountGroupWiseLedgerController extends Controller
 
     public function unit_list()
     {
-        $units = DB::table('hr_unit')->where('hr_unit_id','<>',5)->select('hr_unit_id','hr_unit_name')->orderBy('hr_unit_id','asc')->get()->toArray();
-        array_unshift($units, (object) ["hr_unit_id" => -1, "hr_unit_name" => "All Unit"]);
+        $units = DB::table('hr_unit')->where('hr_unit_id','<>',5)->select('hr_unit_id','hr_unit_short_name')->orderBy('hr_unit_id','asc')->get()->toArray();
+        array_unshift($units, (object) ["hr_unit_id" => -1, "hr_unit_short_name" => "All Unit"]);
         return response()->json($units);
     }
 

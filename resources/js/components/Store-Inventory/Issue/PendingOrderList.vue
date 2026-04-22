@@ -1000,7 +1000,7 @@ export default {
         },
         isRollDisabled(roll) {
             if (roll.checked) return false;
-
+            if(this.issueInfo.data.top_summary.special_approve == 1) return false;
             let reqQty = parseFloat(this.issueInfo.data.top_summary.total_req);
             let alreadyIssueQty = parseFloat(this.issueInfo.data.top_summary.total_issue);
             if(this.issueInfo.info.requisition_type == 2 || this.issueInfo.info.requisition_type == 5) {
@@ -1026,7 +1026,7 @@ export default {
             let reqQty = parseFloat(this.issueInfo.data.top_summary.total_req || 0);
             let alreadyIssueQty = parseFloat(this.issueInfo.data.top_summary.total_issue || 0);
             let requisitionType = parseInt(this.issueInfo.info.requisition_type);
-
+            let checkSpecialPermissionFlag = this.issueInfo?.data?.top_summary?.special_approve || 0;
             if (event.target.checked) {
                 this.isCheckAll = false;
 
@@ -1050,7 +1050,7 @@ export default {
                             ? parseFloat(item.remaining_qty || 0)
                             : 1;
 
-                        if ((runningTotal + itemValue) <= reqQty) {
+                        if (((runningTotal + itemValue) <= reqQty) || checkSpecialPermissionFlag == 1) {
                             item.checked = true;
                             runningTotal += itemValue;
 
@@ -1073,7 +1073,7 @@ export default {
                     }
                 });
 
-                if (runningTotal < reqQty) {
+                if (runningTotal < reqQty && checkSpecialPermissionFlag == 0) {
                     $.notify('Roll selected up to requisition quantity limit', 'warning');
                 }
             } else {
@@ -1564,8 +1564,8 @@ export default {
             let currentRollValue = (requisitionType === 2 || requisitionType === 5)
                 ? parseFloat(roll.remaining_qty || 0)
                 : 1;
-            
-            if ((runningTotal) > reqQty) {
+            let checkSpecialPermissionFlag = this.issueInfo?.data?.top_summary?.special_approve || 0;
+            if ((runningTotal) > reqQty && checkSpecialPermissionFlag == 0) {
                 $.notify('Roll selected up to requisition quantity limit', 'error');
                 return;
             }

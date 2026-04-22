@@ -108,6 +108,12 @@
                                             <div class="row">
                                                 <div class="col-2">
                                                     <div class="form-group has-float-label has-required">
+                                                        <input type="number" v-model="fields.order_qty" class="form-control text-right" readonly="">
+                                                        <label for="">Order Qty (Yds)</label>
+                                                    </div>
+                                                </div>
+                                                <div class="col-2">
+                                                    <div class="form-group has-float-label has-required">
                                                         <input type="number" :disabled="roll_ids.length > 0 ? true : false" v-model="fields.cutting_qty" @input="totalRequiredQty()" class="form-control text-right">
                                                         <label for="">Cutting Qty</label>
                                                     </div>
@@ -130,7 +136,7 @@
                                                         <label for="issueDate"> Requisition Date</label>
                                                     </div>
                                                 </div>
-                                                <div class="col-4 text-right pa-7">
+                                                <div class="col-2 text-right pa-7">
                                                     <div class="submit-invoice invoice-save-btn pull-right">
                                                         <button type="button" :disabled="roll_ids.length > 0 || btnLoader ? false : true" class="btn btn-outline-success" @click="formSubmit()"> <i class="fa fa-save"></i> Create</button>
                                                     </div>
@@ -515,6 +521,7 @@ export default {
                 requisition_date: null,
                 requisition_id: null,
                 requisition_qty: 0,
+                order_qty:null
             },
             search: {
                 colors: null,
@@ -762,6 +769,7 @@ export default {
         {
             if(this.fields.order_id)
             {
+                this.fields.order_qty = this.order_list.find(ord => Number(ord.order_id) === Number(this.fields.order_id))?.order_qty ?? 0;
                 this.colorList = [];
                 this.fields.consumption = null;
                 axios.get(`/store_inventory/requisition/order-wise-colors/${this.fields.unit_id}/${this.fields.order_id}`)

@@ -4326,7 +4326,8 @@ class ReportBuilderController extends Controller
                 DB::raw("DATE_FORMAT(e.statement_date,'%d-%b-%y') as statement_date"),
                 DB::raw("(SELECT SUM(carton_qty) FROM mbmcomm.export_child_po_info AS exp_child WHERE exp_child.export_master_id = e.id) as carton_qty"),
             )
-            ->whereIn('e.lc_type',[1,2])//1=Sales Contract,2=ELC
+            // ->whereIn('e.lc_type',[1,2])//1=Sales Contract,2=ELC
+            ->whereNotNull('e.ex_factory_date')
             ->when(isset($input['file_id']) && !empty($input['file_id']),function($q) use ($input){
                 $q->where('e.file_id',$input['file_id']);
             })
@@ -4349,9 +4350,11 @@ class ReportBuilderController extends Controller
                 });
             }
         }
-
-        $exports = $exports->orderBy('e.id','asc')->get()->groupBy('elc_no');
         $data = (object)[];
+        $exports = $exports->orderBy('e.id','asc')->get();
+        $data->total_qty = $exports->sum('qty');
+        $exports = $exports->groupBy('elc_no');
+        
         $data->file_no = $file_no;
         $data->exports = $exports;
         return $data;

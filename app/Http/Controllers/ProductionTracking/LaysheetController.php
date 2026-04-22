@@ -946,7 +946,7 @@ class LaysheetController extends Controller
             }else{
                 $laysheet = Laysheet::create(collect($request->all())->except([
                     "table_no","marker_no","cp_table_id","cp_table_width", "st_ls", "po_no","start_time","end_time","rolls",
-                    "marker_sizes","marker_total_plies","marker_total_cut_qty",,"cpms_id2"
+                    "marker_sizes","marker_total_plies","marker_total_cut_qty","cpms_id2"
                 ])->merge(["unit_id"=>$unit_id,'start_time' => $start_time,
                 'end_time'=> $end_time,'total_cut_qty' => $cutPlanMarker->total_cut_qty,
                 'total_fabric_cutting_qty' => $cutPlanMarkerStatement->st_total_item_qty,'created_by'=>auth()->user()->id])->all());

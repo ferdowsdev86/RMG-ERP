@@ -141,7 +141,7 @@
             <!-- delete modal -->
             <!-- review modal -->
             <div class="modal right fade" id="right_modal_common" tabindex="-1" role="dialog" aria-labelledby="right_modal_common">
-              <div class="modal-dialog modal-lg right-modal-width" role="document" style="width:90% !important" >
+              <div class="modal-dialog modal-lg right-modal-width" role="document" style="width:95% !important" >
                 <div class="modal-content">
                     <div class="modal-header">
                         <div class="row w-100">
@@ -177,7 +177,25 @@
                                 <div class="panel">
                                     <div class="panel-body pl-0 pr-0">
                                         <div class="table-responsive"  style="max-height: calc(100vh - 190px)">
-                                            <h4 class="text-center fwb">Requisition For - {{ requisition_data.requisition_category }}, {{ requisition_data.item_name }}</h4>
+                                            <h4 class="text-center fwb">Requisition For: {{ requisition_data.requisition_category }}, {{ requisition_data.item_name }}</h4>
+                                            <h4 class="text-center fwb">Cutting Extra: {{ requisition_data.cutting_percentage }}%</h4>
+                                            <div class="row">
+                                                <div class="col">
+                                                    <p>Cutting/GMT Qty: <b>{{ requisition_data.garment_qty }}</b></p>
+                                                    <p>Previous Cons.: <b>{{ requisition_data.avg_consumption }}</b></p>
+                                                    <p>PI Cons.: <b>{{ requisition_data.unit_consumption }}</b></p>
+                                                    
+                                                </div>
+                                                <div class="col">
+                                                    <p>Total Required: <b>{{ requisition_data.total_require_qty }}</b></p>
+                                                    <p>Already Issued: <b>{{ requisition_data.total_issued }}</b></p>
+                                                </div>
+                                                <div class="col">
+                                                    <p>Approved Cons.: <b>{{ requisition_data.current_consumption }}</b></p>
+                                                    <p>Weighted AVG Cons.: <b>{{ requisition_data.weighted_avg_consumption }}</b></p>
+                                                    
+                                                </div>
+                                            </div>
                                             <table class="table table-bordered table-hover table-fixed table-head table-fiexed-section " id="itemList">
                                                 <thead class="top_fixed_area">
                                                     <tr class="text-center active ">
@@ -208,8 +226,14 @@
                                                                 Requisition roll
                                                             </span>
                                                         </th>
-                                                        <th class="vertical-align" width="80">PI Cons.</th>
-                                                        <th class="vertical-align" width="80">Approval Consumption</th>
+                                                        <!-- <th class="vertical-align" width="80">PI Cons.</th> -->
+                                                        <th class="vertical-align" width="80"><b>Net Consumption</b></th>
+                                                        <th class="vertical-align nowrap" width="80">
+                                                            <b>Consumption + 
+                                                                <br>
+                                                                Extra(%)
+                                                            </b>
+                                                        </th>
                                                         <th v-if="requisition_data.requisition_type == 2" class="vertical-align" width="80">Require Garment</th>
                                                         <th class="vertical-align" width="80">
                                                             <span v-if="requisition_data.requisition_type == 2">
@@ -231,7 +255,17 @@
                                                     </tr>
                                                 </thead>
                                                 <tbody class="xyz-body">
-
+                                                    <tr>
+                                                        <td colspan="9"></td>
+                                                        <td class="table-warning">
+                                                            <input type="text" step="any" v-model="global.net_consumption" class="form-control cursor-pointer" onkeypress="return IsNumeric(event);" @focus="$event.target.select()">
+                                                        </td>
+                                                        <td class="table-warning">
+                                                            <input type="text" step="any" v-model="requisition_data.cutting_percentage" class="form-control cursor-pointer" onkeypress="return IsNumeric(event);" @focus="$event.target.select()">
+                                                        </td>
+                                                        <td>{{ global.require_garment }}</td>
+                                                        <td>{{ global.required_yds }}</td>
+                                                    </tr>
                                                     <template v-for="value in requisition_data.details">
                                                         <tr>
                                                             <!-- <td>{{ value.item_name }}</td> -->
@@ -260,10 +294,11 @@
                                                                     {{ value.requisition_yds }}
                                                                 </span>
                                                             </td>
-                                                            <td>{{ value.unit_consumption }}</td>
+                                                            <!-- <td>{{ value.unit_consumption }}</td> -->
                                                             <td class="table-warning">
-                                                                <input type="text" @input="onChangeReq(value)" step="any" v-model="value.approved_consumption" class="form-control cursor-pointer" onkeypress="return IsNumeric(event);" @focus="$event.target.select()">
+                                                                <input type="text" @input="onChangeReq(value)" step="any" v-model="value.net_consumption" class="form-control cursor-pointer" onkeypress="return IsNumeric(event);" @focus="$event.target.select()">
                                                             </td>
+                                                            <td>{{ value.approved_consumption }}</td>
                                                             <td v-if="requisition_data.requisition_type == 2">
                                                                 <input type="text" step="any" v-model="value.require_garment" @input="onChangeReqGarment(value)"  class="form-control cursor-pointer" onkeypress="return IsNumeric(event);" @focus="$event.target.select()">
                                                             </td>
@@ -298,8 +333,11 @@
 
                         </div>
                       <div class="inner_buttons">
-
-                        <button class=" btn btn-sm btn-outline-success confirm-disbursed" id="modal_data" type="submit" tabindex="0" @click="requisitionUpdate()">
+                        <div v-if="specialPermission" class="d-inline custom-checkbox filter-option select-all mr-5">
+                            <input type="checkbox" class="custom-control-input" id="special_approve" v-model="requisition_data.special_approve">
+                            <label class="custom-control-label" for="special_approve"> Special approval required</label>
+                        </div>
+                        <button v-if="saveFlag || requisition_data.special_approve" class=" btn btn-sm btn-outline-success confirm-disbursed" id="modal_data" type="submit" tabindex="0" @click="requisitionUpdate()">
                          <i class="las la-save"></i> Update
                         </button>
                         <a class=" prev_btn btn btn-outline-danger btn-sm" data-toggle="tooltip" data-dismiss="modal"><i class="las la-times"></i> Cancel </a>
@@ -326,6 +364,8 @@
                 url: window.location.origin,
                 loading: true,
                 totalDesserts: 0,
+                saveFlag: false,
+                specialPermission: false,
                 to: "",
                 from: "",
                 page: "",
@@ -344,6 +384,12 @@
                     id: "",
                     requisition_no:"",
                     index:""
+                },
+                global: {
+                    net_consumption: '',
+                    extra_percent: '',
+                    require_garment: null,
+                    required_yds: null
                 },
                 requisition_data:{},
                 search: "",
@@ -498,6 +544,12 @@
                 },
                 deep: true,
             },
+            'global.net_consumption': function () {
+                this.applyGlobalConsumption();
+            },
+            'requisition_data.cutting_percentage': function () {
+                this.applyExtraPercent();
+            }
         },
         computed: {
             filteredData() {
@@ -725,7 +777,7 @@
                     this.errors = true;
                 })
             },
-            onChangeTotalReq(value){
+            /*onChangeTotalReq(value){
                 if(parseFloat(value.total_require_qty) > 0 && parseFloat(value.approved_consumption) > 0){
                     value.require_garment = Math.round(value.total_require_qty/value.approved_consumption);
                     value.qty = parseFloat(value.total_require_qty);
@@ -733,8 +785,12 @@
                 }else{
                     value.require_garment = 0;
                 }
-            },
-            onChangeReq(value){
+            },*/
+            /*onChangeReq(value){
+                value.approved_consumption = this.calculateApprovedConsumption(
+                    value.net_consumption,
+                    this.requisition_data.cutting_percentage
+                );
                 if(parseFloat(value.approved_consumption) > 0){
                     value.require_garment = Math.round(value.requisition_yds/value.approved_consumption);
                     value.total_require_qty = parseInt(value.require_garment*value.approved_consumption);
@@ -743,8 +799,8 @@
                     value.total_require_qty = 0;
                     value.qty = 0;
                 }
-            },
-            onChangeReqGarment(value){
+            },*/
+            /*onChangeReqGarment(value){
                 if(parseFloat(value.require_garment) > 0 && parseFloat(value.approved_consumption) > 0){
                     value.total_require_qty = parseFloat(value.require_garment*value.approved_consumption).toFixed(2);
                     value.qty = value.total_require_qty;
@@ -754,7 +810,7 @@
                 }else{
                     value.total_require_qty = 0;
                 }
-            },
+            },*/
             approvalConfirm() {
                 try {
                     axios
@@ -770,6 +826,182 @@
                     console.log(e);
                 }
             },
+            
+            num(val) {
+                const n = parseFloat(val);
+                return Number.isFinite(n) ? n : 0;
+            },
+
+            round(val, digits = 4) {
+                const n = this.num(val);
+                return Number(n.toFixed(digits));
+            },
+
+            calculateApprovedConsumption(netConsumption, extraPercent) {
+                const net = this.num(netConsumption);
+                const extra = this.num(extraPercent);
+
+                if (net <= 0) return 0;
+
+                return this.round(net + ((net * extra) / 100), 4);
+            },
+
+            recalculateRow(value, options = {}, calculateFinal) {
+                const {
+                    recalcGarmentFromRequisition = false,
+                    syncQtyWithRequired = true
+                } = options;
+
+                const requisitionYds = this.num(value.requisition_yds);
+                const approvedConsumption = this.num(value.approved_consumption);
+                let requireGarment = this.num(value.require_garment);
+
+                // when net/approved consumption changes, optionally regenerate garment qty
+                if (recalcGarmentFromRequisition) {
+                    requireGarment =
+                        approvedConsumption > 0
+                            ? Math.round(requisitionYds / approvedConsumption)
+                            : 0;
+
+                    value.require_garment = requireGarment;
+                }
+
+                // total required qty
+                let totalRequireQty = 0;
+                if (requireGarment > 0 && approvedConsumption > 0) {
+                    totalRequireQty = this.round(requireGarment * approvedConsumption, 2);
+                }
+
+                if (totalRequireQty < 0) {
+                    totalRequireQty = 0;
+                }
+
+                value.total_require_qty = totalRequireQty;
+
+                if (syncQtyWithRequired) {
+                    value.qty = totalRequireQty;
+                }
+
+                if(calculateFinal) {
+                    this.calculateFinalConsumption()
+                }
+            },
+
+            onChangeReq(value) {
+                value.net_consumption = this.round(value.net_consumption, 4);
+                value.approved_consumption = this.calculateApprovedConsumption(
+                    value.net_consumption,
+                    this.requisition_data.cutting_percentage
+                );
+
+                this.recalculateRow(value, {
+                    recalcGarmentFromRequisition: true,
+                    syncQtyWithRequired: true,
+                    calculateConsumptionFlag: true
+                });
+            },
+
+            onChangeReqGarment(value) {
+                value.require_garment = Math.max(0, Math.round(this.num(value.require_garment)));
+
+                this.recalculateRow(value, {
+                    recalcGarmentFromRequisition: false,
+                    syncQtyWithRequired: true,
+                    calculateConsumptionFlag: true
+                });
+            },
+
+            onChangeTotalReq(value) {
+                value.total_require_qty = Math.max(0, this.round(value.total_require_qty, 2));
+                value.qty = value.total_require_qty;
+            },
+
+            applyGlobalConsumption() {
+                const net = this.num(this.global.net_consumption);
+                const extra = this.num(this.requisition_data.cutting_percentage);
+
+                this.requisition_data.details.forEach(item => {
+                    item.net_consumption = net > 0 ? this.round(net, 4) : 0;
+                    item.extra_percent = extra;
+                    item.approved_consumption =
+                        net > 0 ? this.calculateApprovedConsumption(net, extra) : 0;
+
+                    this.recalculateRow(item, {
+                        recalcGarmentFromRequisition: true,
+                        syncQtyWithRequired: true,
+                        calculateConsumptionFlag: false
+                    });
+                });
+                this.calculateFinalConsumption();
+            },
+            applyExtraPercent() {
+                const extra = this.num(this.requisition_data.cutting_percentage);
+
+                this.requisition_data.details.forEach(item => {
+                    item.net_consumption = item.net_consumption > 0 ? this.round(item.net_consumption, 4) : 0;
+                    item.extra_percent = extra;
+                    item.approved_consumption =
+                        item.net_consumption > 0 ? this.calculateApprovedConsumption(item.net_consumption, extra) : 0;
+
+                    this.recalculateRow(item, {
+                        recalcGarmentFromRequisition: true,
+                        syncQtyWithRequired: true,
+                        calculateConsumptionFlag: false
+                    });
+                });
+                this.calculateFinalConsumption();
+            },
+
+            calculateFinalConsumption() {
+                let requiredQty = 0;
+                let gmtQty = 0;
+
+                this.requisition_data.details.forEach(item => {
+                    requiredQty += this.num(item.total_require_qty);
+                    gmtQty += this.num(item.require_garment);
+                });
+
+                this.requisition_data.current_consumption =
+                    requiredQty > 0 && gmtQty > 0
+                        ? this.round(requiredQty / gmtQty, 4)
+                        : 0;
+
+                const prevTotalGmt = this.num(this.requisition_data?.consumption_data?.total_gmt);
+                const prevTotalRequire = this.num(this.requisition_data?.consumption_data?.total_require);
+
+                const totalGmt = prevTotalGmt + gmtQty;
+                const totalRequire = prevTotalRequire + requiredQty;
+
+                this.requisition_data.weighted_avg_consumption =
+                    totalGmt > 0
+                        ? this.round(totalRequire / totalGmt, 4)
+                        : 0;
+
+                this.global.require_garment = gmtQty;
+                this.global.required_yds = this.round(requiredQty, 4);
+
+                this.requisition_data.total_require_qty = this.round(
+                    this.num(this.requisition_data.garment_qty) * this.num(this.requisition_data.weighted_avg_consumption),
+                    1
+                );
+
+                let checkAvailbe = this.round(
+                    this.num(this.requisition_data.total_require_qty) -
+                    (this.num(this.requisition_data.total_issued) + this.num(this.global.required_yds)),
+                    1
+                );
+
+                if (checkAvailbe > 0) {
+                    this.saveFlag = true;
+                    this.specialPermission = false;
+                    this.requisition_data.special_approve = false;
+                } else {
+                    this.saveFlag = false;
+                    this.specialPermission = true;
+                }
+            },
+
+            
         },
     };
 </script>

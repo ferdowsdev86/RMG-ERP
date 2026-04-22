@@ -71,6 +71,121 @@ class FabricRelaxationController extends Controller
         return new QueryBuilderBaseDataTableCollection($results);
     }
 
+    public function orderWiseColorList(int $unit_id,int $order_id)
+    {
+       $order_id_colors = DB::table('mbm_store_inventory.fabric_color_rolls')
+            ->where('order_id', $order_id)
+            ->where('unit_id', $unit_id)
+            ->pluck('aw_clr_id')
+            ->toArray();
+
+        $gi_order_id_colors = DB::table('mbm_store_inventory.fabric_color_rolls')
+            ->where('unit_id', $unit_id)
+            ->where('gi_order_id', $order_id)
+            ->whereNull('order_id')
+            ->pluck('gi_clr_id')
+            ->toArray();
+
+        $clr_ids = array_unique(array_merge($order_id_colors,$gi_order_id_colors));
+
+        $data['colors'] = count($clr_ids) > 0
+            ? DB::table('mr_material_color')
+                ->whereIn('clr_id', $clr_ids)
+                ->selectRaw("
+                    clr_id,
+                    CASE
+                        WHEN clr_addt_name IS NOT NULL AND clr_addt_name != ''
+                            THEN CONCAT(clr_name, ' (', clr_addt_name, ')')
+                        ELSE clr_name
+                    END as clr_name
+                ")
+                ->get()
+            : [];
+
+        $data['consumption'] = DB::table('cm_pi_details as cpd')
+        ->leftJoin('cm_pi_master as pi','cpd.pi_id','pi.id')
+        ->leftJoin('cm_pi_size_details as sd','cpd.id','sd.cm_pi_details_id')
+        ->join('mr_cat_item as i', 'cpd.mr_cat_item_id', '=', 'i.id')
+        ->where('cpd.order_id', $order_id)
+        ->where('i.ref_item', 'fabric')
+        ->selectRaw("ROUND(AVG(COALESCE(sd.pi_unit_consumption, cpd.consumption)),2) as avg_consumption")
+        ->value('avg_consumption');
+
+        return response()->json($data);
+    }
+
+    public function relaxationRollList(Request $request)
+    {
+        $unit_id = $request->unit_id;
+        $order_id = $request->order_id;
+        $clr_id = $request->clr_id ?? [];
+
+        $order_id_wise_rolls = DB::table('mbm_store_inventory.fabric_color_rolls as fcr')
+            ->join('mr_order_entry as o','fcr.order_id','o.order_id')
+            ->leftJoin('mr_article as a','fcr.art_id','a.id')
+            ->where('fcr.unit_id', $unit_id)
+            ->where('fcr.order_id', $order_id)
+            ->when(count($clr_id) > 0,fn($q) => $q->whereIn('aw_clr_id',$clr_id))
+            ->selectRaw("fcr.id,fcr.roll_no,fcr.sup_roll_no,fcr.inv_yds,fcr.inv_mtr,fcr.inv_width,fcr.act_width,fcr.shrinkage_group,fcr.shade,a.art_name,
+            fcr.order_id,o.order_code as order_no,fcr.aw_clr_id,fcr.gi_id,o.mr_buyer_b_id as b_id,
+            (CASE
+                WHEN aw_clr_addt_name IS NOT NULL AND aw_clr_addt_name != ''
+                    THEN CONCAT(aw_clr_name, ' (', aw_clr_addt_name, ')')
+                ELSE aw_clr_name
+            END) as aw_clr_name,fcr.relaxation_status
+            ")
+            ->get();
+
+        $gi_order_id_wise_rolls = DB::table('mbm_store_inventory.fabric_color_rolls as fcr')
+            ->join('mr_order_entry as o','fcr.gi_order_id','o.order_id')
+            ->join('mr_material_color as c','fcr.gi_clr_id','c.clr_id')
+            ->leftJoin('mr_article as a','fcr.art_id','a.id')
+            ->where('fcr.unit_id', $unit_id)
+            ->where('fcr.gi_order_id', $order_id)
+            ->whereNull('fcr.order_id')
+            ->when(count($clr_id) > 0,fn($q) => $q->whereIn('gi_clr_id',$clr_id))
+             ->selectRaw("fcr.id,fcr.roll_no,fcr.sup_roll_no,fcr.inv_yds,fcr.inv_mtr,fcr.inv_width,fcr.act_width,fcr.shrinkage_group,fcr.shade,a.art_name,
+            fcr.order_id,o.order_code as order_no,fcr.gi_clr_id as aw_clr_id,fcr.gi_id,o.mr_buyer_b_id as b_id,
+            (CASE
+                WHEN c.clr_addt_name IS NOT NULL AND c.clr_addt_name != ''
+                    THEN CONCAT(c.clr_name, ' (', c.clr_addt_name, ')')
+                ELSE c.clr_name
+            END) as aw_clr_name,fcr.relaxation_status
+            ")
+            ->get();
+
+        $rolls = collect($order_id_wise_rolls)
+        ->merge(collect($gi_order_id_wise_rolls))
+        ->unique('id')
+        ->map(function($q){
+            $q->order_filter = $q->order_no ?? '(Blank)';
+            $q->shade_filter = $q->shade ?? '(Blank)';
+            $q->shrinkage_filter = $q->shrinkage_group ?? '(Blank)';
+            $q->color_filter = $q->aw_clr_name ?? '(Blank)';
+            $q->width_filter = $q->act_width ?? '(Blank)';
+            $q->art_name_filter = $q->art_name ?? '(Blank)';
+            $q->relaxation = '';
+            if ($q->relaxation_status == 1) {
+                $q->relaxation = 'Requested for relaxation';
+            } elseif ($q->relaxation_status == 2) {
+                $q->relaxation = 'Issued for relaxation';
+            }
+            $q->checked = false;
+            return $q;
+        })
+        ->sortBy('relaxation_status')
+        ->values();
+        $result['rolls'] = $rolls;
+        $result['rollList'] = collect($rolls)->pluck('roll_no')->unique()->values()->toArray();
+        $result['articleList'] = collect($rolls)->pluck('art_name_filter')->unique()->values()->toArray();
+        $result['shadeList'] = collect($rolls)->sortBy('shade_filter')->pluck('shade_filter')->unique()->values()->toArray() ?? [];
+        $result['shrinkageList'] = collect($rolls)->sortBy('shrinkage_filter')->pluck('shrinkage_filter')->unique()->values()->toArray() ?? [];
+        $result['orderList'] = collect($rolls)->pluck('order_filter')->unique()->values()->toArray();
+        $result['widthList'] = collect($rolls)->sortBy('width_filter')->pluck('width_filter')->unique()->values()->toArray();
+        $result['colorList'] = collect($rolls)->sortBy('aw_clr_name')->pluck('aw_clr_name')->unique()->values()->toArray();
+        return response()->json($result);
+    }
+
     /**
      * Show the form for creating a new resource.
      *
@@ -94,30 +209,26 @@ class FabricRelaxationController extends Controller
         $input = $request->fields;
         DB::beginTransaction();
         try {
-            $requestRolls = collect($request->rolls)->whereIn('roll_no', $request->selected_roll_ids)->where('is_bin', 'No')->where('relaxation_status', '!=', 2);
+            $requestRolls = collect($request->rolls)->whereIn('roll_no', $request->selected_roll_ids)->whereNotIn('relaxation_status', [1,2]);
             
             $getRolls = collect($requestRolls)->pluck('roll_no')->unique()->values();
             if(count($getRolls) == 0){
                 $data['message'] = 'No roll select!';
                 return response()->json($data);
             }
-            $giIds = collect($requestRolls)->pluck('gate_in_id')->unique()->values();
-            $b_id = collect($request->challans)->pluck('b_id')->first();
-            $challans = collect($request->challans)->whereIn('gi_id', $giIds)->map(function($q){
-                return (object)[
-                    'gi_id' => $q['gi_id'],
-                    'challan_no' => $q['challan_no'],
-                    'inv_no' => $q['inv_no'],
-                    'package' => $q['package'],
-                    'mr_supplier_id' => $q['mr_supplier_id'],
-                ];
-            })->all();
+            $giIds = collect($requestRolls)->pluck('gi_id')->unique()->values();
+            $b_id = collect($requestRolls)->pluck('b_id')->first();
+            $challans = DB::table('mbm_store_inventory.gate_in')->whereIn('id', $giIds)->selectRaw("id as gi_id,challan_no,inv_no,package,mr_supplier_id")->get()->toArray();
             
             // requisition create
             $requisition = [
                 'requisition_no' => 'Rx'.date('ymdhis').rand(0,1),
                 'requisition_date' => $input['requisition_date'],
                 'unit_id' => $input['unit_id'],
+                'order_id' => $input['order_id'],
+                'cutting_qty' => $input['cutting_qty'],
+                'consumption' => $input['consumption'],
+                'required_qty' => $input['required_qty'],
                 'buyer_id' => $b_id,
                 'requisition_qty' => $request->total_yds??0,
                 'challans' => json_encode($challans),
@@ -132,13 +243,14 @@ class FabricRelaxationController extends Controller
                 $requisitionRolls[] = [
                     'req_relax_id' => $id,
                     'roll_no' => $roll['roll_no'],
-                    'qty' => $roll['act_yds'],
+                    'aw_clr_id' => $roll['aw_clr_id'],
+                    'qty' => $roll['inv_yds'],
                     'status' => 1
                 ];
                 // update fabric
                 $updateFab[] = [
                     'data' => ['relaxation_status' => 1],
-                    'keyval' => $roll['fab_id'],
+                    'keyval' => $roll['id'],
                 ];
             }
 
@@ -187,9 +299,11 @@ class FabricRelaxationController extends Controller
                 ->where('ir.id', $id)
                 ->first();
         }else{
-            $relaxation = DB::table('mbm_store_inventory.requisition_relaxation')
-                ->select('id', 'requisition_no', 'requisition_date', 'remarks', 'requisition_qty', 'challans', 'created_at', 'issue_qty', 'buyer_id', 'unit_id', 'item_type')
-                ->where('id', $id)
+            $relaxation = DB::table('mbm_store_inventory.requisition_relaxation as rr')
+                ->leftJoin('mr_order_entry as o','rr.order_id','o.order_id')
+                ->select('rr.id', 'rr.requisition_no', 'rr.requisition_date', 'rr.remarks', 'rr.requisition_qty', 'rr.challans', 
+                'rr.created_at', 'rr.issue_qty', 'rr.buyer_id', 'rr.unit_id', 'rr.item_type','o.order_code','o.order_id','rr.cutting_qty','rr.consumption','rr.required_qty')
+                ->where('rr.id', $id)
                 ->first();
         }
         $relaxation->category = $request->category??'issue';
@@ -200,7 +314,7 @@ class FabricRelaxationController extends Controller
                 'fcr.order_id', 'fcr.gi_order_id',
                 'fcr.gi_clr_id', 'fcr.aw_clr_id',
                 // DB::raw('COALESCE(fcr.gi_order_id, fcr.order_id) as order_id'),
-                DB::raw('COALESCE(fcr.gi_clr_id, fcr.aw_clr_id) as clr_id')
+                DB::raw('COALESCE(rr.aw_clr_id,fcr.gi_clr_id, fcr.aw_clr_id) as clr_id')
             )
             ->join('mbm_store_inventory.fabric_color_rolls as fcr', 'rr.roll_no', 'fcr.roll_no');
         if($request->category == 'issue'){
@@ -227,12 +341,12 @@ class FabricRelaxationController extends Controller
             $clrAddtName = '-'.$getColor[$q->clr_id]->clr_addt_name??null;
             $q->clr_name = $clrName.$clrAddtName;
 
-            $giClrName = $getColor[$q->gi_clr_id]->clr_name??null;
-            $giClrAddtName = '-'.$getColor[$q->gi_clr_id]->clr_addt_name??null;
+            $giClrName = isset($getColor[$q->gi_clr_id]->clr_name)?$getColor[$q->gi_clr_id]->clr_name:null;
+            $giClrAddtName = '-'.(isset($getColor[$q->gi_clr_id]->clr_addt_name)?$getColor[$q->gi_clr_id]->clr_addt_name:null);
             $q->gi_clr_name = $giClrName.$giClrAddtName;
 
-            $awClrName = $getColor[$q->aw_clr_id]->clr_name??null;
-            $awClrAddtName = '-'.$getColor[$q->aw_clr_id]->clr_addt_name??null;
+            $awClrName = isset($getColor[$q->aw_clr_id]->clr_name)?$getColor[$q->aw_clr_id]->clr_name:null;
+            $awClrAddtName = '-'.(isset($getColor[$q->aw_clr_id]->clr_addt_name)?$getColor[$q->aw_clr_id]->clr_addt_name:null);
             $q->aw_clr_name = $awClrName.$awClrAddtName;
 
             return $q;
@@ -258,15 +372,17 @@ class FabricRelaxationController extends Controller
     {
         $data['type'] = 'error';
         try {
-            $relaxation = DB::table('mbm_store_inventory.requisition_relaxation')
-                ->select('id', 'requisition_no', 'requisition_date', 'requisition_qty', 'challans', 'created_at', 'issue_qty')
-                ->where('id', $id)
+            $relaxation = DB::table('mbm_store_inventory.requisition_relaxation as rr')
+                ->leftJoin('mr_order_entry as o','rr.order_id','o.order_id')
+                ->select('rr.id', 'rr.requisition_no', 'rr.requisition_date', 'rr.requisition_qty', 'rr.challans',
+                 'rr.created_at', 'rr.issue_qty','rr.cutting_qty','rr.consumption','rr.required_qty','o.order_id','o.order_code')
+                ->where('rr.id', $id)
                 ->first();
             $relaxation->challans = json_decode($relaxation->challans);
             $rollData = DB::table('mbm_store_inventory.relaxation_roll as rr')
                 ->select('rr.id', 'rr.roll_no', 'rr.status', 'rr.qty', 'fcr.sup_roll_no', 'fcr.inv_width', 'fcr.act_width', 'inv.id as inv_id', 'fcr.id as fab_id',
                     DB::raw('COALESCE(fcr.gi_order_id, fcr.order_id) as order_id'),
-                    DB::raw('COALESCE(fcr.gi_clr_id, fcr.aw_clr_id) as clr_id')
+                    DB::raw('COALESCE(rr.aw_clr_id,fcr.gi_clr_id, fcr.aw_clr_id) as clr_id')
                 )
                 ->leftJoin('mbm_store_inventory.fabric_color_rolls as fcr', 'rr.roll_no', 'fcr.roll_no')
                 ->leftJoin('mbm_store_inventory.st_inventory as inv', 'fcr.roll_no', 'inv.roll')
@@ -282,8 +398,15 @@ class FabricRelaxationController extends Controller
                 $getOrder = [];
             }
             $getColor = material_color_by_id();
-            $rollData = collect($rollData)->map(function($q)use($getOrder, $getColor){
-                $q->order_code = $getOrder[$q->order_id]??null;
+            $rollData = collect($rollData)->map(function($q)use($getOrder, $getColor,$relaxation){
+                if($relaxation->order_id)
+                {
+                     $q->order_id = $relaxation->order_id;
+                     $q->order_code = $relaxation->order_code;
+                }else{
+                     $q->order_code = $getOrder[$q->order_id]??null;
+                }
+               
                 $clrName = $getColor[$q->clr_id]->clr_name??null;
                 $clrAddtName = '-'.$getColor[$q->clr_id]->clr_addt_name??null;
                 $q->clr_name = $clrName.$clrAddtName;
@@ -358,7 +481,7 @@ class FabricRelaxationController extends Controller
         $input = $request->fields;
         DB::beginTransaction();
         try {
-            $requestRolls = collect($request->rolls)->whereIn('roll_no', $request->selected_roll_ids)->whereNull('inv_id')->where('status', '!=', 2);
+            $requestRolls = collect($request->rolls)->whereIn('roll_no', $request->selected_roll_ids)->where('status', '!=', 2);
             
             $getRolls = collect($requestRolls)->pluck('roll_no')->unique()->values();
             if(count($getRolls) == 0){

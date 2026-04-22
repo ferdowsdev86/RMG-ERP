@@ -850,7 +850,7 @@
                                                         <td colspan="4" class="text-center"><b>Total</b></td>
                                                         <td class="text-center"><b>{{ fields.total_fabric_qty }}</b></td>
                                                         <td class="text-center"><b>{{ fields.total_lay }}</b></td>
-                                                        <td class="text-center"><b></b></td>
+                                                        <td class="text-center"><b>Planned Plys: {{ fields.marker_total_plies }}</b></td>
                                                         <td class="text-center"><b>{{ fields.total_fabric_used_qty }}</b></td>
                                                         <td class="text-center"><b>{{ fields.total_fabric_remaining_qty }}</b></td>
                                                         <td class="text-center"><b>{{ fields.total_fabric_short_qty }}</b></td>

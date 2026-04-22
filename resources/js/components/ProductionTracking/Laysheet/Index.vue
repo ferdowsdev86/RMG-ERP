@@ -446,8 +446,8 @@
                                         </div>
                                         <div class="col-md-10 col-lg-8 pr-0 pt-0">
                                             <div class="form-group has-float-label has-required">
-                                                <v-select v-model="fields.cpm_id" :disabled="fields.id ? true : false" :filterable="true"
-                                                    @input="cutPlanData()" :options="order_list"
+                                                <v-select v-model="fields2.cpm_id" :disabled="fields2.id ? true : false" :filterable="true"
+                                                    @input="cutPlanData(1)" :options="order_list"
                                                     label="order_info" :reduce="(order) =>order.cpm_id" id="order_id"
                                                     @search="onOrderSearch" placeholder="Search order No. ...">
                                                     <template slot="no-options">
@@ -463,7 +463,7 @@
                                         <div class="col-md-2 col-lg-2 pr-0 pt-0">
                                             <div class="form-group has-float-label has-required">
                                                 <template>
-                                                    <v-select v-model="fields.cpms_id2" @input="getMarkerSizeData()"
+                                                    <v-select v-model="fields2.cpms_id" @input="getMarkerSizeData()"
                                                         :options="markers" label="cut_no" :reduce="(marker) =>marker.id"
                                                         id="cut_plan" placeholder="Search Cut No ...">
                                                         <template slot="no-options">
@@ -1269,6 +1269,7 @@ export default {
             modalTitle:'',
             order_consumption:'',
             fields:{},
+            fields2: {},
             markerData:{},
             view_data:{},
             errors:{},
@@ -1939,13 +1940,17 @@ export default {
         resetForm()
         {
             this.po_show= false;
+            this.fields2 = {
+                id: '',
+                cpm_id: '',
+                cpms_id2: ''
+            },
             this.fields = {
                 id:"",
                 laysheet_date:this.attributes.current_date,
                 cpm_id:"",
                 cp_marker_id:"",
                 cpms_id:"",
-                cpms_id2: "",
                 table_no:"",
                 marker_no:"",
                 marker_width:"",
@@ -2067,17 +2072,18 @@ export default {
             }
         },
 
-        getCutPlanMarker()
+        getCutPlanMarker(val = null)
         {
-            if(this.fields.cpm_id)
+            if(this.fields.cpm_id || val == 1)
             {
                 this.errorMessage = null;
+                let fcpm_id = val == 1 ? this.fields2.cpm_id : this.fields.cpm_id;
                 return new Promise((resolve, reject) =>  {
-                    const order = this.order_list.find(o => parseInt(o.cpm_id) === parseInt(this.fields.cpm_id));
+                    const order = this.order_list.find(o => parseInt(o.cpm_id) === parseInt(fcpm_id));
                     this.fields.consumption = order.consumption;
                     this.fields.cp_table_width = order.cp_table_width;
                     this.fields.cp_table_id = order.cp_table_id;
-                    axios.get(`/production/laysheet-cut-marker-list/${this.fields.cpm_id}`)
+                    axios.get(`/production/laysheet-cut-marker-list/${fcpm_id}`)
                         .then((response) => {
                             if(response.data.status === 'success')
                             {
@@ -2100,9 +2106,9 @@ export default {
             }
         },
 
-        cutPlanData(){
-            this.getCutPlanMarker().then(() => {
-                this.searchOrderColorRoll();
+        cutPlanData(val = null){
+            this.getCutPlanMarker(val).then(() => {
+                this.searchOrderColorRoll(val);
             });
         },
 
@@ -2140,30 +2146,33 @@ export default {
             }
         },
 
-        searchOrderColorRoll()
+        searchOrderColorRoll(val = null)
         {
             this.fields.rolls = [];
-            if(this.fields.cpm_id)
+            if(this.fields.cpm_id || val == 1)
             {
                 return new Promise((resolve, reject) =>  {
                     this.orderRolls = [];
                     this.selectedOrderRolls = [];
                     this.checkAll = false;
-                    const order = this.order_list.find(o => parseInt(o.cpm_id) === parseInt(this.fields.cpm_id));
+                    let fcpm_id = val == 1 ? this.fields2.cpm_id : this.fields.cpm_id;
+                    console.log(fcpm_id);
+                    const order = this.order_list.find(o => parseInt(o.cpm_id) === parseInt(fcpm_id));
+                    console.log(order);
                     axios.post(`/production/order-color-issued-rolls`, {order_ids:order.order_ids,os_order_ids:order.os_order_ids,clr_id:order.clr_id})
-                                .then((response) => {
-                                    this.orderRolls = response.data;
-                                    const validConsumption = this.orderRolls.find(roll => roll.avg_consumption > 0);
-                                    this.fields.consumption = parseFloat(
-                                      validConsumption ? validConsumption.avg_consumption : this.fields.consumption
-                                    ).toFixed(2);
-                                    resolve();
-                                })
-                                .catch((error) => {
-                                    console.log(error);
-                                    this.errors = true;
-                                    reject(error);
-                                });
+                    .then((response) => {
+                        this.orderRolls = response.data;
+                        const validConsumption = this.orderRolls.find(roll => roll.avg_consumption > 0);
+                        this.fields.consumption = parseFloat(
+                            validConsumption ? validConsumption.avg_consumption : this.fields.consumption
+                        ).toFixed(2);
+                        resolve();
+                    })
+                    .catch((error) => {
+                        console.log(error);
+                        this.errors = true;
+                        reject(error);
+                    });
 
                 });
             }else {

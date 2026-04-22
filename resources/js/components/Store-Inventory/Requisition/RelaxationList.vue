@@ -802,7 +802,7 @@ export default {
                 })
             },
         renderStatus(row) {
-            if(row.status != 2){
+            if(row.status != 2 && Number(this.screen_type) !== 1){
                 return (
                     `<a data-toggle="tooltip" title="Issue for Action">
                         <i class="las la-plus-square text-yellow f-25"></i>

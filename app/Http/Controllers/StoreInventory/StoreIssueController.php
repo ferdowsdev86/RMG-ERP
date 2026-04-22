@@ -3644,9 +3644,10 @@ class StoreIssueController extends Controller
 
             $issueRolls = collect($request->rolls)
                 ->whereIn('roll_no', (array) $request->selected_roll_ids)
-                ->filter(function ($roll) {
+                ->where('issuing_qty', '>', 0)
+                /*->filter(function ($roll) {
                     return (float) data_get($roll, 'issuing_qty', 0) > 0;
-                })
+                })*/
                 ->values();
 
             if ($issueRolls->isEmpty()) {
@@ -3655,7 +3656,7 @@ class StoreIssueController extends Controller
                     'message' => 'Issue Quantity can not be 0'
                 ];
             }
-
+            // dd($issueRolls);
             $requisitions = DB::table('mbm_store_inventory.st_requisition as sr')
                 ->select(
                     'sr.id', 'sr.requisition_no', 'sr.requisition_qty', 'sr.requisition_date', 'sr.status', 'sr.delivery_status', 'sr.requisition_type', 'sr.unit_id', 'sr.buyer_id', 'sr.item_type', 'sr.order_id', 'sr.os_order_id', 'sr.style_id', 'sr.issue_qty as req_issue_qty', 'srd.id as requisition_details_id', 'srd.qty', 'srd.total_issue_qty', 'srd.clr_id', 'srd.art_id', 'srd.uom_id', 'srd.item_id', 'srd.shrinkage', 'srd.width', 'srd.shade', 'srd.approved_consumption',
@@ -3780,17 +3781,20 @@ class StoreIssueController extends Controller
                     $affectedReqIds[$matchedReqRow->id] = $matchedReqRow->id;
                     $groupIssuedQty += $isBulk ? $rollIssueQty : 1;
                     $groupReqRow = $matchedReqRow;
-
+                    $totalIssueQty = $roll['issuing_qty'] + $roll['issued_qty'];
+                    if($totalIssueQty > $roll['qty']) {
+                        $totalIssueQty = $roll['qty'];
+                    }
                     $groupRollInfo[] = [
                         'gate_in_id' => $roll['gi_id'] ?? null,
                         'inventory_id' => $roll['inv_id'] ?? null,
                         'roll' => $roll['roll_no'] ?? null,
                         'sup_roll_no' => $roll['sup_roll_no'] ?? null,
                         'requisition_details_id' => $matchedReqRow->requisition_details_id,
-                        'issuing_qty' => $rollIssueQty,
+                        'issuing_qty' => $roll['issuing_qty'],
                         'issue_value' => $isBulk ? $rollIssueQty : 1,
-                        'remaining_qty' => max(((float) ($roll['remaining_qty'] ?? 0) - $rollIssueQty), 0),
-                        'issued_qty' => ((float) ($roll['issued_qty'] ?? 0) + $rollIssueQty),
+                        'remaining_qty' => max(((float) ($roll['remaining_qty'] ?? 0) - $roll['issuing_qty']), 0),
+                        'issued_qty' => $totalIssueQty,
                         'qty' => $roll['qty'] ?? 0,
                         'shade' => $roll['shade'] ?? null,
                         'shrinkage_group' => $roll['shrinkage_group'] ?? null,
@@ -3801,8 +3805,8 @@ class StoreIssueController extends Controller
 
                     $invUpdate[] = [
                         'data' => [
-                            'remaining_qty' => max(((float) ($roll['remaining_qty'] ?? 0) - $rollIssueQty), 0),
-                            'issued_qty' => ((float) ($roll['issued_qty'] ?? 0) + $rollIssueQty),
+                            'remaining_qty' => max(((float) ($roll['remaining_qty'] ?? 0) - $roll['issuing_qty']), 0),
+                            'issued_qty' => $totalIssueQty,
                             'roll_stage' => 99,
                         ],
                         'keyval' => $roll['inv_id']
@@ -3830,7 +3834,7 @@ class StoreIssueController extends Controller
                     ];
                 }
             }
-
+            // dd($invUpdate);
             if (empty($preparedIssueDetails)) {
                 DB::rollBack();
                 return [

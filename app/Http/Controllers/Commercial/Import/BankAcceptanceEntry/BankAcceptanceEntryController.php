@@ -224,8 +224,7 @@ class BankAcceptanceEntryController extends Controller
             $bank_acceptance = CmBankAcceptanceImp::findOrFail($request->id);
 
             if($bank_acceptance){
-                if(!empty($request->acceptance_date) && $bank_acceptance->exchange_rate > 0)
-                {
+
                     $today = date('Y-m-d');
                     $start = date('Y-m-01');
                     $end   = date('Y-m-03');
@@ -272,7 +271,7 @@ class BankAcceptanceEntryController extends Controller
                         $data['message'] = 'Cannot update old month data';
                         return response()->json($data);
                     }
-                }
+                
             }else{
                 $data['message'] = 'Failed To Update Data';
             }

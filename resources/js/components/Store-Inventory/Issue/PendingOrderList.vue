@@ -1001,6 +1001,7 @@ export default {
         isRollDisabled(roll) {
             if (roll.checked) return false;
             if(this.issueInfo.data.top_summary.special_approve == 1) return false;
+            if(this.issueInfo.info.requisition_type == 5) return false;
             let reqQty = parseFloat(this.issueInfo.data.top_summary.total_req);
             let alreadyIssueQty = parseFloat(this.issueInfo.data.top_summary.total_issue);
             if(this.issueInfo.info.requisition_type == 2 || this.issueInfo.info.requisition_type == 5) {
@@ -1050,7 +1051,7 @@ export default {
                             ? parseFloat(item.remaining_qty || 0)
                             : 1;
 
-                        if (((runningTotal + itemValue) <= reqQty) || checkSpecialPermissionFlag == 1) {
+                        if (((runningTotal + itemValue) <= reqQty) || checkSpecialPermissionFlag == 1 || requisitionType !== 2) {
                             item.checked = true;
                             runningTotal += itemValue;
 
@@ -1073,7 +1074,7 @@ export default {
                     }
                 });
 
-                if (runningTotal < reqQty && checkSpecialPermissionFlag == 0) {
+                if (runningTotal < reqQty && checkSpecialPermissionFlag == 0 && requisitionType === 2) {
                     $.notify('Roll selected up to requisition quantity limit', 'warning');
                 }
             } else {
@@ -1565,7 +1566,7 @@ export default {
                 ? parseFloat(roll.remaining_qty || 0)
                 : 1;
             let checkSpecialPermissionFlag = this.issueInfo?.data?.top_summary?.special_approve || 0;
-            if ((runningTotal) > reqQty && checkSpecialPermissionFlag == 0) {
+            if ((runningTotal) > reqQty && checkSpecialPermissionFlag == 0 && requisitionType === 2) {
                 $.notify('Roll selected up to requisition quantity limit', 'error');
                 return;
             }

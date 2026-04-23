@@ -320,7 +320,7 @@ class SupplierPaymentService
                         $bill->payable_amount = $bill->advance_amount - $item->advance_adjustment;// - $total_ait_provision_adv;
                         $bill->payable_amount = $bill->payable_amount >= 1 ? $bill->payable_amount : 0;
                         $data[] = $bill;
-                    }
+                    } 
                 } else {
                     if($bill_type == 'po'){
                         $bill->payable_amount = $bill->due_amount - $vat_amount - $tax_amount;

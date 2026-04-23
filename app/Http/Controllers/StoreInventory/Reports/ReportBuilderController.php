@@ -5516,28 +5516,28 @@ class ReportBuilderController extends Controller
                     $openingDcfFabric = $openingStockItemWise[$wb_key]['fabric_dcf']??[];
                     $pocketingDcfFabric = $openingStockItemWise[$wb_key]['pocketing_dcf']??[];
                     $interliningDcfFabric = $openingStockItemWise[$wb_key]['interlining_dcf']??[];
-                    $openingStockQtyFabric = $openingStockItemWise[$wb_key][McatItem::ITEM_FABRIC];// ?? 0 - $currentReceivedFabric + ($currenctIssueFabric + $currenctGslIssueFabric);
+                    $openingStockQtyFabric = $openingStockItemWise[$wb_key][McatItem::ITEM_FABRIC] ?? 0;// - $currentReceivedFabric + ($currenctIssueFabric + $currenctGslIssueFabric);
                     
                     // Adding Transfer Data
                     // $openingStockQtyFabric = $openingStockQtyFabric + ($transferFromFloatingFabric + $transferFromReceivedFabric) - ($transferToReceivedFabric + $transferToFloatingFabric);
 
-                    $openingStockQtyPocketing = $openingStockItemWise[$wb_key][McatItem::ITEM_POCKETING];// ?? 0 - $currentReceivedPocketing + ($currenctIssuePocketing + $currenctGslIssuePocketing);
+                    $openingStockQtyPocketing = $openingStockItemWise[$wb_key][McatItem::ITEM_POCKETING] ?? 0;//  - $currentReceivedPocketing + ($currenctIssuePocketing + $currenctGslIssuePocketing);
                     // Adding Transfer Data
                     // $openingStockQtyPocketing = $openingStockQtyPocketing + ($transferFromFloatingPocketing + $transferFromReceivedPocketing) - ($transferToReceivedPocketing + $transferToFloatingPocketing);
 
-                    $openingStockQtyInterlining = $openingStockItemWise[$wb_key][McatItem::ITEM_INTERLINING];// ?? 0 - $currentReceivedInterlining + ($currenctIssueInterlining + $currenctGslIssueInterlining);
+                    $openingStockQtyInterlining = $openingStockItemWise[$wb_key][McatItem::ITEM_INTERLINING] ?? 0;// - $currentReceivedInterlining + ($currenctIssueInterlining + $currenctGslIssueInterlining);
                     // Adding Transfer Data
                     // $openingStockQtyInterlining = $openingStockQtyInterlining + ($transferFromFloatingInterlining + $transferFromReceivedInterlining) - ($transferToReceivedInterlining + $transferToFloatingInterlining);
 
-                    $openingStockQtyFabricCount = $openingStockItemWise[$wb_key]['fabric_count'];// ?? 0 - $currentReceivedFabricCount + ($currenctIssueFabricCount + $currenctGslIssueFabricCount);
+                    $openingStockQtyFabricCount = $openingStockItemWise[$wb_key]['fabric_count'] ?? 0;// - $currentReceivedFabricCount + ($currenctIssueFabricCount + $currenctGslIssueFabricCount);
                     // Adding Transfer Data
                     // $openingStockQtyFabricCount = $openingStockQtyFabricCount + ($transferFromFloatingFabricCount + $transferFromReceivedFabricCount) - ($transferToReceivedFabricCount + $transferToFloatingFabricCount);
 
-                    $openingStockQtyPocketingCount = $openingStockItemWise[$wb_key]['pocketing_count'];// ?? 0 - $currentReceivedPocketingCount + ($currenctIssuePocketingCount + $currenctGslIssuePocketingCount);
+                    $openingStockQtyPocketingCount = $openingStockItemWise[$wb_key]['pocketing_count'] ?? 0;// - $currentReceivedPocketingCount + ($currenctIssuePocketingCount + $currenctGslIssuePocketingCount);
                     // Adding Transfer Data
                     // $openingStockQtyPocketingCount = $openingStockQtyPocketingCount + ($transferFromFloatingPocketingCount + $transferFromReceivedPocketingCount) - ($transferToReceivedPocketingCount + $transferToFloatingPocketingCount);
 
-                    $openingStockQtyInterliningCount = $openingStockItemWise[$wb_key]['interlining_count'];// ?? 0 - $currentReceivedInterliningCount + ($currenctIssueInterliningCount + $currenctGslIssueInterliningCount);
+                    $openingStockQtyInterliningCount = $openingStockItemWise[$wb_key]['interlining_count'] ?? 0;// - $currentReceivedInterliningCount + ($currenctIssueInterliningCount + $currenctGslIssueInterliningCount);
                     // Adding Transfer Data
                     // $openingStockQtyInterliningCount = $openingStockQtyInterliningCount + ($transferFromFloatingInterliningCount + $transferFromReceivedInterliningCount) - ($transferToReceivedInterliningCount + $transferToFloatingInterliningCount);
                     

@@ -106,6 +106,21 @@ class RollReceiveService
     }
 
     /**
+     * Get minimum receive date for a particular unit and operation.
+     *
+     * @param int $unitId
+     * @param int $operation
+     * @return string|null
+     */
+    public function getMaxReceiveDate($unitId, $operation)
+    {
+        return $this->query()
+            ->where('unit_id', $unitId)
+            ->where('operation', $operation)
+            ->max('receive_date');
+    }
+
+    /**
      * Get minimum receive date for a particular unit, operation and rolls.
      *
      * @param int $unitId
@@ -128,6 +143,29 @@ class RollReceiveService
             ->where('operation', $operation)
             ->whereIn('roll_no', $rollNos)
             ->min('receive_date');
+    }/**
+     * Get minimum receive date for a particular unit, operation and rolls.
+     *
+     * @param int $unitId
+     * @param int $operation
+     * @param array $rollNos
+     * @return string|null
+     */
+    public function getMaxReceiveDateByRolls($unitId, $operation, array $rollNos)
+    {
+        $rollNos = array_values(array_unique(array_filter($rollNos, function ($rollNo) {
+            return $rollNo !== null && $rollNo !== '';
+        })));
+
+        if (empty($rollNos)) {
+            return null;
+        }
+
+        return $this->query()
+            ->where('unit_id', $unitId)
+            ->where('operation', $operation)
+            ->whereIn('roll_no', $rollNos)
+            ->max('receive_date');
     }
 
     /**
@@ -170,6 +208,45 @@ class RollReceiveService
             : $this->getMinReceiveDateByRolls($unitId, $operation, $rollNos);
 
         return $this->applyReceiveDateRange($query, $column, $fromDate, $toDate);
+    }
+
+    /**
+     * Apply report date filter using roll receive min date as from date.
+     *
+     * @param mixed $query
+     * @param string $column
+     * @param int $unitId
+     * @param int $operation
+     * @param string|null $toDate
+     * @param array $rollNos
+     * @return mixed
+     */
+    public function applyMaxReceiveDateFilter($query, $column, $unitId, $operation, $toDate = null, array $rollNos = [])
+    {
+        $fromDate = empty($rollNos)
+            ? $this->getMaxReceiveDate($unitId, $operation)
+            : $this->getMaxReceiveDateByRolls($unitId, $operation, $rollNos);
+
+        return $this->applyReceiveDateRange($query, $column, $fromDate, $toDate);
+    }
+
+    /**
+     * @param int $operation
+     * @param string $aggregate MIN or MAX
+     * @return \Illuminate\Database\Query\Builder
+     */
+    public function getReceiveDateSubQuery($operation, $aggregate = 'MIN')
+    {
+        $aggregate = strtoupper($aggregate) === 'MAX' ? 'MAX' : 'MIN';
+
+        return DB::table($this->_table . ' as rr')
+            ->select(
+                'rr.unit_id',
+                'rr.roll_no',
+                DB::raw($aggregate . '(rr.receive_date) as receive_date')
+            )
+            ->where('rr.operation', $operation)
+            ->groupBy('rr.unit_id', 'rr.roll_no');
     }
 
     /**

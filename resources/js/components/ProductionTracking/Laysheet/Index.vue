@@ -1942,8 +1942,7 @@ export default {
             this.po_show= false;
             this.fields2 = {
                 id: '',
-                cpm_id: '',
-                cpms_id2: ''
+                cpm_id: ''
             },
             this.fields = {
                 id:"",

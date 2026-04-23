@@ -150,6 +150,7 @@
                         <th>Tax Amount</th>
 
                         <th>Bill Amount</th>
+                        <th>Bill Exclude Vat</th>
                         <th>Bill VAT</th>
                         <th>Bill Tax</th>
                         <th>Payable</th>
@@ -252,7 +253,7 @@
                             <input
                               type="text" :disabled="dt.vat_compliance === false"
                               v-model="dt.vat_percentage"
-                              class="form-control text-right"
+                              class="form-control text-right" style="width: 50px;"
                               @input="calc(dt)"
                             />
                           </td>
@@ -260,7 +261,7 @@
                             <input
                               type="text" :disabled="dt.vat_compliance === false"
                               v-model="dt.vat"
-                              class="form-control text-right"
+                              class="form-control text-right" style="width: 100px;"
                               @input="calc2(dt)"
                             />
                           </td>
@@ -268,7 +269,7 @@
                             <input
                               type="text"
                               v-model="dt.tax_percentage"
-                              class="form-control text-right"
+                              class="form-control text-right" style="width: 50px;"
                               @input="calc(dt)"
                             />
                           </td>
@@ -276,20 +277,31 @@
                             <input
                               type="text"
                               v-model="dt.tax"
-                              class="form-control text-right"
+                              class="form-control text-right" style="width: 100px;"
                               @input="calc2(dt)"
                             />
                           </td>
 
                           <td class="text-right">{{ dt.bill_amount }}</td>
-                          <td class="text-right">{{ dt.bill_vat_amount }}</td>
-                          <td class="text-right">{{ dt.bill_tax_amount }}</td>
-                          <td class="text-right">{{ dt.payable }}</td>
-                          
+                          <td class="text-right">{{ dt.bill_exclude_vat }}</td>
+                          <td class="text-right">
+                            <input
+                              type="text"
+                              v-model="dt.bill_vat_amount"
+                              class="form-control text-right" style="width: 100px;"
+                            />
+                          </td>
+                          <td class="text-right">
+                            <input
+                              type="text"
+                              v-model="dt.bill_tax_amount"
+                              class="form-control text-right" style="width: 100px;"
+                            />
+                          </td>
+                          <td class="text-right">{{ dt.payable }}</td>                          
                           <td>
                             <!-- Check if any file exists -->
                             <template v-if="(Array.isArray(dt.g_invoice) && dt.g_invoice.length) || dt.g_challan || (Array.isArray(dt.g_vat) && dt.g_vat.length)">
-
                               <a
                                 v-if="dt.g_challan"
                                 class="text-primary"
@@ -629,14 +641,6 @@ export default {
     },
   },
   methods: {
-    setVatData(dt)
-    {
-      // if(dt.vat_compliance === false)
-      // {
-      //   dt.vat_percentage = 0;
-      //   dt.vat = 0;
-      // }
-    },
     viewFile(dt){
       this.fileViewModal = true;
       this.imgViewFile = this.pdfViewFile = false;
@@ -702,16 +706,28 @@ export default {
         this.submitLoading = false;
       }
     },
+    setVatData(dt){
+      dt.payable = parseFloat(dt.bill_amount - dt.tax - (dt.vat_compliance == 1 ? dt.vat : 0)).toFixed(2);
+    },
     calc2(dt) {
       dt.vat_percentage = dt.tax_percentage = 0;
+      dt.payable = parseFloat(dt.bill_amount - dt.tax - (dt.vat_compliance == 1 ? dt.vat : 0)).toFixed(2);
     },
     calc(dt) {
-      let vat_p = dt.vat_percentage;
-      let vat = dt.total_price * (vat_p / 100);
+      //VAT Part
+      console.log(dt.vat_compliance);
+      let vat_p = parseFloat(dt.vat_percentage);
+      let net_amount = dt.bill_amount / (vat_p+100);
+      let vat = (net_amount * 100) * (vat_p/100);
       dt.vat = vat.toFixed(2);
+      dt.bill_exclude_vat = Number(parseFloat(dt.bill_amount - dt.vat).toFixed(2));
+
+      //Tax Part
       let tax_p = dt.tax_percentage;
-      let tax = dt.total_price * (tax_p / 100);
+      let tax = (net_amount * 100) * (tax_p/100);
       dt.tax = tax.toFixed(2);
+      
+      dt.payable = Number(parseFloat(dt.bill_amount - dt.tax - (dt.vat_compliance == 1 ? dt.vat : 0)).toFixed(2));
     },
     async getListData(url) {
       this.dataLoading = true;
@@ -721,14 +737,28 @@ export default {
           params: Object.assign(this.options.request, this.options.filter),
         })
         .then((rsp) => {
-          console.log(rsp);
+          // console.log(rsp);
           this.dataLoading = false;
           let rspData = rsp.data.data;
-          this.rspData = rspData.map((item) => ({
-            ...item,
-            selected: false,
-            compliance_status_selected: false,
-          }));
+          this.rspData = rspData.map((item) => {
+            const billAmount = Number(item.bill_amount) || 0;
+            const tax = Number(item.tax) || 0;
+            const vat = Number(item.vat) || 0;
+            const vatCompliance = Number(item.vat_compliance) || 0;
+            const vatAmount = Number(item.bill_vat_amount) || 0;
+            const payableAmount = billAmount - tax - (vatCompliance === 1 ? vat : 0);
+
+            return {
+              ...item,
+              selected: false,
+              compliance_status_selected: false,
+              tax: tax > 0 ? tax.toFixed(2) : 0,
+              vat: vat > 0 ? vat.toFixed(2) : 0,
+              bill_amount: billAmount,
+              bill_exclude_vat: billAmount - vatAmount,
+              payable: payableAmount > 0 ? payableAmount.toFixed(2) : 0
+            };
+          });
           this.options.links = rsp.data.links;
           this.options.meta = rsp.data.meta;
           console.log(this.rspData);

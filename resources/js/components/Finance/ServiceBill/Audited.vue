@@ -144,12 +144,13 @@
                     </thead>
                     <tbody>
                       <tr class="text-center" v-if="dataLoading">
-                        <th colspan="13">Data Loading. Please wait...</th>
+                        <th colspan="15">Data Loading. Please wait...</th>
                       </tr>
                       <template v-else>
                         <tr>
                           <td colspan="8" class="text-right">Total</td>
                           <td class="text-right font-weight-bold">{{ total_amount }}</td>
+                          <td></td>
                           <td></td>
                           <td class="text-right font-weight-bold">
                             {{ total_vat_amount }}
@@ -223,7 +224,7 @@
                               href="javascript:void(0)"
                               class="badge badge-success"
                               v-if="dt.vat_compliance == 1"
-                              @click="dt.vat_compliance = 0"
+                              @click="setVatData(dt)"
                             >
                               Yes
                             </a>
@@ -233,7 +234,7 @@
                               href="javascript:void(0)"
                               class="badge badge-danger"
                               v-if="dt.vat_compliance == 0"
-                              @click="dt.vat_compliance = 1"
+                              @click="setVatData(dt)"
                             >
                               No
                             </a>
@@ -271,7 +272,7 @@
                             />
                           </td>
                           <td class="text-right">
-                            {{ numberFormat(dt.amount - (parseInt(dt.vat_compliance) == 1 ? dt.vat_amount : 0) - dt.tax_amount) }}
+                            {{ numberFormat(dt.payable) }}
                           </td>
                         </tr>
                       </template>
@@ -506,16 +507,29 @@ export default {
         this.submitLoading = false;
       }
     },
+    setVatData(dt){
+      dt.payable = Number(parseFloat(dt.amount - dt.tax_amount - (dt.vat_compliance == 1 ? dt.vat_amount : 0)).toFixed(2));
+      if(dt.vat_compliance == 1){
+        dt.vat_compliance = 0;
+      } else if(dt.vat_compliance == 0){
+        dt.vat_compliance = 1;
+      }
+    },
     calc2(dt) {
       dt.vat_percentage = dt.tax_pct = 0;
+      dt.payable = Number(parseFloat(dt.amount - dt.tax_amount - (dt.vat_compliance == 1 ? dt.vat_amount : 0)).toFixed(2));
     },
     calc(dt) {
-      let vat_p = dt.vat_percentage;
-      let vat = dt.amount * (vat_p / 100);
+      console.log(dt.vat_compliance);
+      let vat_p = parseFloat(dt.vat_percentage);
+      let net_amount = dt.amount / (vat_p+100);
+      let vat = (net_amount * 100) * (vat_p/100);
       dt.vat_amount = vat.toFixed(2);
+      //Tax Part
       let tax_p = dt.tax_pct;
-      let tax = dt.amount * (tax_p / 100);
-      dt.tax_amount = tax.toFixed(2);
+      let tax = (net_amount * 100) * (tax_p/100);
+      dt.tax_amount = tax.toFixed(2);      
+      dt.payable = Number(parseFloat(dt.amount - dt.tax_amount - (dt.vat_compliance == 1 ? dt.vat_amount : 0)).toFixed(2));
     },
     async getListData(url) {
       this.dataLoading = true;
@@ -528,11 +542,23 @@ export default {
           console.log(rsp);
           this.dataLoading = false;
           let rspData = rsp.data.data;
-          this.rspData = rspData.map((item) => ({
-            ...item,
-            selected: false,
-            compliance_status_selected: false,
-          }));
+          this.rspData = rspData.map((item) => {
+            const billAmount = Number(item.amount) || 0;
+            const tax = Number(item.tax_amount) || 0;
+            const vat = Number(item.vat_amount) || 0;
+            const vatCompliance = Number(item.vat_compliance) || 0;
+            const payableAmount = billAmount - tax - (vatCompliance === 1 ? vat : 0);
+
+            return {
+              ...item,
+              selected: false,
+              compliance_status_selected: item.compliance_status == 1 ? true : false,
+              tax: tax > 0 ? tax.toFixed(2) : 0,
+              vat: vat > 0 ? vat.toFixed(2) : 0,
+              bill_amount: billAmount,
+              payable: payableAmount > 0 ? payableAmount.toFixed(2) : 0
+            };
+          });
           this.options.links = rsp.data.links;
           this.options.meta = rsp.data.meta;
           console.log(this.rspData);

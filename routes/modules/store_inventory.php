@@ -356,6 +356,7 @@ Route::group(['prefix' => 'store_inventory', 'namespace' => 'StoreInventory'], f
         Route::get('relaxation-list-data', 'FabricRelaxationController@list');
         Route::get('order-wise-colors/{unit_id}/{order_id}', 'FabricRelaxationController@orderWiseColorList');
         Route::get('relaxation-roll-list', 'FabricRelaxationController@relaxationRollList');
+        Route::get('cut-plan-list', 'FabricRelaxationController@cutPlanList');
         // sub store requisition
         Route::post('/sub-store/get-available-lines', 'SubStoreRequisitionController@getAvailableLines');
         Route::post('/sub-store/get-requisitionables', 'SubStoreRequisitionController@getRequisitionables');

@@ -139,7 +139,7 @@
                                             <div class="col-2">
                                                 <div class="form-group has-float-label has-required">
                                                     <input type="number" v-model="fields.order_qty" class="form-control text-right" readonly="">
-                                                    <label for="">Order Qty (Yds)</label>
+                                                    <label for="">Order Qty</label>
                                                 </div>
                                             </div>
                                             <div class="col-2">
@@ -201,7 +201,7 @@
                                                 <div class="col-2">
                                                     <div class="form-group has-float-label has-required">
                                                         <input type="number" v-model="fields.order_qty" class="form-control bg-white text-right" readonly>
-                                                        <label for="">Order Qty (Yds)</label>
+                                                        <label for="">Order Qty</label>
                                                     </div>
                                                 </div>
                                                 <div class="col-6">
@@ -1465,8 +1465,8 @@ export default {
             this.fields.cutting_qty = null;
             if(this.fields.clr_id.length > 0)
             {
-                const colors = this.colorList.filter((c) => [this.fields.clr_id].includes(c.clr_id));
-                if(colors.length)
+                const colors = this.colorList.filter((c) => this.fields.clr_id.includes(c.clr_id));
+                if(colors.length > 0)
                 {
                     this.fields.cutting_qty = colors.reduce((total,{clr_qty}) => Number(total)+Number(clr_qty||0),0);
                     this.totalRequiredQty();

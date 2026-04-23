@@ -1241,7 +1241,7 @@
                         }
                         // console.log(shrinkage_group)
 
-                        if ((buyer == '68' || buyer == '44') && washTypes[0] == '1') {
+                        if ((buyer == '68' || buyer == '44' || buyer == '206' || buyer == '218') && washTypes[0] == '1') {
                             let _buyer = '68';
                             shrinkage_group = shrinkage_group.filter(ss => {
                                 return ss.buyer_id == _buyer
@@ -2408,7 +2408,7 @@
                         const buyer = this.inspection_data[0].b_id;
                         const shrinkage_sheet = this.shrinkage_sheet;
 
-                        if((buyer == '68' || buyer == '44') && shrinkage_sheet == '1'){
+                        if((buyer == '68' || buyer == '44' || buyer == '206' || buyer == '218') && shrinkage_sheet == '1'){
                             let _buyer = '68';
                             // console.log('bi-stretch');
                             filteredShrinkageGroup = Object.values(this.shrinkage_group_data).filter(stage => stage.buyer_id == _buyer);

@@ -239,8 +239,86 @@
                                                     </div>
                                                 </transition>
                                             </div>
-                                            
+
                                             <div class="col-sm-8 pr-0 pt-0">
+                                                <div class="d-flex flex-wrap align-items-center">
+
+                                                    <div class="custom-control custom-checkbox mr-3 mb-2">
+                                                        <input type="checkbox" id="has_incomplete" class="custom-control-input"
+                                                            v-model="fields.has_incomplete" @change="incompleteToggle()" value="1">
+                                                        <label for="has_incomplete" class="custom-control-label">
+                                                            In process
+                                                        </label>
+                                                    </div>
+
+                                                    <div class="custom-control custom-checkbox mr-3 mb-2">
+                                                        <input type="checkbox" id="has_inventory" class="custom-control-input"
+                                                            v-model="fields.has_inventory" @change="inventoryToggle()" value="1">
+                                                        <label for="has_inventory" class="custom-control-label">
+                                                            Inventory
+                                                        </label>
+                                                    </div>
+
+                                                    <div class="custom-control custom-checkbox mr-3 mb-2">
+                                                        <input type="checkbox" id="has_stock" class="custom-control-input"
+                                                            v-model="fields.has_stock" @change="stockToggle()" value="1">
+                                                        <label for="has_stock" class="custom-control-label">
+                                                            Stock
+                                                        </label>
+                                                    </div>
+
+                                                    <div class="custom-control custom-checkbox mr-3 mb-2" v-if="isFabric">
+                                                        <input type="checkbox" id="has_liability" class="custom-control-input"
+                                                            v-model="fields.has_liability" @change="liabilityToggle()" value="1">
+                                                        <label for="has_liability" class="custom-control-label">
+                                                            Liability
+                                                        </label>
+                                                    </div>
+
+                                                    <div class="custom-control custom-checkbox mr-3 mb-2">
+                                                        <input type="checkbox" id="has_leftover" class="custom-control-input"
+                                                            v-model="fields.has_leftover" @change="leftoverToggle()" value="1">
+                                                        <label for="has_leftover" class="custom-control-label">
+                                                            Leftover
+                                                        </label>
+                                                    </div>
+
+                                                    <div class="custom-control custom-checkbox mr-3 mb-2">
+                                                        <input type="checkbox" id="has_receive" class="custom-control-input"
+                                                            v-model="fields.has_receive" @change="receiveToggle()" value="1">
+                                                        <label for="has_receive" class="custom-control-label">
+                                                            Receive
+                                                        </label>
+                                                    </div>
+
+                                                    <div class="custom-control custom-checkbox mr-3 mb-2" v-if="isFabric">
+                                                        <input type="checkbox" id="has_relaxation" class="custom-control-input"
+                                                            v-model="fields.has_relaxation" @change="relaxationToggle()" value="1">
+                                                        <label for="has_relaxation" class="custom-control-label">
+                                                            Relaxation
+                                                        </label>
+                                                    </div>
+
+                                                    <div class="custom-control custom-checkbox mr-3 mb-2" v-if="isFabric">
+                                                        <input type="checkbox" id="has_issue" class="custom-control-input"
+                                                            v-model="fields.has_issue" @change="issueToggle()" value="1">
+                                                        <label for="has_issue" class="custom-control-label">
+                                                            Issue
+                                                        </label>
+                                                    </div>
+
+                                                    <div class="custom-control custom-checkbox mr-3 mb-2" v-if="isFabric">
+                                                        <input type="checkbox" id="with_remaining" class="custom-control-input"
+                                                            v-model="fields.with_remaining" value="1">
+                                                        <label for="with_remaining" class="custom-control-label">
+                                                            With Zero Remaining
+                                                        </label>
+                                                    </div>
+
+                                                </div>
+                                            </div>
+                                            
+                                            <!-- <div class="col-sm-8 pr-0 pt-0">
                                                 <div class="row">
                                                     <div class="col-2 pr-0 pl-0 pt-0">
                                                         <div class="custom-control custom-checkbox custom-checkbox-color-check text-center pl-0" style="position: relative;">
@@ -285,6 +363,13 @@
 
                                                     <div class="col-1 pr-0 pt-0" v-if="isFabric">
                                                         <div class="custom-control custom-checkbox custom-checkbox-color-check text-center" style="position: relative;">
+                                                            <input type="checkbox" id="has_issue" class="custom-control-input bg-primary unit" v-model="fields.has_issue" @change="relaxationToggle()" value="1">
+                                                            <label for="has_issue" class="custom-control-label"><span style="position: absolute; top: 0.30rem;">Relaxation</span></label>
+                                                        </div>
+                                                    </div>
+
+                                                    <div class="col-1 pr-0 pt-0" v-if="isFabric">
+                                                        <div class="custom-control custom-checkbox custom-checkbox-color-check text-center" style="position: relative;">
                                                             <input type="checkbox" id="has_issue" class="custom-control-input bg-primary unit" v-model="fields.has_issue" @change="issueToggle()" value="1">
                                                             <label for="has_issue" class="custom-control-label"><span style="position: absolute; top: 0.30rem;">Issue</span></label>
                                                         </div>
@@ -296,7 +381,7 @@
                                                         </div>
                                                     </div>
                                                 </div>
-                                            </div>
+                                            </div> -->
                                         </div>
 
                                         <div class="row mt-2">
@@ -742,7 +827,7 @@
                                                                 </th>
                                                                 <th :colspan="Number((availableColumn[categoryName].find(({ name }) => name === 'Stock')).isVisible) + Number((availableColumn[categoryName].find(({ name }) => name === 'Liability')).isVisible) + Number((availableColumn[categoryName].find(({ name }) => name === 'Leftover'))?.isVisible)" class="text-center" v-if="(availableColumn[categoryName].find(({ name }) => name === 'Stock')).isVisible || (availableColumn[categoryName].find(({ name }) => name === 'Liability')).isVisible ||(availableColumn[categoryName].find(({ name }) => name === 'Leftover')).isVisible">Stock</th>
                                                                 <!-- <th rowspan="3" style="background: linear-gradient(to right, #089bab 0, #0db5c8 100%)" v-if="(availableColumn[categoryName].find(({ name }) => name === 'Liability'))?.isVisible">Liability</th> -->
-                                                                <th rowspan="3" class="text-center vertical-align" style="background: linear-gradient(to right, #089bab 0, #0db5c8 100%)" v-if="(availableColumn[categoryName].find(({ name }) => name === 'Issue'))?.isVisible">Issue</th>
+                                                                <th :colspan="Number((availableColumn[categoryName].find(({ name }) => name === 'Issue')).isVisible) + Number((availableColumn[categoryName].find(({ name }) => name === 'Relaxation')).isVisible)" class="text-center vertical-align" style="background: linear-gradient(to right, #089bab 0, #0db5c8 100%)" v-if="(availableColumn[categoryName].find(({ name }) => name === 'Issue'))?.isVisible || (availableColumn[categoryName].find(({ name }) => name === 'Relaxation'))?.isVisible">Issue</th>
                                                                 <th rowspan="3" style="background: linear-gradient(to right, #089bab 0, #0db5c8 100%)" v-if="(availableColumn[categoryName].find(({ name }) => name === 'Store In Hand'))?.isVisible">Store In Hand</th>
                                                                 <th rowspan="3" class="text-center vertical-align nowrap" style="background: linear-gradient(to right, #089bab 0, #0db5c8 100%)" v-if="(availableColumn[categoryName].find(({ name }) => name === 'Receive Date'))?.isVisible">Receive Date</th>
                                                                 <th colspan="2" class="text-center" style="background: linear-gradient(to right, #089bab 0, #0db5c8 100%)" v-if="(availableColumn[categoryName].find(({ name }) => name === 'Claimed Yds.'))?.isVisible || (availableColumn[categoryName].find(({ name }) => name === 'Claimed Roll Count')).isVisible">Claimed</th>
@@ -770,6 +855,8 @@
                                                                 <th rowspan="2" class="vertical-align" v-if="(availableColumn[categoryName].find(({ name }) => name === 'Stock'))?.isVisible">Stock</th>
                                                                 <th rowspan="2" class="vertical-align" v-if="(availableColumn[categoryName].find(({ name }) => name === 'Liability'))?.isVisible">Liability</th>
                                                                 <th rowspan="2" class="vertical-align" v-if="(availableColumn[categoryName].find(({ name }) => name === 'Leftover'))?.isVisible">Leftover</th>
+                                                                <th rowspan="2" class="vertical-align" v-if="(availableColumn[categoryName].find(({ name }) => name === 'Relaxation'))?.isVisible">Relaxation</th>
+                                                                <th rowspan="2" class="vertical-align" v-if="(availableColumn[categoryName].find(({ name }) => name === 'Issue'))?.isVisible">Issue</th>
                                                                 <th rowspan="2" class="vertical-align" style="background: linear-gradient(to right, #089bab 0, #0db5c8 100%)" v-if="(availableColumn[categoryName].find(({ name }) => name === 'Claimed Yds.'))?.isVisible" nowrap>Claimed Yds.</th>
                                                                 <th rowspan="2" class="vertical-align" style="background: linear-gradient(to right, #089bab 0, #0db5c8 100%)" v-if="(availableColumn[categoryName].find(({ name }) => name === 'Claimed Roll Count'))?.isVisible" nowrap>Claimed Roll Count</th>
                                                             </tr>
@@ -849,6 +936,9 @@
                                                                         </th>
                                                                         <th @click="getFabricSummaryDetails('leftover', summary.leftover)" :style="summary.leftover != 0 ? 'cursor: pointer; color: #428eda;' : ''" class="text-right" v-if="(availableColumn[categoryName].find(({ name }) => name === 'Leftover'))?.isVisible">
                                                                             <template v-if="prev_request && prev_request.has_leftover == 'true'">{{ numberFormat(summary.leftover, 0, '.', ',') }}</template>
+                                                                        </th>
+                                                                        <th class="text-right" v-if="(availableColumn[categoryName].find(({ name }) => name === 'Relaxation'))?.isVisible">
+                                                                            <template v-if="prev_request && prev_request.has_relaxation == 'true'">{{ numberFormat(summary.relaxation, 0, '.', ',') }}</template>
                                                                         </th>
                                                                         <th class="text-right" v-if="(availableColumn[categoryName].find(({ name }) => name === 'Issue'))?.isVisible">
                                                                             <template v-if="prev_request && prev_request.has_issue == 'true'">{{ numberFormat(summary.issue, 0, '.', ',') }}</template>
@@ -935,10 +1025,10 @@
                                                                                 <td :rowspan="data.issued_row_span" class="text-right" v-if="(availableColumn[categoryName].find(({ name }) => name === 'Receive'))?.isVisible">
                                                                                     {{ numberFormat(data.receive, 2, '.', ',') }}
                                                                                 </td>
-                                                                                <td :rowspan="data.issued_row_span" class="text-right" v-if="(availableColumn[categoryName].find(({ name }) => name === 'Receive'))?.isVisible">
-                                                                                    <span class="text-danger" v-if="_data.pi_qty - data.receive > 0">({{ Math.abs(_data.pi_qty - data.receive) }})</span>
-                                                                                    <span class="text-success" v-if="_data.pi_qty - data.receive < 0">{{ Math.abs(_data.pi_qty - data.receive) }}</span>
-                                                                                    <span class="text-secondary" v-if="_data.pi_qty - data.receive == 0">{{ Math.abs(_data.pi_qty - data.receive) }}</span>
+                                                                                <td :rowspan="data.issued_row_span" class="text-right" v-if="(availableColumn[categoryName].find(({ name }) => name === 'Short/ Ex'))?.isVisible">
+                                                                                    <span class="text-danger" v-if="_data.pi_qty - data.receive > 0">({{ numberFormat(Math.abs(_data.pi_qty - data.receive), 2, '.', ',') }})</span>
+                                                                                    <span class="text-success" v-if="_data.pi_qty - data.receive < 0">{{ numberFormat(Math.abs(_data.pi_qty - data.receive), 2, '.', ',') }}</span>
+                                                                                    <span class="text-secondary" v-if="_data.pi_qty - data.receive == 0">{{ numberFormat(Math.abs(_data.pi_qty - data.receive), 2, '.', ',') }}</span>
                                                                                 </td>
                                                                                 <td class="text-right" v-if="(availableColumn[categoryName].find(({ name }) => name === 'In Process'))?.isVisible" :data-inprocess-rolls-count="_data.inprocess_rolls??0" :data-checked-rolls-count="_data.checked_rolls??0">
                                                                                     <template v-if="fields.categories == 2">
@@ -986,6 +1076,10 @@
                                                                                     <p v-else>
                                                                                         {{ numberFormat(_data.leftover, 2, '.', ',') }}
                                                                                     </p>
+                                                                                </td>
+                                                                                <td class="text-right" v-if="(availableColumn[categoryName].find(({ name }) => name === 'Relaxation'))?.isVisible">
+                                                                                    <a v-if="_data.relaxation > 0" @click="getRollInfo(_data, '7', 'relaxation')" class="hover-text-primary">{{ numberFormat(_data.relaxation, 2, '.', ',') }}</a>
+                                                                                    <template v-else>{{ _data.relaxation }}</template>
                                                                                 </td>
                                                                                 <td :rowspan="data.issued_row_span" class="text-right" v-if="(availableColumn[categoryName].find(({ name }) => name === 'Issue'))?.isVisible">
                                                                                     {{ numberFormat(data.issued_qty, 2, '.', ',') }}
@@ -1105,6 +1199,10 @@
                                                                                     <p v-else>
                                                                                         {{ numberFormat(_data.leftover, 2, '.', ',') }}
                                                                                     </p>
+                                                                                </td>
+                                                                                <td class="text-right" v-if="(availableColumn[categoryName].find(({ name }) => name === 'Relaxation'))?.isVisible">
+                                                                                    <a v-if="_data.relaxation > 0" @click="getRollInfo(_data, '7', 'relaxation')" class="hover-text-primary">{{ numberFormat(_data.relaxation, 2, '.', ',') }}</a>
+                                                                                    <template v-else>{{ _data.relaxation }}</template>
                                                                                 </td>
                                                                                 <td class="text-right" v-if="(availableColumn[categoryName].find(({ name }) => name === 'Store In Hand'))?.isVisible">
                                                                                     {{ numberFormat(_data.store_in_hand, 2, '.', ',') }}
@@ -1389,6 +1487,8 @@
                                                     <b v-if="tab_active == 'inventory'">{{ numberFormat(roll_info.fields.inventory_qty, 2, '.', ',') }}</b>
                                                     <b v-else-if="tab_active == 'stock'">{{ numberFormat(roll_info.fields.stock_qty, 2, '.', ',') }}</b>
                                                     <b v-else-if="tab_active == 'leftover'">{{ numberFormat(roll_info.fields.leftover, 2, '.', ',') }}</b>
+                                                    <b v-else-if="tab_active == 'issued'">{{ numberFormat(roll_info.fields.issued, 2, '.', ',') }}</b>
+                                                    <b v-else-if="tab_active == 'relaxation'">{{ numberFormat(roll_info.fields.relaxation, 2, '.', ',') }}</b>
                                                     <b v-if="tab_active == 'stock'">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;|&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;Liability Yds: <span class="text-danger">{{ numberFormat(roll_info.fields.liability_qty, 2, '.', ',') }}</span></b>
                                                     <!-- <b v-else-if="tab_active == 'claim'">{{ numberFormat(roll_info.fields.total_claimed_yds, 2, '.', ',') }}</b> -->
                                                 </td>
@@ -1433,6 +1533,7 @@
                                                 <li role="presentation" :class="tab_active == 'inventory'?'active':''" @click="tab_active = 'inventory'"><a href="#inventory-tab" aria-controls="inventory-tab"     role="tab" data-toggle="tab">Inventory</a></li>
                                                 <li role="presentation" :class="tab_active == 'stock'?'active':''" @click="tab_active = 'stock'"><a href="#stock-tab" aria-controls="stock-tab" role="tab" data-toggle="tab">Stock</a></li>
                                                 <li role="presentation" :class="tab_active == 'leftover'?'active':''" @click="tab_active = 'leftover'"><a href="#leftover-tab" aria-controls="leftover-tab" role="tab" data-toggle="tab">Leftover</a></li>
+                                                <li role="presentation" :class="tab_active == 'relaxation'?'active':''" @click="tab_active = 'relaxation'"><a href="#relaxation-tab" aria-controls="relaxation-tab" role="tab" data-toggle="tab">Relaxation</a></li>
                                                 <li role="presentation" :class="tab_active == 'issued'?'active':''" @click="tab_active = 'issued'"><a href="#issued-tab" aria-controls="issued-tab" role="tab" data-toggle="tab">Issued</a></li>
                                                 <!-- <li role="presentation" :class="tab_active == 'claim'?'active':''" @click="tab_active = 'claim'"><a href="#claim-tab" aria-controls="claim-tab" role="tab" data-toggle="tab">Claim</a></li> -->
                                             </ul>
@@ -1481,7 +1582,7 @@
                                                                     <h4 class="capitalize">{{ tab_active }}</h4>
                                                                 </td>
                                                                 <td :colspan="fields.category != 2?6:3">
-                                                                    <div v-if="viewType == 'edit' && tab_active != 'issued'">
+                                                                    <div v-if="viewType == 'edit' && tab_active != 'issued' && tab_active != 'relaxation'">
                                                                         <div v-if="fields.category != '2'" class="add_item_new">
                                                                             <button class="btn btn-xs btn-outline-success btn-action" @click="addNewRoll"><i class="ace-icon fa fa-plus f-16"></i> Add News</button>
                                                                         </div>
@@ -1498,6 +1599,9 @@
                                                                                 <i class="ace-icon fa fa-exchange f-16"></i> Change Order
                                                                             </button>
                                                                         </div>
+                                                                    </div>
+                                                                    <div v-if="viewType == 'edit' && tab_active == 'relaxation'">
+                                                                        <button @click="returnFromRelaxation" class="btn btn-danger btn-sm">Return From Relaxation</button>
                                                                     </div>
                                                                 </td>
 
@@ -2667,6 +2771,10 @@
                         check: false,
                         data:[]
                     },
+                    relaxation:{
+                        check: false,
+                        data:[]
+                    },
                     issued:{
                         check: false,
                         data:[]
@@ -2689,6 +2797,7 @@
                     has_leftover: true,
                     has_liability: true,
                     has_receive: true,
+                    has_relaxation: true,
                     has_issue: true,
                     has_booking: true,
                     with_remaining: false,
@@ -2790,8 +2899,9 @@
                         { sl: 25, name: "Store In Hand", isVisible: true, isDisabled: false },
                         { sl: 37, name: "Booking Qty", isVisible: true, isDisabled: false },
                         { sl: 26, name: "Receive", isVisible: true, isDisabled: false },
-                        { sl: 26, name: "Short/ Ex", isVisible: true, isDisabled: false },
+                        { sl: 39, name: "Short/ Ex", isVisible: true, isDisabled: false },
                         { sl: 27, name: "Issue", isVisible: true, isDisabled: false },
+                        { sl: 40, name: "Relaxation", isVisible: true, isDisabled: false },
                         { sl: 28, name: "Receive Date", isVisible: true, isDisabled: false },
                         { sl: 29, name: "Claimed Yds.", isVisible: true, isDisabled: false },
                         { sl: 20, name: "Claimed Roll Count", isVisible: true, isDisabled: false },
@@ -2984,6 +3094,45 @@
             },
         },
         methods: {
+            returnFromRelaxation() {
+                let position = 7;
+
+                $('.app-loader').show();
+
+                let self = this;
+                self.area_check[self.tab_active].data
+                this.returnRolls = self.area_check[self.tab_active].data.map(function(value) {
+                    value.roll_stage = position;
+
+                    return value;
+                });
+
+                if (this.returnRolls.length > 0) {
+                    let concent = confirm("Are you sure you want to return these rolls from relaxation?");
+
+                    if (concent) {
+                        http.post(`${this.url}/store_inventory/return-from-relaxation`, {rolls: this.returnRolls})
+                            .then(res => {
+
+                                $.notify(res.data.message, 'success');
+
+                                this.getReport('web');
+
+                                $("#right_modal_common").modal('hide');
+                            })
+                            .then(err => {
+                                console.log(err)
+                                if (err && err.response && err.response.data && err.response.data.message) {
+                                    $.notify(err.response.data.message, 'danger');
+                                }
+                            })
+                    }
+                }
+                self.area_check[self.tab_active].data = [];
+                // console.log(rolls);
+                $('.app-loader').hide();
+            },
+
             async showAccInvDetails(data)
             {
                 this.selected_acc = data;
@@ -3532,6 +3681,9 @@
                     this.toggling(this.fields.has_receive, 30);
                 }
             },
+            relaxationToggle() {
+                this.toggling(this.fields.has_relaxation, 40);
+            },
             issueToggle() {
                 this.toggling(this.fields.has_issue, 27);
             },
@@ -3594,6 +3746,9 @@
                         break;
                     case 24:
                         this.fields.has_issue = this.fields.has_issue ? false : true;
+                        break;
+                    case 40:
+                        this.fields.has_relaxation = this.fields.has_relaxation ? false : true;
                         break;
 
                 }
@@ -3673,6 +3828,7 @@
                     data.has_stock = this.fields.has_stock;
                     data.has_leftover = this.fields.has_leftover;
                     data.has_receive = this.fields.has_receive;
+                    data.has_relaxation = this.fields.has_relaxation;
                     data.has_issue = this.fields.has_issue;
                     data.with_remaining = this.fields.with_remaining;
                     data.with_qc = this.fields.qc;
@@ -3734,6 +3890,7 @@
                     // this.fields.has_issue = true;
                     // this.fields.has_leftover = true;
                     this.fields.has_receive = this.fields.has_receive;
+                    this.fields.has_relaxation = this.fields.has_relaxation;
                     this.fields.has_issue = this.fields.has_issue;
                     this.fields.has_leftover = this.fields.has_leftover;
                 }else{
@@ -3758,6 +3915,7 @@
                     data.has_leftover = this.fields.has_leftover;
                     data.has_liability = this.fields.has_liability;
                     data.has_receive = this.fields.has_receive;
+                    data.has_relaxation = this.fields.has_relaxation;
                     data.has_issue = this.fields.has_issue;
                     data.with_remaining = this.fields.with_remaining;
                     data.with_qc = this.fields.qc;
@@ -3852,6 +4010,7 @@
                 this.fields.has_inventory = '';
                 this.fields.has_leftover = '';
                 this.fields.has_receive = '';
+                this.fields.has_relaxation = '';
                 this.fields.has_issue = '';
 
                 if(this.fields.category == 2){
@@ -3878,6 +4037,7 @@
                     data.has_stock = this.fields.has_stock;
                     data.has_leftover = this.fields.has_leftover;
                     data.has_receive = this.fields.has_receive;
+                    data.has_relaxation = this.fields.has_relaxation;
                     data.has_issue = this.fields.has_issue;
                     data.has_summary =  true;
 
@@ -4901,5 +5061,9 @@
   color: #333;
   line-height: 1.4;
   font-size: 16px;
+}
+.custom-control-label {
+    cursor: pointer;
+    padding: 2px 6px;
 }
 </style>

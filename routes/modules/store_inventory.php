@@ -509,6 +509,8 @@ Route::group(['prefix' => 'store_inventory', 'namespace' => 'StoreInventory'], f
 
     Route::post('move-to-inprocess', 'GateIn2InventoryController@moveToInprocess');
 
+    Route::post('return-from-relaxation', 'GateIn2InventoryController@returnFromRelaxation');
+
     // disposal
     Route::get('order-disposal-list', 'GateIn2InventoryController@getOrdDisposal');
     Route::post('order-disposal-save', 'GateIn2InventoryController@saveOrdDisposal');

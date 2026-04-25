@@ -1284,8 +1284,27 @@ Route::post('merch/pi_to_file/update', 'Merch\PiToFile\PiToFileController@update
 // Sample requisition
 
 
+Route::group(['prefix' => 'merch/sample-dashboard', 'namespace' => 'Merch\Sample'], function () {
+    Route::get('/summary',          'SampleDashboardController@summary');
+    Route::get('/order-submission', 'SampleDashboardController@orderSubmission');
+    Route::get('/buyer-brand',      'SampleDashboardController@buyerBrandSummary');
+    Route::get('/prev-required',    'SampleDashboardController@prevRequiredCurrentSub');
+    Route::get('/balance-details',      'SampleDashboardController@balanceDetails');
+    Route::get('/submission-details',   'SampleDashboardController@submissionDetails');
+    Route::get('/pcd-fails',        'SampleDashboardController@pcdFails');
+    Route::get('/submissions',      'SampleDashboardController@submissionDetail');
+    Route::get('/rejections',       'SampleDashboardController@rejections');
+    Route::get('/wash-tracking',    'SampleDashboardController@washTracking');
+    Route::get('/buyers',           'SampleDashboardController@buyers');
+    Route::get('/units',            'SampleDashboardController@units');
+    Route::get('/production',       'SampleDashboardController@production');
+});
+
 Route::group(['prefix' => 'merch/sample', 'namespace' => 'Merch\Sample'], function () {
     Route::get('/dashboard', 'sampleRequisitionController@index');
+    Route::get('/dash-view', 'sampleRequisitionController@dashView');
+    Route::get('/production-view', 'sampleRequisitionController@productionView');
+    Route::get('/new-dashboard-data', 'sampleRequisitionController@newDashboardData');
     Route::get('/daily_target', 'sampleRequisitionController@dailyTarget');
     Route::get('/daily-target-data', 'sampleRequisitionController@dailyTargetData');
     Route::post('/daily-target-update', 'sampleRequisitionController@dailyTargetCreate');

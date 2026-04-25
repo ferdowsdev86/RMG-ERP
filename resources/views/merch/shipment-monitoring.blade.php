@@ -31,7 +31,7 @@
         left: 16px;
         right: 16px;
         top: 54px;
-        height: 1px;
+        height: 0px;
         background: linear-gradient(90deg, rgba(13, 139, 157, .28) 0%, rgba(19, 163, 186, .18) 50%, rgba(34, 197, 94, .22) 100%);
     }
 

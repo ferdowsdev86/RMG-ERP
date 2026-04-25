@@ -1173,6 +1173,7 @@ Route::get('/getproductionfromoracle', 'Merch\Merch_api\getMbmOrder@fetchproduct
 // 	Route::get('/edit/{stl_id}', 'StyleController@editForm');
 
 Route::get('merch/test-check', 'Merch\TestController@check');
+Route::view('merch/shipment-monitoring', 'merch.shipment-monitoring');
 
 
 //PO BOM .............

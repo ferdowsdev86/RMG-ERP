@@ -6052,7 +6052,7 @@ class GateIn2InventoryController extends Controller
 
         $grpKey = [];
 
-        $flags = ['has_incomplete', 'has_receive', 'has_claim', 'with_non_qc'];
+        $flags = ['has_incomplete', 'has_receive', 'has_claim', 'with_non_qc', 'has_relaxation'];
 
         if (collect($flags)->contains(function ($flag) { return filter_var(request($flag), FILTER_VALIDATE_BOOLEAN); })) {
             // performing inprocess
@@ -6143,6 +6143,11 @@ class GateIn2InventoryController extends Controller
                             // Deleted qty and roll count
                             DB::raw("SUM(CASE WHEN f.roll_type = 4 THEN COALESCE(NULLIF(f.act_yds, 0), f.inv_yds) ELSE 0 END) as deleted_qty"),
                             DB::raw("COUNT(CASE WHEN f.roll_type = 4 THEN 1 END) as deleted_rolls"),
+
+                            // Relaxation
+                            DB::raw("SUM(CASE WHEN f.relaxation_status = 2 THEN (COALESCE(NULLIF(f.act_yds, 0), f.inv_yds)) ELSE 0 END) as relaxation"),
+                            DB::raw("SUM(CASE WHEN f.relaxation_status = 2 THEN 1 END) as relaxation_rolls"),
+                            DB::raw("GROUP_CONCAT(DISTINCT CASE WHEN f.relaxation_status = 2 THEN f.roll_no END SEPARATOR ', ') as relaxation_roll_no"),
 
                             // Gate-in details
                             DB::raw("GROUP_CONCAT(DISTINCT gi.id SEPARATOR ', ') as gi_ids"),
@@ -6264,6 +6269,8 @@ class GateIn2InventoryController extends Controller
                         ->when(!is_null($agingDate), function ($q) use ($agingDate) {
                             $q->where("gi.receive_date", '<', $agingDate);
                         })
+                        
+                        // ->where("f.relaxation_status" , 2)
                         ->where('gi.packing_status', 2)
                         // ->where('f.inv_yds', '>', 0);
                         ->where(DB::raw("COALESCE(NULLIF(f.act_yds, 0), f.inv_yds)"), '>', 0);
@@ -6397,14 +6404,19 @@ class GateIn2InventoryController extends Controller
                     'leftover'                  => (float) 0,
                     'leftover_rolls'            => (int) 0,
                     'receive'                   => (float) $row->receive,
-                    'issue'                     => 0
+                    'issue'                     => 0,
+                    'relaxation'                => (float) $row->relaxation,
+                    'ralaxation_roll_count'     => (int) $row->relaxation_rolls,
+                    'relaxation_roll_no'        => $row->relaxation_roll_no,
                 ];
             }
+
+            // dd($data);
         }
 
         // dd(collect($groupedData)->sum('non_qc_inv'));
 
-        $flags = ['has_inventory', 'has_stock', 'has_leftover', 'has_receive', 'with_qc'];
+        $flags = ['has_inventory', 'has_stock', 'has_leftover', 'has_receive', 'with_qc', 'has_relaxation'];
 
         // dd($searchableItems, $itemId, $items);
         if (collect($flags)->contains(function ($flag) { return filter_var(request($flag), FILTER_VALIDATE_BOOLEAN); })) {
@@ -6533,6 +6545,11 @@ class GateIn2InventoryController extends Controller
                             // issued qty and roll count
                             DB::raw("SUM(inv.issued_qty) as issue"),
                             DB::raw("COUNT(CASE WHEN inv.issued_qty > 0 THEN 1 END) as issue_rolls"),
+
+                            // Relaxation
+                            DB::raw("SUM(CASE WHEN f.relaxation_status = 2 and inv.roll_stage IN (1, 2, 3) THEN inv.remaining_qty ELSE 0 END) as relaxation"),
+                            DB::raw("SUM(CASE WHEN f.relaxation_status = 2 and inv.roll_stage IN (1, 2, 3) THEN 1 END) as relaxation_rolls"),
+                            DB::raw("GROUP_CONCAT(DISTINCT CASE WHEN f.relaxation_status = 2 and inv.roll_stage IN (1, 2, 3) THEN f.roll_no END SEPARATOR ', ') as relaxation_roll_no"),
 
                             // Gate-in details
                             DB::raw("GROUP_CONCAT(DISTINCT inv.roll SEPARATOR ', ') as rolls"),
@@ -6722,6 +6739,7 @@ class GateIn2InventoryController extends Controller
                         ->when(!is_null($agingDate), function ($q) use ($agingDate) {
                             $q->where("gi.receive_date", '<', $agingDate);
                         })
+                        // ->where("f.relaxation_status" , 2)
                         ->where("inv.inspection_type", 'Fabric')
                         ->where('gi.packing_status', 2);
 
@@ -6856,6 +6874,9 @@ class GateIn2InventoryController extends Controller
                         'receive'               => (float) 0,
                         'issue'                 => (float) 0, // $row->issue,
                         'issue_rolls'           => (int) 0,
+                        'relaxation'            => (float) 0,
+                        'relaxation_roll_count' => (int) 0,
+                        'relaxation_roll_no'    => '',
                         'rolls'                 => $row->rolls,
                     ];
                 }
@@ -6865,6 +6886,8 @@ class GateIn2InventoryController extends Controller
                     $row->inventory_qty = 0;
                     $row->inventory_rolls = 0;
                 }
+
+                // dd($groupedData);
 
                 if (isset($groupedData[$key])) {
                     if(!isset($groupedData[$key]['leftover'])){
@@ -6907,6 +6930,12 @@ class GateIn2InventoryController extends Controller
                     // $groupedData[$key]['issue']                 = round((float)$row->issue, 2);
                     $groupedData[$key]['issue']                 = (float)$groupedData[$key]['issue'] + (float)$row->issue;
                     $groupedData[$key]['issue_rolls']           = (int)$row->issue_rolls;
+                    $groupedData[$key]['relaxation']            = (float) $groupedData[$key]['relaxation'] + (float) $row->relaxation;
+                    $groupedData[$key]['relaxation_roll_count'] = (int) ($groupedData[$key]['relaxation_roll_count'] ?? 0) 
+                    + (int) $row->relaxation_rolls;
+                    $groupedData[$key]['relaxation_roll_no']    = implode(', ', array_merge(
+                        (!is_null($groupedData[$key]['relaxation_roll_no']) ? explode(', ', $groupedData[$key]['relaxation_roll_no']) : []), 
+                        (!is_null($row->relaxation_roll_no) ? explode(', ', $row->relaxation_roll_no) : [])));
                     // $groupedData[$key]['issue']                 = $row->issue;
                 }   
             }
@@ -6925,6 +6954,8 @@ class GateIn2InventoryController extends Controller
                                                                     + (int)$groupedData[$key]['liability_rolls'];
             }
         }
+
+        // dd($groupedData);
 
         $issuedQty = DB::table("mbm_store_inventory.st_stocks as s")
             ->select(
@@ -6964,6 +6995,11 @@ class GateIn2InventoryController extends Controller
             if (request()->has('with_non_qc') && request()->with_non_qc == 'true' && request()->has('has_inventory') && request()->has_inventory == 'true') {
                 $selected_quantities[] = 'non_qc_inv';
             }
+
+            if (request()->has('has_relaxation') && request()->has_relaxation == 'true') {
+                $selected_quantities[] = 'relaxation';
+            }
+
             $collectionOfGrpData = $collectionOfGrpData->filter(function ($item) use ($selected_quantities) {
                 return empty($selected_quantities) || collect($selected_quantities)->contains(function ($qty) use ($item) {
                     return isset($item[$qty]) && $item[$qty] > 0;
@@ -7017,6 +7053,7 @@ class GateIn2InventoryController extends Controller
             'leftover_rolls'        => $collectionOfGrpData->sum('leftover_rolls'),
             'receive'               => number_format($collectionOfGrpData->sum('receive'), 2, '.', ','),
             'issue'                 => number_format($collectionOfGrpData->sum('issue'), 2, '.', ','),
+            'relaxation'            => number_format($collectionOfGrpData->sum('relaxation'), 2, '.', ','),
         ];
         // dd($summary);
         $data = $collectionOfGrpData->values()->sortByDesc('receive_date');
@@ -9169,7 +9206,74 @@ class GateIn2InventoryController extends Controller
                 // Fetch data
                 $getInventory = $inventoryQuery->orderBy('g.package')->get();
             } else {
-                $inventoryQuery = DB::table('mbm_store_inventory.st_inventory as inv')
+                $clrId = (int)$request->clr_id ?: ((int)$request->aw_clr_id ?: ((int)$request->clr ?: null));
+
+                $getInitial = DB::table('mbm_store_inventory.fabric_color_rolls as f')
+                    ->select(
+                        'g.package',
+                        DB::raw("-1 as id"),
+                        'f.id as fab_id',
+                        'f.roll_no as roll',
+                        DB::raw("COALESCE(f.order_id, f.gi_order_id) as order_id"),
+                        'f.art_id',
+                        'f.item_id',
+                        DB::raw("f.aw_clr_id as clr_id"),
+                        DB::raw("COALESCE(NULLIF(f.act_yds, 0), f.inv_yds) as qty"),
+                        DB::raw("COALESCE(NULLIF(f.act_yds, 0), f.inv_yds) as remaining_qty"),
+                        'f.sup_roll_no',
+                        'f.lot_no',
+                        'f.shrinkage_group',
+                        DB::raw("CASE WHEN f.relaxation_status = 2 THEN 7 END as roll_stage"),
+                        'f.shade',
+                        DB::raw('CASE WHEN f.act_width > 0 THEN f.act_width ELSE f.inv_width END as width'),
+                        DB::raw("false as is_rejected"),
+                        DB::raw("CASE WHEN f.roll_type = 2 THEN true ELSE false END as is_claimed"),
+                        DB::raw("false as is_inventory"),
+                        DB::raw("false as is_stock"),
+                        DB::raw("false as is_leftover"),
+                        DB::raw("false as is_booked"),
+                        DB::raw("false as is_old"),
+                        DB::raw("false as is_issued"),
+                        DB::raw("CASE WHEN f.is_liability = 1 THEN true ELSE false END as is_liability"),
+                        DB::raw("CASE WHEN f.relaxation_status = 2 THEN true ELSE false END as is_relaxation"),
+                        "f.roll_type",
+
+                        // New fields
+                        'st_bin.name as bin',
+                        'st_warehouse.name as warehouse'
+                    )
+                    ->leftJoin('mbm_store_inventory.st_inventory as st', 'st.roll', 'f.roll_no')
+                    // Conditional Join for Warehouse & Bin
+                    ->leftJoin('mbm_store_inventory.st_bin as st_bin', function ($join) {
+                        $join->on('st_bin.id', '=', 'f.bin_id')
+                            ->whereNotNull('f.bin_id');           // Only join if bin_id exists
+                    })
+                    ->leftJoin('mbm_store_inventory.st_warehouse as st_warehouse', function ($join) {
+                        $join->on('st_warehouse.id', '=', DB::raw('COALESCE(f.warehouse_id, st_bin.warehouse_id)'));
+                    })
+                    ->leftJoin('mbm_store_inventory.gate_in as g', 'g.id', 'f.gi_id')
+                    ->whereNull('st.roll')
+                    ->where('f.item_id', $request->item_id)
+                    ->when($request->gi_ids && count($request->gi_ids) > 0, function ($q) use ($request) {
+                        $q->whereIn("g.id", $request->gi_ids);
+                    })
+                    ->where(DB::raw("COALESCE(f.order_id, f.gi_order_id)"), (int)$request->order_id)
+                    ->where('f.unit_id', (int)$request->unit_id)
+                    ->whereIn('f.roll_type', [1, 3])
+                    ->when($clrId, function($q) use ($clrId) {
+                        $q->where('f.aw_clr_id', $clrId);
+                    }, function ($q) {
+                        $q->whereNull('f.aw_clr_id');
+                    })
+                    ->when((int)$request->art_id > 0, function ($q) use ($request) {
+                        $q->where('f.art_id', (int)$request->art_id);
+                    }, function ($q) {
+                        $q->where(function ($_q) {
+                            $_q->whereNull('f.art_id')->orWhere('f.art_id', 0);
+                        });
+                    })->orderBy('g.package')->get();
+
+                $getInventory = DB::table('mbm_store_inventory.st_inventory as inv')
                     ->select(
                         'g.package',
                         'inv.id',
@@ -9184,7 +9288,8 @@ class GateIn2InventoryController extends Controller
                         'fab.sup_roll_no',
                         'fab.lot_no',
                         'fab.shrinkage_group',
-                        'inv.roll_stage',
+                        DB::raw("CASE WHEN fab.relaxation_status = 2 and inv.roll_stage IN (1,2,3) THEN 7 ELSE inv.roll_stage END as roll_stage"),
+                        // 'inv.roll_stage',
                         'fab.shade',
                         DB::raw('CASE WHEN fab.act_width > 0 THEN fab.act_width ELSE fab.inv_width END as width'),
                         DB::raw("CASE WHEN inv.roll_stage = 4 THEN true ELSE false END as is_rejected"),
@@ -9196,6 +9301,7 @@ class GateIn2InventoryController extends Controller
                         DB::raw("CASE WHEN inv.roll_stage = 6 THEN true ELSE false END as is_old"),
                         DB::raw("CASE WHEN inv.roll_stage = 99 THEN true ELSE false END as is_issued"),
                         DB::raw("CASE WHEN fab.is_liability = 1 THEN true ELSE false END as is_liability"),
+                        DB::raw("CASE WHEN fab.relaxation_status = 2 & inv.roll_stage IN (1,2,3) THEN true ELSE false END as is_relaxation"),
                         "fab.roll_type",
 
                         // New fields
@@ -9212,42 +9318,30 @@ class GateIn2InventoryController extends Controller
                         $join->on('st_warehouse.id', '=', DB::raw('COALESCE(fab.warehouse_id, st_bin.warehouse_id)'));
                     })
                     ->leftJoin('mbm_store_inventory.gate_in as g', 'g.id', 'inv.gate_in_id')
+                    ->whereIn('fab.roll_type', [1, 3])
                     ->where('inv.inspection_type', 'Fabric')
                     ->where('inv.item_id', $request->item_id)
                     ->when($request->gi_ids && count($request->gi_ids) > 0, function ($q) use ($request) {
                         $q->whereIn("g.id", $request->gi_ids);
-                    });
-                    // ->when($request->roll_stage == 7, function ($q) { // consider 7 as claim
-                    //     $q->where("fab.roll_type", FabricColorRoll::FABRIC_CLAIMED);
-                    // });
-                    
-                // Order match
-                $inventoryQuery->where('inv.order_id', (int)$request->order_id);
+                    })
+                    ->where('inv.order_id', (int)$request->order_id)
+                    ->where('inv.unit_id', (int)$request->unit_id)
+                    ->when($clrId, function($q) use ($clrId) {
+                        $q->where('inv.clr_id', $clrId);
+                    }, function ($q) {
+                        $q->whereNull('inv.clr_id');
+                    })
+                    ->when((int)$request->art_id > 0, function ($q) use ($request) {
+                        $q->where('inv.art_id', (int)$request->art_id);
+                    }, function ($q) {
+                        $q->where(function ($_q) {
+                            $_q->whereNull('inv.art_id')->orWhere('inv.art_id', 0);
+                        });
+                    })->orderBy('g.package')->get();
 
-                // Unit match
-                $inventoryQuery->where('inv.unit_id', (int)$request->unit_id);
-
-                // Color match with fallback
-                $clrId = (int)$request->clr_id ?: ((int)$request->aw_clr_id ?: ((int)$request->clr ?: null));
-                if ($clrId) {
-                    $inventoryQuery->where('inv.clr_id', $clrId);
-                } else {
-                    $inventoryQuery->whereNull('inv.clr_id');
-                }
-                
-
-                // Article match
-                if ((int)$request->art_id > 0) {
-                    $inventoryQuery->where('inv.art_id', (int)$request->art_id);
-                } else {
-                    $inventoryQuery->where(function ($q) {
-                        $q->whereNull('inv.art_id')->orWhere('inv.art_id', 0);
-                    });
-                }
-
-                // Fetch data
-                $getInventory = $inventoryQuery->orderBy('g.package')->get();
-                // dd($getInventory);
+                    $getInventory = $getInitial
+                                ->concat($getInventory)
+                                ->values();
             }
             
             $packages = null_clean_array($getInventory->pluck('package')->unique()->toArray());
@@ -9289,6 +9383,8 @@ class GateIn2InventoryController extends Controller
                         $q->stage_name = 'booked';
                     } elseif ($q->roll_stage == 6) {
                         $q->stage_name = 'old';
+                    } elseif ($q->roll_stage == 7) {
+                        $q->stage_name = 'relaxation';
                     }
                     if($report_caregory == 'accessories') {
                         $shade_name = $q->shade_id !=null?', #Shade: '.$shades[$q->shade_id]->shade_name:'';
@@ -9316,6 +9412,9 @@ class GateIn2InventoryController extends Controller
             }
             if (!isset($getInventory['leftover'])) {
                 $getInventory['leftover'] = [];
+            }
+            if (!isset($getInventory['relaxation'])) {
+                $getInventory['relaxation'] = [];
             }
 
             $getSummary = collect($getInventory)->map(function ($q) {
@@ -11294,5 +11393,29 @@ class GateIn2InventoryController extends Controller
             $data['message'] = $th->getMessage();
         }
         return response()->json($data);
+    }
+
+    public function returnFromRelaxation(Request $request)
+    {
+        DB::beginTransaction();
+        try {
+            $operationId = Str::uuid();
+            $fabIds = collect($request->rolls)->pluck('fab_id')->toArray();
+
+            $initialQuery = DB::table("mbm_store_inventory.fabric_color_rolls")->select("*")->whereIn('id', $fabIds)->get()->keyBy('id');
+
+            DB::table("mbm_store_inventory.fabric_color_rolls")->whereIn('id', $fabIds)->update(['relaxation_status' => 0]);
+
+            $mutateQuery = DB::table("mbm_store_inventory.fabric_color_rolls")->select("*")->whereIn('id', $fabIds)->get()->keyBy('id');
+            TableActivityLog::createLog($operationId, FabricColorRoll::class, 'Roll', 'Roll', $mutateQuery, $initialQuery, 'roll_no', ['description' => 'Roll removed from relaxation']);
+            // DB::rollBack();
+            DB::commit();
+
+            return response()->json(['status' => 'success', 'message' => 'Rolls successfully returned from relaxation.']);
+        } catch (Exception $ex) {
+            DB::rollBack();
+
+            return response()->json(['status' => 'error', 'message' => $ex->getMessage()], 400);
+        }
     }
 }

@@ -5,6 +5,7 @@ namespace App\Http\Controllers\StoreInventory;
 use App\Exceptions\UserDisplayableException;
 use App\Exports\StoreInventory\AccessoriesGateInToInventoryExport;
 use App\Exports\StoreInventory\ErpStore\FabricInventoryStatus;
+use App\Exports\StoreInventory\ErpStore\GateInInventoryExport;
 use App\Exports\StoreInventory\ErpStore\GateInToInventory;
 use App\Exports\StoreInventory\ErpStore\GateInToInventoryFabricExcel;
 use App\Exports\StoreInventory\ErpStore\OrderWiseRollInfo;
@@ -6410,13 +6411,11 @@ class GateIn2InventoryController extends Controller
                     'relaxation_roll_no'        => $row->relaxation_roll_no,
                 ];
             }
-
-            // dd($data);
         }
 
         // dd(collect($groupedData)->sum('non_qc_inv'));
 
-        $flags = ['has_inventory', 'has_stock', 'has_leftover', 'has_receive', 'with_qc', 'has_relaxation'];
+        $flags = ['has_inventory', 'has_stock', 'has_leftover', 'has_receive', 'with_qc', 'has_relaxation', 'has_issue'];
 
         // dd($searchableItems, $itemId, $items);
         if (collect($flags)->contains(function ($flag) { return filter_var(request($flag), FILTER_VALIDATE_BOOLEAN); })) {
@@ -6740,6 +6739,7 @@ class GateIn2InventoryController extends Controller
                             $q->where("gi.receive_date", '<', $agingDate);
                         })
                         // ->where("f.relaxation_status" , 2)
+                        // ->where("inv.issued_qty", ">", 0)
                         ->where("inv.inspection_type", 'Fabric')
                         ->where('gi.packing_status', 2);
 
@@ -6774,11 +6774,6 @@ class GateIn2InventoryController extends Controller
                             // "inv.roll_stage"
                         )
                         ->get();
-
-            // dump("count: ".$invQuery->count());
-
-            // dd($invQuery->sum('claimed_qty') + $invQuery->sum('liability_qty') + $invQuery->sum('inventory_qty') + $invQuery->sum('stock_qty') + $invQuery->sum('leftover'));
-
             
             foreach ($invQuery as $row) {
                 $key = implode('-', [
@@ -6867,8 +6862,8 @@ class GateIn2InventoryController extends Controller
                         'inprocess_rolls'       => (int) 0,
                         'non_qc_inv'            => (float) 0,
                         'non_qc_inv_rolls'      => (int) 0,
-                        'total_claimed_yds'     => (float) $row->claimed_qty,
-                        'total_claimed_rolls'   => (int) $row->claimed_rolls,
+                        'total_claimed_yds'     => (float) 0,
+                        'total_claimed_rolls'   => (int) 0,
                         'deleted_qty'           => (float) 0,
                         'deleted_rolls'         => (int) 0,
                         'receive'               => (float) 0,
@@ -6928,8 +6923,10 @@ class GateIn2InventoryController extends Controller
                     //                                                 + $groupedData[$key]['liability_rolls'];
 
                     // $groupedData[$key]['issue']                 = round((float)$row->issue, 2);
-                    $groupedData[$key]['issue']                 = (float)$groupedData[$key]['issue'] + (float)$row->issue;
-                    $groupedData[$key]['issue_rolls']           = (int)$row->issue_rolls;
+                    $groupedData[$key]['total_claimed_yds']     = (float) $groupedData[$key]['total_claimed_yds'] + (float) $row->claimed_qty;
+                    $groupedData[$key]['total_claimed_rolls']   = (int) $groupedData[$key]['total_claimed_rolls'] + (int) $row->claimed_rolls;
+                    $groupedData[$key]['issue']                 = (float) $groupedData[$key]['issue'] + (float) $row->issue;
+                    $groupedData[$key]['issue_rolls']           = (int) $row->issue_rolls;
                     $groupedData[$key]['relaxation']            = (float) $groupedData[$key]['relaxation'] + (float) $row->relaxation;
                     $groupedData[$key]['relaxation_roll_count'] = (int) ($groupedData[$key]['relaxation_roll_count'] ?? 0) 
                     + (int) $row->relaxation_rolls;
@@ -6955,22 +6952,28 @@ class GateIn2InventoryController extends Controller
             }
         }
 
-        // dd($groupedData);
+        // rdump($groupedData);
+        // rdump(collect($groupedData)->pluck('receive'));
+        // rdump("Receive: ".collect($groupedData)->sum('receive'));
+        // rdump("Issue: ".collect($groupedData)->sum('issue'));
 
-        $issuedQty = DB::table("mbm_store_inventory.st_stocks as s")
-            ->select(
-                DB::raw("SUM(s.issued_qty + s.issued_stock) as issue_qty"),
-                DB::raw("CONCAT_WS('-', s.order_id, s.clr_id, s.art_id, s.item_id, s.unit_id) as grp_key")
-            )
-            ->whereIn(
-                DB::raw("CONCAT_WS('-', s.order_id, s.clr_id, s.art_id, s.item_id, s.unit_id)"),
-                (array) $grpKey
-            )
-            ->when(!empty($items), function ($q) use ($items) {
-                $q->whereIn('s.item_id', $items);
-            })
-            ->groupBy('s.order_id', 's.clr_id', 's.art_id', 's.item_id', 's.unit_id')
-            ->pluck('issue_qty', 'grp_key');
+
+        // $issuedQty = DB::table("mbm_store_inventory.st_stocks as s")
+        //     ->select(
+        //         DB::raw("SUM(s.issued_qty + s.issued_stock) as issue_qty"),
+        //         DB::raw("CONCAT_WS('-', s.order_id, s.clr_id, s.art_id, s.item_id, s.unit_id) as grp_key")
+        //     )
+        //     ->whereIn(
+        //         DB::raw("CONCAT_WS('-', s.order_id, s.clr_id, s.art_id, s.item_id, s.unit_id)"),
+        //         (array) $grpKey
+        //     )
+        //     ->when(!empty($items), function ($q) use ($items) {
+        //         $q->whereIn('s.item_id', $items);
+        //     })
+        //     ->groupBy('s.order_id', 's.clr_id', 's.art_id', 's.item_id', 's.unit_id')
+        //     ->pluck('issue_qty', 'grp_key');
+
+        // rdump($issuedQty);
 
         $collectionOfGrpData = collect($groupedData);
         // dd($collectionOfGrpData->pluck('leftover')->sum());
@@ -6998,6 +7001,10 @@ class GateIn2InventoryController extends Controller
 
             if (request()->has('has_relaxation') && request()->has_relaxation == 'true') {
                 $selected_quantities[] = 'relaxation';
+            }
+
+            if (request()->has('has_issue') && request()->has_relaxation == 'true') {
+                $selected_quantities[] = 'issue';
             }
 
             $collectionOfGrpData = $collectionOfGrpData->filter(function ($item) use ($selected_quantities) {
@@ -7035,8 +7042,8 @@ class GateIn2InventoryController extends Controller
             'checked_rolls'         => number_format($collectionOfGrpData->sum('checked_rolls'), 2, '.', ','),
             'incomplete_stock_qty'  => number_format($collectionOfGrpData->sum('incomplete_stock_qty'), 2, '.', ','),
             'inprocess_rolls'       => number_format($collectionOfGrpData->sum('inprocess_rolls'), 2, '.', ','),
-            'claimed_yds'           => number_format($collectionOfGrpData->sum('total_claimed_yds'), 2, '.', ','),
-            'claimed_roll_count'    => $collectionOfGrpData->sum('total_claimed_rolls'),
+            'total_claimed_yds'     => number_format($collectionOfGrpData->sum('total_claimed_yds'), 2, '.', ','),
+            'total_claimed_rolls'   => $collectionOfGrpData->sum('total_claimed_rolls'),
             'deleted_qty'           => number_format($collectionOfGrpData->sum('deleted_qty'), 2, '.', ','),
             'deleted_rolls'         => $collectionOfGrpData->sum('deleted_rolls'),
             'non_qc_inv'            => number_format($collectionOfGrpData->sum('non_qc_inv'), 2, '.', ','),
@@ -7055,7 +7062,7 @@ class GateIn2InventoryController extends Controller
             'issue'                 => number_format($collectionOfGrpData->sum('issue'), 2, '.', ','),
             'relaxation'            => number_format($collectionOfGrpData->sum('relaxation'), 2, '.', ','),
         ];
-        // dd($summary);
+        
         $data = $collectionOfGrpData->values()->sortByDesc('receive_date');
 
         if ((request()->has('action') && request()->action == 'excel') && (!request()->has('action') || request()->action != 'excel')) {
@@ -7088,8 +7095,8 @@ class GateIn2InventoryController extends Controller
                 'order_qty'             => $collectionOfGrpData->sum('order_qty'),
                 'incomplete_stock_qty'  => $collectionOfGrpData->sum('incomplete_stock_qty'),
                 'non_qc_inv'            => $collectionOfGrpData->sum('non_qc_inv'),
-                'claimed_yds'           => $collectionOfGrpData->sum('total_claimed_yds'),
-                'claimed_roll_count'    => $collectionOfGrpData->sum('total_claimed_rolls'),
+                'total_claimed_yds'     => $collectionOfGrpData->sum('total_claimed_yds'),
+                'total_claimed_rolls'   => $collectionOfGrpData->sum('total_claimed_rolls'),
                 'deleted_qty'           => $collectionOfGrpData->sum('deleted_qty'),
                 'deleted_rolls'         => $collectionOfGrpData->sum('deleted_rolls'),
                 'inventory_qty'         => $collectionOfGrpData->sum('inventory_qty'),
@@ -7111,8 +7118,8 @@ class GateIn2InventoryController extends Controller
             ), "gate-in-to-inventory-".time().".xlsx");
         }
 
-
         if ((request()->has('new_response') && request()->new_response == 1) && (request()->has('action') && (request()->action == 'excel' || request()->action == 'fast-download'))) {
+        
             $orders = null_clean_array($collectionOfGrpData->pluck('order_id')->unique()->values()->toArray());
 
             $preCostUnitPrice = DB::table("mr_order_bom_costing_booking")
@@ -7127,42 +7134,27 @@ class GateIn2InventoryController extends Controller
 
             $data = $data->map(function ($_data) use ($preCostUnitPrice) {
                 $_data = (object) $_data;
-                // dd(gettype($_data), $_data);
                 $_data->precost_unit_price = 0;
                 if (isset($preCostUnitPrice[$_data->order_id])) {
                     $_data->precost_unit_price = $preCostUnitPrice[$_data->order_id];
                 }
+
                 return $_data;
             })->toArray();
-
-            $data = collect($data)->groupBy('issue_key')->map(function ($item, $issKey) use ($issuedQty) {
-                return (object) [
-                    'details' => $item,
-                    'receive' => $item->sum('store_in_hand') + (isset($issuedQty[$issKey]) ? $issuedQty[$issKey] : 0),
-                    'issued_qty' => isset($issuedQty[$issKey]) ? $issuedQty[$issKey] : 0,
-                    'issued_row_span' => $item->count()
-                ];
-            })->values();
-
-            $issuedQty = $data->sum('issued_qty');
-            $receiveQty = (float)$data->sum('issued_qty') + (float)$summary['store_in_hand'];
-
-            $data = $data->toArray();
 
             if (request()->action == 'excel') {
                 array_push($data, (object) [
                     'serial'                => '-1',
-                    'order_qty'             => $collectionOfGrpData->sum('order_qty'),
+                    'order_qty'             => $collectionOfGrpData->unique('order_id')->sum('order_qty'),
                     'liability_qty'         => $collectionOfGrpData->sum('liability_qty'),
                     'liability_rolls'       => $collectionOfGrpData->sum('liability_rolls'),
                     'incomplete_stock_qty'  => $collectionOfGrpData->sum('incomplete_stock_qty'),
                     'inprocess_rolls'       => $collectionOfGrpData->sum('inprocess_rolls'),
-                    'claimed_yds'           => $collectionOfGrpData->sum('total_claimed_yds'),
-                    'claimed_roll_count'    => $collectionOfGrpData->sum('total_claimed_rolls'),
+                    'total_claimed_yds'     => $collectionOfGrpData->sum('total_claimed_yds'),
+                    'total_claimed_rolls'   => $collectionOfGrpData->sum('total_claimed_rolls'),
                     'deleted_qty'           => $collectionOfGrpData->sum('deleted_qty'),
                     'deleted_rolls'         => $collectionOfGrpData->sum('deleted_rolls'),
                     'non_qc_inv'            => $collectionOfGrpData->sum('non_qc_inv'),
-                    // 'non_qc_inv'            => $collectionOfGrpData->sum('non_qc_inv'),
                     'non_qc_inv_rolls'      => $collectionOfGrpData->sum('non_qc_inv_rolls'),
                     'inventory_qty'         => $collectionOfGrpData->sum('inventory_qty'),
                     'inventory_rolls'       => $collectionOfGrpData->sum('inventory_rolls'),
@@ -7177,17 +7169,14 @@ class GateIn2InventoryController extends Controller
                     'leftover_rolls'        => $collectionOfGrpData->sum('leftover_rolls'),
                     'store_in_hand'         => $collectionOfGrpData->sum('store_in_hand'),
                     'store_in_hand_rolls'   => $collectionOfGrpData->sum('store_in_hand_rolls'),
-                    'receive'               => $receiveQty,
-                    'issue'                 => $issuedQty,
+                    'receive'               => $collectionOfGrpData->sum('receive'),
+                    'issue'                 => $collectionOfGrpData->sum('issue'),
                 ]);
 
-                return Excel::download(new GateInToInventoryFabricExcel(
-                    $data,
-                    [
-                        'title' => "Gate In To Inventory Report",
-                        'prev_request' => request()->all(),
-                    ]
-                ), "gate-in-to-inventory-".time().".xlsx");
+                return Excel::download(
+                    new GateInInventoryExport($data),
+                    'gate_in_to_inventory_report'.time().'.xlsx'
+                );
             }
             
             if (request()->action == 'fast-download') {
@@ -7197,63 +7186,57 @@ class GateIn2InventoryController extends Controller
 
                 $serial = 0;
                 collect($data)->map(function ($item) use (&$_data, &$serial) {
-                    // dd($item);
-                    $receive = $item->receive;
-                    $issue = $item->issued_qty;
-
-                    $item->details->map(function ($_item) use (&$_data, &$serial, $receive, $issue) {
-                        $serial++;
-                        $_data[] = [
-                            $serial,
-                            $_item->buyer ?? '',
-                            $_item->sup_name ?? '',
-                            $_item->unit ?? '',
-                            $_item->order_code ?? '',
-                            $_item->order_month ?? '',
-                            $_item->order_year ?? '',
-                            $_item->pcd ?? '',
-                            $_item->ex_factory_date ?? '',
-                            $_item->order_qty ?? '',
-                            $_item->color ?? '',
-                            $_item->stl_no ?? '',
-                            $_item->art_name ?? '',
-                            $_item->pi_no ?? '',
-                            $_item->gate_in_code ?? '',
-                            $_item->challan_no ?? '',
-                            $_item->package ?? '',
-                            $_item->item_name ?? '',
-                            'Yard',
-                            $_item->aging ?? '',
-                            $receive,
-                            $_item->incomplete_stock_qty ?? '',
-                            $_item->inprocess_rolls ?? '',
-                            $_item->non_qc_inv ?? '',
-                            $_item->non_qc_inv_rolls ?? '',
-                            $_item->qc_inventory_qty ?? '',
-                            $_item->qc_inventory_rolls ?? '',
-                            $_item->sqc_inventory_qty ?? '',
-                            $_item->sqc_inventory_rolls ?? '',
-                            $_item->inv_total_qty ?? '',
-                            $_item->stock_qty ?? '',
-                            $_item->stock_rolls ?? '',
-                            $_item->liability_qty ?? '',
-                            $_item->liability_rolls ?? '',
-                            $_item->leftover ?? '',
-                            $_item->leftover_rolls ?? '',
-                            $issue,
-                            $_item->store_in_hand ?? '',
-                            $_item->store_in_hand_rolls ?? '',
-                            $_item->receive_date ?? '',
-                            $_item->total_claimed_yds ?? '',
-                            $_item->total_claimed_rolls ?? '',
-                            $_item->precost_unit_price ?? '',
-                        ];
-                    });
+                    $serial++;
+                    $_data[] = [
+                        $serial,
+                        $item->buyer ?? '',
+                        $item->sup_name ?? '',
+                        $item->unit ?? '',
+                        $item->order_code ?? '',
+                        $item->order_month ?? '',
+                        $item->order_year ?? '',
+                        $item->pcd ?? '',
+                        $item->ex_factory_date ?? '',
+                        $item->order_qty ?? '',
+                        $item->color ?? '',
+                        $item->stl_no ?? '',
+                        $item->art_name ?? '',
+                        $item->pi_no ?? '',
+                        $item->gate_in_code ?? '',
+                        $item->challan_no ?? '',
+                        $item->package ?? '',
+                        $item->item_name ?? '',
+                        'Yard',
+                        $item->aging ?? '',
+                        $item->receive ?? '',
+                        $item->incomplete_stock_qty ?? '',
+                        $item->inprocess_rolls ?? '',
+                        $item->non_qc_inv ?? '',
+                        $item->non_qc_inv_rolls ?? '',
+                        $item->qc_inventory_qty ?? '',
+                        $item->qc_inventory_rolls ?? '',
+                        $item->sqc_inventory_qty ?? '',
+                        $item->sqc_inventory_rolls ?? '',
+                        $item->inv_total_qty ?? '',
+                        $item->stock_qty ?? '',
+                        $item->stock_rolls ?? '',
+                        $item->liability_qty ?? '',
+                        $item->liability_rolls ?? '',
+                        $item->leftover ?? '',
+                        $item->leftover_rolls ?? '',
+                        $item->issue ?? '',
+                        $item->store_in_hand ?? '',
+                        $item->store_in_hand_rolls ?? '',
+                        $item->receive_date ?? '',
+                        $item->total_claimed_yds ?? '',
+                        $item->total_claimed_rolls ?? '',
+                        $item->precost_unit_price ?? '',
+                    ];
                     
                 });
                 $_data[] =[
                     '','','','','','','','','','','','','','','','','','','','Total',
-                    $receiveQty, 
+                    $collectionOfGrpData->sum('receive'), 
                     $collectionOfGrpData->sum('incomplete_stock_qty'),
                     $collectionOfGrpData->sum('inprocess_rolls'),
                     $collectionOfGrpData->sum('non_qc_inv'),
@@ -7269,7 +7252,7 @@ class GateIn2InventoryController extends Controller
                     $collectionOfGrpData->sum('liability_rolls'),
                     $collectionOfGrpData->sum('leftover'),
                     $collectionOfGrpData->sum('leftover_rolls'),
-                    $issuedQty,
+                    $collectionOfGrpData->sum('issue'),
                     $collectionOfGrpData->sum('store_in_hand'),
                     $collectionOfGrpData->sum('store_in_hand_rolls'),
                     '',
@@ -7349,7 +7332,8 @@ class GateIn2InventoryController extends Controller
                     $item['receive'],
                     $item['pi_qty'] - $item['receive'] != 0 ? abs($item['pi_qty'] - $item['receive']) : '0', // $item['pi_qty'] - $item['receive'] > 0 then "(".abs($item['pi_qty'] - $item['receive']).")" and red color else abs($item['pi_qty'] - $item['receive']) with green color 
                     $item['package'], 
-                    $item['issue'] != 0 ? $item['issue'] : '0', abs($item['receive'] - $item['issue']), 
+                    $item['issue'] != 0 ? $item['issue'] : '0', 
+                    abs($item['receive'] - $item['issue']), 
                     $item['sup_name'], 
                     '' 
                 ];
@@ -7413,20 +7397,24 @@ class GateIn2InventoryController extends Controller
         }
 
         if (request()->has('new_response') && request()->new_response == 1) {
-            $data = $data->groupBy('issue_key')->map(function ($item, $issKey) use ($issuedQty) {
-                return (object) [
-                    'details' => $item,
-                    // 'receive' => $item->sum('store_in_hand') + (isset($issuedQty[$issKey]) ? $issuedQty[$issKey] : 0),
-                    'receive' => $item->sum('receive'),
-                    'issued_qty' => $item->sum('issue'),
-                    // 'issued_qty' => isset($issuedQty[$issKey]) ? $issuedQty[$issKey] : 0,
-                    'issued_row_span' => $item->count()
-                ];
-            })->values();
+            // $data = $data->groupBy('issue_key')->map(function ($item, $issKey) use ($issuedQty) {
+            //     return (object) [
+            //         'details' => $item,
+            //         // 'receive' => $item->sum('store_in_hand') + (isset($issuedQty[$issKey]) ? $issuedQty[$issKey] : 0),
+            //         'receive' => $item->sum('receive'),
+            //         'issued_qty' => $item->sum('issue'),
+            //         // 'issued_qty' => isset($issuedQty[$issKey]) ? $issuedQty[$issKey] : 0,
+            //         'issued_row_span' => $item->count()
+            //     ];
+            // })->values();
 
-            $summary['issue'] = $data->sum('issued_qty');
+            $summary['issue'] = $data->sum('issue');
             // $summary['receive'] = (float)$data->sum('issued_qty') + (float)$summary['store_in_hand'];
             $summary['receive'] = (float)$data->sum('receive');
+
+            // rdump('-');
+            // rdump($data);
+            // rdd($summary);
 
             // dd($summary['issue'], $summary['store_in_hand'], $summary['receive']);
         }

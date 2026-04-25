@@ -131,7 +131,7 @@ class FabricRelaxationController extends Controller
 
     public function cutPlanList(Request $request)
     {
-        $data['cut_plan'] = CutPlanMaster::where('unit_id',$request->unit_id)->where('id','LIKE',"%{$request->search_text}%")->select('id','order_data')->get();
+        $data['cut_plan'] = CutPlanMaster::where('unit_id',$request->unit_id)->where('id','LIKE',"%{$request->search_text}%")->select('id','order_data','consumption')->get();
         $order_ids = $data['cut_plan']->flatMap(function ($item) {
             return $item->order_data;
         })->pluck('order_id')->toArray();
@@ -362,10 +362,12 @@ class FabricRelaxationController extends Controller
             $relaxation = DB::table('mbm_store_inventory.issue_relaxation as ir')
                 ->join('mbm_store_inventory.requisition_relaxation as r', 'ir.requisition_id', 'r.id')
                 ->leftJoin('mr_order_entry as o','r.order_id','o.order_id')
+                ->leftJoin('hr_floor as f','ir.floor_id','f.hr_floor_id')
+                ->leftJoin('hr_as_basic_info as h','ir.employee_id','h.as_id')
                 ->select('ir.id', 'ir.issue_no', 'ir.issue_date', 'ir.created_by as issue_created', 'ir.requisition_id', 'ir.issue_qty', 
                 'ir.created_at', 'ir.remarks', 'r.requisition_no', 'r.requisition_date', 'r.buyer_id', 'r.created_by as requisition_created',
                  'r.requisition_qty', 'r.unit_id', 'r.item_type', 'r.challans','o.order_code','o.order_id',
-                'r.cutting_qty','r.consumption','r.required_qty','r.cpm_id','r.type','r.order_qty','r.color_data')
+                'r.cutting_qty','r.consumption','r.required_qty','r.cpm_id','r.type','r.order_qty','r.color_data','f.hr_floor_name','h.as_name as employee_name')
                 ->where('ir.id', $id)
                 ->first();
             
@@ -385,8 +387,11 @@ class FabricRelaxationController extends Controller
         $rollQuery = DB::table('mbm_store_inventory.relaxation_roll as rr')
                 ->join('mbm_store_inventory.fabric_color_rolls as fcr', 'rr.roll_no', 'fcr.roll_no')
                 ->join('mbm_store_inventory.gate_in as gi', 'fcr.gi_id', 'gi.id')
+                ->leftJoin('mbm_store_inventory.st_warehouse as w','fcr.warehouse_id','w.id')
+                ->leftJoin('mbm_store_inventory.st_bin as bin','fcr.bin_id','bin.id')
+                ->leftJoin('mbm_store_inventory.st_warehouse as w2','bin.warehouse_id','w2.id')
                 ->select('rr.id', 'rr.roll_no', 'rr.status', 'rr.qty', 'fcr.sup_roll_no', 'fcr.inv_width','gi.challan_no','gi.package',
-                    DB::raw('COALESCE(fcr.aw_clr_id,fcr.gi_clr_id) as clr_id')
+                    DB::raw('COALESCE(fcr.aw_clr_id,fcr.gi_clr_id) as clr_id'),'bin.name as bin_name',DB::raw("COALESCE(w2.name,w.name) as warehouse_name")
                 );
         if($request->category == 'issue'){
             $rollQuery->where('rr.issue_relax_id', $id);
@@ -442,6 +447,9 @@ class FabricRelaxationController extends Controller
             ->join('mbm_store_inventory.gate_in as gi','fcr.gi_id','gi.id')
                 ->join('mr_order_entry as o','fcr.order_id','o.order_id')
                 ->leftJoin('mr_article as a','fcr.art_id','a.id')
+                ->leftJoin('mbm_store_inventory.st_warehouse as w','fcr.warehouse_id','w.id')
+                ->leftJoin('mbm_store_inventory.st_bin as bin','fcr.bin_id','bin.id')
+                ->leftJoin('mbm_store_inventory.st_warehouse as w2','bin.warehouse_id','w2.id')
                 ->where('fcr.unit_id', $unit_id)
                 ->where('fcr.order_id', $order_id)
                 ->selectRaw("fcr.id,fcr.roll_no,fcr.sup_roll_no,fcr.inv_yds,fcr.inv_mtr,fcr.inv_width,fcr.act_width,fcr.shrinkage_group,fcr.shade,a.art_name,
@@ -450,7 +458,7 @@ class FabricRelaxationController extends Controller
                     WHEN aw_clr_addt_name IS NOT NULL AND aw_clr_addt_name != ''
                         THEN CONCAT(aw_clr_name, ' (', aw_clr_addt_name, ')')
                     ELSE aw_clr_name
-                END) as aw_clr_name,fcr.relaxation_status
+                END) as aw_clr_name,fcr.relaxation_status,bin.name as bin_name,COALESCE(w2.name,w.name) as warehouse_name
                 ")
                 ->get();
 
@@ -459,6 +467,9 @@ class FabricRelaxationController extends Controller
                 ->join('mr_order_entry as o','fcr.gi_order_id','o.order_id')
                 ->join('mr_material_color as c','fcr.gi_clr_id','c.clr_id')
                 ->leftJoin('mr_article as a','fcr.art_id','a.id')
+                ->leftJoin('mbm_store_inventory.st_warehouse as w','fcr.warehouse_id','w.id')
+                ->leftJoin('mbm_store_inventory.st_bin as bin','fcr.bin_id','bin.id')
+                ->leftJoin('mbm_store_inventory.st_warehouse as w2','bin.warehouse_id','w2.id')
                 ->where('fcr.unit_id', $unit_id)
                 ->where('fcr.gi_order_id', $order_id)
                 ->whereNull('fcr.order_id')
@@ -468,7 +479,7 @@ class FabricRelaxationController extends Controller
                     WHEN c.clr_addt_name IS NOT NULL AND c.clr_addt_name != ''
                         THEN CONCAT(c.clr_name, ' (', c.clr_addt_name, ')')
                     ELSE c.clr_name
-                END) as aw_clr_name,fcr.relaxation_status
+                END) as aw_clr_name,fcr.relaxation_status,bin.name as bin_name,COALESCE(w2.name,w.name) as warehouse_name
                 ")
                 ->get();
 
@@ -483,6 +494,8 @@ class FabricRelaxationController extends Controller
                 $q->width_filter = $q->act_width ?? '(Blank)';
                 $q->art_name_filter = $q->art_name ?? '(Blank)';
                 $q->challan_no_filter = $q->challan_no ?? '(Blank)';
+                $q->bin_filter = $q->bin_name ?? '(Blank)';
+                $q->warehouse_filter = $q->warehouse_name ?? '(Blank)';
                 $q->relaxation = '';
                 if ($q->relaxation_status == 1) {
                     $q->relaxation = 'Requested for relaxation';
@@ -504,7 +517,9 @@ class FabricRelaxationController extends Controller
             $data['orderList'] = collect($rolls)->pluck('order_filter')->unique()->values()->toArray();
             $data['widthList'] = collect($rolls)->sortBy('width_filter')->pluck('width_filter')->unique()->values()->toArray();
             $data['colorList'] = collect($rolls)->sortBy('aw_clr_name')->pluck('aw_clr_name')->unique()->values()->toArray();
-
+            $data['binList'] = collect($rolls)->pluck('bin_filter')->unique()->values()->toArray();
+            $data['warehouseList'] = collect($rolls)->pluck('warehouse_filter')->unique()->values()->toArray();
+            
             $data['type'] = 'success';
 
         } catch (\Exception $e) {
@@ -585,7 +600,9 @@ class FabricRelaxationController extends Controller
             $issue = [
                 'requisition_id' => $input['id'],
                 'issue_no' => 'Ix'.date('ymdhis').rand(0,1),
-                'issue_date' => date('Y-m-d'),
+                'issue_date' => $input['issue_date'] ?? date('Y-m-d'),
+                'employee_id' => $input['employee_id'] ?? null,
+                'floor_id' => $input['floor_id'] ?? null,
                 'issue_qty' => $request->total_yds??0,
                 'created_by' => auth()->user()->id,
             ];

@@ -86,6 +86,13 @@
                                             <tr>
                                                 <th>Order No</th>
                                                 <td>{{ $relaxation->order_code }}</td>
+                                                <th>Employee</th>
+                                                <td>{{ $relaxation->employee_name }}</td>
+                                            
+                                            </tr>
+                                            <tr>
+                                                <th>Floor</th>
+                                                <td>{{ $relaxation->hr_floor_name }}</td>
                                                 <td colspan="2"></td>
                                             </tr>
                                         </table>
@@ -175,6 +182,12 @@
                                                         <th class="text-center" style="width: 7% !important;">
                                                             B/Width
                                                         </th>
+                                                        <th class="text-center" style="width: 7% !important;">
+                                                            Bin No
+                                                        </th>
+                                                        <th class="text-center" style="width: 7% !important;">
+                                                            Warehouse
+                                                        </th>
                                                         
                                                         <th class="text-center" style="width: 7% !important;">
                                                             Status
@@ -195,6 +208,8 @@
                                                         <td> {{ $roll->sup_roll_no }}</td>
                                                         <td> {{ $roll->qty }}</td>
                                                         <td> {{ $roll->inv_width }}</td>
+                                                        <td> {{ $roll->bin_name }}</td>
+                                                        <td> {{ $roll->warehouse_name }}</td>
                                                         <td>
                                                             @if($roll->status == 1)
                                                             Request for requisition

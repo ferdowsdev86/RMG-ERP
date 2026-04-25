@@ -4,39 +4,82 @@
 @push('css')
 <style>
     .sm-wrap { padding: 6px; }
-    .sm-title {
-        background: linear-gradient(135deg, #0d8b9d 0%, #13a3ba 100%);
-        color: #ffffff;
-        border-radius: 14px;
-        padding: 14px 18px;
-        border: 1px solid #0b7f8f;
-        box-shadow: 0 8px 24px rgba(13, 139, 157, .30);
-        margin-bottom: 14px;
-    }
-    .sm-title h4 { margin: 0; font-weight: 700; letter-spacing: .2px; }
-    .sm-title small { color: rgba(255,255,255,.9) !important; }
 
     .sm-card {
-        border: 1px solid #e5e7eb;
-        border-radius: 14px;
-        box-shadow: 0 4px 14px rgba(15, 23, 42, .06);
+        border: 1px solid #d6eaf0;
+        border-radius: 16px;
+        box-shadow: 0 10px 28px rgba(13, 139, 157, .12), 0 2px 8px rgba(15, 23, 42, .06);
         overflow: hidden;
+        background: linear-gradient(180deg, #ffffff 0%, #fbfeff 100%);
     }
     .sm-card .card-body { padding: 14px 16px; }
+    .sm-filter {
+        position: relative;
+    }
+    .sm-filter::before {
+        content: '';
+        position: absolute;
+        left: 0;
+        right: 0;
+        top: 0;
+        height: 4px;
+        background: linear-gradient(90deg, #0d8b9d 0%, #13a3ba 50%, #22c55e 100%);
+    }
+    .sm-filter::after {
+        content: '';
+        position: absolute;
+        left: 16px;
+        right: 16px;
+        top: 54px;
+        height: 1px;
+        background: linear-gradient(90deg, rgba(13, 139, 157, .28) 0%, rgba(19, 163, 186, .18) 50%, rgba(34, 197, 94, .22) 100%);
+    }
 
     .sm-filter .form-control {
         border-radius: 10px;
         border-color: #dbe3ea;
-        height: 34px;
-        font-size: 12px;
+        height: 40px;
+        font-size: 14px;
+        font-weight: 600;
+        background: #ffffff;
+        color: #111827;
     }
-    .sm-filter label { font-size: 11px; font-weight: 700; color: #374151; }
+    .sm-filter label { font-size: 13px; font-weight: 800; color: #1f2937; margin-bottom: 6px; }
+    .sm-filter .form-control:focus {
+        border-color: #13a3ba;
+        box-shadow: 0 0 0 0.15rem rgba(19, 163, 186, .15);
+    }
     .sm-btn {
         border-radius: 10px;
-        height: 34px;
-        font-size: 12px;
-        font-weight: 700;
+        height: 40px;
+        font-size: 14px;
+        font-weight: 800;
         letter-spacing: .2px;
+        background: #0b73c8;
+        border: 1px solid #0b73c8;
+        color: #ffffff;
+    }
+    .sm-filter-title {
+        margin: 0 0 10px;
+        font-size: 24px;
+        font-weight: 800;
+        letter-spacing: .3px;
+        line-height: 1.02;
+        color: #0d8b9d;
+        position: relative;
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+    }
+    .sm-filter-title::after {
+        content: '';
+        display: inline-block;
+        width: 58px;
+        height: 4px;
+        border-radius: 8px;
+        background: linear-gradient(90deg, #0d8b9d 0%, #13a3ba 60%, #22c55e 100%);
+        box-shadow: 0 2px 8px rgba(13, 139, 157, .28);
+        margin-top: 2px;
     }
 
     .sm-unit-card {
@@ -66,23 +109,28 @@
         background: linear-gradient(90deg, #0d8b9d 0%, #13a3ba 100%);
         border-bottom: 1px solid #0b7f8f;
         color: #ffffff;
-        font-size: 13px;
+        font-size: 12px;
         font-weight: 700;
+        padding: 8px 12px;
+        min-height: 38px;
+        align-items: center;
     }
     .sm-details-title {
-        font-size: 18px;
-        font-weight: 800;
-        letter-spacing: .2px;
+        font-size: 15px;
+        font-weight: 700;
+        letter-spacing: .15px;
+        line-height: 1.1;
     }
     .sm-details-head .text-muted { color: rgba(255,255,255,.92) !important; }
     .sm-summary-text {
-        font-size: 16px !important;
-        font-weight: 700;
+        font-size: 13px !important;
+        font-weight: 600;
         color: rgba(255,255,255,.95) !important;
+        line-height: 1.1;
     }
     .sm-summary-text strong {
-        font-size: 20px;
-        font-weight: 800;
+        font-size: 15px;
+        font-weight: 700;
         color: #ffffff;
     }
 
@@ -140,15 +188,13 @@
 
 @section('main-content')
 <div class="container-fluid py-3 sm-wrap">
-    <div class="d-flex justify-content-between align-items-center sm-title">
-        <h4 class="mb-0">Shipment Monitoring</h4>
-        <!-- <small class="text-muted">Based on PO Ex-Factory Date</small> -->
-    </div>
-
     <div class="card mb-3 sm-card sm-filter">
         <div class="card-body">
             <form method="GET" action="{{ url('merch/shipment-monitoring') }}">
-                <div class="row">
+                <div class="row align-items-center">
+                    <div class="col-md-3 d-flex align-items-center">
+                        <h6 class="sm-filter-title mb-0">Shipment Monitoring</h6>
+                    </div>
                     <div class="col-md-2">
                         <label class="small mb-1">Month</label>
                         <input type="month" id="sm_month" name="month" class="form-control form-control-sm" value="{{ $filters['month'] }}">

@@ -5,11 +5,12 @@
 <style>
     .sm-wrap { padding: 6px; }
     .sm-title {
-        background: linear-gradient(135deg, #0f8f9d 0%, #17a9bc 100%);
+        background: linear-gradient(135deg, #0d8b9d 0%, #13a3ba 100%);
         color: #ffffff;
         border-radius: 14px;
         padding: 14px 18px;
-        box-shadow: 0 8px 24px rgba(15, 143, 157, .32);
+        border: 1px solid #0b7f8f;
+        box-shadow: 0 8px 24px rgba(13, 139, 157, .30);
         margin-bottom: 14px;
     }
     .sm-title h4 { margin: 0; font-weight: 700; letter-spacing: .2px; }
@@ -62,13 +63,28 @@
     .sm-metric strong { color: #0f172a; }
 
     .sm-details-head {
-        background: linear-gradient(90deg, #0f8f9d 0%, #17a9bc 100%);
-        border-bottom: 1px solid #0d7f8b;
+        background: linear-gradient(90deg, #0d8b9d 0%, #13a3ba 100%);
+        border-bottom: 1px solid #0b7f8f;
         color: #ffffff;
         font-size: 13px;
         font-weight: 700;
     }
-    .sm-details-head .text-muted { color: rgba(255,255,255,.9) !important; }
+    .sm-details-title {
+        font-size: 18px;
+        font-weight: 800;
+        letter-spacing: .2px;
+    }
+    .sm-details-head .text-muted { color: rgba(255,255,255,.92) !important; }
+    .sm-summary-text {
+        font-size: 16px !important;
+        font-weight: 700;
+        color: rgba(255,255,255,.95) !important;
+    }
+    .sm-summary-text strong {
+        font-size: 20px;
+        font-weight: 800;
+        color: #ffffff;
+    }
 
     .sm-table-wrap { max-height: 68vh; overflow: auto; }
     .sm-table { font-size: 11px; margin-bottom: 0; }
@@ -126,7 +142,7 @@
 <div class="container-fluid py-3 sm-wrap">
     <div class="d-flex justify-content-between align-items-center sm-title">
         <h4 class="mb-0">Shipment Monitoring</h4>
-        <small class="text-muted">Based on PO Ex-Factory Date</small>
+        <!-- <small class="text-muted">Based on PO Ex-Factory Date</small> -->
     </div>
 
     <div class="card mb-3 sm-card sm-filter">
@@ -135,15 +151,15 @@
                 <div class="row">
                     <div class="col-md-2">
                         <label class="small mb-1">Month</label>
-                        <input type="month" name="month" class="form-control form-control-sm" value="{{ $filters['month'] }}">
+                        <input type="month" id="sm_month" name="month" class="form-control form-control-sm" value="{{ $filters['month'] }}">
                     </div>
                     <div class="col-md-2">
                         <label class="small mb-1">From Date</label>
-                        <input type="date" name="from_date" class="form-control form-control-sm" value="{{ $filters['from_date'] }}">
+                        <input type="date" id="sm_from_date" name="from_date" class="form-control form-control-sm" value="{{ $filters['from_date'] }}">
                     </div>
                     <div class="col-md-2">
                         <label class="small mb-1">To Date</label>
-                        <input type="date" name="to_date" class="form-control form-control-sm" value="{{ $filters['to_date'] }}">
+                        <input type="date" id="sm_to_date" name="to_date" class="form-control form-control-sm" value="{{ $filters['to_date'] }}">
                     </div>
                     <div class="col-md-2 d-flex align-items-end">
                         <button type="submit" class="btn btn-sm btn-primary btn-block sm-btn">Search</button>
@@ -162,6 +178,7 @@
                             <h6 class="mb-2 sm-unit-name">{{ $item->unit_short_name }}</h6>
                             <div class="sm-metric mb-1">Buyer: <strong>{{ $item->buyer_count }}</strong></div>
                             <div class="sm-metric mb-1">Order Qty: <strong>{{ number_format($item->order_qty) }}</strong></div>
+                            <div class="sm-metric mb-1">Shipment Qty: <strong>{{ number_format($item->shipment_qty ?? 0) }}</strong></div>
                         </div>
                     </div>
                 </a>
@@ -176,8 +193,8 @@
     @if(!empty($filters['selected_unit_id']))
         <div class="card sm-card">
             <div class="card-header d-flex justify-content-between sm-details-head">
-                <strong>Unit Details</strong>
-                <span class="small text-muted">
+                <strong class="sm-details-title">Unit Details</strong>
+                <span class="small text-muted sm-summary-text">
                     Summary - Order Qty: <strong>{{ number_format($detailSummary->order_qty) }}</strong>
                 </span>
             </div>
@@ -268,8 +285,8 @@
                                 <th rowspan="2">Des</th>
                                 <th rowspan="2" class="text-right">Order Qty</th>
                                 <th rowspan="2">Del Date</th>
-                                <th colspan="2" class="text-center">Cutting Unit</th>
-                                <th colspan="2" class="text-center">Sew Qty</th>
+                                <th colspan="2" class="text-center">Cutting Qty</th>
+                                <th colspan="2" class="text-center">Sewing Qty</th>
                                 <th colspan="2" class="text-center">Wash Qty</th>
                                 <th colspan="2" class="text-center">Finished Qty</th>
                                 <th rowspan="2">Ship Qty</th>
@@ -322,3 +339,32 @@
     @endif
 </div>
 @endsection
+
+@push('js')
+<script>
+    (function () {
+        var monthInput = document.getElementById('sm_month');
+        var fromInput = document.getElementById('sm_from_date');
+        var toInput = document.getElementById('sm_to_date');
+
+        if (!monthInput || !fromInput || !toInput) return;
+
+        function clearMonthIfDateRangeSet() {
+            if (fromInput.value && toInput.value) {
+                monthInput.value = '';
+            }
+        }
+
+        function clearDateRangeIfMonthSet() {
+            if (monthInput.value) {
+                fromInput.value = '';
+                toInput.value = '';
+            }
+        }
+
+        fromInput.addEventListener('change', clearMonthIfDateRangeSet);
+        toInput.addEventListener('change', clearMonthIfDateRangeSet);
+        monthInput.addEventListener('change', clearDateRangeIfMonthSet);
+    })();
+</script>
+@endpush

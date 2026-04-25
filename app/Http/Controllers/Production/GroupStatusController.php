@@ -1621,18 +1621,30 @@ class GroupStatusController extends Controller
             if(isset($request->setModal) && $request->setModal == 'range') {
                 $endDateReport = date('Y-m-d', strtotime($request->prod_end_date));
             }
+            if(!empty($request->report_base_unit) && $request->report_base_unit == 'contract'){
+                $unitId = 'o.unit_id';
+                $eunitId = 'f.hr_unit';
+            }else{
+                $unitId = 'o.prod_unit';
+                $eunitId = 'o.prod_unit';
+            }
+
             $poList = DB::table('mr_purchase_order as po')
                 ->select([
                     'po.po_id',
                     'o.mr_buyer_b_id as buyer_id',
                     // DB::raw('CASE WHEN o.prod_unit = 16 THEN o.unit_id ELSE o.prod_unit END as unit_id'),
-                    'o.prod_unit as unit_id',
+                    // 'o.prod_unit as unit_id',
+                    $unitId.' as unit_id',
+                    // 'o.unit_id as unit_id',
                     'po.po_qty',
                     DB::raw('(po.po_qty * po.selling_fob) as target_value'),
                     'po.po_ex_fty',
                     'po.selling_fob',
                 ])
                 ->leftJoin('mr_order_entry as o', 'po.mr_order_entry_order_id', '=', 'o.order_id')
+                // ->where('o.mr_buyer_b_id', 51)
+                // ->where('o.unit_id', 2)
                 ->whereBetween('po.po_ex_fty', [$request->prod_start_date, $endDateReport])
                 ->get()
                 ->keyBy('po_id');
@@ -1661,8 +1673,11 @@ class GroupStatusController extends Controller
             $allChallans = DB::table('mbmcomm.export_master as pcm')
                 ->select([
                     'po.po_id',
-                    DB::raw('CASE WHEN o.prod_unit = 16 THEN 16 ELSE f.hr_unit END as unit_id'),
-                    'o.mr_buyer_b_id',
+                    // DB::raw('CASE WHEN o.prod_unit = 16 THEN 16 ELSE f.hr_unit END as unit_id'),
+                    // 'o.prod_unit as unit_id',
+                    $eunitId.' as unit_id',
+                    // 'o.mr_buyer_b_id',
+                    'pcm.buyer_id as mr_buyer_b_id',
                     'po.selling_fob',
                     'po.po_ex_fty',
                     DB::raw('pcc.inv_qty as shift_qty'),
@@ -1672,12 +1687,17 @@ class GroupStatusController extends Controller
                 ->leftJoin('mbmcomm.export_child_po_info as pcc', 'pcm.id', '=', 'pcc.export_master_id')
                 ->leftJoin('mr_purchase_order as po', 'pcc.mr_purchase_order_id', '=', 'po.po_id')
                 ->leftJoin('mr_order_entry as o', 'po.mr_order_entry_order_id', '=', 'o.order_id')
-                ->whereIn('pcm.lc_type', [1,2])
+                // ->whereIn('pcm.lc_type', [1,2])
                 ->where('pcm.is_hub', '<>', 1)
                 ->whereBetween('pcm.ex_factory_date', [$request->prod_start_date, $endDateReport])
+                // ->where('pcm.buyer_id', 51)
+                // ->where('f.hr_unit', 2)
                 ->get()
                 ->groupBy('po_id');
-            // dd($allChallans);
+
+            // dd($eunitId, $unitId, $request->prod_start_date, $endDateReport, collect($allChallans)->flatten(1)->where('unit_id',2)->where('mr_buyer_b_id', 51)->sum('shift_qty'));
+            $exportPoIds = $allChallans->keys();
+            // dd(array_diff($exportPoIds->toArray(), $plannedPoIds->toArray()));
             // STEP 3: Aggregate all
             $final = [];
 
@@ -1708,7 +1728,7 @@ class GroupStatusController extends Controller
 
                 $buyer = $po->buyer_id;
                 $unit = $po->unit_id;
-
+                
                 if (!isset($final[$buyer][$unit])) {
                     $final[$buyer][$unit] = [
                         'target_qty' => 0,
@@ -1787,7 +1807,7 @@ class GroupStatusController extends Controller
                     'buyer_name' => $buyers[$buyerId] ?? 'Unknown',
                 ];
             }
-            
+            // dd($buyerWiseUnitData);
             $data['values'] = $buyerWiseUnitData; // $result;
             $data['buyer_list'] = $uniqueBuyers;
             // $data['target_chart'] = $result_target_chart;

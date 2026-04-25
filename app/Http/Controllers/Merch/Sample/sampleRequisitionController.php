@@ -23,11 +23,162 @@ use App\Packages\QueryExtra\QueryExtra;
 use App\Models\Hr\Unit;
 use App\Models\Merch\Buyer;
 use Illuminate\Support\Facades\Validator;
+use Carbon\Carbon;
 
 class sampleRequisitionController extends Controller
 {   
     public function index(){
-        return view('merch.sample.sample_dashboard');
+        return redirect(url('merch/sample/dash-view'));
+    }
+
+    public function dashView(){
+        return view('merch.sample.sample_dash_view');
+    }
+
+    public function productionView(){
+        return view('merch.sample.sample_production_view');
+    }
+
+    public function newDashboardData(Request $request)
+    {
+        $month = $request->month ?? Carbon::now()->month;
+        $year  = $request->year  ?? Carbon::now()->year;
+
+        $start = Carbon::createFromDate($year, $month, 1)->startOfMonth()->toDateString();
+        $end   = Carbon::createFromDate($year, $month, 1)->endOfMonth()->toDateString();
+
+        // 1. Total orders vs submission
+        $totalOrders = DB::table('mr_sample_requisition')
+            ->whereNull('deleted_at')
+            ->whereYear('requisition_date', $year)
+            ->whereMonth('requisition_date', $month)
+            ->count();
+
+    
+
+        $submitted = DB::table('mr_sample_requisition as msr')
+            ->join('mr_sample_requisition_stage as msrs', function ($j) use ($start, $end) {
+                $j->on('msrs.requisition_id', '=', 'msr.req_id')
+                  ->where('msrs.stage', 'Buyer Submission')
+                  ->whereBetween('msrs.action_date', [$start, $end]);
+            })
+            ->whereNull('msr.deleted_at')
+            ->distinct('msr.req_id')
+            ->count('msr.req_id');
+
+        // 2. PCD Failed – orders in the month where pcd < today and not closed/submitted
+        $pcdFailed = DB::table('mr_sample_requisition as msr')
+            ->select('msr.req_no', 'mb.b_shortname as buyer', 'ms.stl_no as style',
+                     'mbr.br_name as brand', 'msr.quantity', 'msr.pcd')
+            ->leftJoin('mr_buyer as mb',  'mb.b_id',        '=', 'msr.buyer')
+            ->leftJoin('mr_style as ms',  'ms.stl_id',      '=', 'msr.style')
+            ->leftJoin('mr_brand as mbr', 'mbr.br_id',      '=', 'ms.mr_brand_br_id')
+            ->whereNull('msr.deleted_at')
+            ->whereYear('msr.requisition_date', $year)
+            ->whereMonth('msr.requisition_date', $month)
+            ->whereNotNull('msr.pcd')
+            ->where('msr.pcd', '<', Carbon::today()->toDateString())
+            ->whereNotExists(function ($q) {
+                $q->select(DB::raw(1))
+                  ->from('mr_sample_requisition_stage')
+                  ->whereColumn('requisition_id', 'msr.req_id')
+                  ->whereIn('stage', ['Buyer Submission', 'Sample Close', 'Sample Cancel']);
+            })
+            ->orderBy('msr.pcd')
+            ->get();
+
+        // 3. Submissions this month
+        $submissions = DB::table('mr_sample_requisition as msr')
+            ->select('msr.req_no', 'mb.b_shortname as buyer', 'ms.stl_no as style',
+                     'mbr.br_name as brand', DB::raw('SUM(msrs.qty) as qty'), 'msrs.action_date')
+            ->join('mr_sample_requisition_stage as msrs', 'msrs.requisition_id', '=', 'msr.req_id')
+            ->leftJoin('mr_buyer as mb',  'mb.b_id',   '=', 'msr.buyer')
+            ->leftJoin('mr_style as ms',  'ms.stl_id', '=', 'msr.style')
+            ->leftJoin('mr_brand as mbr', 'mbr.br_id', '=', 'ms.mr_brand_br_id')
+            ->where('msrs.stage', 'Buyer Submission')
+            ->whereBetween('msrs.action_date', [$start, $end])
+            ->whereNull('msr.deleted_at')
+            ->groupBy('msr.req_id', 'msr.req_no', 'mb.b_shortname', 'ms.stl_no', 'mbr.br_name', 'msrs.action_date')
+            ->orderBy('msrs.action_date', 'desc')
+            ->get();
+
+        // 4. Rejections this month
+        $rejections = DB::table('mr_sample_requisition as msr')
+            ->select('msr.req_no', 'mb.b_shortname as buyer', 'ms.stl_no as style',
+                     'mbr.br_name as brand', 'msrs.stage',
+                     DB::raw('SUM(msrs.reject_qty) as reject_qty'))
+            ->join('mr_sample_requisition_stage as msrs', 'msrs.requisition_id', '=', 'msr.req_id')
+            ->leftJoin('mr_buyer as mb',  'mb.b_id',   '=', 'msr.buyer')
+            ->leftJoin('mr_style as ms',  'ms.stl_id', '=', 'msr.style')
+            ->leftJoin('mr_brand as mbr', 'mbr.br_id', '=', 'ms.mr_brand_br_id')
+            ->where('msrs.reject_qty', '>', 0)
+            ->whereBetween('msrs.action_date', [$start, $end])
+            ->whereNull('msr.deleted_at')
+            ->groupBy('msr.req_id', 'msr.req_no', 'mb.b_shortname', 'ms.stl_no', 'mbr.br_name', 'msrs.stage')
+            ->orderByDesc(DB::raw('SUM(msrs.reject_qty)'))
+            ->get();
+
+        // 5. Wash send/receive/balance
+        $washDetails = DB::table('mr_sample_requisition_stage as ws')
+            ->select(
+                'msr.req_no', 'mb.b_shortname as buyer', 'ms.stl_no as style', 'mbr.br_name as brand',
+                DB::raw('SUM(ws.qty) as send_qty'),
+                'ws.action_date as send_date',
+                DB::raw("COALESCE((SELECT SUM(wr.qty) FROM mr_sample_requisition_stage wr
+                    WHERE wr.requisition_id = msr.req_id AND wr.stage = 'Wash Receive'), 0) as receive_qty")
+            )
+            ->join('mr_sample_requisition as msr', 'msr.req_id', '=', 'ws.requisition_id')
+            ->leftJoin('mr_buyer as mb',  'mb.b_id',   '=', 'msr.buyer')
+            ->leftJoin('mr_style as ms',  'ms.stl_id', '=', 'msr.style')
+            ->leftJoin('mr_brand as mbr', 'mbr.br_id', '=', 'ms.mr_brand_br_id')
+            ->where('ws.stage', 'Wash Send')
+            ->whereBetween('ws.action_date', [$start, $end])
+            ->whereNull('msr.deleted_at')
+            ->groupBy('msr.req_id', 'msr.req_no', 'mb.b_shortname', 'ms.stl_no', 'mbr.br_name', 'ws.action_date')
+            ->orderBy('ws.action_date', 'desc')
+            ->get();
+
+        // Wash not received after 3 days
+        $washPending = DB::table('mr_sample_requisition_stage as ws')
+            ->select(
+                'msr.req_no', 'mb.b_shortname as buyer', 'ms.stl_no as style', 'mbr.br_name as brand',
+                DB::raw('SUM(ws.qty) as send_qty'), 'ws.action_date as send_date',
+                DB::raw('DATEDIFF(CURDATE(), ws.action_date) as days_pending')
+            )
+            ->join('mr_sample_requisition as msr', 'msr.req_id', '=', 'ws.requisition_id')
+            ->leftJoin('mr_buyer as mb',  'mb.b_id',   '=', 'msr.buyer')
+            ->leftJoin('mr_style as ms',  'ms.stl_id', '=', 'msr.style')
+            ->leftJoin('mr_brand as mbr', 'mbr.br_id', '=', 'ms.mr_brand_br_id')
+            ->where('ws.stage', 'Wash Send')
+            ->where('ws.action_date', '<=', Carbon::today()->subDays(3)->toDateString())
+            ->whereNull('msr.deleted_at')
+            ->whereNotExists(function ($q) {
+                $q->select(DB::raw(1))
+                  ->from('mr_sample_requisition_stage as wr')
+                  ->whereColumn('wr.requisition_id', 'msr.req_id')
+                  ->where('wr.stage', 'Wash Receive');
+            })
+            ->groupBy('msr.req_id', 'msr.req_no', 'mb.b_shortname', 'ms.stl_no', 'mbr.br_name', 'ws.action_date')
+            ->orderBy('ws.action_date')
+            ->get();
+
+        return response()->json([
+            'summary' => [
+                'total_orders' => $totalOrders,
+                'submitted'    => $submitted,
+                'balance'      => $totalOrders - $submitted,
+            ],
+            'pcd_failed'   => $pcdFailed,
+            'submissions'  => $submissions,
+            'rejections'   => $rejections,
+            'wash' => [
+                'details'     => $washDetails,
+                'pending'     => $washPending,
+                'total_send'  => $washDetails->sum('send_qty'),
+                'total_recv'  => $washDetails->sum('receive_qty'),
+                'balance'     => $washDetails->sum('send_qty') - $washDetails->sum('receive_qty'),
+            ],
+        ]);
     }
 
     public function report_sample_req(Request $request){
@@ -565,14 +716,11 @@ class sampleRequisitionController extends Controller
 
         // --- Fetch sample requisition records for QUANTITY data ---
         $msrQtyRecords = DB::table('mr_sample_requisition as msr')
-            ->select(
-                'msr.req_id',
-                'msr.required_date',
-                'msr.quantity'
-            )
+            ->select('msr.req_id', 'msr.required_date', 'msr.quantity')
             ->whereBetween('msr.required_date', [$startDate, $endDate])
             ->where('msr.hr_unit_id', $unitId)
-            ->whereNotNull('msr.quantity')
+            ->whereNull('msr.deleted_at')
+            ->whereNotNull('msr.required_date')
             ->where('msr.quantity', '>', 0)
             ->orderBy('msr.required_date', 'asc')
             ->get();
@@ -660,69 +808,94 @@ class sampleRequisitionController extends Controller
         // dd($achievementByDate, $allDates);
 
         // ---- Build final dataset ----
-        $grouped = collect($allDates)->map(function ($date) use ($smvByDate, $achievementByDate, $targetByDate, $requiredQtyByDate) {
-            // Get SMV data for this date
-            // $smvItems = $smvByDate->get($date, collect());
-            
-            // Get achievement data for this date
+        $grouped = collect($allDates)->map(function ($date) use ($achievementByDate, $targetByDate, $requiredQtyByDate) {
             $achievementItems = $achievementByDate->get($date, collect());
-            
-            // Calculate average SMV
-            // $filteredSmv = $smvItems->pluck('stl_smv')->filter(fn($v) => $v > 0);
-            // $avgSmv = $filteredSmv->count() > 0 ? round($filteredSmv->avg(), 2) : 0;
-            $filteredSmv = $achievementItems->where('stl_smv', '>', 0)->pluck('stl_smv');
-            // $avgSmv = $filteredSmv->count() > 0 ? round($filteredSmv->avg(), 2) : 0;
-            // dd($filteredSmv);
-            // Calculate average achievement (qty)
-            $filteredQty = $achievementItems->pluck('qty')->filter(fn($v) => $v > 0);
-            $achievement = $filteredQty->count() > 0 ? round($achievementItems->where('exclude_status', 0)->sum('qty'), 2) : 0;
-            $total_achievement = $filteredQty->count() > 0 ? round($filteredQty->sum(), 2) : 0;
-            $totalProduceMinute = $achievementItems->sum('produce_minute')??0;
-            $avgSmv = 0;
-            if($achievement > 0 && $totalProduceMinute > 0) {
-                $avgSmv = round($totalProduceMinute/$achievement, 2);
-            }
-            // Calculate average target (qty)
-            $filteredTarget = $targetByDate->get($date, collect())->pluck('target')->filter(fn($v) => $v > 0);
-            $target = $filteredTarget->count() > 0 ? round($filteredTarget->sum(), 2) : 0;
+            $targetItems      = $targetByDate->get($date, collect());
+            $reqQtyItems      = $requiredQtyByDate->get($date, collect());
 
-            // Calculate average MP
-            $filteredMP = $targetByDate->get($date, collect())->pluck('manpower')->filter(fn($v) => $v > 0);
-            $mp = $filteredMP->count() > 0 ? round($filteredMP->sum(), 2) : 0;
+            // Split achievement: non-excluded = real production, total = includes lag panel
+            $nonExcluded       = $achievementItems->filter(fn($i) => (int)$i->exclude_status === 0);
+            $achievement       = round($nonExcluded->sum('qty'), 2);
+            $total_achievement = round($achievementItems->sum('qty'), 2);
 
-            // Calculate average WH
-            $filteredWH = $targetByDate->get($date, collect())->pluck('working_hr')->filter(fn($v) => $v > 0);
-            $wh = $filteredWH->count() > 0 ? round($filteredWH->sum(), 2) : 0;
+            // AVG SMV: weighted avg using ONLY non-excluded items (same base as achievement)
+            // so efficiency = (avg_smv * achievement) / (mp * wh * 60) stays consistent
+            $totalProduceMinute = (float)($nonExcluded->sum('produce_minute') ?? 0);
+            $avgSmv = ($achievement > 0 && $totalProduceMinute > 0)
+                ? round($totalProduceMinute / $achievement, 2)
+                : 0;
 
-            // Calculate average required qty 
-            $filteredRequiredQty = $requiredQtyByDate->get($date, collect())->pluck('quantity')->filter(fn($v) => $v > 0);
-            $requiredQty = $filteredRequiredQty->count() > 0 ? round($filteredRequiredQty->sum(), 2) : 0;
+            // Target, MP, WH from mr_sample_daily_targets
+            $target = round($targetItems->sum('target'), 2);
+            $mp     = round($targetItems->sum('manpower'), 2);
+            $wh     = round($targetItems->sum('working_hr'), 2);
+
+            // Required qty (requisitions whose required_date falls on this date)
+            $requiredQty = round($reqQtyItems->sum('quantity'), 2);
+
+            // Daily efficiency: (achievement × avg_smv) / (mp × wh × 60) × 100
+            $efficiency   = ($mp > 0 && $wh > 0 && $avgSmv > 0 && $achievement > 0)
+                ? round(($avgSmv * $achievement) / ($mp * $wh * 60) * 100, 2)
+                : 0;
+
+            // Output per person
+            $outputPerson = $mp > 0 ? round($achievement / $mp, 2) : 0;
+
+            // Row highlight: yellow when any key metric is missing on a past/today date
             $statusBg = '';
-            if($achievement > 0 || ($achievement == 0 && date('Y-m-d') >= $date)) {
-                if($achievement == 0 || $target == 0 || $mp == 0 || $wh == 0 || $avgSmv == 0) {
+            if ($achievement > 0 || date('Y-m-d') >= $date) {
+                if ($achievement == 0 || $target == 0 || $mp == 0 || $wh == 0 || $avgSmv == 0) {
                     $statusBg = 'table-warning';
                 }
             }
+
             return [
-                'date'          => date('d-M', strtotime($date)),
-                'required_qty'  => $requiredQty,
-                'target'        => $target,
-                'total_achievement'   => $total_achievement,
-                'achievement'   => $achievement,
-                'avg_smv'       => $avgSmv,
-                'avg_smv'       => $avgSmv,
-                'mp'            => $mp,
-                'wh'            => $wh,
-                'bg_color'      => $statusBg,
-                'remarks'       => null
+                'date'              => date('d-M', strtotime($date)),
+                'required_qty'      => $requiredQty,
+                'target'            => $target,
+                'total_achievement' => $total_achievement,
+                'achievement'       => $achievement,
+                'avg_smv'           => $avgSmv,
+                'mp'                => $mp,
+                'output_person'     => $outputPerson,
+                'wh'                => $wh,
+                'efficiency'        => $efficiency,
+                'bg_color'          => $statusBg,
+                'remarks'           => null,
             ];
         })->values();
 
-        // dd($grouped);
+        // Monthly average efficiency: avg of days that had actual production
+        $productionDays = $grouped->filter(fn($r) => $r['efficiency'] > 0);
+        $avgMonthlyEfficiency = $productionDays->count() > 0
+            ? round($productionDays->avg('efficiency'), 2)
+            : 0;
+
+        // Monthly totals for summary row
+        $totalAchievement     = $grouped->sum('achievement');
+        $totalRequiredQty     = $grouped->sum('required_qty');
+        $totalTarget          = $grouped->sum('target');
+        $totalProduceMinutes  = $grouped->sum(fn($r) => $r['avg_smv'] * $r['achievement']);
+        $overallAvgSmv        = $totalAchievement > 0
+            ? round($totalProduceMinutes / $totalAchievement, 2) : 0;
+        $totalMp              = $productionDays->count() > 0
+            ? round($productionDays->avg('mp'), 2) : 0;
+        $totalWh              = $productionDays->count() > 0
+            ? round($productionDays->avg('wh'), 2) : 0;
 
         return response()->json([
             'unit_id' => $unitId,
             'month'   => $monthYear,
+            'summary' => [
+                'total_required_qty'   => $totalRequiredQty,
+                'total_target'         => $totalTarget,
+                'total_achievement'    => $totalAchievement,
+                'overall_avg_smv'      => $overallAvgSmv,
+                'avg_mp'               => $totalMp,
+                'avg_wh'               => $totalWh,
+                'avg_monthly_efficiency' => $avgMonthlyEfficiency,
+                'production_days'      => $productionDays->count(),
+            ],
             'data'    => $grouped
         ]);
     }

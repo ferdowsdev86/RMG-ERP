@@ -162,7 +162,7 @@
                                             </div>
                                             <div class="col-2 text-right pa-7">
                                                 <div class="form-group has-float-label has-required mb-0" style="margin-top: 2px;">
-                                                    <input type="date" class="form-control" id="issueDate" placeholder="Issue Date" v-model="fields.requisition_date" readonly>
+                                                    <input type="date" class="form-control text-right" id="issueDate" v-model="fields.requisition_date" readonly>
                                                     <label for="issueDate"> Requisition Date</label>
                                                 </div>
                                             </div>
@@ -227,6 +227,35 @@
                                                     <div class="form-group has-float-label has-required">
                                                         <input type="number" v-model="fields.required_qty" class="form-control bg-white text-right" readonly>
                                                         <label for="">Required Qty (Yds)</label>
+                                                    </div>
+                                                </div>
+                                                 <div class="col-2">
+                                                    <div v-if="roll_ids.length > 0" class="form-group has-float-label has-required">
+                                                        <input type="date" class="form-control  text-right" id="issueDate" placeholder="Issue Date" v-model="fields.issue_date" readonly required>
+                                                        <label for="issueDate"> Issue Date</label>
+                                                    </div>
+                                                </div>
+                                                <div class="col-2">
+                                                    <div v-if="roll_ids.length > 0" class="form-group has-float-label select-search-group has-required">
+                                                        <v-select v-model="fields.employee_id" :options="employees" label="name" :reduce="employee=>employee.id" id="employee_id" @search="onEmployeeSearch" placeholder="Type to search employee ...">
+                                                            <template slot="no-options">
+                                                            Type to search employee ...
+                                                            </template>
+                                                        </v-select>
+                                                        <label for="employee_id">Employee ID</label>
+                                                    </div>
+                                                </div>
+                                                <div class="col-2">
+                                                    <div v-if="roll_ids.length > 0" class="form-group has-float-label has-required">
+                                                        <v-select 
+                                                            v-model="fields.floor_id" 
+                                                            :options="sewing_floors" 
+                                                            label="label" 
+                                                            :reduce="(item) => item.value" 
+                                                            id="sewing_floor" 
+                                                            placeholder="select a floor">
+                                                        </v-select>
+                                                        <label for="sewing_floor">Floor</label>
                                                     </div>
                                                 </div>
                                             </div>
@@ -317,6 +346,22 @@
                                                                         @click="openFilterPopup($event, 'art_name_filter', 'Article Filter', result.articleList || [])"></i>
                                                                     </div>
                                                                 </th>
+                                                                <th nowrap class="vertical-align bg-primary text-white" width="80">
+                                                                    <div class="d-flex align-items-center justify-content-center">
+                                                                        <span>Bin No</span>
+                                                                        <i class="fa fa-filter ml-2 cursor-pointer"
+                                                                        :class="hasActiveFilter('bin_filter') ? 'text-warning' : 'text-white'"
+                                                                        @click="openFilterPopup($event, 'bin_filter', 'BIN Filter', result.binList || [])"></i>
+                                                                    </div>
+                                                                </th>
+                                                                <th nowrap class="vertical-align bg-primary text-white" width="80">
+                                                                    <div class="d-flex align-items-center justify-content-center">
+                                                                        <span>Warehouse</span>
+                                                                        <i class="fa fa-filter ml-2 cursor-pointer"
+                                                                        :class="hasActiveFilter('warehouse_filter') ? 'text-warning' : 'text-white'"
+                                                                        @click="openFilterPopup($event, 'warehouse_filter', 'Warehouse Filter', result.warehouseList || [])"></i>
+                                                                    </div>
+                                                                </th>
 
                                                                 <th nowrap class="vertical-align bg-primary text-white" width="80">Req.&nbsp;Status</th>
                                                             </tr>
@@ -338,13 +383,15 @@
                                                                     <td class="text-center">{{ roll.inv_width }}</td>
                                                                     <td class="text-center">{{ roll.act_width }}</td>
                                                                     <td class="text-center">{{ roll.art_name }}</td>
+                                                                    <td class="text-center">{{ roll.bin_name }}</td>
+                                                                    <td class="text-center">{{ roll.warehouse_name }}</td>
                                                                     <td class="text-center" style="white-space: nowrap;">{{ roll.relaxation }}</td>
                                                                     
                                                                 </tr>
                                                             </template>
                                                             <template v-else>
                                                                 <tr>
-                                                                    <td colspan="13" class="text-center">No data found!</td>
+                                                                    <td colspan="15" class="text-center">No data found!</td>
                                                                 </tr>
                                                             </template>
                                                         </tbody>
@@ -833,7 +880,10 @@ export default {
                 width_filter: [],
                 color_filter: [],
             },
-            isFilterCheckAll:false
+            isFilterCheckAll:false,
+            sewing_floors:[],
+            employees:[],
+            floors: []
         };
     },
     computed: {
@@ -913,6 +963,11 @@ export default {
             this.screen_type = 2;
         }
         this.loadAttributes();
+        axios.get(this.url+'/store_inventory/get-cutting-n-sewing-floors')
+            .then(res => {
+                this.floors = res.data.floors;
+                
+            })
     },
     methods: {
         //Start:: Dynamic Filter
@@ -1380,6 +1435,32 @@ export default {
         {
             this.fields.required_qty = Math.ceil(Number(this.fields.consumption||0) * Number(this.fields.cutting_qty||0));
         },
+        onEmployeeSearch(search, loading){
+            if (search.length && search.length > 3) {
+                clearTimeout(this.delayTimeout);
+                this.delayTimeout = setTimeout(() => {
+                    loading(true);
+                    this.employees = [];
+                    axios.get('/hr/unit-associate-search', {
+                            params: {
+                              keyword: search,
+                              unit_id: this.fields.unit_id
+                            }
+                        })
+                        .then(response => {
+                            this.employees = response.data
+                            // console.log(response.data)
+                        })
+                        .catch((error) => {
+                            console.log(error);
+                            this.errors = true;
+                        })
+                        .finally(() => {
+                            loading(false);
+                        });
+                }, 1000);
+            }
+        },
         onOrderSearch(search, loading) {
             if (search.length) {
                 clearTimeout(this.delayTimeout);
@@ -1428,13 +1509,14 @@ export default {
             this.fields.order_id = null;
             this.fields.clr_id = [];
             this.order_list = this.cpm_list.find(cpm => Number(cpm.id) === Number(this.fields.cpm_id))?.order_data ?? [];
+            const consumption = this.cpm_list.find(cpm => Number(cpm.id) === Number(this.fields.cpm_id))?.consumption ?? 0;
             if(this.order_list.length === 1)
             {
                 this.fields.order_id = this.order_list[0]?.order_id;
                 this.fields.order_qty = this.order_list[0]?.order_qty;
                 if(this.fields.order_id)
                 {
-                    this.fields.consumption = this.consumption[this.fields.order_id] ?? null;
+                    this.fields.consumption = Number(consumption) > 0 ? consumption : (this.consumption[this.fields.order_id] ?? null);
                     this.colorList = this.order_colors.find((oc) => Number(oc.cpm_id) === Number(this.fields.cpm_id) && Number(oc.order_id) === Number(this.fields.order_id))?.colors;
                     if(this.colorList.length === 1)
                     {
@@ -1448,9 +1530,10 @@ export default {
         setOrderColors()
         {
             this.colorList = [];
+            const consumption = this.cpm_list.find(cpm => Number(cpm.id) === Number(this.fields.cpm_id))?.consumption ?? 0;
             if(this.fields.order_id)
             {
-                this.fields.consumption = this.consumption[this.fields.order_id] ?? null;
+                this.fields.consumption = Number(consumption) > 0 ? consumption : (this.consumption[this.fields.order_id] ?? null);
                 this.colorList = this.order_colors.find((oc) => Number(oc.cpm_id) === Number(this.fields.cpm_id) && Number(oc.order_id) === Number(this.fields.order_id))?.colors;
                 if(this.colorList.length === 1)
                 {
@@ -1928,7 +2011,9 @@ export default {
                 this.itemLoading = false;
                 if(response.data.type === 'success'){
                     this.roll_ids = [];
-                    this.fields = response.data.relaxation;
+                    this.fields = { ...response.data.relaxation,issue_date: moment().format('YYYY-MM-DD'),employee_id:null,sewing_floor:null };
+                     let floors = this.floors[this.fields.unit_id] || [];
+                     this.sewing_floors = floors['Sewing'] || [];
                     const data = response.data;
                     delete data.relaxation;
                     this.base_result = data;
@@ -1948,6 +2033,14 @@ export default {
              if(this.btnLoader) return;
             if(this.roll_ids.length === 0){
                 $.notify('Please select roll', 'error');
+                return;
+            }
+            if(!this.fields.employee_id){
+                $.notify('Employee is required', 'error');
+                return;
+            }
+            if(!this.fields.floor_id){
+                $.notify('Floor is required', 'error');
                 return;
             }
             let concent = confirm("Are you sure you want to create issue?");

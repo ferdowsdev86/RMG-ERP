@@ -224,6 +224,7 @@ class RequisitionsController extends Controller
         // dd($request->all());
         $validator = Validator::make($request->all(), [
             'requisition_date' => 'required',
+            'sewing_floor' => 'required',
         ]);
         
         if ($validator->fails()) {
@@ -325,7 +326,7 @@ class RequisitionsController extends Controller
                 StoreInventoryRequisition::where('id', $requisition->id)->update(['requisition_qty'=>$totalReqQty]);
             }
             // requisition details insert
-            // dd($request->req_type);
+            // dd($details);
             if(count($details) > 0){
                 $chunk = collect($details)->chunk(10);
                 $requisition_qty = 0;
@@ -335,8 +336,11 @@ class RequisitionsController extends Controller
                         $a = collect($n)->toArray();
                         foreach ($a as $key1 => $n1) {
                             $requireGarment = 0;
+                            if($n1['unit_consumption'] == 0 && $n1['garment_qty'] > 0) {
+                                $n1['unit_consumption'] = round($n1['qty']/$n1['garment_qty'], 3);
+                            }
                             if($n1['unit_consumption'] > 0){
-                                $requireGarment =  round($n1['qty'] /$n1['unit_consumption']);
+                                $requireGarment =  round($n1['qty'] / $n1['unit_consumption']);
                             }
                             $qtys = round(($requireGarment * $n1['unit_consumption']));
                             $require_garment += $requireGarment;
@@ -348,9 +352,6 @@ class RequisitionsController extends Controller
                             // dd($n1);
                             DB::table('mbm_store_inventory.st_requisition_details')->insertOrIgnore($n1);
                         }
-
-                        
-
                     } else {
                         // dd(collect($n)->toArray());
                         DB::table('mbm_store_inventory.st_requisition_details')->insertOrIgnore(collect($n)->toArray());
@@ -360,6 +361,7 @@ class RequisitionsController extends Controller
 
                 // $requisition->id
                 // approve_by
+                // dd($require_garment);
                 if($request->req_type == 1){  /// this block only for Used FOC Requisitions
                     StoreInventoryRequisition::where('id', $requisition->id)->update([
                         'requisition_qty'=>$requisition_qty,

@@ -115,6 +115,14 @@ class CutPlanController extends Controller
 
                 $orders = DB::table('mr_order_entry')->whereIn('order_id',$order_ids)->select('order_id','order_code','order_qty','mr_style_stl_id as stl_id')->get()->toArray();
                 $colors = DB::table('mr_material_color')->whereIn('clr_id',$clr_ids)->select('clr_id','clr_name','clr_addt_name')->get()->toArray();
+                if(count($orders) == 0)
+                {
+                    $orders = DB::table('mr_order_entry')->whereIn('order_id',$request->order_id)->select('order_id','order_code','order_qty','mr_style_stl_id as stl_id')->get()->toArray();
+                }
+                if(count($colors) == 0)
+                {
+                    $colors = DB::table('mr_material_color')->whereIn('clr_id',$request->clr_id)->select('clr_id','clr_name','clr_addt_name')->get()->toArray();
+                }
                 // $orders = DB::table('mr_order_entry')->whereIn('order_id',$request->order_id)->select('order_id','order_code','order_qty','mr_style_stl_id as stl_id')->get()->toArray();
                 // $colors = DB::table('mr_material_color')->whereIn('clr_id',$request->clr_id)->select('clr_id','clr_name','clr_addt_name')->get()->toArray();
 
@@ -3822,7 +3830,7 @@ class CutPlanController extends Controller
                             }
                         }
                     }
-                    CutPlanMarkerStatement::findOrFail($marker->id)->update(['lock_status'=>1]);
+                    CutPlanMarkerStatement::where('id',$marker->id)->lockForUpdate()->update(['lock_status'=>1]);
                 }
                 $cutMarkerSizeIds[] = $marker->cp_marker_id;
             }

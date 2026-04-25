@@ -691,7 +691,7 @@ class GRNStockInController extends Controller
                     'bank_account_id' => 0,
                     'supplier_payment_id' => 0,
                     'exchange_rate_id' => $exchange_rate_id,
-                    'supplier_type'=> 2,
+                    'supplier_type'=> 1,
                     'entry_id' => $journal['entry']->id
                 ];
                 $this->financeService->saveSupplierLedger($supplier_ledger, 2);

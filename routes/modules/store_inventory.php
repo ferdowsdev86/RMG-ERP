@@ -354,6 +354,9 @@ Route::group(['prefix' => 'store_inventory', 'namespace' => 'StoreInventory'], f
         Route::get('relaxation-issue-list-data', 'FabricRelaxationController@issueList');
         Route::post('relaxation-issue', 'FabricRelaxationController@issueStore');
         Route::get('relaxation-list-data', 'FabricRelaxationController@list');
+        Route::get('order-wise-colors/{unit_id}/{order_id}', 'FabricRelaxationController@orderWiseColorList');
+        Route::get('relaxation-roll-list', 'FabricRelaxationController@relaxationRollList');
+        Route::get('cut-plan-list', 'FabricRelaxationController@cutPlanList');
         // sub store requisition
         Route::post('/sub-store/get-available-lines', 'SubStoreRequisitionController@getAvailableLines');
         Route::post('/sub-store/get-requisitionables', 'SubStoreRequisitionController@getRequisitionables');
@@ -508,6 +511,8 @@ Route::group(['prefix' => 'store_inventory', 'namespace' => 'StoreInventory'], f
     Route::patch('sync-total-test', 'GateIn2InventoryController@syncTotalTest');
 
     Route::post('move-to-inprocess', 'GateIn2InventoryController@moveToInprocess');
+
+    Route::post('return-from-relaxation', 'GateIn2InventoryController@returnFromRelaxation');
 
     // disposal
     Route::get('order-disposal-list', 'GateIn2InventoryController@getOrdDisposal');

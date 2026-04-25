@@ -354,14 +354,12 @@
                                 </div>
 
                                 <div class="col-md-3">
-                                    <div class="filter-label">Half (Optional)</div>
+                                    <div class="filter-label">Half</div>
                                     <select name="half" class="filter-select" id="half">
                                         <option value="all" {{ request('half') == 'all' ? 'selected' : '' }}>All
                                         </option>
-                                        <option value="first" {{ request('half') == 'first' ? 'selected' : '' }}>1st Half
-                                            (1st - 15th)</option>
-                                        <option value="second" {{ request('half') == 'second' ? 'selected' : '' }}>2nd Half
-                                            (16th - End)</option>
+                                        <option value="1" {{ request('half') == '1' ? 'selected' : '' }}>1st</option>
+                                        <option value="2" {{ request('half') == '2' ? 'selected' : '' }}>2nd</option>
                                     </select>
                                 </div>
 
@@ -392,7 +390,18 @@
                         <!-- Company Header -->
                         <div class="report-header">
                             <div class="company-name">Cutting Edge Industries Ltd.</div>
-                            <div class="company-address">Finishing Plant</div>
+                            @php
+                                $oprTypes = collect($reportData)->pluck('opr_name')->unique();
+
+                                if ($oprTypes->count() == 1) {
+                                    $plantName = $oprTypes->first() . ' Plant';
+                                } elseif ($oprTypes->count() > 1) {
+                                    $plantName = 'Sewing & Finishing Plant';
+                                } else {
+                                    $plantName = '';
+                                }
+                            @endphp
+                            <div class="company-address">{{ $plantName }}</div>
                             <div class="company-address">South Salna, Salna Bazaar, Gazipur.</div>
                             @if (request('floor_id') && request('floor_id') != '')
                                 @php
@@ -426,9 +435,10 @@
                                 if ($date) {
                                     $monthYear = date('F', strtotime($date . '-01'));
                                     $year = date('y', strtotime($date . '-01'));
-                                    if ($half == 'first') {
+                                    if ($half == 1
+                                    ) {
                                         $halfText = '(1st Half)';
-                                    } elseif ($half == 'second') {
+                                    } elseif ($half == 2) {
                                         $halfText = '(2nd Half)';
                                     } else {
                                         $halfText = '(Full Month)';
@@ -443,8 +453,9 @@
                             <table class="table table-bordered">
                                 <thead>
                                     <tr>
-                                        <th width="5%">SL</th>
-                                        <th width="70%">Line</th>
+                                        <th width="10%">SL</th>
+                                        <th width="40%">Line</th>
+                                        <th width="25%">Number of Bill</th>
                                         <th width="25%">Total Amount</th>
                                     </tr>
                                 </thead>
@@ -454,7 +465,8 @@
                                         @php $grandTotal += $item->total_amount; @endphp
                                         <tr>
                                             <td>{{ $index + 1 }}</td>
-                                            <td>{{ $item->hr_line_name ?? 'N/A' }}</td>
+                                            <td>{{ 'Line-' }}{{ $item->hr_line_name ?? 'N/A' }}</td>
+                                            <td>{{ $item->total_quantity ?? 0 }}</td>
                                             <td>{{ number_format($item->total_amount ?? 0, 0) }}</td>
                                         </tr>
                                     @endforeach
@@ -462,6 +474,7 @@
                                 <tfoot>
                                     <tr style="font-weight: bold;">
                                         <td colspan="2" class="text-end"><strong>Total:</strong></td>
+                                        <td><strong>{{ $reportData->sum('total_quantity') }}</strong></td>
                                         <td><strong>{{ number_format($grandTotal, 0) }}</strong></td>
                                     </tr>
                                 </tfoot>

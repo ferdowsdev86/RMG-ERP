@@ -10,7 +10,7 @@ class ShipmentMonitoringController extends Controller
 {
     public function index(Request $request)
     {
-        $month = $request->get('month', date('Y-m'));
+        $month = $request->get('month') ?: date('Y-m');
         $fromDate = $request->get('from_date');
         $toDate = $request->get('to_date');
         $selectedUnitId = $request->get('selected_unit_id');
@@ -19,6 +19,16 @@ class ShipmentMonitoringController extends Controller
         $detailStyle = $request->get('detail_style');
         $detailOrder = $request->get('detail_order');
         $detailDes = $request->get('detail_des');
+
+        // Enforce mutually exclusive date filters:
+        // 1) If from+to are set, month must be cleared
+        // 2) If month is set, from/to must be cleared
+        if (!empty($fromDate) && !empty($toDate)) {
+            $month = null;
+        } elseif (!empty($month)) {
+            $fromDate = null;
+            $toDate = null;
+        }
 
         $unitPermissions = auth()->user()->unit_permissions();
         $unitsQuery = DB::table('hr_unit')
@@ -59,15 +69,33 @@ class ShipmentMonitoringController extends Controller
             ->whereIn('o.prod_unit', $unitPermissions);
 
         if (!empty($fromDate) && !empty($toDate)) {
-            $query->whereBetween('o.order_delivery_date', [$fromDate, $toDate]);
+            $query->whereDate('o.order_delivery_date', '>=', $fromDate)
+                ->whereDate('o.order_delivery_date', '<=', $toDate);
         } else {
-            $query->whereRaw("DATE_FORMAT(o.order_delivery_date, '%Y-%m') = ?", [$month]);
+            $monthParts = explode('-', $month);
+            $filterYear = isset($monthParts[0]) ? (int) $monthParts[0] : (int) date('Y');
+            $filterMonth = isset($monthParts[1]) ? (int) $monthParts[1] : (int) date('m');
+            $query->where('o.order_year', $filterYear)
+                ->where('o.order_month', $filterMonth);
         }
 
         $rows = $query->orderBy('o.order_delivery_date', 'asc')->get();
+        $orderIdsForSummary = collect($rows)->pluck('order_id')->filter()->unique()->values()->all();
+        $shipmentByOrderForSummary = collect([]);
+        if (count($orderIdsForSummary) > 0) {
+            $shipmentByOrderForSummary = DB::table('mbmcomm.export_child_po_info as ecpi')
+                ->select(
+                    'ecpi.mr_order_entry_order_id as order_id',
+                    DB::raw('SUM(COALESCE(ecpi.inv_qty, 0)) as ship_qty')
+                )
+                ->whereIn('ecpi.mr_order_entry_order_id', $orderIdsForSummary)
+                ->groupBy('ecpi.mr_order_entry_order_id')
+                ->get()
+                ->keyBy('order_id');
+        }
 
         $preferredUnitSequence = ['MBM' => 1, 'CEIL' => 2, 'AQL' => 3, 'GSL' => 4];
-        $summary = collect($rows)->groupBy('hr_unit_id')->map(function ($group) use ($preferredUnitSequence) {
+        $summary = collect($rows)->groupBy('hr_unit_id')->map(function ($group) use ($preferredUnitSequence, $shipmentByOrderForSummary) {
             $first = $group->first();
             $unitOrderSummary = $group
                 ->groupBy('order_id')
@@ -82,6 +110,9 @@ class ShipmentMonitoringController extends Controller
                         'pending_qty' => $pendingQty
                     ];
                 });
+            $unitShipmentQty = $group->pluck('order_id')->filter()->unique()->sum(function ($orderId) use ($shipmentByOrderForSummary) {
+                return (float) ($shipmentByOrderForSummary[$orderId]->ship_qty ?? 0);
+            });
 
             return (object) [
                 'unit_id' => $first->hr_unit_id,
@@ -89,6 +120,7 @@ class ShipmentMonitoringController extends Controller
                 'sequence' => $preferredUnitSequence[strtoupper($first->hr_unit_short_name ?? '')] ?? 999,
                 'buyer_count' => $group->pluck('b_id')->filter()->unique()->count(),
                 'order_qty' => (float) $unitOrderSummary->sum('order_qty'),
+                'shipment_qty' => (float) $unitShipmentQty,
                 'po_qty' => (float) $group->sum('po_qty'),
                 'po_not_updated_qty' => (float) $unitOrderSummary->sum('pending_qty')
             ];
@@ -252,7 +284,7 @@ class ShipmentMonitoringController extends Controller
 
     public function exportDetails(Request $request)
     {
-        $month = $request->get('month', date('Y-m'));
+        $month = $request->get('month') ?: date('Y-m');
         $fromDate = $request->get('from_date');
         $toDate = $request->get('to_date');
         $selectedUnitId = $request->get('selected_unit_id');
@@ -284,9 +316,14 @@ class ShipmentMonitoringController extends Controller
             ->whereIn('o.prod_unit', $unitPermissions);
 
         if (!empty($fromDate) && !empty($toDate)) {
-            $query->whereBetween('o.order_delivery_date', [$fromDate, $toDate]);
+            $query->whereDate('o.order_delivery_date', '>=', $fromDate)
+                ->whereDate('o.order_delivery_date', '<=', $toDate);
         } else {
-            $query->whereRaw("DATE_FORMAT(o.order_delivery_date, '%Y-%m') = ?", [$month]);
+            $monthParts = explode('-', $month);
+            $filterYear = isset($monthParts[0]) ? (int) $monthParts[0] : (int) date('Y');
+            $filterMonth = isset($monthParts[1]) ? (int) $monthParts[1] : (int) date('m');
+            $query->where('o.order_year', $filterYear)
+                ->where('o.order_month', $filterMonth);
         }
 
         $rows = $query->orderBy('o.order_delivery_date', 'asc')->get();

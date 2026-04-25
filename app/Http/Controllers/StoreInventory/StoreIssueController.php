@@ -3664,6 +3664,7 @@ class StoreIssueController extends Controller
                 )
                 ->leftJoin('mbm_store_inventory.st_requisition_details as srd', 'sr.id', '=', 'srd.requisition_id')
                 ->where('sr.delivery_status', '!=', 1)
+                ->where('sr.status', 1)
                 ->where('sr.unit_id', $ordClrExp[0])
                 ->when(!empty($os_order_id), function ($query) use ($os_order_id) {
                     return $query->where('sr.os_order_id', $os_order_id);
@@ -3812,7 +3813,7 @@ class StoreIssueController extends Controller
                         'keyval' => $roll['inv_id']
                     ];
                 }
-
+                // dd($groupReqRow);
                 if ($groupReqRow) {
                     $preparedIssueDetails[] = [
                         'detail' => [

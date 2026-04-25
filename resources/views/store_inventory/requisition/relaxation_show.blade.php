@@ -36,51 +36,120 @@
                                         </div>
                                     </div>
 
-                                    <div class="row mb-1" style="background-color: #eeeeee; border-radius: 5px;">
-                                        <div class="col-4">
-                                            <p><b>Buyer Name :</b>&nbsp;{{ $relaxation->buyer_name }}</p>
-                                            <p><b>Item : </b> &nbsp;{{ $relaxation->item_type == 1?'Fabric':'Accessories' }}</p>
-                                            <p><b>Challan : </b>&nbsp; 
-                                                @php
-                                                    $challans = collect($relaxation->challans)->pluck('challan_no')->unique()->toArray();
-                                                    $package = collect($relaxation->challans)->pluck('package')->unique()->toArray();
-                                                    echo implode(',', $challans);
-                                                @endphp
-                                            </p>
-                                            <p><b>Package : </b>&nbsp; 
-                                                @php
-                                                    echo implode(',', $package);
-                                                @endphp
-                                            </p>
-                                            @if($relaxation->category == 'requisition')
-                                            <p><b>Cutting Qty :</b> &nbsp;{{ $relaxation->cutting_qty }}</p>
-                                            <p><b>Gross Consumption:</b> &nbsp;{{ $relaxation->consumption }}</p>
-                                            @endif
-                                        </div>
-                                        <div class="col-5 text-center">
-                                            @if($relaxation->category == 'issue')
-                                            <p><b>Issue DATE :</b> {{ $relaxation->created_at }}</p>
-                                            <p><b>Issue#NO :</b> &nbsp;{{ $relaxation->issue_no }}</p>
-                                            <p><b>Issue Qty :</b> &nbsp;{{ $relaxation->issue_qty }}</p>
-                                            @endif
-                                        </div>
-                                        <div class="col-3 text-right">
-                                            <p><b>Requisition Date :</b> 
-                                                @if($relaxation->category == 'issue')
-                                                {{ $relaxation->requisition_date }}
-                                                @else
-                                                {{ $relaxation->created_at }}
-                                                @endif
-                                            </p>
-                                            <p><b>Requisition No:</b> &nbsp;{{ $relaxation->requisition_no }}</p>
-                                            
-                                            @if($relaxation->category == 'requisition')
-                                            <p><b>Required Qty :</b> &nbsp;{{ $relaxation->required_qty }}</p>
-                                            @endif
-                                            <p><b>Requisition Qty :</b> &nbsp;{{ $relaxation->requisition_qty }}</p>
-                                        </div>
-                                    </div>
+                                    <div class="row mb-1" style=" border-radius: 5px;">
+                                        @if($relaxation->category == 'issue')
+                                        <table class="table table-bordered table-sm w-100">
+                                            <tr>
+                                                <th width="20%">Buyer Name</th>
+                                                <td width="30%">{{ $relaxation->buyer_name }}</td>
+                                                <th width="20%">Item</th>
+                                                <td width="30%">{{ $relaxation->item_type == 1 ? 'Fabric' : 'Accessories' }}</td>
+                                                
+                                            </tr>
 
+                                            <tr>
+                                                <th width="20%">Requisition No</th>
+                                                <td>{{ $relaxation->requisition_no }}</td>
+
+                                                <th>Requisition Date</th>
+                                                <td>
+                                                    @if($relaxation->category == 'issue')
+                                                        {{ $relaxation->requisition_date }}
+                                                    @else
+                                                        {{ $relaxation->created_at }}
+                                                    @endif
+                                                </td>
+                                            </tr>
+
+                                            <tr>
+                                                <th>Issue No</th>
+                                                <td>{{ $relaxation->issue_no }}</td>
+                                                <th>Issue Date</th>
+                                                <td>{{ $relaxation->created_at }}</td>
+                                            </tr>
+                                            <tr>
+                                                <th>Cutting Qty</th>
+                                                <td>{{ $relaxation->cutting_qty }}</td>
+
+                                                <th>Gross Consumption</th>
+                                                <td>{{ $relaxation->consumption }}</td>
+                                            </tr>
+
+                                            <tr>
+                                                
+                                                <th>Requisition Qty</th>
+                                                <td>{{ $relaxation->requisition_qty }}</td>
+                                                <th>Issue Qty</th>
+                                                <td>{{ $relaxation->issue_qty }}</td>
+                                            </tr>
+
+                                            <tr>
+                                                <th>Order No</th>
+                                                <td>{{ $relaxation->order_code }}</td>
+                                                <th>Employee</th>
+                                                <td>{{ $relaxation->employee_name }}</td>
+                                            
+                                            </tr>
+                                            <tr>
+                                                <th>Floor</th>
+                                                <td>{{ $relaxation->hr_floor_name }}</td>
+                                                <td colspan="2"></td>
+                                            </tr>
+                                        </table>
+                                        @else
+                                        <table class="table table-bordered table-sm w-100">
+                                            <tbody>
+                                                <tr>
+                                                    <td><b>Buyer</b></td>
+                                                    <td> {{$relaxation->buyer_name}}</td>
+                                                    <td><b>Item</b></td>
+                                                    <td> {{ $relaxation->item_type == 1?'Fabric':'Accessories' }}</td>
+                                                </tr>
+                                                <tr>
+                                                    <td><b>Requisition No</b></td>
+                                                    <td> {{$relaxation->requisition_no}}</td>
+                                                    <td><b>Requisition Date</b></td>
+                                                    <td> {{ $relaxation->requisition_date }}</td>
+                                                </tr>
+                                                <tr>
+                                                    <td><b>CPM ID</b></td>
+                                                    <td> {{$relaxation->cpm_id}}</td>
+                                                    <td><b>Order No.</b></td>
+                                                    <td> {{ $relaxation->order_code }}</td>
+                                                </tr>
+                                                <tr>
+                                                    <td><b>Color</b></td>
+                                                    @php
+                                                        $colors = json_decode($relaxation->color_data,true);
+                                                    @endphp
+                                                    <td> {{ !empty($relaxation->color_data)
+                                                            ? implode(', ', collect($colors)->map(function ($q) {
+                                                                return $q['clr_addt_name']
+                                                                    ? "{$q['clr_name']} ({$q['clr_addt_name']})"
+                                                                    : $q['clr_name'];
+                                                            })->toArray())
+                                                            : null
+                                                        }}</td>
+                                                    <td><b>Order Qty</b></td>
+                                                    <td> {{ $relaxation->order_qty }}</td>
+                                                </tr>
+                                                <tr>
+                                                    <td><b>Cutting Qty</b></td>
+                                                    <td> {{$relaxation->cutting_qty}}</td>
+                                                    <td><b>Gross Consumption</b></td>
+                                                    <td> {{ $relaxation->consumption }}</td>
+                                                </tr>
+                                                <tr>
+                                                    <td><b>Requisition Qty</b></td>
+                                                    <td class="text-success font-weight-bold"> {{$relaxation->requisition_qty}}</td>
+                                                    <td colspan="2"></td>
+                                                </tr>
+                                            </tbody>
+                                        </table>
+                                        @endif
+                                        
+                                    </div>
+                                   @if(count($relaxation->rolls) > 0)
                                     <div class="row web-view ">
                                         <div class="col-12" style="padding:0px; margin:0px;">
                                             <!-- <div class="table-responsive" > -->
@@ -90,8 +159,11 @@
                                                         <th class="text-center" style="width: 5% !important;">
                                                             SL&nbsp;No
                                                         </th>
-                                                        <th class="text-center" style="width: 7% !important;">
-                                                            Order No
+                                                        <th class="text-center" style="width: 15% !important;">
+                                                            Challan No
+                                                        </th>
+                                                        <th class="text-center" style="width: 15% !important;">
+                                                            Package
                                                         </th>
                                                         <th class="text-center" style="width: 15% !important;">
                                                             Color Name
@@ -110,6 +182,12 @@
                                                         <th class="text-center" style="width: 7% !important;">
                                                             B/Width
                                                         </th>
+                                                        <th class="text-center" style="width: 7% !important;">
+                                                            Bin No
+                                                        </th>
+                                                        <th class="text-center" style="width: 7% !important;">
+                                                            Warehouse
+                                                        </th>
                                                         
                                                         <th class="text-center" style="width: 7% !important;">
                                                             Status
@@ -121,33 +199,17 @@
                                                 <tbody >
                                                     @php $i =0; @endphp
                                                     @foreach($relaxation->rolls as $roll)
-                                                    <tr>
+                                                    <tr style="text-align:center;">
                                                         <td> {{ ++$i }}</td>
-                                                        @if($relaxation->category == 'requisition' && $relaxation->order_code)
-                                                        <td>{{ $relaxation->order_code }}</td>
-                                                        @else
-                                                        @if ($roll->gi_order_code == $roll->order_code)
-                                                            <td> {{ $roll->order_code }} </td>
-                                                        @else
-                                                            <td title="Gate In order -> Assigned Order"> {{ $roll->gi_order_code }} <i class="las la-arrow-right"></i> {{ $roll->order_code }} </td>
-                                                        @endif
-                                                        @endif
-                                                        
-                                                        @if($relaxation->category == 'requisition' && $roll->clr_name)
-                                                        <td>{{ $roll->clr_name }}</td>
-                                                        @else
-                                                            @if ($roll->gi_clr_name == $roll->aw_clr_name)
-                                                                <td> {{ $roll->gi_clr_name }} </td>
-                                                            @else
-                                                                <td title="Gate In Color -> Assigned Color"> {{ $roll->gi_clr_name }} <i class="las la-arrow-right"></i> {{ $roll->aw_clr_name }} </td>
-                                                            @endif
-                                                        @endif
-
-                                                        <!-- <td> {{ $roll->clr_name }}</td> -->
+                                                        <td>{{ $roll->challan_no }}</td>
+                                                        <td>{{ $roll->package }}</td>
+                                                        <td style="white-space:nowrap;">{{ $roll->clr_name }}</td>
                                                         <td> {{ $roll->roll_no }}</td>
                                                         <td> {{ $roll->sup_roll_no }}</td>
                                                         <td> {{ $roll->qty }}</td>
                                                         <td> {{ $roll->inv_width }}</td>
+                                                        <td> {{ $roll->bin_name }}</td>
+                                                        <td> {{ $roll->warehouse_name }}</td>
                                                         <td>
                                                             @if($roll->status == 1)
                                                             Request for requisition
@@ -161,10 +223,11 @@
                                             </table>
                                         </div>
                                         <div class="col-12">
-                                            <h5 class="fwb">Remarks: {{ $relaxation->remarks }}</h5>
+                                            <p class="fwb">Remarks: {{ $relaxation->remarks }}</p>
                                         </div>
                                     </div>
-
+                                    @endif
+                                     @if($relaxation->category == 'issue')
                                     <div class="row">
                                         <div class="col">
                                             <div class="print-bottom-part">
@@ -217,6 +280,7 @@
                                             </div>
                                         </div>
                                     </div>
+                                    @endif
                                 </div>
                             </div>
                         </div>

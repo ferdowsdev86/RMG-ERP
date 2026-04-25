@@ -9559,7 +9559,7 @@ class GateIn2InventoryController extends Controller
                     continue;
                 }
                 if(in_array($roll_no, $this->laysheetRolls) || $stInv->buyer_id != $order['mr_buyer_b_id']){
-                    $new_roll_no = (int) $roll_no.'01';
+                    $new_roll_no = (int) ($roll_no . '01');
                     $newRolls[] = $new_roll_no;
                     $new_stInv = $stInv->replicate();
                     $new_stInv->order_id = $order_id;
@@ -10433,160 +10433,196 @@ class GateIn2InventoryController extends Controller
                 throw new UserDisplayableException('Roll required!');
             }
 
-            // if (!$request->has('stock_id')) {
-            //     throw new UserDisplayableException('There is no stock');
-            // }
 
             $rolls = $request->rolls;
 
             $rolls = collect($rolls)->pluck('roll')->unique()->toArray();
 
-            $inventory = DB::table('mbm_store_inventory.st_inventory')->select('*')->whereIn('roll', $rolls)->get();
+            $stInventory = StInventory::whereIn('roll', $rolls)->whereColumn('qty', '<>', 'remaining_qty')->where('remaining_qty', '>', 0)->lockForUpdate()->get()->keyBy('roll');
+            $fabricColorRolls = FabricColorRoll::whereIn('roll_no', $rolls)->lockForUpdate()->get()->keyBy('roll_no');
+            $beforeSnapshotstInventory = $stInventory->map(fn($m) => clone $m)->keyBy('roll');
+            $beforeSnapshotfabricColorRolls = $fabricColorRolls->map(fn($m) => clone $m)->keyBy('roll_no');
+            $new_rolls = [];
+            $inv_deleted_rolls = [];
+            $inv_updated_rolls = [];
+            if($stInventory->isNotEmpty())
+            {
+                foreach($stInventory as $roll_no =>  $inventory)
+                {
+                    $fcr = $fabricColorRolls[$roll_no] ?? null;
+                    if($fcr)
+                    {
+                        $new_roll_no            = (int) ($fcr->roll_no . '01');
+                        $new_rolls[]            = $new_roll_no;
+                        $new_fcr                = $fcr->replicate();
+                        $new_fcr->roll_no       = $new_roll_no;
+                        $new_fcr->inv_yds       = $inventory->remaining_qty;
+                        $new_fcr->act_yds       = $inventory->remaining_qty;
+                        $new_fcr->inv_mtr       = round($inventory->remaining_qty * 0.9144, 2);
+                        $new_fcr->ref_fcr_id    = $fcr->id;
+                        $new_fcr->ref_inv_yds   = $fcr->inv_yds;
+                        $new_fcr->ref_act_yds   = $fcr->act_yds;
+                        $new_fcr->created_at    = now(); 
+                        $new_fcr->created_by    = auth()->id();
+                        $new_fcr->save();
 
-            $_deletableRolls = [];               //
-            $_nonDeletableRolls = [];
-            $inventory->map(function ($_inventory) use (&$_deletableRolls, &$_nonDeletableRolls) {
-                if ((float)$_inventory->qty == (float)$_inventory->remaining_qty) { // safe to unbin thus, safe to delete the roll from st_inventory
-                    $_deletableRolls[] = $_inventory->roll;
+                        $fcr->inv_yds =  $inventory->issued_qty > 0 ?  $inventory->issued_qty :  $inventory->qty;
+                        $fcr->act_yds =  $fcr->inv_yds;
+                        $fcr->inv_mtr = round($fcr->inv_yds * 0.9144, 2);
+                        $fcr->updated_at = now();
+                        $fcr->updated_by = auth()->id();
+                        $fcr->save();
+                    }
+                    if($inventory->issued_qty > 0)
+                    {
+                        $inv_updated_rolls[] = $inventory;
+                        $inventory->qty = $inventory->issued_qty;
+                        $inventory->remaining_qty = 0;
+                        $inventory->updated_at = now();
+                        $inventory->updated_by = auth()->id();
+                        $inventory->save();
+                    }else{
+                        $inv_deleted_rolls[] = $inventory;
+                        $inventory->delete();
+                    }
                 }
-
-                if ((float)$_inventory->qty != (float)$_inventory->remaining_qty) { // this roll will not be deleted and go the the new process where new roll has been created
-                    $_nonDeletableRolls[] = $_inventory->roll;
-                }
-            });
-
-            if (count($_deletableRolls) > 0) {
-                DB::table('mbm_store_inventory.st_inventory')->whereIn('roll', $_deletableRolls)->delete();
+            }else{
+                throw new UserDisplayableException('No roll found for the given rolls with remaining quantity!');
             }
 
-            if (count($_nonDeletableRolls) > 0) {
-                // find the fabric_color_rolls id
-                $fabricColorRollIdsKeyByRoll = DB::table("mbm_store_inventory.fabric_color_rolls")->select('*')->whereIn("roll_no", $_nonDeletableRolls)->get()->keyBy('roll_no');
-                // dd($fabricColorRollIdsKeyByRoll->_binable);
-
-                $inventoryKeyByRoll = $inventory->keyBy('roll');
-
-                $newInsertingRolls = [];
-                collect($_nonDeletableRolls)->map(function ($roll) use ($inventoryKeyByRoll, &$fabricColorRollIdsKeyByRoll, &$newInsertingRolls) {
-                    // $remainingQty = (float)$inventoryKeyByRoll[$roll]->remaining_qty;
-                    // $fabricColorRollId = $fabricColorRollIdsKeyByRoll[$roll];
-
-                    // // update remainig qty as div_yds on mother roll
-                    // DB::table("mbm_store_inventory.fabric_color_rolls")->where('id', $fabricColorRollId)->update([
-                    //     'div_yds' => $remainingQty
-                    // ]);
-
-                    if (!isset($inventoryKeyByRoll[$roll]) || !isset($fabricColorRollIdsKeyByRoll[$roll])) {
-                        throw new Exception("Roll not found in inventory or fabric color roll IDs.");
-                    }
-
-                    $remainingQty = (float) ($inventoryKeyByRoll[$roll]->remaining_qty ?? 0.0);
-                    $fabricColorRollId = (int) ($fabricColorRollIdsKeyByRoll[$roll]->id);
-                    // dd($fabricColorRollId);
-
-                    // Debugging (Remove this after confirming the correct value)
-                    if (!$fabricColorRollId) {
-                        throw new Exception("Invalid fabricColorRollId: " . json_encode($fabricColorRollIdsKeyByRoll[$roll]));
-                    }
-
-                    // Update remaining qty as div_yds on mother roll
-                    DB::table("mbm_store_inventory.fabric_color_rolls")
-                        ->where('id', $fabricColorRollId)
-                        ->update(['div_yds' => $remainingQty]);
-
-                    // create new fabric color rolls
-                    $insertableData = (array) $fabricColorRollIdsKeyByRoll[$roll]; // Convert object to array
-                    $insertableData['roll_no'] = $insertableData['roll_no'] . '01';
-
-                    $newInsertingRolls[] = $insertableData['roll_no'] . '01';
-
-                    $insertableData['inv_yds'] = $remainingQty;
-                    $insertableData['inv_mtr'] = $remainingQty + 0.9144;
-                    $insertableData['ref_fcr_id'] = $fabricColorRollId;
-
-                    // unset($fabricColorRollIdsKeyByRoll->_binable);
-                    unset($insertableData['id']); // Remove 'id' if necessary
-                    // dd($insertableData);
-
-                    DB::table("mbm_store_inventory.fabric_color_rolls")->insert($insertableData);
-
-                    // $insertableData = $fabricColorRollIdsKeyByRoll[$roll];
-                    // $insertableData->roll_no = $insertableData->roll_no . '01';
-                    // $insertableData->inv_yds = $remainingQty;
-                    // $insertableData->inv_mtr = $remainingQty + 0.9144;
-                    // $insertableData->ref_fcr_id = $fabricColorRollId;
-                    // unset($insertableData->id);
-
-                    // DB::table("mbm_store_inventory.fabric_color_rolls")->insert($insertableData);
-                });
-
-                $rolls = array_merge($_nonDeletableRolls, $newInsertingRolls);
-                $mutateFabricColorRolls = DB::table("mbm_store_inventory.fabric_color_rolls")->select('*')->whereIn("roll_no", $rolls)->get()->keyBy('roll_no');
-
-                TableActivityLog::createLog($operationId, FabricColorRoll::class, 'Inventory', 'Roll', $mutateFabricColorRolls, $fabricColorRollIdsKeyByRoll, 'roll_no', ['description' => 'New roll created, due to unbin operation']);
-
-                // instead of deletion update the remaining qty as 0 and mark ase 6 [dedicate to this case senario]
-                DB::table('mbm_store_inventory.st_inventory')->whereIn('roll', $_nonDeletableRolls)->update([
-                    'remaining_qty' => 0,
-                    'roll_stage' => 6
-                ]);
+            $stInventoryAfter = StInventory::whereIn('roll', $rolls)->get()->keyBy('roll');
+            $fabricColorRollsAfter = FabricColorRoll::whereIn('roll_no', $rolls)->get()->keyBy('roll_no');
+            $fabricColorRollsNew = FabricColorRoll::whereIn('roll_no', $new_rolls)->get()->keyBy('roll_no');
+            TableActivityLog::createLog($operationId, FabricColorRoll::class, 'Roll', 'Roll', $fabricColorRollsAfter, $beforeSnapshotfabricColorRolls, 'roll_no', ['description' => 'Roll updated due to unbin operation']);
+            TableActivityLog::createLog($operationId, FabricColorRoll::class, 'Roll', 'Roll', $fabricColorRollsNew, [], 'roll_no', ['description' => 'New roll created, due to unbin operation']);
+            if(count($inv_deleted_rolls) > 0)
+            {
+               TableActivityLog::createLog($operationId, StInventory::class, 'Inventory', 'Roll',[], $inv_deleted_rolls, 'roll', ['description' => 'Roll deleted due to Unbin Operation.']);
             }
-            $mutateInventory = DB::table('mbm_store_inventory.st_inventory')->select('*')->whereIn('roll', $rolls)->get();
-            TableActivityLog::createLog($operationId, StInventory::class, 'Inventory', 'Roll', $mutateInventory, $inventory, 'roll', ['description' => 'Roll deleted due to Unbin Operation.']);
+            if(count($inv_updated_rolls) > 0)
+            {
+               TableActivityLog::createLog($operationId, StInventory::class, 'Inventory', 'Roll', $stInventoryAfter,$beforeSnapshotstInventory, 'roll', ['description' => 'Roll updated due to Unbin Operation.']);
+            }
 
-            // dd($_deletableRolls, $_nonDeletableRolls);
+            // $inventory = DB::table('mbm_store_inventory.st_inventory')->select('*')->whereIn('roll', $rolls)->get();
 
-            // INITIAL INVENTORY INFO
-            // $initialInventoryInfo = $inventory->keyBy('id');
+            // $_deletableRolls = [];               //
+            // $_nonDeletableRolls = [];
+            // $inventory->map(function ($_inventory) use (&$_deletableRolls, &$_nonDeletableRolls) {
+            //     if ((float)$_inventory->qty == (float)$_inventory->remaining_qty) { // safe to unbin thus, safe to delete the roll from st_inventory
+            //         $_deletableRolls[] = $_inventory->roll;
+            //     }
 
-            // Stock Reduction | START
-            $redusableStock = $inventory->sum('remaining_qty');
+            //     if ((float)$_inventory->qty != (float)$_inventory->remaining_qty) { // this roll will not be deleted and go the the new process where new roll has been created
+            //         $_nonDeletableRolls[] = $_inventory->roll;
+            //     }
+            // });
 
-            $rollCollections = collect($request->rolls);
-            // DB::enableQueryLog();
-            $stocks = DB::table('mbm_store_inventory.st_stocks')
-                        ->whereIn('order_id', $rollCollections->pluck('order_id')->unique()->toArray())
-                        ->whereIn('art_id', $rollCollections->pluck('art_id')->unique()->toArray())
-                        ->whereIn('item_id', $rollCollections->pluck('item_id')->unique()->toArray())
-                        ->whereIn('clr_id', $rollCollections->pluck('clr_id')->unique()->toArray())
-                        ->where('unit_id', (int) $request->unit_id)
-                        ->get();
-
-            $stock = $stocks->first();
-
-            // $orderId = $rollCollections->pluck('order_id')->unique()->toArray();
-            // $clrId = $rollCollections->pluck('clr_id')->unique()->toArray();
-            // $artId = $rollCollections->pluck('art_id')->unique()->toArray();
-            // $itemId = $rollCollections->pluck('item_id')->unique()->toArray();
-            // $unitId = $request->unit_id;
-
-            // if (is_null($stock)) {
-            //     $this->_createNewStockByOrdClrArtItmUnit($orderId, $clrId, $artId, $itemId, $unitId);
+            // if (count($_deletableRolls) > 0) {
+            //     DB::table('mbm_store_inventory.st_inventory')->whereIn('roll', $_deletableRolls)->delete();
             // }
-            // dd($rollCollections, $stock);
-            // dd(DB::getQueryLog(), $stocks);
 
-            // $stock = DB::table('mbm_store_inventory.st_stocks')->select('*')->where('id', $request->stock_id);
+            // if (count($_nonDeletableRolls) > 0) {
+            //     // find the fabric_color_rolls id
+            //     $fabricColorRollIdsKeyByRoll = DB::table("mbm_store_inventory.fabric_color_rolls")->select('*')->whereIn("roll_no", $_nonDeletableRolls)->get()->keyBy('roll_no');
+            //     // dd($fabricColorRollIdsKeyByRoll->_binable);
 
-            // // INITIAL STOCK
-            // // $initialStock = $stock->get()->keyBy('id');
+            //     $inventoryKeyByRoll = $inventory->keyBy('roll');
 
-            // $stock = $stock->first();
+            //     $newInsertingRolls = [];
+            //     collect($_nonDeletableRolls)->map(function ($roll) use ($inventoryKeyByRoll, &$fabricColorRollIdsKeyByRoll, &$newInsertingRolls) {
+            //         // $remainingQty = (float)$inventoryKeyByRoll[$roll]->remaining_qty;
+            //         // $fabricColorRollId = $fabricColorRollIdsKeyByRoll[$roll];
 
-            $initialStockQuery = DB::table("mbm_store_inventory.st_stocks")->where("id", $stock->id)->get();
-            DB::table('mbm_store_inventory.st_stocks')->where('id', $stock->id)->update([
-                'qty' => (float)$stock->qty - (float)$redusableStock,
-                'receive_qty' => (float)$stock->qty - (float)$redusableStock,
-            ]);
-            $mutateStockQuery = DB::table("mbm_store_inventory.st_stocks")->where("id", $stock->id)->get();
+            //         // // update remainig qty as div_yds on mother roll
+            //         // DB::table("mbm_store_inventory.fabric_color_rolls")->where('id', $fabricColorRollId)->update([
+            //         //     'div_yds' => $remainingQty
+            //         // ]);
 
-            TableActivityLog::createLog($operationId, StInventory::class, 'Stock', 'Roll', $mutateStockQuery, $initialStockQuery, 'id', ['description' => 'Stock Update Due to Unbin Operation.']);
+            //         if (!isset($inventoryKeyByRoll[$roll]) || !isset($fabricColorRollIdsKeyByRoll[$roll])) {
+            //             throw new Exception("Roll not found in inventory or fabric color roll IDs.");
+            //         }
+
+            //         $remainingQty = (float) ($inventoryKeyByRoll[$roll]->remaining_qty ?? 0.0);
+            //         $fabricColorRollId = (int) ($fabricColorRollIdsKeyByRoll[$roll]->id);
+            //         // dd($fabricColorRollId);
+
+            //         // Debugging (Remove this after confirming the correct value)
+            //         if (!$fabricColorRollId) {
+            //             throw new Exception("Invalid fabricColorRollId: " . json_encode($fabricColorRollIdsKeyByRoll[$roll]));
+            //         }
+
+            //         // Update remaining qty as div_yds on mother roll
+            //         DB::table("mbm_store_inventory.fabric_color_rolls")
+            //             ->where('id', $fabricColorRollId)
+            //             ->update(['div_yds' => $remainingQty]);
+
+            //         // create new fabric color rolls
+            //         $insertableData = (array) $fabricColorRollIdsKeyByRoll[$roll]; // Convert object to array
+            //         $insertableData['roll_no'] = $insertableData['roll_no'] . '01';
+
+            //         $newInsertingRolls[] = $insertableData['roll_no'] . '01';
+
+            //         $insertableData['inv_yds'] = $remainingQty;
+            //         $insertableData['inv_mtr'] = $remainingQty + 0.9144;
+            //         $insertableData['ref_fcr_id'] = $fabricColorRollId;
+
+            //         // unset($fabricColorRollIdsKeyByRoll->_binable);
+            //         unset($insertableData['id']); // Remove 'id' if necessary
+            //         // dd($insertableData);
+
+            //         DB::table("mbm_store_inventory.fabric_color_rolls")->insert($insertableData);
+
+            //         // $insertableData = $fabricColorRollIdsKeyByRoll[$roll];
+            //         // $insertableData->roll_no = $insertableData->roll_no . '01';
+            //         // $insertableData->inv_yds = $remainingQty;
+            //         // $insertableData->inv_mtr = $remainingQty + 0.9144;
+            //         // $insertableData->ref_fcr_id = $fabricColorRollId;
+            //         // unset($insertableData->id);
+
+            //         // DB::table("mbm_store_inventory.fabric_color_rolls")->insert($insertableData);
+            //     });
+
+            //     $rolls = array_merge($_nonDeletableRolls, $newInsertingRolls);
+            //     $mutateFabricColorRolls = DB::table("mbm_store_inventory.fabric_color_rolls")->select('*')->whereIn("roll_no", $rolls)->get()->keyBy('roll_no');
+
+            //     TableActivityLog::createLog($operationId, FabricColorRoll::class, 'Inventory', 'Roll', $mutateFabricColorRolls, $fabricColorRollIdsKeyByRoll, 'roll_no', ['description' => 'New roll created, due to unbin operation']);
+
+            //     // instead of deletion update the remaining qty as 0 and mark ase 6 [dedicate to this case senario]
+            //     DB::table('mbm_store_inventory.st_inventory')->whereIn('roll', $_nonDeletableRolls)->update([
+            //         'remaining_qty' => 0,
+            //         'roll_stage' => 6
+            //     ]);
+            // }
+            // $mutateInventory = DB::table('mbm_store_inventory.st_inventory')->select('*')->whereIn('roll', $rolls)->get();
+            // TableActivityLog::createLog($operationId, StInventory::class, 'Inventory', 'Roll', $mutateInventory, $inventory, 'roll', ['description' => 'Roll deleted due to Unbin Operation.']);
+
+            // $redusableStock = $inventory->sum('remaining_qty');
+
+            // $rollCollections = collect($request->rolls);
+
+            // $stocks = DB::table('mbm_store_inventory.st_stocks')
+            //             ->whereIn('order_id', $rollCollections->pluck('order_id')->unique()->toArray())
+            //             ->whereIn('art_id', $rollCollections->pluck('art_id')->unique()->toArray())
+            //             ->whereIn('item_id', $rollCollections->pluck('item_id')->unique()->toArray())
+            //             ->whereIn('clr_id', $rollCollections->pluck('clr_id')->unique()->toArray())
+            //             ->where('unit_id', (int) $request->unit_id)
+            //             ->get();
+
+            // $stock = $stocks->first();
+
+            // $initialStockQuery = DB::table("mbm_store_inventory.st_stocks")->where("id", $stock->id)->get();
+            // DB::table('mbm_store_inventory.st_stocks')->where('id', $stock->id)->update([
+            //     'qty' => (float)$stock->qty - (float)$redusableStock,
+            //     'receive_qty' => (float)$stock->qty - (float)$redusableStock,
+            // ]);
+            // $mutateStockQuery = DB::table("mbm_store_inventory.st_stocks")->where("id", $stock->id)->get();
+
+            // TableActivityLog::createLog($operationId, StInventory::class, 'Stock', 'Roll', $mutateStockQuery, $initialStockQuery, 'id', ['description' => 'Stock Update Due to Unbin Operation.']);
 
             DB::commit();
-            // DB::rollback();
-
             return response()->json(['message' => 'Roll moved to inprocess', 'data' => [
-                'redusable_stock' => $redusableStock
+                'redusable_stock' => $stInventoryAfter->sum('remaining_qty'),
             ]], 200);
         } catch (Exception $exception) {
             DB::rollback();

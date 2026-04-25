@@ -882,7 +882,10 @@
                                                                                 (availableColumn[categoryName].find(({ name }) => name === 'Inventory'))?.isVisible ||
                                                                                 (availableColumn[categoryName].find(({ name }) => name === 'Stock'))?.isVisible ||
                                                                                 (availableColumn[categoryName].find(({ name }) => name === 'Liability'))?.isVisible ||
-                                                                                (availableColumn[categoryName].find(({ name }) => name === 'Leftover'))?.isVisible)">
+                                                                                (availableColumn[categoryName].find(({ name }) => name === 'Leftover'))?.isVisible || 
+                                                                                (availableColumn[categoryName].find(({ name }) => name === 'Receive'))?.isVisible || 
+                                                                                (availableColumn[categoryName].find(({ name }) => name === 'Relaxation'))?.isVisible || 
+                                                                                (availableColumn[categoryName].find(({ name }) => name === 'Issue'))?.isVisible)">
                                                                     <tr>
                                                                         <td :colspan="Number((availableColumn[categoryName].find(({ name }) => name === 'Serial'))?.isVisible) +
                                                                                     Number((availableColumn[categoryName].find(({ name }) => name === 'Buyer'))?.isVisible) +

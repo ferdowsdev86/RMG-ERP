@@ -4,38 +4,82 @@
 @push('css')
 <style>
     .sm-wrap { padding: 6px; }
-    .sm-title {
-        background: linear-gradient(135deg, #0f8f9d 0%, #17a9bc 100%);
-        color: #ffffff;
-        border-radius: 14px;
-        padding: 14px 18px;
-        box-shadow: 0 8px 24px rgba(15, 143, 157, .32);
-        margin-bottom: 14px;
-    }
-    .sm-title h4 { margin: 0; font-weight: 700; letter-spacing: .2px; }
-    .sm-title small { color: rgba(255,255,255,.9) !important; }
 
     .sm-card {
-        border: 1px solid #e5e7eb;
-        border-radius: 14px;
-        box-shadow: 0 4px 14px rgba(15, 23, 42, .06);
+        border: 1px solid #d6eaf0;
+        border-radius: 16px;
+        box-shadow: 0 10px 28px rgba(13, 139, 157, .12), 0 2px 8px rgba(15, 23, 42, .06);
         overflow: hidden;
+        background: linear-gradient(180deg, #ffffff 0%, #fbfeff 100%);
     }
     .sm-card .card-body { padding: 14px 16px; }
+    .sm-filter {
+        position: relative;
+    }
+    .sm-filter::before {
+        content: '';
+        position: absolute;
+        left: 0;
+        right: 0;
+        top: 0;
+        height: 4px;
+        background: linear-gradient(90deg, #0d8b9d 0%, #13a3ba 50%, #22c55e 100%);
+    }
+    .sm-filter::after {
+        content: '';
+        position: absolute;
+        left: 16px;
+        right: 16px;
+        top: 54px;
+        height: 0px;
+        background: linear-gradient(90deg, rgba(13, 139, 157, .28) 0%, rgba(19, 163, 186, .18) 50%, rgba(34, 197, 94, .22) 100%);
+    }
 
     .sm-filter .form-control {
         border-radius: 10px;
         border-color: #dbe3ea;
-        height: 34px;
-        font-size: 12px;
+        height: 40px;
+        font-size: 14px;
+        font-weight: 600;
+        background: #ffffff;
+        color: #111827;
     }
-    .sm-filter label { font-size: 11px; font-weight: 700; color: #374151; }
+    .sm-filter label { font-size: 13px; font-weight: 800; color: #1f2937; margin-bottom: 6px; }
+    .sm-filter .form-control:focus {
+        border-color: #13a3ba;
+        box-shadow: 0 0 0 0.15rem rgba(19, 163, 186, .15);
+    }
     .sm-btn {
         border-radius: 10px;
-        height: 34px;
-        font-size: 12px;
-        font-weight: 700;
+        height: 40px;
+        font-size: 14px;
+        font-weight: 800;
         letter-spacing: .2px;
+        background: #0b73c8;
+        border: 1px solid #0b73c8;
+        color: #ffffff;
+    }
+    .sm-filter-title {
+        margin: 0 0 10px;
+        font-size: 24px;
+        font-weight: 800;
+        letter-spacing: .3px;
+        line-height: 1.02;
+        color: #0d8b9d;
+        position: relative;
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+    }
+    .sm-filter-title::after {
+        content: '';
+        display: inline-block;
+        width: 58px;
+        height: 4px;
+        border-radius: 8px;
+        background: linear-gradient(90deg, #0d8b9d 0%, #13a3ba 60%, #22c55e 100%);
+        box-shadow: 0 2px 8px rgba(13, 139, 157, .28);
+        margin-top: 2px;
     }
 
     .sm-unit-card {
@@ -60,18 +104,150 @@
     .sm-unit-name { font-weight: 700; color: #0f172a; }
     .sm-metric { font-size: 12px; color: #475569; }
     .sm-metric strong { color: #0f172a; }
+    .sm-unit-card .card-body {
+        padding: 10px 12px !important;
+    }
+    .sm-unit-head {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        margin-bottom: 8px;
+    }
+    .sm-unit-grid {
+        display: grid;
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        gap: 8px;
+    }
+    .sm-unit-kpi {
+        background: rgba(255, 255, 255, .72);
+        border: 1px solid rgba(148, 163, 184, .22);
+        border-radius: 8px;
+        padding: 6px 6px;
+        text-align: center;
+    }
+    .sm-unit-kpi .k {
+        display: block;
+        font-size: 10px;
+        font-weight: 700;
+        color: #64748b;
+        line-height: 1;
+        margin-bottom: 4px;
+    }
+    .sm-unit-kpi .v {
+        display: block;
+        font-size: 13px;
+        font-weight: 800;
+        color: #0f172a;
+        line-height: 1.1;
+    }
+    .sm-unit-kpi.sm-unit-kpi-percent .v {
+        color: #0b73c8;
+    }
 
     .sm-details-head {
-        background: linear-gradient(90deg, #0f8f9d 0%, #17a9bc 100%);
-        border-bottom: 1px solid #0d7f8b;
+        background: linear-gradient(90deg, #0d8b9d 0%, #13a3ba 100%);
+        border-bottom: 1px solid #0b7f8f;
         color: #ffffff;
-        font-size: 13px;
+        font-size: 12px;
         font-weight: 700;
+        padding: 8px 12px;
+        min-height: 38px;
+        align-items: center;
     }
-    .sm-details-head .text-muted { color: rgba(255,255,255,.9) !important; }
+    .sm-details-title {
+        font-size: 15px;
+        font-weight: 700;
+        letter-spacing: .15px;
+        line-height: 1.1;
+    }
+    .sm-details-head .text-muted { color: rgba(255,255,255,.92) !important; }
+    .sm-summary-text {
+        font-size: 13px !important;
+        font-weight: 600;
+        color: rgba(255,255,255,.95) !important;
+        line-height: 1.1;
+    }
+    .sm-summary-text strong {
+        font-size: 15px;
+        font-weight: 700;
+        color: #ffffff;
+    }
 
     .sm-table-wrap { max-height: 68vh; overflow: auto; }
     .sm-table { font-size: 11px; margin-bottom: 0; }
+    .sm-details-filter-mini {
+        padding: 8px 12px !important;
+    }
+    .sm-details-filter-mini label {
+        font-size: 11px !important;
+        margin-bottom: 4px !important;
+    }
+    .sm-details-filter-mini .form-control {
+        height: 34px !important;
+        font-size: 12px !important;
+        padding-top: 4px;
+        padding-bottom: 4px;
+    }
+    .sm-inline-filter-bar {
+        display: grid;
+        grid-template-columns: 90px 1fr 90px 1fr 90px 1fr 90px 1fr auto;
+        gap: 0;
+        border: 1px solid #cfd4da;
+        background: #dcdcdc;
+        align-items: stretch;
+    }
+    .sm-inline-filter-cell {
+        border-right: 1px solid #c0c6ce;
+        padding: 4px 8px;
+        min-height: 34px;
+        display: flex;
+        align-items: center;
+        background: #e5e5e5;
+        font-size: 13px;
+        font-weight: 700;
+        color: #101010;
+        white-space: nowrap;
+    }
+    .sm-inline-filter-value {
+        background: #f4f4f4;
+        padding: 0 6px;
+    }
+    .sm-inline-filter-value select {
+        width: 100%;
+        height: 30px !important;
+        border: 0 !important;
+        border-radius: 0 !important;
+        background: transparent !important;
+        box-shadow: none !important;
+        padding: 0 4px;
+        font-size: 14px !important;
+        font-weight: 600;
+        color: #111;
+    }
+    .sm-inline-filter-actions {
+        border-right: 0;
+        background: #f4f4f4;
+        justify-content: center;
+        min-width: 120px;
+    }
+    .sm-inline-filter-actions .btn {
+        height: 28px;
+        font-size: 12px;
+        font-weight: 700;
+        border-radius: 6px;
+        padding: 0 10px;
+    }
+    @media (max-width: 1199px) {
+        .sm-inline-filter-bar {
+            grid-template-columns: 90px 1fr 90px 1fr;
+            row-gap: 1px;
+        }
+        .sm-inline-filter-actions {
+            grid-column: 1 / -1;
+            justify-content: flex-end;
+            border-top: 1px solid #c0c6ce;
+        }
+    }
     .sm-table thead th {
         white-space: nowrap;
         text-transform: uppercase;
@@ -85,6 +261,12 @@
     .sm-table tbody td {
         vertical-align: middle;
         border-color: #eef2f7;
+    }
+    .sm-table .sm-total-row td {
+        background: #eef6ff;
+        font-weight: 700;
+        color: #0b2a5b;
+        border-color: #cfe0ff;
     }
     .sm-table tbody tr:nth-child(even) { background: #fcfdff; }
     .sm-table tbody tr:hover { background: #f0f9ff; }
@@ -124,26 +306,24 @@
 
 @section('main-content')
 <div class="container-fluid py-3 sm-wrap">
-    <div class="d-flex justify-content-between align-items-center sm-title">
-        <h4 class="mb-0">Shipment Monitoring</h4>
-        <small class="text-muted">Based on PO Ex-Factory Date</small>
-    </div>
-
     <div class="card mb-3 sm-card sm-filter">
         <div class="card-body">
             <form method="GET" action="{{ url('merch/shipment-monitoring') }}">
-                <div class="row">
+                <div class="row align-items-center">
+                    <div class="col-md-3 d-flex align-items-center">
+                        <h6 class="sm-filter-title mb-0">Shipment Monitoring</h6>
+                    </div>
                     <div class="col-md-2">
                         <label class="small mb-1">Month</label>
-                        <input type="month" name="month" class="form-control form-control-sm" value="{{ $filters['month'] }}">
+                        <input type="month" id="sm_month" name="month" class="form-control form-control-sm" value="{{ $filters['month'] }}">
                     </div>
                     <div class="col-md-2">
                         <label class="small mb-1">From Date</label>
-                        <input type="date" name="from_date" class="form-control form-control-sm" value="{{ $filters['from_date'] }}">
+                        <input type="date" id="sm_from_date" name="from_date" class="form-control form-control-sm" value="{{ $filters['from_date'] }}">
                     </div>
                     <div class="col-md-2">
                         <label class="small mb-1">To Date</label>
-                        <input type="date" name="to_date" class="form-control form-control-sm" value="{{ $filters['to_date'] }}">
+                        <input type="date" id="sm_to_date" name="to_date" class="form-control form-control-sm" value="{{ $filters['to_date'] }}">
                     </div>
                     <div class="col-md-2 d-flex align-items-end">
                         <button type="submit" class="btn btn-sm btn-primary btn-block sm-btn">Search</button>
@@ -156,12 +336,37 @@
     <div class="row">
         @forelse($summary as $index => $item)
             <div class="col-md-3 mb-3">
-                <a class="text-decoration-none" href="{{ url('merch/shipment-monitoring?' . http_build_query(array_merge($filters, ['selected_unit_id' => $item->unit_id, 'detail_unit_id' => $item->unit_id]))) }}">
+                <a class="text-decoration-none" href="{{ url('merch/shipment-monitoring?' . http_build_query(array_merge($filters, [
+                    'selected_unit_id' => $item->unit_id,
+                    'detail_unit_id' => $item->unit_id,
+                    'detail_buyer_id' => '',
+                    'detail_style' => '',
+                    'detail_order' => '',
+                    'detail_des' => ''
+                ]))) }}">
                     <div class="card h-100 sm-unit-card sm-unit-tone-{{ $index % 4 }} {{ (string) $filters['selected_unit_id'] === (string) $item->unit_id ? 'active' : '' }}">
                         <div class="card-body">
-                            <h6 class="mb-2 sm-unit-name">{{ $item->unit_short_name }}</h6>
-                            <div class="sm-metric mb-1">Buyer: <strong>{{ $item->buyer_count }}</strong></div>
-                            <div class="sm-metric mb-1">Order Qty: <strong>{{ number_format($item->order_qty) }}</strong></div>
+                            <div class="sm-unit-head">
+                                <h6 class="mb-0 sm-unit-name">{{ $item->unit_short_name }}</h6>
+                            </div>
+                            <div class="sm-unit-grid">
+                                <div class="sm-unit-kpi">
+                                    <span class="k">Buyer</span>
+                                    <span class="v">{{ $item->buyer_count }}</span>
+                                </div>
+                                <div class="sm-unit-kpi">
+                                    <span class="k">Order Qty</span>
+                                    <span class="v">{{ number_format($item->order_qty) }}</span>
+                                </div>
+                                <div class="sm-unit-kpi">
+                                    <span class="k">Shipment Qty</span>
+                                    <span class="v">{{ number_format($item->shipment_qty ?? 0) }}</span>
+                                </div>
+                                <div class="sm-unit-kpi sm-unit-kpi-percent" style="grid-column: span 3;">
+                                    <span class="k">Shipment %</span>
+                                    <span class="v">{{ number_format($item->shipment_percent ?? 0, 2) }}%</span>
+                                </div>
+                            </div>
                         </div>
                     </div>
                 </a>
@@ -176,22 +381,27 @@
     @if(!empty($filters['selected_unit_id']))
         <div class="card sm-card">
             <div class="card-header d-flex justify-content-between sm-details-head">
-                <strong>Unit Details</strong>
-                <span class="small text-muted">
-                    Summary - Order Qty: <strong>{{ number_format($detailSummary->order_qty) }}</strong>
+                <strong class="sm-details-title">Unit Details</strong>
+                <span class="small text-muted sm-summary-text">
+                    Order Qty: <strong>{{ number_format($detailSummary->order_qty ?? 0) }}</strong>
+                    &nbsp;|&nbsp;
+                    Production: <strong>{{ number_format($detailSummary->production_qty ?? 0) }}</strong>
+                    &nbsp;|&nbsp;
+                    Shipment: <strong>{{ number_format($detailSummary->shipment_qty ?? 0) }}</strong>
+                    ({{ number_format($detailSummary->shipment_percent ?? 0, 2) }}%)
                 </span>
             </div>
-            <div class="card-body border-bottom sm-filter">
+            <div class="card-body border-bottom sm-filter sm-details-filter-mini">
                 <form method="GET" action="{{ url('merch/shipment-monitoring') }}">
                     <input type="hidden" name="month" value="{{ $filters['month'] }}">
                     <input type="hidden" name="from_date" value="{{ $filters['from_date'] }}">
                     <input type="hidden" name="to_date" value="{{ $filters['to_date'] }}">
                     <input type="hidden" name="selected_unit_id" value="{{ $filters['selected_unit_id'] }}">
                     <input type="hidden" name="detail_unit_id" value="{{ $filters['detail_unit_id'] ?: $filters['selected_unit_id'] }}">
-                    <div class="row">
-                        <div class="col-md-4">
-                            <label class="small mb-1">Buyer</label>
-                            <select name="detail_buyer_id" class="form-control form-control-sm" onchange="this.form.submit()">
+                    <div class="sm-inline-filter-bar">
+                        <div class="sm-inline-filter-cell">Buyer:</div>
+                        <div class="sm-inline-filter-cell sm-inline-filter-value">
+                            <select name="detail_buyer_id" onchange="this.form.submit()">
                                 <option value="">All Buyer</option>
                                 @foreach($detailBuyers as $buyer)
                                     <option value="{{ $buyer->b_id }}" {{ (string) $filters['detail_buyer_id'] === (string) $buyer->b_id ? 'selected' : '' }}>
@@ -200,9 +410,9 @@
                                 @endforeach
                             </select>
                         </div>
-                        <div class="col-md-2">
-                            <label class="small mb-1">Style</label>
-                            <select name="detail_style" class="form-control form-control-sm" onchange="this.form.submit()">
+                        <div class="sm-inline-filter-cell">Style :</div>
+                        <div class="sm-inline-filter-cell sm-inline-filter-value">
+                            <select name="detail_style" onchange="this.form.submit()">
                                 <option value="">All Style</option>
                                 @foreach($detailStyles as $style)
                                     <option value="{{ $style }}" {{ (string)($filters['detail_style'] ?? '') === (string)$style ? 'selected' : '' }}>
@@ -211,9 +421,9 @@
                                 @endforeach
                             </select>
                         </div>
-                        <div class="col-md-2">
-                            <label class="small mb-1">Order</label>
-                            <select name="detail_order" class="form-control form-control-sm" onchange="this.form.submit()">
+                        <div class="sm-inline-filter-cell">Order :</div>
+                        <div class="sm-inline-filter-cell sm-inline-filter-value">
+                            <select name="detail_order" onchange="this.form.submit()">
                                 <option value="">All Order</option>
                                 @foreach($detailOrders as $order)
                                     <option value="{{ $order }}" {{ (string)($filters['detail_order'] ?? '') === (string)$order ? 'selected' : '' }}>
@@ -222,9 +432,9 @@
                                 @endforeach
                             </select>
                         </div>
-                        <div class="col-md-2">
-                            <label class="small mb-1">Des</label>
-                            <select name="detail_des" class="form-control form-control-sm" onchange="this.form.submit()">
+                        <div class="sm-inline-filter-cell">DES:</div>
+                        <div class="sm-inline-filter-cell sm-inline-filter-value">
+                            <select name="detail_des" onchange="this.form.submit()">
                                 <option value="">All Des</option>
                                 @foreach($detailDescriptions as $des)
                                     <option value="{{ $des }}" {{ (string)($filters['detail_des'] ?? '') === (string)$des ? 'selected' : '' }}>
@@ -233,7 +443,7 @@
                                 @endforeach
                             </select>
                         </div>
-                        <div class="col-md-2 d-flex align-items-end">
+                        <div class="sm-inline-filter-cell sm-inline-filter-actions">
                             <a href="{{ url('merch/shipment-monitoring/export-details?' . http_build_query([
                                 'month' => $filters['month'],
                                 'from_date' => $filters['from_date'],
@@ -258,7 +468,7 @@
                             <tr class="group-head sm-sticky-top-1">
                                 <th colspan="7" class="text-center group-order">Order History</th>
                                 <th colspan="8" class="text-center group-production">Production</th>
-                                <th colspan="2" class="text-center group-shipment">Shipment</th>
+                                <th colspan="3" class="text-center group-shipment">Shipment</th>
                             </tr>
                             <tr class="sm-sticky-top-2">
                                 <th rowspan="2" class="text-center">#</th>
@@ -268,10 +478,11 @@
                                 <th rowspan="2">Des</th>
                                 <th rowspan="2" class="text-right">Order Qty</th>
                                 <th rowspan="2">Del Date</th>
-                                <th colspan="2" class="text-center">Cutting Unit</th>
-                                <th colspan="2" class="text-center">Sew Qty</th>
+                                <th colspan="2" class="text-center">Cutting Qty</th>
+                                <th colspan="2" class="text-center">Sewing Qty</th>
                                 <th colspan="2" class="text-center">Wash Qty</th>
                                 <th colspan="2" class="text-center">Finished Qty</th>
+                                <th rowspan="2">Today Ship</th>
                                 <th rowspan="2">Ship Qty</th>
                                 <th rowspan="2">Shipment %</th>
                             </tr>
@@ -287,6 +498,39 @@
                             </tr>
                         </thead>
                         <tbody>
+                            @php
+                                $sumOrderQty = (float) $details->sum('order_qty');
+                                $sumCuttingToday = (float) $details->sum('cutting_today');
+                                $sumCuttingTotal = (float) $details->sum('cutting_total');
+                                $sumSewingToday = (float) $details->sum('sewing_today');
+                                $sumSewingTotal = (float) $details->sum('sewing_total');
+                                $sumWashToday = (float) $details->sum('wash_today');
+                                $sumWashTotal = (float) $details->sum('wash_total');
+                                $sumFinishedToday = (float) $details->sum('finished_today');
+                                $sumFinishedTotal = (float) $details->sum('finished_total');
+                                $sumShipToday = (float) $details->sum('ship_today');
+                                $sumShipQty = (float) $details->sum('ship_qty');
+                                $sumShipmentPercent = $sumOrderQty > 0 ? (($sumShipQty / $sumOrderQty) * 100) : 0;
+                            @endphp
+                            <tr class="sm-total-row">
+                                <td class="text-center">-</td>
+                                <td colspan="4">Total Summary</td>
+                                <td class="text-right">{{ number_format($sumOrderQty) }}</td>
+                                <td>-</td>
+                                <td class="text-center">{{ number_format($sumCuttingToday) }}</td>
+                                <td class="text-center">{{ number_format($sumCuttingTotal) }}</td>
+                                <td class="text-center">{{ number_format($sumSewingToday) }}</td>
+                                <td class="text-center">{{ number_format($sumSewingTotal) }}</td>
+                                <td class="text-center">{{ number_format($sumWashToday) }}</td>
+                                <td class="text-center">{{ number_format($sumWashTotal) }}</td>
+                                <td class="text-center">{{ number_format($sumFinishedToday) }}</td>
+                                <td class="text-center">{{ number_format($sumFinishedTotal) }}</td>
+                                <td class="text-center">{{ number_format($sumShipToday) }}</td>
+                                <td class="text-center">{{ number_format($sumShipQty) }}</td>
+                                <td class="text-center {{ $sumShipmentPercent >= 100 ? 'text-success' : 'text-danger' }}">
+                                    {{ number_format($sumShipmentPercent, 2) }}%
+                                </td>
+                            </tr>
                             @forelse($details as $index => $row)
                                 <tr>
                                     <td class="text-center">{{ $index + 1 }}</td>
@@ -304,6 +548,7 @@
                                     <td class="text-center">{{ number_format($row->wash_total ?? 0) }}</td>
                                     <td class="text-center">{{ number_format($row->finished_today ?? 0) }}</td>
                                     <td class="text-center">{{ number_format($row->finished_total ?? 0) }}</td>
+                                    <td class="text-center">{{ number_format($row->ship_today ?? 0) }}</td>
                                     <td class="text-center">{{ number_format($row->ship_qty ?? 0) }}</td>
                                     <td class="text-center {{ ($row->shipment_percent ?? 0) >= 100 ? 'text-success font-weight-bold' : 'text-danger font-weight-bold' }}">
                                         {{ number_format($row->shipment_percent ?? 0, 2) }}%
@@ -311,7 +556,7 @@
                                 </tr>
                             @empty
                                 <tr>
-                                    <td colspan="18" class="text-center text-muted">No details found for selected unit.</td>
+                                    <td colspan="19" class="text-center text-muted">No details found for selected unit.</td>
                                 </tr>
                             @endforelse
                         </tbody>
@@ -322,3 +567,32 @@
     @endif
 </div>
 @endsection
+
+@push('js')
+<script>
+    (function () {
+        var monthInput = document.getElementById('sm_month');
+        var fromInput = document.getElementById('sm_from_date');
+        var toInput = document.getElementById('sm_to_date');
+
+        if (!monthInput || !fromInput || !toInput) return;
+
+        function clearMonthIfDateRangeSet() {
+            if (fromInput.value && toInput.value) {
+                monthInput.value = '';
+            }
+        }
+
+        function clearDateRangeIfMonthSet() {
+            if (monthInput.value) {
+                fromInput.value = '';
+                toInput.value = '';
+            }
+        }
+
+        fromInput.addEventListener('change', clearMonthIfDateRangeSet);
+        toInput.addEventListener('change', clearMonthIfDateRangeSet);
+        monthInput.addEventListener('change', clearDateRangeIfMonthSet);
+    })();
+</script>
+@endpush

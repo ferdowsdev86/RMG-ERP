@@ -10,7 +10,7 @@ class ShipmentMonitoringController extends Controller
 {
     public function index(Request $request)
     {
-        $month = $request->get('month', date('Y-m'));
+        $month = $request->get('month') ?: date('Y-m');
         $fromDate = $request->get('from_date');
         $toDate = $request->get('to_date');
         $selectedUnitId = $request->get('selected_unit_id');
@@ -19,6 +19,13 @@ class ShipmentMonitoringController extends Controller
         $detailStyle = $request->get('detail_style');
         $detailOrder = $request->get('detail_order');
         $detailDes = $request->get('detail_des');
+
+        if (!empty($fromDate) && !empty($toDate)) {
+            $month = null;
+        } elseif (!empty($month)) {
+            $fromDate = null;
+            $toDate = null;
+        }
 
         $unitPermissions = auth()->user()->unit_permissions();
         $unitsQuery = DB::table('hr_unit')
@@ -59,15 +66,33 @@ class ShipmentMonitoringController extends Controller
             ->whereIn('o.prod_unit', $unitPermissions);
 
         if (!empty($fromDate) && !empty($toDate)) {
-            $query->whereBetween('o.order_delivery_date', [$fromDate, $toDate]);
+            $query->whereDate('o.order_delivery_date', '>=', $fromDate)
+                ->whereDate('o.order_delivery_date', '<=', $toDate);
         } else {
-            $query->whereRaw("DATE_FORMAT(o.order_delivery_date, '%Y-%m') = ?", [$month]);
+            $monthParts = explode('-', $month);
+            $filterYear = isset($monthParts[0]) ? (int) $monthParts[0] : (int) date('Y');
+            $filterMonth = isset($monthParts[1]) ? (int) $monthParts[1] : (int) date('m');
+            $query->where('o.order_year', $filterYear)
+                ->where('o.order_month', $filterMonth);
         }
 
         $rows = $query->orderBy('o.order_delivery_date', 'asc')->get();
+        $orderIdsForSummary = collect($rows)->pluck('order_id')->filter()->unique()->values()->all();
+        $shipmentByOrderForSummary = collect([]);
+        if (count($orderIdsForSummary) > 0) {
+            $shipmentByOrderForSummary = DB::table('mbmcomm.export_child_po_info as ecpi')
+                ->select(
+                    'ecpi.mr_order_entry_order_id as order_id',
+                    DB::raw('SUM(COALESCE(ecpi.inv_qty, 0)) as ship_qty')
+                )
+                ->whereIn('ecpi.mr_order_entry_order_id', $orderIdsForSummary)
+                ->groupBy('ecpi.mr_order_entry_order_id')
+                ->get()
+                ->keyBy('order_id');
+        }
 
         $preferredUnitSequence = ['MBM' => 1, 'CEIL' => 2, 'AQL' => 3, 'GSL' => 4];
-        $summary = collect($rows)->groupBy('hr_unit_id')->map(function ($group) use ($preferredUnitSequence) {
+        $summary = collect($rows)->groupBy('hr_unit_id')->map(function ($group) use ($preferredUnitSequence, $shipmentByOrderForSummary) {
             $first = $group->first();
             $unitOrderSummary = $group
                 ->groupBy('order_id')
@@ -82,6 +107,9 @@ class ShipmentMonitoringController extends Controller
                         'pending_qty' => $pendingQty
                     ];
                 });
+            $unitShipmentQty = $group->pluck('order_id')->filter()->unique()->sum(function ($orderId) use ($shipmentByOrderForSummary) {
+                return (float) ($shipmentByOrderForSummary[$orderId]->ship_qty ?? 0);
+            });
 
             return (object) [
                 'unit_id' => $first->hr_unit_id,
@@ -89,6 +117,10 @@ class ShipmentMonitoringController extends Controller
                 'sequence' => $preferredUnitSequence[strtoupper($first->hr_unit_short_name ?? '')] ?? 999,
                 'buyer_count' => $group->pluck('b_id')->filter()->unique()->count(),
                 'order_qty' => (float) $unitOrderSummary->sum('order_qty'),
+                'shipment_qty' => (float) $unitShipmentQty,
+                'shipment_percent' => (float) $unitOrderSummary->sum('order_qty') > 0
+                    ? round(((float) $unitShipmentQty / (float) $unitOrderSummary->sum('order_qty')) * 100, 2)
+                    : 0,
                 'po_qty' => (float) $group->sum('po_qty'),
                 'po_not_updated_qty' => (float) $unitOrderSummary->sum('pending_qty')
             ];
@@ -97,7 +129,12 @@ class ShipmentMonitoringController extends Controller
         })->values();
 
         $details = collect([]);
-        $detailSummary = (object) ['order_qty' => 0];
+        $detailSummary = (object) [
+            'order_qty' => 0,
+            'production_qty' => 0,
+            'shipment_qty' => 0,
+            'shipment_percent' => 0
+        ];
         $detailStyles = collect([]);
         $detailOrders = collect([]);
         $detailDescriptions = collect([]);
@@ -156,6 +193,7 @@ class ShipmentMonitoringController extends Controller
                     ->leftJoin('mbmcomm.export_master as em', 'em.id', '=', 'ecpi.export_master_id')
                     ->select(
                         'ecpi.mr_order_entry_order_id as order_id',
+                        DB::raw("SUM(CASE WHEN DATE(em.invoice_date) = '{$today}' THEN COALESCE(ecpi.inv_qty, 0) ELSE 0 END) as ship_today"),
                         DB::raw('SUM(COALESCE(ecpi.inv_qty, 0)) as ship_qty'),
                         DB::raw('MAX(em.invoice_date) as ship_date')
                     )
@@ -191,6 +229,7 @@ class ShipmentMonitoringController extends Controller
                         'wash_total' => (float) ($production->wash_total ?? 0),
                         'finished_today' => (float) ($production->finished_today ?? 0),
                         'finished_total' => (float) ($production->finished_total ?? 0),
+                        'ship_today' => (float) ($shipment->ship_today ?? 0),
                         'ship_qty' => (float) ($shipment->ship_qty ?? 0),
                         'shipment_percent' => (float) ($first->order_qty ?? 0) > 0
                             ? round(((float) ($shipment->ship_qty ?? 0) / (float) $first->order_qty) * 100, 2)
@@ -199,8 +238,17 @@ class ShipmentMonitoringController extends Controller
                 })
                 ->values();
 
+            $totalOrderQty = (float) $details->sum('order_qty');
+            $totalProductionQty = (float) $details->sum('finished_total');
+            $totalShipmentQty = (float) $details->sum('ship_qty');
+
             $detailSummary = (object) [
-                'order_qty' => (float) $details->sum('order_qty')
+                'order_qty' => $totalOrderQty,
+                'production_qty' => $totalProductionQty,
+                'shipment_qty' => $totalShipmentQty,
+                'shipment_percent' => $totalOrderQty > 0
+                    ? round(($totalShipmentQty / $totalOrderQty) * 100, 2)
+                    : 0
             ];
         }
 
@@ -252,12 +300,22 @@ class ShipmentMonitoringController extends Controller
 
     public function exportDetails(Request $request)
     {
-        $month = $request->get('month', date('Y-m'));
+        $month = $request->get('month') ?: date('Y-m');
         $fromDate = $request->get('from_date');
         $toDate = $request->get('to_date');
         $selectedUnitId = $request->get('selected_unit_id');
         $detailUnitId = $request->get('detail_unit_id');
         $detailBuyerId = $request->get('detail_buyer_id');
+        $detailStyle = $request->get('detail_style');
+        $detailOrder = $request->get('detail_order');
+        $detailDes = $request->get('detail_des');
+
+        if (!empty($fromDate) && !empty($toDate)) {
+            $month = null;
+        } elseif (!empty($month)) {
+            $fromDate = null;
+            $toDate = null;
+        }
 
         $unitPermissions = auth()->user()->unit_permissions();
 
@@ -272,6 +330,7 @@ class ShipmentMonitoringController extends Controller
                 'b.b_id',
                 'b.b_shortname',
                 'b.b_name',
+                'o.order_id',
                 'o.order_code',
                 'o.order_qty',
                 'o.order_delivery_date',
@@ -284,9 +343,14 @@ class ShipmentMonitoringController extends Controller
             ->whereIn('o.prod_unit', $unitPermissions);
 
         if (!empty($fromDate) && !empty($toDate)) {
-            $query->whereBetween('o.order_delivery_date', [$fromDate, $toDate]);
+            $query->whereDate('o.order_delivery_date', '>=', $fromDate)
+                ->whereDate('o.order_delivery_date', '<=', $toDate);
         } else {
-            $query->whereRaw("DATE_FORMAT(o.order_delivery_date, '%Y-%m') = ?", [$month]);
+            $monthParts = explode('-', $month);
+            $filterYear = isset($monthParts[0]) ? (int) $monthParts[0] : (int) date('Y');
+            $filterMonth = isset($monthParts[1]) ? (int) $monthParts[1] : (int) date('m');
+            $query->where('o.order_year', $filterYear)
+                ->where('o.order_month', $filterMonth);
         }
 
         $rows = $query->orderBy('o.order_delivery_date', 'asc')->get();
@@ -299,20 +363,17 @@ class ShipmentMonitoringController extends Controller
         if (!empty($detailBuyerId)) {
             $detailRows = $detailRows->where('b_id', (int) $detailBuyerId)->values();
         }
-        if (!empty($request->get('detail_style'))) {
-            $detailStyle = $request->get('detail_style');
+        if (!empty($detailStyle)) {
             $detailRows = $detailRows->filter(function ($row) use ($detailStyle) {
                 return stripos((string) ($row->stl_no ?? ''), (string) $detailStyle) !== false;
             })->values();
         }
-        if (!empty($request->get('detail_order'))) {
-            $detailOrder = $request->get('detail_order');
+        if (!empty($detailOrder)) {
             $detailRows = $detailRows->filter(function ($row) use ($detailOrder) {
                 return stripos((string) ($row->order_code ?? ''), (string) $detailOrder) !== false;
             })->values();
         }
-        if (!empty($request->get('detail_des'))) {
-            $detailDes = $request->get('detail_des');
+        if (!empty($detailDes)) {
             $detailRows = $detailRows->filter(function ($row) use ($detailDes) {
                 return stripos((string) ($row->prd_type_name ?? ''), (string) $detailDes) !== false;
             })->values();
@@ -347,6 +408,7 @@ class ShipmentMonitoringController extends Controller
                 ->leftJoin('mbmcomm.export_master as em', 'em.id', '=', 'ecpi.export_master_id')
                 ->select(
                     'ecpi.mr_order_entry_order_id as order_id',
+                    DB::raw("SUM(CASE WHEN DATE(em.invoice_date) = '{$today}' THEN COALESCE(ecpi.inv_qty, 0) ELSE 0 END) as ship_today"),
                     DB::raw('SUM(COALESCE(ecpi.inv_qty, 0)) as ship_qty'),
                     DB::raw('MAX(em.invoice_date) as ship_date')
                 )
@@ -381,6 +443,7 @@ class ShipmentMonitoringController extends Controller
                     'wash_total' => (float) ($production->wash_total ?? 0),
                     'finished_today' => (float) ($production->finished_today ?? 0),
                     'finished_total' => (float) ($production->finished_total ?? 0),
+                    'ship_today' => (float) ($shipment->ship_today ?? 0),
                     'ship_qty' => (float) ($shipment->ship_qty ?? 0),
                     'shipment_percent' => (float) ($first->order_qty ?? 0) > 0
                         ? round(((float) ($shipment->ship_qty ?? 0) / (float) $first->order_qty) * 100, 2)
@@ -390,7 +453,7 @@ class ShipmentMonitoringController extends Controller
             ->values();
 
         $handle = fopen('php://temp', 'w+');
-        fputcsv($handle, ['#', 'Buyer', 'Style', 'Order', 'Des', 'Order Qty', 'Del Date', 'Cutting Today', 'Cutting Total', 'Sew Today', 'Sew Total', 'Wash Today', 'Wash Total', 'Finished Today', 'Finished Total', 'Ship Qty', 'Shipment %']);
+        fputcsv($handle, ['#', 'Buyer', 'Style', 'Order', 'Des', 'Order Qty', 'Del Date', 'Cutting Today', 'Cutting Total', 'Sew Today', 'Sew Total', 'Wash Today', 'Wash Total', 'Finished Today', 'Finished Total', 'Today Ship', 'Ship Qty', 'Shipment %']);
         foreach ($details as $index => $row) {
             fputcsv($handle, [
                 $index + 1,
@@ -408,6 +471,7 @@ class ShipmentMonitoringController extends Controller
                 $row['wash_total'],
                 $row['finished_today'],
                 $row['finished_total'],
+                $row['ship_today'],
                 $row['ship_qty'],
                 $row['shipment_percent'],
             ]);
@@ -415,6 +479,7 @@ class ShipmentMonitoringController extends Controller
         rewind($handle);
         $csv = stream_get_contents($handle);
         fclose($handle);
+        $csv = "\xEF\xBB\xBF" . $csv;
 
         $fileName = 'shipment-monitoring-details-' . date('Ymd-His') . '.csv';
 

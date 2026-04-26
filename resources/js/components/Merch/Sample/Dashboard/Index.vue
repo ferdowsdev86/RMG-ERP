@@ -304,40 +304,56 @@
                   <thead>
                     <tr>
                       <th>Date</th>
+                      <th>Required Qty</th>
                       <th>Target</th>
+                      <th>Achievement (w/Lag Panel)</th>
                       <th>Achievement</th>
-                      <th>Balance</th>
                       <th>AVG SMV</th>
+                      <th>MP</th>
+                      <th>Output/Person</th>
+                      <th>WH</th>
                       <th>Effi(%)</th>
+                      <th>Remarks</th>
                     </tr>
                   </thead>
                   <tbody>
                     <tr v-for="(r,i) in (showProdDetail ? prodRows : prodRows.slice(0,5))" :key="i"
                         :class="r.efficiency < 70 ? 'row-overdue' : ''">
                       <td class="font-weight-bold">{{ formatDate(r.date) }}</td>
+                      <td>{{ r.required_qty }}</td>
                       <td>{{ r.target }}</td>
+                      <td>{{ r.total_achievement }}</td>
                       <td class="text-success font-weight-bold">{{ r.sewing_completed }}</td>
-                      <td :class="r.balance > 0 ? 'text-danger' : 'text-success'">{{ r.balance }}</td>
                       <td class="text-muted">{{ r.avg_smv || '—' }}</td>
+                      <td>{{ r.mp || 0 }}</td>
+                      <td>{{ r.output_person || 0 }}</td>
+                      <td>{{ r.wh || 0 }}</td>
                       <td>
                         <span class="badge-pill" :class="r.efficiency >= 90 ? 'pill-green' : r.efficiency >= 70 ? 'pill-amber' : 'pill-red'">
                           {{ r.efficiency }}%
                         </span>
                       </td>
+                      <td class="text-muted bm-remarks">{{ r.remarks || '—' }}</td>
                     </tr>
                   </tbody>
                   <tfoot>
                     <tr v-if="prodRows.length > 5 && !showProdDetail">
-                      <td colspan="6" class="text-center">
+                      <td colspan="11" class="text-center">
                         <a @click="showProdDetail=true" class="gpd-more">+ {{ prodRows.length - 5 }} more rows</a>
                       </td>
                     </tr>
                     <tr>
-                      <td class="text-right font-weight-bold">Total</td>
+                      <td class="font-weight-bold">Total</td>
+                      <td class="font-weight-bold">{{ production.summary ? production.summary.total_required : 0 }}</td>
                       <td class="font-weight-bold">{{ production.summary ? production.summary.totalTarget : 0 }}</td>
+                      <td class="font-weight-bold">{{ production.summary ? production.summary.total_achievement : 0 }}</td>
                       <td class="font-weight-bold text-success">{{ production.summary ? production.summary.total_production : 0 }}</td>
-                      <td class="font-weight-bold" :class="(production.summary && production.summary.balance > 0) ? 'text-danger' : 'text-success'">{{ production.summary ? production.summary.balance : 0 }}</td>
-                      <td colspan="2"></td>
+                      <td class="font-weight-bold">{{ production.summary ? production.summary.avg_smv : 0 }}</td>
+                      <td class="font-weight-bold">{{ prodTotals.mp }}</td>
+                      <td class="font-weight-bold">{{ prodTotals.output_person }}</td>
+                      <td class="font-weight-bold">{{ prodTotals.wh }}</td>
+                      <td class="font-weight-bold">{{ production.summary ? production.summary.efficiency : 0 }}%</td>
+                      <td>—</td>
                     </tr>
                   </tfoot>
                 </table>
@@ -472,7 +488,8 @@
                   <th>Style</th>
                   <th>Qty</th>
                   <th>PCD Date</th>
-                  <th>Days Overdue</th>
+                  <th>Sewing Start</th>
+                  <th>Sewing Completed</th>
                   <th>Remarks</th>
                 </tr>
               </thead>
@@ -484,7 +501,8 @@
                   <td>{{ r.style }}</td>
                   <td class="font-weight-bold">{{ r.quantity }}</td>
                   <td class="text-danger font-weight-bold">{{ r.pcd }}</td>
-                  <td><span class="badge-pill pill-red">{{ r.days_overdue }}d</span></td>
+                  <td class="text-muted">{{ r.sewing_start_date || '—' }}</td>
+                  <td class="text-muted">{{ r.sewing_completed_date || '—' }}</td>
                   <td class="text-muted bm-remarks">{{ r.remark || '—' }}</td>
                 </tr>
               </tbody>
@@ -826,6 +844,16 @@ export default {
       return {
         quantity:      rows.reduce((s,r) => s + r.quantity,      0),
         submitted_qty: rows.reduce((s,r) => s + r.submitted_qty, 0),
+      };
+    },
+    prodTotals() {
+      const rows = this.prodRows || [];
+      const avg = (key) => rows.length ? (rows.reduce((s, r) => s + (parseFloat(r[key]) || 0), 0) / rows.length).toFixed(2) : '0.00';
+      return {
+        avg_smv: avg('avg_smv'),
+        mp: avg('mp'),
+        output_person: avg('output_person'),
+        wh: avg('wh'),
       };
     },
   },

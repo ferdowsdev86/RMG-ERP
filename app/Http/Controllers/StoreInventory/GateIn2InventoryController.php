@@ -10459,32 +10459,32 @@ class GateIn2InventoryController extends Controller
             {
                 foreach($stInventory as $roll_no =>  $inventory)
                 {
-                    $fcr = $fabricColorRolls[$roll_no] ?? null;
-                    if($fcr)
-                    {
-                        $new_roll_no            = (int) ($fcr->roll_no . '01');
-                        $new_rolls[]            = $new_roll_no;
-                        $new_fcr                = $fcr->replicate();
-                        $new_fcr->roll_no       = $new_roll_no;
-                        $new_fcr->inv_yds       = $inventory->remaining_qty;
-                        $new_fcr->act_yds       = $inventory->remaining_qty;
-                        $new_fcr->inv_mtr       = round($inventory->remaining_qty * 0.9144, 2);
-                        $new_fcr->ref_fcr_id    = $fcr->id;
-                        $new_fcr->ref_inv_yds   = $fcr->inv_yds;
-                        $new_fcr->ref_act_yds   = $fcr->act_yds;
-                        $new_fcr->created_at    = now(); 
-                        $new_fcr->created_by    = auth()->id();
-                        $new_fcr->save();
-
-                        $fcr->inv_yds =  $inventory->issued_qty > 0 ?  $inventory->issued_qty :  $inventory->qty;
-                        $fcr->act_yds =  $fcr->inv_yds;
-                        $fcr->inv_mtr = round($fcr->inv_yds * 0.9144, 2);
-                        $fcr->updated_at = now();
-                        $fcr->updated_by = auth()->id();
-                        $fcr->save();
-                    }
                     if($inventory->issued_qty > 0)
                     {
+                        $fcr = $fabricColorRolls[$roll_no] ?? null;
+                        if($fcr)
+                        {
+                            $new_roll_no            = (int) ($fcr->roll_no . '01');
+                            $new_rolls[]            = $new_roll_no;
+                            $new_fcr                = $fcr->replicate();
+                            $new_fcr->roll_no       = $new_roll_no;
+                            $new_fcr->inv_yds       = $inventory->remaining_qty;
+                            $new_fcr->act_yds       = $inventory->remaining_qty;
+                            $new_fcr->inv_mtr       = round($inventory->remaining_qty * 0.9144, 2);
+                            $new_fcr->ref_fcr_id    = $fcr->id;
+                            $new_fcr->ref_inv_yds   = $fcr->inv_yds;
+                            $new_fcr->ref_act_yds   = $fcr->act_yds;
+                            $new_fcr->created_at    = now(); 
+                            $new_fcr->created_by    = auth()->id();
+                            $new_fcr->save();
+
+                            $fcr->inv_yds =  $inventory->issued_qty > 0 ?  $inventory->issued_qty :  $inventory->qty;
+                            $fcr->act_yds =  $fcr->inv_yds;
+                            $fcr->inv_mtr = round($fcr->inv_yds * 0.9144, 2);
+                            $fcr->updated_at = now();
+                            $fcr->updated_by = auth()->id();
+                            $fcr->save();
+                        }
                         $inv_updated_rolls[] = $inventory;
                         $inventory->qty = $inventory->issued_qty;
                         $inventory->remaining_qty = 0;

@@ -376,6 +376,48 @@ class SupplierPaymentService
                         $bill->advance_amount = 0;
                         $bill->due_amount = number_format($item->total_amount - $item->paid_amount, 2, '.', '');
                         $bill->payable_amount = number_format(($bill->sub_total_amount - ($tax_amount+$bill->paid_amount)), 2, '.', '');
+
+                        $due_amount = $bill->due_amount;
+                        if($vat_a > 0){
+                            if($vat_p > 0){
+                                $vatp = $vat_p + 100;
+                                $am = $due_amount / $vatp;
+                                $am = $am * 100;
+                                $vat_amount = $am * $vat_p / 100;
+                            } else {
+                                $vat_amount = $due_amount * ($po_inf->vat / $purchase_price);
+                            }
+                        } else {
+                            $vat_amount = 0;
+                        }
+
+                        if($po_inf->tax > 0){
+                            if($po_inf->tax_percentage > 0){
+                                if($vat_p > 0){
+                                    $vatp = $vat_p + 100;
+                                    $am = $due_amount / $vatp;
+                                    $am = $am * 100;
+                                    $tax_amount = $am * $po_inf->tax_percentage / 100;
+                                } else {
+                                    $tax_amount = $due_amount * $po_inf->tax_percentage / 100;
+                                }
+                            } else {
+                                $tax_amount = $due_amount * ($po_inf->tax / $purchase_price);
+                            }
+                        } else {
+                            $tax_amount = 0;
+                        } 
+
+                        if($compliance_status == 1){
+                            if($vat_compliance == 1){
+                                $vat_amount = $vat_amount;
+                            } else if($vat_compliance == 0){
+                                $vat_amount = 0;
+                            }
+                        }
+
+                        $bill->tax_amount = number_format($tax_amount, 2, '.', '');
+                        $bill->vat_amount = number_format($vat_amount, 2, '.', '');
                     }
 
                     if($vat_a > 0){

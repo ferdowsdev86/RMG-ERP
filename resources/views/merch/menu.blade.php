@@ -133,7 +133,7 @@
              <a href="{{ url('merch/quick-costing/create')}}" class="iq-waves-effect"><i class="las la-fighter-jet"></i><span>Quick Costing</span></a>
             </li>
         @endif
-        {{-- Sample start --}}
+   
         @if(auth()->user()->canany(['Manage Sample', 'Create Sample', 'Update Sample', 'View Sample', 'Sample List']) || $user->hasRole('Super Admin'))
             <li class="@if($segment2 == 'sample') active @endif">
                 <a href="#sample" class="iq-waves-effect collapsed" data-toggle="collapse" aria-expanded="false"><i
@@ -141,12 +141,13 @@
                         class="las la-angle-right iq-arrow-right"></i></a>
                 <ul id="sample" class="iq-submenu collapse" data-parent="#iq-sidebar-toggle">
                     @if($user->can('Sample Requisition'))
-                        <li class="@if($segment2 == 'dashboard' && $segment3=='dashboard') active @endif">
-                            <a href="{{ url('merch/sample/dashboard') }}">
-                                <i class="las la-home"></i> Dashboard
+                        <li class="@if($segment2 == 'sample' && $segment3=='dash-view') active @endif">
+                            <a href="{{ url('merch/sample/dash-view') }}">
+                                <i class="las la-tachometer-alt"></i> Dashboard
                             </a>
                         </li>
                     @endif
+                    
                     @if($user->can('Sample Requisition'))
                         <li class="@if($segment2 == 'daily-target' && $segment3=='daily-target') active @endif">
                             <a href="{{ url('merch/sample/daily_target') }}">

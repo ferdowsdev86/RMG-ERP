@@ -99,4 +99,24 @@ Route::get('users', 'Api\AuthController@index');
     Route::post('store-requisition-review', 'StoreInventory\RequisitionController@requisitionUpdate');
 });
 
+Route::get('todolist', 'Api\TodolistController@index');
+Route::post('todolist', 'Api\TodolistController@store');
+Route::put('/todolist/{id}', 'Api\TodolistController@update');
+Route::delete('/todolist/{id}', 'Api\TodolistController@destroy');
+
+
+Route::get('/pendingleaves', 'Api\LeaveController@getPendingLeaves');
+Route::post('/leavesapprove/{id}', 'Api\LeaveController@leavesapprove');
+Route::post('/leavereject/{id}', 'Api\LeaveController@leavereject');
+
+
+Route::get('/ttrtgsbillapprovebyapp', 'Api\TtRtgsBillApproveController@showawatingttrtgsbillapprove');
+Route::post('/ttrtgsbillapprovebyappupdate/{id}', 'Api\TtRtgsBillApproveController@updateawatingttrtgsbillapprove');
+Route::post('/ttrtgsbillapprovebyappreject/{id}', 'Api\TtRtgsBillApproveController@rejectawatingttrtgsbillapprove');
+
+
+use App\Http\Controllers\Api\TodolistController;
+
+Route::post('/login', [TodolistController::class, 'login']);
+
 

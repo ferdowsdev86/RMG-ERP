@@ -17,19 +17,61 @@ class SampleDashboardController extends Controller
         ];
     }
 
+    private function resolvedUnitFilter($requestedUnit = null)
+    {
+        $user = auth()->user();
+
+        if (!$user) {
+            return [-1];
+        }
+
+        $allowedUnitsRaw = method_exists($user, 'unit_permissions')
+            ? $user->unit_permissions()
+            : [];
+
+        $allowedUnits = collect(is_array($allowedUnitsRaw) ? $allowedUnitsRaw : explode(',', (string) $allowedUnitsRaw))
+            ->map(fn($id) => (int) $id)
+            ->filter(fn($id) => $id > 0)
+            ->unique()
+            ->values()
+            ->all();
+
+        if (empty($allowedUnits)) {
+            return [-1];
+        }
+
+        // If user selected a unit, it must belong to allowed unit permissions.
+        if ($requestedUnit) {
+            $requestedUnit = (int) $requestedUnit;
+            return in_array($requestedUnit, $allowedUnits, true) ? $requestedUnit : [-1];
+        }
+
+        // No selected unit: allow only units from user's permissions.
+        return $allowedUnits;
+    }
+
+    private function applyUnitFilter($query, string $column, $unitFilter)
+    {
+        if (is_array($unitFilter)) {
+            return $query->whereIn($column, $unitFilter);
+        }
+
+        return $query->where($column, $unitFilter);
+    }
+
     public function summary(Request $request)
     {
         $month = (int) ($request->month ?? Carbon::now()->month);
         $year  = (int) ($request->year  ?? Carbon::now()->year);
         [$start, $end] = $this->dateRange($month, $year);
-        $unit  = $request->unit  ?: null;
+        $unit  = $this->resolvedUnitFilter($request->unit);
         $buyer = $request->buyer ?: null;
 
         // Total orders: requisitions with required_date in the selected month
         $totalOrders = DB::table('mr_sample_requisition')
             ->whereNull('deleted_at')
             ->whereBetween('required_date', [$start, $end])
-            ->when($unit,  fn($q) => $q->where('hr_unit_id', $unit))
+            ->when($unit,  fn($q) => $this->applyUnitFilter($q, 'hr_unit_id', $unit))
             ->when($buyer, fn($q) => $q->where('buyer', $buyer))
             ->sum('quantity');
 
@@ -41,7 +83,7 @@ class SampleDashboardController extends Controller
                   ->whereBetween('s.action_date', [$start, $end]);
             })
             ->whereNull('msr.deleted_at')
-            ->when($unit,  fn($q) => $q->where('msr.hr_unit_id', $unit))
+            ->when($unit,  fn($q) => $this->applyUnitFilter($q, 'msr.hr_unit_id', $unit))
             ->when($buyer, fn($q) => $q->where('msr.buyer', $buyer))
             ->sum('s.qty');
 
@@ -54,22 +96,20 @@ class SampleDashboardController extends Controller
                   ->whereBetween('msr.required_date', [$start, $end]);
             })
             ->whereNull('msr.deleted_at')
-            ->when($unit,  fn($q) => $q->where('msr.hr_unit_id', $unit))
+            ->when($unit,  fn($q) => $this->applyUnitFilter($q, 'msr.hr_unit_id', $unit))
             ->when($buyer, fn($q) => $q->where('msr.buyer', $buyer))
             ->sum('s.qty');
 
-        // PCD fail: pcd overdue, not yet submitted/closed/cancelled
-        $pcdFailCount = DB::table('mr_sample_requisition as msr')
+        // PCD fail count: distinct SRF that has stage = PCD Failed in selected period
+        $pcdFailCount = DB::table('mr_sample_requisition_stage as s')
+            ->join('mr_sample_requisition as msr', 'msr.req_id', '=', 's.requisition_id')
             ->whereNull('msr.deleted_at')
-            ->whereNotNull('msr.pcd')
-            ->where('msr.pcd', '<', Carbon::today()->toDateString())
-            ->when($unit,  fn($q) => $q->where('msr.hr_unit_id', $unit))
+            ->where('s.stage', 'PCD Failed')
+            ->whereBetween('s.action_date', [$start, $end])
+            ->when($unit,  fn($q) => $this->applyUnitFilter($q, 'msr.hr_unit_id', $unit))
             ->when($buyer, fn($q) => $q->where('msr.buyer', $buyer))
-            ->whereNotExists(fn($q) => $q->select(DB::raw(1))
-                ->from('mr_sample_requisition_stage')
-                ->whereColumn('requisition_id', 'msr.req_id')
-                ->whereIn('stage', ['Buyer Submission', 'Sample Close', 'Sample Cancel']))
-            ->count();
+            ->distinct('s.requisition_id')
+            ->count('s.requisition_id');
 
         // Rejections: sum of reject_qty from stages with action_date in the month
         $rejectionCount = DB::table('mr_sample_requisition_stage as s')
@@ -77,7 +117,7 @@ class SampleDashboardController extends Controller
             ->whereNull('msr.deleted_at')
             ->where('s.reject_qty', '>', 0)
             ->whereBetween('s.action_date', [$start, $end])
-            ->when($unit,  fn($q) => $q->where('msr.hr_unit_id', $unit))
+            ->when($unit,  fn($q) => $this->applyUnitFilter($q, 'msr.hr_unit_id', $unit))
             ->when($buyer, fn($q) => $q->where('msr.buyer', $buyer))
             ->sum('s.reject_qty');
 
@@ -87,7 +127,7 @@ class SampleDashboardController extends Controller
             ->whereNull('msr.deleted_at')
             ->where('ws.stage', 'Wash Send')
             ->whereBetween('ws.action_date', [$start, $end])
-            ->when($unit,  fn($q) => $q->where('msr.hr_unit_id', $unit))
+            ->when($unit,  fn($q) => $this->applyUnitFilter($q, 'msr.hr_unit_id', $unit))
             ->when($buyer, fn($q) => $q->where('msr.buyer', $buyer))
             ->sum('ws.qty');
 
@@ -96,7 +136,7 @@ class SampleDashboardController extends Controller
             ->whereNull('msr.deleted_at')
             ->where('ws.stage', 'Wash Send')
             ->whereBetween('ws.action_date', [$start, $end])
-            ->when($unit,  fn($q) => $q->where('msr.hr_unit_id', $unit))
+            ->when($unit,  fn($q) => $this->applyUnitFilter($q, 'msr.hr_unit_id', $unit))
             ->when($buyer, fn($q) => $q->where('msr.buyer', $buyer))
             ->pluck('ws.requisition_id');
 
@@ -119,7 +159,7 @@ class SampleDashboardController extends Controller
     public function orderSubmission(Request $request)
     {
         $year  = (int) ($request->year ?? Carbon::now()->year);
-        $unit  = $request->unit  ?: null;
+        $unit  = $this->resolvedUnitFilter($request->unit);
         $buyer = $request->buyer ?: null;
 
         // Orders by month using required_date
@@ -127,7 +167,7 @@ class SampleDashboardController extends Controller
             ->selectRaw('MONTH(required_date) as m, SUM(quantity) as cnt')
             ->whereNull('deleted_at')
             ->whereYear('required_date', $year)
-            ->when($unit,  fn($q) => $q->where('hr_unit_id', $unit))
+            ->when($unit,  fn($q) => $this->applyUnitFilter($q, 'hr_unit_id', $unit))
             ->when($buyer, fn($q) => $q->where('buyer', $buyer))
             ->groupByRaw('MONTH(required_date)')
             ->pluck('cnt', 'm');
@@ -140,7 +180,7 @@ class SampleDashboardController extends Controller
                 ->where('s.stage', $stage)
                 ->whereYear('s.action_date', $year)
                 ->whereNull('msr.deleted_at')
-                ->when($unit,  fn($q) => $q->where('msr.hr_unit_id', $unit))
+                ->when($unit,  fn($q) => $this->applyUnitFilter($q, 'msr.hr_unit_id', $unit))
                 ->when($buyer, fn($q) => $q->where('msr.buyer', $buyer))
                 ->groupByRaw('MONTH(s.action_date)')
                 ->pluck('cnt', 'm');
@@ -157,7 +197,7 @@ class SampleDashboardController extends Controller
             ->where('s.reject_qty', '>', 0)
             ->whereYear('s.action_date', $year)
             ->whereNull('msr.deleted_at')
-            ->when($unit,  fn($q) => $q->where('msr.hr_unit_id', $unit))
+            ->when($unit,  fn($q) => $this->applyUnitFilter($q, 'msr.hr_unit_id', $unit))
             ->when($buyer, fn($q) => $q->where('msr.buyer', $buyer))
             ->groupByRaw('MONTH(s.action_date)')
             ->pluck('cnt', 'm');
@@ -181,26 +221,49 @@ class SampleDashboardController extends Controller
 
     public function pcdFails(Request $request)
     {
-        $unit  = $request->unit  ?: null;
+        $month = (int) ($request->month ?? Carbon::now()->month);
+        $year  = (int) ($request->year  ?? Carbon::now()->year);
+        [$start, $end] = $this->dateRange($month, $year);
+        $unit  = $this->resolvedUnitFilter($request->unit);
         $buyer = $request->buyer ?: null;
 
-        $details = DB::table('mr_sample_requisition as msr')
+        $details = DB::table('mr_sample_requisition_stage as s')
+            ->join('mr_sample_requisition as msr', 'msr.req_id', '=', 's.requisition_id')
             ->select('msr.req_no', 'mb.b_shortname as buyer', 'ms.stl_no as style',
-                     'mbr.br_name as brand', 'msr.quantity', 'msr.pcd','msr.remark',
-                     DB::raw('DATEDIFF(CURDATE(), msr.pcd) as days_overdue'))
+                     'mbr.br_name as brand', 'msr.quantity', 'msr.pcd',
+                     DB::raw("(
+                        SELECT ss.action_date
+                        FROM mr_sample_requisition_stage ss
+                        WHERE ss.requisition_id = msr.req_id
+                          AND ss.stage = 'Sewing Start'
+                        ORDER BY ss.id DESC
+                        LIMIT 1
+                     ) as sewing_start_date"),
+                     DB::raw("(
+                        SELECT sc.action_date
+                        FROM mr_sample_requisition_stage sc
+                        WHERE sc.requisition_id = msr.req_id
+                          AND sc.stage = 'Sewing Completed'
+                        ORDER BY sc.id DESC
+                        LIMIT 1
+                     ) as sewing_completed_date"),
+                     DB::raw('COALESCE(s.remarks, "") as remark'),
+                     DB::raw('DATEDIFF(CURDATE(), COALESCE(msr.pcd, s.action_date)) as days_overdue'))
             ->leftJoin('mr_buyer as mb',  'mb.b_id',   '=', 'msr.buyer')
             ->leftJoin('mr_style as ms',  'ms.stl_id', '=', 'msr.style')
             ->leftJoin('mr_brand as mbr', 'mbr.br_id', '=', 'ms.mr_brand_br_id')
             ->whereNull('msr.deleted_at')
-            ->whereNotNull('msr.pcd')
-            ->where('msr.pcd', '<', Carbon::today()->toDateString())
-            ->when($unit,  fn($q) => $q->where('msr.hr_unit_id', $unit))
+            ->where('s.stage', 'PCD Failed')
+            ->whereBetween('s.action_date', [$start, $end])
+            ->whereRaw('s.id = (
+                SELECT MAX(s2.id)
+                FROM mr_sample_requisition_stage s2
+                WHERE s2.requisition_id = s.requisition_id
+                  AND s2.stage = "PCD Failed"
+            )')
+            ->when($unit,  fn($q) => $this->applyUnitFilter($q, 'msr.hr_unit_id', $unit))
             ->when($buyer, fn($q) => $q->where('msr.buyer', $buyer))
-            ->whereNotExists(fn($q) => $q->select(DB::raw(1))
-                ->from('mr_sample_requisition_stage')
-                ->whereColumn('requisition_id', 'msr.req_id')
-                ->whereIn('stage', ['Buyer Submission', 'Sample Close', 'Sample Cancel']))
-            ->orderBy('msr.pcd')
+            ->orderBy('s.action_date', 'desc')
             ->get();
 
         return response()->json([
@@ -214,7 +277,7 @@ class SampleDashboardController extends Controller
         $month = (int) ($request->month ?? Carbon::now()->month);
         $year  = (int) ($request->year  ?? Carbon::now()->year);
         [$start, $end] = $this->dateRange($month, $year);
-        $unit  = $request->unit  ?: null;
+        $unit  = $this->resolvedUnitFilter($request->unit);
         $buyer = $request->buyer ?: null;
 
         $details = DB::table('mr_sample_requisition as msr')
@@ -228,7 +291,7 @@ class SampleDashboardController extends Controller
             ->where('s.stage', 'Buyer Submission')
             ->whereBetween('s.action_date', [$start, $end])
             ->whereNull('msr.deleted_at')
-            ->when($unit,  fn($q) => $q->where('msr.hr_unit_id', $unit))
+            ->when($unit,  fn($q) => $this->applyUnitFilter($q, 'msr.hr_unit_id', $unit))
             ->when($buyer, fn($q) => $q->where('msr.buyer', $buyer))
             ->groupBy('msr.req_id', 'msr.req_no', 'mb.b_shortname', 'ms.stl_no', 'mbr.br_name', 's.action_date', 'msr.required_date')
             ->orderBy('s.action_date', 'desc')
@@ -245,7 +308,7 @@ class SampleDashboardController extends Controller
         $month = (int) ($request->month ?? Carbon::now()->month);
         $year  = (int) ($request->year  ?? Carbon::now()->year);
         [$start, $end] = $this->dateRange($month, $year);
-        $unit  = $request->unit  ?: null;
+        $unit  = $this->resolvedUnitFilter($request->unit);
         $buyer = $request->buyer ?: null;
 
         $details = DB::table('mr_sample_requisition as msr')
@@ -259,7 +322,7 @@ class SampleDashboardController extends Controller
             ->where('s.reject_qty', '>', 0)
             ->whereBetween('s.action_date', [$start, $end])
             ->whereNull('msr.deleted_at')
-            ->when($unit,  fn($q) => $q->where('msr.hr_unit_id', $unit))
+            ->when($unit,  fn($q) => $this->applyUnitFilter($q, 'msr.hr_unit_id', $unit))
             ->when($buyer, fn($q) => $q->where('msr.buyer', $buyer))
             ->groupBy('msr.req_id', 'msr.req_no', 'mb.b_shortname', 'ms.stl_no', 'mbr.br_name', 's.stage')
             ->orderByDesc(DB::raw('SUM(s.reject_qty)'))
@@ -273,7 +336,7 @@ class SampleDashboardController extends Controller
 
     public function washTracking(Request $request)
     {
-        $unit  = $request->unit  ?: null;
+        $unit  = $this->resolvedUnitFilter($request->unit);
         $buyer = $request->buyer ?: null;
 
         $details = DB::table('mr_sample_requisition as msr')
@@ -301,7 +364,7 @@ class SampleDashboardController extends Controller
                 ->from('mr_sample_requisition_stage as ws')
                 ->whereColumn('ws.requisition_id', 'msr.req_id')
                 ->where('ws.stage', 'Wash Send'))
-            ->when($unit,  fn($q) => $q->where('msr.hr_unit_id', $unit))
+            ->when($unit,  fn($q) => $this->applyUnitFilter($q, 'msr.hr_unit_id', $unit))
             ->when($buyer, fn($q) => $q->where('msr.buyer', $buyer))
             ->orderByRaw("
                 (SELECT MIN(ws.action_date) FROM mr_sample_requisition_stage ws
@@ -334,7 +397,7 @@ class SampleDashboardController extends Controller
         $month = (int) ($request->month ?? Carbon::now()->month);
         $year  = (int) ($request->year  ?? Carbon::now()->year);
         [$start, $end] = $this->dateRange($month, $year);
-        $unit  = $request->unit  ?: null;
+        $unit  = $this->resolvedUnitFilter($request->unit);
         $buyer = $request->buyer ?: null;
 
         // ── Query 1: Required Qty grouped by required_date ──────────────────
@@ -344,37 +407,41 @@ class SampleDashboardController extends Controller
             ->whereNull('msr.deleted_at')
             ->whereNotNull('msr.required_date')
             ->where('msr.quantity', '>', 0)
-            ->when($unit,  fn($q) => $q->where('msr.hr_unit_id', $unit))
+            ->when($unit,  fn($q) => $this->applyUnitFilter($q, 'msr.hr_unit_id', $unit))
             ->when($buyer, fn($q) => $q->where('msr.buyer', $buyer))
             ->groupByRaw('DATE(msr.required_date)')
             ->pluck('required_qty', 'd');
 
         // ── Query 2: Achievement (Sewing Completed) grouped by action_date ──
         $achievementByDate = DB::table('mr_sample_requisition_stage as s')
-            ->join('mr_sample_requisition as msr', 'msr.req_id', '=', 's.requisition_id')
-            ->selectRaw(
-                'DATE(s.action_date) as d,
-                 SUM(CASE WHEN s.exclude_status = 0 THEN s.qty ELSE 0 END) as sewing_completed,
-                 SUM(s.qty) as total_achievement,
-                 ROUND(
-                   SUM(CASE WHEN s.exclude_status = 0 THEN msr.stl_smv * s.qty ELSE 0 END) /
-                   NULLIF(SUM(CASE WHEN s.exclude_status = 0 THEN s.qty ELSE 0 END), 0)
-                 , 2) as avg_smv'
-            )
-            ->where('s.stage', 'Sewing Completed')
-            ->where('s.qty', '>', 0)
-            ->whereBetween('s.action_date', [$start, $end])
-            ->whereNull('msr.deleted_at')
-            ->when($unit,  fn($q) => $q->where('msr.hr_unit_id', $unit))
-            ->when($buyer, fn($q) => $q->where('msr.buyer', $buyer))
-            ->groupByRaw('DATE(s.action_date)')
-            ->get()
-            ->keyBy('d');
+    ->join('mr_sample_requisition as msr', 'msr.req_id', '=', 's.requisition_id')
+    ->selectRaw(
+        'DATE(s.action_date) as d,
+         SUM(CASE WHEN s.exclude_status = 0 THEN s.qty ELSE 0 END) as sewing_completed,
+         SUM(s.qty) as total_achievement,
+         SUM( msr.stl_smv * s.qty) as total_produce_minute,
+         ROUND(
+           SUM(msr.stl_smv * s.qty) /
+           NULLIF(SUM(CASE WHEN s.exclude_status = 0 THEN s.qty ELSE 0 END), 0)
+         , 2) as avg_smv'
+    )
+    ->where('s.stage', 'Sewing Completed')
+    ->where('s.qty', '>', 0)
+    ->whereBetween('s.action_date', [$start, $end])
+    ->whereNull('msr.deleted_at')
+    ->when($unit,  fn($q) => $this->applyUnitFilter($q, 'msr.hr_unit_id', $unit))
+    ->when($buyer, fn($q) => $q->where('msr.buyer', $buyer))
+    ->groupByRaw('DATE(s.action_date)')
+    ->get()
+    ->keyBy('d');
+
+    // dd($achievementByDate);
+    // $xx=array_sum($achievementByDate->all('total_produce_minute'));
 
         // ── Target (manpower & working hours) ────────────────────────────────
         $targetRecords = DB::table('mr_sample_daily_targets as msdt')
             ->whereBetween('msdt.target_date', [$start, $end])
-            ->when($unit, fn($q) => $q->where('msdt.unit_id', $unit))
+            ->when($unit, fn($q) => $this->applyUnitFilter($q, 'msdt.unit_id', $unit))
             ->get()
             ->groupBy(fn($item) => date('Y-m-d', strtotime($item->target_date)));
 
@@ -393,13 +460,16 @@ class SampleDashboardController extends Controller
         $rows = $allDates->map(function ($date) use ($requiredByDate, $achievementByDate, $targetRecords, &$totalSmvQty, &$totalCapacity) {
             $req  = $requiredByDate->get($date, 0);
             $ach  = $achievementByDate->get($date);
-            $target           = $targetRecords->get($date, collect())->sum('target');
-            $mp               = (float) $targetRecords->get($date, collect())->sum('manpower');
-            $wh               = (float) $targetRecords->get($date, collect())->sum('working_hr');
+            $dailyTargets     = $targetRecords->get($date, collect());
+            $target           = $dailyTargets->sum('target');
+            $mp               = (float) $dailyTargets->sum('manpower');
+            $wh               = (float) $dailyTargets->sum('working_hr');
             $sewingCompleted  = $ach ? (float) $ach->sewing_completed  : 0;
             $totalAchievement = $ach ? (float) $ach->total_achievement : 0;
-            $avgSmv           = $ach ? (float) $ach->avg_smv           : 0;
+            $totalProduceMinute = $ach ? (float) $ach->total_produce_minute : 0;
+            $avgSmv           = $ach ? (float) $ach->avg_smv : 0;
             $requiredQty      = (float) $req;
+            $remarks          = (string) $dailyTargets->pluck('remarks')->filter()->implode(', ');
 
             $capacity = $mp * $wh * 60;
             $smvQty   = $avgSmv * $sewingCompleted;
@@ -416,22 +486,32 @@ class SampleDashboardController extends Controller
                 'sewing_completed'  => $sewingCompleted,
                 'total_achievement' => $totalAchievement,
                 'avg_smv'           => $avgSmv,
+                'mp'                => round($mp, 2),
+                'wh'                => round($wh, 2),
+                'output_person'     => $mp > 0 ? round($sewingCompleted / $mp, 2) : 0,
+                'remarks'           => $remarks,
                 'balance'           => $target - $sewingCompleted,
                 'efficiency'        => ($mp > 0 && $wh > 0 && $avgSmv > 0 && $sewingCompleted > 0)
                     ? round($smvQty / $capacity * 100, 2)
                     : 0,
             ];
         })->filter(fn($r) => $r['required_qty'] > 0 || $r['sewing_completed'] > 0)->values();
-
         $totalRequired  = $requiredByDate->sum();
         $totalTarget    = $targetRecords->flatten()->sum('target');
         $totalCompleted = $achievementByDate->sum('sewing_completed');
-
+        $totalAch       = $achievementByDate->sum('total_achievement');
+        $totalProduceMinute = $achievementByDate->sum('total_produce_minute');
+        $totalAvgSmv = ($totalCompleted > 0 && $totalProduceMinute > 0)
+            ? round($totalProduceMinute / $totalCompleted, 2)
+            : 0;
+    //   dd($achievementByDate,$totalProduceMinute,$totalAvgSmv,$totalCompleted);
         return response()->json([
             'summary' => [
                 'total_production' => (int) $totalCompleted,
                 'total_required'   => (int) $totalRequired,
                 'totalTarget'      => (int) $totalTarget,
+                'total_achievement'=> (int) $totalAch,
+                'avg_smv'          => $totalAvgSmv,
                 'balance'          => (int) ($totalTarget - $totalCompleted),
                 'efficiency'       => $totalCapacity > 0
                     ? round($totalSmvQty / $totalCapacity * 100, 2)
@@ -446,7 +526,7 @@ class SampleDashboardController extends Controller
         $month = (int) ($request->month ?? Carbon::now()->month);
         $year  = (int) ($request->year  ?? Carbon::now()->year);
         [$start, $end] = $this->dateRange($month, $year);
-        $unit  = $request->unit  ?: null;
+        $unit  = $this->resolvedUnitFilter($request->unit);
         $buyer = $request->buyer ?: null;
         $prevEnd   = Carbon::parse($start)->subDay()->toDateString();
         $prevStart = Carbon::parse($prevEnd)->startOfMonth()->toDateString();
@@ -466,7 +546,7 @@ $required = DB::table('mr_sample_requisition as msr')
     ->whereNull('msr.deleted_at')
     ->whereBetween('msr.required_date', [$start, $end])
     ->where('msr.quantity', '>', 0)
-    ->when($unit,  fn($q) => $q->where('msr.hr_unit_id', $unit))
+    ->when($unit,  fn($q) => $this->applyUnitFilter($q, 'msr.hr_unit_id', $unit))
     ->when($buyer, fn($q) => $q->where('msr.buyer', $buyer))
     ->groupByRaw('mb.b_id, mb.b_shortname, mbr.br_id, mbr.br_name')
     ->get();
@@ -482,7 +562,7 @@ $thisMonthSubs = DB::table('mr_sample_requisition_stage as s')
     ->whereBetween('s.action_date', [$start, $end])
     ->whereBetween('msr.required_date', [$start, $end])
     ->whereNull('msr.deleted_at')
-    ->when($unit,  fn($q) => $q->where('msr.hr_unit_id', $unit))
+    ->when($unit,  fn($q) => $this->applyUnitFilter($q, 'msr.hr_unit_id', $unit))
     ->when($buyer, fn($q) => $q->where('msr.buyer', $buyer))
     ->groupByRaw('mb.b_id, mbr.br_id')
     ->get()
@@ -499,7 +579,7 @@ $subs = DB::table('mr_sample_requisition_stage as s')
     ->whereBetween('s.action_date', [$start, $end])
     ->whereBetween('msr.required_date', [$prevStart, $prevEnd])
     ->whereNull('msr.deleted_at')
-    ->when($unit,  fn($q) => $q->where('msr.hr_unit_id', $unit))
+    ->when($unit,  fn($q) => $this->applyUnitFilter($q, 'msr.hr_unit_id', $unit))
     ->when($buyer, fn($q) => $q->where('msr.buyer', $buyer))
     ->groupByRaw('mb.b_id, mbr.br_id')
     ->get()
@@ -517,7 +597,7 @@ $allbalance = DB::table('mr_sample_requisition as msr')
     ->leftJoin('mr_brand as mbr', 'mbr.br_id', '=', 'ms.mr_brand_br_id')
     ->where('msr.required_date', '<=', $end)
     ->whereNull('msr.deleted_at')
-    ->when($unit,  fn($q) => $q->where('msr.hr_unit_id', $unit))
+    ->when($unit,  fn($q) => $this->applyUnitFilter($q, 'msr.hr_unit_id', $unit))
     ->when($buyer, fn($q) => $q->where('msr.buyer', $buyer))
     ->groupByRaw('mb.b_id, mbr.br_id')
     ->get()
@@ -557,7 +637,7 @@ $rows = $required->map(function ($r) use ($thisMonthSubs, $subs, $allbalance) {
         $month   = (int) ($request->month    ?? Carbon::now()->month);
         $year    = (int) ($request->year     ?? Carbon::now()->year);
         [$start, $end] = $this->dateRange($month, $year);
-        $unit    = $request->unit    ?: null;
+        $unit    = $this->resolvedUnitFilter($request->unit);
         $buyerId = $request->buyer_id ?: null;
         $brandId = $request->brand_id ?: null;
 
@@ -593,7 +673,7 @@ $rows = $required->map(function ($r) use ($thisMonthSubs, $subs, $allbalance) {
             ->whereNull('msr.deleted_at')
             ->where('msr.required_date', '<=', $end)
             ->where('msr.quantity', '>', 0)
-            ->when($unit,    fn($q) => $q->where('msr.hr_unit_id', $unit))
+            ->when($unit,    fn($q) => $this->applyUnitFilter($q, 'msr.hr_unit_id', $unit))
             ->when($buyerId, fn($q) => $q->where('msr.buyer', $buyerId))
             ->when($buyerId && $brandId,  fn($q) => $q->where('ms.mr_brand_br_id', $brandId))
             ->when($buyerId && !$brandId, fn($q) => $q->whereNull('ms.mr_brand_br_id'))
@@ -627,7 +707,7 @@ $rows = $required->map(function ($r) use ($thisMonthSubs, $subs, $allbalance) {
         $month   = (int) ($request->month    ?? Carbon::now()->month);
         $year    = (int) ($request->year     ?? Carbon::now()->year);
         [$start, $end] = $this->dateRange($month, $year);
-        $unit    = $request->unit    ?: null;
+        $unit    = $this->resolvedUnitFilter($request->unit);
         $buyerId = $request->buyer_id ?: null;
         $brandId = $request->brand_id ?: null;
 
@@ -656,7 +736,7 @@ $rows = $required->map(function ($r) use ($thisMonthSubs, $subs, $allbalance) {
                 $q->whereBetween('msr.required_date', [$start, $end])
                   ->orWhereBetween('msr.required_date', [$prevStart, $prevEnd]);
             })
-            ->when($unit,    fn($q) => $q->where('msr.hr_unit_id', $unit))
+            ->when($unit,    fn($q) => $this->applyUnitFilter($q, 'msr.hr_unit_id', $unit))
             ->when($buyerId, fn($q) => $q->where('msr.buyer', $buyerId))
             ->when($buyerId && $brandId,  fn($q) => $q->where('ms.mr_brand_br_id', $brandId))
             ->when($buyerId && !$brandId, fn($q) => $q->whereNull('ms.mr_brand_br_id'))
@@ -681,6 +761,8 @@ $rows = $required->map(function ($r) use ($thisMonthSubs, $subs, $allbalance) {
 
     public function buyers()
     {
+        $unit = $this->resolvedUnitFilter();
+
         return response()->json(
             DB::table('mr_buyer')
               ->select('b_id as id', 'b_shortname as name',
@@ -689,6 +771,7 @@ $rows = $required->map(function ($r) use ($thisMonthSubs, $subs, $allbalance) {
               ->whereExists(fn($q) => $q->select(DB::raw(1))
                   ->from('mr_sample_requisition')
                   ->whereColumn('buyer', 'mr_buyer.b_id')
+                  ->when($unit, fn($qr) => $this->applyUnitFilter($qr, 'hr_unit_id', $unit))
                   ->whereNull('deleted_at'))
               ->orderByDesc('req_count')->get()
         );
@@ -699,7 +782,7 @@ $rows = $required->map(function ($r) use ($thisMonthSubs, $subs, $allbalance) {
         $month = (int) ($request->month ?? Carbon::now()->month);
         $year  = (int) ($request->year  ?? Carbon::now()->year);
         [$start, $end] = $this->dateRange($month, $year);
-        $unit  = $request->unit  ?: null;
+        $unit  = $this->resolvedUnitFilter($request->unit);
         $buyer = $request->buyer ?: null;
 
         // Previous month window (the month immediately before the selected month)
@@ -721,7 +804,7 @@ $rows = $required->map(function ($r) use ($thisMonthSubs, $subs, $allbalance) {
             ->whereNull('msr.deleted_at')
             ->whereBetween('msr.required_date', [$prevStart, $prevEnd])
             ->where('msr.quantity', '>', 0)
-            ->when($unit,  fn($q) => $q->where('msr.hr_unit_id', $unit))
+            ->when($unit,  fn($q) => $this->applyUnitFilter($q, 'msr.hr_unit_id', $unit))
             ->when($buyer, fn($q) => $q->where('msr.buyer', $buyer))
             ->groupByRaw('mb.b_id, mb.b_shortname, mbr.br_id, mbr.br_name')
             ->get();
@@ -737,7 +820,7 @@ $rows = $required->map(function ($r) use ($thisMonthSubs, $subs, $allbalance) {
             ->whereBetween('s.action_date', [$start, $end])
             ->whereBetween('msr.required_date', [$prevStart, $prevEnd])
             ->whereNull('msr.deleted_at')
-            ->when($unit,  fn($q) => $q->where('msr.hr_unit_id', $unit))
+            ->when($unit,  fn($q) => $this->applyUnitFilter($q, 'msr.hr_unit_id', $unit))
             ->when($buyer, fn($q) => $q->where('msr.buyer', $buyer))
             ->groupByRaw('mb.b_id, mbr.br_id')
             ->get()
@@ -773,14 +856,18 @@ $rows = $required->map(function ($r) use ($thisMonthSubs, $subs, $allbalance) {
 
     public function units()
     {
+        $unit = $this->resolvedUnitFilter();
+
         return response()->json(
             DB::table('hr_unit')
               ->select('hr_unit_id as id', 'hr_unit_short_name as name',
                   DB::raw('(SELECT COUNT(*) FROM mr_sample_requisition
                             WHERE hr_unit_id = hr_unit.hr_unit_id AND deleted_at IS NULL) as req_count'))
+              ->when($unit, fn($q) => $this->applyUnitFilter($q, 'hr_unit.hr_unit_id', $unit))
               ->whereExists(fn($q) => $q->select(DB::raw(1))
                   ->from('mr_sample_requisition')
                   ->whereColumn('hr_unit_id', 'hr_unit.hr_unit_id')
+                  ->when($unit, fn($qr) => $this->applyUnitFilter($qr, 'hr_unit_id', $unit))
                   ->whereNull('deleted_at'))
               ->orderByDesc('req_count')->get()
         );

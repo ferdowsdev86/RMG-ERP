@@ -10448,7 +10448,7 @@ class GateIn2InventoryController extends Controller
 
             $rolls = collect($rolls)->pluck('roll')->unique()->toArray();
 
-            $stInventory = StInventory::whereIn('roll', $rolls)->whereColumn('qty', '<>', 'remaining_qty')->where('remaining_qty', '>', 0)->lockForUpdate()->get()->keyBy('roll');
+            $stInventory = StInventory::whereIn('roll', $rolls)->where('remaining_qty', '>', 0)->lockForUpdate()->get()->keyBy('roll');
             $fabricColorRolls = FabricColorRoll::whereIn('roll_no', $rolls)->lockForUpdate()->get()->keyBy('roll_no');
             $beforeSnapshotstInventory = $stInventory->map(fn($m) => clone $m)->keyBy('roll');
             $beforeSnapshotfabricColorRolls = $fabricColorRolls->map(fn($m) => clone $m)->keyBy('roll_no');

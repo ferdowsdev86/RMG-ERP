@@ -1848,6 +1848,7 @@
                         </div>
                     `,
                                 showCancelButton: true,
+                                showConfirmButton: false,
                                 // confirmButtonText: '<i class="fa fa-plus"></i> Add for Present Dates',
                                 cancelButtonText: '<i class="fa fa-times"></i> Cancel',
                                 // confirmButtonColor: '#28a745',

@@ -970,10 +970,16 @@
                                                                                 <td class="text-center" v-if="(availableColumn[categoryName].find(({ name }) => name === 'Order Unit'))?.isVisible" style="white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 150px; background-color: white;" :title="data.unit">{{ data.prod_unit }}</td>
                                                                                 
                                                                                 <template v-if="canAny(['Roll Stage Change by Merchandiser'])">
-                                                                                    <td @click="openMerchModal(data)" class="text-center" v-if="(availableColumn[categoryName].find(({ name }) => name === 'Order Code'))?.isVisible" style="white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 150px; background-color: white;" :title="data.order_code">{{ data.order_code }}</td>
+                                                                                    <td class="text-center" v-if="(availableColumn[categoryName].find(({ name }) => name === 'Order Code'))?.isVisible" style="white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 150px; background-color: white;" :title="data.order_code">
+                                                                                        <span style="cursor: pointer;" @click="openMerchModal(data)" class="mt-2 badge border border-primary text-primary mt-2">{{ data.order_code }}</span>
+                                                                                        <span style="cursor: pointer;" @click="openOrderSummaryModal(data)" class="mt-2 badge border border-success text-success mt-2"><i class="las la-dollar-sign"></i></span>
+                                                                                    </td>
                                                                                 </template>
                                                                                 <template v-else>
-                                                                                    <td class="text-center" v-if="(availableColumn[categoryName].find(({ name }) => name === 'Order Code'))?.isVisible" style="white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 150px; background-color: white;" :title="data.order_code">{{ data.order_code }}</td>
+                                                                                    <td class="text-center" v-if="(availableColumn[categoryName].find(({ name }) => name === 'Order Code'))?.isVisible" style="white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 150px; background-color: white;" :title="data.order_code">
+                                                                                        {{ data.order_code }}
+                                                                                        <span style="cursor: pointer;" @click="openOrderSummaryModal(data)" class="mt-2 badge border border-success text-success mt-2"><i class="las la-dollar-sign"></i></span>
+                                                                                    </td>
                                                                                 </template>
                                                                                 
                                                                                 <td class="text-center" v-if="(availableColumn[categoryName].find(({ name }) => name === 'Garment Ex-Factory'))?.isVisible">{{ data.ex_factory_date }}</td>
@@ -2677,6 +2683,8 @@
             <!-- End of Summary modal Details -->
 
         </div>
+
+        <OrderSummaryModal v-if="order_item != null" :item="order_item" @hideModal="order_item = null" />
     </div>
     <!-- /.page-content -->
 </template>
@@ -2687,10 +2695,11 @@
     import { http } from "@/http";
     import Pagination from 'vue-pagination-2';
     import { Tooltip } from 'bootstrap';
+    import OrderSummaryModal from "@/components/Merch/reports/OrderSummaryModal";
 
     export default {
         name: "GateInToInventory",
-        components: { Pagination, FabricInspectionDetails },
+        components: { Pagination, FabricInspectionDetails, OrderSummaryModal },
         data() {
             return {
                 orderChangeSubmitBtnLoader: false,
@@ -2990,6 +2999,7 @@
                 all_acc_checked:false,
                 acc_item_btn_loader:false,
                 collapse_category: 'supplier',
+                order_item: null,
             };
         },
         // props: ["attributes"],
@@ -3098,6 +3108,34 @@
             },
         },
         methods: {
+            openOrderSummaryModal(data) {
+                console.log(data)
+                this.order_item = {
+                    order_id: data.order_id,
+                    stl_id: data.stl_id,
+                    unit: data.unit,
+                    stl_no: data.stl_no,
+                    buyer: data.buyer,
+                    order_code: data.order_code,
+                    brand: data.brand,
+                    order_qty: data.order_qty,
+                    gender: data.gender,
+                    product_type: data.product_type,
+                    month: data.order_month,
+                    order_year: data.order_year,
+                    garment_type: data.garment_type,
+                    ex_factory_date: data.ex_factory_date,
+                    season: data.season,
+                    pcd_data: data.pcd,
+                    sah: '-',
+                    smv: '-',
+                    file_no: '',
+                    wash_type_data: null,
+                    total_fob: '',
+                    sales_contract_no: '',
+                    stl_img_link: data.stl_img_link
+                };
+            },
             returnFromRelaxation() {
                 let position = 7;
 

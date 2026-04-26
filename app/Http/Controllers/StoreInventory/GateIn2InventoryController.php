@@ -6052,6 +6052,8 @@ class GateIn2InventoryController extends Controller
                 $searchablePis = null;
             }
         }
+        $productType = product_type_by_id();
+        $garmentType = garment_type_by_id();
 
         $grpKey = [];
 
@@ -6090,7 +6092,12 @@ class GateIn2InventoryController extends Controller
                                                 WHEN mo.order_type = 10 THEN 'Replenishment'
                                                 WHEN mo.order_type = 99 THEN 'Dummy'
                                                 END as order_type"),
+                            "st.stl_id",
                             "st.stl_no",
+                            "st.gender",
+                            "st.prd_type_id",
+                            "st.gmt_id",
+                            "st.stl_img_link",
                             "se.se_name as season",
                             "f.aw_clr_id as clr_id",
                             "clr.clr_name",
@@ -6359,8 +6366,13 @@ class GateIn2InventoryController extends Controller
                     'prod_unit'                 => $row->prod_unit,
                     'order_type_id'             => $row->order_type_id,
                     'order_type'                => $row->order_type,
+                    'stl_id'                    => $row->stl_id,
                     'stl_no'                    => $row->stl_no,
+                    'gender'                    => $row->gender,
+                    'stl_img_link'              => $row->stl_img_link,
                     'season'                    => $row->season,
+                    'product_type'              => $productType[$row->prd_type_id]->prd_type_name ?? '-',
+                    'garment_type'              => $garmentType[$row->gmt_id]->gmt_name ?? '-',
                     'sup_id'                    => $row->sup_id,
                     'sup_name'                  => $row->sup_name,
                     'art_id'                    => $row->art_id,
@@ -6456,7 +6468,12 @@ class GateIn2InventoryController extends Controller
                                                 WHEN mo.order_type = 10 THEN 'Replenishment'
                                                 WHEN mo.order_type = 99 THEN 'Dummy'
                                                 END as order_type"),
+                            "st.stl_id",
                             "st.stl_no",
+                            "st.gender",
+                            "st.stl_img_link",
+                            "st.prd_type_id",
+                            "st.gmt_id",
                             "se.se_name as season",
                             "inv.clr_id",
                             "clr.clr_name",
@@ -6831,8 +6848,13 @@ class GateIn2InventoryController extends Controller
                         'ex_factory_date'       => $row->ex_factory_date,
                         'order_type_id'         => $row->order_type_id,
                         'order_type'            => $row->order_type,
+                        'stl_id'                => $row->stl_id,
                         'stl_no'                => $row->stl_no,
+                        'gender'                => $row->gender,
                         'season'                => $row->season,
+                        'stl_img_link'          => $row->stl_img_link,
+                        'product_type'          => $productType[$row->prd_type_id]->prd_type_name ?? '-',
+                        'garment_type'          => $garmentType[$row->gmt_id]->gmt_name ?? '-',
                         'sup_id'                => $row->sup_id,
                         'sup_name'              => $row->sup_name,
                         'art_id'                => $row->art_id,

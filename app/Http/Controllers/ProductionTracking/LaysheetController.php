@@ -104,6 +104,12 @@ class LaysheetController extends Controller
                 $bundle_cut_size = [];
                 if($is_approved)
                 {
+                    if(DB::table('mbm_production.bundle_statement')->where("cpms_id",$laysheet->cpms_id)->count() > 0)
+                    {
+                        DB::rollBack();
+                        $data['message'] = 'Sewing production হয়ে গেছে, তাই এই লেইশিট রোলব্যাক করা যাবে না';
+                        return response()->json($data);
+                    }
                     $bundle_cut_size = DB::table('mbm_production.bundle_cut_size as bcs')
                     ->join('mbm_production.bundle_cut_master as bcm','bcs.bcm_id','bcm.id')
                     ->where('bcm.st_marker_id',$laysheet->cpms_id)
@@ -115,18 +121,18 @@ class LaysheetController extends Controller
                     if(!$bundle_cut_size->isEmpty())
                     {
                         $po_ids = $bundle_cut_size->pluck('po_id')->unique()->filter()->toArray();
-                        if(DailyProduction::where([
-                                    'prod_unit_id' => $laysheet->unit_id, 
-                                    'mr_operation_type_id' => 2 ,
-                                    'prod_date' => $laysheet->laysheet_date,
-                                    'status' => 'In'])
-                                    ->whereIn('po_id',$po_ids)
-                                    ->count() > 0)
-                            {
-                                DB::rollBack();
-                                $data['message'] = 'Sewing production হয়ে গেছে, তাই এই লেইশিট রোলব্যাক করা যাবে না';
-                                return response()->json($data);
-                            }
+                        // if(DailyProduction::where([
+                        //             'prod_unit_id' => $laysheet->unit_id, 
+                        //             'mr_operation_type_id' => 2 ,
+                        //             'prod_date' => $laysheet->laysheet_date,
+                        //             'status' => 'In'])
+                        //             ->whereIn('po_id',$po_ids)
+                        //             ->count() > 0)
+                        //     {
+                        //         DB::rollBack();
+                        //         $data['message'] = 'Sewing production হয়ে গেছে, তাই এই লেইশিট রোলব্যাক করা যাবে না';
+                        //         return response()->json($data);
+                        //     }
                         foreach ($bundle_cut_size as $key => $value) {
                             $production = DailyProduction::where([
                                 'po_id'=>$value->po_id,
@@ -175,18 +181,18 @@ class LaysheetController extends Controller
                                 return $p->sum('qty');
                             })->toArray();
                             $po_ids = array_keys($bundle_po);
-                            if(DailyProduction::where([
-                                    'prod_unit_id' => $laysheet->unit_id, 
-                                    'mr_operation_type_id' => 2 ,
-                                    'prod_date' => $laysheet->laysheet_date,
-                                    'status' => 'In'])
-                                    ->whereIn('po_id',$po_ids)
-                                    ->count() > 0)
-                            {
-                                DB::rollBack();
-                                 $data['message'] = 'Sewing production হয়ে গেছে, তাই এই লেইশিট রোলব্যাক করা যাবে না';
-                                 return response()->json($data);
-                            }
+                            // if(DailyProduction::where([
+                            //         'prod_unit_id' => $laysheet->unit_id, 
+                            //         'mr_operation_type_id' => 2 ,
+                            //         'prod_date' => $laysheet->laysheet_date,
+                            //         'status' => 'In'])
+                            //         ->whereIn('po_id',$po_ids)
+                            //         ->count() > 0)
+                            // {
+                            //     DB::rollBack();
+                            //      $data['message'] = 'Sewing production হয়ে গেছে, তাই এই লেইশিট রোলব্যাক করা যাবে না';
+                            //      return response()->json($data);
+                            // }
                             foreach ($bundle_po as $po_id => $qty) {
                                 $production = DailyProduction::where([
                                     'po_id'=>$po_id,

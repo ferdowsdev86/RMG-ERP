@@ -186,6 +186,8 @@ Route::group(['prefix' => 'production'], function () {
         Route::get('requisitions/list', 'RequisitionsController@index');
         Route::get('foc-requisitions/create', 'RequisitionsController@focCreate');
         Route::get('foc-requisitions/list', 'RequisitionsController@indexList');
+        // cpm 
+        Route::get('cpm-info', 'RequisitionsController@cmpInfo');
     });
     // pi review
     Route::get('review-pi-list', 'Merch\ProformaInvoice\ProformaInvoiceController@piReview');

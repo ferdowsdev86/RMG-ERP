@@ -1306,6 +1306,13 @@ Route::group(['prefix' => 'merch/sample', 'namespace' => 'Merch\Sample'], functi
     Route::get('/production-view', 'sampleRequisitionController@productionView');
     Route::get('/new-dashboard-data', 'sampleRequisitionController@newDashboardData');
     Route::get('/daily_target', 'sampleRequisitionController@dailyTarget');
+    Route::get('daily_production', function () {
+        return view('merch.index');
+    });
+    Route::get('/load-attributes', 'ProductionController@attributes');
+    Route::get('/srf-qrcode-scan-data', 'ProductionController@srfScan');
+    Route::post('/daily_production_entry', 'ProductionController@dailyProdEntry');
+
     Route::get('/daily-target-data', 'sampleRequisitionController@dailyTargetData');
     Route::post('/daily-target-update', 'sampleRequisitionController@dailyTargetCreate');
     Route::delete('/daily-target-delete/{id}', 'sampleRequisitionController@dailyTargetDelete');

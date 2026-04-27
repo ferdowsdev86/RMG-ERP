@@ -67,17 +67,17 @@
 			<br>
 			<br>
 			<p class="text-justify">আমি এতদ্বারা ঘোষনা করিতেছি যে, ব্যবস্থাপনা কর্তৃপক্ষ কর্তৃক কাজের সময় যথাযথ নিরাপত্তা নিশ্চিত করিবার শর্তে উক্ত প্রতিষ্ঠানের নৈশ পালায় রাত্রি 
-			@if(in_array($emp->as_unit_id, [2]))
+			@if(in_array($emp->as_unit_id, [2,3]))
 			৮ (আট) ঘটিকা হইতে ভোর ৫ (পাঁচ) 
 			@else
 			১০ (দশ) ঘটিকা হইতে ভোর ০৬ (ছয়) 
 			@endif
 			ঘটিকা পর্যন্ত কাজ করিতে আমি সম্মত রহিয়াছি।</p>
 			<br>
-			<p class="text-justify">উক্ত সম্মতি পত্র আমা কর্তৃক বাতিল না করা হইলে উহা আগামী ০১ (এক) @if(in_array($emp->as_unit_id, [1,2,4,5,8]))মাস @elseবছর@endif পর্যন্ত কার্যকর থাকিবে।</p>
+			<p class="text-justify">উক্ত সম্মতি পত্র আমা কর্তৃক বাতিল না করা হইলে উহা আগামী ০১ (এক) @if(in_array($emp->as_unit_id, [1,2,3,4,5,8]))মাস @elseবছর@endif পর্যন্ত কার্যকর থাকিবে।</p>
 			<br>
 			<br>
-			@if(in_array($emp->as_unit_id, [2,8]))
+			@if(in_array($emp->as_unit_id, [2,3,8]))
 			<table class="table table-bordered" style="border:1px solid #ccc">
 				<tr>
 					<td>মাস</td>

@@ -114,7 +114,7 @@
                             </div>
                             <!-- <template v-if="fields.searchBy == 'challan'"> -->
 
-                                <div  v-if="!['erp_issue_received','fabric_current_inventory','fabric_return','warehouse_fabric_summary','erp_issue','fabric_delivery_report','erp_return','erp_received','order_status','direct_issue','direct_received','updated_roll_details','erp_stock', 'fabric_reconcilition_report', 'fabric_transaction_report'].includes(fields.report_type)" class="form-group has-float-label select-search-group capitalize " :class="(fields.report_type != 'initial_inventory' && fields.report_type != 'challan_received')?'has-required':''">
+                                <div  v-if="!['daily_fabric_delivery_to_cutting', 'erp_issue_received','fabric_current_inventory','fabric_return','warehouse_fabric_summary','erp_issue','fabric_delivery_report','erp_return','erp_received','order_status','direct_issue','direct_received','updated_roll_details','erp_stock', 'fabric_reconcilition_report', 'fabric_transaction_report'].includes(fields.report_type)" class="form-group has-float-label select-search-group capitalize " :class="(fields.report_type != 'initial_inventory' && fields.report_type != 'challan_received')?'has-required':''">
                                     <v-select v-model="fields.challans"
                                         :options="challans"
                                         :filterable="false"
@@ -194,7 +194,7 @@
                             <!-- Start :: Multiple Order Select Box -->
                             <div
                                 class="form-group has-float-label select-search-group"
-                                v-if="['erp_issue_received','erp_issue','fabric_delivery_report','erp_received','erp_return','direct_issue','direct_received','updated_roll_details','erp_stock', 'fabric_reconcilition_report', 'fabric_transaction_report'].includes(fields.report_type)"
+                                v-if="['daily_fabric_delivery_to_cutting', 'erp_issue_received','erp_issue','fabric_delivery_report','erp_received','erp_return','direct_issue','direct_received','updated_roll_details','erp_stock', 'fabric_reconcilition_report', 'fabric_transaction_report'].includes(fields.report_type)"
                             >
 
 
@@ -664,6 +664,7 @@ export default {
                 { key: "Fabric Delivery Report", value: "fabric_delivery_report"},
                 { key: "ERP Received", value: "erp_received" },
                 { key: "ERP Issue & Received", value: "erp_issue_received" },
+                { key: "Daily Fabric Delivery to Cutting", value: "daily_fabric_delivery_to_cutting" },
                 { key: "Fabric Return", value: "fabric_return" },
                 { key: "Warehouse Fabric Summary", value: "warehouse_fabric_summary" },
                 { key: "Head Cut", value: "headcut_report" },
@@ -860,7 +861,7 @@ export default {
                 message = 'Please select at least one Unit.';
                 // console.log(message);
             }
-            if(!['erp_issue_received','fabric_current_inventory','erp_issue','fabric_delivery_report','warehouse_fabric_summary', 'headcut_report','hourly_headcut_report','fabric_return','erp_received','erp_return','order_status','direct_issue','direct_received','challan_received', 'initial_inventory','updated_roll_details','erp_stock', 'challan_monitoring', 'fabric_reconcilition_report', 'fabric_transaction_report', 'booking_report'].includes(this.fields.report_type) && !this.fields.challans){
+            if(!['daily_fabric_delivery_to_cutting', 'erp_issue_received','fabric_current_inventory','erp_issue','fabric_delivery_report','warehouse_fabric_summary', 'headcut_report','hourly_headcut_report','fabric_return','erp_received','erp_return','order_status','direct_issue','direct_received','challan_received', 'initial_inventory','updated_roll_details','erp_stock', 'challan_monitoring', 'fabric_reconcilition_report', 'fabric_transaction_report', 'booking_report'].includes(this.fields.report_type) && !this.fields.challans){
                 flag = false;
                 message = "Challan No required!";
             }

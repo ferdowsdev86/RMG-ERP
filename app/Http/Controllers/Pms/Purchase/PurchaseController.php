@@ -929,25 +929,6 @@ class PurchaseController extends BaseController
                 'sent_by' => auth()->user()->id,
                 'sent_time' => date('Y-m-d H:i:s'),
             ]);
-            // $pdf = PDF::loadView('pms.backend.mail.purchase-order-mail', $data)->setOptions(['defaultFont' => 'sans-serif']);
-
-            // Mail::send('pms.backend.mail.po_mail_body', $data, function ($message) use ($data, $pdf) {
-            //     $message->to($data["email"], $data["email"])
-            //     ->subject($data["title"])
-            //     ->attachData($pdf->output(), $data["reference_no"].".pdf");
-            // });
-
-            // $pdf = outputMPDF('pms.backend.pages.billing.po-invoice-pdf', $data, $data["reference_no"], $data["reference_no"]);
-
-            // Mail::send('pms.backend.mail.po_mail_body', $data, function ($message) use ($data, $pdf) {
-            //     $message->to($data["email"], $data["email"])
-            //     ->subject($data["title"])
-            //     ->attachData($pdf, $data["reference_no"].".pdf");
-            // });
-
-            // $message = '<span class="notification-links" data-src="'.route('pms.purchase.order-list.show',$purchaseOrder->id).'?view" data-title="Purchase Order Details">Reference No:'.$purchaseOrder->reference_no.'. Waiting For Gate In.</span>';
-
-            // CreateOrUpdateNotification('',getManagerInfo('Gate Permission',$purchaseOrder->hr_unit_id),$message,'unread','send-to-gate-manager');
 
             DB::commit();
             return response()->json([
@@ -1031,22 +1012,6 @@ class PurchaseController extends BaseController
             $purchaseOrder=PurchaseOrder::findOrFail($id);
             $purchaseOrder->is_send = 'halt';
             $purchaseOrder->save();
-
-            // $data["email"] = $purchaseOrder->relQuotation->relSuppliers->email;
-            // $data["title"] = "Purchase Order Email";
-            // $data["reference_no"] = $purchaseOrder->reference_no;
-            // $data["purchaseOrder"] = $purchaseOrder;
-
-            // $pdf = outputMPDF('pms.backend.pages.billing.po-invoice-pdf', $data, $data["reference_no"], $data["reference_no"]);
-            // Mail::send('pms.backend.mail.po_mail_body', $data, function ($message) use ($data, $pdf) {
-            //     $message->to($data["email"], $data["email"])
-            //     ->subject($data["title"])
-            //     ->attachData($pdf, $data["reference_no"].".pdf");
-            // });
-            //Notification
-            // $message = '<span class="notification-links" data-src="'.route('pms.purchase.order-list.show',$purchaseOrder->id).'?view" data-title="Purchase Order Details">Reference No:'.$purchaseOrder->reference_no.'. Waiting For Gate In.</span>';
-
-            // CreateOrUpdateNotification('',getManagerInfo('Gate Permission',$purchaseOrder->hr_unit_id),$message,'unread','send-to-gate-manager');
 
             DB::commit();
             return response()->json([
@@ -1184,23 +1149,6 @@ class PurchaseController extends BaseController
             $purchaseOrder=PurchaseOrder::findOrFail($id);
             $purchaseOrder->is_send = 'no';
             $purchaseOrder->save();
-
-            // $data["email"] = $purchaseOrder->relQuotation->relSuppliers->email;
-            // $data["title"] = "Purchase Order Email";
-            // $data["reference_no"] = $purchaseOrder->reference_no;
-            // $data["purchaseOrder"] = $purchaseOrder;
-
-            // $pdf = outputMPDF('pms.backend.pages.billing.po-invoice-pdf', $data, $data["reference_no"], $data["reference_no"]);
-            // Mail::send('pms.backend.mail.po_mail_body', $data, function ($message) use ($data, $pdf) {
-            //     $message->to($data["email"], $data["email"])
-            //     ->subject($data["title"])
-            //     ->attachData($pdf, $data["reference_no"].".pdf");
-            // });
-            //Notification
-            // $message = '<span class="notification-links" data-src="'.route('pms.purchase.order-list.show',$purchaseOrder->id).'?view" data-title="Purchase Order Details">Reference No:'.$purchaseOrder->reference_no.'. Waiting For Gate In.</span>';
-
-            // CreateOrUpdateNotification('',getManagerInfo('Gate Permission',$purchaseOrder->hr_unit_id),$message,'unread','send-to-gate-manager');
-
             DB::commit();
             return  response()->json([
                 'success' => true,
@@ -1446,27 +1394,6 @@ class PurchaseController extends BaseController
                 'vat' => $poVat,
                 'gross_price' => $poGrossTotal,
             ]);
-
-            // if($modal->relSupplierPaymentTerm->type == 'paid'){
-            //     //Add Supplier Pyaments
-            //     $duration_date = $modal->relSupplierPaymentTerm->day_duration;
-            //     $pay_date = date('Y-m-d h:i:s', strtotime('+'.$duration_date.' day', strtotime($po_data->po_date)));
-            //     //Payment date based on advance & due
-            //     $pay_amount =  ($modal->relSupplierPaymentTerm->payment_percent > 0 && $poGrossTotal > 0 ? ($modal->relSupplierPaymentTerm->payment_percent * $poGrossTotal)/100 : 0);
-            //     if($pay_amount > 0){
-            //         $supplier_payment = SupplierPayment::where(['supplier_id'=>$modal->supplier_id,'purchase_order_id'=>$po_data->id])->first();
-            //         $supplier_payment->transection_date = date('Y-m-d h:i:s');
-            //         $supplier_payment->transection_type = 'purchase';
-            //         $supplier_payment->pay_amount = $pay_amount;
-            //         $supplier_payment->pay_date = $pay_date;
-            //         $supplier_payment->bill_type = 'po-advance';
-            //         $supplier_payment->save();
-            //         //Notification send to accounts
-            //         $message = '<span class="notification-links"  data-title="Purchase Order Details">Reference No:'.$po_data->reference_no.'. A PO (revised) has been submitted with an advance amount of TK '.$supplier_payment->pay_amount.'</span>';
-
-            //         CreateOrUpdateNotification('',getManagerInfo('Accounts'),$message,'unread','send-to-accounts','');
-            //     }
-            // }
 
             //Update requisition
            RequisitionItem::whereIn('requisition_id', $request->requisition_id)

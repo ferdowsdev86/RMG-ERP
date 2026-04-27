@@ -3061,6 +3061,7 @@ class QuotationController extends Controller
                     'total_price' => PurchaseOrderItem::where('po_id', $po_data->id)->sum('sub_total_price'),
                     'discount' => 0,
                     'vat' => PurchaseOrderItem::where('po_id', $po_data->id)->sum('vat'),
+                    'vat_percentage' => PurchaseOrderItem::where('po_id', $po_data->id)->first()->vat_percentage,
                     'gross_price' => PurchaseOrderItem::where('po_id', $po_data->id)->sum('total_price'),
                 ]);
                 

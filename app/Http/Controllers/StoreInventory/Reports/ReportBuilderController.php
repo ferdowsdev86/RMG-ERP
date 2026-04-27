@@ -314,6 +314,19 @@ class ReportBuilderController extends Controller
                     return Excel::download(new ReportBuilderExport($result, 'report_builder'), $filename);
                 }
                 return response()->json($result);
+            } elseif ($input['report_type'] == 'daily_fabric_delivery_to_cutting') {
+                
+                $data = $this->_dailyFabricDeliveryToCutting($request);
+                $result['data']     = $data;
+                $result['input']    = $input;
+                $urldata = http_build_query($input) . "\n";
+                $result['url_data'] = url("/store_inventory/reports/builder?$urldata&export=excel");
+                if (isset($input['export']) && $input['export'] == 'excel') {
+                    $filename = str_replace(' ', '-', ucwords(str_replace('_', ' ', $input['report_type'])) . ' Report');
+                    $filename .= '.xlsx';
+                    return Excel::download(new ReportBuilderExport($result, 'report_builder'), $filename);
+                }
+                return response()->json($result);
             } elseif ($input['report_type'] == 'headcut_report') {
                 $data = $this->_headCutReport($input);
                 $result['data']     = $data;
@@ -502,6 +515,177 @@ class ReportBuilderController extends Controller
         }
 
         return response()->json($result);
+    }
+
+    private function _dailyFabricDeliveryToCutting(Request $request)
+    {
+        // dd($request->all());
+        if (empty($request->unit)) {
+            throw new UserDisplayableException("Please select an Unit");
+        }
+
+        if (empty($request->from_date)) {
+            throw new UserDisplayableException("Please set the from date.");
+        }
+
+        if (empty($request->to_date)) {
+            throw new UserDisplayableException("Please set the to date.");
+        }
+
+        $unitId = $request->unit[0];
+        $fromDate = $request->from_date;
+        $toDate = $request->to_date;
+
+        $rawData = DB::table('mbm_store_inventory.st_issue as iss')
+            ->select(
+                DB::raw("iss.issue_date as raw_date"),
+                DB::raw("DATE_FORMAT(iss.issue_date, '%e-%b-%Y') as formatted_date"),
+                DB::raw("COALESCE(hf.hr_floor_name, 'Unknown') as floor"),
+                DB::raw("COALESCE(i.ref_item, 'unknown') as item"),
+                DB::raw("SUM(ir.qty) as issued_qty"),
+                DB::raw("
+                    SUM(
+                        CASE
+                            WHEN isd.approved_consumption IS NOT NULL
+                                AND isd.approved_consumption > 0
+                            THEN ir.qty / isd.approved_consumption
+                            ELSE 0
+                        END
+                    ) as garment_qty
+                ")
+            )
+            ->join('mbm_store_inventory.st_issue_roll as ir', function ($join) {
+                $join->on('ir.issue_id', '=', 'iss.id')
+                    ->where('ir.qty', '>', 0);
+            })
+            ->join('mbm_store_inventory.st_issue_details as isd', 'isd.id', '=', 'ir.issue_details_id')
+            ->leftJoin('cuttingedgedb.hr_floor as hf', 'hf.hr_floor_id', '=', 'iss.sewing_floor_id')
+            ->leftJoin('cuttingedgedb.mr_cat_item as i', 'i.id', '=', 'isd.item_id')
+            ->where('iss.unit_id', $unitId)
+            ->whereBetween('iss.issue_date', [$fromDate, $toDate])
+            ->when($request->filled('orders'), function ($q) use ($request) {
+                $q->whereIn('isd.order_id', $request->orders);
+            })
+            ->groupBy(
+                'iss.issue_date',
+                'hf.hr_floor_name',
+                'i.ref_item'
+            )
+            ->orderBy('iss.issue_date')
+            ->orderBy('hf.hr_floor_name')
+            ->orderBy('i.ref_item')
+            ->get();
+
+        // dd($rawData);
+
+        return $this->_processFloorWiseIssueData($rawData, $fromDate, $toDate);
+    }
+
+    private function _processFloorWiseIssueData($rawData, string $fromDate, string $toDate): array
+    {
+        $floorMap = [
+            '2nd FLOOR-B' => 'team_1',
+            '4th FLOOR-D' => 'team_2',
+            '5th FLOOR-H' => 'team_3',
+            'Sample'      => 'sample',
+        ];
+
+        $itemMap = [
+            'fabric'      => 'fabric',
+            'pocketing'   => 'pocketing',
+            'interlining' => 'interlining',
+            'lining'      => 'interlining',
+        ];
+
+        $datePeriod = collect();
+
+        $start = Carbon::parse($fromDate);
+        $end = Carbon::parse($toDate);
+
+        while ($start->lte($end)) {
+            $datePeriod->push($start->copy());
+            $start->addDay();
+        }
+
+        $grouped = $rawData->groupBy('raw_date');
+
+        $rows = [];
+        $workingDay = 1;
+
+        foreach ($datePeriod as $date) {
+            $rawDate = $date->format('Y-m-d');
+
+            $row = [
+                'working_day' => $workingDay,
+                'raw_date' => $rawDate,
+                'date' => $date->format('j-M-Y'),
+
+                'team_1' => [
+                    'fabric' => 0,
+                    'pocketing' => 0,
+                    'interlining' => 0,
+                ],
+                'team_2' => [
+                    'fabric' => 0,
+                    'pocketing' => 0,
+                    'interlining' => 0,
+                ],
+                'team_3' => [
+                    'fabric' => 0,
+                    'pocketing' => 0,
+                    'interlining' => 0,
+                ],
+                'sample' => [
+                    'fabric' => 0,
+                    'pocketing' => 0,
+                    'interlining' => 0,
+                ],
+
+                'total_fabric_delivery' => 0,
+                'total_pocketing_delivery' => 0,
+                'total_lining_delivery' => 0,
+                'total_qty' => 0,
+                'garment_qty' => 0,
+                'remarks' => '',
+            ];
+
+            foreach ($grouped->get($rawDate, collect()) as $item) {
+                $floorKey = $floorMap[$item->floor] ?? null;
+                $itemKey = $itemMap[strtolower(trim($item->item))] ?? null;
+
+                if (!$floorKey || !$itemKey) {
+                    continue;
+                }
+
+                $issuedQty = round((float) $item->issued_qty, 2);
+                $garmentQty = round((float) $item->garment_qty, 2);
+
+                $row[$floorKey][$itemKey] += $issuedQty;
+
+                if ($itemKey === 'fabric') {
+                    $row['total_fabric_delivery'] += $issuedQty;
+                    $row['garment_qty'] += $garmentQty;
+                }
+
+                if ($itemKey === 'pocketing') {
+                    $row['total_pocketing_delivery'] += $issuedQty;
+                }
+
+                if ($itemKey === 'interlining') {
+                    $row['total_lining_delivery'] += $issuedQty;
+                }
+            }
+
+            $row['total_qty'] =
+                $row['total_fabric_delivery']
+                + $row['total_pocketing_delivery']
+                + $row['total_lining_delivery'];
+
+            $rows[] = $row;
+            $workingDay++;
+        }
+
+        return $rows;
     }
 
     public function getHeadcutRollDetails(Request $request)

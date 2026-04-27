@@ -1626,7 +1626,7 @@ class RequisitionController extends Controller
          * Create issue master
          */
         $issueId = DB::table('mbm_store_inventory.st_issue')->insertGetId([
-            'issue_no'         => $this->getIssueNo($requisition['unit_id'], 'A'),
+            'issue_no'         => $this->getIssueNo($requisition['unit_id'], 'RA'),
             'type'             => 1,
             'unit_id'          => $requisition['unit_id'],
             'buyer_id'         => $requisition['buyer_id'] ?? null,
@@ -1743,7 +1743,7 @@ class RequisitionController extends Controller
                     'updated_at'       => now(),
                 ];
             }
-            
+
             if ($remainingNeed <= 0) break;
         }
 
@@ -1830,7 +1830,7 @@ class RequisitionController extends Controller
         return $rolls;
     }
 
-    private function getIssueNo($unitId, $category = 'A')
+    private function getIssueNo($unitId, $category = 'RA')
     {
         $date = date('ymd');
 

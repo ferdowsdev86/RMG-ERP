@@ -155,6 +155,13 @@
                             </a>
                         </li>
                     @endif
+                    @if($user->can('Update Sample'))
+                        <li class="@if($segment2 == 'daily-target' && $segment3=='daily-target') active @endif">
+                            <a href="{{ url('merch/sample/daily_production') }}">
+                                <i class="las la-plus"></i> Daily Production
+                            </a>
+                        </li>
+                    @endif
                     @if($user->can('Sample Requisition') || $user->hasRole('Super Admin'))
                         <li class="@if($segment2 == 'sample' && $segment3=='sample_requisition') active @endif">
                             <a href="{{ url('merch/sample/sample_requisition') }}">

@@ -83,6 +83,9 @@
                             <i class="las la-plus"></i> Daily Target
                         </a>
                     </li>
+                    <li v-if="canAny(['Update Sample'])" :class="{ active: isActive('sample', 'daily_production') }">
+                        <router-link :to="{ name: 'sampleProduction' }" class="iq-waves-effect"><i class="las la-plus"></i> Daily Production </router-link>
+                    </li>
                     <li v-if="canAny(['Sample Requisition'])" :class="{ active: isActive('sample', 'sample_requisition') }">
                         <a class="iq-waves-effect" :href="`${url}/merch/sample/sample_requisition`">
                             <i class="las la-book-medical"></i> Create New Requisition

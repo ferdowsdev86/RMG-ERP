@@ -503,6 +503,7 @@ class GRNController extends Controller
         if(DB::table('pms.goods_received_notes')->where('purchase_order_id', $request->purchase_order_id)->where('challan', $request->challan)->exists()){
             return $this->backWithWarning('Challan no already in use for this order, try again with different challan no.');
         }
+        // dd($request->all());
         $this->validate($request, [
             // 'received_date' => 'required|date',
             // 'reference_no'  => "required|unique:pms.goods_received_notes|max:100",
@@ -552,7 +553,7 @@ class GRNController extends Controller
                         $discount_percentage = $request->discount_percentage[$productId];
                         $discount = 0;
                         $vat_percentage = $request->vat_percentage[$productId];
-                        $vat = 0;
+                        $vat = $vat_percentage > 0 ? 0 : $request->vat;
                         $goodsReceiveItems[] = [
                             'goods_received_note_id' => '',
                             'product_id' => $productId,

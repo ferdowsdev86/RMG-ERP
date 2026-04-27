@@ -1856,7 +1856,7 @@ export default {
 
         rollListModalShow()
         {
-            if(!this.fields.marker_width || !this.fields.marker_efficiency || !this.fields.marker_length_yds || !this.fields.lay_length_yds || !this.fields.marker_type)
+            if(!this.fields.marker_width || !this.fields.marker_efficiency || !this.fields.lay_length || !this.fields.marker_type)
             {
                 $.notify("তারকা (*) চিহ্নযুক্ত ইনপুট ফিল্ডগুলো আগে পূরণ করুন।","error");
                 return;

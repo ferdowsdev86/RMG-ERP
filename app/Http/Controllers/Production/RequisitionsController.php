@@ -251,10 +251,12 @@ class RequisitionsController extends Controller
                 'req_type' => $request->req_type ?? 0,
                 'delivery_status' => 0,
                 'cutting_floor_id' => $request->cutting_floor,
-                'sewing_floor_id' => $request->sewing_floor
+                'sewing_floor_id' => $request->sewing_floor,
+                'cpm_id' => $request->cpm_id??null,
+                'requisition_for' => $request->requisition_for??1
             ])->all());
 
-
+            // dd($request->all());
             // get issue details
             $inv_details = [];
             $details = [];
@@ -438,5 +440,265 @@ class RequisitionsController extends Controller
     public function destroy($id)
     {
         //
+    }
+
+    public function cmpInfo(Request $request)
+    {
+        // dd($request->all());
+        try {
+            // requisition
+            // get order color
+            $getOrdClr = DB::table('mbm_production.cut_plan_po_size as cppz')
+                ->join('mbm_production.cut_plan_master as cpm', 'cppz.cpm_id', '=', 'cpm.id')
+                ->where('cppz.cpm_id', $request->cpm_id)
+                ->where('cpm.unit_id', $request->unit_id)
+                ->groupBy('cppz.order_id', 'cppz.clr_id')
+                ->selectRaw("
+                    MAX(cpm.excess_cut_prctg) as excess_cut_prctg,
+                    cppz.order_id,
+                    cppz.clr_id,
+                    CONCAT_WS('-', cppz.order_id, cppz.clr_id) as ord_clr,
+                    SUM(COALESCE(cppz.size_qty, 0)) as gmt_qty,
+                    SUM(COALESCE(cppz.size_extra_qty, 0)) as extra_gmt_qty
+                ")
+                ->get()
+                ->keyBy('ord_clr');
+
+            if ($getOrdClr->isEmpty()) {
+                return [
+                    'type' => 'success',
+                    'value' => []
+                ];
+            }
+
+            $orderIds = $getOrdClr->pluck('order_id')->filter()->unique()->values()->toArray();
+            $clrIds   = $getOrdClr->pluck('clr_id')->filter()->unique()->values()->toArray();
+
+            $requisitions = DB::table('mbm_store_inventory.st_requisition as sr')
+                ->join('mbm_store_inventory.st_requisition_details as srd', 'sr.id', '=', 'srd.requisition_id')
+                ->whereIn('sr.order_id', $orderIds)
+                ->where('sr.unit_id', $request->unit_id)
+                ->select('sr.requisition_no', 'srd.qty_seg')
+                ->get();
+
+            // get order po
+            $poClr = DB::table('mr_purchase_order')
+                ->whereIn('mr_order_entry_order_id', $orderIds)
+                ->distinct()
+                ->pluck('clr_id')
+                ->filter()
+                ->unique()
+                ->values()
+                ->toArray();
+
+            $reqRolls = [];
+            foreach ($requisitions as $req) {
+                if (empty($req->qty_seg)) {
+                    continue;
+                }
+
+                $seg = json_decode('[' . $req->qty_seg . ']', true);
+
+                if (!is_array($seg)) {
+                    continue;
+                }
+
+                foreach ($seg as $segItem) {
+                    if (!is_array($segItem)) {
+                        continue;
+                    }
+
+                    foreach ($segItem as $value) {
+                        if (!empty($value['roll'])) {
+                            $reqRolls[$value['roll']] = [
+                                'roll' => $value['roll'],
+                                'requisition_no' => $req->requisition_no,
+                            ];
+                        }
+                    }
+                }
+            }
+
+            $colors = material_color_by_id();
+
+            $fabricRolls = DB::table('mbm_store_inventory.fabric_color_rolls as fcr')
+                ->leftJoin('mbm_store_inventory.st_inventory as inv', 'inv.roll', '=', 'fcr.roll_no')
+                ->leftJoin('mbm_store_inventory.gate_in as gi', 'fcr.gi_id', '=', 'gi.id')
+                ->leftJoin('mbm_store_inventory.gate_in_details as gid', 'fcr.gi_details_id', '=', 'gid.id')
+                ->leftJoin('mr_cat_item as i', 'fcr.item_id', '=', 'i.id')
+                ->leftJoin('mr_cat_item as si', 'inv.item_id', '=', 'si.id')
+                ->leftJoin('mr_article as a', 'fcr.art_id', '=', 'a.id')
+                ->leftJoin('mr_order_entry as o1', 'fcr.order_id', '=', 'o1.order_id')
+                ->leftJoin('mr_order_entry as o2', 'fcr.gi_order_id', '=', 'o2.order_id')
+                ->whereIn(DB::raw('COALESCE(fcr.order_id, fcr.gi_order_id)'), $orderIds)
+                ->where('fcr.unit_id', $request->unit_id)
+                ->selectRaw("
+                    fcr.id,
+                    gi.package,
+                    fcr.shrinkage_group,
+                    CASE WHEN fcr.act_width > 0 THEN fcr.act_width ELSE fcr.inv_width END as fab_width,
+                    COALESCE(inv.item_id, fcr.item_id) as item_id,
+                    CASE WHEN fcr.act_yds > 0 THEN fcr.act_yds ELSE fcr.inv_yds END as fab_yds,
+                    inv.remaining_qty,
+                    inv.qty,
+                    inv.id as inv_id,
+                    COALESCE(si.item_name, i.item_name) as item_name,
+                    COALESCE(o1.order_code, o2.order_code) as order_code,
+                    COALESCE(si.ref_item, i.ref_item) as ref_item,
+                    a.art_name,
+                    fcr.art_id,
+                    CONCAT_WS(
+                        '-',
+                        COALESCE(fcr.order_id, fcr.gi_order_id),
+                        COALESCE(inv.item_id, fcr.item_id),
+                        COALESCE(inv.clr_id, fcr.aw_clr_id, fcr.gi_clr_id),
+                        IFNULL(fcr.art_id, 0)
+                    ) as item_clr,
+                    COALESCE(inv.clr_id, fcr.aw_clr_id, fcr.gi_clr_id) as clr_id,
+                    CONCAT(
+                        IFNULL(fcr.shrinkage_group, 0),
+                        '-',
+                        (CASE WHEN fcr.act_width > 0 THEN fcr.act_width ELSE fcr.inv_width END)
+                    ) as shrinkage_width,
+                    inv.is_shade_approve,
+                    inv.roll,
+                    fcr.shade,
+                    FALSE as checked,
+                    COALESCE(fcr.order_id, fcr.gi_order_id) as order_id,
+                    COALESCE(o1.order_qty, o2.order_qty) as order_qty,
+                    o1.order_type,
+                    inv.issued_qty,
+                    inv.stock_qty,
+                    inv.roll_stage,
+                    gid.cm_pi_details_id,
+                    gid.garment_qty,
+                    gid.consumption,
+                    fcr.relaxation_status
+                ")
+                ->get()
+                ->groupBy('item_clr')->map(function($q,$key) use ($reqRolls, $poClr, $colors, $getOrdClr){
+                    $data = $q->first();
+                    $fabric_data = (Object)[];
+                    $fabric_data->group_key = $key;
+                    $fabric_data->item_id = $data->item_id;
+                    $fabric_data->item_name = $data->item_name;
+                    $fabric_data->ref_item_name = $data->ref_item;
+                    $fabric_data->art_id = $data->art_id;
+                    $fabric_data->art_name = $data->art_name;
+                    $fabric_data->order_qty = $data->order_qty;
+                    $fabric_data->garment_qty = $q->where('garment_qty','>',0)->count() > 0 ? $q->where('garment_qty','>',0)->first()->garment_qty : 0;
+                    $fabric_data->cutting_percentage = 0;
+                    if(isset($getOrdClr[$data->order_id.'-'.$data->clr_id])) {
+                        $fabric_data->garment_qty = $getOrdClr[$data->order_id.'-'.$data->clr_id]->gmt_qty;
+                        $fabric_data->cutting_percentage = $getOrdClr[$data->order_id.'-'.$data->clr_id]->excess_cut_prctg;
+                    }
+                    $fabric_data->consumption = $q->where('consumption','>',0)->count() > 0 ? $q->where('consumption','>',0)->first()->consumption : 0;
+                    $fabric_data->uom_id = 6;
+                    $fabric_data->uom_name = 'Yds';
+                    $fabric_data->clr_id = $data->clr_id;
+                    $color = $colors[$fabric_data->clr_id]??null;
+                    $colorName = ($color->clr_name??null).($color->clr_addt_name ? ' | '.$color->clr_addt_name : '');
+                    $fabric_data->clr_name = $colorName;
+                    $fabric_data->description = 'Color-'.$colorName;
+                    $fabric_data->required_qty = number_format(($data->garment_qty * $data->consumption) - $q->sum('issued_qty'),2,'.','');;
+                    $fabric_data->total_require_qty = number_format($data->garment_qty * $data->consumption,2,'.','');
+                    $fabric_data->receive_qty = number_format($q->sum('fab_yds'),2,'.','');
+                    $fabric_data->issue_qty = number_format($q->sum('issued_qty'),2,'.','');
+                    $fabric_data->stock_qty = number_format($q->where('roll_stage',2)->sum('remaining_qty'),2,'.','');
+                    $fabric_data->relaxation_qty = number_format($q->where('relaxation_status',2)->where('remaining_qty', '>', 0)->sum('remaining_qty'),2,'.','');
+                    $fabric_data->non_qc_qty = number_format($q->whereNull('inv_id')->sum('fab_yds'),2,'.','');
+                    $totalBinQty = $q->whereIn('roll_stage',[1,99])->where('is_shade_approve',1)->where('remaining_qty','>',0)->sum('remaining_qty') ?? 0;
+                    $fabric_data->qc_bin_qty = number_format($totalBinQty, 2, '.', '');
+                    $shrinkage_data = $q->whereIn('roll_stage',[1,99])->where('is_shade_approve',1)->where('remaining_qty','>',0)->values() ?? [];
+                    $fabric_data->qc_non_bin_qty = 0;
+                    if($fabric_data->ref_item_name == 'fabric')
+                    {
+                        $fabric_data->qc_non_bin_qty = number_format($q->where('roll_stage',1)->where('is_shade_approve','<>',1)->sum('remaining_qty'),2,'.','');   
+                    }
+
+                    $fabric_data->clr_checking = true;
+                    // dd($fabric_data->clr_id, $data->order_type, $poClr);
+                    if($fabric_data->ref_item_name == 'fabric' && in_array($data->order_type, [1,7]) && count($poClr) > 0) {
+                        if(!in_array($fabric_data->clr_id, $poClr)) {
+                            $fabric_data->clr_checking = false;
+                        }
+                    }
+
+                    if(count($shrinkage_data) > 0){
+                        $shrinkage_width = collect($shrinkage_data)->sortBy('shrinkage_group')->groupBy('shrinkage_width', true)->map(function($s)use($reqRolls){
+                            $shadeData = collect($s)->sortBy('shade')->groupBy('shade', true)
+                                ->map(function($q, $sk)use($reqRolls){
+                                    $shadeCount = $q->count()??0;
+                                    $s = (object)[];
+                                    $s->total_roll = $shadeCount;
+                                    $s->shade_name = $sk;
+                                    $s->shade_count = $sk.'('.$shadeCount.') ';
+                                    $s->data = collect($q)->map(function($ro)use($reqRolls){
+                                        $ro->requisition_no = $reqRolls[$ro->roll]['requisition_no']??null;
+                                        return $ro;
+                                    })->all()??[];
+
+                                    $s->pcs = 0;
+                                    return $s;
+                                })->values()->toArray();
+                            $shads = null;
+                            if(count($shadeData) > 0){
+                                $shadeName = array_column($shadeData, 'shade_count');
+                                $shads = implode(',', $shadeName);
+                            }
+                            $package = null;
+                            $packageList = array_unique(array_column($s->toArray(), 'package'));
+                            if(count($packageList) > 0){
+                                $package = implode(',', $packageList);
+                            }
+
+                            return [
+                                'shrinkage' => $s->first()->shrinkage_group??null,
+                                'width' => $s->first()->fab_width??null,
+                                'available_qty' => round($s->sum('remaining_qty'), 2)??0,
+                                'no_of_roll' => $s->count()??0,
+                                'require_garment' => null,
+                                'qty' => 0,
+                                'pcs' => 0,
+                                'shade_info' => $shads,
+                                'package' => $package,
+                                'data' => collect($s)->sortBy('shade')->map(function ($item)use($reqRolls){
+                                    $item->checked = $item->checked ? true : false;
+                                    $item->requisition_no = $reqRolls[$item->roll]['requisition_no']??null;
+                                    return $item;
+                                })->all()??[],
+                                'shade_data' => $shadeData,
+                                'check' => false
+                            ];
+                        });
+                    }else{
+                        $shrinkage_width[] = [
+                            'shrinkage' => null,
+                            'package' => null,
+                            'width' => null,
+                            'available_qty' => 0,
+                            'qty' => 0,
+                            'pcs' => 0,
+                            'no_of_roll' => 0,
+                            'shade_info' => null,
+                            'data' => [],
+                            'shade_data' => [],
+                            'require_garment' => null
+                        ];
+                    }
+                    $fabric_data->shrinkage_row = count($shrinkage_width) == 0 ? 1 : count($shrinkage_width)+1;
+                    $fabric_data->shrinkage_width = $shrinkage_width;
+                    // 
+                    return $fabric_data;
+                })->values();
+            // dd($fabricRolls);
+            $data['value'] = $fabricRolls;
+            $data['type'] = 'success';
+            $statusCode = 200;
+        } catch (\Exception $e) {
+            $statusCode = 400;
+            $data['message'] = $e->getMessage();
+        }
+        return response()->json($data);
     }
 }

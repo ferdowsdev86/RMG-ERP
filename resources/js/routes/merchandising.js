@@ -1,6 +1,6 @@
 import Vue from 'vue';
 import VueRouter from 'vue-router';
-
+import Production from '../components/Merch/Sample/Production';
 Vue.use(VueRouter);
 
 const router = new VueRouter({
@@ -39,6 +39,15 @@ const router = new VueRouter({
             component: () => import('../components/Merch/style_list'),
             meta:{
                 title: 'Style List',
+            },
+            props: true
+        },
+        {
+            path: '/merch/sample/daily_production',
+            name: 'sampleProduction',
+            component: Production,
+            meta:{
+                title: 'Daily Production',
             },
             props: true
         },

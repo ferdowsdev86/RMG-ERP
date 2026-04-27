@@ -266,7 +266,7 @@ class QualityEnsureController extends Controller
                         $model->received_qty =  $received_items[$id]['qty'];
                         $model->sub_total =  number_format($received_items[$id]['qty'] * $model->unit_amount,2,'.','');
                         $model->discount = $model->discount_percentage > 0 ? ($model->sub_total * ($model->discount_percentage/100)) : 0;
-                        $model->vat = $model->vat_percentage > 0 ? ($model->sub_total - $model->discount) * ($model->vat_percentage/100) : 0;
+                        $model->vat = $model->vat_percentage > 0 ? ($model->sub_total - $model->discount) * ($model->vat_percentage/100) : $model->vat;
                         $model->total_amount = ($model->sub_total - $model->discount) +  $model->vat;
                         $model->is_material =  $received_items[$id]['is_material'];
                         $model->updated_at = date('Y-m-d H:i:s');

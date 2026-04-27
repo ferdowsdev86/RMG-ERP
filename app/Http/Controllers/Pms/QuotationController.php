@@ -3013,7 +3013,7 @@ class QuotationController extends Controller
                     $subTotal = $unit_price*$poQty;
                     $poSubTotal += $subTotal;
 
-                    $vatAmount = ($values->vat_percentage > 0 && $subTotal > 0 ? ($subTotal*($values->vat_percentage/100)) : 0);
+                    $vatAmount = ($values->vat_percentage > 0 && $subTotal > 0 ? ($subTotal*($values->vat_percentage/100)) : $values->vat);
                     $poVat += $vatAmount;
 
                     $grossTotal = ($subTotal+$vatAmount);

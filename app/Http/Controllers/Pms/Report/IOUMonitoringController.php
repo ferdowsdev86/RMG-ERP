@@ -54,11 +54,11 @@ class IOUMonitoringController extends Controller
         ->join('pms.employee_ledgers as el', 'u.id', 'el.employee_id')
         ->select('u.id','u.name','u.associate_id','d.hr_department_name','ds.hr_designation_name','i.as_pic',DB::raw("IFNULL(u.iou_limit,0) as iou_limit"),
         DB::raw("CONCAT(CONCAT(u.name,' (',u.associate_id),') | ',d.hr_department_name) as custom_name"),
-        // DB::raw("SUM(el.debit) as total_iou_amount"),DB::raw("SUM(el.credit) as total_paid"),
         DB::raw('SUM(el.debit) - SUM(el.credit) as iou_amount'))
         ->when(count($ids) > 0,function($q) use ($ids){
             $q->whereIn('u.id',$ids);
         })
+        ->where('el.iou_category', 0)
         ->groupBy('u.id')
         ->havingRaw('SUM(el.debit) - SUM(el.credit) > 0')
         ->get();
@@ -115,25 +115,6 @@ class IOUMonitoringController extends Controller
                 return $p->relGoodReceiveNote->sum('gross_price');
             })->sum();
         });
-
-        // dd($ijo_list_sent_to_gate_in,$ijo_list_has_gate_in);
-        // collect(DB::table('pms.goods_received_notes as grn')
-        // ->join('pms.purchase_orders as po','grn.purchase_order_id','po.id')
-        // ->where('po.reference_no','LIKE',"IJO%")
-        // ->where('po.is_service','<>',1)
-        // ->when(count($employee_ids) > 0,function($q) use ($employee_ids){
-        //     $q->whereIn('po.created_by',$employee_ids);
-        // })
-        // ->when(count($employee_ids) == 0 && count($employees) > 0,function($q) use ($employees){
-        //     $q->whereIn('po.created_by',collect($employees)->pluck('id')->all());
-        // })
-        // ->selectRaw("po.created_by,grn.gross_price,grn.reference_no,grn.grn_reference_no")
-        // ->get())->groupBy('created_by')->map(function($q){
-        //     return (Object)[
-        //         'gate_in_amount' => collect($q)->sum('gross_price'),
-        //         'grn_amount' => collect($q)->whereNotNull('grn_reference_no')->sum('gross_price'),
-        //     ];
-        // });
 
         $purchase_bills = collect(DB::table('pms.billing_master as bm')
         ->join('pms.purchase_orders as po','bm.po_id','po.id')

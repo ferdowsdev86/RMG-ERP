@@ -3,20 +3,29 @@
 namespace App\Http\Controllers\Commercial\Bank\Discounting;
 
 // use NumberFormatter;
-use App\Models\Currency;
-use Illuminate\Http\Request;
-use App\Models\GlobalSetting\Bank;
-use Illuminate\Support\Facades\DB;
 use App\Http\Controllers\Controller;
-use App\Models\GlobalSetting\Branch;
+use App\Http\Resources\QueryBuilderBaseDataTableCollection;
+use App\Models\Commercial\Bank\CmExportDiscountingChild;
+use App\Models\Commercial\Bank\CmExportDiscountingMaster;
 use App\Models\Commercial\ExportMaster;
 use App\Models\Commercial\Setup\CMFile;
+use App\Models\Currency;
+use App\Models\GlobalSetting\Bank;
+use App\Models\GlobalSetting\Branch;
 use App\Services\Finance\FinanceService;
+use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
+use Rap2hpoutre\FastExcel\FastExcel;
 
 class DiscountingController extends Controller
 {
 
     protected $financeService;
+    protected $ref_no = '';
+    protected $file_no = '';
+    protected $unit_name = '';
+    protected $buyer_name = '';
+    protected $bank_name = '';
     public function __construct(FinanceService $financeService)
     {
         $this->financeService = $financeService;
@@ -28,30 +37,103 @@ class DiscountingController extends Controller
      */
     public function index()
     {
-        $data = DB::table('mbmcomm.cm_export_discounting_master as a')
-            ->join('cm_file as b', 'a.file_id', 'b.id')
-            ->leftJoin('bank as c', 'a.bank_id', 'c.id')
-            ->select('a.*', 'b.file_no','c.bank_name')
-            ->orderBy('a.id', 'DESC')->get();
-
-        // $fmt = new NumberFormatter( 'en_US', NumberFormatter::CURRENCY );
-        // $data = collect($data)->map(function($item) use ($fmt) {
-        //     $item->total_value = $fmt->formatCurrency($item->total_value, "USD");
-        //     $item->total_discount_value = $fmt->formatCurrency($item->total_discount_value, "USD");
-
-        //     return $item;
-        // });
-        $unit = unit_by_id();
-        $buyer = buyer_by_id();
-        collect($data)->map(function ($q) use ($unit, $buyer) {
-            $q->hr_unit_short_name = $unit[$q->unit_id]['hr_unit_short_name'] ?? null;
-            $q->b_shortname = $buyer[$q->buyer_id]->b_shortname ?? null;
-            $q->create_date = date('d-m-Y h:i:s A',strtotime($q->created_at));
-
-            return $q;
-        });
-
+        $data['units'] = DB::table('hr_unit')->whereIn('hr_unit_id',[1,2,3])->select('hr_unit_id as id', 'hr_unit_short_name as name')->get()->keyBy('id')->toArray();
+        $data['buyers'] = DB::table('mr_buyer')->select('b_id as id', 'b_shortname as name')->get()->keyBy('id')->toArray();
+        $data['files'] = DB::table('cm_file')->select('id', 'file_no as name')->get()->keyBy('id')->toArray();
+        $data['banks'] = DB::table('bank')->where('type',1)->select('id', 'short_code as name')->get()->keyBy('id')->toArray();
         return view('commercial.bank.discounting.list', compact('data'));
+    }
+
+    public function dataTable(Request $request)
+    {
+        // DB::enableQueryLog();
+        $invoice_no = isset($request->invoice_no) ? $request->invoice_no : null;
+        $from_date = isset($request->from_date) ? $request->from_date : null;
+        $to_date = isset($request->to_date) ? $request->to_date : null;
+        $query = DB::table('mbmcomm.cm_export_discounting_master as m')
+            ->selectRaw("m.*,(SELECT GROUP_CONCAT(e.invoice_no SEPARATOR ', ')
+                    FROM mbmcomm.cm_export_discounting_child as dc INNER JOIN mbmcomm.export_master as e ON dc.export_master_id = e.id
+                     WHERE dc.cm_export_discounting_master_id = m.id) as invoices")
+            ->when(isset($request->search) && !empty($request->search), function ($q) use ($request) {
+                $q->where(function ($o) use ($request) {
+                    $o->where('m.ref_no', 'like', "%{$request->search}%");
+                });
+            })
+            ->when(isset($request->ref_no) && !empty($request->ref_no), function ($q) use ($request) {
+                $q->where('m.ref_no', 'like', "%{$request->ref_no}%");
+            })
+            ->when(isset($request->unit_id) && !empty($request->unit_id), function ($q) use ($request) {
+                $q->where('m.unit_id', $request->unit_id);
+            })
+            ->when(isset($request->buyer_id) && !empty($request->buyer_id), function ($q) use ($request) {
+                $q->where('m.buyer_id', $request->buyer_id);
+            })
+            ->when(isset($request->bank_id) && !empty($request->bank_id), function ($q) use ($request) {
+                $q->where('m.bank_id', $request->bank_id);
+            })
+            ->when(isset($request->file_id) && !empty($request->file_id), function ($q) use ($request) {
+                $q->where('m.file_id', $request->file_id);
+            })
+            ->when(!empty($from_date) && !empty($to_date), function ($q) use ($from_date,$to_date) {
+                $q->whereBetween('m.discount_date', [$from_date, $to_date]);
+            })
+            ->when(!empty($invoice_no), function ($q) use ($invoice_no) {
+                $q->where(function ($subQuery) use ($invoice_no) {
+                    $subQuery->whereRaw("
+                       (SELECT GROUP_CONCAT(e.invoice_no SEPARATOR ', ')
+                    FROM mbmcomm.cm_export_discounting_child as dc INNER JOIN mbmcomm.export_master as e ON dc.export_master_id = e.id
+                     WHERE dc.cm_export_discounting_master_id = m.id) LIKE ?
+                    ", ["%{$invoice_no}%"]);
+                });
+            })
+            ->when(isset($request->orderBy) && !empty($request->orderBy), function ($q) use ($request) {
+                $q->orderBy($request->get('orderBy'), $request->get('orderDir'));
+            })
+            ->when(!isset($request->orderBy) && empty($request->orderBy), function ($q) use ($request) {
+                $q->orderByDesc('m.id');
+            });
+
+            if (isset($request->excel) && $request->excel == true) {
+                return $this->exportToExcel($query);
+            }
+            if ($request->per_page == 'All' && $query->count() > 0) {
+                $per_page = $query->count();
+            } else if ($request->per_page == 'All' && $query->count() == 0) {
+                $per_page = 1;
+            } else {
+                $per_page = $request->per_page;
+            }
+            $query = $query->paginate($per_page);
+            // dd(DB::getQueryLog());
+
+            return new QueryBuilderBaseDataTableCollection($query);
+    }
+
+    private function exportToExcel($query)
+    {
+        $filename = 'discounting-or-rf-list.xlsx';
+        $unit = DB::table('hr_unit')->pluck('hr_unit_short_name as name', 'hr_unit_id')->toArray();
+        $buyer = DB::table('mr_buyer')->pluck('b_shortname as name', 'b_id')->toArray();
+        $files = DB::table('cm_file')->pluck('file_no as name', 'id')->toArray();
+        $banks = DB::table('bank')->pluck('short_code as name', 'id')->toArray();
+
+        $exportedFilePath = (new FastExcel($query->get()))->export($filename, function($row) use ($unit, $buyer, $files, $banks) {
+            return [
+                'ERP Code' => $row->ref_no,
+                'Unit' => $unit[$row->unit_id] ?? null,
+                'Buyer' => $buyer[$row->buyer_id] ?? null,
+                'Bank' => $banks[$row->bank_id] ?? null,
+                'File' => $files[$row->file_id] ?? null,
+                'Type' => $row->type == 2 ? 'Discounting' :  'RF',
+                'Date' => $row->discount_date,
+                'Total Value' => $row->total_discount_value,
+                'Interest Rate (%)' => $row->interest_rate,
+                'Bank Charges' => $row->total_bank_charge,
+                'Prepaid Interest' => $row->total_prepaid_interest,
+                'Invoices' => $row->invoices,
+            ];
+        });
+        return response()->json(['download' => url('/').'/'.$filename]);
     }
 
     /**
@@ -59,200 +141,290 @@ class DiscountingController extends Controller
      *
      * @return \Illuminate\Http\Response
      */
-    public function create()
+    public function create(Request $request)
     {
+        $data['status'] = 'error';
         try {
-            $data = [];
-            $data['value'] = [];
-            $data['value']['unit'] = unit_by_id();
-            $data['value']['buyer'] = buyer_by_id();
-            $data['value']['file_list'] = CMFile::get();
-            $data['value']['currencyList'] = Currency::get();
-            $data['value']['bank'] = Bank::get();
-            $data['value']['export_bills'] = $this->get_export_info(1)['export_bills'] ?? null;
-
-            $data['value']['export_bills'] = collect($data['value']['export_bills'])->map(function ($bill) {
-                $bill->check = false;
-                $bill->discount_value = !isset($bill->discount_value) || $bill->discount_value == null ? 0 : $bill->discount_value;
-                return $bill;
-            })->sortBy('check');
-
-            // $data['value']['bank_coa'] = get_available_banks();
-            // $data['value'] = $data;
-            $data['type'] = 'success';
-
-            return response()->json($data, 200);
+            $data['invoices'] = $this->invoices($request->type, $request->unit_id, $request->buyer_id, $request->bank_id,$request->file_id);
+            $data['status'] = 'success';
         } catch (\Exception $e) {
-            $data['value'] = [];
-            $data['type'] = 'error';
-
-            return response()->json($data, 200);
-        }
-    }
-
-    public function store(Request $request)
-    {
-        DB::beginTransaction();
-        // dd($request->all());
-        try {
-            $exportBillData = collect($request->export_bills)->where('check',true)->first();
-            $year = date("Y");
-
-            $cm_export_discounting_master_id = DB::table('mbmcomm.cm_export_discounting_master')->insertGetId([
-                'unit_id' => $exportBillData['hr_unit'] ?? null,
-                'buyer_id' => $exportBillData['mr_buyer_b_id'] ?? null,
-                'file_id' => $exportBillData['file_no_id'] ?? null,
-                'bank_id' => $exportBillData['lc_open_bank_id'] ?? null,
-                'branch_id' => $exportBillData['lc_bank_branch_id'] ?? null,
-                'total_value' => $request->total_export_value,
-                'ref_no' => substr(str_shuffle("0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZ"), 0, 6).'-'.substr(str_shuffle("0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZ"), 0, 4),
-                'discount_date' => $request->discount_date,
-                'interest_rate' => $request->interest_rate,
-                'total_discount_value' => $request->total_discount_value ?? null,
-                'created_at' => date('Y-m-d H:i:s'),
-                'created_by' => auth()->user()->id,
-            ]);
-
-            if ($cm_export_discounting_master_id) {
-                $cm_export_discounting_child = [];
-                $export_master_id = [];
-                foreach ($request->export_bills as $export_bill) {
-                    if (!isset($export_bill['check'])) {
-                        continue;
-                    }
-                    if ($export_bill['check'] == false) {
-                        continue;
-                    }
-                    $export_master_id[] = $export_bill['export_master_id'];
-                    $cm_export_discounting_child[] = [
-                        'cm_export_discounting_master_id' => $cm_export_discounting_master_id,
-                        'export_master_id' => $export_bill['export_master_id'] ?? null,
-                        'discount_value' => $export_bill['discount_value'] ?? null,
-                        'created_at' => date('Y-m-d H:i:s')
-                    ];
-
-                    // dd($cm_export_discounting_master_id,$export_bill,$cm_sales_contact,$request);
-                    $journal = $this->createJournal($cm_export_discounting_master_id,$export_bill,$exportBillData,$request);
-                    if($journal['type'] == 'error')
-                    {
-                        DB::rollBack();
-                        $data['message'] = 'Failed to create journal for invoice no. '.$export_bill['invoice_no'];
-                        return response()->json($data);
-                    }
-                }
-                DB::table('mbmcomm.cm_export_discounting_child')->insert($cm_export_discounting_child);
-                DB::table('mbmcomm.export_master')->whereIn('id',$export_master_id)->update(['discounting_status'=>1]);
-                DB::commit();
-
-                $data['type'] = 'success';
-                $data['message'] = 'Discounting data inserted successfully';
-            }else{
-                DB::rollback();
-                $data['message'] = 'Failed to save data';
-            }
-        } catch (\Exception $e) {
-            DB::rollback();
-            $data['type'] = 'error';
             $data['message'] = $e->getMessage();
         }
         return response()->json($data);
     }
 
-    private function createJournal($mId,$export_bill, $value, $request)
+    private function invoices($type, $unit_id, $buyer_id, $bank_id,$file_id)
+    {
+        return DB::table('mbmcomm.export_master AS b')
+            ->leftJoin('cm_file as f','b.file_id','f.id')
+            ->leftJoin('cm_sales_contract AS a', 'b.cm_sales_contract_id', 'a.id')
+            ->leftJoin('mbmcomm.elc as elc', 'b.elc_id',  'elc.id')
+            ->where('b.discounting_status', '<>',1)
+            ->where('b.type', $type)
+            ->where('b.dad_status',2)
+            ->when(isset($unit_id) && !empty($unit_id), function ($q) use ($unit_id) {
+                $q->where('f.hr_unit', $unit_id);
+            })
+            ->when(isset($buyer_id) && !empty($buyer_id), function ($q) use ($buyer_id) {
+                $q->where('b.buyer_id', $buyer_id);
+            })
+            ->when(isset($bank_id) && !empty($bank_id), function ($q) use ($bank_id) {
+                $q->whereRaw('COALESCE(a.lc_open_bank_id, elc.lean_bank_id) = ?', [$bank_id]);
+            })
+            ->when(isset($file_id) && !empty($file_id), function ($q) use ($file_id) {
+                $q->where('b.file_id', $file_id);
+            })
+            ->selectRaw("b.id, b.invoice_no, b.total_invoice_value as value, f.hr_unit as unit_id, b.file_id, b.buyer_id, COALESCE(a.lc_open_bank_id,elc.lean_bank_id) as bank_id,
+            b.bank_bill_no,b.statement_date,null as discount_value,null as bank_charge,null as prepaid_interest")
+            ->get();
+        
+
+    }
+
+    public function store(Request $request)
+    {
+        $data['status'] = 'error';
+        DB::beginTransaction();
+        try {
+            if(CmExportDiscountingMaster::where('ref_no',$request->ref_no)->exists())
+            {
+                $data['message'] = 'Ref no. already exists, please try again!';
+                return response()->json($data);
+            }
+            $master = CmExportDiscountingMaster::create(collect($request)->only(['ref_no', 'unit_id', 'buyer_id', 'bank_id', 'file_id', 'type', 'discount_date','total_value', 'total_discount_value', 'interest_rate', 'total_bank_charge', 'total_prepaid_interest'])->merge(['created_by' => auth()->user()->id])->all());
+            if(!$master)
+            {
+                DB::rollback();
+                $data['message'] = 'Failed to save master data';
+                return response()->json($data);
+            }
+
+            $this->file_no = DB::table('cm_file')->where('id', $master->file_id)->value('file_no');
+            $this->unit_name = DB::table('hr_unit')->where('hr_unit_id', $master->unit_id)->value('hr_unit_short_name');
+            $this->buyer_name = DB::table('mr_buyer')->where('b_id', $master->buyer_id)->value('b_shortname');
+            $this->bank_name = DB::table('bank')->where('id', $master->bank_id)->value('bank_name');
+
+            foreach ($request->invoices as $invoice) {
+                $discount_invoice = CmExportDiscountingChild::create([
+                    'cm_export_discounting_master_id' => $master->id,
+                    'export_master_id' => $invoice['id'] ?? null,
+                    'discount_value' => $invoice['discount_value'] ?? null,
+                    'bank_charge' => $invoice['bank_charge'] ?? null,
+                    'prepaid_interest' => $invoice['prepaid_interest'] ?? null
+                ]);
+
+                $discount_invoice->invoice_no = $invoice['invoice_no'];
+                $discount_invoice->bank_bill_no = $invoice['bank_bill_no'];
+                $discount_invoice->value = $invoice['value'];
+
+                // dd($cm_export_discounting_master_id,$export_bill,$cm_sales_contact,$request);
+                $journal = $this->createJournal($discount_invoice,$master);
+                if($journal['type'] == 'error')
+                {
+                    DB::rollBack();
+                    $data['message'] = $journal['message'];
+                    return response()->json($data);
+                }
+            }
+            DB::table('mbmcomm.export_master')->whereIn('id',collect($request->invoices)->pluck('id')->toArray())->update(['discounting_status'=>1]);
+            DB::commit();
+
+            $data['status'] = 'success';
+            $data['message'] = 'Discounting data inserted successfully';
+
+        } catch (\Exception $e) {
+            DB::rollback();
+            $data['status'] = 'error';
+            $data['message'] = $e->getMessage();
+        }
+        return response()->json($data);
+    }
+
+    private function createJournal($discount_invoice,$master)
     {
         $data['type'] = 'success';
         try {
-
-            if($export_bill['discount_value'] > 0 && !DB::table('pms.entry_items')->where(['source' => $export_bill['export_master_id'],'type' => 'export_dicount_loan'])->exists())
+            if(DB::table('pms.entry_items')->where(['source' => $discount_invoice->export_master_id,'type' => $master->type == 2 ? 'export_dicount_loan' : 'export_rf_loan'])->exists())
             {
-                $fileName = $value['file_no'];
-                $unit_id = $this->financeService->file_info($value['file_no_id'])->hr_unit;
-
-                $bank_margin_accounts =  $this->financeService->bank_accounts($value['lc_open_bank_id']);
+                $data['message'] = $discount_invoice->invoice_no." journal already exist";
+                return $data;
+            }
+            if($discount_invoice->discount_value > 0)
+            {
+                
+                $default_coa = accountDefaultSettings();
+                $bank_margin_accounts =  $this->financeService->bank_accounts($master->bank_id);
 
                 //1	= CD, 2=ERQ, 3=DAD,4=FCY,5=FDR,6=CD-NONDEG,6=NONE
-                $bank_debit_account = !$bank_margin_accounts->isEmpty() ? collect($bank_margin_accounts)->where('unit_id',$unit_id)->sortBy('bat_id')->groupBy('bat_id')->map(function($q){
+                $bank_debit_account = !$bank_margin_accounts->isEmpty() ? collect($bank_margin_accounts)->where('unit_id',$master->unit_id)->sortBy('bat_id')->groupBy('bat_id')->map(function($q){
                     return collect($q)->first();
                 }) : [];
 
-                $bank_discount_accounts =  $this->financeService->bank_coa($value['lc_open_bank_id'],$unit_id);
+                $bank_discount_accounts =  $this->financeService->bank_coa($master->bank_id,$master->unit_id);
                 $discount_loan_coa_id = $bank_discount_accounts ? $bank_discount_accounts->discount_acc_id : null;//Discount Loan
+                $rf_loan_coa_id = $bank_discount_accounts ? $bank_discount_accounts->rf_acc_id : null;//RF Loan
 
-                $systemExchangeRates = $this->financeService->current_exchange_rate('USD',$request->discount_date);
+                $systemExchangeRates = $this->financeService->current_exchange_rate('USD',$master->discount_date);
                 $exchangeRateId = $systemExchangeRates->id;
                 $exchangeRate = $systemExchangeRates->tt_clean_rate;
                 // account journal
                 $journalInfo = [];
-                $buyer = buyer_by_id();
-                $dad_value = number_format(($export_bill['discount_value'] ?? 0) * $exchangeRate,2,'.','') ?? 0;//DAD
-                $journalInfo['details_id'] = $mId;
-                $journalInfo['name'] = 'Discount Loan';
-                $journalInfo['des'] = 'Discount Loan';
-                $bankName = $export_bill['bank_name'];
+                $dad_value = number_format(($discount_invoice->discount_value ?? 0) * $exchangeRate,2,'.','') ?? 0;//DAD
+                $bank_charge_value = number_format(($discount_invoice->bank_charge ?? 0) * $exchangeRate,2,'.','') ?? 0;//Bank Charge
+                $prepaid_interest_value = number_format(($discount_invoice->prepaid_interest ?? 0) * $exchangeRate,2,'.','') ?? 0;//Prepaid Interest
+                $total_rf_value = $discount_invoice->discount_value + ($discount_invoice->bank_charge ?? 0) + ($discount_invoice->prepaid_interest ?? 0);
+                $journalInfo['details_id'] = $master->id;
+                $journalInfo['name'] = $master->type == 2 ? 'Discount Loan' : 'RF Loan';
+                $journalInfo['des'] = $master->type == 2 ? 'Discount Loan' : 'RF Loan';
 
-                $costCenter = $this->financeService->cost_center_by_unit_dept($unit_id, 56); // 56 = commercial department
+                $costCenter = $this->financeService->cost_center_by_unit_dept($master->unit_id, 56); // 56 = commercial department
                 if($costCenter == null){
                     $data['type'] = 'error';
-                    $data['message'] = 'This Unit '.$unit_id.' and Department commercial cost center not found, Please contract Finance/IT team';
+                    $data['message'] = 'Unit '.$this->unit_name.' commercial cost center not found, Please contract Finance/IT team';
                     return $data;
                 }
                 $costCenterId = $costCenter->id;
                 $journalInfo['item_details'] = [
-                    ['key' => 'BUYER', 'value' => $buyer[$value['mr_buyer_b_id']]->b_name??''],
-                    ['key' => 'BANK','value' => $bankName],
-                    ['key' => 'FILE NO', 'value' => $fileName],
-                    ['key' => 'INVOICE NO','value' => $export_bill['invoice_no']],
-                    ['key' => 'BANK REF NO','value' => $export_bill['bill_no']],
-                    ['key' => 'INVOICE VALUE','value' => 'USD '.$export_bill['value']],
-                    ['key' => 'DISCOUNT VALUE','value' => 'USD '.$export_bill['discount_value']],
-                    ['key'=> 'INTEREST RATE (%)','value'=> $request['interest_rate']],
-                    ['key'=> 'DISCOUNT AMOUNT','value'=> 'BDT '.number_format($dad_value,2,'.','')],
+                    ['key' => 'UNIT', 'value' => $this->unit_name],
+                    ['key' => 'BUYER', 'value' => $this->buyer_name],
+                    ['key' => 'BANK','value' => $this->bank_name],
+                    ['key' => 'FILE NO', 'value' => $this->file_no],
+                    ['key' => 'INVOICE NO','value' => $discount_invoice->invoice_no],
+                    ['key' => 'BANK REF NO','value' => $discount_invoice->bank_bill_no],
+                    ['key' => 'INVOICE VALUE','value' => 'USD '.$discount_invoice->value],
+                    ['key' => ($master->type == 2 ? 'DISCOUNT' : 'RF').' VALUE','value' => 'USD '.$discount_invoice->discount_value],
+                    ['key'=> 'INTEREST RATE (%)','value'=> $master->interest_rate.'%'],
+                    ['key'=> ($master->type == 2 ? 'DISCOUNT' : 'RF').' Value','value'=> 'USD '.number_format($discount_invoice->discount_value,2,'.','')],
+                    ['key'=> ($master->type == 2 ? 'DISCOUNT' : 'RF').' AMOUNT','value'=> 'BDT '.$dad_value],
                     ['key'=> 'EXCHANGE RATE','value'=> 'BDT '.$exchangeRate],
-                    ['key' => 'DATE','value' => date('d-M-Y',strtotime($request['discount_date']))],
+                    ['key' => 'DATE','value' => date('d-M-Y',strtotime($master->discount_date))],
                 ];
 
                 $item_data = [];
-
-                if(isset($bank_debit_account[3]) && $discount_loan_coa_id)
+                $total_debit = $total_credit = 0;
+                if($master->type == 2)
                 {
-                    array_push($item_data, [
-                        'cost_centre_id' => $costCenterId,
-                        'chart_of_account_id' => $bank_debit_account[3]->chart_of_account_id,
-                        'debit' => $dad_value,
-                        'credit' => 0,
-                        'narration' => "Amount received by bank for Discount loan drawdown under ref no. ".$export_bill['bill_no']." Invno# ".$export_bill['invoice_no'].", Invoice value: $".$export_bill['value'].", Amount of $".$export_bill['discount_value']."*$exchangeRate",
-                        'type' => 'export_dicount_loan',
-                        'source' => $export_bill['export_master_id'],
-                    ]);
-                    array_push($item_data, [
-                        'cost_centre_id' => $costCenterId,
-                        'chart_of_account_id' => $discount_loan_coa_id,
-                        'debit' => 0,
-                        'credit' => $dad_value,
-                        'narration' => "Amount received by bank for Discount loan drawdown under ref no. ".$export_bill['bill_no']." Invno# ".$export_bill['invoice_no'].", Invoice value: $".$export_bill['value'].", Amount of $".$export_bill['discount_value']."*$exchangeRate",
-                        'type' => 'export_dicount_loan',
-                        'source' => $export_bill['export_master_id']
-                    ]);
-                    $json_data = (object)[
-                        'source_point' => $journalInfo['des'],
-                        'show_json_data' => 1,
-                        'details' => $journalInfo['item_details'],
-                        'subject_id' => $mId,
-                        'subject_type' => 'export_dicount_loan',
-                        'unit_id' => $unit_id,
-                    ];
-
-                    $journal = $this->financeService->saveLedgerEntries(5, date('Y-m-d H:i:s',strtotime($request['discount_date'])), 1, '', $journalInfo['name'], $item_data, $exchangeRateId, 0, 0, 0, ($costCenter ? $costCenter->company_id : 0), $json_data);
-                    if($journal['success'] == false)
+                    if(isset($bank_debit_account[3]) && $discount_loan_coa_id)
                     {
+                        $narration = "Amount received by bank for Discount loan drawdown under ref no. ".$discount_invoice->bank_bill_no." Invno# ".$discount_invoice->invoice_no.", Invoice value: $".$discount_invoice->value.", Amount of $".$discount_invoice->discount_value."*$exchangeRate";
+                        array_push($item_data, [
+                            'cost_centre_id' => $costCenterId,
+                            'chart_of_account_id' => $bank_debit_account[3]->chart_of_account_id,
+                            'debit' => $dad_value,
+                            'credit' => 0,
+                            'narration' => $narration,
+                            'type' => 'export_dicount_loan',
+                            'source' => $discount_invoice->export_master_id,
+                        ]);
+                        array_push($item_data, [
+                            'cost_centre_id' => $costCenterId,
+                            'chart_of_account_id' => $discount_loan_coa_id,
+                            'debit' => 0,
+                            'credit' => $dad_value,
+                            'narration' => $narration,
+                            'type' => 'export_dicount_loan',
+                            'source' => $discount_invoice->export_master_id
+                        ]);
+                        $total_debit = $dad_value;
+                        $total_credit = $dad_value;
+                    }else{
                         $data['type'] = 'error';
-                        $data['message'] = $journal['message'];
+                        $data['message'] = (!isset($bank_debit_account[3]) ? 'Bank dad account not found for' : 'Discount loan account not found for').' unit '.$this->unit_name.', Please contract Finance/IT team';
                         return $data;
                     }
                 }
+                if($master->type == 3)
+                {
+                    if(isset($bank_debit_account[3]) && $rf_loan_coa_id)
+                    {
+                        array_push($item_data, [
+                            'cost_centre_id' => $costCenterId,
+                            'chart_of_account_id' => $bank_debit_account[3]->chart_of_account_id,
+                            'debit' => $dad_value,
+                            'credit' => 0,
+                            'narration' => "Amount received by bank for RF loan drawdown under ref no. ".$discount_invoice->bank_bill_no." Invno# ".$discount_invoice->invoice_no.", Invoice value: $".$discount_invoice->value.", Amount of $".$discount_invoice->discount_value."*$exchangeRate",
+                            'type' => 'export_rf_loan',
+                            'source' => $discount_invoice->export_master_id,
+                        ]);
+                        $total_debit += $dad_value;
+
+                        if($bank_charge_value > 0 && $default_coa['bank_charge_export_id']) {
+                            array_push($item_data, [
+                                'cost_centre_id' => $costCenterId,
+                                'chart_of_account_id' => $default_coa['bank_charge_export_id'],
+                                'debit' => $bank_charge_value,
+                                'credit' => 0,
+                                'narration' => "Bank charge for RF loan under ref no. ".$discount_invoice->bank_bill_no." Invno# ".$discount_invoice->invoice_no.", Invoice value: $".$discount_invoice->value.", Bank charge amount of $".$discount_invoice->bank_charge."*$exchangeRate",
+                                'type' => 'export_rf_loan',
+                                'source' => $discount_invoice->export_master_id,
+                            ]);
+                            $total_debit += $bank_charge_value;
+                        }else{
+                            $data['type'] = 'error';
+                            $data['message'] = 'Bank charge amount is greater than zero but bank charge account not found for unit '.$this->unit_name.', Please contract Finance/IT team';
+                            return $data;
+                        }
+                        if($prepaid_interest_value > 0 && $default_coa['prepaid_interest_on_rf_id']) {
+                            array_push($item_data, [
+                                'cost_centre_id' => $costCenterId,
+                                'chart_of_account_id' => $default_coa['prepaid_interest_on_rf_id'],
+                                'debit' => $prepaid_interest_value,
+                                'credit' => 0,
+                                'narration' => "Prepaid interest for RF loan under ref no. ".$discount_invoice->bank_bill_no." Invno# ".$discount_invoice->invoice_no.", Invoice value: $".$discount_invoice->value.", Prepaid interest amount of $".$discount_invoice->prepaid_interest."*$exchangeRate",
+                                'type' => 'export_rf_loan',
+                                'source' => $discount_invoice->export_master_id,
+                            ]);
+                            $total_debit += $prepaid_interest_value;
+                        }else{
+                            $data['type'] = 'error';
+                            $data['message'] = 'Prepaid interest amount is greater than zero but prepaid interest account not found for unit '.$this->unit_name.', Please contract Finance/IT team';
+                            return $data;
+                        }
+
+                        array_push($item_data, [
+                            'cost_centre_id' => $costCenterId,
+                            'chart_of_account_id' => $rf_loan_coa_id,
+                            'debit' => 0,
+                            'credit' => $total_debit,
+                            'narration' => "Amount received by bank for RF loan drawdown under ref no. ".$discount_invoice->bank_bill_no." Invno# ".$discount_invoice->invoice_no.", Invoice value: $".$discount_invoice->value.", Amount of $".$discount_invoice->total_rf_value."*$exchangeRate",
+                            'type' => 'export_rf_loan',
+                            'source' => $discount_invoice->export_master_id
+                        ]);
+                        
+                        $total_credit = $total_debit;
+                    }else{
+                        $data['type'] = 'error';
+                        $data['message'] = (!isset($bank_debit_account[3]) ? 'Bank dad account not found for' : 'RF loan account not found for').' unit '.$this->unit_name.', Please contract Finance/IT team';
+                        return $data;
+                    }
+                }
+
+                if($total_debit != $total_credit)
+                {
+                    $data['type'] = 'error';
+                    $data['message'] = 'Total debit and credit amount mismatch for invoice no. '.$discount_invoice->invoice_no;
+                    return $data;
+                }
+
+                $json_data = (object)[
+                    'source_point' => $journalInfo['des'],
+                    'show_json_data' => 1,
+                    'details' => $journalInfo['item_details'],
+                    'subject_id' => $master->id,
+                    'subject_type' => $master->type == 2 ? 'export_discount_loan' : 'export_rf_loan',
+                    'unit_id' => $master->unit_id,
+                ];
+                // dd($item_data,$json_data);
+                $journal = $this->financeService->saveLedgerEntries(5, date('Y-m-d H:i:s',strtotime($master->discount_date)), 1, '', $journalInfo['name'], $item_data, $exchangeRateId, 0, 0, 0, ($costCenter ? $costCenter->company_id : 0), $json_data);
+                if($journal['success'] == false)
+                {
+                    $data['type'] = 'error';
+                    $data['message'] = $journal['message'];
+                    return $data;
+                }
             }else{
                 $data['type'] = 'error';
-                $data['message'] = 'Please enter discount amount';
+                $data['message'] = $discount_invoice->invoice_no.' please enter discount amount';
                 return $data;
             }
         } catch (\Exception $e) {
@@ -262,228 +434,22 @@ class DiscountingController extends Controller
         return $data;
     }
 
-    public function edit($id)
+    public function show($id)
     {
+        $data['status'] = 'error';
         try {
-            $master_data = DB::table('mbmcomm.cm_export_discounting_master as a')
-                ->leftjoin('cm_file as b', 'a.file_id', 'b.id')
-                ->leftJoin('bank as c', 'a.bank_id', 'c.id')
-                ->leftJoin('bank_branch as d', 'a.branch_id', 'd.id')
-                ->where('a.id', $id)
-                ->select('a.*', 'b.file_no', 'c.bank_name', 'd.branch_name')
-                ->first();
-
-            $data['unit'] = unit_by_id()[$master_data->unit_id]['hr_unit_short_name'];
-            $data['buyer'] = buyer_by_id()[$master_data->buyer_id]->b_shortname;
-            $data['currencyList'] = Currency::get();
-            $child_data = DB::table('mbmcomm.cm_export_discounting_child as dc')
-                ->leftJoin('mbmcomm.export_master AS b','dc.export_master_id','b.id')
-                ->leftJoin('cm_file as f','b.file_id','f.id')
-                ->leftJoin('cm_sales_contract AS a', 'b.cm_sales_contract_id', 'a.id')
-                ->leftJoin('currencies AS c', 'a.currency_id', 'c.id')
-                ->leftJoin('bank as lb','a.lc_open_bank_id','lb.id')
-                ->leftJoin('mbmcomm.elc as elc', 'b.elc_id',  'elc.id')
-                ->leftJoin('bank as leanb', 'elc.lean_bank_id',  'leanb.id')
-                ->whereIn('b.lc_type',[1,2])//1=Sales Contract,2=ELC
-                ->where('dc.cm_export_discounting_master_id', $id)
-                ->select('dc.id as child_data_id','dc.cm_export_discounting_master_id','dc.discount_value','f.hr_unit', 'b.id as export_master_id','b.elc_no as lc_contract_no', 'b.invoice_no', 'b.invoice_date', 'b.bank_bill_no as bill_no',
-                'b.bl_date as bill_date', 'b.total_invoice_value as value',DB::raw("COALESCE(c.currency_name,'USD') as currency"),'b.statement_date',
-                DB::raw("COALESCE(a.mr_buyer_b_id,elc.buyer_id) as mr_buyer_b_id"),
-                DB::raw("COALESCE(a.lc_open_bank_id,elc.lean_bank_id) as lc_open_bank_id"),
-                DB::raw("COALESCE(a.lc_bank_branch_id,elc.lean_bank_branch_id) as lc_bank_branch_id"),
-                DB::raw("COALESCE(lb.bank_name,leanb.bank_name) as bank_name"),
-                DB::raw("COALESCE(lb.short_code,leanb.short_code) as short_code"),'f.file_no','b.file_id as file_no_id')
-                ->orderBy('b.statement_date','asc')
-               //  ->orderBy('lb.bank_name','asc')
-                ->orderBy('dc.id','asc')
-                ->get()->map(function($q){
-                    $q->check = true;
-                    return $q;
-                });
-
-            $child_all_data = $this->get_export_info(2,$master_data->unit_id, $master_data->buyer_id, $master_data->file_id, $master_data->bank_id, $master_data->branch_id,$id)['export_bills'] ?? null;
-
-            collect($child_all_data)->map(function ($q) {
-                $q->child_data_id = null;
-                $q->check = false;
-                $q->cm_export_discounting_master_id = null;
-                $q->discount_value = null;
-                return $q;
-            });
-            $child_data = $child_data->merge($child_all_data);
-            $data['master_data'] = $master_data;
-            $data['child_data'] = $child_data;
-            $data['type'] = 'success';
-
-            return response()->json($data, 200);
-        } catch (\Exception $e) {
-            $data['value'] = [];
-            $data['type'] = 'error';
-
-            return response()->json($data, 400);
-        }
-    }
-
-    public function update(Request $request, $id)
-    {
-        DB::beginTransaction();
-        try {
-            // dd($request->all());
-            DB::table('mbmcomm.cm_export_discounting_master')->where('id', $id)->update([
-                'total_value' => $request->total_export_value,
-                'discount_date' => $request->discount_date,
-                'total_discount_value' => $request->total_discount_value,
-                'updated_at' => date('Y-m-d H:i:s'),
-                'updated_by' => auth()->user()->id,
-            ]);
-
-            $previous_child_ids = DB::table('mbmcomm.cm_export_discounting_child')->where('cm_export_discounting_master_id', $id)->pluck('id')->toArray();
-            $existing_ids = [];
-
-            foreach ($request->export_bills as $export_bill) {
-                if (!isset($export_bill['check'])) {
-                    continue;
-                }
-                if ($export_bill['check'] == false) {
-                    continue;
-                }
-                if (isset($export_bill['child_data_id'])) {
-                    $existing_ids[] = $export_bill['child_data_id'];
-                }
-
-                DB::table('mbmcomm.cm_export_discounting_child')->updateOrInsert(
-                    ['id' => $export_bill['child_data_id']],
-                    [
-                        'cm_export_discounting_master_id' => $id,
-                        'export_master_id' => $export_bill['export_master_id'] ?? null,
-                        'discount_value' => $export_bill['discount_value'] ?? null,
-                        'created_at' => date('Y-m-d H:i:s'),
-                        'updated_at' => date('Y-m-d H:i:s'),
-                    ]
-                );
-            }
-
-            $removed_ids = array_diff($previous_child_ids, $existing_ids);
-            if(count($removed_ids) > 0)
-            {
-                $export_master_ids = DB::table('mbmcomm.cm_export_discounting_child')->whereIn('id', $removed_ids)->pluck('export_master_id');
-                DB::table('mbmcomm.export_master')->whereIn('id',$export_master_ids)->update(['discounting_status'=>0]);
-                DB::table('mbmcomm.cm_export_discounting_child')->whereIn('id', $removed_ids)->delete();
-            }
-            DB::commit();
-
-            $data['type'] = 'success';
-            $data['message'] = 'Discount data updated successfully!';
-
-            return response()->json($data);
-        } catch (\Exception $e) {
-            DB::rollback();
-
-            $data['type'] = 'error';
-            $data['message'] = $e->getMessage();
-
-            return response()->json($data, 400);
-        }
-    }
-
-    public function destroy($id)
-    {
-        DB::beginTransaction();
-        try {
-            DB::table('mbmcomm.cm_export_discounting_master')->where('id', $id)->delete();
-            DB::table('mbmcomm.cm_export_discounting_child')->where('cm_export_discounting_master_id', $id)->delete();
-
-            DB::commit();
-
-            $data['type'] = 'success';
-            $data['message'] = 'Discount Data Deleted Successfully';
-
-            return response()->data($data);
-        } catch (\Exception $e) {
-            DB::rollback();
-
-            $data['type'] = 'error';
-            $data['message'] = $e->getMessage();
-
-            return response()->data($data, 400);
-        }
-    }
-
-    public function get_export_info($type, $unit_id = null, $buyer_id = null, $file_id = null, $lc_open_bank_id = null, $lc_bank_branch_id = null,$master_id = null)
-    {
-        try {
-
-            $export_bills = DB::table('mbmcomm.export_master AS b')
-                ->leftJoin('cm_file as f','b.file_id','f.id')
-                ->leftJoin('cm_sales_contract AS a', 'b.cm_sales_contract_id', 'a.id')
-                ->leftJoin('currencies AS c', 'a.currency_id', 'c.id')
-                ->leftJoin('bank as lb','a.lc_open_bank_id','lb.id')
-                ->leftJoin('mbmcomm.elc as elc', 'b.elc_id',  'elc.id')
-                ->leftJoin('bank as leanb', 'elc.lean_bank_id',  'leanb.id')
-                ->whereIn('b.lc_type',[1,2])//1=Sales Contract,2=ELC
-                ->when(isset($unit_id), function ($q) use ($unit_id) {
-                    $q->where('f.hr_unit', $unit_id);
-                })
-                ->when(isset($buyer_id), function ($q) use ($buyer_id) {
-                    $q->where("b.buyer_id", [$buyer_id]);
-                })
-                ->when(isset($file_id), function ($q) use ($file_id) {
-                    $q->where('b.file_id', $file_id);
-                })
-                ->when(isset($lc_open_bank_id), function ($q) use ($lc_open_bank_id) {
-                    $q->whereRaw("COALESCE(a.lc_open_bank_id,elc.lean_bank_id) = ? ", [$lc_open_bank_id]);
-                })
-                ->when(isset($lc_bank_branch_id), function ($q) use ($lc_bank_branch_id) {
-                    $q->whereRaw("COALESCE(a.lc_bank_branch_id,elc.lean_bank_branch_id) = ?", [$lc_bank_branch_id]);
-                })
-                ->where('b.discounting_status', '<>',1)
-                ->where('b.type', ExportMaster::DISCOUNTING)
-                // ->where('b.statement_date', '!=', null)
-                ->select('f.hr_unit', 'b.id as export_master_id','b.elc_no as lc_contract_no', 'b.invoice_no', 'b.invoice_date', 'b.bank_bill_no as bill_no',
-                 'b.bl_date as bill_date', 'b.total_invoice_value as value',DB::raw("COALESCE(c.currency_name,'USD') as currency"),'b.statement_date',
-                 DB::raw("COALESCE(a.mr_buyer_b_id,elc.buyer_id) as mr_buyer_b_id"),
-                 DB::raw("COALESCE(a.lc_open_bank_id,elc.lean_bank_id) as lc_open_bank_id"),
-                 DB::raw("COALESCE(a.lc_bank_branch_id,elc.lean_bank_branch_id) as lc_bank_branch_id"),
-                 DB::raw("COALESCE(lb.bank_name,leanb.bank_name) as bank_name"),
-                 DB::raw("COALESCE(lb.short_code,leanb.short_code) as short_code"),'f.file_no','b.file_id as file_no_id')
-                 ->orderBy('b.statement_date','asc')
-                //  ->orderBy('lb.bank_name','asc')
-                 ->orderBy('b.id','asc')
+            $data['discounting'] = CmExportDiscountingMaster::findOrFail($id);
+            $data['invoices'] = DB::table('mbmcomm.cm_export_discounting_child as c')
+                ->join('mbmcomm.export_master as e','c.export_master_id','e.id')
+                ->where('c.cm_export_discounting_master_id', $id)
+                ->select('c.*','e.invoice_no','e.total_invoice_value as value','e.bank_bill_no','e.statement_date')
                 ->get();
-
-            // $export_master_id = DB::table('mbmcomm.cm_export_discounting_child')
-            // ->when(!empty($master_id), function ($q) use ($master_id){
-            //     $q->where('cm_export_discounting_master_id','<>',$master_id);
-            // })
-            // ->whereIn('export_master_id', $export_bills->pluck('export_master_id'))->pluck('export_master_id');
-            // // dd($export_master_id);
-            // if ($export_master_id->count() != 0) {
-            //     $export_bills = $export_bills->whereNotIn('export_master_id', $export_master_id);
-            // }
-
-            $data['export_bills'] = $export_bills;
-            $data['type'] = 'success';
-
-            return $data;
-        } catch (\Exception $e) {$data['value'] = [];
-            $data['type'] = 'error';
-
-            return $data;
+            $data['status'] = 'success';
+        } catch (\Exception $e) {
+            $data['message'] = $e->getMessage();
         }
-
+        return response()->json($data);
     }
-    public function get_bank_wise_branch($bank_id)
-    {
-        try {
-            $data['value'] = Branch::where('bank_id', $bank_id)->get();
-            $data['type'] = 'success';
 
-            return response()->json($data);
-        } catch (\Exception $e) {$data['value'] = [];
-            $data['type'] = 'error';
 
-            return response()->json($data, 400);
-        }
-
-    }
 }

@@ -98,6 +98,7 @@
                                                                     <ul style="margin: 0;">
                                                                         <li><b>Discount Loan:</b>{{ row.discount_acc_id ? '['+attributes.coa[row.discount_acc_id]?.code+'] '+attributes.coa[row.discount_acc_id]?.name : '' }}</li>
                                                                         <li><b>Discount Interest:</b>{{ row.discount_int_acc_id ? '['+attributes.coa[row.discount_int_acc_id]?.code+'] '+attributes.coa[row.discount_int_acc_id]?.name : '' }}</li>
+                                                                        <li><b>RF Loan:</b>{{ row.rf_acc_id ? '['+attributes.coa[row.rf_acc_id]?.code+'] '+attributes.coa[row.rf_acc_id]?.name : '' }}</li>
                                                                         <li><b>Central Fund:</b>{{ row.cf_acc_id ? '['+attributes.coa[row.cf_acc_id]?.code+'] '+attributes.coa[row.cf_acc_id]?.name : '' }}</li>
                                                                         <li><b>FCC:</b>{{ row.fcc_acc_id ? '['+attributes.coa[row.fcc_acc_id]?.code+'] '+attributes.coa[row.fcc_acc_id]?.name : '' }}</li>
                                                                         <li><b>EPP:</b>{{ row.epp_acc_id ? '['+attributes.coa[row.epp_acc_id]?.code+'] '+attributes.coa[row.epp_acc_id]?.name : '' }}</li>
@@ -441,6 +442,16 @@
                                                                     placeholder="Select Account...">
                                                                 </v-select>
                                                                 <label for="discount_int_acc_id">Discount Interest</label>
+                                                            </div>
+                                                        </div>
+                                                        <div class="col">
+                                                            <div class="form-group has-float-label">
+                                                                <v-select v-model="fields.rf_acc_id"
+                                                                    :options="Object.values(attributes.chart_of_accounts)" label="value"
+                                                                    :reduce="(acc) => acc.id" :selectable="acc => acc.selectable"
+                                                                    placeholder="Select Account...">
+                                                                </v-select>
+                                                                <label for="rf_acc_id">RF Loan</label>
                                                             </div>
                                                         </div>
                                                         <div class="col">
@@ -1060,6 +1071,7 @@ export default {
                 upas_int_acc_id: null,
                 upas_int_payable_acc_id: null,
                 upas_expense_acc_id: null,
+                rf_acc_id: null,
                 discount_acc_id: null,
                 discount_int_acc_id: null,
                 cf_acc_id: null,
@@ -1142,6 +1154,7 @@ export default {
                 cf_acc_id: data.cf_acc_id ? parseInt(data.cf_acc_id) : null,
                 fcc_acc_id: data.fcc_acc_id ? parseInt(data.fcc_acc_id) : null,
                 epp_acc_id: data.epp_acc_id ? parseInt(data.epp_acc_id) : null,
+                rf_acc_id: data.rf_acc_id ? parseInt(data.rf_acc_id) : null,
                 discount_acc_id: data.discount_acc_id ? parseInt(data.discount_acc_id) : null,
                 discount_int_acc_id: data.discount_int_acc_id ? parseInt(data.discount_int_acc_id) : null,
                 upas_expense_acc_id: data.upas_expense_acc_id ? parseInt(data.upas_expense_acc_id) : null,

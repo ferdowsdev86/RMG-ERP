@@ -1045,7 +1045,7 @@ export default {
                 const currentSelectedQty = parseFloat(this.total_selected_yds || 0);
                 const currentRollQty = parseFloat(roll.remaining_qty || 0);
 
-                return (alreadyIssueQty + currentSelectedQty + currentRollQty) > reqQty;
+                return (alreadyIssueQty + currentSelectedQty) > reqQty;
             }
 
             const currentSelectedRoll = this.roll_ids.length;

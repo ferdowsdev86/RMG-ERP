@@ -96,6 +96,8 @@
                                                                     <a type="button" class="dropdown-item btn btn-sm btn-secondary hidden-print"
                                                                         @click="editItem(row)"><i class="ace-icon fa fa-pencil bigger-120 text-primary"></i> <span class="text-black">Edit</span>
                                                                     </a>
+                                                                    <a target="_blank" :href="base_url+'/production/raw-material/requisitions/create?cpm_id='+row.id" type="button" class="dropdown-item btn btn-sm btn-secondary hidden-print"><i class="ace-icon fa fa-leanpub bigger-120 text-success"></i> <span class="text-black">Fabric Requisition</span>
+                                                                    </a>
                                                                     <a type="button" class="dropdown-item btn btn-sm btn-secondary hidden-print"
                                                                         @click="viewItem(row)"><i class="ace-icon fa fa-eye bigger-120 text-warning"></i> <span class="text-black">View</span>
                                                                     </a>

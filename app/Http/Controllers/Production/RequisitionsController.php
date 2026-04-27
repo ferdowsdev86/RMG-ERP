@@ -48,7 +48,7 @@ class RequisitionsController extends Controller
      *
      * @return \Illuminate\Http\Response
      */
-    public function create()
+    public function create(Request $request)
     {
         $data["buyerList"] = DB::table("mr_buyer")
             ->select("b_id", "b_shortname")
@@ -117,6 +117,8 @@ class RequisitionsController extends Controller
             'unit_id' => 2,
             'operation' => 'Sewing'
         ];
+
+        $data['cpm_id'] = $request->cpm_id??null;
 
         return view('production.requisition.create', compact("data"));
     }

@@ -680,6 +680,12 @@
             this.fields.type = this.rq_order ? '' : 1;
             this.fields.cutting_floor = '';
             this.fields.sewing_floor = '';
+            const cpmId = this.attributes?.cpm_id;
+
+            if (cpmId !== undefined && cpmId > 0) {
+                this.fields.requisition_category = 1;
+                this.fields.cpm_id = cpmId;
+            }
         },
         mounted() {
             if (window.location.href.split('/')[5] == 'foc-requisitions') {

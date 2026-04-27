@@ -296,7 +296,7 @@ class OvertimeRepository
 				$date = Carbon::parse($date)->addDay()->toDateString();
 			}
 			
-			$time = $date.' 00:30:00'.;
+			$time = $date.' 00:30:00';
 			$shiftOutTime = Carbon::parse($time)->format('Y-m-d H:i:s');
 			if(($date >= $romadarStart) && ($date <= $romadarEnd)){
 				$breakMin = 30;

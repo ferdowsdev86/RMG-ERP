@@ -594,7 +594,7 @@ class ReportBuilderController extends Controller
             'fabric'      => 'fabric',
             'pocketing'   => 'pocketing',
             'interlining' => 'interlining',
-            'lining'      => 'interlining',
+            'contrast'    => 'contrast',
         ];
 
         $datePeriod = collect();
@@ -624,26 +624,31 @@ class ReportBuilderController extends Controller
                     'fabric' => 0,
                     'pocketing' => 0,
                     'interlining' => 0,
+                    'contrast' => 0,
                 ],
                 'team_2' => [
                     'fabric' => 0,
                     'pocketing' => 0,
                     'interlining' => 0,
+                    'contrast' => 0,
                 ],
                 'team_3' => [
                     'fabric' => 0,
                     'pocketing' => 0,
                     'interlining' => 0,
+                    'contrast' => 0,
                 ],
                 'sample' => [
                     'fabric' => 0,
                     'pocketing' => 0,
                     'interlining' => 0,
+                    'contrast' => 0,
                 ],
 
                 'total_fabric_delivery' => 0,
                 'total_pocketing_delivery' => 0,
                 'total_lining_delivery' => 0,
+                'total_contrast_delivery' => 0,
                 'total_qty' => 0,
                 'garment_qty' => 0,
                 'remarks' => '',
@@ -674,12 +679,17 @@ class ReportBuilderController extends Controller
                 if ($itemKey === 'interlining') {
                     $row['total_lining_delivery'] += $issuedQty;
                 }
+
+                if ($itemKey === 'contrast') {
+                    $row['total_contrast_delivery'] += $issuedQty;
+                }
             }
 
             $row['total_qty'] =
                 $row['total_fabric_delivery']
                 + $row['total_pocketing_delivery']
-                + $row['total_lining_delivery'];
+                + $row['total_lining_delivery']
+                + $row['total_contrast_delivery'];
 
             $rows[] = $row;
             $workingDay++;

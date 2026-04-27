@@ -338,9 +338,16 @@ export default {
                 {
                     type: 6,
                     title: 'Finishing',
-                    subtitle: 'Final process',
+                    subtitle: 'Finish process',
                     icon: 'fa fa-cube',
                     className: 'finishing-card'
+                },
+                {
+                    type: 7,
+                    title: 'Buyer Submission',
+                    subtitle: 'Final process',
+                    icon: 'fa fa-bold',
+                    className: 'buyer-submission-card'
                 }
             ],
             camera: 'front',
@@ -775,6 +782,7 @@ window.addEventListener('keydown', function(e) {
 .wash-send-card .icon-box i { color: #ef4444; }
 .wash-receive-card .icon-box i { color: #06b6d4; }
 .finishing-card .icon-box i { color: #22c55e; }
+.buyer-submission-card .icon-box i { color: #c5c222; }
 
 .cutting-card {
     background: linear-gradient(135deg, #c7f0f2, #ffffff);
@@ -804,6 +812,10 @@ window.addEventListener('keydown', function(e) {
 .finishing-card {
     background: linear-gradient(135deg, #dcfce7, #ffffff);
     border-left: 5px solid #22c55e;
+}
+.buyer-submission-card {
+    background: linear-gradient(135deg, #f8fcdc, #ffffff);
+    border-left: 5px solid #c5c222;
 }
 .operation-card:hover {
     transform: translateY(-4px);

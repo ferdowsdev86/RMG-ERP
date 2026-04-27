@@ -63,10 +63,10 @@
                                     <tr class="text-center bg-primary">
                                         <th style="text-align: center; vertical-align: middle; background-color: #0aa9ba; color: white;" rowspan="2">Working Day</th>
                                         <th style="text-align: center; vertical-align: middle; background-color: #0aa9ba; color: white;" rowspan="2">Date</th>
-                                        <th style="text-align: center; vertical-align: middle; background-color: #0aa9ba; color: white;" colspan="3">Team-1 (2nd Floor)</th>
-                                        <th style="text-align: center; vertical-align: middle; background-color: #0aa9ba; color: white;" colspan="3">Team-2 (4th Floor)</th>
-                                        <th style="text-align: center; vertical-align: middle; background-color: #0aa9ba; color: white;" colspan="3">Team-3 (5th Floor)</th>
-                                        <th style="text-align: center; vertical-align: middle; background-color: #0aa9ba; color: white;" colspan="3">Sample</th>
+                                        <th style="text-align: center; vertical-align: middle; background-color: #0aa9ba; color: white;" colspan="4">Team-1 (2nd Floor)</th>
+                                        <th style="text-align: center; vertical-align: middle; background-color: #0aa9ba; color: white;" colspan="4">Team-2 (4th Floor)</th>
+                                        <th style="text-align: center; vertical-align: middle; background-color: #0aa9ba; color: white;" colspan="4">Team-3 (5th Floor)</th>
+                                        <th style="text-align: center; vertical-align: middle; background-color: #0aa9ba; color: white;" colspan="4">Sample</th>
                                         <th style="text-align: center; vertical-align: middle; background-color: #0aa9ba; color: white;" rowspan="2">Total Fabric Delivery</th>
                                         <th style="text-align: center; vertical-align: middle; background-color: #0aa9ba; color: white;" rowspan="2">Total Pocketing Delivery</th>
                                         <th style="text-align: center; vertical-align: middle; background-color: #0aa9ba; color: white;" rowspan="2">Total Lining Delivery</th>
@@ -78,15 +78,19 @@
                                         <th style="text-align: center; vertical-align: middle; background-color: #0aa9ba; color: white;">Fabric</th>
                                         <th style="text-align: center; vertical-align: middle; background-color: #0aa9ba; color: white;">Pocketing</th>
                                         <th style="text-align: center; vertical-align: middle; background-color: #0aa9ba; color: white;">Interlining</th>
+                                        <th style="text-align: center; vertical-align: middle; background-color: #0aa9ba; color: white;">Contrast</th>
                                         <th style="text-align: center; vertical-align: middle; background-color: #0aa9ba; color: white;">Fabric</th>
                                         <th style="text-align: center; vertical-align: middle; background-color: #0aa9ba; color: white;">Pocketing</th>
                                         <th style="text-align: center; vertical-align: middle; background-color: #0aa9ba; color: white;">Interlining</th>
+                                        <th style="text-align: center; vertical-align: middle; background-color: #0aa9ba; color: white;">Contrast</th>
                                         <th style="text-align: center; vertical-align: middle; background-color: #0aa9ba; color: white;">Fabric</th>
                                         <th style="text-align: center; vertical-align: middle; background-color: #0aa9ba; color: white;">Pocketing</th>
                                         <th style="text-align: center; vertical-align: middle; background-color: #0aa9ba; color: white;">Interlining</th>
+                                        <th style="text-align: center; vertical-align: middle; background-color: #0aa9ba; color: white;">Contrast</th>
                                         <th style="text-align: center; vertical-align: middle; background-color: #0aa9ba; color: white;">Fabric</th>
                                         <th style="text-align: center; vertical-align: middle; background-color: #0aa9ba; color: white;">Pocketing</th>
                                         <th style="text-align: center; vertical-align: middle; background-color: #0aa9ba; color: white;">Interlining</th>
+                                        <th style="text-align: center; vertical-align: middle; background-color: #0aa9ba; color: white;">Contrast</th>
                                     </tr>
                                 </thead>
                                 <tbody>
@@ -97,18 +101,23 @@
                                             <td style="text-align: center; vertical-align: middle;">{{ numberFormat(row.team_1.fabric, 2, '.', ',') }}</td>
                                             <td style="text-align: center; vertical-align: middle;">{{ numberFormat(row.team_1.pocketing, 2, '.', ',') }}</td>
                                             <td style="text-align: center; vertical-align: middle;">{{ numberFormat(row.team_1.interlining, 2, '.', ',') }}</td>
+                                            <td style="text-align: center; vertical-align: middle;">{{ numberFormat(row.team_1.contrast, 2, '.', ',') }}</td>
                                             <td style="text-align: center; vertical-align: middle;">{{ numberFormat(row.team_2.fabric, 2, '.', ',') }}</td>
                                             <td style="text-align: center; vertical-align: middle;">{{ numberFormat(row.team_2.pocketing, 2, '.', ',') }}</td>
                                             <td style="text-align: center; vertical-align: middle;">{{ numberFormat(row.team_2.interlining, 2, '.', ',') }}</td>
+                                            <td style="text-align: center; vertical-align: middle;">{{ numberFormat(row.team_2.contrast, 2, '.', ',') }}</td>
                                             <td style="text-align: center; vertical-align: middle;">{{ numberFormat(row.team_3.fabric, 2, '.', ',') }}</td>
                                             <td style="text-align: center; vertical-align: middle;">{{ numberFormat(row.team_3.pocketing, 2, '.', ',') }}</td>
                                             <td style="text-align: center; vertical-align: middle;">{{ numberFormat(row.team_3.interlining, 2, '.', ',') }}</td>
+                                            <td style="text-align: center; vertical-align: middle;">{{ numberFormat(row.team_3.contrast, 2, '.', ',') }}</td>
                                             <td style="text-align: center; vertical-align: middle;">{{ numberFormat(row.sample.fabric, 2, '.', ',') }}</td>
                                             <td style="text-align: center; vertical-align: middle;">{{ numberFormat(row.sample.pocketing, 2, '.', ',') }}</td>
                                             <td style="text-align: center; vertical-align: middle;">{{ numberFormat(row.sample.interlining, 2, '.', ',') }}</td>
+                                            <td style="text-align: center; vertical-align: middle;">{{ numberFormat(row.sample.contrast, 2, '.', ',') }}</td>
                                             <th style="text-align: center; vertical-align: middle;">{{ numberFormat(row.total_fabric_delivery, 2, '.', ',') }}</th>
                                             <th style="text-align: center; vertical-align: middle;">{{ numberFormat(row.total_pocketing_delivery, 2, '.', ',') }}</th>
                                             <th style="text-align: center; vertical-align: middle;">{{ numberFormat(row.total_lining_delivery, 2, '.', ',') }}</th>
+                                            <th style="text-align: center; vertical-align: middle;">{{ numberFormat(row.total_contrast_delivery, 2, '.', ',') }}</th>
                                             <th style="text-align: center; vertical-align: middle;">{{ numberFormat(row.total_qty, 2, '.', ',') }}</th>
                                             <th style="text-align: center; vertical-align: middle;">{{ numberFormat(row.garment_qty, 2, '.', ',') }}</th>
                                             <th style="text-align: center; vertical-align: middle;">{{ row.remarks }}</th>
@@ -118,18 +127,23 @@
                                             <th style="text-align: center; vertical-align: middle;">{{ numberFormat(item.reduce((s, r) => s + (Number(r?.team_1?.fabric) || 0), 0), 2, '.', ',') }}</th>
                                             <th style="text-align: center; vertical-align: middle;">{{ numberFormat(item.reduce((s, r) => s + (Number(r?.team_1?.pocketing) || 0), 0), 2, '.', ',') }}</th>
                                             <th style="text-align: center; vertical-align: middle;">{{ numberFormat(item.reduce((s, r) => s + (Number(r?.team_1?.interlining) || 0), 0), 2, '.', ',') }}</th>
+                                            <th style="text-align: center; vertical-align: middle;">{{ numberFormat(item.reduce((s, r) => s + (Number(r?.team_1?.contrast) || 0), 0), 2, '.', ',') }}</th>
                                             <th style="text-align: center; vertical-align: middle;">{{ numberFormat(item.reduce((s, r) => s + (Number(r?.team_2?.fabric) || 0), 0), 2, '.', ',') }}</th>
                                             <th style="text-align: center; vertical-align: middle;">{{ numberFormat(item.reduce((s, r) => s + (Number(r?.team_2?.pocketing) || 0), 0), 2, '.', ',') }}</th>
                                             <th style="text-align: center; vertical-align: middle;">{{ numberFormat(item.reduce((s, r) => s + (Number(r?.team_2?.interlining) || 0), 0), 2, '.', ',') }}</th>
+                                            <th style="text-align: center; vertical-align: middle;">{{ numberFormat(item.reduce((s, r) => s + (Number(r?.team_2?.contrast) || 0), 0), 2, '.', ',') }}</th>
                                             <th style="text-align: center; vertical-align: middle;">{{ numberFormat(item.reduce((s, r) => s + (Number(r?.team_3?.fabric) || 0), 0), 2, '.', ',') }}</th>
                                             <th style="text-align: center; vertical-align: middle;">{{ numberFormat(item.reduce((s, r) => s + (Number(r?.team_3?.pocketing) || 0), 0), 2, '.', ',') }}</th>
                                             <th style="text-align: center; vertical-align: middle;">{{ numberFormat(item.reduce((s, r) => s + (Number(r?.team_3?.interlining) || 0), 0), 2, '.', ',') }}</th>
+                                            <th style="text-align: center; vertical-align: middle;">{{ numberFormat(item.reduce((s, r) => s + (Number(r?.team_3?.contrast) || 0), 0), 2, '.', ',') }}</th>
                                             <th style="text-align: center; vertical-align: middle;">{{ numberFormat(item.reduce((s, r) => s + (Number(r?.sample?.fabric) || 0), 0), 2, '.', ',') }}</th>
                                             <th style="text-align: center; vertical-align: middle;">{{ numberFormat(item.reduce((s, r) => s + (Number(r?.sample?.pocketing) || 0), 0), 2, '.', ',') }}</th>
                                             <th style="text-align: center; vertical-align: middle;">{{ numberFormat(item.reduce((s, r) => s + (Number(r?.sample?.interlining) || 0), 0), 2, '.', ',') }}</th>
+                                            <th style="text-align: center; vertical-align: middle;">{{ numberFormat(item.reduce((s, r) => s + (Number(r?.sample?.contrast) || 0), 0), 2, '.', ',') }}</th>
                                             <th style="text-align: center; vertical-align: middle;">{{ numberFormat(item.reduce((s, r) => s + (Number(r?.total_fabric_delivery) || 0), 0), 2, '.', ',') }}</th>
                                             <th style="text-align: center; vertical-align: middle;">{{ numberFormat(item.reduce((s, r) => s + (Number(r?.total_pocketing_delivery) || 0), 0), 2, '.', ',') }}</th>
                                             <th style="text-align: center; vertical-align: middle;">{{ numberFormat(item.reduce((s, r) => s + (Number(r?.total_lining_delivery) || 0), 0), 2, '.', ',') }}</th>
+                                            <th style="text-align: center; vertical-align: middle;">{{ numberFormat(item.reduce((s, r) => s + (Number(r?.total_contrast_delivery) || 0), 0), 2, '.', ',') }}</th>
                                             <th style="text-align: center; vertical-align: middle;">{{ numberFormat(item.reduce((s, r) => s + (Number(r?.total_qty) || 0), 0), 2, '.', ',') }}</th>
                                             <th style="text-align: center; vertical-align: middle;">{{ numberFormat(item.reduce((s, r) => s + (Number(r?.garment_qty) || 0), 0), 2, '.', ',') }}</th>
                                         </tr>
@@ -265,10 +279,10 @@ export default {
             rows.push([
                 '',
                 '',
-                'Fabric', 'Pocketing', 'Interlining',
-                'Fabric', 'Pocketing', 'Interlining',
-                'Fabric', 'Pocketing', 'Interlining',
-                'Fabric', 'Pocketing', 'Interlining',
+                'Fabric', 'Pocketing', 'Interlining', 'contrast',
+                'Fabric', 'Pocketing', 'Interlining', 'contrast',
+                'Fabric', 'Pocketing', 'Interlining', 'contrast',
+                'Fabric', 'Pocketing', 'Interlining', 'contrast',
                 '', '', '', '', '', ''
             ]);
 
@@ -281,22 +295,27 @@ export default {
                     Number(row?.team_1?.fabric) || 0,
                     Number(row?.team_1?.pocketing) || 0,
                     Number(row?.team_1?.interlining) || 0,
+                    Number(row?.team_1?.contrast) || 0,
 
                     Number(row?.team_2?.fabric) || 0,
                     Number(row?.team_2?.pocketing) || 0,
                     Number(row?.team_2?.interlining) || 0,
+                    Number(row?.team_2?.contrast) || 0,
 
                     Number(row?.team_3?.fabric) || 0,
                     Number(row?.team_3?.pocketing) || 0,
                     Number(row?.team_3?.interlining) || 0,
+                    Number(row?.team_3?.contrast) || 0,
 
                     Number(row?.sample?.fabric) || 0,
                     Number(row?.sample?.pocketing) || 0,
                     Number(row?.sample?.interlining) || 0,
+                    Number(row?.sample?.contrast) || 0,
 
                     Number(row?.total_fabric_delivery) || 0,
                     Number(row?.total_pocketing_delivery) || 0,
                     Number(row?.total_lining_delivery) || 0,
+                    Number(row?.total_contrast_delivery) || 0,
                     Number(row?.total_qty) || 0,
                     Number(row?.garment_qty) || 0,
                     row.remarks || ''
@@ -315,22 +334,27 @@ export default {
                 sum(r => r?.team_1?.fabric),
                 sum(r => r?.team_1?.pocketing),
                 sum(r => r?.team_1?.interlining),
+                sum(r => r?.team_1?.contrast),
 
                 sum(r => r?.team_2?.fabric),
                 sum(r => r?.team_2?.pocketing),
                 sum(r => r?.team_2?.interlining),
+                sum(r => r?.team_2?.contrast),
 
                 sum(r => r?.team_3?.fabric),
                 sum(r => r?.team_3?.pocketing),
                 sum(r => r?.team_3?.interlining),
+                sum(r => r?.team_3?.contrast),
 
                 sum(r => r?.sample?.fabric),
                 sum(r => r?.sample?.pocketing),
                 sum(r => r?.sample?.interlining),
+                sum(r => r?.sample?.contrast),
 
                 sum(r => r?.total_fabric_delivery),
                 sum(r => r?.total_pocketing_delivery),
                 sum(r => r?.total_lining_delivery),
+                sum(r => r?.total_contrast_delivery),
                 sum(r => r?.total_qty),
                 sum(r => r?.garment_qty),
                 ''
@@ -338,66 +362,87 @@ export default {
 
             const ws = XLSX.utils.aoa_to_sheet(rows);
 
-            // Merge title and grouped headers
+            const lastCol = 23; // A:X = 24 columns
+            const totalRowIndex = rows.length - 1;
+
             ws['!merges'] = [
-                { s: { r: 0, c: 0 }, e: { r: 0, c: 19 } },
-                { s: { r: 1, c: 0 }, e: { r: 1, c: 19 } },
-                { s: { r: 2, c: 0 }, e: { r: 2, c: 19 } },
+                { s: { r: 0, c: 0 }, e: { r: 0, c: lastCol } },
+                { s: { r: 1, c: 0 }, e: { r: 1, c: lastCol } },
+                { s: { r: 2, c: 0 }, e: { r: 2, c: lastCol } },
 
                 { s: { r: 4, c: 0 }, e: { r: 5, c: 0 } },
                 { s: { r: 4, c: 1 }, e: { r: 5, c: 1 } },
 
-                { s: { r: 4, c: 2 }, e: { r: 4, c: 4 } },
-                { s: { r: 4, c: 5 }, e: { r: 4, c: 7 } },
-                { s: { r: 4, c: 8 }, e: { r: 4, c: 10 } },
-                { s: { r: 4, c: 11 }, e: { r: 4, c: 13 } },
+                { s: { r: 4, c: 2 }, e: { r: 4, c: 5 } },
+                { s: { r: 4, c: 6 }, e: { r: 4, c: 9 } },
+                { s: { r: 4, c: 10 }, e: { r: 4, c: 13 } },
+                { s: { r: 4, c: 14 }, e: { r: 4, c: 17 } },
 
-                { s: { r: 4, c: 14 }, e: { r: 5, c: 14 } },
-                { s: { r: 4, c: 15 }, e: { r: 5, c: 15 } },
-                { s: { r: 4, c: 16 }, e: { r: 5, c: 16 } },
-                { s: { r: 4, c: 17 }, e: { r: 5, c: 17 } },
                 { s: { r: 4, c: 18 }, e: { r: 5, c: 18 } },
                 { s: { r: 4, c: 19 }, e: { r: 5, c: 19 } },
+                { s: { r: 4, c: 20 }, e: { r: 5, c: 20 } },
+                { s: { r: 4, c: 21 }, e: { r: 5, c: 21 } },
+                { s: { r: 4, c: 22 }, e: { r: 5, c: 22 } },
+                { s: { r: 4, c: 23 }, e: { r: 5, c: 23 } },
 
-                // Total label merge
-                { s: { r: rows.length - 1, c: 0 }, e: { r: rows.length - 1, c: 1 } },
+                { s: { r: totalRowIndex, c: 0 }, e: { r: totalRowIndex, c: 1 } },
             ];
 
-            // Column width
-            ws['!cols'] = [
-                { wch: 12 },
-                { wch: 14 },
-                { wch: 14 },
-                { wch: 14 },
-                { wch: 14 },
-                { wch: 14 },
-                { wch: 14 },
-                { wch: 14 },
-                { wch: 14 },
-                { wch: 14 },
-                { wch: 14 },
-                { wch: 14 },
-                { wch: 14 },
-                { wch: 14 },
-                { wch: 20 },
-                { wch: 22 },
-                { wch: 20 },
-                { wch: 15 },
-                { wch: 18 },
-                { wch: 18 },
-            ];
+            ws['!cols'] = Array.from({ length: 24 }, (_, i) => {
+                if (i === 0) return { wch: 12 };
+                if (i === 1) return { wch: 14 };
+                if (i >= 18 && i <= 22) return { wch: 20 };
+                return { wch: 14 };
+            });
 
-            // Number format for numeric cells
+            const border = {
+                top: { style: 'thin' },
+                bottom: { style: 'thin' },
+                left: { style: 'thin' },
+                right: { style: 'thin' },
+            };
+
+            const titleStyle = {
+                font: { bold: true, sz: 14 },
+                alignment: { horizontal: 'center', vertical: 'center' },
+                border,
+            };
+
+            const headerStyle = {
+                font: { bold: true, color: { rgb: 'FFFFFF' } },
+                fill: { fgColor: { rgb: '0AA9BA' } },
+                alignment: { horizontal: 'center', vertical: 'center', wrapText: true },
+                border,
+            };
+
+            const normalStyle = {
+                alignment: { horizontal: 'center', vertical: 'center' },
+                border,
+            };
+
+            const totalStyle = {
+                font: { bold: true },
+                alignment: { horizontal: 'center', vertical: 'center' },
+                border,
+            };
+
             Object.keys(ws).forEach(cell => {
                 if (cell[0] === '!') return;
 
-                const cellRef = XLSX.utils.decode_cell(cell);
+                const ref = XLSX.utils.decode_cell(cell);
 
-                // From row 7 onward, numeric columns
-                if (cellRef.r >= 6 && cellRef.c >= 2 && cellRef.c <= 18) {
-                    if (typeof ws[cell].v === 'number') {
-                        ws[cell].z = '#,##0.00';
-                    }
+                if (ref.r <= 2) {
+                    ws[cell].s = titleStyle;
+                } else if (ref.r === 4 || ref.r === 5) {
+                    ws[cell].s = headerStyle;
+                } else if (ref.r === totalRowIndex) {
+                    ws[cell].s = totalStyle;
+                } else {
+                    ws[cell].s = normalStyle;
+                }
+
+                if (ref.r >= 6 && ref.c >= 2 && ref.c <= 22 && typeof ws[cell].v === 'number') {
+                    ws[cell].z = '#,##0.00';
                 }
             });
 

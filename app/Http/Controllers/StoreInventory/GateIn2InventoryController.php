@@ -161,7 +161,7 @@ class GateIn2InventoryController extends Controller
         try {
             // Filtered Units (only 1,2,3)
             $units = collect(unit_by_id())
-                ->filter(fn($unit) => in_array($unit['hr_unit_id'], [1, 2, 3]))
+                ->filter(fn($unit) => in_array($unit['hr_unit_id'], [1, 2, 3, 16]))
                 ->map(fn($unit) => [
                     'label' => $unit['hr_unit_short_name'],
                     'value' => $unit['hr_unit_id'],
@@ -6099,6 +6099,67 @@ class GateIn2InventoryController extends Controller
                             "st.gmt_id",
                             "st.stl_img_link",
                             "se.se_name as season",
+                            DB::raw("
+                                COALESCE(
+                                    NULLIF(
+                                        JSON_UNQUOTE(
+                                            JSON_EXTRACT(
+                                                st.unit_wise_stl_smv,
+                                                CASE 
+                                                    WHEN mo.unit_id = 1 THEN '$.mbm'
+                                                    WHEN mo.unit_id = 2 THEN '$.ceil'
+                                                    WHEN mo.unit_id = 3 THEN '$.aql'
+                                                END
+                                            )
+                                        ),
+                                        ''
+                                    ),
+                                    st.stl_smv
+                                ) as smv
+                            "),
+                            DB::raw("
+                                ROUND(
+                                    (
+                                        CAST(
+                                            COALESCE(
+                                                NULLIF(
+                                                    JSON_UNQUOTE(
+                                                        JSON_EXTRACT(
+                                                            st.unit_wise_stl_smv,
+                                                            CASE 
+                                                                WHEN mo.unit_id = 1 THEN '$.mbm'
+                                                                WHEN mo.unit_id = 2 THEN '$.ceil'
+                                                                WHEN mo.unit_id = 3 THEN '$.aql'
+                                                            END
+                                                        )
+                                                    ),
+                                                    ''
+                                                ),
+                                                st.stl_smv
+                                            ) AS DECIMAL(10,2)
+                                        ) * mo.order_qty
+                                    ) / 60, 
+                                    3
+                                ) as sah
+                            "),
+                            // DB::raw("
+                            //     COALESCE(
+                            //         NULLIF(
+                            //             JSON_UNQUOTE(
+                            //                 JSON_EXTRACT(
+                            //                     s.unit_wise_production_smv,
+                            //                     CASE 
+                            //                         WHEN o.prod_unit = 1 THEN '$.mbm'
+                            //                         WHEN o.prod_unit = 2 THEN '$.ceil'
+                            //                         WHEN o.prod_unit = 3 THEN '$.aql'
+                            //                     END
+                            //                 )
+                            //             ),
+                            //             ''
+                            //         ),
+                            //         s.production_smv
+                            //     ) as production_smv
+                            // "),
                             "f.aw_clr_id as clr_id",
                             "clr.clr_name",
                             "clr.clr_addt_name",
@@ -6373,6 +6434,8 @@ class GateIn2InventoryController extends Controller
                     'season'                    => $row->season,
                     'product_type'              => $productType[$row->prd_type_id]->prd_type_name ?? '-',
                     'garment_type'              => $garmentType[$row->gmt_id]->gmt_name ?? '-',
+                    'smv'                       => $row->smv,
+                    'sah'                       => $row->sah,
                     'sup_id'                    => $row->sup_id,
                     'sup_name'                  => $row->sup_name,
                     'art_id'                    => $row->art_id,
@@ -6475,6 +6538,49 @@ class GateIn2InventoryController extends Controller
                             "st.prd_type_id",
                             "st.gmt_id",
                             "se.se_name as season",
+                            DB::raw("
+                                COALESCE(
+                                    NULLIF(
+                                        JSON_UNQUOTE(
+                                            JSON_EXTRACT(
+                                                st.unit_wise_stl_smv,
+                                                CASE 
+                                                    WHEN mo.unit_id = 1 THEN '$.mbm'
+                                                    WHEN mo.unit_id = 2 THEN '$.ceil'
+                                                    WHEN mo.unit_id = 3 THEN '$.aql'
+                                                END
+                                            )
+                                        ),
+                                        ''
+                                    ),
+                                    st.stl_smv
+                                ) as smv
+                            "),
+                            DB::raw("
+                                ROUND(
+                                    (
+                                        CAST(
+                                            COALESCE(
+                                                NULLIF(
+                                                    JSON_UNQUOTE(
+                                                        JSON_EXTRACT(
+                                                            st.unit_wise_stl_smv,
+                                                            CASE 
+                                                                WHEN mo.unit_id = 1 THEN '$.mbm'
+                                                                WHEN mo.unit_id = 2 THEN '$.ceil'
+                                                                WHEN mo.unit_id = 3 THEN '$.aql'
+                                                            END
+                                                        )
+                                                    ),
+                                                    ''
+                                                ),
+                                                st.stl_smv
+                                            ) AS DECIMAL(10,2)
+                                        ) * mo.order_qty
+                                    ) / 60, 
+                                    3
+                                ) as sah
+                            "),
                             "inv.clr_id",
                             "clr.clr_name",
                             "clr.clr_addt_name",
@@ -6855,6 +6961,8 @@ class GateIn2InventoryController extends Controller
                         'stl_img_link'          => $row->stl_img_link,
                         'product_type'          => $productType[$row->prd_type_id]->prd_type_name ?? '-',
                         'garment_type'          => $garmentType[$row->gmt_id]->gmt_name ?? '-',
+                        'smv'                   => $row->smv,
+                        'sah'                   => $row->sah,
                         'sup_id'                => $row->sup_id,
                         'sup_name'              => $row->sup_name,
                         'art_id'                => $row->art_id,

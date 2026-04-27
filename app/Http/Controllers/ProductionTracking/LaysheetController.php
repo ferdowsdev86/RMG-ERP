@@ -119,7 +119,6 @@ class LaysheetController extends Controller
                                     'prod_unit_id' => $laysheet->unit_id, 
                                     'mr_operation_type_id' => 2 ,
                                     'prod_date' => $laysheet->laysheet_date,
-                                    'mr_operation_type_id' => 2,
                                     'status' => 'In'])
                                     ->whereIn('po_id',$po_ids)
                                     ->count() > 0)
@@ -180,7 +179,6 @@ class LaysheetController extends Controller
                                     'prod_unit_id' => $laysheet->unit_id, 
                                     'mr_operation_type_id' => 2 ,
                                     'prod_date' => $laysheet->laysheet_date,
-                                    'mr_operation_type_id' => 2,
                                     'status' => 'In'])
                                     ->whereIn('po_id',$po_ids)
                                     ->count() > 0)

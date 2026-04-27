@@ -105,18 +105,28 @@ Route::put('/todolist/{id}', 'Api\TodolistController@update');
 Route::delete('/todolist/{id}', 'Api\TodolistController@destroy');
 
 
-Route::get('/pendingleaves', 'Api\LeaveController@getPendingLeaves');
-Route::post('/leavesapprove/{id}', 'Api\LeaveController@leavesapprove');
-Route::post('/leavereject/{id}', 'Api\LeaveController@leavereject');
+Route::middleware(['auth:api'])->group(function () {
+    Route::get('/pendingleaves', 'Api\LeaveController@getPendingLeaves');
+    Route::post('/leavesapprove/{id}', 'Api\LeaveController@leavesapprove');
+    Route::post('/leavereject/{id}', 'Api\LeaveController@leavereject');
+});
 
 
-Route::get('/ttrtgsbillapprovebyapp', 'Api\TtRtgsBillApproveController@showawatingttrtgsbillapprove');
-Route::post('/ttrtgsbillapprovebyappupdate/{id}', 'Api\TtRtgsBillApproveController@updateawatingttrtgsbillapprove');
-Route::post('/ttrtgsbillapprovebyappreject/{id}', 'Api\TtRtgsBillApproveController@rejectawatingttrtgsbillapprove');
 
+Route::middleware(['auth:api'])->group(function () {
+    Route::get('/ttrtgsbillapprovebyapp', 'Api\TtRtgsBillApproveController@showawatingttrtgsbillapprove');
+    Route::post('/ttrtgsbillapprovebyappupdate', 'Merch\PITTPaymentApprovalController@changeApproveStatus');
+    // Route::post('/ttrtgsbillapprovebyappupdate/{id}', 'Api\TtRtgsBillApproveController@updateawatingttrtgsbillapprove');
+    // Route::post('/ttrtgsbillapprovebyappreject/{id}', 'Api\TtRtgsBillApproveController@rejectawatingttrtgsbillapprove');
+});
 
-use App\Http\Controllers\Api\TodolistController;
+ 
+// use App\Http\Controllers\Api\AuthController;
 
-Route::post('/login', [TodolistController::class, 'login']);
+// Route::post('/login', [AuthController::class, 'login']);
+
+// use App\Http\Controllers\Api\TodolistController;
+
+// Route::post('/login', [TodolistController::class, 'login']);
 
 

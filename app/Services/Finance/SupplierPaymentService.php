@@ -270,14 +270,14 @@ class SupplierPaymentService
                 $bill->vat_paid = $item->vat_paid ?? 0;
                 $bill->bill_amount = $item->total_amount;
                 $bill->paid_amount = $item->paid_amount ?? 0;
+                $bill->transport_cost = $item->bill->transport_cost;
 
                 if($item->purchase_order_id == 15730){
                     // dd($bill->tax, $vat_amount, $tax_amount, $adv_tax_amount);
                 }
 
                 $bill->payment_status = $item->payment_status;
-                if($item->bill_type == 'po-advance')
-                {
+                if($item->bill_type == 'po-advance'){
                     $bill->amount = number_format($item->sub_total_amount, 2, '.', '');
                     $bill->advance_amount = 0;
                     $bill->due_amount = $item->total_amount - ($item->paid_amount > 0 ? $item->paid_amount - $vat_amount - $tax_amount : 0);
@@ -319,8 +319,7 @@ class SupplierPaymentService
                     $bill->payable_amount = number_format(($due_amount - $vat_amount - $tax_amount), 2, '.', '');
                 }else{
                     $bill_tax = $bill_vat = 0;
-                    if(isset($po_advance[$item->purchase_order_id]))
-                    {
+                    if(isset($po_advance[$item->purchase_order_id])){
                         if($item->purchase_order_id == 15730){
                             // dd($item->bill_amount, $item->tax_amount, $item->vat_amount, $item->paid_amount);
                             // dd($po_advance[$item->purchase_order_id]['balance']);
@@ -329,11 +328,11 @@ class SupplierPaymentService
                         $advance_amount = $po_advance[$item->purchase_order_id]['paid_amount']+$po_advance[$item->purchase_order_id]['adv_vat']+$po_advance[$item->purchase_order_id]['adv_tax'];
 
                         $bill->advance_amount =  number_format($item->advance_adjustment > $advance_amount ? $item->advance_adjustment : $advance_amount, 2, '.', '');
-                        $due_amount = $item->bill_amount - $item->paid_amount;
+                        $due_amount = $item->bill_amount - $item->bill->transport_cost - $item->paid_amount;
                         if($item->advance_adjustment > 0 && !$request->adv_adj){
-                            $due_amount = $item->bill_amount - $item->advance_adjustment - $item->paid_amount;
+                            $due_amount = $item->bill_amount - $item->bill->transport_cost - $item->advance_adjustment - $item->paid_amount;
                         } else if($advance_amount > 0 && !$request->adv_adj){
-                            $due_amount = $item->bill_amount - $advance_amount - $item->paid_amount;
+                            $due_amount = $item->bill_amount - $item->bill->transport_cost - $advance_amount - $item->paid_amount;
                         }
                         
                         if($vat_a > 0){
@@ -374,18 +373,60 @@ class SupplierPaymentService
                     }else{
                         $bill->amount = number_format(($item->sub_total_amount - ($bill->paid_amount + $bill->tax_amount)), 2, '.', '');
                         $bill->advance_amount = 0;
-                        $bill->due_amount = number_format($item->total_amount - $item->paid_amount, 2, '.', '');
+                        $bill->due_amount = number_format($item->bill_amount - $item->bill->transport_cost - $item->paid_amount, 2, '.', '');
                         $bill->payable_amount = number_format(($bill->sub_total_amount - ($tax_amount+$bill->paid_amount)), 2, '.', '');
+
+                        $due_amount = $bill->due_amount;
+                        if($vat_a > 0){
+                            if($vat_p > 0){
+                                $vatp = $vat_p + 100;
+                                $am = $due_amount / $vatp;
+                                $am = $am * 100;
+                                $vat_amount = $am * $vat_p / 100;
+                            } else {
+                                $vat_amount = $due_amount * ($po_inf->vat / $purchase_price);
+                            }
+                        } else {
+                            $vat_amount = 0;
+                        }
+
+                        if($po_inf->tax > 0){
+                            if($po_inf->tax_percentage > 0){
+                                if($vat_p > 0){
+                                    $vatp = $vat_p + 100;
+                                    $am = $due_amount / $vatp;
+                                    $am = $am * 100;
+                                    $tax_amount = $am * $po_inf->tax_percentage / 100;
+                                } else {
+                                    $tax_amount = $due_amount * $po_inf->tax_percentage / 100;
+                                }
+                            } else {
+                                $tax_amount = $due_amount * ($po_inf->tax / $purchase_price);
+                            }
+                        } else {
+                            $tax_amount = 0;
+                        } 
+
+                        if($compliance_status == 1){
+                            if($vat_compliance == 1){
+                                $vat_amount = $vat_amount;
+                            } else if($vat_compliance == 0){
+                                $vat_amount = 0;
+                            }
+                        }
+
+                        $bill->tax_amount = number_format($tax_amount, 2, '.', '');
+                        $bill->vat_amount = number_format($vat_amount, 2, '.', '');
                     }
 
                     if($vat_a > 0){
                         if($vat_p > 0){
                             $vatp = $vat_p + 100;
-                            $am = $item->bill_amount / $vatp;
+                            $am = ($item->bill_amount - $item->bill->transport_cost) / $vatp;
                             $am = $am * 100;
                             $bill_vat = $am * $vat_p / 100;
                         } else {
-                            $bill_vat = $item->bill_amount * ($po_inf->vat / $purchase_price);
+                            $bill_vat = ($item->bill_amount - $item->bill->transport_cost) * ($po_inf->vat / $purchase_price);
                         }
                     } else {
                         $bill_vat = 0;
@@ -395,14 +436,14 @@ class SupplierPaymentService
                         if($po_inf->tax_percentage > 0){
                             if($vat_p > 0){
                                 $vatp = $vat_p + 100;
-                                $am = $item->bill_amount / $vatp;
+                                $am = ($item->bill_amount - $item->bill->transport_cost) / $vatp;
                                 $am = $am * 100;
                                 $bill_tax = $am * $po_inf->tax_percentage / 100;
                             } else {
-                                $bill_tax = $item->bill_amount * $po_inf->tax_percentage / 100;
+                                $bill_tax = ($item->bill_amount - $item->bill->transport_cost) * $po_inf->tax_percentage / 100;
                             }
                         } else {
-                            $bill_tax = $item->bill_amount * ($po_inf->tax / $purchase_price);
+                            $bill_tax = ($item->bill_amount - $item->bill->transport_cost) * ($po_inf->tax / $purchase_price);
                         }
                     } else {
                         $bill_tax = 0;
@@ -426,6 +467,7 @@ class SupplierPaymentService
                     } 
                 } else {
                     if($bill_type == 'po'){
+                        $bill->due_amount = $bill->due_amount + $item->bill->transport_cost;
                         $bill->payable_amount = $bill->due_amount - $bill->tax_amount - $bill->vat_amount;
                         $bill->payable_amount = $bill->payable_amount >= 1 ? number_format($bill->payable_amount, 2, '.', '') : 0;
                     }

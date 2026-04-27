@@ -94,6 +94,7 @@
                       <th>Color</th>
                       <th>Size Qty</th>
                       <th>FA Code</th>
+                      <th>Brand</th>
                       <th nowrap>Mill / Supplier</th>
                       <th>Article</th>
                       <th>Fabric Content</th>
@@ -280,6 +281,16 @@
                         </td>
                         <td nowrap>
                           <v-select
+                            v-model="dt.brand"
+                            :options="buyerBrand"
+                            label="name"
+                            :reduce="(e) => e.id"
+                            placeholder="Select Brand..."
+                            style="width: 150px"
+                          ></v-select>
+                        </td>
+                        <td nowrap>
+                          <v-select
                             v-model="dt.supplier"
                             :options="suppliers"
                             label="name"
@@ -455,7 +466,7 @@
                       </td>
                       <td></td>
                       <td v-if="inputField.buyer_id == 68"></td>
-                      <td colspan="5"></td>
+                      <td colspan="6"></td>
                       <td>
                         <!-- sample type -->
                         <v-select
@@ -804,6 +815,7 @@ export default {
       suppliers: [],
       seasons: [],
       buyerStyles: [],
+      buyerBrand: [],
       buyerSeasons: [],
       colors: [],
       buyerSampleTypes: [],
@@ -1020,6 +1032,7 @@ export default {
             style: null,
             bom_info: JSON.parse(JSON.stringify(this.attributes.base_bom || [])),
             gender: null,
+            brand: null,
             gender_new: null,
             techpack: null,
             item: null,
@@ -1045,6 +1058,9 @@ export default {
       if(parseInt(this.inputField.buyer_id) > 0) {
         axios.get(this.url+'/merch/sample/requisition/get-buyer-wise-size/' + this.inputField.buyer_id).then((rsp) => {
           this.sizes = rsp.data;
+        });
+        axios.get(this.url+'/merch/sample/requisition/get-buyer-wise-brand/' + this.inputField.buyer_id).then((rsp) => {
+          this.buyerBrand = rsp.data;
         });
         this.buyerSeasons = this.seasons.filter(
           (item) => parseInt(item.buyer_id) === parseInt(this.inputField.buyer_id)
@@ -1307,6 +1323,7 @@ export default {
 
         // collect selected orders
         const selectedOrders = this.orderList.filter(o => o.selected);
+        // console.log(selectedOrders)
         const orderIds = [...new Set(selectedOrders.map(o => o.order_id))];
         const stlIds = [...new Set(selectedOrders.map(o => o.mr_style_stl_id))];
 
@@ -1405,6 +1422,7 @@ export default {
             supplier: details?.sup_info?.sup_id ?? null,
             article: details?.sup_info?.art_id ?? null,
             order_id: order.order_id,
+            brand: order.mr_brand_br_id,
           };
 
           // Find articles (defensive: ensure this.articles is an array)
@@ -1770,6 +1788,7 @@ export default {
             let styleColors = details?.stl_info?.style_colors_json ? JSON.parse(details?.stl_info?.style_colors_json) : null;
             this.$set(dt, "order_id", dt.order.order_id);
             this.$set(dt, "order_code", dt.order.order_code);
+            this.$set(dt, 'brand', details?.stl_info?.mr_brand_br_id ?? null);
             if(this.attributes.form !== 'edit') {
               this.$set(dt, 'qty', 0);
               this.$set(dt, 'style_colors_json', this.colors ?? null);

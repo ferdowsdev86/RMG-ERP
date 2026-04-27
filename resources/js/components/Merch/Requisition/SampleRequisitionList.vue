@@ -541,7 +541,9 @@
     </div>
     <!-- tna modal -->
     <TnaModal v-if="tnaModal" :req="tna_data" @hideModal="tnaModal = false" />
-    
+
+    <!-- slip print -->
+    <QrSlipModal v-if="slipPrintModal" :req="tna_data" :attributes="attributes" @hideModal="slipPrintModal = false" />
     <!-- bom modal -->
     <div class="modal fade apps-modal" id="bomListModal" tabindex="-1" role="dialog" aria-labelledby="appsModalLabel" aria-hidden="true"  data-backdrop="static" data-keyboard="false" >
       <div class="modal-dialog modal-dialog-centered" role="document">
@@ -602,6 +604,7 @@
 import * as XLSX from "xlsx-js-style";
 import DataTable from '../../DataTable.vue';
 import TnaModal from './TnaModal'
+import QrSlipModal from './QrSlipModal'
 
 export default {
   name: "SampleRequisitionList",
@@ -626,6 +629,7 @@ export default {
       rspData: [],
       tna_data:{},
       tnaModal:false,
+      slipPrintModal:false,
       isSmall: false,
       input: {
         req_no: null,
@@ -881,13 +885,22 @@ export default {
         },
         {
             title: "Req. Qty",
-            type: "text",
+            type: "custom-clickable-checkbox",
             key: "quantity",
             isVisible: true,
-            isFilter: true,
-            orderable: true,
+            isFilter: false,
+            orderable: false,
             textAlign: 'center',
-            width: '60px',
+            width: '80px',
+            render: row => ({
+              icon: '',
+              tooltip: row.req_no+' Status',
+              title: row.quantity,
+              action: () => this.slipPrintData(row),
+              disabled: row => {
+                return false;
+              }
+            })
         },
         {
             title: "Prod. Qty",
@@ -1042,7 +1055,7 @@ export default {
     };
   },
   components: {
-    DataTable, TnaModal
+    DataTable, TnaModal, QrSlipModal
   },
   created() {
     this.units = this.attributes.units;
@@ -1145,6 +1158,10 @@ export default {
         this.tna_data = rsp.data;
         this.tnaLoader = false;
       });*/
+    },
+    slipPrintData(req) {
+      this.tna_data = req;
+      this.slipPrintModal = true;
     },
     statusUpdate(dt) {
       this.modalView = true;

@@ -92,16 +92,24 @@ class PITTPaymentApprovalController extends Controller
 
     public function changeApproveStatus(Request $request)
     {
-        if($request->ajax())
+        if($request->ajax() || (!empty($request->source) && $request->source == 'mobileapp'))
         {
             // dd($request->all());
             DB::beginTransaction();
             try {
                 $msg = '';
                 $getBuyer = buyer_by_id();
+                $getProcess = MrCommonApproval::with('process_details')->findOrFail($request->mca_id);
+                
+                if (!empty($request->source) && $request->source == 'mobileapp') {
+                    $processInfo = CmPiMaster::getTTProcess();
+                    $request->approval_process = $processInfo->active_process ?? [];
+                    $request->process_name = $getProcess->permission;
+                }
+
                 $approvalProcess = collect($request->approval_process)->keyBy('permission');
                 $approvalProcessKeys = array_keys($approvalProcess->toArray());
-                $getProcess = MrCommonApproval::with('process_details')->findOrFail($request->mca_id);
+                
                 $pendingProcess = $approvalProcess[$request->process_name];
                 $getProcess->comment = $request->comment ?? '';
                 $getProcess->status = $request->status;
@@ -152,7 +160,7 @@ class PITTPaymentApprovalController extends Controller
                                 $users = User::permission($nextProcess['permission'])->get();
                                 if(!$users->isEmpty())
                                 {
-                                    foreach ($users as $user) {
+                                 foreach ($users as $user) {
                                         array_push($notified_users,$user->id);
                                         $mail_notification_data['btn_link'] = url('verify-pi-tt-payment-approval-url?email='.$user->email.'&&_token='.base64_encode('pi_tt_payment'));
                                         $user->notify((new PITTPaymentApprovalNotification($mail_notification_data))->delay(now()->addSeconds(2)));

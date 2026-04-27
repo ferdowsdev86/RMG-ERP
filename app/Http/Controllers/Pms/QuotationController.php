@@ -3013,7 +3013,7 @@ class QuotationController extends Controller
                     $subTotal = $unit_price*$poQty;
                     $poSubTotal += $subTotal;
 
-                    $vatAmount = ($values->vat_percentage > 0 && $subTotal > 0 ? ($subTotal*($values->vat_percentage/100)) : 0);
+                    $vatAmount = ($values->vat_percentage > 0 && $subTotal > 0 ? ($subTotal*($values->vat_percentage/100)) : $values->vat);
                     $poVat += $vatAmount;
 
                     $grossTotal = ($subTotal+$vatAmount);
@@ -3061,6 +3061,7 @@ class QuotationController extends Controller
                     'total_price' => PurchaseOrderItem::where('po_id', $po_data->id)->sum('sub_total_price'),
                     'discount' => 0,
                     'vat' => PurchaseOrderItem::where('po_id', $po_data->id)->sum('vat'),
+                    'vat_percentage' => PurchaseOrderItem::where('po_id', $po_data->id)->first()->vat_percentage,
                     'gross_price' => PurchaseOrderItem::where('po_id', $po_data->id)->sum('total_price'),
                 ]);
                 

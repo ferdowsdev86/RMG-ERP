@@ -163,7 +163,7 @@
                                                     <button  v-else  @click="getReport('excel')" target="_blank" class="btn btn-sm btn-primary hidden-print" id="excel" data-toggle="tooltip" data-placement="top" title="" data-original-title="Excel Download">
                                                         <i class="fa fa-file-excel-o" style="font-size: larger;"></i>
                                                     </button>
-                                                    <button type="button" class="btn btn-sm btn-danger" @click="getReport('fast-download')" v-if="canAny(['G2I Fast Download'])"><i class="las la-bolt"></i></button>
+                                                    <button type="button" class="btn btn-sm btn-success" @click="getReport('fast-download')" v-if="canAny(['G2I Fast Download'])"><i class="las la-file-csv"></i></button>
                                                 </div>
                                                  <div class="row mb-1">
                                                     
@@ -951,156 +951,166 @@
                                                                         </th>
                                                                         <th>&nbsp;</th>
                                                                         <th class="text-right" v-if="(availableColumn[categoryName].find(({ name }) => name === 'Claimed Yds.'))?.isVisible">
-                                                                            <template>{{ numberFormat(summary.claimed_yds, 0, '.', ',') }}</template>
+                                                                            <template>{{ numberFormat(summary.total_claimed_yds, 0, '.', ',') }}</template>
                                                                         </th>
                                                                         <th class="text-right" v-if="(availableColumn[categoryName].find(({ name }) => name === 'Claimed Roll Count'))?.isVisible">
-                                                                            <template>{{ numberFormat(summary.claimed_roll_count, 0, '.', ',') }}</template>
+                                                                            <template>{{ numberFormat(summary.total_claimed_rolls, 0, '.', ',') }}</template>
                                                                         </th>
                                                                     </tr>
                                                                 </template>
                                                                 <template v-if="tableData.length > 0">
                                                                     <template v-for="(data, key) in tableData">
-                                                                        <template v-for="(_data, _key) in data.details">
-                                                                            <tr v-if="_key == 0">
+                                                                        <!-- <template v-for="(_data, _key) in data.details"> -->
+                                                                            <!-- <tr v-if="_key == 0"> -->
+                                                                            <tr>
                                                                                 <td>{{ (meta.current_page * meta.per_page) - meta.per_page + key + 1  }}</td>
-                                                                                <td class="text-center" v-if="(availableColumn[categoryName].find(({ name }) => name === 'Buyer'))?.isVisible" style="white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 150px; background-color: white;" :title="_data.buyer">{{ _data.buyer }}</td>
-                                                                                <td class="text-center" v-if="(availableColumn[categoryName].find(({ name }) => name === 'Brand'))?.isVisible" style="white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 150px; background-color: white;" :title="_data.brand">{{ _data.brand }}</td>
-                                                                                <td class="text-center" v-if="(availableColumn[categoryName].find(({ name }) => name === 'Mill'))?.isVisible" style="white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 150px; background-color: white;" :title="_data.sup_name">{{ _data.sup_name }}</td>
-                                                                                <td class="text-center" v-if="(availableColumn[categoryName].find(({ name }) => name === 'Order Unit'))?.isVisible" style="white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 150px; background-color: white;" :title="_data.unit">{{ _data.prod_unit }}</td>
+                                                                                <td class="text-center" v-if="(availableColumn[categoryName].find(({ name }) => name === 'Buyer'))?.isVisible" style="white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 150px; background-color: white;" :title="data.buyer">{{ data.buyer }}</td>
+                                                                                <td class="text-center" v-if="(availableColumn[categoryName].find(({ name }) => name === 'Brand'))?.isVisible" style="white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 150px; background-color: white;" :title="data.brand">{{ data.brand }}</td>
+                                                                                <td class="text-center" v-if="(availableColumn[categoryName].find(({ name }) => name === 'Mill'))?.isVisible" style="white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 150px; background-color: white;" :title="data.sup_name">{{ data.sup_name }}</td>
+                                                                                <td class="text-center" v-if="(availableColumn[categoryName].find(({ name }) => name === 'Order Unit'))?.isVisible" style="white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 150px; background-color: white;" :title="data.unit">{{ data.prod_unit }}</td>
                                                                                 
                                                                                 <template v-if="canAny(['Roll Stage Change by Merchandiser'])">
-                                                                                    <td @click="openMerchModal(_data)" class="text-center" v-if="(availableColumn[categoryName].find(({ name }) => name === 'Order Code'))?.isVisible" style="white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 150px; background-color: white;" :title="_data.order_code">{{ _data.order_code }}</td>
+                                                                                    <td class="text-center" v-if="(availableColumn[categoryName].find(({ name }) => name === 'Order Code'))?.isVisible" style="white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 150px; background-color: white;" :title="data.order_code">
+                                                                                        <span style="cursor: pointer;" @click="openMerchModal(data)" class="mt-2 badge border border-primary text-primary mt-2">{{ data.order_code }}</span>
+                                                                                        <span style="cursor: pointer;" @click="openOrderSummaryModal(data)" class="mt-2 badge border border-success text-success mt-2"><i class="las la-dollar-sign"></i></span>
+                                                                                    </td>
                                                                                 </template>
                                                                                 <template v-else>
-                                                                                    <td class="text-center" v-if="(availableColumn[categoryName].find(({ name }) => name === 'Order Code'))?.isVisible" style="white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 150px; background-color: white;" :title="_data.order_code">{{ _data.order_code }}</td>
+                                                                                    <td class="text-center" v-if="(availableColumn[categoryName].find(({ name }) => name === 'Order Code'))?.isVisible" style="white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 150px; background-color: white;" :title="data.order_code">
+                                                                                        {{ data.order_code }}
+                                                                                        <span style="cursor: pointer;" @click="openOrderSummaryModal(data)" class="mt-2 badge border border-success text-success mt-2"><i class="las la-dollar-sign"></i></span>
+                                                                                    </td>
                                                                                 </template>
                                                                                 
-                                                                                <td class="text-center" v-if="(availableColumn[categoryName].find(({ name }) => name === 'Garment Ex-Factory'))?.isVisible">{{ _data.ex_factory_date }}</td>
+                                                                                <td class="text-center" v-if="(availableColumn[categoryName].find(({ name }) => name === 'Garment Ex-Factory'))?.isVisible">{{ data.ex_factory_date }}</td>
 
-                                                                                <td class="text-center" v-if="(availableColumn[categoryName].find(({ name }) => name === 'PCD'))?.isVisible">{{ _data.pcd }}</td>
+                                                                                <td class="text-center" v-if="(availableColumn[categoryName].find(({ name }) => name === 'PCD'))?.isVisible">{{ data.pcd }}</td>
 
-                                                                                <td class="text-right" v-if="(availableColumn[categoryName].find(({ name }) => name === 'Order Qty.'))?.isVisible">{{ numberFormat(_data.order_qty, 0, '.', ',') }}</td>
-                                                                                <td class="text-right" v-if="(availableColumn[categoryName].find(({ name }) => name === 'Order Type'))?.isVisible">{{ _data.order_type }}</td>
-                                                                                <td class="text-center" v-if="(availableColumn[categoryName].find(({ name }) => name === 'Color'))?.isVisible" style="white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 150px; background-color: white;" :title="_data.color">{{ _data.color }}</td>
-                                                                                <td class="text-center" v-if="(availableColumn[categoryName].find(({ name }) => name === 'Style'))?.isVisible" style="white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 150px; background-color: white;" :title="_data.stl_no">{{ _data.stl_no }}</td>
-                                                                                <td class="text-center" v-if="(availableColumn[categoryName].find(({ name }) => name === 'Season'))?.isVisible" style="white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 150px; background-color: white;" :title="_data.season">{{ _data.season }}</td>
-                                                                                <td class="text-center" v-if="(availableColumn[categoryName].find(({ name }) => name === 'Article'))?.isVisible" style="white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 150px; background-color: white;" :title="_data.art_name">
-                                                                                    <template v-if="_data.art_name">
-                                                                                        {{ _data.art_name }}
+                                                                                <td class="text-right" v-if="(availableColumn[categoryName].find(({ name }) => name === 'Order Qty.'))?.isVisible">{{ numberFormat(data.order_qty, 0, '.', ',') }}</td>
+                                                                                <td class="text-right" v-if="(availableColumn[categoryName].find(({ name }) => name === 'Order Type'))?.isVisible">{{ data.order_type }}</td>
+                                                                                <td class="text-center" v-if="(availableColumn[categoryName].find(({ name }) => name === 'Color'))?.isVisible" style="white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 150px; background-color: white;" :title="data.color">{{ data.color }}</td>
+                                                                                <td class="text-center" v-if="(availableColumn[categoryName].find(({ name }) => name === 'Style'))?.isVisible" style="white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 150px; background-color: white;" :title="data.stl_no">{{ data.stl_no }}</td>
+                                                                                <td class="text-center" v-if="(availableColumn[categoryName].find(({ name }) => name === 'Season'))?.isVisible" style="white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 150px; background-color: white;" :title="data.season">{{ data.season }}</td>
+                                                                                <td class="text-center" v-if="(availableColumn[categoryName].find(({ name }) => name === 'Article'))?.isVisible" style="white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 150px; background-color: white;" :title="data.art_name">
+                                                                                    <template v-if="data.art_name">
+                                                                                        {{ data.art_name }}
                                                                                     </template>
                                                                                     <template v-else>-</template>
                                                                                 </td>
-                                                                                <td class="text-center" v-if="(availableColumn[categoryName].find(({ name }) => name === 'Composition'))?.isVisible" style="white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 150px; background-color: white;" :title="_data.composition">
-                                                                                    <template v-if="_data.composition">
-                                                                                        {{ _data.composition }}
+                                                                                <td class="text-center" v-if="(availableColumn[categoryName].find(({ name }) => name === 'Composition'))?.isVisible" style="white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 150px; background-color: white;" :title="data.composition">
+                                                                                    <template v-if="data.composition">
+                                                                                        {{ data.composition }}
                                                                                     </template>
                                                                                     <template v-else>-</template>
                                                                                 </td>
                                                                                 <td class="text-center" v-if="(availableColumn[categoryName].find(({ name }) => name === 'Consumption'))?.isVisible" style="white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 150px; background-color: white;">
-                                                                                    {{ _data.w_cons }}
+                                                                                    {{ data.w_cons }}
                                                                                 </td>
-                                                                                <td class="text-center" v-if="(availableColumn[categoryName].find(({ name }) => name === 'PI'))?.isVisible" style="white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 150px; background-color: white;" :title="_data.pi_no">
-                                                                                    <!-- <a :href="`pi/view/${_data.pi_id}/?view_type=store_view`" target="_blank">{{ _data.pi_no }}</a> -->
-                                                                                    {{ _data.pi_no }}
+                                                                                <td class="text-center" v-if="(availableColumn[categoryName].find(({ name }) => name === 'PI'))?.isVisible" style="white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 150px; background-color: white;" :title="data.pi_no">
+                                                                                    <!-- <a :href="`pi/view/${data.pi_id}/?view_type=store_view`" target="_blank">{{ data.pi_no }}</a> -->
+                                                                                    {{ data.pi_no }}
                                                                                 </td>
-                                                                                <td class="text-center" v-if="(availableColumn[categoryName].find(({ name }) => name === 'Gate In'))?.isVisible" style="white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 150px; background-color: white;" :title="_data.gate_in_code">{{ _data.gate_in_code }}</td>
-                                                                                <td class="text-center" v-if="(availableColumn[categoryName].find(({ name }) => name === 'Challan'))?.isVisible" style="white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 150px; background-color: white;" :title="_data.challan_no">{{ _data.challan_no }}</td>
-                                                                                <td class="text-center" v-if="(availableColumn[categoryName].find(({ name }) => name === 'Package'))?.isVisible" style="white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 150px; background-color: white;">{{ _data.package }}</td>
-                                                                                <td class="text-center" v-if="(availableColumn[categoryName].find(({ name }) => name === 'Item'))?.isVisible" style="white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 150px; background-color: white;" :title="_data.item_name">{{ _data.item_name }}</td>
-                                                                                <td class="text-center" v-if="(availableColumn[categoryName].find(({ name }) => name === 'UOM'))?.isVisible">{{ _data.uom ?? 'Yard' }}</td>
+                                                                                <td class="text-center" v-if="(availableColumn[categoryName].find(({ name }) => name === 'Gate In'))?.isVisible" style="white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 150px; background-color: white;" :title="data.gate_in_code">{{ data.gate_in_code }}</td>
+                                                                                <td class="text-center" v-if="(availableColumn[categoryName].find(({ name }) => name === 'Challan'))?.isVisible" style="white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 150px; background-color: white;" :title="data.challan_no">{{ data.challan_no }}</td>
+                                                                                <td class="text-center" v-if="(availableColumn[categoryName].find(({ name }) => name === 'Package'))?.isVisible" style="white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 150px; background-color: white;">{{ data.package }}</td>
+                                                                                <td class="text-center" v-if="(availableColumn[categoryName].find(({ name }) => name === 'Item'))?.isVisible" style="white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 150px; background-color: white;" :title="data.item_name">{{ data.item_name }}</td>
+                                                                                <td class="text-center" v-if="(availableColumn[categoryName].find(({ name }) => name === 'UOM'))?.isVisible">{{ data.uom ?? 'Yard' }}</td>
                                                                                 <td class="text-center" 
                                                                                     v-if="(availableColumn[categoryName].find(({ name }) => name === 'Aging'))?.isVisible" 
-                                                                                    :data-max-date="_data.receive_date ?? '-'" 
-                                                                                    :title="`Gate In Receive Date: ${_data.receive_date}` ?? '-'"
+                                                                                    :data-max-date="data.receive_date ?? '-'" 
+                                                                                    :title="`Gate In Receive Date: ${data.receive_date}` ?? '-'"
                                                                                     ref="tooltipButton"
-                                                                                    v-html="_data.additional_aging != null ? _data.aging + ' / <code style=\'font-size: 14px; font-weight: 700;\'>' + _data.additional_aging + '</code>' : _data.aging">
+                                                                                    v-html="data.additional_aging != null ? data.aging + ' / <code style=\'font-size: 14px; font-weight: 700;\'>' + data.additional_aging + '</code>' : data.aging">
                                                                                 </td>
 
                                                                                 <td class="text-center" 
                                                                                     v-if="(availableColumn[categoryName].find(({ name }) => name === 'Headcut Aging'))?.isVisible" 
-                                                                                    :data-max-date="_data.headcut_dates ?? '-'" 
-                                                                                    :title="`Headcut Dates: ${_data.headcut_dates}` ?? '-'" v-html="`${_data.headcut_aging != null ? _data.headcut_aging  : 'n/a'}`">
+                                                                                    :data-max-date="data.headcut_dates ?? '-'" 
+                                                                                    :title="`Headcut Dates: ${data.headcut_dates}` ?? '-'" v-html="`${data.headcut_aging != null ? data.headcut_aging  : 'n/a'}`">
                                                                                 </td>
                                                                                 <td :rowspan="data.issued_row_span" class="text-right" v-if="(availableColumn[categoryName].find(({ name }) => name === 'Booking Qty'))?.isVisible">
-                                                                                    {{ numberFormat(_data.pi_qty, 2, '.', ',') }}
+                                                                                    {{ numberFormat(data.pi_qty, 2, '.', ',') }}
                                                                                 </td>
 
                                                                                 <td :rowspan="data.issued_row_span" class="text-right" v-if="(availableColumn[categoryName].find(({ name }) => name === 'Receive'))?.isVisible">
                                                                                     {{ numberFormat(data.receive, 2, '.', ',') }}
                                                                                 </td>
                                                                                 <td :rowspan="data.issued_row_span" class="text-right" v-if="(availableColumn[categoryName].find(({ name }) => name === 'Short/ Ex'))?.isVisible">
-                                                                                    <span class="text-danger" v-if="_data.pi_qty - data.receive > 0">({{ numberFormat(Math.abs(_data.pi_qty - data.receive), 2, '.', ',') }})</span>
-                                                                                    <span class="text-success" v-if="_data.pi_qty - data.receive < 0">{{ numberFormat(Math.abs(_data.pi_qty - data.receive), 2, '.', ',') }}</span>
-                                                                                    <span class="text-secondary" v-if="_data.pi_qty - data.receive == 0">{{ numberFormat(Math.abs(_data.pi_qty - data.receive), 2, '.', ',') }}</span>
+                                                                                    <span class="text-danger" v-if="data.pi_qty - data.receive > 0">({{ numberFormat(Math.abs(data.pi_qty - data.receive), 2, '.', ',') }})</span>
+                                                                                    <span class="text-success" v-if="data.pi_qty - data.receive < 0">{{ numberFormat(Math.abs(data.pi_qty - data.receive), 2, '.', ',') }}</span>
+                                                                                    <span class="text-secondary" v-if="data.pi_qty - data.receive == 0">{{ numberFormat(Math.abs(data.pi_qty - data.receive), 2, '.', ',') }}</span>
                                                                                 </td>
-                                                                                <td class="text-right" v-if="(availableColumn[categoryName].find(({ name }) => name === 'In Process'))?.isVisible" :data-inprocess-rolls-count="_data.inprocess_rolls??0" :data-checked-rolls-count="_data.checked_rolls??0">
+                                                                                <td class="text-right" v-if="(availableColumn[categoryName].find(({ name }) => name === 'In Process'))?.isVisible" :data-inprocess-rolls-count="data.inprocess_rolls??0" :data-checked-rolls-count="data.checked_rolls??0">
                                                                                     <template v-if="fields.categories == 2">
-                                                                                        {{ numberFormat(_data.incomplete_stock_qty, 2, '.', ',') }}
+                                                                                        {{ numberFormat(data.incomplete_stock_qty, 2, '.', ',') }}
                                                                                     </template>
-                                                                                    <span v-else class="hover-text-primary" style="cursor: pointer;" @click="openTimeLine(_data)">{{ numberFormat(_data.incomplete_stock_qty, 2, '.', ',') }}</span>
+                                                                                    <span v-else class="hover-text-primary" style="cursor: pointer;" @click="openTimeLine(data)">{{ numberFormat(data.incomplete_stock_qty, 2, '.', ',') }}</span>
                                                                                 </td>
-                                                                                <td class="text-right" v-if="(availableColumn[categoryName].find(({ name }) => name === 'Inventory'))?.isVisible" :data-checked-rolls-count="_data.checked_rolls??0">
-                                                                                    <template v-if="_data.non_qc_inv > 0">
-                                                                                        <a @click="openNonQcModal(_data)" class="hover-text-primary">
-                                                                                            {{ numberFormat(_data.non_qc_inv, 2, '.', ',') }}
+                                                                                <td class="text-right" v-if="(availableColumn[categoryName].find(({ name }) => name === 'Inventory'))?.isVisible" :data-checked-rolls-count="data.checked_rolls??0">
+                                                                                    <template v-if="data.non_qc_inv > 0">
+                                                                                        <a @click="openNonQcModal(data)" class="hover-text-primary">
+                                                                                            {{ numberFormat(data.non_qc_inv, 2, '.', ',') }}
                                                                                         </a>
                                                                                     </template>
-                                                                                    <template v-else>{{ numberFormat(_data.non_qc_inv, 2, '.', ',') }}</template>
+                                                                                    <template v-else>{{ numberFormat(data.non_qc_inv, 2, '.', ',') }}</template>
                                                                                     
                                                                                 </td>
-                                                                                <td data-toggle="tooltip" data-placement="top" :title="`Only QC: ${_data.qc_inventory_qty}yds with ${_data.qc_inventory_rolls} rolls | Shade & QC: ${_data.sqc_inventory_qty}yds with ${_data.sqc_inventory_rolls} rolls`" :data-original-title="`Only QC: ${_data.qc_inventory_qty}yds with ${_data.qc_inventory_rolls} rolls | Shade & QC: ${_data.sqc_inventory_qty}yds with ${_data.sqc_inventory_rolls} rolls`" class="text-right" v-if="(availableColumn[categoryName].find(({ name }) => name === 'Inventory'))?.isVisible" :data-checked-rolls-count="_data.checked_rolls??0">
-                                                                                    <template v-if="_data.inventory_qty > 0">
-                                                                                        <a @click="getRollInfo(_data, '1', 'inventory')" class="hover-text-primary">
-                                                                                            {{ numberFormat(_data.inventory_qty, 2, '.', ',') }}
+                                                                                <td data-toggle="tooltip" data-placement="top" :title="`Only QC: ${data.qc_inventory_qty}yds with ${data.qc_inventory_rolls} rolls | Shade & QC: ${data.sqc_inventory_qty}yds with ${data.sqc_inventory_rolls} rolls`" :data-original-title="`Only QC: ${data.qc_inventory_qty}yds with ${data.qc_inventory_rolls} rolls | Shade & QC: ${data.sqc_inventory_qty}yds with ${data.sqc_inventory_rolls} rolls`" class="text-right" v-if="(availableColumn[categoryName].find(({ name }) => name === 'Inventory'))?.isVisible" :data-checked-rolls-count="data.checked_rolls??0">
+                                                                                    <template v-if="data.inventory_qty > 0">
+                                                                                        <a @click="getRollInfo(data, '1', 'inventory')" class="hover-text-primary">
+                                                                                            {{ numberFormat(data.inventory_qty, 2, '.', ',') }}
                                                                                         </a>
                                                                                     </template>
                                                                                     <template v-else>
-                                                                                        {{ numberFormat(_data.inventory_qty, 2, '.', ',') }}
+                                                                                        {{ numberFormat(data.inventory_qty, 2, '.', ',') }}
                                                                                     </template>
                                                                                 </td>
-                                                                                <td class="text-right" v-if="(availableColumn[categoryName].find(({ name }) => name === 'Inventory'))?.isVisible" :data-checked-rolls-count="_data.checked_rolls??0">
-                                                                                    {{ numberFormat(_data.inv_total_qty, 2, '.', ',') }}
+                                                                                <td class="text-right" v-if="(availableColumn[categoryName].find(({ name }) => name === 'Inventory'))?.isVisible" :data-checked-rolls-count="data.checked_rolls??0">
+                                                                                    {{ numberFormat(data.inv_total_qty, 2, '.', ',') }}
                                                                                 </td>
                                                                                 <td class="text-right" v-if="(availableColumn[categoryName].find(({ name }) => name === 'Stock'))?.isVisible">
-                                                                                    <a @click="getRollInfo(_data, '2', 'stock')" v-if="parseFloat(_data.stock_qty) > 0" class="hover-text-primary">
-                                                                                        {{ numberFormat(_data.stock_qty, 2, '.', ',') }}
+                                                                                    <a @click="getRollInfo(data, '2', 'stock')" v-if="parseFloat(data.stock_qty) > 0" class="hover-text-primary">
+                                                                                        {{ numberFormat(data.stock_qty, 2, '.', ',') }}
                                                                                     </a>
                                                                                     <p v-else>
-                                                                                        {{ numberFormat(_data.stock_qty, 2, '.', ',') }}
+                                                                                        {{ numberFormat(data.stock_qty, 2, '.', ',') }}
                                                                                     </p>
                                                                                 </td>
                                                                                 <td class="text-right" v-if="(availableColumn[categoryName].find(({ name }) => name === 'Liability'))?.isVisible">
-                                                                                    {{ numberFormat(_data.liability_qty, 2, '.', ',') }}
+                                                                                    {{ numberFormat(data.liability_qty, 2, '.', ',') }}
                                                                                 </td>
                                                                                 <td class="text-right" v-if="(availableColumn[categoryName].find(({ name }) => name === 'Leftover'))?.isVisible">
-                                                                                    <a @click="getRollInfo(_data, '3', 'leftover')" v-if="parseFloat(_data.leftover) > 0" class="hover-text-primary" :style="_data.has_rejected ? 'color: red' : ''">
-                                                                                        {{ numberFormat(_data.leftover, 2, '.', ',') }}
+                                                                                    <a @click="getRollInfo(data, '3', 'leftover')" v-if="parseFloat(data.leftover) > 0" class="hover-text-primary" :style="data.has_rejected ? 'color: red' : ''">
+                                                                                        {{ numberFormat(data.leftover, 2, '.', ',') }}
                                                                                     </a>
                                                                                     <p v-else>
-                                                                                        {{ numberFormat(_data.leftover, 2, '.', ',') }}
+                                                                                        {{ numberFormat(data.leftover, 2, '.', ',') }}
                                                                                     </p>
                                                                                 </td>
                                                                                 <td class="text-right" v-if="(availableColumn[categoryName].find(({ name }) => name === 'Relaxation'))?.isVisible">
-                                                                                    <a v-if="_data.relaxation > 0" @click="getRollInfo(_data, '7', 'relaxation')" class="hover-text-primary">{{ numberFormat(_data.relaxation, 2, '.', ',') }}</a>
-                                                                                    <template v-else>{{ _data.relaxation }}</template>
+                                                                                    <a v-if="data.relaxation > 0" @click="getRollInfo(data, '7', 'relaxation')" class="hover-text-primary">{{ numberFormat(data.relaxation, 2, '.', ',') }}</a>
+                                                                                    <template v-else>{{ data.relaxation }}</template>
                                                                                 </td>
-                                                                                <td :rowspan="data.issued_row_span" class="text-right" v-if="(availableColumn[categoryName].find(({ name }) => name === 'Issue'))?.isVisible">
+                                                                                <!-- <td :rowspan="data.issued_row_span" class="text-right" v-if="(availableColumn[categoryName].find(({ name }) => name === 'Issue'))?.isVisible">
                                                                                     {{ numberFormat(data.issued_qty, 2, '.', ',') }}
+                                                                                </td> -->
+                                                                                <td class="text-right" v-if="(availableColumn[categoryName].find(({ name }) => name === 'Issue'))?.isVisible">
+                                                                                    {{ numberFormat(data.issue, 2, '.', ',') }}
                                                                                 </td>
                                                                                 <td class="text-right" v-if="(availableColumn[categoryName].find(({ name }) => name === 'Store In Hand'))?.isVisible">
-                                                                                    {{ numberFormat(_data.store_in_hand, 2, '.', ',') }}
+                                                                                    {{ numberFormat(data.store_in_hand, 2, '.', ',') }}
                                                                                 </td>
-                                                                                <td class="text-center" v-if="(availableColumn[categoryName].find(({ name }) => name === 'Receive Date'))?.isVisible">{{ _data.receive_date }}</td>
+                                                                                <td class="text-center" v-if="(availableColumn[categoryName].find(({ name }) => name === 'Receive Date'))?.isVisible">{{ data.receive_date }}</td>
                                                                                 <td class="text-right" v-if="(availableColumn[categoryName].find(({ name }) => name === 'Claimed Yds.'))?.isVisible">
-                                                                                    <p :class="_data.total_claimed_yds > 0 ? 'text-danger' : ''">
-                                                                                        {{ numberFormat(_data.total_claimed_yds, 2, '.', ',') }}
+                                                                                    <p :class="data.total_claimed_yds > 0 ? 'text-danger' : ''">
+                                                                                        {{ numberFormat(data.total_claimed_yds, 2, '.', ',') }}
                                                                                     </p>
                                                                                 </td>
                                                                                 <td class="text-right" v-if="(availableColumn[categoryName].find(({ name }) => name === 'Claimed Roll Count'))?.isVisible">
-                                                                                    {{ numberFormat(_data.total_claimed_rolls ?? 0, 2, '.', ',') }}
+                                                                                    {{ numberFormat(data.total_claimed_rolls ?? 0, 2, '.', ',') }}
                                                                                 </td>
                                                                             </tr>
-                                                                            <tr v-else>
+                                                                            <!-- <tr v-else>
                                                                                 <td>{{ (meta.current_page * meta.per_page) - meta.per_page + key + 1  }}</td>
                                                                                 <td class="text-center" v-if="(availableColumn[categoryName].find(({ name }) => name === 'Buyer'))?.isVisible" style="white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 150px; background-color: white;" :title="_data.buyer">{{ _data.buyer }}</td>
                                                                                 <td class="text-center" v-if="(availableColumn[categoryName].find(({ name }) => name === 'Mill'))?.isVisible" style="white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 150px; background-color: white;" :title="_data.sup_name">{{ _data.sup_name }}</td>
@@ -1148,9 +1158,7 @@
                                                                                 <td class="text-center" v-if="(availableColumn[categoryName].find(({ name }) => name === 'Item'))?.isVisible" style="white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 150px; background-color: white;" :title="_data.item_name">{{ _data.item_name }}</td>
                                                                                 <td class="text-center" v-if="(availableColumn[categoryName].find(({ name }) => name === 'UOM'))?.isVisible">{{ _data.uom ?? 'Yard' }}</td>
                                                                                 <td class="text-center" v-if="(availableColumn[categoryName].find(({ name }) => name === 'Aging'))?.isVisible" :data-max-date="_data.receive_date??'-'" :title="`Gate In Receive Date: ${_data.receive_date}`??'-'" ref="tooltipButton">{{ _data.aging }}</td>
-                                                                                <!-- <td class="text-right" v-if="(availableColumn[categoryName].find(({ name }) => name === 'Receive'))?.isVisible">
-                                                                                    {{ numberFormat(_data.receive, 2, '.', ',') }}
-                                                                                </td> -->
+                                                                                
                                                                                 <td class="text-right" v-if="(availableColumn[categoryName].find(({ name }) => name === 'In Process'))?.isVisible" :data-inprocess-rolls-count="_data.inprocess_rolls??0" :data-checked-rolls-count="_data.checked_rolls??0">
                                                                                     <template v-if="fields.categories == 2">
                                                                                         {{ numberFormat(_data.incomplete_stock_qty, 2, '.', ',') }}
@@ -1166,11 +1174,7 @@
                                                                                     <template v-else>{{ numberFormat(_data.non_qc_inv, 2, '.', ',') }}</template>
                                                                                     
                                                                                 </td>
-                                                                                <!-- <td class="text-right" v-if="(availableColumn[categoryName].find(({ name }) => name === 'Inventory'))?.isVisible" :data-checked-rolls-count="_data.checked_rolls??0">
-                                                                                    <a @click="getRollInfo(_data, '1', 'inventory')" class="hover-text-primary">
-                                                                                        {{ numberFormat(_data.inventory_qty, 2, '.', ',') }}
-                                                                                    </a>
-                                                                                </td> -->
+                                                                               
                                                                                 <td data-toggle="tooltip" data-placement="top" :title="`Only QC: ${_data.qc_inventory_qty}yds with ${_data.qc_inventory_rolls} rolls | Shade & QC: ${_data.sqc_inventory_qty}yds with ${_data.sqc_inventory_rolls} rolls`" :data-original-title="`Only QC: ${_data.qc_inventory_qty}yds with ${_data.qc_inventory_rolls} rolls | Shade & QC: ${_data.sqc_inventory_qty}yds with ${_data.sqc_inventory_rolls} rolls`" class="text-right" v-if="(availableColumn[categoryName].find(({ name }) => name === 'Inventory'))?.isVisible" :data-checked-rolls-count="_data.checked_rolls??0">
                                                                                     <template v-if="_data.inventory_qty > 0">
                                                                                         <a @click="getRollInfo(_data, '1', 'inventory')" class="hover-text-primary">
@@ -1207,6 +1211,9 @@
                                                                                     <a v-if="_data.relaxation > 0" @click="getRollInfo(_data, '7', 'relaxation')" class="hover-text-primary">{{ numberFormat(_data.relaxation, 2, '.', ',') }}</a>
                                                                                     <template v-else>{{ _data.relaxation }}</template>
                                                                                 </td>
+                                                                                <td class="text-right" v-if="(availableColumn[categoryName].find(({ name }) => name === 'Issue'))?.isVisible">
+                                                                                    {{ numberFormat(_data.issue, 2, '.', ',') }}
+                                                                                </td>
                                                                                 <td class="text-right" v-if="(availableColumn[categoryName].find(({ name }) => name === 'Store In Hand'))?.isVisible">
                                                                                     {{ numberFormat(_data.store_in_hand, 2, '.', ',') }}
                                                                                 </td>
@@ -1219,8 +1226,8 @@
                                                                                 <td class="text-right" v-if="(availableColumn[categoryName].find(({ name }) => name === 'Claimed Roll Count'))?.isVisible">
                                                                                     {{ numberFormat(_data.total_claimed_rolls ?? 0, 2, '.', ',') }}
                                                                                 </td>
-                                                                            </tr>
-                                                                        </template>
+                                                                            </tr> -->
+                                                                        <!-- </template> -->
                                                                         <tr></tr>
                                                                     </template>
                                                                 </template>
@@ -2676,6 +2683,8 @@
             <!-- End of Summary modal Details -->
 
         </div>
+
+        <OrderSummaryModal v-if="order_item != null" :item="order_item" @hideModal="order_item = null" />
     </div>
     <!-- /.page-content -->
 </template>
@@ -2686,10 +2695,11 @@
     import { http } from "@/http";
     import Pagination from 'vue-pagination-2';
     import { Tooltip } from 'bootstrap';
+    import OrderSummaryModal from "@/components/Merch/reports/OrderSummaryModal";
 
     export default {
         name: "GateInToInventory",
-        components: { Pagination, FabricInspectionDetails },
+        components: { Pagination, FabricInspectionDetails, OrderSummaryModal },
         data() {
             return {
                 orderChangeSubmitBtnLoader: false,
@@ -2989,6 +2999,7 @@
                 all_acc_checked:false,
                 acc_item_btn_loader:false,
                 collapse_category: 'supplier',
+                order_item: null,
             };
         },
         // props: ["attributes"],
@@ -3097,6 +3108,34 @@
             },
         },
         methods: {
+            openOrderSummaryModal(data) {
+                console.log(data)
+                this.order_item = {
+                    order_id: data.order_id,
+                    stl_id: data.stl_id,
+                    unit: data.unit,
+                    stl_no: data.stl_no,
+                    buyer: data.buyer,
+                    order_code: data.order_code,
+                    brand: data.brand,
+                    order_qty: data.order_qty,
+                    gender: data.gender,
+                    product_type: data.product_type,
+                    month: data.order_month,
+                    order_year: data.order_year,
+                    garment_type: data.garment_type,
+                    ex_factory_date: data.ex_factory_date,
+                    season: data.season,
+                    pcd_data: data.pcd,
+                    sah: data.sah,
+                    smv: data.smv,
+                    file_no: '',
+                    wash_type_data: null,
+                    total_fob: '',
+                    sales_contract_no: '',
+                    stl_img_link: data.stl_img_link
+                };
+            },
             returnFromRelaxation() {
                 let position = 7;
 

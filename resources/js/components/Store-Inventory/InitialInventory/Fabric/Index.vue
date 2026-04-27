@@ -1623,6 +1623,9 @@ export default {
                 .then((response) => {
                     this.loader = false;
                     this.fields = response.data;
+                    if (response.data.pi_type == 1) {
+                        this.fields.pi_type_label = "Sample";
+                    }
                     this.active_tab = parseInt(this.fields.packing_status) === 2 ? 'head_cut' : 'package';
                     this.dialog = true;
                     this.get_packing_color_data();

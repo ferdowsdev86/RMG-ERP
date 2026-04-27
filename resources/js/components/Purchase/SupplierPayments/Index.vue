@@ -599,52 +599,28 @@
                                       <template v-if="payment.bill_type === 'PO Advance'">
                                         <tr>
                                           <td class="text-left"><b>Advance Amount</b></td>
-                                          <td class="text-center" style="width: 5%">
-                                            <b>:</b>
-                                          </td>
-                                          <td class="text-right">
-                                            <b>{{ numberFormat(payment.bill_amount) }}</b>
-                                          </td>
+                                          <td class="text-center" style="width: 5%"><b>:</b></td>
+                                          <td class="text-right"><b>{{ numberFormat(payment.bill_amount) }}</b></td>
                                         </tr>
-                                        <tr v-if="parseFloat(payment.vat_amount) > 0">
+                                        <tr v-if="parseFloat(payment.vat) > 0">
                                           <td class="text-left"><b>Vat Amount</b></td>
-                                          <td class="text-center" style="width: 5%">
-                                            <b>:</b>
-                                          </td>
-                                          <td class="text-right">
-                                            <b>{{ numberFormat(payment.vat_amount) }}</b>
-                                          </td>
+                                          <td class="text-center" style="width: 5%"><b>:</b></td>
+                                          <td class="text-right"><b>{{ numberFormat(payment.vat) }}</b></td>
                                         </tr>
                                         <tr v-if="parseFloat(payment.tax) > 0">
                                           <td class="text-left"><b>Tax Amount</b></td>
-                                          <td class="text-center" style="width: 5%">
-                                            <b>:</b>
-                                          </td>
-                                          <td class="text-right">
-                                            <b>{{ numberFormat(payment.tax) }}</b>
-                                          </td>
+                                          <td class="text-center" style="width: 5%"><b>:</b></td>
+                                          <td class="text-right"><b>{{ numberFormat(payment.tax) }}</b></td>
                                         </tr>
                                         <tr>
                                           <td class="text-left"><b>Paid Amount</b></td>
-                                          <td class="text-center" style="width: 5%">
-                                            <b>:</b>
-                                          </td>
-                                          <td class="text-right">
-                                            <b>{{ numberFormat(payment.paid_amount) }}</b>
-                                          </td>
+                                          <td class="text-center" style="width: 5%"><b>:</b></td>
+                                          <td class="text-right"><b>{{ numberFormat(payment.paid_amount) }}</b></td>
                                         </tr>
                                         <tr>
                                           <td class="text-left"><b>Due Amount</b></td>
-                                          <td class="text-center" style="width: 5%">
-                                            <b>:</b>
-                                          </td>
-                                          <td class="text-right">
-                                            <b>{{
-                                              payment.due_amount > 0
-                                                ? numberFormat(payment.due_amount)
-                                                : 0
-                                            }}</b>
-                                          </td>
+                                          <td class="text-center" style="width: 5%"><b>:</b></td>
+                                          <td class="text-right"><b>{{ numberFormat(payment.due_amount) }}</b></td>
                                         </tr>
                                       </template>
                                       <template v-else>
@@ -677,6 +653,15 @@
                                             <b>{{ numberFormat(payment.tax) }}</b>
                                           </td>
                                         </tr>
+                                        <tr v-if="parseFloat(payment.transport_cost) > 0">
+                                          <td class="text-left"><b>Transport Cost</b></td>
+                                          <td class="text-center" style="width: 5%">
+                                            <b>:</b>
+                                          </td>
+                                          <td class="text-right">
+                                            <b>{{ numberFormat(payment.transport_cost) }}</b>
+                                          </td>
+                                        </tr>
                                         <tr>
                                           <td class="text-left"><b>Bill Amount</b></td>
                                           <td class="text-center" style="width: 5%">
@@ -701,11 +686,7 @@
                                             <b>:</b>
                                           </td>
                                           <td class="text-right">
-                                            <b>{{
-                                              payment.due_amount > 0
-                                                ? numberFormat(payment.due_amount)
-                                                : 0
-                                            }}</b>
+                                            <b>{{ numberFormat(payment.due_amount) }}</b>
                                           </td>
                                         </tr>
                                       </template>

@@ -59,6 +59,7 @@
 										<th style="width: 25%">Product</th>
 										<th style="width: 10%">Unit Price ({{ isset($grn->relPurchaseOrder->relQuotation->exchangeRate->currency->code)?$grn->relPurchaseOrder->relQuotation->exchangeRate->currency->code:"" }})</th>
 										<th style="width: 10%">Qty</th>
+										<th style="width: 10%">Vat ({{ isset($grn->relPurchaseOrder->relQuotation->exchangeRate->currency->code)?$grn->relPurchaseOrder->relQuotation->exchangeRate->currency->code:'' }})</th>
 										<th style="width: 10%">Total Price ({{ isset($grn->relPurchaseOrder->relQuotation->exchangeRate->currency->code)?$grn->relPurchaseOrder->relQuotation->exchangeRate->currency->code:'' }})</th>
 										<th style="width: 10%">Transport Cost ({{ isset($grn->relPurchaseOrder->relQuotation->exchangeRate->currency->code)?$grn->relPurchaseOrder->relQuotation->exchangeRate->currency->code:'' }})</th>
 										<th style="width: 20%">Warehouses</th>
@@ -84,6 +85,7 @@
                                         @endif
 										<td class="text-right">{{number_format($values->unit_amount,2)}}</td>
 										<td><input type="text" name="id[{{$values->id}}]" value="{{$values->received_qty}}" readonly class="form-control rounded text-center"></td>
+										<td class="text-right">{{number_format($values->vat,2)}}</td>
 										<td class="text-right">{{number_format($values->total_amount,2)}}</td>
                                         <td><input type="number" name="transport_cost[{{$values->id}}]" min="0" class="form-control rounded text-center bg-white"></td>
 										<td>

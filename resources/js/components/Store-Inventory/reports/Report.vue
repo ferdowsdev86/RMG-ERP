@@ -523,6 +523,14 @@
                 ></ERPIssueReceiveReport>
             </div>
             <!-- End :: ERP Issue & Receive Received -->
+             <!-- Start :: Daily Fabric Delivery To Cutting -->
+             <div v-else-if="fields.report_type === 'daily_fabric_delivery_to_cutting'">
+                <DailyFabricDeliveryToCutting
+                    :item="getData.data"
+                    :fields="fields"
+                ></DailyFabricDeliveryToCutting>
+            </div>
+            <!-- End :: Daily Fabric Delivery to Cutting -->
              <!-- Start :: Warehouse Fabric Summary -->
              <div v-else-if="fields.report_type === 'warehouse_fabric_summary'">
                 <WarehouseFabricSummary
@@ -1039,6 +1047,7 @@ import FabricDeliveryReport from "./FabricDeliveryReport.vue";
 import FabricReconcilitionReport from "./FabricReconcilitionReport.vue";
 import FabricTransactionReport from "./FabricTransactionReport.vue";
 import BookingReport from "./BookingReport";
+import DailyFabricDeliveryToCutting from "./DailyFabricDeliveryToCutting";
 
 export default {
     name: "filterReport",
@@ -1063,7 +1072,8 @@ export default {
         FabricReturn,FabricCurrentInventorySummary,
         FabricReconcilitionReport,
         FabricTransactionReport,
-        BookingReport
+        BookingReport,
+        DailyFabricDeliveryToCutting
     },
     data() {
         return {

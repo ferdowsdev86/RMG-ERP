@@ -27,7 +27,7 @@ class TtRtgsBillApproveController extends Controller
             }
 
             $pi = DB::table('mr_common_approval as mca')
-                ->leftJoin('cm_pi_master as pi','mca.subject_id','=','pi.id')
+                ->Join('cm_pi_master as pi','mca.subject_id','=','pi.id')
 
                 // ✅ Buyer
                 ->leftJoin('mr_buyer as b', 'pi.mr_buyer_b_id', '=', 'b.b_id')

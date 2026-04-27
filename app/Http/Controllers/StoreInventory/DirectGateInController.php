@@ -222,6 +222,14 @@ class DirectGateInController extends Controller
                 $pi_type = 1;
             }
 
+            $focType = DB::table("cm_pi_master")->select('foc_type')->where("id", $request->pi[0]['id'])->pluck('foc_type')->first();
+
+            if (is_null($focType) || $focType == 0) {
+                $pi_type = 0;
+            } else {
+                $pi_type = 1;
+            }
+
             $gate_in = GateIn::create([
                 'challan_no' => $request->challan_no,
                 'gate_in_code' => $gate_in_code,

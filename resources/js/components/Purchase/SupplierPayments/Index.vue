@@ -653,6 +653,15 @@
                                             <b>{{ numberFormat(payment.tax) }}</b>
                                           </td>
                                         </tr>
+                                        <tr v-if="parseFloat(payment.transport_cost) > 0">
+                                          <td class="text-left"><b>Transport Cost</b></td>
+                                          <td class="text-center" style="width: 5%">
+                                            <b>:</b>
+                                          </td>
+                                          <td class="text-right">
+                                            <b>{{ numberFormat(payment.transport_cost) }}</b>
+                                          </td>
+                                        </tr>
                                         <tr>
                                           <td class="text-left"><b>Bill Amount</b></td>
                                           <td class="text-center" style="width: 5%">

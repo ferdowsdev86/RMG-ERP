@@ -212,6 +212,7 @@ class FinanceService
         $exchangeRateId = isset($systemExchangeRates['rate']->id) ? $systemExchangeRates['rate']->id : false;
         // if($currency_type == 'USD')
         // {
+
             $exchangeRate = isset($systemExchangeRates['rates'][$currency_type]['rate']) ? $systemExchangeRates['rates'][$currency_type]['rate'] : 0;
             $exchangeBuyingRate = isset($systemExchangeRates['rates'][$currency_type]['buying_rate']) ? $systemExchangeRates['rates'][$currency_type]['buying_rate'] : 0;
             $exchangeSellingRate = isset($systemExchangeRates['rates'][$currency_type]['selling_rate']) ? $systemExchangeRates['rates'][$currency_type]['selling_rate'] : 0;

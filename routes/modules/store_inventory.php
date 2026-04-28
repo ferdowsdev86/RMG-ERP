@@ -302,6 +302,14 @@ Route::group(['prefix' => 'store_inventory', 'namespace' => 'StoreInventory'], f
         /* End :: Fabric Weight Record */
     });
 
+    Route::group(['prefix' => 'bin_card'], function () {
+        Route::get('/', 'BinCardInventoryController@index');
+        Route::get('/get_bins', 'BinCardInventoryController@getBins');
+        Route::get('/records', 'BinCardInventoryController@records');
+        Route::get('/get_bin_card', 'BinCardInventoryController@getBinCard');
+        Route::get('/get_bin_card_excel', 'BinCardInventoryController@downloadBinCard');
+    });
+
     Route::group(['prefix' => 'final_inventory'], function () {
         Route::resource('/fabric', FinalInventoryController::class);
         Route::get('/fabric_final_inventory-roll', 'FinalInventoryController@rollList');

@@ -22,6 +22,9 @@ use App\Models\PmsModels\Purchase\PurchaseOrderAppend;
 use App\Models\PmsModels\Requisition;
 use App\Models\PmsModels\LocalSupplier;
 use App\Models\Merch\Supplier;
+use App\Models\BillTracking\BillReceive;
+use App\Models\Inventory\MrSupplier;
+
 class BillingMasterController extends BaseController
 {
     protected $model;
@@ -656,6 +659,15 @@ class BillingMasterController extends BaseController
     {
         // dd($request->all());
         $data['status'] = 'error';
+        $bm_cq = BillingMaster::where('supplier_id', $request->supplier_id)->where('bill_no', $request->bill_no);
+        $br_cq = BillReceive::where('supplier_id', $request->supplier_id)->where('invoice_no', $request->bill_no)->where('supplier_type', 'like', '%Supplier%');        
+        if($bm_cq->exists() || $br_cq->exists()){  
+            $br_info = $br_cq->first();
+            $sup_info = $br_info ? MrSupplier::where('sup_id', $br_info->supplier_id)->first() : '';
+            $data["message"] = 'Bill no '.$request->bill_no.' already submitted for Supplier - '. ($sup_info ? $sup_info->sup_name: '');
+            return response()->json($data);
+        }
+        
         $rules = [
             'bill_no'  => "required",
             'invoice_file' => 'mimes:jpeg,jpg,png,gif,pdf|required',
@@ -816,6 +828,16 @@ class BillingMasterController extends BaseController
     public function update(Request $request)
     {
         $data['status'] = 'error';
+        
+        $bm_cq = BillingMaster::where('supplier_id', $request->supplier_id)->where('bill_no', $request->bill_no)->where('id', '<>', $request->id);
+        $br_cq = BillReceive::where('supplier_id', $request->supplier_id)->where('invoice_no', $request->bill_no)->where('supplier_type', 'like', '%Supplier%');        
+        if($bm_cq->exists() || $br_cq->exists()){  
+            $br_info = $br_cq->first();
+            $sup_info = $br_info ? MrSupplier::where('sup_id', $br_info->supplier_id)->first() : '';
+            $data["message"] = 'Bill no '.$request->bill_no.' already submitted for Supplier - '. ($sup_info ? $sup_info->sup_name: '');
+            return response()->json($data);
+        }
+
         $rules = [
             'bill_no'  => "required",
             'invoice_file' => 'mimes:jpeg,jpg,png,gif,pdf|nullable',

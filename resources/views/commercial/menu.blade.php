@@ -295,7 +295,7 @@ $segment5 = request()->segment(5);
                 @endif
                 @if (auth()->user()->can('Discounting'))
                 <li class="@if ($segment1 == 'commercial' && $segment2 == 'bank' && $segment3 == 'discounting') active @endif">
-                    <a href="{{ url('commercial/bank/discounting') }}"> <i class="las la-folder-plus"></i>Discounting </a>
+                    <a href="{{ url('commercial/bank/discounting') }}"> <i class="las la-folder-plus"></i>Discounting/RF</a>
                 </li>
                 @endif
                 @if (auth()->user()->can('Payment Planning'))

@@ -289,6 +289,11 @@
                             <i class="las la-boxes"></i> Bin Inventory
                         </a>
                     </li>
+                    <li v-if="canAny(['Bin Card'])" :class="{ active: isActive('bin_card') }">
+                        <a class="iq-waves-effect" :href="`${url}/store_inventory/bin_card`">
+                            <i class="las la-boxes"></i> Bin Card
+                        </a>
+                    </li>
                     <li v-if="canAny(['Fabric Inventory'])" :class="{ active: isActive('fabric') }">
                         <a class="iq-waves-effect" :href="`${url}/store_inventory/final_inventory/fabric`">
                             <i class="las la-boxes"></i> Fabric Inventory

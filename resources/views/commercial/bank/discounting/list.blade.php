@@ -13,14 +13,23 @@
                         <a href="#">Bank</a>
                     </li>
                     <li>
-                        <a href="#">Discounting Payment Planning</a>
+                        <a href="#">Discounting/RF</a>
                     </li>
                     <li class="active">List</li>
                 </ul>
             </div>
             @include('inc/message')
-            <discounting-payment-planning-list :data="{{ json_encode($data) }}" />
+            <discounting-payment-planning-list :attributes="{{ json_encode($data) }}" />
         </div>
     </div>
     <!--main-content-->
 @endsection
+
+@push('js')
+<script type="text/javascript">
+    $(document).ready(function(){
+        $('body').addClass('sidebar-main');
+    });
+</script>
+@endpush
+

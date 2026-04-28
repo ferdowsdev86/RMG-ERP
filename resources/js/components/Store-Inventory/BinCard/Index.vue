@@ -43,10 +43,10 @@
                                         <thead>
                                             <tr>
                                                 <th>Serial</th>
-                                                <th>Order</th>
+                                                <!-- <th>Order</th>
                                                 <th>Color</th>
-                                                <th>Article</th>
-                                                <th>Item</th>
+                                                <th>Article</th> -->
+                                                <!-- <th>Item</th> -->
                                                 <th>Warehouse</th>
                                                 <th>Bin</th>
                                                 <th>Roll Count</th>
@@ -56,7 +56,7 @@
                                         </thead>
                                         <tbody v-if="loading">
                                             <tr>
-                                                <td colspan="10">
+                                                <td colspan="7">
                                                     <div class="animationLoading" style="width: 100%;">
                                                         <div id="container-loader">
                                                             <div id="one"></div>
@@ -75,10 +75,10 @@
                                             <template v-if="options.responseData.length > 0">
                                                 <tr v-for="(item, i) in options.responseData">
                                                     <td>{{ options.meta.from + i }}</td>
-                                                    <td>{{ item.order }}</td>
+                                                    <!-- <td>{{ item.order }}</td>
                                                     <td>{{ item.color }}</td>
-                                                    <td>{{ item.article }}</td>
-                                                    <td>{{ item.item }}</td>
+                                                    <td>{{ item.article }}</td> -->
+                                                    <!-- <td>{{ item.item }}</td> -->
                                                     <td>{{ item.warehouse }}</td>
                                                     <td>{{ item.bin }}</td>
                                                     <td>{{ item.roll_count }}</td>
@@ -90,7 +90,7 @@
                                             </template>
                                             <template v-else>
                                                 <tr>
-                                                    <td colspan="10" class="text-center">No records!</td>
+                                                    <td colspan="7" class="text-center">No records!</td>
                                                 </tr>
                                             </template>
                                         </tbody>
@@ -478,10 +478,10 @@
         methods: {
             openBinCard(data) {
                 this.binCardData = {
-                    order_id: data.order_id,
-                    clr_id: data.clr_id,
-                    art_id: data.art_id,
-                    item_id: data.item_id,
+                    // order_id: data.order_id,
+                    // clr_id: data.clr_id,
+                    // art_id: data.art_id,
+                    // item_id: data.item_id,
                     unit_id: data.unit_id,
                     warehouse_id: data.warehouse_id,
                     bin_id: data.bin_id,

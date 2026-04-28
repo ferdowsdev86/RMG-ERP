@@ -96,15 +96,17 @@ class BinCardInventoryController extends Controller
                 ->where('g.packing_status', 2)
                 ->whereIn('f.roll_type', [1, 2, 3])
                 ->groupBy(
-                    DB::raw("COALESCE(NULLIF(f.order_id, 0), f.gi_order_id)"),
-                    "o.order_code",
-                    "f.aw_clr_id",
-                    "c.clr_name",
-                    "c.clr_addt_name",
-                    "f.art_id",
-                    "a.art_name",
-                    "f.item_id",
-                    "i.ref_item"
+                    // DB::raw("COALESCE(NULLIF(f.order_id, 0), f.gi_order_id)"),
+                    // "o.order_code",
+                    // "f.aw_clr_id",
+                    // "c.clr_name",
+                    // "c.clr_addt_name",
+                    // "f.art_id",
+                    // "a.art_name",
+                    // "f.item_id",
+                    // "i.ref_item",
+                    "f.warehouse_id",
+                    "f.bin_id"
                 )
                 ->paginate($request->per_page ?? 10);
 
@@ -139,7 +141,10 @@ class BinCardInventoryController extends Controller
                 "bn.name as bin",
                 "f.unit_id"
             )
-            ->leftJoin("mbm_store_inventory.st_inventory as si", "si.roll", "=", "f.roll_no")
+            ->leftJoin("mbm_store_inventory.st_inventory as si", function ($join) {
+                $join->on("si.roll", "=", "f.roll_no")
+                    ->whereIn("si.roll_stage", [1, 2, 3, 99])->where("si.remaining_qty", ">", 0);
+            })
             ->leftJoin("mbm_store_inventory.gate_in as g", "g.id", "=", "f.gi_id")
             ->leftJoin("mr_supplier as s", "s.sup_id", "=", "g.mr_supplier_id")
             ->leftJoin(
@@ -159,13 +164,15 @@ class BinCardInventoryController extends Controller
             ->leftJoin("mr_material_color as c", "c.clr_id", "=", "f.aw_clr_id")
             ->leftJoin("mr_article as a", "a.id", "=", "f.art_id")
             ->leftJoin("mbm_store_inventory.st_bin as bn", "bn.id", "f.bin_id")
-            ->where(
-                DB::raw("COALESCE(NULLIF(f.order_id, 0), f.gi_order_id)"),
-                $request->order_id
-            )
-            ->where('f.aw_clr_id', $request->clr_id)
-            ->where('f.art_id', $request->art_id)
-            ->where('f.item_id', $request->item_id)
+            // ->where(
+            //     DB::raw("COALESCE(NULLIF(f.order_id, 0), f.gi_order_id)"),
+            //     $request->order_id
+            // )
+            // ->where('f.aw_clr_id', $request->clr_id)
+            // ->where('f.art_id', $request->art_id)
+            // ->where('f.item_id', $request->item_id)
+            ->where('g.packing_status', 2)
+            ->whereIn('f.roll_type', [1, 2, 3])
             ->where('f.unit_id', $request->unit_id)
             ->where('f.warehouse_id', $request->warehouse_id)
             ->where('f.bin_id', $request->bin_id)
@@ -179,12 +186,12 @@ class BinCardInventoryController extends Controller
                 'unit_address' => $unit['hr_unit_address'],
                 'unit_logo' => $unit['hr_unit_logo'],
                 'bin' => $data->first()->bin,
-                'buyer' => $data->first()->b_shortname,
+                'buyer' => $data->pluck('b_shortname')->unique()->join(", "),
                 'style' => $data->pluck('stl_no')->unique()->join(", "),
-                'color' => $data->first()->color,
+                'color' => $data->pluck('color')->unique()->join(", "),
                 'package' => $data->pluck('package')->unique()->join(", "),
-                'article' => $data->first()->article,
-                'supplier' => $data->first()->supplier,
+                'article' => $data->pluck('article')->unique()->join(", "),
+                'supplier' => $data->pluck('supplier')->unique()->join(", "),
                 'uom' => 'Yds'
             ],
             'details' => $data->map(function ($row) {
@@ -203,6 +210,7 @@ class BinCardInventoryController extends Controller
                     'issue_qty' => $row->issue_qty,
                     'balance_qty' => $row->balance_qty,
                     'color' => $row->color,
+                    'article' => $row->article,
                     'package' => $row->package,
                     'uom' => $row->uom,
                 ];

@@ -45,37 +45,31 @@
                                                                 <th colspan="2" rowspan="2">
                                                                     <img style="width: 100px; height: auto; border-radius: none;" :src="`https://erp.mbm.group/${responseData.summary.unit_logo}`" />
                                                                 </th>
-                                                                <th style="text-align: center;" colspan="14">{{ responseData.summary.unit_name }}</th>
+                                                                <th style="text-align: center;" colspan="15">{{ responseData.summary.unit_name }}</th>
                                                             </tr>
                                                             <tr>
-                                                                <th style="text-align: center;" colspan="14">{{ responseData.summary.unit_address }}</th>
+                                                                <th style="text-align: center;" colspan="15">{{ responseData.summary.unit_address }}</th>
                                                             </tr>
                                                             <tr>
-                                                                <th style="text-align: center;" colspan="16">Bin Card</th>
+                                                                <th style="text-align: center;" colspan="17">Bin Card</th>
                                                             </tr>
                                                             <tr>
                                                                 <th colspan="2">Bin No.</th>
-                                                                <th colspan="4">{{ responseData.summary.bin }}</th>
-                                                                <th colspan="4">&nbsp;</th>
-                                                                <th colspan="2">Color</th>
-                                                                <th colspan="4">{{ responseData.summary.color }}</th>
+                                                                <th colspan="15">{{ responseData.summary.bin }}</th>
                                                             </tr>
                                                             <tr>
                                                                 <th colspan="2">Buyer Name</th>
                                                                 <th colspan="4">{{ responseData.summary.buyer }}</th>
-                                                                <th colspan="4">&nbsp;</th>
+                                                                <th colspan="2">&nbsp;</th>
                                                                 <th colspan="2">Supplier Name</th>
-                                                                <th colspan="4">{{ responseData.summary.supplier }}</th>
+                                                                <th colspan="7">{{ responseData.summary.supplier }}</th>
                                                             </tr>
                                                             <tr>
                                                                 <th colspan="2">Style</th>
-                                                                <th colspan="4">{{ responseData.summary.style }}</th>
-                                                                <th colspan="4">&nbsp;</th>
-                                                                <th colspan="2">Article</th>
-                                                                <th colspan="4">{{ responseData.summary.article }}</th>
+                                                                <th colspan="15">{{ responseData.summary.style }}</th>
                                                             </tr>
                                                             <tr>
-                                                                <th colspan='16'>&nbsp;</th>
+                                                                <th colspan='17'>&nbsp;</th>
                                                             </tr>
                                                             <tr>
                                                                 <th>SL</th>
@@ -92,6 +86,7 @@
                                                                 <th>Issue Qty</th>
                                                                 <th>Balance Qty</th>
                                                                 <th>Color</th>
+                                                                <th>Article</th>
                                                                 <th>Pkg</th>
                                                                 <th>Uom</th>
                                                             </tr>
@@ -112,6 +107,7 @@
                                                                 <td>{{ item.issue_qty }}</td>
                                                                 <td>{{ item.balance_qty }}</td>
                                                                 <td>{{ item.color }}</td>
+                                                                <td>{{ item.article }}</td>
                                                                 <td>{{ item.package }}</td>
                                                                 <td>{{ item.uom }}</td>
                                                             </tr>
@@ -153,10 +149,10 @@
                 this.loading = true;
                 await axios(`${this.url}/store_inventory/bin_card/get_bin_card`, {
                     params: {
-                        order_id: this.data.order_id,
-                        clr_id: this.data.clr_id,
-                        art_id: this.data.art_id,
-                        item_id: this.data.item_id,
+                        // order_id: this.data.order_id,
+                        // clr_id: this.data.clr_id,
+                        // art_id: this.data.art_id,
+                        // item_id: this.data.item_id,
                         unit_id: this.data.unit_id,
                         warehouse_id: this.data.warehouse_id,
                         bin_id: this.data.bin_id
@@ -172,10 +168,10 @@
             async downloadBinCardExcel() {
                 try {
                     const params = {
-                        order_id: this.data.order_id,
-                        clr_id: this.data.clr_id,
-                        art_id: this.data.art_id,
-                        item_id: this.data.item_id,
+                        // order_id: this.data.order_id,
+                        // clr_id: this.data.clr_id,
+                        // art_id: this.data.art_id,
+                        // item_id: this.data.item_id,
                         unit_id: this.data.unit_id,
                         warehouse_id: this.data.warehouse_id,
                         bin_id: this.data.bin_id

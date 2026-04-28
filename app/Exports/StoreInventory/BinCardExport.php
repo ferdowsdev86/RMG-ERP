@@ -28,13 +28,19 @@ class BinCardExport implements FromArray, WithEvents, ShouldAutoSize, WithStrict
         $details = $this->responseData['details'] ?? [];
 
         $rows = [
-            ['', '', $summary['unit_name'] ?? '', '', '', '', '', '', '', '', '', '', '', '', '', ''],
-            ['', '', $summary['unit_address'] ?? '', '', '', '', '', '', '', '', '', '', '', '', ''],
-            ['Bin Card'],
+            ['', '', $summary['unit_name'] ?? '', '', '', '', '', '', '', '', '', '', '', '', '', '', ''],
+            ['', '', $summary['unit_address'] ?? '', '', '', '', '', '', '', '', '', '', '', '', '', ''],
+            ['Bin Card', '', '', '', '', '', '', '', '', '', '', '', '', '', '', '', ''],
 
-            ['Bin No.', '', $summary['bin'] ?? '', '', '', '', '', '', '', '', 'Color', '', $summary['color'] ?? '', '', '', ''],
-            ['Buyer Name', '', $summary['buyer'] ?? '', '', '', '', '', '', '', '', 'Supplier Name', '', $summary['supplier'] ?? '', '', '', ''],
-            ['Style', '', $summary['style'] ?? '', '', '', '', '', '', '', '', 'Article', '', $summary['article'] ?? '', '', '', ''],
+            ['Bin No.', '', $summary['bin'] ?? '', '', '', '', '', '', '', '', '', '', '', '', '', '', ''],
+
+            [
+                'Buyer Name', '', $summary['buyer'] ?? '', '', '', '',
+                '', '',
+                'Supplier Name', '', $summary['supplier'] ?? '', '', '', '', '', ''
+            ],
+
+            ['Style', '', $summary['style'] ?? '', '', '', '', '', '', '', '', '', '', '', '', '', '', ''],
             [''],
 
             [
@@ -52,6 +58,7 @@ class BinCardExport implements FromArray, WithEvents, ShouldAutoSize, WithStrict
                 'Issue Qty',
                 'Balance Qty',
                 'Color',
+                'Article',
                 'Pkg',
                 'Uom',
             ],
@@ -73,6 +80,7 @@ class BinCardExport implements FromArray, WithEvents, ShouldAutoSize, WithStrict
                 (float) ($item['issue_qty'] ?? 0),
                 (float) ($item['balance_qty'] ?? 0),
                 $item['color'] ?? '',
+                $item['article'] ?? '',
                 $item['package'] ?? '',
                 $item['uom'] ?? '',
             ];
@@ -85,104 +93,86 @@ class BinCardExport implements FromArray, WithEvents, ShouldAutoSize, WithStrict
     {
         return [
             AfterSheet::class => function (AfterSheet $event) {
-                $sheet = $event->sheet->getDelegate();
 
+                $sheet = $event->sheet->getDelegate();
                 $lastRow = $sheet->getHighestRow();
 
-                // Logo area
+                // ===== MERGES =====
+
+                // Logo
                 $sheet->mergeCells('A1:B2');
 
-                // Title areas
-                $sheet->mergeCells('C1:P1');
-                $sheet->mergeCells('C2:P2');
-                $sheet->mergeCells('A3:P3');
+                // Unit name + address
+                $sheet->mergeCells('C1:Q1');
+                $sheet->mergeCells('C2:Q2');
 
-                // Summary areas
+                // Title
+                $sheet->mergeCells('A3:Q3');
+
+                // Summary rows
                 $sheet->mergeCells('A4:B4');
-                $sheet->mergeCells('C4:F4');
-                $sheet->mergeCells('G4:J4');
-                $sheet->mergeCells('K4:L4');
-                $sheet->mergeCells('M4:P4');
+                $sheet->mergeCells('C4:Q4');
 
                 $sheet->mergeCells('A5:B5');
                 $sheet->mergeCells('C5:F5');
-                $sheet->mergeCells('G5:J5');
-                $sheet->mergeCells('K5:L5');
-                $sheet->mergeCells('M5:P5');
+                $sheet->mergeCells('G5:H5');
+                $sheet->mergeCells('I5:J5');
+                $sheet->mergeCells('K5:Q5');
 
                 $sheet->mergeCells('A6:B6');
-                $sheet->mergeCells('C6:F6');
-                $sheet->mergeCells('G6:J6');
-                $sheet->mergeCells('K6:L6');
-                $sheet->mergeCells('M6:P6');
+                $sheet->mergeCells('C6:Q6');
 
-                $sheet->mergeCells('A7:P7');
+                $sheet->mergeCells('A7:Q7');
 
-                // Row heights
+                // ===== ROW HEIGHT =====
                 $sheet->getRowDimension(1)->setRowHeight(35);
                 $sheet->getRowDimension(2)->setRowHeight(35);
                 $sheet->getRowDimension(3)->setRowHeight(28);
-                $sheet->getRowDimension(8)->setRowHeight(35);
+                $sheet->getRowDimension(8)->setRowHeight(32);
 
-                // Title style
-                $sheet->getStyle("C1:P2")->applyFromArray([
-                    'font' => [
-                        'bold' => true,
-                        'size' => 14,
-                    ],
+                // ===== TITLE STYLE =====
+                $sheet->getStyle('C1:Q2')->applyFromArray([
+                    'font' => ['bold' => true, 'size' => 14],
                     'alignment' => [
                         'horizontal' => Alignment::HORIZONTAL_CENTER,
-                        'vertical' => Alignment::VERTICAL_CENTER,
+                        'vertical'   => Alignment::VERTICAL_CENTER,
                     ],
                 ]);
 
-                $sheet->getStyle("A3:P3")->applyFromArray([
-                    'font' => [
-                        'bold' => true,
-                        'size' => 14,
-                    ],
+                $sheet->getStyle('A3:Q3')->applyFromArray([
+                    'font' => ['bold' => true, 'size' => 13],
                     'alignment' => [
                         'horizontal' => Alignment::HORIZONTAL_CENTER,
-                        'vertical' => Alignment::VERTICAL_CENTER,
+                        'vertical'   => Alignment::VERTICAL_CENTER,
                     ],
                 ]);
 
-                // Logo cell border/alignment
-                $sheet->getStyle("A1:B2")->applyFromArray([
-                    'alignment' => [
-                        'horizontal' => Alignment::HORIZONTAL_CENTER,
-                        'vertical' => Alignment::VERTICAL_CENTER,
-                    ],
-                ]);
-
-                // Summary style
-                $sheet->getStyle("A4:P6")->applyFromArray([
-                    'font' => [
-                        'bold' => true,
-                    ],
+                // ===== SUMMARY STYLE =====
+                $sheet->getStyle('A4:Q6')->applyFromArray([
+                    'font' => ['bold' => true],
                     'alignment' => [
                         'vertical' => Alignment::VERTICAL_CENTER,
                         'wrapText' => true,
                     ],
                 ]);
 
-                // Summary label background
-                $sheet->getStyle("A4:B6")->applyFromArray([
+                // Highlight label cells
+                $sheet->getStyle('A4:B6')->applyFromArray([
                     'fill' => [
-                        'fillType' => Fill::FILL_SOLID,
+                        'fillType'   => Fill::FILL_SOLID,
                         'startColor' => ['rgb' => 'EAF7F8'],
                     ],
                 ]);
 
-                $sheet->getStyle("K4:L6")->applyFromArray([
+                $sheet->getStyle('I5:J5')->applyFromArray([
                     'fill' => [
-                        'fillType' => Fill::FILL_SOLID,
+                        'fillType'   => Fill::FILL_SOLID,
                         'startColor' => ['rgb' => 'EAF7F8'],
                     ],
                 ]);
 
-                // Table header
-                $sheet->getStyle("A8:P8")->applyFromArray([
+                // ===== HEADER =====
+                $sheet->getStyle('A8:Q8')->applyFromArray([
                     'font' => [
                         'bold' => true,
                         'color' => ['rgb' => 'FFFFFF'],
@@ -193,78 +183,64 @@ class BinCardExport implements FromArray, WithEvents, ShouldAutoSize, WithStrict
                     ],
                     'alignment' => [
                         'horizontal' => Alignment::HORIZONTAL_CENTER,
-                        'vertical' => Alignment::VERTICAL_CENTER,
-                        'wrapText' => true,
+                        'vertical'   => Alignment::VERTICAL_CENTER,
+                        'wrapText'   => true,
                     ],
                 ]);
 
-                // Full border
-                $sheet->getStyle("A1:P{$lastRow}")->applyFromArray([
+                // ===== BORDERS =====
+                $sheet->getStyle("A1:Q{$lastRow}")->applyFromArray([
                     'borders' => [
                         'allBorders' => [
                             'borderStyle' => Border::BORDER_THIN,
                             'color' => ['rgb' => '999999'],
                         ],
                     ],
-                    'alignment' => [
-                        'vertical' => Alignment::VERTICAL_CENTER,
-                    ],
                 ]);
 
-                // Data rows
+                // ===== DATA ALIGNMENT =====
                 if ($lastRow >= 9) {
-                    $sheet->getStyle("A9:P{$lastRow}")->applyFromArray([
+                    $sheet->getStyle("A9:Q{$lastRow}")->applyFromArray([
                         'alignment' => [
                             'horizontal' => Alignment::HORIZONTAL_CENTER,
-                            'vertical' => Alignment::VERTICAL_CENTER,
-                            'wrapText' => true,
+                            'vertical'   => Alignment::VERTICAL_CENTER,
+                            'wrapText'   => true,
                         ],
                     ]);
 
+                    // numeric columns
                     $sheet->getStyle("K9:M{$lastRow}")
                         ->getNumberFormat()
                         ->setFormatCode('#,##0.00');
                 }
 
-                // Column widths
+                // ===== COLUMN WIDTH =====
                 $widths = [
-                    'A' => 6,
-                    'B' => 18,
-                    'C' => 20,
-                    'D' => 12,
-                    'E' => 16,
-                    'F' => 16,
-                    'G' => 16,
-                    'H' => 12,
-                    'I' => 10,
-                    'J' => 14,
-                    'K' => 14,
-                    'L' => 14,
-                    'M' => 14,
-                    'N' => 30,
-                    'O' => 10,
-                    'P' => 8,
+                    'A'=>6,'B'=>18,'C'=>20,'D'=>12,'E'=>16,'F'=>16,
+                    'G'=>16,'H'=>12,'I'=>10,'J'=>14,'K'=>14,'L'=>14,
+                    'M'=>14,'N'=>30,'O'=>24,'P'=>10,'Q'=>8
                 ];
 
-                foreach ($widths as $column => $width) {
-                    $sheet->getColumnDimension($column)->setWidth($width);
+                foreach ($widths as $col => $w) {
+                    $sheet->getColumnDimension($col)->setWidth($w);
                 }
 
-                // Freeze and filter
+                // ===== FREEZE + FILTER =====
                 $sheet->freezePane('A9');
-                $sheet->setAutoFilter("A8:P8");
+                $sheet->setAutoFilter('A8:Q8');
 
-                // Page setup
+                // ===== PAGE SETUP =====
                 $sheet->getPageSetup()
                     ->setOrientation(\PhpOffice\PhpSpreadsheet\Worksheet\PageSetup::ORIENTATION_LANDSCAPE)
                     ->setPaperSize(\PhpOffice\PhpSpreadsheet\Worksheet\PageSetup::PAPERSIZE_A4)
                     ->setFitToWidth(1)
                     ->setFitToHeight(0);
 
-                $sheet->getPageMargins()->setTop(0.3);
-                $sheet->getPageMargins()->setRight(0.2);
-                $sheet->getPageMargins()->setLeft(0.2);
-                $sheet->getPageMargins()->setBottom(0.3);
+                $sheet->getPageMargins()
+                    ->setTop(0.3)
+                    ->setRight(0.2)
+                    ->setLeft(0.2)
+                    ->setBottom(0.3);
             },
         ];
     }

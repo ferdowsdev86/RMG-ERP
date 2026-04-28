@@ -259,11 +259,11 @@
             <li class="@if($segment3 == 'incentive-allocations-list') active @endif"><a  href="{{ url('hr/payroll/incentive-allocations-list') }}"><i class="las la-users"></i>Incentive List</a></li>
             @endif
 
-            @if($user->can('Incentive Bonus HR Approve'))
+            @if($user->can('Incentive Bonus HR Approver'))
             <li class="@if($segment3 == 'incentive-allocations-hr-approval-list') active @endif"><a  href="{{ url('/hr/payroll/incentive-allocations-hr-approval-list') }}"><i class="las la-users"></i>Inc. Hr HOD Approval List</a></li>
             @endif
 
-            @if($user->can('Incentive Bonus Audit Approve'))
+            @if($user->can('Incentive Bonus Audit Approver'))
             <li class="@if($segment3 == 'incentive-allocations-audit-approval-list') active @endif"><a  href="{{ url('/hr/payroll/incentive-allocations-audit-approval-list') }}"><i class="las la-users"></i>Inc. Audit Approval List</a></li>
             @endif
 

@@ -119,7 +119,224 @@ class EmployeeAllocationController extends Controller
         return view('hr.setup.employee-allocation.list', compact('lists', 'units', 'lines', 'floors'));
     }
 
-    public function auditList(Request $request)
+    public function send(Request $request)
+    {
+        try {
+            $id = $request->id;
+
+            if (!$id) {
+                return response()->json([
+                    'success' => false,
+                    'message' => 'Invalid ID.'
+                ]);
+            }
+
+            DB::table('hr_line_incentive_list')
+                ->where('id', $id)
+                ->update([
+                    'is_send' => 1,
+                    'status' => 1,
+                    'updated_at' => now()
+                ]);
+
+            return response()->json([
+                'success' => true,
+                'message' => 'Allocation sent successfully.'
+            ]);
+
+        } catch (\Exception $e) {
+            return response()->json([
+                'success' => false,
+                'message' => $e->getMessage()
+            ]);
+        }
+    }
+
+    public function hrApprovalList(Request $request)
+    {
+        $query = DB::table('hr_line_incentive_list as li')
+            ->join('hr_unit as u', 'u.hr_unit_id', '=', 'li.unit_id')
+            ->join('hr_line as l', 'l.hr_line_id', '=', 'li.line_id')
+            ->leftJoin('hr_line_incentive_list_stage_history as stage', 'stage.id', '=', 'li.stage_id')
+            ->select(
+                'li.*',
+                'u.hr_unit_name as unit_name',
+                'l.hr_line_name',
+                'stage.is_hr_confirm',
+                'stage.hr_confirm_comment',
+                'stage.hr_confirm_date',
+                'stage.is_audit_confirm',
+                'stage.audit_confirm_comment',
+                'stage.audit_confirm_date'
+            );
+
+        $query->whereIn('li.status', [1, 2]);
+        
+    
+        // $query->where(function ($q) {
+        //     $q->where('stage.is_hr_confirm', '!=', 'confirmed')
+        //     ->orWhere('stage.is_audit_confirm', '!=', 'confirmed')
+        //     ->where('li.status', '=', 1)
+        //     ->orWhereNull('stage.is_hr_confirm')
+        //     ->orWhereNull('stage.is_audit_confirm');
+        // });
+
+        // Apply filters (all optional)
+        if ($request->filled('unit_id')) {
+            $query->where('li.unit_id', $request->unit_id);
+        }
+
+        // Add floor filter
+        if ($request->filled('floor_id')) {
+            $query->where('l.hr_line_floor_id', $request->floor_id);
+        }
+
+        if ($request->filled('line_id')) {
+            $query->where('li.line_id', $request->line_id);
+        }
+
+        if ($request->filled('shift')) {
+            $query->where('li.shift', $request->shift);
+        }
+
+        if ($request->filled('bill_date_from') && $request->filled('bill_date_to')) {
+            $query->whereBetween('li.bill_date', [$request->bill_date_from, $request->bill_date_to]);
+        } elseif ($request->filled('bill_date_from')) {
+            $query->where('li.bill_date', '>=', $request->bill_date_from);
+        } elseif ($request->filled('bill_date_to')) {
+            $query->where('li.bill_date', '<=', $request->bill_date_to);
+        }
+
+        // Order by latest first
+        $query->orderBy('li.id', 'desc');
+
+        // Get per page value (default 20)
+        $perPage = $request->get('per_page', 20);
+        // Validate per page value
+        $perPage = in_array($perPage, [20, 30, 50, 100]) ? $perPage : 20;
+
+        // Paginate results
+        $lists = $query->paginate($perPage)->withQueryString();
+
+        $units = DB::table('hr_unit')->whereIn('hr_unit_id',[1,2,3,8])->get();
+
+        // Get floors based on selected unit
+        $floors = collect();
+        if ($request->filled('unit_id')) {
+            $floors = DB::table('hr_floor')
+                ->where('hr_floor_unit_id', $request->unit_id)
+                ->get();
+        }
+        
+        // Get lines based on selected unit and floor
+        $linesQuery = DB::table('hr_line')->whereIn('opr_id', [2,3]);
+        
+        if ($request->filled('unit_id')) {
+            $linesQuery->where('hr_line_unit_id', $request->unit_id);
+        }
+        
+        if ($request->filled('floor_id')) {
+            $linesQuery->where('hr_line_floor_id', $request->floor_id);
+        }
+        
+        $lines = $linesQuery->get();
+
+        return view('hr.setup.employee-allocation.hr-approval-list', compact('lists', 'units', 'lines', 'floors'));
+    }
+
+    public function auditApprovalList(Request $request)
+    {
+        $query = DB::table('hr_line_incentive_list as li')
+            ->join('hr_unit as u', 'u.hr_unit_id', '=', 'li.unit_id')
+            ->join('hr_line as l', 'l.hr_line_id', '=', 'li.line_id')
+            ->leftJoin('hr_line_incentive_list_stage_history as stage', 'stage.id', '=', 'li.stage_id')
+            ->select(
+                'li.*',
+                'u.hr_unit_name as unit_name',
+                'l.hr_line_name',
+                'stage.is_hr_confirm',
+                'stage.hr_confirm_comment',
+                'stage.hr_confirm_date',
+                'stage.is_audit_confirm',
+                'stage.audit_confirm_comment',
+                'stage.audit_confirm_date'
+            );
+        
+        $query->where('li.status', '=', 2);
+        
+        // $query->where(function ($q) {
+        //     $q->where('stage.is_hr_confirm', '!=', 'confirmed')
+        //     ->orWhere('stage.is_audit_confirm', '!=', 'confirmed')
+        //     ->orWhere('li.stage_id', '!=', null)
+        //     ->orWhereNull('li.stage_id', '=', 1)
+        //     ->orWhereNull('stage.is_hr_confirm')
+        //     ->orWhereNull('stage.is_audit_confirm');
+        // });
+
+        // Apply filters (all optional)
+        if ($request->filled('unit_id')) {
+            $query->where('li.unit_id', $request->unit_id);
+        }
+
+        // Add floor filter
+        if ($request->filled('floor_id')) {
+            $query->where('l.hr_line_floor_id', $request->floor_id);
+        }
+
+        if ($request->filled('line_id')) {
+            $query->where('li.line_id', $request->line_id);
+        }
+
+        if ($request->filled('shift')) {
+            $query->where('li.shift', $request->shift);
+        }
+
+        if ($request->filled('bill_date_from') && $request->filled('bill_date_to')) {
+            $query->whereBetween('li.bill_date', [$request->bill_date_from, $request->bill_date_to]);
+        } elseif ($request->filled('bill_date_from')) {
+            $query->where('li.bill_date', '>=', $request->bill_date_from);
+        } elseif ($request->filled('bill_date_to')) {
+            $query->where('li.bill_date', '<=', $request->bill_date_to);
+        }
+
+        // Order by latest first
+        $query->orderBy('li.id', 'desc');
+
+        // Get per page value (default 20)
+        $perPage = $request->get('per_page', 20);
+        // Validate per page value
+        $perPage = in_array($perPage, [20, 30, 50, 100]) ? $perPage : 20;
+
+        // Paginate results
+        $lists = $query->paginate($perPage)->withQueryString();
+
+        $units = DB::table('hr_unit')->whereIn('hr_unit_id',[1,2,3,8])->get();
+
+        // Get floors based on selected unit
+        $floors = collect();
+        if ($request->filled('unit_id')) {
+            $floors = DB::table('hr_floor')
+                ->where('hr_floor_unit_id', $request->unit_id)
+                ->get();
+        }
+        
+        // Get lines based on selected unit and floor
+        $linesQuery = DB::table('hr_line')->whereIn('opr_id', [2,3]);
+        
+        if ($request->filled('unit_id')) {
+            $linesQuery->where('hr_line_unit_id', $request->unit_id);
+        }
+        
+        if ($request->filled('floor_id')) {
+            $linesQuery->where('hr_line_floor_id', $request->floor_id);
+        }
+        
+        $lines = $linesQuery->get();
+
+        return view('hr.setup.employee-allocation.audit-approval-list', compact('lists', 'units', 'lines', 'floors'));
+    }
+
+    public function approvedList(Request $request)
     {
         $query = DB::table('hr_line_incentive_list as li')
             ->join('hr_unit as u', 'u.hr_unit_id', '=', 'li.unit_id')
@@ -139,7 +356,8 @@ class EmployeeAllocationController extends Controller
         
         $query->where(function ($q) {
             $q->where('stage.is_hr_confirm', '=', 'confirmed')
-            ->Where('stage.is_audit_confirm', '=', 'confirmed');
+            ->Where('stage.is_audit_confirm', '=', 'confirmed')
+            ->Where('li.status', '=', 3);
         });
 
         // Apply filters (all optional)
@@ -202,7 +420,7 @@ class EmployeeAllocationController extends Controller
         
         $lines = $linesQuery->get();
 
-        return view('hr.setup.employee-allocation.audit-list', compact('lists', 'units', 'lines'));
+        return view('hr.setup.employee-allocation.approved-list', compact('lists', 'units', 'lines'));
     }
     public function getLine(Request $request)
     {
@@ -1689,6 +1907,13 @@ class EmployeeAllocationController extends Controller
                             ->where('id', $allocationId)
                             ->update([
                                 'stage_id' => $stageId,
+                                'status' => DB::raw("
+                                    CASE
+                                        WHEN status = 1 THEN 2
+                                        WHEN status = 2 THEN 3
+                                        ELSE status
+                                    END
+                                "),
                                 'updated_at' => now()
                             ]);
                         
@@ -1717,6 +1942,13 @@ class EmployeeAllocationController extends Controller
                                 ->where('id', $allocationId)
                                 ->update([
                                     'stage_id' => $newStageId,
+                                    'status' => DB::raw("
+                                        CASE
+                                            WHEN status = 1 THEN 2
+                                            WHEN status = 2 THEN 3
+                                            ELSE status
+                                        END
+                                    "),
                                     'updated_at' => now()
                                 ]);
                             

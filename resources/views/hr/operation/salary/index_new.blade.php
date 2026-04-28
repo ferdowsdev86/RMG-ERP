@@ -51,6 +51,9 @@
                     <a href="#">Operation</a>
                 </li>
                 <li class="active"> Monthly Salary</li>
+                <li class="pull-right"> 
+                    <a class="btn btn-sm btn-outline-success" href="{{ url('hr/operation/salary-sheet')}}">Old Format</a>
+                </li>
             </ul>
         </div>
         @php
@@ -185,8 +188,13 @@
                                                     <label for="area">Area</label>
                                                 </div>
                                                 <div class="form-group has-float-label select-search-group">
-                                                    <select name="department" class="form-control capitalize select-search" id="department" disabled>
-                                                        <option selected="" value="">Choose...</option>
+                                                    <select name="department" class="form-control capitalize select-search" id="department">
+                                                        <option selected value="">Choose...</option>
+                                                        @foreach($department as $dept)
+                                                            <option value="{{ $dept->hr_department_id }}">
+                                                                {{ $dept->hr_department_name }}
+                                                            </option>
+                                                        @endforeach
                                                     </select>
                                                     <label for="department">Department</label>
                                                 </div>
@@ -194,14 +202,14 @@
                                             <div class="col-3">
                                                 
                                                 <div class="form-group has-float-label select-search-group">
-                                                    <select name="section" class="form-control capitalize select-search " id="section" disabled>
-                                                        <option selected="" value="">Choose...</option>
+                                                    <select name="section" class="form-control capitalize select-search" id="section" disabled>
+                                                        <option selected value="">Choose...</option>
                                                     </select>
                                                     <label for="section">Section</label>
                                                 </div>
                                                 <div class="form-group has-float-label select-search-group">
                                                     <select name="subSection" class="form-control capitalize select-search" id="subSection" disabled>
-                                                        <option selected="" value="">Choose...</option> 
+                                                        <option selected value="">Choose...</option>
                                                     </select>
                                                     <label for="subSection">Sub Section</label>
                                                 </div>
@@ -337,6 +345,74 @@
 <script type="text/javascript">
     
     var loader = '<div class="progress"><div class="progress-bar progress-bar-info progress-bar-striped active" id="progress-bar" role="progressbar" aria-valuenow="0" aria-valuemin="0" aria-valuemax="100" style="width:0%">0%</div></div>';
+    const sections = @json($section);
+    const subsections = @json($subsection);
+
+    $(document).ready(function () {
+        $('.select-search').select2({
+            width: '100%'
+        });
+
+        $('#department').on('change', function () {
+            const departmentId = String($(this).val() || '');
+
+            let sectionHtml = '<option value="">Choose...</option>';
+
+            $('#subSection')
+                .html('<option value="">Choose...</option>')
+                .prop('disabled', true)
+                .val(null)
+                .trigger('change.select2');
+
+            if (departmentId) {
+                const filteredSections = sections.filter(item =>
+                    String(item.department_id) === departmentId
+                );
+
+                filteredSections.forEach(item => {
+                    sectionHtml += `<option value="${item.hr_section_id}">${item.hr_section_name}</option>`;
+                });
+
+                $('#section')
+                    .html(sectionHtml)
+                    .prop('disabled', filteredSections.length === 0)
+                    .val(null)
+                    .trigger('change.select2');
+            } else {
+                $('#section')
+                    .html(sectionHtml)
+                    .prop('disabled', true)
+                    .val(null)
+                    .trigger('change.select2');
+            }
+        });
+
+        $('#section').on('change', function () {
+            const departmentId = $('#department').val();
+            const sectionId = $(this).val();
+
+            $('#subSection')
+                .empty()
+                .append('<option value="">Choose...</option>')
+                .prop('disabled', true)
+                .trigger('change');
+
+            if (!departmentId || !sectionId) return;
+
+            const filteredSubSections = subsections.filter(function (item) {
+                return String(item.department_id) === String(departmentId)
+                    && String(item.section_id) === String(sectionId);
+            });
+
+            filteredSubSections.forEach(function (item) {
+                $('#subSection').append(
+                    `<option value="${item.hr_subsection_id}">${item.hr_subsection_name}</option>`
+                );
+            });
+
+            $('#subSection').prop('disabled', filteredSubSections.length === 0).trigger('change.select2');
+        });
+    });
     $(document).ready(function(){
         //salary range validation------------------
 
@@ -456,29 +532,6 @@
              console.log(reject);
            }
         });
-    });
-
-
-    // Load Department List By Area ID
-    var area = $("#area");
-    var department = $("#department");
-    area.on('change', function() {
-        $( "#department" ).prop( "disabled", false );
-        ajaxOnChange('{{ url('hr/setup/getDepartmentListByAreaID') }}', 'get', {area_id: $(this).val()}, department);
-    });
-
-    //Load Section List by department
-    var section = $("#section");
-    department.on('change', function() {
-        $( "#section" ).prop( "disabled", false );
-        ajaxOnChange('{{ url('hr/setup/getSectionListByDepartmentID') }}', 'get', {area_id: area.val(), department_id: $(this).val()}, section);
-    });
-
-    //Load Sub Section List by Section
-    var subSection = $("#subSection");
-    section.on('change', function() {
-        $( "#subSection" ).prop( "disabled", false );
-        ajaxOnChange('{{ url('hr/setup/getSubSectionListBySectionID') }}', 'get', {area_id: area.val(), department_id: department.val(), section_id: $(this).val()}, subSection);
     });
 
     // disbursed sheet

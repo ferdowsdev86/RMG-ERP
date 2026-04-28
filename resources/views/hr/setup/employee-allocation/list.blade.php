@@ -211,6 +211,11 @@
                 color: #856404;
             }
 
+            .status-inprocess {
+                background-color: #41dc39;
+                color: #fff;
+            }
+
             .status-confirmed {
                 background-color: #d1edff;
                 color: #004085;
@@ -394,7 +399,7 @@
                 </div>
 
                 <!-- Bulk Action Bar -->
-                @if (auth()->user()->can('Incentive Bonus HR Approver') || auth()->user()->hasRole('Super Admin'))
+                {{-- @if (auth()->user()->can('Incentive Bonus HR Approver') || auth()->user()->hasRole('Super Admin'))
                     <div class="mb-3"
                         style="display: flex; justify-content: space-between; align-items: center; gap: 15px;">
                         <div class="selected-info" id="selectedInfo" style="display: none; align-items: center; gap: 5px;">
@@ -410,17 +415,17 @@
                             </button>
                         </div>
                     </div>
-                @endif
+                @endif --}}
 
                 <div class="table-responsive">
                     <table id="incentiveListTable" class="table table-bordered table-striped">
                         <thead>
                             <tr>
-                                @if (auth()->user()->can('Incentive Bonus HR Approver') || auth()->user()->hasRole('Super Admin'))
+                                {{-- @if (auth()->user()->can('Incentive Bonus HR Approver') || auth()->user()->hasRole('Super Admin'))
                                     <th width="5%">
                                         <input type="checkbox" id="selectAll" onclick="toggleSelectAll(this)">
                                     </th>
-                                @endif
+                                @endif --}}
                                 <th>#</th>
                                 <th>Unit Name</th>
                                 <th>Shift</th>
@@ -438,7 +443,7 @@
                         <tbody>
                             @forelse($lists as $index => $list)
                                 <tr>
-                                    @if (auth()->user()->can('Incentive Bonus HR Approver') || auth()->user()->hasRole('Super Admin'))
+                                    {{-- @if (auth()->user()->can('Incentive Bonus HR Approver') || auth()->user()->hasRole('Super Admin'))
                                         <td>
                                             <input type="checkbox" class="allocation-checkbox" value="{{ $list->id }}"
                                                 data-stage-id="{{ $list->stage_id }}"
@@ -446,7 +451,7 @@
                                                 onclick="toggleAllocationCheckbox(this)"
                                                 @if (!is_null($list->stage_id) && $list->is_hr_confirm == 'confirmed') disabled @endif>
                                         </td>
-                                    @endif
+                                    @endif --}}
                                     <td>{{ $lists->firstItem() + $index }}</td>
                                     <td>{{ $list->unit_name ?? 'N/A' }}</td>
                                     <td>{{ $list->shift == 2 ? 'Night' : 'Day' }}</td>
@@ -478,7 +483,11 @@
                                                 Audit: {{ ucfirst($list->is_audit_confirm ?? 'pending') }}
                                             </span>
                                         @else
-                                            <span class="status-badge status-pending">Not Started</span>
+                                            @if($list->is_send != 1)
+                                                <span class="status-badge status-pending">Not Send</span>
+                                            @else
+                                                <span class="status-badge status-inprocess">Send</span>
+                                            @endif
                                         @endif
                                     </td>
                                     <td>
@@ -491,24 +500,37 @@
                                     <td>
                                         <button type="button" class="btn-view view-allocation"
                                             data-id="{{ $list->id }}" data-unit="{{ $list->unit_name }}"
-                                            data-line="{{ $list->hr_line_name }}" data-bill-date="{{ $list->bill_date }}">
-                                            <i class="fa fa-eye"></i> View
+                                            data-line="{{ $list->hr_line_name }}" data-bill-date="{{ $list->bill_date }}" title="View">
+                                            <i class="fa fa-eye"></i>
                                         </button>
                                         @if (
-                                            (auth()->user()->id == $list->created_by && $list->is_hr_confirm != 'confirmed') ||
+                                            (auth()->user()->id == $list->created_by && $list->is_send != 1 && $list->is_hr_confirm != 'confirmed') ||
                                                 auth()->user()->hasRole('Super Admin'))
                                             <a href="{{ route('employee.allocations.edit', $list->id) }}"
-                                                class="btn-view-1" style="background: #ffc107; color: #000;">
-                                                <i class="fa fa-edit"></i> Edit
+                                                class="btn-view-1" style="background: #ffc107; color: #000;" title="Edit">
+                                                <i class="fa fa-edit"></i>
                                             </a>
                                         @endif
-                                        @if ((auth()->user()->id == 458 && $list->is_hr_confirm != 'confirmed') || auth()->user()->hasRole('Super Admin'))
+                                        @if ((auth()->user()->id == 458 && $list->is_send != 1 && $list->is_hr_confirm != 'confirmed') || auth()->user()->hasRole('Super Admin'))
                                             <a href="javascript:void(0);" class="btn-view-1 delete-allocation"
-                                                style="background: #d34141; color: #fff;" data-id="{{ $list->id }}">
-                                                <i class="fa fa-trash"></i> Delete
+                                                style="background: #d34141; color: #fff;" data-id="{{ $list->id }}" title="Delete">
+                                                <i class="fa fa-trash"></i> 
                                             </a>
                                         @endif
-                                        <button type="button" class="btn-stage manage-stage"
+                                        @if (
+                                            (auth()->user()->id == $list->created_by && $list->is_send != 1)
+                                        )
+                                            <a href="javascript:void(0);"
+                                            class="btn-view-1 send-allocation"
+                                            style="background:#fda362; color:#fff;"
+                                            data-id="{{ $list->id }}"
+                                            data-unit="{{ $list->unit_name }}"
+                                            data-line="{{ $list->hr_line_name }}"
+                                            title="Send To HR HOD">
+                                                <i class="fa fa-send"></i>
+                                            </a>
+                                        @endif
+                                        {{-- <button type="button" class="btn-stage manage-stage"
                                             data-id="{{ $list->id }}" data-unit="{{ $list->unit_name }}"
                                             data-line="{{ $list->hr_line_name }}"
                                             data-stage-data="{{ $list->is_hr_confirm
@@ -522,7 +544,7 @@
                                                 ])
                                                 : '{}' }}">
                                             <i class="fa fa-cog"></i> Stage
-                                        </button>
+                                        </button> --}}
                                     </td>
                                 </tr>
                             @empty
@@ -1319,6 +1341,91 @@
                 allApprovedAllocation();
             }
         }
+    });
+
+    // Send allocation handler
+    $(document).on('click', '.send-allocation', function (e) {
+        e.preventDefault();
+
+        const allocationId = $(this).data('id');
+        const row = $(this).closest('tr');
+
+        const unitName = $(this).closest('tr').find('td:eq(1)').text().trim() || 'this';
+        const lineName = $(this).closest('tr').find('td:eq(3)').text().trim() || 'this';
+
+        Swal.fire({
+            title: 'Send for Approval?',
+            html: `
+                <div class="text-left">
+                    <p>Are you sure you want to send this incentive allocation to HR HOD for approval?</p>
+
+                    <div class="alert alert-info mt-3">
+                        Unit: ${unitName}<br>
+                        Line: ${lineName}
+                    </div>
+
+                    <p class="text-warning mt-2">
+                        <i class="fa fa-exclamation-triangle"></i>
+                        Once sent, you cannot edit or delete this allocation.
+                    </p>
+                </div>
+            `,
+            icon: 'question',
+            showCancelButton: true,
+            confirmButtonColor: '#fda362',
+            cancelButtonColor: '#d33',
+            confirmButtonText: 'Yes, Send!',
+            cancelButtonText: 'Cancel',
+            showLoaderOnConfirm: true,
+
+            preConfirm: () => {
+                return $.ajax({
+                    url: "{{ route('incentive.allocations.send') }}",
+                    type: "POST",
+                    data: {
+                        id: allocationId
+                    },
+                    headers: {
+                        'X-CSRF-TOKEN': $('meta[name="csrf-token"]').attr('content')
+                    },
+
+                    success: function (response) {
+                        if (response.success) {
+                            location.reload();
+                            return response;
+
+                        } else {
+                            throw new Error(response.message || 'Failed to send allocation');
+                        }
+                    },
+
+                    error: function (xhr) {
+                        let errorMsg = 'An error occurred while sending the allocation.';
+
+                        if (xhr.responseJSON && xhr.responseJSON.message) {
+                            errorMsg = xhr.responseJSON.message;
+                        }
+
+                        throw new Error(errorMsg);
+                    }
+                });
+            }
+
+        }).then((result) => {
+
+            if (result.isConfirmed) {
+                Swal.fire({
+                    title: 'Sent!',
+                    text: result.value.message ||
+                        'The incentive allocation has been sent to HR HOD successfully.',
+                    icon: 'success',
+                    timer: 2000,
+                    showConfirmButton: false
+                });
+            }
+
+        });
+
     });
 </script>
 @endpush

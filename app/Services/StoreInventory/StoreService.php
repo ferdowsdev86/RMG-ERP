@@ -279,6 +279,88 @@ class StoreService extends BaseService
         }
 
         if($input['category'] == 2){
+            $acc_details = DB::table('mbm_store_inventory.st_accessories_details as sad')
+                ->join('mbm_store_inventory.gate_in as gi', 'sad.gate_in_id', 'gi.id')
+                ->join('mbm_store_inventory.gate_in_details as gid', 'sad.gate_in_details_id', 'gid.id')
+                ->leftJoin('cm_pi_master as pi', 'gid.pi_id', 'pi.id')
+                ->leftJoin('mr_booking_masters as bk', 'gid.booking_master_id', 'bk.id')
+                ->when($from_date && $to_date, function ($q) use ($from_date, $to_date) {
+                    $q->whereBetween('gi.receive_date', [$from_date, $to_date]);
+                })
+                ->when(isset($input['unit']) && count($input['unit']), function ($q) use ($input) {
+                    $q->whereIn('sad.unit_id', $input['unit']);
+                })
+                ->when(isset($input['buyers']) && count($input['buyers']), function ($q) use ($input) {
+                    $q->whereIn('gi.mr_buyer_b_id', $input['buyers']);
+                })
+                ->when(isset($input['orders']) && count($input['orders']), function ($q) use ($input) {
+                    $q->whereIn('sad.order_id', $input['orders']);
+                })
+                ->when(isset($input['styles']) && count($input['styles']), function ($q) use ($input) {
+                    $q->whereIn('sad.stl_id', $input['styles']);
+                })
+                ->when(isset($input['items']) && count($input['items']), function ($q) use ($input) {
+                    $q->whereIn('sad.mr_cat_item_id', $input['items']);
+                })
+                ->select('sad.*', 'gi.receive_date', 'gi.mr_buyer_b_id','gi.pkg_uom_id','gi.challan_no','gi.package','gi.direct_status',
+                'gi.gate_in_code','gi.import_master_id','gi.mr_supplier_id','gi.inv_no','pi.pi_no','bk.mr_booking_id as booking_no')
+                ->orderByDesc('gi.receive_date')
+                ->orderByDesc('gi.id')
+                ->get();
+            if($acc_details->isEmpty())
+            {
+                return [
+                    'values' => [],
+                    'category' => $input['category'],
+                    'report_name' => 'ACCESSORIES ITEMS',
+                    'total_qty' => 0,
+                    'from_date' => $from_date,
+                     'to_date' => $to_date
+                ];
+            }
+   
+            $data['unit']             = unit_by_id();
+            $data['uom']              = uom_by_id();
+            $data['buyer_data']       = DB::table('mr_buyer')->whereIn('b_id',$acc_details->pluck('mr_buyer_b_id')->unique()->filter()->toArray())->pluck('b_shortname','b_id')->toArray();
+            $data['supplier_data']    = DB::table('mr_supplier')->whereIn('sup_id', $acc_details->pluck('mr_supplier_id')->unique()->filter()->toArray())->pluck('sup_name', 'sup_id')->toArray();
+            $data['art_data']         = DB::table('mr_article')->whereIn('id',$acc_details->pluck('art_id')->unique()->filter()->toArray())->pluck('art_name','id')->toArray();
+            $data['clr_data']         = DB::table('mr_material_color')->whereIn('clr_id',$acc_details->pluck('clr_id')->unique()->filter()->toArray())->selectRaw("clr_id,(CASE WHEN clr_addt_name IS NOT NULL THEN CONCAT(clr_name,' (',clr_addt_name,')') ELSE clr_name END) as clr_name")->pluck('clr_name','clr_id')->toArray();
+            $data['item_data']        = DB::table('mr_cat_item')->whereIn('id',$acc_details->pluck('mr_cat_item_id')->unique()->filter()->toArray())->pluck('item_name','id')->toArray();
+            $data['order_data']       = DB::table('mr_order_entry')->whereIn('order_id',$acc_details->pluck('order_id')->unique()->filter()->toArray())->select('order_code','order_id','order_qty','pcd','order_delivery_date')->get()->keyBy('order_id');
+            $data['stl_data']         = DB::table('mr_style as s')->leftJoin('mr_season as se','s.mr_season_se_id','se.se_id')->whereIn('s.stl_id',$acc_details->pluck('stl_id')->unique()->filter()->toArray())->select('s.stl_no','s.stl_id','se.se_name')->get()->keyBy('stl_id');
+            $data['tape_clr_data']    = DB::table('mr_tape_color')->whereIn('id',$acc_details->pluck('tape_id')->unique()->filter()->toArray())->pluck('tape_color','id')->toArray();
+            $data['shade_data']       = DB::table('mr_supplier_shades')->whereIn('id',$acc_details->pluck('shade_id')->unique()->filter()->toArray())->pluck('shade_name','id')->toArray();
+            $data['tex_data']         = DB::table('mr_tex_count')->whereIn('id',$acc_details->pluck('tex_id')->unique()->filter()->toArray())->selectRaw("id,CONCAT(tex_name,' (',length,'M)', tex_type) as name")->get()->pluck('name','id')->toArray();
+            $data['po_data']          = DB::table('mr_purchase_order')->whereIn('po_id',$acc_details->pluck('po_id')->unique()->filter()->toArray())->pluck('po_no','po_id')->toArray();
+            $data['cnt_data']         = DB::table('mr_country')->whereIn('cnt_id',$acc_details->pluck('cnt_id')->unique()->filter()->toArray())->pluck('cnt_name','cnt_id')->toArray();
+            $data['brand_data']       = DB::table('mr_thread_brand')->whereIn('id',$acc_details->pluck('brand')->unique()->filter()->toArray())->pluck('name','id')->toArray();
+            $data['size_data']        = DB::table('mr_product_size')->whereIn('id',$acc_details->pluck('size_id')->unique()->filter()->toArray())->pluck('mr_product_pallete_name','id')->toArray();
+            $data['bin_data']         = DB::table('mbm_store_inventory.st_bin as b')
+            ->join('mbm_store_inventory.st_warehouse as w','b.warehouse_id','w.id')
+            ->whereIn('b.id',$acc_details->pluck('bin_id')->unique()->filter()->toArray())
+            ->selectRaw('b.id,b.name as bin_name,w.name as warehouse_name')
+            ->get()
+            ->keyBy('id');
+            $data['lc_data']    = DB::table('mbmcomm.import_master as im')
+            ->join('mbmcomm.btb_master as btb', 'im.btb_master_id', 'btb.id')
+            ->join('cm_file as f', 'btb.file_id', 'f.id')
+            ->whereIn('im.id', $acc_details->pluck('import_master_id')->unique()->filter()->toArray())
+            ->selectRaw('im.id as import_master_id, btb.lc_number, f.file_no')
+            ->get()
+            ->keyBy('import_master_id');
+            $data['items'] = $acc_details;
+            return [
+                'values' => $data,
+                'category' => $input['category'],
+                'report_name' => 'ACCESSORIES ITEMS',
+                'total_qty' => $acc_details->sum('receive_qty'),
+                'from_date' => $from_date,
+                'to_date' => $to_date
+            ];
+
+
+
+
 
             $query = DB::table('mbm_store_inventory.st_accessories_details as sad')
                 ->select(

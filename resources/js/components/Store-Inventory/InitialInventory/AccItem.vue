@@ -47,7 +47,7 @@
                                         :key="column_index+'_'+index"
                                         style="padding-bottom: 0px; padding-top: 3px">
 
-                                    <h6>{{ column.value }}</h6>
+                                    <h6>{{ column.title }}</h6>
 
                                     <div class="custom-control custom-switch custom-switch-color custom-control-inline m-0">
                                         <input type="checkbox"
@@ -72,6 +72,15 @@
                     <span :class="{ off: !global_fields }">OFF</span>
                     <span :class="{ on: global_fields }">ON</span>
                 </div>
+                <button
+                    v-if="Number($parent.gate_in_packing_status) !== 2"
+                    type="button"
+                    class="btn btn-xs btn-outline-danger ml-auto"
+                    style="padding: 3px 5px !important;"
+                    @click="$emit('delete-item', accItem)"
+                >
+                    <i class="fa fa-trash"></i>
+                </button>
             </div>
         </div>
         <transition name="fade">
@@ -131,145 +140,213 @@
                             <tr class="bg-primary">
                                 <th v-if="Number($parent.gate_in_packing_status)!==2"><i class="fa fa-trash" aria-hidden="true"></i></th>
                                 <th>SL</th>
-                                <th v-for="(column,l) in accItem.columns" :key="l" v-show="column.visible">{{ column.value }}</th>
+                                <th v-for="(column,l) in accItem.columns" :key="l" v-show="column.visible">
+                                    {{ column.title }}
+                                      <i
+                                        class="fa fa-filter ml-2 cursor-pointer"
+                                        :class="hasActiveColumnFilter(column) ? 'text-warning' : 'text-white'"
+                                        @click.stop="openColumnFilterPopup($event, column)"
+                                    ></i>
+                                </th>
                                 <th>PI Qty</th>
-                                <th v-if="$parent.fields.import_master_id">Prev Receive Qty</th>
-                                <th v-if="$parent.fields.import_master_id">Remaining Qty</th>
+                                <th>Prev Receive Qty</th>
+                                <th>Remaining Qty</th>
                                 <th>Receive Qty <button type="button" class="btn btn-xs btn-warning"  @click="copyPIQty()"><i class="fa fa-clone cursor-pointer" title="Copy PI Qty"></i></button></th>
                             </tr>
                             <tr v-show="global_fields" class="table-success">
                                 <th v-if="Number($parent.gate_in_packing_status) !==2"></th>  
                                 <th></th>  
                                 <th v-for="(column,l) in accItem.columns" :key="l" v-show="column.visible">
-                                    <v-select v-if="column.key === 'po_id'" :disabled="Number($parent.gate_in_packing_status)===2" @input="setValueToDetails(column.key,l)" class="select-data" :id="`${column.key}_${l}`"
+                                    <v-select v-if="column.key === 'po_id'" :disabled="Number($parent.gate_in_packing_status)===2" @input="setValueToDetails(column)" class="select-data" :id="`${column.key}_${l}`"
                                     v-model="column.global_value" :options="(Number(accItem.po_source) === 1 ? $parent.order_wise_po[accItem.order_id] : Number(accItem.po_source) === 2 ? $parent.style_wise_po[accItem.stl_id] : [])"
                                     label="po_no" :reduce="(item) => item.po_id" >
                                     </v-select>
-                                     <v-select v-if="column.key === 'art_id'" :disabled="Number($parent.gate_in_packing_status)===2" @input="setValueToDetails(column.key,l)" class="select-data" :id="`${column.key}_${l}`" v-model="column.global_value" :options="Object.values($parent.articles)"
-                                    label="name" :reduce="(item) => item.id" >
-                                    </v-select>
-                                    <v-select v-if="column.key === 'cnt_id'" :disabled="Number($parent.gate_in_packing_status)===2" @input="setValueToDetails(column.key,l)" class="select-data" :id="`${column.key}_${l}`" v-model="column.global_value" :options="$parent.countries"
+
+                                     <v-select v-if="column.key === 'art_id'" :disabled="Number($parent.gate_in_packing_status)===2" @input="setValueToDetails(column)" class="select-data" :id="`${column.key}_${l}`" v-model="column.global_value" :options="Object.values($parent.articles)"
                                     label="name" :reduce="(item) => item.id" >
                                     </v-select>
 
-                                   
+                                    <v-select v-if="column.key === 'cnt_id'" :disabled="Number($parent.gate_in_packing_status)===2" @input="setValueToDetails(column)" class="select-data" :id="`${column.key}_${l}`" v-model="column.global_value" :options="$parent.countries"
+                                    label="name" :reduce="(item) => item.id" >
+                                    </v-select>
                                 
-                                    <v-select v-if="column.key === 'clr_id'" :disabled="Number($parent.gate_in_packing_status)===2" @input="setValueToDetails(column.key,l)" class="select-data" :id="`${column.key}_${l}`" v-model="column.global_value" :options="Number(accItem.clr_source) === 1 ? $parent.colors : $parent.all_colors"
+                                    <v-select v-if="column.key === 'clr_id'" :disabled="Number($parent.gate_in_packing_status)===2" @input="setValueToDetails(column)" class="select-data" :id="`${column.key}_${l}`" v-model="column.global_value" :options="Number(accItem.clr_source) === 1 ? $parent.colors : $parent.all_colors"
                                     label="name" :reduce="(item) => item.id" >
                                     </v-select>
 
-                                    <v-select v-if="column.key === 'tape_id'" :disabled="Number($parent.gate_in_packing_status)===2" @input="setValueToDetails(column.key,l)" class="select-data" :id="`${column.key}_${l}`" v-model="column.global_value" :options="$parent.tape_colors"
+                                    <v-select v-if="column.key === 'tape_id'" :disabled="Number($parent.gate_in_packing_status)===2" @input="setValueToDetails(column)" class="select-data" :id="`${column.key}_${l}`" v-model="column.global_value" :options="$parent.tape_colors"
                                     label="name" :reduce="(item) => item.id" >
                                     </v-select>
                                 
-                                    <v-select  v-if="column.key === 'size_id'" :disabled="Number($parent.gate_in_packing_status)===2" @input="setValueToDetails(column.key,l)" class="select-data" :id="`${column.key}_${l}`" v-model="column.global_value" :options="$parent.sizes"
+                                    <v-select  v-if="column.key === 'size_id'" :disabled="Number($parent.gate_in_packing_status)===2" @input="setValueToDetails(column)" class="select-data" :id="`${column.key}_${l}`" v-model="column.global_value" :options="$parent.sizes"
                                     label="name" :reduce="(item) => item.id" >
                                     </v-select>
                                 
-                                    <input v-if="column.key === 'size_name'" :disabled="Number($parent.gate_in_packing_status)===2" @input="setValueToDetails(column.key,l)" type="text" :id="`${column.key}_${l}`" v-model="column.global_value" class="form-control text-center bg-white">
+                                    <input v-if="column.key === 'size_name'" :disabled="Number($parent.gate_in_packing_status)===2" @input="setValueToDetails(column)" type="text" :id="`${column.key}_${l}`" v-model="column.global_value" class="form-control text-center bg-white">
                                 
-                                    <input v-if="column.key === 'size_length'" :disabled="Number($parent.gate_in_packing_status)===2" @input="setValueToDetails(column.key,l)" type="text" :id="`${column.key}_${l}`" v-model="column.global_value" class="form-control text-center bg-white">
+                                    <input v-if="column.key === 'size_length'" :disabled="Number($parent.gate_in_packing_status)===2" @input="setValueToDetails(column)" type="text" :id="`${column.key}_${l}`" v-model="column.global_value" class="form-control text-center bg-white">
                                 
-                                    <v-select v-if="column.key === 'shade_id'" :disabled="Number($parent.gate_in_packing_status)===2" @input="setValueToDetails(column.key,l)" class="select-data" :id="`${column.key}_${l}`" v-model="column.global_value" :options="$parent.shades"
+                                    <v-select v-if="column.key === 'shade_id'" :disabled="Number($parent.gate_in_packing_status)===2" @input="setValueToDetails(column)" class="select-data" :id="`${column.key}_${l}`" v-model="column.global_value" :options="$parent.shades"
                                     label="name" :reduce="(item) => item.id" >
                                     </v-select>
                                 
-                                    <v-select v-if="column.key === 'brand'" :disabled="Number($parent.gate_in_packing_status)===2" @input="setValueToDetails(column.key,l)" class="select-data" :id="`${column.key}_${l}`" v-model="column.global_value" :options="$parent.brands"
+                                    <v-select v-if="column.key === 'brand'" :disabled="Number($parent.gate_in_packing_status)===2" @input="setValueToDetails(column)" class="select-data" :id="`${column.key}_${l}`" v-model="column.global_value" :options="$parent.brands"
                                     label="name" :reduce="(item) => item.id" >
                                     </v-select>
                                 
-                                    <v-select v-if="column.key === 'tex_id'" :disabled="Number($parent.gate_in_packing_status)===2" @input="setValueToDetails(column.key,l)" class="select-data" :id="`${column.key}_${l}`" v-model="column.global_value" :options="$parent.texes"
+                                    <v-select v-if="column.key === 'tex_id'" :disabled="Number($parent.gate_in_packing_status)===2" @input="setValueToDetails(column)" class="select-data" :id="`${column.key}_${l}`" v-model="column.global_value" :options="$parent.texes"
                                     label="name" :reduce="(item) => item.id" >
                                     </v-select>
                                 </th>
-                                <th :colspan="$parent.fields.import_master_id ? 4 : 2"></th>
+                                <th :colspan="4"></th>
                             </tr>
                         </thead>
                         <tbody>
-                            <tr v-for="(acc_item,i) in accItem.size_details" class="text-center">
+                            <tr v-for="(acc_item,i) in filteredSizeDetails" class="text-center">
                                 <td v-if="Number($parent.gate_in_packing_status)!==2">
-                                    <button type="button" class="btn btn-xs btn-outline-danger"  @click="removeRow(i)">
+                                    <button type="button" class="btn btn-xs btn-outline-danger" :disabled="Number(acc_item.lock_status)===1 || Number(acc_item.issued_qty) > 0"  @click="removeRow(i)">
                                         <i class="fa fa-trash"></i>
                                     </button>
                                 </td>
                                 <td>{{ i + 1 }}</td>
                                 <template v-for="(column,l) in accItem.columns" >
                                     <td v-show="column.visible" :key="`${i+'_'+l}`">
-                                        <v-select v-if="column.key === 'po_id'" :disabled="Number($parent.gate_in_packing_status)===2" class="select-data" :id="`${column.key}_${i+'_'+l}`" v-model="acc_item.po_id" :options="(Number(accItem.po_source) === 1 ? $parent.order_wise_po[accItem.order_id] : Number(accItem.po_source) === 2 ? $parent.style_wise_po[accItem.stl_id] : [])"
+                                        <v-select v-if="column.key === 'po_id'" :disabled="Number($parent.gate_in_packing_status)===2 || Number(acc_item.lock_status)===1 || Number(acc_item.issued_qty) > 0" class="select-data" :id="`${column.key}_${i+'_'+l}`" v-model="acc_item.po_id" :options="(Number(accItem.po_source) === 1 ? $parent.order_wise_po[accItem.order_id] : Number(accItem.po_source) === 2 ? $parent.style_wise_po[accItem.stl_id] : [])"
                                         label="po_no" :reduce="(item) => item.po_id" >
                                         </v-select>
                                 
-                                        <v-select v-if="column.key === 'art_id'" :disabled="Number($parent.gate_in_packing_status)===2" class="select-data" :id="`${column.key}_${i+'_'+l}`" v-model="acc_item.art_id" :options="Object.values($parent.articles)"
+                                        <v-select v-if="column.key === 'art_id'" :disabled="Number($parent.gate_in_packing_status)===2 || Number(acc_item.lock_status)===1 || Number(acc_item.issued_qty) > 0" class="select-data" :id="`${column.key}_${i+'_'+l}`" v-model="acc_item.art_id" :options="Object.values($parent.articles)"
                                         label="name" :reduce="(item) => item.id" >
                                         </v-select>
 
-                                        <v-select v-if="column.key === 'cnt_id'" :disabled="Number($parent.gate_in_packing_status)===2" class="select-data" :id="`${column.key}_${i+'_'+l}`" v-model="acc_item.cnt_id" :options="$parent.countries"
+                                        <v-select v-if="column.key === 'cnt_id'" :disabled="Number($parent.gate_in_packing_status)===2 || Number(acc_item.lock_status)===1 || Number(acc_item.issued_qty) > 0" class="select-data" :id="`${column.key}_${i+'_'+l}`" v-model="acc_item.cnt_id" :options="$parent.countries"
                                         label="name" :reduce="(item) => item.id" >
                                         </v-select>
                                     
-                                        <v-select v-if="column.key === 'clr_id'" :disabled="Number($parent.gate_in_packing_status)===2" class="select-data" :id="`${column.key}_${i+'_'+l}`" v-model="acc_item.clr_id" :options="Number(accItem.clr_source) === 1 ? $parent.colors : $parent.all_colors"
+                                        <v-select v-if="column.key === 'clr_id'" :disabled="Number($parent.gate_in_packing_status)===2 || Number(acc_item.lock_status)===1 || Number(acc_item.issued_qty) > 0" class="select-data" :id="`${column.key}_${i+'_'+l}`" v-model="acc_item.clr_id" :options="Number(accItem.clr_source) === 1 ? $parent.colors : $parent.all_colors"
                                         label="name" :reduce="(item) => item.id" >
                                         </v-select>
 
-                                        <v-select v-if="column.key === 'tape_id'" :disabled="Number($parent.gate_in_packing_status)===2" class="select-data" :id="`tape_${i+'_'+l}`" v-model="acc_item.tape_id" :options="$parent.tape_colors"
+                                        <v-select v-if="column.key === 'tape_id'" :disabled="Number($parent.gate_in_packing_status)===2 || Number(acc_item.lock_status)===1 || Number(acc_item.issued_qty) > 0" class="select-data" :id="`tape_${i+'_'+l}`" v-model="acc_item.tape_id" :options="$parent.tape_colors"
                                         label="name" :reduce="(item) => item.id" >
                                         </v-select>
                                     
-                                        <v-select  v-if="column.key === 'size_id'" :disabled="Number($parent.gate_in_packing_status)===2" class="select-data" :id="`${column.key}_${i+'_'+l}`" v-model="acc_item.size_id" :options="$parent.sizes"
+                                        <v-select  v-if="column.key === 'size_id'" :disabled="Number($parent.gate_in_packing_status)===2 || Number(acc_item.lock_status)===1 || Number(acc_item.issued_qty) > 0" class="select-data" :id="`${column.key}_${i+'_'+l}`" v-model="acc_item.size_id" :options="$parent.sizes"
                                         label="name" :reduce="(item) => item.id" >
                                         </v-select>
                                     
-                                        <input v-if="column.key === 'size_name'" :disabled="Number($parent.gate_in_packing_status)===2" type="text" :id="`size_name_${i+'_'+l}`" v-model="acc_item.size_name" class="form-control text-center">
+                                        <input v-if="column.key === 'size_name'" :disabled="Number($parent.gate_in_packing_status)===2 || Number(acc_item.lock_status)===1 || Number(acc_item.issued_qty) > 0" type="text" :id="`size_name_${i+'_'+l}`" v-model="acc_item.size_name" class="form-control text-center">
                                     
-                                        <input v-if="column.key === 'size_length'" :disabled="Number($parent.gate_in_packing_status)===2" type="text" :id="`size_length_${i+'_'+l}`" v-model="acc_item.size_length" class="form-control text-center">
+                                        <input v-if="column.key === 'size_length'" :disabled="Number($parent.gate_in_packing_status)===2 || Number(acc_item.lock_status)===1 || Number(acc_item.issued_qty) > 0" type="text" :id="`size_length_${i+'_'+l}`" v-model="acc_item.size_length" class="form-control text-center">
                                     
-                                        <v-select v-if="column.key === 'shade_id'" :disabled="Number($parent.gate_in_packing_status)===2" class="select-data" :id="`shade_${i+'_'+l}`" v-model="acc_item.shade_id" :options="$parent.shades"
+                                        <v-select v-if="column.key === 'shade_id'" :disabled="Number($parent.gate_in_packing_status)===2 || Number(acc_item.lock_status)===1 || Number(acc_item.issued_qty) > 0" class="select-data" :id="`shade_${i+'_'+l}`" v-model="acc_item.shade_id" :options="$parent.shades"
                                         label="name" :reduce="(item) => item.id" >
                                         </v-select>
                                     
-                                        <v-select v-if="column.key === 'brand'" :disabled="Number($parent.gate_in_packing_status)===2" class="select-data" :id="`brand_${i+'_'+l}`" v-model="acc_item.brand" :options="$parent.brands"
+                                        <v-select v-if="column.key === 'brand'" :disabled="Number($parent.gate_in_packing_status)===2 || Number(acc_item.lock_status)===1 || Number(acc_item.issued_qty) > 0" class="select-data" :id="`brand_${i+'_'+l}`" v-model="acc_item.brand" :options="$parent.brands"
                                         label="name" :reduce="(item) => item.id" >
                                         </v-select>
                                     
-                                        <v-select v-if="column.key === 'tex_id'" :disabled="Number($parent.gate_in_packing_status)===2" class="select-data" :id="`texe_${i+'_'+l}`" v-model="acc_item.tex_id" :options="$parent.texes"
+                                        <v-select v-if="column.key === 'tex_id'" :disabled="Number($parent.gate_in_packing_status)===2 || Number(acc_item.lock_status)===1 || Number(acc_item.issued_qty) > 0" class="select-data" :id="`texe_${i+'_'+l}`" v-model="acc_item.tex_id" :options="$parent.texes"
                                         label="name" :reduce="(item) => item.id" >
                                         </v-select>
                                     </td>
                                 </template>
-                                <td><input type="text" v-model="acc_item.pi_qty":disabled="Number($parent.gate_in_packing_status)===2" class="form-control form-control-sm text-center" :ref="`pi_${i}_${index}`"
-                                @keydown.enter.prevent="focusNext('pi',i)"
-                                @keydown.up.prevent="focusPrev('pi', i)"
-                                @keydown.down.prevent="focusNext('pi', i)"
-                                @keydown.left.prevent="focusSameRow('receive', i)"
-                                @keydown.right.prevent="focusSameRow('receive', i)"
-                                ></td>
-                                <td class="text-center" v-if="$parent.fields.import_master_id">{{ acc_item.prev_rcv_qty }}</td>
-                                <td class="text-center" v-if="$parent.fields.import_master_id">{{ (Number(acc_item.pi_qty||0) - Number(acc_item.prev_rcv_qty||0)).toFixed(2) }}</td>
-                                <td><input type="text" v-model="acc_item.receive_qty" :disabled="Number($parent.gate_in_packing_status)===2"  class="form-control form-control-sm text-center" :ref="`receive_${i}_${index}`"
-                                @keydown.enter.prevent="focusNext('receive',i)"
-                                @keydown.up.prevent="focusPrev('receive', i)"
-                                @keydown.down.prevent="focusNext('receive', i)"
-                                @keydown.left.prevent="focusSameRow('pi', i)"
-                                @keydown.right.prevent="focusSameRow('pi', i)"
-                                ></td>
+                                <td>
+                                    <input type="text" v-model="acc_item.pi_qty":disabled="Number($parent.gate_in_packing_status)===2 || Number(acc_item.lock_status)===1 || Number(acc_item.issued_qty) > 0" class="form-control form-control-sm text-center" :ref="`pi_${i}_${index}`"
+                                    @input="syncReceiveTotal"
+                                    @keydown.enter.prevent="focusNext('pi',i)"
+                                    @keydown.up.prevent="focusPrev('pi', i)"
+                                    @keydown.down.prevent="focusNext('pi', i)"
+                                    @keydown.left.prevent="focusSameRow('receive', i)"
+                                    @keydown.right.prevent="focusSameRow('receive', i)"/>
+                                </td>
+                                <td class="text-center">{{ acc_item.prev_rcv_qty }}</td>
+                                <td class="text-center">{{ (Number(acc_item.pi_qty||0) - Number(acc_item.prev_rcv_qty||0)).toFixed(2) }}</td>
+                                <td>
+                                    <input type="text" v-model="acc_item.receive_qty" :disabled="Number($parent.gate_in_packing_status)===2 || Number(acc_item.lock_status)===1 || Number(acc_item.issued_qty) > 0"  class="form-control form-control-sm text-center" :ref="`receive_${i}_${index}`"
+                                    @input="syncReceiveTotal"
+                                    @keydown.enter.prevent="focusNext('receive',i)"
+                                    @keydown.up.prevent="focusPrev('receive', i)"
+                                    @keydown.down.prevent="focusNext('receive', i)"
+                                    @keydown.left.prevent="focusSameRow('pi', i)"
+                                    @keydown.right.prevent="focusSameRow('pi', i)"/>
+                                </td>
                             </tr>
                         </tbody>
                         <tfoot>
                             <tr class="text-center font-weight-bold sticky-footer">
                                 <th :colspan="Number($parent.gate_in_packing_status)!==2 ? 2 : 1">Total</th>
                                 <th v-for="(column,l) in accItem.columns" :key="l" v-show="column.visible"></th> 
-                                <th>{{ total_pi_qty }}</th>
-                                <th class="text-center" v-if="$parent.fields.import_master_id">{{ (accItem.size_details.reduce((total,{prev_rcv_qty}) => Number(total)+Number(prev_rcv_qty||0),0)).toFixed(2) }}</th>
-                                <th class="text-center" v-if="$parent.fields.import_master_id">{{ (accItem.size_details.reduce((total,acc_item) => Number(total)+(Number(acc_item.pi_qty||0) - Number(acc_item.prev_rcv_qty||0)),0)).toFixed(2) }}</th>
-                                <th>{{ total_receive_qty }}</th>
+                                <!-- <th>{{ total_pi_qty }}</th>
+                                <th class="text-center">{{ (accItem.size_details.reduce((total,{prev_rcv_qty}) => Number(total)+Number(prev_rcv_qty||0),0)).toFixed(2) }}</th>
+                                <th class="text-center">{{ (accItem.size_details.reduce((total,acc_item) => Number(total)+(Number(acc_item.pi_qty||0) - Number(acc_item.prev_rcv_qty||0)),0)).toFixed(2) }}</th>
+                                <th>{{ total_receive_qty }}</th> -->
+                                <th class="text-center">{{ totalPIQty }}</th>
+                                <th class="text-center">{{ totalPrevRcvQty }}</th>
+                                <th class="text-center">{{ totalRemainingQty }}</th>
+                                <th class="text-center">{{ totalRcvQty }}</th>
                             </tr>
                         </tfoot>
                     </table>
+
+                    <div v-if="filterPopup.show" class="column-filter-popup shadow rounded bg-white border p-2" :style="{ top: filterPopup.top + 'px', left: filterPopup.left + 'px'}" @click.stop>
+                        <h6 class="mb-2 font-weight-bold">{{ filterPopup.title }}</h6>
+
+                        <input type="text" class="form-control form-control-sm mb-2" v-model="filterPopup.search"
+                            placeholder="Search...">
+
+                        <div class="form-check mb-1">
+                            <input type="checkbox" class="form-check-input" :checked="isAllColumnFilterSelected"
+                                @change="toggleAllColumnFilter">
+                            <label class="form-check-label font-weight-bold">Select All</label>
+                        </div>
+
+                        <div style="max-height: 180px; overflow-y: auto;">
+                            <div v-for="option in filteredColumnOptions" :key="option.id" class="form-check">
+                                <input
+                                    type="checkbox"
+                                    class="form-check-input"
+                                    :value="option.id"
+                                    v-model="filterPopup.tempSelected"
+                                />
+                                <label class="form-check-label">{{ option.name }}</label>
+                            </div>
+                        </div>
+
+                        <div class="text-right mt-2 border-top pt-2">
+                            <button
+                                type="button"
+                                class="btn btn-xs btn-outline-success mr-2"
+                                @click="applyColumnFilter"
+                            >
+                                Apply
+                            </button>
+
+                            <button
+                                type="button"
+                                class="btn btn-xs btn-outline-danger mr-2"
+                                @click="clearColumnFilter"
+                            >
+                                Clear
+                            </button>
+
+                            <button
+                                type="button"
+                                class="btn btn-xs btn-outline-secondary"
+                                @click="filterPopup.show = false"
+                            >
+                                Close
+                            </button>
+                        </div>
+                    </div>
                 </div>
                 <button v-if="Number($parent.gate_in_packing_status)!==2" type="button" class="btn btn-xs btn-outline-success mt-3" style="float: left;" data-toggle="tooltip" 
                 data-placement="top" title="" data-original-title="Add Additional" @click="addMoreRow()">
                     <i class="fa fa-plus-square"></i>
                 </button>
+
+                
             </div>
         </transition>
     </div>
@@ -292,6 +369,15 @@ export default {
             accItem: this.item,
             global_fields:true,
             error_msg: [],
+            filterPopup: {
+                show: false,
+                title: '',
+                column: null,
+                search: '',
+                top: 0,
+                left: 0,
+                tempSelected: [],
+            },
         }
     },
     watch: {
@@ -303,37 +389,105 @@ export default {
         },
     },
     computed:{
-        total_pi_qty()
+        totalPIQty()
         {
-            const qty = this.accItem.size_details.reduce((total,{pi_qty}) => Number(total) + Number(pi_qty||0),0);
-            this.accItem.total_pi_qty = qty;
-            return qty;
+            return this.filteredSizeDetails.reduce((total,{pi_qty}) => Number(total) + Number(pi_qty||0),0);
         },
-        total_receive_qty()
+        totalPrevRcvQty()
         {
-            const qty = this.accItem.size_details.reduce((total,{receive_qty}) => Number(total) + Number(receive_qty||0),0);
-            this.accItem.total_receive_qty = qty;
-            return qty;
+            return this.filteredSizeDetails.reduce((total,{prev_rcv_qty}) => Number(total) + Number(prev_rcv_qty||0),0);
+        },
+        totalRemainingQty()
+        {
+            return this.totalPIQty - this.totalPrevRcvQty;
+        },
+        totalRcvQty()
+        {
+            return this.filteredSizeDetails.reduce((total,{receive_qty}) => Number(total) + Number(receive_qty||0),0);
+        },
+        // total_pi_qty()
+        // {
+        //     const qty = this.accItem.size_details.reduce((total,{pi_qty}) => Number(total) + Number(pi_qty||0),0);
+        //     this.accItem.total_pi_qty = qty;
+        //     return qty;
+        // },
+        // total_receive_qty()
+        // {
+        //     const qty = this.accItem.size_details.reduce((total,{receive_qty}) => Number(total) + Number(receive_qty||0),0);
+        //     this.accItem.total_receive_qty = qty;
+        //     return qty;
+        // },
+        totalPIQtyAll() {
+            return this.accItem.size_details.reduce((total, { pi_qty }) => {
+                return Number(total) + Number(pi_qty || 0);
+            }, 0);
+        },
+        totalReceiveQtyAll() {
+            return this.accItem.size_details.reduce((total, { receive_qty }) => {
+                return Number(total) + Number(receive_qty || 0);
+            }, 0);
+        },
+        filteredColumnOptions() {
+            if (!this.filterPopup.column) return [];
+
+            const text = String(this.filterPopup.search || '').toLowerCase();
+
+            return (this.filterPopup.column.options || []).filter(option => {
+                return String(option.name || '').toLowerCase().includes(text);
+            });
+        },
+
+        isAllColumnFilterSelected() {
+            if (!this.filterPopup.column) return false;
+
+            const optionIds = this.filteredColumnOptions.map(o => o.id);
+
+            return optionIds.length > 0 &&
+                optionIds.every(id =>
+                    this.filterPopup.tempSelected.map(String).includes(String(id))
+                );
+        },
+
+        filteredSizeDetails() {
+            return this.accItem.size_details.filter(row => {
+                return this.accItem.columns.every(column => {
+                    if (!column.visible) return true;
+                    if (!column.selected || column.selected.length === 0) return true;
+
+                    return column.selected.map(String).includes(String(row[column.key]));
+                });
+            });
         }
     },
     created() {
 
     },
     methods: {
-
+        syncReceiveTotal() {
+            this.$set(this.accItem, 'total_pi_qty', this.totalPIQtyAll);
+            this.$set(this.accItem, 'total_receive_qty', this.totalReceiveQtyAll);
+            this.$emit('update:item', this.accItem);
+        },
         resetColumnHide()
         {
             this.accItem.columns.forEach(col => {
                 col.visible = false;
             });
         },
-        setValueToDetails(key,index)
-        {
-            const value = this.accItem.columns[index].global_value ?? null;
-            this.accItem.size_details.forEach(sd => {
-                sd[key] = value;
+        setValueToDetails(column) {
+            const value = column.global_value ?? null;
+
+            this.filteredSizeDetails.forEach(row => {
+                this.$set(row, column.key, value);
             });
         },
+        // setValueToDetails(key,index)
+        // {
+        //     const value = this.accItem.columns[index].global_value ?? null;
+        //     this.accItem.size_details.forEach(sd => {
+        //         sd[key] = value;
+        //     });
+        // },
         addMoreRow() {
             if(this.accItem.size_details.length)
             {
@@ -372,21 +526,78 @@ export default {
             }
             
         },
-        removeRow(index) {
-            this.accItem.size_details.splice(index, 1);
+        async removeRow(index) {
+            const row = this.filteredSizeDetails[index];
+            if (!row) return;
+            
+            if (row.id) {
+                if (!confirm('আপনি কি নিশ্চিত এই রো ডিলিট করতে চান? এই ডাটা সিস্টেমে সংরক্ষিত আছে, তাই একবার ডিলিট করলে এটি স্থায়ীভাবে মুছে যাবে এবং পরে আর পুনরুদ্ধার করা যাবে না।')) return;
+                try {
+                    const res = await axios.delete('/store_inventory/initial_inventory/delete-size-row', {
+                        data: {
+                            id: row.id
+                        }
+                    });
+
+                    if (res.data.status !== 'success') {
+                        $.notify(res.data.message || 'ডিলিট ব্যর্থ হয়েছে', 'error');
+                        return;
+                    }
+
+                    $.notify(res.data.message || 'সফলভাবে ডিলিট হয়েছে', 'success');
+                    const realIndex = this.accItem.size_details.findIndex(
+                        item =>
+                            item === row ||
+                            (row.id && item.id === row.id)
+                    );
+
+                    if (realIndex > -1) {
+                        this.accItem.size_details.splice(realIndex, 1);
+                    }
+                    this.syncReceiveTotal();
+
+                } catch (error) {
+                    console.log(error);
+                    $.notify('আইটেমটি ডিলিট করা যায়নি', 'error');
+                    return;
+                }
+            }else{
+                if (!confirm('আপনি কি নিশ্চিত এই রো ডিলিট করতে চান?')) return;
+                const realIndex = this.accItem.size_details.findIndex(
+                    item =>
+                        item === row ||
+                        (row.id && item.id === row.id)
+                );
+
+                if (realIndex > -1) {
+                    this.accItem.size_details.splice(realIndex, 1);
+                }
+                this.syncReceiveTotal();
+            }
+
+            
         },
         copyPIQty()
         {
-            if(this.$parent.fields.import_master_id)
-            {
-                this.accItem.size_details.forEach(acc_item => {
-                    acc_item.receive_qty = Number(acc_item.pi_qty||0) - Number(acc_item.prev_rcv_qty||0);
-                });
-            }else{
-                this.accItem.size_details.forEach(acc_item => {
-                    acc_item.receive_qty = acc_item.pi_qty;
-                });
-            }
+            // if(this.$parent.fields.import_master_id)
+            // {
+            //     this.accItem.size_details.forEach(acc_item => {
+            //         acc_item.receive_qty = Number(acc_item.pi_qty||0) - Number(acc_item.prev_rcv_qty||0);
+            //     });
+            // }else{
+            //     this.accItem.size_details.forEach(acc_item => {
+            //         acc_item.receive_qty = acc_item.pi_qty;
+            //     });
+            // }
+            this.filteredSizeDetails.forEach(row => {
+                const rcv_value = (
+                    Number(row.pi_qty || 0) - Number(row.prev_rcv_qty || 0)
+                ).toFixed(2);
+
+                this.$set(row, 'receive_qty', rcv_value);
+            });
+
+            this.syncReceiveTotal();
             
         },
         getRef(name) {
@@ -416,6 +627,64 @@ export default {
             const el = this.$refs[`${type}_${i}_${this.index}`];
             if (el) this.getRef(el).focus();
             });
+        },
+
+        openColumnFilterPopup(event, column) {
+            this.filterPopup.show = true;
+            this.filterPopup.title = `${column.title} Filter`;
+            this.filterPopup.column = column;
+            this.filterPopup.search = '';
+
+            // copy existing selected values
+            this.filterPopup.tempSelected = [...(column.selected || [])];
+
+            const rect = event.target.getBoundingClientRect();
+            this.filterPopup.top = rect.bottom + window.scrollY + 6;
+            this.filterPopup.left = rect.left + window.scrollX - 180;
+        },
+
+        hasActiveColumnFilter(column) {
+            return column.selected && column.selected.length > 0;
+        },
+
+        // isAllColumnFilterSelected() {
+        //     const optionIds = this.filteredColumnOptions.map(o => o.id);
+
+        //     return optionIds.length > 0 &&
+        //         optionIds.every(id => this.filterPopup.tempSelected.includes(id));
+        // },
+
+        toggleAllColumnFilter() {
+            const optionIds = this.filteredColumnOptions.map(o => o.id);
+
+            const tempSelectedStrings = this.filterPopup.tempSelected.map(String);
+
+            if (this.isAllColumnFilterSelected) {
+                this.filterPopup.tempSelected = this.filterPopup.tempSelected.filter(
+                    id => !optionIds.map(String).includes(String(id))
+                );
+            } else {
+                this.filterPopup.tempSelected = Array.from(new Set([
+                    ...this.filterPopup.tempSelected,
+                    ...optionIds
+                ]));
+            }
+        },
+
+        applyColumnFilter() {
+            if (!this.filterPopup.column) return;
+
+            this.filterPopup.column.selected = [...this.filterPopup.tempSelected];
+
+            this.filterPopup.show = false;
+        },
+
+        clearColumnFilter() {
+            if (!this.filterPopup.column) return;
+
+            this.filterPopup.tempSelected = [];
+            this.filterPopup.column.selected = [];
+            this.filterPopup.search = '';
         }
 
     }
@@ -566,5 +835,14 @@ export default {
   background: #ff3632;
   color: #fff;
 }
+.column-filter-popup {
+    position: fixed;
+    z-index: 99999;
+    width: 260px;
+    font-size: 12px;
+}
 
+.cursor-pointer {
+    cursor: pointer;
+}
 </style>

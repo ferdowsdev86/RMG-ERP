@@ -2370,12 +2370,6 @@ export default {
         flag++;
         $.notify("Please select payment method", "error");
       } else {
-        // if([1].includes(parseInt(this.inputFields.payment_method)) && !this.inputFields.cash_ledger_id)
-        // {
-        //     alert(1);
-        //     flag++;
-        //     $.notify('Please select cash ledger','error');
-        // }
 
         if ([2, 5].includes(parseInt(this.inputFields.payment_method))) {
           if (!this.inputFields.bank_id) {
@@ -2394,14 +2388,14 @@ export default {
               $.notify("Please select cheque type", "error");
             }
           }
+
+          if (this.inputFields.bank_id && (this.cheque_number == "" || this.cheque_number == "Cheque Number: Not Found")){
+            flag++;
+            $.notify("Cheque number is missing", "error");
+          }
         }
 
         if ([4, 6].includes(parseInt(this.inputFields.payment_method))) {
-          // if(!this.inputFields.cash_ledger_id)
-          // {
-          //     flag++;
-          //     $.notify('Please select cash ledger','error');
-          // }
           if (!this.inputFields.bank_id) {
             flag++;
             $.notify("Please select bank", "error");
@@ -2955,6 +2949,11 @@ export default {
           flag = true;
           $.notify("Please select debit ledger head", "error");
         }
+      }
+
+      if ([2, 5].includes(parseInt(this.fieldsConfirm.payment_method)) && this.fieldsConfirm.bank_id && (this.cheque_number == "" || this.cheque_number == "Cheque Number: Not Found")){
+        flag = true;
+        $.notify("Cheque number is missing", "error");
       }
 
       if (!flag) {

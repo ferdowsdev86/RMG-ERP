@@ -57,6 +57,7 @@ use App\Models\BillTracking\Setup\ServiceSupportBillType;
 use App\Http\Resources\QueryBuilderBaseDataTableCollection;
 use App\Notifications\BillReceive\BillSubmissionNotification;
 use App\Http\Resources\BillTracking\BillReceiveDataTableCollection;
+use App\Models\PmsModels\BillingMaster;
 
 class BillReceiveController extends Controller
 {
@@ -518,12 +519,18 @@ class BillReceiveController extends Controller
         return $name;
     }
 
-    public function store(Request $request)
-    {
-        // dd($request->all());
-        $data['status'] = 'error';
+    public function store(Request $request){
         $input = json_decode($request->fields);
-        // dd($input);
+        $data['status'] = 'error';
+        $bm_cq = BillingMaster::where('supplier_id', $input->supplier_id)->where('bill_no', $input->invoice_no);
+        $br_cq = BillReceive::where('supplier_id', $input->supplier_id)->where('invoice_no', $input->invoice_no)->where('supplier_type', 'like', '%Supplier%');        
+        if($bm_cq->exists() || $br_cq->exists()){  
+            $br_info = $br_cq->first();
+            $sup_info = $br_info ? Supplier::where('sup_id', $br_info->supplier_id)->first() : '';
+            $data["message"] = 'Bill no '.$input->invoice_no.' already submitted for Supplier - '. ($sup_info ? $sup_info->sup_name: '');
+            return response()->json($data);
+        }
+        
         $departmentId = $input->department_id ? $input->department_id : auth()->user()->employee->as_department_id;
         $cost_center = CostCentre::where(['hr_unit_id'=>$input->unit_id,'hr_department_id'=>$departmentId])->first();
         if(isset($input->cost_center_id) && (int) $input->cost_center_id > 0){
@@ -1078,6 +1085,15 @@ class BillReceiveController extends Controller
     {
         $data['status'] = false;
         $input = json_decode($request->fields);
+
+        $bm_cq = BillingMaster::where('supplier_id', $input->supplier_id)->where('bill_no', $input->invoice_no);
+        $br_cq = BillReceive::where('supplier_id', $input->supplier_id)->where('invoice_no', $input->invoice_no)->where('supplier_type', 'like', '%Supplier%')->where('id', '<>', $id);        
+        if($bm_cq->exists() || $br_cq->exists()){  
+            $br_info = $br_cq->first();
+            $sup_info = $br_info ? Supplier::where('sup_id', $br_info->supplier_id)->first() : '';
+            $data["message"] = 'Bill no '.$input->invoice_no.' already submitted for Supplier - '. ($sup_info ? $sup_info->sup_name: '');
+            return response()->json($data);
+        }
 
         $vehicle_model_type = '';
         if($input->bill_receive_type == 1)

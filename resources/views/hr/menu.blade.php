@@ -252,19 +252,27 @@
 
 
             @if($user->can('Incentive Bonus Operation'))
-            <li class="@if($segment3 == 'employee-allocation') active @endif"><a  href="{{ url('hr/payroll/employee-allocation') }}"><i class="las la-users"></i>Incentive Allocations</a></li>
+            <li class="@if($segment3 == 'employee-allocation') active @endif"><a  href="{{ url('hr/payroll/employee-allocation') }}"><i class="las la-users"></i>Incentive Allocation</a></li>
             @endif
 
             @if($user->can('Incentive Bonus Operation'))
-            <li class="@if($segment3 == 'incentive-allocations-list') active @endif"><a  href="{{ url('hr/payroll/incentive-allocations-list') }}"><i class="las la-users"></i>Incentive Allocations List</a></li>
+            <li class="@if($segment3 == 'incentive-allocations-list') active @endif"><a  href="{{ url('hr/payroll/incentive-allocations-list') }}"><i class="las la-users"></i>Incentive List</a></li>
+            @endif
+
+            @if($user->can('Incentive Bonus HR Approve'))
+            <li class="@if($segment3 == 'incentive-allocations-hr-approval-list') active @endif"><a  href="{{ url('/hr/payroll/incentive-allocations-hr-approval-list') }}"><i class="las la-users"></i>Inc. Hr HOD Approval List</a></li>
+            @endif
+
+            @if($user->can('Incentive Bonus Audit Approve'))
+            <li class="@if($segment3 == 'incentive-allocations-audit-approval-list') active @endif"><a  href="{{ url('/hr/payroll/incentive-allocations-audit-approval-list') }}"><i class="las la-users"></i>Inc. Audit Approval List</a></li>
             @endif
 
             @if($user->can('Incentive Bonus Operation'))
-            <li class="@if($segment3 == 'incentive-allocations-audit-list') active @endif"><a  href="{{ url('/hr/payroll/incentive-allocations-audit-list') }}"><i class="las la-users"></i>Incentive Audit Approved List</a></li>
+            <li class="@if($segment3 == 'incentive-allocations-approved-list') active @endif"><a  href="{{ url('/hr/payroll/incentive-allocations-approved-list') }}"><i class="las la-users"></i>Inc. Approved List</a></li>
             @endif
 
             @if($user->can('Incentive Bonus Operation'))
-            <li class="@if($segment3 == 'incentive-summary-report') active @endif"><a  href="{{ url('hr/payroll/incentive-summary-report') }}"><i class="las la-users"></i>Incentive Summary Report</a></li>
+            <li class="@if($segment3 == 'incentive-summary-report') active @endif"><a  href="{{ url('hr/payroll/incentive-summary-report') }}"><i class="las la-users"></i>Inc. Summary Report</a></li>
             @endif
          </ul>
       </li>

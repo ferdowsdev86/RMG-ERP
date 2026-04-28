@@ -43,6 +43,37 @@ class SalarySheetCustomController extends Controller
             $data['getYear']       = HrMonthlySalary::select('year')->distinct('year')->orderBy('year', 'desc')->pluck('year');
             $data['e_sheet_status'] = DB::table('hr_system_setting')->select('e_sheet_status')->pluck('e_sheet_status')->first()??0;
             if(!empty($request->format) && $request->format == 'new') {
+                $data['department'] = DB::table('hr_department_new')
+                    ->select('hr_department_id', 'hr_department_name')
+                    ->where('hr_department_status', 1)
+                    ->orderBy('hr_department_id', 'asc')
+                    ->get();
+
+                $data['section'] = DB::table('hr_section_new as a')
+                    ->select(
+                        'a.hr_section_id',
+                        'a.hr_section_name',
+                        'b.department_id'
+                    )
+                    ->leftJoin('hr_department_section as b', 'a.hr_section_id', '=', 'b.section_id')
+                    ->where('a.hr_section_status', 1)
+                    ->orderBy('a.hr_section_id', 'asc')
+                    ->get();
+
+                $data['subsection'] = DB::table('hr_subsection_new as a')
+                    ->select(
+                        'a.hr_subsection_id',
+                        'a.hr_subsection_name',
+                        'b.department_id',
+                        'b.section_id'
+                    )
+                    ->leftJoin('hr_section_subsection as b', function ($join) {
+                        $join->on('a.hr_subsection_id', '=', 'b.sub_section_id')
+                            ->where('b.sub_section_id', '!=', 0);
+                    })
+                    ->where('a.hr_subsection_status', 1)
+                    ->orderBy('a.hr_subsection_id', 'asc')
+                    ->get();
                 return view('hr.operation.salary.index_new', $data);
             }
             return view('hr.operation.salary.index', $data);

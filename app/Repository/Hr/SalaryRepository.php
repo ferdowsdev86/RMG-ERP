@@ -116,9 +116,16 @@ class SalaryRepository implements SalaryInterface
                 $gradeSequence = 0;
                 $gradeName = '';
             }
+            if($format == 'new') {
+                $q->as_section_id = $q->section_id;
+                $q->as_department_id = $q->department_id;
+                $q->as_subsection_id = $q->subsection_id;
+            } else {
+                $q->as_section_id = $subSection[$q->sub_section_id]['hr_subsec_section_id']??'';
+                $q->as_department_id = $subSection[$q->sub_section_id]['hr_subsec_department_id']??'';
+                $q->as_subsection_id = $q->sub_section_id;
+            }
 
-            $q->as_section_id = $subSection[$q->sub_section_id]['hr_subsec_section_id']??'';
-            $q->as_department_id = $subSection[$q->sub_section_id]['hr_subsec_department_id']??'';
             $q->as_area_id = $subSection[$q->sub_section_id]['hr_subsec_area_id']??'';
             $q->as_name = $employee[$q->as_id]->as_name??'';
             $q->as_oracle_code = $employee[$q->as_id]->as_oracle_code??'';
@@ -130,7 +137,6 @@ class SalaryRepository implements SalaryInterface
             $q->as_unit_id = $q->unit_id;
             $q->as_location = $q->location_id;
             $q->as_doj = $employee[$q->as_id]->as_doj??'';
-            $q->as_subsection_id = $q->sub_section_id;
             $q->as_designation_id = $q->designation_id;
             $q->food_deduct = $getDeduct[$q->as_id]->food_deduct??0;
             $q->others_deduct = $getDeduct[$q->as_id]->other_deduct??0;

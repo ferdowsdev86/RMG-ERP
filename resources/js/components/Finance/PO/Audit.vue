@@ -730,21 +730,21 @@ export default {
           this.dataLoading = false;
           let rspData = rsp.data.data;
           this.rspData = rspData.map((item) => {
+            this.calc(item);
             const billAmount = Number(item.bill_amount) || 0;
             const tax = Number(item.tax) || 0;
             const vat = Number(item.vat) || 0;
             const vatCompliance = Number(item.vat_compliance) || 0;
             const vatAmount = Number(item.bill_vat_amount) || 0;
             const payableAmount = billAmount - tax - (vatCompliance === 1 ? vat : 0);
-
             return {
               ...item,
               selected: false,
               compliance_status_selected: false,
               tax: tax > 0 ? tax.toFixed(2) : 0,
               vat: vat > 0 ? vat.toFixed(2) : 0,
-              bill_amount: billAmount,
-              bill_exclude_vat: billAmount - vatAmount,
+              bill_amount: parseFloat(billAmount).toFixed(2),
+              bill_exclude_vat: parseFloat(billAmount - vatAmount).toFixed(2),
               bill_tax_amount: tax > 0 ? tax.toFixed(2) : 0,
               bill_vat_amount: vat > 0 ? vat.toFixed(2) : 0,
               payable: payableAmount > 0 ? payableAmount.toFixed(2) : 0

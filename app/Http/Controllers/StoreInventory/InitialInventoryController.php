@@ -1440,11 +1440,20 @@ class InitialInventoryController extends Controller
     public function get_pi_item_data(Request $request)
     {
         $this->gate_in_id = $request->gate_id;
+        $gateIn = DB::table(self::STORE_DB.'.gate_in as g')->where('id',$this->gate_in_id)->first();
         $this->import_master_id = $request->import_master_id ?? null;
         $this->ref_id = $request->ref_id;
         $this->source = $request->source;
         $pi_records = collect([]);
         $received_data = collect([]);
+         if(in_array($this->source,['gi_import_pi','gi_pi','gi_booking']))
+        {
+            $received_data = $this->store_received_pi_data();
+            if($gateIn->packing_status == 2)
+            {
+                return response()->json($received_data->values());
+            }
+        }
         if(in_array($this->source, ['import_pi','gi_import_pi'])){
             $pi_records = $this->foreign_pi_data();
         }
@@ -1454,10 +1463,7 @@ class InitialInventoryController extends Controller
         if(in_array($this->source, ['booking','gi_booking'])){
             $pi_records = $this->booking_data();
         }
-        if(in_array($this->source,['gi_import_pi','gi_pi','gi_booking']))
-        {
-            $received_data = $this->store_received_pi_data();
-        }
+       
         if(count($received_data) > 0)
         {
             $final_data = collect($received_data)->merge(collect($pi_records)->whereNotIn('filter_key',$received_data->pluck('filter_key')->toArray()))->values();

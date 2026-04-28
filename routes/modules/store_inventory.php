@@ -179,6 +179,9 @@ Route::group(['prefix' => 'store_inventory', 'namespace' => 'StoreInventory'], f
         Route::get('/print', 'InitialInventoryController@printInitialInventory');
         Route::get('/list', 'InitialInventoryController@list'); // Accessories route
         Route::get('/get_pi_info/{gate_id}', 'InitialInventoryController@get_pi_info');
+        Route::get('/get_pi_item_data', 'InitialInventoryController@get_pi_item_data');
+        Route::delete('/delete-acc-item', 'InitialInventoryController@deleteAccItem');
+        Route::delete('/delete-size-row', 'InitialInventoryController@deleteAccsSizeItem');
         Route::get('/get_roll_info/{gate_id}', 'InitialInventoryController@get_roll_info');
         Route::get('/get_acc_info/{gate_id}', 'InitialInventoryController@get_acc_info');
         Route::post('/package_store', 'InitialInventoryController@package_store');

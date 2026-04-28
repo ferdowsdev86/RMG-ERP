@@ -52,6 +52,7 @@ export default {
             inspection_data:{},
             gate_in_data:{},
             package_data:[],
+            back_to_draft:false,
             inputField: {
                 gate_in_id: null,
                 pi_data: [],
@@ -202,12 +203,12 @@ export default {
                     },
                     {
                         title: "Received Qty",
-                        type: "custom-html",
-                        key: "gate_in_id",
+                        type: "text",
+                        key: "inventory_qty",
                         isVisible: true,
                         isFilter: false,
                         orderable: false,
-                        render: row => row.mr_cat_id == 1 ? this.attributes.received_by_gate_in_id[row.gate_in_id] : this.attributes.acc_received_by_gate_in_id[row.gate_in_id]
+                        // render: row => row.mr_cat_id == 1 ? this.attributes.received_by_gate_in_id[row.gate_in_id] : this.attributes.acc_received_by_gate_in_id[row.gate_in_id]
                     },
                     {
                         title: 'Transfered',
@@ -279,6 +280,7 @@ export default {
             .then((response) => {
                 if(response.data.type == 'success'){
                     this.attributes = response.data.values;
+                    this.back_to_draft = response.data.values.back_to_draft;
                     console.log(this.attributes);
                     this.pageLoader = false;
                     //unit in column head drop down

@@ -518,7 +518,7 @@
                                             </a>
                                         @endif
                                         @if (
-                                            (auth()->user()->id == $list->created_by && $list->is_send != 1)
+                                            (auth()->user()->id == $list->created_by && $list->is_send != 1) || auth()->user()->hasRole('Super Admin')
                                         )
                                             <a href="javascript:void(0);"
                                             class="btn-view-1 send-allocation"

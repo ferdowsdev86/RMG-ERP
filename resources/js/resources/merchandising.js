@@ -116,6 +116,8 @@ Vue.component('sample-requisition-edit', require('./../components/Merch/Requisit
 Vue.component('sample-requisition-split', require('./../components/Merch/Requisition/SampleRequisitionSplit.vue').default);
 // reservation
 Vue.component('reservation-list', require('./../components/Merch/Reservation/Index.vue').default);
+// os information
+Vue.component('os-information', require('./../components/Merch/OsInformation/Index.vue').default);
 //stone setup
 Vue.component('stone-setup', require('./../components/Merch/setup/StoneSetup.vue').default);
 

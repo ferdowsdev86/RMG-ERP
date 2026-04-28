@@ -107,8 +107,17 @@ class HrLineIncentiveStageController extends Controller
 
             // Update the incentive list with the new stage_id
             DB::table('hr_line_incentive_list')
-                ->where('id', $validated['line_incentive_list_id'])
-                ->update(['stage_id' => $stageHistory->id]);
+            ->where('id', $validated['line_incentive_list_id'])
+            ->update([
+                'stage_id' => $stageHistory->id,
+                'status' => DB::raw("
+                    CASE
+                        WHEN status = 1 THEN 2
+                        WHEN status = 2 THEN 3
+                        ELSE status
+                    END
+                ")
+            ]);
 
             DB::commit();
 

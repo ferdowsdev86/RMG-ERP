@@ -142,7 +142,7 @@
                                 <th>SL</th>
                                 <th v-for="(column,l) in accItem.columns" :key="l" v-show="column.visible">
                                     {{ column.title }}
-                                      <i
+                                      <i v-show="Number($parent.gate_in_packing_status)!==2"
                                         class="fa fa-filter ml-2 cursor-pointer"
                                         :class="hasActiveColumnFilter(column) ? 'text-warning' : 'text-white'"
                                         @click.stop="openColumnFilterPopup($event, column)"

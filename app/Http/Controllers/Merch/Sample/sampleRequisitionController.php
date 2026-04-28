@@ -2682,6 +2682,7 @@ class sampleRequisitionController extends Controller
         DB::beginTransaction();
         try {
             $sampleData = json_decode($req->sample_data, true);
+            // dd($sampleData);
             $techpacks  = $req->file('techpacks', []);
             $requisition_date = $req->requisition_date??date('Y-m-d');
             if($requisition_date == null) {
@@ -2728,11 +2729,11 @@ class sampleRequisitionController extends Controller
                 $res_info = DB::table('mr_capacity_reservation')->select('id')->where('b_id', $req['buyer_id'])->first();
                 $buyer_info = DB::table('mr_buyer')->select('b_shortname')->where('b_id', $req['buyer_id'])->first();
                 $od_code = date('ym').$buyer_info->b_shortname;
-                $brandId = DB::table('mr_brand')->where('b_id', $req['buyer_id'])->pluck('br_id')->first()??null;
+                /*$brandId = DB::table('mr_brand')->where('b_id', $req['buyer_id'])->pluck('br_id')->first()??null;
                 if($brandId ==  null) {
                     $data['message'] = $buyer_info->b_shortname. ' buyer brand not found, please create a brand then save';
                     return response()->json($data, 422);
-                }
+                }*/
                 $buyer_order_count = DB::table('mr_order_entry')
                     ->where('mr_buyer_b_id', $req['buyer_id'])
                     ->where('order_code', 'like', '%'.$od_code.'%')
@@ -2838,7 +2839,7 @@ class sampleRequisitionController extends Controller
                 // order category
                 if(isset($row['order_category']) && $row['order_category'] == 'new') {
                     $sinOrd = $ex_ord_info[$row['order_code']]??null;
-                    $brandId = $sinOrd->brand_id??$brandId;
+                    $brandId = $sinOrd->brand_id??$row['brand'];
                     if($prdTypeId == null) {
                         $prdTypeId = $sinOrd->prd_type_id;
                     }
@@ -2852,7 +2853,7 @@ class sampleRequisitionController extends Controller
                         'order_month'       => date('m'),
                         'order_year'        => date('Y'),
                         'res_id'            => $res_info ? $res_info->id : 0,
-                        'mr_brand_br_id'    => $brandId,
+                        'mr_brand_br_id'    => $row['brand'],
                         'mr_season_se_id'   => $row['season']??null,
                         'mr_style_stl_id'   => $stl_id,                        
                         'order_status'      => 'Active',
@@ -2950,7 +2951,7 @@ class sampleRequisitionController extends Controller
                 $parentOrdId = $row['order']['order_id']
                     ?? $row['order_id']
                     ?? null;
-
+                    
                 // create sample
                 $orderData = [
                     "order_id"          => $orderId??null,
@@ -2958,7 +2959,7 @@ class sampleRequisitionController extends Controller
                     "order_code"        => $row['order_code']??null,
                     "style"             => $stl_id??null,
                     "style_code"        => $stl_no??null,
-                    "brand"             => $brandId,
+                    "brand"             => $row['brand']??null,
                     "product_type"      => $prdTypeId,
                     "garment_type"      => $gmtId,
                     "season"            => $row['season']??null,
@@ -6393,6 +6394,16 @@ class sampleRequisitionController extends Controller
         return $getSize;
     }
 
+    public function getBuyerBrand($bId)
+    {
+        $getBrand = DB::table('mr_brand as bra')
+            ->select('bra.br_name as name', 'bra.br_id as id')
+            ->where('bra.b_id', $bId)
+            ->get();
+        
+        return $getBrand;
+    }
+
     public function ordersOtherData(Request $request)
     {
         // dd($request->all());
@@ -6686,6 +6697,7 @@ class sampleRequisitionController extends Controller
                     'stl.gmt_id as gmt_id',
                     'stl.mr_season_se_id as se_id',
                     'stl.gender',
+                    'stl.mr_brand_br_id',
                     DB::raw("JSON_UNQUOTE(JSON_EXTRACT(stl.unit_wise_stl_smv, '$.$unitName')) as smv"),
                     DB::raw('CONCAT("[", color_data.style_colors, "]") as style_colors_json')
                 )

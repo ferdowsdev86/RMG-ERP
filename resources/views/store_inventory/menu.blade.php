@@ -446,6 +446,11 @@
                     <a href="{{ url('/store_inventory/final_inventory/bin_inventory') }}"><i class="las la-boxes"></i> Bin Inventory</a>
                 </li>
                 @endif
+                @if($user->canany(['Bin Card']))
+                <li class="@if($segment2 == 'bin_card') active @endif">
+                    <a href="{{ url('/store_inventory/bin_card') }}"><i class="las la-boxes"></i> Bin Card</a>
+                </li>
+                @endif
                 @if($user->can('Fabric Inventory'))
                 <li class="@if($segment3 == 'fabric') active @endif">
                     <a href="{{ url('/store_inventory/final_inventory/fabric') }}"><i class="las la-boxes"></i> Fabric Inventory</a>

@@ -14,6 +14,8 @@ Vue.component("fabric-defect-instruction-point", require("../components/Store-In
 Vue.component("fabric-inspection-report", require("../components/Store-Inventory/FabricInspectionReport/Index.vue").default);
 Vue.component("fabric-weight-record", require("../components/Store-Inventory/FabricWeightRecord/Index.vue").default);
 
+Vue.component("bin-card", require("../components/Store-Inventory/BinCard/Index.vue").default);
+
 Vue.component("fabric-insp-create", require("../components/Store-Inventory/fabric_inspection/Create.vue").default);
 Vue.component("final-inventory", require("../components/Store-Inventory/final_inventory/Index.vue").default);
 Vue.component("accessories-inventory", require("../components/Store-Inventory/accessories_inventory/Index.vue").default);

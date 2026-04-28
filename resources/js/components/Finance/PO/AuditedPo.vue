@@ -553,19 +553,22 @@ export default {
       dt.payable = parseFloat(dt.bill_amount - dt.tax - (dt.vat_compliance == 1 ? dt.vat : 0)).toFixed(2);
     },
     calc(dt) {
+      // console.log(dt.vat_percentage);
       //VAT Part
-      console.log(dt.vat_compliance);
       let vat_p = parseFloat(dt.vat_percentage);
-      let net_amount = dt.bill_amount / (vat_p+100);
-      let vat = (net_amount * 100) * (vat_p/100);
-      dt.vat = vat.toFixed(2);
-      dt.bill_exclude_vat = Number(parseFloat(dt.bill_amount - dt.vat).toFixed(2));
+      let incl_vat = parseFloat(dt.bill_amount) + parseFloat(dt.vat);
+      console.log(incl_vat);
+      let net_amount = vat_p > 0 ? dt.bill_amount / (vat_p+100) : incl_vat;
+      let vat = vat_p > 0 ? (net_amount * 100) * (vat_p/100) : dt.vat;
+      dt.vat = vat_p > 0 ? vat.toFixed(2) : vat;
+      dt.bill_exclude_vat = Number(parseFloat(vat_p > 0 ? dt.bill_amount - dt.vat : incl_vat).toFixed(2));
       dt.bill_vat_amount = dt.vat;
       //Tax Part
       let tax_p = dt.tax_percentage;
-      let tax = (net_amount * 100) * (tax_p/100);
+      let tax = vat_p > 0 ? (net_amount * 100) * (tax_p/100) : dt.bill_amount * (tax_p/100);
       dt.tax = tax.toFixed(2);
       dt.bill_tax_amount = dt.tax;
+      dt.bill_amount = vat_p > 0 ? dt.bill_amount : incl_vat;
       
       dt.payable = Number(parseFloat(dt.bill_amount - dt.tax - (dt.vat_compliance == 1 ? dt.vat : 0)).toFixed(2));
     },

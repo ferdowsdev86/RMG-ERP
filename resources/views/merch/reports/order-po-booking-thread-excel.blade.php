@@ -128,7 +128,9 @@
         <th style="font-weight: bold; font-size: 11px; border: 1px solid black;" width="12">Thread Brand</th>
         <th style="font-weight: bold; font-size: 11px; border: 1px solid black;" width="10">Tex</th>
         <th style="font-weight: bold; font-size: 11px; border: 1px solid black;" width="12">Consumption</th>
+        @if ($supply_send == 0)
         <th style="font-weight: bold; font-size: 11px; border: 1px solid black;" width="12">Extra</th>
+        @endif
         {{--
         <th width="10">Price</th>
         --}}
@@ -229,7 +231,9 @@
                             <td style="font-size: 11px; border: 1px solid black;">{{ isset($thread_brand[$details->brand]) ? $thread_brand[$details->brand]->name : '' }}</td>
                             <td style="font-size: 11px; border: 1px solid black;">{{ isset($details->tex_id) ? $getTex[$details->tex_id]->tex_name : '' }}</td>
                             <td style="font-size: 11px; border: 1px solid black;">{{ $details->unit_consumption??0 }}</td>
+                            @if ($supply_send == 0)
                             <td style="font-size: 11px; border: 1px solid black; text-align: right;">{{ $details->percentage??0 }}%</td>
+                            @endif
                             {{--
                             <td>{{ $details->price??0 }}</td>
                             --}}

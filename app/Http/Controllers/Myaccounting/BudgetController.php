@@ -424,22 +424,16 @@ class BudgetController extends Controller
                     'cbe.id as cbe_id',
                     'cbe.budget_input_by',
                     'cbe.budget_amount',
-                    // 'cbe.approved_amount',
                     'coa.name as coa_name',
                     'coa.code as coa_code',
                     'cbe.status as cbe_status',
-                    DB::raw("CASE 
-                                WHEN cbt.status = 0 AND cbe.status = 1 
-                                THEN cbe.budget_amount 
-                                ELSE cbe.approved_amount 
-                             END as approved_amount")
+                    DB::raw("CASE WHEN cbt.status = 0 AND cbe.status = 1 THEN cbe.budget_amount ELSE cbe.approved_amount END as approved_amount")
                 )
                 ->where('cbe.budget_amount', '>', 0)
                 ->where('cbt.month', $e->month)
                 ->where('cbt.unit_id', $e->unit_id);
-
             if (!$is_super_admin) {
-                if($e->budget_input_by){
+                if($e->budget_input_by && filter_var($e->budget_input_by, FILTER_VALIDATE_INT) !== false){
                     $qryData = $qryData->where('cbe.budget_input_by', $e->budget_input_by);
                 } else {
                     $qryData = $qryData->whereIn('cbe.budget_input_by', $dept_head);
@@ -824,7 +818,9 @@ class BudgetController extends Controller
                 ->whereIn('unit_id', $unit_permissions)
                 ->when(auth()->user()->can(['Budget HOD Approve']), function($q) use ($uids){
                     $q->where('budget_amount', '>', 0)
-                    ->whereIn('budget_input_by', $uids);
+                    ->whereHas('childs.childs', function ($q2) use ($uids) {
+                        $q2->whereIn('budget_input_by', $uids);
+                    });
                 })
                 ->when($req->unit_id, function ($q) use ($req) {
                     $q->where('unit_id', $req->unit_id);

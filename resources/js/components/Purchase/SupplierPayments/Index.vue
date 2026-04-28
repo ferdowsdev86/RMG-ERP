@@ -1465,12 +1465,14 @@ export default {
         flag = true;
         $.notify("Please checked at least one bill!", "error");
       }
-      // if(this.fields.payment_type && this.fields.payment_type !== 'Cheque'){
-      //     if(!this.fields.cash_ledger){
-      //         flag = true;
-      //         $.notify('Please Select Cash Ledger','error');
-      //     }
-      // }
+      if (
+        ['Cash & Cheque', 'Cheque'].includes(this.fields.payment_type) &&
+        (!this.cheque_number || this.cheque_number.trim() === '')
+      ){
+        flag = true;
+        $.notify('Cheque number is missing','error');
+      }
+        
       if (!flag) {
         this.btnDisable = true;
         this.btnLoader = true;

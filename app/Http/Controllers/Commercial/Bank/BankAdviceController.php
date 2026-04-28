@@ -1109,14 +1109,7 @@ class BankAdviceController extends Controller
                         'source' => $dId
                     ]);
                 }
-                $discount_json_data = (object)[
-                    'source_point' => $loan_type.' Loan Settlement',
-                    'show_json_data' => 1,
-                    'details' => $discountJournalInfo['item_details'],
-                    'subject_id' => $dId,
-                    'subject_type' => 'mbmcomm.cm_bank_advice_child',
-                    'unit_id'=>$unit_id
-                ];
+                
                
                 if (number_format($discount_total_debit,2,'.','') != number_format($discount_total_credit,2,'.','')) {
                     //  dd($discount_total_debit,$discount_total_credit,$discount_item);
@@ -1127,6 +1120,14 @@ class BankAdviceController extends Controller
             
                 if($discount_settlement_amount > 0 || $value['interest_amount'] > 0)
                 {
+                    $discount_json_data = (object)[
+                        'source_point' => $loan_type.' Loan Settlement',
+                        'show_json_data' => 1,
+                        'details' => $discountJournalInfo['item_details'],
+                        'subject_id' => $dId,
+                        'subject_type' => 'mbmcomm.cm_bank_advice_child',
+                        'unit_id'=>$unit_id
+                    ];
                     $discount_journal = $this->financeService->saveLedgerEntries(5, date('Y-m-d H:i:s',strtotime($value['rdt'])), 1, '',"$loan_type Loan Settlement", $discount_item, $exchangeRateId, 0, 0, 0, ($costCenter ? $costCenter->company_id : 0), $discount_json_data);
                     if($discount_journal['success'] == false)
                     {

@@ -581,6 +581,7 @@ export default {
           this.dataLoading = false;
           let rspData = rsp.data.data;
           this.rspData = rspData.map((item) => {
+            this.calc(item);
             const billAmount = Number(item.bill_amount) || 0;
             const tax = Number(item.tax) || 0;
             const vat = Number(item.vat) || 0;
@@ -594,8 +595,8 @@ export default {
               compliance_status_selected: item.compliance_status == 1 ? true : false,
               tax: tax > 0 ? tax.toFixed(2) : 0,
               vat: vat > 0 ? vat.toFixed(2) : 0,
-              bill_amount: billAmount,
-              bill_exclude_vat: billAmount - vatAmount,
+              bill_amount: parseFloat(billAmount).toFixed(2),
+              bill_exclude_vat: parseFloat(billAmount - vatAmount).toFixed(2),
               bill_tax_amount: tax > 0 ? tax.toFixed(2) : 0,
               bill_vat_amount: vat > 0 ? vat.toFixed(2) : 0,
               payable: payableAmount > 0 ? payableAmount.toFixed(2) : 0

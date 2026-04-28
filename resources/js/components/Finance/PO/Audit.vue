@@ -284,20 +284,8 @@
 
                           <td class="text-right">{{ dt.bill_amount }}</td>
                           <td class="text-right">{{ dt.bill_exclude_vat }}</td>
-                          <td class="text-right">
-                            <input
-                              type="text"
-                              v-model="dt.bill_vat_amount"
-                              class="form-control text-right" style="width: 100px;"
-                            />
-                          </td>
-                          <td class="text-right">
-                            <input
-                              type="text"
-                              v-model="dt.bill_tax_amount"
-                              class="form-control text-right" style="width: 100px;"
-                            />
-                          </td>
+                          <td class="text-right">{{ dt.bill_vat_amount }}</td>
+                          <td class="text-right">{{ dt.bill_tax_amount }}</td>
                           <td class="text-right">{{ dt.payable }}</td>                          
                           <td>
                             <!-- Check if any file exists -->
@@ -721,11 +709,12 @@ export default {
       let vat = (net_amount * 100) * (vat_p/100);
       dt.vat = vat.toFixed(2);
       dt.bill_exclude_vat = Number(parseFloat(dt.bill_amount - dt.vat).toFixed(2));
-
+      dt.bill_vat_amount = dt.vat;
       //Tax Part
       let tax_p = dt.tax_percentage;
       let tax = (net_amount * 100) * (tax_p/100);
       dt.tax = tax.toFixed(2);
+      dt.bill_tax_amount = dt.tax;
       
       dt.payable = Number(parseFloat(dt.bill_amount - dt.tax - (dt.vat_compliance == 1 ? dt.vat : 0)).toFixed(2));
     },
@@ -756,6 +745,8 @@ export default {
               vat: vat > 0 ? vat.toFixed(2) : 0,
               bill_amount: billAmount,
               bill_exclude_vat: billAmount - vatAmount,
+              bill_tax_amount: tax > 0 ? tax.toFixed(2) : 0,
+              bill_vat_amount: vat > 0 ? vat.toFixed(2) : 0,
               payable: payableAmount > 0 ? payableAmount.toFixed(2) : 0
             };
           });

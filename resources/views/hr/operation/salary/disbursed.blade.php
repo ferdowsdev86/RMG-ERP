@@ -37,6 +37,7 @@
                             <p style="margin:0;padding: 0"><strong>লোকেশনঃ </strong>
                                 {{ $location[$l]['hr_location_name']??'' }}
                             </p>
+                            
                             <p style="margin:0;padding: 0">
                                 @if(isset($input['subSection']) && !empty($input['subSection']))
                                     <strong>সাব-সেকশন:</strong> {{ $subSection[$input['subSection']]['hr_subsec_name_bn']??'' }}
@@ -131,7 +132,8 @@
                                     <p style="margin:0;padding:3px;">
                                         {{$designation[$emp->as_designation_id]['hr_designation_name_bn']}}
                                         @if($emp->ot_status == 0)
-                                        - {{ $getSection[$emp->as_section_id]['hr_section_name_bn']??''}}
+
+                                        - {{ $section[$emp->as_section_id]['hr_section_name_bn']??''}}
                                         @endif 
                                     </p>
                                     <p style="margin:0;padding:3px;color:hotpink">মূল বেতন+বাড়ি ভাড়া+চিকিৎসা+যাতায়াত+খাদ্য </p>

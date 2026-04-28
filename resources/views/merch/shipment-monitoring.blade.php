@@ -314,15 +314,15 @@
                         <h6 class="sm-filter-title mb-0">Shipment Monitoring</h6>
                     </div>
                     <div class="col-md-2">
-                        <label class="small mb-1">Month</label>
+                        <label class="small mb-1">Order Month</label>
                         <input type="month" id="sm_month" name="month" class="form-control form-control-sm" value="{{ $filters['month'] }}">
                     </div>
                     <div class="col-md-2">
-                        <label class="small mb-1">From Date</label>
+                        <label class="small mb-1">Ex-Factory From Date</label>
                         <input type="date" id="sm_from_date" name="from_date" class="form-control form-control-sm" value="{{ $filters['from_date'] }}">
                     </div>
                     <div class="col-md-2">
-                        <label class="small mb-1">To Date</label>
+                        <label class="small mb-1">Ex-Factory To Date</label>
                         <input type="date" id="sm_to_date" name="to_date" class="form-control form-control-sm" value="{{ $filters['to_date'] }}">
                     </div>
                     <div class="col-md-2 d-flex align-items-end">

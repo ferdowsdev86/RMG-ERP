@@ -60,18 +60,6 @@ class ServiceBillingAdjustmentController extends BaseController{
         ini_set('max_execution_time', 5000);
     }
 
-    // protected const SUPPLIER_TYPE = [
-    //     1 => 'App\Models\Merch\Supplier',
-    //     2 => 'App\Models\Transport\TrSupplier',
-    //     3 => 'App\Models\Commercial\Setup\ShippingCompany',
-    //     4 => 'App\Models\Commercial\Setup\ExportForwarder',
-    //     5 => 'App\Models\Commercial\Setup\InsuranceCompanyName',
-    //     6 => 'App\Models\PmsModels\Suppliers',
-    //     7 => 'App\Models\Commercial\Setup\CnfAgent',
-    //     10 => 'App\Models\Merch\SubContractSupplier'
-
-    // ];
-
     protected const SUPPLIER_TYPE = [
         0 => 'App\User',
         1 => 'App\Models\Merch\Supplier',

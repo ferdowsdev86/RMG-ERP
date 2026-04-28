@@ -1479,6 +1479,12 @@ Route::group(['prefix' => 'merch', 'namespace' => 'Merch'], function () {
 });
 //courier document module end
 
+//OS Information
+Route::group(['prefix' => 'merch', 'namespace' => 'Merch'], function () {
+    Route::get('/os-information', 'OsInformationController@index');
+    Route::get('/os-information/datatable', 'OsInformationController@dataTable');
+});
+
 
 /*Start :: Sample Shipment Note*/
 Route::group(['prefix' => 'merch', 'namespace' => 'Merch'], function () {

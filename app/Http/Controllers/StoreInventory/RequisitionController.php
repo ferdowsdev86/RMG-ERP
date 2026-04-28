@@ -1619,7 +1619,7 @@ class RequisitionController extends Controller
             ->whereNotNull('ir.employee_id')
             ->whereIn('rr.roll_no', $rollNos)
             ->where('rr.status', 2)
-            ->select('ir.employee_id', 'emp.as_floor_id', 'emp.as_department_id', 'emp.as_line_id')
+            ->select('ir.employee_id', 'ir.created_by', 'emp.as_floor_id', 'emp.as_department_id', 'emp.as_line_id')
             ->first();
 
         /**
@@ -1641,7 +1641,7 @@ class RequisitionController extends Controller
             'issue_qty'        => 0,
             'ref_order_id'     => $requisition['order_id'] ?? null,
             'os_order_id'      => $requisition['os_order_id'] ?? null,
-            'created_by'       => auth()->id(),
+            'created_by'       => $relaxEmployee->created_by??auth()->id(),
             'cutting_floor_id' => $requisition['cutting_floor_id'] ?? null,
             'sewing_floor_id'  => $requisition['sewing_floor_id'] ?? null,
             'created_at'       => now(),

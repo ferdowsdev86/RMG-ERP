@@ -25,609 +25,6 @@ class BankAdviceController extends Controller
 
     public function index()
     {
-        // DB::beginTransaction();
-        //     try {
-        //         $offset = 0; // Set your offset here
-        //         $limit = 50; // Set your limit here
-
-        //         $invoices = DB::select("SELECT a.id as child_id,a.cm_bank_advice_master_id as master_id,u.hr_unit_id as unit_id,u.hr_unit_short_name as unit,e.buyer_id,b.b_name as buyer,
-        //         COALESCE(lean_bnk.id,leanb.id) as bank_id,COALESCE(lean_bnk.bank_name,leanb.bank_name) as bank,COALESCE(lean_bnk.short_code,leanb.short_code) as short_code,f.file_no,e.id as invoice_id,e.bl_no,e.bl_date,e.total_invoice_value,e.id,
-        //         e.invoice_no,e.invoice_date,a.invoice_value,a.rim_value,a.fc_amount,a.cd_amount,a.fcy_amount,a.fcc_charge,a.tax_at_source,
-        //         a.rmg_fund,a.dad_amount,e.type,e.bank_bill_no as bill_no,m.tax_rate,m.rmg_percentage,
-        //         a.discount_amount,a.interest_rate,a.interest_amount,a.rdt,a.rate
-        //         FROM mbmcomm.cm_bank_advice_child as a
-        //         INNER JOIN mbmcomm.cm_bank_advice_master as m ON a.cm_bank_advice_master_id  = m.id
-        //         INNER JOIN mbmcomm.export_master as e ON a.export_master_id  = e.id
-        //         INNER JOIN cuttingedgedb.cm_file as f ON e.file_id  = f.id
-        //         INNER JOIN cuttingedgedb.mr_buyer as b ON a.buyer_id  = b.b_id
-        //         LEFT JOIN cm_sales_contract as s ON e.cm_sales_contract_id = s.id
-        //         LEFT JOIN bank as lean_bnk ON s.lc_open_bank_id = lean_bnk.id
-        //         LEFT JOIN mbmcomm.elc as elc ON e.elc_id = elc.id
-        //         LEFT JOIN bank as leanb ON elc.lean_bank_id = leanb.id
-        //         INNER JOIN cuttingedgedb.hr_unit as u ON f.hr_unit  = u.hr_unit_id
-        //         WHERE a.id IN (10926,10927) ORDER BY a.rdt ASC LIMIT :limit OFFSET :offset", ['limit' => $limit, 'offset' => $offset]);
-
-        //         $default_coa = accountDefaultSettings();
-        //         foreach ($invoices as $value) {
-        //             $advice = CmBankAdviceChild::findOrFail($value->child_id);
-        //             if($advice->journal_status != 1)
-        //             {
-        //                 $bank_accounts =  $this->financeService->bank_accounts($value->bank_id);
-
-        //                 //1	= CD, 2=ERQ, 3=DAD,4=FCY,5=FDR,6=FCC,7=CD-NONDEG,8=NONE
-        //                 $bank_coa = !$bank_accounts->isEmpty() ? collect($bank_accounts)->where('unit_id',$value->unit_id)->sortBy('bat_id')->groupBy('bat_id')->map(function($q){
-        //                     return collect($q)->first();
-        //                 }) : [];
-
-
-        //                 $bank_accounts =  $this->financeService->bank_coa($value->bank_id,$value->unit_id);
-
-        //                 $discount_loan_coa_id = $bank_accounts ? $bank_accounts->discount_acc_id : null;//Discount Loan
-        //                 $discount_int_coa_id = $bank_accounts ? $bank_accounts->discount_int_acc_id : null;//Discount Loan
-
-        //                 // account journal
-        //                 $journalInfo = [];
-        //                 $buyer = buyer_by_id();
-        //                 // $epp_value = number_format(($value['invoice_value'] - $value['rim_value']) * $value['rate'],2,'.','');
-        //                 $fc_value = number_format($value->fc_amount * $value->rate,2,'.','') ?? 0;//ERQ
-
-        //                 $fcy_value = number_format($value->fcy_amount * $value->rate,2,'.','') ?? 0;//FCY
-        //                 $tax_value = number_format($value->tax_at_source,2,'.','') ?? 0;//AIT ON Export
-        //                 $rmg_value = number_format($value->rmg_fund,2,'.','') ?? 0;//Central Fund
-        //                 $dad_value =  number_format($value->dad_amount * $value->rate,2,'.','') ?? 0;
-        //                 $fcc_value =  number_format($value->fcc_charge * $value->rate,2,'.','') ?? 0;
-
-        //                 $cd_value = number_format(($value->cd_amount * $value->rate),2,'.','') ?? 0;//CD
-        //                 $discount_value = number_format(($value->discount_amount * $value->rate),2,'.','') ?? 0;
-        //                 $journalInfo['debit_account_id'] = coa_info('10208020102')->id??'';
-        //                 $journalInfo['credit_account_id'] = $default_coa['trade_rcv_exp_acc_id'];//Trade Receivable Export
-        //                 $journalInfo['ait_on_export'] = $default_coa['ait_exp_acc_id'];//AIT On Export
-        //                 $journalInfo['central_fund'] = $bank_accounts ? $bank_accounts->cf_acc_id : null;;//Central Fund
-        //                 $journalInfo['fcc_charge'] = $bank_accounts ? $bank_accounts->fcc_acc_id : null;;//FCC CHARGE
-        //                 $journalInfo['epp'] = $bank_accounts ? $bank_accounts->epp_acc_id : null;;//FCC CHARGE
-
-        //                 $journalInfo['name'] = 'Bank Advice';
-        //                 $journalInfo['des'] = 'TRE to Bank';
-        //                 $bankName = $value->bank;
-
-        //                 $costCenter = $this->financeService->cost_center_by_unit_dept($value->unit_id, 56); // 56 = commercial department
-
-        //                 $costCenterId = $costCenter->id;
-        //                 $journalInfo['item_details'] = [
-        //                     [
-        //                         'key' => 'Buyer',
-        //                         'value' => $value->buyer
-        //                     ],[
-        //                         'key' => 'Bill No',
-        //                         'value' => $value->bill_no
-        //                     ],[
-        //                         'key' => 'Bank Name',
-        //                         'value' => $bankName
-        //                     ],[
-        //                         'key' => 'Invoice No',
-        //                         'value' => $value->invoice_no
-        //                     ],[
-        //                         'key' => 'File No',
-        //                         'value' => $value->file_no
-        //                     ],[
-        //                         'key' => 'RDT',
-        //                         'value' => date('d-M-y',strtotime($value->rdt))
-        //                     ],[
-        //                         'key' => 'RATE',
-        //                         'value' => $value->rate
-        //                     ]
-        //                 ];
-
-        //                 // $this->issueJournal($journalInfo);
-        //                 $systemExchangeRates = $this->financeService->current_exchange_rate('USD',$value->rdt);
-        //                 $exchangeRateId = $systemExchangeRates->id;
-        //                 $exchangeRate = $systemExchangeRates->selling_rate;
-        //                 // $total_amount = number_format($journalInfo['price'] * $exchangeRate, 2, '.', '');
-
-        //                 $item_data = [];
-
-        //                 $total_amount = 0;
-
-        //                 if($fcc_value > 0)
-        //                 {
-        //                     if($journalInfo['fcc_charge'])
-        //                     {
-        //                         array_push($item_data, [
-        //                             'cost_centre_id' => $costCenterId,
-        //                             'chart_of_account_id' => $journalInfo['fcc_charge'],
-        //                             'debit' => $fcc_value,
-        //                             'credit' => 0,
-        //                             'narration' => 'Transfer to FCC charge account from RIM value $'.$value->total_invoice_value.'@'.$value->rate.',Fno: '.$value->file_no.', Invno# '.$value->invoice_no.', Bank: '.$value->short_code,
-        //                             'type' => 'mbmcomm.cm_bank_advice_child',
-        //                             'source' => $value->child_id,
-        //                         ]);
-        //                         $total_amount += $fcc_value;
-        //                         $journalInfo['item_details'][] = ['key'=> 'FCC CHARGE AMOUNT','value'=> $fcc_value];
-        //                     }else{
-        //                         dd('FCC charge account not found');
-        //                     }
-        //                 }
-
-        //                 if($cd_value > 0)
-        //                 {
-        //                     if(isset($bank_coa[1]))
-        //                     {
-        //                         array_push($item_data, [
-        //                             'cost_centre_id' => $costCenterId,
-        //                             'chart_of_account_id' => $bank_coa[1]->chart_of_account_id,
-        //                             'debit' => $cd_value,
-        //                             'credit' => 0,
-        //                             'narration' => 'Transfer to CD account from RIM value $'.$value->total_invoice_value.'@'.$value->rate.',Fno: '.$value->file_no.', Invno# '.$value->invoice_no.', Bank: '.$value->short_code,
-        //                             'type' => 'mbmcomm.cm_bank_advice_child',
-        //                             'source' => $value->child_id,
-        //                         ]);
-        //                         $total_amount += $cd_value;
-        //                         $journalInfo['item_details'][] = ['key'=> 'CD AMOUNT','value'=> $cd_value];
-        //                     }else{
-        //                         dd('CD account not found');
-        //                     }
-
-        //                 }
-        //                 if($fcy_value > 0)
-        //                 {
-        //                     if(isset($bank_coa[4]))
-        //                     {
-        //                         array_push($item_data, [
-        //                             'cost_centre_id' => $costCenterId,
-        //                             'chart_of_account_id' => $bank_coa[4]->chart_of_account_id,
-        //                             'debit' => $fcy_value,
-        //                             'credit' => 0,
-        //                             'narration' => 'Transfer to FCY account from RIM value $'.$value->total_invoice_value.'@'.$value->rate.',Fno: '.$value->file_no.', Invno# '.$value->invoice_no.', Bank: '.$value->short_code,
-        //                             'type' => 'mbmcomm.cm_bank_advice_child',
-        //                             'source' => $value->child_id,
-        //                         ]);
-        //                         $total_amount += $fcy_value;
-        //                         $journalInfo['item_details'][] = ['key'=> 'FCY AMOUNT','value'=> $fcy_value];
-        //                     }else{
-        //                         dd('FCY account not found',$value);
-        //                     }
-
-        //                 }
-        //                 if($fc_value > 0)
-        //                 {
-        //                     if(isset($bank_coa[2]))
-        //                     {
-        //                         array_push($item_data, [
-        //                             'cost_centre_id' => $costCenterId,
-        //                             'chart_of_account_id' => $bank_coa[2]->chart_of_account_id,
-        //                             'debit' => $fc_value,
-        //                             'credit' => 0,
-        //                             'narration' => 'Transfer to ERQ account from RIM value $'.$value->total_invoice_value.'@'.$value->rate.',Fno: '.$value->file_no.', Invno# '.$value->invoice_no.', Bank: '.$value->short_code,
-        //                             'type' => 'mbmcomm.cm_bank_advice_child',
-        //                             'source' => $value->child_id,
-        //                         ]);
-        //                         $total_amount += $fc_value;
-        //                         $journalInfo['item_details'][] = ['key'=> 'FC AMOUNT','value'=> $fc_value];
-        //                     }else{
-        //                         dd('ERQ account not found');
-        //                     }
-
-        //                 }
-        //                 $invoice_discount_amount = 0;
-        //                 if($value->type == 2)
-        //                 {
-        //                     $invoice_discount = EntryItem::with('entry.exchangeRate')->where([['source',$value->invoice_id],['chart_of_account_id',$discount_loan_coa_id]])->orderByDesc('id')->first();
-        //                     if($invoice_discount)
-        //                     {
-        //                         $invoice_discount_amount = $invoice_discount->amount;
-        //                         $drate = collect(json_decode($invoice_discount->entry->exchangeRate->rates))->all()[2];
-        //                         $discount_exchange_rate = isset($drate->selling_rate) ? $drate->selling_rate : $drate->rate;//2=USD
-        //                         if($discount_loan_coa_id)
-        //                         {
-        //                             $interest_amount = number_format($value->interest_amount * $value->rate,2,'.','');
-        //                             if( $discount_int_coa_id)
-        //                             {
-                                        
-        //                                 if($invoice_discount->amount > 0)
-        //                                 {
-        //                                     array_push($item_data, [
-        //                                         'cost_centre_id' => $costCenterId,
-        //                                         'chart_of_account_id' => $discount_loan_coa_id,
-        //                                         'debit' => $invoice_discount->amount,
-        //                                         'credit' => 0,
-        //                                         'narration' => 'Discount loan settlement under ref no. '.$value->bill_no.' Invno# '.$value->invoice_no.'; Invoice value: $'.$value->total_invoice_value.', Amount of $'.$value->discount_amount.'*'.$discount_exchange_rate,
-        //                                         'type' => 'mbmcomm.cm_bank_advice_child',
-        //                                         'source' => $value->child_id,
-        //                                     ]);
-        //                                     $total_amount += $discount_value;
-        //                                     $journalInfo['item_details'][] = ['key'=> 'DISCOUNT LOAN AMOUNT','value'=> 'BDT '.$invoice_discount->amount];
-        //                                 }
-        //                             }else{
-        //                                 dd('Discount Loan account not found');
-        //                             }
-
-        //                             if($interest_amount > 0)
-        //                             {
-        //                                 if($discount_int_coa_id)
-        //                                 {
-        //                                     array_push($item_data, [
-        //                                         'cost_centre_id' => $costCenterId,
-        //                                         'chart_of_account_id' => $discount_int_coa_id,
-        //                                         'debit' => $interest_amount,
-        //                                         'credit' => 0,
-        //                                         'narration' => 'Interest on Discount loan settlement under ref no. '.$value->bill_no.' Invno# '.$value->invoice_no.'; Invoice value: $'.$value->total_invoice_value.', Amount of $'.$value->interest_amount.'*'.$value->rate,
-        //                                         'type' => 'mbmcomm.cm_bank_advice_child',
-        //                                         'source' => $value->child_id,
-        //                                     ]);
-        //                                     $total_amount += $interest_amount;
-        //                                     $journalInfo['item_details'][] = ['key'=> 'DISCOUNT LOAN INTEREST AMOUNT','value'=> 'BDT '.$value->interest_amount];
-        //                                 }else{
-        //                                     dd('Discount Loan Interest account not found');
-        //                                 }
-
-        //                             }
-
-        //                         }
-
-        //                     }
-        //                 }
-        //                 if($dad_value > 0)
-        //                 {
-        //                     if(isset($bank_coa[3]))
-        //                     {
-        //                         array_push($item_data, [
-        //                             'cost_centre_id' => $costCenterId,
-        //                             'chart_of_account_id' => $bank_coa[3]->chart_of_account_id,
-        //                             'debit' => $dad_value,
-        //                             'credit' => 0,
-        //                             'narration' => 'Transfer to DAD account from RIM value $'.$value->total_invoice_value.'@'.$value->rate.',Fno: '.$value->file_no.', Invno# '.$value->invoice_no.', Bank: '.$value->short_code,
-        //                             'type' => 'mbmcomm.cm_bank_advice_child',
-        //                             'source' => $value->child_id,
-        //                         ]);
-        //                         $total_amount += $dad_value;
-        //                         $journalInfo['item_details'][] = ['key'=> 'DAD AMOUNT','value'=> $dad_value];
-        //                     }else{
-        //                         dd('DAD account not found');
-        //                     }
-
-        //                 }
-
-        //                 $journalInfo['item_details'][] = ['key'=> 'TOTAL','value'=> number_format($total_amount,2,'.','')];
-        //                 $json_details = $journalInfo['item_details'];
-
-        //                 $invoice_receivable = Entry::with('exchangeRate')->where(['source_point'=>'TRE to RE','subject_id'=>$value->invoice_id])->where([['unit_id','<>',21],['debit','>',0]])->orderByDesc('id')->first();
-        //                 if($invoice_receivable)
-        //                 {
-        //                     $invoice_receivable_amount = $invoice_receivable ? $invoice_receivable['debit'] : 0;
-        //                     $rrate = collect(json_decode($invoice_receivable->exchangeRate->rates))->all()[2];
-        //                     $receivable_exchange_rate = isset($rrate->selling_rate) ? $rrate->selling_rate : $rrate->rate;//2=USD
-        //                     array_push($item_data, [
-        //                         'cost_centre_id' => $costCenterId,
-        //                         'chart_of_account_id' => $journalInfo['credit_account_id'],
-        //                         'debit' => 0,
-        //                         'credit' => $invoice_receivable_amount,
-        //                         'narration' => 'Payment received from '.$value->buyer.' invoice value $'.$value->total_invoice_value.'@'.$receivable_exchange_rate.',Fno: '.$value->file_no.', Invno# '.$value->invoice_no.', Bank: '.$value->short_code,
-        //                         'type' => 'mbmcomm.cm_bank_advice_child',
-        //                         'source' => $value->child_id
-        //                     ]);
-        //                 }else{
-        //                     dd($value,'Receivable missing');
-        //                 }
-
-
-        //                 $gain = $loss = 0;
-
-        //                 if($discount_value > 0)
-        //                 {
-        //                     $discount_gain_loss = $discount_value -$invoice_discount_amount;
-        //                     $total_amount = $discount_gain_loss > 0 ? ($total_amount - $discount_gain_loss) : ($total_amount + abs($discount_gain_loss));
-        //                 }
-
-        //                 if($total_amount > $invoice_receivable_amount)
-        //                 {
-        //                     $gain = number_format($total_amount - $invoice_receivable_amount,2,'.','');
-        //                 }elseif($total_amount < $invoice_receivable_amount){
-        //                     $loss = number_format($invoice_receivable_amount - $total_amount ,2,'.','');
-        //                 }
-
-
-        //                 if($default_coa['currency_gain_loss_account'] && ($gain > 0 || $loss > 0))
-        //                 {
-        //                     array_push($item_data, [
-        //                         'cost_centre_id' => $costCenterId,
-        //                         'chart_of_account_id' => $default_coa['currency_gain_loss_account'],
-        //                         'debit' => $loss > 0 ? $loss : 0,
-        //                         'credit' => $gain > 0 ? $gain : 0,
-        //                         'narration' =>  'Exchange '. ($gain > 0 ? 'gain' : 'loss').' for invoice value: $'.$value->total_invoice_value.', Fno: '.$value->file_no.', Invno# '.$value->invoice_no.', Bank: '.$value->short_code,
-        //                         'type' => 'mbmcomm.cm_bank_advice_child',
-        //                         'source' => $value->child_id
-        //                     ]);
-        //                 }
-
-        //                 // dd($exchangeRateId,$exchangeRate,collect(json_decode($invoice_receivable->exchangeRate['rates']))->all()[2]);
-
-        //                 $json_data = (object)[
-        //                     'source_point' => $journalInfo['des'],
-        //                     'show_json_data' => 1,
-        //                     'details' => $json_details,
-        //                     'subject_id' => $value->child_id,
-        //                     'subject_type' => 'mbmcomm.cm_bank_advice_master',
-        //                     'unit_id' => $value->unit_id
-        //                 ];
-        //                 $debitSum = number_format(collect($item_data)->sum('debit'), 2, '.', '');
-        //                 $creditSum = number_format(collect($item_data)->sum('credit'), 2, '.', '');
-
-        //                 if ($debitSum != $creditSum) {
-        //                     $data['type'] = 'error';
-        //                     $data['message'] = 'Journal debit and credit balance mismatch';
-        //                     return $data;
-        //                 }
-        //                 //  dd($debitSum,$creditSum,$item_data);
-        //                 $result = $this->financeService->saveLedgerEntries(5, date('Y-m-d H:i:s',strtotime($value->rdt)), 1, '', $journalInfo['name'], $item_data, $exchangeRateId, 0, 0, 0, ($costCenter ? $costCenter->company_id : 0), $json_data);
-        //                 if($result['success'] == true)
-        //                 {
-        //                     $advice->journal_status = 1;
-        //                     $advice->update();
-        //                     if($rmg_value > 0 || $tax_value > 0){
-        //                         $item_data = [];
-        //                         $total_amount = 0;
-        //                         $journalInfo['item_details'] = [
-        //                             [
-        //                                 'key' => 'Buyer',
-        //                                 'value' => $value->buyer
-        //                             ],[
-        //                                 'key' => 'Bill No',
-        //                                 'value' => $value->bill_no
-        //                             ],[
-        //                                 'key' => 'Bank Name',
-        //                                 'value' => $bankName
-        //                             ],[
-        //                                 'key' => 'Invoice No',
-        //                                 'value' => $value->invoice_no
-        //                             ],[
-        //                                 'key' => 'File No',
-        //                                 'value' => $value->file_no
-        //                             ],[
-        //                                 'key' => 'RDT',
-        //                                 'value' => date('d-M-y',strtotime($value->rdt))
-        //                             ],[
-        //                                 'key' => 'RATE',
-        //                                 'value' => $value->rate
-        //                             ]
-        //                         ];
-        //                         if($rmg_value > 0 && $journalInfo['central_fund'])
-        //                         {
-        //                             array_push($item_data, [
-        //                                 'cost_centre_id' => $costCenterId,
-        //                                 'chart_of_account_id' => $journalInfo['central_fund'],
-        //                                 'debit' => $rmg_value,
-        //                                 'credit' => 0,
-        //                                 'narration' => $value->rmg_percentage.'% invoice value $'.$value->total_invoice_value.'@'.$value->rate.',Fno: '.$value->file_no.', Invno# '.$value->invoice_no.', Bank: '.$value->short_code,
-        //                                 'type' => 'mbmcomm.cm_bank_advice_child',
-        //                                 'source' => $value->child_id,
-        //                             ]);
-        //                             $total_amount += $rmg_value;
-        //                             $journalInfo['item_details'][] = ['key'=> 'CENTRAL FUND','value'=> $rmg_value];
-        //                         }
-        //                         if($tax_value > 0 && $journalInfo['ait_on_export'])
-        //                         {
-        //                             array_push($item_data, [
-        //                                 'cost_centre_id' => $costCenterId,
-        //                                 'chart_of_account_id' => $journalInfo['ait_on_export'],
-        //                                 'debit' => $tax_value,
-        //                                 'credit' => 0,
-        //                                 'narration' => $value->tax_rate.'% invoice value $'.$value->total_invoice_value.'@'.$value->rate.',Fno: '.$value->file_no.', Invno# '.$value->invoice_no.', Bank: '.$value->short_code,
-        //                                 'type' => 'mbmcomm.cm_bank_advice_child',
-        //                                 'source' => $value->child_id,
-        //                             ]);
-        //                             $total_amount += $tax_value;
-        //                             $journalInfo['item_details'][] = ['key'=> 'TAX AT SOURCE','value'=> $tax_value];
-        //                         }
-        //                         if(isset($bank_coa[1]))
-        //                         {
-        //                             array_push($item_data, [
-        //                                 'cost_centre_id' => $costCenterId,
-        //                                 'chart_of_account_id' => $bank_coa[1]->chart_of_account_id,
-        //                                 'debit' => 0,
-        //                                 'credit' => $total_amount,
-        //                                 'narration' => 'Settlement from CD account invoice value $'.$value->total_invoice_value.'@'.$value->rate.',Fno: '.$value->file_no.', Invno# '.$value->invoice_no.', Bank: '.$value->short_code,
-        //                                 'type' => 'mbmcomm.cm_bank_advice_child',
-        //                                 'source' => $value->child_id,
-        //                             ]);
-
-        //                             $journalInfo['item_details'][] = ['key'=> 'CD AMOUNT','value'=> $total_amount];
-        //                         }
-
-        //                         $json_data = (object)[
-        //                             'source_point' => 'Bank Advice RMG & Tax',
-        //                             'show_json_data' => 1,
-        //                             'details' => $json_details,
-        //                             'subject_id' => $value->child_id,
-        //                             'subject_type' => 'mbmcomm.cm_bank_advice_master',
-        //                             'unit_id' => $value->unit_id
-        //                         ];
-        //                         $debitSum = number_format(collect($item_data)->sum('debit'), 2, '.', '');
-        //                         $creditSum = number_format(collect($item_data)->sum('credit'), 2, '.', '');
-
-        //                         if ($debitSum != $creditSum) {
-        //                             $data['type'] = 'error';
-        //                             $data['message'] = 'RMG & Tax Journal debit and credit balance mismatch';
-        //                             return $data;
-        //                         }
-
-        //                         $tax_journal = $this->financeService->saveLedgerEntries(5, date('Y-m-d H:i:s',strtotime($value->rdt)), 1, '', 'Bank Advice RMG & Tax', $item_data, $exchangeRateId, 0, 0, 0, ($costCenter ? $costCenter->company_id : 0), $json_data);
-        //                         if($tax_journal['success'] == false)
-        //                         {
-        //                             dd($tax_journal,$value);
-        //                         }
-        //                     }
-
-        //                     $buyer_ledger = (object)[
-        //                         'supplier_id' => $value->buyer_id,
-        //                         'date' => $value->rdt,
-        //                         'debit' => 0,
-        //                         'credit' => number_format($invoice_receivable_amount,2,'.',''),
-        //                         'payment_type' => 'bank-transfer',
-        //                         'payment_details' => 'Trade Receivable',
-        //                         'notes' => "Invoice No. $value->invoice_no trade receivable credit",
-        //                         'bank_account_id' => 0,
-        //                         'supplier_payment_id' => 0,
-        //                         'exchange_rate_id' =>  $exchangeRateId,
-        //                         'supplier_type'=> 9, //buyer
-        //                         'entry_id' => $result['entry']->id
-        //                     ];
-        //                     $buyerLedgerData = $this->financeService->saveSupplierLedger($buyer_ledger,9);//8=Buyer In Supplier Ledger Table Supplier Type
-        //                     if(!$buyerLedgerData)
-        //                     {
-        //                         dd($buyerLedgerData,$value);
-        //                     }
-
-        //                 }else{
-        //                     DB::rollBack();
-        //                     dd($result,$value);
-        //                 }
-        //             }
-        //         }
-        //         DB::commit();
-        //     } catch (\Exception $e) {
-        //         DB::rollBack();
-        //         dd($e->getMessage());
-        //     }
-        //     dd('ok');
-//         DB::beginTransaction();
-//         try {
-//             $offset = 0; // Set your offset here
-//             $limit = 300; // Set your limit here
-//             $invoices = DB::select("SELECT e.id,e.invoice_no,e.invoice_date,e.total_actual_invoice_value,f.file_no,e.file_id,e.buyer_id,b.b_name,'21' as hr_unit_id,
-//             'ARAL' as unit,COALESCE(lean_bnk.short_code,leanb.short_code) as bank,e.elc_no,e.elc_date,e.exp_no,e.exp_date,e.item,
-//                 e.bl_no,e.bl_date,e.vessel_sail  FROM mbmcomm.export_master as e
-//                 INNER JOIN cuttingedgedb.cm_file as f ON e.file_id = f.id
-//                 INNER JOIN cuttingedgedb.mr_buyer as b ON e.buyer_id = b.b_id
-//                 LEFT JOIN cm_sales_contract as s ON e.cm_sales_contract_id = s.id
-//                 LEFT JOIN bank as lean_bnk ON s.ref_lien_bank_id = lean_bnk.id
-//                 LEFT JOIN mbmcomm.elc as elc ON e.elc_id = elc.id
-//                 LEFT JOIN bank as leanb ON elc.lean_bank_id = leanb.id
-//                 WHERE e.id IN (10561) ORDER BY e.vessel_sail ASC LIMIT :limit OFFSET :offset
-//                                         ", ['limit' => $limit, 'offset' => $offset]);
-//             // dd($invoices);
-//             $default_coa = accountDefaultSettings();
-//             foreach ($invoices as $invoice) {
-//                 $costCenter = $this->financeService->cost_center_by_unit_dept($invoice->hr_unit_id, 56);
-//                 $costCenterId = $costCenter->id;
-//                 $companyId = $costCenter->company_id??0;
-//                 $exchange_rate = $this->financeService->current_exchange_rate('USD',$invoice->vessel_sail);
-//                 $total_amount = number_format($invoice->total_actual_invoice_value * $exchange_rate->selling_rate,2,'.','');
-//                 $json_details = [
-//                     [
-//                         'key' => 'Bank',
-//                         'value' =>  $invoice->bank
-//                     ],
-//                     [
-//                         'key' => 'File No.',
-//                         'value' => $invoice->file_no
-//                     ],
-//                     [
-//                         'key' => 'Buyer',
-//                         'value' => $invoice->b_name
-//                     ],[
-//                         'key' => 'Invoice No',
-//                         'value' => $invoice->invoice_no
-//                     ],[
-//                         'key' => 'Invoice Date',
-//                         'value' => date('d-M-y',strtotime($invoice->invoice_date))
-//                     ],[
-//                         'key' => 'Invoice Value',
-//                         'value' => 'USD'. $invoice->total_actual_invoice_value
-//                     ],[
-//                         'key' => 'ELC No',
-//                         'value' => $invoice->elc_no??''
-//                     ],[
-//                         'key' => 'ELC Date',
-//                         'value' => date('d-M-y',strtotime($invoice->elc_date))??''
-//                     ],[
-//                         'key' => 'Export No',
-//                         'value' => $invoice->exp_no??''
-//                     ],[
-//                         'key' => 'Export Date',
-//                         'value' => date('d-M-y',strtotime($invoice->exp_date))??''
-//                     ],[
-//                         'key' => 'Item',
-//                         'value' => $invoice->item??''
-//                     ],[
-//                         'key' => 'BL No',
-//                         'value' => $invoice->bl_no
-//                     ],[
-//                         'key' => 'Ship On Board (Vessel Sail) Date',
-//                         'value' => date('d-M-y',strtotime($invoice->vessel_sail))??''
-//                     ],
-//                     ['key'=> 'EXCHANGE RATE','value'=> 'BDT '.$exchange_rate->selling_rate],
-//                 ];
-
-//                 $json_data = (object)[
-//                     'source_point' => 'TRE to RE',
-//                     'show_json_data' => 1,
-//                     'details' => $json_details,
-//                     'subject_id' => $invoice->id,
-//                     'subject_type' => 'export_receivable',
-//                     'unit_id' => $invoice->hr_unit_id
-//                 ];
-
-//                 $item_data = [];
-//                 array_push($item_data, [
-//                     'cost_centre_id' => $costCenterId,
-//                     'chart_of_account_id' => $default_coa['tre_acc_id'],
-//                     'debit' => $total_amount,
-//                     'credit' => 0,
-//                     'narration' => "Goods sold to ".$invoice->b_name.", $".$invoice->total_actual_invoice_value."@$exchange_rate->selling_rate Fno: $invoice->file_no, Invno# $invoice->invoice_no, Bank: $invoice->bank",
-//                     'type' => 'export_receivable',
-//                     'source' => $invoice->id,
-//                     'supplier_id' => $invoice->buyer_id,
-//                     'supplier_type' => 9
-//                 ]);
-
-//                 array_push($item_data, [
-//                     'cost_centre_id' => $costCenterId,
-//                     'chart_of_account_id' => $default_coa['re_acc_id'],
-//                     'debit' => 0,
-//                     'credit' => $total_amount,
-//                     'narration' =>"Goods sold to ".$invoice->b_name.", $".$invoice->total_actual_invoice_value."@$exchange_rate->selling_rate Fno: $invoice->file_no, Invno# $invoice->invoice_no, Bank: $invoice->bank",
-//                     'type' => 'export_receivable',
-//                     'source' => $invoice->id,
-//                     'supplier_id' => $invoice->buyer_id,
-//                     'supplier_type' => 9
-//                 ]);
-
-//                 $journal = $this->financeService->saveLedgerEntries(5, ($invoice->vessel_sail ? date('Y-m-d H:i:s',strtotime($invoice->vessel_sail)) : date('Y-m-d H:i:s')), 1, '', 'TRE to RE', $item_data, $exchange_rate->id, 0, 0, 0, $companyId, $json_data);
-//                 if($journal['success'] == true)
-//                 {
-//                     $buyer_ledger = (object)[
-//                         'supplier_id' => $invoice->buyer_id,
-//                         'date' => $invoice->vessel_sail,
-//                         'debit' => $total_amount,
-//                         'credit' => 0,
-//                         'payment_type' => 'bank-transfer',
-//                         'payment_details' => 'Trade Receivable',
-//                         'notes' => "Invoice no - ".$invoice->invoice_no,
-//                         'bank_account_id' => 0,
-//                         'supplier_payment_id' => 0,
-//                         'exchange_rate_id' => $exchange_rate->id,
-//                         'supplier_type'=> 9,
-//                         'entry_id' => $journal['entry']->id
-//                     ];
-//                     $buyer_ledger_data =  $this->financeService->saveSupplierLedger($buyer_ledger,9);
-//                     if(!$buyer_ledger_data)
-//                     {
-//                         DB::rollBack();
-//                         dd($buyer_ledger_data);
-//                     }
-//                 }else{
-//                     DB::rollBack();
-//                     dd($journal,$invoice);
-//                 }
-
-//             }
-//             DB::commit();
-//         } catch (\Throwable $th) {
-//             DB::rollBack();
-//             dd($th->getMessage());
-//         }
-
-// dd('ok');
         $data['current_date'] = date('Y-m-d');
         $data['bank_advice'] = DB::table('mbmcomm.cm_bank_advice_master as bam')
         ->leftJoin('mbmcomm.cm_export_payment_planning_master as pm','bam.payment_planning_master_id','=','pm.id')
@@ -686,7 +83,7 @@ class BankAdviceController extends Controller
                             'discount_amount'=> $value['discount_amount'],
                             'interest_rate'=> $value['interest_rate'],
                             'interest_amount'=> $value['interest_amount'],
-                            'interest_amount'=> $value['interest_amount'],
+                            'type'=> $value['type'],
                             'discount_settlement_amount'=> $value['discount_settlement_amount'],
                             'stl_amount'=> $value['stl_amount'],
                             'rate'=> $value['rate'],
@@ -1164,7 +561,7 @@ class BankAdviceController extends Controller
         'pc.fcc_amount', 'pm.fc_percantage',
          'pm.cd_percantage', 'pm.tax_at_source', 'pm.rmg_fund','em.bank_sub_date','pc.created_at','pm.currency_id','pm.id as planning_master_id',
          'em.file_id',DB::raw("COALESCE(lean_bnk.bank_name,leanb.bank_name) as bank_name"),
-         'em.file_id',DB::raw("COALESCE(lean_bnk.short_code,leanb.short_code) as short_code"),
+         DB::raw("COALESCE(lean_bnk.short_code,leanb.short_code) as short_code"),
          DB::raw("COALESCE(s.lc_open_bank_id,elc.lean_bank_id) as bank_id"),'em.buyer_id')
         ->where([['em.bank_bill_no',$bl_no],['pc.dad_status',2]])
         ->whereNotNull('em.type')
@@ -1182,7 +579,8 @@ class BankAdviceController extends Controller
 
         $discounts = DB::table('mbmcomm.cm_export_discounting_child as c')
         ->join('mbmcomm.cm_export_discounting_master as m','c.cm_export_discounting_master_id','m.id')
-        ->selectRaw("c.export_master_id,c.discount_value,m.interest_rate")
+        ->selectRaw("c.export_master_id,c.discount_value,m.interest_rate,m.type,c.prepaid_interest")
+        ->whereIn('c.export_master_id',$invoice_ids)
         ->get()
         ->keyBy('export_master_id');
 
@@ -1222,6 +620,8 @@ class BankAdviceController extends Controller
                 $invoice->dad_amount = number_format(($invoice->rim_value - ( $invoice->fc_amount +  $invoice->cd_amount + $invoice->fcy_amount)),2,'.','');
                 $invoice->discount_amount = isset($discounts[$i->invoice_id]) ? $discounts[$i->invoice_id]->discount_value : 0;
                 $invoice->interest_rate = isset($discounts[$i->invoice_id]) ? $discounts[$i->invoice_id]->interest_rate : 0;
+                $invoice->prepaid_interest = isset($discounts[$i->invoice_id]) ? $discounts[$i->invoice_id]->prepaid_interest : 0;
+                $invoice->type = isset($discounts[$i->invoice_id]) ? $discounts[$i->invoice_id]->type : 0;//2=Discount,3=RF
                 $invoice->interest_amount = 0;
                 $invoice->discount_settlement_amount = 0;
                 $invoice->stl_amount = 0;
@@ -1259,7 +659,7 @@ class BankAdviceController extends Controller
             $bank_accounts =  $this->financeService->bank_coa($value['bank_id'],$unit_id);
             $costCenter = $this->financeService->cost_center_by_unit_dept($unit_id, 56); // 56 = commercial department
             $bank_code = DB::table('bank')->where('id',$value['bank_id'])->value('short_code');
-            $systemExchangeRates = $this->financeService->current_exchange_rate('USD');
+            $systemExchangeRates = $this->financeService->current_exchange_rate('USD',$value['rdt']);
             $exchangeRateId = $systemExchangeRates->id;
             $exchangeRate = $systemExchangeRates->tt_clean_rate;
             $bankName = $request->bank_name;
@@ -1271,9 +671,12 @@ class BankAdviceController extends Controller
             $costCenterId = $costCenter->id;
             
             $discount_loan_coa_id = $bank_accounts ? $bank_accounts->discount_acc_id : null;//Discount Loan
-            $discount_int_coa_id = $bank_accounts ? $bank_accounts->discount_int_acc_id : null;//Discount Loan
-            $stl_coa_id = $bank_accounts ? $bank_accounts->cash_security_acc_id : null;//Discount Loan
-            $bce_coa_id = $default_coa['bce_acc_id'];//Discount Loan
+            $rf_loan_coa_id = $bank_accounts ? $bank_accounts->rf_acc_id : null;//Discount Loan
+            $discount_int_coa_id = $bank_accounts ? $bank_accounts->discount_int_acc_id : null;//Discount Interest Loan
+            $stl_coa_id = $bank_accounts ? $bank_accounts->cash_security_acc_id : null;//Stl Loan
+            $bce_coa_id = $default_coa['bce_acc_id'];//Bank Charge Export Selling & Distribution
+            $interest_on_rf_id = $default_coa['interest_on_rf_id'];
+            $prepaid_interest_on_rf_id = $default_coa['prepaid_interest_on_rf_id'];
             $discount_item = [];
             $discount_total_debit = $discount_total_credit = 0;
             $discount_gain = $discount_loss = 0;
@@ -1601,23 +1004,32 @@ class BankAdviceController extends Controller
                 $dollar_rate_diff = 0;
                 if((float)($value['discount_settlement_amount'] ?? 0) > 0)
                 {
-                    $invoice_discount = EntryItem::with('entry.exchangeRate')->where([['source',$value['invoice_id']],['type','export_dicount_loan'],['chart_of_account_id',$discount_loan_coa_id]])->orderByDesc('id')->first();
+                    $loan_acc_id =  $value['type'] == 2 ? $discount_loan_coa_id : $rf_loan_coa_id;
+                    $loan_type = ($value['type'] == 2 ? 'Discount' : 'RF');
+                    if(!$loan_acc_id)
+                    {
+                        $data['type'] = 'error';
+                        $data['message'] = ($value['type'] == 2 ? 'Discount' : 'RF').' loan account missing';
+                        return $data;
+                    }
+                    $invoice_discount = EntryItem::with('entry.exchangeRate')->where([['source',$value['invoice_id']],['type',$value['type'] == 2 ? 'export_dicount_loan' : 'export_rf_loan'],['chart_of_account_id',$loan_acc_id]])->orderByDesc('id')->first();
                     if($invoice_discount)
                     {
                         $invoice_discount_amount = $invoice_discount->amount;
                         $discount_exchange_rate = collect(json_decode($invoice_discount->entry->exchangeRate->rates))->all()[2]->tt_clean_rate ?? collect(json_decode($invoice_discount->entry->exchangeRate->rates))->all()[2]->selling_rate;//2=USD
+                    //    dd($discount_exchange_rate);
                         $discount_amount = number_format($value['discount_settlement_amount'] * $discount_exchange_rate,2,'.','');
                         array_push($discount_item, [
                             'cost_centre_id' => $costCenterId,
-                            'chart_of_account_id' => $discount_loan_coa_id,
+                            'chart_of_account_id' => $loan_acc_id,
                             'debit' => $discount_amount,
                             'credit' => 0,
-                            'narration' => 'Discount loan settlement under ref no. '.$request->bill_no.' Invno# '.$value['invoice_no'].'; Invoice value: $'.$value['invoice_value'].', Amount of $'.$value['discount_amount'].'*'.$discount_exchange_rate,
+                            'narration' => $loan_type.' loan settlement under ref no. '.$request->bill_no.' Invno# '.$value['invoice_no'].'; Invoice value: $'.$value['invoice_value'].', Amount of $'.$value['discount_settlement_amount'].'*'.$discount_exchange_rate,
                             'type' => 'mbmcomm.cm_bank_advice_child',
                             'source' => $dId,
                         ]);
                         $discount_total_debit += $discount_amount;
-                        $discountJournalInfo['item_details'][] = ['key'=> 'DISCOUNT LOAN INTEREST AMOUNT','value'=> 'USD '.$value['discount_settlement_amount']];
+                        $discountJournalInfo['item_details'][] = ['key'=> ($value['type'] == 2 ? 'DISCOUNT' : 'RF').' LOAN AMOUNT','value'=> 'USD '.$value['discount_settlement_amount']];
                         $dollar_rate_diff = $discount_exchange_rate - $value['rate'];
                     
                         // if($dollar_rate_diff > 0)
@@ -1632,19 +1044,20 @@ class BankAdviceController extends Controller
                 }
                 if((float)($value['interest_amount'] ?? 0) > 0)
                 {
-                    if($discount_int_coa_id)
+                    $interest_acc_id = $value['type'] == 2 ? $discount_int_coa_id : $interest_on_rf_id;
+                    if($interest_acc_id)
                     {
                         array_push($discount_item, [
                             'cost_centre_id' => $costCenterId,
-                            'chart_of_account_id' => $discount_int_coa_id,
+                            'chart_of_account_id' => $interest_acc_id,
                             'debit' => $interest_amount,
                             'credit' => 0,
-                            'narration' => 'Interest on Discount loan settlement under ref no. '.$request->bill_no.' Invno# '.$value['invoice_no'].'; Invoice value: $'.$value['invoice_value'].', Amount of $'.$value['interest_amount'].'*'.$value['rate'],
+                            'narration' => 'Interest on '.$loan_type.' loan settlement under ref no. '.$request->bill_no.' Invno# '.$value['invoice_no'].'; Invoice value: $'.$value['invoice_value'].', Amount of $'.$value['interest_amount'].'*'.$value['rate'],
                             'type' => 'mbmcomm.cm_bank_advice_child',
                             'source' => $dId,
                         ]);
                         $discount_total_debit += $interest_amount;
-                        $discountJournalInfo['item_details'][] = ['key'=> 'DISCOUNT LOAN INTEREST AMOUNT','value'=> 'USD '.$value['interest_amount']];
+                        $discountJournalInfo['item_details'][] = ['key'=> ($value['type'] == 2 ? 'DISCOUNT' : 'RF').' LOAN INTEREST AMOUNT','value'=> 'USD '.$value['interest_amount']];
                     }else{
                         $data['type'] = 'error';
                         $data['message'] = 'Interest Account Missing';
@@ -1657,12 +1070,13 @@ class BankAdviceController extends Controller
                     if(isset($bank_coa[3]) && !empty($bank_coa[3]))
                     {
                         $bank_amount = $discount_settlement_amount + $interest_amount;
+                        
                         array_push($discount_item, [
                             'cost_centre_id' => $costCenterId,
                             'chart_of_account_id' => $bank_coa[3]->chart_of_account_id,
                             'debit' => 0,
                             'credit' => $bank_amount,
-                            'narration' => ($discount_settlement_amount > 0 ? 'Discount loan settlement' : 'Discount loan interest paid ' ).'under ref no. '.$request->bill_no.' Invno# '.$value['invoice_no'].', value $'.(($value['discount_settlement_amount']??0)+($value['interest_amount']??0)).'*'.$value['rate'].' Bank: '.$bank_code,
+                            'narration' => ($discount_settlement_amount > 0 ? "$loan_type loan settlement" : "$loan_type Discount loan interest paid" ).'under ref no. '.$request->bill_no.' Invno# '.$value['invoice_no'].', value $'.(($value['discount_settlement_amount']??0)+($value['interest_amount']??0)).'*'.$value['rate'].' Bank: '.$bank_code,
                             'type' => 'mbmcomm.cm_bank_advice_child',
                             'source' => $dId,
                         ]);
@@ -1695,14 +1109,7 @@ class BankAdviceController extends Controller
                         'source' => $dId
                     ]);
                 }
-                $discount_json_data = (object)[
-                    'source_point' => 'Discount Loan Settlement',
-                    'show_json_data' => 1,
-                    'details' => $discountJournalInfo['item_details'],
-                    'subject_id' => $dId,
-                    'subject_type' => 'mbmcomm.cm_bank_advice_child',
-                    'unit_id'=>$unit_id
-                ];
+                
                
                 if (number_format($discount_total_debit,2,'.','') != number_format($discount_total_credit,2,'.','')) {
                     //  dd($discount_total_debit,$discount_total_credit,$discount_item);
@@ -1713,13 +1120,73 @@ class BankAdviceController extends Controller
             
                 if($discount_settlement_amount > 0 || $value['interest_amount'] > 0)
                 {
-                    $discount_journal = $this->financeService->saveLedgerEntries(5, date('Y-m-d H:i:s',strtotime($value['rdt'])), 1, '','Discount Loan Settlement', $discount_item, $exchangeRateId, 0, 0, 0, ($costCenter ? $costCenter->company_id : 0), $discount_json_data);
+                    $discount_json_data = (object)[
+                        'source_point' => $loan_type.' Loan Settlement',
+                        'show_json_data' => 1,
+                        'details' => $discountJournalInfo['item_details'],
+                        'subject_id' => $dId,
+                        'subject_type' => 'mbmcomm.cm_bank_advice_child',
+                        'unit_id'=>$unit_id
+                    ];
+                    $discount_journal = $this->financeService->saveLedgerEntries(5, date('Y-m-d H:i:s',strtotime($value['rdt'])), 1, '',"$loan_type Loan Settlement", $discount_item, $exchangeRateId, 0, 0, 0, ($costCenter ? $costCenter->company_id : 0), $discount_json_data);
                     if($discount_journal['success'] == false)
                     {
                         $data['type'] = 'error';
-                        $data['message'] = 'Discount journal creation failed';
+                        $data['message'] = $loan_type.' journal creation failed';
                         return $data;
                     }
+                }
+                 if($value['type'] == 3 && $value['prepaid_interest'] > 0)
+                {
+                    $invoice_prepaid_interest_jnl = EntryItem::with('entry.exchangeRate')->where([['source',$value['invoice_id']],['type', 'export_rf_loan'],['chart_of_account_id',$prepaid_interest_on_rf_id]])->orderByDesc('id')->first();
+                    if($invoice_prepaid_interest_jnl)
+                    {
+                        if(!$prepaid_interest_on_rf_id)
+                        {
+                            $data['type'] = 'error';
+                            $data['message'] = 'Prepaid Interest Account Missing';
+                            return $data;
+                        }
+                        $invoice_prepaid_interest_amount = $invoice_prepaid_interest_jnl->amount;
+                        $prepaid_interest_exchange_rate = collect(json_decode($invoice_prepaid_interest_jnl->entry->exchangeRate->rates))->all()[2]->tt_clean_rate ?? collect(json_decode($invoice_prepaid_interest_jnl->entry->exchangeRate->rates))->all()[2]->selling_rate;//2=USD
+                        $interest_reverse_item = [];
+                        array_push($interest_reverse_item, [
+                            'cost_centre_id' => $costCenterId,
+                            'chart_of_account_id' => $interest_on_rf_id,
+                            'debit' => $invoice_prepaid_interest_amount,
+                            'credit' => 0,
+                            'narration' => 'Reverse journal for prepaid interest on '.$loan_type.' loan settlement under ref no. '.$request->bill_no.' Invno# '.$value['invoice_no'].'; Invoice value: $'.$value['invoice_value'].', Amount of $'.$value['prepaid_interest'].'*'.$prepaid_interest_exchange_rate,
+                            'type' => 'mbmcomm.cm_bank_advice_child',
+                            'source' => $dId,
+                        ]);
+                        array_push($interest_reverse_item, [
+                            'cost_centre_id' => $costCenterId,
+                            'chart_of_account_id' => $prepaid_interest_on_rf_id,
+                            'debit' => 0,
+                            'credit' => $invoice_prepaid_interest_amount,
+                            'narration' => 'Reverse journal for prepaid interest on '.$loan_type.' loan settlement under ref no. '.$request->bill_no.' Invno# '.$value['invoice_no'].'; Invoice value: $'.$value['invoice_value'].', Amount of $'.$value['prepaid_interest'].'*'.$prepaid_interest_exchange_rate,
+                            'type' => 'mbmcomm.cm_bank_advice_child',
+                            'source' => $dId,
+                        ]);
+                        $discountJournalInfo['item_details'][] = ['key'=> ($value['type'] == 2 ? 'DISCOUNT' : 'RF').' PREPAID INTEREST AMOUNT','value'=> 'USD '.$value['prepaid_interest']];
+            
+                        $reverse_json_data = (object)[
+                            'source_point' => $loan_type.' Loan Settlement Prepaid Interest Reversed',
+                            'show_json_data' => 1,
+                            'details' => $discountJournalInfo['item_details'],
+                            'subject_id' => $dId,
+                            'subject_type' => 'mbmcomm.cm_bank_advice_child',
+                            'unit_id'=>$unit_id
+                        ];
+                        $reverse_journal = $this->financeService->saveLedgerEntries(5, date('Y-m-d H:i:s',strtotime($value['rdt'])), 1, '',"$loan_type Loan Settlement Prepaid Interest Reversed", $interest_reverse_item, $invoice_prepaid_interest_jnl->entry->exchange_rate_id, 0, 0, 0, ($costCenter ? $costCenter->company_id : 0), $reverse_json_data);
+                        if($reverse_journal['success'] == false)
+                        {
+                            $data['type'] = 'error';
+                            $data['message'] = 'Prepaid interest reverse journal creation failed';
+                            return $data;
+                        }
+                    }
+                    
                 }
                 if($rmg_value > 0 || $tax_value > 0 || $bank_charge_value){
                     $item_data = [];

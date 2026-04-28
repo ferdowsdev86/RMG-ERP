@@ -183,8 +183,8 @@
                                                         <th>Tax At <br>Source (৳)</th>
                                                         <th>Rmg Fund <br>(৳)</th>
                                                         <th>Fcc Charge <br>($)</th>
-                                                        <th>Discount Amount <br>($)</th>
-                                                        <th>Discount <br>Settlement <br>Amount ($)</th>
+                                                        <th>Discount/RF Amount <br>($)</th>
+                                                        <th>Discount/RF <br>Settlement <br>Amount ($)</th>
                                                         <th>Int. Rate (%) <br>($)</th>
                                                         <th>Int. Amount <br>($)</th>
                                                         <th>Stl Amount <br>($)</th>
@@ -233,7 +233,7 @@
                                                             <label class="form-check-label" :for="`flexCheckDefault_${i}`">{{ i+1 }}</label>
                                                             </div>
                                                         </td>
-                                                        <td class="text-center" style="white-space: nowrap;">{{ invoice.invoice_no }}</td>
+                                                        <td class="text-center" style="white-space: nowrap;">{{ invoice.invoice_no }} {{ Number(invoice.type) === 2 ? ' (Discount)' : Number(invoice.type) === 3 ? ' (RF)' : ''}}</td>
                                                         <td class="text-right">{{ invoice.invoice_value }}</td>
                                                         <td class="py-0 px-2">
                                                             <input type="text" v-model="invoice.rim_value" @input="calculateFccValue(invoice)" class="text-right form-control" :id="`rim_value_${i}`">
@@ -733,18 +733,18 @@ export default {
             }else{
                 let checked_count = 0;
                 this.fields.invoice_list.forEach(item => {
-                    if(!item.checked)
+                    if(item.checked)
                     {
                         checked_count++;
                     }
                 });
-                if(checked_count > 0)
+                if(checked_count === 0)
                 {
                     $.notify("Please checked invoice",'error');
                 }
 
 
-                if(checked_count === 0)
+                if(checked_count > 0)
                 {
                     this.btnLoader = true;
                     axios

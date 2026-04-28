@@ -1333,6 +1333,7 @@ Route::group(['prefix' => 'merch/sample', 'namespace' => 'Merch\Sample'], functi
     Route::get('/requisition/get-order-code', 'sampleRequisitionController@getOrderCode');
     Route::get('/requisition/get-buyer-styles/{buyer_id}', 'sampleRequisitionController@getBuyerStyles');
     Route::get('/requisition/get-buyer-wise-size/{buyer_id}', 'sampleRequisitionController@getBuyerSize');
+    Route::get('/requisition/get-buyer-wise-brand/{buyer_id}', 'sampleRequisitionController@getBuyerBrand');
     Route::get('/sample-requisition-date-history', 'sampleRequisitionController@getReqHistory');
     Route::get('/sample-date-wise-status-history', 'sampleRequisitionController@getReqStatus');
     Route::post('/requisition/update-status', 'sampleRequisitionController@updateStatus');

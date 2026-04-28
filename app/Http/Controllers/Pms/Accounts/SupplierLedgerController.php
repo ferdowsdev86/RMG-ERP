@@ -1814,16 +1814,8 @@ class SupplierLedgerController extends Controller{
         $coa = $data['coa'] = request()->has('coa') ? request()->coa : '';
         $data['units'] = Unit::where('hr_unit_id', '<>', 5)->orderBy('hr_unit_name', 'asc')->get();
         $data['unit_names'] = $unit ? Unit::whereIn('hr_unit_id', $unit)->pluck('hr_unit_short_name')->implode(', ') : '';
-        $data['coas'] = ChartOfAccount::whereIn('id', [181,182,225,226,227,228,229,289,585,586,931])->get();
-
-        //SupplierLedgers::with('coa')->whereNotNull('coa_id')->where('coa_id', '!=', '')->groupBy('coa_id')->get();
-        // return $data['coas'];
-        //ChartOfAccount::whereIn('id', [181,182,225,226,227,228,229,289,931])->get();
-        //SupplierLedgers::with('coa')->whereNotNull('coa_id')->where('coa_id', '!=', '')->groupBy('coa_id')->get();
-        //return $data['coas'];
-
+        $data['coas'] = ChartOfAccount::whereIn('id', [179,180,181,182,225,226,227,228,229,289,585,586,931])->get();
         $suppliers = $this->getSuppliers2($fcl);
-
         $openingBalance = $fdt ? SupplierLedgers::with(['entry.unit'])
             ->when($unit, function($q) use ($unit){
                 $q->whereHas('entry.unit', function($r) use ($unit){

@@ -570,6 +570,7 @@ export default {
           let rspData = rsp.data.data;
 
           this.rspData = rspData.map((item) => {
+            this.calc(item);
             const billAmount = Number(item.amount) || 0;
             const tax = Number(item.tax_amount) || 0;
             const vat = Number(item.vat_amount) || 0;

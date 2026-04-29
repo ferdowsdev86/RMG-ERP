@@ -279,13 +279,6 @@ class DashboardController extends Controller
             ->select('cbp.*')
             ->orderBy('cbp.id','asc')
             ->first();
-
-        // $page = ChequeBookPage::whereHas('chequeBook', function($query) use($bank_account_id){
-        //     return $query->where('bank_account_id', $bank_account_id);
-        // })
-        // ->doesntHave('entries')
-        // ->where('is_damaged', 0)
-        // ->first();
         return $page ? $page->page_number : '';
     }
 
